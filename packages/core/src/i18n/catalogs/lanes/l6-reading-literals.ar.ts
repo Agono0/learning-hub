@@ -25,6 +25,8 @@ export const ar: Record<string, string> = {
   'l6x.status.finished': 'مكتمل',
   'l6x.status.reading': 'قيد القراءة',
   'l6x.status.done': 'مكتمل',
+  'l6x.kind.other': 'أخرى',
+  'l6x.status.other': 'أخرى',
   'l6x.corner.sentence.left': 'تقع العلامات على الحافة اليسرى.',
   'l6x.corner.sentence.right': 'تقع العلامات على الحافة اليمنى.',
   'l6x.font.arabic-naskh': 'نسخ عربي',

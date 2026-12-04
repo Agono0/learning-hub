@@ -26,6 +26,9 @@ export const en: Record<string, string> = {
   'l6x.status.finished': 'Finished',
   'l6x.status.reading': 'Reading',
   'l6x.status.done': 'Done',
+  // A value the catalog does not know still reads as a word, never as its key or raw enum.
+  'l6x.kind.other': 'Other',
+  'l6x.status.other': 'Other',
   'l6x.corner.sentence.left': 'Marks sit on the left edge.',
   'l6x.corner.sentence.right': 'Marks sit on the right edge.',
   'l6x.font.arabic-naskh': 'Arabic Naskh',

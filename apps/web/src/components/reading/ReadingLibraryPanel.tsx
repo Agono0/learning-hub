@@ -26,9 +26,22 @@ interface Props {
   onRefresh: () => void
 }
 export function ReadingLibraryPanel(props: Props) {
-  const { t } = useReadingTranslator()
+  const { t, has } = useReadingTranslator()
   const { scope, sources } = props
   const filters = !!scope.query || scope.kind !== 'all' || scope.status !== 'all'
+  // A stored enum the catalog does not know yet still reads as a word, never as its key.
+  const kindLabel = (kind: string) =>
+    kind === 'all'
+      ? t('l6.rcopy.libAllKinds')
+      : has(`l6x.kind.${kind}`)
+        ? t(`l6x.kind.${kind}`)
+        : t('l6x.kind.other')
+  const statusLabel = (status: string) =>
+    status === 'all'
+      ? t('l6.rcopy.libAllStatuses')
+      : has(`l6x.status.${status}`)
+        ? t(`l6x.status.${status}`)
+        : t('l6x.status.other')
   const clear = () => props.onScope({ query: '', kind: 'all', status: 'all' })
   return (
     <div className="space-y-3">
@@ -54,7 +67,7 @@ export function ReadingLibraryPanel(props: Props) {
           >
             {SOURCE_KINDS.map((kind) => (
               <option key={kind} value={kind}>
-                {kind === 'all' ? t('l6.rcopy.libAllKinds') : t(`l6x.kind.${kind}`)}
+                {kindLabel(kind)}
               </option>
             ))}
           </select>
@@ -69,7 +82,7 @@ export function ReadingLibraryPanel(props: Props) {
           >
             {SOURCE_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {status === 'all' ? t('l6.rcopy.libAllStatuses') : t(`l6x.status.${status}`)}
+                {statusLabel(status)}
               </option>
             ))}
           </select>
@@ -143,10 +156,10 @@ export function ReadingLibraryPanel(props: Props) {
                   </div>
                   <span className="mt-1 block text-xs text-tertiary">
                     {t('l6x.lib.rowSummary', {
-                      kind: t(`l6x.kind.${source.kind}`),
+                      kind: kindLabel(source.kind),
                       percent: Math.round(source.position),
                       priority: source.priority,
-                      status: t(`l6x.status.${source.status}`),
+                      status: statusLabel(source.status),
                     })}
                   </span>
                 </button>

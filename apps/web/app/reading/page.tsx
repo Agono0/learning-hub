@@ -865,13 +865,14 @@ export default function ReadingPage() {
                     {gloss.items.length > 0 && (
                       <div className="mt-3 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-xs">
                         <div className="flex items-center justify-between font-medium text-ac-text dark:text-indigo-300">
-                          <span>Incidental Vocabulary (Krashen i+1)</span>
-                          <span className="text-xs opacity-75">{gloss.items.length} in text</span>
+                          <span>{tIdle('l6.rpage.incidentalVocab')}</span>
+                          <span className="text-xs opacity-75">
+                            {tIdle('l6.rpage.glossInText', { count: gloss.items.length })}
+                          </span>
                         </div>
                         {gloss.truncated && (
                           <p className="mt-1 text-xs text-faint">
-                            Built from the first {gloss.consideredCards} cards, so a word whose card
-                            sits beyond that cut is not listed.
+                            {tIdle('l6.rpage.glossTruncated', { count: gloss.consideredCards })}
                           </p>
                         )}
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -1029,7 +1030,7 @@ export default function ReadingPage() {
                         <div className="flex gap-2">
                           <input
                             className="input flex-1"
-                            placeholder="e.g. Why does spacing outperform massed practice after 7 days?"
+                            placeholder={tIdle('l6.rpage.questionPlaceholder')}
                             value={newQuestion}
                             onChange={(e) => setNewQuestion(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && addGuidingQuestion(newQuestion)}
@@ -1168,7 +1169,7 @@ export default function ReadingPage() {
                         <textarea
                           rows={6}
                           className="input w-full text-sm"
-                          placeholder="Summarize the core mechanisms, examples, and connections from memory…"
+                          placeholder={tIdle('l6.rpage.recitePlaceholder')}
                           value={reciteNotes}
                           onChange={(e) => setReciteNotes(e.target.value)}
                           onBlur={() => saveSq3r.mutate({ reciteNotes })}
@@ -1203,9 +1204,9 @@ export default function ReadingPage() {
                                 {q.cardId ? (
                                   <Badge tone="success">Card #{q.cardId}</Badge>
                                 ) : q.answer.trim() ? (
-                                  <Badge>Ready to mint</Badge>
+                                  <Badge>{tIdle('l6.rpage.readyToMint')}</Badge>
                                 ) : (
-                                  <Badge>Needs answer</Badge>
+                                  <Badge>{tIdle('l6.rpage.needsAnswer')}</Badge>
                                 )}
                               </div>
                               <textarea
@@ -1412,7 +1413,7 @@ export default function ReadingPage() {
                 )}
 
                 <div className="panel">
-                  <div className="label mb-2">Highlights of this source</div>
+                  <div className="label mb-2">{tIdle('l6.rpage.highlightsOfSource')}</div>
                   <Link href="/reading/highlights" className="mb-2 inline-block text-xs underline">
                     {tIdle('l6.rpage.allHighlights')}
                   </Link>
@@ -1438,7 +1439,7 @@ export default function ReadingPage() {
                     </div>
                   ))}
                   {(detail?.highlights ?? []).length === 0 && (
-                    <p className="text-xs text-tertiary">None yet.</p>
+                    <p className="text-xs text-tertiary">{tIdle('l6.rpage.noHighlightsYet')}</p>
                   )}
                   {detail && (
                     <ManualHighlightForm sourceId={detail.source.id} onAdded={invalidate} />
@@ -1555,7 +1556,7 @@ export default function ReadingPage() {
               <input
                 type="url"
                 className="input w-full"
-                placeholder="https://example.com/essay"
+                placeholder={tIdle('l6.rpage.urlPlaceholder')}
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
               />
@@ -1570,7 +1571,7 @@ export default function ReadingPage() {
               <span className="text-faint">YouTube video URL</span>
               <input
                 className="input w-full"
-                placeholder="https://www.youtube.com/watch?v=..."
+                placeholder={tIdle('l6.rpage.youtubeUrlPlaceholder')}
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
               />
@@ -1586,7 +1587,7 @@ export default function ReadingPage() {
               <textarea
                 rows={8}
                 className="input w-full font-mono text-xs"
-                placeholder="# Chapter Title&#10;&#10;Paste notes, book excerpts, or lecture transcripts here…"
+                placeholder={tIdle('l6.rpage.pastePlaceholder')}
                 value={markdownInput}
                 onChange={(e) => setMarkdownInput(e.target.value)}
               />
