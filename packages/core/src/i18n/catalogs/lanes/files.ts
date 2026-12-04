@@ -87,6 +87,7 @@ import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_foc_notes } from './foc-notes'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_insights_method } from './insights-method'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
@@ -288,6 +289,7 @@ import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_foc_notes } from './foc-notes.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
@@ -500,6 +502,7 @@ export const LANE_FILES: Record<
   'c4c-focus-wiring': { en: en_c4c_focus_wiring, ar: ar_c4c_focus_wiring },
   'c6-platform-server': { en: en_c6_platform_server, ar: ar_c6_platform_server },
   'cap-capture-organize': { en: en_cap_capture_organize, ar: ar_cap_capture_organize },
+  'foc-notes': { en: en_foc_notes, ar: ar_foc_notes },
   'fpf-forms-prefill': { en: en_fpf_forms_prefill, ar: ar_fpf_forms_prefill },
   'insights-method': { en: en_insights_method, ar: ar_insights_method },
   'l1-editor-databases': { en: en_l1_editor_databases, ar: ar_l1_editor_databases },
