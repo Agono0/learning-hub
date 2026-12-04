@@ -42,6 +42,24 @@ export const en: Record<string, string> = {
   'capture.console.parked.conflict': 'Waiting for you to pick a version',
   'capture.console.parked.too_large': 'Needs you to make it smaller',
   'capture.console.parked.unknown': 'Waiting for you',
+  // The queue and failure console over the real outbox (CST-007, OFL-008).
+  'capture.console.title': 'Capture queue',
+  'capture.console.badge': '{count} on this device',
+  'capture.console.consequence':
+    'Every capture still on this device, with its state and what you can do. Nothing here has reached your account yet.',
+  'capture.console.empty': 'Nothing is waiting. Every capture on this device was sent.',
+  'capture.console.counts': '{pending} waiting · {sending} sending · {parked} parked · {done} done',
+  'capture.console.select': 'Select this capture',
+  'capture.console.retry': 'Retry',
+  'capture.console.retryAll': 'Retry all',
+  'capture.console.retrySelected': 'Retry selected ({count})',
+  'capture.console.discard': 'Discard',
+  'capture.console.retryResult': '{sent} sent. {waiting} still on this device.',
+  'capture.console.selectionCapped':
+    'A retry takes at most {max} at once, so {refused} stayed unselected.',
+  'capture.console.attempts': '{count} attempts',
+  'capture.console.held': 'Held: the device is full',
+  'capture.console.heldNeeds': 'One capture needs {needed} and only {available} is free.',
   // The capture address, its aliases, the sender lists and held mail (CST-005, EML-001..004).
   'capture.mail.title': 'Capture address',
   'capture.mail.consequence':

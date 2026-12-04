@@ -37,6 +37,24 @@ export const ar: Record<string, string> = {
   'capture.console.parked.conflict': 'بانتظار اختيارك نسخة',
   'capture.console.parked.too_large': 'يحتاج منك تصغير الحجم',
   'capture.console.parked.unknown': 'بانتظارك',
+  // وحدة قائمة الانتظار والأعطال فوق الصندوق الحقيقي (CST-007، OFL-008).
+  'capture.console.title': 'قائمة انتظار اللقطات',
+  'capture.console.badge': '{count} على هذا الجهاز',
+  'capture.console.consequence':
+    'كل لقطة ما تزال على هذا الجهاز، مع حالتها وما يمكنك فعله. لم يصل شيء منها إلى حسابك بعد.',
+  'capture.console.empty': 'لا شيء في الانتظار. أُرسلت كل اللقطات على هذا الجهاز.',
+  'capture.console.counts': '{pending} في الانتظار · {sending} يُرسَل · {parked} متوقف · {done} تم',
+  'capture.console.select': 'اختر هذه اللقطة',
+  'capture.console.retry': 'أعد المحاولة',
+  'capture.console.retryAll': 'أعد المحاولة للكل',
+  'capture.console.retrySelected': 'أعد محاولة المحدد ({count})',
+  'capture.console.discard': 'تجاهل',
+  'capture.console.retryResult': 'أُرسل {sent}. بقي {waiting} على هذا الجهاز.',
+  'capture.console.selectionCapped':
+    'تأخذ إعادة المحاولة {max} كحد أقصى في المرة الواحدة، فبقي {refused} غير محدد.',
+  'capture.console.attempts': '{count} محاولات',
+  'capture.console.held': 'محتجَز: الجهاز ممتلئ',
+  'capture.console.heldNeeds': 'تحتاج إحدى اللقطات إلى {needed} والمتاح {available} فقط.',
   // عنوان الالتقاط وعناوينه البديلة وقوائم المرسلين والبريد المحتفظ به (CST-005، EML-001..004).
   'capture.mail.title': 'عنوان الالتقاط',
   'capture.mail.consequence':
