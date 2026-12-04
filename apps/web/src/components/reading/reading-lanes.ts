@@ -17,8 +17,9 @@
  * The three subdirectories are part of this surface until one grows a manifest of its own: the lists
  * panels (l6u), the multi-document split (l6m) and the studio panels (l6d) all live under
  * `components/reading/`, and the surface gate hands a nested `*-lanes.ts` its own subtree the day
- * one lands there. Until then this list is the whole reading route's set, which is still six lanes
- * rather than the 194 the catalog holds.
+ * one lands there. Until then this list is the whole reading route's set: the six l6 lanes plus the
+ * two this section added for the pen settings sheet and the first-reading surface, rather than the
+ * 194 the catalog holds.
  */
 export const READING_LANES = [
   'l6-learning-capture',
@@ -27,4 +28,6 @@ export const READING_LANES = [
   'l6m-multidoc',
   'l6u-reading-lists',
   'l6z-lookup',
+  's5-reading-pen',
+  's5-reading-welcome',
 ] as const
