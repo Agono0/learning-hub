@@ -18,12 +18,27 @@ import type { ExamLanguage, ExamProfile, ExamProfileConfig, ExamProfileDraft } f
 import { canonicalJson } from './versions'
 import { validateExamProfile, type ExamProfileViolation } from './validate'
 import { EXAM_PROFILE_PRESETS } from './presets'
+import {
+  readDocumentCorpus,
+  toPortablePassage,
+  toPortableQuestion,
+  type CorpusDocumentViolation,
+  type PortablePassage,
+  type PortableQuestion,
+} from './portable-questions'
+
+export * from './portable-questions'
 
 /** The `format` tag every exported file carries. */
 export const EXAM_PROFILE_FORMAT = 'lh-exam-profile'
 
-/** The document version this build writes and the newest one it reads. */
-export const EXAM_PROFILE_FORMAT_VERSION = 1
+/**
+ * The document version this build writes and the newest one it reads. Version 2
+ * adds the profile's authored questions and passages; a version 1 file (config
+ * only) still reads, as a profile with no questions. A version 1 build refuses a
+ * version 2 file rather than importing the paper and silently losing its questions.
+ */
+export const EXAM_PROFILE_FORMAT_VERSION = 2
 
 /** File suffix, after the slug and the version. */
 export const EXAM_PROFILE_FILE_SUFFIX = '.lh-exam-profile.json'
@@ -46,6 +61,10 @@ export interface ExamProfileDocument {
    * re-links to the preset instead of presenting the copy as hand-built.
    */
   presetId: string | null
+  /** Authored questions, newest revision, without ids or timestamps. Absent in a version 1 file. */
+  questions?: PortableQuestion[]
+  /** The passages those questions read from. Absent in a version 1 file. */
+  passages?: PortablePassage[]
   /** ISO time the caller stamped the export with, when it passed one. */
   exportedAt?: string
 }
@@ -70,6 +89,9 @@ export type ExamProfileImportRefusal =
 export interface ExamProfileImportSuccess {
   ok: true
   draft: ExamProfileDraft
+  /** Questions and passages the document carried, already checked against the corpus rules. */
+  questions: PortableQuestion[]
+  passages: PortablePassage[]
   /** The bundled preset this document names, when this build ships it. */
   presetLink: string | null
   /** True when the document named a preset id this build does not ship. */
@@ -93,6 +115,10 @@ export type ExamProfileImportResult = ExamProfileImportSuccess | ExamProfileImpo
 export interface ExamProfileExportOptions {
   /** Stamped onto the document; never read from a clock here. */
   exportedAt?: string
+  /** Live questions to carry. Omit to export the paper structure only. */
+  questions?: readonly Parameters<typeof toPortableQuestion>[0][]
+  /** Live passages those questions read from. */
+  passages?: readonly Parameters<typeof toPortablePassage>[0][]
 }
 
 export interface ExamProfileImportOptions {
@@ -153,6 +179,10 @@ export function toExamProfileDocument(
     sourceNote: profile.sourceNote,
     config: profile.config,
     presetId,
+    ...(opts.questions !== undefined
+      ? { questions: opts.questions.map(toPortableQuestion) }
+      : {}),
+    ...(opts.passages !== undefined ? { passages: opts.passages.map(toPortablePassage) } : {}),
     ...(opts.exportedAt !== undefined ? { exportedAt: opts.exportedAt } : {}),
   }
 }
@@ -172,6 +202,8 @@ function documentContent(doc: ExamProfileDocument): string {
     sourceNote: doc.sourceNote,
     config: doc.config,
     presetId: doc.presetId,
+    questions: [...(doc.questions ?? [])].sort((a, b) => a.stableId.localeCompare(b.stableId)),
+    passages: [...(doc.passages ?? [])].sort((a, b) => a.stableId.localeCompare(b.stableId)),
   })
 }
 
@@ -421,14 +453,17 @@ export function importExamProfileDocument(
     config: normalizeConfig(raw.config as Record<string, unknown>),
   }
   const paper: ExamProfileViolation[] = validateExamProfile(draft)
-  if (paper.length > 0) {
+  const corpus = readDocumentCorpus(raw)
+  const corpusViolations: CorpusDocumentViolation[] = corpus.ok ? [] : corpus.violations
+  if (paper.length > 0 || corpusViolations.length > 0) {
     return {
       ok: false,
       refusal: 'invalid_profile',
       messageKey: 'exam.profile.import.error.invalid_profile',
-      violations: paper,
+      violations: [...paper, ...corpusViolations],
     }
   }
+  if (!corpus.ok) throw new Error('unreachable: corpus violations were returned above')
 
   const known = opts.presetIds ?? EXAM_PROFILE_PRESETS.map((p) => p.id)
   const named = isText(raw.presetId) ? raw.presetId : null
@@ -436,6 +471,8 @@ export function importExamProfileDocument(
   return {
     ok: true,
     draft,
+    questions: corpus.corpus.questions,
+    passages: corpus.corpus.passages,
     presetLink,
     presetLinkDropped: named !== null && presetLink === null,
     violations: [],
