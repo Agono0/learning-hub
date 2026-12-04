@@ -20,6 +20,7 @@ import { en as en_a16_capture_ocr } from './a16-capture-ocr'
 import { en as en_a16_capture_quick } from './a16-capture-quick'
 import { en as en_a16_capture_reliability } from './a16-capture-reliability'
 import { en as en_a16_capture_routing } from './a16-capture-routing'
+import { en as en_a16_capture_scan } from './a16-capture-scan'
 import { en as en_a16_capture_settings } from './a16-capture-settings'
 import { en as en_a16_capture_share } from './a16-capture-share'
 import { en as en_a16_capture_storage } from './a16-capture-storage'
@@ -221,6 +222,7 @@ import { ar as ar_a16_capture_ocr } from './a16-capture-ocr.ar'
 import { ar as ar_a16_capture_quick } from './a16-capture-quick.ar'
 import { ar as ar_a16_capture_reliability } from './a16-capture-reliability.ar'
 import { ar as ar_a16_capture_routing } from './a16-capture-routing.ar'
+import { ar as ar_a16_capture_scan } from './a16-capture-scan.ar'
 import { ar as ar_a16_capture_settings } from './a16-capture-settings.ar'
 import { ar as ar_a16_capture_share } from './a16-capture-share.ar'
 import { ar as ar_a16_capture_storage } from './a16-capture-storage.ar'
@@ -430,6 +432,7 @@ export const LANE_FILES: Record<
   'a16-capture-quick': { en: en_a16_capture_quick, ar: ar_a16_capture_quick },
   'a16-capture-reliability': { en: en_a16_capture_reliability, ar: ar_a16_capture_reliability },
   'a16-capture-routing': { en: en_a16_capture_routing, ar: ar_a16_capture_routing },
+  'a16-capture-scan': { en: en_a16_capture_scan, ar: ar_a16_capture_scan },
   'a16-capture-settings': { en: en_a16_capture_settings, ar: ar_a16_capture_settings },
   'a16-capture-share': { en: en_a16_capture_share, ar: ar_a16_capture_share },
   'a16-capture-storage': { en: en_a16_capture_storage, ar: ar_a16_capture_storage },

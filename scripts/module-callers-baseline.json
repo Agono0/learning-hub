@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 456,
+  "unreachable": 455,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -70,7 +70,6 @@
     "packages/core/src/capture/capture-notifications.ts",
     "packages/core/src/capture/extension-settings.ts",
     "packages/core/src/capture/provenance.ts",
-    "packages/core/src/capture/scan-defaults.ts",
     "packages/core/src/capture/settings-transfer.ts",
     "packages/core/src/capture/surface-defaults.ts",
     "packages/core/src/cognitive/budget.ts",
