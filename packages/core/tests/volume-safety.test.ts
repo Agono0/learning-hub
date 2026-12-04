@@ -262,3 +262,16 @@ describe('what the app does not claim about hearing (AMB-2406)', () => {
     expect(note.split(/[.!?](\s|$)/).filter((s) => s.trim().length > 1).length).toBe(2)
   })
 })
+
+describe('AMB-2406 banned wording covers every spec term', () => {
+  it.each([
+    'hearing loss',
+    'decibel',
+    'audiological',
+    'audiogram',
+    'safe level',
+    'protects your hearing',
+  ])('refuses "%s"', (term) => {
+    expect(VOLUME_COPY_BANNED.test(term)).toBe(true)
+  })
+})
