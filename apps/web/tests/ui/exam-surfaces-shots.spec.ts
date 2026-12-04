@@ -383,6 +383,93 @@ const certificateAnswer = {
   },
 }
 
+const missedLines = review.sections
+  .flatMap((section) => section.lines)
+  .filter((line) => !line.answered || !line.correct)
+
+/**
+ * What GET /api/exam-attempts?id=&review=1 answers (ExamReviewPanel reads review, practice, timeUse,
+ * changes, trend and drill; the page throws on any that is missing). The trend is the statistics
+ * fixture's, the same AttemptTrend shape.
+ */
+const reviewResponse = {
+  review,
+  practice: {
+    cardIds: missedLines.map((line) => line.cardId),
+    total: missedLines.length,
+    capped: false,
+    counts: {
+      wrong: missedLines.filter((line) => line.answered).length,
+      blank: missedLines.filter((line) => !line.answered).length,
+      late: 0,
+    },
+    unavailable: [],
+  },
+  timeUse: {
+    recorded: true,
+    timedQuestions: 12,
+    totalQuestions: 12,
+    recordedMs: 330000,
+    elapsedMs: 360000,
+    accountedShare: 0.92,
+    sections: [
+      {
+        id: 'choice',
+        nameEn: 'Choice',
+        nameAr: 'اختيار',
+        questions: 8,
+        timed: 8,
+        answered: 8,
+        correct: 6,
+        recordedMs: 200000,
+        wrongMs: 60000,
+        rightMs: 140000,
+        clockMs: 300000,
+        overrun: false,
+        averageMs: 25000,
+      },
+      {
+        id: 'written',
+        nameEn: 'Written',
+        nameAr: 'كتابي',
+        questions: 4,
+        timed: 4,
+        answered: 3,
+        correct: 2,
+        recordedMs: 130000,
+        wrongMs: 50000,
+        rightMs: 80000,
+        clockMs: null,
+        overrun: false,
+        averageMs: 32500,
+      },
+    ],
+    slowest: [
+      {
+        cardId: 102,
+        sectionId: 'choice',
+        prompt: 'ما إعراب كلمة «الطالبُ» في الجملة: نجح الطالبُ؟',
+        ms: 61000,
+        changes: 1,
+        answered: true,
+        correct: false,
+        excluded: false,
+      },
+    ],
+  },
+  changes: {
+    recorded: true,
+    changedAnswers: 1,
+    endedRight: 1,
+    endedWrong: 0,
+    endedBlank: 0,
+    endedExcluded: 0,
+    untouched: 11,
+  },
+  trend: statistics.trend,
+  drill: { poolDeckIds: null },
+}
+
 const CERTIFICATE_CODE = 'K7QM-3XPD-9RTV'
 
 async function mockResult(page: Page) {
@@ -390,7 +477,7 @@ async function mockResult(page: Page) {
   // certificates and disputes routes below win over it.
   await page.route('**/api/exam-attempts**', (route) => {
     const url = new URL(route.request().url())
-    if (url.searchParams.get('review') === '1') return route.fulfill({ json: { review } })
+    if (url.searchParams.get('review') === '1') return route.fulfill({ json: reviewResponse })
     return route.fulfill({ json: { attempt: closedAttempt, profile: profileNames, sections } })
   })
   await page.route('**/api/exam-attempts/certificates**', (route) =>
