@@ -10,6 +10,8 @@ const EN = {
   title: 'Skill graph',
   intro:
     'Draw what has to be learned before what. Pick a subject, add skills, and join them: an arrow from A to B means A is needed before B.',
+  notDriving:
+    'This graph is authored here and does not yet decide what unlocks for learners. Linking it to unlocking is still to come.',
   subjects: 'Subjects',
   subjectName: 'Subject name',
   addSubject: 'Add subject',
@@ -35,8 +37,8 @@ const EN = {
   noLinks: 'No links yet.',
   removeLink: 'Remove link',
   linkRow: '{from} is needed before {to}',
-  redundant: 'Skips a level: a longer path already joins these two',
-  redundantNote: 'Flagged only. Nothing is removed for you.',
+  redundant: 'Skips a level: a longer path already joins these two, so this link adds nothing new',
+  redundantNote: 'This is a note, not an error. You can keep it, and nothing is removed for you.',
   deleteAsk: 'What should happen to the links of "{title}"?',
   reconnect: 'Join its prerequisites to what it leads to',
   remove: 'Remove its links',
@@ -66,6 +68,8 @@ const AR: Record<SkillGraphCopyKey, string> = {
   title: 'خريطة المهارات',
   intro:
     'ارسم ما يجب تعلّمه قبل ماذا. اختر موضوعًا وأضف مهارات واربط بينها: السهم من أ إلى ب يعني أن أ مطلوبة قبل ب.',
+  notDriving:
+    'هذه الخريطة تُكتب هنا ولا تحدد بعد ما يُفتح للمتعلمين. ربطها بالفتح التدريجي ما زال قادمًا.',
   subjects: 'المواضيع',
   subjectName: 'اسم الموضوع',
   addSubject: 'إضافة موضوع',
@@ -91,8 +95,8 @@ const AR: Record<SkillGraphCopyKey, string> = {
   noLinks: 'لا توجد روابط بعد.',
   removeLink: 'إزالة الرابط',
   linkRow: '{from} مطلوبة قبل {to}',
-  redundant: 'يتخطى مستوى: يوجد مسار أطول يربط بين هاتين المهارتين',
-  redundantNote: 'للتنبيه فقط. لا يُحذف شيء نيابةً عنك.',
+  redundant: 'يتخطى مستوى: يوجد مسار أطول يربط بين هاتين المهارتين، فلا يضيف هذا الرابط جديدًا',
+  redundantNote: 'هذه ملاحظة وليست خطأ. يمكنك إبقاء الرابط، ولا يُحذف شيء نيابةً عنك.',
   deleteAsk: 'ماذا نفعل بروابط «{title}»؟',
   reconnect: 'نربط متطلباتها بما تؤدي إليه',
   remove: 'نزيل روابطها',

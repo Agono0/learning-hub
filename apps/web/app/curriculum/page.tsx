@@ -368,7 +368,7 @@ export default function CurriculumPage() {
           title="Curriculum"
           subtitle="Backward-designed courses, a gated skill DAG, and exam mode."
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link href="/skill-graph" className="btn">
                 {skillGraphText(skillGraphLocale(storedLocale), 'title')}
               </Link>

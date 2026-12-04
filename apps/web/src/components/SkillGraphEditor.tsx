@@ -105,6 +105,9 @@ export function SkillGraphEditor() {
       <header>
         <h1 className="text-2xl font-semibold">{c('title')}</h1>
         <p className="mt-1 text-sm opacity-70">{c('intro')}</p>
+        <p role="note" className="mt-2 rounded-lg border border-(--glass-border) p-3 text-sm">
+          {c('notDriving')}
+        </p>
       </header>
       {message ? (
         <p role="alert" className="rounded-lg border border-amber-500/40 p-3 text-sm">
