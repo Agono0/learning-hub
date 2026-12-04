@@ -11,7 +11,12 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { drillLogBody } from '@/lib/interference-drill'
 import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
 import type { Drill, InfAudit, InfReport, PairReport } from '@learning-hub/core/interference'
-import { evidenceLine, pairKindLabel, similarityLabel } from '@/lib/interference-pair-copy'
+import {
+  evidenceLine,
+  pairKindLabel,
+  serverText,
+  similarityLabel,
+} from '@/lib/interference-pair-copy'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shell-lane-catalogs'
@@ -165,7 +170,7 @@ export default function InterferencePage() {
       {data ? (
         <div aria-live="polite" className="space-y-4">
           <Panel>
-            <p className="text-sm font-medium">{data.report.headline}</p>
+            <p className="text-sm font-medium">{serverText(data.report.headline, t)}</p>
             <p className="text-xs text-neutral-500">
               {t('interference.summary.scanned', { n: data.audit.scanned })}{' '}
               {t('interference.summary.dismissed', { n: data.audit.dismissed })}{' '}
@@ -173,12 +178,12 @@ export default function InterferencePage() {
             </p>
             <ul className="mt-2 list-disc ps-5 text-sm">
               {data.report.advice.map((a) => (
-                <li key={a}>{a}</li>
+                <li key={a}>{serverText(a, t)}</li>
               ))}
             </ul>
             <ul className="mt-2 list-disc ps-5 text-xs text-neutral-500">
               {data.report.caveats.map((c) => (
-                <li key={c}>{c}</li>
+                <li key={c}>{serverText(c, t)}</li>
               ))}
             </ul>
           </Panel>
@@ -217,10 +222,10 @@ export default function InterferencePage() {
                         evidence: evidenceLine(p.evidence, t),
                       })}
                     </p>
-                    <p className="mt-1 text-sm">{p.advice.headline}</p>
+                    <p className="mt-1 text-sm">{serverText(p.advice.headline, t)}</p>
                     <ul className="list-disc ps-5 text-xs">
                       {p.advice.steps.map((s) => (
-                        <li key={s}>{s}</li>
+                        <li key={s}>{serverText(s, t)}</li>
                       ))}
                     </ul>
                     <div className="mt-2 flex flex-wrap gap-2">
