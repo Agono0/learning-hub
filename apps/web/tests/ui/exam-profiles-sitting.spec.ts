@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
+import {
+  LOOKS,
+  PHONE_LOOKS,
+  applyLook,
+  applyViewport,
+  fitsViewport,
+  prepare,
+  shotPath,
+  type Look,
+} from './studios-shots-helpers'
 
 /**
  * The exam papers screens, rendered: the paper list and editor
@@ -259,64 +268,102 @@ async function mock(page: Page) {
   })
 }
 
-// Light theme in both directions: the point of these shots is the copy and the
-// layout in English and Arabic, not the palette (the studios spec covers themes).
+// Light theme in both directions at 1280: the point of these shots is the copy and the layout in
+// English and Arabic, not the palette (the studios spec covers themes).
 const SHOT_LOOKS = LOOKS.filter((look) => look.theme === 'light')
+
+/** The paper list and its editor (/exam-sim/profiles). */
+async function papers(page: Page, look: Look) {
+  await prepare(page, look)
+  await mock(page)
+  await page.goto('/exam-sim/profiles')
+  await applyLook(page, look)
+  if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+
+  const studio = page.getByTestId('exam-profiles-studio')
+  await expect(studio).toBeVisible({ timeout: 60_000 })
+  // The paper row, the disclaimer and the preset cards are all real copy, not keys.
+  await expect(studio).not.toContainText('exam.')
+  // Each row shows the name that matches the interface language.
+  await expect(studio).toContainText(look.rtl ? 'ورقة القراءة العربية' : 'Arabic reading paper')
+  expect(await fitsViewport(page)).toBe(true)
+  await page.screenshot({ path: shotPath('exam-papers', 'list', look), fullPage: true })
+}
+
+/** One running sitting (/exam-sim/sitting?attempt=1) with a saved answer. */
+async function sitting(page: Page, look: Look) {
+  await prepare(page, look)
+  await mock(page)
+  await page.goto('/exam-sim/sitting?attempt=1')
+  await applyLook(page, look)
+  if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+
+  const sitting = page.getByTestId('exam-sitting')
+  await expect(sitting).toBeVisible({ timeout: 60_000 })
+  // The countdown runs off the server's end instant.
+  await expect(page.getByRole('timer')).toHaveText(/\d{2}:\d{2}/)
+  await expect(sitting).not.toContainText('exam.')
+  // Answering the first question saves it through PATCH and says so.
+  await sitting.getByRole('radio').first().check()
+  await expect(sitting).toContainText(look.rtl ? 'محفوظة' : 'Saved')
+  expect(await fitsViewport(page)).toBe(true)
+  await page.screenshot({ path: shotPath('exam-sitting', 'running', look), fullPage: true })
+}
+
+/** The result of a closed sitting (/exam-sim/sitting?attempt=2). */
+async function result(page: Page, look: Look) {
+  await prepare(page, look)
+  await mock(page)
+  await page.goto('/exam-sim/sitting?attempt=2')
+  await applyLook(page, look)
+
+  const result = page.getByTestId('exam-result')
+  await expect(result).toBeVisible({ timeout: 60_000 })
+  await expect(result).toContainText('67%')
+  await expect(result).toContainText(look.rtl ? 'ناجح' : 'Pass')
+  await expect(result).not.toContainText('exam.')
+  expect(await fitsViewport(page)).toBe(true)
+  await page.screenshot({ path: shotPath('exam-sitting', 'result', look), fullPage: true })
+}
 
 for (const look of SHOT_LOOKS) {
   const label = look.rtl ? 'ar' : 'en'
 
   test(`exam papers list and editor (${label})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await prepare(page, look)
-    await mock(page)
-    await page.goto('/exam-sim/profiles')
-    await applyLook(page, look)
-    if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-
-    const studio = page.getByTestId('exam-profiles-studio')
-    await expect(studio).toBeVisible({ timeout: 60_000 })
-    // The paper row, the disclaimer and the preset cards are all real copy, not keys.
-    await expect(studio).not.toContainText('exam.')
-    // Each row shows the name that matches the interface language.
-    await expect(studio).toContainText(look.rtl ? 'ورقة القراءة العربية' : 'Arabic reading paper')
-    expect(await fitsViewport(page)).toBe(true)
-    await page.screenshot({ path: shotPath('exam-papers', 'list', look), fullPage: true })
+    await applyViewport(page, look)
+    await papers(page, look)
   })
 
   test(`exam sitting (${label})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await prepare(page, look)
-    await mock(page)
-    await page.goto('/exam-sim/sitting?attempt=1')
-    await applyLook(page, look)
-    if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-
-    const sitting = page.getByTestId('exam-sitting')
-    await expect(sitting).toBeVisible({ timeout: 60_000 })
-    // The countdown runs off the server's end instant.
-    await expect(page.getByRole('timer')).toHaveText(/\d{2}:\d{2}/)
-    await expect(sitting).not.toContainText('exam.')
-    // Answering the first question saves it through PATCH and says so.
-    await sitting.getByRole('radio').first().check()
-    await expect(sitting).toContainText(look.rtl ? 'محفوظة' : 'Saved')
-    expect(await fitsViewport(page)).toBe(true)
-    await page.screenshot({ path: shotPath('exam-sitting', 'running', look), fullPage: true })
+    await applyViewport(page, look)
+    await sitting(page, look)
   })
 
   test(`exam result (${label})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await prepare(page, look)
-    await mock(page)
-    await page.goto('/exam-sim/sitting?attempt=2')
-    await applyLook(page, look)
+    await applyViewport(page, look)
+    await result(page, look)
+  })
+}
 
-    const result = page.getByTestId('exam-result')
-    await expect(result).toBeVisible({ timeout: 60_000 })
-    await expect(result).toContainText('67%')
-    await expect(result).toContainText(look.rtl ? 'ناجح' : 'Pass')
-    await expect(result).not.toContainText('exam.')
-    expect(await fitsViewport(page)).toBe(true)
-    await page.screenshot({ path: shotPath('exam-sitting', 'result', look), fullPage: true })
+// The phone pass: the same three screens at 360 in all four looks. A paper list, a sitting with its
+// section map and a result are this section's screens and none of them had been looked at on a
+// phone. A page that fits while being unreadable still passes fitsViewport, so the shots are opened
+// and read, not just asserted.
+for (const look of PHONE_LOOKS) {
+  const label = `${look.rtl ? 'ar' : 'en'}, ${look.theme}, ${look.width}px`
+
+  test(`exam papers list and editor at phone width (${label})`, async ({ page }) => {
+    await applyViewport(page, look)
+    await papers(page, look)
+  })
+
+  test(`exam sitting at phone width (${label})`, async ({ page }) => {
+    await applyViewport(page, look)
+    await sitting(page, look)
+  })
+
+  test(`exam result at phone width (${label})`, async ({ page }) => {
+    await applyViewport(page, look)
+    await result(page, look)
   })
 }
