@@ -181,10 +181,10 @@ export function PlanSharesPanel({
       </section>
 
       {tokenOnce ? (
-        <section className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
+        <section className="min-w-0 space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
           <h2 className="font-medium">{t.t('planShare.linkOnce.title')}</h2>
           <p className="text-sm opacity-80">{t.t('planShare.linkOnce.body')}</p>
-          <code className="block break-all rounded bg-black/5 p-2 text-xs">
+          <code className="block max-w-full overflow-x-auto break-all rounded bg-black/5 p-2 text-xs">
             {`/shared/plan/${tokenOnce.token}`}
           </code>
           <button

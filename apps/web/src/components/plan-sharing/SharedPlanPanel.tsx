@@ -99,7 +99,11 @@ export function SharedPlanPanel({
 
       {payload.excluded.length > 0 ? (
         <p className="text-xs opacity-60">
-          {t.t('planShare.view.excluded', { fields: payload.excluded.join(', ') })}
+          {t.t('planShare.view.excluded', {
+            fields: payload.excluded
+              .map((field) => t.t(`planShare.field.${field}`))
+              .join(t.t('planShare.view.excludedSeparator')),
+          })}
         </p>
       ) : null}
       <p className="text-xs opacity-60">{t.t('planShare.view.readOnly')}</p>
@@ -130,7 +134,6 @@ export function SharedPlanPanel({
       ) : (
         <p className="text-sm opacity-70">{t.t('planShare.view.copyOff')}</p>
       )}
-      <p className="text-xs opacity-50">{`lang=${lang}`}</p>
     </main>
   )
 }
