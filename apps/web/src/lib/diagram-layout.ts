@@ -35,7 +35,10 @@ export function layoutNodes(
 ): LayoutNodeOutput[] {
   if (containerW <= 0 || containerH <= 0) return nodes.map((n) => ({ ...n }))
   const boxes = nodes.map((n) => {
-    const w = Math.min(Math.max((n.width / 100) * containerW, opts.minWidthPx ?? 40, 40), containerW)
+    const w = Math.min(
+      Math.max((n.width / 100) * containerW, opts.minWidthPx ?? 40, 40),
+      containerW,
+    )
     const h = Math.min(Math.max(opts.heights?.[n.id] ?? nodeH, nodeH), Math.max(containerH, nodeH))
     return { id: n.id, w, h, cx: (n.x / 100) * containerW, cy: (n.y / 100) * containerH }
   })

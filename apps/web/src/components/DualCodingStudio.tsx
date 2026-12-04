@@ -123,14 +123,10 @@ export function DualCodingStudio({
   const nodeEls = useRef(new Map<string, HTMLElement>())
   const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({})
   const placed = useMemo(() => {
-    const out = layoutNodes(
-      currentSchema?.imagens ?? [],
-      diagramSize.w,
-      diagramSize.h,
-      64,
-      12,
-      { heights: nodeHeights, minWidthPx: 132 },
-    )
+    const out = layoutNodes(currentSchema?.imagens ?? [], diagramSize.w, diagramSize.h, 64, 12, {
+      heights: nodeHeights,
+      minWidthPx: 132,
+    })
     return new Map(out.map((n) => [n.id, { x: n.x, y: n.y, width: n.width }]))
   }, [currentSchema, diagramSize, nodeHeights])
   useEffect(() => {

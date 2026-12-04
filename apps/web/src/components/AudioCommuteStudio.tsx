@@ -359,7 +359,9 @@ export function AudioCommuteStudio({
               <span className="text-10 uppercase font-bold text-indigo-700 dark:text-indigo-400 tracking-wider block mb-1">
                 Heard Voice Answer:
               </span>
-              <p className="text-xs text-neutral-700 dark:text-slate-200 italic">&ldquo;{transcript}&rdquo;</p>
+              <p className="text-xs text-neutral-700 dark:text-slate-200 italic">
+                &ldquo;{transcript}&rdquo;
+              </p>
             </div>
           )}
 
@@ -459,7 +461,8 @@ export function AudioCommuteStudio({
             </button>
           </div>
           <span>
-            Graded: <strong className="text-neutral-900 dark:text-white">{gradedCardsCount}</strong> cards
+            Graded: <strong className="text-neutral-900 dark:text-white">{gradedCardsCount}</strong>{' '}
+            cards
           </span>
         </div>
       </div>

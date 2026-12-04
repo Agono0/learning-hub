@@ -32,23 +32,45 @@ const HARNESS_REPORT = {}
 const CUES = {
   ok: true,
   cues: [
-    { cardId: 1, promptText: 'What is the quorum size for a Byzantine system tolerating f faults?', answerText: '2f + 1 votes out of N >= 3f + 1 replicas.', deckName: 'Distributed systems', pauseMs: 4000 },
-    { cardId: 2, promptText: 'Define storage strength versus retrieval strength.', answerText: 'Storage strength is how well learned; retrieval strength is how accessible right now.', deckName: 'Memory', pauseMs: 3000 },
-    { cardId: 3, promptText: 'Name the testing effect author pair.', answerText: 'Roediger and Karpicke (2006).', deckName: 'Memory', pauseMs: 3000 },
+    {
+      cardId: 1,
+      promptText: 'What is the quorum size for a Byzantine system tolerating f faults?',
+      answerText: '2f + 1 votes out of N >= 3f + 1 replicas.',
+      deckName: 'Distributed systems',
+      pauseMs: 4000,
+    },
+    {
+      cardId: 2,
+      promptText: 'Define storage strength versus retrieval strength.',
+      answerText:
+        'Storage strength is how well learned; retrieval strength is how accessible right now.',
+      deckName: 'Memory',
+      pauseMs: 3000,
+    },
+    {
+      cardId: 3,
+      promptText: 'Name the testing effect author pair.',
+      answerText: 'Roediger and Karpicke (2006).',
+      deckName: 'Memory',
+      pauseMs: 3000,
+    },
   ],
 }
 window.fetch = async (input: any) =>
   String(input).includes('/api/audio/circadian/commute')
-    ? new Response(JSON.stringify(CUES), { status: 200, headers: { 'content-type': 'application/json' } })
-    : wantReport && String(input).includes('/api/themes/harness/run')
-    ? new Response(JSON.stringify(HARNESS_REPORT), {
+    ? new Response(JSON.stringify(CUES), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       })
-    : new Response(JSON.stringify({ error: 'harness: no server' }), {
-        status: 404,
-        headers: { 'content-type': 'application/json' },
-      })
+    : wantReport && String(input).includes('/api/themes/harness/run')
+      ? new Response(JSON.stringify(HARNESS_REPORT), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      : new Response(JSON.stringify({ error: 'harness: no server' }), {
+          status: 404,
+          headers: { 'content-type': 'application/json' },
+        })
 // Variants ride the query string: ?lang=ar (RTL + stored locale), ?palette=ocean (data-theme),
 // ?ws=1 (an active workspace id in localStorage, so a page that needs one leaves its empty state).
 const q = new URLSearchParams(location.search)
