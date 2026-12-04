@@ -14,7 +14,8 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ClipboardList, Sparkles } from 'lucide-react'
 import { DifficultyAuditStudio, type MeasuredPayload } from '@/components/DifficultyAuditStudio'
-import { LoadFailure, PageHeader, Panel, Skeleton } from '@/ui'
+import { PageHeader, Panel, Skeleton } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
@@ -81,9 +82,9 @@ export default function DifficultyPage() {
 
       {q.isError || (q.data && (!q.data.measured || !q.data.spacing || !q.data.interleaving)) ? (
         <div className="space-y-2">
-          <LoadFailure
+          <LocalizedLoadFailure
             error={q.error ?? new Error('The audit answer had no measured block.')}
-            what="your review-log telemetry"
+            what={t('s4.failure.what.telemetry')}
             onRetry={() => void q.refetch()}
           />
           <p className="text-xs text-tertiary">{t('s4l.difficulty.errBody')}</p>

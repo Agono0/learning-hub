@@ -16,7 +16,8 @@ import type {
 } from '@learning-hub/core/comments/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { apiGet, apiSend } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
+import { localizedFailureText } from '@/lib/localized-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { OrphanReviewPanel, type OrphanPanelRow } from './OrphanReviewPanel'
 
 interface ApiOrphan {
@@ -28,10 +29,12 @@ interface ApiOrphan {
 }
 
 export function OrphanReviewSection() {
+  const { t } = useAppTranslator()
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [rows, setRows] = useState<OrphanPanelRow[]>([])
   const [busyThreadId, setBusyThreadId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<{ err: unknown } | null>(null)
 
   useEffect(() => {
     void (async () => {
@@ -39,7 +42,7 @@ export function OrphanReviewSection() {
         const res = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
         setWorkspaceId(res.workspaces[0]?.id ?? null)
       } catch (err) {
-        setError(loadFailureText(err, 'the orphaned comments'))
+        setLoadError({ err })
       }
     })()
   }, [])
@@ -73,9 +76,8 @@ export function OrphanReviewSection() {
   useEffect(() => {
     if (!workspaceId) return
     setError(null)
-    load(workspaceId).catch((err: unknown) =>
-      setError(loadFailureText(err, 'the orphaned comments')),
-    )
+    setLoadError(null)
+    load(workspaceId).catch((err: unknown) => setLoadError({ err }))
   }, [workspaceId, load])
 
   const onPick = (threadId: string, candidate: ReanchorCandidate) =>
@@ -125,7 +127,12 @@ export function OrphanReviewSection() {
           {error}
         </p>
       ) : null}
-      {error && rows.length === 0 ? null : (
+      {loadError ? (
+        <p role="alert" className="text-sm text-danger-text">
+          {localizedFailureText('load', loadError.err, t('s4.failure.what.orphans'), t)}
+        </p>
+      ) : null}
+      {loadError && rows.length === 0 ? null : (
         <OrphanReviewPanel
           orphans={rows}
           onPick={onPick}

@@ -15,7 +15,8 @@ import {
 } from 'lucide-react'
 import { isFreshStartMoment } from '@learning-hub/core/src/motivation'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, LoadFailure, PageHeader } from '@/ui'
+import { Callout, PageHeader } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { SectionHeader } from '@/components/ui/section-header'
 import { GoalQuotePins } from '@/components/quotes/GoalQuotePins'
@@ -109,6 +110,7 @@ const freshStartCopy: Record<string, string> = {
 }
 
 export default function MotivationPage() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [goalForm, setGoalForm] = useState({
     wish: '',
@@ -235,9 +237,9 @@ export default function MotivationPage() {
       )}
 
       {status.isError && (
-        <LoadFailure
+        <LocalizedLoadFailure
           error={status.error}
-          what="your level and streak"
+          what={t('s4.failure.what.levelStreak')}
           onRetry={() => void status.refetch()}
         />
       )}
@@ -297,9 +299,9 @@ export default function MotivationPage() {
           title={quests.data?.date ? `Daily quests · ${quests.data.date}` : 'Daily quests'}
         />
         {quests.isError && (
-          <LoadFailure
+          <LocalizedLoadFailure
             error={quests.error}
-            what="your daily quests"
+            what={t('s4.failure.what.quests')}
             onRetry={() => void quests.refetch()}
           />
         )}
@@ -329,11 +331,13 @@ export default function MotivationPage() {
             </div>
           )
         })}
-        <p className="text-xs text-tertiary">
-          {quests.data?.allDone
-            ? `All quests done — +${quests.data.xpReward} XP earned`
-            : `Complete all three for +${quests.data?.xpReward ?? 50} XP`}
-        </p>
+        {quests.isError ? null : (
+          <p className="text-xs text-tertiary">
+            {quests.data?.allDone
+              ? `All quests done — +${quests.data.xpReward} XP earned`
+              : `Complete all three for +${quests.data?.xpReward ?? 50} XP`}
+          </p>
+        )}
       </div>
 
       {/* WOOP goals */}
@@ -415,7 +419,11 @@ export default function MotivationPage() {
           </Callout>
         )}
         {goals.isError && (
-          <LoadFailure error={goals.error} what="your goals" onRetry={() => void goals.refetch()} />
+          <LocalizedLoadFailure
+            error={goals.error}
+            what={t('s4.failure.what.goals')}
+            onRetry={() => void goals.refetch()}
+          />
         )}
         <ul className="space-y-2">
           {goals.data?.goals.map((g) => (
@@ -503,9 +511,9 @@ export default function MotivationPage() {
           }
         />
         {achievements.isError && (
-          <LoadFailure
+          <LocalizedLoadFailure
             error={achievements.error}
-            what="your achievements"
+            what={t('s4.failure.what.achievements')}
             onRetry={() => void achievements.refetch()}
           />
         )}
@@ -592,9 +600,9 @@ export default function MotivationPage() {
           </button>
         </div>
         {commitments.isError && (
-          <LoadFailure
+          <LocalizedLoadFailure
             error={commitments.error}
-            what="your commitment contracts"
+            what={t('s4.failure.what.commitments')}
             onRetry={() => void commitments.refetch()}
           />
         )}
@@ -742,9 +750,9 @@ function SeasonalStudyPassSection() {
       </div>
 
       {seasonFailed && (
-        <LoadFailure
+        <LocalizedLoadFailure
           error={seasonQuery.error}
-          what="your season progress"
+          what={t('s4.failure.what.season')}
           onRetry={() => void seasonQuery.refetch()}
         />
       )}

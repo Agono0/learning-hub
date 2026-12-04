@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import DifficultyPage from '../app/difficulty/page'
+import { en as s4lEn } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
 
 const KEY = ['cognitive-difficulty-audit']
 
@@ -53,9 +54,9 @@ describe('Difficulty audit page — data gate states', () => {
       vi.fn(() => new Promise<Response>(() => {})),
     )
     const html = render(freshClient())
-    expect(html).toContain('Difficulty Audit')
+    expect(html).toContain(s4lEn['s4l.difficulty.title'])
     expect(html).toContain('animate-pulse')
-    expect(html).toContain('The evidence table this audit scores against')
+    expect(html).toContain(s4lEn['s4l.difficulty.evidenceTitle'])
     expect(html).not.toContain('difficulty-audit-studio')
   })
 
@@ -69,7 +70,7 @@ describe('Difficulty audit page — data gate states', () => {
     const query = qc.getQueryCache().build(qc, { queryKey: KEY })
     query.setState({ status: 'error', error: new Error('boom'), fetchStatus: 'idle' })
     const html = render(qc)
-    expect(html).toContain('load your review-log telemetry')
+    expect(html).toContain('data-testid="localized-load-failure"')
     expect(html).toContain('role="alert"')
     expect(html).not.toContain('difficulty-audit-studio')
   })
@@ -78,7 +79,7 @@ describe('Difficulty audit page — data gate states', () => {
     const qc = freshClient()
     qc.setQueryData(KEY, {})
     const html = render(qc)
-    expect(html).toContain('load your review-log telemetry')
+    expect(html).toContain('data-testid="localized-load-failure"')
     expect(html).not.toContain('difficulty-audit-studio')
   })
 
@@ -88,6 +89,6 @@ describe('Difficulty audit page — data gate states', () => {
     const html = render(qc)
     expect(html).toContain('data-testid="difficulty-audit-studio"')
     expect(html).toContain('How did you actually study this week?')
-    expect(html).toContain('The evidence table this audit scores against')
+    expect(html).toContain(s4lEn['s4l.difficulty.evidenceTitle'])
   })
 })

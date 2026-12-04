@@ -8,14 +8,16 @@ import { dayKey } from '@learning-hub/core/src/streaks'
 import { AROUSAL_UNRATED_ADVICE } from '@learning-hub/core/src/physio'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
-import { CardiacCoherenceHUD, PageHeader, LoadFailure } from '@/ui'
+import { CardiacCoherenceHUD, PageHeader } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { localizedFailureText } from '@/lib/localized-failure'
 
 interface PhysioLog {
   id: number
@@ -64,6 +66,7 @@ const failureText = (err: unknown): string => {
 }
 
 export default function PhysiologyPage() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const router = useRouter()
   const [activeView, setActiveView] = useState<'circadian' | 'coherence' | 'log'>('circadian')
@@ -135,7 +138,9 @@ export default function PhysiologyPage() {
   const i = data.data?.insights
   // A log that did not load must not read as "Loading…" forever or as "nothing logged".
   const failed = data.isError
-  const waiting = failed ? loadFailureText(data.error, 'your physiology log') : 'Loading…'
+  const waiting = failed
+    ? localizedFailureText('load', data.error, t('s4.failure.what.physio'), t)
+    : 'Loading…'
   const lastCutoff = data.data?.history.find(
     (h) => h.caffeineCutoffHour != null,
   )?.caffeineCutoffHour
@@ -155,9 +160,9 @@ export default function PhysiologyPage() {
       {/* A log that failed to load is not an empty log: every panel below would read
           "nothing logged yet" about data we never received. */}
       {data.isError ? (
-        <LoadFailure
+        <LocalizedLoadFailure
           error={data.error}
-          what="your physiology log"
+          what={t('s4.failure.what.physio')}
           onRetry={() => void data.refetch()}
         />
       ) : null}

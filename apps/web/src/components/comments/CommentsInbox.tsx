@@ -19,7 +19,7 @@ import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { loadFailureText } from '@/lib/load-failure'
+import { localizedFailureText } from '@/lib/localized-failure'
 
 interface InboxRow {
   threadId: string
@@ -67,7 +67,7 @@ export function CommentsInbox() {
   const [hasMore, setHasMore] = useState(false)
   const [nextOffset, setNextOffset] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [failure, setFailure] = useState<string | null>(null)
+  const [failure, setFailure] = useState<{ err: unknown } | null>(null)
 
   const load = useCallback(
     async (ws: string, nextFilter: InboxFilter, offset: number, append: boolean) => {
@@ -82,7 +82,7 @@ export function CommentsInbox() {
         setHasMore(r.hasMore)
         setNextOffset(r.nextOffset)
       } catch (err) {
-        setFailure(loadFailureText(err, 'your comment inbox'))
+        setFailure({ err })
       } finally {
         setLoading(false)
       }
@@ -104,7 +104,7 @@ export function CommentsInbox() {
       .catch((err: unknown) => {
         // Finding the workspace failed: say so, not an endless skeleton.
         if (cancelled) return
-        setFailure(loadFailureText(err, 'your comment inbox'))
+        setFailure({ err })
         setLoading(false)
       })
     return () => {
@@ -191,7 +191,7 @@ export function CommentsInbox() {
       ) : failure ? (
         <Panel>
           <p role="alert" className="text-sm text-danger-text">
-            {failure}
+            {localizedFailureText('load', failure.err, t('s4.failure.what.commentInbox'), t)}
           </p>
           <Button
             variant="ghost"
@@ -208,13 +208,13 @@ export function CommentsInbox() {
                     void load(ws, filter, 0, false)
                   })
                   .catch((err: unknown) => {
-                    setFailure(loadFailureText(err, 'your comment inbox'))
+                    setFailure({ err })
                     setLoading(false)
                   })
               }
             }}
           >
-            {t('s4.comments.retry')}
+            {t('s4.failure.retry')}
           </Button>
         </Panel>
       ) : rows.length === 0 ? (

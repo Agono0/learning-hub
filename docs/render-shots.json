@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "1f343fefcc394a8694b023acfd081da71354f521",
+  "commit": "85631ca0ae52be8be3223413480079f56cf85317",
   "shots": 1202,
   "routes": [
     {
@@ -708,7 +708,7 @@
     {
       "route": "difficulty",
       "name": "difficulty",
-      "sha": "edf7e3ff35b0788c38779c1d4951581c001faa14",
+      "sha": "4488d9a8eac981d30fd9d9583140bf1291dee06a",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1212,7 +1212,7 @@
     {
       "route": "motivation",
       "name": "motivation",
-      "sha": "b03f7095a0c25e5646cfa396b4e7f052f1a2d8e6",
+      "sha": "7c45cfe2e11cb7c91f0dfe0f994a3d6a71ca3627",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1383,7 +1383,7 @@
     {
       "route": "physiology",
       "name": "physiology",
-      "sha": "325054a12617835df0dc370cb944c4989e00d859",
+      "sha": "862159c79b53516db9c11bc202ceb5757b835030",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",

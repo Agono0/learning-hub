@@ -9,7 +9,17 @@ export const en: Record<string, string> = {
   's4.page.pf.title': 'Productive Failure',
   's4.page.pf.subtitle':
     'Try the problem before you are taught the method, then consolidate with the canonical solution (Kapur, 2008).',
-  's4.comments.retry': 'Try again',
+  's4.failure.retry': 'Try again',
+  's4.failure.what.levelStreak': 'your level and streak',
+  's4.failure.what.quests': 'your daily quests',
+  's4.failure.what.goals': 'your goals',
+  's4.failure.what.achievements': 'your achievements',
+  's4.failure.what.commitments': 'your commitment contracts',
+  's4.failure.what.season': 'your season progress',
+  's4.failure.what.physio': 'your physiology log',
+  's4.failure.what.telemetry': 'your review-log telemetry',
+  's4.failure.what.commentInbox': 'your comment inbox',
+  's4.failure.what.orphans': 'the orphaned comments',
   's4.difficulty.offlineTitle': 'Waiting for a connection',
   's4.difficulty.offlineBody':
     'You are offline. Your review-log audit loads as soon as you are back online.',
