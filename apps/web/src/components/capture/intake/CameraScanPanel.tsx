@@ -19,7 +19,7 @@
  * Handwriting keeps the photo as the capture and offers the text in a collapsed panel; only a text
  * the person promotes is searchable (OCR-003 rules 2 to 4).
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   CAMERA_CONSTRAINTS,
@@ -48,6 +48,11 @@ import { compareFixture } from '@learning-hub/core/capture/ocr-fixtures'
 import { handwritingDecision, promoteHandwriting } from '@learning-hub/core/capture/ocr-handwriting'
 import { localOutboxStore } from '@/lib/capture-outbox-store'
 import { sendScanBatch, type ScanBatchPage } from '@/lib/capture-scan-batch'
+import {
+  SCAN_SETTING_IDS,
+  appliesTo,
+  resolveScanDefaults,
+} from '@learning-hub/core/capture/scan-defaults'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -151,10 +156,38 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
 
+  // The defaults from Settings → Capture → Scanning (CAP-17). The stored values arrive after mount.
+  const storedLanguages = useStoredSetting<string[]>(SCAN_SETTING_IDS.languages)
+  const storedHandwriting = useStoredSetting<boolean>(SCAN_SETTING_IDS.handwriting)
+  const storedKeepImage = useStoredSetting<boolean>(SCAN_SETTING_IDS.keepImage)
+  const defaults = useMemo(
+    () =>
+      resolveScanDefaults({
+        languages: storedLanguages,
+        handwriting: storedHandwriting,
+        keepImage: storedKeepImage,
+      }),
+    [storedLanguages, storedHandwriting, storedKeepImage],
+  )
+
   const [pages, setPages] = useState<CapturedPage[]>([])
-  const [language, setLanguage] = useState<OcrLanguage>('mixed')
+  const [language, setLanguage] = useState<OcrLanguage>(defaults.language)
   const [uploadOptIn, setUploadOptIn] = useState(false)
-  const [handwriting, setHandwriting] = useState(false)
+  const [handwriting, setHandwriting] = useState(defaults.handwriting)
+  // The scan's own settings, frozen when its first page is taken: a settings change after that
+  // applies to the next scan only (rule 5).
+  const scanStartedAt = useRef<number | null>(null)
+  const scanKeepImage = useRef(defaults.keepImage)
+  const latestDefaults = useRef({ defaults, changedAt: Date.now() })
+  useEffect(() => {
+    latestDefaults.current = { defaults, changedAt: Date.now() }
+    const started = scanStartedAt.current
+    if (started !== null && appliesTo(latestDefaults.current.changedAt, started) === 'new-scans')
+      return
+    setLanguage(defaults.language)
+    setHandwriting(defaults.handwriting)
+    scanKeepImage.current = defaults.keepImage
+  }, [defaults])
   const [texts, setTexts] = useState<Record<string, { machine: string; human: string }>>({})
   const [promoted, setPromoted] = useState<Record<string, boolean>>({})
   const [status, setStatus] = useState<'idle' | 'reading' | 'saving' | 'saved' | 'failed'>('idle')
@@ -235,6 +268,7 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const addFiles = useCallback(
     async (files: ArrayLike<File> | null) => {
       if (!files || files.length === 0) return
+      if (scanStartedAt.current === null) scanStartedAt.current = Date.now()
       setStatus('reading')
       const next: CapturedPage[] = []
       for (const file of Array.from(files).slice(0, 20)) {
@@ -286,6 +320,17 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
     [detector, handwriting, language, t],
   )
 
+  // With every page gone there is no scan in progress, so the settings apply again.
+  useEffect(() => {
+    if (pages.length === 0 && status === 'idle' && scanStartedAt.current !== null) {
+      scanStartedAt.current = null
+      const next = latestDefaults.current.defaults
+      setLanguage(next.language)
+      setHandwriting(next.handwriting)
+      scanKeepImage.current = next.keepImage
+    }
+  }, [pages.length, status])
+
   const move = (from: number, to: number) => setPages((prev) => reorderPages(prev, from, to))
 
   const save = async () => {
@@ -302,7 +347,10 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
         id: page.id,
         // A page with no text still becomes a capture, named by its place in the scan.
         text: body === '' ? `Scanned page ${index + 1}` : body,
-        image: file ? ((await keptImage(file)) ?? undefined) : undefined,
+        image:
+          file && (handwriting || scanKeepImage.current)
+            ? ((await keptImage(file)) ?? undefined)
+            : undefined,
       })
     }
     // Each page is queued as its own item before anything is sent, then the outbox drains: a
@@ -322,6 +370,12 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
     setPages((prev) => prev.filter((page) => !savedIds.has(page.id)))
     if (result.line.queued === 0 && result.line.failed === 0) {
       sessionId.current = newSessionId()
+      // The scan is over: the next one opens with whatever the settings say now.
+      scanStartedAt.current = null
+      const next = latestDefaults.current.defaults
+      setLanguage(next.language)
+      setHandwriting(next.handwriting)
+      scanKeepImage.current = next.keepImage
       setStatus('saved')
     } else setStatus('failed')
     if (savedIds.size > 0) onCaptured?.()
@@ -426,6 +480,12 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
           label={t('capture.handwriting.heading')}
         />
       </div>
+
+      {handwriting && (
+        <p className="text-xs opacity-70" data-testid="handwriting-note">
+          {t('capture.settings.handwritingLowerQuality')}
+        </p>
+      )}
 
       <Callout tone={plan.engine === 'none' ? 'warning' : 'neutral'}>
         {plan.engine === 'none'

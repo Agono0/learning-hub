@@ -31,8 +31,22 @@ import {
   searchable,
 } from '@learning-hub/core/capture/destination-settings'
 import { resetPlan, row, type SettingRow } from '@learning-hub/core/capture/settings-home'
+import {
+  LANGUAGE_PACKS,
+  SCAN_LANGUAGES,
+  SCAN_SETTING_IDS,
+  addLanguage,
+  missingPack,
+  moveLanguage,
+  removeLanguage,
+  resolveScanDefaults,
+  type LanguageChoice,
+  type ScanDefaults,
+  type ScanLanguage,
+} from '@learning-hub/core/capture/scan-defaults'
 import { quotaShare, splitBytes } from '@learning-hub/core/platform-storage/quota'
 import { clearOfflineCaches, localOutboxStore } from '@/lib/capture-outbox-store'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { shareHandoffStore } from '@/lib/share-handoff-idb'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -47,6 +61,7 @@ import { apiGet } from '@/lib/transport'
 import { CaptureMailPanel } from './CaptureMailPanel'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
+import { Toggle } from '@/ui/Toggle'
 
 type Deck = { id: number; name: string }
 
@@ -90,6 +105,68 @@ export function storageRow(
   }
 }
 
+/**
+ * The Scanning rows (CAP-17): language order, handwriting, keep image and one row for each language
+ * whose pack is not installed, with the pack's own size. One exported descriptor per row set, so
+ * the shared row model can lift it as it is. `packs` is the pack metadata; a test can hand it a
+ * missing one.
+ */
+export function scanRows(
+  defaults: ScanDefaults,
+  t: Translate,
+  size: (bytes: number) => string,
+  packs: Record<ScanLanguage, LanguageChoice> = LANGUAGE_PACKS,
+): PanelRow[] {
+  const name = (code: string) => t(`capture.camera.lang.${code}`)
+  const base = (key: string, value: string, consequence: string): PanelRow => ({
+    ...row(key, value, consequence),
+    state: 'ok',
+    actionHref: null,
+  })
+  const rows: PanelRow[] = [
+    base(
+      'scan-language',
+      defaults.order.length === 0
+        ? t('capture.scan.settings.orderNone')
+        : t('capture.scan.settings.orderValue', { order: defaults.order.map(name).join(', ') }),
+      t('capture.scan.settings.orderHint'),
+    ),
+    base(
+      'scan-handwriting',
+      t(
+        defaults.handwriting
+          ? 'capture.scan.settings.handwritingOn'
+          : 'capture.scan.settings.handwritingOff',
+      ),
+      t('capture.settings.handwritingLowerQuality'),
+    ),
+    base(
+      'scan-keep-image',
+      t(
+        defaults.keepImage
+          ? 'capture.scan.settings.keepValueOn'
+          : 'capture.scan.settings.keepValueOff',
+      ),
+      defaults.keepLocked
+        ? t('capture.scan.settings.keepLocked')
+        : t('capture.scan.settings.newScansOnly'),
+    ),
+  ]
+  for (const code of defaults.order) {
+    const pack = missingPack(packs[code])
+    if (pack.offersInstall && pack.template !== null)
+      rows.push({
+        ...base(
+          `scan-pack-${code}`,
+          t('capture.scan.settings.packValue', { language: name(code), size: size(pack.bytes) }),
+          t(pack.template),
+        ),
+        state: 'warning',
+      })
+  }
+  return rows
+}
+
 /** The share outbox as attempts: kind, size and a code, with no content (CAP-010 rule 1). */
 export function outboxAttempts(
   items: { clientId: string; path: string; body: unknown; state: string; tries: number }[],
@@ -118,6 +195,22 @@ export function CaptureSettingsPanel() {
   const [estimate, setEstimate] = useState<{ usage?: number; quota?: number } | null>(null)
   const [handoffBytes, setHandoffBytes] = useState<number | null>(null)
   const [clearNote, setClearNote] = useState<string | null>(null)
+  const storedLanguages = useStoredSetting<string[]>(SCAN_SETTING_IDS.languages)
+  const storedHandwriting = useStoredSetting<boolean>(SCAN_SETTING_IDS.handwriting)
+  const storedKeepImage = useStoredSetting<boolean>(SCAN_SETTING_IDS.keepImage)
+  const scan = resolveScanDefaults({
+    languages: storedLanguages,
+    handwriting: storedHandwriting,
+    keepImage: storedKeepImage,
+  })
+  const [addChoice, setAddChoice] = useState<ScanLanguage | ''>('')
+  const [scanNote, setScanNote] = useState<string | null>(null)
+  const writeScan = (id: string, value: boolean | string[]) =>
+    setScanNote(
+      writeStoredSetting(id, value)
+        ? null
+        : 'This device could not store that change, so it applies to this visit only.',
+    )
 
   const readEstimate = useCallback(async () => {
     try {
@@ -279,6 +372,121 @@ export function CaptureSettingsPanel() {
             {note}
           </p>
         )}
+      </Panel>
+
+      <Panel title={t('capture.scan.settings.title')}>
+        <div data-testid="capture-scan-section" className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-2">
+            {scanRows(scan, t, size).map((entry) => (
+              <li
+                key={entry.key}
+                data-testid={`capture-row-${entry.key}`}
+                data-state={entry.state}
+                className={
+                  entry.state === 'warning' ? 'rounded border border-current p-2' : undefined
+                }
+              >
+                <strong>{entry.key}</strong>: {entry.value}
+                <p className="text-sm opacity-70">{entry.consequence}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div role="group" aria-label={t('capture.scan.settings.order')}>
+            <p className="text-sm font-medium">{t('capture.scan.settings.order')}</p>
+            {scan.order.length === 0 ? (
+              <p className="text-sm opacity-70">{t('capture.scan.settings.empty')}</p>
+            ) : (
+              <ol data-testid="scan-language-order" className="flex flex-col gap-1">
+                {scan.order.map((code, index) => {
+                  const language = t(`capture.camera.lang.${code}`)
+                  return (
+                    <li key={code} className="flex flex-wrap items-center gap-2">
+                      <span>{language}</span>
+                      <Button
+                        variant="ghost"
+                        disabled={index === 0}
+                        aria-label={t('capture.scan.settings.earlier', { language })}
+                        onClick={() =>
+                          writeScan(SCAN_SETTING_IDS.languages, moveLanguage(scan.order, code, -1))
+                        }
+                      >
+                        {t('capture.camera.moveUp')}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={index === scan.order.length - 1}
+                        aria-label={t('capture.scan.settings.later', { language })}
+                        onClick={() =>
+                          writeScan(SCAN_SETTING_IDS.languages, moveLanguage(scan.order, code, 1))
+                        }
+                      >
+                        {t('capture.camera.moveDown')}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        aria-label={t('capture.scan.settings.remove', { language })}
+                        onClick={() =>
+                          writeScan(SCAN_SETTING_IDS.languages, removeLanguage(scan.order, code))
+                        }
+                      >
+                        {t('capture.camera.remove')}
+                      </Button>
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+            {scan.order.length < SCAN_LANGUAGES.length && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <select
+                  aria-label={t('capture.scan.settings.add')}
+                  value={addChoice}
+                  onChange={(event) => setAddChoice(event.target.value as ScanLanguage | '')}
+                  className="rounded border px-2 py-1"
+                >
+                  <option value="">{t('capture.scan.settings.add')}</option>
+                  {SCAN_LANGUAGES.filter((code) => !scan.order.includes(code)).map((code) => (
+                    <option key={code} value={code}>
+                      {t(`capture.camera.lang.${code}`)}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  variant="secondary"
+                  disabled={addChoice === ''}
+                  onClick={() => {
+                    if (addChoice === '') return
+                    writeScan(SCAN_SETTING_IDS.languages, addLanguage(scan.order, addChoice))
+                    setAddChoice('')
+                  }}
+                >
+                  {t('capture.scan.settings.addAction')}
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <Toggle
+            checked={scan.handwriting}
+            onChange={(next) => writeScan(SCAN_SETTING_IDS.handwriting, next)}
+            label={t('capture.scan.settings.handwriting')}
+            description={t('capture.settings.handwritingLowerQuality')}
+          />
+          <Toggle
+            checked={scan.keepImage}
+            disabled={scan.keepLocked}
+            onChange={(next) => writeScan(SCAN_SETTING_IDS.keepImage, next)}
+            label={t('capture.scan.settings.keepImage')}
+            description={scan.keepLocked ? t('capture.scan.settings.keepLocked') : undefined}
+          />
+          <p className="text-sm opacity-70">{t('capture.scan.settings.newScansOnly')}</p>
+          {scanNote !== null && (
+            <p role="status" className="text-sm">
+              {scanNote}
+            </p>
+          )}
+        </div>
       </Panel>
 
       <CaptureMailPanel />
