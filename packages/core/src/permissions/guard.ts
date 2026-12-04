@@ -94,6 +94,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'a share link is its own credential; an anonymous visitor has no session to present',
   'api/share/plan/view':
     'PUBLIC_BY_DESIGN: a plan share link is its own credential, the same rule as api/share/[token]; the token is random, stored only as a sha256 hash, a withdrawn and an unknown link answer the same 404, and the answer is the named payload buildSharedPayload produced (never a plan row, never a viewer count, which the schema has no column for). It reads a session when one is sent, for one question only - does this account hold an accepted invite on an invite-only share - and only to answer a read. It writes nothing.',
+  'api/admin/invite-mail/events':
+    'PUBLIC_BY_DESIGN: the mail system posts delivery events with no session; the route checks the x-learning-hub-mail-token header against LEARNING_HUB_MAIL_WEBHOOK_TOKEN and answers 503 while that variable is unset, so it never acts on an unproven caller',
   'api/s/[publicId]/plain':
     'PUBLIC_BY_DESIGN: a published site page, read as plain HTML when JavaScript is off',
   'api/s/[publicId]/plain/search':
@@ -139,8 +141,6 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     "admin-only: GET reads each metered plan limit with its numbers and POST records the owner's dismissal, so both require members.read for the workspace and a seat in it",
   'api/admin/invite-mail':
     "admin-only: GET reads each open invitation's mail delivery state and POST resends one, so GET requires members.read and POST requires members.invite for the workspace",
-  'api/admin/invite-mail/events':
-    'mail-system only: authenticated by the x-learning-hub-mail-token header against LEARNING_HUB_MAIL_WEBHOOK_TOKEN, never by a person; answers 503 while that variable is unset',
   'api/admin/workspace-rules':
     "admin-only: GET reads the suspension, deletion and terms state and the coarse member activity marker, so it requires members.read for the workspace and a seat in it; POST sets terms, pauses or lifts the owner's own pause, so it requires settings.workspace for that workspace",
   'api/admin/members/import':
