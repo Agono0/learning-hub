@@ -91,6 +91,7 @@ import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
 import { en as en_foc_start } from './foc-start'
+import { en as en_foc_strip } from './foc-strip'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_insights_method } from './insights-method'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
@@ -296,6 +297,7 @@ import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
 import { ar as ar_foc_start } from './foc-start.ar'
+import { ar as ar_foc_strip } from './foc-strip.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
@@ -512,6 +514,7 @@ export const LANE_FILES: Record<
   'foc-end': { en: en_foc_end, ar: ar_foc_end },
   'foc-notes': { en: en_foc_notes, ar: ar_foc_notes },
   'foc-start': { en: en_foc_start, ar: ar_foc_start },
+  'foc-strip': { en: en_foc_strip, ar: ar_foc_strip },
   'fpf-forms-prefill': { en: en_fpf_forms_prefill, ar: ar_fpf_forms_prefill },
   'insights-method': { en: en_insights_method, ar: ar_insights_method },
   'l1-editor-databases': { en: en_l1_editor_databases, ar: ar_l1_editor_databases },

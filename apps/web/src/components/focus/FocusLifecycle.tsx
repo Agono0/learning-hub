@@ -144,6 +144,8 @@ interface Props {
   subject?: { id: string; label: string } | null
   /** The plan query is still pending: a plain start is available, a start from a block waits. */
   planLoading?: boolean
+  /** The plan changed while this session ran; the wrap-up says so once (AMB-1802 rule 6, F17). */
+  planChanged?: boolean
   /** A study-room membership: a discard leaves the room and says only that (AMB-2706 rule 4). */
   inRoom?: boolean
   /** A focus lock block is running (AMB-1302). */
@@ -253,6 +255,7 @@ export function FocusLifecycle({
   onPhaseChange,
   onDraftChange,
   planLoading,
+  planChanged = false,
   block,
   subject,
   inRoom,
@@ -1119,6 +1122,8 @@ export function FocusLifecycle({
   }
   // The restored, scene-fallback, untracked and day-count lines were decided once, at the end.
   for (const note of endNotes) wrapNotes.push(t(note.key, note.params))
+  // AMB-1802 rule 6: the plan changed mid-session and the person is told once, here, not during it.
+  if (planChanged) wrapNotes.push(t('focus.plan.changed'))
 
   if (restoreOffer && legacyRunning) {
     // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.

@@ -107,9 +107,14 @@ import {
   planRefreshIntervalMs,
   planSignature,
   startFromBlock,
+  usePlanRows,
   type PlanBlockRow,
 } from '@/lib/focus-plan'
-import { FocusPlanStrip, planFloorNote } from '@/components/focus/FocusPlanStrip'
+import {
+  FocusPlanStrip,
+  FocusPlanSuggestion,
+  planFloorNote,
+} from '@/components/focus/FocusPlanStrip'
 
 // The 3D presentation canvas is optional during focus sessions — keep three.js
 // out of the focus route's critical path (same pattern as /world and the graph).
@@ -621,10 +626,13 @@ export default function FocusPage() {
     },
     refetchInterval: planRefreshIntervalMs(),
   })
-  const plan = focusPlan(planQuery.data?.blocks ?? [], new Date().toISOString())
+  // F17: a change made elsewhere is applied to the strip quietly and reported once, in the wrap-up.
+  const planRows = usePlanRows(planQuery.data?.blocks, isMaxFocusActive, task)
+  const plan = focusPlan(planRows.rows, new Date().toISOString())
   const planChanged =
-    planAtStart.current !== null &&
-    planAtStart.current !== planSignature(planQuery.data?.blocks ?? [])
+    planRows.changed ||
+    (planAtStart.current !== null &&
+      planAtStart.current !== planSignature(planQuery.data?.blocks ?? []))
 
   const startSession = useMutation({
     // Remember what the plan looked like, so the wrap up can say it changed (AMB-1802 rule 6).
@@ -1002,6 +1010,7 @@ export default function FocusPage() {
             }}
             onPhaseChange={setLifecyclePhase}
             onDraftChange={(draft) => setDraftMinutes(draft.plannedMinutes)}
+            planChanged={planChanged}
             planLoading={planQuery.isPending || (blockId !== null && blockQuery.isPending)}
             block={startBlock}
             subject={subject}
@@ -1018,19 +1027,31 @@ export default function FocusPage() {
                     starts from one instead of from a blank task. Hidden on a shared screen, which
                     is what the shared-space setting promises about the plan. */}
                 {!sharedOn && (
-                  <FocusPlanStrip
-                    plan={plan}
-                    t={tShared}
-                    locale={locale ?? 'en'}
-                    numerals={numeralsPref}
-                    planChanged={planChanged}
-                    onStart={(view) => {
-                      const start = startFromBlock(view)
-                      setMinutes(start.plannedMinutes)
-                      setTask(start.taskLabel)
-                      setPlanNote(planFloorNote(start.notes, tShared))
-                    }}
-                  />
+                  <>
+                    <FocusPlanStrip
+                      plan={plan}
+                      t={tShared}
+                      locale={locale ?? 'en'}
+                      numerals={numeralsPref}
+                      planChanged={planChanged}
+                      onStart={(view) => {
+                        const start = startFromBlock(view)
+                        setMinutes(start.plannedMinutes)
+                        setTask(start.taskLabel)
+                        setPlanNote(planFloorNote(start.notes, tShared))
+                      }}
+                    />
+                    {/* F18: one line when the day has no block, from the person's own history. */}
+                    <FocusPlanSuggestion
+                      t={tShared}
+                      userScope="me"
+                      dayHasAnyBlock={planRows.rows.length > 0}
+                      onAccept={(fill) => {
+                        setMinutes(fill.minutes)
+                        setTask(fill.task)
+                      }}
+                    />
+                  </>
                 )}
                 {subject !== null && (
                   <p className="text-xs text-tertiary" data-testid="focus-subject">
