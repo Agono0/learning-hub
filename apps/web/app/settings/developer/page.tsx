@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { DeveloperTokensStudio } from '@/components/DeveloperTokensStudio'
 import { InboundEndpointsPanel } from '@/components/settings/InboundEndpointsPanel'
 import { SyncDiagnosticsPanel } from '@/components/SyncDiagnosticsPanel'
 import { WebhookSubscriptionsPanel } from '@/components/settings/WebhookSubscriptionsPanel'
@@ -26,7 +25,12 @@ export default function DeveloperSettingsPage() {
         <span className="font-medium">{t('s39.dev.perf.title')}</span>
         <span className="ms-2 text-tertiary">{t('s39.dev.perf.body')}</span>
       </Link>
-      <DeveloperTokensStudio />
+      <p className="text-sm text-secondary" data-testid="developer-keys-note">
+        {t('s56.dev.keys.note')}{' '}
+        <Link className="underline decoration-dotted underline-offset-2" href="/automations">
+          {t('s56.dev.keys.link')}
+        </Link>
+      </p>
       <InboundEndpointsPanel />
       <WebhookSubscriptionsPanel />
       <SyncDiagnosticsPanel />

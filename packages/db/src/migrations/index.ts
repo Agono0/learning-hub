@@ -99,7 +99,6 @@ import { tutorAvailabilityMigration } from './117-tutor-availability'
 import { deckOptionsMigration } from './094-deck-options'
 import { workspaceRegionMigration } from './095-workspace-region'
 import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
-import { apiTokensMigration } from './097-api-tokens'
 import { automationMessagesMigration } from './105-automation-messages'
 import { exportBundlesMigration } from './106-export-bundles'
 import { exportSchedulesMigration } from './107-export-schedules'
@@ -127,6 +126,7 @@ import { captureMailNotifiedMigration } from './631-capture-mail-notified'
 import { captureAttachmentsMigration } from './632-capture-attachments'
 import { capturePrivateContextMigration } from './640-capture-private-context'
 import { captureProvenanceMigration } from './641-capture-provenance'
+import { dropApiTokensMigration } from './642-drop-api-tokens'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -527,7 +527,6 @@ export const MIGRATIONS: readonly Migration[] = [
   deckOptionsMigration,
   workspaceRegionMigration,
   pageWorkspaceRegionMigration,
-  apiTokensMigration,
   pageLinkAnnotationsMigration,
   backupSchedulesMigration,
   automationsMigration,
@@ -892,6 +891,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // Where a capture came from: the surface it was made on, the share app and the mail sender
   // (CAP-35). Number 641, section 4 slice S24.
   captureProvenanceMigration,
+  // The fake credential system is gone: personal API tokens authenticated nothing (api_keys is the
+  // real one). Number 642, section 4 slice S56: drops the api_tokens table 097 created.
+  dropApiTokensMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

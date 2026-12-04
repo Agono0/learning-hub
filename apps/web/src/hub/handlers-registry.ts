@@ -3,13 +3,10 @@ import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/r
 import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
 import * as srlSessions from '../server/handlers/srl/sessions/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
-import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
 import * as l5VaultLogPolicyRoute from '../server/handlers/vault/log-policy/route'
 import * as l5VaultMetadataPolicyRoute from '../server/handlers/vault/metadata-policy/route'
 import * as l5TelemetryPolicyRoute from '../server/handlers/telemetry/policy/route'
-import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
-import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
 import * as l5SessionRegionRoute from '../server/handlers/auth/session-region/route'
 import * as l5SessionRegionConfirmRoute from '../server/handlers/auth/session-region/confirm/route'
 import * as l5VaultHealthMarksRoute from '../server/handlers/vault/health/marks/route'
@@ -1575,9 +1572,6 @@ add('notifications/snooze', notificationsSnoozeRoute)
 add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 
 // L5 personal API tokens (spec 11.10)
-add('workspace/tokens', l5WorkspaceTokensRoute)
-add('workspace/tokens/rotate', l5WorkspaceTokensRotateRoute)
-add('workspace/tokens/revoke', l5WorkspaceTokensRevokeRoute)
 
 // L5 workspace region (spec 11.18)
 add('workspace/region', l5WorkspaceRegionRoute)

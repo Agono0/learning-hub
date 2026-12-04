@@ -63,14 +63,6 @@
           abuse: { reported: false, count: 0 }, rotation: { hours: 72 }, aliasLimit: 5, senderCount: 2, mailLive: true,
         })],
         ['/api/scenes', () => ({ scenes: [] })],
-        ['/api/workspace/tokens', () => ({
-          tokens: [
-            { id: 't1', label: 'CI exporter', capabilities: ['pages.read', 'pages.export'], createdAt: '2026-11-10T09:00:00.000Z', expiresAt: '2027-01-10T09:00:00.000Z', revokedAt: null, overlapEndsAt: null, lastUsedAt: '2026-12-03T22:00:00.000Z' },
-            { id: 't2', label: 'Old script', capabilities: ['pages.read'], createdAt: '2026-08-01T09:00:00.000Z', expiresAt: '2026-11-01T09:00:00.000Z', revokedAt: null, overlapEndsAt: null, lastUsedAt: null },
-          ],
-          states: { t1: 'active', t2: 'expired' },
-          offerable: ['pages.read', 'pages.export', 'decks.read', 'decks.write'],
-        })],
         ['/api/webhooks/inbound', () => ({ endpoints: [
           { id: 'i1', workspaceId: 'ws-1', label: 'GitHub releases', scheme: 'signature', enabled: true, lastCalledAt: 1796380000000, lastStatus: 'accepted', createdAt: 1795000000000 },
         ] })],
