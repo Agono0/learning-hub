@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 560,
+  "unreachable": 558,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -76,7 +76,6 @@
     "packages/core/src/capture/access/site-list.ts",
     "packages/core/src/capture/address-settings.ts",
     "packages/core/src/capture/addresses.ts",
-    "packages/core/src/capture/anchor.ts",
     "packages/core/src/capture/audio-retention.ts",
     "packages/core/src/capture/capture-consent.ts",
     "packages/core/src/capture/capture-notifications.ts",
@@ -91,7 +90,6 @@
     "packages/core/src/capture/qr.ts",
     "packages/core/src/capture/queue-console.ts",
     "packages/core/src/capture/queue-durability.ts",
-    "packages/core/src/capture/reconcile.ts",
     "packages/core/src/capture/scan-defaults.ts",
     "packages/core/src/capture/settings-home.ts",
     "packages/core/src/capture/settings-transfer.ts",
