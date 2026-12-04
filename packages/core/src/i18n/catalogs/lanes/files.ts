@@ -228,6 +228,7 @@ import { en as en_s4_system_leftovers } from './s4-system-leftovers'
 import { en as en_s40_billing_copy } from './s40-billing-copy'
 import { en as en_s40_diagnostics_copy } from './s40-diagnostics-copy'
 import { en as en_s54_hud_keys } from './s54-hud-keys'
+import { en as en_s58_hud_states } from './s58-hud-states'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
@@ -458,6 +459,7 @@ import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
 import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
 import { ar as ar_s40_diagnostics_copy } from './s40-diagnostics-copy.ar'
 import { ar as ar_s54_hud_keys } from './s54-hud-keys.ar'
+import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
@@ -699,6 +701,7 @@ export const LANE_FILES: Record<
   's40-billing-copy': { en: en_s40_billing_copy, ar: ar_s40_billing_copy },
   's40-diagnostics-copy': { en: en_s40_diagnostics_copy, ar: ar_s40_diagnostics_copy },
   's54-hud-keys': { en: en_s54_hud_keys, ar: ar_s54_hud_keys },
+  's58-hud-states': { en: en_s58_hud_states, ar: ar_s58_hud_states },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
