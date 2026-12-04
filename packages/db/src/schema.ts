@@ -7346,6 +7346,10 @@ export const communityItems = table(
     author: text('author').notNull(),
     language: text('language').notNull(),
     licenceLine: text('licence_line'),
+    /** What the person publishing called it (migration 611). Null on rows written before it. */
+    title: text('title'),
+    /** The item's own version when it was shared (migration 611). Null on older rows. */
+    version: integer('version'),
     snapshot: text('snapshot').notNull(),
     copyCount: integer('copy_count').notNull().default(0),
     state: text('state')
