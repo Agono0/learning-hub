@@ -33,26 +33,27 @@ writes `bundle.js`, which `reader.html` loads). Every bundle gets the same alias
 (`next/link`, `next/navigation`, `@/lib/transport`), the same `process` stub and the same externals, so
 a component that imports a Next runtime or the hub worker fails at bundle time rather than in a shot.
 
-| entry            | bundle                     | what it photographs                                                    |
-| ---------------- | -------------------------- | ---------------------------------------------------------------------- |
-| `browser`        | `bundle.js`                | the reader, via `reader.html`                                          |
-| `billing`        | `billing-bundle.js`        | `BillingSettings`                                                      |
-| `billing-screen` | `billing-screen-bundle.js` | `/billing` and `/settings/billing` in states                           |
-| `admin`          | `admin-bundle.js`          | the admin console settings page                                        |
-| `capacity`       | `capacity-bundle.js`       | `/diagnostics/capacity`                                                |
-| `exam-a11y`      | `exam-a11y-bundle.js`      | the exam sitting screen and pre-start sheet                            |
-| `layering`       | `layering-bundle.js`       | the three layering screens                                             |
-| `lock`           | `lock-bundle.js`           | the app lock screen                                                    |
-| `page`           | `page-bundle.js`           | `/settings/billing` as a whole page                                    |
-| `practice`       | `practice-bundle.js`       | `/practice` in the states #1318 ships                                  |
-| `public-reader`  | `public-reader-bundle.js`  | `/p/<token>` as a stranger sees it                                     |
-| `schedule`       | `schedule-bundle.js`       | `/schedule` and its overdue pill                                       |
-| `settings`       | `settings-bundle.js`       | every `/settings/*` route's own page, `?route=<name>`, API answers 503 |
-| `support`        | `support-bundle.js`        | the support panel                                                      |
-| `tax`            | `tax-bundle.js`            | the tax panel                                                          |
-| `usage`          | `usage-bundle.js`          | the billing usage section                                              |
-| `nav`            | (generator)                | the navigation rail, tab bar and sheet                                 |
-| `diagnostics`    | (generator)                | the four diagnostics panels, two languages                             |
+| entry            | bundle                     | what it photographs                                                     |
+| ---------------- | -------------------------- | ----------------------------------------------------------------------- |
+| `browser`        | `bundle.js`                | the reader, via `reader.html`                                           |
+| `billing`        | `billing-bundle.js`        | `BillingSettings`                                                       |
+| `billing-screen` | `billing-screen-bundle.js` | `/billing` and `/settings/billing` in states                            |
+| `admin`          | `admin-bundle.js`          | the admin console settings page                                         |
+| `capacity`       | `capacity-bundle.js`       | `/diagnostics/capacity`                                                 |
+| `exam-a11y`      | `exam-a11y-bundle.js`      | the exam sitting screen and pre-start sheet                             |
+| `layering`       | `layering-bundle.js`       | the three layering screens                                              |
+| `lock`           | `lock-bundle.js`           | the app lock screen                                                     |
+| `page`           | `page-bundle.js`           | `/settings/billing` as a whole page                                     |
+| `practice`       | `practice-bundle.js`       | `/practice` in the states #1318 ships                                   |
+| `public-reader`  | `public-reader-bundle.js`  | `/p/<token>` as a stranger sees it                                      |
+| `schedule`       | `schedule-bundle.js`       | `/schedule` and its overdue pill                                        |
+| `settings`       | `settings-bundle.js`       | every `/settings/*` route's own page, `?route=<name>`, API answers 503  |
+| `support`        | `support-bundle.js`        | the support panel                                                       |
+| `tax`            | `tax-bundle.js`            | the tax panel                                                           |
+| `usage`          | `usage-bundle.js`          | the billing usage section                                               |
+| `system`         | `system-bundle.js`         | 40 system/admin/diagnostics pages, API answers 404 (`shoot-system.mjs`) |
+| `nav`            | (generator)                | the navigation rail, tab bar and sheet                                  |
+| `diagnostics`    | (generator)                | the four diagnostics panels, two languages                              |
 
 The two generators are Node scripts that render static HTML with `renderToStaticMarkup`; `build.mjs`
 runs them with tsx, once per variant. `diagnostics` is stale: `payloads.ts` predates
