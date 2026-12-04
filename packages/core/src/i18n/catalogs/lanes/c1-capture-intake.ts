@@ -42,6 +42,8 @@ export const en: Record<string, string> = {
   'capture.quick.draftReplaceNo': 'Keep the old one',
   'capture.quick.enrichFailed': 'The page details could not be fetched. The link itself is kept.',
   'capture.quick.enrichRetry': 'Try again',
+  'capture.intake.characters': '{count, plural, one {# character} other {# characters}}',
+  'capture.intake.lines': '{count, plural, one {# line} other {# lines}}',
   'capture.intake.heading': 'Bring something in',
   'capture.intake.hint': 'Every way in lands in the same inbox, as a card you can edit.',
   'capture.intake.sourceLabel': 'Source',

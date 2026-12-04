@@ -7,7 +7,7 @@
  * layout has something to mirror.
  */
 export const en: Record<string, string> = {
-  'resurface.title': 'From your notes',
+  'resurface.card.heading': 'From your notes',
   'resurface.emptyPool': 'Nothing to resurface right now.',
   'resurface.action.open': 'Open',
   'resurface.action.later': 'Later',

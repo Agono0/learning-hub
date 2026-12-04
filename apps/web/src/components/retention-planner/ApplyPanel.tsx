@@ -1,13 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { formatAppNumber } from '@/lib/format'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { CardCoverage } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
 import { APPLIED_KEY, pct, type AppliedRecord } from './types'
-import { formatAppNumber } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SettingsRes {
   settings: { desiredRetention: number }
@@ -44,6 +43,7 @@ export function ApplyPanel({
   const [now, setNow] = useState<number | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
+  const { t } = useAppTranslator()
   const [message, setMessage] = useState<{ tone: 'accent' | 'danger'; text: string } | null>(null)
   const [record, setRecord] = useState<AppliedRecord | null>(null)
 
@@ -144,13 +144,14 @@ export function ApplyPanel({
         weights.
       </p>
       <p data-testid="rp-apply-scope">
-        This is a global setting only. Cards in decks that have their own retention or weights are
-        left out of the model ({formatAppNumber(coverage.excludedOwnSettings)} cards), because the
-        global setting does not govern them and this change will not touch those decks. The number
-        is based on {formatAppNumber(coverage.eligible)} Review-state cards;{' '}
-        {formatAppNumber(coverage.excludedNew)} new, {formatAppNumber(coverage.excludedLearning)}{' '}
-        learning, {formatAppNumber(coverage.excludedRelearning)} relearning and{' '}
-        {formatAppNumber(coverage.excludedSuspended)} suspended cards are not in it.
+        {t('l6.retention.apply.coverage', {
+          excluded: coverage.excludedOwnSettings,
+          eligible: coverage.eligible,
+          new: coverage.excludedNew,
+          learning: coverage.excludedLearning,
+          relearning: coverage.excludedRelearning,
+          suspended: coverage.excludedSuspended,
+        })}
       </p>
       <p data-testid="rp-apply-age">
         This model ran at {formatMoment(new Date(asOf), currentAppLocale(), 'date-time') ?? ''}.
