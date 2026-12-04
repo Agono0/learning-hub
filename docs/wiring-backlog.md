@@ -437,6 +437,8 @@ Live: `app/focus`, `components/focus/{SessionNotes,CountdownOverlay,SessionStart
 
 Live: `components/ambient/*`, `app/scene`. 10 ambient, 7 motion, 7 shells modules.
 
+**Status (2026-12-04): all 10 wait on the ambient screen surface.** The spec records the immersive ambient screen as not built, so there is no screen for these rules to run on. They were deliberately left unwired in the reading-studio pass: a settings surface for a screen that does not exist would be a surface with nothing behind it. Wire them when the ambient screen ships, not before.
+
 **Reader:** `SceneScreen.tsx` / `SceneOverlays.tsx` for scene rules; `core/shells` has no web reader because it is about shell differences (web, desktop, mobile): reader would be the platform facts in `apps/web/src/lib/platform-surface-facts.ts`.
 
 ### `ambient` (10)

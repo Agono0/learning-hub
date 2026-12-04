@@ -59,8 +59,64 @@ export interface RequestOptions {
   signal?: AbortSignal
 }
 
-export async function apiGet<T>(_path: string, _params?: Record<string, unknown>): Promise<T> {
-  return {} as T
+/**
+ * A few shelf rows, so a page that reads the library renders its list instead of only its empty state.
+ *
+ * An empty answer is the honest default here (nothing reaches the network), but an empty panel is not a
+ * passed render: a list that never draws a row hides its own layout. Only the paths listed are answered.
+ */
+const FIXTURES: Record<string, unknown> = {
+  '/api/reading': {
+    sources: [
+      {
+        id: 1,
+        kind: 'pdf',
+        title: 'The River and Its Delta',
+        url: null,
+        content:
+          'Rivers carry sediment downstream and build deltas where they meet the sea. The delta is the record of everything the river dropped on the way.',
+        priority: 2,
+        position: 62,
+        positionWord: 1200,
+        status: 'reading',
+        addedAt: '2026-11-20T09:12:00.000Z',
+        lastReadAt: '2026-12-03T21:40:00.000Z',
+      },
+      {
+        id: 2,
+        kind: 'epub',
+        title: 'Notes on Attention',
+        url: null,
+        content:
+          'Attention is a budget, not a virtue. What you spend it on is what you remember, and what you remember is what you can think with.',
+        priority: 1,
+        position: 18,
+        positionWord: 400,
+        status: 'unread',
+        addedAt: '2026-12-01T07:05:00.000Z',
+        lastReadAt: null,
+      },
+      {
+        id: 3,
+        kind: 'article',
+        title: 'Two Columns, One Page',
+        url: 'https://example.org/two-columns',
+        content:
+          'A two-column page reads down the left column and then down the right. Extraction that runs across both columns scrambles the sentence.',
+        priority: 0,
+        position: 100,
+        positionWord: 260,
+        status: 'finished',
+        addedAt: '2026-10-02T16:30:00.000Z',
+        lastReadAt: '2026-11-28T08:00:00.000Z',
+      },
+    ],
+  },
+}
+
+export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
+  const fixture = FIXTURES[path]
+  return (fixture ?? {}) as T
 }
 
 export async function apiGetWithCache<T>(
