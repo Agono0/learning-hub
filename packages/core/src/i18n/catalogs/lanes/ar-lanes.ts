@@ -93,6 +93,7 @@ import { ar as ar_cap_i18n } from './cap-i18n.ar'
 import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
+import { ar as ar_ext_render } from './ext-render.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -315,6 +316,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_cap_i18n_core,
   ar_cap_provenance,
   ar_cap_settings,
+  ar_ext_render,
   ar_foc_block_start,
   ar_foc_end,
   ar_foc_notes,
