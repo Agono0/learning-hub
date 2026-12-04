@@ -6,6 +6,8 @@ export const ar: Record<string, string> = {
   'collab.presence.more': '+{count}',
   'collab.presence.devices': '{count} أجهزة',
   'collab.presence.tabs': '{count} علامات تبويب',
+  'collab.presence.device.now': 'الآن',
+  'collab.presence.device.seen': 'قبل {seconds} ث',
   'collab.presence.state.active': 'نشط',
   'collab.presence.state.idle': 'خامل',
   'collab.presence.state.away': 'بعيد',
@@ -16,6 +18,7 @@ export const ar: Record<string, string> = {
   'collab.presence.failed': 'الحضور غير متاح الآن. تعديلاتك لا تتأثر.',
   'collab.presence.loading': 'جار التحقق من الموجودين',
   'collab.live.title': 'التحرير المباشر',
+  'collab.live.pausedForRestore': 'التحرير المباشر متوقف أثناء استعادة الصفحة من سجلها.',
   'collab.live.hint':
     'تظهر تعديلات النص للآخرين في هذه الصفحة أثناء الكتابة. أوقفه للعودة إلى الحفظ عند مغادرة الكتلة.',
   'collab.live.no-permission':

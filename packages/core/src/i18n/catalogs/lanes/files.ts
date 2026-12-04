@@ -129,6 +129,8 @@ import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
 import { en as en_l4c_collab } from './l4c-collab'
+import { en as en_l4c_collab_editing } from './l4c-collab-editing'
+import { en as en_l4c_collab_status } from './l4c-collab-status'
 import { en as en_l4c_page_find } from './l4c-page-find'
 import { en as en_l4c_saved_search } from './l4c-saved-search'
 import { en as en_l4c_search_ask } from './l4c-search-ask'
@@ -311,6 +313,8 @@ import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
+import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
+import { ar as ar_l4c_collab_status } from './l4c-collab-status.ar'
 import { ar as ar_l4c_page_find } from './l4c-page-find.ar'
 import { ar as ar_l4c_saved_search } from './l4c-saved-search.ar'
 import { ar as ar_l4c_search_ask } from './l4c-search-ask.ar'
@@ -504,6 +508,8 @@ export const LANE_FILES: Record<
   'l3p-page-designer-blocks': { en: en_l3p_page_designer_blocks, ar: ar_l3p_page_designer_blocks },
   'l4-sync-collab': { en: en_l4_sync_collab, ar: ar_l4_sync_collab },
   'l4c-collab': { en: en_l4c_collab, ar: ar_l4c_collab },
+  'l4c-collab-editing': { en: en_l4c_collab_editing, ar: ar_l4c_collab_editing },
+  'l4c-collab-status': { en: en_l4c_collab_status, ar: ar_l4c_collab_status },
   'l4c-page-find': { en: en_l4c_page_find, ar: ar_l4c_page_find },
   'l4c-saved-search': { en: en_l4c_saved_search, ar: ar_l4c_saved_search },
   'l4c-search-ask': { en: en_l4c_search_ask, ar: ar_l4c_search_ask },
