@@ -14,32 +14,17 @@
  * desktop.
  */
 import type { SettingDef, SettingValue } from '../settings/registry'
+import { SIMPLE_MODE_SETTING, SIMPLE_MODE_SETTING_ID } from './simple-setting'
 import {
   searchSettings,
   type SettingsSearchEntry,
   type SettingsSearchResult,
 } from '../i18n/settings-search'
 
-export const SIMPLE_MODE_SETTING_ID = 'simple-mode'
+export { SIMPLE_MODE_SETTING, SIMPLE_MODE_SETTING_ID }
 
 /** Sections that disappear while simple mode is on. */
 export const SIMPLE_HIDDEN_SECTIONS: readonly string[] = ['advanced']
-
-/** The switch. Registered with the rest of the settings; off by default. */
-export const SIMPLE_MODE_SETTING: SettingDef = {
-  id: SIMPLE_MODE_SETTING_ID,
-  section: 'appearance',
-  labelKey: 'cognitive.simple.settingLabel',
-  descriptionKey: 'cognitive.simple.settingDescription',
-  type: 'boolean',
-  default: false,
-  scope: 'device',
-  apply: 'live',
-  keywords: {
-    en: ['simple', 'easy', 'advanced', 'fewer options'],
-    ar: ['بسيط', 'سهل', 'متقدم', 'خيارات أقل'],
-  },
-}
 
 /** Reads the stored switch. Anything but a stored true is off. */
 export function isSimpleMode(stored: SettingValue | unknown): boolean {

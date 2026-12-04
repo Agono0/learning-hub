@@ -36,7 +36,7 @@
 
 /** Setting sections with stable route ids (SET-001). */
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
-import { SIMPLE_MODE_SETTING } from '../cognitive/simple'
+import { SIMPLE_MODE_SETTING } from '../cognitive/simple-setting'
 import { TIP_PREF_DEFS } from '../tips/prefs'
 import { annotate } from './annotations'
 import { L3_SETTING_DEFS } from './l3-definitions'

@@ -11,7 +11,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { Lock } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Callout, Panel } from '@/ui'
+import { Callout } from '@/ui/Feedback'
+import { Panel } from '@/ui/Panel'
 
 type Level = 'open' | 'structure' | 'full'
 

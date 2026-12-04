@@ -16,7 +16,9 @@ import {
 } from '@learning-hub/core/databases/index'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Button, Callout, Panel } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout } from '@/ui/Feedback'
+import { Panel } from '@/ui/Panel'
 
 const COPY = {
   en: {
