@@ -13,6 +13,7 @@ import { RECORD_FAMILIES } from '@learning-hub/core/observability/retention'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
+import { spaceView } from './space-view'
 
 export const ARTIFACT_PATH = artifactPath(
   '..',
@@ -61,5 +62,13 @@ export const GET = withRoute(async (req: Request) => {
   if (!artifact) {
     return Response.json({ ok: false, error: 'no measurement has been written' }, { status: 404 })
   }
-  return Response.json({ ok: true, ...artifact, observability: observabilityContract() })
+  // The space view is read from the live database file, not from the written measurement, and a
+  // build that cannot read it leaves the key out rather than failing the whole console.
+  let space: ReturnType<typeof spaceView> | undefined
+  try {
+    space = spaceView()
+  } catch {
+    space = undefined
+  }
+  return Response.json({ ok: true, ...artifact, observability: observabilityContract(), space })
 })

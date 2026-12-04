@@ -32,6 +32,27 @@ interface Capacity {
   jobLimits: Array<{ kind: string; concurrency: number; batchSize: number; timeoutMs: number }>
   retentionDays: number
   backlogAlertDepth: number
+  space?: {
+    families: Array<{ family: string; bytes: number | null; tables: number }>
+    unbounded: string[]
+    tableBytesAvailable: boolean
+    file: { bytes: number; freeBytes: number; grewAndShrank: boolean }
+    vacuum: {
+      allowed: boolean
+      needsBytes: number
+      refusal?: 'needs-more-free-space' | 'write-in-progress'
+    } | null
+    backup: {
+      limitBytes: number
+      kept: number
+      estimatedBytes: number | null
+      freeBytesOnDisk: number | null
+      decision: {
+        verdict: 'write' | 'refuse-too-large' | 'refuse-no-space' | 'refuse-unmeasured'
+        shownBytes: number | null
+      } | null
+    }
+  }
   observability: {
     families: Array<{
       key: string
@@ -324,6 +345,77 @@ export default function CapacityPage() {
               </table>
             </div>
           </section>
+          {data.space && (
+            <section className="flex flex-col gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
+                <HardDrive className="h-4 w-4 text-tertiary" aria-hidden />
+                {t('diagnostics.space.title')}
+              </h2>
+              <p className="text-xs text-secondary">
+                {t('diagnostics.space.file', {
+                  size: bytes(data.space.file.bytes, t),
+                  free: bytes(data.space.file.freeBytes, t),
+                })}{' '}
+                {data.space.file.grewAndShrank ? t('diagnostics.space.shrinkNote') : null}
+              </p>
+              {!data.space.tableBytesAvailable && (
+                <Callout tone="warning">{t('diagnostics.space.tablesUnavailable')}</Callout>
+              )}
+              <ul className="flex flex-col gap-1 rounded-2xl border border-neutral-200 p-2 text-sm dark:border-(--hub-border)">
+                {data.space.families.map((row) => (
+                  <li key={row.family} className="px-1 py-1 text-secondary">
+                    {t('diagnostics.space.family.row', {
+                      family: t(`diagnostics.space.family.${row.family}`),
+                      size: row.bytes === null ? t('diagnostics.space.unavailable') : bytes(row.bytes, t),
+                      tables: formatAppNumber(row.tables),
+                    })}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-tertiary">
+                {t('diagnostics.space.unbounded', { tables: data.space.unbounded.join(', ') })}
+              </p>
+              {data.space.vacuum && (
+                <p className="text-xs text-secondary">
+                  {t('diagnostics.space.vacuum', {
+                    needs: bytes(data.space.vacuum.needsBytes, t),
+                    verdict: t(
+                      data.space.vacuum.refusal === 'write-in-progress'
+                        ? 'diagnostics.space.vacuum.writeInProgress'
+                        : data.space.vacuum.refusal === 'needs-more-free-space'
+                          ? 'diagnostics.space.vacuum.needsMoreFreeSpace'
+                          : 'diagnostics.space.vacuum.allowed',
+                    ),
+                  })}
+                </p>
+              )}
+              <h3 className="text-xs font-semibold text-strong">
+                {t('diagnostics.space.backup.title')}
+              </h3>
+              {data.space.backup.estimatedBytes !== null && (
+                <p className="text-xs text-secondary">
+                  {t('diagnostics.space.backup.line', {
+                    size: bytes(data.space.backup.estimatedBytes, t),
+                    limit: bytes(data.space.backup.limitBytes, t),
+                    kept: formatAppNumber(data.space.backup.kept),
+                  })}
+                </p>
+              )}
+              <p className="text-xs text-secondary">
+                {t(
+                  data.space.backup.decision === null
+                    ? 'diagnostics.space.backup.noDisk'
+                    : data.space.backup.decision.verdict === 'write'
+                      ? 'diagnostics.space.backup.write'
+                      : data.space.backup.decision.verdict === 'refuse-too-large'
+                        ? 'diagnostics.space.backup.tooLarge'
+                        : data.space.backup.decision.verdict === 'refuse-no-space'
+                          ? 'diagnostics.space.backup.noSpace'
+                          : 'diagnostics.space.backup.unmeasured',
+                )}
+              </p>
+            </section>
+          )}
           <CapacityFeatureFlags />
         </>
       )}
