@@ -71,6 +71,7 @@ import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
 import { en as en_c4b_focus_long } from './c4b-focus-long'
+import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
@@ -128,6 +129,8 @@ import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
 import { en as en_l4c_collab } from './l4c-collab'
+import { en as en_l4c_collab_editing } from './l4c-collab-editing'
+import { en as en_l4c_collab_status } from './l4c-collab-status'
 import { en as en_l4c_page_find } from './l4c-page-find'
 import { en as en_l4c_saved_search } from './l4c-saved-search'
 import { en as en_l4c_search_ask } from './l4c-search-ask'
@@ -151,6 +154,7 @@ import { en as en_l6_retention_planner } from './l6-retention-planner'
 import { en as en_l6b_reading_panels } from './l6b-reading-panels'
 import { en as en_l6c_capture_surfaces } from './l6c-capture-surfaces'
 import { en as en_l6c_card_schedule } from './l6c-card-schedule'
+import { en as en_l6d_reading_studio } from './l6d-reading-studio'
 import { en as en_l6u_reading_lists } from './l6u-reading-lists'
 import { en as en_l6x_excerpts } from './l6x-excerpts'
 import { en as en_l6x_review_ahead } from './l6x-review-ahead'
@@ -255,6 +259,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_c3_page_canvas,
   en_c4_focus_scene,
   en_c4b_focus_long,
+  en_c4c_focus_wiring,
   en_c6_platform_server,
   en_cap_capture_organize,
   en_fpf_forms_prefill,
@@ -312,6 +317,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l3p_page_designer_blocks,
   en_l4_sync_collab,
   en_l4c_collab,
+  en_l4c_collab_editing,
+  en_l4c_collab_status,
   en_l4c_page_find,
   en_l4c_saved_search,
   en_l4c_search_ask,
@@ -335,6 +342,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l6b_reading_panels,
   en_l6c_capture_surfaces,
   en_l6c_card_schedule,
+  en_l6d_reading_studio,
   en_l6u_reading_lists,
   en_l6x_excerpts,
   en_l6x_review_ahead,

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   BADGE_CLEAR_MS,
-  CAPTURE_COMMANDS,
   CAPTURE_ERROR_CODES,
   CAPTURE_ERRORS,
   CARD_FRONT_MAX,
@@ -9,7 +8,6 @@ import {
   PORT_MAX,
   PORT_MIN,
   PROPOSED_FIXES,
-  RESERVED_SHORTCUTS,
   TITLE_MAX,
   acceptSuggestion,
   altInExport,
@@ -22,7 +20,6 @@ import {
   cancelReturns,
   captureErrorFor,
   captureTitle,
-  commandAction,
   contrastBetween,
   cutNotice,
   deckChoice,
@@ -31,14 +28,11 @@ import {
   fixedPairs,
   hexToRgb,
   isCaptureErrorCode,
-  keyboardHint,
   lastCaptureLine,
   liveRegion,
-  manifestCommands,
   motionRules,
   movesPageFocus,
   pairingText,
-  popupControls,
   popupFirstFocus,
   portExplanation,
   redact,
@@ -47,7 +41,6 @@ import {
   saveAnnouncement,
   shareTargetAnnouncement,
   sheetStructure,
-  shortcutConflicts,
   textIconPair,
   validatePairing,
   voiceNoteAnnouncement,
@@ -56,46 +49,6 @@ import {
 } from '../src/capture'
 
 const T0 = 1_700_000_000_000
-
-describe('CAX-001 keyboard only', () => {
-  it('declares two commands with descriptions and no new permission', () => {
-    const manifest = manifestCommands()
-    expect(Object.keys(manifest.commands)).toHaveLength(2)
-    expect(manifest.commands['save-page-to-reader']?.suggested_key.default).toBe('Alt+Shift+S')
-    expect(manifest.addsPermissions).toEqual([])
-    expect(manifest.rebindable).toBe(true)
-    expect(manifest.manifestEditRequired).toBe('apps/extension/manifest.json')
-  })
-
-  it('never suggests a reserved browser key and never repeats one', () => {
-    expect(shortcutConflicts()).toEqual([])
-    expect(shortcutConflicts([{ name: 'a', key: 'ctrl+w' }])).toEqual([
-      { name: 'a', key: 'ctrl+w', reason: 'reserved' },
-    ])
-    expect(
-      shortcutConflicts([
-        { name: 'a', key: 'Alt+Shift+S' },
-        { name: 'b', key: 'alt+shift+s' },
-      ]),
-    ).toEqual([{ name: 'b', key: 'alt+shift+s', reason: 'duplicate' }])
-    expect(RESERVED_SHORTCUTS).toContain('Ctrl+W')
-    expect(CAPTURE_COMMANDS).toHaveLength(2)
-  })
-
-  it('routes each command to the builder the context menu uses', () => {
-    expect(commandAction('save-page-to-reader')).toBe('ingest')
-    expect(commandAction('create-card-from-selection')).toBe('card')
-    expect(commandAction('something-else')).toBeNull()
-  })
-
-  it('puts the save button first in the tab order and keeps a hint line', () => {
-    const controls = popupControls()
-    expect(controls[0]?.id).toBe('save-page')
-    expect(controls.filter((control) => control.firstTabStop)).toHaveLength(1)
-    expect(keyboardHint().mentionsMenuKey).toBe(true)
-    expect(keyboardHint().template).toBe('capture.a11y.hint.keyboard')
-  })
-})
 
 describe('CAX-002 announcement', () => {
   it('builds a polite status message with the title and the place', () => {

@@ -20,7 +20,12 @@ import {
   summarizeChanges,
   type ListingQuery,
 } from '@learning-hub/core/marketplace'
-import { decodeShareString, deriveDesign, serializeDesignSystem, type DesignSystem } from '@learning-hub/core/design-systems'
+import {
+  decodeShareString,
+  deriveDesign,
+  serializeDesignSystem,
+  type DesignSystem,
+} from '@learning-hub/core/design-systems'
 import {
   payloadPreview,
   publishGate,
@@ -94,6 +99,11 @@ export const GET = withRoute(async (request: Request) => {
   const all = listCatalog()
   const page = queryCatalog(all, query)
   const installs = Object.fromEntries(listInstalls().map((r) => [r.listingId, r.version]))
+  /**
+   * The major beside each installed version (MKT-903 rule 3). It travels next to `installs` rather
+   * than replacing it, so every existing reader of the version map keeps working.
+   */
+  const installMajors = Object.fromEntries(listInstalls().map((r) => [r.listingId, r.major]))
   // Browse rows never carry the full document: the detail route returns it.
   const items = page.items.map(({ doc, ...rest }) => ({
     ...rest,
@@ -103,7 +113,7 @@ export const GET = withRoute(async (request: Request) => {
   if (request.headers.get('if-none-match') === etag)
     return new Response(null, { status: 304, headers: { etag } })
   return Response.json(
-    { ...page, items, installs, fetchedAt: new Date().toISOString() },
+    { ...page, items, installs, installMajors, fetchedAt: new Date().toISOString() },
     { headers: { etag } },
   )
 })
@@ -139,6 +149,8 @@ function itemResponse(id: string): Response {
         ? {
             from: installed.version,
             to: listing.version,
+            fromMajor: installed.major ?? 1,
+            toMajor: listing.major ?? 1,
             summary: summarizeChanges(current, listing.doc),
             editedLocally: isEditedLocally(installed),
           }
@@ -150,7 +162,12 @@ function itemResponse(id: string): Response {
 const packInput = z.union([z.record(z.string(), z.unknown()), z.string().max(64 * 1024)])
 
 const postSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('publish'), doc: packInput }),
+  /** `major` is the publisher's own version word (MKT-903 rule 3); the counter never carries one. */
+  z.object({
+    action: z.literal('publish'),
+    doc: packInput,
+    major: z.number().int().min(1).max(999).optional(),
+  }),
   /** What would leave this device, before anything leaves it (MKT-021.1, MKT-204 rule 7). */
   z.object({ action: z.literal('preview'), doc: packInput }),
   z.object({ action: z.literal('unpublish'), id: z.string().min(1) }),
@@ -233,7 +250,8 @@ export const POST = withRoute(async (request: Request) => {
           doc = decoded.value
         }
         const source = body.action === 'publish' ? 'own' : 'imported'
-        const result = publishListing({ doc, source })
+        const major = body.action === 'publish' ? body.major : undefined
+        const result = publishListing({ doc, source, major })
         const { doc: _doc, ...listing } = result.listing
         return Response.json(
           { listing, created: result.created, versionBumped: result.versionBumped },

@@ -332,7 +332,7 @@ export function AlertDialogContent({
                 animated
                   ? {
                       opacity: 0,
-                      transition: { duration: duration.instant / 1000, ease: exitEase },
+                      transition: { duration: duration.press / 1000, ease: exitEase },
                     }
                   : undefined
               }
@@ -353,7 +353,7 @@ export function AlertDialogContent({
                     ? {
                         opacity: 0,
                         scale: 0.98,
-                        transition: { duration: duration.instant / 1000, ease: exitEase },
+                        transition: { duration: duration.press / 1000, ease: exitEase },
                       }
                     : undefined
                 }

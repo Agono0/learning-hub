@@ -5,6 +5,8 @@
  * applies Declarative Net Request rules, and fail-closed guards active sessions.
  */
 import { buildDnrRules } from '@learning-hub/core/focus-lock'
+import { urlVerdict } from '@learning-hub/core/capture/access/restricted'
+import { SAVE_PAGE_COMMAND } from '@learning-hub/core/capture/access/commands'
 import {
   buildCardCreate,
   buildClipCapture,
@@ -15,6 +17,7 @@ import {
   captureEndpoints,
   resolveDeck,
   sendToFirst,
+  versionHeaders,
 } from './capture'
 import { buildFrictionReport, decideFriction } from './friction'
 import {
@@ -112,14 +115,25 @@ function setupContextMenus(): void {
   }
 }
 
+/** The version header every request carries (spec 17.8 CRL-003 rule 1). */
+function extensionHeaders(): Record<string, string> {
+  try {
+    return versionHeaders(chrome.runtime.getManifest().version)
+  } catch {
+    return {}
+  }
+}
+
 /** Sends clips that were saved while no backend was reachable. */
 async function flushClipQueue(): Promise<void> {
-  const stored = await chrome.storage.local.get(['clipQueue'])
+  const stored = await chrome.storage.local.get(['clipQueue', 'confirmStaleQueue'])
   const queue = Array.isArray(stored.clipQueue) ? (stored.clipQueue as QueuedClip[]) : []
   if (queue.length === 0) return
   const state = await getState()
   const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
-  const left = await drainClipQueue(fetch, bases, queue)
+  const confirmStale = stored.confirmStaleQueue === true
+  const left = await drainClipQueue(fetch, bases, queue, extensionHeaders(), { confirmStale })
+  if (confirmStale) await chrome.storage.local.remove('confirmStaleQueue')
   if (left.length !== queue.length) await chrome.storage.local.set({ clipQueue: left })
 }
 
@@ -176,6 +190,27 @@ async function readSelectionHtml(tabId: number | undefined): Promise<string | nu
   }
 }
 
+/**
+ * CPA-007: only an http(s) page produces a request, and the browser store hosts are refused by name.
+ * A refused target shows the two character badge and sends nothing, with no retry.
+ */
+function refusedTarget(url: string | undefined): boolean {
+  if (!url || urlVerdict(url) === 'clippable') return false
+  void chrome.action?.setBadgeText?.({ text: '!' })
+  return true
+}
+
+/** CPA-006: the one declared command saves the active tab with the same builder as the menu item. */
+chrome.commands?.onCommand.addListener(async (command) => {
+  if (command !== SAVE_PAGE_COMMAND.name) return
+  const [tab] = (await chrome.tabs.query({ active: true, currentWindow: true })) ?? []
+  if (!tab || refusedTarget(tab.url)) return
+  const state = await getState()
+  const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
+  const req = buildReaderIngest(tab.url, tab.title)
+  if (req) await sendToFirst(fetch, bases, req, extensionHeaders())
+})
+
 chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   const state = await getState()
   const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
@@ -184,12 +219,14 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     // A link click saves the link target, so only use the tab title for the page itself.
     const targetUrl = info.linkUrl || info.pageUrl || tab?.url
     const title = info.linkUrl ? undefined : tab?.title
+    if (refusedTarget(targetUrl)) return
     const req = buildReaderIngest(targetUrl, title)
-    if (req) await sendToFirst(fetch, bases, req)
+    if (req) await sendToFirst(fetch, bases, req, extensionHeaders())
     return
   }
 
   if (info.menuItemId === 'lh-clip-inbox') {
+    if (refusedTarget(info.pageUrl || tab?.url)) return
     const clientId = `clip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
     const req = buildClipCapture({
       selection: info.selectionText,
@@ -198,10 +235,10 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
       clientId,
     })
     if (!req) return
-    const sent = await sendToFirst(fetch, bases, req)
+    const sent = await sendToFirst(fetch, bases, req, extensionHeaders())
     if (!sent) {
       // Offline clip queue: keep it and retry on the next alarm (spec 17.1 CLP-010).
-      const stored = await chrome.storage.local.get(['clipQueue'])
+      const stored = await chrome.storage.local.get(['clipQueue', 'confirmStaleQueue'])
       const queue = Array.isArray(stored.clipQueue) ? (stored.clipQueue as QueuedClip[]) : []
       const next = enqueueClip(queue, { clientId, req, queuedAt: Date.now() })
       if (next.added) await chrome.storage.local.set({ clipQueue: next.queue })
@@ -214,13 +251,8 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     if (!target) return // no backend reachable, or no deck to put the card in
     // The structure of the selection lives in the page, not in the context menu's plain text.
     const html = await readSelectionHtml(tab?.id)
-    const req = buildCardCreate(
-      info.selectionText,
-      target.deckId,
-      info.pageUrl || tab?.url,
-      html,
-    )
-    if (req) await sendToFirst(fetch, [target.base], req)
+    const req = buildCardCreate(info.selectionText, target.deckId, info.pageUrl || tab?.url, html)
+    if (req) await sendToFirst(fetch, [target.base], req, extensionHeaders())
   }
 })
 
@@ -276,6 +308,7 @@ chrome.webNavigation?.onBeforeNavigate?.addListener((details) => {
         fetch,
         captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state)),
         req,
+        extensionHeaders(),
       )
     } catch {
       // Telemetry must never surface as an extension error.

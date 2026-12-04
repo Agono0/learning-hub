@@ -13,6 +13,15 @@ export interface Listing {
   kind: ListingKind
   /** Integer, starts at 1; every publish of changed content bumps it. */
   version: number
+  /**
+   * The publisher's own major version for `version` (MKT-903 rule 3). It is set by whoever publishes,
+   * never inferred from the counter: two publishes that differ by one can be a rewrite, and two that
+   * differ by twenty can be a typo fix. Defaults to 1.
+   *
+   * Optional so a hand-built listing (a fixture, or a pack from an older client) still type-checks;
+   * every listing the catalog builds carries it, and a missing one reads as the first major.
+   */
+  major?: number
   source: ListingSource
   name: string
   author: string

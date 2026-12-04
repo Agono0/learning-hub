@@ -12,6 +12,12 @@
  * When the answer is nobody the caller list is empty and there is no path. There is no status
  * column, no score and no inference: that emptiness is the finding.
  *
+ * The gate (check:callers, in check:members) fails on three things, each naming the module: a module
+ * with no reader that the baseline does not list (and, for one that had a reader at the base, the files
+ * that imported it there); a baseline line for a module that now has a reader (prune it in the same PR,
+ * `--ratchet --prune-baseline`); and a baseline that grew against its base. It needs no tsc: it reads
+ * the import graph this script already builds. `--base REF` picks the base, default origin/main.
+ *
  * Ratchet: every module under packages/core/src and packages/db/src with no name-level path to a
  * route or a page is baselined in scripts/module-callers-baseline.json. `--strict` fails when a
  * module is unreachable that the baseline does not list, so the count can only go down.
@@ -50,6 +56,8 @@
  */
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve, relative, dirname } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { wiringVerdict } from './lib/wiring-ratchet.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const BASELINE = join(ROOT, 'scripts/module-callers-baseline.json')
@@ -448,9 +456,77 @@ function readerPath(target) {
 }
 
 const args = process.argv.slice(2)
+
+function git(...a) {
+  return execFileSync('git', a, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+    maxBuffer: 64 * 1024 * 1024,
+  })
+}
+
+/** The baseline as the base commit had it: --base REF, else origin/main (or HEAD^ when that is HEAD). */
+function baseBaseline() {
+  const i = args.indexOf('--base')
+  let ref = i !== -1 ? args[i + 1] : 'origin/main'
+  try {
+    if (i === -1 && git('rev-parse', ref).trim() === git('rev-parse', 'HEAD').trim()) ref = 'HEAD^'
+    const parsed = JSON.parse(git('show', `${ref}:scripts/module-callers-baseline.json`))
+    if (!parsed.schemaVersion)
+      return {
+        ref,
+        modules: null,
+        note: `base baseline (${ref}) has no schemaVersion: growth is not compared this once`,
+      }
+    return { ref, modules: parsed.modules }
+  } catch {
+    return {
+      ref,
+      modules: null,
+      note: `no base baseline at ${ref}: growth is not compared (fetch it to enable that rule)`,
+    }
+  }
+}
+
+/** Files that imported this module at the base ref, so a lost reader names where it was. */
+function formerReaders(mod, ref) {
+  try {
+    git('cat-file', '-e', `${ref}:${mod}`)
+  } catch {
+    return '(new module, never had a reader)'
+  }
+  const stem = mod
+    .replace(/\.tsx?$/, '')
+    .split('/')
+    .slice(-2)
+    .join('/')
+    .replace(/\/index$/, '')
+  const tail = stem.split('/').pop()
+  try {
+    const out = git(
+      'grep',
+      '-lE',
+      `from '[^']*/${tail === 'index' ? stem : tail}'`,
+      ref,
+      '--',
+      'apps',
+      'packages',
+    )
+      .split('\n')
+      .map((l) => l.replace(`${ref}:`, ''))
+      .filter((f) => f && !isTest(resolve(ROOT, f)) && f !== mod)
+    return out.length
+      ? `(files at ${ref} that import a module named like it: ${out.slice(0, 3).join(', ')}${out.length > 3 ? ', ...' : ''})`
+      : `(existed at ${ref}, no importer found by name)`
+  } catch {
+    return `(existed at ${ref}, no importer found by name)`
+  }
+}
 const ratchet = args.includes('--ratchet')
 const strict = args.includes('--strict')
 const writeBaseline = args.includes('--write-baseline')
+const pruneBaseline = args.includes('--prune-baseline')
 const json = args.includes('--json')
 const dirIdx = args.indexOf('--dir')
 const checkAgreement = args.includes('--check-agreement')
@@ -516,6 +592,7 @@ if (ratchet) {
       BASELINE,
       JSON.stringify(
         {
+          schemaVersion: 2,
           generatedAt: new Date().toISOString().slice(0, 10),
           unreachable: unreachable.length,
           modules: unreachable,
@@ -526,28 +603,58 @@ if (ratchet) {
     )
     console.log(`baseline written: ${unreachable.length}`)
   } else if (baseline) {
-    const known = new Set(baseline.modules)
-    const added = unreachable.filter((m) => !known.has(m))
-    const fixed = baseline.modules.filter((m) => !unreachable.includes(m))
+    const base = baseBaseline()
+    const v = wiringVerdict({
+      unreachable,
+      baselineModules: baseline.modules,
+      baseBaselineModules: base.modules,
+    })
     console.log(
-      `baseline: ${baseline.unreachable}${fixed.length ? `, now reachable: ${fixed.length}` : ''}`,
+      `baseline: ${baseline.modules.length}, no reader surface now: ${unreachable.length}`,
     )
-    if (added.length) {
+    if (base.note) console.log(base.note)
+    if (v.offenders.length) {
       console.log(
-        `current: ${unreachable.length}, baseline: ${baseline.unreachable}, new: ${added.length}`,
+        `FAIL ${v.offenders.length} module(s) with no reader that the baseline does not list:`,
       )
-      console.log(`new modules with no reader surface: ${added.length}`)
-      for (const m of added.slice(0, 25)) console.log(`  ${m}`)
-      if (strict) process.exit(1)
-    } else if (strict) {
-      console.log(`current: ${unreachable.length}, baseline: ${baseline.unreachable}, new: 0`)
-      console.log('ratchet holds')
-      // A pass has to carry its own meaning: this gate is not a claim that nothing is left, only
-      // that nothing new arrived. Printed on every pass so a green line cannot be read as "the
-      // wiring is done" without the backlog being visible in the same breath.
+      for (const m of v.offenders.slice(0, 40)) {
+        const was = formerReaders(m, base.ref)
+        console.log(`  ${m}  ${was}`)
+      }
+      if (v.offenders.length > 40) console.log(`  ... and ${v.offenders.length - 40} more`)
       console.log(
-        `${unreachable.length} modules have no reader surface; this gate fails if that rises, it does not pass when that reaches zero`,
+        '  wire it to a route or page, or delete it. Adding it to the baseline fails the next rule.',
       )
+    }
+    if (v.stale.length) {
+      console.log(
+        `FAIL ${v.stale.length} baseline line(s) for a module that now has a reader. Delete them in this PR:`,
+      )
+      for (const m of v.stale.slice(0, 40)) console.log(`  ${m}`)
+      if (v.stale.length > 40) console.log(`  ... and ${v.stale.length - 40} more`)
+      console.log('  fix: npx tsx scripts/module-callers.mjs --ratchet --prune-baseline')
+    }
+    if (v.grown.length) {
+      console.log(
+        `FAIL the baseline grew by ${v.grown.length} line(s) against ${base.ref}; it only shrinks:`,
+      )
+      for (const m of v.grown.slice(0, 40)) console.log(`  ${m}`)
+    }
+    if (v.ok) {
+      console.log(
+        `ratchet holds: ${unreachable.length} modules have no reader surface, baseline ${baseline.modules.length}, new 0, stale 0`,
+      )
+      console.log(
+        'this gate fails if that number rises or the baseline is not pruned; it does not pass when it reaches zero',
+      )
+    } else if (strict) process.exit(1)
+    if (pruneBaseline) {
+      const keep = baseline.modules.filter((m) => unreachable.includes(m))
+      writeFileSync(
+        BASELINE,
+        JSON.stringify({ ...baseline, unreachable: keep.length, modules: keep }, null, 2) + '\n',
+      )
+      console.log(`baseline pruned: ${baseline.modules.length} -> ${keep.length}`)
     }
   } else if (strict) {
     process.exit(unreachable.length ? 1 : 0)

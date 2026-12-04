@@ -9,7 +9,7 @@
  *
  *  - the ids come from the picker's exported list (`lib/palettes`),
  *  - the lock is required to import that list rather than declare its own,
- *  - each id must have a `[data-theme='<id>']` block in globals.css that
+ *  - each id must have a `[data-theme='<id>']` block in globals.css or theme-palettes.css that
  *    actually defines the accent tokens the UI paints with.
  */
 import { readFileSync } from 'node:fs'
@@ -21,7 +21,9 @@ import { PALETTES, PALETTE_IDS } from '@/lib/palettes'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const WEB = pathResolve(here, '..')
-const css = readFileSync(join(WEB, 'app/globals.css'), 'utf8')
+// The [data-theme] blocks are generated into theme-palettes.css (apps/web/scripts/emit-theme-css.mjs);
+// globals.css only carries the mode and ramp tokens. Read both, as theme-token-resolution does.
+const css = `${readFileSync(join(WEB, 'app/globals.css'), 'utf8')}\n${readFileSync(join(WEB, 'app/theme-palettes.css'), 'utf8')}`
 const blocks = parseCssCustomProperties(css)
 
 /** Tokens a palette must define for the accent to exist at all. */
@@ -57,7 +59,7 @@ describe('the contrast lock iterates the picker list', () => {
   })
 })
 
-describe('every palette has tokens in globals.css', () => {
+describe('every palette has tokens in the stylesheet', () => {
   for (const id of PALETTE_IDS) {
     it(`${id} defines the accent tokens`, () => {
       // `:root` carries the default palette, so a palette may be grouped with it.
@@ -71,7 +73,7 @@ describe('every palette has tokens in globals.css', () => {
   it('has a data-theme block for each palette, so the picker can select it', () => {
     for (const id of PALETTE_IDS) {
       const hasBlock = blocks.some((b) => b.selector.includes(`[data-theme='${id}']`))
-      expect(hasBlock, `globals.css has no [data-theme='${id}'] block`).toBe(true)
+      expect(hasBlock, `no [data-theme='${id}'] block in globals.css or theme-palettes.css`).toBe(true)
     }
   })
 })

@@ -3,14 +3,13 @@
  *
  * The extension stores three keys and no capture content. A queued item holds the body, the kind and
  * a created time; the body goes in the same write that records the server's confirmation, a failed
- * item is kept up to 24 hours and then dropped with a visible note, and the queue holds at most 20
- * items and 256 KB. Temporary files are deleted after handoff within 60 seconds, a crash is cleaned
+ * item is kept up to 24 hours and then dropped with a visible note, and the queue caps are the live ones in queue.ts. Temporary files are deleted after handoff within 60 seconds, a crash is cleaned
  * on next start, and the privacy page lists what stays and what leaves.
  */
 
+import { QUEUE_MAX_BYTES, QUEUE_MAX_ITEMS } from './queue'
+
 export const STATE_KEYS = ['pairingToken', 'loopbackPort', 'lastKnownLock'] as const
-export const QUEUE_MAX_ITEMS = 20
-export const QUEUE_MAX_BYTES = 256 * 1024
 export const FAILED_KEEP_MS = 24 * 60 * 60 * 1000
 export const TEMP_CLEANUP_MS = 60_000
 

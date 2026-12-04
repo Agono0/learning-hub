@@ -51,6 +51,7 @@ function rowToRecord(row: SessionRecordRow): FocusSessionRecord {
     ...(row.endedEarly ? { endedEarly: true } : {}),
     ...(row.restored ? { restored: true } : {}),
     ...(row.interruptionsUntracked ? { interruptionsUntracked: true } : {}),
+    ...(row.awaySeconds ? { awaySeconds: row.awaySeconds } : {}),
   }
 }
 
@@ -147,6 +148,7 @@ export function insertSessionRecord(
       endedEarly: record.endedEarly ?? false,
       restored: record.restored ?? false,
       interruptionsUntracked: record.interruptionsUntracked ?? false,
+      awaySeconds: record.awaySeconds ?? null,
       createdAt: new Date().toISOString(),
     })
     .run()

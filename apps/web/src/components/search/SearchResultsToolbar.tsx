@@ -32,6 +32,7 @@ export function SearchResultsToolbar(props: {
       <label className="flex items-center gap-1">
         <span>{t('collab.search.toolbar.format')}</span>
         <select
+          className="input w-auto"
           defaultValue={format}
           aria-label={t('collab.search.toolbar.format')}
           onChange={(event) => props.onExport?.(event.target.value as SearchExportFormat)}
@@ -43,7 +44,7 @@ export function SearchResultsToolbar(props: {
           ))}
         </select>
       </label>
-      <button type="button" className="min-h-11" onClick={() => props.onAsk?.()}>
+      <button type="button" className="btn min-h-11" onClick={() => props.onAsk?.()}>
         {t('collab.search.ask.action')}
       </button>
     </div>

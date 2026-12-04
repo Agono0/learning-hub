@@ -1,0 +1,77 @@
+'use client'
+
+/**
+ * Reading studio — the surface for the reading panels (spec 18/07 RAX, 18/23 BMK, 18/24 CIT, 18/39 LKP).
+ *
+ * Every panel here is driven by the reader's own shelf from `/api/reading` and by the page in front of
+ * them, so the studio is a real screen and not a gallery of components: the shelf sorts and filters what
+ * the library actually holds, the marks panel anchors into the open page's text, the read-aloud panel
+ * speaks it, and the display panel previews the theme before it is chosen.
+ *
+ * It is deliberately one screen: a reader setting up how they read wants the whole picture at once, and
+ * splitting it into tabs would hide the interaction between a theme, a font and a spread.
+ */
+import React, { useEffect, useState } from 'react'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
+import { ShelfPanel } from './ShelfPanel'
+import { ProgressPanel } from './ProgressPanel'
+import { AnnotationsPanel } from './AnnotationsPanel'
+import { CitationsPanel } from './CitationsPanel'
+import { LayoutPanel } from './LayoutPanel'
+import { WordsPanel } from './WordsPanel'
+import { ReaderDisplayPanel } from './ReaderDisplayPanel'
+import { ReadAloudPanel } from './ReadAloudPanel'
+import { useStudioSources } from './use-studio-sources'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
+
+const DEVICE_KEY = 'reading.studio.device'
+
+/** One stable id per device, so a split preference is remembered per screen rather than per account. */
+function deviceId(): string {
+  const stored = readDeviceStorage(DEVICE_KEY)
+  if (stored !== null && stored !== '') return stored
+  const made = `d-${Math.random().toString(36).slice(2, 10)}`
+  writeDeviceStorage(DEVICE_KEY, made)
+  return made
+}
+
+export function ReadingStudio({ className }: { className?: string }) {
+  const { t, dir } = useReadingTranslator()
+  const { sources } = useStudioSources()
+  const [width, setWidth] = useState(1280)
+  const [language, setLanguage] = useState<string | null>(null)
+  const [device, setDevice] = useState('d-anon')
+
+  useEffect(() => {
+    const measure = () => setWidth(window.innerWidth)
+    measure()
+    setDevice(deviceId())
+    setLanguage(document.documentElement.lang || null)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+
+  const open = sources[0]
+  const docId = open === undefined ? 'none' : String(open.id)
+
+  return (
+    <div className={`grid gap-3 lg:grid-cols-2 ${className ?? ''}`} data-testid="reading-studio">
+      <ShelfPanel />
+      <ProgressPanel />
+      <AnnotationsPanel />
+      <CitationsPanel />
+      <LayoutPanel
+        sourceId={open === undefined ? 0 : Number(open.id) || 0}
+        direction={dir}
+        page={1}
+        widthPx={width}
+        deviceId={device}
+        shared={false}
+      />
+      <WordsPanel docId={docId} />
+      <ReaderDisplayPanel language={language} />
+      <ReadAloudPanel />
+      <p className="text-xs text-tertiary lg:col-span-2">{t('l6d.studio.note')}</p>
+    </div>
+  )
+}

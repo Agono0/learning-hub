@@ -11,7 +11,7 @@
  * The preferences live in localStorage through `planner-day.ts` for now; a server row is the
  * follow-up the PR names.
  */
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { MoonStar } from 'lucide-react'
 import {
   afterAccept,
@@ -23,7 +23,7 @@ import {
 } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
-import { readGuardPrefs, writeGuardPrefs } from '@/lib/planner-day'
+import { hydratePlannerDay, readGuardPrefs, writeGuardPrefs } from '@/lib/planner-day'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function NightGuardSheet({

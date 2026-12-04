@@ -72,6 +72,7 @@ import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
 import { en as en_c4b_focus_long } from './c4b-focus-long'
+import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
@@ -129,6 +130,8 @@ import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
 import { en as en_l4c_collab } from './l4c-collab'
+import { en as en_l4c_collab_editing } from './l4c-collab-editing'
+import { en as en_l4c_collab_status } from './l4c-collab-status'
 import { en as en_l4c_page_find } from './l4c-page-find'
 import { en as en_l4c_saved_search } from './l4c-saved-search'
 import { en as en_l4c_search_ask } from './l4c-search-ask'
@@ -152,6 +155,7 @@ import { en as en_l6_retention_planner } from './l6-retention-planner'
 import { en as en_l6b_reading_panels } from './l6b-reading-panels'
 import { en as en_l6c_capture_surfaces } from './l6c-capture-surfaces'
 import { en as en_l6c_card_schedule } from './l6c-card-schedule'
+import { en as en_l6d_reading_studio } from './l6d-reading-studio'
 import { en as en_l6u_reading_lists } from './l6u-reading-lists'
 import { en as en_l6x_excerpts } from './l6x-excerpts'
 import { en as en_l6x_review_ahead } from './l6x-review-ahead'
@@ -254,6 +258,7 @@ import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
 import { ar as ar_c4b_focus_long } from './c4b-focus-long.ar'
+import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
@@ -311,6 +316,8 @@ import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
+import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
+import { ar as ar_l4c_collab_status } from './l4c-collab-status.ar'
 import { ar as ar_l4c_page_find } from './l4c-page-find.ar'
 import { ar as ar_l4c_saved_search } from './l4c-saved-search.ar'
 import { ar as ar_l4c_search_ask } from './l4c-search-ask.ar'
@@ -334,6 +341,7 @@ import { ar as ar_l6_retention_planner } from './l6-retention-planner.ar'
 import { ar as ar_l6b_reading_panels } from './l6b-reading-panels.ar'
 import { ar as ar_l6c_capture_surfaces } from './l6c-capture-surfaces.ar'
 import { ar as ar_l6c_card_schedule } from './l6c-card-schedule.ar'
+import { ar as ar_l6d_reading_studio } from './l6d-reading-studio'
 import { ar as ar_l6u_reading_lists } from './l6u-reading-lists.ar'
 import { ar as ar_l6x_excerpts } from './l6x-excerpts.ar'
 import { ar as ar_l6x_review_ahead } from './l6x-review-ahead.ar'
@@ -447,6 +455,7 @@ export const LANE_FILES: Record<
   'c3-page-canvas': { en: en_c3_page_canvas, ar: ar_c3_page_canvas },
   'c4-focus-scene': { en: en_c4_focus_scene, ar: ar_c4_focus_scene },
   'c4b-focus-long': { en: en_c4b_focus_long, ar: ar_c4b_focus_long },
+  'c4c-focus-wiring': { en: en_c4c_focus_wiring, ar: ar_c4c_focus_wiring },
   'c6-platform-server': { en: en_c6_platform_server, ar: ar_c6_platform_server },
   'cap-capture-organize': { en: en_cap_capture_organize, ar: ar_cap_capture_organize },
   'fpf-forms-prefill': { en: en_fpf_forms_prefill, ar: ar_fpf_forms_prefill },
@@ -504,6 +513,8 @@ export const LANE_FILES: Record<
   'l3p-page-designer-blocks': { en: en_l3p_page_designer_blocks, ar: ar_l3p_page_designer_blocks },
   'l4-sync-collab': { en: en_l4_sync_collab, ar: ar_l4_sync_collab },
   'l4c-collab': { en: en_l4c_collab, ar: ar_l4c_collab },
+  'l4c-collab-editing': { en: en_l4c_collab_editing, ar: ar_l4c_collab_editing },
+  'l4c-collab-status': { en: en_l4c_collab_status, ar: ar_l4c_collab_status },
   'l4c-page-find': { en: en_l4c_page_find, ar: ar_l4c_page_find },
   'l4c-saved-search': { en: en_l4c_saved_search, ar: ar_l4c_saved_search },
   'l4c-search-ask': { en: en_l4c_search_ask, ar: ar_l4c_search_ask },
@@ -527,6 +538,7 @@ export const LANE_FILES: Record<
   'l6b-reading-panels': { en: en_l6b_reading_panels, ar: ar_l6b_reading_panels },
   'l6c-capture-surfaces': { en: en_l6c_capture_surfaces, ar: ar_l6c_capture_surfaces },
   'l6c-card-schedule': { en: en_l6c_card_schedule, ar: ar_l6c_card_schedule },
+  'l6d-reading-studio': { en: en_l6d_reading_studio, ar: ar_l6d_reading_studio },
   'l6u-reading-lists': { en: en_l6u_reading_lists, ar: ar_l6u_reading_lists },
   'l6x-excerpts': { en: en_l6x_excerpts, ar: ar_l6x_excerpts },
   'l6x-review-ahead': { en: en_l6x_review_ahead, ar: ar_l6x_review_ahead },

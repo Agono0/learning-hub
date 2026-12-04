@@ -43,6 +43,13 @@ export interface MotionSurfaceSpec {
   reduced?: 'instant' | 'fade'
   /** `high-only` surfaces are dropped on `std`/`low`/`off` as well. */
   tier?: 'all' | 'high-only'
+  /**
+   * Where the motion actually lives, when it is not a `MotionSurface` call: a kit component
+   * that owns its own choreography, or a CSS class on a server component. Every registry entry
+   * is either referenced by code or declares this, and `tests/motion-audit.test.ts` enforces
+   * it, so the registry cannot drift back into documenting decisions nothing implements.
+   */
+  implementedIn?: string
 }
 
 export const MOTION_SURFACES = {
@@ -67,16 +74,19 @@ export const MOTION_SURFACES = {
     purpose: 'guide attention',
     note: 'The route transition: one short opacity-only settle per navigation (app/template.tsx), never a slide or a transform, which would make every page a containing block.',
     reduced: 'fade',
+    implementedIn: 'app/template.tsx (.page-enter)',
   },
   'dashboard.today': {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The dashboard lands in slots (header, queue, banners, rows) so the eye reads the order once.',
+    implementedIn: 'app/page.tsx (ClayIn)',
   },
   'dashboard.widget-row': {
     archetype: 'list-stagger',
     purpose: 'explain hierarchy',
     note: 'Widget rows stagger once on first paint; reordering never replays the entrance.',
+    implementedIn: 'app/page.tsx (ClayIn)',
   },
   'review.card-reveal': {
     archetype: 'masked-reveal',
@@ -87,11 +97,13 @@ export const MOTION_SURFACES = {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'The chosen grade confirms on the control that caused it; one haptic, no travel.',
+    implementedIn: 'app/review/page.tsx (grade buttons, CSS active state)',
   },
   'review.session-complete': {
     archetype: 'entrance',
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
+    implementedIn: 'app/review/page.tsx (ClayPop + .celebrate)',
   },
   'chunks.reader': {
     archetype: 'entrance',
@@ -193,6 +205,7 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'Long-form reading. No reveals, no stagger, no kinetic type.',
+    implementedIn: 'app/notes/page.tsx (static by law)',
   },
   'settings.form': {
     archetype: 'static',
@@ -326,12 +339,6 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'The highlights to revisit today: a card to read and decide on, so it appears without performing.',
-  },
-  'story.hero': {
-    archetype: 'scrub-story',
-    purpose: 'explain hierarchy',
-    note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
-    tier: 'high-only',
   },
   // Practice studios and tool panels: dense, form-heavy surfaces stay still (blueprint §6).
   'studio.adaptive-exam': {
@@ -663,66 +670,79 @@ export const MOTION_SURFACES = {
     archetype: 'shared-layout',
     purpose: 'confirm interaction',
     note: 'Tabs.tsx: the active pill is one shared-layout element morphing on one axis, duration.micro / ease.move; instant under reduced motion.',
+    implementedIn: 'src/ui/Tabs.tsx',
   },
   'kit.sheet': {
-    archetype: 'entrance',
-    purpose: 'guide attention',
-    note: 'Sheet.tsx: drawer slide with ease.drawer at duration.base; the CSS keyframes carry it, gated by the reduced-motion kill switch.',
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The sheet has no motion of its own: it appears and disappears, and the animated overlays are the components/ui/* primitives. Registered static so nobody animates it to match a neighbour.',
+    implementedIn: 'src/ui/Sheet.tsx (no motion of its own)',
   },
   'kit.modal': {
     archetype: 'entrance',
     purpose: 'guide attention',
     note: 'Modal.tsx: centered dialog scales 0.96 to 1 and fades; the exit is faster than the entrance.',
+    implementedIn: 'src/ui/Modal.tsx (.animate-scale-in)',
   },
   'kit.dialog': {
     archetype: 'entrance',
     purpose: 'guide attention',
-    note: 'components/ui/dialog.tsx: overlay fades at duration.base / ease.enter, content scales 0.96 to 1 on the settle transition; exits run duration.instant / ease.exit.',
+    note: 'components/ui/dialog.tsx: overlay fades at duration.base / ease.enter, content scales 0.96 to 1 on the settle transition; exits run duration.press / ease.exit.',
+    implementedIn: 'src/components/ui/dialog.tsx',
   },
   'kit.alert-dialog': {
     archetype: 'entrance',
     purpose: 'guide attention',
     note: 'components/ui/alert-dialog.tsx: same Turn as the dialog, one step more urgent; tokens only.',
+    implementedIn: 'src/components/ui/alert-dialog.tsx',
   },
   'kit.popover': {
     archetype: 'entrance',
     purpose: 'confirm interaction',
-    note: 'components/ui/popover.tsx: ephemeral panel fades in at duration.instant on the settle curve, scale 0.96 to 1.',
+    note: 'components/ui/popover.tsx: ephemeral panel fades in at duration.press on the settle curve, scale 0.96 to 1.',
+    implementedIn: 'src/components/ui/popover.tsx',
   },
   'kit.dropdown-menu': {
     archetype: 'entrance',
     purpose: 'confirm interaction',
-    note: 'components/ui/dropdown-menu.tsx: menu panel fades at duration.instant, scale 0.97 to 1; closes without travel.',
+    note: 'components/ui/dropdown-menu.tsx: menu panel fades at duration.press, scale 0.97 to 1; closes without travel.',
+    implementedIn: 'src/components/ui/dropdown-menu.tsx',
   },
   'kit.tooltip': {
     archetype: 'entrance',
     purpose: 'confirm interaction',
-    note: 'components/ui/tooltip.tsx: a 4px rise plus fade at duration.instant; instant under reduced motion.',
+    note: 'components/ui/tooltip.tsx: a 4px rise plus fade at duration.press; instant under reduced motion.',
+    implementedIn: 'src/components/ui/tooltip.tsx',
   },
   'kit.accordion': {
     archetype: 'masked-reveal',
     purpose: 'explain hierarchy',
     note: 'components/ui/accordion.tsx: an opened item fades and settles its content at duration.base; closed items unmount.',
+    implementedIn: 'src/components/ui/accordion.tsx',
   },
   'kit.chip-picker': {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'components/ui/chip-picker.tsx: selection confirms on the chip itself; no entrance motion.',
+    implementedIn: 'src/components/ui/chip-picker.tsx',
   },
   'kit.toast': {
     archetype: 'entrance',
     purpose: 'confirm interaction',
     note: 'Toast.tsx: fade plus 12px rise on entry, a faster collapse on exit (duration.fast / ease.exit).',
+    implementedIn: 'src/ui/Feedback.tsx (.animate-*)',
   },
   'kit.button': {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'Button.tsx: colour and press feedback only; no entrance motion.',
+    implementedIn: 'src/ui/Button.tsx (CSS transitions)',
   },
   'kit.stat-card': {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'StatCard.tsx: the value fill transitions width at duration.slow; the card itself stays still.',
+    implementedIn: 'src/ui/StatCard.tsx (CSS transitions)',
   },
   'copy.bar': {
     archetype: 'entrance',
@@ -894,6 +914,264 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'The review bar on a page: approve, reject and the comment box. A decision control, so nothing moves.',
+  },
+  'analytics.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/analytics/page.tsx (ClayIn)',
+  },
+  'arena-3d.page': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'This page file carries no entrance of its own. The audit matched it only through shared kit imports (chip-picker, alert-dialog), which register separately. Dense working surface, so it stays still by decision.',
+    implementedIn: 'app/arena-3d/page.tsx (no entrance)',
+  },
+  'automations.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'backup.legacy-scan.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'backup.safety.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'boards.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'canvas.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
+    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+  },
+  'categorization.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'cognitive-load.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'consistency.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'courses.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/courses/page.tsx (ClayIn)',
+  },
+  'courses.certificate.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/courses/certificate/page.tsx (ClayIn)',
+  },
+  'courses.course.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/courses/course/page.tsx (ClayIn)',
+  },
+  'courses.exam.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/courses/exam/page.tsx (ClayIn)',
+  },
+  'courses.lesson.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/courses/lesson/page.tsx (ClayIn)',
+  },
+  'courses.new.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/courses/new/page.tsx (ClayIn)',
+  },
+  'epistemic.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'exports.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'feedback-studio.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'feynman.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/feynman/page.tsx (ClayIn)',
+  },
+  'games.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
+    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+  },
+  'habits.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'ideas.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'ingest.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
+    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+  },
+  'interleaving.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'metacognition.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'metrics.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'motivation.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'notes.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/notes/page.tsx (ClayIn)',
+  },
+  'notes.transfer.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'notifications.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'palace.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
+    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+  },
+  'palace-3d.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
+    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+  },
+  'permissions.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'pretest.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
+    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+  },
+  'prototype-exemplar.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'quotes.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/quotes/page.tsx (ClayIn)',
+  },
+  'search.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/search/page.tsx (ClayIn)',
+  },
+  'srl.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'tasks.page': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'This page file carries no entrance of its own. The audit matched it only through shared kit imports (chip-picker, alert-dialog), which register separately. Dense working surface, so it stays still by decision.',
+    implementedIn: 'app/tasks/page.tsx (no entrance)',
+  },
+  'tasks.tags.page': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'This page file carries no entrance of its own. The audit matched it only through shared kit imports (chip-picker, alert-dialog), which register separately. Dense working surface, so it stays still by decision.',
+    implementedIn: 'app/tasks/tags/page.tsx (no entrance)',
+  },
+  'tutor.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/tutor/page.tsx (ClayIn)',
+  },
+  'voice-tutor.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
+    implementedIn: 'app/voice-tutor/page.tsx (ClayIn)',
+  },
+  'weekly.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'worklog.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'workspace-admin.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'world.page': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'This page file carries no entrance of its own. The audit matched it only through shared kit imports (chip-picker, alert-dialog), which register separately. Dense working surface, so it stays still by decision.',
+    implementedIn: 'app/world/page.tsx (no entrance)',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

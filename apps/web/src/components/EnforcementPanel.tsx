@@ -12,6 +12,7 @@ import { ENFORCEMENT_KINDS } from '@learning-hub/core/moderation'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 
 export interface ActionView {
   id: string

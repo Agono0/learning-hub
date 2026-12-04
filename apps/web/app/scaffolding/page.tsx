@@ -60,7 +60,10 @@ export default function ScaffoldingPage() {
             Evidence-Based Learning Architecture
           </h3>
         </div>
-        <div className="grid grid-cols-1 gap-4 text-xs leading-relaxed text-secondary md:grid-cols-3">
+        {/* The hub-panel-2 cards are dark in every palette (not mode-scoped), so scope the
+            dark token ramp to them: in light mode text-secondary/ac-text resolve to dark inks
+            and measured 1.2-1.94:1 on the navy card (AA floor 4.5:1). */}
+        <div className="dark grid grid-cols-1 gap-4 text-xs leading-relaxed text-secondary md:grid-cols-3">
           <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
             <strong className="mb-1 block text-ac-text">
               1. The Fading Effect (Renkl & Atkinson)

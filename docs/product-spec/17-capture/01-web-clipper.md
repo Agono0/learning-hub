@@ -210,7 +210,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
 - **Data:** `highlights(id, source_url, quote, prefix, suffix, note, color, created_at, state)` in migration `040` (placeholder).
 - **API and events:** `POST /api/highlights`, event `highlight.created`.
 - **UI:** selection toolbar with highlight colors and a note action; detached state in the source view.
-- **Repo placement:** extension `apps/extension/src/capture.ts` (existing), core `packages/core/src/capture/anchor.ts` (new), page `apps/web/app/sources/[id]/page.tsx` (new), tests `packages/core/tests/highlight-anchor.test.ts` (new).
+- **Repo placement:** extension `apps/extension/src/capture.ts` (existing), core `packages/core/src/annotations/layer.ts` (existing), page `apps/web/app/sources/[id]/page.tsx` (new), tests `packages/core/tests/highlight-anchor.test.ts` (new).
 - **Dependencies:** CLP-002, area 18 ANN entries.
 - **Acceptance:**
   - [ ] A highlight resolves after a small page change.
@@ -219,7 +219,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] A highlight can become a card draft.
 - **Test plan:** unit with three page-change fixtures, manual on a news site that updates, e2e of the card draft.
 - **Sources:** our design; highlighter behavior is described in `../research/obsidian-inventory-14-web-clipper.md` section 4 (docs only) as an idea.
-- **Baseline:** `[x]` the anchor with 32 characters either side, resolution by quote then by prefix and suffix, the detached state that keeps its text, grouping by source, the badge cap and the draft input are in `packages/core/src/capture/anchor.ts`; the in page toolbar is `[ ]`.
+- **Baseline:** `[x]` highlights are the area 18 annotation layer, not a capture module: anchors that resolve by quote then context and mark a detached state are `packages/core/src/anchors/index.ts` and `packages/core/src/annotations/layer.ts`, grouping and card drafts are `packages/core/src/annotations/export.ts` and `filter.ts`. `capture/anchor.ts` was a second implementation of the same rule and was deleted. The in page toolbar is `[ ]`.
 - **Arabic and RTL:** anchors store the quote as written, so Arabic shaping does not change the match; the note field follows content direction.
 
 ### CLP-009 Paywalled and signed-in pages

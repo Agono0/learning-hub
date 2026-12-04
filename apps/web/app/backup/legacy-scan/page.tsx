@@ -8,11 +8,11 @@ import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import type { CloudCopyState, LegacyScanResult } from '@learning-hub/core/backup-legacy-scan/index'
 import { apiGet, apiSend } from '@/lib/transport'
-import { ClayIn } from '@/lib/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LegacyScanPanel } from '@/components/backup/LegacyScanPanel'
 import type { LegacyScanLocale } from '@/components/backup/legacy-scan-strings'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 export default function BackupLegacyScanPage() {
   const raw = useStoredSetting<string>('language.locale')
@@ -21,7 +21,9 @@ export default function BackupLegacyScanPage() {
   const cloud = useQuery({
     queryKey: ['backup', 'legacy-scan'],
     queryFn: () =>
-      apiGet<{ cloud: { state: CloudCopyState; lastSyncedAt: string | null } }>('/api/backup/legacy-scan'),
+      apiGet<{ cloud: { state: CloudCopyState; lastSyncedAt: string | null } }>(
+        '/api/backup/legacy-scan',
+      ),
   })
   const check = useMutation({
     onError: (err) => reportWriteFailure(err, 'that legacy scan'),
@@ -33,7 +35,7 @@ export default function BackupLegacyScanPage() {
     onMutate: () => setFile(null),
   })
   return (
-    <ClayIn as="div" className="space-y-5 pb-8">
+    <MotionSurface id="backup.legacy-scan.page" as="div" className="space-y-5 pb-8">
       <LegacyScanPanel
         locale={locale}
         cloud={cloud.data?.cloud ?? null}
@@ -43,6 +45,6 @@ export default function BackupLegacyScanPage() {
         busy={check.isPending}
         onPick={(f) => check.mutate(f)}
       />
-    </ClayIn>
+    </MotionSurface>
   )
 }

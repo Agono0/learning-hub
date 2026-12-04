@@ -108,6 +108,9 @@ import { pageWidthMigration } from './109-page-width'
 import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
 import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 import { onlineThemesMigration } from './610-online-themes'
+import { collabOpsActorMigration } from './613-collab-ops-actor'
+import { captureInputsAndMergeLogMigration } from './614-capture-inputs-and-merge-log'
+import { sessionAwaySecondsMigration } from './617-session-away-seconds'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -231,6 +234,8 @@ import { groupLinkPreviewsMigration } from './563-group-link-previews'
 import { courseShareLinksMigration } from './564-course-share-links'
 import { themeCollectionsMigration } from './565-theme-collections'
 import { reminderCatchupAcksMigration } from './566-reminder-catchup'
+import { marketplaceMajorVersionMigration } from './612-marketplace-major-version'
+import { communityItemTitleVersionMigration } from './611-community-item-title-version'
 import { pageWorkspaceGuestSessionsMigration } from './606-page-workspace-guest-sessions'
 import { termsMigration } from './554-terms'
 import { invoicesMigration } from './555-invoices'
@@ -381,6 +386,8 @@ import { subscriptionEndMigration } from './552-subscription-end'
 import { planHistoryMigration } from './553-plan-history'
 import { examWorkspaceScopeMigration } from './608-exam-workspace-scope'
 import { invoiceSettlementsMigration } from './609-invoice-settlements'
+import { vaultShredProofChainMigration } from './615-vault-shred-proof-chain'
+import { workspaceVaultEpochMigration } from './616-workspace-vault-epoch'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -739,7 +746,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // UPN-001 publisher update note (spec 10.112), number 488, free on main.
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
   // Reserved number 501 (docs/migrations/reserved.md).
-  cardReportsMigration,  // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
+  cardReportsMigration, // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   lessonProgressLearnerMigration,
   marketplaceModeratorsMigration,
   searchIndexMigration,
@@ -800,6 +807,27 @@ export const MIGRATIONS: readonly Migration[] = [
   invoiceSettlementsMigration,
   // Installed community themes (spec 07.03 MKT-701), number 610 (renumbered from 537 at merge; 609 was main's highest).
   onlineThemesMigration,
+  // A community item's title and version (SOC-701), number 611: the marketplace governance screen needs
+  // both to show a listing. Additive and nullable; the read side states a fallback for older rows.
+  communityItemTitleVersionMigration,
+  // A listing's own major version (07/MKT-903 rule 3): a major update never applies on its own. Without
+  // this entry an existing database never gets marketplace_listings.major or marketplace_installs.major,
+  // while a fresh one gets both from schema.ts and looks fine.
+  marketplaceMajorVersionMigration,
+  // Who wrote a collaboration op (spec 09 COL-010 rule 5): the activity entry needs a person and the
+  // replica id is a browser. Nullable, so old rows read as unknown rather than guessed. Number 613
+  // (written as 540 on the co-editing branch; 611 and 612 went to #1945 while this was in review).
+  collabOpsActorMigration,
+  // Capture idempotency records and the automatic merge log (spec 17.8 CRL-001, CRL-003, CRL-004).
+  captureInputsAndMergeLogMigration,
+  // An erase record that can be checked (spec 27 ENC-1210): the plan that ran, its digest, and the
+  // link to the row before. Number 615, the next free number above main's 614.
+  vaultShredProofChainMigration,
+  // The workspace vault epoch and the key wraps a member removal retires (spec 27 ENC-294).
+  // Number 616, the next free number above 615.
+  workspaceVaultEpochMigration,
+  // Break time past the 40 percent cap on a focus session record (spec 08 AMB-2504 rule 4).
+  sessionAwaySecondsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -1,5 +1,6 @@
 declare namespace chrome {
   namespace runtime {
+    function getManifest(): { version: string }
     const onInstalled: { addListener(cb: () => void): void }
     const onStartup: { addListener(cb: () => void): void }
     const onMessage: {
@@ -83,6 +84,7 @@ declare namespace chrome {
       url?: string
     }
     function update(tabId: number, updateProperties: { url?: string }): Promise<Tab>
+    function query(queryInfo: { active?: boolean; currentWindow?: boolean }): Promise<Tab[]>
     const onUpdated: {
       addListener(cb: (tabId: number, changeInfo: TabChangeInfo, tab: Tab) => void): void
     }
@@ -118,5 +120,11 @@ declare namespace chrome {
     const onBeforeNavigate: {
       addListener(cb: (details: BeforeNavigateDetails) => void): void
     }
+  }
+  namespace commands {
+    const onCommand: { addListener(cb: (command: string) => void): void }
+  }
+  namespace action {
+    function setBadgeText(details: { text: string }): Promise<void>
   }
 }

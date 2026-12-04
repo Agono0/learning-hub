@@ -14,10 +14,10 @@
 import React from 'react'
 import { Brain, Flame, Sparkles } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MetacognitionStudio } from '@/components/MetacognitionStudio'
 import { MetacognitionCalibrationPanel } from '@/components/MetacognitionCalibrationPanel'
+import { MotionSurface } from '@/motion'
 
 export default function MetacognitionPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -25,7 +25,11 @@ export default function MetacognitionPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="metacognition.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header with Cognitive Context */}
       <PageHeader
         title="Metacognitive Calibration & Hypercorrection Studio"
@@ -92,6 +96,6 @@ export default function MetacognitionPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

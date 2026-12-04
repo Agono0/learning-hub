@@ -188,6 +188,7 @@ export function RulesPanel({
       {backfillRule && (
         <BackfillSheet
           t={t}
+          workspaceId={workspaceId}
           rule={backfillRule}
           onClose={() => setBackfillRule(null)}
           onDone={() => {
@@ -199,6 +200,7 @@ export function RulesPanel({
       {templatesOpen && (
         <TemplateSheet
           t={t}
+          workspaceId={workspaceId}
           onClose={() => setTemplatesOpen(false)}
           onSaved={() => {
             setTemplatesOpen(false)
@@ -209,6 +211,7 @@ export function RulesPanel({
       {open && (
         <RuleSheet
           t={t}
+          workspaceId={workspaceId}
           onClose={() => setOpen(false)}
           onSaved={() => {
             setOpen(false)
@@ -223,9 +226,11 @@ export function RulesPanel({
 
 function RuleSheet({
   t,
+  workspaceId,
   onClose,
   onSaved,
 }: {
+  workspaceId: string
   t: Translator['t']
   onClose: () => void
   onSaved: () => void
@@ -664,9 +669,11 @@ function RuleSheet({
  */
 function TemplateSheet({
   t,
+  workspaceId,
   onClose,
   onSaved,
 }: {
+  workspaceId: string
   t: Translator['t']
   onClose: () => void
   onSaved: () => void
@@ -798,10 +805,12 @@ function TemplateSheet({
  */
 function BackfillSheet({
   t,
+  workspaceId,
   rule,
   onClose,
   onDone,
 }: {
+  workspaceId: string
   t: Translator['t']
   rule: RuleView
   onClose: () => void
