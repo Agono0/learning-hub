@@ -11,37 +11,23 @@ import { normalizeCaptureUrl, pickClipUrl } from '@learning-hub/core/capture'
 import { drainBudget, orderedQueue, recordFailure } from '@learning-hub/core/capture/queue-order'
 import { staleQueuePrompt } from '@learning-hub/core/capture/reconcile'
 
-/** Max characters of a selection we turn into a card front (avoid giant cards). */
-export const MAX_CARD_FRONT = 1000
+import {
+  MAX_CARD_FRONT,
+  buildReaderIngest,
+  captureEndpoints as coreCaptureEndpoints,
+  pickDeckId,
+  type CaptureRequest,
+} from '@learning-hub/core/platform-extension-capture/index'
 
-export interface CaptureRequest {
-  path: string
-  body: unknown
-}
+export { MAX_CARD_FRONT, buildReaderIngest, pickDeckId }
+export type { CaptureRequest }
 
 /** Candidate backends, in priority order: native loopback, then web dev server. */
 export function captureEndpoints(
   loopbackPort: number,
   appOrigin: string = 'http://localhost:3000',
 ): string[] {
-  return [`http://127.0.0.1:${loopbackPort}`, appOrigin]
-}
-
-/**
- * Builds the `/api/reading/ingest` request for "Save to Reader".
- * Returns null for non-http(s) targets (chrome://, file://…), which the
- * ingest handler would reject anyway.
- */
-export function buildReaderIngest(
-  targetUrl: string | undefined,
-  title: string | undefined,
-): CaptureRequest | null {
-  if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) return null
-  const cleanTitle = title?.trim().slice(0, 300)
-  return {
-    path: '/api/reading/ingest',
-    body: { mode: 'url', url: targetUrl, ...(cleanTitle ? { title: cleanTitle } : {}) },
-  }
+  return [...coreCaptureEndpoints(loopbackPort, appOrigin)]
 }
 
 /**
@@ -72,16 +58,6 @@ export function buildCardCreate(
       ...(hasStructure ? { has_structure: true } : {}),
     },
   }
-}
-
-/** Picks the deck for captured cards: the first deck the backend lists. */
-export function pickDeckId(payload: unknown): number | null {
-  const decks = (payload as { decks?: Array<{ id?: unknown }> } | null)?.decks
-  if (!Array.isArray(decks)) return null
-  for (const d of decks) {
-    if (typeof d?.id === 'number' && d.id > 0) return d.id
-  }
-  return null
 }
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>

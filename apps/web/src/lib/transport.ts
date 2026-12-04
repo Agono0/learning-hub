@@ -27,6 +27,10 @@ import type {
   HubToWorker,
 } from '@/hub/protocol'
 import { serializeFormBody, serializeJsonBody, takeTransferables } from '@/hub/protocol'
+import {
+  usesHubWorker as coreUsesHubWorker,
+  HUB_WORKER_DB_PATH,
+} from '@learning-hub/core/platform-transport/index'
 import { handleNetMessage } from './net-host'
 import { handleLanMessage } from './lan-host'
 import { recordRequest, scrubPath } from './request-timing'
@@ -42,10 +46,10 @@ export const isTauri: boolean = typeof window !== 'undefined' && '__TAURI_INTERN
  */
 export const usesHubWorker: boolean =
   typeof window !== 'undefined' &&
-  (isTauri || process.env.NEXT_PUBLIC_LEARNING_HUB_TARGET === 'tauri')
+  coreUsesHubWorker(isTauri, process.env.NEXT_PUBLIC_LEARNING_HUB_TARGET === 'tauri')
 
 /** OPFS-scoped database path handed to the hub worker on init. */
-const HUB_DB_PATH = '/learning-hub.db'
+const HUB_DB_PATH = HUB_WORKER_DB_PATH
 
 // ─── Transport-agnostic response shape + shared assertions ──────────────────
 
