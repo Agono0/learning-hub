@@ -1296,7 +1296,7 @@ export default function FocusPage() {
           <div className="space-y-4">
             {isMaxFocusActive && activeLock ? (
               /* Active Max Focus Screen */
-              <div className="panel space-y-6 border-indigo-500/40 bg-gradient-to-b from-indigo-950/20 to-(--hub-panel) p-6 text-center">
+              <div className="panel space-y-6 border-indigo-500/40 bg-gradient-to-b from-indigo-950/20 to-white dark:to-(--hub-panel) p-6 text-center">
                 <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-400">
                   <Shield className="h-4 w-4" />
                   Max Focus Lockdown Active
@@ -1314,7 +1314,7 @@ export default function FocusPage() {
                 </div>
 
                 {/* Allowlist Snapshot Notice */}
-                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3.5 text-start text-xs">
+                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) p-3.5 text-start text-xs">
                   <div className="font-semibold text-secondary mb-1 flex items-center gap-1.5">
                     <Globe className="h-3.5 w-3.5 text-indigo-400" />
                     Allowed Destinations:
@@ -1334,7 +1334,7 @@ export default function FocusPage() {
                       .map((d) => (
                         <span
                           key={d}
-                          className="rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
+                          className="rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
                         >
                           {d}
                         </span>
@@ -1435,7 +1435,7 @@ export default function FocusPage() {
                         {extraDomains.map((d) => (
                           <span
                             key={d}
-                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                           >
                             {d}
                             <IconButton
@@ -1473,7 +1473,7 @@ export default function FocusPage() {
                         {extraApps.map((a) => (
                           <span
                             key={a}
-                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                           >
                             {a}
                             <IconButton
@@ -1535,7 +1535,7 @@ export default function FocusPage() {
                   </div>
                   <p className="text-tertiary text-xs leading-relaxed">
                     Install the Learning HUB companion extension in Chrome from{' '}
-                    <code className="text-secondary bg-(--hub-panel-2) px-1 py-0.5 rounded">
+                    <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
                       apps/extension/dist
                     </code>
                     . Paste this pairing token into the extension popup:
