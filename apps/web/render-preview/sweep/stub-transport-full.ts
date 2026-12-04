@@ -426,6 +426,10 @@ function fixtureFor(path: string): unknown {
  * route would give, including in an Arabic render, without every fixture living in this file.
  */
 export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
+  // A state that needs a load to fail (`states/<name>.json`, `fail`): the path is rejected, so the
+  // page shows what it shows when the request does not come back.
+  const failing = (globalThis as { __sweepFail?: string[] }).__sweepFail
+  if (failing?.includes(path.split('?')[0] ?? path)) throw new Error('sweep: request failed')
   const injected = (globalThis as { __sweepFixtures?: Record<string, unknown> }).__sweepFixtures
   const fixture = injected?.[path.split('?')[0] ?? path] ?? fixtureFor(path.split('?')[0] ?? path)
   return (fixture ?? {}) as T

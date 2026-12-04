@@ -41,6 +41,22 @@ function listPages() {
   return out.sort()
 }
 
+/**
+ * `--state=<name>` photographs a page in one of its states instead of its default one. The state is
+ * a file in `states/<name>.json`:
+ *   storage        localStorage keys to seed
+ *   fail           API paths the stub transport rejects (a failing load)
+ *   battery        navigator.getBattery() level 0..1, with `charging` (default false)
+ *   viewports      [[width, height], ...] instead of 1280 by 900 and 360 by 800 (a viewport with a
+ *                  height other than the default is named `WxH` in the baseline)
+ *   expectText     strings the page must show; the baseline records whether each one was found
+ * The rows carry `state`. Several states are added to one baseline with `--baseline-merge`.
+ */
+const stateName = args.state ? String(args.state) : ''
+const state = stateName
+  ? JSON.parse(fs.readFileSync(path.join(__dirname, 'states', `${stateName}.json`), 'utf8'))
+  : null
+
 const all = listPages()
 let pages = all
 if (args.pages) {
@@ -120,11 +136,15 @@ function seedScript(slug) {
   // `--seed-storage=<file>` wins; otherwise `seeds/<slug>.json` seeds its own page, so a baseline
   // run needs no per-page flags.
   const auto = path.join(__dirname, 'seeds', `${slug}.json`)
-  if (!args['seed-storage'] && !fs.existsSync(auto)) return ''
+  const stateSeed = state && state.storage ? state.storage : null
+  if (!args['seed-storage'] && !fs.existsSync(auto) && !stateSeed) return ''
   const file = args['seed-storage']
     ? path.resolve(process.cwd(), String(args['seed-storage']))
     : auto
-  const seed = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const seed = {
+    ...(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}),
+    ...(stateSeed || {}),
+  }
   const payload = JSON.stringify(seed).replace(/</g, '\\u003c')
   return `    <script>
       try {
@@ -137,6 +157,20 @@ function seedScript(slug) {
 `
 }
 
+/** A device on this battery level (AMB-7700), for a state that needs one. */
+function batteryScript() {
+  if (!state || typeof state.battery !== 'number') return ''
+  const charging = state.charging === true
+  return `      navigator.getBattery = function () {
+        return Promise.resolve({
+          level: ${state.battery},
+          charging: ${charging},
+          addEventListener: function () {},
+          removeEventListener: function () {},
+        })
+      }`
+}
+
 function writeHtml(slug, theme, params) {
   const html = `<!doctype html>
 <html lang="en" dir="ltr" class="${theme === 'dark' ? 'dark' : ''}">
@@ -147,6 +181,8 @@ function writeHtml(slug, theme, params) {
     <link rel="stylesheet" href="../../panel-sweep.css" />
 ${seedScript(slug)}    <script>
       window.__SWEEP_PARAMS__ = ${JSON.stringify(params || {}).replace(/</g, '\\u003c')}
+      window.__sweepFail = ${JSON.stringify((state && state.fail) || [])}
+${batteryScript()}
       window.fetch = async function (url) {
         return {
           ok: true,
@@ -217,12 +253,12 @@ const contexts = new Map()
 
 async function shoot(browser, slug, params) {
   const results = []
-  for (const [width, height] of [
+  for (const [width, height] of (state && state.viewports) || [
     [1280, 900],
     [360, 800],
   ]) {
     for (const theme of ['light', 'dark']) {
-      const key = `${width}-${theme}`
+      const key = `${width}x${height}-${theme}`
       let context = contexts.get(key)
       if (!context) {
         context = await browser.newContext({
@@ -266,18 +302,32 @@ async function shoot(browser, slug, params) {
             overflow: wide,
             docScrollWidth: document.documentElement.scrollWidth,
             docClientWidth: document.documentElement.clientWidth,
+            text,
+            labels: [...document.querySelectorAll('[aria-label]')]
+              .map((el) => el.getAttribute('aria-label'))
+              .join('\n'),
           }
         })
+        if (state && state.expectText) {
+          probe.expected = state.expectText.map((needle) =>
+            (probe.text + '\n' + probe.labels).includes(needle),
+          )
+        }
+        delete probe.text
+        delete probe.labels
       } catch (e) {
         errors.push('goto: ' + String(e).slice(0, 200))
       }
-      const file = path.join(shots, `${slug}-${width}-${theme}.png`)
+      const file = path.join(
+        shots,
+        `${slug}${stateName ? `-${stateName}` : ''}-${width}-${theme}.png`,
+      )
       try {
         await page.screenshot({ path: file, fullPage: true })
       } catch {
         /* a screenshot can fail on a page that never loaded */
       }
-      results.push({ width, theme, probe, errors: errors.slice(0, 4), shot: file })
+      results.push({ width, height, theme, probe, errors: errors.slice(0, 4), shot: file })
       await page.close()
     }
   }
@@ -304,10 +354,12 @@ function writeBaseline(rows, file) {
       out.push({
         page: r.page,
         ...(r.mounted ? { mounted: r.mounted } : {}),
-        variant: `${s.width}-${s.theme}`,
+        ...(r.state ? { state: r.state } : {}),
+        variant: `${s.width}${state && state.viewports && s.height !== 900 && s.height !== 800 ? `x${s.height}` : ''}-${s.theme}`,
         status: r.status,
         crashed: s.errors.length > 0,
-        empty: !p || p.nodes <= 2 || p.textLen < 20,
+        // A state that names what it must show is judged by that, not by how much text there is.
+        empty: !p || p.nodes <= 2 || (!p.expected && p.textLen < 20),
         errors: s.errors.map((e) => e.replace(/\/[^\s)]*\//g, '/')),
         nodes: p ? p.nodes : 0,
         textLen: p ? p.textLen : 0,
@@ -317,15 +369,26 @@ function writeBaseline(rows, file) {
         clientWidth: p ? p.docClientWidth : null,
         overflowX: p ? p.docScrollWidth > p.docClientWidth : null,
         wideElements: p ? p.overflow : [],
+        ...(p && p.expected ? { expected: p.expected } : {}),
       })
     }
   }
-  fs.writeFileSync(file, JSON.stringify(out, null, 1) + '\n')
+  let final = out
+  if (args['baseline-merge'] && fs.existsSync(file)) {
+    // Add or replace this state's rows and leave every other row as it was.
+    const kept = JSON.parse(fs.readFileSync(file, 'utf8')).filter(
+      (r) => !out.some((o) => o.page === r.page && (o.state || '') === (r.state || '')),
+    )
+    final = [...kept, ...out].sort(
+      (a, b) => a.page.localeCompare(b.page) || (a.state || '').localeCompare(b.state || ''),
+    )
+  }
+  fs.writeFileSync(file, JSON.stringify(final, null, 1) + '\n')
   // The repo's `format:check` covers this file, so write it the way Prettier would.
   execFileSync(path.join(web, '..', '..', 'node_modules', '.bin', 'prettier'), ['--write', file], {
     stdio: 'ignore',
   })
-  console.log('baseline', out.length, 'rows', file)
+  console.log('baseline', final.length, 'rows', file)
 }
 
 ;(async () => {
@@ -345,6 +408,7 @@ function writeBaseline(rows, file) {
     const client =
       Boolean(child) || /^\s*['"]use client['"]/m.test(src.split('\n').slice(0, 3).join('\n'))
     const row = { page: path.relative(web, page), slug, client }
+    if (stateName) row.state = stateName
     if (child) row.mounted = child.name
     if (!client) {
       row.status = 'server-component'

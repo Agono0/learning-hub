@@ -12,6 +12,7 @@ import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { type Scene } from '@learning-hub/core'
+import { restoreScene, retryOffer } from '@learning-hub/core/ambient/scene-states'
 import { apiGet } from '@/lib/transport'
 import { SceneScreen } from '@/components/ambient/SceneScreen'
 import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
@@ -52,6 +53,12 @@ export default function ScenePage() {
   const [pickingBackground, setPickingBackground] = useState(false)
   const [preferencesOpen, setPreferencesOpen] = useState(false)
   const [listShown, setListShown] = useState(false)
+  // The saved scene is not installed any more: nothing is chosen for the user (AMB-7201 rule 3,
+  // AMB-5802 rule 5), and the one action is to open the list.
+  const [savedMissing, setSavedMissing] = useState(false)
+  // Failed loads in a row. It starts at zero every time the screen opens (AMB-8101 rule 4) and
+  // goes back to zero when a load succeeds (AMB-7203 rule 4).
+  const [failures, setFailures] = useState(0)
   // Once a sheet has been opened it stays mounted, so closing and reopening keeps its state.
   const [pickerMounted, setPickerMounted] = useState(false)
   const [preferencesMounted, setPreferencesMounted] = useState(false)
@@ -63,15 +70,24 @@ export default function ScenePage() {
   const list = useQuery({
     queryKey: ['scenes'],
     queryFn: () => apiGet<{ scenes: SceneRow[] }>('/api/scenes'),
+    // The app never retries a failed load on its own (AMB-7203 rule 2, AMB-8101 rule 2): a retry
+    // is the user's tap on the one action below.
+    retry: false,
   })
   const scenes = list.data?.scenes ?? []
+  useEffect(() => {
+    if (list.isError) setFailures((n) => n + 1)
+  }, [list.isError, list.errorUpdatedAt])
+  useEffect(() => {
+    if (list.isSuccess) setFailures(0)
+  }, [list.isSuccess, list.dataUpdatedAt])
 
   // Restore the last scene (or fall back to the first installed one).
   useEffect(() => {
     if (current || scenes.length === 0) return
-    const savedId = window.localStorage.getItem(CURRENT_SCENE_KEY)
-    const saved = scenes.find((row) => row.id === savedId) ?? scenes[0]
-    if (saved) setCurrent(saved.document)
+    const restored = restoreScene(window.localStorage.getItem(CURRENT_SCENE_KEY), scenes)
+    if (restored.kind === 'saved' || restored.kind === 'first') setCurrent(restored.row.document)
+    else if (restored.kind === 'saved-missing') setSavedMissing(true)
   }, [scenes, current])
 
   // `?settings=1` opens the settings sheet directly: a reader can bookmark the settings they
@@ -91,6 +107,7 @@ export default function ScenePage() {
 
   const select = (scene: Scene) => {
     setCurrent(scene)
+    setSavedMissing(false)
     writeDeviceStorage(CURRENT_SCENE_KEY, scene.id)
     setSwitching(false)
   }
@@ -102,16 +119,37 @@ export default function ScenePage() {
           <AmbientFace timerText={null} sessionRunning={false} notes={[]} empty />
         </div>
         <h1 className="mb-2 text-lg font-semibold">{t('ambient.prefs.sceneChoose')}</h1>
-        {/* Why there is no scene to show: still loading, could not load, or none installed. */}
-        <p role="status" className="mb-4 text-sm text-neutral-600 dark:text-neutral-300">
+        {/* Why there is no scene to show: still loading, could not load, the saved scene is gone, or
+            none installed. One line, then one action (AMB-7200 rule 1, AMB-5103 rules 1 and 6). */}
+        <p
+          role={list.isError ? 'alert' : 'status'}
+          className="mb-4 text-sm text-neutral-600 dark:text-neutral-300"
+        >
           {list.isError
-            ? t('ambient.scenes.error')
-            : list.isLoading
-              ? t('ambient.scenes.loading')
-              : t('ambient.scenes.empty')}
+            ? retryOffer(failures) === 'retry'
+              ? t('ambient.scenes.error')
+              : t('ambient.state.scenesFailedFinal')
+            : savedMissing
+              ? t('ambient.state.savedMissing')
+              : list.isLoading
+                ? t('ambient.scenes.loading')
+                : t('ambient.scenes.empty')}
         </p>
-        {/* The one action: open the switcher. */}
-        {!listShown && (
+        {/* A failed load offers Try again, once more each time and never after the third
+            (AMB-7203 rules 1 and 3, AMB-8101 rules 1 and 3); a failure is not counted anywhere but
+            here and nothing is sent (AMB-7204 rules 1 and 2, AMB-8104 rule 1). */}
+        {list.isError && retryOffer(failures) === 'retry' && (
+          <button
+            type="button"
+            onClick={() => void list.refetch()}
+            disabled={list.isFetching}
+            className="mb-4 min-h-11 rounded-full bg-neutral-900 px-5 py-2 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"
+          >
+            {t('ambient.state.retry')}
+          </button>
+        )}
+        {/* Otherwise the one action: open the switcher. */}
+        {!list.isError && !listShown && (
           <button
             type="button"
             onClick={() => setListShown(true)}
@@ -121,7 +159,7 @@ export default function ScenePage() {
             {t('ambient.prefs.sceneOpenList')}
           </button>
         )}
-        {listShown && <SceneSwitcher onSelect={select} />}
+        {!list.isError && listShown && <SceneSwitcher onSelect={select} />}
         <RoomScenePanel scenes={scenes.map((row) => ({ id: row.id, name: row.name }))} />
       </div>
     )
@@ -134,6 +172,9 @@ export default function ScenePage() {
         onlineScenesEnabled={onlineScenesEnabled}
         onExit={() => router.push('/focus')}
       />
+      {/* A list that fails to load while a session runs changes nothing on this screen: the session
+          keeps playing the scene it started with, and the failure shows only in the switcher's own
+          list (AMB-8102 rules 1, 3 and 4). */}
       {/* One switch control; the list itself shows installed scenes only. */}
       {/* One pinned row for the four controls: it wraps onto a second line at 360 rather than scrolling a label out of view. */}
       <div className="fixed end-4 top-4 z-[60] flex max-w-[calc(100vw-2rem)] flex-wrap justify-end gap-2">

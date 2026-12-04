@@ -1,0 +1,4 @@
+{
+  "fail": ["/api/scenes"],
+  "expectText": ["Scenes could not be loaded.", "Try again"]
+}

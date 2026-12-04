@@ -44,6 +44,8 @@ export function SceneSwitcherBody({
   const list = useQuery({
     queryKey: ['scenes'],
     queryFn: () => apiGet<{ scenes: SceneRow[]; hidden?: string[] }>('/api/scenes'),
+    // A failed load is retried by the user, never by the app (AMB-7203 rule 2, AMB-8101 rule 2).
+    retry: false,
   })
   const scenes = list.data?.scenes ?? []
   // A hidden scene is left out of the list and comes back in its own place

@@ -65,4 +65,9 @@ export const en: Record<string, string> = {
   'ambient.control.task': 'Task',
   'ambient.control.mixer': 'Mixer',
   'ambient.control.scene-controls': 'Scene controls',
+  'ambient.state.retry': 'Try again',
+  'ambient.state.scenesFailedFinal':
+    'Scenes could not be loaded. Opening this screen again starts a new try.',
+  'ambient.state.savedMissing':
+    'The scene you used last is not installed any more. Choose a scene to start.',
 }

@@ -1,0 +1,4 @@
+{
+  "storage": { "ambient.current-scene": "scene-that-is-not-installed" },
+  "expectText": ["not installed any more", "Show installed scenes"]
+}

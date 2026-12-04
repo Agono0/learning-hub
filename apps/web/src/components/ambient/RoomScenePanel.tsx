@@ -88,13 +88,13 @@ export function RoomScenePanel({
   const body = (
     <section
       aria-label={t('t7.room.title')}
-      className="mt-6 grid grid-cols-[11rem_1fr] items-center gap-x-3 gap-y-3 rounded-2xl border border-line bg-white/90 p-4 text-sm text-neutral-900 dark:bg-neutral-900/90 dark:text-neutral-100"
+      className="mt-6 grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] sm:grid-cols-[11rem_1fr] items-center gap-x-3 gap-y-3 rounded-2xl border border-line bg-white/90 p-4 text-sm text-neutral-900 dark:bg-neutral-900/90 dark:text-neutral-100"
     >
       <h2 className="col-span-2 font-semibold">{t('t7.room.title')}</h2>
       <label className="contents">
         <span>{t('t7.room.hostScene')}</span>
         <select
-          className="input w-48 justify-self-start"
+          className="input w-full max-w-48 justify-self-start"
           value={state.room.sceneRef ?? ''}
           onChange={(e) => {
             if (!e.target.value) return
@@ -136,7 +136,7 @@ export function RoomScenePanel({
       <label className="contents">
         <span>{t('t7.room.mine')}</span>
         <select
-          className="input w-48 justify-self-start"
+          className="input w-full max-w-48 justify-self-start"
           value={state.localOverride ?? ''}
           onChange={(e) => setState({ ...state, localOverride: e.target.value || null })}
         >

@@ -59,4 +59,8 @@ export const ar: Record<string, string> = {
   'ambient.control.task': 'المهمة',
   'ambient.control.mixer': 'المازج',
   'ambient.control.scene-controls': 'أدوات المشهد',
+  'ambient.state.retry': 'حاول مرة أخرى',
+  'ambient.state.scenesFailedFinal':
+    'تعذّر تحميل المشاهد. فتح هذه الشاشة من جديد يبدأ محاولة جديدة.',
+  'ambient.state.savedMissing': 'المشهد الذي استخدمته آخر مرة لم يعد مثبتًا. اختر مشهدًا لتبدأ.',
 }
