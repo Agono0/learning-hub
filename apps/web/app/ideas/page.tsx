@@ -31,6 +31,8 @@ import { PromotedProjects, type PromotedProjectView } from '@/components/ideas/P
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 
 interface Idea {
   id: number
@@ -106,6 +108,8 @@ export default function IdeasPage() {
   const [brainwrite, setBrainwrite] = useState<{ merged: string[]; dropped: string[] } | null>(null)
   const [manualBrainwriteText, setManualBrainwriteText] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // A refused AI request (plan limit) is its own named state, not a warning line.
+  const [limitError, setLimitError] = useState<unknown>(null)
   const [lensPrompt, setLensPrompt] = useState<string | null>(null)
 
   const invalidate = () => {
@@ -202,9 +206,18 @@ export default function IdeasPage() {
     },
     onSuccess: (r) => {
       setError(null)
+      setLimitError(null)
       setCouncil(r.responses)
     },
-    onError: (e) => setError(writeFailureText(e, 'that idea change')),
+    onError: (e) => {
+      if (planLimitRefusal(e)) {
+        setLimitError(e)
+        setError(null)
+      } else {
+        setLimitError(null)
+        setError(writeFailureText(e, 'that idea change'))
+      }
+    },
   })
 
   const runBrainwrite = useMutation({
@@ -224,9 +237,18 @@ export default function IdeasPage() {
     },
     onSuccess: (r) => {
       setError(null)
+      setLimitError(null)
       setBrainwrite(r)
     },
-    onError: (e) => setError(writeFailureText(e, 'that idea change')),
+    onError: (e) => {
+      if (planLimitRefusal(e)) {
+        setLimitError(e)
+        setError(null)
+      } else {
+        setLimitError(null)
+        setError(writeFailureText(e, 'that idea change'))
+      }
+    },
   })
 
   const patchIdea = useMutation({
@@ -275,6 +297,7 @@ export default function IdeasPage() {
         subtitle="Capture, combine, interrogate, and let stale ideas resurface themselves."
       />
 
+      {limitError !== null && <PlanLimitNotice error={limitError} />}
       {error && <Callout tone="warning">{error}</Callout>}
 
       <div className="panel flex flex-wrap gap-2">
