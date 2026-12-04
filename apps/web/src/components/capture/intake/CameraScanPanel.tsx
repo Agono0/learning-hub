@@ -30,7 +30,6 @@ import {
 import {
   OCR_LANGUAGES,
   confidenceSummary,
-  correctedText,
   failedScan,
   keepOriginal,
   readingOrder,
@@ -318,7 +317,10 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
                   onChange={(e) =>
                     setTexts((prev) => ({
                       ...prev,
-                      [page.id]: correctedText(prev[page.id]?.machine ?? '', e.target.value),
+                      [page.id]: {
+                        machine: prev[page.id]?.machine ?? '',
+                        human: e.target.value,
+                      },
                     }))
                   }
                 />

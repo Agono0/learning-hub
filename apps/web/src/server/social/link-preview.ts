@@ -21,7 +21,7 @@
  */
 import { lookup } from 'node:dns/promises'
 import { request as httpRequest } from 'node:http'
-import { request as httpsRequest } from 'node:https'
+import { request as httpsRequest, type RequestOptions } from 'node:https'
 import {
   classifyIp,
   type PreviewFetcher,
@@ -123,18 +123,19 @@ export function makePreviewFetcher(options: PreviewFetchOptions = {}): PreviewFe
         return settle({ status: 0 })
       }
       const send = url.protocol === 'https:' ? httpsRequest : httpRequest
+      // No redirect following: node's request never follows one, and the rules walk the hops and
+      // check each host themselves.
+      const reqOptions: RequestOptions = {
+        protocol: url.protocol,
+        hostname: url.hostname,
+        port: url.port || undefined,
+        path: `${url.pathname}${url.search}`,
+        method: 'GET',
+        headers: request.headers,
+        lookup: connectLookup,
+      }
       const req = send(
-        {
-          protocol: url.protocol,
-          hostname: url.hostname,
-          port: url.port || undefined,
-          path: `${url.pathname}${url.search}`,
-          method: 'GET',
-          headers: request.headers,
-          lookup: connectLookup,
-          // No redirect following: the rules walk the hops and check each host.
-          maxRedirects: 0,
-        } as Parameters<typeof send>[0],
+        reqOptions,
         (response) => {
           const status = response.statusCode ?? 0
           const location = (response.headers.location as string | undefined) ?? null
