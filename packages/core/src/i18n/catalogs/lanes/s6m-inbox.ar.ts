@@ -16,7 +16,7 @@ export const ar: Record<string, string> = {
   's6m.inbox.toastDeferred': 'تم تأجيل الالتقاط',
   's6m.inbox.quickCapture': 'التقاط سريع',
   's6m.inbox.backOn': 'تعود في {date}',
-  's6m.inbox.chooseDeckFirst': 'اختر مجموعة أولاً.',
+  's6m.inbox.chooseDeckFirst': 'اختر مجموعة أولًا.',
   's6m.inbox.chooseDeck': 'اختر مجموعة',
   's6m.inbox.deck': 'المجموعة',
   's6m.inbox.front': 'الوجه الأمامي',
@@ -32,5 +32,5 @@ export const ar: Record<string, string> = {
   's6m.inbox.tabAccepted': 'مقبولة',
   's6m.inbox.tabDiscarded': 'متجاهلة',
   's6m.inbox.selected': 'تم تحديد {count}',
-  's6m.inbox.selectCapture': 'حدد الالتقاط: {text}',
+  's6m.inbox.selectCapture': 'حدّد الالتقاط: {text}',
 }

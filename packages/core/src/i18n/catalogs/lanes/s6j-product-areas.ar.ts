@@ -9,7 +9,7 @@ export const ar: Record<string, string> = {
   'planShare.panel.title': 'شارك هذه الخطة',
   'planShare.panel.subtitle':
     'رابط يفتح خطة دراسة محفوظة واحدة. أنت تختار ما يعرضه، ويمكنك سحبه في أي وقت.',
-  'planShare.panel.noPlan': 'احفظ خطة أسبوعية أولاً؛ لا يوجد ما يمكن مشاركته بعد.',
+  'planShare.panel.noPlan': 'احفظ خطة أسبوعية أولًا؛ لا يوجد ما يمكن مشاركته بعد.',
   'planShare.panel.mode': 'ماذا يعرض الرابط',
   'planShare.panel.mode.plan': 'الخطة: عناوين الكتل ومدى التقدّم',
   'planShare.panel.mode.countdown': 'العدّ التنازلي فقط: التغطية، بدون عناوين',
@@ -36,7 +36,7 @@ export const ar: Record<string, string> = {
   'planShare.panel.invite': 'ادعُ شخصًا واحدًا',
   'planShare.panel.handle': 'معرّفه',
   'planShare.panel.handleHint': 'الاسم الذي يستخدمه في نسخته من التطبيق.',
-  'planShare.panel.inviteConfirm': 'تحققت من الاسم الذي يخصه هذا المعرّف',
+  'planShare.panel.inviteConfirm': 'تحققت من صاحب هذا المعرّف',
   'planShare.panel.inviteCreate': 'أنشئ الدعوة',
   'planShare.panel.inviteWaiting': 'بانتظار قبوله',
   'planShare.panel.inviteRevoke': 'ألغِ',
@@ -47,7 +47,7 @@ export const ar: Record<string, string> = {
 
   // ── مشاركة الخطة: صفحة القارئ ───────────────────────────────────────────────────────────────
   'planShare.view.title': 'خطة دراسة مشتركة',
-  'planShare.view.publishedAt': 'شوركت في {date}',
+  'planShare.view.publishedAt': 'شورِكت في {date}',
   'planShare.view.mode.plan': 'الخطة',
   'planShare.view.mode.countdown': 'العدّ التنازلي فقط',
   'planShare.view.blocks': 'الكتل',
@@ -93,7 +93,7 @@ export const ar: Record<string, string> = {
     'القبول يضيفك إلى الخطة التي يعرضها هذا الرابط. لا يُنسخ شيء حتى يسمح المالك.',
   'planShare.accept.action': 'اقبل الدعوة',
   'planShare.accept.done': 'تم القبول. يمكنك فتح الصفحة المشتركة الآن.',
-  'planShare.accept.wrongAccount': 'هذه الدعوة لحساب آخر. سجّل الدخول بالشخص الذي تسمّيه.',
+  'planShare.accept.wrongAccount': 'هذه الدعوة لحساب آخر. سجّل الدخول بالحساب الذي خُصصت له الدعوة.',
   'planShare.accept.expired': 'انتهت صلاحية هذه الدعوة. اطلب من المالك دعوة جديدة.',
   'planShare.accept.notFound': 'هذه الدعوة غير متاحة.',
 
