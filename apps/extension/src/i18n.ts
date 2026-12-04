@@ -132,7 +132,10 @@ export function resolveKey(key: string, params: TextParams = {}): string {
  * itself, which is how a missing translation shows up in development instead of blanking a line.
  */
 export function translate(locale: ExtensionLocale, key: string, params: TextParams = {}): string {
-  const template = EXTENSION_CATALOGS[locale][resolveKey(key, params)] ?? EXTENSION_CATALOGS.en[resolveKey(key, params)] ?? key
+  const template =
+    EXTENSION_CATALOGS[locale][resolveKey(key, params)] ??
+    EXTENSION_CATALOGS.en[resolveKey(key, params)] ??
+    key
   return template.replace(/\{(\w+)\}/g, (whole, name: string) =>
     name in params ? String(params[name]) : whole,
   )
