@@ -36,6 +36,7 @@ import {
   ProgressRing,
   Sheet,
   Skeleton,
+  Bidi,
 } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
@@ -44,6 +45,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
+import './courses-lane-catalogs'
 
 interface StarterCourseItem {
   slug: string
@@ -83,12 +85,17 @@ function CourseCard({ course, t }: { course: CatalogCourse; t: Translator }) {
         {course.emoji ?? '📘'}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate font-medium">{course.title}</div>
+        <div dir="auto" className="truncate font-medium">
+          {course.title}
+        </div>
         {course.subtitle && <div className="truncate text-xs text-tertiary">{course.subtitle}</div>}
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-tertiary">
           {course.level && <Badge>{course.level}</Badge>}
           <span>
-            {course.progress.completed}/{course.progress.total} lessons
+            <bdi dir="ltr">
+              {course.progress.completed}/{course.progress.total}
+            </bdi>{' '}
+            lessons
           </span>
           {course.estHours ? <span>· ~{course.estHours} h</span> : null}
           {course.certified && (
@@ -136,7 +143,9 @@ function ContinueHero({ course }: { course: CatalogCourse }) {
         />
         <p className="text-sm text-secondary">
           <span className="tnum text-lg font-semibold text-strong">
-            {course.progress.completed}/{course.progress.total}
+            <bdi dir="ltr">
+              {course.progress.completed}/{course.progress.total}
+            </bdi>
           </span>{' '}
           lessons done
         </p>
@@ -190,7 +199,9 @@ function StarterRow({
           {sc.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <div className="font-medium">{sc.title}</div>
+          <div dir="auto" className="font-medium">
+            {sc.title}
+          </div>
           <div className="text-xs text-tertiary">{sc.subtitle}</div>
           <div className="mt-1 flex flex-wrap gap-1.5 text-xs text-tertiary">
             <Badge>{sc.track}</Badge>
@@ -336,7 +347,7 @@ export default function CoursesPage() {
 
       {error && (
         <Callout tone="danger" title="Could not load courses">
-          {error.message}
+          <Bidi>{error.message}</Bidi>
         </Callout>
       )}
       {isLoading && <CatalogSkeleton />}

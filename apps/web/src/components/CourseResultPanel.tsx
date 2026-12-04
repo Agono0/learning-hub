@@ -10,6 +10,7 @@ import { resultFile, type LearnerResult } from '@learning-hub/core/grading'
 import { Button, Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /** One plain line for a refusal. */
 export function resultErrorKey(code: unknown): string {
@@ -22,7 +23,10 @@ export function ResultCard({ result }: { result: LearnerResult }) {
   return (
     <div className="space-y-2" data-testid="result-card">
       <p className="text-sm">
-        {t.t('l9.result.mark')}: {result.mark} / {result.maximum}
+        {t.t('l9.result.mark')}:{' '}
+        <bdi dir="ltr">
+          {result.mark} / {result.maximum}
+        </bdi>
         {result.band ? ` · ${result.band}` : ''}
       </p>
       {result.releaseDate ? (

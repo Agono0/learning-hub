@@ -24,6 +24,7 @@ import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 /** A coarse tier from what the browser reports; anything unknown is treated as a medium device. */
 function deviceTier(): DeviceTier {
@@ -115,7 +116,7 @@ export function BackgroundPicker({
                 disabled={!allowed}
                 aria-pressed={entry.id === preset}
                 onClick={() => choose(entry.id)}
-                className={`w-full rounded-lg border px-2 py-2 text-start text-xs ${entry.id === preset ? 'border-(--hub-accent) font-medium' : 'border-(--hub-border)'} ${allowed ? '' : 'opacity-50'}`}
+                className={`w-full rounded-lg border px-2 py-2 text-start text-xs ${entry.id === preset ? 'border-(--hub-accent) font-medium' : 'border-neutral-200 dark:border-(--hub-border)'} ${allowed ? '' : 'opacity-50'}`}
               >
                 <span className="block">{t(entry.nameKey)}</span>
                 <span className="block text-tertiary">

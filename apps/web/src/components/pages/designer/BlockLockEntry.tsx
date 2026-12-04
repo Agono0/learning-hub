@@ -9,6 +9,7 @@ import React from 'react'
 import { BLOCK_LOCK_KEY, BLOCK_UNLOCK_KEY } from '@learning-hub/core/blocks/locked'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function BlockLockEntry({
   locked,

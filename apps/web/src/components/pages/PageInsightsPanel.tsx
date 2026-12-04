@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/core/pages/health'
 import { MotionSurface } from '@/motion'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 /**
  * Page counts and local health checks (spec 04.26 PGS-370, PGS-374). Counts are computed here on the

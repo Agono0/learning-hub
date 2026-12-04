@@ -53,7 +53,16 @@ describe('relations panel', () => {
     })
     const html = render(
       [],
-      [edge(), edge({ otherId: 'c', otherTitle: 'Gamma', direction: 'out', propertyName: 'pinned-one-way', dimmed: true })],
+      [
+        edge(),
+        edge({
+          otherId: 'c',
+          otherTitle: 'Gamma',
+          direction: 'out',
+          propertyName: 'pinned-one-way',
+          dimmed: true,
+        }),
+      ],
     )
     expect(html).not.toContain('No typed relations on this page yet.')
     expect(html).toContain('Pinned both ways')

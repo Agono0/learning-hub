@@ -18,6 +18,7 @@ import {
   updateCard,
   type Flashcard,
 } from '@learning-hub/core/blocks/index'
+import '../pages-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

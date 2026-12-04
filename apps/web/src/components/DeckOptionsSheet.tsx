@@ -24,6 +24,7 @@ import { DailyGoalRow } from '@/components/decks/DailyGoalRow'
 import { DeckHistorySheet } from '@/components/decks/DeckHistorySheet'
 import { WeeklyPatternEditor } from '@/components/decks/WeeklyPatternEditor'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface DeckOptionsSheetProps {
   open: boolean

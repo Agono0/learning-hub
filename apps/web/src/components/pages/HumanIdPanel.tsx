@@ -13,8 +13,7 @@ const FALLBACK: Record<string, string> = {
   's6aj.humanId.prefixLabel': 'Prefix, 1 to 6 letters',
   's6aj.humanId.save': 'Save',
   's6aj.humanId.saved': 'Saved',
-  's6aj.humanId.mixed':
-    'This workspace already holds both kinds; existing ids keep their format.',
+  's6aj.humanId.mixed': 'This workspace already holds both kinds; existing ids keep their format.',
   's6aj.humanId.none': 'No format chosen yet, so pages keep their long ids.',
   's6aj.humanId.failed': 'The id format could not be saved.',
 }

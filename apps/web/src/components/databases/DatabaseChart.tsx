@@ -6,6 +6,7 @@ import { queryDatabaseChart } from '@/lib/databases-api'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 const colors = [
@@ -483,7 +484,7 @@ export function DatabaseChart({
         !error && <p role="status">{t('database.chart.loading')}</p>
       )}
       {error && (
-        <p role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

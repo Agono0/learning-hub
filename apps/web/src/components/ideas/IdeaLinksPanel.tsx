@@ -182,7 +182,7 @@ export function IdeaLinksPanel(props: {
         </form>
       )}
       {error && (
-        <p role="alert" className="text-rose-400">
+        <p dir="auto" role="alert" className="text-rose-400">
           {error}
         </p>
       )}

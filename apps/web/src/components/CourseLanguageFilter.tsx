@@ -8,6 +8,7 @@
 import React from 'react'
 import { COURSE_LANGUAGE_TAGS } from '@learning-hub/core/courses'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export function CourseLanguageFilter({
   value,

@@ -29,7 +29,7 @@ import { en as en_a16_conversion_fidelity } from './a16-conversion-fidelity'
 import { en as en_a16_destructive } from './a16-destructive'
 import { en as en_a16_discover } from './a16-discover'
 import { en as en_a16_exam_a11y } from './a16-exam-a11y'
-import { en as en_a16_exam_grading } from './a16-exam-grading'
+import { en as en_a16_extension_screens } from './a16-extension-screens'
 import { en as en_a16_idea_inbox } from './a16-idea-inbox'
 import { en as en_a16_keyfirst } from './a16-keyfirst'
 import { en as en_a16_maint } from './a16-maint'
@@ -90,9 +90,15 @@ import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_cap_consent } from './cap-consent'
+import { en as en_cap_i18n } from './cap-i18n'
+import { en as en_cap_i18n_core } from './cap-i18n-core'
+import { en as en_cap_provenance } from './cap-provenance'
+import { en as en_cap_settings } from './cap-settings'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
+import { en as en_ext_render } from './ext-render'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -145,6 +151,7 @@ import { en as en_l14b_graph_history_empty } from './l14b-graph-history-empty'
 import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
+import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
 import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
@@ -188,7 +195,10 @@ import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
 import { en as en_l6_mix_layering_S6_N } from './l6-mix-layering-S6-N'
+import { en as en_l6_reading_literals } from './l6-reading-literals'
+import { en as en_l6_reading_sq3r } from './l6-reading-sq3r'
 import { en as en_l6_retention_planner } from './l6-retention-planner'
+import { en as en_l6_source_trash } from './l6-source-trash'
 import { en as en_l6b_reading_panels } from './l6b-reading-panels'
 import { en as en_l6c_capture_surfaces } from './l6c-capture-surfaces'
 import { en as en_l6c_card_schedule } from './l6c-card-schedule'
@@ -227,6 +237,28 @@ import { en as en_relation_edges_S6_X } from './relation-edges-S6-X'
 import { en as en_relations_S6_X } from './relations-S6-X'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s39_settings_states } from './s39-settings-states'
+import { en as en_s4_ar_leftovers } from './s4-ar-leftovers'
+import { en as en_s4_ar_studios } from './s4-ar-studios'
+import { en as en_s4_english_leftovers } from './s4-english-leftovers'
+import { en as en_s4_page_titles } from './s4-page-titles'
+import { en as en_s4_s50 } from './s4-s50'
+import { en as en_s4_studio_labels } from './s4-studio-labels'
+import { en as en_s4_system_leftovers } from './s4-system-leftovers'
+import { en as en_s40_billing_copy } from './s40-billing-copy'
+import { en as en_s40_diagnostics_copy } from './s40-diagnostics-copy'
+import { en as en_s5_reading_callers } from './s5-reading-callers'
+import { en as en_s5_reading_pen } from './s5-reading-pen'
+import { en as en_s5_reading_welcome } from './s5-reading-welcome'
+import { en as en_s5_rv5a_textsearch } from './s5-rv5a-textsearch'
+import { en as en_s5_rv5x_importer } from './s5-rv5x-importer'
+import { en as en_s5_rv5y_reading } from './s5-rv5y-reading'
+import { en as en_s54_hud_keys } from './s54-hud-keys'
+import { en as en_s56_tokens_removal } from './s56-tokens-removal'
+import { en as en_s57_hud_keys } from './s57-hud-keys'
+import { en as en_s58_hud_states } from './s58-hud-states'
+import { en as en_s5ink_layers } from './s5ink-layers'
+import { en as en_s60_metrics } from './s60-metrics'
 import { en as en_s6a_settings } from './s6a-settings'
 import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6aj_home_links } from './s6aj-home-links'
@@ -276,7 +308,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_destructive,
   en_a16_discover,
   en_a16_exam_a11y,
-  en_a16_exam_grading,
+  en_a16_extension_screens,
   en_a16_idea_inbox,
   en_a16_keyfirst,
   en_a16_maint,
@@ -337,9 +369,15 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_c4c_focus_wiring,
   en_c6_platform_server,
   en_cap_capture_organize,
+  en_cap_consent,
+  en_cap_i18n,
+  en_cap_i18n_core,
+  en_cap_provenance,
+  en_cap_settings,
   en_cognitive_prefs_S6_U,
   en_editor_mixed_S6_V,
   en_editor_prefs_S6_C,
+  en_ext_render,
   en_foc_block_start,
   en_foc_end,
   en_foc_notes,
@@ -392,6 +430,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l15_security_settings,
   en_l15b_admin_console,
   en_l15c_c8_workspace_admin,
+  en_l18_ocr_text_layer,
   en_l18_terms_glossary,
   en_l18_terms_glossary_S6_I,
   en_l19_vault_shred,
@@ -435,7 +474,10 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l6_ink_zones_S6_T,
   en_l6_learning_capture,
   en_l6_mix_layering_S6_N,
+  en_l6_reading_literals,
+  en_l6_reading_sq3r,
   en_l6_retention_planner,
+  en_l6_source_trash,
   en_l6b_reading_panels,
   en_l6c_capture_surfaces,
   en_l6c_card_schedule,
@@ -474,6 +516,28 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_relations_S6_X,
   en_remedial_panel,
   en_rfg_retrieval_page,
+  en_s39_settings_states,
+  en_s4_ar_leftovers,
+  en_s4_ar_studios,
+  en_s4_english_leftovers,
+  en_s4_page_titles,
+  en_s4_s50,
+  en_s4_studio_labels,
+  en_s4_system_leftovers,
+  en_s40_billing_copy,
+  en_s40_diagnostics_copy,
+  en_s5_reading_callers,
+  en_s5_reading_pen,
+  en_s5_reading_welcome,
+  en_s5_rv5a_textsearch,
+  en_s5_rv5x_importer,
+  en_s5_rv5y_reading,
+  en_s54_hud_keys,
+  en_s56_tokens_removal,
+  en_s57_hud_keys,
+  en_s58_hud_states,
+  en_s5ink_layers,
+  en_s60_metrics,
   en_s6a_settings,
   en_s6ad_library_copy,
   en_s6aj_home_links,

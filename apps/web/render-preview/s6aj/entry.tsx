@@ -42,7 +42,12 @@ const deadEnds = {
         { id: 'page-c', title: 'Focus experiments' },
       ],
     },
-    { id: 'page-d', title: 'A very long dead end title that keeps going to probe wrapping on narrow widths', incoming: 2, suggestions: [] },
+    {
+      id: 'page-d',
+      title: 'A very long dead end title that keeps going to probe wrapping on narrow widths',
+      incoming: 2,
+      suggestions: [],
+    },
   ],
   exempt: [
     { id: 'page-e', title: 'Tiny stub', incoming: 0, reason: 'stub' },
@@ -106,7 +111,14 @@ const externalLinks = {
 const anchors = {
   anchors: [
     { blockId: 'b1', anchorId: 'a1b2c3', slug: 'intro', text: 'Intro', level: 1, href: '#a1b2c3' },
-    { blockId: 'b2', anchorId: 'd4e5f6', slug: 'methods', text: 'Methods, a heading long enough to wrap on a narrow screen', level: 2, href: '#d4e5f6' },
+    {
+      blockId: 'b2',
+      anchorId: 'd4e5f6',
+      slug: 'methods',
+      text: 'Methods, a heading long enough to wrap on a narrow screen',
+      level: 2,
+      href: '#d4e5f6',
+    },
   ],
   refused: ['b3'],
   limit: 50,
@@ -151,22 +163,36 @@ function Screen() {
     case 'anchors':
       return <HeadingAnchorsPanel workspaceId="ws1" pageId="page-1" t={t} />
     case 'humanid':
-      return (
-        <HumanIdPanel workspaceId="ws1" pageId="page-1" humanId="ZK-0007" canEdit t={t} />
-      )
+      return <HumanIdPanel workspaceId="ws1" pageId="page-1" humanId="ZK-0007" canEdit t={t} />
     case 'home':
       return (
         <div>
           <HomeNoteBanner
-            note={{ id: 'n1', text: 'Demo day moves to Thursday', link: 'https://example.com/demo' }}
+            note={{
+              id: 'n1',
+              text: 'Demo day moves to Thursday',
+              link: 'https://example.com/demo',
+            }}
             onDismiss={() => {}}
             t={t}
           />
           <HomeCardsView
             cards={[
               { id: 'page-x', title: 'Goals', icon: '🎯', cover: null, line: 'Pinned today' },
-              { id: 'page-y', title: 'Reading list with a longer card title', icon: null, cover: null, line: '' },
-              { id: 'page-z', title: 'Roadmap', icon: '🗺️', cover: null, line: 'Updated yesterday' },
+              {
+                id: 'page-y',
+                title: 'Reading list with a longer card title',
+                icon: null,
+                cover: null,
+                line: '',
+              },
+              {
+                id: 'page-z',
+                title: 'Roadmap',
+                icon: '🗺️',
+                cover: null,
+                line: 'Updated yesterday',
+              },
             ]}
             onOpen={() => {}}
             t={t}

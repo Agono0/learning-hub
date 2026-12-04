@@ -5,6 +5,7 @@ import {
   type PermissionStatus,
 } from '@learning-hub/core/permissions'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './lib-lane-catalogs'
 
 export function usePermissionCopy() {
   const { t } = useAppTranslator()

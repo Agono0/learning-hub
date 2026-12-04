@@ -21,6 +21,8 @@ import { queryDatabaseTimeline } from '@/lib/databases-api'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseTimeline({
@@ -94,7 +96,7 @@ export function DatabaseTimeline({
         }
       })
       .catch((err: unknown) => {
-        if (alive) setLoadError(err instanceof Error ? err.message : String(err))
+        if (alive) setLoadError(writeFailureText(err, 'that change'))
       })
     return () => {
       alive = false
@@ -118,7 +120,7 @@ export function DatabaseTimeline({
     try {
       await fn()
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : String(err))
+      setActionError(writeFailureText(err, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -129,7 +131,7 @@ export function DatabaseTimeline({
       timelineUntil(next, settings.zoom)
       setFocus(next)
     } catch (err) {
-      setActionError(String(err))
+      setActionError(writeFailureText(err, 'that change'))
     }
   }
   function label(day: string) {
@@ -230,7 +232,7 @@ export function DatabaseTimeline({
                 try {
                   setFocus(calendarToday(zone, Date.now()))
                 } catch (err) {
-                  setActionError(String(err))
+                  setActionError(writeFailureText(err, 'that change'))
                 }
               }}
             >
@@ -250,7 +252,7 @@ export function DatabaseTimeline({
                     timelineUntil(e.target.value, settings.zoom)
                     setFocus(e.target.value)
                   } catch (err) {
-                    setActionError(String(err))
+                    setActionError(writeFailureText(err, 'that change'))
                   }
                 }
               }}
@@ -519,7 +521,7 @@ export function DatabaseTimeline({
         </>
       )}
       {error && (
-        <p role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

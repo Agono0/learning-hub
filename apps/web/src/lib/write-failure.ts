@@ -62,3 +62,16 @@ export function reportWriteFailure(err: unknown, what: string): WriteFailureNoti
   }
   return notice
 }
+
+/**
+ * One fixed sentence for an action that did not land, for surfaces that keep their error as a
+ * string. It is built from the classification, never from the error's own message, which can be
+ * a server error body or a transport detail.
+ */
+export function writeFailureText(err: unknown, what: string): string {
+  const notice = writeFailureNotice(err, {
+    what,
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+  })
+  return `${notice.title} ${notice.description}`
+}

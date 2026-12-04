@@ -13,11 +13,12 @@ import {
   listSources,
   readingStateRepo,
 } from '@learning-hub/db'
-import { htmlLimitError } from '@/lib/html-limit'
+import { codedHtmlLimit } from './_codes-html'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
+import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
 
 /** Upload cap per file, matching the 50 MB apkg import contract. */
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
@@ -44,7 +45,12 @@ export const GET = withRoute(async (req: Request) => {
   if (!scoped) return Response.json({ sources: listSources({ limit: 200 }) })
   const parsed = libraryQuerySchema.safeParse(Object.fromEntries(params))
   if (!parsed.success)
-    throw new ApiError(400, 'Invalid Reading library query, filter or page bounds')
+    throw new ApiError(
+      400,
+      'Invalid Reading library query, filter or page bounds',
+      undefined,
+      'invalid_query',
+    )
   const { q, ...scope } = parsed.data
   return Response.json({
     ...listSourceLibrary({ ...scope, query: q }),
@@ -60,18 +66,19 @@ export const POST = withRoute(async (req: Request) => {
     // Refuse before buffering the multipart body when the client declares an oversized one.
     const declared = Number(req.headers.get('content-length'))
     if (Number.isFinite(declared) && declared > MAX_UPLOAD_BYTES + 1024 * 1024) {
-      throw new ApiError(413, 'file exceeds the 50MB upload limit')
+      throw new ApiError(413, 'file exceeds the 50MB upload limit', undefined, 'file_too_large')
     }
     let form: FormData
     try {
       form = await req.formData()
     } catch {
-      throw new ApiError(400, 'malformed multipart form data')
+      throw new ApiError(400, 'malformed multipart form data', undefined, 'malformed_form')
     }
     const file = form.get('file')
-    if (!(file instanceof File)) return Response.json({ error: 'file required' }, { status: 400 })
+    if (!(file instanceof File))
+      return Response.json({ error: 'file required', code: 'file_required' }, { status: 400 })
     if (file.size > MAX_UPLOAD_BYTES) {
-      throw new ApiError(413, 'file exceeds the 50MB upload limit')
+      throw new ApiError(413, 'file exceeds the 50MB upload limit', undefined, 'file_too_large')
     }
     const rawName = file.name.toLowerCase()
     const customTitle = String(form.get('title') ?? '').trim()
@@ -96,6 +103,17 @@ export const POST = withRoute(async (req: Request) => {
               pages.map((pageText, i) => ({ page: i + 1, text: pageText, words: null })),
             )
           : 0
+      // The text layer the file already carries, stored per page so the reader searches it. A scan has none
+      // to store; recognition for those pages runs only when a recognizer is configured (none is today).
+      const layers = seedNativeLayers(
+        source.id,
+        pages.map((pageText, i) => ({ page: i + 1, text: pageText })),
+      )
+      const recognition = await runRecognition({
+        documentId: source.id,
+        language: 'en',
+        recognizer: configuredRecognizer(),
+      })
       // The file's own outline, copied in once so the panel can show it above the reader's own bookmarks.
       const outlineNodes = await outlineFromPdf(pdf as unknown as PdfOutlineSource)
       if (outlineNodes.length > 0) {
@@ -112,6 +130,8 @@ export const POST = withRoute(async (req: Request) => {
         pages: saved,
         pageCount: merged.totalPages,
         outlineNodes: outlineNodes.length,
+        textLayers: layers,
+        recognition: recognition.status,
       })
     }
 
@@ -122,8 +142,13 @@ export const POST = withRoute(async (req: Request) => {
         extracted = extractEpubBytes(buffer)
       } catch (err) {
         throw (
-          htmlLimitError(err) ??
-          new ApiError(400, err instanceof Error ? err.message : 'invalid EPUB file')
+          codedHtmlLimit(err) ??
+          new ApiError(
+            400,
+            err instanceof Error ? err.message : 'invalid EPUB file',
+            undefined,
+            'invalid_epub',
+          )
         )
       }
       const title = customTitle || extracted.title || file.name.replace(/\.epub$/i, '')
@@ -146,7 +171,8 @@ export const POST = withRoute(async (req: Request) => {
 
     if (rawName.endsWith('.md') || rawName.endsWith('.markdown') || rawName.endsWith('.txt')) {
       const text = (await file.text()).trim()
-      if (!text) throw new ApiError(400, 'uploaded text file is empty')
+      if (!text)
+        throw new ApiError(400, 'uploaded text file is empty', undefined, 'empty_text_file')
       const title = customTitle || file.name.replace(/\.(md|markdown|txt)$/i, '')
       const kind = rawName.endsWith('.txt') ? 'paste' : 'markdown'
       const source = createSource({ kind, title, content: text, priority })
@@ -154,7 +180,10 @@ export const POST = withRoute(async (req: Request) => {
     }
 
     return Response.json(
-      { error: 'supported file types: .pdf, .epub, .md, .markdown, .txt' },
+      {
+        error: 'supported file types: .pdf, .epub, .md, .markdown, .txt',
+        code: 'unsupported_file_type',
+      },
       { status: 400 },
     )
   }
@@ -174,7 +203,8 @@ export const DELETE = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
-  if (id === null) return Response.json({ error: 'id required' }, { status: 400 })
+  if (id === null)
+    return Response.json({ error: 'id required', code: 'id_required' }, { status: 400 })
 
   deleteSource(id)
   return Response.json({ ok: true })

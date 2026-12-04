@@ -13,7 +13,7 @@ import { ListPlus, Plus } from 'lucide-react'
 import { parseShortSyntax } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 export interface SpFirstRunStepProps {
   /** ISO day for date resolution; null until the client clock mounted. */
@@ -107,7 +107,7 @@ export function SpFirstRunStep({ todayIso, onCreated }: SpFirstRunStepProps) {
       )}
       {create.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {create.error instanceof Error ? create.error.message : 'Could not create — try again.'}
+          {writeFailureText(create.error, 'that change')}
         </p>
       )}
       <Button

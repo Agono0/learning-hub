@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { shareAction } from './api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './share-lane-catalogs'
 
 interface QueueReport {
   id: string

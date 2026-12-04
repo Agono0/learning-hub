@@ -40,9 +40,23 @@ const failure = (over: Partial<StepUpFailure> = {}): StepUpFailure => ({
 })
 
 describe('the list', () => {
-  it('holds the listed actions, in one constant', () => {
-    expect(STEP_UP_ACTIONS).toHaveLength(11)
-    expect(new Set(STEP_UP_ACTIONS).size).toBe(11)
+  it('holds the listed actions, in one constant, each once', () => {
+    expect([...STEP_UP_ACTIONS]).toEqual([
+      'sign-in.change',
+      'second-factor.change',
+      'workspace.delete',
+      'data.export',
+      'ownership.transfer',
+      'token.write',
+      'billing.settle',
+      'billing.reverse',
+      'billing.void',
+      'billing.correct',
+      // SUB-1: moving the next charge (cancel, pause, uncancel, resume) is a money write with its
+      // own proof key, so it is a listed action of its own.
+      'billing.subscription',
+    ])
+    expect(new Set(STEP_UP_ACTIONS).size).toBe(STEP_UP_ACTIONS.length)
   })
 
   it('needs proof only for the listed actions', () => {

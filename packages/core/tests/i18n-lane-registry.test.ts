@@ -15,8 +15,8 @@ import { LANE_FILES } from '../src/i18n/catalogs/lanes/files'
  *    same user-facing outcome from the other side.
  *
  * The expected set is read from the directory, so a new file cannot slip past by not being added
- * to a list here. Five files in that directory are not lane catalogs and are named as such below:
- * `index.ts` builds the English merge, `ar.ts` the Arabic one, and the other three are generated.
+ * to a list here. Six files in that directory are not lane catalogs and are named as such below:
+ * `index.ts` builds the English merge, `ar.ts` the Arabic one, and the other four are generated.
  * A lane's Arabic map sits in `<lane>.ar.ts`, which is part of the lane and not a catalog itself.
  */
 /**
@@ -27,7 +27,7 @@ import { LANE_FILES } from '../src/i18n/catalogs/lanes/files'
 const KNOWN_EMPTY: string[] = []
 
 /** Files in the lanes directory that are the registry rather than a lane's copy. */
-const NOT_CATALOGS = new Set(['index', 'files', 'ar', 'en-lanes', 'ar-lanes'])
+const NOT_CATALOGS = new Set(['index', 'files', 'ar', 'en-lanes', 'ar-lanes', 'lane-loaders'])
 
 const LANES = join(dirname(fileURLToPath(import.meta.url)), '../src/i18n/catalogs/lanes')
 const modules = import.meta.glob<{ en?: Record<string, string>; ar?: Record<string, string> }>(

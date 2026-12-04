@@ -152,10 +152,7 @@ export function NemesisPanel({
                   </button>
                   {openCard === c.cardId ? <CardTimeline cardId={c.cardId} /> : null}
                   <div className="mt-1">
-                    <ProgressBar
-                      value={Math.round(c.accuracy * 100)}
-                      label={`Accuracy on card ${c.cardId}`}
-                    />
+                    <ProgressBar value={c.accuracy} label={`Accuracy on card ${c.cardId}`} />
                   </div>
                 </li>
               ))}

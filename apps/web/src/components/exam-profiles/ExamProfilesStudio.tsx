@@ -59,6 +59,7 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { ExamSelfCheck } from './ExamSelfCheck'
 import { ExamContentPanel } from './ExamContentPanel'
+import './exam-profiles-lane-catalogs'
 
 /** A profile as the list returns it: its reference counts and whether it can be deleted. */
 type ProfileRow = ExamProfile & { references: ProfileReferenceCounts; deletable: boolean }
@@ -652,7 +653,9 @@ export function ExamProfilesStudio() {
                 <Panel key={section.id} className="space-y-2 p-3">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-semibold text-tertiary">
-                      {index + 1} / {editing.draft.config.sections.length}
+                      <bdi dir="ltr">
+                        {index + 1} / {editing.draft.config.sections.length}
+                      </bdi>
                     </p>
                     <Button
                       variant="ghost"

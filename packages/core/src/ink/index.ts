@@ -227,7 +227,10 @@ export function strokeHit(s: InkStroke, x: number, y: number, radius: number): b
   return false
 }
 
-/** Stroke eraser: remove every stroke the eraser touches. Returns the survivors and the removed ids. */
+/**
+ * Stroke eraser: remove every stroke the eraser touches. Returns the survivors and the removed ids
+ * (spec 18/20 IRQ-005: whole stroke erase, and the removal is one step the caller can undo).
+ */
 export function eraseStrokes(
   strokes: readonly InkStroke[],
   x: number,
@@ -244,7 +247,8 @@ export function eraseStrokes(
 }
 
 /**
- * Pixel eraser: cut the stroke where the eraser touched it. Points inside the
+ * Pixel eraser: cut the stroke where the eraser touched it (spec 18/20 IRQ-005 rules 2 and 5: only the
+ * covered part goes, and the cut pieces keep `splitFrom` so the undo restores the exact shape). Points inside the
  * eraser are dropped; the runs between them become new strokes that keep the
  * original's look and record `splitFrom`, so lineage is never lost. A stroke the
  * eraser does not touch is returned unchanged.
@@ -302,7 +306,10 @@ export function selectionBox(strokes: readonly InkStroke[]): Box | null {
   return out
 }
 
-/** Strokes whose box lies fully inside the lasso rectangle. */
+/**
+ * Strokes whose box lies fully inside the lasso rectangle (spec 18/21 LYR-003 rule 1: a lasso selects
+ * every object whose bounds are fully inside it, never one it merely crosses).
+ */
 export function selectInside(strokes: readonly InkStroke[], rect: Box): InkStroke[] {
   return strokes.filter((s) => {
     const b = strokeBox(s)

@@ -4,11 +4,7 @@
  * a pair that disagrees carries a warning, and a prerequisite loop is flagged. Computed on read:
  * nothing is stored, so an edit on one side cannot leave a stale warning behind.
  */
-import {
-  listWorkspaceTypedRelations,
-  pageRelationEdgesRepo,
-  pageTitlesIn,
-} from '@learning-hub/db'
+import { listWorkspaceTypedRelations, pageRelationEdgesRepo, pageTitlesIn } from '@learning-hub/db'
 import { mutualPairs, relationRows } from '@learning-hub/core/knowledge-graph/link-inverse'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

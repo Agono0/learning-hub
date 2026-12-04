@@ -23,6 +23,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
 import { useStudyDays } from './use-study-days'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 /** "Keep my pace" is a preference about this screen, so it stays on this device. */
 const OFFER_KEY = 'lh.planner.catchUpOffer.v1'

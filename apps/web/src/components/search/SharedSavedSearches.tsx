@@ -1,4 +1,5 @@
 import React from 'react'
+import './search-lane-catalogs'
 
 /**
  * The saved shared-searches list (spec 09 COL-125): name, scope as a word, an open link that

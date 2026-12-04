@@ -14,6 +14,7 @@ import { StatementList } from '@/components/TutorStatementsNote'
 import { TutorNotesPanel } from '@/components/TutorNotesPanel'
 import { RatingSummary, type RatingAggregateView } from '@/components/TutorRatingSummary'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface SessionView {
   id: string

@@ -22,6 +22,7 @@ import {
   type VaultRun,
 } from '@/lib/vault-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 /**
  * Atelier look: sections are hairline cards (the same surface the neighbouring panels use),

@@ -390,6 +390,16 @@ async function sendOne(item: OutboxItem): Promise<SendOutcome> {
   }
 }
 
+/**
+ * A row the drain gave up on, reported so the surface can say it once (CAP-24). `failed` is a 4xx the
+ * retry cannot fix; `parked` is the fifth failed try. The reason is the same word the row carries.
+ */
+export interface DrainOutcomeEvent {
+  item: OutboxItem
+  outcome: 'failed' | 'parked'
+  reason: string
+}
+
 /** Options for one drain: the CAP-8 hand-off and the CAP-12 retry wait. */
 export interface DrainOptions {
   /** Client ids a person asked to retry now; they skip the share retry wait. */
@@ -401,6 +411,11 @@ export interface DrainOptions {
   handOff?: (item: OutboxItem) => Promise<boolean>
   /** When this page went hidden, or null while visible. Hidden over a minute pauses the drain. */
   hiddenSince?: number | null
+  /**
+   * Told once per row the drain gave up on. Fire-and-forget: a notice is not worth slowing a drain
+   * for, and a notifier that throws must not change what the drain reports.
+   */
+  onOutcome?: (event: DrainOutcomeEvent) => void | Promise<void>
 }
 
 /**
@@ -417,6 +432,16 @@ export interface DrainOptions {
  * now. And when a send fails in a way the server saw, `handOff` puts the row on the server queue and,
  * once the server accepted it, the row is marked and stops retrying locally.
  */
+/** Reports one given-up row without letting the notifier change the drain. */
+function reportOutcome(opts: DrainOptions, event: DrainOutcomeEvent): void {
+  if (opts.onOutcome === undefined) return
+  try {
+    void Promise.resolve(opts.onOutcome(event)).catch(() => {})
+  } catch {
+    // A notifier that throws synchronously is still not the drain's problem.
+  }
+}
+
 export async function drainOutboxDurably(
   store: Pick<OutboxStore, 'list' | 'put' | 'remove'>,
   accountId: string,
@@ -456,12 +481,14 @@ export async function drainOutboxDurably(
       stillHere.delete(item.clientId)
       result.sent += 1
     } else if (outcome === 'failed') {
+      const reason = failureReasons.get(item.clientId) ?? 'rejected'
       await store.put({
         ...item,
         state: 'failed',
         tries: item.tries + 1,
-        lastReason: failureReasons.get(item.clientId) ?? 'rejected',
+        lastReason: reason,
       } as OutboxItem)
+      reportOutcome(opts, { item, outcome: 'failed', reason })
       result.failed += 1
     } else if (waitingOnCapture.delete(item.clientId)) {
       // A 409 from the attachments route: keep the row waiting with its tries as they were.
@@ -475,11 +502,31 @@ export async function drainOutboxDurably(
           await store.put({ ...next, serverQueued: true } as OutboxItem)
         }
       }
-      if (parked) result.failed += 1
-      else result.retry += 1
+      if (parked) {
+        result.failed += 1
+        reportOutcome(opts, {
+          item: next,
+          outcome: 'parked',
+          reason: (next as { lastReason?: string }).lastReason ?? 'offline_or_server_error',
+        })
+      } else result.retry += 1
     }
   }
   return result
+}
+
+/**
+ * Announces one failed capture through `capture-notify`, which applies the rules (once per item, never
+ * on success) and the notification centre's gate. A dynamic import keeps this module and the notifier
+ * out of a static cycle: the notifier's payload builder imports this module for the outbox account.
+ */
+async function announceFailedCapture(event: DrainOutcomeEvent): Promise<void> {
+  const { notifyCaptureOutcome } = await import('@/lib/capture-notify')
+  await notifyCaptureOutcome({
+    kind: 'failure',
+    itemId: event.item.clientId,
+    reason: event.reason,
+  })
 }
 
 let draining: Promise<DrainResult> | null = null
@@ -491,7 +538,7 @@ let draining: Promise<DrainResult> | null = null
  */
 export function drainLocalOutbox(
   accountId: string = currentOutboxAccount(),
-  opts: { force?: ReadonlySet<string> } = {},
+  opts: { force?: ReadonlySet<string>; onOutcome?: DrainOptions['onOutcome'] } = {},
 ): Promise<DrainResult> {
   // One drain at a time: a focus event and the timer firing together would send a row twice.
   if (draining) return draining
@@ -504,6 +551,9 @@ export function drainLocalOutbox(
         force: opts.force,
         handOff: handOffToServer,
         hiddenSince: pageHiddenSince,
+        // A row the drain gave up on is announced once (CAP-24). Imported inside the function rather
+        // than at the top because the notifier's payload builder reads this module back.
+        onOutcome: opts.onOutcome ?? announceFailedCapture,
       }),
     )
     .finally(() => {

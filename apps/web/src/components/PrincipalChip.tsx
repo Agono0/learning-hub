@@ -13,13 +13,16 @@
 import type { PrincipalState } from '@learning-hub/core/workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /** One tone per state, from the theme's own semantic tokens. */
 const TONE: Record<PrincipalState, string> = {
-  active: 'bg-hub-panel-2 text-body border-hub-border',
-  pending: 'bg-hub-panel-2 text-tertiary border-hub-border',
+  active: 'bg-neutral-100 dark:bg-hub-panel-2 text-body border-neutral-200 dark:border-hub-border',
+  pending:
+    'bg-neutral-100 dark:bg-hub-panel-2 text-tertiary border-neutral-200 dark:border-hub-border',
   suspended: 'bg-amber-500/15 text-status-warning-text border-hub-border',
-  deleted: 'bg-hub-panel-2 text-faint border-hub-border',
+  deleted:
+    'bg-neutral-100 dark:bg-hub-panel-2 text-faint border-neutral-200 dark:border-hub-border',
 }
 
 export function PrincipalChip({

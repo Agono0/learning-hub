@@ -19,6 +19,7 @@ import { AUTH_REQUIRED_EVENT, HubApiError, apiGet, apiSend, usesHubWorker } from
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface SetupStatus {
   ownerInitialized: boolean
@@ -91,7 +92,7 @@ export function FirstRunScreen({
             </label>
           ) : null}
           {error ? (
-            <p role="alert" className="text-sm text-rose-600">
+            <p dir="auto" role="alert" className="text-sm text-rose-600">
               {error}
             </p>
           ) : null}

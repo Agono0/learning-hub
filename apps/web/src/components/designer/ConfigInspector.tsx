@@ -20,6 +20,7 @@ import { cx } from '@/ui/cx'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './designer-lane-catalogs'
 
 export function ConfigInspector({
   config,

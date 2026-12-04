@@ -33,7 +33,7 @@ import {
   TextField,
 } from '@/ui'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 type FallacyKey =
   | 'straw_man'
@@ -100,7 +100,7 @@ const FALLACIES: FallacyKey[] = [
   'appeal_to_authority',
 ]
 
-const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong')
+const errorText = (e: unknown) => writeFailureText(e, 'that change')
 
 export default function DebateArenaPage() {
   const queryClient = useQueryClient()

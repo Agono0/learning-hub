@@ -207,7 +207,7 @@ export function CircadianAlertnessStudio({
   return (
     <MotionSurface id="studio.circadian-alertness" className="space-y-6">
       {/* Real-time Physiological State Banner */}
-      <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 via-indigo-950/20 to-neutral-900/60 p-5 shadow-lg backdrop-blur-md">
+      <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-r from-indigo-100 via-indigo-50 to-white dark:from-indigo-950/40 dark:via-indigo-950/20 dark:to-neutral-900/60 p-5 shadow-lg backdrop-blur-md">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -219,7 +219,7 @@ export function CircadianAlertnessStudio({
                 Live Circadian Tracking{currentHour !== null ? ` · ${currentHour}:00` : ''}
               </span>
             </div>
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <h3 className="text-lg font-bold text-strong flex items-center gap-2">
               {currentStatusPoint?.zone === 'peak' && (
                 <Zap className="h-5 w-5 text-status-warning-text" />
               )}
@@ -276,8 +276,8 @@ export function CircadianAlertnessStudio({
               onClick={() => setChronotype('morning_lark')}
               className={`rounded-xl border p-3.5 text-start transition ${
                 chronotype === 'morning_lark'
-                  ? 'border-amber-400 bg-amber-500/10 text-white shadow-sm ring-1 ring-amber-400'
-                  : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                  ? 'border-amber-400 bg-amber-500/10 text-strong shadow-sm ring-1 ring-amber-400'
+                  : 'border-neutral-200 bg-white text-faint dark:border-white/10 dark:bg-white/5 hover:bg-neutral-900/5 hover:text-strong dark:hover:bg-white/10'
               }`}
             >
               <div className="flex items-center justify-between mb-1">
@@ -297,8 +297,8 @@ export function CircadianAlertnessStudio({
               onClick={() => setChronotype('intermediate')}
               className={`rounded-xl border p-3.5 text-start transition ${
                 chronotype === 'intermediate'
-                  ? 'border-indigo-400 bg-indigo-500/10 text-white shadow-sm ring-1 ring-indigo-400'
-                  : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                  ? 'border-indigo-400 bg-indigo-500/10 text-strong shadow-sm ring-1 ring-indigo-400'
+                  : 'border-neutral-200 bg-white text-faint dark:border-white/10 dark:bg-white/5 hover:bg-neutral-900/5 hover:text-strong dark:hover:bg-white/10'
               }`}
             >
               <div className="flex items-center justify-between mb-1">
@@ -319,8 +319,8 @@ export function CircadianAlertnessStudio({
               onClick={() => setChronotype('night_owl')}
               className={`rounded-xl border p-3.5 text-start transition ${
                 chronotype === 'night_owl'
-                  ? 'border-indigo-400 bg-indigo-500/10 text-white shadow-sm ring-1 ring-indigo-400'
-                  : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                  ? 'border-indigo-400 bg-indigo-500/10 text-strong shadow-sm ring-1 ring-indigo-400'
+                  : 'border-neutral-200 bg-white text-faint dark:border-white/10 dark:bg-white/5 hover:bg-neutral-900/5 hover:text-strong dark:hover:bg-white/10'
               }`}
             >
               <div className="flex items-center justify-between mb-1">
@@ -392,7 +392,7 @@ export function CircadianAlertnessStudio({
         <div className="space-y-4">
           <div className="overflow-x-auto pb-2">
             <div className="min-w-[650px] space-y-2">
-              <div className="grid grid-cols-24 gap-1 items-end h-32 px-1 bg-black/20 rounded-xl p-2 border border-white/5">
+              <div className="grid grid-cols-24 gap-1 items-end h-32 px-1 bg-neutral-100 dark:bg-black/20 rounded-xl p-2 border border-neutral-200 dark:border-white/5">
                 {circadianResult.hourlyCurve.map((point) => {
                   const isCurrent = point.hour === currentHour
                   const heightPct = Math.max(12, point.alertness)
@@ -550,7 +550,7 @@ export function CircadianAlertnessStudio({
                 <div>
                   <span className="text-xs text-faint">Bedtime Remaining Caffeine:</span>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-xl font-bold font-mono text-white">
+                    <span className="text-xl font-bold font-mono text-strong">
                       {caffeineResult.bedtimeRemainingMg} mg
                     </span>
                     <Badge
@@ -625,7 +625,7 @@ export function CircadianAlertnessStudio({
             </div>
 
             {/* Right Col: Add Dose */}
-            <div className="rounded-xl border border-white/10 bg-black/20 p-3.5 space-y-3">
+            <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/20 p-3.5 space-y-3">
               <span className="text-xs font-semibold text-neutral-200">
                 Log Quick Caffeine Dose:
               </span>
@@ -636,7 +636,7 @@ export function CircadianAlertnessStudio({
                     key={p.label}
                     type="button"
                     onClick={() => addDose(p.mg, currentHour ?? new Date().getHours())}
-                    className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-2 text-start hover:bg-white/10 transition text-xs"
+                    className="flex items-center justify-between rounded-lg border border-neutral-200 bg-white dark:border-white/10 dark:bg-white/5 p-2 text-start hover:bg-neutral-50 dark:hover:bg-white/10 transition text-xs"
                   >
                     <span>
                       {p.icon} {p.label}
@@ -708,8 +708,8 @@ export function CircadianAlertnessStudio({
               onClick={() => startBinauralAudio('gamma_40hz')}
               className={`rounded-xl border p-3.5 text-start transition ${
                 binauralMode === 'gamma_40hz' && isPlayingAudio
-                  ? 'border-amber-400 bg-amber-500/10 text-white shadow-sm ring-1 ring-amber-400'
-                  : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                  ? 'border-amber-400 bg-amber-500/10 text-strong shadow-sm ring-1 ring-amber-400'
+                  : 'border-neutral-200 bg-white text-faint dark:border-white/10 dark:bg-white/5 hover:bg-neutral-900/5 hover:text-strong dark:hover:bg-white/10'
               }`}
             >
               <div className="flex items-center justify-between mb-1">
@@ -731,8 +731,8 @@ export function CircadianAlertnessStudio({
               onClick={() => startBinauralAudio('alpha_10hz')}
               className={`rounded-xl border p-3.5 text-start transition ${
                 binauralMode === 'alpha_10hz' && isPlayingAudio
-                  ? 'border-indigo-400 bg-indigo-500/10 text-white shadow-sm ring-1 ring-indigo-400'
-                  : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                  ? 'border-indigo-400 bg-indigo-500/10 text-strong shadow-sm ring-1 ring-indigo-400'
+                  : 'border-neutral-200 bg-white text-faint dark:border-white/10 dark:bg-white/5 hover:bg-neutral-900/5 hover:text-strong dark:hover:bg-white/10'
               }`}
             >
               <div className="flex items-center justify-between mb-1">
@@ -754,8 +754,8 @@ export function CircadianAlertnessStudio({
               onClick={() => startBinauralAudio('delta_2hz')}
               className={`rounded-xl border p-3.5 text-start transition ${
                 binauralMode === 'delta_2hz' && isPlayingAudio
-                  ? 'border-indigo-400 bg-indigo-500/10 text-white shadow-sm ring-1 ring-indigo-400'
-                  : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                  ? 'border-indigo-400 bg-indigo-500/10 text-strong shadow-sm ring-1 ring-indigo-400'
+                  : 'border-neutral-200 bg-white text-faint dark:border-white/10 dark:bg-white/5 hover:bg-neutral-900/5 hover:text-strong dark:hover:bg-white/10'
               }`}
             >
               <div className="flex items-center justify-between mb-1">
@@ -783,7 +783,7 @@ export function CircadianAlertnessStudio({
                   Stop Entrainment
                 </Button>
                 <span className="text-xs text-faint">
-                  Carrier active: <strong className="text-white">{binauralMode}</strong>
+                  Carrier active: <strong className="text-strong">{binauralMode}</strong>
                 </span>
               </div>
 

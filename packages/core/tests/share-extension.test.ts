@@ -443,8 +443,8 @@ describe('sheet performance', () => {
   })
 
   it('uses the device language until the account settings load', () => {
-    expect(languageSource(false, 'ar-EG')).toBe('ar-EG')
-    expect(languageSource(true, 'ar-EG')).toBe('account')
+    expect(languageSource((k) => k.split('.').pop() ?? k, false, 'ar-EG')).toBe('ar-EG')
+    expect(languageSource((k) => k.split('.').pop() ?? k, true, 'ar-EG')).toBe('account')
   })
 
   it('delivers a payload that arrived during an update', () => {

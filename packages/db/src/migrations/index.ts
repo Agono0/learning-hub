@@ -99,7 +99,6 @@ import { tutorAvailabilityMigration } from './117-tutor-availability'
 import { deckOptionsMigration } from './094-deck-options'
 import { workspaceRegionMigration } from './095-workspace-region'
 import { pageWorkspaceRegionMigration } from './096-page-workspace-region'
-import { apiTokensMigration } from './097-api-tokens'
 import { automationMessagesMigration } from './105-automation-messages'
 import { exportBundlesMigration } from './106-export-bundles'
 import { exportSchedulesMigration } from './107-export-schedules'
@@ -125,6 +124,9 @@ import { focusBlockLinkMigration } from './628-focus-block-link'
 import { captureQueueMigration } from './629-capture-queue'
 import { captureMailNotifiedMigration } from './631-capture-mail-notified'
 import { captureAttachmentsMigration } from './632-capture-attachments'
+import { capturePrivateContextMigration } from './640-capture-private-context'
+import { captureProvenanceMigration } from './641-capture-provenance'
+import { dropApiTokensMigration } from './642-drop-api-tokens'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -363,6 +365,10 @@ import { deckPresetsMigration } from './456-deck-presets'
 import { deckPresetIdentityMigration } from './533-deck-preset-identity'
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
+import { sourceTrashMigration } from './683-source-trash'
+import { pageTextLayersMigration } from './701-page-text-layers'
+import { readingChapterSectionsMigration } from './702-reading-chapter-sections'
+import { readingChapterDepthMigration } from './703-reading-chapter-depth'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { blockDirectionMigration } from './483-block-direction'
@@ -551,7 +557,6 @@ export const MIGRATIONS: readonly Migration[] = [
   deckOptionsMigration,
   workspaceRegionMigration,
   pageWorkspaceRegionMigration,
-  apiTokensMigration,
   pageLinkAnnotationsMigration,
   backupSchedulesMigration,
   automationsMigration,
@@ -910,6 +915,15 @@ export const MIGRATIONS: readonly Migration[] = [
   // The image a capture keeps (OCR-001 rule 2). Number 632, section 3 slice S11: base64 text for the
   // reason form_upload_blobs is, keyed by the outbox client id so a retried upload returns its row.
   captureAttachmentsMigration,
+  // A capture made in a private window says so (CAP-27). Number 640, section 4 slice S11: the column
+  // the inbox badge reads and the sync export skips.
+  capturePrivateContextMigration,
+  // Where a capture came from: the surface it was made on, the share app and the mail sender
+  // (CAP-35). Number 641, section 4 slice S24.
+  captureProvenanceMigration,
+  // The fake credential system is gone: personal API tokens authenticated nothing (api_keys is the
+  // real one). Number 642, section 4 slice S56: drops the api_tokens table 097 created.
+  dropApiTokensMigration,
   // Page shell change digest and dismissals (PAGE-2). Number 661, section 6 slice S6-D.
   pageShellDigestMigration,
   // Workspace suspension, legal hold, terms and acceptances (WS-1). Number 662, section 6 slice S6-E.
@@ -939,6 +953,8 @@ export const MIGRATIONS: readonly Migration[] = [
   operatorActionsMigration,
   // Cleaned source kept for thirty days, its setting and purge audit (SNAP-1). Number 676, slice S6-L.
   captureSnapshotMigration,
+  // Reading source trash. Number 683, section 5 slice S5-RV5j: one snapshot row per deleted source.
+  sourceTrashMigration,
   // Sound pack marketplace: listings and versions (AUDIO-1). Number 684, slice S6-AC.
   audioPackMarketplaceMigration,
   vaultAtRestLogMigration,
@@ -959,6 +975,15 @@ export const MIGRATIONS: readonly Migration[] = [
   // Human readable page id format and counter (PAGE-2). Number 694, slice S6-AJ.
   workspaceHumanIdsMigration,
   settingsSyncWritesMigration,
+  // The text layer of a page, native or recognized (TLR-003). Number 701, section 5 slice S5-RV5w:
+  // one row per revision, with the word boxes in page space and TLR-008's stale mark.
+  pageTextLayersMigration,
+  // The section tree inside a stored chapter (section 5 slice S5-RV5x). Number 702: one nullable JSON column, so an
+  // imported book's contents list shows its own headings instead of one row per spine file.
+  readingChapterSectionsMigration,
+  // The depth a chapter's book navigation nests it at (section 5 slice S5-RV5B). Number 703: one nullable integer,
+  // so a reopened book keeps the nesting the nav document declared, which the stored Markdown cannot reproduce.
+  readingChapterDepthMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

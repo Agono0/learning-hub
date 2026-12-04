@@ -23,6 +23,7 @@ import { capabilityLabel } from '@learning-hub/core/access/overview'
 import { Download, FolderOpen, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface OverviewRow {
   workspaceId: string

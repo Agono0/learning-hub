@@ -12,6 +12,7 @@ import {
   extractYoutubeCaptionTrackFromHtml,
   extractYoutubeVideoId,
   parseYoutubeCaptionPayload,
+  splitMarkdownBook,
 } from '@learning-hub/core'
 import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -27,7 +28,7 @@ import {
 const MAX_ARTICLE_BYTES = 5 * 1024 * 1024
 /** EPUB base64 payload cap, matching the 50 MB apkg import contract. */
 const MAX_EPUB_BASE64 = 50 * 1024 * 1024
-import { htmlLimitError } from '@/lib/html-limit'
+import { codedHtmlLimit } from '../_codes-html'
 
 const ingestSchema = z.discriminatedUnion('mode', [
   z.object({
@@ -83,15 +84,21 @@ const MAX_YOUTUBE_CAPTION_BYTES = 2 * 1024 * 1024
 function youtubeFetchFailure(err: unknown, what: 'page' | 'captions'): Response {
   const subject = what === 'page' ? 'the YouTube page' : 'the caption track'
   if (err instanceof BoundedFetchError && err.code === 'too-large') {
-    return Response.json({ ok: false, error: `${subject} is too large to import` }, { status: 413 })
+    return Response.json(
+      { ok: false, error: `${subject} is too large to import`, code: 'fetch_too_large' },
+      { status: 413 },
+    )
   }
   if (err instanceof BoundedFetchError && err.code === 'blocked') {
     return Response.json(
-      { ok: false, error: `Fetching ${subject} was refused for safety` },
+      { ok: false, error: `Fetching ${subject} was refused for safety`, code: 'fetch_blocked' },
       { status: 502 },
     )
   }
-  return Response.json({ ok: false, error: `Could not fetch ${subject}` }, { status: 502 })
+  return Response.json(
+    { ok: false, error: `Could not fetch ${subject}`, code: 'fetch_failed' },
+    { status: 502 },
+  )
 }
 
 export const POST = withRoute(async (req: Request) => {
@@ -113,22 +120,28 @@ export const POST = withRoute(async (req: Request) => {
       })
       if (!res.ok) {
         return Response.json(
-          { ok: false, error: `Could not fetch URL (HTTP ${res.status})` },
+          { ok: false, error: `Could not fetch URL (HTTP ${res.status})`, code: 'fetch_failed' },
           { status: 502 },
         )
       }
       html = res.text
     } catch (err) {
       if (err instanceof BoundedFetchError && err.code === 'blocked') {
-        throw new ApiError(400, err.message)
+        throw new ApiError(400, err.message, undefined, 'fetch_blocked')
       }
       if (err instanceof BoundedFetchError && err.code === 'too-large') {
-        throw new ApiError(413, 'The page is too large to import (5MB limit)')
+        throw new ApiError(
+          413,
+          'The page is too large to import (5MB limit)',
+          undefined,
+          'page_too_large',
+        )
       }
       return Response.json(
         {
           ok: false,
           error: `Network error fetching URL: ${err instanceof Error ? err.message : 'failed'}`,
+          code: 'fetch_failed',
         },
         { status: 502 },
       )
@@ -138,12 +151,14 @@ export const POST = withRoute(async (req: Request) => {
     try {
       extracted = extractArticleFromHtml(html, body.url)
     } catch (err) {
-      throw htmlLimitError(err) ?? err
+      throw codedHtmlLimit(err) ?? err
     }
     if (!extracted.content || extracted.content.length < 40) {
       throw new ApiError(
         422,
         'Page returned too little readable article text (JavaScript-gated or paywalled) — paste the article text in the Markdown tab instead.',
+        undefined,
+        'no_readable_text',
       )
     }
 
@@ -163,6 +178,8 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(
         400,
         'Enter a valid YouTube video URL (youtube.com/watch?v=… or youtu.be/…)',
+        undefined,
+        'invalid_youtube_url',
       )
     }
     const canonicalUrl = `https://www.youtube.com/watch?v=${videoId}`
@@ -183,7 +200,11 @@ export const POST = withRoute(async (req: Request) => {
       })
       if (!watchRes.ok) {
         return Response.json(
-          { ok: false, error: `YouTube page fetch failed (HTTP ${watchRes.status})` },
+          {
+            ok: false,
+            error: `YouTube page fetch failed (HTTP ${watchRes.status})`,
+            code: 'fetch_failed',
+          },
           { status: 502 },
         )
       }
@@ -199,6 +220,7 @@ export const POST = withRoute(async (req: Request) => {
           ok: false,
           error:
             'Captions are unavailable or disabled on this YouTube video — click "Show transcript" on YouTube and paste it in the Markdown tab.',
+          code: 'captions_unavailable',
         },
         { status: 422 },
       )
@@ -212,7 +234,11 @@ export const POST = withRoute(async (req: Request) => {
       })
       if (!capRes.ok) {
         return Response.json(
-          { ok: false, error: `Caption track download failed (HTTP ${capRes.status})` },
+          {
+            ok: false,
+            error: `Caption track download failed (HTTP ${capRes.status})`,
+            code: 'fetch_failed',
+          },
           { status: 502 },
         )
       }
@@ -227,6 +253,7 @@ export const POST = withRoute(async (req: Request) => {
           ok: false,
           error:
             'Caption track returned no text — paste the transcript manually in the Markdown tab.',
+          code: 'captions_empty',
         },
         { status: 422 },
       )
@@ -249,8 +276,13 @@ export const POST = withRoute(async (req: Request) => {
       extracted = extractEpubBytes(bytes)
     } catch (err) {
       throw (
-        htmlLimitError(err) ??
-        new ApiError(400, err instanceof Error ? err.message : 'Invalid EPUB')
+        codedHtmlLimit(err) ??
+        new ApiError(
+          400,
+          err instanceof Error ? err.message : 'Invalid EPUB',
+          undefined,
+          'invalid_epub',
+        )
       )
     }
     // An over-bound page plan is refused before anything is written, so a refused book leaves no half-import behind.
@@ -286,12 +318,17 @@ export const POST = withRoute(async (req: Request) => {
       ok: true,
       source,
       chapters: persisted.chapters,
+      sections: persisted.sections,
       direction: persisted.direction,
       skippedSections: extracted.skippedSections,
       characters: extracted.content.length,
     })
   }
 
+  // A Markdown document is a document with a structure, not one long body: its own headings are its chapters, and the
+  // headings inside those are its sections. Splitting here is what makes the reader's contents list and its chapter
+  // navigation work for a pasted or imported document the way they already work for an EPUB.
+  const split = splitMarkdownBook(body.content)
   const source = createSource({
     kind: 'markdown',
     title: body.title,
@@ -299,5 +336,22 @@ export const POST = withRoute(async (req: Request) => {
     content: body.content,
     priority,
   })
-  return Response.json({ ok: true, source, characters: body.content.length })
+  const persisted = persistImportedBook(source, {
+    title: body.title,
+    author: null,
+    chapters: split.chapters.map((chapter) => ({
+      id: chapter.id,
+      title: chapter.title,
+      content: chapter.content,
+      sections: chapter.sections,
+    })),
+  })
+  return Response.json({
+    ok: true,
+    source,
+    chapters: persisted.chapters,
+    sections: persisted.sections,
+    direction: persisted.direction,
+    characters: body.content.length,
+  })
 })

@@ -16,6 +16,7 @@ import {
 } from '@learning-hub/core/pages/footer-line'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function PageFooterLine({
   footer,

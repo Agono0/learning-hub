@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'synthesis.title': 'Pairs worth connecting',
@@ -65,7 +66,7 @@ export function SynthesisView({
       <h2 className="font-medium">{t('synthesis.title')}</h2>
       <p className="text-xs opacity-70">{t('synthesis.caveat')}</p>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600" data-testid="synthesis-error">
+        <p dir="auto" role="alert" className="text-sm text-rose-600" data-testid="synthesis-error">
           {error}
         </p>
       ) : null}

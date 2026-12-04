@@ -15,7 +15,8 @@ import {
 } from 'lucide-react'
 import { isFreshStartMoment } from '@learning-hub/core/src/motivation'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, LoadFailure, PageHeader } from '@/ui'
+import { Callout, PageHeader, Bidi } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { SectionHeader } from '@/components/ui/section-header'
 import { GoalQuotePins } from '@/components/quotes/GoalQuotePins'
@@ -31,9 +32,10 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import '../shell-lane-catalogs'
 
 interface StreakResponse {
   streak: {
@@ -109,6 +111,7 @@ const freshStartCopy: Record<string, string> = {
 }
 
 export default function MotivationPage() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [goalForm, setGoalForm] = useState({
     wish: '',
@@ -186,7 +189,7 @@ export default function MotivationPage() {
       setGoalError(null)
       void qc.invalidateQueries({ queryKey: ['goals'] })
     },
-    onError: (e) => setGoalError(e instanceof Error ? e.message : 'Could not save goal'),
+    onError: (e) => setGoalError(writeFailureText(e, 'that change')),
   })
 
   const updateGoal = useMutation({
@@ -235,9 +238,9 @@ export default function MotivationPage() {
       )}
 
       {status.isError && (
-        <LoadFailure
+        <LocalizedLoadFailure
           error={status.error}
-          what="your level and streak"
+          what={t('s4.failure.what.levelStreak')}
           onRetry={() => void status.refetch()}
         />
       )}
@@ -296,6 +299,13 @@ export default function MotivationPage() {
           icon={Target}
           title={quests.data?.date ? `Daily quests · ${quests.data.date}` : 'Daily quests'}
         />
+        {quests.isError && (
+          <LocalizedLoadFailure
+            error={quests.error}
+            what={t('s4.failure.what.quests')}
+            onRetry={() => void quests.refetch()}
+          />
+        )}
         {quests.data?.items.map((q, i) => {
           const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100))
           return (
@@ -322,11 +332,13 @@ export default function MotivationPage() {
             </div>
           )
         })}
-        <p className="text-xs text-tertiary">
-          {quests.data?.allDone
-            ? `All quests done — +${quests.data.xpReward} XP earned`
-            : `Complete all three for +${quests.data?.xpReward ?? 50} XP`}
-        </p>
+        {quests.isError ? null : (
+          <p className="text-xs text-tertiary">
+            {quests.data?.allDone
+              ? `All quests done — +${quests.data.xpReward} XP earned`
+              : `Complete all three for +${quests.data?.xpReward ?? 50} XP`}
+          </p>
+        )}
       </div>
 
       {/* WOOP goals */}
@@ -335,7 +347,9 @@ export default function MotivationPage() {
           icon={ScrollText}
           title="WOOP goals"
           action={
-            <span className="text-xs normal-case text-faint">wish · outcome · obstacle · plan</span>
+            <span className="hidden text-xs normal-case text-faint sm:inline">
+              wish · outcome · obstacle · plan
+            </span>
           }
         />
         <div className="grid gap-2 sm:grid-cols-2">
@@ -402,8 +416,15 @@ export default function MotivationPage() {
         </div>
         {goalError && (
           <Callout tone="danger" title="Couldn't save goal">
-            {goalError}
+            <Bidi>{goalError}</Bidi>
           </Callout>
+        )}
+        {goals.isError && (
+          <LocalizedLoadFailure
+            error={goals.error}
+            what={t('s4.failure.what.goals')}
+            onRetry={() => void goals.refetch()}
+          />
         )}
         <ul className="space-y-2">
           {goals.data?.goals.map((g) => (
@@ -490,6 +511,13 @@ export default function MotivationPage() {
             </span>
           }
         />
+        {achievements.isError && (
+          <LocalizedLoadFailure
+            error={achievements.error}
+            what={t('s4.failure.what.achievements')}
+            onRetry={() => void achievements.refetch()}
+          />
+        )}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {achievements.data?.catalog.map((a) => (
             <div
@@ -514,7 +542,9 @@ export default function MotivationPage() {
                     />
                   </div>
                   <p className="mt-1 text-end text-xs tabular-nums text-faint">
-                    {Math.min(a.current, a.target)} / {a.target}
+                    <bdi dir="ltr">
+                      {Math.min(a.current, a.target)} / {a.target}
+                    </bdi>
                   </p>
                 </div>
               )}
@@ -528,7 +558,9 @@ export default function MotivationPage() {
         <SectionHeader
           title="Commitment contracts"
           action={
-            <span className="text-xs normal-case text-faint">stakes you chose on purpose</span>
+            <span className="hidden text-xs normal-case text-faint sm:inline">
+              stakes you chose on purpose
+            </span>
           }
         />
         <div className="grid gap-2 sm:grid-cols-4">
@@ -570,6 +602,13 @@ export default function MotivationPage() {
             Sign contract
           </button>
         </div>
+        {commitments.isError && (
+          <LocalizedLoadFailure
+            error={commitments.error}
+            what={t('s4.failure.what.commitments')}
+            onRetry={() => void commitments.refetch()}
+          />
+        )}
         <ul className="space-y-2">
           {commitments.data?.report.map((r) => (
             <li
@@ -587,7 +626,10 @@ export default function MotivationPage() {
               <span
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${r.met ? 'bg-emerald-500/15 text-status-success-text' : 'bg-amber-500/15 text-status-warning-text'}`}
               >
-                {r.value}/{r.threshold} {r.met ? '· kept' : '· pending'}
+                <bdi dir="ltr">
+                  {r.value}/{r.threshold}
+                </bdi>{' '}
+                {r.met ? '· kept' : '· pending'}
               </span>
             </li>
           ))}
@@ -668,6 +710,7 @@ function SeasonalStudyPassSection() {
   })
 
   const data = seasonQuery.data
+  const seasonFailed = seasonQuery.isError
   const currentTier = data?.progress.currentTier ?? 0
   const seasonXp = data?.progress.seasonXp ?? 0
   const percentToNext = data?.progress.percentToNext ?? 0
@@ -704,13 +747,21 @@ function SeasonalStudyPassSection() {
       </div>
 
       {/* Progress Bar */}
-      <div className="h-2 w-full rounded-full bg-(--hub-border) overflow-hidden">
+      <div className="h-2 w-full rounded-full bg-neutral-200 dark:bg-(--hub-border) overflow-hidden">
         {/* Transform-only motion law: the tier bar scales along X. */}
         <div
           className="h-full w-full origin-left rtl:origin-right bg-gradient-to-r rtl:bg-gradient-to-l from-amber-500 to-indigo-500 transition-transform duration-500"
           style={{ transform: `scaleX(${Math.min(100, Math.max(0, percentToNext)) / 100})` }}
         />
       </div>
+
+      {seasonFailed && (
+        <LocalizedLoadFailure
+          error={seasonQuery.error}
+          what={t('s4.failure.what.season')}
+          onRetry={() => void seasonQuery.refetch()}
+        />
+      )}
 
       {/* 30-Tier Roadmap Carousel / Scroll */}
       <div className="space-y-2 pt-2">
@@ -733,7 +784,7 @@ function SeasonalStudyPassSection() {
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-secondary'
                     : isUnlocked
                       ? 'border-amber-500/40 bg-amber-500/10 text-strong shadow-md'
-                      : 'border-(--glass-border) bg-(--hub-panel-2) opacity-60 text-tertiary'
+                      : 'border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) opacity-60 text-tertiary'
                 }`}
               >
                 <div>

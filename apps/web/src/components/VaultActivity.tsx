@@ -11,6 +11,7 @@ import type { AccessAction, AccessRow } from '@learning-hub/core'
 import { Skeleton } from '@/ui'
 import { useAppFormatters } from '@/lib/format'
 import type { PrivateVaultController } from '@/lib/private-vault-controller'
+import './shared-lane-catalogs'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 
@@ -61,7 +62,7 @@ export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T })
             {t('privatevault.activity.empty')}
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--hub-border)]">
+          <ul className="divide-y divide-neutral-200 dark:divide-[var(--hub-border)]">
             {recent.map((row, i) => (
               <li
                 key={`${row.at}-${i}`}

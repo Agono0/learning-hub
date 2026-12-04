@@ -42,6 +42,7 @@ import { formatAppMinutes } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 const GLASS =
   'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'

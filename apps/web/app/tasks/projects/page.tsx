@@ -20,8 +20,11 @@ import { Archive, ArchiveRestore, Copy, FolderKanban, Plus } from 'lucide-react'
 import { type TaskItem, workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface ProjectRow {
   id: number
@@ -60,6 +63,7 @@ function colorDot(color: string | null): string {
 
 export default function ProjectsPage() {
   const qc = useQueryClient()
+  const { t } = useAppTranslator()
   const [today, setToday] = useState('')
   const [title, setTitle] = useState('')
   const [color, setColor] = useState<PaletteKey>('indigo')
@@ -89,32 +93,32 @@ export default function ProjectsPage() {
       setTitle('')
       invalidate()
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not create the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const patchM = useMutation({
     mutationFn: (args: { id: number; body: Record<string, unknown> }) =>
       apiSend(`/api/tasks-projects/${args.id}`, 'PATCH', args.body),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not save the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const archiveM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-projects/${id}/archive`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not archive the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const restoreM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-projects/${id}/restore`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not restore the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const duplicateM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-projects/${id}/duplicate`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not duplicate'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const projects = projectsQ.data?.projects ?? []
@@ -216,9 +220,13 @@ export default function ProjectsPage() {
       <PageHeader />
 
       {projectsQ.error !== null && (
-        <p role="alert" className="mb-4 text-sm text-danger-text">
-          Projects could not be loaded — try again.
-        </p>
+        <div className="mb-4">
+          <LocalizedLoadFailure
+            error={projectsQ.error}
+            what={t('s4.failure.what.projects')}
+            onRetry={() => void projectsQ.refetch()}
+          />
+        </div>
       )}
 
       <SectionHeader icon={FolderKanban} title="New project" />
@@ -275,7 +283,7 @@ export default function ProjectsPage() {
             </li>
           ))}
         </ul>
-      ) : projects.length === 0 ? (
+      ) : projects.length === 0 && projectsQ.error !== null ? null : projects.length === 0 ? (
         <EmptyState icon={<FolderKanban className="size-8" aria-hidden />} title="No projects yet">
           Create one above — projects group tasks, carry notes and a color, and can be parked in the
           backlog or archived when done.
@@ -302,7 +310,7 @@ export default function ProjectsPage() {
 
       {pageError !== null && (
         <div className="mt-4">
-          <p role="alert" className="text-sm text-danger-text">
+          <p dir="auto" role="alert" className="text-sm text-danger-text">
             {pageError}
           </p>
         </div>

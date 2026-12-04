@@ -27,6 +27,7 @@ import { MotionSurface } from '@/motion'
 import { apiGet, apiSend } from '@/lib/transport'
 import { STEP_UP_METHODS, type StepUpMethod } from '@/lib/step-up-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface SettleRow {
   number: string

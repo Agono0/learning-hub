@@ -443,9 +443,14 @@ function WalkThrough({
         <X className="h-4 w-4" /> exit (esc)
       </button>
       <div className="text-xs uppercase tracking-widest text-tertiary">
-        locus {pos + 1} / {items.length}
+        locus{' '}
+        <bdi dir="ltr">
+          {pos + 1} / {items.length}
+        </bdi>
       </div>
-      <div className="celebrate mt-2 text-3xl font-bold">{item.name}</div>
+      <div dir="auto" className="celebrate mt-2 text-3xl font-bold">
+        {item.name}
+      </div>
       {item.vividImage && (
         <div className="mt-3 max-w-xl text-sm text-status-warning-text/80">{item.vividImage}</div>
       )}

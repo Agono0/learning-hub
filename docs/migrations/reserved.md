@@ -67,6 +67,9 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 610 | `feat/unit-c7` (#1789) | `online-themes`, MKT-701, renumbered 537 -> 610 at merge: main passed 537 long ago |
 | 620 | #2025 `feat/capture-conversion` | `capture-conversion`, CNV-001/CNV-007, renumbered 619 -> 620 at merge: lane 19's `619-capture-mail.ts` merged at `035ed139` first |
 | 632 | section 3 slice S11 `feat/s3-camera-batch` | `capture-attachments`, capture attachments, allocated 04 Dec |
+| 640 | section 4 slice S11 `feat/section-4-design` | `capture-private-context`, CAP-27, allocated 04 Dec |
+| 641 | section 4 slice S24 `feat/section-4-design` | `capture-provenance`, CAP-35, allocated 04 Dec |
+| 642 | section 4 slice S56 `feat/section-4-design` | `drop-api-tokens`, drops the fake `api_tokens` table from 097; taken from the section 4 run after 641, no written allocation, integrator to confirm |
 | 661 | section 6 slice S6-D `feat/section-6-product-areas` | `s6d-page-shell`, PAGE-2 change digest and dismissals, allocated 04 Dec |
 | 662 | section 6 slice S6-E | `workspace-rules`, WS-1 suspension, legal hold, terms and acceptances, allocated 04 Dec |
 | 663 | section 6 slice S6-E | `limit-warning-ledger`, WS-2, allocated 04 Dec |

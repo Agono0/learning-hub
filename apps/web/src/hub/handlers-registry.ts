@@ -3,13 +3,10 @@ import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/r
 import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
 import * as srlSessions from '../server/handlers/srl/sessions/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
-import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
 import * as l5VaultLogPolicyRoute from '../server/handlers/vault/log-policy/route'
 import * as l5VaultMetadataPolicyRoute from '../server/handlers/vault/metadata-policy/route'
 import * as l5TelemetryPolicyRoute from '../server/handlers/telemetry/policy/route'
-import * as l5WorkspaceTokensRotateRoute from '../server/handlers/workspace/tokens/rotate/route'
-import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/tokens/revoke/route'
 import * as l5SessionRegionRoute from '../server/handlers/auth/session-region/route'
 import * as l5SessionRegionConfirmRoute from '../server/handlers/auth/session-region/confirm/route'
 import * as l5VaultHealthMarksRoute from '../server/handlers/vault/health/marks/route'
@@ -243,6 +240,8 @@ import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
 import * as captureOrganizeItemsRoute from '../server/handlers/capture/organize/items/route'
+import * as captureSettingsExportRoute from '../server/handlers/capture/settings/export/route'
+import * as captureSettingsImportRoute from '../server/handlers/capture/settings/import/route'
 import * as captureOrganizeMergeRoute from '../server/handlers/capture/organize/merge/route'
 import * as captureOrganizeMergePreviewRoute from '../server/handlers/capture/organize/merge/preview/route'
 import * as captureOrganizeMergesRoute from '../server/handlers/capture/organize/merges/route'
@@ -965,6 +964,8 @@ add('capture/rules/undo', captureRulesUndoRoute)
 // Capture organize: merge/split/folders/tags (17.26), bulk tools (17.57), stale and archive
 // (17.53), digest (17.55); migration 523.
 add('capture/organize/items', captureOrganizeItemsRoute)
+add('capture/settings/export', captureSettingsExportRoute)
+add('capture/settings/import', captureSettingsImportRoute)
 add('capture/organize/merge', captureOrganizeMergeRoute)
 add('capture/organize/merge/preview', captureOrganizeMergePreviewRoute)
 add('capture/organize/merges', captureOrganizeMergesRoute)
@@ -1599,9 +1600,6 @@ add('notifications/snooze', notificationsSnoozeRoute)
 add('calendar-feeds/refresh', calendarFeedsRefreshRoute)
 
 // L5 personal API tokens (spec 11.10)
-add('workspace/tokens', l5WorkspaceTokensRoute)
-add('workspace/tokens/rotate', l5WorkspaceTokensRotateRoute)
-add('workspace/tokens/revoke', l5WorkspaceTokensRevokeRoute)
 
 // L5 workspace region (spec 11.18)
 add('workspace/region', l5WorkspaceRegionRoute)
@@ -2068,6 +2066,7 @@ add('share/[token]', shareTokenRoute)
 
 // First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
 import * as firstRunRoute from '../server/handlers/first-run/route'
+import * as captureItemsExportReg from '../server/handlers/capture/items/export/route'
 import * as captureItemsBulkReg from '../server/handlers/capture/items/bulk/route'
 import * as cardsIdHistoryReg from '../server/handlers/cards/[id]/history/route'
 import * as channelsIdReportsReg from '../server/handlers/channels/[id]/reports/route'
@@ -2105,6 +2104,7 @@ add('first-run', firstRunRoute)
 // hub worker answered 404 for a route Next served. Generated from the handler-registration table
 // (39 rows); the nine rows with no route today are not registry work and are listed in PR #1786.
 add('capture/items/bulk', captureItemsBulkReg)
+add('capture/items/export', captureItemsExportReg)
 add('cards/[id]/history', cardsIdHistoryReg)
 add('channels/[id]/reports', channelsIdReportsReg)
 add('databases/[id]/merge', databasesIdMergeReg)
@@ -2303,3 +2303,9 @@ add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)
 add('planner/reminders', s6PlannerRemindersRoute)
+// S5-RV5A: search inside a document's stored text layers, and the write path for recognized text
+// (spec 18/15 TLR-002 to TLR-004; migration 701).
+import * as readerDocSearchRoute from '../server/handlers/reader/documents/[id]/search/route'
+import * as readerDocTextLayersRoute from '../server/handlers/reader/documents/[id]/text-layers/route'
+add('reader/documents/[id]/search', readerDocSearchRoute)
+add('reader/documents/[id]/text-layers', readerDocTextLayersRoute)

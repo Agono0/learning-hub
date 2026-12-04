@@ -26,6 +26,7 @@ import { Badge, Button, EmptyState, PageHeader, TextField } from '@/ui'
 import { readDevice } from '@/components/PlatformDevicePanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './diagnostics-lane-catalogs'
 
 export function PlatformEdgeReport() {
   const locale = useStoredSetting<string>('language.locale')

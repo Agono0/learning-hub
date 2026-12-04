@@ -26,6 +26,7 @@ import { snapshotReportKey } from '@learning-hub/core/convert/snapshot-retention
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './capture-lane-catalogs'
 
 export interface ItemConversion {
   state: string

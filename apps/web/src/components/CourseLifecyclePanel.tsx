@@ -10,6 +10,7 @@ import { COURSE_LANGUAGE_TAGS as LANGUAGE_TAGS } from '@learning-hub/core/course
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface Lifecycle {
   courseId: string
@@ -593,7 +594,9 @@ export function CourseLifecyclePanel({
               <h3 className="text-sm font-medium">{t.t('l9.life.ws.title')}</h3>
               <p className="text-xs text-faint">
                 {t.t('l9.life.ws.counts')}: {workspace.counts.draft ?? 0} /{' '}
-                {workspace.counts.active ?? 0} / {workspace.counts.retired ?? 0}
+                <bdi dir="ltr">
+                  {workspace.counts.active ?? 0} / {workspace.counts.retired ?? 0}
+                </bdi>
               </p>
               <p className="text-xs text-faint">
                 {t.t('l9.life.ws.refreshed')}{' '}

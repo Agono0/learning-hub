@@ -12,7 +12,8 @@ import { useStoredSetting } from '@/lib/settings-store'
  * - Segmented Chronological Process Tours & FSRS Multimodal Stability Scaling
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { layoutNodes } from '@/lib/diagram-layout'
 import {
   auditMayerCompliance,
   calculateDualCodingMetrics,
@@ -46,6 +47,7 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface DualCodingStudioProps {
   initialSchemata?: Record<string, DualCodingSchemaItem>
@@ -101,6 +103,44 @@ export function DualCodingStudio({
   const [newRelation, setNewRelation] = useState<ReferentialConnection['relation']>('illustrates')
 
   const currentSchema = session.getCurrentSchema()
+
+  // Collision-avoided node positions: measured container, so nodes never overlap or clip.
+  const diagramRef = useRef<HTMLDivElement | null>(null)
+  const [diagramSize, setDiagramSize] = useState({ w: 1000, h: 562 })
+  useEffect(() => {
+    const el = diagramRef.current
+    if (!el) return
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      if (r.width > 0 && r.height > 0) setDiagramSize({ w: r.width, h: r.height })
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [activeTab])
+  // Rendered node heights (labels wrap, so they differ from node to node); the layout packs by these.
+  const nodeEls = useRef(new Map<string, HTMLElement>())
+  const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({})
+  const placed = useMemo(() => {
+    const out = layoutNodes(currentSchema?.imagens ?? [], diagramSize.w, diagramSize.h, 64, 12, {
+      heights: nodeHeights,
+      minWidthPx: 132,
+    })
+    return new Map(out.map((n) => [n.id, { x: n.x, y: n.y, width: n.width }]))
+  }, [currentSchema, diagramSize, nodeHeights])
+  useEffect(() => {
+    const next: Record<string, number> = {}
+    for (const [id, el] of nodeEls.current) next[id] = Math.ceil(el.offsetHeight * 1.05)
+    setNodeHeights((prev) => {
+      const keys = Object.keys(next)
+      return keys.length === Object.keys(prev).length &&
+        keys.every((k) => Math.abs((prev[k] ?? 0) - next[k]!) < 2)
+        ? prev
+        : next
+    })
+  }, [placed, activeTab, currentSchema])
 
   // Compute metrics and audit
   const metrics = useMemo(() => {
@@ -461,12 +501,16 @@ export function DualCodingStudio({
               )}
 
               {/* Interactive 2D Visuospatial Diagram */}
-              <div className="relative flex flex-col gap-3 sm:block sm:aspect-video w-full rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white/80 dark:bg-(--hub-panel)/80 p-4 shadow-inner overflow-hidden select-none">
+              <div
+                ref={diagramRef}
+                className="relative flex flex-col gap-3 sm:block sm:aspect-video w-full rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white/80 dark:bg-(--hub-panel)/80 p-4 shadow-inner overflow-hidden select-none"
+              >
                 {/* SVG Connections Layer */}
                 <svg className="absolute inset-0 hidden sm:block h-full w-full pointer-events-none">
                   {currentSchema.referentialLinks.map((link) => {
-                    const img = currentSchema.imagens.find((i) => i.id === link.imagenId)
-                    if (!img) return null
+                    const base = currentSchema.imagens.find((i) => i.id === link.imagenId)
+                    if (!base) return null
+                    const img = { ...base, ...(placed.get(base.id) ?? {}) }
 
                     const isHighlight =
                       selectedLogogenId === link.logogenId || selectedImagenId === link.imagenId
@@ -489,7 +533,8 @@ export function DualCodingStudio({
                 </svg>
 
                 {/* Render Imagens Nodes */}
-                {currentSchema.imagens.map((imagen) => {
+                {currentSchema.imagens.map((rawImagen) => {
+                  const imagen = { ...rawImagen, ...(placed.get(rawImagen.id) ?? {}) }
                   const isSelected = selectedImagenId === imagen.id
                   const isHovered = hoveredNodeId === imagen.id
                   const isSignaled = imagen.signalingHighlight
@@ -506,6 +551,10 @@ export function DualCodingStudio({
                           handleSelectImagen(imagen.id)
                         }
                       }}
+                      ref={(el) => {
+                        if (el) nodeEls.current.set(imagen.id, el)
+                        else nodeEls.current.delete(imagen.id)
+                      }}
                       onClick={() => handleSelectImagen(imagen.id)}
                       onMouseEnter={() => setHoveredNodeId(imagen.id)}
                       onMouseLeave={() => setHoveredNodeId(null)}
@@ -514,7 +563,7 @@ export function DualCodingStudio({
                         {
                           '--node-x': `${imagen.x}%`,
                           '--node-y': `${imagen.y}%`,
-                          '--node-width': `${imagen.width}%`,
+                          '--node-width': `${placed.get(imagen.id)?.width ?? imagen.width}%`,
                         } as React.CSSProperties
                       }
                     >
@@ -544,7 +593,7 @@ export function DualCodingStudio({
                         <div className="text-10 font-bold uppercase tracking-wider text-tertiary truncate">
                           {imagen.shape.replace('_', ' ')}
                         </div>
-                        <div className="mt-0.5 text-xs font-bold text-strong truncate">
+                        <div className="mt-0.5 text-xs font-bold text-strong break-words">
                           {imagen.label}
                         </div>
 
@@ -881,7 +930,7 @@ export function DualCodingStudio({
                         dir="auto"
                         className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text"
                       >
-                        Initial S: {card.suggestedInitialStability}d
+                        {t('s4q.initS', { n: card.suggestedInitialStability })}
                       </span>
                     </div>
 
@@ -912,7 +961,7 @@ export function DualCodingStudio({
                           key={t}
                           className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) px-1.5 py-0.5 font-mono"
                         >
-                          #{t}
+                          <bdi dir="auto">#{t}</bdi>
                         </span>
                       ))}
                     </div>

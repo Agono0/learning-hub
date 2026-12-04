@@ -15,6 +15,7 @@ import { TAB_LIMIT } from '@learning-hub/core/multidoc'
 import type { StudioSource } from '@/components/reading/studio/use-studio-sources'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import type { MultidocApi } from './use-multidoc'
+import '../reading-lane-catalogs'
 
 export function TabsPanel({
   doc,
@@ -63,7 +64,9 @@ export function TabsPanel({
                   : 'border-neutral-200 dark:border-(--hub-border)'
               }`}
             >
-              <span className="truncate">{tab.title}</span>
+              <span dir="auto" className="truncate">
+                {tab.title}
+              </span>
               <div className="flex flex-wrap items-center gap-1">
                 <Button
                   size="sm"

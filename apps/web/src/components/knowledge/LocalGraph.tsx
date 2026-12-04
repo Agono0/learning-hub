@@ -30,6 +30,7 @@ import { pageLink } from '@/lib/page-navigation'
 import { requestLayout, type LayoutPoint } from '@/lib/local-graph-layout'
 import { LocalFilters, titleMatchesSearch, type LocalGraphGroupRule } from './LocalFilters'
 import { LocalList } from './LocalList'
+import './knowledge-lane-catalogs'
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 

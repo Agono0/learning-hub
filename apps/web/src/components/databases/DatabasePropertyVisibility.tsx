@@ -2,6 +2,7 @@
 import React from 'react'
 import type { DatabaseProperty, ViewConfig, DatabaseView } from '@learning-hub/core/databases/index'
 import { moveId } from '@/lib/database-view-drafts'
+import './databases-lane-catalogs'
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 const button =
   'min-h-11 rounded border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-600'

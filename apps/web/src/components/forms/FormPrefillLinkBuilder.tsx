@@ -21,6 +21,7 @@ import {
 import { publicLink } from '@/lib/form-owner'
 import { Button, Callout, SelectField, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
 
 export function FormPrefillLinkBuilder({
   fields,

@@ -100,6 +100,8 @@ export const SKIP_TABLES = new Set([
   // Annotation history and the highlight trash (lane L6, migrations 511 and 512): per device, and a note's old text must not travel.
   'annotation_log',
   'highlight_trash',
+  // Reading source trash (migration 683): a deleted source's snapshot stays on the device that deleted it.
+  'source_trash',
   // Design marketplace (lane L11b, migration 205): device-local catalog, install records and rollback history.
   'marketplace_listings',
   'marketplace_installs',
@@ -324,9 +326,6 @@ export const SKIP_TABLES = new Set([
   'form_deletion_requests',
   'form_audit_log',
   'form_upload_blobs',
-  // API tokens (migration 097): a token is a secret minted on one device, and a row merged
-  // in from another would authenticate a client that never asked for it here.
-  'api_tokens',
   // Permissions and security (lane L5, migrations 089/090): a file scan describes this
   // device's files, and a step-up proof or failure belongs to the session on this device.
   // Merging either from another device would carry a proof that was never given here.
@@ -1215,6 +1214,8 @@ export async function mergeBackup(
           : null
 
       for (const rawInc of incomingRows) {
+        // CAP-27: a clip made in a private window never syncs in from another device.
+        if (table === 'quick_captures' && Number(rawInc['private_context']) === 1) continue
         // 1. Remap foreign keys using parent idMaps
         const remapped: Record<string, unknown> = { ...rawInc }
         for (const [col, value] of columnDefaults) {

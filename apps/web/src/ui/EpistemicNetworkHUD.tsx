@@ -2,6 +2,7 @@ import React from 'react'
 import { Network, GitGraph, Compass, Activity, CheckCircle2, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface EpistemicNetworkHUDProps {
   networkDensity: number // 0 to 1.0 (or percentage 0-100)
@@ -22,6 +23,7 @@ export function EpistemicNetworkHUD({
   centralHubCode = 'Causal Mechanism',
   interpretation = 'High-order theoretical synthesis with empirical validation.',
 }: EpistemicNetworkHUDProps) {
+  const { t } = useAppTranslator()
   const densityPercent = Math.round(networkDensity <= 1.0 ? networkDensity * 100 : networkDensity)
 
   const getMaturityTone = (): 'success' | 'accent' | 'warning' | 'neutral' => {
@@ -47,18 +49,16 @@ export function EpistemicNetworkHUD({
           </div>
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-secondary">
-              Quantitative Ethnography (Shaffer 2016)
+              {t('s4h.epistemicnetworkhud.01')}
             </div>
-            <div className="text-sm font-medium text-strong">
-              Epistemic Network Analysis (ENA) Telemetry
-            </div>
+            <div className="text-sm font-medium text-strong">{t('s4h.epistemicnetworkhud.02')}</div>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Badge tone={getMaturityTone()}>{getMaturityLabel()}</Badge>
           <div className="panel-inset flex items-baseline gap-1 px-2.5 py-1">
-            <span className="text-xs text-secondary">Maturity:</span>
+            <span className="text-xs text-secondary">{t('s4h.epistemicnetworkhud.03')}</span>
             <span className="text-base font-bold text-strong">{`${overallMaturityScore}%`}</span>
           </div>
         </div>
@@ -71,7 +71,7 @@ export function EpistemicNetworkHUD({
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <GitGraph className="h-3.5 w-3.5 text-blue-500" />
-              Network Density
+              {t('s4h.epistemicnetworkhud.04')}
             </span>
             <span className="text-xs font-semibold text-strong">{`${densityPercent}%`}</span>
           </div>
@@ -81,7 +81,7 @@ export function EpistemicNetworkHUD({
               style={{ width: `${Math.min(100, Math.max(0, densityPercent))}%` }}
             />
           </div>
-          <div className="mt-1 text-11 text-secondary">Stanza co-occurrence connectivity</div>
+          <div className="mt-1 text-11 text-secondary">{t('s4h.epistemicnetworkhud.05')}</div>
         </div>
 
         {/* Metric 2: SVD Epistemic Space Position */}
@@ -89,7 +89,7 @@ export function EpistemicNetworkHUD({
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <Compass className="h-3.5 w-3.5 text-status-success-text" />
-              SVD 2D Centroid
+              {t('s4h.epistemicnetworkhud.06')}
             </span>
             <span className="text-xs font-semibold text-strong">
               {`(${dimension1Coord > 0 ? '+' : ''}${dimension1Coord}, ${dimension2Coord > 0 ? '+' : ''}${dimension2Coord})`}
@@ -101,9 +101,7 @@ export function EpistemicNetworkHUD({
               style={{ width: `${Math.min(100, Math.max(10, (dimension1Coord + 1) * 50))}%` }}
             />
           </div>
-          <div className="mt-1 text-11 text-secondary">
-            Dim 1: Theory/Practice · Dim 2: Metacognition
-          </div>
+          <div className="mt-1 text-11 text-secondary">{t('s4h.epistemicnetworkhud.07')}</div>
         </div>
 
         {/* Metric 3: Central Network Hub */}
@@ -111,7 +109,7 @@ export function EpistemicNetworkHUD({
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <Layers className="h-3.5 w-3.5 text-ac-text" />
-              Central Epistemic Hub
+              {t('s4h.epistemicnetworkhud.08')}
             </span>
             <span className="text-xs font-semibold text-ac-text dark:text-ac-text truncate max-w-[120px]">
               {centralHubCode}
@@ -120,7 +118,7 @@ export function EpistemicNetworkHUD({
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div className="h-full rounded-full bg-violet-500 w-3/4" />
           </div>
-          <div className="mt-1 text-11 text-secondary">Highest degree & strength centrality</div>
+          <div className="mt-1 text-11 text-secondary">{t('s4h.epistemicnetworkhud.09')}</div>
         </div>
       </div>
 
@@ -130,7 +128,9 @@ export function EpistemicNetworkHUD({
           <div className="flex items-center gap-2 truncate">
             <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0" />
             <div className="truncate">
-              <div className="font-medium text-strong truncate">Dominant Stanza Link</div>
+              <div className="font-medium text-strong truncate">
+                {t('s4h.epistemicnetworkhud.10')}
+              </div>
               <div className="text-11 text-secondary truncate">{dominantConnection}</div>
             </div>
           </div>
@@ -140,7 +140,9 @@ export function EpistemicNetworkHUD({
           <div className="flex items-center gap-2 truncate">
             <Activity className="h-4 w-4 text-ac-text shrink-0" />
             <div className="truncate">
-              <div className="font-medium text-strong truncate">Epistemic Stance</div>
+              <div className="font-medium text-strong truncate">
+                {t('s4h.epistemicnetworkhud.11')}
+              </div>
               <div className="text-11 text-secondary truncate">{interpretation}</div>
             </div>
           </div>

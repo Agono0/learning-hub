@@ -15,6 +15,7 @@ import { outlineHealthToCsv, type OutlineHealth } from '@learning-hub/core/cours
 import { apiGet } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../courses-lane-catalogs'
 
 interface HealthResponse {
   health: OutlineHealth
@@ -99,7 +100,7 @@ function AuthoringOutlines() {
               {data.health.rows.map((row) => (
                 <li
                   key={row.courseId}
-                  className="rounded border border-[var(--hub-border)] p-3"
+                  className="rounded border border-neutral-200 p-3 dark:border-(--hub-border)"
                   data-testid={`health-row-${row.courseId}`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">

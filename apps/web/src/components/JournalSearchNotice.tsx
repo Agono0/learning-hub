@@ -12,6 +12,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { JOURNAL_PRIVACY_KEY } from './JournalPrivacyPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './shared-lane-catalogs'
 
 interface JournalPrivacyState {
   searchEnabled: boolean

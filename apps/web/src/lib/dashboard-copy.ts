@@ -4,9 +4,10 @@
  * comes from the `dash.*` lane keys. `bidi` wraps user content (titles, names, quotes) in
  * first-strong isolates so an English title inside Arabic chrome cannot reorder the sentence.
  */
-import { createTranslator, isolate } from '@learning-hub/core/i18n/index'
+import { type createTranslator, isolate } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { createAppTranslator } from '@/lib/app-translator'
+import './lib-lane-catalogs'
 
 export type DashCopy = {
   locale: string

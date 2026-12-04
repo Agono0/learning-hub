@@ -1,5 +1,6 @@
 import React from 'react'
 import { countMessageKey, type FindResult } from '@learning-hub/core/search/page-find'
+import './search-lane-catalogs'
 
 /**
  * The find bar for a shared page (spec 09 COL-124): query box, count line, next and previous, the

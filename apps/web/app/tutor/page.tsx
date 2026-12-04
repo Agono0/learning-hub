@@ -21,7 +21,7 @@ import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import type { ManualModeInfo } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiStream } from '@/lib/transport'
-import { IconButton, PageHeader } from '@/ui'
+import { IconButton, LoadFailure, PageHeader } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -30,6 +30,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import '../shell-lane-catalogs'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -116,9 +117,9 @@ export default function TutorPage() {
   const [error, setError] = useState<string | null>(null)
   // The raw failure, so a refused AI request (plan limit) can be shown as its own named state.
   const [failure, setFailure] = useState<unknown>(null)
-  const fail = (e: unknown) => {
+  const fail = (e: unknown, message: string) => {
     setFailure(e)
-    setError(e instanceof Error ? e.message : String(e))
+    setError(message)
   }
   const [sessionId, setSessionId] = useState<number | null>(null)
   const [scratchpad, setScratchpad] = useState('')
@@ -137,7 +138,7 @@ export default function TutorPage() {
   // raw transcript excerpt.
   const { data: summaryManualData } = useManualMode('tutor-session-summary', true)
 
-  const { data: notesData } = useQuery<{ notes: NoteRow[] }>({
+  const notesQuery = useQuery<{ notes: NoteRow[] }>({
     queryKey: ['notes-for-tutor'],
     queryFn: () => apiGet<{ notes: NoteRow[] }>('/api/notes'),
   })
@@ -147,7 +148,7 @@ export default function TutorPage() {
     title: string
     course: string
   }
-  const { data: lessonsData } = useQuery<{ lessons: LessonOpt[] }>({
+  const lessonsQuery = useQuery<{ lessons: LessonOpt[] }>({
     queryKey: ['curriculum-tree-for-tutor'],
     queryFn: async () => {
       const tree = await apiGet<{
@@ -173,7 +174,7 @@ export default function TutorPage() {
     staleTime: 60_000,
   })
 
-  const { data: decksData } = useQuery<{ decks: DeckRow[] }>({
+  const decksQuery = useQuery<{ decks: DeckRow[] }>({
     queryKey: ['decks-for-tutor'],
     queryFn: () => apiGet<{ decks: DeckRow[] }>('/api/decks'),
   })
@@ -212,7 +213,9 @@ export default function TutorPage() {
         (sid) => setSessionId(Number(sid)),
       )
     } catch (e) {
-      fail(e)
+      // Fixed copy, never e.message: the transport builds that from the response body, which can
+      // be a fragment of the server's HTML error page.
+      fail(e, 'The reply could not be loaded. Try sending again.')
     } finally {
       setStreaming(false)
       // the server created/updated this session — keep the sessions list current
@@ -245,7 +248,8 @@ export default function TutorPage() {
       setLadderStep(1)
       setSessionsOpen(false)
     } catch (e) {
-      fail(e)
+      // Fixed copy, never e.message: see the note in send() above.
+      fail(e, 'Could not open that session. Try again.')
     }
   }
 
@@ -268,7 +272,7 @@ export default function TutorPage() {
         usedAI: data.usedAI,
       })
     },
-    onError: (e) => fail(e),
+    onError: (e) => fail(e, 'Could not build the summary. Try again.'),
     onSettled: () => setSummaryLoading(false),
   })
 
@@ -286,7 +290,7 @@ export default function TutorPage() {
       setSummary(null)
       void queryClient.invalidateQueries({ queryKey: queryKeys.decks })
     },
-    onError: (e) => fail(e),
+    onError: (e) => fail(e, 'Could not save the cards. Try again.'),
   })
 
   const climbLadder = (idx: number) => {
@@ -299,6 +303,17 @@ export default function TutorPage() {
   // Reveal's node; the inner message rows are a different element).
   const messagesRevealRef = useGsapReveal<HTMLDivElement>()
   const canReveal = attempts >= 1 // guardrail: no reveal without an attempt
+
+  // The context lists load on mount. The failure keeps the error itself, not its message: a
+  // non-JSON 5xx makes the transport build that message from the response body, so rendering it
+  // printed a fragment of the server's error page as body text. LoadFailure classifies the error
+  // and never echoes it.
+  const contextLoadError = notesQuery.error ?? lessonsQuery.error ?? decksQuery.error
+  const retryContextLoad = () => {
+    void notesQuery.refetch()
+    void lessonsQuery.refetch()
+    void decksQuery.refetch()
+  }
 
   return (
     <div className="space-y-4">
@@ -334,7 +349,7 @@ export default function TutorPage() {
                     onChange={(e) => setContextId(Number(e.target.value) || null)}
                   >
                     <option value="">{t('tutorChat.context.pickNote')}</option>
-                    {(notesData?.notes ?? []).map((n) => (
+                    {(notesQuery.data?.notes ?? []).map((n) => (
                       <option key={n.id} value={n.id}>
                         {n.title}
                       </option>
@@ -348,7 +363,7 @@ export default function TutorPage() {
                     onChange={(e) => setContextId(Number(e.target.value) || null)}
                   >
                     <option value="">{t('tutorChat.context.pickLesson')}</option>
-                    {(lessonsData?.lessons ?? []).map((l) => (
+                    {(lessonsQuery.data?.lessons ?? []).map((l) => (
                       <option key={l.id} value={l.id}>
                         {l.course ? `${l.course} — ${l.title}` : l.title}
                       </option>
@@ -360,6 +375,14 @@ export default function TutorPage() {
           }
         />
       </MotionSurface>
+
+      {contextLoadError ? (
+        <LoadFailure
+          error={contextLoadError}
+          what="the tutor context lists"
+          onRetry={retryContextLoad}
+        />
+      ) : null}
 
       {manual ? (
         <>
@@ -432,7 +455,10 @@ export default function TutorPage() {
                   <PlanLimitNotice error={failure} />
                 </div>
               ) : (
-                <div className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text">
+                <div
+                  dir="auto"
+                  className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text"
+                >
                   {error}
                 </div>
               ))}
@@ -548,7 +574,7 @@ export default function TutorPage() {
                         aria-label={t('tutorChat.summary.deckLabel')}
                       >
                         <option value="">{t('tutorChat.summary.deckPlaceholder')}</option>
-                        {(decksData?.decks ?? []).map((d) => (
+                        {(decksQuery.data?.decks ?? []).map((d) => (
                           <option key={d.id} value={d.id}>
                             {d.name}
                           </option>

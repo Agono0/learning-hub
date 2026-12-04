@@ -13,6 +13,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface AuthoringLogRowView {
   id: number

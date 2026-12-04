@@ -11,6 +11,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Markdown } from '@/ui/Markdown'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../pages-lane-catalogs'
 
 export function FootnoteBlock({ dir, meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')

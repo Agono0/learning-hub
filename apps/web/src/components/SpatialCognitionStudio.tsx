@@ -45,6 +45,7 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export function SpatialCognitionStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -896,7 +897,10 @@ export function SpatialCognitionStudio() {
                   {t('studios.spatial.session_progress')}
                 </span>
                 <Badge tone="accent">
-                  {currentCardIdx + 1} / {cards.length} ({deckCompletedCount} reviewed)
+                  <bdi dir="ltr">
+                    {currentCardIdx + 1} / {cards.length}
+                  </bdi>{' '}
+                  ({deckCompletedCount} reviewed)
                 </Badge>
               </div>
             </div>

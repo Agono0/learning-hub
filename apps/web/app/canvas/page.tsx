@@ -38,6 +38,7 @@ import {
   zoomPercent,
 } from '@/components/canvas/viewport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './canvas-lane-catalogs'
 
 interface CanvasItem {
   id: string

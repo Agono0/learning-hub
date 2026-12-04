@@ -57,7 +57,10 @@ afterEach(() => {
 
 it('lists the page’s addresses with decisions, de-duplicated, refusing the private one', async () => {
   const body = await (
-    await H.external.GET(req(`pages/${pageId}/external-links?workspaceId=${workspaceId}`), ctx(pageId))
+    await H.external.GET(
+      req(`pages/${pageId}/external-links?workspaceId=${workspaceId}`),
+      ctx(pageId),
+    )
   ).json()
   const urls = body.links.map((l: { url: string }) => l.url)
   expect(urls).toContain('https://docs.example.com/guide')
@@ -107,7 +110,10 @@ it('never re-checks inside the 14 day window and badges only the badge states', 
   const skipped = body.results.find((r: { url: string }) => r.url.includes('docs.example.com'))
   expect(skipped.outcome).toBe('skipped')
   const list = await (
-    await H.external.GET(req(`pages/${pageId}/external-links?workspaceId=${workspaceId}`), ctx(pageId))
+    await H.external.GET(
+      req(`pages/${pageId}/external-links?workspaceId=${workspaceId}`),
+      ctx(pageId),
+    )
   ).json()
   const docs = list.links.find((l: { url: string }) => l.url.includes('docs.example.com'))
   expect(docs.state).toBe('ok')
@@ -130,7 +136,10 @@ it('records a cross-host redirect and flags it', async () => {
   )
   const id = (await res.json()).page.id
   const body = await (
-    await H.external.POST(req(`pages/${id}/external-links?workspaceId=${workspaceId}`, 'POST', {}), ctx(id))
+    await H.external.POST(
+      req(`pages/${id}/external-links?workspaceId=${workspaceId}`, 'POST', {}),
+      ctx(id),
+    )
   ).json()
   expect(body.results[0].state).toBe('redirect')
   const list = await (

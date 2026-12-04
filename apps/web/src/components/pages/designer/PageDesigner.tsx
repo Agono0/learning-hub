@@ -73,6 +73,8 @@ import { StepsBlock } from './StepsBlock'
 import { keepInView, useBlockArrows } from './use-block-arrows'
 import { useAddBlockShortcut } from './use-add-block-shortcut'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
 const DEFAULT_WIDTH = 720
@@ -129,7 +131,7 @@ export function PageDesigner() {
         setPages(live)
         setPageId((current) => current || (live[0]?.id ?? ''))
       })
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => setError(writeFailureText(e, 'that design change')))
   }, [workspaceId])
 
   useEffect(() => {
@@ -147,7 +149,7 @@ export function PageDesigner() {
         setBlocks(tree)
         setLoaded(true)
       })
-      .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => alive && setError(writeFailureText(e, 'that design change')))
     return () => {
       alive = false
     }
@@ -162,7 +164,7 @@ export function PageDesigner() {
         setBlocks(next)
         setError(null)
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e))
+        setError(writeFailureText(e, 'that design change'))
       } finally {
         setSaving(false)
       }
@@ -188,7 +190,7 @@ export function PageDesigner() {
         }
         setError(null)
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e))
+        setError(writeFailureText(e, 'that design change'))
       } finally {
         setSaving(false)
       }
@@ -499,9 +501,11 @@ export function PageDesigner() {
 
   if (!workspaceId) {
     return (
-      <p role="status" className="p-4 text-sm">
-        {t('vault.pickWorkspace')}
-      </p>
+      <div dir={dir} role="status" className="mx-auto flex max-w-3xl flex-col gap-2 p-4">
+        <h1 className="text-xl font-semibold">{t('designer.pick.title')}</h1>
+        <p className="text-sm text-secondary">{t('designer.pick.body')}</p>
+        <p className="text-sm">{t('vault.pickWorkspace')}</p>
+      </div>
     )
   }
 
@@ -559,7 +563,7 @@ export function PageDesigner() {
         </div>
 
         {error !== null ? (
-          <p role="alert" className="rounded border border-rose-300 p-2 text-sm">
+          <p dir="auto" role="alert" className="rounded border border-rose-300 p-2 text-sm">
             {error}
           </p>
         ) : null}

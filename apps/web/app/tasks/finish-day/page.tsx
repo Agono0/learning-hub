@@ -23,6 +23,7 @@ import { formatTracked } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
+import { writeFailureText } from '@/lib/write-failure'
 
 export interface FinishDayResponse {
   day: string
@@ -75,14 +76,14 @@ export default function FinishDayPage() {
       setResult(res)
       invalidate()
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not close the day'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const rescheduleM = useMutation({
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: false }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not move the task'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const tomorrow = useMemo(() => (today === '' ? '' : tomorrowOf(today)), [today])
@@ -101,7 +102,7 @@ export default function FinishDayPage() {
       />
 
       {pageError !== null && (
-        <p role="alert" className="mb-4 text-sm text-danger-text">
+        <p dir="auto" role="alert" className="mb-4 text-sm text-danger-text">
           {pageError}
         </p>
       )}
@@ -189,7 +190,9 @@ export default function FinishDayPage() {
               <ul className="flex flex-col gap-1">
                 {result.stillOpenForDay.map((t) => (
                   <li key={t.id} className="flex items-center gap-2 text-sm">
-                    <span className="min-w-0 flex-1 truncate text-body">{t.title}</span>
+                    <span dir="auto" className="min-w-0 flex-1 truncate text-body">
+                      {t.title}
+                    </span>
                     {tomorrow !== '' && (
                       <Button
                         variant="ghost"

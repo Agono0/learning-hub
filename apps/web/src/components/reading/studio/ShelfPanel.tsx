@@ -76,6 +76,7 @@ import {
   useStudioSources,
   type StudioSource,
 } from '@/components/reading/studio/use-studio-sources'
+import '../reading-lane-catalogs'
 
 const COLLECTIONS_KEY = 'reading.studio.collections'
 const META_KEY = 'reading.studio.meta'
@@ -430,7 +431,7 @@ export function ShelfPanel({ className }: { className?: string }) {
           {chips.map((chip) => (
             <span
               key={`${chip.kind}:${chip.value}`}
-              className="rounded-full border border-(--hub-border) px-2 py-1 text-xs"
+              className="rounded-full border border-neutral-200 px-2 py-1 text-xs dark:border-(--hub-border)"
             >
               {chip.labelKey === null ? chip.label : t(chip.labelKey)}
               <button
@@ -504,9 +505,11 @@ export function ShelfPanel({ className }: { className?: string }) {
               return (
                 <li
                   key={collection.id}
-                  className="flex flex-wrap items-center gap-2 rounded-lg border border-(--hub-border) px-2 py-1 text-xs"
+                  className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 px-2 py-1 text-xs dark:border-(--hub-border)"
                 >
-                  <span className="font-medium">{collection.name}</span>
+                  <span dir="auto" className="font-medium">
+                    {collection.name}
+                  </span>
                   <span className="text-tertiary">
                     {t('l6d.shelf.collectionProgress', {
                       count: String(progress.count),
@@ -549,7 +552,9 @@ export function ShelfPanel({ className }: { className?: string }) {
               <li
                 key={doc.id}
                 className={`grid justify-items-start gap-1 rounded-lg border px-2 py-1 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-2 ${
-                  selected === doc.id ? 'border-(--hub-accent)' : 'border-(--hub-border)'
+                  selected === doc.id
+                    ? 'border-(--hub-accent)'
+                    : 'border-neutral-200 dark:border-(--hub-border)'
                 }`}
               >
                 <span className="min-w-0 truncate sm:flex-1" title={source.title}>

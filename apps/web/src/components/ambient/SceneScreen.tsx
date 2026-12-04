@@ -14,6 +14,15 @@
  * - Named preset durations are fixed (25/50/90 minutes); `custom` uses the
  *   scene's focusMinutes; `flow` runs an open count-up.
  *
+ * - The timer counts elapsed real time from a monotonic clock, so a clock change, a daylight
+ *   saving jump or a throttled background tab cannot lengthen or shorten a session (AMB-5300
+ *   rules 1 and 2, AMB-5303 rules 1, 4 and 5). A session keeps the length it started with; a scene
+ *   change under it applies to the next session only (AMB-8501 rules 1 and 4).
+ * - Below the narrowest phone width the screen keeps the timer, the pause control and the scene
+ *   name and moves the rest behind one control (AMB-6401 rules 1, 2 and 3); in a window too small
+ *   for the timer it shows minutes and says the seconds are hidden (AMB-6403 rule 2). The session
+ *   runs at every size (AMB-6403 rule 1).
+ *
  * Gaps for the next pass: scrim strength is fixed instead of computed from
  * background luminance (AMB-002.3), and the opt-in wake lock (AMB-002.5)
  * is not wired yet.
@@ -23,8 +32,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
-import { formatNumber, type Scene } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import type { Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'
+import { elapsedSeconds, remainingSeconds } from '@learning-hub/core/ambient/scene-states'
 import {
   APP_TAB_TITLE,
   sessionTitle,
@@ -40,6 +51,8 @@ import { AmbientFace } from './AmbientFace'
 import { SceneBackgroundView } from './SceneBackground'
 import { SceneOverlays } from './SceneOverlays'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useSceneLayout } from './useSceneLayout'
+import './ambient-lane-catalogs'
 
 /** Fixed focus durations for the named timer presets. */
 const PRESET_FOCUS_MINUTES: Record<string, number | undefined> = {
@@ -55,16 +68,25 @@ export function SceneScreen({
   scene,
   onlineScenesEnabled = false,
   onExit,
+  moreOpen = false,
+  onToggleMore,
 }: {
   scene: Scene
   /** Mirrors the Online scenes opt-in setting (AMB-011.2). */
   onlineScenesEnabled?: boolean
   onExit: () => void
+  /** Whether the controls moved off the first view are open (AMB-6401 rule 1). */
+  moreOpen?: boolean
+  onToggleMore?: () => void
 }) {
-  const focusMinutes =
+  const sceneMinutes =
     scene.timer.kind === 'custom'
       ? scene.timer.focusMinutes
       : PRESET_FOCUS_MINUTES[scene.timer.kind]
+  // AMB-8501 rules 1 and 4: the length is taken once, when the session begins. A scene that changes
+  // while it runs (a switch, a saved background) has its own length for the next session only.
+  const [focusMinutes] = useState(sceneMinutes)
+  const layout = useSceneLayout()
 
   const [controlsVisible, setControlsVisible] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
@@ -105,11 +127,26 @@ export function SceneScreen({
     }
   }, [])
 
-  // Timer tick: one second resolution is enough for a focus countdown.
+  // Timer: elapsed time comes from a monotonic clock, never from counting ticks (a throttled tab
+  // drops ticks) and never from the wall clock (a clock change moves it). AMB-5300 rules 1 and 2.
+  const banked = useRef(0)
+  const runStart = useRef<number | null>(null)
   useEffect(() => {
     if (!running) return
-    const interval = setInterval(() => setElapsed((e) => e + 1), 1000)
-    return () => clearInterval(interval)
+    runStart.current = performance.now()
+    const read = () =>
+      setElapsed(elapsedSeconds(banked.current, runStart.current, performance.now()))
+    const interval = setInterval(read, 1000)
+    // A hidden tab throttles the interval; the value is corrected the moment the tab is seen again.
+    document.addEventListener('visibilitychange', read)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', read)
+      // A pause holds the value it had (AMB-5303 rule 5).
+      if (runStart.current !== null) banked.current += performance.now() - runStart.current
+      runStart.current = null
+      setElapsed(elapsedSeconds(banked.current, null, 0))
+    }
   }, [running])
 
   // One translator per locale; the callbacks below list it, so it must be stable.
@@ -172,7 +209,7 @@ export function SceneScreen({
   }, [toggleFullscreen, toggleMute, toggleRunning, onExit])
 
   const totalSeconds = focusMinutes !== undefined ? focusMinutes * 60 : undefined
-  const remaining = totalSeconds !== undefined ? Math.max(0, totalSeconds - elapsed) : elapsed
+  const remaining = totalSeconds !== undefined ? remainingSeconds(totalSeconds, elapsed) : elapsed
   const done = totalSeconds !== undefined && remaining === 0
 
   // The tab carries a running session's time so it reads from another tab; at
@@ -220,21 +257,50 @@ export function SceneScreen({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/60 to-transparent" />
 
       {/* Timer: always visible while running, on a contrast backing. */}
-      <div className="absolute left-1/2 top-16 -translate-x-1/2 rounded-2xl bg-black/45 px-8 py-4 text-center backdrop-blur-sm">
-        <p className="text-6xl font-light tabular-nums text-white">
-          {formatNumber(Math.floor(remaining / 60), locale)}:
-          {String(remaining % 60).padStart(2, '0')}
+      {/* The controls row above wraps to two lines below `sm`, so the card sits under it there
+          instead of behind its second line (AMB-6401). */}
+      <div
+        data-layout={layout}
+        className={`absolute left-1/2 -translate-x-1/2 rounded-2xl bg-black/45 py-4 text-center backdrop-blur-sm ${
+          layout === 'full' || moreOpen
+            ? 'top-32 px-8 sm:top-16'
+            : layout === 'minutes-only'
+              ? 'top-4 px-4'
+              : 'top-16 px-4'
+        }`}
+      >
+        <p
+          className={`whitespace-nowrap font-light tabular-nums text-white ${
+            layout === 'minutes-only' ? 'text-5xl' : 'text-6xl'
+          }`}
+        >
+          {layout === 'minutes-only' ? (
+            formatNumber(Math.floor(remaining / 60), locale)
+          ) : (
+            <>
+              {formatNumber(Math.floor(remaining / 60), locale)}:
+              {String(remaining % 60).padStart(2, '0')}
+            </>
+          )}
         </p>
-        <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{sceneLabel}</p>
+        <p className="mt-1 text-xs uppercase tracking-widest text-white/70">
+          {/* AMB-6401 rule 4: a label that does not fit is shortened, never cut with an ellipsis. */}
+          {layout === 'full' ? sceneLabel : sceneLabel.split(/\s+/)[0]}
+        </p>
+        {layout === 'minutes-only' && (
+          <p className="mt-1 text-[10px] text-white/70">{t('ambient.screen.secondsHidden')}</p>
+        )}
       </div>
 
-      <AmbientFace
-        timerText={null}
-        sessionRunning={running}
-        notes={noteLines}
-        paused={!running}
-        elapsedMs={elapsed * 1000}
-      />
+      {layout === 'full' && (
+        <AmbientFace
+          timerText={null}
+          sessionRunning={running}
+          notes={noteLines}
+          paused={!running}
+          elapsedMs={elapsed * 1000}
+        />
+      )}
 
       {/* Task strip (AMB-040): the task system's own list, one tap to tick off.
           It fades with the controls so the scene stays the picture. */}
@@ -257,7 +323,7 @@ export function SceneScreen({
           controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
-        <SceneAudioControl mixer={scene.mixer} />
+        {(layout === 'full' || moreOpen) && <SceneAudioControl mixer={scene.mixer} />}
         {(
           [
             {
@@ -269,6 +335,7 @@ export function SceneScreen({
               label: muted ? t('ambient.screen.unmute') : t('ambient.screen.mute'),
               icon: muted ? VolumeX : Volume2,
               onClick: toggleMute,
+              extra: true,
             },
             {
               label: fullscreen
@@ -276,21 +343,34 @@ export function SceneScreen({
                 : t('ambient.screen.fullscreen'),
               icon: fullscreen ? Minimize : Maximize,
               onClick: toggleFullscreen,
+              extra: true,
             },
-            { label: t('ambient.screen.exit'), icon: X, onClick: onExit },
+            { label: t('ambient.screen.exit'), icon: X, onClick: onExit, extra: false },
           ] as const
-        ).map(({ label, icon: Icon, onClick }) => (
+        )
+          .filter((item) => !('extra' in item) || !item.extra || layout === 'full' || moreOpen)
+          .map(({ label, icon: Icon, onClick }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={onClick}
+              aria-label={label}
+              title={label}
+              className="rounded-full bg-black/50 p-3 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/70"
+            >
+              <Icon className="h-5 w-5" />
+            </button>
+          ))}
+        {layout !== 'full' && layout !== 'minutes-only' && onToggleMore && (
           <button
-            key={label}
             type="button"
-            onClick={onClick}
-            aria-label={label}
-            title={label}
-            className="rounded-full bg-black/50 p-3 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/70"
+            onClick={onToggleMore}
+            aria-expanded={moreOpen}
+            className="min-h-11 rounded-full bg-black/50 px-3 text-xs font-medium text-white/90 backdrop-blur-sm transition-colors hover:bg-black/70"
           >
-            <Icon className="h-5 w-5" />
+            {t('ambient.screen.more')}
           </button>
-        ))}
+        )}
       </div>
     </div>
   )

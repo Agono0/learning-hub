@@ -19,6 +19,7 @@ import type { StudioSource } from '@/components/reading/studio/use-studio-source
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { dividerStep, type MultidocApi } from './use-multidoc'
 import { useDocumentText } from './use-document-text'
+import '../reading-lane-catalogs'
 
 const NARROW = '(max-width: 599px)'
 
@@ -272,7 +273,7 @@ export function SplitPanel({
                   event.preventDefault()
                   doc.setPercent(next)
                 }}
-                className="mx-1 w-2 shrink-0 cursor-col-resize rounded-full bg-(--hub-border) focus:outline focus:outline-2 focus:outline-primary"
+                className="mx-1 w-2 shrink-0 cursor-col-resize rounded-full bg-neutral-200 focus:outline dark:bg-(--hub-border) focus:outline-2 focus:outline-primary"
                 data-testid="split-divider"
               />
               <div className="h-full min-w-0 flex-1">{renderPane('right')}</div>

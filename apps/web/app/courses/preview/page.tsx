@@ -16,6 +16,7 @@ import type { CoursePreview } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../courses-lane-catalogs'
 
 function Preview() {
   const params = useSearchParams()
@@ -67,7 +68,9 @@ function Preview() {
       {status === 'ready' && preview ? (
         <article className="space-y-4">
           <header className="space-y-1">
-            <h1 className="text-xl font-semibold">{preview.title}</h1>
+            <h1 dir="auto" className="text-xl font-semibold">
+              {preview.title}
+            </h1>
             {preview.subtitle ? <p className="text-sm text-secondary">{preview.subtitle}</p> : null}
             <p className="text-xs text-tertiary" data-testid="preview-facts">
               {t.t('l9.preview.facts', {
@@ -82,7 +85,9 @@ function Preview() {
           </header>
 
           {preview.description ? (
-            <p className="text-sm text-secondary">{preview.description}</p>
+            <p dir="auto" className="text-sm text-secondary">
+              {preview.description}
+            </p>
           ) : null}
 
           <section className="space-y-1" data-testid="preview-units">
@@ -99,7 +104,9 @@ function Preview() {
                       <li key={lesson.title} className="text-sm text-secondary">
                         {lesson.title}
                         {lesson.isPreview && lesson.body ? (
-                          <span className="block text-xs text-tertiary">{lesson.body}</span>
+                          <span dir="auto" className="block text-xs text-tertiary">
+                            {lesson.body}
+                          </span>
                         ) : null}
                       </li>
                     ))}

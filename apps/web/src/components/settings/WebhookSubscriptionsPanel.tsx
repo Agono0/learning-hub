@@ -28,6 +28,7 @@ import {
   type ManagedEndpoint,
 } from '@/lib/webhooks-manage-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 /** The translate function: what a child panel gets, while the translator object stays here. */
 type Translate = Translator['t']
@@ -256,12 +257,14 @@ export function WebhookSubscriptionsPanel() {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           required
+          requiredLabel={t('s39.field.required')}
         />
         <TextField
           label={t('l7.wmg.create.events')}
           value={events}
           onChange={(e) => setEvents(e.target.value)}
           required
+          requiredLabel={t('s39.field.required')}
         />
         <Button type="submit" loading={busy} disabled={!workspaceId}>
           {busy ? t('l7.wmg.create.busy') : t('l7.wmg.create.submit')}

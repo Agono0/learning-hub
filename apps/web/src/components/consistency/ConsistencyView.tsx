@@ -20,6 +20,7 @@ import { Flame } from 'lucide-react'
 import { Callout, PageHeader } from '@/ui'
 import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useConsistencyCopy } from './copy'
+import './consistency-lane-catalogs'
 
 /** The screen's translate function (the translator's `t`, not the translator). */
 type T = (key: string, params?: Record<string, string | number>) => string

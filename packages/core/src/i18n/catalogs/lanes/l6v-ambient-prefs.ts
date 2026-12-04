@@ -5,6 +5,8 @@
 
 export const en: Record<string, string> = {
   'ambient.prefs.open': 'Settings',
+  'ambient.prefs.sceneChoose': 'Choose a scene',
+  'ambient.prefs.sceneOpenList': 'Show installed scenes',
   'ambient.prefs.title': 'Scene settings',
   'ambient.prefs.scope':
     'These settings stay on this {scope}: they depend on the screen and the room.',
@@ -63,4 +65,12 @@ export const en: Record<string, string> = {
   'ambient.control.task': 'Task',
   'ambient.control.mixer': 'Mixer',
   'ambient.control.scene-controls': 'Scene controls',
+  'ambient.state.retry': 'Try again',
+  'ambient.state.scenesFailedFinal':
+    'Scenes could not be loaded. Opening this screen again starts a new try.',
+  'ambient.state.savedMissing':
+    'The scene you used last is not installed any more. Choose a scene to start.',
+  'ambient.state.lowBattery': 'The battery is low and this session may end.',
+  'ambient.screen.more': 'More',
+  'ambient.screen.secondsHidden': 'Seconds hidden',
 }

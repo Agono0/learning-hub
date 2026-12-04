@@ -39,6 +39,7 @@ import {
 import { UpdateChangelog } from '@/components/UpdateChangelog'
 import { Badge, Button, Callout, SelectField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /** Channel options in stable SP-parity order (most volatile first). */
 const CHANNEL_OPTIONS: UpdateChannel[] = ['nightly', 'beta', 'stable']

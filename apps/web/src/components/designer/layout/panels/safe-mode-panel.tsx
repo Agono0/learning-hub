@@ -30,6 +30,7 @@ import { planRegions, railSide, type RegionPlacement } from '@learning-hub/core/
 import { planHeader, type PageSurface } from '@learning-hub/core/designer/page-surfaces'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../designer-lane-catalogs'
 
 export function SafeModePanel({
   search,

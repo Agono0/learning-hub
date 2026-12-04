@@ -11,6 +11,7 @@ import { AboutCredits, type CreditsData } from '@/components/settings/AboutCredi
 import { useStoredSetting } from '@/lib/settings-store'
 import credits from '../../../public/credits.json'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 export default function AboutPage() {
   const locale = useStoredSetting<string>('language.locale')

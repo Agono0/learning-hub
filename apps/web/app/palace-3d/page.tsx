@@ -70,7 +70,7 @@ import {
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 interface PalaceListResponse {
   palaces: Array<{ palace: { id: number; name: string }; items: unknown[] }>
@@ -111,7 +111,7 @@ const COLORS: Record<
   zen_monastery: { bg: 0x0f1410, floor: 0x1a241c, locus: 0x34d399, light: 0xecfdf5 },
 }
 
-const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong')
+const errorText = (e: unknown) => writeFailureText(e, 'that change')
 
 export default function Palace3dPage() {
   const queryClient = useQueryClient()

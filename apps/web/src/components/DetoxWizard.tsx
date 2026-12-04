@@ -22,6 +22,7 @@ import {
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface DetoxWizardProps {
   className?: string
@@ -125,7 +126,9 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
           )}
         >
           <span dir="ltr">
-            {progress.completed}/{progress.total || 10}
+            <bdi dir="ltr">
+              {progress.completed}/{progress.total || 10}
+            </bdi>
           </span>
         </span>
       </button>

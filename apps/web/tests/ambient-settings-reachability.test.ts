@@ -25,7 +25,10 @@ const LANES = [
 describe('the scene settings are mounted, not only tested', () => {
   it('the scene route mounts the settings sheet and the quality line', () => {
     const page = read(PAGE)
-    expect(page).toContain("from '@/components/ambient/ScenePreferencesSheet'")
+    // The sheet mounts through `dynamic()` so it stays out of the first chunk (the rule in
+    // packages/core/src/perf/heavy-modules.json), so its path is asserted in import() form;
+    // the quality line is a static import.
+    expect(page).toContain("import('@/components/ambient/ScenePreferencesSheet')")
     expect(page).toContain("from '@/components/ambient/SceneQualityNotice'")
     expect(page).toMatch(/<ScenePreferencesSheet[\s/>]/)
     expect(page).toMatch(/<SceneQualityNotice[\s/>]/)

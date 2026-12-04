@@ -23,7 +23,7 @@ export const ar: Record<string, string> = {
   'route.title.notes.graph.history': 'سجل مخطط الملاحظات',
   'route.title.pair': 'إقران جهاز',
   'route.title.practice-studio': 'استوديو التمرين',
-  'route.title.reading.highlights': 'تمييزات القراءة',
+  'route.title.reading.highlights': 'تظليلات القراءة',
   'route.title.scene': 'المشهد',
   'route.title.settings.deletions': 'المحذوفات',
   'route.title.settings.developer': 'إعدادات المطور',

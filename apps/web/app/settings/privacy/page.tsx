@@ -9,6 +9,7 @@ import { ProfileSwitcherPanel } from '@/components/ProfileSwitcherPanel'
 import { GuestModePanel } from '@/components/GuestModePanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 export default function PrivacySettingsPage() {
   const locale = useStoredSetting<string>('language.locale')

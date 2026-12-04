@@ -11,6 +11,7 @@ import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
 import { TemplateActionHost } from '@/components/template-runtime/TemplateActionHost'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../templates-lane-catalogs'
 
 const INSTALLS_KEY = 'learning-hub.template-installs.v1'
 
@@ -34,7 +35,7 @@ export default function LearnPage() {
   if (installs === null) {
     return (
       <div className="mx-auto max-w-3xl p-4" role="status" aria-label={t('template.learn.loading')}>
-        <div className="h-24 animate-pulse rounded-2xl bg-(--hub-panel-2)" />
+        <div className="h-24 animate-pulse rounded-2xl bg-neutral-50 dark:bg-(--hub-panel-2)" />
       </div>
     )
   }
@@ -45,7 +46,7 @@ export default function LearnPage() {
         <h1 className="text-xl font-semibold text-strong">{t('template.learn.title')}</h1>
         <Link
           href="/templates"
-          className="rounded-xl px-3 py-1.5 text-sm text-secondary hover:bg-(--hub-panel-2)"
+          className="rounded-xl px-3 py-1.5 text-sm text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
         >
           {t('template.learn.back')}
         </Link>

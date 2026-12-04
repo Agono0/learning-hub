@@ -17,6 +17,7 @@ import { StatCard } from './StatCard'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
+import { MetricText } from '@/ui/MetricText'
 
 export interface FeynmanExplanationCardProps {
   report: FeynmanDiagnosticReport
@@ -82,7 +83,7 @@ export function FeynmanExplanationCard({
 
         <div className="flex items-center gap-2">
           <Badge tone={scoreTone} dot pulse={report.explanatoryDepthScore >= 70}>
-            Depth Score: {report.explanatoryDepthScore}%
+            <MetricText label="Depth Score" value={report.explanatoryDepthScore} unit="%" />
           </Badge>
           <Badge
             tone={

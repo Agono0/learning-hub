@@ -10,10 +10,12 @@ import { createRoot } from 'react-dom/client'
 import { SupportPanel } from '@/components/SupportPanel'
 import { writeStoredSetting } from '@/lib/settings-store'
 import { ar } from '@learning-hub/core/i18n/catalogs/ar'
-import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
+import { en } from '@learning-hub/core/i18n/catalogs/en'
+import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
 
 // The browser loads the Arabic catalog on demand; the harness has no loader, so register it.
 registerCatalog('ar', ar)
+registerWholeEnglish(en)
 
 const q = new URLSearchParams(window.location.search)
 const locale = q.get('lang') === 'ar' ? 'ar' : 'en'

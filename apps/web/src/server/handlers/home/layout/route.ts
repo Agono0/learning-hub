@@ -30,7 +30,10 @@ const putSchema = z
       .array(z.object({ kind: z.string(), visible: z.boolean().optional() }).strict())
       .max(20)
       .optional(),
-    move: z.object({ kind: z.string(), to: z.number().int().min(0).max(20) }).strict().optional(),
+    move: z
+      .object({ kind: z.string(), to: z.number().int().min(0).max(20) })
+      .strict()
+      .optional(),
     visible: z.object({ kind: z.string(), visible: z.boolean() }).strict().optional(),
     landing: z
       .discriminatedUnion('kind', [
@@ -70,9 +73,14 @@ export const PUT = withRoute(async (req: Request) => {
   }
   if (body.visible) {
     if (!kinds.has(body.visible.kind)) throw new ApiError(400, 'Unknown home section')
-    layout = setHomeSectionVisible(layout, body.visible.kind as HomeSectionKind, body.visible.visible)
+    layout = setHomeSectionVisible(
+      layout,
+      body.visible.kind as HomeSectionKind,
+      body.visible.visible,
+    )
   }
-  const landing = body.landing !== undefined ? body.landing : ((prefs?.landing as LandingChoice | null) ?? null)
+  const landing =
+    body.landing !== undefined ? body.landing : ((prefs?.landing as LandingChoice | null) ?? null)
   setHomePrefs(workspaceId, principal.actorId, {
     layout,
     ...(landing === null ? {} : { landing }),

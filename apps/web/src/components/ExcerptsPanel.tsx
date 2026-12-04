@@ -33,6 +33,7 @@ import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 const STALE_KEY = {
   intact: 'l6x.excerpts.moved',
@@ -269,7 +270,7 @@ export function ExcerptsPanel() {
       <div className="space-y-2">
         <h3 className="font-medium">{t('t7.excerpts.collections')}</h3>
         <form
-          className="flex gap-2"
+          className="flex flex-wrap gap-2"
           onSubmit={(ev) => {
             ev.preventDefault()
             setLib(makeCollection(lib, uid('c'), collName))
@@ -277,7 +278,7 @@ export function ExcerptsPanel() {
           }}
         >
           <input
-            className="input w-56"
+            className="input w-56 max-w-full"
             value={collName}
             placeholder={t('t7.excerpts.collectionName')}
             aria-label={t('t7.excerpts.collectionName')}

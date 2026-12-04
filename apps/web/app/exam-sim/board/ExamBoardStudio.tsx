@@ -23,6 +23,7 @@ import { apiGet, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Callout, EmptyState, PageHeader, Panel, ProgressBar, Skeleton } from '@/ui'
+import '../exam-sim-lane-catalogs'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 

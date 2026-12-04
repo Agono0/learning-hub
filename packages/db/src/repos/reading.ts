@@ -30,6 +30,7 @@ import {
   trashExpiry,
   type RestoreRefusal,
 } from '@learning-hub/core/history/highlight-trash'
+import { rankLibraryTitles } from '@learning-hub/core/reading/book-search'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { recordDeletionTombstone } from './sync-meta'
 import { getDb, type LearningHubDB } from '../index'
@@ -46,6 +47,7 @@ import {
   type Sq3rQuestionItem,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { trashSource } from './source-trash'
 
 export type SourceRow = typeof sources.$inferSelect
 export type HighlightRow = typeof highlights.$inferSelect
@@ -131,12 +133,31 @@ export function listSourceLibrary(opts: SourceLibraryScope = {}) {
   const offset = rowLimit(opts.offset ?? 0, 0, 100000)
   const query = (opts.query ?? '').trim().slice(0, 200)
   const filters: SQL[] = []
-  if (query) {
-    const escaped = query.replace(/[\\%_]/g, (value) => `\\${value}`)
-    filters.push(sql`${sources.title} LIKE ${`%${escaped}%`} ESCAPE '\\'`)
-  }
   if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
   if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
+  if (query) {
+    // A search is ranked, so the order cannot come from the table: titles are read (id, title, priority only),
+    // ranked with the Arabic fold, and the page is cut from the ranked ids. Rows are then read by id, in that order.
+    const titles = db
+      .select({ id: sources.id, title: sources.title, priority: sources.priority })
+      .from(sources)
+      .where(and(...filters))
+      .all()
+    const ranked = rankLibraryTitles(titles, query)
+    const pageIds = ranked.slice(offset, offset + limit).map((row) => row.id)
+    const byId = new Map(
+      (pageIds.length === 0
+        ? []
+        : db.select().from(sources).where(inArray(sources.id, pageIds)).all()
+      ).map((row) => [row.id, row] as const),
+    )
+    const hasMore = ranked.length > offset + limit
+    return {
+      sources: pageIds.flatMap((id) => byId.get(id) ?? []),
+      hasMore,
+      nextOffset: hasMore ? offset + limit : null,
+    }
+  }
   const rows = db
     .select()
     .from(sources)
@@ -276,18 +297,15 @@ export function updateSource(
 }
 
 /**
- * Delete a reading source and all associated highlights and SQ3R sessions atomically.
+ * Delete a reading source the way the app deletes it: the source and everything it held (highlights
+ * with their card links, SQ3R sessions, book chapters and pages) go to the source trash for 30 days
+ * (`restoreSource`), and the permanent sync tombstone is recorded. Returns false for an unknown id.
  */
-export function deleteSource(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('sources', id, opts.db)
-  const ok = withTransaction((tx) => {
-    tx.delete(sq3rSessions).where(eq(sq3rSessions.sourceId, id)).run()
-    tx.delete(highlights).where(eq(highlights.sourceId, id)).run()
-    const result = tx.delete(sources).where(eq(sources.id, id)).run()
-    return (result.changes ?? 0) > 0
-  }, opts.db)
-  if (ok) commit()
-  return ok
+export function deleteSource(
+  id: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): boolean {
+  return trashSource(id, opts) !== null
 }
 
 /**

@@ -35,6 +35,7 @@ import {
   type SourceRow as ProgressSource,
 } from '@learning-hub/core/reading/progress-export'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 /** One row of `/api/reading`'s list answer, narrowed to what the progress view reads. */
 interface LibrarySource {
@@ -215,7 +216,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
             icon={<Download className="h-3.5 w-3.5" />}
             onClick={() => exportProgress('csv')}
           >
-            CSV
+            {t('s5rv5y.export.csv')}
           </Button>
           <Button
             variant="ghost"
@@ -223,7 +224,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
             icon={<Download className="h-3.5 w-3.5" />}
             onClick={() => exportProgress('json')}
           >
-            JSON
+            {t('s5rv5y.export.json')}
           </Button>
         </div>
       </div>

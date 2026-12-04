@@ -17,6 +17,7 @@ import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './decks-lane-catalogs'
 
 interface PlanDay {
   dayKey: string
@@ -282,7 +283,7 @@ export function WeeklyPatternEditor({ deckId }: { deckId: number }): React.React
       </section>
 
       {error ? (
-        <p role="alert" className="text-sm text-secondary">
+        <p dir="auto" role="alert" className="text-sm text-secondary">
           {error}
         </p>
       ) : null}

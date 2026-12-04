@@ -18,7 +18,11 @@ export const useRouter = () => ({
 
 export const useSearchParams = () => new URLSearchParams()
 export const usePathname = () => '/'
-export const useParams = () => ({})
+// A route with a dynamic segment gets its params from the sweep (`window.__SWEEP_PARAMS__`).
+export const useParams = () =>
+  (typeof window !== 'undefined' &&
+    (window as unknown as { __SWEEP_PARAMS__?: Record<string, string> }).__SWEEP_PARAMS__) ||
+  {}
 export const useSelectedLayoutSegment = () => null
 export const useSelectedLayoutSegments = () => []
 export const redirect = noop

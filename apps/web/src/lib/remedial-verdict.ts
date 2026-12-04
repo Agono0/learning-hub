@@ -8,6 +8,7 @@
  */
 
 import type { MessageParams } from '@learning-hub/core/i18n/index'
+import './lib-lane-catalogs'
 
 /** The translator's `t`: the words come from the catalog, so the panel speaks the interface language. */
 export type Translate = (key: string, params?: MessageParams) => string

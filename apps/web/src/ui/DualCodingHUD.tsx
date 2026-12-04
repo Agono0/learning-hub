@@ -33,6 +33,7 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ui-lane-catalogs'
 
 export interface DualCodingHUDProps {
   metrics: DualCodingMetrics
@@ -215,7 +216,8 @@ export function DualCodingHUD({
                     {t('studios.dual.referential_link_density')}
                   </span>
                   <span dir="auto" className="font-mono font-semibold text-strong">
-                    {referentialLinkCount} links ({Math.round(referentialDensity * 100)}%)
+                    {referentialLinkCount} links{' '}
+                    <bdi dir="ltr">({Math.round(referentialDensity * 100)}%)</bdi>
                   </span>
                 </div>
                 <ProgressBar value={referentialDensity} />

@@ -16,8 +16,10 @@ import { Badge, PageHeader } from '@/ui'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { EpistemicNetworkStudio } from '@/components/EpistemicNetworkStudio'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function EpistemicNetworkPage() {
+  const { t } = useAppTranslator()
   // GSAP moment: the evidence section rises in on scroll (framer owns the
   // page container; reduced-motion skips GSAP entirely).
   const revealRef = useGsapReveal()
@@ -30,18 +32,18 @@ export default function EpistemicNetworkPage() {
     >
       {/* Page Header */}
       <PageHeader
-        title="Epistemic Network Analysis Studio"
-        subtitle="Model how conceptual principles, empirical observations, and metacognitive monitoring interlock in learning discourse using moving stanza windows, sphere normalization, and SVD dimensional reduction."
+        title={t('s4l.epistemic.01')}
+        subtitle={t('s4l.epistemic.02')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="accent" icon={<Network className="h-3.5 w-3.5" />}>
-              Shaffer (2016) Quantitative Ethnography
+              {t('s4l.epistemic.03')}
             </Badge>
             <Badge tone="success" icon={<GitGraph className="h-3.5 w-3.5" />}>
-              Moving Stanza Co-occurrence
+              {t('s4l.epistemic.04')}
             </Badge>
             <Badge tone="accent" icon={<Compass className="h-3.5 w-3.5" />}>
-              SVD 2D Epistemic Space
+              {t('s4l.epistemic.05')}
             </Badge>
           </div>
         }
@@ -54,51 +56,32 @@ export default function EpistemicNetworkPage() {
       <div ref={revealRef} className="panel-inset p-6">
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-ac-text dark:text-indigo-400" />
-          <h2 className="text-base font-bold text-strong">
-            Learning Analytics Foundations: Quantitative Ethnography (Shaffer 2016)
-          </h2>
+          <h2 className="text-base font-bold text-strong">{t('s4l.epistemic.06')}</h2>
         </div>
-        <p className="text-xs text-secondary leading-relaxed mb-4">
-          Expertise is not merely possessing isolated pieces of knowledge; it is having rich,
-          interlocked networks of connections between skills, knowledge, identities, values, and
-          epistemologies (Shaffer 2016). Epistemic Network Analysis mathematically formalizes these
-          cognitive structures.
-        </p>
+        <p className="text-xs text-secondary leading-relaxed mb-4">{t('s4l.epistemic.07')}</p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div className="panel-inset p-3">
             <div className="font-semibold text-strong mb-1 flex items-center gap-1.5">
               <GitGraph className="h-4 w-4 text-status-info-text" />
-              Moving Stanzas
+              {t('s4l.epistemic.08')}
             </div>
-            <p className="text-secondary leading-relaxed">
-              Utterances occurring in temporal proximity share conversational context. Accumulating
-              co-occurrences within a sliding window of 3-5 turns creates symmetric adjacency
-              matrices capturing shared cognitive context.
-            </p>
+            <p className="text-secondary leading-relaxed">{t('s4l.epistemic.09')}</p>
           </div>
 
           <div className="panel-inset p-3">
             <div className="font-semibold text-strong mb-1 flex items-center gap-1.5">
               <Network className="h-4 w-4 text-status-success-text" />
-              Sphere Normalization
+              {t('s4l.epistemic.10')}
             </div>
-            <p className="text-secondary leading-relaxed">
-              Projecting network edge vectors onto a unit hypersphere eliminates conversational
-              verbosity bias: a learner who speaks twice as much does not artificially inflate their
-              epistemic connectivity (Shaffer et al. 2016).
-            </p>
+            <p className="text-secondary leading-relaxed">{t('s4l.epistemic.11')}</p>
           </div>
 
           <div className="panel-inset p-3">
             <div className="font-semibold text-strong mb-1 flex items-center gap-1.5">
               <Compass className="h-4 w-4 text-ac-text" />
-              SVD Dimensional Reduction
+              {t('s4l.epistemic.12')}
             </div>
-            <p className="text-secondary leading-relaxed">
-              Singular Value Decomposition reveals the principal cognitive axes of inquiry:
-              distinguishing abstract theoretical framing from empirical testing, and procedural
-              routine from metacognitive monitoring.
-            </p>
+            <p className="text-secondary leading-relaxed">{t('s4l.epistemic.13')}</p>
           </div>
         </div>
       </div>

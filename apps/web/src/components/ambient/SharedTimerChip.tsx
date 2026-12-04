@@ -7,11 +7,13 @@
  */
 
 import { useEffect, useState } from 'react'
-import { correctDrift, displayedLeftMs, settleTimer, type SharedTimer } from '@learning-hub/core'
+import { correctDrift, displayedLeftMs, settleTimer } from '@learning-hub/core/ambient/shared-timer'
+import type { SharedTimer } from '@learning-hub/core'
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatLeft } from '@/lib/shared-timer-view'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 export function SharedTimerChip({
   roomName,

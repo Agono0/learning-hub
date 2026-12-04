@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/core/designer/print-preview'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../designer-lane-catalogs'
 
 const KIND: Record<string, PrintWidgetKind> = {
   'analytics-glimpse': 'chart',
@@ -142,8 +143,10 @@ export function PrintPanel({
           ))}
         </ul>
         <p className="mt-2 text-11 text-tertiary">
-          {preview.previewedPages} / {preview.totalPages} pages · rerender{' '}
-          {preview.rerenderBudgetMs}ms
+          <bdi dir="ltr">
+            {preview.previewedPages} / {preview.totalPages}
+          </bdi>{' '}
+          pages · rerender {preview.rerenderBudgetMs}ms
           {preview.previewLimitNotice ? ` · ${preview.previewLimitNotice}` : ''}
         </p>
         {preview.oversizedBlocks.length > 0 && (

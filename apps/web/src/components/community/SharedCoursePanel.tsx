@@ -9,6 +9,7 @@
  * nothing while the enrolments made through it stand.
  */
 import React from 'react'
+import './community-lane-catalogs'
 
 export interface SharedCoursePreview {
   title: string

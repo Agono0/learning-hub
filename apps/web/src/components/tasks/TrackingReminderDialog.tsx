@@ -15,7 +15,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { BellOff } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { Button, Sheet } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 /** An active counter with no entry logged for the day yet. */
 export interface UntrackedCounter {
@@ -122,7 +122,7 @@ export function TrackingReminderDialog({
 
         {tap.isError && (
           <p className="text-xs text-danger-text" role="alert">
-            {tap.error instanceof Error ? tap.error.message : 'Could not log the tap.'}
+            {writeFailureText(tap.error, 'that change')}
           </p>
         )}
 

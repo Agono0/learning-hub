@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Learning HUB — Epistemic Curiosity & Information Gap HUD
  *
@@ -12,6 +14,7 @@ import React from 'react'
 import { type CuriosityMetrics, type CollativeVariable } from '@learning-hub/core/curiosity'
 import { Badge, Panel, ProgressBar } from '@/ui'
 import { Brain, HelpCircle, Sparkles, Zap, Flame, Compass } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface InformationGapHUDProps {
   readonly metrics: CuriosityMetrics
@@ -24,11 +27,11 @@ const COLLATIVE_BADGES: Record<
   CollativeVariable,
   { label: string; tone: 'accent' | 'warning' | 'violet' | 'cyan' | 'danger' }
 > = {
-  novelty: { label: 'Novelty Variable', tone: 'accent' },
-  complexity: { label: 'Complexity Variable', tone: 'violet' },
-  ambiguity: { label: 'Ambiguity Variable', tone: 'warning' },
-  surprise: { label: 'Surprise Variable', tone: 'danger' },
-  incongruity: { label: 'Incongruity Variable', tone: 'cyan' },
+  novelty: { label: 's57.informationgaphud.15', tone: 'accent' },
+  complexity: { label: 's57.informationgaphud.16', tone: 'violet' },
+  ambiguity: { label: 's57.informationgaphud.17', tone: 'warning' },
+  surprise: { label: 's57.informationgaphud.18', tone: 'danger' },
+  incongruity: { label: 's57.informationgaphud.19', tone: 'cyan' },
 }
 
 const DRIVE_CONFIG: Record<
@@ -36,24 +39,24 @@ const DRIVE_CONFIG: Record<
   { label: string; tone: 'neutral' | 'accent' | 'warning' | 'success'; desc: string }
 > = {
   dormant: {
-    label: 'Drive Dormant',
+    label: 's57.informationgaphud.20',
     tone: 'neutral',
-    desc: 'Knowledge baseline insufficient to identify the epistemic gap',
+    desc: 's57.informationgaphud.21',
   },
   aroused: {
-    label: 'Deprivation Aroused',
+    label: 's57.informationgaphud.22',
     tone: 'accent',
-    desc: 'Information gap recognized; dopamine circuits sensitized',
+    desc: 's57.informationgaphud.23',
   },
   peak_tension: {
-    label: 'Peak Epistemic Tension',
+    label: 's57.informationgaphud.24',
     tone: 'warning',
-    desc: 'Optimal gap tension (~50% known); maximal dopamine priming',
+    desc: 's57.informationgaphud.25',
   },
   satiated: {
-    label: 'Epistemic Closure',
+    label: 's57.informationgaphud.26',
     tone: 'success',
-    desc: 'Paradox resolved; high-retention schema consolidation',
+    desc: 's57.informationgaphud.27',
   },
 }
 
@@ -63,14 +66,15 @@ export function InformationGapHUD({
   currentMysteryTitle,
   onKnowledgeAdjust,
 }: InformationGapHUDProps) {
+  const { t } = useAppTranslator()
   const driveInfo = DRIVE_CONFIG[metrics.epistemicDriveStatus]
   const collativeInfo = COLLATIVE_BADGES[collativeVariable]
 
-  // Tension percentage for visual bar
-  const tensionPercent = Math.min(100, Math.round(metrics.epistemicTensionScore * 100))
-  const multiplierPercent = Math.min(
-    100,
-    Math.round(((metrics.memoryFacilitationMultiplier - 1.0) / 0.85) * 100),
+  // Tension as a 0..1 fraction for the visual bar
+  const tensionFraction = Math.min(1, Math.max(0, metrics.epistemicTensionScore))
+  const multiplierFraction = Math.min(
+    1,
+    Math.max(0, (metrics.memoryFacilitationMultiplier - 1.0) / 0.85),
   )
 
   return (
@@ -78,22 +82,29 @@ export function InformationGapHUD({
       {/* Top Header & Collative Variable Indicator */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase text-secondary">
-              Loewenstein Information Gap &amp; Epistemic Curiosity HUD
+              {t('s57.informationgaphud.01')}
             </span>
-            <Badge tone={collativeInfo.tone}>{collativeInfo.label}</Badge>
-            <Badge tone={driveInfo.tone}>{driveInfo.label}</Badge>
+            <Badge tone={collativeInfo.tone} className="shrink-0 whitespace-nowrap">
+              {t(collativeInfo.label)}
+            </Badge>
+            <Badge tone={driveInfo.tone} className="shrink-0 whitespace-nowrap">
+              {t(driveInfo.label)}
+            </Badge>
           </div>
           <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4 text-status-warning-text" />
-            Mystery: {currentMysteryTitle}
+            <Sparkles className="h-4 w-4 shrink-0 text-status-warning-text" />
+            {t('s57.informationgaphud.02', { title: currentMysteryTitle })}
           </h3>
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge tone={metrics.isResolved ? 'success' : 'neutral'}>
-            {metrics.isResolved ? 'Resolved (Closure Satiated)' : 'Epistemic Gap Open'}
+          <Badge
+            tone={metrics.isResolved ? 'success' : 'neutral'}
+            className="whitespace-normal rounded-xl"
+          >
+            {metrics.isResolved ? t('s57.informationgaphud.03') : t('s57.informationgaphud.04')}
           </Badge>
         </div>
       </div>
@@ -105,16 +116,14 @@ export function InformationGapHUD({
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Flame className="h-3.5 w-3.5 text-status-warning-text" />
-              Epistemic Tension
+              {t('s57.informationgaphud.05')}
             </span>
             <span className="font-mono text-strong">
               {metrics.epistemicTensionScore.toFixed(2)}
             </span>
           </div>
-          <ProgressBar value={tensionPercent} />
-          <p className="text-11 text-tertiary">
-            Loewenstein Inverted-U peak at ~50% perceived knowledge.
-          </p>
+          <ProgressBar value={tensionFraction} />
+          <p className="text-11 text-tertiary">{t('s57.informationgaphud.06')}</p>
         </div>
 
         {/* Metric 2: Kang et al. Memory Facilitation */}
@@ -122,13 +131,13 @@ export function InformationGapHUD({
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Zap className="h-3.5 w-3.5 text-ac-text" />
-              Memory Multiplier
+              {t('s57.informationgaphud.07')}
             </span>
             <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
               {metrics.memoryFacilitationMultiplier.toFixed(2)}x
             </span>
           </div>
-          <ProgressBar value={multiplierPercent} />
+          <ProgressBar value={multiplierFraction} />
           <p className="text-11 text-tertiary">
             Kang et al. (2009 Neuron) striatal dopamine recall boost.
           </p>
@@ -139,16 +148,17 @@ export function InformationGapHUD({
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Compass className="h-3.5 w-3.5 text-status-success-text" />
-              Gap Narrowing
+              {t('s57.informationgaphud.08')}
             </span>
             <span className="font-mono text-strong">
-              {metrics.cluesRevealedCount} / {metrics.totalAvailableClues} Clues
+              <bdi dir="ltr">
+                {metrics.cluesRevealedCount} / {metrics.totalAvailableClues}
+              </bdi>{' '}
+              {t('s57.informationgaphud.09')}
             </span>
           </div>
           <ProgressBar value={metrics.gapSalienceIndex} />
-          <p className="text-11 text-tertiary">
-            Progressive evidence focusing attention on the unknown.
-          </p>
+          <p className="text-11 text-tertiary">{t('s57.informationgaphud.10')}</p>
         </div>
 
         {/* Metric 4: Prior Knowledge Baseline */}
@@ -156,16 +166,14 @@ export function InformationGapHUD({
           <div className="flex items-center justify-between text-secondary">
             <span className="font-semibold text-strong flex items-center gap-1.5">
               <Brain className="h-3.5 w-3.5 text-status-info-text" />
-              Perceived Knowledge (k)
+              {t('s57.informationgaphud.11')}
             </span>
             <span className="font-mono text-strong">
               {Math.round(metrics.priorKnowledgeLevel * 100)}%
             </span>
           </div>
           <ProgressBar value={metrics.priorKnowledgeLevel} />
-          <p className="text-11 text-tertiary">
-            Curiosity is lowest when k=0% or k=100%; highest in between.
-          </p>
+          <p className="text-11 text-tertiary">{t('s57.informationgaphud.12')}</p>
         </div>
       </div>
 
@@ -174,13 +182,13 @@ export function InformationGapHUD({
         <div className="flex items-center gap-2">
           <HelpCircle className="h-4 w-4 text-ac-text dark:text-indigo-400 shrink-0" />
           <span className="text-secondary">
-            <strong className="text-strong">{driveInfo.label}:</strong> {driveInfo.desc}
+            <strong className="text-strong">{t(driveInfo.label)}:</strong> {t(driveInfo.desc)}
           </span>
         </div>
 
         {onKnowledgeAdjust && (
           <div className="flex items-center gap-2 text-11 shrink-0">
-            <span className="text-tertiary">Simulate knowledge:</span>
+            <span className="text-tertiary">{t('s57.informationgaphud.13')}</span>
             <button
               type="button"
               onClick={() => onKnowledgeAdjust(0.1)}
@@ -193,7 +201,7 @@ export function InformationGapHUD({
               onClick={() => onKnowledgeAdjust(0.5)}
               className="px-2 py-0.5 rounded border border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-100 dark:hover:bg-(--hub-panel) text-secondary font-medium text-status-warning-text"
             >
-              50% (Peak)
+              {t('s57.informationgaphud.14')}
             </button>
             <button
               type="button"

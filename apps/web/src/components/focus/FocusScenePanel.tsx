@@ -30,6 +30,7 @@ import { formatAppNumber } from '@/lib/format'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 /** The panel's own colours, measured once here so the clock's contrast is a fact, not a hope. */
 const SCENE_BG = '#0b1220'

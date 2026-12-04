@@ -18,6 +18,7 @@ import {
   type LinkTarget,
   type RemoteSend,
 } from '@/lib/remote-leagues-actions'
+import { writeFailureText } from '@/lib/write-failure'
 
 export interface RemoteLinkView {
   serverUrl: string
@@ -136,7 +137,7 @@ export function RemoteRosterSection({
       setNote(parsed ? null : 'The league did not return a readable roster.')
     } catch (err) {
       setRoster(null)
-      setNote(err instanceof Error && err.message ? err.message : 'Could not reach the league.')
+      setNote(writeFailureText(err, 'that change'))
     } finally {
       setBusy(false)
     }

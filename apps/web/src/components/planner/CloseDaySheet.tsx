@@ -17,6 +17,7 @@ import { adherence, carryOver, replan, unfinishedItems, type PlanItem } from '@l
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -108,7 +109,7 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--hub-border) px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) px-3 py-2"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm">{item.kind ?? item.taskId ?? item.id}</p>

@@ -77,11 +77,7 @@ export function DeadEndsView({
                 {row.suggestions.map((s, i) => (
                   <React.Fragment key={s.id}>
                     {i > 0 && ', '}
-                    <button
-                      type="button"
-                      className="underline"
-                      onClick={() => onOpen?.(s.id)}
-                    >
+                    <button type="button" className="underline" onClick={() => onOpen?.(s.id)}>
                       {s.title || s.id}
                     </button>
                   </React.Fragment>

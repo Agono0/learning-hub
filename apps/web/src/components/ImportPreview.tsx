@@ -17,6 +17,8 @@
 import React from 'react'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button } from '@/ui'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import type { PreviewSample } from '@learning-hub/core/import/preview'
 
 export interface ImportPreviewProps {
@@ -58,31 +60,33 @@ export function ImportPreview({
   onCancel,
   className,
 }: ImportPreviewProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   return (
     <MotionSurface id="import.preview" className={className}>
       <section
         className="rounded-2xl border border-neutral-200 bg-white/70 p-4 dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
-        aria-label="Import preview"
+        aria-label={t('s4.el.preview.aria')}
       >
         <p className="truncate text-xs text-tertiary" title={fileName}>
           {fileName}
         </p>
         <p className="mt-1 text-sm font-medium">{headline}</p>
-        <p className="text-sm text-secondary">
-          A new deck will be created: <span className="font-medium">{deckName}</span>
-        </p>
+        <p className="text-sm text-secondary">{t('s4.el.preview.newDeck', { name: deckName })}</p>
         {warning && <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">{warning}</p>}
 
         {samples.length > 0 && (
           <div className="mt-3">
-            <p className="text-xs font-medium text-tertiary">First cards</p>
+            <p className="text-xs font-medium text-tertiary">{t('s4.el.preview.firstCards')}</p>
             <ol className="mt-1 space-y-1">
               {samples.map((sample, i) => (
                 <li key={i} className="flex gap-2 text-sm">
                   <span className="shrink-0 tabular-nums text-tertiary">{i + 1}</span>
                   {/* A card with no text (an image occlusion) shows its type rather than a made-up label. */}
                   <span className="min-w-0 break-words text-secondary">
-                    {sample.front === '' ? `${sample.type} card` : sample.front}
+                    {sample.front === ''
+                      ? t('s4.el.preview.typeCard', { type: sample.type })
+                      : sample.front}
                   </span>
                 </li>
               ))}
@@ -92,7 +96,9 @@ export function ImportPreview({
 
         {rejections && rejections.length > 0 && (
           <details className="mt-3 text-sm">
-            <summary className="cursor-pointer font-medium">Why cards would be refused</summary>
+            <summary className="cursor-pointer font-medium">
+              {t('s4.el.preview.whyRefused')}
+            </summary>
             <ol className="mt-1 space-y-1">
               {rejections.map((row) => (
                 <li key={`${row.index}-${row.reason}`} className="flex gap-2">
@@ -108,7 +114,7 @@ export function ImportPreview({
           {/* Disabled until the preview exists: importing a file whose counts nobody has seen is the
               thing this step is for (IRS-003 rule 5). */}
           <Button onClick={onConfirm} disabled={busy}>
-            {importing ? 'importing…' : confirmLabel}
+            {importing ? t('s4.el.preview.importing') : confirmLabel}
           </Button>
           <Button variant="ghost" onClick={onCancel} disabled={importing}>
             {cancelLabel}

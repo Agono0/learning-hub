@@ -46,6 +46,7 @@ import {
   type HandMarksStored,
 } from './hand-marks-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './course-authoring-lane-catalogs'
 
 type View =
   | { kind: 'loading' }

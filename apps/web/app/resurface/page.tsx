@@ -69,6 +69,7 @@ import { MotionSurface } from '@/motion'
 import { SyncStatusLine } from '@/components/study-sync/SyncStatusLine'
 import { useSurfaceSync } from '@/lib/use-surface-sync'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './resurface-lane-catalogs'
 
 /** The key this screen kept its state under before it was saved to the server. */
 const LEGACY_STORE = 'lh.resurface.v1'

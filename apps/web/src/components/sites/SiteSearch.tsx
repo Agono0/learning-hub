@@ -11,6 +11,7 @@ import { MotionSurface } from '@/motion/MotionSurface'
 import { Button, Callout, TextField } from '@/ui'
 import { sitesApi, type SiteSearchHitView } from '@/lib/sites-api'
 import { SiteMenuLinks, type MenuItemView } from './SiteMenuLinks'
+import './sites-lane-catalogs'
 
 /** One snippet split at the matched ranges, so the marks come from the server's offsets. */
 export function snippetParts(

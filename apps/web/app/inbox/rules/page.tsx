@@ -30,6 +30,7 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../inbox-lane-catalogs'
 
 interface PreviewHit {
   ruleId: string
@@ -277,7 +278,7 @@ export default function InboxRulesPage() {
           )}
         </div>
         {error && (
-          <p role="alert" className="text-xs text-rose-600">
+          <p dir="auto" role="alert" className="text-xs text-rose-600">
             {error}
           </p>
         )}

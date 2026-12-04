@@ -20,6 +20,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import '../diagnostics-lane-catalogs'
 
 interface LinkSummary {
   cards: number

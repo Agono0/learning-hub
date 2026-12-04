@@ -6,6 +6,7 @@
  * no default), deferred up to 30 days, or discarded. A discard can be undone right away, and stays
  * restorable from the Discarded tab.
  */
+import { classifyError } from '@learning-hub/core/errors'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Inbox as InboxIcon } from 'lucide-react'
@@ -33,6 +34,8 @@ import {
   ConversionReport,
   type ItemConversion,
 } from '@/components/capture/ConversionReport'
+import { ProvenanceRow } from '@/components/capture/ProvenanceRow'
+import { PrivateBadge } from '@/components/capture/PrivateBadge'
 import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
 import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
 import { TriageKeys } from '@/components/capture/inbox/TriageKeys'
@@ -43,6 +46,7 @@ import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/in
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 type State = 'new' | 'deferred' | 'accepted' | 'discarded'
 
@@ -58,6 +62,14 @@ interface Item {
   acceptedRef: string | null
   /** CNV-001: what the page lost when it became this item's text, null for a capture typed by hand. */
   conversion: ItemConversion | null
+  /** CAP-27: clipped from a private window; shown with a badge and kept out of exports by default. */
+  privateContext?: boolean
+  provenance?: {
+    surface: string
+    sourceApp: string | null
+    senderAddress: string | null
+    capturedAt: string
+  } | null
 }
 
 interface DeckOption {
@@ -138,7 +150,7 @@ function CaptureRow({
         toast({ title: t('s6m.inbox.toastDeferred'), tone: 'success' })
       onChanged()
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that capture')),
   })
 
   const open = item.state === 'new' || item.state === 'deferred'
@@ -161,6 +173,7 @@ function CaptureRow({
             {item.text}
           </p>
           <ConversionBadge conversion={item.conversion} />
+          <PrivateBadge privateContext={item.privateContext} />
         </div>
       </div>
       <p className="text-xs text-tertiary">
@@ -168,6 +181,7 @@ function CaptureRow({
         {item.deferredUntil ? ` · ${t('s6m.inbox.backOn', { date: item.deferredUntil })}` : ''}
         {item.acceptedRef ? ` · ${item.acceptedRef.replace(':', ' #')}` : ''}
       </p>
+      <ProvenanceRow provenance={item.provenance} />
       <CaptureAttachments captureId={item.id} />
       <ConversionReport id={item.id} conversion={item.conversion} />
       {error && <Callout tone="warning">{error}</Callout>}
@@ -351,7 +365,7 @@ export default function InboxPage() {
       setSelected(new Set())
       refresh()
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: classifyError(e).recovery, tone: 'danger' }),
   })
 
   // One item, discarded from the keyboard, through the same route the row's own button uses.
@@ -362,7 +376,7 @@ export default function InboxPage() {
       setUndoAction({ kind: 'delete', itemId: String(id), at: Date.now() })
       refresh()
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: classifyError(e).recovery, tone: 'danger' }),
   })
 
   const undo = useMutation({

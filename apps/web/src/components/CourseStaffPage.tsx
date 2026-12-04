@@ -8,6 +8,7 @@ import { useIdParam } from '@/lib/use-id-param'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export type StaffDesk = 'assignments' | 'gradebook' | 'moderation'
 

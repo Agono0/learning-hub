@@ -8,6 +8,7 @@ import {
   type RestoreCompany,
 } from '@learning-hub/core/history/index'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'history.title': 'Version history',

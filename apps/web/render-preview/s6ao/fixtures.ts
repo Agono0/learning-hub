@@ -132,7 +132,13 @@ The proton gradient then turns **ATP synthase**, and the cell banks the energy a
 يشرح هذا القسم المرحلة الضوئية من عملية البناء الضوئي.
 `
 
-function block(id: string, position: string, text: string, type = 'paragraph', parentId: string | null = null) {
+function block(
+  id: string,
+  position: string,
+  text: string,
+  type = 'paragraph',
+  parentId: string | null = null,
+) {
   return {
     id,
     pageId,
@@ -149,11 +155,19 @@ function block(id: string, position: string, text: string, type = 'paragraph', p
 
 const blocks = [
   block('blk_1', 'a0', 'Photosynthesis: the light reactions', 'heading'),
-  block('blk_2', 'a1', 'Chlorophyll absorbs light most strongly in the blue and red bands, and the energy it captures drives two photosystems in series.'),
+  block(
+    'blk_2',
+    'a1',
+    'Chlorophyll absorbs light most strongly in the blue and red bands, and the energy it captures drives two photosystems in series.',
+  ),
   block('blk_3', 'a2', 'Photosystem II splits water and releases oxygen.'),
   block('blk_4', 'a3', 'The electron transport chain pumps protons into the thylakoid lumen.'),
   block('blk_5', 'a4', 'Photosystem I reduces NADP+ to NADPH.'),
-  block('blk_6', 'a5', 'The proton gradient then turns ATP synthase, and the cell banks the energy as ATP.'),
+  block(
+    'blk_6',
+    'a5',
+    'The proton gradient then turns ATP synthase, and the cell banks the energy as ATP.',
+  ),
   block('blk_7', 'a6', 'يشرح هذا القسم المرحلة الضوئية من عملية البناء الضوئي.'),
 ]
 
@@ -177,7 +191,13 @@ const isPage = (p: string) => p === `/api/pages/${pageId}`
 
 const table: Row[] = [
   // The workspace and the tree.
-  { match: (p) => p === '/api/workspaces', body: () => ({ workspaces: [{ id: ws, name: 'Biology', deletedAt: null }], workspace: { id: ws, name: 'Biology', deletedAt: null } }) },
+  {
+    match: (p) => p === '/api/workspaces',
+    body: () => ({
+      workspaces: [{ id: ws, name: 'Biology', deletedAt: null }],
+      workspace: { id: ws, name: 'Biology', deletedAt: null },
+    }),
+  },
   { match: (p, q) => p === '/api/pages' && q.get('trash') === '1', body: () => ({ pages: [] }) },
   { match: (p, q) => p === '/api/pages' && q.has('q'), body: () => ({ pages: [page, child] }) },
   { match: (p) => p === '/api/pages', body: () => ({ pages: [page, child] }) },
@@ -185,7 +205,10 @@ const table: Row[] = [
   { match: (p) => p === `/api/pages/${pageId}/blocks`, body: () => ({ blocks }) },
 
   // The editor's neighbours: history, changes, workflow, reviews, comments.
-  { match: (p) => p === `/api/pages/${pageId}/changes`, body: () => ({ digest: { decision: { show: false }, summary: null, uncountedVersions: 0 } }) },
+  {
+    match: (p) => p === `/api/pages/${pageId}/changes`,
+    body: () => ({ digest: { decision: { show: false }, summary: null, uncountedVersions: 0 } }),
+  },
   {
     match: (p) => p === `/api/pages/${pageId}/workflow`,
     body: () => ({
@@ -202,8 +225,25 @@ const table: Row[] = [
       freshness: { outdated: false, overdueDays: 0, intervalDays: 90 },
     }),
   },
-  { match: (p) => p === '/api/reviews/rules', body: () => ({ rule: { reviewerIds: [] }, status: { rejected: [], approved: [], required: 2, satisfied: false, changedSinceApproval: false, blocksPublish: false }, me: null }) },
-  { match: (p, q) => p === `/api/pages/${pageId}/history`, body: () => ({ versions: [], hasMore: false }) },
+  {
+    match: (p) => p === '/api/reviews/rules',
+    body: () => ({
+      rule: { reviewerIds: [] },
+      status: {
+        rejected: [],
+        approved: [],
+        required: 2,
+        satisfied: false,
+        changedSinceApproval: false,
+        blocksPublish: false,
+      },
+      me: null,
+    }),
+  },
+  {
+    match: (p, q) => p === `/api/pages/${pageId}/history`,
+    body: () => ({ versions: [], hasMore: false }),
+  },
   {
     match: (p, q) => p === `/api/pages/${pageId}/comments` && q.get('scope') === 'footer',
     body: () => ({ threads: [], discussion: [], count: 0 }),
@@ -217,32 +257,60 @@ const table: Row[] = [
   { match: (p) => p === `/api/pages/${pageId}/audit`, body: () => ({ entries: [] }) },
   { match: (p) => p === `/api/pages/${pageId}/slug`, body: () => ({ slugs: [] }) },
   { match: (p) => p === `/api/pages/${pageId}/links`, body: () => ({ links: [] }) },
-  { match: (p) => p === `/api/pages/${pageId}/link-annotations`, body: () => ({ annotations: [] }) },
-  { match: (p) => p === `/api/pages/${pageId}/relations-view`, body: () => ({ rows: [], edges: [] }) },
+  {
+    match: (p) => p === `/api/pages/${pageId}/link-annotations`,
+    body: () => ({ annotations: [] }),
+  },
+  {
+    match: (p) => p === `/api/pages/${pageId}/relations-view`,
+    body: () => ({ rows: [], edges: [] }),
+  },
   { match: (p) => p === `/api/pages/${pageId}/related/hidden`, body: () => ({ hidden: [] }) },
-  { match: (p) => p === `/api/pages/${pageId}/related`, body: () => ({ sections: [], pageCount: 0, empty: true }) },
+  {
+    match: (p) => p === `/api/pages/${pageId}/related`,
+    body: () => ({ sections: [], pageCount: 0, empty: true }),
+  },
   { match: (p) => p === `/api/pages/${pageId}/graph`, body: () => ({ nodes: [], edges: [] }) },
 
   // The panels that hang off the shell.
-  { match: (p) => p === '/api/collab/live', body: () => ({ live: { active: false, peers: [], since: null } }) },
+  {
+    match: (p) => p === '/api/collab/live',
+    body: () => ({ live: { active: false, peers: [], since: null } }),
+  },
   { match: (p) => p === '/api/collab/presence', body: () => ({}) },
   { match: (p) => p === '/api/vault/files', body: () => ({ files: [], usage: [] }) },
   { match: (p) => p === '/api/vault/runs', body: () => ({ runs: [] }) },
-  { match: (p) => p === '/api/periodic-notes', body: () => ({ pages: [], weekStart: '2026-11-30', period: { key: 'weekly-2026-W49' } }) },
+  {
+    match: (p) => p === '/api/periodic-notes',
+    body: () => ({ pages: [], weekStart: '2026-11-30', period: { key: 'weekly-2026-W49' } }),
+  },
   { match: (p) => p === '/api/note-tags', body: () => ({ tree: [] }) },
   { match: (p) => p === '/api/saved-searches', body: () => ({ searches: [] }) },
   { match: (p) => p === '/api/nav/pins', body: () => ({ pins: [] }) },
   { match: (p) => p === '/api/note-properties', body: () => ({ usage: [] }) },
   { match: (p) => p === `/api/note-properties/${pageId}`, body: () => ({ rows: [] }) },
-  { match: (p) => p === '/api/pages/new-settings', body: () => ({ settings: { titleTemplate: 'Untitled' }, parents: [page], templates: [] }) },
+  {
+    match: (p) => p === '/api/pages/new-settings',
+    body: () => ({ settings: { titleTemplate: 'Untitled' }, parents: [page], templates: [] }),
+  },
   { match: (p) => p === '/api/templates', body: () => ({ templates: [] }) },
-  { match: (p) => p === '/api/pages/learning-path/bottlenecks', body: () => ({ report: { threshold: 0, rows: [], note: null, cycleConcepts: [] } }) },
+  {
+    match: (p) => p === '/api/pages/learning-path/bottlenecks',
+    body: () => ({ report: { threshold: 0, rows: [], note: null, cycleConcepts: [] } }),
+  },
   { match: (p) => p === '/api/pages/learning-path', body: () => ({ targets: [], mastered: 0 }) },
   { match: (p) => p === '/api/pages/graph/insights', body: () => ({ cards: [], pages: 0 }) },
   {
     match: (p) => p === '/api/pages/graph/metrics',
     body: () => ({
-      metrics: { nodes: 0, linkedNodes: 0, connections: 0, links: 0, averageClustering: 0, components: 0 },
+      metrics: {
+        nodes: 0,
+        linkedNodes: 0,
+        connections: 0,
+        links: 0,
+        averageClustering: 0,
+        components: 0,
+      },
       densityText: '0%',
       clusters: { topics: [], pairs: 0, singletons: 0 },
       bridges: [],
@@ -255,28 +323,55 @@ const table: Row[] = [
   { match: (p) => p === '/api/pages/graph/syntheses', body: () => ({ rows: [], total: 0 }) },
   { match: (p) => p === '/api/collab/ops', body: () => ({ ops: [] }) },
   { match: (p) => p === '/api/collab/seed', body: () => ({ seeded: 0 }) },
-  { match: (p) => p === '/api/home/layout', body: () => ({ layout: [{ kind: 'continue', visible: true }, { kind: 'recent', visible: true }], landing: null }) },
+  {
+    match: (p) => p === '/api/home/layout',
+    body: () => ({
+      layout: [
+        { kind: 'continue', visible: true },
+        { kind: 'recent', visible: true },
+      ],
+      landing: null,
+    }),
+  },
   { match: (p) => p === '/api/pages/dead-ends', body: () => ({ deadEnds: [], exempt: [] }) },
   { match: (p) => /^\/api\/pages\/[^/]+\/external-links$/.test(p), body: () => ({ links: [] }) },
-  { match: (p) => /^\/api\/pages\/[^/]+\/heading-anchors$/.test(p), body: () => ({ anchors: [], refused: [], limit: 50 }) },
-  { match: (p) => p === '/api/pages/human-id', body: () => ({ format: null, counter: 0, inUse: 0, next: null }) },
+  {
+    match: (p) => /^\/api\/pages\/[^/]+\/heading-anchors$/.test(p),
+    body: () => ({ anchors: [], refused: [], limit: 50 }),
+  },
+  {
+    match: (p) => p === '/api/pages/human-id',
+    body: () => ({ format: null, counter: 0, inUse: 0, next: null }),
+  },
   { match: (p) => p === '/api/home', body: () => ({ empty: true, sections: [] }) },
   // The home's arrangement panel reads this; the default order is the honest empty state.
   {
     match: (p) => p === '/api/home/layout',
     body: () => ({
-      layout: ['continue', 'today', 'favorites', 'recent', 'catch-up', 'reviews-due', 'reminders'].map(
-        (kind) => ({ kind, visible: true }),
-      ),
+      layout: [
+        'continue',
+        'today',
+        'favorites',
+        'recent',
+        'catch-up',
+        'reviews-due',
+        'reminders',
+      ].map((kind) => ({ kind, visible: true })),
       landing: null,
     }),
   },
   // AJ's panels: dead ends, the readable-id picker, and the page's external links, all empty.
   { match: (p) => p === '/api/pages/dead-ends', body: () => ({ deadEnds: [], exempt: [] }) },
-  { match: (p) => p === '/api/pages/human-id', body: () => ({ format: null, counter: 0, inUse: 0 }) },
+  {
+    match: (p) => p === '/api/pages/human-id',
+    body: () => ({ format: null, counter: 0, inUse: 0 }),
+  },
   { match: (p) => p.endsWith('/external-links'), body: () => ({ links: [] }) },
   // The page-open side panels, all in their honest empty state (shapes from the handlers).
-  { match: (p) => p.endsWith('/heading-anchors'), body: () => ({ anchors: [], refused: [], limit: 50 }) },
+  {
+    match: (p) => p.endsWith('/heading-anchors'),
+    body: () => ({ anchors: [], refused: [], limit: 50 }),
+  },
   { match: (p) => p.endsWith('/audit'), body: () => ({ entries: [] }) },
   { match: (p) => p.endsWith('/history'), body: () => ({ versions: [], hasMore: false }) },
   { match: (p) => p.endsWith('/access-requests'), body: () => ({ requests: [] }) },
@@ -284,11 +379,32 @@ const table: Row[] = [
   { match: (p) => p.endsWith('/link-annotations'), body: () => ({ annotations: [] }) },
   { match: (p) => p.endsWith('/links'), body: () => ({ links: [] }) },
   { match: (p) => p.endsWith('/mentions'), body: () => ({ mentions: [] }) },
-  { match: (p) => p.endsWith('/relations-view'), body: () => ({ rows: [], edges: [], mutualPairs: [] }) },
+  {
+    match: (p) => p.endsWith('/relations-view'),
+    body: () => ({ rows: [], edges: [], mutualPairs: [] }),
+  },
   { match: (p) => p.endsWith('/slug'), body: () => ({ slugs: [] }) },
   { match: (p) => p.endsWith('/suggestions'), body: () => ({ suggestions: [], pendingCount: 0 }) },
-  { match: (p) => p === '/api/backup/schedule', body: () => ({ schedule: { enabled: false, frequency: 'daily', hour: 3, keep: 7, destination: '/data/backups', nextRunAt: null } }) },
-  { match: (p) => p === '/api/backup/health', body: () => ({ line: { kind: 'ok', lastBackupAt: null, bytes: 0, verify: null }, banner: { show: false, days: 0 } }) },
+  {
+    match: (p) => p === '/api/backup/schedule',
+    body: () => ({
+      schedule: {
+        enabled: false,
+        frequency: 'daily',
+        hour: 3,
+        keep: 7,
+        destination: '/data/backups',
+        nextRunAt: null,
+      },
+    }),
+  },
+  {
+    match: (p) => p === '/api/backup/health',
+    body: () => ({
+      line: { kind: 'ok', lastBackupAt: null, bytes: 0, verify: null },
+      banner: { show: false, days: 0 },
+    }),
+  },
 ]
 
 export async function answer(path: string, method: string, _body?: unknown): Promise<Json> {

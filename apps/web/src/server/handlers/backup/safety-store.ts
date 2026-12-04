@@ -61,7 +61,7 @@ export function takeSafety(reason: SafetyReason, now: Date = new Date()): Safety
   const dir = safetyDir()
   let body: string
   try {
-    body = JSON.stringify(backupAll())
+    body = JSON.stringify(backupAll(undefined, { includePrivate: true }))
   } catch {
     throw new SafetyRefusal('could not read the current data to keep a safety copy')
   }

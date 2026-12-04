@@ -7,6 +7,7 @@ import {
 } from '@learning-hub/core/blocks/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 /**
  * Heading outline for the page editor (PR-A). Reads headings from the Markdown source with

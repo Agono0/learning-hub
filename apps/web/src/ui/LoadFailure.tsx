@@ -3,6 +3,7 @@
 import { Button } from './Button'
 import { Callout } from './Feedback'
 import { loadFailureNotice } from '@/lib/load-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * The honest answer to a load that failed: name what did not load, say whether a retry
@@ -22,13 +23,14 @@ export function LoadFailure({
     what,
     online: typeof navigator === 'undefined' ? true : navigator.onLine,
   })
+  const { t } = useAppTranslator()
   return (
     <Callout tone={notice.tone} title={notice.title}>
       <div className="flex flex-wrap items-center gap-2">
         <span>{notice.description}</span>
         {notice.canRetry && onRetry ? (
           <Button type="button" variant="secondary" onClick={onRetry}>
-            Try again
+            {t('s4.el.shared.loadFailure.tryAgain')}
           </Button>
         ) : null}
       </div>

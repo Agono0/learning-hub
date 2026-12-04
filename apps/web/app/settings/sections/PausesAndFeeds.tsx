@@ -23,6 +23,7 @@ import {
 import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
+import '../settings-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -143,6 +144,7 @@ export function PausesPanel({
           value={start}
           onChange={(e) => setStart(e.target.value)}
           required
+          requiredLabel={t('s39.field.required')}
         />
         <TextField
           label={t('settings.calendar.pauses.end')}
@@ -318,6 +320,7 @@ export function FeedsPanel({ t }: { t: T }) {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           required
+          requiredLabel={t('s39.field.required')}
         />
         <Button type="submit" disabled={!url || add.isPending}>
           {t('settings.calendar.feeds.add')}

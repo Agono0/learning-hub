@@ -29,6 +29,7 @@ import { SettingsHistoryBar } from '../../SettingsHistoryBar'
 import { ConfigInspector } from '../../ConfigInspector'
 import type { Announcement } from '../../use-designer-history'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../designer-lane-catalogs'
 
 const KIND: Record<string, 'chart' | 'gauge' | 'text' | 'list' | 'progress' | 'timer' | 'unknown'> =
   {

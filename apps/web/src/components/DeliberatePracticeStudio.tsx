@@ -42,10 +42,10 @@ import {
   RotateCcw,
   ShieldAlert,
   Sparkles,
-  Target,
   Wrench,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type StudioTab = 'drills' | 'impasse' | 'taxonomy' | 'deck'
 
@@ -109,6 +109,7 @@ function buildMicroRepairCards(
 }
 
 export function DeliberatePracticeStudio() {
+  const { t } = useAppTranslator()
   const [selectedSuiteId, setSelectedSuiteId] = useState<string>('lock_free_concurrency')
   const [activeTab, setActiveTab] = useState<StudioTab>('drills')
   const [currentTier, setCurrentTier] = useState<PracticeDifficultyTier>('foundational')
@@ -192,10 +193,10 @@ export function DeliberatePracticeStudio() {
         recentResults: recent,
         currentTier,
       })
-        .then((res) => res.zpd)
+        .then((res) => res.zpd ?? calculateZPDFrontier(recent, currentTier))
         .catch(() => calculateZPDFrontier(recent, currentTier)),
       apiSend<TaxonomyResponse>('/api/deliberate', 'POST', { action: 'taxonomy', recordedErrors })
-        .then((res) => res.taxonomy)
+        .then((res) => res.taxonomy ?? analyzeErrorTaxonomy(recordedErrors))
         .catch(() => analyzeErrorTaxonomy(recordedErrors)),
       apiSend<EffortResponse>('/api/deliberate', 'POST', {
         action: 'effort',
@@ -203,7 +204,15 @@ export function DeliberatePracticeStudio() {
         targetedDeficitReps,
         impasseRepairsCompleted: repairedImpasses.size,
       })
-        .then((res) => res.effort)
+        .then(
+          (res) =>
+            res.effort ??
+            calculateDeliberateEffortIndex(
+              history.length,
+              targetedDeficitReps,
+              repairedImpasses.size,
+            ),
+        )
         .catch(() =>
           calculateDeliberateEffortIndex(
             history.length,
@@ -374,19 +383,12 @@ export function DeliberatePracticeStudio() {
         {/* Header & Suite Selector */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
-              <Target className="h-6 w-6 text-ac-text dark:text-indigo-400" />
-              Deliberate Practice &amp; Progressive Error Recovery Studio
-            </h2>
-            <p className="text-xs text-secondary mt-0.5">
-              Anders Ericsson (1993, 2016) • Kurt VanLehn (1990) Impasse Schema Repair • Keith &amp;
-              Frese (2008) EMT
-            </p>
+            <p className="text-xs text-secondary">{t('s4m.deliberatepractice.02')}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 max-w-full">
             <label htmlFor="suite-select" className="text-xs font-medium text-secondary">
-              Practice Suite:
+              {t('s4m.deliberatepractice.03')}
             </label>
             <select
               id="suite-select"
@@ -404,7 +406,7 @@ export function DeliberatePracticeStudio() {
               ))}
             </select>
 
-            <Button variant="ghost" onClick={handleReset} title="Reset session">
+            <Button variant="ghost" onClick={handleReset} title={t('s4m.deliberatepractice.01')}>
               <RotateCcw className="h-4 w-4" />
             </Button>
           </div>
@@ -455,7 +457,7 @@ export function DeliberatePracticeStudio() {
             }`}
           >
             <ShieldAlert className="h-4 w-4" />
-            Error Taxonomy &amp; EMT Audit
+            {t('s4m.deliberatepractice.04')}
           </button>
           <button
             type="button"
@@ -478,7 +480,7 @@ export function DeliberatePracticeStudio() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-semibold text-strong">
-                    Targeted Micro-Skill Deficit Drills
+                    {t('s4m.deliberatepractice.05')}
                   </h3>
                   <p className="text-xs text-secondary">
                     Immediate informative feedback with deliberate deficit targeting. Current Tier:{' '}
@@ -570,7 +572,7 @@ export function DeliberatePracticeStudio() {
                                 }}
                                 className="underline hover:text-strong text-11"
                               >
-                                Resolve in Impasse Crucible →
+                                {t('s4m.deliberatepractice.06')}
                               </button>
                             )}
                           </div>
@@ -597,12 +599,9 @@ export function DeliberatePracticeStudio() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-semibold text-strong">
-                    VanLehn Impasse-Driven Schema Repair Crucible
+                    {t('s4m.deliberatepractice.07')}
                   </h3>
-                  <p className="text-xs text-secondary">
-                    When current mental procedures fail, sub-goal repair is executed to eliminate
-                    mal-rules.
-                  </p>
+                  <p className="text-xs text-secondary">{t('s4m.deliberatepractice.08')}</p>
                 </div>
                 <Badge tone="warning">Checkpoints: {suite.impasseCheckpoints.length}</Badge>
               </div>
@@ -629,18 +628,20 @@ export function DeliberatePracticeStudio() {
                           <Badge tone="danger">{checkpoint.bugClass.replace('_', ' ')}</Badge>
                         </div>
                         <Badge tone={isRepaired ? 'success' : 'neutral'}>
-                          {isRepaired ? 'Repaired' : 'Impasse Active'}
+                          {isRepaired ? t('s4q.delib.015') : t('s4q.delib.016')}
                         </Badge>
                       </div>
 
                       <div className="panel-inset p-3.5 space-y-2">
-                        <span className="font-semibold text-strong block">Context Scenario:</span>
+                        <span className="font-semibold text-strong block">
+                          {t('s4m.deliberatepractice.09')}
+                        </span>
                         <p className="text-secondary leading-relaxed">
                           {checkpoint.contextScenario}
                         </p>
 
                         <span className="font-semibold text-danger-text block pt-1">
-                          Failure Trigger:
+                          {t('s4m.deliberatepractice.10')}
                         </span>
                         <p className="text-danger-text leading-relaxed">
                           {checkpoint.failureTrigger}
@@ -650,7 +651,7 @@ export function DeliberatePracticeStudio() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="rounded-lg bg-rose-500/10 p-3.5 border border-rose-500/20 space-y-1">
                           <span className="font-semibold text-danger-text block">
-                            Erroneous Reasoning:
+                            {t('s4m.deliberatepractice.11')}
                           </span>
                           <p className="text-secondary leading-relaxed">
                             {checkpoint.erroneousReasoning}
@@ -659,7 +660,7 @@ export function DeliberatePracticeStudio() {
 
                         <div className="rounded-lg bg-emerald-500/10 p-3.5 border border-emerald-500/20 space-y-1">
                           <span className="font-semibold text-status-success-text block">
-                            Correct Invariant Repair:
+                            {t('s4m.deliberatepractice.12')}
                           </span>
                           <p className="text-secondary leading-relaxed">
                             {checkpoint.correctInvariantRepair}
@@ -669,7 +670,7 @@ export function DeliberatePracticeStudio() {
 
                       <div className="rounded-lg bg-cyan-500/10 p-3.5 border border-cyan-500/20 text-status-info-text dark:text-status-info-text space-y-1">
                         <span className="font-semibold block">
-                          Keith &amp; Frese EMT Reframing:
+                          {t('s4m.deliberatepractice.13')}
                         </span>
                         <p className="leading-relaxed">{checkpoint.conceptualReframingEMT}</p>
                       </div>
@@ -677,7 +678,7 @@ export function DeliberatePracticeStudio() {
                       {/* Metacognitive Reflection Questions */}
                       <div className="space-y-2 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                         <span className="font-semibold text-strong block">
-                          Metacognitive Invariant Prompts:
+                          {t('s4m.deliberatepractice.14')}
                         </span>
                         <ul className="list-disc ps-4 space-y-1 text-secondary">
                           {checkpoint.reflectionQuestions.map((q, qIdx) => (
@@ -695,12 +696,12 @@ export function DeliberatePracticeStudio() {
                           {isRepaired ? (
                             <>
                               <CheckCircle2 className="h-4 w-4 me-1.5 text-status-success-text" />
-                              Impasse Consolidated
+                              {t('s4m.deliberatepractice.15')}
                             </>
                           ) : (
                             <>
                               <Wrench className="h-4 w-4 me-1.5" />
-                              Consolidate Schema Repair
+                              {t('s4m.deliberatepractice.16')}
                             </>
                           )}
                         </Button>
@@ -717,15 +718,15 @@ export function DeliberatePracticeStudio() {
         {activeTab === 'taxonomy' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Panel className="p-5 space-y-4">
-              <h3 className="text-base font-semibold text-strong">Kurt VanLehn Error Bug Audit</h3>
-              <p className="text-xs text-secondary">
-                Total accumulated errors categorized into VanLehn’s 4 core failure modes.
-              </p>
+              <h3 className="text-base font-semibold text-strong">
+                {t('s4m.deliberatepractice.17')}
+              </h3>
+              <p className="text-xs text-secondary">{t('s4m.deliberatepractice.18')}</p>
 
               <div className="space-y-3 pt-2">
                 <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-rose-500/10 border border-rose-500/20">
                   <span className="font-semibold text-danger-text">
-                    Misconceptions (Severity 4):
+                    {t('s4m.deliberatepractice.19')}
                   </span>
                   <span className="font-bold text-strong">
                     {errorTaxonomy.misconceptionCount} errors
@@ -733,7 +734,7 @@ export function DeliberatePracticeStudio() {
                 </div>
                 <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
                   <span className="font-semibold text-status-warning-text">
-                    Procedural Lapses (Severity 3):
+                    {t('s4m.deliberatepractice.20')}
                   </span>
                   <span className="font-bold text-strong">
                     {errorTaxonomy.proceduralLapseCount} errors
@@ -741,7 +742,7 @@ export function DeliberatePracticeStudio() {
                 </div>
                 <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-violet-500/10 border border-violet-500/20">
                   <span className="font-semibold text-ac-text">
-                    Boundary Oversights (Severity 2):
+                    {t('s4m.deliberatepractice.21')}
                   </span>
                   <span className="font-bold text-strong">
                     {errorTaxonomy.boundaryOversightCount} errors
@@ -749,7 +750,7 @@ export function DeliberatePracticeStudio() {
                 </div>
                 <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
                   <span className="font-semibold text-status-info-text">
-                    Attentional Slips (Severity 1):
+                    {t('s4m.deliberatepractice.22')}
                   </span>
                   <span className="font-bold text-strong">
                     {errorTaxonomy.attentionalSlipCount} errors
@@ -758,7 +759,7 @@ export function DeliberatePracticeStudio() {
               </div>
 
               <div className="border-t border-neutral-200 dark:border-(--hub-border) pt-3 text-xs text-secondary flex justify-between">
-                <span>Predominant Failure Mode:</span>
+                <span>{t('s4m.deliberatepractice.23')}</span>
                 <span className="font-bold text-strong capitalize">
                   {errorTaxonomy.predominantBugClass.replace('_', ' ')}
                 </span>
@@ -768,37 +769,30 @@ export function DeliberatePracticeStudio() {
             <Panel className="p-5 space-y-4">
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                Keith &amp; Frese Error Management Audit
+                {t('s4m.deliberatepractice.24')}
               </h3>
-              <p className="text-xs text-secondary">
-                Cognitive and emotional regulation strategies that transform failure into adaptive
-                transfer.
-              </p>
+              <p className="text-xs text-secondary">{t('s4m.deliberatepractice.25')}</p>
 
               <div className="panel-inset p-4 space-y-3 text-xs">
                 <div className="space-y-1">
-                  <span className="font-semibold text-strong block">1. Cognitive Decoupling:</span>
-                  <p className="text-secondary">
-                    Separate your personal self-worth from tactical step errors. Errors in lock-free
-                    concurrency or numerical computing are structural properties of complex systems,
-                    not defects of mind.
-                  </p>
+                  <span className="font-semibold text-strong block">
+                    {t('s4m.deliberatepractice.26')}
+                  </span>
+                  <p className="text-secondary">{t('s4m.deliberatepractice.27')}</p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-strong block">2. Invariant Tracking:</span>
-                  <p className="text-secondary">
-                    Identify the exact invariant that broke (e.g. ABA pointer reuse, exponent
-                    overflow) and write a mental contract preventing it.
-                  </p>
+                  <span className="font-semibold text-strong block">
+                    {t('s4m.deliberatepractice.28')}
+                  </span>
+                  <p className="text-secondary">{t('s4m.deliberatepractice.29')}</p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-strong block">3. Transfer Resilience:</span>
-                  <p className="text-secondary">
-                    Learners trained with Error Management consistently outperform error-avoidant
-                    learners on novel, unpredictable edge-case scenarios.
-                  </p>
+                  <span className="font-semibold text-strong block">
+                    {t('s4m.deliberatepractice.30')}
+                  </span>
+                  <p className="text-secondary">{t('s4m.deliberatepractice.31')}</p>
                 </div>
               </div>
             </Panel>
@@ -811,17 +805,14 @@ export function DeliberatePracticeStudio() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold text-strong">
-                  FSRS-6 Deliberate Micro-Repair Deck ({exportedCards.length} Cards)
+                  {t('s4q.deckN', { p: t('s4q.deck.deliberate'), n: exportedCards.length })}
                 </h3>
-                <p className="text-xs text-secondary">
-                  Cards isolating the exact point of cognitive impasse with bug-severity calibrated
-                  stability S₀.
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.deliberatepractice.32')}</p>
               </div>
 
               <Button variant="ghost" onClick={handleCopyDeck}>
                 <Copy className="h-4 w-4 me-1.5" />
-                Copy Deck JSON
+                {t('s4m.deliberatepractice.33')}
               </Button>
             </div>
 
@@ -857,7 +848,7 @@ export function DeliberatePracticeStudio() {
                       {card.erroneousImpasse}
                     </div>
                     <div className="rounded bg-emerald-500/10 p-2 text-status-success-text dark:text-status-success-text text-11">
-                      <span className="font-semibold block">Repair Invariant:</span>
+                      <span className="font-semibold block">{t('s4m.deliberatepractice.34')}</span>
                       {card.schemaRepairSolution}
                     </div>
                   </div>

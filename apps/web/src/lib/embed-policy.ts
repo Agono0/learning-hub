@@ -3,7 +3,7 @@
  * only place to stop it is before the frame renders. This module answers that question from the
  * privacy setting, and `SceneBackground` renders its still fallback instead of the frame.
  */
-import { isBlocked } from '@learning-hub/core'
+import { isBlocked } from '@learning-hub/core/permissions/network-inventory'
 import { useStoredSetting } from '@/lib/settings-store'
 import { parseBlocked } from '@/lib/network-policy'
 

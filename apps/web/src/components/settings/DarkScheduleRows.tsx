@@ -28,6 +28,7 @@ import {
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 /** A wall-clock `HH:MM` as a date on an arbitrary day, only so Intl can format it. */
 function minutesToDate(hhmm: string): Date {

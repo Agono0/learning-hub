@@ -224,7 +224,7 @@ export function ExercisePractice({
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-danger-text">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       )}

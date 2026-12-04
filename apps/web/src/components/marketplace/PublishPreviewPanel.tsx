@@ -15,6 +15,7 @@
 import React from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Button, Callout, Panel } from '@/ui'
+import './marketplace-lane-catalogs'
 
 export type PreviewField = 'name' | 'description' | 'tags' | 'license' | 'screenshot' | 'document'
 

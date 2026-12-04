@@ -22,7 +22,9 @@ import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 
 // The preference union, its storage key and the two pure rules are held once, in core
 // (spec 25, PLAT-964); re-exported here because every caller already imports them from this module.
+// A surface that needs only the key imports the lighter `@/lib/theme-keys` instead.
 export { THEME_STORAGE_KEY, normalizeThemePreference, type ThemePreference }
+import { THEME_STORAGE_KEY as THEME_KEY } from '@/lib/theme-keys'
 
 export const PALETTE_STORAGE_KEY = 'lh-palette'
 export const PALETTE_CHANGE_EVENT = 'lh-palette-change'
@@ -49,7 +51,7 @@ export function resolveIsDark(pref: ThemePreference): boolean {
 export function applyThemePreference(pref: ThemePreference): void {
   if (typeof document === 'undefined') return
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, pref)
+    window.localStorage.setItem(THEME_KEY, pref)
   } catch {
     // ignore storage restrictions
   }
@@ -145,8 +147,7 @@ export function ThemeSync() {
   }, [])
 
   useEffect(() => {
-    const stored =
-      data?.settings?.theme == null ? window.localStorage.getItem(THEME_STORAGE_KEY) : null
+    const stored = data?.settings?.theme == null ? window.localStorage.getItem(THEME_KEY) : null
     const effective = normalizeThemePreference(data?.settings?.theme ?? stored)
     applyThemePreference(effective)
     if (effective === 'schedule') {

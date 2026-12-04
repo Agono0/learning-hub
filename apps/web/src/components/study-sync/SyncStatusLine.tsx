@@ -14,6 +14,7 @@ import { AlertTriangle, Check, CloudOff, Loader2, UserX } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n'
 import { MotionSurface } from '@/motion'
 import type { SyncStatus } from '@/lib/surface-sync'
+import './study-sync-lane-catalogs'
 
 /** The catalog key for a status. Exported so tests and the screens say it one way. */
 export function syncStatusKey(status: SyncStatus): string {

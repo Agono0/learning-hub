@@ -20,6 +20,7 @@ import {
 import type { CommandResult } from '@learning-hub/core/template-editor'
 import { valueToCss, type TemplateDocument } from '@learning-hub/core/template-doc'
 import { Button, SelectField, TextField } from '@/ui'
+import './template-studio-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const GROUPS = ['spacing', 'layout', 'type', 'color', 'effects'] as const
@@ -75,7 +76,7 @@ function SourceBar({
               'rounded-xl border px-2 py-1 text-xs transition-colors ' +
               (active
                 ? 'border-(--ac-strong) bg-neutral-100 font-medium text-strong dark:bg-(--hub-panel-2)'
-                : 'border-(--hub-border) text-tertiary')
+                : 'border-neutral-200 dark:border-(--hub-border) text-tertiary')
             return (
               <li key={s.id}>
                 {pickable ? (
@@ -270,7 +271,7 @@ function FieldRow({
     control = (
       <label className="block space-y-1">
         <span className="text-sm font-medium">{label}</span>
-        <span className="relative block h-9 w-full overflow-hidden rounded-xl border border-(--hub-border)">
+        <span className="relative block h-9 w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-(--hub-border)">
           {colorToHex(eff) === null && (
             <span
               aria-hidden="true"
@@ -320,7 +321,7 @@ function FieldRow({
             aria-label={t('template.style.unit')}
             value={unit}
             onChange={(e) => changeUnit(e.target.value)}
-            className="rounded-lg border border-(--hub-border) bg-transparent px-1 py-0.5 text-xs"
+            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-transparent px-1 py-0.5 text-xs"
             data-testid="style-unit"
           >
             {['px', 'rem', 'em', 'percent'].map((u) => (
@@ -335,7 +336,7 @@ function FieldRow({
             aria-label={t('template.style.useToken')}
             value={tokenRef ?? ''}
             onChange={(e) => e.target.value && pickToken(e.target.value)}
-            className="rounded-lg border border-(--hub-border) bg-transparent px-1 py-0.5 text-xs"
+            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-transparent px-1 py-0.5 text-xs"
             data-testid="style-token"
           >
             <option value="">{t('template.style.tokenNone')}</option>
@@ -391,7 +392,10 @@ export function StyleSection(props: {
     if (!known) setEditLayerId(editTargetLayerId(props.doc, props.nodeId))
   }, [sources, editLayerId, props.doc, props.nodeId])
   return (
-    <section className="space-y-3 border-t border-(--hub-border) pt-3" data-testid="style-section">
+    <section
+      className="space-y-3 border-t border-neutral-200 dark:border-(--hub-border) pt-3"
+      data-testid="style-section"
+    >
       <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
         {t('template.style.title')}
       </h3>

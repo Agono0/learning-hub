@@ -24,6 +24,9 @@ import {
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Badge, Button, Callout, SelectField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface Row {
   id: string
@@ -95,7 +98,7 @@ export function FormResponses({
       setCounts(r.counts)
       setError('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The responses could not be loaded')
+      setError(loadFailureText(e, 'this'))
     } finally {
       setLoaded(true)
     }
@@ -138,7 +141,7 @@ export function FormResponses({
       setRows((cur) => [...cur, ...r.rows])
       setCursor(r.nextCursor)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The next page could not be loaded')
+      setError(loadFailureText(e, 'this'))
     } finally {
       setBusy(false)
     }
@@ -149,7 +152,7 @@ export function FormResponses({
       await apiSend(`/api/forms/${formId}/responses/${id}`, 'PATCH', { status })
       await reload()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The change failed')
+      setError(writeFailureText(e, 'that change'))
     }
   }
 
@@ -159,7 +162,7 @@ export function FormResponses({
       setDeleting(null)
       await reload()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The delete failed')
+      setError(writeFailureText(e, 'that change'))
     }
   }
 

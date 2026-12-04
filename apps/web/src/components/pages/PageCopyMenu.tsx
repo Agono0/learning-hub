@@ -20,6 +20,7 @@ import { MotionSurface } from '@/motion'
 import { pagesRequest } from '@/lib/pages-api'
 import { HubApiError } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 /**
  * The page copy bar (spec 04.40 PGS-510, PGS-512, PGS-514, PGS-515): four copy actions with a toast
@@ -176,7 +177,7 @@ export function PageCopyMenu({
               </button>
             </div>
             {error ? (
-              <p role="alert" className="text-rose-600 dark:text-rose-400">
+              <p dir="auto" role="alert" className="text-rose-600 dark:text-rose-400">
                 {error}
               </p>
             ) : null}

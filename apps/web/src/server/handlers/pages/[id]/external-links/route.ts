@@ -37,7 +37,10 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
 /** The network the route talks to, swappable in tests so no test ever leaves the process. */
-type FetchImpl = (url: string, init: { method: string; headers: Record<string, string>; signal: AbortSignal }) => Promise<{ status: number; url: string }>
+type FetchImpl = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; signal: AbortSignal },
+) => Promise<{ status: number; url: string }>
 let fetchImpl: FetchImpl | null = null
 export function setExternalLinkFetchForTests(impl: FetchImpl | null): void {
   fetchImpl = impl
@@ -61,7 +64,12 @@ async function runOneCheck(
   workspaceId: string,
   raw: string,
   now: number,
-): Promise<{ url: string; outcome: 'refused' | 'checked' | 'skipped'; state?: LinkState; reason?: string | null }> {
+): Promise<{
+  url: string
+  outcome: 'refused' | 'checked' | 'skipped'
+  state?: LinkState
+  reason?: string | null
+}> {
   const decision = decideUrl(raw)
   if (!decision.allowed) return { url: raw, outcome: 'refused', reason: decision.reason }
   const stored = getExternalLinkChecks(workspaceId, [decision.url]).get(decision.url)
@@ -156,9 +164,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   })
 })
 
-const postSchema = z
-  .object({ urls: z.array(z.string().max(2048)).max(100).optional() })
-  .strict()
+const postSchema = z.object({ urls: z.array(z.string().max(2048)).max(100).optional() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req, { allowMember: true })

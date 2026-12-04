@@ -27,6 +27,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { getDeviceIdentity } from '@/lib/device'
 import { openNativeDiscovery, type NativeDiscovery } from '@/lib/discovery-bridge'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /**
  * How often the controller's own schedule is advanced: it owns the timings (query backoff, probes,

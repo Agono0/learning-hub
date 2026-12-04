@@ -21,6 +21,7 @@ import { listProgress, progressText, type DocProgress } from '@learning-hub/core
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
 import { useLists } from './use-lists'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 /** Pages are not stored on a source, so a page count is the reader's progress applied to an estimate. */
 function progressOf(source: {
@@ -186,7 +187,7 @@ export function ListsPanel({ className }: { className?: string }) {
                   return (
                     <li
                       key={item.docId}
-                      className="grid gap-1 rounded-lg border border-(--hub-border) px-2 py-1.5 text-sm"
+                      className="grid gap-1 rounded-lg border border-neutral-200 px-2 py-1.5 text-sm dark:border-(--hub-border)"
                     >
                       <span className="truncate" title={source?.title ?? item.docId}>
                         {index + 1}. {source?.title ?? t('l6u.lists.missingDoc')}

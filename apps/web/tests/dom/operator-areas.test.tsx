@@ -16,8 +16,7 @@ vi.mock('../../src/lib/transport', async (importOriginal) => {
   return {
     ...actual,
     apiGet: (...args: unknown[]) => (apiGet as (...a: unknown[]) => unknown)(...args),
-    apiSend: (...args: unknown[]) =>
-      (apiSend as (...a: unknown[]) => unknown)(...args),
+    apiSend: (...args: unknown[]) => (apiSend as (...a: unknown[]) => unknown)(...args),
   }
 })
 

@@ -4,7 +4,12 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { catalogStrings, literalsIn, newFindings } from './check-copy-literals.mjs'
+import {
+  catalogStrings,
+  literalsIn,
+  motionCopyFindings,
+  newFindings,
+} from './check-copy-literals.mjs'
 
 const catalogs = catalogStrings()
 const baseline = { 'tests/a.test.ts:1|Already baselined': 'some.key' }
@@ -44,4 +49,12 @@ test('literals are reported with the line they start on', () => {
     { line: 1, text: 'x' },
     { line: 2, text: 'y' },
   ])
+})
+
+test('scene copy that claims an effect on the person is a finding, and the shipped copy is clean', async () => {
+  assert.deepEqual(await motionCopyFindings(), [])
+  const planted = new Map([['This scene reduces stress.', 'ambient.preset.test.body']])
+  const found = await motionCopyFindings(planted)
+  assert.equal(found.length, 1)
+  assert.match(found[0], /ambient\.preset\.test\.body/)
 })

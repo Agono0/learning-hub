@@ -29,8 +29,10 @@ import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
+import { formatAppDateTime } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { QrCreatePanel } from './QrCreatePanel'
+import './capture-lane-catalogs'
 
 export function ScanExtrasPanel() {
   const { t } = useAppTranslator()
@@ -114,7 +116,9 @@ export function ScanExtrasPanel() {
             <div className="space-y-2">
               <p className="text-sm">
                 {t('capture.scan.extras.noteTitle')}:{' '}
-                <span className="text-lg font-semibold">{note.title}</span>
+                <span dir="auto" className="text-lg font-semibold">
+                  {note.title}
+                </span>
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => void saveNote()}>{t('capture.scan.extras.saveNote')}</Button>
@@ -145,7 +149,7 @@ export function ScanExtrasPanel() {
                 <li key={`${row.at}-${row.kind}-${row.preview}`} className="break-all">
                   <span className="font-medium">{t(`l6c.scan.kind.${row.kind}`)}</span>
                   {row.preview !== '' && <span>{`: ${row.preview}`}</span>}
-                  <span className="text-tertiary">{` (${new Date(row.at).toLocaleString()})`}</span>
+                  <span className="text-tertiary">{` (${formatAppDateTime(new Date(row.at))})`}</span>
                 </li>
               ))}
             </ul>

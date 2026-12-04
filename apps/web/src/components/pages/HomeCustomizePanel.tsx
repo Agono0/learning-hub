@@ -229,7 +229,9 @@ export function HomeCustomizePanel({
   return (
     <HomeCustomizeView
       layout={data.layout}
-      landing={data.landing?.kind === 'last' || data.landing?.kind === 'daily' ? data.landing.kind : 'home'}
+      landing={
+        data.landing?.kind === 'last' || data.landing?.kind === 'daily' ? data.landing.kind : 'home'
+      }
       onMove={(kind, to) => send({ move: { kind, to } })}
       onToggle={(kind, visible) => send({ visible: { kind, visible } })}
       onLanding={(kind) => send({ landing: { kind } })}

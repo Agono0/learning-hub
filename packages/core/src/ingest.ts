@@ -24,6 +24,14 @@ import {
   replaceTags,
 } from './html-scan'
 import { ArchiveLimitError, EPUB_LIMITS, openBoundedZip } from './archive-limits'
+import type { BookSection } from './reading/book-structure'
+import {
+  assignNavEntries,
+  navSectionsFor,
+  parseNavDocument,
+  parseNcxDocument,
+  type EpubNavEntry,
+} from './reading/epub-nav'
 import { convertFragment, type ConvertResult } from './convert/fidelity'
 import { htmlPreText, parseHtmlTable, preToFence, tableToMarkdown } from './capture/tables'
 import {
@@ -41,6 +49,17 @@ export interface EpubChapter {
   id: string
   title: string
   content: string
+  /**
+   * The sections as the book's own navigation document states them (`reading/epub-nav`). Omitted when the book has
+   * no navigation document or the navigation nests nothing inside this chapter: the reader then reads the sections
+   * out of `content`, which is what a book without a nav has always done.
+   */
+  sections?: BookSection[]
+  /**
+   * The depth the book's navigation nests this chapter at (0 top level, 1-2 under parts). Omitted when there is no
+   * navigation document: the depth then comes from the chapter's own opening heading, as it always has.
+   */
+  depth?: 0 | 1 | 2
 }
 
 /**
@@ -388,8 +407,8 @@ export function extractEpubBytes(
 
   const decoder = new TextDecoder('utf-8')
   // Names only; entries are inflated lazily, one at a time, and only if the parser reads
-  // them (container.xml, the OPF, and spine/manifest chapters). Images, fonts, CSS, NCX
-  // and nav are never inflated.
+  // them (container.xml, the OPF, the navigation document, and spine/manifest chapters).
+  // Images, fonts and CSS are never inflated.
   const fileMap = new Map<string, string>()
   const lowerMap = new Map<string, string>()
   for (const k of zip.names) {
@@ -457,6 +476,24 @@ export function extractEpubBytes(
     const mediaType = getAttr(attrs, 'media-type') ?? ''
     if (id && href) {
       manifest.set(id, { href: decodeHref(href), mediaType })
+    }
+  }
+
+  // The navigation documents (18/25 EPB-002): the EPUB 3 nav (a manifest item whose `properties` carry `nav`) and
+  // the EPUB 2 NCX (media-type `application/x-dtbncx+xml`). Both are read later, once the spine's chapters exist.
+  let navItemHref: string | null = null
+  let ncxItemHref: string | null = null
+  for (const attrs of allOpeningTags(opfXml, 'item')) {
+    const href = getAttr(attrs, 'href')
+    if (!href) continue
+    if (navItemHref === null && (getAttr(attrs, 'properties') ?? '').split(/\s+/).includes('nav')) {
+      navItemHref = decodeHref(href)
+    }
+    if (
+      ncxItemHref === null &&
+      (getAttr(attrs, 'media-type') ?? '').toLowerCase() === 'application/x-dtbncx+xml'
+    ) {
+      ncxItemHref = decodeHref(href)
     }
   }
 
@@ -570,6 +607,8 @@ export function extractEpubBytes(
     layout === 'fixed' ? planPages() : { ok: true, images: [], noticeKey: null }
 
   const chapters: EpubChapter[] = []
+  // Where each kept chapter's document lives in the archive, so the navigation tree can point at it.
+  const chapterPaths = new Map<string, string>()
   let skippedSections = 0
   for (const { id, item } of layout === 'reflow' ? orderedItems : []) {
     if (!item) continue
@@ -597,6 +636,50 @@ export function extractEpubBytes(
       `Section ${chapters.length + 1}`
 
     chapters.push({ id, title: chTitle, content: md })
+    chapterPaths.set(resolvedPath, id)
+  }
+
+  // 7. The book's own navigation tree. The spine says which documents play and in what order; the navigation says
+  // how they nest (parts over chapters, chapters over sections) and what the book calls them, which a headingless
+  // page cannot. The nav answers first; the NCX answers when there is no nav or the nav has no usable toc.
+  if (layout === 'reflow' && chapters.length > 0) {
+    let navEntries: EpubNavEntry[] = []
+    let navDir = ''
+    const candidates: { href: string; parse: (markup: string) => EpubNavEntry[] }[] = []
+    if (navItemHref !== null) candidates.push({ href: navItemHref, parse: parseNavDocument })
+    if (ncxItemHref !== null) candidates.push({ href: ncxItemHref, parse: parseNcxDocument })
+    for (const candidate of candidates) {
+      const path = normalizeZipPath(opfDir, candidate.href)
+      const markup = readEntry(path)
+      if (markup === null) continue
+      const entries = candidate.parse(markup)
+      if (entries.length === 0) continue
+      navEntries = entries
+      const slash = path.lastIndexOf('/')
+      navDir = slash >= 0 ? path.slice(0, slash) : ''
+      break
+    }
+    if (navEntries.length > 0) {
+      const assignment = assignNavEntries(navEntries, (href) => {
+        const clean = (href.split('#')[0] ?? '').split('?')[0] ?? ''
+        if (clean === '') return null
+        return chapterPaths.get(normalizeZipPath(navDir, decodeHref(clean))) ?? null
+      })
+      for (let index = 0; index < chapters.length; index++) {
+        const chapter = chapters[index]!
+        const mark = assignment.chapters.get(chapter.id)
+        const marks = assignment.sections.get(chapter.id)
+        if (!mark && (!marks || marks.length === 0)) continue
+        chapters[index] = {
+          ...chapter,
+          title: mark && mark.label !== '' ? mark.label : chapter.title,
+          ...(mark ? { depth: mark.depth } : {}),
+          ...(marks && marks.length > 0
+            ? { sections: navSectionsFor(chapter.content, marks) }
+            : {}),
+        }
+      }
+    }
   }
 
   const hasPages = layout === 'fixed' && pages.ok && pages.images.length > 0

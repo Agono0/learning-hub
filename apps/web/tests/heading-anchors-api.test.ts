@@ -53,7 +53,10 @@ beforeAll(async () => {
 
 it('lists an anchor per heading with a stable id, a slug and a href', async () => {
   const body = await (
-    await H.anchors.GET(req(`pages/${pageId}/heading-anchors?workspaceId=${workspaceId}`), ctx(pageId))
+    await H.anchors.GET(
+      req(`pages/${pageId}/heading-anchors?workspaceId=${workspaceId}`),
+      ctx(pageId),
+    )
   ).json()
   expect(body.limit).toBe(200)
   expect(body.refused).toEqual([])
@@ -65,7 +68,10 @@ it('lists an anchor per heading with a stable id, a slug and a href', async () =
 
 it('keeps the anchor id across a rename while the slug follows the text', async () => {
   const before = await (
-    await H.anchors.GET(req(`pages/${pageId}/heading-anchors?workspaceId=${workspaceId}`), ctx(pageId))
+    await H.anchors.GET(
+      req(`pages/${pageId}/heading-anchors?workspaceId=${workspaceId}`),
+      ctx(pageId),
+    )
   ).json()
   const first = before.anchors.find((a: { text: string }) => a.text === 'The Plan')
   // A rename in the editor edits the heading block's text and keeps the block id; the anchor id
@@ -78,7 +84,10 @@ it('keeps the anchor id across a rename while the slug follows the text', async 
     ctx(pageId),
   )
   const after = await (
-    await H.anchors.GET(req(`pages/${pageId}/heading-anchors?workspaceId=${workspaceId}`), ctx(pageId))
+    await H.anchors.GET(
+      req(`pages/${pageId}/heading-anchors?workspaceId=${workspaceId}`),
+      ctx(pageId),
+    )
   ).json()
   const renamed = after.anchors.find((a: { anchorId: string }) => a.anchorId === first.anchorId)
   expect(renamed).toBeDefined()

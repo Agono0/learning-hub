@@ -44,10 +44,10 @@ const BADGE_TONE = {
   warning: 'bg-amber-500/15 text-status-warning-text dark:text-status-warning-text',
   danger: 'bg-rose-600/15 text-danger-text dark:text-danger-text',
   violet: 'bg-indigo-600/15 text-ac-text dark:text-indigo-300',
-  cyan: 'bg-sky-600/15 text-status-info-text dark:text-status-info-text',
+  cyan: 'bg-sky-600/15 text-sky-800 dark:text-status-info-text',
   /** An informational callout: the same status-info token as cyan, named for
    * the intent call sites actually ask for. */
-  info: 'bg-sky-600/15 text-status-info-text dark:text-status-info-text',
+  info: 'bg-sky-600/15 text-sky-800 dark:text-status-info-text',
 } as const
 
 const BADGE_DOT = {
@@ -96,6 +96,41 @@ export function Badge({
       {icon}
       {children}
     </span>
+  )
+}
+
+/**
+ * A value whose direction is not known at build time (a service error, a learner's title, an
+ * imported document name) inside a sentence or block that has its own direction. `bdi` isolates it
+ * from the surrounding text and `dir="auto"` gives it the direction of its own first strong letter,
+ * so an English clause in an Arabic block keeps its full stop at its own end. Never force `ltr`
+ * or `rtl` on such a value; use `LtrBlock` for text that is always English.
+ */
+export function Bidi({ children, className }: { children?: ReactNode; className?: string }) {
+  return (
+    <bdi dir="auto" className={className}>
+      {children}
+    </bdi>
+  )
+}
+
+/**
+ * Text that is always English (engine output, a fixed advisory) inside a page that can be RTL. The
+ * block carries `dir="ltr"` and an start alignment so its punctuation and its edge stay put.
+ */
+export function LtrBlock({
+  children,
+  className,
+  as: Tag = 'div',
+}: {
+  children?: ReactNode
+  className?: string
+  as?: 'div' | 'p' | 'span'
+}) {
+  return (
+    <Tag dir="ltr" className={cx('text-start', className)}>
+      {children}
+    </Tag>
   )
 }
 

@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { repairDanglingRelation } from '@/lib/databases-api'
+import './databases-lane-catalogs'
 
 /**
  * Repair a dangling relation reference (DBS-120 rule 6).

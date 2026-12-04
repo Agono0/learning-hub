@@ -20,6 +20,7 @@ import {
 } from '@/lib/share-links'
 import { shareAction } from './api'
 import type { InviteRowView } from './types'
+import { writeFailureText } from '@/lib/write-failure'
 
 export function InviteManager({ channelId }: { channelId: string }) {
   const [invites, setInvites] = useState<InviteRowView[] | null>(null)
@@ -36,7 +37,7 @@ export function InviteManager({ channelId }: { channelId: string }) {
       })
       setInvites(res.invites ?? [])
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     }
   }, [channelId])
 
@@ -71,7 +72,7 @@ export function InviteManager({ channelId }: { channelId: string }) {
       setLabel('')
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     } finally {
       setBusy(false)
     }

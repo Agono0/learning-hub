@@ -12,6 +12,7 @@ import { OutlineProgressView } from '@/components/OutlineProgressView'
 import { useIdParam } from '@/lib/use-id-param'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../courses-lane-catalogs'
 
 interface OutlineResponse {
   outline: CourseOutline
@@ -59,7 +60,11 @@ function CourseProgress() {
     <div className="mx-auto max-w-2xl space-y-4 p-6" dir={t.dir}>
       <header className="space-y-1">
         <h1 className="text-xl font-semibold">{t.t('l9.outline.progresspage.title')}</h1>
-        {data ? <p className="text-sm text-tertiary">{data.outline.title}</p> : null}
+        {data ? (
+          <p dir="auto" className="text-sm text-tertiary">
+            {data.outline.title}
+          </p>
+        ) : null}
         <p className="text-sm text-tertiary">{t.t('l9.outline.progresspage.lead')}</p>
       </header>
 

@@ -22,6 +22,7 @@ import {
   type HistorySettingsView,
 } from '@/lib/history-settings-api'
 import { formatAppNumber } from '@/lib/format'
+import './settings-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -100,7 +101,7 @@ export function HistoryRetentionSection({ t }: { t: T }) {
         setCapBytes(r.capBytes)
       })
       .catch((e: unknown) => {
-        if (live) setError(e instanceof Error ? e.message : t('history.retention.failed'))
+        if (live) setError(t('history.retention.failed'))
       })
     return () => {
       live = false
@@ -139,7 +140,7 @@ export function HistoryRetentionSection({ t }: { t: T }) {
     } catch (e: unknown) {
       const needs = confirmationRequired(e)
       if (needs) setConfirming(needs)
-      else setError(e instanceof Error ? e.message : t('history.retention.failed'))
+      else setError(t('history.retention.failed'))
     } finally {
       setBusy(false)
     }

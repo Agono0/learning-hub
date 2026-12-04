@@ -536,7 +536,11 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
               {coachFeedback}
             </div>
           )}
-          {coachError && <p className="text-xs text-status-warning-text">{coachError}</p>}
+          {coachError && (
+            <p dir="auto" className="text-xs text-status-warning-text">
+              {coachError}
+            </p>
+          )}
 
           {showPromptTransport && !disabled && (
             <TransportPanel
@@ -623,7 +627,11 @@ function CodeInput({ exercise, value, onChange, disabled }: InputProps<'code'>) 
           </button>
           {run && (
             <div className="space-y-2 text-sm" aria-live="polite">
-              {run.error && <p className="text-danger-text">{run.error}</p>}
+              {run.error && (
+                <p dir="auto" className="text-danger-text">
+                  {run.error}
+                </p>
+              )}
               {run.results.map((r, i) => (
                 <div key={i} className="space-y-1.5">
                   <div className="flex items-start gap-2">

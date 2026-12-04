@@ -15,6 +15,7 @@ import {
 import { useConfirm } from '@/components/ui/use-confirm'
 import type { DiagnosticsAction } from '@learning-hub/core/link-index/diagnostics'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 export interface CorruptionView {
   total: number
@@ -204,7 +205,7 @@ export function LinkIndexPanelView({
         {t('diagnostics.title')}
       </h2>
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+        <p dir="auto" role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
           {error}
         </p>
       ) : null}

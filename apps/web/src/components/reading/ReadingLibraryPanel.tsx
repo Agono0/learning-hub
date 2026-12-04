@@ -8,6 +8,7 @@ import {
   type LibraryScope,
   type LibrarySource,
 } from '@/lib/reading-library-state'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 interface Props {
   scope: LibraryScope
@@ -25,14 +26,28 @@ interface Props {
   onRefresh: () => void
 }
 export function ReadingLibraryPanel(props: Props) {
+  const { t, has } = useReadingTranslator()
   const { scope, sources } = props
   const filters = !!scope.query || scope.kind !== 'all' || scope.status !== 'all'
+  // A stored enum the catalog does not know yet still reads as a word, never as its key.
+  const kindLabel = (kind: string) =>
+    kind === 'all'
+      ? t('l6.rcopy.libAllKinds')
+      : has(`l6x.kind.${kind}`)
+        ? t(`l6x.kind.${kind}`)
+        : t('l6x.kind.other')
+  const statusLabel = (status: string) =>
+    status === 'all'
+      ? t('l6.rcopy.libAllStatuses')
+      : has(`l6x.status.${status}`)
+        ? t(`l6x.status.${status}`)
+        : t('l6x.status.other')
   const clear = () => props.onScope({ query: '', kind: 'all', status: 'all' })
   return (
     <div className="space-y-3">
-      <div className="label px-1">Reading library, by priority</div>
+      <div className="label px-1">{t('l6x.lib.title')}</div>
       <label className="block text-xs">
-        Search titles only
+        {t('l6.rlib.searchTitles')}
         <input
           className="input mt-1 w-full"
           type="search"
@@ -43,31 +58,31 @@ export function ReadingLibraryPanel(props: Props) {
       </label>
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs">
-          Source kind
+          {t('l6.rlib.sourceKindLabel')}
           <select
             className="input mt-1 w-full"
-            aria-label="Source kind"
+            aria-label={t('l6.rlib.sourceKind')}
             value={scope.kind}
             onChange={(event) => props.onScope({ ...scope, kind: event.target.value })}
           >
             {SOURCE_KINDS.map((kind) => (
               <option key={kind} value={kind}>
-                {kind === 'all' ? 'All kinds' : kind}
+                {kindLabel(kind)}
               </option>
             ))}
           </select>
         </label>
         <label className="text-xs">
-          Reading status
+          {t('l6.rlib.statusLabel')}
           <select
             className="input mt-1 w-full"
-            aria-label="Reading status"
+            aria-label={t('l6.rlib.status')}
             value={scope.status}
             onChange={(event) => props.onScope({ ...scope, status: event.target.value })}
           >
             {SOURCE_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {status === 'all' ? 'All statuses' : status}
+                {statusLabel(status)}
               </option>
             ))}
           </select>
@@ -76,7 +91,7 @@ export function ReadingLibraryPanel(props: Props) {
       <div className="flex flex-wrap gap-2">
         {filters && (
           <button className="btn-ghost text-xs" onClick={clear}>
-            Clear filters
+            {t('l6.rlib.clearFilters')}
           </button>
         )}
         <button
@@ -84,44 +99,37 @@ export function ReadingLibraryPanel(props: Props) {
           onClick={props.onRefresh}
           disabled={props.pending || props.fetchingMore}
         >
-          Refresh from start
+          {t('l6.rlib.refreshFromStart')}
         </button>
       </div>
-      <p className="text-xs text-secondary">
-        Title search only. Pages can shift when sources or priorities change. Refresh restarts the
-        list.
-      </p>
+      <p className="text-xs text-secondary">{t('l6.rlib.searchOnlyNote')}</p>
       {selectedOutsideLibrary(props.activeId, sources) && (
         <p className="text-xs" role="note">
-          Selected source is outside the loaded results. Your reading selection has not changed.
+          {t('l6.rlib.outsideNote')}
           {filters && (
             <button className="underline" onClick={clear}>
-              Clear filters
+              {t('l6.rlib.clearFilters')}
             </button>
           )}
         </p>
       )}
       {props.pending ? (
-        <p role="status">Loading library…</p>
+        <p role="status">{t('l6x.lib.loading')}</p>
       ) : props.error && !sources.length ? (
         <div role="alert">
-          Could not load the library.{' '}
+          {t('l6x.lib.loadError')}{' '}
           <button className="underline" onClick={props.onRetry}>
-            Retry library
+            {t('l6.rlib.retry')}
           </button>
         </div>
       ) : (
         <>
           <p role="status" className="text-xs">
-            {sources.length} sources loaded{props.hasMore ? ', more available' : ''}
+            {props.hasMore
+              ? t('l6.rcopy.libMoreAvailable', { count: sources.length })
+              : t('l6.rcopy.libLoaded', { count: sources.length })}
           </p>
-          {!sources.length && (
-            <p>
-              {filters
-                ? 'No matching source titles or filters.'
-                : 'Your Reading library is empty. Add a source to begin.'}
-            </p>
-          )}
+          {!sources.length && <p>{filters ? t('l6.rcopy.libNoMatch') : t('l6.rcopy.libEmpty')}</p>}
           <div className="space-y-2">
             {sources.map((source) => (
               <div key={source.id}>
@@ -131,7 +139,9 @@ export function ReadingLibraryPanel(props: Props) {
                   aria-pressed={props.activeId === source.id}
                   onClick={() => props.onSelect(source.id)}
                 >
-                  <span className="block break-words font-medium">{source.title}</span>
+                  <span dir="auto" className="block break-words font-medium">
+                    {source.title}
+                  </span>
                   <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
                     <div
                       className="h-full bg-indigo-500"
@@ -139,36 +149,36 @@ export function ReadingLibraryPanel(props: Props) {
                     />
                   </div>
                   <span className="mt-1 block text-xs text-tertiary">
-                    {source.kind} · {Math.round(source.position)}% · priority {source.priority} ·{' '}
-                    {source.status}
+                    {t('l6x.lib.rowSummary', {
+                      kind: kindLabel(source.kind),
+                      percent: Math.round(source.position),
+                      priority: source.priority,
+                      status: statusLabel(source.status),
+                    })}
                   </span>
                 </button>
-                {source.kind === 'epub' && (
+                {(source.kind === 'epub' || source.kind === 'markdown') && (
                   <Link
                     className="mt-1 inline-block text-xs underline"
                     href={`/reading/book/${source.id}`}
                   >
-                    Open as book
+                    {t('l6.rlib.openAsBook')}
                   </Link>
                 )}
               </div>
             ))}
           </div>
-          {props.moreError && (
-            <p role="alert">Could not load more. Loaded sources are unchanged.</p>
-          )}
+          {props.moreError && <p role="alert">{t('l6x.lib.moreError')}</p>}
           {props.hasMore && (
             <button className="btn w-full" disabled={props.fetchingMore} onClick={props.onMore}>
               {props.fetchingMore
-                ? 'Loading more…'
+                ? t('l6.rcopy.libLoadingMore')
                 : props.moreError
-                  ? 'Retry next page'
-                  : 'Load more sources'}
+                  ? t('l6.rcopy.libRetryNext')
+                  : t('l6.rcopy.libLoadMore')}
             </button>
           )}
-          {!!sources.length && !props.hasMore && (
-            <p className="text-xs">End of matching sources.</p>
-          )}
+          {!!sources.length && !props.hasMore && <p className="text-xs">{t('l6x.lib.end')}</p>}
         </>
       )}
     </div>

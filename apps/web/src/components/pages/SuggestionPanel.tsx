@@ -1,6 +1,7 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import './pages-lane-catalogs'
 
 export type SuggestionState = 'open' | 'accepted' | 'rejected' | 'stale'
 
@@ -68,7 +69,7 @@ export function SuggestionPanelView({
       </h2>
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+        <p dir="auto" role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
           {error}
         </p>
       ) : null}

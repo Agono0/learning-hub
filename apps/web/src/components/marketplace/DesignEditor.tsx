@@ -31,6 +31,7 @@ import { PublishPreviewPanel, type PublishPreviewFacts } from './PublishPreviewP
 import { ExportMetaPanel, type ExportFacts } from './ExportMetaPanel'
 import { GrayscalePanel, type GrayscaleFacts } from './GrayscalePanel'
 import { PrintSetPanel, type PrintSetFacts } from './PrintSetPanel'
+import './marketplace-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -93,7 +94,15 @@ export function DesignEditor({ t }: { t: T }) {
   const [confirmed, setConfirmed] = useState(false)
   const dirty = useRef(false)
 
-  const refresh = useCallback(async () => setList(await apiGet<ListResponse>('/api/designs')), [])
+  const [loadFailed, setLoadFailed] = useState(false)
+  const refresh = useCallback(async () => {
+    try {
+      setList(await apiGet<ListResponse>('/api/designs'))
+      setLoadFailed(false)
+    } catch {
+      setLoadFailed(true)
+    }
+  }, [])
   useEffect(() => {
     void refresh()
   }, [refresh])
@@ -288,6 +297,16 @@ export function DesignEditor({ t }: { t: T }) {
     }
   }
 
+  if (!list && loadFailed) {
+    return (
+      <Callout tone="danger">
+        <p>{t('design.loadFailed')}</p>
+        <Button variant="secondary" onClick={() => void refresh()}>
+          {t('marketplace.stale.retry')}
+        </Button>
+      </Callout>
+    )
+  }
   if (!list) return <Skeleton className="h-72" />
   const failing = [
     ...(verdict?.light.report.failures ?? []).map((f) => `light:${f.pair.id}`),

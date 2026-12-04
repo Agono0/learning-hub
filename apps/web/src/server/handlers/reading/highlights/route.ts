@@ -109,7 +109,8 @@ const deleteSchema = z.object({
 /** Parse one positive integer query parameter, refusing a malformed one with 400. */
 function positiveParam(raw: string | null, name: string): number {
   const value = Number(raw)
-  if (!Number.isInteger(value) || value <= 0) throw new ApiError(400, `invalid ${name}`)
+  if (!Number.isInteger(value) || value <= 0)
+    throw new ApiError(400, `invalid ${name}`, undefined, 'invalid_id')
   return value
 }
 
@@ -151,11 +152,18 @@ export const POST = withRoute(async (req: Request) => {
     if (result.ok) return Response.json({ ok: true, highlight: result.highlight })
     // A gone entry is 404; a closed window is 410 (it was there, it is not any more); the other two
     // refusals are conflicts with the current state, so 409 with the reason named.
-    if (result.reason === 'not-found') return Response.json({ error: 'not found' }, { status: 404 })
+    if (result.reason === 'not-found')
+      return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
     if (result.reason === 'expired') {
-      return Response.json({ error: 'restore window closed' }, { status: 410 })
+      return Response.json(
+        { error: 'restore window closed', code: 'restore_window_closed' },
+        { status: 410 },
+      )
     }
-    return Response.json({ error: result.reason }, { status: 409 })
+    return Response.json(
+      { error: result.reason, code: `restore_${result.reason.replace(/-/g, '_')}` },
+      { status: 409 },
+    )
   }
 
   if ('seenIds' in body) {
@@ -166,12 +174,17 @@ export const POST = withRoute(async (req: Request) => {
 
   if ('manual' in body && body.manual) {
     const row = createManualHighlight({ sourceId: body.sourceId, ...body.manual })
-    if (!row) return Response.json({ error: 'source or card not found' }, { status: 404 })
+    if (!row)
+      return Response.json(
+        { error: 'source or card not found', code: 'source_or_card_not_found' },
+        { status: 404 },
+      )
     return Response.json({ ok: true, highlight: row }, { status: 201 })
   }
 
   const source = getSource(body.sourceId)
-  if (!source) return Response.json({ error: 'source not found' }, { status: 404 })
+  if (!source)
+    return Response.json({ error: 'source not found', code: 'source_not_found' }, { status: 404 })
   const text = body.text?.trim() || source.content
   // Extraction now skips text the source already holds, so re-running it on the same passage does
   // not pile up duplicates; `alreadySaved` and `basic` let the UI say so instead of showing "0 new"
@@ -193,21 +206,27 @@ export const PATCH = withRoute(async (req: Request) => {
 
   if ('snoozeDays' in body) {
     const next = snoozeHighlight(body.id, body.snoozeDays)
-    if (next === 'not-found') return Response.json({ error: 'not found' }, { status: 404 })
+    if (next === 'not-found')
+      return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
     if (next === 'bad-days') {
-      return Response.json({ error: 'snoozeDays must be 7, 30 or 90' }, { status: 400 })
+      return Response.json(
+        { error: 'snoozeDays must be 7, 30 or 90', code: 'invalid_snooze' },
+        { status: 400 },
+      )
     }
     return Response.json({ ok: true, highlight: next })
   }
 
   if (!('action' in body)) {
     const next = updateHighlightLink(body.id, { cardId: body.cardId, note: body.note })
-    if (next === 'not-found') return Response.json({ error: 'not found' }, { status: 404 })
-    if (next === 'no-card') return Response.json({ error: 'card not found' }, { status: 404 })
+    if (next === 'not-found')
+      return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
+    if (next === 'no-card')
+      return Response.json({ error: 'card not found', code: 'card_not_found' }, { status: 404 })
     return Response.json({ ok: true, highlight: next })
   }
   const update = triageHighlight(body.id, body.action)
-  if (!update) return Response.json({ error: 'not found' }, { status: 404 })
+  if (!update) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, ...update })
 })
 
@@ -220,6 +239,6 @@ export const DELETE = withRoute(async (req: Request) => {
   }
   const body = await readJson(req, deleteSchema)
   const trashed = deleteHighlight(body.id)
-  if (!trashed) return Response.json({ error: 'not found' }, { status: 404 })
+  if (!trashed) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, trash: trashed })
 })

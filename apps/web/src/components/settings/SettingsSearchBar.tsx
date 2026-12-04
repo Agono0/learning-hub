@@ -16,6 +16,7 @@ import { SETTINGS_REGISTRY, buildSettingsSearchIndex, searchSettings } from '@le
 import { motionOK } from '@/lib/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 export interface SettingsTarget {
   id: string

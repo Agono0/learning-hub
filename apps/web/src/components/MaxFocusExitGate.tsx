@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { createPinVault, pinVaultSchema, toAsciiDigits, type PinVault } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
-import { Button, Callout, TextArea, TextField } from '@/ui'
+import { Button, Callout, TextArea, TextField, Bidi } from '@/ui'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * The subset of GET /api/focus/max's lock payload the gate needs. Kept
@@ -102,7 +103,7 @@ export function MaxFocusExitGate({
         onChanged?.()
       } catch (err) {
         if (!unmounted.current) {
-          setError(err instanceof Error ? err.message : 'The exit request failed — try again.')
+          setError(writeFailureText(err, 'that change'))
         }
       } finally {
         if (!unmounted.current) setPending(false)
@@ -155,7 +156,7 @@ export function MaxFocusExitGate({
   // ── Step 3a: first use — set the PIN that will gate this and future exits. ──
   if (!vault) {
     return (
-      <div className="mx-auto max-w-md space-y-3 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4 text-start">
+      <div className="mx-auto max-w-md space-y-3 rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4 text-start">
         <div className="flex items-center gap-2 text-sm font-semibold text-strong">
           <ShieldCheck className="h-4 w-4 text-status-success-text" />
           {vaultChecked ? 'Set your exit PIN (first use)' : 'Checking PIN setup…'}
@@ -198,7 +199,7 @@ export function MaxFocusExitGate({
                     setSetupPin('')
                     setSetupPin2('')
                   } catch (err) {
-                    setError(err instanceof Error ? err.message : 'Could not set the PIN.')
+                    setError(writeFailureText(err, 'that change'))
                   } finally {
                     setPending(false)
                   }
@@ -208,7 +209,7 @@ export function MaxFocusExitGate({
               Save PIN and continue
             </Button>
             {error && (
-              <p className="text-xs text-danger-text" role="alert">
+              <p dir="auto" className="text-xs text-danger-text" role="alert">
                 {error}
               </p>
             )}
@@ -244,7 +245,7 @@ export function MaxFocusExitGate({
       />
       {error && (
         <Callout tone="danger" title="Exit refused">
-          {error}
+          <Bidi>{error}</Bidi>
         </Callout>
       )}
       <div className="flex flex-wrap gap-2">

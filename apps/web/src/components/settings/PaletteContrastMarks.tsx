@@ -27,6 +27,7 @@ import { useContrastLevel } from '@/lib/contrast-level'
 import { PALETTES, type PaletteId } from '@/lib/palettes'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 /** Token names the palette owns and the checks need. */
 const TOKENS = [

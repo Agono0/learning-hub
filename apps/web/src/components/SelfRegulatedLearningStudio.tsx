@@ -589,8 +589,10 @@ export function SelfRegulatedLearningStudio() {
                 </h3>
               </div>
               <Badge tone="warning">
-                {completedCheckpointIds.size} / {challenge.volitionalCheckpoints.length} Checkpoints
-                Active
+                <bdi dir="ltr">
+                  {completedCheckpointIds.size} / {challenge.volitionalCheckpoints.length}
+                </bdi>{' '}
+                Checkpoints Active
               </Badge>
             </div>
 

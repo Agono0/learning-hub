@@ -12,6 +12,7 @@ import { useState } from 'react'
 import { Button, Callout, Panel, TextArea } from '@/ui'
 import { shareAction } from './api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './share-lane-catalogs'
 
 const KINDS = ['typo', 'wrongAnswer', 'unclear', 'other'] as const
 type Kind = (typeof KINDS)[number]
@@ -76,7 +77,7 @@ export function CardReportSheet({
             onClick={() => setKind(option)}
             className={
               kind === option
-                ? 'rounded border border-(--hub-border-strong) px-2 py-1 text-sm'
+                ? 'rounded border border-neutral-300 dark:border-(--hub-border-strong) px-2 py-1 text-sm'
                 : 'rounded border px-2 py-1 text-sm'
             }
           >

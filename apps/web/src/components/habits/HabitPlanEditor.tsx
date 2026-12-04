@@ -20,6 +20,8 @@ import {
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface PlanDto {
   schedule: HabitSchedule
@@ -102,7 +104,7 @@ export function HabitPlanEditor({
       setMessage(t('habits.plan.saved'))
       void qc.invalidateQueries({ queryKey: ['habit-insights', habitId] })
     },
-    onError: (e) => setMessage(e instanceof Error ? e.message : t('habits.insights.failed')),
+    onError: (e) => setMessage(writeFailureText(e, 'that change')),
   })
 
   const set = (patch: Partial<PlanDto>) => setPlan((p) => ({ ...p, ...patch }))

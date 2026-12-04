@@ -36,7 +36,7 @@ import {
   type ImportDependenciesView,
 } from '@/components/ImportDependencyReport'
 import { queryKeys } from '@/lib/query-keys'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { OnboardingTipsPanel } from '@/components/onboarding/OnboardingTipsPanel'
 
@@ -215,7 +215,7 @@ export function OnboardingWizard() {
       setPendingAnki({ kind, payload, fileName })
       setAnkiPreview(res)
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
   })
 
   const importAnkiMutation = useMutation({
@@ -240,7 +240,7 @@ export function OnboardingWizard() {
         ...(summary.warning ? { durationMs: 15000 } : {}),
       })
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
   })
 
   const ankiPreviewSummary = ankiPreview
@@ -273,7 +273,7 @@ export function OnboardingWizard() {
         tone: 'success',
       })
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
   })
 
   const markDismissedLocally = () => {
@@ -370,7 +370,7 @@ export function OnboardingWizard() {
       })
     },
     onError: (e: Error) => {
-      toast({ title: e.message, tone: 'danger' })
+      toast({ title: writeFailureText(e, 'that change'), tone: 'danger' })
     },
   })
 
@@ -587,7 +587,9 @@ export function OnboardingWizard() {
                     ))}
                   </div>
                   <span className="text-xs tabular-nums text-tertiary">
-                    {quizIndex + 1}/{PROFILE_QUESTIONS.length}
+                    <bdi dir="ltr">
+                      {quizIndex + 1}/{PROFILE_QUESTIONS.length}
+                    </bdi>
                   </span>
                 </div>
 

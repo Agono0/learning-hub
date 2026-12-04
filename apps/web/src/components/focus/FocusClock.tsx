@@ -25,6 +25,7 @@ import {
 } from '@learning-hub/core/focus/clock/clock-a11y'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 /** `mm:ss` for a remaining time; negative or fractional input never reaches the display. */
 export function formatClockTime(secondsLeft: number): string {

@@ -30,6 +30,7 @@ import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { noteProperties, noteTags } from '@/lib/notes-system-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -871,7 +872,7 @@ export function PageCanvas() {
                             })
                           }
                         >
-                          #{row.key}
+                          <bdi dir="auto">#{row.key}</bdi>
                         </button>
                         <span className="shrink-0 opacity-70">
                           {pageRules.isCleanupCandidate(row)

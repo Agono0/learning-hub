@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import type { Translate } from './PresenceStack'
 import { useLiveFlag } from './useLiveFlag'
 import { MotionSurface } from '@/motion'
+import './collab-lane-catalogs'
 
 /** The workspace's live editing switch, and the way back: turning it off stops live sync on the spot. */
 export function LiveEditingSwitch({

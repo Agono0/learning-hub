@@ -17,6 +17,7 @@ import { UpdateQueuePanel } from '@/components/marketplace/UpdateQueuePanel'
 import { ReportQueuePanel } from '@/components/marketplace/ReportQueuePanel'
 import { writeSessionStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './marketplace-lane-catalogs'
 
 export default function MarketplacePage() {
   const locale = useStoredSetting<string>('language.locale')

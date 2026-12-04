@@ -22,6 +22,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, TextArea } from '@/ui'
 import { useStudyDays } from './use-study-days'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 export function CloseOutCard() {
   const locale = useStoredSetting<string>('language.locale')

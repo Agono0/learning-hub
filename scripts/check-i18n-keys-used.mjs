@@ -13,7 +13,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { CATALOGS } from '../packages/core/src/i18n/index.ts'
+import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
 
 const ROOTS = ['apps', 'packages']
 const SKIP = new Set([
@@ -52,7 +52,7 @@ function* walk(dir) {
   }
 }
 
-const defined = new Set(Object.keys(CATALOGS.en ?? {}))
+const defined = new Set(Object.keys(wholeEnglish))
 const used = new Map()
 for (const root of ROOTS) {
   for (const file of walk(root)) {

@@ -48,6 +48,8 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 /** Shape of `GET /api/cognitive/metacognition` (spec 46.02 MTC-205). */
 interface MetacognitionLiveResponse {
@@ -105,7 +107,7 @@ export function MetacognitionStudio({
         drillCount: res.crucibleDrillIds?.length ?? 0,
       })
     } catch (err) {
-      setLive({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
+      setLive({ kind: 'error', message: writeFailureText(err, 'that change') })
     }
   }, [])
 
@@ -280,7 +282,9 @@ export function MetacognitionStudio({
             <Target className="h-4 w-4" />
             <span>Epistemic Crucible</span>
             <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-10">
-              {state.currentProblemIndex + 1}/{state.problemIds.length}
+              <bdi dir="ltr">
+                {state.currentProblemIndex + 1}/{state.problemIds.length}
+              </bdi>
             </Badge>
           </button>
 
@@ -857,7 +861,7 @@ export function MetacognitionStudio({
                       <div className="flex flex-wrap gap-1">
                         {card.tags.map((tag) => (
                           <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-10">
-                            #{tag}
+                            <bdi dir="auto">#{tag}</bdi>
                           </Badge>
                         ))}
                       </div>

@@ -10,6 +10,7 @@ import { TUTOR_CHECKS } from '@learning-hub/core/safeguarding'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface CheckView {
   completedAt: number

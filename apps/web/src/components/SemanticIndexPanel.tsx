@@ -11,6 +11,7 @@ import { Boxes, Loader2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getEmbeddingEngine } from '@/lib/embeddings-client'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface IndexStatus {
   ok: boolean
@@ -152,7 +153,9 @@ export function SemanticIndexPanel() {
               >
                 {t(`semantic.kind.${k.kind}`)}{' '}
                 <span dir="ltr">
-                  {k.indexed}/{k.total}
+                  <bdi dir="ltr">
+                    {k.indexed}/{k.total}
+                  </bdi>
                 </span>
               </span>
             ))}

@@ -58,11 +58,17 @@ describe('ARE-486 the code', () => {
   })
 
   it('is not derived from the attempt, the learner or the date', () => {
-    const code = issued().code
-    expect(code).not.toContain('7')
-    expect(code).not.toContain('2026')
-    // Same inputs, different randomness: the code still differs.
-    expect(issued().code).not.toBe(code)
+    // A code is 20 characters over 32 symbols, so it contains any single digit about 47% of the
+    // time. Checking for '7' or '2026' in it is a coin flip, not a property. Pin the randomness
+    // instead: with the same bytes, changing the attempt, the issuer and the clock must not move
+    // the code; changing the bytes must.
+    const random = Uint8Array.from({ length: 16 }, (_, i) => (i * 37 + 11) & 255)
+    const base = issued({ random }).code
+    expect(base).toBe(encodeVerificationCode(random))
+    expect(issued({ random, attemptId: 8, issuedBy: 'owner-2', nowMs: T0 + 86_400_000 }).code).toBe(
+      base,
+    )
+    expect(issued({ random: randomBytes(16) }).code).not.toBe(base)
   })
 
   it('needs real randomness, not a short buffer', () => {

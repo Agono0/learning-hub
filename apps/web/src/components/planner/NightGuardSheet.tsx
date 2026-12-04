@@ -25,6 +25,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { hydratePlannerDay, readGuardPrefs, writeGuardPrefs } from '@/lib/planner-day'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 export function NightGuardSheet({
   today,
@@ -93,7 +94,7 @@ export function NightGuardSheet({
 
   return (
     <section
-      className="panel space-y-2 border border-(--hub-border)"
+      className="panel space-y-2 border border-neutral-200 dark:border-(--hub-border)"
       role="dialog"
       aria-labelledby="night-guard-title"
     >

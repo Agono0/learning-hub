@@ -53,4 +53,8 @@ export const en: Record<string, string> = {
   'capture.a11y.audit.lostOwnOrigin': 'The app origin rules need a broader grant.',
   'capture.a11y.audit.lostBackend': 'The extension cannot reach the local app.',
   'capture.a11y.audit.lostSaveFile': 'The save flow cannot write the file.',
+  'capture.a11y.audit.scripting': 'Reading the selected text of a page for a flashcard',
+  'capture.a11y.audit.navigation': 'Recording a blocked visit for friction capture',
+  'capture.a11y.audit.lostScripting': 'Flashcards from a selection lose tables and code lines.',
+  'capture.a11y.audit.lostNavigation': 'Blocked visits are not recorded.',
 }

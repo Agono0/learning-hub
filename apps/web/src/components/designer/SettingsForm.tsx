@@ -11,7 +11,7 @@
  */
 import React, { useMemo, useRef, useState } from 'react'
 import { ChevronDown, RotateCcw } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { type createTranslator } from '@learning-hub/core/i18n/index'
 import {
   isChangedFromDefault,
   resetValue,
@@ -27,6 +27,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './designer-lane-catalogs'
 
 export function SettingsForm({
   schema,

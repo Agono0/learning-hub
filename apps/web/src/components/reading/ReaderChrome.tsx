@@ -17,10 +17,14 @@ import {
   type ReaderSettings,
   type TurnAction,
 } from '@learning-hub/core'
+import {
+  ARABIC_SIZES,
+  LATIN_SIZES,
+  LINE_HEIGHT_MAX,
+  LINE_HEIGHT_MIN,
+} from '@learning-hub/core/reading/arabic-fonts'
+import { scriptFor } from '@learning-hub/core/reading/reader-typography'
 import { Sheet } from '@/ui/Sheet'
-
-/** The six size steps, from the smallest to the largest. */
-export const SIZE_STEPS = [0, 1, 2, 3, 4, 5]
 
 export interface ReaderTurnLabels {
   next: string
@@ -85,9 +89,24 @@ export interface ContentsEntry {
   title: string
   /** How deep the entry sits under its parent heading, from 0. */
   depth: number
+  /**
+   * Where the entry starts inside its chapter, in characters from the chapter's first character. Absent or 0 is the
+   * chapter itself; a section carries the offset of its own heading, so the jump lands on the heading and not at the
+   * top of the chapter above it.
+   */
+  offset?: number
+  /** The chapter id or section id, stable across a re-import; the list's key, since two rows can share an ordinal. */
+  id?: string
 }
 
-/** The contents sheet: the spine in reading order, the current chapter marked. */
+/** Where a contents row sends the reader: a chapter, a place inside it, and the row's own words for the notice. */
+export interface ContentsTarget {
+  ordinal: number
+  offset: number
+  title: string
+}
+
+/** The contents sheet: the book's own tree, the current chapter marked. */
 export function ReaderContentsSheet({
   open,
   onClose,
@@ -96,26 +115,38 @@ export function ReaderContentsSheet({
   currentOrdinal,
   onJump,
   labels,
+  note = null,
 }: {
   open: boolean
   onClose: () => void
   direction: BookDirection
   entries: readonly ContentsEntry[]
   currentOrdinal: number
-  onJump: (ordinal: number) => void
+  onJump: (target: ContentsTarget) => void
   labels: { title: string }
+  /** One line under the title, e.g. how many sections the book has. Null draws nothing. */
+  note?: string | null
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={labels.title} dir={direction}>
+      {note !== null && <p className="mb-2 text-xs text-tertiary">{note}</p>}
       <ol className="space-y-1">
-        {entries.map((entry) => (
-          <li key={entry.ordinal} style={{ paddingInlineStart: `${entry.depth * 12}px` }}>
+        {entries.map((entry, index) => (
+          <li
+            key={entry.id ?? `${entry.ordinal}-${entry.offset ?? 0}-${index}`}
+            style={{ paddingInlineStart: `${entry.depth * 12}px` }}
+          >
             <button
               type="button"
               className={`w-full rounded px-2 py-1.5 text-start text-sm ${
-                entry.ordinal === currentOrdinal ? 'bg-black/5 font-semibold dark:bg-white/10' : ''
+                entry.ordinal === currentOrdinal && (entry.offset ?? 0) === 0
+                  ? 'bg-black/5 font-semibold dark:bg-white/10'
+                  : ''
               }`}
-              onClick={() => onJump(entry.ordinal)}
+              onClick={() =>
+                onJump({ ordinal: entry.ordinal, offset: entry.offset ?? 0, title: entry.title })
+              }
+              data-contents-entry={entry.depth === 0 ? 'chapter' : 'section'}
             >
               {entry.title}
             </button>
@@ -158,6 +189,9 @@ export function ReaderSettingsSheet({
   typeControls = true,
   note,
   savedNote,
+  fontNotice = null,
+  previewText,
+  previewStyle,
   labels,
 }: {
   open: boolean
@@ -173,13 +207,26 @@ export function ReaderSettingsSheet({
   note?: string
   /** The footer line; a fixed book has less to save, and says only what it saves. */
   savedNote?: string
-  fonts: readonly { id: string; label: string }[]
+  /**
+   * The faces to offer, each saying whether it can set this book's script: a Latin-only face is
+   * listed but not selectable for Arabic text, because choosing it only moves the reader to a face
+   * they did not pick.
+   */
+  fonts: readonly { id: string; label: string; usable?: boolean }[]
+  /** The applied face could not be used and moved: the reason, in the reader's words. */
+  fontNotice?: string | null
+  /** A sentence set in the face the page will use, so the choice is seen rather than guessed. */
+  previewText?: string
+  previewStyle?: { fontFamily: string; fontSize: string; lineHeight: string }
   onFont: (fontId: string) => void
   onSize: (sizeLevel: number) => void
   onLineHeight: (lineHeight: number) => void
   onDirection: (preference: DirectionPreference) => void
   labels: ReaderSettingsLabels
 }) {
+  // The steps are the script's own scale, not six identical numbers: Arabic at the size that suits
+  // Latin is small, so the same level is a larger size for Arabic text.
+  const sizes = scriptFor(direction) === 'arabic' ? ARABIC_SIZES : LATIN_SIZES
   return (
     <Sheet open={open} onClose={onClose} title={labels.title} dir={direction}>
       <div className="space-y-4 text-sm">
@@ -190,20 +237,37 @@ export function ReaderSettingsSheet({
         )}
 
         {typeControls && (
-          <label className="block">
-            {labels.font}
-            <select
-              className="input mt-1 w-full"
-              value={settings.fontId}
-              onChange={(event) => onFont(event.target.value)}
-            >
-              {fonts.map((font) => (
-                <option key={font.id} value={font.id}>
-                  {font.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div>
+            <label className="block">
+              {labels.font}
+              <select
+                className="input mt-1 w-full"
+                value={settings.fontId}
+                onChange={(event) => onFont(event.target.value)}
+              >
+                {fonts.map((font) => (
+                  <option key={font.id} value={font.id} disabled={font.usable === false}>
+                    {font.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {fontNotice ? (
+              <p className="mt-1 text-xs text-secondary" role="note" data-font-notice>
+                {fontNotice}
+              </p>
+            ) : null}
+            {previewText ? (
+              <p
+                className="mt-2 rounded border border-black/10 p-2 text-secondary"
+                style={previewStyle}
+                dir={direction}
+                data-font-preview
+              >
+                {previewText}
+              </p>
+            ) : null}
+          </div>
         )}
 
         {typeControls && (
@@ -211,15 +275,17 @@ export function ReaderSettingsSheet({
             <div>
               <div className="label mb-1">{labels.size}</div>
               <div className="flex flex-wrap gap-1">
-                {SIZE_STEPS.map((step) => (
+                {sizes.map((size, step) => (
                   <button
                     key={step}
                     type="button"
                     className={`btn-ghost px-3 py-1 text-sm ${settings.sizeLevel === step ? 'font-bold underline' : ''}`}
                     onClick={() => onSize(step)}
                     aria-pressed={settings.sizeLevel === step}
+                    data-size-level={step}
+                    data-size-px={size}
                   >
-                    {step + 1}
+                    {size}
                   </button>
                 ))}
               </div>
@@ -230,8 +296,8 @@ export function ReaderSettingsSheet({
               <input
                 className="mt-1 w-full"
                 type="range"
-                min={1.4}
-                max={2.2}
+                min={LINE_HEIGHT_MIN}
+                max={LINE_HEIGHT_MAX}
                 step={0.1}
                 value={settings.lineHeight}
                 onChange={(event) => onLineHeight(Number(event.target.value))}

@@ -31,14 +31,29 @@ import {
   type MergeNote,
 } from '@learning-hub/core/knowledge/merge'
 import { planSplitByHeadings, applyExtract } from '@learning-hub/core/knowledge/split'
-import { passageFromSelection, passageUrl, passageWikiForm } from '@learning-hub/core/knowledge/passage'
+import {
+  passageFromSelection,
+  passageUrl,
+  passageWikiForm,
+} from '@learning-hub/core/knowledge/passage'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
 const postSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('merge'), sourceId: z.string().min(1), keepStub: z.boolean().optional() }).strict(),
-  z.object({ action: z.literal('split'), level: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
+  z
+    .object({
+      action: z.literal('merge'),
+      sourceId: z.string().min(1),
+      keepStub: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('split'),
+      level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    })
+    .strict(),
   z
     .object({
       action: z.literal('extract'),
@@ -86,7 +101,8 @@ function mergeNote(page: Page, body: string): MergeNote {
 function readableRole(req: Request, pageId: string, workspaceId: string) {
   const principal = requirePrincipal(req)
   const role = pageAccessFor({ pageId, workspaceId, principalId: principal.actorId })
-  if (typeof role === 'string') throw new ApiError(409, 'This page is nested too deeply to resolve access')
+  if (typeof role === 'string')
+    throw new ApiError(409, 'This page is nested too deeply to resolve access')
   if (role.role === null || roleRank(role.role) < roleRank('viewer'))
     throw new ApiError(403, 'Permission denied')
   return role
@@ -164,7 +180,8 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       })
       updateStoredPage(page.id, workspaceId, { markdown: preview.combinedText })
       const fate = planSourceFate(target, { keepStub: body.keepStub === true })
-      if (fate.action === 'stub') updateStoredPage(source.page.id, workspaceId, { markdown: fate.stubText })
+      if (fate.action === 'stub')
+        updateStoredPage(source.page.id, workspaceId, { markdown: fate.stubText })
       else changeStoredPageTree(source.page.id, workspaceId, { kind: 'trash' })
       return Response.json({
         ok: true,
@@ -188,10 +205,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           ownerPrincipalId: principal.actorId,
         }),
       )
-      const index = [
-        plan.preamble,
-        ...created.map((child) => `- [[${child.title}]]`),
-      ]
+      const index = [plan.preamble, ...created.map((child) => `- [[${child.title}]]`)]
         .filter((part) => part.trim() !== '')
         .join('\n\n')
       updateStoredPage(page.id, workspaceId, { markdown: `${index}\n` })

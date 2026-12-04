@@ -13,7 +13,7 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiSend } from '@/lib/transport'
 import { Button, SelectField, Sheet, TextField } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 /** One repeat-config row as the handlers return it. */
 export interface RepeatCfgRow {
@@ -230,7 +230,7 @@ export function RepeatConfigDialog({
               {draft.skipDates.map((d) => (
                 <span
                   key={d}
-                  className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                  className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                 >
                   {d}
                   <button
@@ -248,7 +248,7 @@ export function RepeatConfigDialog({
         </div>
         {save.isError && (
           <p className="text-xs text-danger-text" role="alert">
-            {save.error instanceof Error ? save.error.message : 'Could not save the rule.'}
+            {writeFailureText(save.error, 'that change')}
           </p>
         )}
       </div>

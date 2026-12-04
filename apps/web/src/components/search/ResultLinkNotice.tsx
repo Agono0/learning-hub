@@ -1,4 +1,5 @@
 import React from 'react'
+import './search-lane-catalogs'
 
 /**
  * What a shared search result link shows when it cannot simply open (spec 09 COL-125).

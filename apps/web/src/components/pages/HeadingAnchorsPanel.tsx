@@ -56,7 +56,9 @@ export function HeadingAnchorsView({
         <ul className="mt-2 space-y-1 text-xs">
           {anchors.map((anchor) => (
             <li key={anchor.anchorId} className="flex items-center gap-2">
-              <span style={{ marginInlineStart: `${(anchor.level - 1) * 12}px` }}>{anchor.text}</span>
+              <span style={{ marginInlineStart: `${(anchor.level - 1) * 12}px` }}>
+                {anchor.text}
+              </span>
               <code className="opacity-50">{anchor.anchorId}</code>
               {onCopy && (
                 <button

@@ -25,6 +25,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import '../courses-lane-catalogs'
 
 function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
   return expiresAt !== null && Date.parse(expiresAt) <= Date.now() ? 'expired' : 'issued'
@@ -141,7 +142,7 @@ function Certificate() {
             <p className="flex items-center gap-2 text-sm">
               <PartyPopper className="h-4 w-4 text-status-warning-text" aria-hidden />
               <span>
-                You’ve met every requirement of <strong>{data.course.title}</strong>.
+                You’ve met every requirement of <bdi dir="auto">{data.course.title}</bdi>.
               </span>
             </p>
             <Button

@@ -13,6 +13,7 @@ import { pagesRequest } from '@/lib/pages-api'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LinkIndexPanel } from './LinkIndexPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 

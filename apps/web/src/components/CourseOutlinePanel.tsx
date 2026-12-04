@@ -22,6 +22,7 @@ import {
 import { Button, Panel } from '@/ui'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface OutlineResponse {
   outline: CourseOutline

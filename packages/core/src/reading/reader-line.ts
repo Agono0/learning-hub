@@ -15,11 +15,20 @@ import type { BookDirection } from './reader-direction'
 
 export type LineKind = 'heading' | 'text' | 'blank'
 
+/** A link inside a line's text: `[start, end)` are offsets in the line's drawn text, `target` is the import's href. */
+export interface ProseLink {
+  start: number
+  end: number
+  target: string
+}
+
 export interface SourceLine {
   text: string
   kind: LineKind
   /** Heading level when `kind` is `heading`. */
   level: 1 | 2 | 3 | null
+  /** Links in the line, present only when there are any. The text carries the label, not the Markdown syntax. */
+  links?: ProseLink[]
 }
 
 export interface RenderRun {
@@ -36,6 +45,24 @@ const HEADING = /^(#{1,3})\s+(.*)$/
 const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+/
 const NOTE_REFERENCE = /\[\^([^\]]+)\]/g
 const NOTE_DEFINITION = /^\[\^([^\]]+)\]:/
+const PROSE_LINK = /\[([^\]]*)\]\(([^)\s]+)\)/g
+
+/** Replace `[label](target)` with `label` and say where each label now sits. A link with no label is dropped. */
+function extractLinks(text: string): { text: string; links: ProseLink[] } {
+  const links: ProseLink[] = []
+  let out = ''
+  let last = 0
+  for (const match of text.matchAll(PROSE_LINK)) {
+    out += text.slice(last, match.index)
+    last = match.index + match[0].length
+    const label = match[1] ?? ''
+    if (label === '') continue
+    links.push({ start: out.length, end: out.length + label.length, target: match[2] ?? '' })
+    out += label
+  }
+  out += text.slice(last)
+  return { text: out, links }
+}
 
 /** A chapter as the lines the reader draws. Markdown syntax that carries no text is not shown as text. */
 export function linesOf(markdown: string): SourceLine[] {
@@ -66,8 +93,9 @@ export function linesOf(markdown: string): SourceLine[] {
     // `[^n1]` is markup, not prose: left in, the reader meets it as literal text inside the sentence. The note itself
     // is listed under the chapter, and this line model has no superscript run to carry a marker, so the reference is
     // removed rather than printed.
-    const text = line.replace(LIST_ITEM, '').trim().replace(NOTE_REFERENCE, '')
-    out.push({ text, kind: 'text', level: null })
+    const cleaned = line.replace(LIST_ITEM, '').trim().replace(NOTE_REFERENCE, '')
+    const { text, links } = extractLinks(cleaned)
+    out.push(links.length > 0 ? { text, kind: 'text', level: null, links } : { text, kind: 'text', level: null })
   }
   return out
 }
@@ -104,4 +132,37 @@ export function chapterPlainText(markdown: string): string {
   return linesOf(markdown)
     .map((line) => line.text)
     .join('\n')
+}
+
+export interface LinkedPiece {
+  text: string
+  /** The link this piece belongs to, as an index into the line's `links`; null for plain text. */
+  link: number | null
+  /** Where the piece starts inside the whole line, so a search mark can be placed in it. */
+  start: number
+}
+
+/**
+ * Cut one run of a line at its link boundaries. `runStart` is where the run begins in the line. The pieces reassemble
+ * into the run exactly; only the `link` index differs, so the renderer wraps and never edits text.
+ */
+export function splitRunByLinks(
+  text: string,
+  runStart: number,
+  links: readonly ProseLink[] | undefined,
+): LinkedPiece[] {
+  const runEnd = runStart + text.length
+  const pieces: LinkedPiece[] = []
+  let at = runStart
+  const push = (to: number, link: number | null) => {
+    if (to > at) pieces.push({ text: text.slice(at - runStart, to - runStart), link, start: at })
+    at = Math.max(at, to)
+  }
+  ;(links ?? []).forEach((link, index) => {
+    if (link.end <= at || link.start >= runEnd) return
+    push(Math.max(link.start, at), null)
+    push(Math.min(link.end, runEnd), index)
+  })
+  push(runEnd, null)
+  return pieces.length > 0 ? pieces : [{ text, link: null, start: runStart }]
 }

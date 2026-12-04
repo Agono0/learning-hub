@@ -1,4 +1,5 @@
 import type { MessageParams } from '@learning-hub/core/i18n/index'
+import './lib-lane-catalogs'
 
 /**
  * Transport panel feedback (spec 16.87 TRP-002 and TRP-003).

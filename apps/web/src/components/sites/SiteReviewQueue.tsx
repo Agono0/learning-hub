@@ -12,6 +12,7 @@ import React, { useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Button } from '@/ui'
 import type { SiteReviewRowView } from '@/lib/sites-api'
+import './sites-lane-catalogs'
 
 export interface SiteReviewQueueProps {
   rows: readonly SiteReviewRowView[]

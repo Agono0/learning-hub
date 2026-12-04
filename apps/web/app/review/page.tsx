@@ -118,6 +118,7 @@ import {
 } from '@/motion'
 import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './review-lane-catalogs'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
 const settleEase: [number, number, number, number] = [...ease.settle]
@@ -1682,7 +1683,9 @@ function ReviewPageInner() {
           actions={
             <div className="flex items-center gap-3 text-sm text-tertiary">
               <span>
-                {idx + 1} / {queue.length}
+                <bdi dir="ltr">
+                  {idx + 1} / {queue.length}
+                </bdi>
               </span>
               <EnergyBar energy={energy} />
             </div>

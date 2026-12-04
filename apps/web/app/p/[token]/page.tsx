@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation'
 import { PublicReader } from '@/components/public/Reader'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../shell-lane-catalogs'
 
 export default function PublishedPage() {
   const params = useParams<{ token?: string | string[] }>()

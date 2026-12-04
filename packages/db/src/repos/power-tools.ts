@@ -65,6 +65,14 @@ export function createQuickCaptureOnce(
     tags?: string[]
     clientId?: string | null
     conversion?: CaptureConversion | null
+    /** CAP-27: the clip came from a private window. */
+    privateContext?: boolean
+    /** CAP-35: where it came from, written here once and never by any update path. */
+    provenance?: {
+      surface: string
+      sourceApp: string | null
+      senderAddress: string | null
+    } | null
   },
   opts: { db?: LearningHubDB } = {},
 ): { capture: QuickCaptureBasics; duplicate: boolean } {
@@ -87,6 +95,15 @@ export function createQuickCaptureOnce(
       tags: data.tags ?? [],
       processed: false,
       clientId: data.clientId ?? null,
+      privateContext: data.privateContext === true,
+      ...(data.provenance
+        ? {
+            surface: data.provenance.surface,
+            sourceApp: data.provenance.sourceApp,
+            senderAddress: data.provenance.senderAddress,
+            capturedAt: new Date().toISOString(),
+          }
+        : {}),
       ...conversionColumns(data.conversion ?? null),
     })
     .returning()

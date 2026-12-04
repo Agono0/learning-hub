@@ -10,6 +10,7 @@ import { WeeklyReviewCard } from '@/components/focus/WeeklyReviewCard'
 import { PlannedVersusDone } from '@/components/planner/PlannedVersusDone'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../shell-lane-catalogs'
 
 export default function FocusReviewPage() {
   const locale = useStoredSetting<string>('language.locale')

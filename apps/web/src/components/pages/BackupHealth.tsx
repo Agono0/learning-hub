@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'backup.health.title': 'Backup health',
@@ -85,7 +86,12 @@ export function BackupHealthView({
 }: BackupHealthViewProps) {
   if (error) {
     return (
-      <p role="alert" className="text-sm text-rose-600" data-testid="backup-health-error">
+      <p
+        dir="auto"
+        role="alert"
+        className="text-sm text-rose-600"
+        data-testid="backup-health-error"
+      >
         {error}
       </p>
     )

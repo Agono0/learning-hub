@@ -16,6 +16,8 @@ import {
 import type { Translate } from '@/components/pages/SuggestionPanel'
 import { CompareView } from './CompareView'
 import { PreviewBanner } from './PreviewBanner'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 const button =
   'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:border-neutral-600'
@@ -97,9 +99,7 @@ export function VersionList({
     setCompare(null)
     listHistory(pageId, workspaceId)
       .then((r) => current && setVersions(r.versions))
-      .catch(
-        (e) => current && setError(e instanceof Error ? e.message : 'History could not be loaded'),
-      )
+      .catch((e) => current && setError(loadFailureText(e, 'this')))
     return () => {
       current = false
     }
@@ -125,9 +125,7 @@ export function VersionList({
         setPreview(p)
         setCompare(d)
       })
-      .catch(
-        (e) => current && setError(e instanceof Error ? e.message : 'Version could not be read'),
-      )
+      .catch((e) => current && setError(loadFailureText(e, 'this')))
     return () => {
       current = false
     }
@@ -140,7 +138,7 @@ export function VersionList({
     try {
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'History request failed')
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -184,7 +182,7 @@ export function VersionList({
       {confirmDialog}
       <h3 className="text-sm font-medium">History</h3>
       {error && (
-        <p role="alert" className="mt-2 rounded-lg border border-rose-400 p-2 text-sm">
+        <p dir="auto" role="alert" className="mt-2 rounded-lg border border-rose-400 p-2 text-sm">
           {error}
         </p>
       )}

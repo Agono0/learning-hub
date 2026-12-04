@@ -42,6 +42,7 @@ import {
 } from '@/lib/overcommit-view'
 import type { OvercommitAction, OvercommitInput } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './tasks-lane-catalogs'
 
 interface PlannerColumnTask {
   id: number
@@ -258,7 +259,9 @@ export function TaskPlannerBoard() {
           <ul className="mt-1.5 flex flex-col gap-1">
             {overdue.map((t) => (
               <li key={t.id} className="flex items-center gap-2 text-sm">
-                <span className="min-w-0 flex-1 truncate text-body">{t.title}</span>
+                <span dir="auto" className="min-w-0 flex-1 truncate text-body">
+                  {t.title}
+                </span>
                 {today !== '' && (
                   <Button
                     variant="ghost"
@@ -359,7 +362,7 @@ export function TaskPlannerBoard() {
                 </Button>
                 <div className="flex flex-wrap items-center gap-1">
                   <Badge tone={pct > 100 ? 'danger' : pct > 80 ? 'warning' : 'neutral'}>
-                    {pct}% capacity
+                    <bdi dir="ltr">{pct}%</bdi> capacity
                   </Badge>
                   {col.trackedMs > 0 && (
                     <Badge tone="neutral">{Math.round(col.trackedMs / 60_000)}m done</Badge>
@@ -392,7 +395,9 @@ export function TaskPlannerBoard() {
                       <li key={ev.uid} className="flex items-center gap-1 text-xs text-tertiary">
                         <CalendarDays className="size-3 shrink-0" aria-hidden />
                         {ev.time !== null && <span className="font-medium">{ev.time}</span>}
-                        <span className="min-w-0 flex-1 truncate">{ev.title}</span>
+                        <span dir="auto" className="min-w-0 flex-1 truncate">
+                          {ev.title}
+                        </span>
                       </li>
                     ))}
                   </ul>

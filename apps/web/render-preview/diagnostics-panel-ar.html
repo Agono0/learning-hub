@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="./panel.css" />
+  </head>
+  <body>
+    <div class="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+      <section
+        class="rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md p-4"
+        aria-labelledby="platform-server-title"
+      >
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 id="platform-server-title" class="text-sm font-semibold">خادم المنصّة</h2>
+            <p class="text-xs opacity-70">
+              الخادم الذي يعمل عليه هذا التطبيق: الربط، والحماية، والمسارات، والسياسة.
+            </p>
+          </div>
+          <a class="text-xs underline opacity-80" href="/diagnostics/platform-server"
+            >افتح سطح الخادم الكامل</a
+          >
+        </div>
+        <div class="mt-3 space-y-2 text-xs">
+          <p class="opacity-80">
+            يستمع على ⁨http://127.0.0.1:4317⁩ (المضيف من ⁨default⁩، والمنفذ من
+            ⁨env:LEARNING_HUB_PORT⁩)
+          </p>
+          <p class="opacity-70">هذا الربط لا يقبل الاتصال إلا من هذا الجهاز.</p>
+          <p class="opacity-70">
+            ملف التركيب: ⁨apps/server/src/routes.ts re-exports 31 routes, 0 violations⁩
+          </p>
+          <p class="opacity-70">⁨3⁩ منطقة مسارات، و⁨0⁩ تعارض</p>
+          <p class="opacity-70">تكافؤ المضيفين: ⁨2⁩ فجوة، و⁨1⁩ عنصر يعلنه مضيف واحد</p>
+          <p class="opacity-60"><bdi dir="auto">gap: GET /api/world/state (server only)</bdi></p>
+          <p class="opacity-60">
+            <bdi dir="auto">unique: POST /api/platform/digest (app only)</bdi>
+          </p>
+          <p class="opacity-70">
+            السياسة المُدارة: ⁨3⁩ مفتاح، قناة التحديث ⁨stable⁩، التثبيت مسموح ⁨نعم⁩
+          </p>
+          <p class="opacity-70">قاعدة البيانات: ⁨data/learning-hub.db⁩</p>
+        </div>
+      </section>
+      <div
+        aria-live="polite"
+        aria-atomic="false"
+        class="pointer-events-none fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[70] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-5 print:hidden"
+      ></div>
+    </div>
+  </body>
+</html>

@@ -15,6 +15,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 export function DatabaseList({
   database,
   view,

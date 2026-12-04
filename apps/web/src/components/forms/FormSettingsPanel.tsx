@@ -23,6 +23,8 @@ import { formatBytes } from '@/lib/form-fill'
 import { platformMarkState } from '@learning-hub/core/forms'
 import { Button, Callout, SelectField, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 const MB = 1024 * 1024
 
@@ -107,7 +109,7 @@ export function FormSettingsPanel({
       setMessage('Saved.')
       saved()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The settings could not be saved')
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }

@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'backup.workspace.title': 'Workspace backup',
@@ -100,7 +101,7 @@ export function WorkspaceBackupView({
     <section className="mt-6 space-y-3" data-testid="workspace-backup-panel">
       <h2 className="font-medium">{t('backup.workspace.title')}</h2>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-rose-600">
           {error}
         </p>
       ) : null}
@@ -162,7 +163,7 @@ export function WorkspaceBackupView({
             </p>
           ) : null}
           {scheduleError ? (
-            <p role="alert" className="text-xs text-rose-600">
+            <p dir="auto" role="alert" className="text-xs text-rose-600">
               {scheduleError}
             </p>
           ) : null}

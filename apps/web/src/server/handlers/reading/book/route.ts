@@ -22,6 +22,8 @@ import {
   getReadingPosition,
   getSourceDetail,
   listBookPages,
+  readChapterDepth,
+  readChapterSections,
   setBookDirection,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -33,7 +35,8 @@ const patchSchema = z.object({
 
 function parseId(id: string): number {
   const sourceId = Number(id)
-  if (!Number.isInteger(sourceId) || sourceId <= 0) throw new ApiError(400, 'invalid id')
+  if (!Number.isInteger(sourceId) || sourceId <= 0)
+    throw new ApiError(400, 'invalid id', undefined, 'invalid_id')
   return sourceId
 }
 
@@ -69,19 +72,28 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)
-  if (!stored) return Response.json({ error: 'not a book' }, { status: 404 })
+  if (!stored) return Response.json({ error: 'not a book', code: 'not_a_book' }, { status: 404 })
 
   const source = getSourceDetail(sourceId)?.source
-  if (!source) return Response.json({ error: 'not found' }, { status: 404 })
+  if (!source) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
 
   const book = buildBook({
     title: source.title,
     author: null,
-    chapters: stored.chapters.map((chapter) => ({
-      id: chapter.spineId,
-      title: chapter.title,
-      content: chapter.markdown,
-    })),
+    chapters: stored.chapters.map((chapter) => {
+      const sections = readChapterSections(chapter)
+      const depth = readChapterDepth(chapter)
+      return {
+        id: chapter.spineId,
+        title: chapter.title,
+        content: chapter.markdown,
+        // The structure the importer stored. A row written before the column existed has none, and the book then
+        // reads it out of the chapter's own Markdown, so an older import opens with its sections too.
+        ...(sections ? { sections } : {}),
+        // Same for the nesting the book's navigation declared: a row without one takes its depth from its heading.
+        ...(depth !== null ? { depth } : {}),
+      }
+    }),
   })
   const detectedDirection = detectBookDirection(book)
   const preference = storedToPreference(stored.book.direction)
@@ -121,6 +133,6 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const sourceId = parseId(id)
   const { direction } = await readJson(req, patchSchema)
   const updated = setBookDirection(sourceId, direction === 'auto' ? null : direction)
-  if (!updated) return Response.json({ error: 'not a book' }, { status: 404 })
+  if (!updated) return Response.json({ error: 'not a book', code: 'not_a_book' }, { status: 404 })
   return Response.json({ ok: true, direction: direction === 'auto' ? null : direction })
 })

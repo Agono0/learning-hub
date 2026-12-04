@@ -50,6 +50,7 @@ import { RefHandlersContext, DigitDisplayContext } from './RefHandlersContext'
 import { useEditorPrefs } from '@/lib/editor-prefs-store'
 import type { LivePreviewEditorProps, LocalUndoStep, TriggerEvent } from './contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 const FORWARDED_KEYS = new Set(['ArrowUp', 'ArrowDown', 'Enter', 'Tab', 'Escape'])
 /** Typing inside this window, in one segment, folds into a single undo step. */

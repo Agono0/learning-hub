@@ -30,9 +30,15 @@ import {
   Trash2,
   Upload,
   Video,
+  Wrench,
   X,
 } from 'lucide-react'
 import { readingGlossList } from '@/lib/reading-gloss'
+import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
+import { useReadingAppearance } from '@/components/reading/use-reading-appearance'
+import { ReadingDeviceData } from '@/components/reading/ReadingDeviceData'
+
 import {
   noteReaderActivity,
   readingSessionSummary,
@@ -59,6 +65,7 @@ import { LibraryProgressPanel } from '@/components/reading/LibraryProgressPanel'
 import { ReadingPrivacyPanel } from '@/components/reading/ReadingPrivacyPanel'
 import { EpubImportCheck } from '@/components/reading/EpubImportCheck'
 import { ReadingSourceTools } from '@/components/reading/ReadingSourceTools'
+import { SourceTrashPanel } from '@/components/reading/SourceTrashPanel'
 import { GuestSessionBar } from '@/components/reading/GuestSessionBar'
 import {
   libraryRequestUrl,
@@ -121,15 +128,21 @@ type IngestTab = 'file' | 'url' | 'youtube' | 'markdown'
 type StudyMode = 'incremental' | 'sq3r' | 'exposure'
 type Sq3rStep = 'survey' | 'question' | 'read' | 'recite' | 'review'
 
-function manualGhostHint(mode: 'define' | 'simplify' | 'flashcard', selected: string): string {
-  const quote = selected.trim() ? `"${selected.trim().slice(0, 120)}…"` : 'the fragment'
+function manualGhostHint(
+  mode: 'define' | 'simplify' | 'flashcard',
+  selected: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  const quote = selected.trim()
+    ? `"${selected.trim().slice(0, 120)}…"`
+    : t('l6rs.ghost.theFragment')
   switch (mode) {
     case 'define':
-      return `Manual mode — no AI configured. Write the definitions yourself in a note: list the key terms in ${quote}, one definition per line, in your own words (the effort IS the encoding).`
+      return t('l6rs.ghost.define', { quote })
     case 'simplify':
-      return `Manual mode — no AI configured. Self-explain: rewrite ${quote} for a smart 15-year-old, keeping every technical term but explaining it. Where you can't simplify is a gap — log it in the Journal.`
+      return t('l6rs.ghost.simplify', { quote })
     case 'flashcard':
-      return `Manual mode — no AI configured. Make the card by hand from ${quote}: click "→ cards" on any highlight below or use SQ3R Review mode to convert your Q&As directly into cards.`
+      return t('l6rs.ghost.flashcard', { quote })
   }
 }
 
@@ -154,6 +167,8 @@ type ExposureLedger = {
 }
 
 export default function ReadingPage() {
+  // The stored first-reading choice reaches this surface: text size, contrast and motion.
+  useReadingAppearance()
   const qc = useQueryClient()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
@@ -369,12 +384,12 @@ export default function ReadingPage() {
       void qc.invalidateQueries({ queryKey: ['reading-exposure'] })
       void qc.invalidateQueries({ queryKey: ['vocab-cards'] })
       void qc.invalidateQueries({ queryKey: ['cards'] })
-      setFeedback({ kind: 'ok', text: 'Word promoted to FSRS flashcard!' })
+      setFeedback({ kind: 'ok', text: tIdle('l6rs.fb.wordPromoted') })
     },
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : 'Could not create card',
+        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardFailed'),
       }),
   })
 
@@ -415,11 +430,16 @@ export default function ReadingPage() {
       resetIngestForm()
       setFeedback({
         kind: 'ok',
-        text: `Added "${r.source.title}"${r.chapters ? ` (${r.chapters} chapters)` : ''}.`,
+        text: r.chapters
+          ? tIdle('l6rs.fb.addedWithChapters', { title: r.source.title, chapters: r.chapters })
+          : tIdle('l6rs.fb.added', { title: r.source.title }),
       })
     },
     onError: (e) =>
-      setFeedback({ kind: 'error', text: e instanceof Error ? e.message : 'Upload failed' }),
+      setFeedback({
+        kind: 'error',
+        text: e instanceof Error ? e.message : tIdle('l6rs.fb.uploadFailed'),
+      }),
   })
 
   const ingestRemoteOrMarkdown = useMutation({
@@ -461,17 +481,20 @@ export default function ReadingPage() {
     },
     onSuccess: (r) => {
       if (!r.ok || !r.source) {
-        setFeedback({ kind: 'error', text: r.error ?? 'Could not import source' })
+        setFeedback({ kind: 'error', text: r.error ?? tIdle('l6rs.fb.importRejected') })
         return
       }
       invalidate()
       setActiveId(r.source.id)
       setIngestOpen(false)
       resetIngestForm()
-      setFeedback({ kind: 'ok', text: `Imported "${r.source.title}".` })
+      setFeedback({ kind: 'ok', text: tIdle('l6rs.fb.imported', { title: r.source.title }) })
     },
     onError: (e) =>
-      setFeedback({ kind: 'error', text: e instanceof Error ? e.message : 'Import failed' }),
+      setFeedback({
+        kind: 'error',
+        text: e instanceof Error ? e.message : tIdle('l6rs.fb.importFailed'),
+      }),
   })
 
   const patchSource = useMutation({
@@ -512,11 +535,14 @@ export default function ReadingPage() {
       setSelected('')
       setFeedback({
         kind: 'ok',
-        text: `Extracted ${persistedRows.length} highlight candidate(s) into triage queue.`,
+        text: tIdle('l6rs.fb.extracted', { count: persistedRows.length }),
       })
     },
     onError: (e) =>
-      setFeedback({ kind: 'error', text: e instanceof Error ? e.message : 'Extraction failed' }),
+      setFeedback({
+        kind: 'error',
+        text: e instanceof Error ? e.message : tIdle('l6rs.fb.extractFailed'),
+      }),
   })
 
   const triage = useMutation({
@@ -569,14 +595,14 @@ export default function ReadingPage() {
         kind: 'ok',
         text:
           res.createdCards > 0
-            ? `Created ${res.createdCards} FSRS flashcard(s) from your SQ3R Q&As!`
-            : 'All answered SQ3R questions are already linked to flashcards.',
+            ? tIdle('l6rs.fb.cardsCreated', { count: res.createdCards })
+            : tIdle('l6rs.fb.allLinked'),
       })
     },
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : 'Could not create flashcards',
+        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardsFailed'),
       }),
   })
 
@@ -650,25 +676,38 @@ export default function ReadingPage() {
           (sliding pill) and the Sheet flows are untouched. SSR-safe — ClayIn /
           Reveal render the final state server-side and animate client-side only
           when motionOK() allows. */}
+      <ReadingSubNav current="/reading" />
       <MotionSurface id="reading.page">
         <PageHeader
-          title="Reading Studio"
-          subtitle="PDF, EPUB, Web Articles, YouTube transcripts & Markdown — incremental reading or guided SQ3R."
+          title={tIdle('l6.rpage.title')}
+          subtitle={tIdle('l6.rpage.subtitle')}
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/reading/studio"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary sm:inline-flex"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden /> {tIdle('l6.nav.studio')}
+              </Link>
               {/* Lists are local to the device (spec 18/50), so the shelf's way in is a route of
                   its own rather than a panel that would need a list table behind it. */}
               <Link
                 href="/reading/lists"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary sm:inline-flex"
               >
                 <ListChecks className="h-4 w-4" aria-hidden /> {tIdle('l6u.lists.title')}
               </Link>
               <Link
                 href="/reading/split"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary sm:inline-flex"
               >
                 <Columns2 className="h-4 w-4" aria-hidden /> {tIdle('l6m.split.pageTitle')}
+              </Link>
+              <Link
+                href="/reading/tools"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary sm:inline-flex"
+              >
+                <Wrench className="h-4 w-4" aria-hidden /> {tIdle('l6.nav.tools')}
               </Link>
               <Button
                 variant="primary"
@@ -677,13 +716,19 @@ export default function ReadingPage() {
                   setIngestOpen(true)
                 }}
               >
-                <Plus className="h-4 w-4" /> Add source
+                <Plus className="h-4 w-4" /> {tIdle('l6x.page.addSource')}
               </Button>
             </div>
           }
         />
       </MotionSurface>
 
+      <ReadingDeviceData />
+      {/* WLC-006: an empty library says what to do next, with one action, instead of leaving the
+          queue and the reading pane blank under their own controls. */}
+      {!library.isPending && librarySources.length === 0 ? (
+        <ReadingEmptyState kind="library" />
+      ) : null}
       {idleSummary && (idleSummary.countedMin > 0 || idleSummary.removedMin > 0) && (
         <p className="text-xs text-tertiary">
           {readingSession?.autoEnded ? `${tIdle('l6.idle.autoEnded')} ` : ''}
@@ -707,7 +752,7 @@ export default function ReadingPage() {
           <span>{feedback.text}</span>
           <button
             type="button"
-            aria-label="Dismiss"
+            aria-label={tIdle('l6.rpage.dismiss')}
             className="rounded-lg p-1.5 opacity-70 hover:opacity-100 [@media(pointer:coarse)]:min-h-11"
             onClick={() => setFeedback(null)}
           >
@@ -722,7 +767,7 @@ export default function ReadingPage() {
               capped stagger when they scroll into view — the aside sits inside
               the framer <MotionSurface id="reading.page" when="view"> wrapper but is not itself animated by it
               (one animation owner per element). */}
-          <aside ref={queueRevealRef} className="space-y-2">
+          <aside ref={queueRevealRef} className="min-w-0 space-y-2">
             <StaleDataNotice state={libraryRead ?? { status: 'loading' }} />
             <ReadingLibraryPanel
               scope={{ ...libraryScope, query: titleQuery }}
@@ -748,7 +793,7 @@ export default function ReadingPage() {
 
             <div className="panel mt-4">
               <div className="label mb-2 flex items-center justify-between">
-                <span>Daily resurfacing</span>
+                <span>{tIdle('l6x.page.dailyResurfacing')}</span>
                 {(resurfaceData?.resurface ?? []).length > 0 && (
                   <button
                     className="text-xs normal-case text-ac-text hover:text-ac-text dark:text-indigo-400 dark:hover:text-indigo-300"
@@ -757,46 +802,50 @@ export default function ReadingPage() {
                     }
                     disabled={markSeen.isPending}
                   >
-                    Mark seen
+                    {tIdle('l6.rpage.markSeen')}
                   </button>
                 )}
               </div>
               {(resurfaceData?.resurface ?? []).slice(0, 5).map((h) => (
                 <div key={h.id} className="mb-2 border-s-2 border-indigo-500/50 ps-2 text-xs">
-                  <div className="line-clamp-2 text-secondary">{h.text}</div>
-                  <div className="mt-0.5 text-xs text-tertiary">{h.sourceTitle}</div>
+                  <div dir="auto" className="line-clamp-2 text-secondary">
+                    {h.text}
+                  </div>
+                  <div dir="auto" className="mt-0.5 text-xs text-tertiary">
+                    {h.sourceTitle}
+                  </div>
                 </div>
               ))}
               {(resurfaceData?.resurface ?? []).length === 0 && (
-                <p className="text-xs text-tertiary">No highlights to resurface.</p>
+                <p className="text-xs text-tertiary">{tIdle('l6x.page.noResurface')}</p>
               )}
             </div>
           </aside>
 
           <GuestSessionBar />
 
-          <section className="space-y-3">
+          <section className="min-w-0 space-y-3">
             {source && fragment ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Tabs<StudyMode>
-                    label="Reading workflow mode"
+                    label={tIdle('l6.rpage.workflowMode')}
                     value={studyMode}
                     onChange={setStudyMode}
                     items={[
                       {
                         key: 'incremental',
-                        label: 'Incremental Reader',
+                        label: tIdle('l6rs.studyTab.incremental'),
                         icon: <BookOpen className="h-3.5 w-3.5" />,
                       },
                       {
                         key: 'sq3r',
-                        label: 'SQ3R Guided Study',
+                        label: tIdle('l6rs.studyTab.sq3r'),
                         icon: <ListChecks className="h-3.5 w-3.5" />,
                       },
                       {
                         key: 'exposure',
-                        label: 'Vocabulary Ledger',
+                        label: tIdle('l6rs.studyTab.ledger'),
                         icon: <Sparkles className="h-3.5 w-3.5" />,
                       },
                     ]}
@@ -806,7 +855,7 @@ export default function ReadingPage() {
                     <Button
                       variant="ghost"
                       className="text-xs text-danger-text"
-                      title="Delete source"
+                      title={tIdle('l6.rpage.deleteSource')}
                       onClick={async () => {
                         await apiSend(`/api/reading/${source.id}`, 'DELETE')
                         setActiveId(null)
@@ -820,11 +869,13 @@ export default function ReadingPage() {
 
                 {studyMode === 'incremental' ? (
                   <div className="panel">
-                    <h2 className="font-semibold">{source.title}</h2>
+                    <h2 dir="auto" className="font-semibold">
+                      {source.title}
+                    </h2>
                     <div className="mt-2 flex items-center gap-3">
                       <Slider
                         className="flex-1"
-                        label="Reading position"
+                        label={tIdle('l6.rpage.position')}
                         min={0}
                         max={100}
                         value={Math.round(source.position)}
@@ -834,7 +885,7 @@ export default function ReadingPage() {
                     </div>
                     {exposureQuery.data?.coverageAnalysis && (
                       <div className="mt-2.5 flex items-center gap-2 text-xs">
-                        <span className="text-faint">Lexical Coverage:</span>
+                        <span className="text-faint">{tIdle('l6.rpage.coverageLabel')}</span>
                         <span
                           className={`font-semibold px-2 py-0.5 rounded text-xs ${
                             exposureQuery.data.coverageAnalysis.zone === 'optimal'
@@ -844,26 +895,29 @@ export default function ReadingPage() {
                                 : 'bg-indigo-500/15 text-ac-text dark:text-indigo-300 border border-indigo-500/40'
                           }`}
                         >
-                          {exposureQuery.data.coverageAnalysis.coveragePercent}% (
-                          {exposureQuery.data.coverageAnalysis.zone === 'optimal'
-                            ? 'Optimal Krashen i+1 (95–98%)'
-                            : exposureQuery.data.coverageAnalysis.zone === 'frustration'
-                              ? 'Frustration (<95% - gloss recommended)'
-                              : 'Effortless (>98%)'}
-                          )
+                          {tIdle('l6.rpage.coverageBand', {
+                            percent: exposureQuery.data.coverageAnalysis.coveragePercent,
+                            band:
+                              exposureQuery.data.coverageAnalysis.zone === 'optimal'
+                                ? tIdle('l6.rpage.coverageOptimal')
+                                : exposureQuery.data.coverageAnalysis.zone === 'frustration'
+                                  ? tIdle('l6.rpage.coverageFrustration')
+                                  : tIdle('l6.rpage.coverageEffortless'),
+                          })}
                         </span>
                       </div>
                     )}
                     {gloss.items.length > 0 && (
                       <div className="mt-3 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-xs">
                         <div className="flex items-center justify-between font-medium text-ac-text dark:text-indigo-300">
-                          <span>Incidental Vocabulary (Krashen i+1)</span>
-                          <span className="text-xs opacity-75">{gloss.items.length} in text</span>
+                          <span>{tIdle('l6.rpage.incidentalVocab')}</span>
+                          <span className="text-xs opacity-75">
+                            {tIdle('l6.rpage.glossInText', { count: gloss.items.length })}
+                          </span>
                         </div>
                         {gloss.truncated && (
                           <p className="mt-1 text-xs text-faint">
-                            Built from the first {gloss.consideredCards} cards, so a word whose card
-                            sits beyond that cut is not listed.
+                            {tIdle('l6.rpage.glossTruncated', { count: gloss.consideredCards })}
                           </p>
                         )}
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -871,7 +925,9 @@ export default function ReadingPage() {
                             <span
                               key={item.word}
                               className="inline-flex items-center gap-1 rounded bg-indigo-500/15 px-2 py-0.5 text-xs"
-                              title={`Definition: ${item.definition}`}
+                              title={tIdle('l6rs.gloss.definition', {
+                                definition: item.definition,
+                              })}
                             >
                               <span className="font-semibold text-body">{item.word}</span>
                               <span className="max-w-[120px] truncate text-xs text-faint">
@@ -893,7 +949,7 @@ export default function ReadingPage() {
                         variant="primary"
                         onClick={() => patchSource.mutate({ position: fragment.nextPosition })}
                       >
-                        {fragment.done ? 'Finish source' : 'Next fragment →'}
+                        {fragment.done ? tIdle('l6rs.read.finish') : tIdle('l6rs.read.next')}
                       </Button>
                       <Button
                         variant="ghost"
@@ -901,8 +957,8 @@ export default function ReadingPage() {
                         onClick={() => extractHighlights.mutate(source.id)}
                         disabled={extractHighlights.isPending}
                       >
-                        <Highlighter className="h-3.5 w-3.5" /> Extract highlight
-                        {selected ? ' (from selection)' : 's (auto)'}
+                        <Highlighter className="h-3.5 w-3.5" />{' '}
+                        {selected ? tIdle('l6rs.read.extractSel') : tIdle('l6rs.read.extractAuto')}
                       </Button>
                       {(['define', 'simplify', 'flashcard'] as const).map((mode) => (
                         <Button
@@ -911,17 +967,15 @@ export default function ReadingPage() {
                           className="text-xs"
                           onClick={() =>
                             manual
-                              ? setGhostResult(manualGhostHint(mode, selected))
+                              ? setGhostResult(manualGhostHint(mode, selected, tIdle))
                               : ghost.mutate(mode)
                           }
-                          title={
-                            manual
-                              ? 'Manual mode — no AI configured; shows offline active-learning prompt'
-                              : undefined
-                          }
+                          title={manual ? tIdle('l6rs.ghost.manualTitle') : undefined}
                         >
                           <Sparkles className="h-3.5 w-3.5" />{' '}
-                          {mode === 'flashcard' ? 'Make flashcard' : mode}
+                          {mode === 'flashcard'
+                            ? tIdle('l6rs.mode.flashcard')
+                            : tIdle(`l6rs.mode.${mode}`)}
                         </Button>
                       ))}
                     </div>
@@ -936,28 +990,27 @@ export default function ReadingPage() {
                   <div className="panel space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h2 className="font-semibold">{source.title}</h2>
-                        <p className="text-xs text-tertiary">
-                          Robinson’s SQ3R method turns passive reading into retrieval-ready
-                          encoding.
-                        </p>
+                        <h2 dir="auto" className="font-semibold">
+                          {source.title}
+                        </h2>
+                        <p className="text-xs text-tertiary">{tIdle('l6rs.sq3r.tagline')}</p>
                       </div>
                       <span className="text-xs text-indigo-400">
-                        {completedSteps.length}/5 SQ3R steps completed
+                        {tIdle('l6rs.sq3r.progress', { count: completedSteps.length })}
                       </span>
                     </div>
 
                     <Tabs<Sq3rStep>
-                      label="SQ3R stages"
+                      label={tIdle('l6.rpage.sq3rStages')}
                       value={sq3rStep}
                       onChange={setSq3rStep}
                       items={(
                         [
-                          ['survey', '1. Survey'],
-                          ['question', '2. Question'],
-                          ['read', '3. Read'],
-                          ['recite', '4. Recite'],
-                          ['review', '5. Review'],
+                          ['survey', tIdle('l6rs.sq3r.step.survey')],
+                          ['question', tIdle('l6rs.sq3r.step.question')],
+                          ['read', tIdle('l6rs.sq3r.step.read')],
+                          ['recite', tIdle('l6rs.sq3r.step.recite')],
+                          ['review', tIdle('l6rs.sq3r.step.review')],
                         ] as const
                       ).map(([k, lbl]) => ({
                         key: k,
@@ -974,10 +1027,7 @@ export default function ReadingPage() {
 
                     {sq3rStep === 'survey' && (
                       <div className="space-y-3">
-                        <p className="text-xs text-faint">
-                          Scan the structural outline first so your brain builds hooks before diving
-                          into prose. Click any heading to turn it into a guiding question.
-                        </p>
+                        <p className="text-xs text-faint">{tIdle('l6.rpage.surveyHint')}</p>
                         <div className="space-y-1.5">
                           {surveyHeadings.map((h, idx) => (
                             <div
@@ -1007,7 +1057,7 @@ export default function ReadingPage() {
                               setSq3rStep('question')
                             }}
                           >
-                            Survey done → Formulate Questions
+                            {tIdle('l6rs.sq3r.surveyDone')}
                           </Button>
                         </div>
                       </div>
@@ -1015,20 +1065,17 @@ export default function ReadingPage() {
 
                     {sq3rStep === 'question' && (
                       <div className="space-y-3">
-                        <p className="text-xs text-faint">
-                          Write 2–5 explicit questions you intend to answer while reading. Searching
-                          for answers turns passive eye movement into active foraging.
-                        </p>
+                        <p className="text-xs text-faint">{tIdle('l6rs.sq3r.questionHint')}</p>
                         <div className="flex gap-2">
                           <input
                             className="input flex-1"
-                            placeholder="e.g. Why does spacing outperform massed practice after 7 days?"
+                            placeholder={tIdle('l6.rpage.questionPlaceholder')}
                             value={newQuestion}
                             onChange={(e) => setNewQuestion(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && addGuidingQuestion(newQuestion)}
                           />
                           <Button variant="primary" onClick={() => addGuidingQuestion(newQuestion)}>
-                            Add
+                            {tIdle('l6rs.sq3r.add')}
                           </Button>
                         </div>
                         <div className="space-y-2">
@@ -1040,7 +1087,7 @@ export default function ReadingPage() {
                               <span className="text-body">{q.question}</span>
                               <button
                                 type="button"
-                                aria-label="Delete question"
+                                aria-label={tIdle('l6.rpage.deleteQuestion')}
                                 className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11"
                                 onClick={() => {
                                   const next = questions.filter((x) => x.id !== q.id)
@@ -1055,7 +1102,7 @@ export default function ReadingPage() {
                           {questions.length === 0 && (
                             <p className="text-xs text-tertiary">
                               No guiding questions yet — add one above or click “+ Question” on a
-                              Survey heading.
+                              {tIdle('l6.rpage.surveyHeading')}
                             </p>
                           )}
                         </div>
@@ -1067,7 +1114,7 @@ export default function ReadingPage() {
                               setSq3rStep('read')
                             }}
                           >
-                            Start Active Reading →
+                            {tIdle('l6rs.sq3r.startReading')}
                           </Button>
                         </div>
                       </div>
@@ -1078,7 +1125,7 @@ export default function ReadingPage() {
                         <div className="flex items-center gap-3">
                           <Slider
                             className="flex-1"
-                            label="Reading position"
+                            label={tIdle('l6.rpage.position')}
                             min={0}
                             max={100}
                             value={Math.round(source.position)}
@@ -1092,7 +1139,7 @@ export default function ReadingPage() {
                         {questions.length > 0 && (
                           <div className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-(--hub-panel)">
                             <div className="text-xs font-semibold text-faint">
-                              Answer your guiding questions as you read:
+                              {tIdle('l6.rpage.answerQuestions')}
                             </div>
                             {questions.map((q) => (
                               <div key={q.id} className="space-y-1">
@@ -1100,7 +1147,7 @@ export default function ReadingPage() {
                                 <textarea
                                   rows={2}
                                   className="input w-full text-xs"
-                                  placeholder="Capture the concise answer in your own words…"
+                                  placeholder={tIdle('l6.rpage.answerPlaceholder')}
                                   value={q.answer}
                                   onChange={(e) => updateQuestionAnswer(q.id, e.target.value)}
                                   onBlur={() => saveSq3r.mutate({ questions })}
@@ -1114,7 +1161,7 @@ export default function ReadingPage() {
                             variant="ghost"
                             onClick={() => patchSource.mutate({ position: fragment.nextPosition })}
                           >
-                            {fragment.done ? 'At end of source' : 'Next fragment →'}
+                            {fragment.done ? tIdle('l6rs.read.atEnd') : tIdle('l6rs.read.next')}
                           </Button>
                           <Button
                             variant="primary"
@@ -1124,7 +1171,7 @@ export default function ReadingPage() {
                               setSq3rStep('recite')
                             }}
                           >
-                            Hide text & Recite from memory →
+                            {tIdle('l6rs.sq3r.hideAndRecite')}
                           </Button>
                         </div>
                       </div>
@@ -1134,8 +1181,8 @@ export default function ReadingPage() {
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-xs text-faint">
-                            <strong>Closed-book Recitation:</strong> Without looking at the text,
-                            write everything you remember from this section.
+                            <strong>{tIdle('l6rs.sq3r.closedBook')}</strong>{' '}
+                            {tIdle('l6rs.sq3r.closedBookBody')}
                           </p>
                           <Button
                             variant="ghost"
@@ -1144,11 +1191,11 @@ export default function ReadingPage() {
                           >
                             {peekDuringRecite ? (
                               <>
-                                <EyeOff className="h-3.5 w-3.5" /> Hide text
+                                <EyeOff className="h-3.5 w-3.5" /> {tIdle('l6rs.sq3r.hideText')}
                               </>
                             ) : (
                               <>
-                                <Eye className="h-3.5 w-3.5" /> Peek text to check gaps
+                                <Eye className="h-3.5 w-3.5" /> {tIdle('l6rs.sq3r.peekText')}
                               </>
                             )}
                           </Button>
@@ -1161,7 +1208,7 @@ export default function ReadingPage() {
                         <textarea
                           rows={6}
                           className="input w-full text-sm"
-                          placeholder="Summarize the core mechanisms, examples, and connections from memory…"
+                          placeholder={tIdle('l6.rpage.recitePlaceholder')}
                           value={reciteNotes}
                           onChange={(e) => setReciteNotes(e.target.value)}
                           onBlur={() => saveSq3r.mutate({ reciteNotes })}
@@ -1174,7 +1221,7 @@ export default function ReadingPage() {
                               setSq3rStep('review')
                             }}
                           >
-                            Proceed to Review & Flashcard Minting →
+                            {tIdle('l6rs.sq3r.proceedReview')}
                           </Button>
                         </div>
                       </div>
@@ -1182,10 +1229,7 @@ export default function ReadingPage() {
 
                     {sq3rStep === 'review' && (
                       <div className="space-y-3">
-                        <p className="text-xs text-faint">
-                          Lock in long-term retention: convert your answered SQ3R questions directly
-                          into FSRS-6 flashcards in one click.
-                        </p>
+                        <p className="text-xs text-faint">{tIdle('l6.rpage.reciteHint')}</p>
                         <div className="space-y-2">
                           {questions.map((q) => (
                             <div
@@ -1195,17 +1239,19 @@ export default function ReadingPage() {
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-body">{q.question}</span>
                                 {q.cardId ? (
-                                  <Badge tone="success">Card #{q.cardId}</Badge>
+                                  <Badge tone="success">
+                                    {tIdle('l6rs.sq3r.cardBadge', { id: q.cardId })}
+                                  </Badge>
                                 ) : q.answer.trim() ? (
-                                  <Badge>Ready to mint</Badge>
+                                  <Badge>{tIdle('l6.rpage.readyToMint')}</Badge>
                                 ) : (
-                                  <Badge>Needs answer</Badge>
+                                  <Badge>{tIdle('l6.rpage.needsAnswer')}</Badge>
                                 )}
                               </div>
                               <textarea
                                 rows={2}
                                 className="input w-full text-xs"
-                                placeholder="Write or refine the answer before minting card…"
+                                placeholder={tIdle('l6.rpage.mintPlaceholder')}
                                 value={q.answer}
                                 onChange={(e) => updateQuestionAnswer(q.id, e.target.value)}
                                 onBlur={() => saveSq3r.mutate({ questions })}
@@ -1220,7 +1266,7 @@ export default function ReadingPage() {
                               className="text-xs"
                               onClick={() => setMineText(reciteNotes)}
                             >
-                              Mine cards from Recite summary
+                              {tIdle('l6.rpage.mineCards')}
                             </Button>
                           )}
                           <Button
@@ -1237,8 +1283,8 @@ export default function ReadingPage() {
                           >
                             <Sparkles className="h-4 w-4" />{' '}
                             {convertSq3rCards.isPending
-                              ? 'Creating cards…'
-                              : 'Convert Q&As to FSRS Flashcards'}
+                              ? tIdle('l6rs.sq3r.creating')
+                              : tIdle('l6rs.sq3r.convert')}
                           </Button>
                         </div>
                       </div>
@@ -1250,27 +1296,22 @@ export default function ReadingPage() {
                     <div>
                       <h2 className="font-semibold text-strong flex items-center gap-2">
                         <Sparkles className="h-4 w-4 text-status-warning-text" />
-                        Ambient Vocabulary &amp; Incidental Exposure Ledger
+                        {tIdle('l6.rpage.ambientTitle')}
                       </h2>
-                      <p className="mt-1 text-xs text-faint">
-                        Grounded in Krashen&apos;s comprehensible input (1985) and incidental
-                        vocabulary research (Nation 2001, Webb 2007). Words encountered naturally
-                        across 5+ spaced sessions over &ge;3 distinct days acquire deep conceptual
-                        anchoring.
-                      </p>
+                      <p className="mt-1 text-xs text-faint">{tIdle('l6.rpage.ambientNote')}</p>
                     </div>
 
                     {exposureQuery.data?.coverageAnalysis && (
-                      <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4 space-y-2">
+                      <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-body">
-                            Current Reading Text Lexical Coverage
+                            {tIdle('l6.rpage.lexicalCoverage')}
                           </span>
                           <span className="font-bold text-strong">
                             {exposureQuery.data.coverageAnalysis.coveragePercent}%
                           </span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-(--hub-border) overflow-hidden">
+                        <div className="h-2 w-full rounded-full bg-neutral-200 overflow-hidden dark:bg-(--hub-border)">
                           <div
                             style={{
                               width: `${Math.min(100, exposureQuery.data.coverageAnalysis.coveragePercent)}%`,
@@ -1286,10 +1327,10 @@ export default function ReadingPage() {
                         </div>
                         <p className="text-xs text-faint">
                           {exposureQuery.data.coverageAnalysis.zone === 'optimal'
-                            ? 'Optimal Krashen i+1 band (95–98% known): reading flows smoothly while unfamiliar words are inferred from context.'
+                            ? tIdle('l6.rpage.zoneOptimalNote')
                             : exposureQuery.data.coverageAnalysis.zone === 'frustration'
-                              ? 'Frustration band (<95% known): density of novel terms may hinder comprehension. Consider checking gloss definitions.'
-                              : 'Fluency band (>98% known): effortless extensive reading for consolidation.'}
+                              ? tIdle('l6.rpage.zoneFrustrationNote')
+                              : tIdle('l6.rpage.zoneEffortlessNote')}
                         </p>
                       </div>
                     )}
@@ -1297,24 +1338,23 @@ export default function ReadingPage() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs font-semibold text-secondary">
                         <span>
-                          Words You Keep Meeting ({exposureQuery.data?.words?.length ?? 0})
+                          {tIdle('l6.rpage.wordsYouKeepMeeting', {
+                            count: exposureQuery.data?.words?.length ?? 0,
+                          })}
                         </span>
-                        <span className="text-xs text-tertiary">
-                          Threshold: &ge;5 encounters across &ge;3 days
-                        </span>
+                        <span className="text-xs text-tertiary">{tIdle('l6.rpage.threshold')}</span>
                       </div>
 
                       {(exposureQuery.data?.words ?? []).length === 0 ? (
                         <p className="py-6 text-center text-xs text-tertiary">
-                          No vocabulary encounters recorded yet. Start reading to build your ambient
-                          exposure ledger!
+                          {tIdle('l6.rpage.noEncounters')}
                         </p>
                       ) : (
-                        <div className="divide-y divide-(--hub-border) rounded-xl border border-(--glass-border) bg-(--hub-sunken)">
+                        <div className="divide-y divide-neutral-200 rounded-xl border border-(--glass-border) bg-neutral-50 dark:divide-(--hub-border) dark:bg-(--hub-sunken)">
                           {(exposureQuery.data?.words ?? []).map((word) => (
                             <div
                               key={word.normalized}
-                              className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs transition-colors hover:bg-(--hub-panel-2)"
+                              className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                             >
                               <div>
                                 <div className="flex items-center gap-2">
@@ -1323,12 +1363,17 @@ export default function ReadingPage() {
                                   </span>
                                   {word.eligibleForPromotion ? (
                                     <span className="rounded bg-amber-500/20 text-status-warning-text border border-amber-500/40 px-1.5 py-0.5 text-xs font-medium">
-                                      Ready for SRS ({word.encounterCount}x / {word.distinctDays}d)
+                                      {tIdle('l6rs.ledger.readyForSrs', {
+                                        count: word.encounterCount,
+                                        days: word.distinctDays,
+                                      })}
                                     </span>
                                   ) : (
                                     <span className="text-xs text-tertiary">
-                                      {word.encounterCount} encounters &bull; {word.distinctDays}{' '}
-                                      days
+                                      {tIdle('l6rs.ledger.encounters', {
+                                        count: word.encounterCount,
+                                        days: word.distinctDays,
+                                      })}
                                     </span>
                                   )}
                                 </div>
@@ -1336,7 +1381,7 @@ export default function ReadingPage() {
 
                               {word.isAlreadyCard ? (
                                 <span className="text-xs text-status-success-text">
-                                  Already a card
+                                  {tIdle('l6.rpage.alreadyCard')}
                                 </span>
                               ) : (
                                 <Button
@@ -1351,7 +1396,7 @@ export default function ReadingPage() {
                                   className="text-xs flex items-center gap-1 border border-(--glass-border) hover:border-indigo-500/60"
                                 >
                                   <Plus className="h-3.5 w-3.5 text-indigo-400" />
-                                  Turn into Card
+                                  {tIdle('l6.rpage.turnIntoCard')}
                                 </Button>
                               )}
                             </div>
@@ -1365,14 +1410,16 @@ export default function ReadingPage() {
                 {triageQueue.length > 0 && (
                   <div className="panel space-y-3">
                     <div className="label">
-                      Triage queue ({triageQueue.length}) — keep or discard
+                      {tIdle('l6rs.triage.title', { count: triageQueue.length })}
                     </div>
                     {triageQueue.slice(0, 3).map((h) => (
                       <div
                         key={h.id}
                         className="rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)"
                       >
-                        <p className="text-secondary">{h.text}</p>
+                        <p dir="auto" className="text-secondary">
+                          {h.text}
+                        </p>
                         <div className="mt-2 flex gap-2">
                           <Button
                             variant="primary"
@@ -1382,14 +1429,14 @@ export default function ReadingPage() {
                               setTriageQueue((q) => q.filter((x) => x.id !== h.id))
                             }}
                           >
-                            Keep
+                            {tIdle('l6rs.triage.keep')}
                           </Button>
                           <Button
                             variant="ghost"
                             className="text-xs"
                             onClick={() => setMineText(h.text)}
                           >
-                            → cards
+                            {tIdle('l6rs.triage.toCards')}
                           </Button>
                           <Button
                             variant="ghost"
@@ -1399,7 +1446,7 @@ export default function ReadingPage() {
                               setTriageQueue((q) => q.filter((x) => x.id !== h.id))
                             }}
                           >
-                            Discard
+                            {tIdle('l6rs.triage.discard')}
                           </Button>
                         </div>
                       </div>
@@ -1408,9 +1455,9 @@ export default function ReadingPage() {
                 )}
 
                 <div className="panel">
-                  <div className="label mb-2">Highlights of this source</div>
+                  <div className="label mb-2">{tIdle('l6.rpage.highlightsOfSource')}</div>
                   <Link href="/reading/highlights" className="mb-2 inline-block text-xs underline">
-                    All highlights
+                    {tIdle('l6.rpage.allHighlights')}
                   </Link>
                   {(detail?.highlights ?? []).map((h) => (
                     <div key={h.id}>
@@ -1418,23 +1465,25 @@ export default function ReadingPage() {
                         <span
                           className={`h-2 w-2 rounded-full ${h.triaged === 1 ? 'bg-emerald-500' : h.triaged === 2 ? 'bg-rose-500' : 'bg-neutral-400'}`}
                         />
-                        <span className="flex-1 truncate text-secondary">{h.text}</span>
+                        <span dir="auto" className="flex-1 truncate text-secondary">
+                          {h.text}
+                        </span>
                         <Button
                           variant="ghost"
                           className="px-2 py-1 text-xs"
                           onClick={() => setMineText(h.text)}
                         >
-                          → cards
+                          {tIdle('l6rs.triage.toCards')}
                         </Button>
                         <span className="text-xs text-tertiary">
-                          strength {Math.round(h.strength * 100)}
+                          {tIdle('l6rs.triage.strength', { percent: Math.round(h.strength * 100) })}
                         </span>
                       </div>
                       <HighlightLinkRow h={h} onChanged={invalidate} />
                     </div>
                   ))}
                   {(detail?.highlights ?? []).length === 0 && (
-                    <p className="text-xs text-tertiary">None yet.</p>
+                    <p className="text-xs text-tertiary">{tIdle('l6.rpage.noHighlightsYet')}</p>
                   )}
                   {detail && (
                     <ManualHighlightForm sourceId={detail.source.id} onAdded={invalidate} />
@@ -1454,8 +1503,9 @@ export default function ReadingPage() {
               </>
             ) : (
               <div className="panel text-sm text-tertiary">
-                Pick a source on the left, or click <strong>Add source</strong> to import a PDF,
-                EPUB, Web article, YouTube transcript, or Markdown note.
+                {tIdle('l6x.page.pickPrefix')} <strong>{tIdle('l6x.page.addSource')}</strong>{' '}
+                {tIdle('l6x.page.pickSuffix')}
+                {tIdle('l6.rpage.epubOr')}
               </div>
             )}
           </section>
@@ -1465,13 +1515,14 @@ export default function ReadingPage() {
       {/* 18/30 PRG-001 + PRG-008: how far each source got, and the progress export built from the
           same rows. 18/09 RDX-002 + RDX-005: the statistics and retention policies behind them. */}
       <LibraryProgressPanel className="panel p-4" />
+      <SourceTrashPanel className="panel p-4" onRestored={invalidate} />
       <ReadingPrivacyPanel className="panel p-4" />
 
       {/* Multi-Format Ingestion Sheet */}
       <Sheet
         open={ingestOpen}
         onClose={() => setIngestOpen(false)}
-        title="Add Reading Source"
+        title={tIdle('l6.rpage.addSource')}
         footer={
           ingestTab !== 'file' ? (
             <>
@@ -1486,7 +1537,9 @@ export default function ReadingPage() {
                 }
                 onClick={() => ingestRemoteOrMarkdown.mutate()}
               >
-                {ingestRemoteOrMarkdown.isPending ? 'Importing…' : 'Import source'}
+                {ingestRemoteOrMarkdown.isPending
+                  ? tIdle('l6rs.ingest.importing')
+                  : tIdle('l6rs.ingest.import')}
               </Button>
             </>
           ) : undefined
@@ -1494,20 +1547,28 @@ export default function ReadingPage() {
       >
         <div className="space-y-4">
           <Tabs<IngestTab>
-            label="Import format"
+            label={tIdle('l6.rpage.importFormat')}
             value={ingestTab}
             onChange={setIngestTab}
             items={[
               {
                 key: 'file',
-                label: 'File (PDF / EPUB / MD)',
+                label: tIdle('l6rs.ingest.tabFile'),
                 icon: <Upload className="h-3.5 w-3.5" />,
               },
-              { key: 'url', label: 'Web URL', icon: <Globe className="h-3.5 w-3.5" /> },
-              { key: 'youtube', label: 'YouTube', icon: <Video className="h-3.5 w-3.5" /> },
+              {
+                key: 'url',
+                label: tIdle('l6rs.ingest.tabUrl'),
+                icon: <Globe className="h-3.5 w-3.5" />,
+              },
+              {
+                key: 'youtube',
+                label: tIdle('l6rs.ingest.tabYoutube'),
+                icon: <Video className="h-3.5 w-3.5" />,
+              },
               {
                 key: 'markdown',
-                label: 'Paste / Markdown',
+                label: tIdle('l6rs.ingest.tabMarkdown'),
                 icon: <FileText className="h-3.5 w-3.5" />,
               },
             ]}
@@ -1515,16 +1576,16 @@ export default function ReadingPage() {
 
           <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Custom title (optional)</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.customTitle')}</span>
               <input
                 className="input w-full"
-                placeholder="Auto-detected when left blank"
+                placeholder={tIdle('l6.rpage.autoDetect')}
                 value={titleInput}
                 onChange={(e) => setTitleInput(e.target.value)}
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Priority (0–100)</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.priority')}</span>
               <input
                 type="number"
                 min={0}
@@ -1545,42 +1606,38 @@ export default function ReadingPage() {
 
           {ingestTab === 'url' && (
             <label className="block space-y-1 text-xs">
-              <span className="text-faint">Article URL</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.articleUrl')}</span>
               <input
                 type="url"
                 className="input w-full"
-                placeholder="https://example.com/essay"
+                placeholder={tIdle('l6.rpage.urlPlaceholder')}
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
               />
-              <span className="block text-xs text-tertiary">
-                Strips navigation, ads, and scripts into clean Markdown headings & paragraphs.
-              </span>
+              <span className="block text-xs text-tertiary">{tIdle('l6.rpage.webHint')}</span>
             </label>
           )}
 
           {ingestTab === 'youtube' && (
             <label className="block space-y-1 text-xs">
-              <span className="text-faint">YouTube video URL</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.youtubeUrl')}</span>
               <input
                 className="input w-full"
-                placeholder="https://www.youtube.com/watch?v=..."
+                placeholder={tIdle('l6.rpage.youtubeUrlPlaceholder')}
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
               />
-              <span className="block text-xs text-tertiary">
-                Imports caption tracks grouped into timestamped 1-minute sections ready for SQ3R.
-              </span>
+              <span className="block text-xs text-tertiary">{tIdle('l6.rpage.youtubeHint')}</span>
             </label>
           )}
 
           {ingestTab === 'markdown' && (
             <label className="block space-y-1 text-xs">
-              <span className="text-faint">Markdown or plain text</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.markdownText')}</span>
               <textarea
                 rows={8}
                 className="input w-full font-mono text-xs"
-                placeholder="# Chapter Title&#10;&#10;Paste notes, book excerpts, or lecture transcripts here…"
+                placeholder={tIdle('l6.rpage.pastePlaceholder')}
                 value={markdownInput}
                 onChange={(e) => setMarkdownInput(e.target.value)}
               />

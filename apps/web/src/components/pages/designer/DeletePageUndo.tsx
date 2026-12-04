@@ -8,6 +8,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { DELETE_UNDO_MS, undoShareLeft } from '@learning-hub/core/pages/delete-page'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function DeletePageUndo({
   onUndo,

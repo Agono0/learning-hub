@@ -24,6 +24,7 @@ import { apiGet } from '@/lib/transport'
 import { LoadFailure, Panel, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 /** 1 is Monday, as `/api/metrics/focus` defaults to. */
 const FIRST_DAY_OF_WEEK = 1

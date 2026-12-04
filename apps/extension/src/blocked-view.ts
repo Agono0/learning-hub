@@ -4,11 +4,15 @@
  * The view is a pure function of locale, reason, the stored lock and the clock, so it is tested
  * in Node.
  *
- * Copy follows the focus-lock word list: "focus lock", no blame, no "commitment".
+ * Copy follows the focus-lock word list: "focus lock", no blame, no "commitment". Since CAP-28 the
+ * sentences come from the `a16-extension-screens` lane in both locales, not from a map here, and
+ * the locale is the one ./i18n decides (browser language, account override), the same decision the
+ * popup and the date formatter use.
  */
 import { isLockActive, type StoredLock } from './state'
+import { pickLocale, translate, type ExtensionLocale } from './i18n'
 
-export type BlockedLocale = 'en' | 'ar'
+export type BlockedLocale = ExtensionLocale
 export type BlockedReason = 'site' | 'settings'
 
 export interface BlockedView {
@@ -25,38 +29,7 @@ export interface BlockedView {
   endsAtText: string | null
 }
 
-const COPY = {
-  en: {
-    badge: 'Focus lock is on',
-    siteTitle: 'This site is paused for your focus session',
-    siteTimed:
-      'Your focus lock runs until {time}. You can go back to Learning HUB or to a site you allowed.',
-    siteOpen: 'Your focus lock is on. You can go back to Learning HUB or to a site you allowed.',
-    settingsTitle: 'Browser settings are closed for now',
-    settingsTimed:
-      'Extensions and browser settings stay closed until {time}, so the lock keeps working. They open again right after.',
-    settingsOpen: 'Extensions and browser settings stay closed while your focus lock is on.',
-    button: 'Return to Learning HUB',
-    footnote: 'Take a breath. You can pick this up again when the lock ends.',
-  },
-  ar: {
-    badge: 'قفل التركيز يعمل',
-    siteTitle: 'هذا الموقع متوقف خلال جلسة تركيزك',
-    siteTimed: 'قفل التركيز يستمر حتى {time}. يمكنك العودة إلى Learning HUB أو إلى موقع سمحت به.',
-    siteOpen: 'قفل التركيز يعمل الآن. يمكنك العودة إلى Learning HUB أو إلى موقع سمحت به.',
-    settingsTitle: 'إعدادات المتصفح مغلقة الآن',
-    settingsTimed:
-      'تبقى الإضافات وإعدادات المتصفح مغلقة حتى {time} ليظل القفل يعمل. وتُفتح مباشرة بعد ذلك.',
-    settingsOpen: 'تبقى الإضافات وإعدادات المتصفح مغلقة ما دام قفل التركيز يعمل.',
-    button: 'العودة إلى Learning HUB',
-    footnote: 'خذ نفسًا عميقًا. يمكنك المتابعة عندما ينتهي القفل.',
-  },
-} as const
-
-/** Arabic when the browser language is Arabic, English otherwise. */
-export function pickLocale(language: string | undefined): BlockedLocale {
-  return language?.toLowerCase().startsWith('ar') ? 'ar' : 'en'
-}
+export { pickLocale }
 
 /** `?reason=settings` selects the settings variant; anything else is the plain site block. */
 export function pickReason(search: string): BlockedReason {
@@ -81,25 +54,30 @@ export function buildBlockedView(input: {
   appOrigin: string
   now: number
 }): BlockedView {
-  const c = COPY[input.locale]
+  const { locale } = input
   const timed = isLockActive(input.lock, input.now) && input.lock?.endsAt
-  const endsAtText = timed ? formatEnd(input.lock!.endsAt!, input.now, input.locale) : null
-  const template =
+  const endsAtText = timed ? formatEnd(input.lock!.endsAt!, input.now, locale) : null
+  const bodyKey =
     input.reason === 'settings'
       ? endsAtText
-        ? c.settingsTimed
-        : c.settingsOpen
+        ? 'capture.ext.blocked.settingsTimed'
+        : 'capture.ext.blocked.settingsOpen'
       : endsAtText
-        ? c.siteTimed
-        : c.siteOpen
+        ? 'capture.ext.blocked.siteTimed'
+        : 'capture.ext.blocked.siteOpen'
   return {
-    lang: input.locale,
-    dir: input.locale === 'ar' ? 'rtl' : 'ltr',
-    badge: c.badge,
-    title: input.reason === 'settings' ? c.settingsTitle : c.siteTitle,
-    body: template.replace('{time}', endsAtText ?? ''),
-    button: c.button,
-    footnote: c.footnote,
+    lang: locale,
+    dir: locale === 'ar' ? 'rtl' : 'ltr',
+    badge: translate(locale, 'capture.ext.blocked.badge'),
+    title: translate(
+      locale,
+      input.reason === 'settings'
+        ? 'capture.ext.blocked.settingsTitle'
+        : 'capture.ext.blocked.siteTitle',
+    ),
+    body: translate(locale, bodyKey, { time: endsAtText ?? '' }),
+    button: translate(locale, 'capture.ext.blocked.button'),
+    footnote: translate(locale, 'capture.ext.blocked.footnote'),
     href: `${input.appOrigin}/focus`,
     endsAtText,
   }

@@ -15,6 +15,7 @@ import { teachingRoleKey, type TeachingLine, type TeachingRole } from '@learning
 import { Badge, Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface TeachingResponse {
   ok: boolean

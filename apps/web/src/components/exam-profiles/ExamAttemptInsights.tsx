@@ -31,6 +31,7 @@ import { Button, Callout, Panel } from '@/ui'
 import { MathText } from '@/ui/MathText'
 import { plainMathText } from '@learning-hub/core/notation'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-profiles-lane-catalogs'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 
@@ -99,7 +100,9 @@ function SectionTimeRow({ section, name, t }: { section: SectionTimeLine; name: 
         {section.averageMs === null ? '-' : formatClock(section.averageMs)}
       </td>
       <td className="py-1 pe-3 tabular-nums">
-        {section.timed}/{section.questions}
+        <bdi dir="ltr">
+          {section.timed}/{section.questions}
+        </bdi>
       </td>
       <td className="py-1 tabular-nums">
         {section.clockMs === null
@@ -187,7 +190,9 @@ export function TimeUsePanel({
               </dd>
               <dt>{t('exam.insights.timed')}</dt>
               <dd className="text-end tabular-nums">
-                {section.timed}/{section.questions}
+                <bdi dir="ltr">
+                  {section.timed}/{section.questions}
+                </bdi>
               </dd>
               <dt>{t('exam.insights.clock')}</dt>
               <dd className="text-end">

@@ -115,7 +115,9 @@ function ChannelDetail() {
       <div className="space-y-4">
         <PageHeader title="Channel not found" subtitle={channelId} />
         <Callout tone="warning">
-          <p className="text-sm">{error}</p>
+          <p dir="auto" className="text-sm">
+            {error}
+          </p>
         </Callout>
         <Link href="/shared" className="text-sm text-ac-text underline">
           Back to Shared Materials

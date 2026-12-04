@@ -10,9 +10,10 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { ShieldAlert } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { EmptyState, PageHeader, Panel } from '@/ui'
+import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
 import type { RescueItem, RifAudit, RifReport } from '@learning-hub/core/retrieval-forgetting'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './retrieval-forgetting-lane-catalogs'
 
 const API = '/api/retrieval-forgetting'
 
@@ -43,10 +44,13 @@ export default function RetrievalForgettingPage() {
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The load failure keeps the error itself, not its message: a non-JSON 5xx makes the transport
+  // build that message from the response body, so rendering it printed a fragment of the server's
+  // error page as body text. LoadFailure classifies the error and never echoes it.
+  const [loadError, setLoadError] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     setBusy(true)
-    setError(null)
     try {
       setData(
         await apiGet<AuditResponse>(API, {
@@ -54,8 +58,9 @@ export default function RetrievalForgettingPage() {
           deckId: deckId === '' ? undefined : deckId,
         }),
       )
+      setLoadError(null)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not run the audit')
+      setLoadError(e)
     } finally {
       setBusy(false)
     }
@@ -83,7 +88,10 @@ export default function RetrievalForgettingPage() {
       if (body['action'] === 'save') setSaved(true)
       else await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Action failed')
+      // Fixed copy, never e.message: the transport builds that from the response body, which can
+      // be a fragment of the server's HTML error page.
+      setError('The action could not be saved. Try again.')
+      return
     } finally {
       setBusy(false)
     }
@@ -153,8 +161,11 @@ export default function RetrievalForgettingPage() {
         </div>
       </Panel>
 
+      {loadError ? (
+        <LoadFailure error={loadError} what="the forgetting audit" onRetry={() => void load()} />
+      ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-rose-600">
           {error}
         </p>
       ) : null}

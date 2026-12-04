@@ -35,6 +35,7 @@ import { HistoryPanel } from './panels/history-panel'
 import { PrintPanel } from './panels/print-panel'
 import { SafeModePanel } from './panels/safe-mode-panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../designer-lane-catalogs'
 
 type Tab = 'catalog' | 'settings' | 'a11y' | 'validation' | 'preview' | 'history' | 'print' | 'safe'
 
@@ -173,7 +174,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
       <SettingsSearch entries={entries} onJump={(match) => setSelected(match.entry.widgetId)} />
 
       {error && (
-        <p role="alert" className="text-xs text-danger-text">
+        <p dir="auto" role="alert" className="text-xs text-danger-text">
           {error}
         </p>
       )}

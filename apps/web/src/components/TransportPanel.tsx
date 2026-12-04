@@ -25,6 +25,7 @@ import {
   type CopyState,
 } from '@/lib/transport-feedback'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface AiStatus {
   provider: string
@@ -256,7 +257,7 @@ export function TransportPanel({
                 {split && split.more > 0 && <div>{moreProblemsText(split.more, t)}</div>}
               </>
             ) : validate.data?.ok === false ? (
-              <div>{validate.data.error}</div>
+              <div dir="auto">{validate.data.error}</div>
             ) : null}
           </div>
 

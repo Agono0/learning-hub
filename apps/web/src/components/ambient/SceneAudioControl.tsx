@@ -19,6 +19,7 @@ import { ambientEngine } from '@/lib/ambient-engine'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { readStoredSetting, useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 export function SceneAudioControl({ mixer }: { mixer: MixerState }) {
   const locale = useStoredSetting<string>('language.locale')

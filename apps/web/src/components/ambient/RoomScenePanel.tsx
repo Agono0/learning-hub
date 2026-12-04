@@ -17,6 +17,7 @@ import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 /** The transport reports a room that closed while this device was offline with this event. */
 export const ROOM_CLOSED_OFFLINE_EVENT = 'room.closed-offline'
@@ -88,13 +89,13 @@ export function RoomScenePanel({
   const body = (
     <section
       aria-label={t('t7.room.title')}
-      className="mt-6 grid grid-cols-[11rem_1fr] items-center gap-x-3 gap-y-3 rounded-2xl border border-line bg-white/90 p-4 text-sm text-neutral-900 dark:bg-neutral-900/90 dark:text-neutral-100"
+      className="mt-6 grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)] sm:grid-cols-[11rem_1fr] items-center gap-x-3 gap-y-3 rounded-2xl border border-line bg-white/90 p-4 text-sm text-neutral-900 dark:bg-neutral-900/90 dark:text-neutral-100"
     >
       <h2 className="col-span-2 font-semibold">{t('t7.room.title')}</h2>
       <label className="contents">
         <span>{t('t7.room.hostScene')}</span>
         <select
-          className="input w-48 justify-self-start"
+          className="input w-full max-w-48 justify-self-start"
           value={state.room.sceneRef ?? ''}
           onChange={(e) => {
             if (!e.target.value) return
@@ -136,7 +137,7 @@ export function RoomScenePanel({
       <label className="contents">
         <span>{t('t7.room.mine')}</span>
         <select
-          className="input w-48 justify-self-start"
+          className="input w-full max-w-48 justify-self-start"
           value={state.localOverride ?? ''}
           onChange={(e) => setState({ ...state, localOverride: e.target.value || null })}
         >
@@ -185,8 +186,13 @@ export function RoomScenePanel({
 
   if (!floating) return body
   return (
-    <div className="fixed bottom-4 start-4 z-[60] max-w-sm">
-      <Button variant="ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+    <div className="fixed bottom-40 start-4 z-[60] max-w-sm sm:bottom-4">
+      <Button
+        variant="ghost"
+        className="bg-black/50 text-white/90 hover:bg-black/70 hover:text-white"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+      >
         {t('t7.room.title')}
       </Button>
       {open ? body : null}

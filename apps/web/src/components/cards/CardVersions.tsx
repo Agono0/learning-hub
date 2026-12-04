@@ -15,6 +15,7 @@ import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './cards-lane-catalogs'
 
 interface VersionRow {
   id: number
@@ -121,7 +122,7 @@ export function CardVersions({ cardId, onRestored }: { cardId: number; onRestore
           )}
           <p className="text-xs text-tertiary">{t.t('l11b.versions.restoreNote')}</p>
           {error ? (
-            <p role="alert" className="text-xs text-secondary">
+            <p dir="auto" role="alert" className="text-xs text-secondary">
               {error}
             </p>
           ) : null}

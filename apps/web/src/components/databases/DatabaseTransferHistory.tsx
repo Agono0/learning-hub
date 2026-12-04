@@ -8,6 +8,8 @@ import {
   type ImportRunSummary,
 } from '@/lib/databases-api'
 import { exportFormatLabel, importSourceLabel, whenLabel } from '@/lib/database-transfer-ui'
+import './databases-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * DBS-314 / DBS-177: past imports (with Undo while the 7 day window is open)
@@ -42,7 +44,7 @@ export function DatabaseTransferHistory({
         setRuns(r.runs)
         setExports(e.exports)
       })
-      .catch((e) => live && setMessage(e instanceof Error ? e.message : String(e)))
+      .catch((e) => live && setMessage(writeFailureText(e, 'that change')))
     return () => {
       live = false
     }
@@ -60,7 +62,7 @@ export function DatabaseTransferHistory({
       changed()
       setReload((n) => n + 1)
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : String(e))
+      setMessage(writeFailureText(e, 'that change'))
     }
   }
   const button =

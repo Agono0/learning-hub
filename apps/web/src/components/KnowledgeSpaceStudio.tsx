@@ -446,7 +446,7 @@ export function KnowledgeSpaceStudio() {
                           {pct}%
                         </span>
                       </div>
-                      <ProgressBar value={pct} />
+                      <ProgressBar value={prob} />
                     </div>
                   )
                 })}

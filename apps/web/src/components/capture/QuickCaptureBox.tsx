@@ -25,6 +25,7 @@ import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useToast } from '@/ui/Toast'
 
 const CAPTURE_PATH = '/api/hud/capture'
@@ -38,6 +39,7 @@ function newClientId(): string {
 
 export function QuickCaptureBox() {
   const { toast } = useToast()
+  const { t } = useAppTranslator()
   const openedAt = useRef<number>(typeof performance === 'undefined' ? 0 : performance.now())
   const [box, setBox] = useState<QuickBox>(emptyBox)
   const [openMs, setOpenMs] = useState<number | null>(null)
@@ -90,8 +92,8 @@ export function QuickCaptureBox() {
     })
     await drainLocalOutbox()
     setBox(emptyBox)
-    toast({ title: 'Captured', tone: 'success' })
-  }, [box, toast])
+    toast({ title: t('capture.i18n.quick.captured'), tone: 'success' })
+  }, [box, toast, t])
 
   const escape = () => {
     const action = quickAction(box, 'escape')
@@ -116,7 +118,9 @@ export function QuickCaptureBox() {
       }
     })()
     const result = shortcutAccepted(existing, shortcut)
-    setConflict(result.accepted ? null : `That combination is already taken by ${result.conflict}.`)
+    setConflict(
+      result.accepted ? null : t('capture.i18n.quick.conflict', { combo: String(result.conflict) }),
+    )
     if (result.accepted && shortcut.trim() !== '') {
       try {
         window.localStorage.setItem(SHORTCUTS_KEY, JSON.stringify([...existing, shortcut.trim()]))
@@ -129,12 +133,12 @@ export function QuickCaptureBox() {
 
   return (
     <Panel
-      title="Quick capture"
+      title={t('capture.i18n.quick.title')}
       actions={
         // Same as the share sheet: the open budget is a spec claim, so development builds only.
         process.env.NODE_ENV !== 'production' && openMs !== null ? (
           <Badge tone={opensWithinBudget('desktop', openMs) ? 'success' : 'warning'}>
-            open in {openMs} ms
+            {t('capture.i18n.quick.openBudget', { ms: openMs })}
           </Badge>
         ) : null
       }
@@ -143,8 +147,8 @@ export function QuickCaptureBox() {
         <Zap className="mt-2 h-4 w-4 shrink-0 text-amber-400" />
         <div className="min-w-0 flex-1 space-y-2">
           <TextField
-            label="Capture"
-            placeholder="Type it and press Enter. Escape keeps it as a draft."
+            label={t('capture.i18n.quick.field')}
+            placeholder={t('capture.i18n.quick.placeholder')}
             value={box.text}
             onChange={(e) => setBox({ ...box, text: e.target.value, state: 'editing' })}
             onKeyDown={(e) => {
@@ -160,42 +164,49 @@ export function QuickCaptureBox() {
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={() => void save()} loading={showsSpinner(box.state)}>
-              Save
+              {t('capture.i18n.quick.save')}
             </Button>
             <Button variant="ghost" onClick={escape}>
-              Keep as draft
+              {t('capture.i18n.quick.keepDraft')}
             </Button>
-            {box.state === 'saved' && <Badge tone="success">saved</Badge>}
+            {box.state === 'saved' && <Badge tone="success">{t('capture.i18n.quick.saved')}</Badge>}
           </div>
           {box.state === 'failed' && (
             <Callout tone="danger">
-              The local write failed (
-              {box.reason === 'storage-full' ? 'storage is full' : 'storage is unavailable'}). Your
-              text is still in the box and was not cleared.
+              {t('capture.i18n.quick.failed', {
+                why: t(
+                  box.reason === 'storage-full'
+                    ? 'capture.i18n.quick.storageFull'
+                    : 'capture.i18n.quick.storageUnavailable',
+                ),
+              })}
             </Callout>
           )}
           {box.draft !== null && box.text === '' && (
             <Callout tone="neutral">
-              Draft kept: {box.draft.slice(0, 80)}
-              {box.draft.length > 80 ? '…' : ''}{' '}
+              {t('capture.i18n.quick.draftKept')}{' '}
+              <span dir="auto">
+                {box.draft.slice(0, 80)}
+                {box.draft.length > 80 ? '…' : ''}
+              </span>{' '}
               <Button
                 variant="ghost"
                 onClick={() => setBox({ ...emptyBox, text: box.draft ?? '' })}
               >
-                Reopen
+                {t('capture.i18n.quick.reopen')}
               </Button>
             </Callout>
           )}
           <div className="flex flex-wrap items-end gap-2">
             <TextField
-              label="Shortcut"
+              label={t('capture.i18n.quick.shortcut')}
               placeholder="mod+shift+j"
               value={shortcut}
               onChange={(e) => setShortcut(e.target.value)}
-              hint="A combination already in use is reported, never taken silently."
+              hint={t('capture.i18n.quick.shortcutHint')}
             />
             <Button variant="secondary" onClick={tryShortcut}>
-              Add shortcut
+              {t('capture.i18n.quick.addShortcut')}
             </Button>
           </div>
           {conflict !== null && <Callout tone="warning">{conflict}</Callout>}

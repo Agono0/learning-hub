@@ -37,6 +37,7 @@ import {
 } from '@/lib/planner-day'
 import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 /** The hour with the highest and the lowest attention, for the two summary lines. */
 function extremes(curve: EnergyCurve): { peak: number; dip: number } {

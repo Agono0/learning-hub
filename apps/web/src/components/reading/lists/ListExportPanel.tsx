@@ -110,7 +110,7 @@ export function ListExportPanel({ className }: { className?: string }) {
             onChange={setIncludeNotes}
           />
           <pre
-            className="max-h-48 overflow-auto rounded-lg border border-(--hub-border) p-2 text-xs whitespace-pre-wrap break-words"
+            className="max-h-48 overflow-auto rounded-lg border border-neutral-200 p-2 text-xs whitespace-pre-wrap break-words dark:border-(--hub-border)"
             dir="auto"
           >
             {text}

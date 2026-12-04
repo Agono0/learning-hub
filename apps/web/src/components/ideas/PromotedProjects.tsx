@@ -42,7 +42,9 @@ export function PromotedProjects(props: {
               className={`rounded p-1 text-sm ${highlightId === project.id ? 'ring-1 ring-indigo-500' : ''}`}
               aria-current={highlightId === project.id ? 'true' : undefined}
             >
-              <div className="font-medium">{project.title}</div>
+              <div dir="auto" className="font-medium">
+                {project.title}
+              </div>
               <div className="text-xs text-tertiary">
                 {idea
                   ? tr('ideas.projects.from', { title: idea.title })

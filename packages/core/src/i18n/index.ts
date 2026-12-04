@@ -15,9 +15,14 @@
 import {
   CATALOGS,
   ensureCatalog,
+  ensureAllLanes,
+  ensureLanes,
   isCatalogLoaded,
+  isLaneLoaded,
   layerCatalogs,
   registerCatalog,
+  registerLaneCatalogs,
+  registerWholeEnglish,
 } from './catalogs/registry'
 import {
   formatNumber,
@@ -27,7 +32,7 @@ import {
 } from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
-import { isolate } from './isolate'
+import { isolate, isolateNumberRuns } from './isolate'
 
 export * from './format-options'
 export * from './plural'
@@ -48,9 +53,25 @@ export const DEFAULT_LOCALE: SupportedLocale = 'en'
 /**
  * Bundled catalogs, live: English ships with the app, and every other locale is a chunk that
  * `ensureCatalog` loads on demand and `registerCatalog` fills in place (catalogs/registry.ts).
- * Server code and tests register all of them up front through catalogs/eager.
+ * Server code and tests register all of them up front where they start: apps/web/src/lib/api.ts,
+ * the two tests/setup/i18n-catalogs.ts files, the render-preview support and lock entries, and
+ * scripts/check-i18n-parity.mjs. A surface's own English lanes are statically imported and
+ * merged by the surface itself (`registerLaneCatalogs`, its `*-lane-catalogs.ts` named by its lane
+ * manifest), so the lanes it paints are in its module graph on both sides of the render; a caller
+ * without a manifest loads lanes on demand through `ensureLanes`.
  */
-export { CATALOGS, ensureCatalog, isCatalogLoaded, layerCatalogs, registerCatalog }
+export {
+  CATALOGS,
+  ensureAllLanes,
+  ensureCatalog,
+  ensureLanes,
+  isCatalogLoaded,
+  isLaneLoaded,
+  layerCatalogs,
+  registerCatalog,
+  registerLaneCatalogs,
+  registerWholeEnglish,
+}
 
 /** True when the locale's catalog exists. */
 export function isSupportedLocale(locale: string): locale is SupportedLocale {
@@ -147,7 +168,13 @@ export function createTranslator(
       const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
       if (hasPlural(template))
         return formatMessage(template, params, resolved, numerals, key, write, isolateValues)
-      return template.replace(/\{(\w+)\}/g, (m, name: string) => {
+      // A number with its sign, percent sign or ratio is one isolated run, so the mark stays on it.
+      const folded = isolateValues
+        ? isolateNumberRuns(template, (name) =>
+            params[name] === undefined ? undefined : write(params[name]),
+          )
+        : template
+      return folded.replace(/\{(\w+)\}/g, (m, name: string) => {
         if (params[name] === undefined) return m
         const written = write(params[name])
         return isolateValues ? isolate(written) : written

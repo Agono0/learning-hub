@@ -17,6 +17,7 @@ import { EXAM_SELF_CHECK_ITEMS, runExamSelfCheck, type ExamSelfCheckId } from '@
 import { readSelfCheck, writeSelfCheck } from '@/lib/exam-a11y-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-profiles-lane-catalogs'
 
 export function ExamSelfCheck() {
   const locale = useStoredSetting<string>('language.locale')

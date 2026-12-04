@@ -12,6 +12,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { DrillPanel } from './ExamAttemptInsights'
+import './exam-profiles-lane-catalogs'
 
 export interface DrillSource {
   attemptId: number

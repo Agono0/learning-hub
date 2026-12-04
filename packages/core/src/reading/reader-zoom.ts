@@ -15,7 +15,7 @@ import { clampPage } from './reader-fixed'
 export const PAGE_MIN_ZOOM = 1
 export const PAGE_MAX_ZOOM = 4
 /** The zoom a double tap goes to from the fitted view. */
-export const DOUBLE_TAP_ZOOM = 2
+const DOUBLE_TAP_ZOOM = 2
 
 export interface ZoomBox {
   width: number
@@ -47,7 +47,7 @@ export function clampScale(scale: number): number {
  * Keep the page covering the viewport on any axis where it is larger than the viewport, and centred on any axis where
  * it is smaller. A page can never be dragged off-screen, and a fitted page cannot be moved at all.
  */
-export function clampOffset(
+function clampOffset(
   offset: ZoomPoint,
   scale: number,
   page: ZoomBox,

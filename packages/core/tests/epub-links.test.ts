@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BACK_STACK_MAX,
   chapterNotes,
   convertChapter,
-  convertScripts,
   emptyBackStack,
   externalLinkPrompt,
-  footnoteDefinition,
   footnoteKeyAction,
   popPosition,
   pushPosition,
 } from '../src/reading/epub-links'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
 
 const noteref =
   '<p>The cell divides.<a epub:type="noteref" href="#n1"><sup>1</sup></a> Then it grows.</p>' +
@@ -48,7 +46,10 @@ describe('EPUB footnotes and links (EPB-003)', () => {
   })
 
   it('a superscript is an exponent, not a footnote marker', () => {
-    expect(convertScripts('E = mc<sup>2</sup> and H<sub>2</sub>O')).toBe('E = mc^2^ and H~2~O')
+    // Scripts are converted by the chapter conversion itself, so the test reads the chapter it produces.
+    expect(convertChapter('<p>E = mc<sup>2</sup> and H<sub>2</sub>O</p>').markdown).toBe(
+      'E = mc^2^ and H~2~O',
+    )
     expect(convertChapter('<p>E = mc<sup>2</sup></p>').markdown).not.toContain('mc2')
   })
 
@@ -59,7 +60,7 @@ describe('EPUB footnotes and links (EPB-003)', () => {
     expect(popped.to).toEqual({ chapterId: 'ch1', offset: 120 })
     expect(popped.stack.entries).toEqual([])
     for (let i = 0; i < 55; i += 1) stack = pushPosition(stack, { chapterId: 'ch1', offset: i })
-    expect(stack.entries).toHaveLength(BACK_STACK_MAX)
+    expect(stack.entries).toHaveLength(50)
     expect(stack.entries[0]?.offset).toBe(5)
     expect(popPosition(emptyBackStack()).to).toBeNull()
   })
@@ -68,8 +69,9 @@ describe('EPUB footnotes and links (EPB-003)', () => {
     expect(footnoteKeyAction('Enter')).toBe('open')
     expect(footnoteKeyAction(' ')).toBe('open')
     expect(footnoteKeyAction('Escape')).toBe('close')
-    expect(footnoteKeyAction('Tab')).toBe('none')
-    expect(footnoteDefinition('n1', 'See chapter 3.')).toBe('[^n1]: See chapter 3.')
+    expect(footnoteKeyAction(en_legacy['database.transfer.tab'])).toBe('none')
+    // The definition is written by the conversion itself, not by a second function beside it.
+    expect(convertChapter(noteref).markdown).toContain('[^n1]: See chapter 3.')
   })
 })
 

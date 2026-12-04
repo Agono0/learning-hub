@@ -28,7 +28,7 @@ import { ar as ar_a16_conversion_fidelity } from './a16-conversion-fidelity.ar'
 import { ar as ar_a16_destructive } from './a16-destructive.ar'
 import { ar as ar_a16_discover } from './a16-discover.ar'
 import { ar as ar_a16_exam_a11y } from './a16-exam-a11y.ar'
-import { ar as ar_a16_exam_grading } from './a16-exam-grading.ar'
+import { ar as ar_a16_extension_screens } from './a16-extension-screens.ar'
 import { ar as ar_a16_idea_inbox } from './a16-idea-inbox.ar'
 import { ar as ar_a16_keyfirst } from './a16-keyfirst.ar'
 import { ar as ar_a16_maint } from './a16-maint.ar'
@@ -89,9 +89,15 @@ import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_cap_consent } from './cap-consent.ar'
+import { ar as ar_cap_i18n } from './cap-i18n.ar'
+import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
+import { ar as ar_cap_provenance } from './cap-provenance.ar'
+import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
+import { ar as ar_ext_render } from './ext-render.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -144,6 +150,7 @@ import { ar as ar_l14b_graph_history_empty } from './l14b-graph-history-empty.ar
 import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
+import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
@@ -187,7 +194,10 @@ import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
 import { ar as ar_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
 import { ar as ar_l6_mix_layering_S6_N } from './l6-mix-layering-S6-N.ar'
+import { ar as ar_l6_reading_literals } from './l6-reading-literals.ar'
+import { ar as ar_l6_reading_sq3r } from './l6-reading-sq3r.ar'
 import { ar as ar_l6_retention_planner } from './l6-retention-planner.ar'
+import { ar as ar_l6_source_trash } from './l6-source-trash.ar'
 import { ar as ar_l6b_reading_panels } from './l6b-reading-panels.ar'
 import { ar as ar_l6c_capture_surfaces } from './l6c-capture-surfaces.ar'
 import { ar as ar_l6c_card_schedule } from './l6c-card-schedule.ar'
@@ -226,6 +236,28 @@ import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
+import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
+import { ar as ar_s4_ar_studios } from './s4-ar-studios.ar'
+import { ar as ar_s4_english_leftovers } from './s4-english-leftovers.ar'
+import { ar as ar_s4_page_titles } from './s4-page-titles.ar'
+import { ar as ar_s4_s50 } from './s4-s50.ar'
+import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
+import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
+import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
+import { ar as ar_s40_diagnostics_copy } from './s40-diagnostics-copy.ar'
+import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
+import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
+import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
+import { ar as ar_s5_rv5a_textsearch } from './s5-rv5a-textsearch.ar'
+import { ar as ar_s5_rv5x_importer } from './s5-rv5x-importer.ar'
+import { ar as ar_s5_rv5y_reading } from './s5-rv5y-reading.ar'
+import { ar as ar_s54_hud_keys } from './s54-hud-keys.ar'
+import { ar as ar_s56_tokens_removal } from './s56-tokens-removal.ar'
+import { ar as ar_s57_hud_keys } from './s57-hud-keys.ar'
+import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
+import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
+import { ar as ar_s60_metrics } from './s60-metrics.ar'
 import { ar as ar_s6a_settings } from './s6a-settings.ar'
 import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
 import { ar as ar_s6aj_home_links } from './s6aj-home-links.ar'
@@ -275,7 +307,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a16_destructive,
   ar_a16_discover,
   ar_a16_exam_a11y,
-  ar_a16_exam_grading,
+  ar_a16_extension_screens,
   ar_a16_idea_inbox,
   ar_a16_keyfirst,
   ar_a16_maint,
@@ -336,9 +368,15 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_c4c_focus_wiring,
   ar_c6_platform_server,
   ar_cap_capture_organize,
+  ar_cap_consent,
+  ar_cap_i18n,
+  ar_cap_i18n_core,
+  ar_cap_provenance,
+  ar_cap_settings,
   ar_cognitive_prefs_S6_U,
   ar_editor_mixed_S6_V,
   ar_editor_prefs_S6_C,
+  ar_ext_render,
   ar_foc_block_start,
   ar_foc_end,
   ar_foc_notes,
@@ -391,6 +429,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l15_security_settings,
   ar_l15b_admin_console,
   ar_l15c_c8_workspace_admin,
+  ar_l18_ocr_text_layer,
   ar_l18_terms_glossary,
   ar_l18_terms_glossary_S6_I,
   ar_l19_vault_shred,
@@ -434,7 +473,10 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l6_ink_zones_S6_T,
   ar_l6_learning_capture,
   ar_l6_mix_layering_S6_N,
+  ar_l6_reading_literals,
+  ar_l6_reading_sq3r,
   ar_l6_retention_planner,
+  ar_l6_source_trash,
   ar_l6b_reading_panels,
   ar_l6c_capture_surfaces,
   ar_l6c_card_schedule,
@@ -473,6 +515,28 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_relations_S6_X,
   ar_remedial_panel,
   ar_rfg_retrieval_page,
+  ar_s39_settings_states,
+  ar_s4_ar_leftovers,
+  ar_s4_ar_studios,
+  ar_s4_english_leftovers,
+  ar_s4_page_titles,
+  ar_s4_s50,
+  ar_s4_studio_labels,
+  ar_s4_system_leftovers,
+  ar_s40_billing_copy,
+  ar_s40_diagnostics_copy,
+  ar_s5_reading_callers,
+  ar_s5_reading_pen,
+  ar_s5_reading_welcome,
+  ar_s5_rv5a_textsearch,
+  ar_s5_rv5x_importer,
+  ar_s5_rv5y_reading,
+  ar_s54_hud_keys,
+  ar_s56_tokens_removal,
+  ar_s57_hud_keys,
+  ar_s58_hud_states,
+  ar_s5ink_layers,
+  ar_s60_metrics,
   ar_s6a_settings,
   ar_s6ad_library_copy,
   ar_s6aj_home_links,

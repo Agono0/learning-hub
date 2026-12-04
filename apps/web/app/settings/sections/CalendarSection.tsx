@@ -33,6 +33,7 @@ import { FeedsPanel, PausesPanel } from './PausesAndFeeds'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
 const DISMISS_KEY = 'lh-zone-dismissed'

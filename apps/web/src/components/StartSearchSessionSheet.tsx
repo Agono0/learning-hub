@@ -29,6 +29,7 @@ import { apiSend } from '@/lib/transport'
 import { Button, EmptyState, Skeleton } from '@/ui'
 import { Sheet } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 type Mode = 'count' | 'practice'
 

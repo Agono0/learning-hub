@@ -27,7 +27,11 @@ import { fileURLToPath } from 'node:url'
 // Every catalog, registered up front: the browser loads a non-English catalog on demand
 // (packages/core/src/i18n/catalogs/registry.ts), and this check compares whole catalogs.
 import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
-import { registerCatalog } from '../packages/core/src/i18n/catalogs/registry.ts'
+import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
+import {
+  registerCatalog,
+  registerWholeEnglish,
+} from '../packages/core/src/i18n/catalogs/registry.ts'
 import { CATALOGS } from '../packages/core/src/i18n/index.ts'
 import { validateMessage } from '../packages/core/src/i18n/plural.ts'
 // Placeholder extraction and the set comparison live in ./i18n-placeholders.mjs so the
@@ -35,6 +39,7 @@ import { validateMessage } from '../packages/core/src/i18n/plural.ts'
 import { placeholderDiff } from './i18n-placeholders.mjs'
 
 registerCatalog('ar', arabicCatalog)
+registerWholeEnglish(wholeEnglish)
 
 const started = Date.now()
 const root = dirname(dirname(fileURLToPath(import.meta.url)))

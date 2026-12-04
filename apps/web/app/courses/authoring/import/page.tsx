@@ -16,6 +16,7 @@ import { useIdParam } from '@/lib/use-id-param'
 import { apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../courses-lane-catalogs'
 
 interface ImportFinding {
   code: string
@@ -120,7 +121,9 @@ function SyllabusImport() {
               })}
             </p>
             {preview.parsed.title ? (
-              <p className="text-xs text-tertiary">{preview.parsed.title}</p>
+              <p dir="auto" className="text-xs text-tertiary">
+                {preview.parsed.title}
+              </p>
             ) : null}
           </section>
 

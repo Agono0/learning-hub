@@ -896,7 +896,9 @@ export function SchemaDistillationStudio({
                   <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/5 text-10 text-tertiary">
                     <div className="flex gap-1.5">
                       {card.tags.map((t, tIdx) => (
-                        <span key={tIdx}>#{t}</span>
+                        <span key={tIdx}>
+                          <bdi dir="auto">#{t}</bdi>
+                        </span>
                       ))}
                     </div>
                     <span className="capitalize">

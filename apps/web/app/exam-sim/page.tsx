@@ -32,6 +32,8 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { paceHint } from '@/lib/exam-pace'
 import { examResultEffects, isNotGraded, passedScore } from '@/lib/exam-result'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-sim-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * GSAP moment for this page: the exam score counts up to its final value on
@@ -175,7 +177,7 @@ export default function ExamSimulatorPage() {
     onError: (err) => {
       toast({
         title: 'Failed to assemble exam',
-        description: err instanceof Error ? err.message : String(err),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     },
@@ -219,7 +221,7 @@ export default function ExamSimulatorPage() {
     onError: (err) => {
       toast({
         title: 'Grading failed',
-        description: err instanceof Error ? err.message : String(err),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     },
@@ -269,7 +271,7 @@ export default function ExamSimulatorPage() {
       }
       toast({
         title: 'Choose a deck first',
-        description: err instanceof Error ? err.message : String(err),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     },
@@ -807,7 +809,9 @@ export default function ExamSimulatorPage() {
                 <div className="text-xs uppercase font-semibold text-faint">{lvl}</div>
                 <div className="text-xl font-bold">{pct}%</div>
                 <div className="text-xs text-tertiary">
-                  {b.correct} / {b.total}
+                  <bdi dir="ltr">
+                    {b.correct} / {b.total}
+                  </bdi>
                 </div>
               </Panel>
             )

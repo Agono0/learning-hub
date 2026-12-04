@@ -25,6 +25,7 @@ import { FormResponses } from './FormResponses'
 import { FormSettingsPanel } from './FormSettingsPanel'
 import { FormEmbedPanel } from './FormEmbedPanel'
 import { FormVersions } from './FormVersions'
+import { localizedFailureText } from '@/lib/localized-failure'
 
 interface FormSummary {
   id: string
@@ -48,6 +49,7 @@ const propertiesOf = (form: FormSummary): SnapshotProperty[] =>
   ((form.settings.properties as SnapshotProperty[] | undefined) ?? []).filter(Boolean)
 
 export function FormsWorkspace() {
+  const { t } = useAppTranslator()
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>([])
   const [scope, setScope] = useState('')
   const [databases, setDatabases] = useState<{ id: string; title: string }[]>([])
@@ -74,7 +76,7 @@ export function FormsWorkspace() {
         setWorkspaces(r.workspaces)
         setScope(r.workspaces[0]?.id ?? '')
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t)))
   }, [])
 
   useEffect(() => {
@@ -86,7 +88,7 @@ export function FormsWorkspace() {
         setDatabases(r.databases)
         setDatabaseId(r.databases[0]?.id ?? '')
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t)))
   }, [scope])
 
   const loadForms = useCallback(async () => {
@@ -105,7 +107,7 @@ export function FormsWorkspace() {
         setFormId((cur) => (r.forms.some((f) => f.id === cur) ? cur : (r.forms[0]?.id ?? '')))
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The forms could not be loaded')
+      setError(localizedFailureText('load', e, t('s4.el.failure.what.this'), t))
     }
   }, [databaseId, query, sort])
   useEffect(() => {
@@ -120,14 +122,18 @@ export function FormsWorkspace() {
   const form = listed ?? openForm.current ?? undefined
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Forms</h1>
+      <h1 className="text-2xl font-semibold">{t('s4.el.forms.title')}</h1>
       {error ? (
-        <p role="alert" className="text-danger-text">
+        <p dir="auto" role="alert" className="text-danger-text">
           {error}
         </p>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <SelectField label="Workspace" value={scope} onChange={(e) => setScope(e.target.value)}>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <SelectField
+          label={t('s4.el.forms.workspace')}
+          value={scope}
+          onChange={(e) => setScope(e.target.value)}
+        >
           {workspaces.map((w) => (
             <option key={w.id} value={w.id}>
               {w.name}
@@ -135,13 +141,24 @@ export function FormsWorkspace() {
           ))}
         </SelectField>
         <SelectField
-          label="Database"
+          label={t('s4.el.forms.database')}
           value={databaseId}
           onChange={(e) => setDatabaseId(e.target.value)}
         >
           {databases.map((d) => (
             <option key={d.id} value={d.id}>
               {d.title}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label={t('s4.el.forms.form')}
+          value={formId}
+          onChange={(e) => setFormId(e.target.value)}
+        >
+          {forms.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.title}
             </option>
           ))}
         </SelectField>
@@ -161,9 +178,7 @@ export function FormsWorkspace() {
         />
       ) : null}
       {!form ? (
-        total === 0 ? (
-          <p>No forms on this database yet.</p>
-        ) : null
+        <p>{t('s4.el.forms.empty')}</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
@@ -184,16 +199,16 @@ export function FormsWorkspace() {
             changed={loadForms}
           />
           <Tabs<Tab>
-            label="Form tools"
+            label={t('s4.el.forms.tabsLabel')}
             value={tab}
             onChange={setTab}
             items={[
-              { key: 'fields', label: 'Fields' },
-              { key: 'responses', label: 'Responses' },
-              { key: 'versions', label: 'Versions' },
-              { key: 'abuse', label: 'Abuse and storage' },
-              { key: 'settings', label: 'Settings' },
-              { key: 'embed', label: 'Embed' },
+              { key: 'fields', label: t('s4.el.forms.tab.fields') },
+              { key: 'responses', label: t('s4.el.forms.tab.responses') },
+              { key: 'versions', label: t('s4.el.forms.tab.versions') },
+              { key: 'abuse', label: t('s4.el.forms.tab.abuse') },
+              { key: 'settings', label: t('s4.el.forms.tab.settings') },
+              { key: 'embed', label: t('s4.el.forms.tab.embed') },
             ]}
           />
           {tab === 'fields' ? (

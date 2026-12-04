@@ -21,6 +21,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { ExcerptsPanel } from '@/components/ExcerptsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
+import './quotes-lane-catalogs'
 
 interface QuoteRow {
   id: number

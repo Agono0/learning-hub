@@ -19,7 +19,7 @@
  * page the reader left off rather than loading everything first.
  */
 import Link from 'next/link'
-import {
+import React, {
   useCallback,
   useEffect,
   useMemo,
@@ -28,12 +28,22 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { BookOpen, List, Search, Settings2, Share2, SlidersHorizontal, X } from 'lucide-react'
+import {
+  BookOpen,
+  List,
+  Search,
+  Settings2,
+  Share2,
+  SlidersHorizontal,
+  Undo2,
+  X,
+} from 'lucide-react'
 import {
   applyType,
   imageOnlyNotice,
   pageStyle,
   renderChapter,
+  scriptFor,
   swipeTurn,
   turnForKey,
   DEFAULT_READER_SETTINGS,
@@ -46,8 +56,18 @@ import {
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
-import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
+import { ARABIC_FONTS, PREVIEW_KEY, fontsFor } from '@learning-hub/core/reading/arabic-fonts'
+import {
+  emptyBackStack,
+  externalLinkPrompt,
+  popPosition,
+  pushPosition,
+  resolveLink,
+  type BackStack,
+} from '@learning-hub/core/reading/epub-links'
 import { bannerKey } from '@learning-hub/core/reading/guest'
+import { locateInLines, markRun } from '@learning-hub/core/reading/book-search'
+import { splitRunByLinks, type ProseLink } from '@learning-hub/core/reading/reader-line'
 import { currentSession } from '@/lib/reading-guest'
 import {
   INITIAL_COCKPIT,
@@ -59,6 +79,8 @@ import {
   focusTick,
   handleCockpitKey,
   interruptAutoScroll,
+  KEEP_AWAKE_NOTE_KEY,
+  flowChoices,
   keepAwakeLine,
   notifyWhileFocused,
   readCockpit,
@@ -70,14 +92,19 @@ import {
   tapInFullscreen,
   tickAutoScroll,
   toggleAutoScroll,
+  spreadSize,
   turnStep,
   enterReaderFullscreen,
   leaveReaderFullscreen,
   type CockpitState,
+  type FocusEnding,
+  type KeyResult,
+  type Place,
 } from '@learning-hub/core/reading/cockpit'
-import { PAGE_FLOW_MODES, type PageFlowMode } from '@learning-hub/core/reading/flow'
+import type { PageFlowMode } from '@learning-hub/core/reading/flow'
 import { initialScrollPercent } from '@learning-hub/core/reading/reader-position'
 import { ReaderCockpit } from '@/components/reading/ReaderCockpit'
+import { useReadingAppearance } from '@/components/reading/use-reading-appearance'
 import { ReaderToolsSheet } from '@/components/reading/ReaderToolsSheet'
 import { ReaderNavigator } from '@/components/reading/ReaderNavigator'
 import { ReaderShareDialog } from '@/components/reading/ReaderShareDialog'
@@ -104,6 +131,7 @@ import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import { ReaderSearchSheet } from '@/components/reading/ReaderSearchSheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './reading-lane-catalogs'
 
 interface ReaderBookPayload {
   sourceId: number
@@ -230,7 +258,16 @@ interface WakeLockSentinelLike {
   release: () => Promise<void>
 }
 
+interface HitPlace {
+  line: ReturnType<typeof renderChapter>[number]
+  start: number
+  end: number
+}
+
 export function ReaderBook({ sourceId }: { sourceId: number }) {
+  // WLC-005 applied: the reader's text size, contrast and motion reach the book, not only the
+  // welcome sample.
+  useReadingAppearance()
   const t = useTranslator()
   const bookQuery = useQuery({
     queryKey: ['reading-book', sourceId],
@@ -241,14 +278,24 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const [resumed, setResumed] = useState(false)
   const [tocOpen, setTocOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  // The hit the reader chose in the search sheet, marked in the text until the reader turns away from it.
+  const [foundHit, setFoundHit] = useState<{ ordinal: number; start: number; end: number } | null>(
+    null,
+  )
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState<ReaderSettings | null>(null)
   const [directionPreference, setDirectionPreference] = useState<DirectionPreference>('auto')
   const [cockpit, setCockpit] = useCockpit(sourceId)
+  // Where the reader was before a jump. A chapter link in a book is a place they leave, so the
+  // stack keeps the place they left and the Back control returns to it.
+  const [backStack, setBackStack] = useState<BackStack>(emptyBackStack)
   // A guest session writes nothing that outlives it (RDX-008): the position, the settings and the
   // direction are refused here, at the one place that saves them.
   const guest = useMemo(() => currentSession().kind === 'guest', [])
   const [heldNotice, setHeldNotice] = useState<string | null>(null)
+  const [linkNotice, setLinkNotice] = useState<string | null>(null)
+  /** An external link waits here for the reader's yes; nothing opens before it. */
+  const [leaving, setLeaving] = useState<{ url: string; host: string; key: string } | null>(null)
   const [scrollPercent, setScrollPercent] = useState(0)
   const [lastTouchAt, setLastTouchAt] = useState(() => Date.now())
   // 18/42 PTN-005, PTN-002, 18/30 PRG-005: the choices that change what the page looks like.
@@ -299,6 +346,11 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   )
   /** How many turns the book has: chapters in a reflowed book, pages in a fixed one. */
   const count = fixed ? fixedPages.length : (book?.chapters.length ?? 0)
+  /** The headings the chapters hold, which is what the contents sheet counts under its title. */
+  const sectionCount = useMemo(
+    () => (book?.toc ?? []).filter((entry) => entry.offset > 0).length,
+    [book],
+  )
 
   // Open where the reader left off, once. A resumed book says so instead of silently jumping.
   useEffect(() => {
@@ -401,8 +453,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   const chapter = book?.chapters[ordinal] ?? null
   const step = fixed ? PAGES_PER_SPREAD : turnStep(cockpit, width)
+  // What is drawn beside the current chapter is the spread rule's answer, not the turn's: the two
+  // agree today, and a screen that assumed they always will is how they stop agreeing.
   const spreadSecond =
-    !fixed && cockpit.flow === 'paged' && step === 2 ? (book?.chapters[ordinal + 1] ?? null) : null
+    !fixed && cockpit.flow === 'paged' && spreadSize(cockpit, width) === 2
+      ? (book?.chapters[ordinal + 1] ?? null)
+      : null
   const lines = useMemo(
     () => (chapter ? renderChapter(chapter.markdown, direction) : []),
     [chapter, direction],
@@ -412,24 +468,128 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     [spreadSecond, direction],
   )
 
+  // Where the chosen search hit sits among one chapter's drawn lines, as the line object and offsets inside it.
+  const placeHit = (chapterOrdinal: number, drawn: ReturnType<typeof renderChapter>) => {
+    if (!foundHit || foundHit.ordinal !== chapterOrdinal) return null
+    const place = locateInLines(drawn, foundHit.start, foundHit.end)
+    return place ? { line: drawn[place.line]!, start: place.start, end: place.end } : null
+  }
+
   const go = useCallback(
     (action: TurnAction) => {
       if (!book) return
       const next = action === 'next' ? ordinal + step : ordinal - step
       if (next < 0 || next >= count) return
       setOrdinal(next)
+      setFoundHit(null)
       savePosition.mutate({ ordinal: next, charOffset: 0 })
     },
     [book, count, ordinal, step, savePosition],
   )
 
+  // In continuous scroll every chapter is on the page, so landing on one has to bring it into view.
+  const [landed, setLanded] = useState<{ ordinal: number; seq: number } | null>(null)
+
   const landOn = useCallback(
     (page: number) => {
       const next = Math.min(Math.max(0, page), Math.max(0, count - 1))
+      setLanded((was) => ({ ordinal: next, seq: (was?.seq ?? 0) + 1 }))
       setOrdinal(next)
+      setFoundHit(null)
       savePosition.mutate({ ordinal: next, charOffset: 0 })
     },
     [count, savePosition],
+  )
+
+  // A jump is a chapter link in the reader's own sense: the contents, the map, a search hit and a
+  // lost mark all take the reader somewhere else, so the place they left goes on the stack. Landing
+  // on the page already shown is not a move and does not push, or Back would step through nothing.
+  const pushPlace = useCallback(() => {
+    if (chapter === null) return
+    setBackStack((stack) => pushPosition(stack, { chapterId: chapter.id, offset: 0 }))
+  }, [chapter])
+
+  // A contents row can name a heading inside a chapter, not only the chapter: the row carries the offset the importer
+  // read for that heading. The chapter is laid out whole in scroll mode, so the heading is scrolled to; in a paged book
+  // the section is recorded as the place the reader left, which is what the next open resumes at.
+  const [landedSection, setLandedSection] = useState<{
+    ordinal: number
+    title: string
+    seq: number
+  } | null>(null)
+
+  const jumpToSection = useCallback(
+    (target: { ordinal: number; offset: number; title: string }) => {
+      if (target.ordinal !== ordinal) pushPlace()
+      landOn(target.ordinal)
+      setLandedSection(
+        target.offset > 0
+          ? { ordinal: target.ordinal, title: target.title, seq: Date.now() }
+          : null,
+      )
+      savePosition.mutate({ ordinal: target.ordinal, charOffset: target.offset })
+    },
+    [landOn, ordinal, pushPlace, savePosition],
+  )
+
+  useEffect(() => {
+    if (landedSection === null) return
+    const root = scrollRef.current
+    if (!root) return
+    const container = root.querySelector(`[data-chapter="${landedSection.ordinal}"]`)
+    if (!(container instanceof HTMLElement)) return
+    const wanted = landedSection.title.trim()
+    for (const heading of Array.from(container.querySelectorAll('h2, h3, h4'))) {
+      if (heading.textContent?.trim() !== wanted) continue
+      if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' })
+      break
+    }
+  }, [landedSection])
+
+  const jumpTo = useCallback(
+    (page: number) => {
+      if (page !== ordinal) pushPlace()
+      landOn(page)
+    },
+    [landOn, ordinal, pushPlace],
+  )
+
+  // Back pops one place and lands on it; an empty stack has nowhere to go and the control is not drawn.
+  const goBack = useCallback(() => {
+    const popped = popPosition(backStack)
+    setBackStack(popped.stack)
+    const to = popped.to
+    if (to === null) return
+    const index = (book?.chapters ?? []).findIndex((entry) => entry.id === to.chapterId)
+    if (index >= 0) landOn(index)
+  }, [backStack, book, landOn])
+
+  useEffect(() => {
+    if (landed === null) return
+    const section = scrollRef.current?.querySelector(`[data-chapter="${landed.ordinal}"]`)
+    if (section instanceof HTMLElement && typeof section.scrollIntoView === 'function') {
+      section.scrollIntoView({ block: 'start' })
+    }
+  }, [landed])
+
+  // An in-prose link: inside the book it moves like the contents do (the place left goes on the stack), outside it asks
+  // before leaving, and a target that is nowhere says so instead of doing nothing.
+  const followLink = useCallback(
+    (target: string) => {
+      const found = resolveLink(target, book?.chapters ?? [], ordinal)
+      if (found.kind === 'chapter') {
+        setLinkNotice(null)
+        jumpTo(found.ordinal)
+        return
+      }
+      if (found.kind === 'external') {
+        setLinkNotice(null)
+        setLeaving({ url: found.url, ...externalLinkPrompt(found.url) })
+        return
+      }
+      setLinkNotice(t('l6.epub.linkMissing'))
+    },
+    [book, ordinal, jumpTo, t],
   )
 
   // The layout resolves against the reading surface's real width, so "two columns only when the
@@ -556,7 +716,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
       setCockpit(interruptAutoScroll(cockpit, 'key'))
       if (settingsOpen || tocOpen || searchOpen) return
-      const result = handleCockpitKey(cockpit, event.key)
+      const result: KeyResult = handleCockpitKey(cockpit, event.key)
       if (result.handled) {
         event.preventDefault()
         setCockpit(result.state)
@@ -669,11 +829,8 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     const fraction = scrollRef.current
       ? scrollRef.current.scrollTop / max
       : ordinal / Math.max(1, count)
-    const next = setFlow(cockpit, mode, {
-      page: ordinal + 1,
-      pageCount: Math.max(1, count),
-      fraction,
-    })
+    const place: Place = { page: ordinal + 1, pageCount: Math.max(1, count), fraction }
+    const next = setFlow(cockpit, mode, place)
     setCockpit(next.state)
     landOn(next.land.page - 1)
   }
@@ -687,7 +844,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   }
 
   const exitEverything = () => {
-    const ending = endFocus(cockpit)
+    const ending: FocusEnding = endFocus(cockpit)
     setCockpit(leaveReaderFullscreen(ending.state))
     if (ending.deliver.length > 0) {
       setHeldNotice(t('l6.focus.held', { value: ending.deliver.length }))
@@ -743,7 +900,60 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       ? { paragraphId: chapter?.title ?? null, page: payload.position.ordinal }
       : null
 
-  const renderLines = (chapterLines: ReturnType<typeof renderChapter>, keyPrefix: string) =>
+  // The search hit is cut out of the run that holds it and wrapped; the text itself is not changed.
+  const renderRuns = (line: ReturnType<typeof renderChapter>[number], hit: HitPlace | null) => {
+    const place = hit && hit.line === line ? hit : null
+    let runStart = 0
+    return line.runs.map((run, runIndex) => {
+      const start = runStart
+      runStart += run.text.length
+      const parts = splitRunByLinks(run.text, start, line.links)
+      return (
+        <span key={runIndex} dir={run.dir} data-run={run.kind}>
+          {parts.map((part, partIndex) => {
+            const pieces = place ? markRun(part.text, part.start, place.start, place.end) : null
+            const body = pieces
+              ? pieces.map((piece, pieceIndex) =>
+                  piece.marked ? (
+                    <mark
+                      key={pieceIndex}
+                      data-book-search-hit
+                      className="rounded bg-yellow-200 text-inherit dark:bg-yellow-700/50"
+                    >
+                      {piece.text}
+                    </mark>
+                  ) : (
+                    piece.text
+                  ),
+                )
+              : part.text
+            if (part.link === null) return <React.Fragment key={partIndex}>{body}</React.Fragment>
+            const link = (line.links as ProseLink[])[part.link]!
+            return (
+              <a
+                key={partIndex}
+                href={link.target}
+                data-prose-link
+                className="underline"
+                onClick={(event) => {
+                  event.preventDefault()
+                  followLink(link.target)
+                }}
+              >
+                {body}
+              </a>
+            )
+          })}
+        </span>
+      )
+    })
+  }
+
+  const renderLines = (
+    chapterLines: ReturnType<typeof renderChapter>,
+    keyPrefix: string,
+    hit: HitPlace | null = null,
+  ) =>
     chapterLines.map((line, index) => {
       if (line.kind === 'blank')
         return <div key={`${keyPrefix}-${index}`} className="h-[0.9em]" aria-hidden />
@@ -755,21 +965,13 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             className="mt-6 mb-2 font-bold text-strong"
             style={{ fontSize: '1.25em' }}
           >
-            {line.runs.map((run, runIndex) => (
-              <span key={runIndex} dir={run.dir}>
-                {run.text}
-              </span>
-            ))}
+            {renderRuns(line, hit)}
           </Tag>
         )
       }
       return (
         <p key={`${keyPrefix}-${index}`} className="my-2">
-          {line.runs.map((run, runIndex) => (
-            <span key={runIndex} dir={run.dir} data-run={run.kind}>
-              {run.text}
-            </span>
-          ))}
+          {renderRuns(line, hit)}
         </p>
       )
     })
@@ -792,19 +994,39 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               <Badge>
                 {direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr')}
               </Badge>
-              <Button variant="ghost" className="text-sm" onClick={() => setSearchOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setSearchOpen(true)}
+              >
                 <Search className="h-4 w-4" /> {t('l6.reader.search.title')}
               </Button>
-              <Button variant="ghost" className="text-sm" onClick={() => setTocOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setTocOpen(true)}
+              >
                 <List className="h-4 w-4" /> {t('l6.reader.contents')}
               </Button>
-              <Button variant="ghost" className="text-sm" onClick={() => setSettingsOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setSettingsOpen(true)}
+              >
                 <Settings2 className="h-4 w-4" /> {t('l6.reader.settings')}
               </Button>
-              <Button variant="ghost" className="text-sm" onClick={() => setToolsOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setToolsOpen(true)}
+              >
                 <SlidersHorizontal className="h-4 w-4" /> {t('l6.reader.tools')}
               </Button>
-              <Button variant="ghost" className="text-sm" onClick={() => setShareOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setShareOpen(true)}
+              >
                 <Share2 className="h-4 w-4" /> {t('l6.reader.share')}
               </Button>
             </>
@@ -835,6 +1057,36 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         </p>
       )}
 
+      {leaving && (
+        <div
+          className="panel flex flex-wrap items-center gap-3 text-sm"
+          role="alertdialog"
+          aria-label={t(leaving.key, { host: leaving.host })}
+          data-leave-prompt
+        >
+          <span>{t(leaving.key, { host: leaving.host })}</span>
+          <Button
+            variant="primary"
+            onClick={() => {
+              window.open(leaving.url, '_blank', 'noopener,noreferrer')
+              setLeaving(null)
+            }}
+          >
+            {t('l6.epub.leaveOpen')}
+          </Button>
+          <Button variant="ghost" onClick={() => setLeaving(null)}>
+            {t('l6.reader.dismiss')}
+          </Button>
+        </div>
+      )}
+      {linkNotice && (
+        <p className="panel text-sm" role="status" data-link-notice>
+          {linkNotice}{' '}
+          <button type="button" className="underline" onClick={() => setLinkNotice(null)}>
+            {t('l6.reader.dismiss')}
+          </button>
+        </p>
+      )}
       {heldNotice && (
         <p className="panel text-sm" role="status" data-held-notice>
           {heldNotice}{' '}
@@ -851,7 +1103,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         labels={{
           toolbar: t('l6.reader.cockpit.toolbar'),
           flow: t('l6.reader.flow.title'),
-          flowChoices: PAGE_FLOW_MODES.map((choice) => ({
+          flowChoices: flowChoices().map((choice) => ({
             id: choice.id,
             name: t(choice.nameKey),
             hint: t(choice.hintKey),
@@ -863,7 +1115,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           autoScrollRefused: t('l6.reader.autoScroll.scrollOnly'),
           keepAwake: t('l6.reader.keepAwake.title'),
           keepAwakeLine: t(keepAwake.key, keepAwake.params),
-          keepAwakeNote: t('l6.reader.keepAwake.battery'),
+          keepAwakeNote: t(KEEP_AWAKE_NOTE_KEY),
           focus: t('l6.reader.focus.start'),
           focusNote: t('l6.reader.focus.note'),
           fullscreen: t('l6.reader.fullscreen.enter'),
@@ -912,6 +1164,8 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             pageAlt: (number) => t('l6.reader.pageNumber', { number }),
             zoomReset: t('l6.reader.zoom.reset'),
             zoomLevel: (percent) => t('l6.reader.zoom.level', { percent }),
+            zoomIn: t('s5.reading-callers.zoom.in'),
+            zoomOut: t('s5.reading-callers.zoom.out'),
           }}
         />
       ) : (
@@ -939,6 +1193,18 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             />
           </div>
 
+          {backStack.entries.length > 0 && (
+            <button
+              type="button"
+              className="mt-2 inline-flex items-center gap-1 text-xs text-secondary underline"
+              onClick={goBack}
+              data-reader-back
+            >
+              <Undo2 className="h-3.5 w-3.5" aria-hidden />
+              {t('s5.reading-callers.back')}
+            </button>
+          )}
+
           {scrolled ? (
             <div
               ref={scrollRef}
@@ -947,29 +1213,33 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               onScroll={onScroll}
               data-reader-scroll
             >
-              {book.chapters.map((each, index) => (
-                <section
-                  key={`${each.title}-${index}`}
-                  data-chapter={index}
-                  className={
-                    index === 0 ? '' : 'mt-10 border-t border-black/5 pt-6 dark:border-white/10'
-                  }
-                >
-                  {index > 0 && (
-                    <h2 className="mb-2 text-lg font-bold text-strong">{each.title}</h2>
-                  )}
-                  <article data-font={type.font.id}>
-                    {renderLines(
-                      modeState.showBody
-                        ? renderChapter(each.markdown, direction)
-                        : renderChapter(each.markdown, direction).filter(
-                            (line) => line.kind === 'heading',
-                          ),
-                      `c${index}`,
+              {book.chapters.map((each, index) => {
+                const drawn = renderChapter(each.markdown, direction)
+                return (
+                  <section
+                    key={`${each.title}-${index}`}
+                    data-chapter={index}
+                    className={
+                      index === 0 ? '' : 'mt-10 border-t border-black/5 pt-6 dark:border-white/10'
+                    }
+                  >
+                    {index > 0 && (
+                      <h2 dir="auto" className="mb-2 text-lg font-bold text-strong">
+                        {each.title}
+                      </h2>
                     )}
-                  </article>
-                </section>
-              ))}
+                    <article data-font={type.font.id} className="lh-reading-text">
+                      {renderLines(
+                        modeState.showBody
+                          ? drawn
+                          : drawn.filter((line) => line.kind === 'heading'),
+                        `c${index}`,
+                        placeHit(index, drawn),
+                      )}
+                    </article>
+                  </section>
+                )
+              })}
             </div>
           ) : (
             <div
@@ -984,11 +1254,15 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               }}
               data-layout-columns={step === 2 ? 2 : resolvedLayout.columns}
             >
-              <article data-font={type.font.id} data-page-slot="first">
-                {renderLines(bodyLines, 'a')}
+              <article data-font={type.font.id} data-page-slot="first" className="lh-reading-text">
+                {renderLines(bodyLines, 'a', placeHit(ordinal, lines))}
               </article>
               {spreadSecond && (
-                <article data-font={type.font.id} data-page-slot="second">
+                <article
+                  data-font={type.font.id}
+                  data-page-slot="second"
+                  className="lh-reading-text"
+                >
                   {renderLines(secondBodyLines, 'b')}
                 </article>
               )}
@@ -1002,7 +1276,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               title: entry.title,
               markdown: entry.markdown,
             }))}
-            onJump={landOn}
+            onJump={jumpTo}
             labels={{
               title: t('l6.reader.lostMarks'),
               find: t('l6.reader.findMark'),
@@ -1055,7 +1329,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             headings={(book.chapters ?? []).map((entry) => entry.title)}
             marks={marks}
             direction={direction}
-            onJump={(unit) => landOn(unit)}
+            onJump={jumpTo}
           />
         </div>
       )}
@@ -1070,15 +1344,22 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
                 ordinal: page.index,
                 title: t('l6.reader.pageNumber', { number: page.index + 1 }),
                 depth: 0,
+                offset: 0,
+                id: `page-${page.index}`,
               }))
             : book.toc
         }
         currentOrdinal={ordinal}
         onJump={(target) => {
           setTocOpen(false)
-          landOn(target)
+          jumpToSection(target)
         }}
         labels={{ title: t('l6.reader.contents') }}
+        note={
+          !fixed && sectionCount > 0
+            ? t('s5-rv5x-importer.contents.sectionCount', { count: sectionCount })
+            : null
+        }
       />
 
       <ReaderSearchSheet
@@ -1089,7 +1370,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         fixed={fixed}
         onJump={(target, hit) => {
           setSearchOpen(false)
+          if (target !== ordinal) pushPlace()
           setOrdinal(target)
+          setFoundHit(hit && !fixed ? { ordinal: target, ...hit } : null)
           savePosition.mutate({ ordinal: target, charOffset: hit && !fixed ? hit.start : 0 })
         }}
         labels={{
@@ -1115,7 +1398,14 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         typeControls={!fixed}
         note={fixed ? t('l6.reader.fixedNote') : undefined}
         savedNote={fixed ? t('l6.reader.savedEverywhereFixed') : undefined}
-        fonts={ARABIC_FONTS.map((font) => ({ id: font.id, label: t(font.labelKey) }))}
+        fonts={ARABIC_FONTS.map((font) => ({
+          id: font.id,
+          label: t(font.labelKey),
+          usable: fontsFor(scriptFor(direction)).some((each) => each.id === font.id),
+        }))}
+        fontNotice={type.noticeKey === null ? null : t(type.noticeKey)}
+        previewText={t(PREVIEW_KEY)}
+        previewStyle={pageStyle(type)}
         onFont={(fontId) => saveSettings.mutate({ fontId })}
         onSize={(sizeLevel) => saveSettings.mutate({ sizeLevel })}
         onLineHeight={(lineHeight) => saveSettings.mutate({ lineHeight })}

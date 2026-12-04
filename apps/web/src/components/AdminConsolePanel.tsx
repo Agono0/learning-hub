@@ -25,6 +25,8 @@ import { WorkspaceRulesPanel } from './admin/WorkspaceRulesPanel'
 import { LimitWarningsPanel } from './admin/LimitWarningsPanel'
 import { InviteMailPanel } from './admin/InviteMailPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 function Pending({ dir }: { dir: 'ltr' | 'rtl' }) {
   return (
@@ -133,7 +135,9 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
                 <li key={meter.limitKey}>
                   {t(`admin.meter.${meter.limitKey}`)}:{' '}
                   <bdi dir="ltr">
-                    {meter.value} / {meter.limit}
+                    <bdi dir="ltr">
+                      {meter.value} / {meter.limit}
+                    </bdi>
                   </bdi>
                 </li>
               ))}
@@ -259,7 +263,7 @@ export function AdminAgreementsPanel({ locale = 'en' }: { locale?: string }) {
       void client.invalidateQueries({ queryKey: ['admin-console', 'agreements'] })
     },
     onError: (error: unknown) => {
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
 
@@ -353,7 +357,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
     },
     onError: (error: unknown) => {
       setDryRun(null)
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
 
@@ -366,7 +370,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
       setDryRun(null)
     },
     onError: (error: unknown) => {
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
 
@@ -561,7 +565,7 @@ function EndSessionsControl({
       void client.invalidateQueries({ queryKey: ['admin-console', 'session-summary'] })
     },
     onError: (error: unknown) => {
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
   return (

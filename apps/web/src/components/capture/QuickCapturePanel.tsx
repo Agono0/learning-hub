@@ -45,6 +45,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel, SelectField, TextArea } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './capture-lane-catalogs'
 
 const DRAFT_KEY = 'lh.capture.draft.v1'
 const BURST_KEY = 'lh.capture.burst.v1'
@@ -532,7 +533,9 @@ export function QuickCapturePanel({
         </p>
       )}
       {enrichState === 'done' && facts?.title && (
-        <p className="text-xs opacity-70">{facts.title}</p>
+        <p dir="auto" className="text-xs opacity-70">
+          {facts.title}
+        </p>
       )}
       {enrichState === 'failed' && (
         <Callout tone="warning">

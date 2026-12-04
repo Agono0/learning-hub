@@ -11,6 +11,7 @@ import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export type EnrolmentAvailability =
   | { kind: 'enrolled' }

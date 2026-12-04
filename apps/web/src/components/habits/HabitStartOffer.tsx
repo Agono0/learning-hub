@@ -9,6 +9,7 @@
 import Link from 'next/link'
 import { formatNumber, habitStartQuery } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
 export function HabitStartOffer({
   habitId,

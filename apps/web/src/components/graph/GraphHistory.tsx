@@ -19,6 +19,7 @@ import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { TimeSlider, dayFloor } from './TimeSlider'
 import { Play } from './Play'
 import { GrowthStats, type GrowthPointRow } from './GrowthStats'
+import './graph-lane-catalogs'
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 

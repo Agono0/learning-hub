@@ -9,6 +9,8 @@ import {
   type MarkdownFileInput,
   type MarkdownImportPreview,
 } from '@/lib/databases-api'
+import './databases-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -68,7 +70,7 @@ export function DatabaseMarkdownImport({
       setFiles(picked)
       setPreview(await importMarkdownFiles(databaseId, scope, picked))
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : String(e), error: true })
+      setMessage({ text: writeFailureText(e, 'that change'), error: true })
     } finally {
       setBusy(false)
       if (multi.current) multi.current.value = ''
@@ -92,7 +94,7 @@ export function DatabaseMarkdownImport({
           text: t('database.notion.skipped', { csv: exported.csvFiles, assets: exported.assets }),
         })
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : String(e), error: true })
+      setMessage({ text: writeFailureText(e, 'that change'), error: true })
     } finally {
       setBusy(false)
       if (notion.current) notion.current.value = ''
@@ -110,7 +112,7 @@ export function DatabaseMarkdownImport({
       setFiles([])
       changed()
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : String(e), error: true })
+      setMessage({ text: writeFailureText(e, 'that change'), error: true })
     } finally {
       setBusy(false)
     }
@@ -124,7 +126,7 @@ export function DatabaseMarkdownImport({
       setMessage({ text: t('database.markdown.undone') })
       changed()
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : String(e), error: true })
+      setMessage({ text: writeFailureText(e, 'that change'), error: true })
     } finally {
       setBusy(false)
     }

@@ -16,6 +16,7 @@ export type PresetTool = 'pen' | 'highlighter'
 export const PEN_PATTERNS: readonly PenPattern[] = ['solid', 'dashed', 'dotted']
 export const MAX_PRESETS = 24
 export const MAX_COLOR_SLOTS = 12
+/** A width under half a page point disappears in print, so it is refused (spec 18/20 IRQ-003 rule 4). */
 export const MIN_PRESET_WIDTH = 0.5
 export const MAX_PRESET_WIDTH = 48
 export const MAX_PRESET_NAME = 40
@@ -181,7 +182,13 @@ export function presetLimits(preset: InkPreset, caps: DeviceInkCaps): { pressure
   return { pressureLimited: preset.pressure.enabled && !caps.pressure }
 }
 
-/** The drawn width at one pressure reading. Without pressure response the base width is returned. */
+/**
+ * The drawn width at one pressure reading (spec 18/20 IRQ-004). Without pressure response, or with no
+ * reading at all, the base width is returned and no variation is invented (rule 4); a zero reading is
+ * the floor of the band, not a hairline (rule 5), and the width never leaves `floor` to 1 of the base
+ * (rule 2). The preset decides where the response starts and ends; the curve lives in
+ * `../penhints/pressure` (HNG-001).
+ */
 export function widthAtPressure(
   preset: InkPreset,
   pressure: number | null,

@@ -1,6 +1,7 @@
 import React from 'react'
 import { buildResultLink } from '@learning-hub/core/search/result-link'
 import { shareTarget } from '@learning-hub/core/search/share'
+import './search-lane-catalogs'
 
 /**
  * One search result row (spec 09 COL-430 to COL-434), with the actions the rules allow.

@@ -34,6 +34,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { LocalGraph } from '@/components/knowledge/LocalGraph'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { AlternateRoutesPanel } from '@/components/knowledge/AlternateRoutesPanel'
+import './pages-lane-catalogs'
 
 interface GraphNode {
   id: string

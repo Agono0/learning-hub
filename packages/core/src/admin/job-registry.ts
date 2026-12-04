@@ -67,7 +67,8 @@ export const JOB_RUNBOOKS: readonly Runbook[] = [
     schedule: 'daily 05:00',
     expectedDurationMinutes: 5,
     staleAfterMinutes: 60,
-    userVisibleEffectIfLate: 'Sign-in rows older than the stated period remain visible one more day.',
+    userVisibleEffectIfLate:
+      'Sign-in rows older than the stated period remain visible one more day.',
     firstChecks: ['last run row', 'job log', 'row count delta'],
     lock: null,
     safeRetry: 'Run by hand; the prune is idempotent over the same cutoff.',

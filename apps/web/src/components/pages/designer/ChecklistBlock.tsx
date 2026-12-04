@@ -18,6 +18,7 @@ import { checklistLabel, checklistProgress } from '@learning-hub/core/databases/
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export interface ChecklistItemView {
   id: string

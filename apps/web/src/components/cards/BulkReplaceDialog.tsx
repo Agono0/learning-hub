@@ -20,6 +20,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './cards-lane-catalogs'
 
 interface PreviewResponse {
   ok: boolean
@@ -242,7 +243,7 @@ export function BulkReplaceDialog({
           ) : null}
           {undone ? <p className="text-sm text-secondary">{t.t('l11b.replace.undone')}</p> : null}
           {error ? (
-            <p role="alert" className="text-sm text-secondary">
+            <p dir="auto" role="alert" className="text-sm text-secondary">
               {error}
             </p>
           ) : null}

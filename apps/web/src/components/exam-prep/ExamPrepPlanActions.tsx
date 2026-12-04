@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, Panel, SelectField, TextField } from '@/ui'
 import { reviewHref, weeklyTemplateInput, type ExamPrepResponse } from './types'
+import { writeFailureText } from '@/lib/write-failure'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 type Deadline = { title: string; date: string; courseId?: number }
@@ -89,7 +90,7 @@ export function ExamPrepPlanActions({
       setError('')
       setConfirm(true)
     } catch (e) {
-      setError((e as Error).message)
+      setError(writeFailureText(e, 'that plan change'))
     }
   }
 

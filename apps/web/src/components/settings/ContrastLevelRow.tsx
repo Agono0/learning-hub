@@ -13,6 +13,7 @@ import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/cor
 import { SelectField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 const SETTING_ID = 'appearance.contrast-level'
 

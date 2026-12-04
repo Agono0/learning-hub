@@ -2,6 +2,7 @@
 import React from 'react'
 import type { EditHint } from '@learning-hub/core/collaborative'
 import type { Translate } from './PresenceStack'
+import './collab-lane-catalogs'
 
 const t0: Translate = (key) => key
 

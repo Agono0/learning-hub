@@ -9,6 +9,7 @@ import React from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { Announcement } from './use-designer-history'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './designer-lane-catalogs'
 
 export function SettingsHistoryBar({
   label,

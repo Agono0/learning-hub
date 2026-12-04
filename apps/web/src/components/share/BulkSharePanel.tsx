@@ -164,7 +164,9 @@ export function BulkSharePanel() {
                     checked={selected.has(page.id)}
                     onChange={() => setSelected((prev) => toggled(prev, page.id))}
                   />
-                  <span className="min-w-0 flex-1 truncate">{page.title || t('bulkShare.untitled')}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {page.title || t('bulkShare.untitled')}
+                  </span>
                 </label>
               </li>
             ))}
@@ -224,14 +226,19 @@ export function BulkSharePanel() {
               <li key={row.pageId}>
                 <span className="font-medium">{row.title || t('bulkShare.untitled')}</span>
                 {row.address ? (
-                  <span className="text-tertiary"> {t('bulkShare.address', { address: row.address })}</span>
+                  <span className="text-tertiary">
+                    {' '}
+                    {t('bulkShare.address', { address: row.address })}
+                  </span>
                 ) : null}
               </li>
             ))}
           </ul>
           {result.skipped.length > 0 ? (
             <div>
-              <p className="text-sm font-medium">{t('bulkShare.skipped', { count: result.skipped.length })}</p>
+              <p className="text-sm font-medium">
+                {t('bulkShare.skipped', { count: result.skipped.length })}
+              </p>
               <ul className="space-y-1 text-sm text-secondary">
                 {result.skipped.map((row) => (
                   <li key={row.id}>

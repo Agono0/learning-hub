@@ -14,6 +14,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { consentBodyKey, engineLabelKey, type SpeechEngine } from '@/lib/speech-engine-ui'
 import { whisperDownloadFacts } from '@/lib/stt-client'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './capture-lane-catalogs'
 
 export interface VoiceConsentDialogProps {
   engine: SpeechEngine

@@ -23,7 +23,6 @@
  * off instead of leaving them there to be refused one click at a time.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-
 import { grantableRoles } from '@learning-hub/core/access'
 import { type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -36,6 +35,7 @@ import { useAccess } from '@/lib/use-access'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './shared-lane-catalogs'
 
 interface WorkspaceRow {
   id: string
@@ -186,7 +186,12 @@ export function WorkspacePrincipalsStudio() {
   const used = principals?.filter((row) => row.countsAsSeat).length ?? 0
 
   if (failed) {
-    return <Callout tone="danger">{t('principals.empty')}</Callout>
+    return (
+      <div className="grid gap-4">
+        <PageHeader title={t('principals.title')} />
+        <Callout tone="danger">{t('principals.failed')}</Callout>
+      </div>
+    )
   }
 
   return (

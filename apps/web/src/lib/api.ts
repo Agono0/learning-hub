@@ -17,7 +17,8 @@ import { z, ZodError } from 'zod'
 // catalog here is the one place that covers all of them, and it stays out of the browser graph
 // because nothing a page imports reaches this file (i18n/catalogs/registry.ts explains the split).
 import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
-import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
+import { en as wholeEnglish } from '@learning-hub/core/i18n/catalogs/en'
+import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   CardNotFoundError,
@@ -30,12 +31,17 @@ import {
 } from '@learning-hub/db'
 import { recordRouteTiming } from '@/server/route-timing'
 import {
+  INVALID_BODY_CODE,
   INVALID_BODY_MESSAGE,
+  INVALID_JSON_CODE,
   INVALID_JSON_MESSAGE,
+  INVALID_QUERY_CODE,
   INVALID_QUERY_MESSAGE,
 } from '@learning-hub/core/platform-server/http'
 
 registerCatalog('ar', arabicCatalog)
+// English lanes load per surface in the browser, but a handler has no surface: it needs every key now.
+registerWholeEnglish(wholeEnglish)
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -172,7 +178,9 @@ export async function readJson<T>(
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new ApiError(400, INVALID_JSON_MESSAGE)
+    // Coded, not only described: a client can tell "not JSON" from "wrong fields" without parsing
+    // the sentence, which is the same contract the reading handlers already answer with.
+    throw new ApiError(400, INVALID_JSON_MESSAGE, undefined, INVALID_JSON_CODE)
   }
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
@@ -183,6 +191,7 @@ export async function readJson<T>(
         path: issue.path.map(String).join('.'),
         message: issue.message,
       })),
+      INVALID_BODY_CODE,
     )
   }
   return parsed.data
@@ -208,6 +217,7 @@ export function readQuery<T>(req: Request, schema: z.ZodType<T>): T {
         path: issue.path.map(String).join('.'),
         message: issue.message,
       })),
+      INVALID_QUERY_CODE,
     )
   }
   return parsed.data

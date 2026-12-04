@@ -27,6 +27,7 @@ import {
   type RoutineRun,
 } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
 const ROUTINES_KEY = 'habit.routines.v1'
 const RUN_KEY = 'habit.routine-run.v1'
@@ -235,7 +236,11 @@ export function HabitRoutines({ locale }: { locale: string }) {
             {t('habits.routine.save')}
           </button>
         </div>
-        {error && <p className="text-sm text-tertiary">{error}</p>}
+        {error && (
+          <p dir="auto" className="text-sm text-tertiary">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   )

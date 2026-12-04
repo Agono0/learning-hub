@@ -13,6 +13,7 @@ import React from 'react'
 import { useDocumentDirection } from '@/lib/use-direction'
 import { arrowStep } from '@learning-hub/core/i18n/rtl-interaction'
 import { formatDate } from '@learning-hub/core/i18n/index'
+import './graph-lane-catalogs'
 
 export type Translate = (key: string, vars?: Record<string, string | number>) => string
 

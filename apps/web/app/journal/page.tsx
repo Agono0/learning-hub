@@ -9,7 +9,7 @@ import { mondayOf } from '@learning-hub/core/src/journal/week-start'
 import { journalRollover } from '@learning-hub/core/src/journal'
 import { useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
-import { writeFailureNotice } from '@/lib/write-failure'
+import { writeFailureNotice, writeFailureText } from '@/lib/write-failure'
 import { PageHeader } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { MetacognitiveJournalStudio } from '@/components/MetacognitiveJournalStudio'
@@ -216,7 +216,7 @@ function JournalPageInner() {
     },
     onError: (err) => {
       setSaveFailed(true)
-      setSavedMsg(err instanceof Error && err.message ? err.message : 'Could not save. Try again.')
+      setSavedMsg(writeFailureText(err, 'that change'))
       setTimeout(() => setSavedMsg(null), 5000)
     },
   })
@@ -242,7 +242,7 @@ function JournalPageInner() {
     },
     onError: (err) => {
       setSaveFailed(true)
-      setSavedMsg(deleteFailedCopy(err instanceof Error ? err.message : undefined))
+      setSavedMsg(deleteFailedCopy(undefined))
       setTimeout(() => setSavedMsg(null), 5000)
     },
     onSettled: () => setDeleteStage((stage) => nextDeleteStage(stage, 'settled')),
@@ -512,7 +512,7 @@ function JournalPageInner() {
             }}
           />
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               className="btn-ghost text-xs"
               onClick={() => aiCoach.mutate()}
@@ -521,7 +521,7 @@ function JournalPageInner() {
               <Bot className="h-4 w-4" />{' '}
               {manual ? 'Weekly reflection (offline)' : 'AI coach reflection'}
             </button>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {canDeleteDay(entryForFormDate) && deleteStage === 'idle' && (
                 <button
                   type="button"

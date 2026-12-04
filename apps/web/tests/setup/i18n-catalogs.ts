@@ -6,6 +6,9 @@
  * registers the same way, once, in apps/web/src/lib/api.ts.
  */
 import { ar } from '@learning-hub/core/i18n/catalogs/ar'
-import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
+import { en } from '@learning-hub/core/i18n/catalogs/en'
+import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
 
 registerCatalog('ar', ar)
+// The registry starts from the eager core; the suite reads every English key, like the server.
+registerWholeEnglish(en)

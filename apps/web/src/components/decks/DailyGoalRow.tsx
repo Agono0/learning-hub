@@ -16,6 +16,7 @@ import { Button, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './decks-lane-catalogs'
 
 interface GoalResponse {
   ok: boolean
@@ -135,7 +136,7 @@ export function DailyGoalRow({ deckId }: { deckId: number }): React.ReactElement
         <p className="text-xs text-tertiary">{t.t('l11b.goal.noHistory')}</p>
       )}
       {error ? (
-        <p role="alert" className="text-sm text-secondary">
+        <p dir="auto" role="alert" className="text-sm text-secondary">
           {error}
         </p>
       ) : null}

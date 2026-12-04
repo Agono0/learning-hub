@@ -24,6 +24,7 @@ import {
   saveUpdates,
   skipUpdate,
 } from '@/lib/marketplace-update-queue'
+import './marketplace-lane-catalogs'
 
 export const UPDATES_CHANGED_EVENT = 'lh:marketplace-updates'
 

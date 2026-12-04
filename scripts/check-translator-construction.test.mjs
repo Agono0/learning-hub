@@ -78,3 +78,41 @@ test('a component may pass a variable to createAppTranslator', () => {
     [],
   )
 })
+
+test('a value import of createTranslator fails, a type import and the factory file do not', () => {
+  assert.deepEqual(
+    rules(
+      tree({
+        'apps/web/src/components/A.tsx': "import { createTranslator } from '@learning-hub/core'\n",
+      }),
+    ),
+    ['import-of-createTranslator'],
+  )
+  assert.deepEqual(
+    rules(
+      tree({
+        'apps/web/src/components/B.tsx':
+          "import { createTranslator as ct } from '@learning-hub/core'\nexport const x = 1\n",
+      }),
+    ),
+    ['import-of-createTranslator'],
+  )
+  assert.deepEqual(
+    rules(
+      tree({
+        'apps/web/src/components/C.tsx':
+          "import type { createTranslator } from '@learning-hub/core'\nimport { type createTranslator as T } from '@learning-hub/core'\n",
+      }),
+    ),
+    [],
+  )
+  assert.deepEqual(
+    rules(
+      tree({
+        'apps/web/src/lib/app-translator.ts':
+          "import { createTranslator } from '@learning-hub/core'\nexport const x = createTranslator(l)\n",
+      }),
+    ),
+    [],
+  )
+})

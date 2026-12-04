@@ -19,6 +19,11 @@ const put = vi.fn(async (row: (typeof rows)[number]) => {
   rows = [row]
 })
 
+vi.mock('../../src/lib/capture-session', () => ({
+  // ShareStudio asks which session it is in; this test is an account session.
+  offeredDecks: <T,>(_kind: string, decks: T[]) => decks,
+  useSessionKind: () => 'account',
+}))
 vi.mock('../../src/lib/capture-outbox-store', () => ({
   OUTBOX_ACCOUNT: 'local',
   drainLocalOutbox: () => drain(),

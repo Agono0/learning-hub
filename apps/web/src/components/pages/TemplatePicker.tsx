@@ -11,6 +11,7 @@ import { HubApiError } from '@/lib/transport'
 import { noteProperties, noteTemplates, type StoredTemplateChoice } from '@/lib/notes-system-api'
 import { localDateString } from './DailyNotes'
 import { useNotesText } from './useNotesText'
+import './pages-lane-catalogs'
 
 interface Props {
   workspaceId: string
