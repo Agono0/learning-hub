@@ -827,14 +827,14 @@ export function DualProcessStudio() {
                     type="button"
                     onClick={() => handleToggleAnomaly(anom)}
                     className={`w-full p-3.5 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-start gap-3 ${                      isDiscovered
-                        ? 'border-rose-400/60 bg-rose-50/30 dark:bg-rose-950/20 text-strong'
+                        ? 'border-indigo-400/60 bg-indigo-50/30 dark:bg-indigo-950/20 text-strong'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:border-neutral-300 dark:hover:border-neutral-700'
                     }`}
                   >
                     <div
                       className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs ${
                         isDiscovered
-                          ? 'bg-rose-600 text-white dark:bg-rose-500'
+                          ? 'bg-indigo-600 text-white dark:bg-indigo-500'
                           : 'bg-neutral-100 dark:bg-neutral-800 text-secondary'
                       }`}
                     >
