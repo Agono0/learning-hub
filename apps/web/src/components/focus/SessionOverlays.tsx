@@ -134,6 +134,8 @@ export function WrapUpPanel({
   notes = [],
   promptsEnabled = true,
   interrupted = false,
+  continueMinutes = null,
+  onContinue,
 }: {
   /** Plain-time notes about interruptions/restores (AMB-2905): time, never a score. */
   notes?: string[]
@@ -150,6 +152,12 @@ export function WrapUpPanel({
    * window, so the wrap up says that rather than claiming the session finished.
    */
   interrupted?: boolean
+  /**
+   * AMB-1605 rule 5: the minutes the session did not use, offered as a new session. Null means no
+   * offer. It is never preselected or focused, and the action row below stays the same.
+   */
+  continueMinutes?: number | null
+  onContinue?(minutes: number): void
 }) {
   const { t } = useAppTranslator(locale)
   const [note, setNote] = useState('')
@@ -239,6 +247,30 @@ export function WrapUpPanel({
           dir="auto"
         />
       </div>
+
+      {continueMinutes !== null && onContinue && (
+        <div className="space-y-2" data-continue-offer="">
+          <p className="text-sm">
+            {t('focEnd.offer.line', { n: formatNumber(continueMinutes, locale) })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onContinue(continueMinutes)}
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+            >
+              {t('focEnd.offer.start', { n: formatNumber(continueMinutes, locale) })}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+            >
+              {t('focEnd.offer.no')}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {WRAP_UP_ACTIONS.map((action) => {

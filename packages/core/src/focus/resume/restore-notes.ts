@@ -8,15 +8,15 @@ export interface RestoredSession {
   restored: true
   /** Rule 5: a scene that no longer exists falls back to the default, with a note. */
   scene: 'kept' | 'default'
+  /** Catalog keys, in the order they are read. The words live in the catalogs, not here. */
   notes: string[]
 }
 
 /** Rule 5 and rule 7: the mark and the fallback note. */
 export function restoredSession(input: { sceneExists: boolean }): RestoredSession {
   const scene = input.sceneExists ? 'kept' : 'default'
-  const notes = ['This session was restored after the app closed.']
-  if (scene === 'default')
-    notes.push('That scene is no longer available. The default scene is playing.')
+  const notes = ['focus.wrapup.restored']
+  if (scene === 'default') notes.push('focEnd.restore.sceneGone')
   return { restored: true, scene, notes }
 }
 
@@ -34,9 +34,9 @@ export function closedTimeIsAway(closedSeconds: number): {
 }
 
 /** AMB-2906 rule 7: interruptions switched off is a note on the record, never a warning. */
-export function untrackedNote(autoPause: boolean): { kind: 'note'; text: string } | null {
+export function untrackedNote(autoPause: boolean): { kind: 'note'; key: string } | null {
   if (autoPause) return null
-  return { kind: 'note', text: 'Interruptions were not tracked in this session.' }
+  return { kind: 'note', key: 'focus.wrapup.untracked' }
 }
 
 /** AMB-2906 rule 6: a strict focus lock block keeps automatic pause on and offers no setting. */

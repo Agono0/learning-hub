@@ -38,6 +38,8 @@ export interface FinishExtra {
   interruptions?: SessionInterruptionStats
   /** Restored after a close or crash (AMB-2900 rule 7). */
   restored?: boolean
+  /** Automatic pause was off, so interruptions were not tracked (AMB-2906 rule 7). */
+  interruptionsUntracked?: boolean
   /** Notes written during the session, attached once the record exists (AMB-2600). */
   sessionNoteIds?: string[]
 }
