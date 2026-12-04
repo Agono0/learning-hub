@@ -41,7 +41,7 @@ export function ModelInquiryStudio() {
 
   // Phase 1: Initial Model state
   const [initialNotes, setInitialNotes] = useState<string>(
-    'Initial intuitive intuition: heavy objects have more gravitational mass pulling them toward Earth, which seems like it should overcome inertia faster.',
+    'Initial intuition: heavy objects have more gravitational mass pulling them toward Earth, which seems like it should overcome inertia faster.',
   )
 
   // Phase 2: Extreme Case state
