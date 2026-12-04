@@ -196,7 +196,8 @@ function StarterRow({
             <Badge>{sc.track}</Badge>
             <Badge>{sc.level}</Badge>
             <span>
-              {sc.lessonsCount} lessons · {sc.exercisesCount} exercises · ~{sc.estHours}h
+              {sc.lessonsCount} lessons · {sc.exercisesCount} exercises
+              {sc.estHours ? ` · ~${sc.estHours}h` : ''}
             </span>
           </div>
         </div>
