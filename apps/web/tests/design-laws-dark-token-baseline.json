@@ -1,19 +1,3 @@
 {
-  "app/analytics/page.tsx": 2,
-  "app/courses/authoring/outlines/page.tsx": 1,
-  "app/focus/page.tsx": 6,
-  "app/reading/page.tsx": 5,
-  "app/settings/sections/CachedReadsSection.tsx": 1,
-  "app/settings/sections/PerformanceSection.tsx": 1,
-  "src/components/reading/lists/ListExportPanel.tsx": 1,
-  "src/components/reading/lists/ListViewsPanel.tsx": 1,
-  "src/components/reading/lists/ListsPanel.tsx": 1,
-  "src/components/reading/lists/NextUpPanel.tsx": 1,
-  "src/components/reading/multidoc/ComparePanel.tsx": 1,
-  "src/components/reading/multidoc/SplitPanel.tsx": 1,
-  "src/components/reading/studio/AnnotationsPanel.tsx": 3,
-  "src/components/reading/studio/LayoutPanel.tsx": 1,
-  "src/components/reading/studio/ReaderDisplayPanel.tsx": 2,
-  "src/components/reading/studio/ShelfPanel.tsx": 3,
-  "src/components/reading/studio/WordsPanel.tsx": 2
+  "app/focus/page.tsx": 6
 }
