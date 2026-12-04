@@ -18,6 +18,7 @@ export const ar: Record<string, string> = {
   'principal.state.suspended.help': 'لا وصول. تُحفظ صلاحياته للاستعادة.',
   'principal.state.deleted.help': 'لا وصول. يبقى السجل تحت هذا الاسم.',
   'principals.title': 'الأعضاء',
+  'principals.failed': 'تعذّر تحميل قائمة الأعضاء. حاول مرة أخرى بعد قليل.',
   'principals.usage': '{used} من {cap}',
   'principals.usage.label': 'المقاعد المستخدمة',
   'principals.limit.members': 'بلغت حدّ الأعضاء. أزل عضوًا أو غيّر الخطة.',

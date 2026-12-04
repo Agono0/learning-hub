@@ -32,4 +32,6 @@ export const ar: Record<string, string> = {
   'designer.footnotes.title': 'الحواشي',
   'designer.print.button': 'اطبع هذه الصفحة',
   'vault.pickWorkspace': 'اختر مساحة عمل أولًا',
+  'designer.pick.title': 'مصمم الصفحات',
+  'designer.pick.body': 'يرسم المصمم صفحة واحدة من مساحة عمل. اختر مساحة عمل لتفتح صفحاتها.',
 }

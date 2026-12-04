@@ -499,9 +499,11 @@ export function PageDesigner() {
 
   if (!workspaceId) {
     return (
-      <p role="status" className="p-4 text-sm">
-        {t('vault.pickWorkspace')}
-      </p>
+      <div dir={dir} role="status" className="mx-auto flex max-w-3xl flex-col gap-2 p-4">
+        <h1 className="text-xl font-semibold">{t('designer.pick.title')}</h1>
+        <p className="text-sm text-secondary">{t('designer.pick.body')}</p>
+        <p className="text-sm">{t('vault.pickWorkspace')}</p>
+      </div>
     )
   }
 

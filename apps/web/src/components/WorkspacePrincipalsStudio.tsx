@@ -186,7 +186,12 @@ export function WorkspacePrincipalsStudio() {
   const used = principals?.filter((row) => row.countsAsSeat).length ?? 0
 
   if (failed) {
-    return <Callout tone="danger">{t('principals.empty')}</Callout>
+    return (
+      <div className="grid gap-4">
+        <PageHeader title={t('principals.title')} />
+        <Callout tone="danger">{t('principals.failed')}</Callout>
+      </div>
+    )
   }
 
   return (

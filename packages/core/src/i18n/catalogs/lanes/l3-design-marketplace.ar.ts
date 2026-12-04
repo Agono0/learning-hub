@@ -123,6 +123,7 @@ export const ar: Record<string, string> = {
   'marketplace.unpublish.body': 'تخرج من الفهرس. النسخ المثبّتة تعمل كالمعتاد.',
   'marketplace.unpublish.done': 'أُلغي النشر',
   'design.title': 'محرر التصميم',
+  'design.loadFailed': 'تعذّر تحميل التصاميم المحفوظة. تحقق من الاتصال وحاول مرة أخرى.',
   'design.subtitle': 'اختر الألوان والخطوط والشكل. يُفحص التباين أثناء التعديل.',
   'design.openMarketplace': 'السوق',
   'design.list.title': 'التصاميم',

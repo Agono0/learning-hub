@@ -32,6 +32,7 @@ export const en: Record<string, string> = {
   'principal.state.deleted.help': 'No access. The history stays under this name.',
   // Members table (PRM-104, PRM-106, PRM-107).
   'principals.title': 'Members',
+  'principals.failed': 'The member list could not be loaded. Try again in a moment.',
   'principals.usage': '{used} of {cap}',
   'principals.usage.label': 'Seats used',
   'principals.limit.members': 'The member limit is reached. Remove someone or change plan.',
