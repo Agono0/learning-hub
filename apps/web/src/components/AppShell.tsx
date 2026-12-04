@@ -152,7 +152,7 @@ function useQuickCloudSync() {
       }),
     onSuccess: (res) => {
       if (!res.ok) {
-        toast({ title: res.error ?? t('shell.sync.failed'), tone: 'danger' })
+        toast({ title: t('shell.sync.failed'), tone: 'danger' })
         return
       }
       void qc.invalidateQueries()
