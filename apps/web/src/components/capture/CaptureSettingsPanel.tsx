@@ -34,6 +34,7 @@ import {
   type DestinationPrefs,
 } from '@/lib/capture-destination-store'
 import { apiGet } from '@/lib/transport'
+import { CaptureMailPanel } from './CaptureMailPanel'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
 
@@ -143,6 +144,8 @@ export function CaptureSettingsPanel() {
         )}
       </Panel>
 
+      <CaptureMailPanel />
+
       <Panel title="Destinations">
         {loadFailed && <p role="alert">Could not load your decks.</p>}
         {!loadFailed && remembered.length === 0 && <p>No destinations yet.</p>}
@@ -207,7 +210,7 @@ export function CaptureSettingsPanel() {
             aria-label="Find a destination"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="ml-2 rounded border px-2 py-1"
+            className="ms-2 rounded border px-2 py-1"
           />
         </label>
         <ul className="mt-2">

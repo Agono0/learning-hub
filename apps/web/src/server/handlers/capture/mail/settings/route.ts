@@ -1,0 +1,271 @@
+/**
+ * /api/capture/mail/settings — the capture address, its aliases, the sender lists and held mail
+ * (spec 17.07 CST-005, 17.04 EML-001..004, 17.12 WFD-007).
+ *
+ * GET  -> the whole section in one read: every address (the main one flagged), both sender lists
+ *         with the item count a domain covers, held mail with its release and delete actions, the
+ *         day's usage against the limits, and whether repeated refusals need reporting.
+ * POST -> one action:
+ *   { action: 'add-alias', label, tags? }        an alias with its own filing, up to the ten cap
+ *   { action: 'revoke-address', id }             an address that stops accepting mail at once
+ *   { action: 'add-rule', list, rule }           an address or a domain, validated before storing
+ *   { action: 'remove-rule', list, rule }        which is what "unblock" does for the block list
+ *   { action: 'release-held', id }               keep a held message's place in the list as resolved
+ *   { action: 'delete-held', id }                drop a held message's body and subject
+ *
+ * Every decision stays in `@learning-hub/core/capture/*`: `newAddress`, `canAddAlias`,
+ * `inboundRefusal`, `ruleKind`, `domainCount`, `heldRows`, `heldCount`, `usageLine`, `unblock`,
+ * `reportAbuse` and `rotationNoticeParams`. This route reads and writes rows for those answers.
+ */
+import { z } from 'zod'
+import { captureMailRepo } from '@learning-hub/db'
+import { unblock, reportAbuse } from '@learning-hub/core/capture/abuse'
+import {
+  canAddAlias,
+  canChangeMainAddress,
+  inboundRefusal,
+  newAddress,
+  type CaptureAddress,
+} from '@learning-hub/core/capture/addresses'
+import { domainCount, heldRows, ruleKind } from '@learning-hub/core/capture/address-settings'
+import {
+  MAIL_DOMAIN,
+  MAIL_ROTATION_GRACE_MS,
+  rotateAddress,
+  rotationNoticeParams,
+} from '@learning-hub/core/capture/mail-address'
+import { heldCount, usageLine } from '@learning-hub/core/capture/mail-limits'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const actionSchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('add-alias'),
+    label: z.string().min(1).max(60),
+    tags: z.array(z.string().max(40)).max(5).default([]),
+  }),
+  z.object({ action: z.literal('revoke-address'), id: z.string().min(1).max(80) }),
+  z.object({ action: z.literal('rotate-address') }),
+  z.object({ action: z.literal('create-address') }),
+  z.object({
+    action: z.literal('add-rule'),
+    list: z.enum(['allow', 'block']),
+    rule: z.string().min(1).max(200),
+  }),
+  z.object({
+    action: z.literal('remove-rule'),
+    list: z.enum(['allow', 'block']),
+    rule: z.string().min(1).max(200),
+  }),
+  z.object({ action: z.literal('release-held'), id: z.number().int().positive() }),
+  z.object({ action: z.literal('delete-held'), id: z.number().int().positive() }),
+])
+
+type Row = ReturnType<typeof captureMailRepo.addresses>[number]
+
+/** The address row as the address rules read it. */
+function asCaptureAddress(row: Row): CaptureAddress {
+  return {
+    id: row.id,
+    localPart: row.localPart,
+    label: row.label,
+    destinationId: row.destinationId,
+    tags: row.tags ?? [],
+    revokedAt: row.revokedAt === null ? null : Date.parse(row.revokedAt),
+    createdAt: Date.parse(row.createdAt),
+  }
+}
+
+const full = (row: Row) => `${row.localPart}@${MAIL_DOMAIN}`
+
+/**
+ * The main address: the newest live address that is not inside a rotation grace period. An address
+ * being rotated away keeps accepting mail for a day but is no longer the one to show or copy.
+ */
+const MAIN_LABEL = 'Main'
+
+function mainRow(rows: Row[]): Row | null {
+  const live = rows.filter(
+    (row) => inboundRefusal(asCaptureAddress(row)).accept && row.expiresAt === null,
+  )
+  return live.find((row) => row.label === MAIN_LABEL) ?? live[live.length - 1] ?? null
+}
+
+/** A fresh address for the caller's own id, so a test can pass a fixed one. */
+function freshAddress(input: { id: string; label: string; tags: string[]; now: number }) {
+  return newAddress({
+    id: input.id,
+    label: input.label,
+    destinationId: null,
+    tags: input.tags,
+    createdAt: input.now,
+    random: () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
+  })
+}
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const now = Date.now()
+  const rows = captureMailRepo.addresses()
+  const mainId = mainRow(rows)?.id ?? null
+  const lists = captureMailRepo.rules()
+  const seen = captureMailRepo.senders()
+  const held = captureMailRepo.heldItems()
+  const usage = captureMailRepo.usageFor(mainId ?? '', '', now, -new Date(now).getTimezoneOffset())
+  const abuse = reportAbuse(captureMailRepo.eventsSince(now - DAY_MS))
+
+  return Response.json({
+    addresses: rows.map((row) => ({
+      id: row.id,
+      address: full(row),
+      label: row.label,
+      tags: row.tags ?? [],
+      main: row.id === mainId,
+      revokedAt: row.revokedAt,
+      createdAt: row.createdAt,
+    })),
+    rules: {
+      allow: lists.allow.map((rule) => ({ rule, items: domainCount(rule, seen).items })),
+      block: lists.block.map((rule) => ({ rule, items: domainCount(rule, seen).items })),
+    },
+    held: heldRows(
+      held.map((item) => ({
+        id: String(item.id),
+        sender: item.sender,
+        subject: item.subject,
+        receivedAt: Date.parse(item.receivedAt),
+      })),
+    ).rows,
+    // Every row in `held` is still open, so each one counts as held.
+    heldCount: heldCount(held.map(() => ({ releasedAt: null }))).count,
+    usage: usageLine(usage),
+    abuse: { reported: abuse.reported, count: abuse.count },
+    rotation: rotationNoticeParams(),
+    aliasLimit: 10,
+    senderCount: seen.length,
+  })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, actionSchema)
+  const now = Date.now()
+
+  if (body.action === 'create-address') {
+    if (mainRow(captureMailRepo.addresses()) !== null)
+      return Response.json({ ok: false, code: 'already_exists' }, { status: 409 })
+    const created = freshAddress({
+      id: globalThis.crypto.randomUUID(),
+      label: MAIN_LABEL,
+      tags: [],
+      now,
+    })
+    captureMailRepo.insertAddress({
+      id: created.id,
+      localPart: created.localPart,
+      label: created.label,
+      destinationId: created.destinationId,
+      tags: created.tags,
+      createdAt: created.createdAt,
+    })
+    return Response.json({ ok: true, address: `${created.localPart}@${MAIL_DOMAIN}` })
+  }
+
+  if (body.action === 'add-alias') {
+    const rows = captureMailRepo.addresses().map(asCaptureAddress)
+    if (body.label.trim().toLowerCase() === MAIN_LABEL.toLowerCase())
+      return Response.json({ ok: false, code: 'reserved' }, { status: 400 })
+    const allowed = canAddAlias(rows)
+    if (!allowed.allowed)
+      return Response.json({ ok: false, reason: allowed.reason }, { status: 409 })
+    const created = newAddress({
+      id: globalThis.crypto.randomUUID(),
+      label: body.label,
+      destinationId: null,
+      tags: body.tags,
+      createdAt: now,
+      random: () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
+    })
+    captureMailRepo.insertAddress({
+      id: created.id,
+      localPart: created.localPart,
+      label: created.label,
+      destinationId: created.destinationId,
+      tags: created.tags,
+      createdAt: created.createdAt,
+    })
+    return Response.json({ ok: true, address: `${created.localPart}@${MAIL_DOMAIN}` })
+  }
+
+  if (body.action === 'rotate-address') {
+    const main = mainRow(captureMailRepo.addresses())
+    if (main === null) return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
+    // Rule 7 of WFD-007: the main address changes once a day, and the old one keeps working for the
+    // grace period afterwards so mail already in flight is not lost.
+    const allowed = canChangeMainAddress(Date.parse(main.createdAt), now)
+    if (!allowed.allowed)
+      return Response.json(
+        { ok: false, code: 'too_soon', nextChangeAt: allowed.nextChangeAt },
+        { status: 429 },
+      )
+    const rotated = rotateAddress(
+      { address: full(main), rotatedAt: Date.parse(main.createdAt) },
+      Array.from(globalThis.crypto.getRandomValues(new Uint8Array(24))),
+      now,
+    )
+    captureMailRepo.setExpiry(main.id, now + MAIL_ROTATION_GRACE_MS)
+    const created = newAddress({
+      id: globalThis.crypto.randomUUID(),
+      label: main.label,
+      destinationId: main.destinationId,
+      tags: main.tags ?? [],
+      createdAt: now,
+      random: () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
+    })
+    captureMailRepo.insertAddress({
+      id: created.id,
+      localPart: created.localPart,
+      label: created.label,
+      destinationId: created.destinationId,
+      tags: created.tags,
+      createdAt: created.createdAt,
+    })
+    return Response.json({ ok: true, address: rotated.current, notice: rotated.notice })
+  }
+
+  if (body.action === 'revoke-address') {
+    const changed = captureMailRepo.revokeAddress(body.id, now)
+    if (!changed) return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
+    return Response.json({ ok: true })
+  }
+
+  if (body.action === 'add-rule') {
+    const parsed = ruleKind(body.rule)
+    if (parsed.kind === 'invalid')
+      return Response.json({ ok: false, code: 'invalid' }, { status: 400 })
+    captureMailRepo.addRule(body.list, parsed.value, now)
+    return Response.json({ ok: true, rule: parsed.value })
+  }
+
+  if (body.action === 'remove-rule') {
+    const lists = captureMailRepo.rules()
+    const list = body.list === 'block' ? lists.block : lists.allow
+    // `unblock` answers whether the entry was there; a block entry is what the panel's Unblock uses.
+    const outcome = unblock(body.rule.trim().toLowerCase(), list)
+    if (!outcome.removed) return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
+    captureMailRepo.removeRule(body.list, body.rule.trim().toLowerCase())
+    return Response.json({ ok: true })
+  }
+
+  if (body.action === 'release-held') {
+    const changed = captureMailRepo.markHeldReleased(body.id, now)
+    if (!changed) return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
+    return Response.json({ ok: true })
+  }
+
+  const deleted = captureMailRepo.markHeldDeleted(body.id, now)
+  if (!deleted) return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
+  return Response.json({ ok: true })
+})

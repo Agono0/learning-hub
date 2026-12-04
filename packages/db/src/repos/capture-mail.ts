@@ -193,6 +193,16 @@ export function usageFor(
   }
 }
 
+/** The distinct senders the receiver has seen, for the item count a domain rule shows. */
+export function senders(opts: Opts = {}): string[] {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .selectDistinct({ sender: captureMailMessages.sender })
+    .from(captureMailMessages)
+    .all()
+  return rows.map((row) => row.sender)
+}
+
 /**
  * Record what was decided about one delivery. The primary key makes a repeat a no-op rather than a
  * second row, so a retry from the provider cannot double count against the limits.

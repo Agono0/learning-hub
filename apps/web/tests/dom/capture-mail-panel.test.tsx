@@ -1,0 +1,137 @@
+/**
+ * Settings → Capture → the capture address (spec 17.07 CST-005).
+ *
+ * The panel is a reader of the receiver's rows: the address is masked until Copy takes the whole
+ * one, an alias is added with its label, a blocked sender is unblocked from its own row, and a held
+ * message is kept from its own row. Each action is one POST, and the usage line is the limits the
+ * receiver applies, not a second copy of them.
+ */
+import React from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+
+const { sends } = vi.hoisted(() => ({ sends: [] as { body: Record<string, unknown> }[] }))
+
+const SETTINGS = {
+  addresses: [
+    {
+      id: 'addr-main',
+      address: 'mainlocalpartvalue@in.learninghub.app',
+      label: 'Main',
+      tags: [],
+      main: true,
+      revokedAt: null,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'addr-alias',
+      address: 'aliaslocalpartvalue@in.learninghub.app',
+      label: 'Newsletters',
+      tags: [],
+      main: false,
+      revokedAt: null,
+      createdAt: '2026-12-02T00:00:00.000Z',
+    },
+  ],
+  rules: { allow: [], block: [{ rule: 'spam.example', items: 3 }] },
+  held: [
+    {
+      id: '7',
+      sender: 'busy@example.com',
+      subject: 'Over the limit',
+      receivedAt: Date.parse('2026-12-03T10:00:00.000Z'),
+      release: true,
+      delete: true,
+    },
+  ],
+  heldCount: 1,
+  usage: { messages: { used: 12, limit: 200 }, megabytes: { used: 3, limit: 200 } },
+  abuse: { reported: true, count: 4 },
+  rotation: { hours: 24 },
+  aliasLimit: 10,
+  senderCount: 5,
+}
+
+vi.mock('@/lib/transport', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/transport')>()
+  return {
+    ...actual,
+    apiGet: () => Promise.resolve(SETTINGS),
+    apiSend: (_path: string, _method: string, body: Record<string, unknown>) => {
+      sends.push({ body })
+      return Promise.resolve({ ok: true })
+    },
+  }
+})
+
+;(globalThis as unknown as { React: typeof React }).React = React
+
+import { CaptureMailPanel } from '@/components/capture/CaptureMailPanel'
+
+describe('settings → capture → the address', () => {
+  beforeEach(() => {
+    sends.length = 0
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn(() => Promise.resolve()) },
+    })
+  })
+  afterEach(cleanup)
+
+  it('shows the address masked and copies the whole one', async () => {
+    render(<CaptureMailPanel />)
+    const shown = await screen.findByTestId('capture-mail-address')
+    expect(shown.textContent).toBe('mai••••••ue@in.learninghub.app')
+    fireEvent.click(screen.getByRole('button', { name: 'Copy address' }))
+    await waitFor(() =>
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        'mainlocalpartvalue@in.learninghub.app',
+      ),
+    )
+    await screen.findByRole('button', { name: 'Copied' })
+  })
+
+  it('adds an alias with the label the person typed', async () => {
+    render(<CaptureMailPanel />)
+    const input = await screen.findByLabelText('Name this alias')
+    fireEvent.change(input, { target: { value: 'Receipts' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add an alias' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({ action: 'add-alias', label: 'Receipts' })
+  })
+
+  it('unblocks a sender from its own row, with the item count beside it', async () => {
+    render(<CaptureMailPanel />)
+    await screen.findByText('spam.example')
+    expect(screen.getByText('covers 3 senders')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Unblock' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({ action: 'remove-rule', list: 'block', rule: 'spam.example' })
+  })
+
+  it('keeps a held message from its row and shows the day against the limits', async () => {
+    render(<CaptureMailPanel />)
+    await screen.findByText('Over the limit')
+    expect(document.body.textContent).toContain('12 of 200 messages and 3 of 200 MB today.')
+    expect(screen.getByText('Held mail (1)')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({ action: 'release-held', id: 7 })
+  })
+
+  it('asks before changing the address, and says what happens to the old one', async () => {
+    render(<CaptureMailPanel />)
+    await screen.findByTestId('capture-mail-address')
+    fireEvent.click(screen.getByRole('button', { name: 'Change address' }))
+    await screen.findByRole('button', { name: 'Change it' })
+    expect(document.body.textContent).toContain('stops working after 24 hours')
+    fireEvent.click(screen.getByRole('button', { name: 'Change it' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({ action: 'rotate-address' })
+  })
+
+  it('reports repeated refusals once the receiver has counted them', async () => {
+    render(<CaptureMailPanel />)
+    await screen.findByText('4 messages refused in the last day.')
+  })
+})

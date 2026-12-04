@@ -37,7 +37,6 @@ import {
   flattenChain,
   galleryChangeReachesInstalled,
   heldCount,
-  heldMail,
   instructionLikeText,
   isKnownVariable,
   itemSurvivesTemplateRemoval,
@@ -404,8 +403,7 @@ describe('the capture address', () => {
     expect(afterGrace(T0, T0 + MAIL_ROTATION_GRACE_MS + 1)).toEqual({ reject: true, bounce: true })
   })
 
-  it('lists held mail and decides a sender from both lists', () => {
-    expect(heldMail([{ sender: 'a@x', subject: 'Hi', receivedAt: T0 }]).rows[0].release).toBe(true)
+  it('decides a sender from both lists, and the block list wins', () => {
     expect(senderDecision('a@x', ['a@x'], ['a@x'])).toBe('blocked')
     expect(senderDecision('a@x', ['a@x'], [])).toBe('allowed')
     expect(senderDecision('b@x', ['a@x'], [])).toBe('unknown')
