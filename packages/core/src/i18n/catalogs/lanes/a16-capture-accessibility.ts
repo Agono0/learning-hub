@@ -17,7 +17,7 @@ export const en: Record<string, string> = {
   'capture.a11y.pairing.connected': 'Connected to port {port}.',
   'capture.a11y.pairing.noAnswer': 'Saved, but nothing answered on port {port}.',
   'capture.a11y.pairing.tokenEmpty': 'Paste the pairing token first.',
-  'capture.a11y.pairing.portRange': 'Port must be a number from 1024 to 65535, using {fallback}.',
+  'capture.a11y.pairing.portRange': 'Port must be a number from {min} to {max}, using {fallback}.',
   'capture.a11y.alt.decorative': 'Decorative image. Screen readers skip it.',
   'capture.a11y.alt.fromSource': 'Alt text from the page.',
   'capture.a11y.alt.acceptedSuggestion': 'Suggested alt text, accepted by you.',

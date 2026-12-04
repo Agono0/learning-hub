@@ -9,13 +9,12 @@
  * the system routes with their auth tiers, the route manifest - is the deeper screen this links to,
  * so the two do not show the same wall twice.
  */
-import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const GLASS =
   'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
@@ -50,7 +49,7 @@ interface ServerSurfaceResponse {
 
 export function PlatformServerPanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const surface = useQuery({
     queryKey: ['platform-server-surface'],
     queryFn: () => apiGet<ServerSurfaceResponse>('/api/platform/server-surface'),

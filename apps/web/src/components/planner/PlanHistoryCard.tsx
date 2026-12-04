@@ -5,13 +5,13 @@
  * GET /api/planner/history and pages older entries by sequence number. Every sentence is a translated string
  * built from the stored counts; an entry kind this screen has no sentence for falls back to a plain line.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { History } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Entry {
   seq: number
@@ -26,7 +26,7 @@ interface Page {
 
 export function PlanHistoryCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir, locale: resolved } = useAppTranslator(locale)
   const [before, setBefore] = useState<number[]>([])
   const cursor = before.length > 0 ? before[before.length - 1] : undefined
 
@@ -43,10 +43,15 @@ export function PlanHistoryCard() {
   const entries = [...(first.data?.entries ?? []), ...(more.data?.entries ?? [])]
   const next = (more.data ?? first.data)?.nextBeforeSeq ?? null
   const fmt = (key: string) =>
-    new Intl.DateTimeFormat(resolved, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`))
+    new Intl.DateTimeFormat(resolved, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+      new Date(`${key}T00:00:00Z`),
+    )
   const line = (e: Entry) =>
     e.kind === 'rebalance-accepted'
-      ? t('pln.history.rebalance-accepted', { items: e.counts.items ?? 0, days: e.counts.days ?? 0 })
+      ? t('pln.history.rebalance-accepted', {
+          items: e.counts.items ?? 0,
+          days: e.counts.days ?? 0,
+        })
       : t('pln.history.other')
 
   return (
@@ -72,7 +77,9 @@ export function PlanHistoryCard() {
           </Button>
         </div>
       )}
-      {first.data && entries.length === 0 && <p className="text-sm text-secondary">{t('pln.history.empty')}</p>}
+      {first.data && entries.length === 0 && (
+        <p className="text-sm text-secondary">{t('pln.history.empty')}</p>
+      )}
       {entries.length > 0 && (
         <ul className="mb-2 space-y-1 text-sm text-secondary">
           {entries.map((e) => (

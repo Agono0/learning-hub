@@ -164,6 +164,32 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
     expect(offenders, `red-* classes found:\n${offenders.join('\n')}`).toEqual([])
   })
 
+  it('does not spread rose past the sites that already use it (§3.2: rose means danger)', () => {
+    // Rose is the danger hue, so a rose class on a selected state, a link or a primary action says
+    // the opposite of what the control does (the /practice "Make it count" link was red). A
+    // mechanical test cannot tell a danger site from a misuse, and cannot tell the one allowed
+    // exception (a rose live/recording dot or ring, ui-design-signature.md 3.2) from a rose fill, so
+    // it does NOT enforce 'rose only for danger or a recording marker'; it is a ratchet: each file may
+    // not use rose more often than the baseline records. A new rose use fails here; if it really is
+    // danger (an error, a wrong answer, a destructive confirm), prefer the --danger-* tokens
+    // (text-danger-text, bg-danger-soft); if the utility is right, raise that file's count in
+    // tests/design-laws-rose-baseline.json in the same change, and say why in the PR.
+    const rose =
+      /\b(?:[\w-]+:)*(?:bg|text|border|ring|from|to|via|divide|fill|stroke|accent|shadow|outline)-rose-\d+/g
+    const counts: Record<string, number> = {}
+    for (const [file, src] of sourceOf) {
+      const n = (stripComments(src).match(rose) ?? []).length
+      if (n > 0) counts[rel(file)] = n
+    }
+    const baseline = JSON.parse(
+      readFileSync(join(WEB, 'tests/design-laws-rose-baseline.json'), 'utf8'),
+    ) as Record<string, number>
+    const grew = Object.entries(counts)
+      .filter(([f, n]) => n > (baseline[f] ?? 0))
+      .map(([f, n]) => `${f}: ${n} rose classes, baseline ${baseline[f] ?? 0}`)
+    expect(grew, `rose used beyond the baseline:\n${grew.join('\n')}`).toEqual([])
+  })
+
   it('never uses dead or undefined animation classes (§3.5)', () => {
     const offenders: string[] = []
     for (const [file, src] of sourceOf) {

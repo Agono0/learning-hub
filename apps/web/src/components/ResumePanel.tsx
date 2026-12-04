@@ -7,8 +7,7 @@
  * keeps one shelf on this device and renders what they return.
  */
 
-import React from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { RESUME_SAVE_IDLE_MS } from '@learning-hub/core/resume/basic'
 import { progressStateKey } from '@learning-hub/core/resume/finish'
 import { progressPercent } from '@learning-hub/core/resume/recent'
@@ -35,10 +34,11 @@ import {
   wipeHistory,
   type ResumeShelf,
 } from '@learning-hub/core/resume/library'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const TOTAL_WORDS = 1000
 
@@ -49,7 +49,7 @@ function today(): string {
 
 export function ResumePanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [shelf, setShelf] = useLocalJson<ResumeShelf>('resume.shelf', readShelf)
   const [title, setTitle] = useState('')
   const [query, setQuery] = useState('')

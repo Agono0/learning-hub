@@ -2,13 +2,14 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { bannerMessage, useReachability, type Reachability } from '@/lib/reachability'
 import { usePendingWrites } from '@/lib/offline-writes'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { announcementForVisibility } from '@/ui/offline-banner-announce'
 import { offlineBannerTexts } from '@/ui/offline-banner-strings'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Whether the pill is on screen: there is something to say, and this state has not been dismissed.
@@ -46,7 +47,7 @@ export function ReachabilityBanner() {
   const locale = useStoredSetting<string>('language.locale')
   const { dismiss } = offlineBannerTexts(locale)
   const line = bannerMessage(state, count)
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const text = line
     ? line.count === undefined
       ? t(line.key)

@@ -16,7 +16,13 @@
  *      placeholder-missing - the English value has a placeholder the Arabic lacks
  *      hardcoded-quantity  - digits in prose with no placeholder on either side
  *    Digits that belong to an identifier or a formula (FSRS-6, SO3, 1.2.3) are
- *    skipped, and say so in the code rather than the report.
+ *    skipped, and say so in the code rather than the report, and so is a CSS
+ *    colour literal (#4f46e5): a colour has no reader-facing numeral.
+ *
+ * A value that is input syntax rather than prose is never reported as
+ * untranslated: a path (/settings?tab=access) and a field:value query example
+ * (tag:biology before:2026-03-01) are shown so the reader can copy them, and
+ * translating either one would break the example it teaches.
  */
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -132,12 +138,27 @@ export function quantityDigits(ar) {
     if (m[0] === '404') continue
     // NEXT_PUBLIC_BLOCKS_EDITOR=1, prop("Amount") * 2: code, not prose.
     if (/[=<>*/+%]/.test(before.slice(-10) + after.slice(0, 10))) continue
+    // #4f46e5: a CSS colour literal, not a quantity, so it keeps its digits.
+    if (/#[0-9a-fA-F]*$/.test(before) && /^[0-9a-fA-F]/.test(after + '0')) {
+      const hex = /#[0-9a-fA-F]{3,8}\b/.exec(ar.slice(Math.max(0, i - 8), i + len + 8))
+      if (hex !== null) continue
+    }
     // {hour}:00 and the 1-4 key range: a format suffix and a shortcut hint.
     if (before.endsWith(':')) continue
     if (/\d-$/.test(before) || /^-\d/.test(after)) continue
     out.push(m[0])
   }
   return out
+}
+
+/** A path the reader types, and a field:value query example: syntax, not prose. */
+export function isInputSyntax(value) {
+  const text = value.trim()
+  if (text === '') return false
+  // /settings?tab=access - a route the reader opens.
+  if (/^\/[^\s]*$/.test(text)) return true
+  // tag:biology before:2026-03-01 - search tokens the reader types as they are.
+  return text.split(/\s+/).every((token) => /^[A-Za-z_][\w.-]*:\S+$/.test(token))
 }
 
 /** Findings for one key, before the baseline is applied. */
@@ -148,7 +169,7 @@ export function scanValue(key, en, ar) {
   // time estimates a respondent sees in the form's own language), so they are not Arabic prose.
   if (/\.en$/.test(key)) return found
 
-  if (!ARABIC.test(ar)) {
+  if (!ARABIC.test(ar) && !isInputSyntax(ar)) {
     // Placeholders are not prose: {title} must not read as the English word "title".
     const bare = ar.replace(PLACEHOLDER_ANY, ' ')
     const prose = (bare.match(LATIN_WORD) ?? []).filter((w) => !PROPER_NOUNS.has(w.toLowerCase()))

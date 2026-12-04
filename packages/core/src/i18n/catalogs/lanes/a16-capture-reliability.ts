@@ -12,14 +12,14 @@ export const en: Record<string, string> = {
   'capture.reliability.defaultedField':
     'A field this version does not send took its default, and the item records that.',
   'capture.reliability.heldUntilUpdate': 'Waiting until the extension updates.',
-  'capture.reliability.mergeUndo': 'Merged with another clip. You can undo this for 24 hours.',
+  'capture.reliability.mergeUndo': 'Merged with another clip. You can undo this for {hours} hours.',
   'capture.reliability.mergedFromOtherDevice': 'Merged with a clip from another device.',
   'capture.reliability.storageFreed': 'Cleared cached files to make room, then saved your capture.',
   'capture.reliability.storageRefused': 'Not enough space: {needed} needed, {available} available.',
   'capture.reliability.retryManual': 'Moved to the front of the queue.',
   'capture.reliability.lostAccess': 'You no longer have access to the destination.',
   'capture.reliability.destinationGone': 'The destination was deleted, so this went to your inbox.',
-  'capture.reliability.staleQueue': 'This capture is more than 90 days old. Send it now?',
+  'capture.reliability.staleQueue': 'This capture is more than {days} days old. Send it now?',
   'capture.reliability.reconnectSummary':
     'Back online: {sent} sent, {merged} merged, {parked} waiting, {skipped} moved.',
   'capture.reliability.failure.network': 'You are offline, so this capture is waiting.',

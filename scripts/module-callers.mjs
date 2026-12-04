@@ -482,6 +482,32 @@ if (ratchet) {
   targets = RULE_DIRS.flatMap((d) => walk(join(ROOT, d))).filter((f) => !isTest(f))
 } else if (dirIdx !== -1) {
   targets = walk(resolve(ROOT, args[dirIdx + 1])).filter((f) => !isTest(f))
+} else if (args.filter((a) => !a.startsWith('--')).length === 0) {
+  // No paths were given. Until now the target list came back empty and both modes printed nothing
+  // useful - `--json` printed `[]`, which reads as a clean report, the exact failure the header
+  // above warns about. A per-module report over the whole tree takes minutes, so with no paths this
+  // prints the scan summary the ratchet itself uses: what was scanned, how much of it reaches a
+  // reader, and the baseline delta.
+  const scanned = RULE_DIRS.flatMap((d) => walk(join(ROOT, d))).filter((f) => !isTest(f))
+  const unreachable = scanned
+    .filter((t) => !readerReachable.has(t))
+    .map((t) => relative(ROOT, t))
+    .sort()
+  const saved = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
+  const known = new Set(saved?.modules ?? [])
+  const summary = {
+    modules: scanned.length,
+    unreachable: unreachable.length,
+    baseline: saved?.unreachable ?? null,
+    added: unreachable.filter((m) => !known.has(m)),
+    nowReachable: (saved?.modules ?? []).filter((m) => !unreachable.includes(m)),
+  }
+  console.log(
+    json
+      ? JSON.stringify(summary, null, 2)
+      : `modules: ${summary.modules}, no reader surface: ${summary.unreachable}, baseline: ${summary.baseline}, not in the baseline: ${summary.added.length}`,
+  )
+  process.exit(0)
 } else {
   targets = args.filter((a) => !a.startsWith('--')).map((a) => resolve(ROOT, a))
 }

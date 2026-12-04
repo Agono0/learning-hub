@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { Copy, Pin, PinOff, X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { PINNED_MAX, visibleLists, type RecentItem } from '@learning-hub/core/nav/index'
 import { IconButton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -15,10 +15,21 @@ import {
   subscribeNav,
   unpinItem,
 } from '@/lib/nav-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
-function Row({ item, pinned, t, onNote }: { item: RecentItem; pinned: boolean; t: T; onNote: (s: string) => void }) {
+function Row({
+  item,
+  pinned,
+  t,
+  onNote,
+}: {
+  item: RecentItem
+  pinned: boolean
+  t: T
+  onNote: (s: string) => void
+}) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}${item.path}`)
@@ -45,7 +56,11 @@ function Row({ item, pinned, t, onNote }: { item: RecentItem; pinned: boolean; t
           if (!res.ok && res.reason === 'full') onNote(t('nav.recent.full', { max: PINNED_MAX }))
         }}
       >
-        {pinned ? <PinOff className="h-4 w-4" aria-hidden="true" /> : <Pin className="h-4 w-4" aria-hidden="true" />}
+        {pinned ? (
+          <PinOff className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <Pin className="h-4 w-4" aria-hidden="true" />
+        )}
       </IconButton>
       <IconButton size="sm" label={act('nav.recent.copyLink')} onClick={copy}>
         <Copy className="h-4 w-4" aria-hidden="true" />
@@ -60,7 +75,7 @@ function Row({ item, pinned, t, onNote }: { item: RecentItem; pinned: boolean; t
 /** Dashboard card: pinned and recently opened places, with remove from list and copy link (PAL-005). */
 export function RecentPinnedWidget() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const stored = useSyncExternalStore(subscribeNav, getRecentSnapshot, serverRecentSnapshot)
   const [note, setNote] = useState('')
   // The app has no lock screen state in this slice, so the list is shown unlocked; private screens
@@ -80,19 +95,29 @@ export function RecentPinnedWidget() {
           {pinned.length > 0 && (
             <>
               <h3 className="mt-3 text-xs font-medium text-tertiary">{t('nav.recent.pinned')}</h3>
-              <ul className="mt-1">{pinned.map((i) => <Row key={i.id} item={i} pinned t={t} onNote={setNote} />)}</ul>
+              <ul className="mt-1">
+                {pinned.map((i) => (
+                  <Row key={i.id} item={i} pinned t={t} onNote={setNote} />
+                ))}
+              </ul>
             </>
           )}
           {recent.length > 0 && (
             <>
               <h3 className="mt-3 text-xs font-medium text-tertiary">{t('nav.recent.recent')}</h3>
-              <ul className="mt-1">{recent.slice(0, 8).map((i) => <Row key={i.id} item={i} pinned={false} t={t} onNote={setNote} />)}</ul>
+              <ul className="mt-1">
+                {recent.slice(0, 8).map((i) => (
+                  <Row key={i.id} item={i} pinned={false} t={t} onNote={setNote} />
+                ))}
+              </ul>
             </>
           )}
           <p className="mt-3 text-xs text-tertiary">{t('nav.recent.removeNote')}</p>
         </>
       )}
-      <p role="status" className="mt-1 min-h-4 text-xs text-tertiary">{note}</p>
+      <p role="status" className="mt-1 min-h-4 text-xs text-tertiary">
+        {note}
+      </p>
     </section>
   )
 }

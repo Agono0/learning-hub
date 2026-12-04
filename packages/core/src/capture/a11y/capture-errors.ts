@@ -18,6 +18,11 @@ export const CAPTURE_ERROR_CODES = [
 
 export type CaptureErrorCode = (typeof CAPTURE_ERROR_CODES)[number]
 
+import { PORT_MAX, PORT_MIN } from './preview-limits'
+
+/** The port range the pairing form accepts, re-exported so the form and its message agree. */
+export { PORT_MAX, PORT_MIN }
+
 export interface CaptureErrorCopy {
   sentence: string
   nextStep: string
@@ -57,14 +62,21 @@ export function isCaptureErrorCode(value: string): value is CaptureErrorCode {
 export function portExplanation(
   value: string,
   fallback: number,
-): { used: number; template: string; params: { value: string; fallback: number } } {
+): {
+  used: number
+  template: string
+  params: { value: string; fallback: number; min: number; max: number }
+} {
   const parsed = Number.parseInt(value, 10)
   const valid =
-    Number.isFinite(parsed) && parsed >= 1024 && parsed <= 65535 && String(parsed) === value.trim()
+    Number.isFinite(parsed) &&
+    parsed >= PORT_MIN &&
+    parsed <= PORT_MAX &&
+    String(parsed) === value.trim()
   return {
     used: valid ? parsed : fallback,
     template: valid ? '' : 'capture.a11y.pairing.portRange',
-    params: { value, fallback },
+    params: { value, fallback, min: PORT_MIN, max: PORT_MAX },
   }
 }
 

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Markdown } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { useAppTranslator } from '@/lib/use-app-translator'

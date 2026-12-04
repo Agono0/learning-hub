@@ -17,7 +17,7 @@
  * read-only one stays visible with its reason rather than disappearing.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import {
   CLIP_MODES,
   modeAvailability,
@@ -34,6 +34,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, SelectField, TextArea } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const MEMORY_KEY = 'lh.capture.dest.v1'
 
@@ -62,7 +63,7 @@ function writeMemory(memory: DestinationMemory): void {
 
 export function ClipPlanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [text, setText] = useState('')
   const [mode, setMode] = useState<ClipMode>('article')

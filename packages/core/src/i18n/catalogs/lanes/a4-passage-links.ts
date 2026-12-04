@@ -6,6 +6,6 @@ export const en: Record<string, string> = {
   'passage.copyLink': 'Copy link to passage',
   'passage.refused.empty': 'Select some text first.',
   'passage.refused.cross-block': 'A passage cannot cross a block boundary.',
-  'passage.refused.too-long': 'A passage can be up to 500 characters.',
+  'passage.refused.too-long': 'A passage can be up to {max} characters.',
   'passage.refused.no-note': 'Open a note before linking to a passage.',
 }

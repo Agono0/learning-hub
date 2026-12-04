@@ -8,11 +8,12 @@
  * says what changes, says that cards and notes are untouched, and keeps the undo for the same short
  * window the API allows. A deck already on the defaults says so instead of offering a no-op.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
+
 import { MotionSurface } from '@/motion/MotionSurface'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SettingChange {
   key: string
@@ -30,7 +31,7 @@ export function DeckResetSettings({
   onChanged: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [changes, setChanges] = useState<SettingChange[] | null>(null)
   const [nothingToDo, setNothingToDo] = useState(false)
   const [undone, setUndone] = useState(false)

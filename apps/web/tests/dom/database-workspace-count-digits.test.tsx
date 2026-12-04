@@ -6,6 +6,7 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { createDatabase } from '@learning-hub/core/databases/index'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const db = createDatabase({
   id: '00000000000000000000000001',
@@ -50,7 +51,11 @@ describe('database selection count digits', () => {
     render(<DatabaseWorkspace />)
     const nodes = await screen.findAllByRole('status')
     // The count line is the status node that says how many rows are selected ("محدد").
-    return nodes.map((n) => n.textContent ?? '').find((x) => x.includes('محدد')) ?? ''
+    // The count is bidi-isolated in Arabic (LAN-003); the marks are invisible, so the line is read
+    // through stripIsolates, as tests/dashboard-ar-i18n.test.ts does.
+    return (
+      nodes.map((n) => stripIsolates(n.textContent ?? '')).find((x) => x.includes('محدد')) ?? ''
+    )
   }
 
   it('shows Latin digits by default', async () => {

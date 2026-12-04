@@ -18,7 +18,6 @@
  */
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import {
   NotePathError,
   listNamespace,
@@ -42,6 +41,7 @@ import {
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Panel, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PageRow {
   id: string
@@ -82,7 +82,7 @@ export function linkPreview(notes: readonly NamespaceNote[], target: string, pri
 
 export function NotePathsStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const pagesQ = useQuery({
     queryKey: ['pages'],
@@ -181,7 +181,9 @@ export function NotePathsStudio() {
                 aria-pressed={sort === option}
                 onClick={() => setSort(option)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                  sort === option ? 'border-hub-accent text-ac-text' : 'border-hub-border text-secondary'
+                  sort === option
+                    ? 'border-hub-accent text-ac-text'
+                    : 'border-hub-border text-secondary'
                 }`}
               >
                 {t(`notes.paths.sort.${option}`)}
@@ -248,7 +250,9 @@ export function NotePathsStudio() {
               aria-pressed={display.mode === mode}
               onClick={() => setDisplay(setMode(display, mode))}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                display.mode === mode ? 'border-hub-accent text-ac-text' : 'border-hub-border text-secondary'
+                display.mode === mode
+                  ? 'border-hub-accent text-ac-text'
+                  : 'border-hub-border text-secondary'
               }`}
             >
               {t(displayModeLabelKey(mode))}

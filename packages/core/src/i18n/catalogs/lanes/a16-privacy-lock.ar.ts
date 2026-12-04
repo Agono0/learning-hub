@@ -4,7 +4,7 @@ export const ar: Record<string, string> = {
   'privacy.lock.delay.off': 'إيقاف',
   'privacy.lock.delay.immediately': 'فورًا',
   'privacy.lock.delay.1m': 'بعد دقيقة',
-  'privacy.lock.delay.5m': 'بعد 5 دقائق',
-  'privacy.lock.delay.15m': 'بعد 15 دقيقة',
+  'privacy.lock.delay.5m': 'بعد {minutes} دقائق',
+  'privacy.lock.delay.15m': 'بعد {minutes} دقيقة',
   'privacy.lock.delay.never': 'أبدًا',
 }

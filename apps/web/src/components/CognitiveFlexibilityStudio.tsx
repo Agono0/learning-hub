@@ -24,7 +24,8 @@ import {
   PerspectiveLens,
   ThinkingHatType,
 } from '@learning-hub/core/flexibility/cognitive-flexibility-engine'
-import { Badge, Button, CognitiveFlexibilityHUD, Markdown, Panel } from '@/ui'
+import { Badge, Button, CognitiveFlexibilityHUD, Panel } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {

@@ -11,9 +11,9 @@
  * properties only, so it mirrors in Arabic.
  */
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { Callout, Panel, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface AppliedMigration {
   id: number
@@ -32,7 +32,7 @@ interface RuntimePayload {
 }
 
 export function AdminRuntimePanel({ locale }: { locale: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const query = useQuery<RuntimePayload>({
     queryKey: ['admin-console', 'runtime'],
     queryFn: () => apiGet<RuntimePayload>('/api/admin/runtime'),

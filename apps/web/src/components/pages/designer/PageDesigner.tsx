@@ -19,7 +19,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionSurface } from '@/motion'
 import type { Page } from '@learning-hub/core/pages/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { BUILTIN_SPECS, textToRuns, toPlainText, type Block } from '@learning-hub/core/blocks/index'
 import { CHECKLIST_ITEM_TYPE, CHECKLIST_MAX_ITEMS } from '@learning-hub/core/blocks/checklist'
 import { hideBlock, showBlock } from '@learning-hub/core/blocks/hidden'
@@ -72,6 +72,7 @@ import { SelectableBlock } from './SelectableBlock'
 import { StepsBlock } from './StepsBlock'
 import { keepInView, useBlockArrows } from './use-block-arrows'
 import { useAddBlockShortcut } from './use-add-block-shortcut'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
 const DEFAULT_WIDTH = 720
@@ -95,7 +96,7 @@ function kindChoices(t: (key: string) => string): DesignerKindChoice[] {
 
 export function PageDesigner() {
   const locale = useStoredSetting<string>('language.locale') ?? 'en'
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([])
   const [pageId, setPageId] = useState('')

@@ -8,6 +8,8 @@
  */
 
 export const ADDRESS_COPY_CONFIRM_MS = 2000
+/** The old address keeps working for a day after a rotation (rule 2). */
+export const ROTATION_GRACE_HOURS = 24
 
 /** Copy the full address and confirm for two seconds (rule 1). */
 export function copyAddress(address: string): {
@@ -19,8 +21,18 @@ export function copyAddress(address: string): {
 }
 
 /** Rotation warns about the grace window before it happens (rule 2). */
-export function rotationWarning(): { template: string; graceHours: number; asksFirst: true } {
-  return { template: 'capture.settings.rotationWarning', graceHours: 24, asksFirst: true }
+export function rotationWarning(): {
+  template: string
+  graceHours: number
+  params: { hours: number }
+  asksFirst: true
+} {
+  return {
+    template: 'capture.settings.rotationWarning',
+    graceHours: ROTATION_GRACE_HOURS,
+    params: { hours: ROTATION_GRACE_HOURS },
+    asksFirst: true,
+  }
 }
 
 /** The held list with both actions per row (rule 3). */

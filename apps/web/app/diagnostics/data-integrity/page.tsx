@@ -15,13 +15,13 @@
 import React, { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw, ShieldCheck, Wrench } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { formatBytes } from '@learning-hub/core/integrity'
 import { apiGet, apiSend } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type CheckId =
   | 'orphan-bytes'
@@ -103,7 +103,7 @@ const REASON_KEY: Record<string, string> = {
 
 export default function DataIntegrityPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [done, setDone] = useState<RepairResponse | null>(null)
 

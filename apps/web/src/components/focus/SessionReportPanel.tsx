@@ -13,7 +13,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download, FileJson, FileText } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   COUNTING_STATEMENT,
   longestSession,
@@ -33,6 +32,7 @@ import { useAppFormatters } from '@/lib/format'
 import { apiGet } from '@/lib/transport'
 import { Button, Callout, EmptyState, Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import { createAppTranslator } from '@/lib/app-translator'
 
 /** This lane's catalog, in both locales; see the note in LongSessionStudio. */
 const LANE_CATALOGS = { en: LANE_EN, ar: LANE_AR }
@@ -60,7 +60,7 @@ export function SessionReportPanel() {
   const locale = useStoredSetting<string>('language.locale')
   const numerals = useStoredSetting<string>('language.numerals')
   const { t, dir } = useMemo(
-    () => createTranslator(locale, LANE_CATALOGS, { numerals }),
+    () => createAppTranslator(locale, numerals, { catalogs: LANE_CATALOGS, grouping: true }),
     [locale, numerals],
   )
   const fmt = useAppFormatters()

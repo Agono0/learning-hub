@@ -92,7 +92,9 @@ describe('search inside a fixed-layout book', () => {
 
     // The snippet is the author's own text with the match wrapped in a mark, so match on the span's whole text.
     const secondHit = screen
-      .getAllByText((_, element) => element?.tagName === 'SPAN' && element.textContent === 'ثم الكسر مرة أخرى')
+      .getAllByText(
+        (_, element) => element?.tagName === 'SPAN' && element.textContent === 'ثم الكسر مرة أخرى',
+      )
       .at(0) as HTMLElement
     expect(secondHit.querySelector('mark')?.textContent).toBe('الكسر')
 

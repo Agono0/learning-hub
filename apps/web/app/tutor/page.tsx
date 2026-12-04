@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import { useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 
 /**
@@ -14,7 +14,6 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
  * prompts, no AI calls — with the prompt-transport flow alongside for users
  * who have an external chatbot.
  */
-import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { History, Lightbulb, Save, Send, Settings2, Sparkles } from 'lucide-react'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
@@ -24,9 +23,10 @@ import { IconButton, PageHeader } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useStoredSetting } from '@/lib/settings-store'
 import { MathText } from '@/ui/MathText'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -101,7 +101,7 @@ function useManualMode(feature: string, enabled: boolean) {
 
 export default function TutorPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [kind] = useState<'tutor'>('tutor')
   const [contextType, setContextType] = useState<'note' | 'lesson' | null>(null)
   const [contextId, setContextId] = useState<number | null>(null)

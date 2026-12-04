@@ -12,8 +12,8 @@
  * created with the file named and the audio kept on the device. Saying that here is better than an
  * upload bar that ends in nothing.
  */
-import { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useState } from 'react'
+
 import {
   AUDIO_SHARE_MAX_BYTES,
   AUDIO_SHARE_TYPES,
@@ -22,10 +22,11 @@ import {
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function AudioSharePanel({ onCaptured }: { onCaptured?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [file, setFile] = useState<File | null>(null)
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
 

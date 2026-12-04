@@ -22,7 +22,7 @@
  *   attached, with the limit named (QCP-002 rule 4).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import {
   afterEnrichmentFailure,
   applyEnrichment,
@@ -44,6 +44,7 @@ import { DictateButton } from '@/components/capture/DictateButton'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel, SelectField, TextArea } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const DRAFT_KEY = 'lh.capture.draft.v1'
 const BURST_KEY = 'lh.capture.burst.v1'
@@ -139,7 +140,7 @@ export function QuickCapturePanel({
   onSaved?: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
 
   const [text, setText] = useState('')
   const [kind, setKind] = useState<CaptureKind | null>(null)

@@ -16,7 +16,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const apiGet = vi.fn(async (path: string) => {
-  if (path.startsWith('/api/capture/items')) return { items: [], counts: { new: 0, later: 0, done: 0 } }
+  if (path.startsWith('/api/capture/items'))
+    return { items: [], counts: { new: 0, later: 0, done: 0 } }
   if (path.startsWith('/api/capture/inbox-deferred-next')) return { items: [] }
   if (path.startsWith('/api/decks')) return { decks: [] }
   if (path.startsWith('/api/capture/usage')) return { usage: { today: 0 } }

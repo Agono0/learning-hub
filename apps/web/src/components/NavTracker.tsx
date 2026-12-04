@@ -2,11 +2,12 @@
 
 import { useEffect } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { parseItemLink, previewLabelKey } from '@learning-hub/core/nav/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { routeTitleKey } from '@/lib/route-titles'
 import { trackRoute } from '@/lib/nav-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Records each route change in the navigation history and the recent list (PAL-003, PAL-005).
@@ -22,7 +23,7 @@ export function NavTracker() {
     if (!pathname) return
     const query = search?.toString() ?? ''
     const path = query ? `${pathname}?${query}` : pathname
-    const { t } = createTranslator(locale)
+    const { t } = useAppTranslator(locale)
     const link = parseItemLink(path)
     const key = routeTitleKey(pathname)
     const title = link

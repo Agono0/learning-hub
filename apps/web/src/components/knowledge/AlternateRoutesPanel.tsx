@@ -17,7 +17,6 @@
  */
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import {
   ALT_PATH_VISITED_CAP,
   MAX_ALTERNATES,
@@ -29,6 +28,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pageLink } from '@/lib/page-navigation'
 import { Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PageRow {
   id: string
@@ -84,7 +84,7 @@ export function AlternateRoutesPanel({
   initialTo?: string
 }) {
   const uiLocale = useStoredSetting<string>('language.locale')
-  const translator = useMemo(() => createTranslator(uiLocale), [uiLocale])
+  const translator = useAppTranslator(uiLocale)
   const t = useMemo(
     () => (key: string, params?: Record<string, string | number>) => translator.t(key, params),
     [translator],

@@ -6,7 +6,8 @@
  * can be read off it. No rating is ever shown beside a person.
  */
 import React from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { RATING_MAX } from '@learning-hub/core/tutoring/ratings'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RatingAggregateView {
   average: number
@@ -20,11 +21,15 @@ export function RatingSummary({
   aggregate: RatingAggregateView | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   if (!aggregate) return null
   return (
     <p className="text-xs text-faint" data-testid="rating-aggregate">
-      {t.t('l9.ratings.summary', { average: aggregate.average, count: aggregate.count })}
+      {t.t('l9.ratings.summary', {
+        average: aggregate.average,
+        count: aggregate.count,
+        scale: RATING_MAX,
+      })}
     </p>
   )
 }

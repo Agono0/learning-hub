@@ -58,7 +58,9 @@ beforeEach(() => {
   fetchPageBlocks.mockResolvedValue([])
   pagesRequest.mockImplementation(async (path: string) => {
     if (path === 'pages') {
-      return { pages: [page('root', 'Fractions', null, 'a0'), page('kid', 'Decimals', 'root', 'a1')] }
+      return {
+        pages: [page('root', 'Fractions', null, 'a0'), page('kid', 'Decimals', 'root', 'a1')],
+      }
     }
     if (path === 'pages/root') return detail('Fractions', '# Fractions\n\nOne half is written 1/2.')
     if (path === 'pages/kid') return detail('Decimals', '# Decimals\n\nOne half is written 0.5.')

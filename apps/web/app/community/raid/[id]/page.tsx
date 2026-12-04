@@ -9,7 +9,7 @@
  */
 import React, { Suspense, useCallback, useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import {
   RaidPanel,
   type RaidRefusal,
@@ -17,12 +17,13 @@ import {
   type RaidView,
 } from '@/components/community/RaidPanel'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 function Raid() {
   const params = useParams<{ id: string }>()
   const search = useSearchParams()
   const lang = search.get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const id = params.id
 
   const [raid, setRaid] = useState<RaidView | null>(null)
@@ -51,7 +52,11 @@ function Raid() {
     try {
       // Two literal paths, not one template: the transport scan resolves a call to a registered route,
       // and a method was missing here, so the request would have thrown before it was sent.
-      await apiSend(action === 'join' ? `/api/raids/${id}/join` : `/api/raids/${id}/leave`, 'POST', {})
+      await apiSend(
+        action === 'join' ? `/api/raids/${id}/join` : `/api/raids/${id}/leave`,
+        'POST',
+        {},
+      )
     } catch (error) {
       // The route names the reason in the body; the page shows that rather than a generic failure.
       const body = (error as { body?: { error?: string } }).body

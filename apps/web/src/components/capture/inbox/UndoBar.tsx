@@ -9,11 +9,12 @@
  * of leaving a button that cannot work. `undoPlan` owns those three answers; this bar only says which
  * one is true right now and keeps saying it as the seconds pass.
  */
-import { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useEffect, useState } from 'react'
+
 import { toastLine, undoPlan, type CaptureUndoAction } from '@learning-hub/core/capture/inbox-undo'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function UndoBar({
   action,
@@ -25,7 +26,7 @@ export function UndoBar({
   onOpenTrash: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [now, setNow] = useState(() => Date.now())
 
   // One tick a second: the toast window is five seconds, so a slower clock would report the wrong

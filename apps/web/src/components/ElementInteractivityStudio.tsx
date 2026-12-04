@@ -456,7 +456,7 @@ export function ElementInteractivityStudio() {
                           cx={pos.cx}
                           cy={pos.cy}
                           r="28"
-                          className="fill-rose-500/20 animate-ping"
+                          className="fill-indigo-500/20 animate-ping"
                         />
                       )}
 
@@ -513,7 +513,7 @@ export function ElementInteractivityStudio() {
                   }}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     activePerturbationId === scen.perturbationElementId
-                      ? 'bg-rose-500/20 text-danger-text border border-rose-500/40'
+                      ? 'bg-indigo-500/20 text-danger-text border border-indigo-500/40'
                       : 'bg-neutral-100/60 dark:bg-(--hub-panel-2)/60 text-tertiary hover:text-strong'
                   }`}
                 >

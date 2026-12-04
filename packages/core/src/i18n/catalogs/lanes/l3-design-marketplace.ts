@@ -296,4 +296,13 @@ export const en: Record<string, string> = {
   'design.policy.refused.member_theme': 'This workspace keeps one design, so members cannot pick.',
   'design.policy.refused.surface_override': 'Surface overrides are off in this workspace.',
   'design.policy.refused.contrast': 'This design misses the contrast level the admin set.',
+  'design.printSet.title': 'Print set for exports',
+  'design.printSet.inherited': 'This design has no print set of its own, so the neutral set is used for export.',
+  'design.printSet.from': 'Exports use the print set {name} stores, version {v}.',
+  'design.printSet.role.text': 'Body text',
+  'design.printSet.role.muted': 'Secondary text',
+  'design.printSet.role.rule': 'Rules',
+  'design.printSet.role.accent': 'Accent',
+  'design.printSet.role.surface': 'Paper',
+  'design.printSet.role.code': 'Code background',
 }

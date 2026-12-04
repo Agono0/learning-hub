@@ -11,11 +11,11 @@
 import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListChecks } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
 import { useStudyDays } from './use-study-days'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Block {
   date: string
@@ -42,7 +42,7 @@ const hhmm = (m: number) =>
 
 export function TodayBlocksCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { ledger } = useStudyDays()
   const today = ledger.data?.today
   const qc = useQueryClient()
@@ -61,14 +61,20 @@ export function TodayBlocksCard() {
   }
 
   const run = useMutation({
-    mutationFn: (body: Record<string, unknown>) => apiSend<MoveResult>('/api/planner/reschedule', 'POST', body),
+    mutationFn: (body: Record<string, unknown>) =>
+      apiSend<MoveResult>('/api/planner/reschedule', 'POST', body),
     onSuccess: (r, vars) => {
       setFailed(false)
       if (vars.action === 'undo') {
         setLast({ message: t('pln.blocks.undone'), undo: null })
       } else {
-        const parts = [r.moved.length > 0 ? t('pln.blocks.moved', { n: r.moved.length }) : t('pln.blocks.nothingMoved')]
-        if (r.unscheduled.length > 0) parts.push(t('pln.blocks.unscheduled', { n: r.unscheduled.length }))
+        const parts = [
+          r.moved.length > 0
+            ? t('pln.blocks.moved', { n: r.moved.length })
+            : t('pln.blocks.nothingMoved'),
+        ]
+        if (r.unscheduled.length > 0)
+          parts.push(t('pln.blocks.unscheduled', { n: r.unscheduled.length }))
         setLast({ message: parts.join(' '), undo: r.applied ? r.undo : null })
       }
       refresh()
@@ -94,7 +100,11 @@ export function TodayBlocksCard() {
     run.mutate({
       action: 'conflict',
       date: today,
-      changed: { startMinute: start, endMinute: start + length, from: { startMinute: b.startMinute, endMinute: b.endMinute } },
+      changed: {
+        startMinute: start,
+        endMinute: start + length,
+        from: { startMinute: b.startMinute, endMinute: b.endMinute },
+      },
       window: WINDOW,
     })
   }
@@ -133,7 +143,9 @@ export function TodayBlocksCard() {
           </Button>
         </div>
       )}
-      {blocks.data && list.length === 0 && <p className="text-sm text-secondary">{t('pln.blocks.empty')}</p>}
+      {blocks.data && list.length === 0 && (
+        <p className="text-sm text-secondary">{t('pln.blocks.empty')}</p>
+      )}
       {list.length > 0 && (
         <ul className="mb-2 space-y-3">
           {list.map((b) => (

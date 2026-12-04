@@ -17,13 +17,14 @@
  * - Rule 7 (`secondsUpdateStyle`): under reduced motion the seconds step, they never sweep.
  */
 import React, { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import {
   clockAccessibility,
   clockScale,
   secondsUpdateStyle,
 } from '@learning-hub/core/focus/clock/clock-a11y'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** `mm:ss` for a remaining time; negative or fractional input never reaches the display. */
 export function formatClockTime(secondsLeft: number): string {
@@ -55,7 +56,7 @@ export function FocusClock({
   textScale,
   reducedMotion,
 }: FocusClockProps) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const prefersReducedMotion = useReducedMotion()
   // Read after mount: the server cannot see the property, and the first client frame must match
   // the server markup.

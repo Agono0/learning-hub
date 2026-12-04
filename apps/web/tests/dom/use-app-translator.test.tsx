@@ -8,6 +8,7 @@ import React from 'react'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useAppTranslator } from '../../src/lib/use-app-translator'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { writeStoredSetting } from '../../src/lib/settings-store'
 
 function Probe({ locale }: { locale?: string }) {
@@ -19,7 +20,9 @@ function Probe({ locale }: { locale?: string }) {
   )
 }
 
-const text = () => screen.getByTestId('out').textContent
+// An interpolated number is bidi-isolated in Arabic (LAN-003); the marks are invisible, so the
+// sentence is read through stripIsolates, as tests/dashboard-ar-i18n.test.ts does.
+const text = () => stripIsolates(screen.getByTestId('out').textContent ?? '')
 
 describe('useAppTranslator', () => {
   beforeEach(() => window.localStorage.clear())

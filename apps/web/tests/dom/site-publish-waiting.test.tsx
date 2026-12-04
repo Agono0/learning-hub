@@ -25,4 +25,3 @@ describe('waitingPages', () => {
     expect(waitingPages(new Error('x'))).toBeNull()
   })
 })
-

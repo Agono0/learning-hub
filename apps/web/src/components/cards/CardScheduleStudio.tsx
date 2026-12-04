@@ -19,6 +19,7 @@ import { SelectField, TextField } from '@/ui/Field'
 import { Modal } from '@/ui/Modal'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Translate = ReturnType<typeof createTranslator>['t']
 
@@ -194,11 +195,7 @@ interface ApiCardRow {
 
 export function CardScheduleStudio({ locale }: { locale?: string }): React.ReactElement {
   const stored = useStoredSetting<string>('language.locale')
-  const {
-    t,
-    dir,
-    locale: resolved,
-  } = useMemo(() => createTranslator(locale ?? stored), [locale, stored])
+  const { t, dir, locale: resolved } = useAppTranslator(locale ?? stored)
   const offsetMinutes = useMemo(() => new Date().getTimezoneOffset(), [])
 
   const [decks, setDecks] = useState<DeckRow[] | null>(null)

@@ -51,13 +51,13 @@ export const en: Record<string, string> = {
   'l9.notes.declinedDone': 'Declined.',
   'l9.notes.tutorBlind': 'This was delivered. You will not see whether it was accepted.',
   'l9.notes.err.empty': 'A note needs some words.',
-  'l9.notes.err.tooLong': 'A note is up to 1000 characters.',
+  'l9.notes.err.tooLong': 'A note is up to {max} characters.',
   'l9.notes.err.badTitle': 'A follow-up needs a short title.',
   'l9.notes.err.tooMany': 'Three follow-ups is the most one session carries.',
   'l9.notes.err.decided': 'This follow-up was already answered.',
   'l9.notes.err.notParty': 'Only the two people in the session can do that.',
   'l9.notes.err.generic': 'That did not work. Try again.',
-  'l9.ratings.summary': '{average} out of 5, from {count} ratings. No one rating is shown.',
+  'l9.ratings.summary': '{average} out of {scale}, from {count} ratings. No one rating is shown.',
   'l9.sessions.cancelledByTutor':
     'Your tutor stopped tutoring, so this session was cancelled. Nothing is held against you.',
   'l9.ask.nudge':

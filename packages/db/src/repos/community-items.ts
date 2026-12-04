@@ -228,3 +228,39 @@ export function reviewsOf(itemId: string, database?: LearningHubDB) {
     .orderBy(asc(communityReviews.createdAt))
     .all()
 }
+
+/** Every item one author shared, in any state, newest first - the workspace admin list (MKT-502). */
+export function itemsByAuthor(author: string, database?: LearningHubDB): ItemView[] {
+  const db = database ?? getDb()
+  return db
+    .select()
+    .from(communityItems)
+    .where(eq(communityItems.author, author))
+    .orderBy(desc(communityItems.updatedAt))
+    .all()
+    .map(toView)
+}
+
+/**
+ * Puts an unshared item back for review (MKT-502 rule 6).
+ *
+ * A restore is not a republish: the item returns to the review queue rather than straight into
+ * discovery, so an admin can bring back what was taken down without bypassing the check that
+ * applies to everything else. The id, the versions and the usage count are untouched.
+ */
+export function restoreCommunityItem(
+  input: { id: string; author: string },
+  now: number,
+  database?: LearningHubDB,
+): { ok: true; item: ItemView } | { ok: false; error: CommunityError } {
+  const db = database ?? getDb()
+  const row = db.select().from(communityItems).where(eq(communityItems.id, input.id)).get()
+  if (!row) return { ok: false, error: { code: 'not_found' } }
+  if (row.author !== input.author) return { ok: false, error: { code: 'not_author' } }
+  db.update(communityItems)
+    .set({ state: 'pending', updatedAt: now })
+    .where(eq(communityItems.id, input.id))
+    .run()
+  const after = db.select().from(communityItems).where(eq(communityItems.id, input.id)).get()!
+  return { ok: true, item: toView(after) }
+}

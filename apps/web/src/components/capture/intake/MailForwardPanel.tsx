@@ -13,7 +13,7 @@
  * body is not uploaded by this panel; the capture route takes text and a source title.
  */
 import { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import {
   flattenChain,
   parseForward,
@@ -28,10 +28,11 @@ import {
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, TextArea, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function MailForwardPanel({ onCaptured }: { onCaptured?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')

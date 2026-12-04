@@ -9,7 +9,7 @@ export const en: Record<string, string> = {
   'privacy.lock.delay.off': 'Off',
   'privacy.lock.delay.immediately': 'Immediately',
   'privacy.lock.delay.1m': 'After 1 minute',
-  'privacy.lock.delay.5m': 'After 5 minutes',
-  'privacy.lock.delay.15m': 'After 15 minutes',
+  'privacy.lock.delay.5m': 'After {minutes} minutes',
+  'privacy.lock.delay.15m': 'After {minutes} minutes',
   'privacy.lock.delay.never': 'Never',
 }

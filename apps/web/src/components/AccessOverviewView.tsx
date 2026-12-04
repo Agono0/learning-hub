@@ -19,10 +19,10 @@
  *   state, with the way to ask for access again.
  */
 import { useCallback } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { capabilityLabel } from '@learning-hub/core/access/overview'
 import { Download, FolderOpen, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface OverviewRow {
   workspaceId: string
@@ -109,7 +109,7 @@ export function AccessOverviewView({
   onSelect,
   onToggleManage,
 }: AccessOverviewViewProps) {
-  const translator = createTranslator(locale)
+  const translator = useAppTranslator(locale)
   const { t } = translator
   const powerLabel = useCallback(
     (id: string) => {
@@ -147,7 +147,10 @@ export function AccessOverviewView({
         <EmptyState
           title={t('access.overview.empty.title')}
           action={
-            <a className="underline" href={t('access.overview.empty.requestPath', undefined, { isolate: false })}>
+            <a
+              className="underline"
+              href={t('access.overview.empty.requestPath', undefined, { isolate: false })}
+            >
               {t('access.overview.empty.request')}
             </a>
           }

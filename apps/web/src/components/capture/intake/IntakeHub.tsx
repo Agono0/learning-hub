@@ -10,8 +10,8 @@
  * Only the panels for sources this half of the unit owns are mounted here; a source whose panel has
  * not landed yet says so rather than showing an empty box.
  */
-import { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useState } from 'react'
+
 import { CAPTURE_INTAKE_SOURCES, type CaptureIntakeSource } from '@learning-hub/core/capture'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, Panel, Tabs } from '@/ui'
@@ -21,12 +21,13 @@ import { ClipPlanPanel } from './ClipPlanPanel'
 import { DropZonePanel } from './DropZonePanel'
 import { FolderImportPanel } from './FolderImportPanel'
 import { MailForwardPanel } from './MailForwardPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type SourceId = CaptureIntakeSource['id']
 
 export function IntakeHub({ onCaptured }: { onCaptured?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [source, setSource] = useState<SourceId>('camera')
   const sources = CAPTURE_INTAKE_SOURCES
 

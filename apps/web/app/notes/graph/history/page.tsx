@@ -1,9 +1,9 @@
 'use client'
 
 import React from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { GraphHistory } from '@/components/graph/GraphHistory'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Graph history: the time slider, play control and growth statistics over the link event log.
@@ -15,6 +15,6 @@ import { useStoredSetting } from '@/lib/settings-store'
  */
 export default function GraphHistoryPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return <GraphHistory t={t} locale={locale} />
 }

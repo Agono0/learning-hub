@@ -12,8 +12,8 @@
  *
  * Calm by default: nothing renders unless a worker is actually waiting.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef, useState } from 'react'
+
 import {
   canReloadNow,
   decideUpdate,
@@ -23,6 +23,7 @@ import {
 } from '@learning-hub/core/platform/sw-update'
 import { readSwState, requestTakeover, type SwRegistrationLike } from '@/lib/sw-update-client'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The parts of `navigator.serviceWorker` this banner uses. */
 export interface ServiceWorkerSource {
@@ -48,7 +49,7 @@ export function UpdateReadyBanner({
   reload,
 }: UpdateReadyBannerProps): React.ReactElement | null {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [state, setState] = useState<SwState>({ waiting: false })
   const [dismissed, setDismissed] = useState(false)
   const [deferred, setDeferred] = useState(false)

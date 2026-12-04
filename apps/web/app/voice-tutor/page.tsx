@@ -10,7 +10,8 @@ import { countSocraticAttempts } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { hapticLight, hapticWarning } from '@/platform/haptics'
 import { listenForSpeech, playChime, speakText, stopSpeaking } from '@/lib/audio-engine'
-import { Button, Callout, IconButton, Markdown, PageHeader, Panel, Skeleton, useToast } from '@/ui'
+import { Button, Callout, IconButton, PageHeader, Panel, Skeleton, useToast } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ChipPicker } from '@/components/ui/chip-picker'
@@ -357,7 +358,7 @@ function VoiceTutorContent() {
               <div
                 className={`relative flex h-28 w-28 items-center justify-center rounded-full transition-colors duration-300 ${
                   isListening
-                    ? 'bg-rose-500/20 ring-4 ring-rose-500 animate-pulse'
+                    ? 'bg-indigo-500/10 ring-4 ring-rose-500 animate-pulse'
                     : isSpeaking
                       ? 'bg-emerald-500/20 ring-4 ring-emerald-500 animate-bounce'
                       : 'bg-indigo-500/10'
@@ -370,7 +371,7 @@ function VoiceTutorContent() {
                   variant="bare"
                   className={`h-20 w-20 rounded-full shadow-lg ${
                     isListening
-                      ? 'bg-rose-500 text-white'
+                      ? 'bg-indigo-600 text-white'
                       : isSpeaking
                         ? 'bg-emerald-500 text-white'
                         : 'bg-indigo-600 text-white hover:bg-indigo-500'

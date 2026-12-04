@@ -5,6 +5,7 @@
  */
 export const MERGE_WINDOW_MS = 10 * 60 * 1000
 export const MERGE_UNDO_MS = 24 * 60 * 60 * 1000
+const HOUR_MS = 60 * 60 * 1000
 
 export interface CaptureVersion {
   itemId: string
@@ -69,12 +70,18 @@ export interface MergeLogEntry {
 export function undoMerge(
   log: MergeLogEntry,
   now: number,
-): { restored: CaptureVersion | null; withinWindow: boolean; template: string } {
+): {
+  restored: CaptureVersion | null
+  withinWindow: boolean
+  template: string
+  params: { hours: number }
+} {
   const withinWindow = now - log.mergedAt <= MERGE_UNDO_MS
   return {
     restored: withinWindow ? log.original : null,
     withinWindow,
     template: 'capture.reliability.mergeUndo',
+    params: { hours: MERGE_UNDO_MS / HOUR_MS },
   }
 }
 

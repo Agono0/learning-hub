@@ -13,12 +13,13 @@
  */
 import React, { useMemo } from 'react'
 import { splitSegments } from '@learning-hub/core/blocks/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { pageSheetName, pageSheetShowsName, planPrintBlocks } from '@learning-hub/core/pages/index'
 import type { Direction } from '@learning-hub/core/pages/direction'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SegmentView } from './editor/SegmentView'
 import { editorRenderers } from './editor/renderers'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface PagePrintSheetProps {
   /** Position in the printed stack, which gives the page its own named page and its own address. */
@@ -36,7 +37,7 @@ export interface PagePrintSheetProps {
 }
 
 export function PagePrintSheet(p: PagePrintSheetProps) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator(useStoredSetting<string>('language.locale'))
   const name = pageSheetName(p.title)
   const segments = useMemo(() => splitSegments(p.markdown), [p.markdown])
   // The page's name goes above its first block, unless the page already starts with its own title

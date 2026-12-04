@@ -281,4 +281,13 @@ export const ar: Record<string, string> = {
   'design.policy.refused.member_theme': 'مساحة العمل هذه تحتفظ بتصميم واحد، فلا يختار الأعضاء.',
   'design.policy.refused.surface_override': 'تجاوزات السطح مُطفأة في مساحة العمل هذه.',
   'design.policy.refused.contrast': 'هذا التصميم لا يبلغ مستوى التباين الذي حدده المشرف.',
+  'design.printSet.title': 'مجموعة الطباعة للتصدير',
+  'design.printSet.inherited': 'هذا التصميم ليس له مجموعة طباعة خاصة به، لذا تُستخدم المجموعة المحايدة عند التصدير.',
+  'design.printSet.from': 'التصدير يستخدم مجموعة الطباعة التي يحفظها {name}، الإصدار {v}.',
+  'design.printSet.role.text': 'نص المتن',
+  'design.printSet.role.muted': 'النص الثانوي',
+  'design.printSet.role.rule': 'الخطوط الفاصلة',
+  'design.printSet.role.accent': 'اللون المميز',
+  'design.printSet.role.surface': 'الورق',
+  'design.printSet.role.code': 'خلفية الشيفرة',
 }

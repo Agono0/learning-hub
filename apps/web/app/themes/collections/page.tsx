@@ -10,15 +10,16 @@
  */
 import React, { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { CollectionPanel, type CollectionRowView } from '@/components/themes/CollectionPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { buildCollectionBody, type OwnerKind } from '@/lib/collection-draft'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 function Collections() {
   const search = useSearchParams()
   const lang = search.get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const [collections, setCollections] = useState<CollectionRowView[]>([])
   const [status, setStatus] = useState<'loading' | 'ready'>('loading')
   const [busy, setBusy] = useState(false)
@@ -89,7 +90,10 @@ function Collections() {
               {notice}
             </p>
           ) : null}
-          <form className="mt-6 space-y-3 rounded border p-4" onSubmit={(event) => void create(event)}>
+          <form
+            className="mt-6 space-y-3 rounded border p-4"
+            onSubmit={(event) => void create(event)}
+          >
             <h2 className="text-lg font-medium">{t.t('l9.collections.create.title')}</h2>
             <label className="block text-sm">
               {t.t('l9.collections.create.name')}

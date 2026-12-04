@@ -7,16 +7,16 @@
  * fades, a one-time text hint) and never an error page.
  */
 
-import React from 'react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { clockSettingsSchema, type ClockSettings } from '@learning-hub/core/ambient/clock'
 import { ambientFace } from '@learning-hub/core/ambient/face'
 import { OFFLINE_NOTE_FADE_MS } from '@learning-hub/core/ambient/empty-screen'
 import type { SourceState } from '@learning-hub/core/ambient/sources'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useScenePower } from './useScenePower'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface FaceSettings {
   clock: ClockSettings
@@ -56,7 +56,7 @@ export function AmbientFace({
   elapsedMs?: number
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [settings, setSettings] = useLocalJson('ambient.face', readFace)
   const power = useScenePower()
   const [now, setNow] = useState(() => new Date())

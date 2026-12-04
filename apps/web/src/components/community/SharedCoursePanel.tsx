@@ -63,7 +63,7 @@ export function SharedCoursePanel({
 
       <section className="mt-6" aria-label={t.t('l9.shared.contents')}>
         <h2 className="font-medium">{t.t('l9.shared.contents')}</h2>
-        <ul className="mt-2 list-disc pl-5">
+        <ul className="mt-2 list-disc ps-5">
           {preview.units.map((unit) => (
             <li key={unit.title}>
               {unit.title} · {t.t('l9.shared.lessons', { n: String(unit.lessonCount) })}

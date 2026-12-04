@@ -9,10 +9,10 @@
  * and validates the pasted reply with POST {feature, result}. Also renders the
  * feature's manual mode steps when the user prefers no AI at all.
  */
-import { useId, useMemo, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ClipboardCopy, ClipboardPaste, Check } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -24,6 +24,7 @@ import {
   validationFailure,
   type CopyState,
 } from '@/lib/transport-feedback'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface AiStatus {
   provider: string
@@ -98,7 +99,7 @@ export function TransportPanel({
   defaultOpen?: boolean
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [open, setOpen] = useState(defaultOpen)
   const cleanParams: Record<string, string> = {}
   for (const [k, v] of Object.entries(params ?? {})) {

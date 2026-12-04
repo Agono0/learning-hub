@@ -9,10 +9,10 @@
  * "nobody" is a claim this page is not entitled to make.
  */
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { Callout, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SubProcessor {
   name: string
@@ -34,7 +34,7 @@ interface SubProcessorsPayload {
 
 export default function SubProcessorsPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const query = useQuery<SubProcessorsPayload>({
     queryKey: ['legal', 'sub-processors'],
     queryFn: () => apiGet<SubProcessorsPayload>('/api/legal/sub-processors'),

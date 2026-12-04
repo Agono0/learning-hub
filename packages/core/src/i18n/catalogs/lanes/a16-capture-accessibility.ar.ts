@@ -13,7 +13,7 @@ export const ar: Record<string, string> = {
   'capture.a11y.pairing.noAnswer': 'حُفظ، لكن لا شيء استجاب على المنفذ {port}.',
   'capture.a11y.pairing.tokenEmpty': 'الصق رمز الاقتران أولًا.',
   'capture.a11y.pairing.portRange':
-    'يجب أن يكون المنفذ رقمًا من 1024 إلى 65535، ويُستخدم {fallback}.',
+    'يجب أن يكون المنفذ رقمًا من {min} إلى {max}، ويُستخدم {fallback}.',
   'capture.a11y.alt.decorative': 'صورة زخرفية. قارئات الشاشة تتجاوزها.',
   'capture.a11y.alt.fromSource': 'النص البديل من الصفحة.',
   'capture.a11y.alt.acceptedSuggestion': 'نص بديل مقترح، وافقت عليه.',
