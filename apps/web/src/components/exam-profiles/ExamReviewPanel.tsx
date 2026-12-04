@@ -13,6 +13,7 @@ import { MAX_MISSED_PRACTICE_CARDS } from '@learning-hub/core/exam-profiles'
 import type { AttemptReview, ReviewLine } from '@learning-hub/core/exam-profiles'
 import { apiGet } from '@/lib/transport'
 import { ExamAttemptInsights, type ReviewInsights } from './ExamAttemptInsights'
+import { ExamDisputeSection, type DisputeQuestion } from './ExamDisputeSection'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -169,6 +170,15 @@ export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
   }
   const { review, practice, timeUse, changes, trend, drill } = q.data
   if (review.total === 0) return <EmptyState title={t('exam.review.empty')} />
+  // The questions as the review numbers them, so a dispute names the same question the learner
+  // is looking at rather than a card id (ARE-166 rule 2).
+  const questions: DisputeQuestion[] = []
+  let questionNumber = 0
+  for (const section of review.sections) {
+    for (const line of section.lines) {
+      questions.push({ cardId: line.cardId, index: ++questionNumber, prompt: line.prompt })
+    }
+  }
   let n = 0
   // The breakdown, said in words: a wrong answer and an unanswered question are
   // different problems to fix, and a late answer is neither.
@@ -222,6 +232,8 @@ export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
       )}
 
       <ExamAttemptInsights attemptId={attemptId} insights={{ timeUse, changes, trend, drill }} />
+
+      <ExamDisputeSection attemptId={attemptId} questions={questions} />
 
       {review.sections.map((section) => (
         <section key={section.id} className="space-y-2">

@@ -399,3 +399,7 @@ export * from './terms'
 
 // ==== C7: installed community themes (spec 07.03 MKT-701) ====
 export * from './online-themes'
+
+// ==== S11: exam disputes, question flags and certificates (spec 24/14, 24.38, 24.63) ====
+export * as examDisputesRepo from './exam-disputes'
+export * as examCertificatesRepo from './exam-certificates'

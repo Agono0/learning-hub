@@ -1,0 +1,40 @@
+/**
+ * Printing a result (spec 24.38 ARE-327 rule 1, 24.69 ARE-522): one clean page.
+ *
+ * The screen chrome goes, the paper goes white and black whatever the theme, and a panel is kept whole
+ * so a section breakdown never splits across two sheets. Nothing here changes what the screen shows.
+ */
+@media print {
+  [data-print-hide],
+  nav,
+  aside,
+  footer {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  [data-print-page] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1px solid #999 !important;
+    box-shadow: none !important;
+  }
+
+  [data-testid='exam-result'] {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  a[href]::after {
+    content: '';
+  }
+
+  @page {
+    margin: 16mm;
+  }
+}

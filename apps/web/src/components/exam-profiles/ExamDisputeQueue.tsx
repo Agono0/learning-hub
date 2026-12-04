@@ -1,0 +1,176 @@
+'use client'
+
+/**
+ * The grader's dispute queue (spec 24.60 ARE-470, 24.74 ARE-554, 24.85 ARE-622).
+ *
+ * Every dispute waiting on someone in this workspace, oldest first, with the claim and the decision
+ * on the row. A decision needs a reason and a credit, and a second review of an appeal needs a
+ * different person: both are refused by the state machine and the refusal is said on the row, so the
+ * screen never silently drops a decision.
+ */
+import React, { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { Dispute } from '@learning-hub/core/exam-profiles'
+import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import {
+  Button,
+  Callout,
+  EmptyState,
+  Panel,
+  SelectField,
+  Skeleton,
+  TextArea,
+  TextField,
+} from '@/ui'
+
+interface QueueRow {
+  dispute: Dispute
+  attemptId: number
+  cardId: number
+}
+
+const STATE_KEY: Record<Dispute['state'], string> = {
+  open: 'exam.dispute.state.open',
+  in_review: 'exam.dispute.state.inReview',
+  decided: 'exam.dispute.state.decided',
+  withdrawn: 'exam.dispute.state.withdrawn',
+  escalated: 'exam.dispute.state.escalated',
+}
+
+export function ExamDisputeQueue() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  const queryClient = useQueryClient()
+  const [error, setError] = useState('')
+  const [reason, setReason] = useState('')
+  const [outcome, setOutcome] = useState<'upheld' | 'rejected' | 'partially_upheld'>('upheld')
+  const [credit, setCredit] = useState('1')
+
+  const q = useQuery({
+    queryKey: ['exam-dispute-queue'],
+    queryFn: () => apiGet<{ queue: QueueRow[] }>('/api/exam-attempts/disputes', { queue: 1 }),
+    refetchOnWindowFocus: false,
+  })
+
+  const act = useMutation({
+    mutationFn: (input: { id: number; action: 'begin_review' | 'decide' }) =>
+      apiSend<{ dispute: Dispute }>(`/api/exam-attempts/disputes/${input.id}`, 'POST', {
+        action: input.action,
+        as: 'grader',
+        outcome,
+        reason,
+        credit: Number(credit),
+      }),
+    onSuccess: () => {
+      setError('')
+      setReason('')
+      void queryClient.invalidateQueries({ queryKey: ['exam-dispute-queue'] })
+    },
+    onError: (err: unknown) => setError(refusalKey(err)),
+  })
+
+  if (q.isLoading) return <Skeleton className="h-40" />
+  if (q.isError || !q.data) return <Callout tone="warning">{t('exam.disputeQueue.failed')}</Callout>
+  const rows = q.data.queue
+  if (rows.length === 0) {
+    return (
+      <EmptyState
+        title={t('exam.disputeQueue.empty')}
+        description={t('exam.disputeQueue.emptyBody')}
+      />
+    )
+  }
+
+  return (
+    <div className="space-y-3" data-testid="exam-dispute-queue">
+      {error && <Callout tone="warning">{t(error)}</Callout>}
+      {rows.map((row) => (
+        <Panel key={row.dispute.id} className="space-y-2 p-4" data-testid="exam-dispute-queue-row">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium">
+              {t('exam.disputeQueue.row', {
+                attempt: row.attemptId,
+                question: row.cardId,
+              })}
+            </p>
+            <span className="text-xs font-semibold">{t(STATE_KEY[row.dispute.state])}</span>
+          </div>
+          <p className="text-sm text-secondary">{row.dispute.reason}</p>
+          <p className="text-xs text-tertiary">
+            {t('exam.disputeQueue.openedBy', {
+              who: row.dispute.openedBy,
+              date: new Date(row.dispute.openedAt).toISOString().slice(0, 10),
+            })}
+          </p>
+          {row.dispute.decisions.length > 0 && (
+            <p className="text-xs text-tertiary">
+              {t('exam.disputeQueue.firstDecision', {
+                who: row.dispute.decisions[0]!.decidedBy,
+                outcome: row.dispute.decisions[0]!.outcome,
+              })}
+            </p>
+          )}
+          <div className="grid gap-2 sm:grid-cols-3">
+            <SelectField
+              label={t('exam.disputeQueue.outcome')}
+              value={outcome}
+              onChange={(e) => setOutcome(e.target.value as typeof outcome)}
+            >
+              <option value="upheld">{t('exam.dispute.outcome.upheld')}</option>
+              <option value="partially_upheld">{t('exam.dispute.outcome.partiallyUpheld')}</option>
+              <option value="rejected">{t('exam.dispute.outcome.rejected')}</option>
+            </SelectField>
+            <TextField
+              label={t('exam.disputeQueue.credit')}
+              type="number"
+              min={0}
+              max={1}
+              step={0.5}
+              value={credit}
+              onChange={(e) => setCredit(e.target.value)}
+            />
+            <div className="flex items-end">
+              <Button
+                variant="secondary"
+                onClick={() => act.mutate({ id: row.dispute.id, action: 'begin_review' })}
+                disabled={act.isPending || row.dispute.state !== 'open'}
+              >
+                {t('exam.disputeQueue.claim')}
+              </Button>
+            </div>
+          </div>
+          <TextArea
+            label={t('exam.disputeQueue.reason')}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            rows={2}
+          />
+          <Button
+            onClick={() => act.mutate({ id: row.dispute.id, action: 'decide' })}
+            disabled={act.isPending || reason.trim() === ''}
+          >
+            {t('exam.disputeQueue.decide')}
+          </Button>
+        </Panel>
+      ))}
+    </div>
+  )
+}
+
+function refusalKey(err: unknown): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code ?? '')
+      : ''
+  const known = [
+    'not_the_grader',
+    'illegal_transition',
+    'already_decided',
+    'same_decider',
+    'reason_required',
+    'bad_credit',
+  ]
+  return known.includes(code) ? `exam.dispute.code.${code}` : 'exam.disputeQueue.failed'
+}
