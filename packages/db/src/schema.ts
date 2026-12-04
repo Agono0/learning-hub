@@ -13181,3 +13181,76 @@ export const placementResults = table(
   (t) => [index('placement_results_user_course_idx').on(t.userId, t.courseId, t.createdAt)],
 )
 export type PlacementResultRow = typeof placementResults.$inferSelect
+
+// ─── Section 6 slice S6-AJ: page shell readers (spec 04.44, 05.17, 05.34, 05 KNW-510) ─────────
+
+/**
+ * The last check of one external address in one workspace (KNW-510). Keyed by the normalized
+ * address, so two spellings of one link share the 14 day recheck window. The state is the closed
+ * list in core `links/external-check.ts`; the final address is kept so a cross-host redirect can be
+ * flagged without a second fetch.
+ */
+export const externalLinkChecks = table(
+  'external_link_checks',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    url: text('url').notNull(),
+    host: text('host').notNull(),
+    state: text('state').notNull(),
+    finalUrl: text('final_url'),
+    checkedAt: integer('checked_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.url] }),
+    index('external_link_checks_host_idx').on(t.workspaceId, t.host, t.checkedAt),
+  ],
+)
+
+/**
+ * One person's home preferences in one workspace (PGS-550, PGS-551): the section layout they
+ * arranged, their landing choice and the workspace notes they dismissed. Per person, so a shared
+ * workspace never forces one member's home on another.
+ */
+export const homePrefs = table(
+  'home_prefs',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    layout: text('layout', { mode: 'json' }).$type<unknown>().notNull().default([]),
+    landing: text('landing', { mode: 'json' }).$type<unknown>().notNull().default({}),
+    dismissedNoteIds: text('dismissed_note_ids', { mode: 'json' })
+      .$type<readonly string[]>()
+      .notNull()
+      .default([]),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.actorId] })],
+)
+
+/**
+ * The one workspace note an admin pins on every member's home (PGS-553). One row per workspace: a
+ * new note replaces the old one, and its new id shows it again to people who dismissed the last.
+ */
+export const workspaceHomeNotes = table('workspace_home_notes', {
+  workspaceId: text('workspace_id').primaryKey(),
+  id: text('id').notNull(),
+  text: text('text').notNull(),
+  link: text('link'),
+  authorId: text('author_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+  expiresAt: integer('expires_at'),
+  showToGuests: integer('show_to_guests', { mode: 'boolean' }).notNull().default(false),
+})
+
+/**
+ * The workspace's human readable id format and its never-reused counter (KNW-480). The counter
+ * only moves forward, so a purged page's number is never handed out again (rule 6).
+ */
+export const workspaceHumanIds = table('workspace_human_ids', {
+  workspaceId: text('workspace_id').primaryKey(),
+  /** Null until the workspace picks a format; pages keep ULID-only ids till then. */
+  format: text('format', { mode: 'json' })
+    .$type<{ kind: 'prefix'; prefix: string } | { kind: 'timestamp' }>(),
+  counter: integer('counter').notNull().default(0),
+  updatedAt: integer('updated_at').notNull(),
+})

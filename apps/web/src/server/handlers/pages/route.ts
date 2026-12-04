@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  assignPageHumanId,
   createStoredPage,
   createStoredPageFromLink,
   getNewPageSettings,
@@ -108,7 +109,9 @@ export function pageIdFromPath(pathname: string): string | null {
 export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
   'bulk',
   'daily',
+  'dead-ends',
   'graph',
+  'human-id',
   'learning-path',
   'new-settings',
   'outdated',
@@ -322,9 +325,13 @@ export const POST = withRoute(async (req: Request) => {
         ownerPrincipalId: principal.actorId,
         ...body.fromLink,
       })
+      // KNW-480: a new page takes the workspace's next human id when a format is chosen.
+      const fromLinkHumanId = assignPageHumanId(workspaceId, page.id)
       return Response.json(
         {
-          page,
+          page: fromLinkHumanId
+            ? { ...page, properties: { ...page.properties, humanId: fromLinkHumanId } }
+            : page,
           linked: { sourcePageId },
           newPage: {
             focus: 'title',
@@ -381,9 +388,12 @@ export const POST = withRoute(async (req: Request) => {
       // New pages are owned by whoever created them; ownership never starts out unset.
       ownerPrincipalId: principal.actorId,
     })
+    // KNW-480: a new page takes the workspace's next human id when a format is chosen; a
+    // workspace with no format leaves pages ULID-only and nothing is written.
+    const humanId = assignPageHumanId(workspaceId, page.id)
     return Response.json(
       {
-        page,
+        page: humanId ? { ...page, properties: { ...page.properties, humanId } } : page,
         newPage: {
           focus: plan.focus,
           selectAll: plan.selectAll,

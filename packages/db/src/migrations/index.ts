@@ -421,6 +421,10 @@ import { audioPackMarketplaceMigration } from './684-audio-pack-marketplace'
 import { planCopiesMigration } from './686-plan-copies'
 import { historyCapMigration } from './689-history-cap'
 import { relationEdgesMigration } from './690-relation-edges'
+import { externalLinkChecksMigration } from './691-external-link-checks'
+import { homePrefsMigration } from './692-home-prefs'
+import { workspaceHomeNotesMigration } from './693-workspace-home-notes'
+import { workspaceHumanIdsMigration } from './694-workspace-human-ids'
 import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 
@@ -944,6 +948,14 @@ export const MIGRATIONS: readonly Migration[] = [
   historyCapMigration,
   // Stored relation edges for pins, backfilled from page_relations (KNW-531). Number 690, slice S6-X.
   relationEdgesMigration,
+  // External link check results (PAGE-2). Number 691, section 6 slice S6-AJ.
+  externalLinkChecksMigration,
+  // Per-person home layout, landing and note dismissals (PAGE-2). Number 692, slice S6-AJ.
+  homePrefsMigration,
+  // The admin-written workspace home note (PAGE-2). Number 693, slice S6-AJ.
+  workspaceHomeNotesMigration,
+  // Human readable page id format and counter (PAGE-2). Number 694, slice S6-AJ.
+  workspaceHumanIdsMigration,
   settingsSyncWritesMigration,
 ]
 

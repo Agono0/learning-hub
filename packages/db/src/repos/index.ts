@@ -428,6 +428,11 @@ export * from './library-search'
 
 export * from './plan-shares'
 export * from './plan-copies'
+export * from './external-link-checks'
+export * from './page-body'
+export * from './home-prefs'
+export * from './workspace-home-notes'
+export * from './human-ids'
 export * from './workspace-grants'
 
 export * from './onboarding-tips'
