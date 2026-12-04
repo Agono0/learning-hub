@@ -24,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Reset lists its changes.
 - **Test plan:** e2e change each setting and capture, manual, visual check.
 - **Sources:** our design.
-- **Baseline:** `[~]` no settings home page; the row model (value, consequence, permission state), next-capture timing, scoped reset and reachability data are in `packages/core/src/capture/settings-home.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the web page and the popup link are `[ ]`.
+- **Baseline:** `[~]` the settings home is `/settings/capture` (`apps/web/src/components/capture/CaptureSettingsPanel.tsx`): rows with a value and one line of consequence, and a section reset that lists what it changes first. Permission rows, apply-when and the popup entry point are `[ ]`; the row model is `packages/core/src/capture/settings-home.ts`.
 - **Arabic and RTL:** rows mirror and each consequence line is translated.
 
 ### CST-002 Destination management and ordering
@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Order is per device and pins are per account.
 - **Test plan:** unit on ordering, e2e picker check, manual.
 - **Sources:** our design.
-- **Baseline:** `[~]` no destination management; ordering (pins first, device order), search over forgotten entries, label-only rename and the ask-before-forgetting remove plan are in `packages/core/src/capture/destination-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the picker UI is `[ ]`.
+- **Baseline:** `[x]` destinations on `/settings/capture`: pin, rename the label only, forget with one confirmation that deletes nothing, find a forgotten one by search, reset. The share sheet picks its chips through the same preferences (`apps/web/src/lib/capture-destination-store.ts`, used by `ShareStudio.tsx`), covered by `apps/web/tests/dom/capture-settings-panel.test.tsx`. Preferences are kept on this device until account settings sync lands.
 - **Arabic and RTL:** the label follows the interface language and the list mirrors.
 
 ### CST-003 Tag management for capture

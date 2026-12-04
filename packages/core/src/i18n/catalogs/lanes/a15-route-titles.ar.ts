@@ -34,6 +34,7 @@ export const ar: Record<string, string> = {
   'route.title.settings.storage': 'التخزين',
   'route.title.settings.telemetry': 'القياس عن بُعد',
   'route.title.settings.vault-metadata': 'بيانات الخزنة',
+  'route.title.settings.capture': 'إعدادات الالتقاط',
   'route.title.shared.detail': 'العنصر المشترك',
   'route.title.shared.join': 'الانضمام إلى عنصر مشترك',
   'route.title.tags': 'الوسوم',
