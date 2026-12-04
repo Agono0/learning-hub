@@ -31,7 +31,6 @@ import {
   Upload,
 } from 'lucide-react'
 import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { getDeviceIdentity } from '@/lib/device'
 import { queryKeys } from '@/lib/query-keys'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -61,6 +60,7 @@ import {
 } from '@/lib/backup-inspection-state'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 type SyncProviderKind = 'none' | 'dropbox' | 'github' | 'gdrive' | 'webdav'
 
@@ -553,7 +553,7 @@ export default function BackupPage() {
   const deckCountRef = useGsapCountUp(decks.data?.decks.length ?? 0)
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="backup.page" as="div" className="space-y-5">
       <PageHeader
         title="Backup, Sync & Import/Export"
         subtitle="Free multi-device Cloud Sync, non-destructive Smart Merge, Anki import, and full snapshots"
@@ -1208,6 +1208,6 @@ export default function BackupPage() {
           <AlertDialogCancel disabled={restoreMutation.isPending}>Cancel</AlertDialogCancel>
         </AlertDialogContent>
       </AlertDialog>
-    </ClayIn>
+    </MotionSurface>
   )
 }

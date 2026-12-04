@@ -36,7 +36,7 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { useDashCopy } from '@/lib/dashboard-copy'
 import { formatDate } from '@learning-hub/core/i18n/index'
-import { ClayIn, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import {
   dashboardView,
   dataAgeLabel,
@@ -45,6 +45,7 @@ import {
   rowKey,
 } from '@/components/dashboard/layout'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 /**
  * Fixed sequence slots for the dashboard's mount choreography. Each animated
@@ -87,9 +88,14 @@ interface EntranceProps {
 function Entrance({ step, children, className, as = 'div' }: EntranceProps) {
   const stepRef = useRef(step)
   return (
-    <ClayIn as={as} className={className} delayS={staggerDelay(stepRef.current)}>
+    <MotionSurface
+      id="dashboard.today"
+      as={as}
+      className={className}
+      delayS={staggerDelay(stepRef.current)}
+    >
       {children}
-    </ClayIn>
+    </MotionSurface>
   )
 }
 

@@ -8,10 +8,10 @@
 import React, { useEffect, useState } from 'react'
 import { Globe } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { SitesWorkspace } from '@/components/sites/SitesWorkspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 export default function SitesPage() {
   const { t, dir } = useAppTranslator()
@@ -29,7 +29,7 @@ export default function SitesPage() {
     }
   }, [])
   return (
-    <ClayIn as="div" className="space-y-5 pb-8">
+    <MotionSurface id="sites.page" as="div" className="space-y-5 pb-8">
       <div dir={dir} className="space-y-5">
         <PageHeader
           title={t('l7.sites.page.title')}
@@ -38,6 +38,6 @@ export default function SitesPage() {
         />
         {workspaceId !== '' && <SitesWorkspace t={t} workspaceId={workspaceId} />}
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

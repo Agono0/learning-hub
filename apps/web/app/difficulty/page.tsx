@@ -15,11 +15,11 @@ import { useQuery } from '@tanstack/react-query'
 import { ClipboardList, Sparkles } from 'lucide-react'
 import { DifficultyAuditStudio, type MeasuredPayload } from '@/components/DifficultyAuditStudio'
 import { Callout, PageHeader, Panel, Skeleton } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import type { DifficultyAuditReport } from '@learning-hub/core'
+import { MotionSurface } from '@/motion'
 
 interface MeasuredAuditPayload {
   ok: boolean
@@ -68,7 +68,7 @@ export default function DifficultyPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="space-y-4 pb-8">
+    <MotionSurface id="difficulty.page" as="div" className="space-y-4 pb-8">
       <PageHeader
         title="Difficulty Audit"
         subtitle="Dunlosky et al. (2013) technique utility vs what you actually did — measured where possible, self-reported where not, and honest about the difference."
@@ -141,6 +141,6 @@ export default function DifficultyPage() {
           Self-reported: technique minutes (the studio log above).
         </span>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

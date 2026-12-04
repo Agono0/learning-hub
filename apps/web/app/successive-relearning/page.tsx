@@ -14,16 +14,16 @@
 import React from 'react'
 import { Award, BookOpen, Brain, Flame, Repeat, Sparkles } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SuccessiveRelearningStudio } from '@/components/SuccessiveRelearningStudio'
+import { MotionSurface } from '@/motion'
 
 export default function SuccessiveRelearningPage() {
   // GSAP reveal (per-page motion mandate): the foundations columns rise in on
   // scroll — motionOK-gated; SSR/tests keep the static content.
   const foundationsRef = useGsapReveal<HTMLDivElement>({ y: 12 })
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="successive-relearning.page" as="div" className="space-y-5">
       {/* Page Header */}
       <PageHeader
         title="Successive Relearning Studio"
@@ -93,6 +93,6 @@ export default function SuccessiveRelearningPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

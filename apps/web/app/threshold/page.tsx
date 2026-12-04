@@ -14,16 +14,16 @@
 import React from 'react'
 import { KeyRound, Sparkles, Layers, AlertTriangle, Compass } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ThresholdStudio } from '@/components/ThresholdStudio'
+import { MotionSurface } from '@/motion'
 
 export default function ThresholdPage() {
   // GSAP reveal (per-page motion mandate): the foundations columns rise in on
   // scroll — motionOK-gated; SSR/tests keep the static content.
   const foundationsRef = useGsapReveal<HTMLDivElement>({ y: 12 })
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="threshold.page" as="div" className="space-y-5">
       {/* Page Header */}
       <PageHeader
         title="Threshold Concepts & Liminal Navigation Studio"
@@ -96,6 +96,6 @@ export default function ThresholdPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

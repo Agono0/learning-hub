@@ -72,7 +72,7 @@ import {
   type LeitnerBoxData,
 } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
-import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import {
@@ -86,6 +86,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface, MotionItem } from '@/motion'
 
 interface DeckInfo {
   id: number
@@ -450,7 +451,7 @@ export default function DecksPage() {
     // animations are client-only, so hydration output is unchanged. Error
     // callout and loading skeleton branches above stay instant.
     <div className="space-y-4">
-      <ClayIn>
+      <MotionSurface id="decks.page">
         <PageHeader
           title={t('l7.decks.title')}
           actions={
@@ -524,15 +525,15 @@ export default function DecksPage() {
             {t('l7.decks.selectHint')}
           </p>
         )}
-      </ClayIn>
+      </MotionSurface>
 
       {/* vacation mode (spec 10.48 VAC-001) — one switch over every deck */}
-      <ClayIn delayS={staggerDelay(1)}>
+      <MotionSurface id="decks.page" delayS={staggerDelay(1)}>
         <VacationSwitch />
-      </ClayIn>
+      </MotionSurface>
 
       {/* deck rail — entrance beat 1 */}
-      <ClayIn delayS={staggerDelay(1)} className="panel space-y-3">
+      <MotionSurface id="decks.page" delayS={staggerDelay(1)} className="panel space-y-3">
         <div className="flex gap-2">
           <input
             className="input"
@@ -551,7 +552,7 @@ export default function DecksPage() {
         {/* Deck chips cascade in (40ms steps, capped <300ms); StaggerItem is
             the flex child so wrapping/spacing are unchanged. Decks created or
             deleted later mount straight into the settled `visible` state. */}
-        <Stagger className="flex flex-wrap gap-2">
+        <MotionSurface id="decks.page.list" className="flex flex-wrap gap-2">
           <button
             onClick={() => {
               setActiveDeck(null)
@@ -566,7 +567,7 @@ export default function DecksPage() {
             <Layers className="h-3.5 w-3.5" aria-hidden /> All decks
           </button>
           {(decks.data?.decks ?? []).map((d, deckIdx) => (
-            <StaggerItem
+            <MotionItem
               key={d.id}
               index={deckIdx + 1}
               className={`group flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
@@ -659,9 +660,9 @@ export default function DecksPage() {
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </IconButton>
-            </StaggerItem>
+            </MotionItem>
           ))}
-        </Stagger>
+        </MotionSurface>
 
         {selectedDeckObj && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
@@ -757,10 +758,10 @@ export default function DecksPage() {
             {shareNote && <span className="text-ac-text dark:text-indigo-300">{shareNote}</span>}
           </div>
         )}
-      </ClayIn>
+      </MotionSurface>
 
       {/* browser — entrance beat 2 */}
-      <ClayIn delayS={staggerDelay(2)} className="panel space-y-3">
+      <MotionSurface id="decks.page" delayS={staggerDelay(2)} className="panel space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Layers className="h-4 w-4 text-tertiary" />
           <span className="text-sm font-medium">
@@ -887,7 +888,7 @@ export default function DecksPage() {
             </EmptyState>
           )}
         </div>
-      </ClayIn>
+      </MotionSurface>
 
       {editing && activeDeck && (
         <CardEditorModal
