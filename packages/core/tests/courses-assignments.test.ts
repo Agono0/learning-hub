@@ -63,7 +63,7 @@ describe('what the learner reads', () => {
   it('hides a draft even through a direct link, and shows the due time in both zones', () => {
     expect(learnerVisible({ state: 'draft' })).toBe(false)
     expect(learnerVisible({ state: 'published' })).toBe(true)
-    const line = dueStatement(DUE, 'Africa/Cairo', 'Europe/London')
+    const line = dueStatement(DUE, 'Africa/Cairo', 'Europe/London', 'en')
     expect(line).toContain('Africa/Cairo')
     expect(line).toContain('course time')
   })
