@@ -67,8 +67,15 @@ jobs:
       # S12's original file only ran the webpack fallback with continue-on-error, which cannot tell
       # us whether the real build works. Turbopack is what failed on the shim names.
       - name: Build (production command, the proof)
-        working-directory: apps/web
-        run: npm run build
+        # Exactly what .github/workflows/ci.yml runs in its Production build job, which took 3m09s
+        # on 2026-12-02: the root build script, the same heap flag, and pipefail so next's exit code
+        # survives tee. Without the 6144 MB flag the build thrashes on heap pressure and never
+        # finishes, which is what the first two attempts did.
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee "$RUNNER_TEMP/next-build.log"
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Build (webpack)
         id: build
