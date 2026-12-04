@@ -100,7 +100,9 @@ describe('settings → capture, the rows', () => {
     fireEvent.click(toggle)
     await waitFor(() => expect(readCaptureSettings().notifications).toBe(false))
     await waitFor(() =>
-      expect(screen.getByText(/queue console and the held mail list stay as the record/)).toBeTruthy(),
+      expect(
+        screen.getByText(/queue console and the held mail list stay as the record/),
+      ).toBeTruthy(),
     )
   })
 
@@ -145,9 +147,13 @@ describe('settings → capture, the rows', () => {
     render(<CaptureSettingsPanel />)
     await screen.findByTestId('capture-transfer-section')
     const input = screen.getByLabelText('Import capture settings') as HTMLInputElement
-    const file = new File([JSON.stringify({ version: 2, preferences: { notifications: 'false' } })], 'f.json', {
-      type: 'application/json',
-    })
+    const file = new File(
+      [JSON.stringify({ version: 2, preferences: { notifications: 'false' } })],
+      'f.json',
+      {
+        type: 'application/json',
+      },
+    )
     Object.defineProperty(input, 'files', { value: [file] })
     fireEvent.change(input)
     const preview = await screen.findByText('Show what would change')

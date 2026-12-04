@@ -45,7 +45,11 @@ export function DefaultsSection({
           const availability = defaultAvailability(current.mode, permissions)
           const label = t(surfaceLabelKey(surface))
           return (
-            <div key={surface} data-testid={`capture-default-${surface}`} className="flex flex-col gap-2">
+            <div
+              key={surface}
+              data-testid={`capture-default-${surface}`}
+              className="flex flex-col gap-2"
+            >
               <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
                 {label}
                 <select
@@ -77,10 +81,14 @@ export function DefaultsSection({
               <Toggle
                 checked={current.preview}
                 disabled={!previewAllowed(current.mode)}
-                onChange={(next) => save({ defaults: setPreview(settings.defaults, surface, next).defaults })}
+                onChange={(next) =>
+                  save({ defaults: setPreview(settings.defaults, surface, next).defaults })
+                }
                 label={t('capture.settings.defaults.preview')}
                 description={
-                  previewAllowed(current.mode) ? undefined : t('capture.settings.previewNeedsLossyMode')
+                  previewAllowed(current.mode)
+                    ? undefined
+                    : t('capture.settings.previewNeedsLossyMode')
                 }
               />
             </div>

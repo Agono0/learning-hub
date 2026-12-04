@@ -52,7 +52,11 @@ import { ar as laneAr } from '../src/i18n/catalogs/lanes/cap-settings.ar'
 describe('a settings row carries its label, never its key', () => {
   it('derives the catalog key for a row label', () => {
     expect(rowLabelKey('destinations')).toBe('capture.settings.row.destinations.label')
-    const entry = row('destinations', '3 remembered, 1 pinned', 'capture.settings.consequence.destinations')
+    const entry = row(
+      'destinations',
+      '3 remembered, 1 pinned',
+      'capture.settings.consequence.destinations',
+    )
     expect(entry.labelKey).toBe('capture.settings.row.destinations.label')
     expect(entry.labelKey).not.toBe(entry.key)
   })
@@ -136,7 +140,8 @@ describe('a default per surface', () => {
   })
 
   it('names every surface and mode in the catalog', () => {
-    for (const surface of CAPTURE_SURFACES) expect(surfaceLabelKey(surface)).toMatch(/^capture\.settings\.surface\./)
+    for (const surface of CAPTURE_SURFACES)
+      expect(surfaceLabelKey(surface)).toMatch(/^capture\.settings\.surface\./)
     for (const mode of CAPTURE_MODES) expect(modeLabelKey(mode)).toBe(`capture.clip.mode.${mode}`)
   })
 })

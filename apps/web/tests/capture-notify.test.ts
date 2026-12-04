@@ -117,17 +117,17 @@ describe('the held mail digest', () => {
   it('notifies at most once a day', async () => {
     let clock = Date.parse('2026-12-04T09:00:00Z')
     const d = deps({ now: () => clock })
-    expect(
-      await notifyCaptureOutcome({ kind: 'held-digest', count: 3, title: 'Held' }, d),
-    ).toEqual({ sent: true, reason: 'sent' })
+    expect(await notifyCaptureOutcome({ kind: 'held-digest', count: 3, title: 'Held' }, d)).toEqual(
+      { sent: true, reason: 'sent' },
+    )
     clock += HOUR
-    expect(
-      await notifyCaptureOutcome({ kind: 'held-digest', count: 4, title: 'Held' }, d),
-    ).toEqual({ sent: false, reason: 'digest-not-due' })
+    expect(await notifyCaptureOutcome({ kind: 'held-digest', count: 4, title: 'Held' }, d)).toEqual(
+      { sent: false, reason: 'digest-not-due' },
+    )
     clock += 24 * HOUR
-    expect(
-      await notifyCaptureOutcome({ kind: 'held-digest', count: 5, title: 'Held' }, d),
-    ).toEqual({ sent: true, reason: 'sent' })
+    expect(await notifyCaptureOutcome({ kind: 'held-digest', count: 5, title: 'Held' }, d)).toEqual(
+      { sent: true, reason: 'sent' },
+    )
     expect(d.sent).toHaveLength(2)
     expect(JSON.parse(d.store.map.get(DIGEST_KEY) ?? 'null')).toBe(clock)
   })

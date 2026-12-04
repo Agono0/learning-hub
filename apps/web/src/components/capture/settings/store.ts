@@ -142,7 +142,8 @@ export function patchFromFlatPreferences(
   preferences: Record<string, string>,
 ): Partial<CaptureSettingsRecord> {
   const patch: Partial<CaptureSettingsRecord> = {}
-  if (preferences.notifications !== undefined) patch.notifications = preferences.notifications !== 'false'
+  if (preferences.notifications !== undefined)
+    patch.notifications = preferences.notifications !== 'false'
   if (preferences.retention !== undefined) patch.retention = parseRetention(preferences.retention)
   let defaults = settings.defaults
   for (const surface of CAPTURE_SURFACES) {
@@ -150,7 +151,8 @@ export function patchFromFlatPreferences(
     const preview = preferences[`defaults.${surface}.preview`]
     if (mode === undefined && preview === undefined) continue
     if (mode !== undefined) defaults = setSurfaceMode(defaults, surface, mode as CaptureModeName)
-    if (preview !== undefined) defaults = setPreview(defaults, surface, preview !== 'false').defaults
+    if (preview !== undefined)
+      defaults = setPreview(defaults, surface, preview !== 'false').defaults
   }
   if (defaults !== settings.defaults) patch.defaults = defaults
   return patch

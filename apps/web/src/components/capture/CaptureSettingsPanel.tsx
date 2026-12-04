@@ -35,7 +35,13 @@ import {
 } from '@learning-hub/core/capture/destination-settings'
 import { notificationsOff } from '@learning-hub/core/capture/capture-notifications'
 import { CAPTURE_SURFACES } from '@learning-hub/core/capture/surface-defaults'
-import { applyWhen, reachableFrom, resetPlan, row, withPermission } from '@learning-hub/core/capture/settings-home'
+import {
+  applyWhen,
+  reachableFrom,
+  resetPlan,
+  row,
+  withPermission,
+} from '@learning-hub/core/capture/settings-home'
 import {
   LANGUAGE_PACKS,
   SCAN_LANGUAGES,
@@ -664,7 +670,10 @@ export function CaptureSettingsPanel() {
                 <Button
                   variant="ghost"
                   onClick={() =>
-                    saveNote(update(entry.id, { forgotten: false }), t('capture.settings.remembered'))
+                    saveNote(
+                      update(entry.id, { forgotten: false }),
+                      t('capture.settings.remembered'),
+                    )
                   }
                 >
                   {t('capture.settings.rememberAgain')}

@@ -99,8 +99,7 @@ export async function permissionState(
 ): Promise<BrowserPermission> {
   try {
     const permissions = navigator.permissions as
-      | { query?: (d: { name: string }) => Promise<{ state: string }> }
-      | undefined
+      { query?: (d: { name: string }) => Promise<{ state: string }> } | undefined
     if (!permissions?.query) return 'unknown'
     const status = await permissions.query({ name: feature })
     if (status.state === 'granted' || status.state === 'denied' || status.state === 'prompt')

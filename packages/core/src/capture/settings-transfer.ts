@@ -195,7 +195,14 @@ export function buildTransferFile(
   }
   const json = JSON.stringify(file, null, 2)
   const byteSize = new TextEncoder().encode(json).byteLength
-  return { file, fileName: transferFileName(localDate), json, byteSize, tooLarge: tooLargeForTransfer(byteSize), dropped }
+  return {
+    file,
+    fileName: transferFileName(localDate),
+    json,
+    byteSize,
+    tooLarge: tooLargeForTransfer(byteSize),
+    dropped,
+  }
 }
 
 /**
@@ -212,15 +219,30 @@ export function parseTransferFile(text: string): {
 } {
   const byteSize = new TextEncoder().encode(text).byteLength
   const size = tooLargeForTransfer(byteSize)
-  if (size.refused) return { ok: false, refusal: size.message, file: null, migrate: false, unknown: [], byteSize }
+  if (size.refused)
+    return { ok: false, refusal: size.message, file: null, migrate: false, unknown: [], byteSize }
   let parsed: unknown
   try {
     parsed = JSON.parse(text)
   } catch {
-    return { ok: false, refusal: 'capture settings file is not valid JSON', file: null, migrate: false, unknown: [], byteSize }
+    return {
+      ok: false,
+      refusal: 'capture settings file is not valid JSON',
+      file: null,
+      migrate: false,
+      unknown: [],
+      byteSize,
+    }
   }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return { ok: false, refusal: 'capture settings file is not an object', file: null, migrate: false, unknown: [], byteSize }
+    return {
+      ok: false,
+      refusal: 'capture settings file is not an object',
+      file: null,
+      migrate: false,
+      unknown: [],
+      byteSize,
+    }
   }
   const raw = parsed as Record<string, unknown>
   const version = typeof raw.version === 'number' ? raw.version : CAPTURE_SETTINGS_VERSION
@@ -269,7 +291,8 @@ export function previewPreferences(
 ): { changes: { key: string; from: string; to: string }[]; applied: false } {
   const changes: { key: string; from: string; to: string }[] = []
   for (const key of Object.keys(incoming)) {
-    if (current[key] !== incoming[key]) changes.push({ key, from: current[key] ?? '', to: incoming[key] })
+    if (current[key] !== incoming[key])
+      changes.push({ key, from: current[key] ?? '', to: incoming[key] })
   }
   return { changes, applied: false }
 }
@@ -291,10 +314,7 @@ export function applyPreferences(
 }
 
 /** The keys in the file that this build has no vocabulary for: ignored, and listed for the reader. */
-export function unknownPreferenceKeys(
-  incoming: Record<string, string>,
-  known: string[],
-): string[] {
+export function unknownPreferenceKeys(incoming: Record<string, string>, known: string[]): string[] {
   const vocabulary = new Set(known)
   return Object.keys(incoming).filter((key) => !vocabulary.has(key))
 }

@@ -86,9 +86,7 @@ describe('the export', () => {
   })
 
   it('refuses a read with no principal and a local date it cannot name', async () => {
-    const anonymous = await exportRoute.GET(
-      new globalThis.Request(exportUrl()),
-    )
+    const anonymous = await exportRoute.GET(new globalThis.Request(exportUrl()))
     expect(anonymous.status).toBeGreaterThanOrEqual(400)
     const bad = await exportRoute.GET(new Request(exportUrl('04-12-2026')))
     expect(bad.status).toBe(400)

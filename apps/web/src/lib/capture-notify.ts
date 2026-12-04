@@ -173,7 +173,11 @@ export async function notifyCaptureOutcome(
   deps: CaptureNotifyDeps = defaultDeps,
 ): Promise<CaptureNotifyResult> {
   const kind: NotificationKind =
-    outcome.kind === 'failure' ? 'failure' : outcome.kind === 'held-digest' ? 'held-digest' : 'success'
+    outcome.kind === 'failure'
+      ? 'failure'
+      : outcome.kind === 'held-digest'
+        ? 'held-digest'
+        : 'success'
   if (!shouldNotify(kind)) return { sent: false, reason: 'never-on-success' }
   // The "Notifications for capture" row (CAP-24, settings home) is the owner of this preference.
   if (!captureNotificationsEnabled()) return { sent: false, reason: 'suppress_channel' }
@@ -223,8 +227,12 @@ export async function flushQuietSummary(
   if (!captureNotificationsEnabled()) return { sent: false, reason: 'suppress_channel' }
   const queued = quietSummary(deps.store)
   const due = quietSummaryDue(queued, suppressedNow)
-  if (!due.send) return { sent: false, reason: queued === null ? 'nothing-queued' : 'queued-summary' }
-  const note = captureNotification({ waiting: due.count, failedReason: null, itemId: null }, deps.translate())
+  if (!due.send)
+    return { sent: false, reason: queued === null ? 'nothing-queued' : 'queued-summary' }
+  const note = captureNotification(
+    { waiting: due.count, failedReason: null, itemId: null },
+    deps.translate(),
+  )
   if (note === null) return { sent: false, reason: 'nothing-queued' }
   const result = await deps.send(note)
   if (result.shown) {

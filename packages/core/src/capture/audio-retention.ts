@@ -103,7 +103,8 @@ export function retentionPass(
   const due: { id: string; byteSize: number }[] = []
   const kept: AudioItem[] = []
   for (const item of items) {
-    if (retentionDue(item.recordedAt, choice, now).due) due.push({ id: item.id, byteSize: item.byteSize })
+    if (retentionDue(item.recordedAt, choice, now).due)
+      due.push({ id: item.id, byteSize: item.byteSize })
     else kept.push(item)
   }
   return { due, kept, summary: monthlySummary(due) }

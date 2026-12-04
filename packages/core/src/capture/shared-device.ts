@@ -101,7 +101,10 @@ export function addressVisible(kind: SessionKind): { address: boolean; clipperIn
  * The sign-out line for the captures a session leaves behind: a count and a plural, never a claim
  * that the device is clean. Zero says nothing, so a session with no captures is not told about any.
  */
-export function guestCaptureCount(cleared: readonly string[]): { count: number; line: string | null } {
+export function guestCaptureCount(cleared: readonly string[]): {
+  count: number
+  line: string | null
+} {
   const count = cleared.filter((name) => name.startsWith('capture.outbox.')).length
   if (count === 0) return { count: 0, line: null }
   return { count, line: 'capture.device.signOutCaptures' }

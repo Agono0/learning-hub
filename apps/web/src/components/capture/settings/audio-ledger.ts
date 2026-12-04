@@ -110,7 +110,9 @@ function write(ledger: Ledger): boolean {
 
 /** Every note this device holds, oldest first. */
 export function listAudio(): LedgerEntry[] {
-  return read().entries.slice().sort((a, b) => a.recordedAt - b.recordedAt)
+  return read()
+    .entries.slice()
+    .sort((a, b) => a.recordedAt - b.recordedAt)
 }
 
 /** The ledger keeps a note the recorder finished with. False when the device refused it. */

@@ -39,9 +39,7 @@ export function SettingsRowList({
             key={entry.key}
             data-testid={`capture-row-${entry.key}`}
             data-state={entry.state}
-            className={
-              entry.state === 'warning' ? 'rounded border border-current p-2' : undefined
-            }
+            className={entry.state === 'warning' ? 'rounded border border-current p-2' : undefined}
           >
             <span className="text-sm font-medium">{t(entry.labelKey)}</span>
             <span className="ms-2 text-sm">{entry.value}</span>

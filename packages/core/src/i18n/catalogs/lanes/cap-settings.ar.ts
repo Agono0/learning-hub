@@ -49,8 +49,7 @@ export const ar: Record<string, string> = {
     'التفضيلات والقوالب وافتراضيات الوجهات والاختصارات فقط. لا العنوان ولا قوائم المرسلين ولا أي رمز ولا عبارة مزامنة.',
   'capture.settings.consequence.audio':
     'حذف الصوت يبقي النص. واختيار مدة احتفاظ يحذف من تلقاء نفسه ويبلّغ بما حذفه مرة في الشهر.',
-  'capture.settings.consequence.defaults':
-    'لكل سطح وضعه الافتراضي. والتغيير لا يمس عنصرًا محفوظًا.',
+  'capture.settings.consequence.defaults': 'لكل سطح وضعه الافتراضي. والتغيير لا يمس عنصرًا محفوظًا.',
 
   'capture.settings.needs.microphone': 'اسمح بالميكروفون لتسجيل ملاحظة صوتية.',
   'capture.settings.needs.clipboard': 'اسمح بالحافظة للصق داخل الالتقاط.',
@@ -102,8 +101,7 @@ export const ar: Record<string, string> = {
   'capture.settings.audio.retention.30': '٣٠ يومًا',
   'capture.settings.audio.retention.90': '٩٠ يومًا',
   'capture.settings.audio.retention.365': '٣٦٥ يومًا',
-  'capture.settings.audio.retentionHint':
-    'يُحذف الصوت وحده. يبقى النص ويقول العنصر إنه نص فقط.',
+  'capture.settings.audio.retentionHint': 'يُحذف الصوت وحده. يبقى النص ويقول العنصر إنه نص فقط.',
   'capture.settings.audio.summary':
     'حذفت آخر جولة {count, plural, zero {لا تسجيلات} one {تسجيلًا واحدًا} two {تسجيلين} few {# تسجيلات} many {# تسجيلًا} other {# تسجيل}} وحررت {size}.',
   'capture.settings.audio.delete': 'احذف الصوت',

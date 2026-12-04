@@ -40,7 +40,14 @@ describe('the export', () => {
     expect(built.fileName).toBe('learning-hub-capture-settings-2026-12-04.json')
     expect(built.file.version).toBe(CAPTURE_SETTINGS_VERSION)
     expect(Object.keys(built.file).sort()).toEqual(
-      ['destinationDefaults', 'exportedAt', 'preferences', 'shortcuts', 'templates', 'version'].sort(),
+      [
+        'destinationDefaults',
+        'exportedAt',
+        'preferences',
+        'shortcuts',
+        'templates',
+        'version',
+      ].sort(),
     )
     expect(built.file.preferences).toEqual(snapshot.preferences)
     expect(built.file.templates).toHaveLength(1)
@@ -56,7 +63,14 @@ describe('the export', () => {
       expect(built.json).not.toContain(secret)
     }
     expect(built.dropped.sort()).toEqual(
-      ['aliases', 'captureAddress', 'pairingToken', 'senderLists', 'syncPassphrase', 'tokens'].sort(),
+      [
+        'aliases',
+        'captureAddress',
+        'pairingToken',
+        'senderLists',
+        'syncPassphrase',
+        'tokens',
+      ].sort(),
     )
   })
 
@@ -95,7 +109,10 @@ describe('the import', () => {
   })
 
   it('previews a change and changes nothing', () => {
-    const plan = previewPreferences({ notifications: 'false' }, { notifications: 'true', retention: '90' })
+    const plan = previewPreferences(
+      { notifications: 'false' },
+      { notifications: 'true', retention: '90' },
+    )
     expect(plan.applied).toBe(false)
     expect(plan.changes).toEqual([
       { key: 'notifications', from: 'false', to: 'true' },
@@ -146,7 +163,10 @@ describe('the import', () => {
   it('refuses a file that is not an object, is not JSON, or is too large', () => {
     expect(parseTransferFile('not json').refusal).toContain('not valid JSON')
     expect(parseTransferFile('[]').refusal).toContain('not an object')
-    const huge = JSON.stringify({ version: CAPTURE_SETTINGS_VERSION, preferences: { a: 'x'.repeat(CAPTURE_SETTINGS_MAX_BYTES) } })
+    const huge = JSON.stringify({
+      version: CAPTURE_SETTINGS_VERSION,
+      preferences: { a: 'x'.repeat(CAPTURE_SETTINGS_MAX_BYTES) },
+    })
     expect(parseTransferFile(huge).refusal).toContain('256 KB')
   })
 })

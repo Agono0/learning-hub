@@ -136,7 +136,9 @@ export interface CaptureNoticeResult {
  */
 async function deliveryContext(): Promise<{ prefs: NotificationPrefs; deliveredToday: number }> {
   try {
-    const res = await apiGet<{ prefs: unknown; deliveredToday?: number }>('/api/notifications/prefs')
+    const res = await apiGet<{ prefs: unknown; deliveredToday?: number }>(
+      '/api/notifications/prefs',
+    )
     if (res?.prefs !== undefined)
       return {
         prefs: parseNotificationPrefs(res.prefs),
@@ -190,7 +192,8 @@ export async function sendCaptureNotification(
   const decision = await captureNoticeDecision()
   logDecision(note, decision)
   if (decision !== 'deliver') return { shown: false, decision }
-  if (Notification.permission !== 'granted') return { shown: false, decision, unavailable: 'no-permission' }
+  if (Notification.permission !== 'granted')
+    return { shown: false, decision, unavailable: 'no-permission' }
   if (!('serviceWorker' in navigator)) return { shown: false, decision, unavailable: 'no-worker' }
   try {
     const reg = await navigator.serviceWorker.getRegistration()

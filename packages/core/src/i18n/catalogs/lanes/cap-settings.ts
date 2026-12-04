@@ -103,8 +103,7 @@ export const en: Record<string, string> = {
   'capture.settings.surface.drop': 'A dropped file',
   'capture.settings.defaults.mode': 'Default mode',
   'capture.settings.defaults.preview': 'Show a preview before saving',
-  'capture.settings.defaults.savedItems':
-    'Changing a default never changes an item already saved.',
+  'capture.settings.defaults.savedItems': 'Changing a default never changes an item already saved.',
   'capture.settings.previewNeedsLossyMode':
     'The preview can be turned off only for a bookmark or simplified text, because those lose the page.',
 

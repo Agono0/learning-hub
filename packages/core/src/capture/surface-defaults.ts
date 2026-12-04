@@ -52,7 +52,13 @@ export function defaultAvailability(
 export const CAPTURE_SURFACES = ['extension', 'share', 'quick', 'drop'] as const
 
 /** The modes a surface can default to. The clip studio offers the same list. */
-export const CAPTURE_MODES = ['article', 'bookmark', 'simplified', 'screenshot', 'selection'] as const
+export const CAPTURE_MODES = [
+  'article',
+  'bookmark',
+  'simplified',
+  'screenshot',
+  'selection',
+] as const
 
 /** What one surface remembers: the mode it opens in and whether the preview shows. */
 export interface SurfaceSetting {
@@ -135,5 +141,8 @@ export function setSurfaceMode(
   mode: CaptureModeName,
 ): SurfaceDefaults {
   const current = defaultFor(defaults, surface)
-  return { ...defaults, [surface]: { mode, preview: previewAllowed(mode) ? current.preview : true } }
+  return {
+    ...defaults,
+    [surface]: { mode, preview: previewAllowed(mode) ? current.preview : true },
+  }
 }
