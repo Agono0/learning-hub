@@ -88,20 +88,28 @@ function ClayDefs({ gradientId, hue }: { gradientId: string; hue: AuraHue }) {
       {/* Glossy primitive: lit up-left, deep down-right, plus a soft specular patch drawn
           separately (see Gloss). Tones come from the palette hue, never a literal. */}
       <radialGradient id={gradientId} cx="34%" cy="26%" r="88%">
-        <stop offset="0%" className={`aura-lit-${hue}`} />
-        <stop offset="55%" className={`aura-base-${hue}`} />
-        <stop offset="100%" className={`aura-shade-${hue}`} />
+        <stop offset="0%" stopColor={AURA_FALLBACK_STOP} className={`aura-lit-${hue}`} />
+        <stop offset="55%" stopColor={AURA_FALLBACK_STOP} className={`aura-base-${hue}`} />
+        <stop offset="100%" stopColor={AURA_FALLBACK_STOP} className={`aura-shade-${hue}`} />
       </radialGradient>
       {/* Twisted liquid forms sweep through all three palette hues, like the abstract
           gradient ribbons in the reference. */}
       <linearGradient id={`${gradientId}-t`} x1="8%" y1="12%" x2="92%" y2="88%">
-        <stop offset="0%" className={`aura-lit-${hue}`} />
-        <stop offset="48%" className={`aura-base-${(hue % 3) + 1}`} />
-        <stop offset="100%" className={`aura-shade-${((hue + 1) % 3) + 1}`} />
+        <stop offset="0%" stopColor={AURA_FALLBACK_STOP} className={`aura-lit-${hue}`} />
+        <stop
+          offset="48%"
+          stopColor={AURA_FALLBACK_STOP}
+          className={`aura-base-${(hue % 3) + 1}`}
+        />
+        <stop
+          offset="100%"
+          stopColor={AURA_FALLBACK_STOP}
+          className={`aura-shade-${((hue + 1) % 3) + 1}`}
+        />
       </linearGradient>
       <radialGradient id={`${gradientId}-g`} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" className="aura-gloss-hi" />
-        <stop offset="100%" className="aura-gloss-lo" />
+        <stop offset="0%" stopColor={AURA_FALLBACK_STOP} className="aura-gloss-hi" />
+        <stop offset="100%" stopColor={AURA_FALLBACK_STOP} className="aura-gloss-lo" />
       </radialGradient>
     </defs>
   )
@@ -127,11 +135,26 @@ function ClayBody({ shape, fill, twisted }: { shape: AuraShape; fill: string; tw
  * is `position: relative`). Put it in `<span className="card-aura card-aura--behind">` and the CSS
  * paints it behind the pane's content, blurred, with no extra wrapper element.
  */
+/**
+ * Size and colour defaults that hold if the stylesheet is late or missing: presentation attributes
+ * and an inline cap lose to the `.card-aura svg` / `aura-*` rules, but without them an unstyled svg
+ * paints at the width of its container (a black mark across the viewport, seen on /apprenticeship).
+ */
+export const AURA_FALLBACK_STOP = '#d4d4dc'
+
 export function AuraSvg({ shape = 'liquid', hue = 1 }: { shape?: AuraShape; hue?: AuraHue }) {
   const id = `aura-clay-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const stroked = STROKED[shape]
   return (
-    <svg viewBox="0 0 200 200" role="presentation" focusable="false">
+    <svg
+      viewBox="0 0 200 200"
+      width={200}
+      height={200}
+      style={{ maxWidth: '100%', maxHeight: '100%' }}
+      role="presentation"
+      focusable="false"
+      aria-hidden="true"
+    >
       <ClayDefs gradientId={id} hue={hue} />
       {stroked ? (
         // Round-capped thick stroke with the sweeping gradient: the twisted ribbon forms.
