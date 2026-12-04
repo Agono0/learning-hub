@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "c504df4425355c4faf0d394bdb2a3b4bbb01f9ae",
+  "commit": "00a8853e7e053f84cb9e7e0749ae6bb0a57ea734",
   "shots": 1202,
   "routes": [
     {
@@ -1905,7 +1905,7 @@
     {
       "route": "settings/storage",
       "name": "settings-storage",
-      "sha": "8c173116dcb0ef85f435b75cbe62d3459bb387bf",
+      "sha": "e6082105543329e57091c83598a24d011f569016",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
