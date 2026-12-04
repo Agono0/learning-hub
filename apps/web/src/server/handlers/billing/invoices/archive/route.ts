@@ -103,7 +103,7 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
   const zip = buildZip(files)
-  return new Response(zip, {
+  return new Response(new Uint8Array(zip), {
     headers: {
       'content-type': 'application/zip',
       'cache-control': 'no-store',
