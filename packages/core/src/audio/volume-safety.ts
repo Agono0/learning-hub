@@ -308,7 +308,7 @@ export const VOLUME_COPY_KEYS = [
 
 /** Words the volume copy must never use (AMB-2406 rules 1, 3, 4 and 7). */
 export const VOLUME_COPY_BANNED =
-  /hearing (loss|damage|safe|protect)|protect|safe|safety|damage|harm|danger|healthy|medical|decibel|\bdb\b|audiolog|should|recommend|limit your|hours|minutes/i
+  /hearing (loss|damage|safe|protect)|protect|safe|safety|damage|harm|danger|healthy|medical|decibel|\bdb\b|audiolog|audiogram|should|recommend|limit your|hours|minutes/i
 
 function clampVolume(v: number): number {
   if (!Number.isFinite(v)) return 0

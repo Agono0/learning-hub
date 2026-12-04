@@ -22,6 +22,11 @@
  */
 import { and, asc, desc, eq, gt, isNotNull, isNull, lte, ne } from 'drizzle-orm'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
+import {
+  bumpEpoch,
+  deleteWrapsForCustodian,
+  rewrapOthersToEpoch,
+} from './workspace-vault-epochs'
 import { normalizeDomain } from '@learning-hub/core/admin/domains'
 import {
   decideCustomRoleCreate,
@@ -846,6 +851,29 @@ export function removeMember(
         { workspaceId: input.workspaceId, actorId: target.actorId },
         { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
       )
+    // ENC-294: a removal revokes vault access, in this transaction. The epoch moves, the removed
+    // person's key wraps are deleted, and everyone who stays is moved onto the new epoch, so nothing
+    // written from here on opens with a wrap the removed person still holds. The workspace key itself
+    // is not rotated here: that stays a separate, approved decision (key-rotation.ts).
+    const vaultTx = { db: tx as unknown as LearningHubDB }
+    const vault = bumpEpoch(
+      {
+        workspaceId: input.workspaceId,
+        actorId: input.actorId,
+        reason: 'member_removed',
+        subjectId: input.memberId,
+        at: now,
+      },
+      vaultTx,
+    )
+    const keyWrapsDeleted = deleteWrapsForCustodian(
+      { workspaceId: input.workspaceId, custodianId: input.memberId },
+      vaultTx,
+    )
+    const keyWrapsRewrapped = rewrapOthersToEpoch(
+      { workspaceId: input.workspaceId, removedCustodianId: input.memberId, epoch: vault.epoch },
+      vaultTx,
+    )
     bumpAccess(tx, input.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
@@ -861,6 +889,9 @@ export function removeMember(
         reassignTo: reassignTarget,
         blocked: reassigned.blocked,
         invitesRevoked: revokedInvites.length,
+        vaultEpoch: vault.epoch,
+        keyWrapsDeleted,
+        keyWrapsRewrapped,
       },
       at: now,
     })
@@ -869,6 +900,9 @@ export function removeMember(
       branch: input.branch,
       reassigned,
       invitesRevoked: revokedInvites.length,
+      vaultEpoch: vault.epoch,
+      keyWrapsDeleted,
+      keyWrapsRewrapped,
     }
   })
 }

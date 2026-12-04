@@ -15,6 +15,8 @@ import {
 } from './state'
 import { formatEnd, pickLocale } from './blocked-view'
 import { checkConnection } from './sync'
+import { staleClipCount } from './capture'
+import type { QueuedClip } from './capture'
 
 /**
  * The words for the template keys the a11y modules return. Which message applies is the modules'
@@ -95,6 +97,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     hideTimer = setTimeout(() => {
       savedMsg.style.display = 'none'
     }, ms)
+  }
+
+  // CRL-008 rule 5: clips queued over 90 days ago ask before they send.
+  const stale = document.getElementById('stale-queue') as HTMLDivElement | null
+  const queued = (await chrome.storage.local.get(['clipQueue'])).clipQueue
+  const staleCount = staleClipCount(
+    Array.isArray(queued) ? (queued as QueuedClip[]) : [],
+    Date.now(),
+  )
+  if (stale && staleCount > 0) {
+    const noun = staleCount === 1 ? 'clip is' : 'clips are'
+    document.getElementById('stale-queue-text')!.textContent =
+      `${staleCount} saved ${noun} over 90 days old and waiting. Send them?`
+    stale.style.display = 'block'
+    document.getElementById('stale-queue-send')?.addEventListener('click', async () => {
+      await chrome.storage.local.set({ confirmStaleQueue: true })
+      stale.style.display = 'none'
+      say('They will go out on the next sync.', false)
+    })
   }
 
   // The way to unpair: validation refuses an empty token, so removing it is its own control.

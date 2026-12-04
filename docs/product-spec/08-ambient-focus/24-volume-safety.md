@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Test covers every bundled pack.
 - **Test plan:** audio (output measurement at maximum mix), unit (limiter response curve).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/volume-safety/ceiling.ts` holds the master gain cap of 0.7 applied after layer mixing, the soft knee limiter at 0.9 that keeps a transient's shape, a user gain that can only go lower, normalisation before the cap, no control of the system volume, and a cap check for every bundled pack; `apps/web/src/lib/audio-graph.ts` still builds only a gain graph and the limiter node is not wired.
+- **Baseline:** `[x]` `packages/core/src/audio/volume-safety.ts` holds the master gain cap of 0.7 applied after layer mixing, the soft knee limiter at 0.9 that keeps a transient's shape, a user gain that can only go lower, normalisation before the cap, no control of the system volume, and a cap check for every bundled pack; `apps/web/src/lib/audio-graph.ts` still builds only a gain graph and the limiter node is not wired.
 - **Arabic and RTL:** Not applicable beyond the slider label, which is translated.
 
 ### AMB-2401 Sudden change protection
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Interrupted ramps restart from current.
 - **Test plan:** audio (measure ramp times), manual script (drag the slider fast, mute during a ramp).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/volume-safety/ramps.ts` holds the 50 ms slider, 400 ms scene and 1 second start or stop ramps, the fade in from silence on every start, the 200 ms two way crossfade, the chime that ducks, the ramp living in the graph with the slider showing the target, a mute obeyed inside a second, and an interrupted ramp restarting from the current gain; the audio graph ramp scheduling is not built.
+- **Baseline:** `[x]` `packages/core/src/audio/volume-safety.ts` holds the 50 ms slider, 400 ms scene and 1 second start or stop ramps, the fade in from silence on every start, the 200 ms two way crossfade, the chime that ducks, the ramp living in the graph with the slider showing the target, a mute obeyed inside a second, and an interrupted ramp restarting from the current gain; the audio graph ramp scheduling is not built.
 - **Arabic and RTL:** Not applicable beyond UI labels.
 
 ### AMB-2402 Headphone and speaker profiles
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Ceiling respected in both.
 - **Test plan:** audio (switch output and measure), manual script (unplug headphones and check the level).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/volume-safety/profiles.ts` holds the two stored gains, the speaker profile starting 6 dB lower, the matching profile applied with the 400 ms ramp on an output change, the lower profile for a device that will not report its type, both profiles inside the ceiling, the same value allowed on both, and no sync between devices; `audio-engine.ts` and `SoundscapeBar.tsx` do not read profiles yet.
+- **Baseline:** `[x]` `packages/core/src/audio/volume-safety.ts` holds the two stored gains, the speaker profile starting 6 dB lower, the matching profile applied with the 400 ms ramp on an output change, the lower profile for a device that will not report its type, both profiles inside the ceiling, the same value allowed on both, and no sync between devices; `audio-engine.ts` and `SoundscapeBar.tsx` do not read profiles yet.
 - **Arabic and RTL:** The profile note is translated; the slider mirrors.
 
 ### AMB-2403 Telling the user what is loud
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never snaps or blocks.
 - **Test plan:** UI (slider at and above the marker), a11y (description read), copy review.
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/volume-safety/loud-marker.ts` holds the marker at 0.5 with its label, the track tone change above it with the control still working, the value description given to a screen reader rather than a warning, no prompt or modal ever, the marker hidden when the system volume makes it misleading, and no snapping or blocking; the slider marker in `SoundscapeBar.tsx` is not built.
+- **Baseline:** `[x]` `packages/core/src/audio/volume-safety.ts` holds the marker at 0.5 with its label, the track tone change above it with the control still working, the value description given to a screen reader rather than a warning, no prompt or modal ever, the marker hidden when the system volume makes it misleading, and no snapping or blocking; the slider marker in `SoundscapeBar.tsx` is not built.
 - **Arabic and RTL:** The label is translated; the slider mirrors with the marker at the same value.
 
 ### AMB-2404 Volume in rooms
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Ceiling respected everywhere.
 - **Test plan:** manual script (two devices in a room, change volume on one), handler (payload inspection for volume fields).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/volume-safety/room-volume.ts` holds the per device gain with a room suggestion applied only downward, the host's volume affecting only the host, a local mute the host is not told about with the participant staying in the room, the ceiling on every device, and an empty volume payload to the room; the room client is not built.
+- **Baseline:** `[x]` `packages/core/src/audio/volume-safety.ts` holds the ceiling every device's gain is clamped to (`clampToCeiling`), and nothing else for rooms: the per device gain with a room suggestion applied only downward, the host-only volume, the local mute the host is not told about and the empty volume payload were a second implementation that was deleted with the room client unbuilt, so they are not built; they return with the room client.
 - **Arabic and RTL:** The room note is translated.
 
 ### AMB-2405 Measuring output for the test suite
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No hardware needed.
 - **Test plan:** audio (offline render), unit (threshold checks).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/volume-safety/measurement.ts` holds the ten second offline measurement, the peak 0.9 and RMS 0.35 thresholds with the failing one named, the 1 dB regression budget against a stored baseline, the generated soundscape at its brightest setting and the chime ducking depth, and results stored per commit; the offline render harness and the per pack baselines are not built.
+- **Baseline:** `[x]` `packages/core/src/audio/volume-safety.ts` holds the ten second offline measurement, the peak 0.9 and RMS 0.35 thresholds with the failing one named, the 1 dB regression budget against a stored baseline, the generated soundscape at its brightest setting and the chime ducking depth, and results stored per commit; the offline render harness and the per pack baselines are not built.
 - **Arabic and RTL:** Not applicable; audio is language neutral.
 
 ### AMB-2406 What the app does not claim about hearing
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Wording tested.
 - **Test plan:** copy review, unit (wording test).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/volume-safety/hearing-statement.ts` holds the two sentence statement naming the system volume and the headphones, the prohibited terms list with its wording check, no protection claim, no listening duration advice, and the audio settings placement rather than a modal; the copy in audio settings is not built.
+- **Baseline:** `[x]` `packages/core/src/audio/volume-safety.ts` holds the copy keys for the volume statement and the banned-wording pattern (`VOLUME_COPY_BANNED`) that covers every term the spec prohibits, including audiogram; the two sentence statement itself and its audio settings placement are not built.
 - **Arabic and RTL:** The two sentences are translated with the same restraint.

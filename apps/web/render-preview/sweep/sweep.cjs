@@ -54,7 +54,10 @@ const banner =
   'var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;'
 
 function slugOf(page) {
-  return path.relative(path.join(web, 'app'), path.dirname(page)).replace(/[^a-zA-Z0-9]+/g, '-') || 'root'
+  return (
+    path.relative(path.join(web, 'app'), path.dirname(page)).replace(/[^a-zA-Z0-9]+/g, '-') ||
+    'root'
+  )
 }
 
 function writeEntry(page, slug) {
@@ -84,6 +87,28 @@ try {
   return file
 }
 
+/**
+ * Device storage a page needs before it can show anything real. A page that keeps its state on the
+ * device (reading lists, the studio's pauses) renders its empty state under the sweep otherwise, and
+ * an empty state is not a render of the feature. `--seed-storage=<json file>` seeds localStorage from
+ * a plain `{key: stringValue}` object before the bundle loads.
+ */
+function seedScript() {
+  if (!args['seed-storage']) return ''
+  const file = path.resolve(process.cwd(), String(args['seed-storage']))
+  const seed = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const payload = JSON.stringify(seed).replace(/</g, '\\u003c')
+  return `    <script>
+      try {
+        var seed = ${payload}
+        for (var key in seed) localStorage.setItem(key, seed[key])
+      } catch (e) {
+        console.error('seed-storage: ' + e)
+      }
+    </script>
+`
+}
+
 function writeHtml(slug, theme) {
   const html = `<!doctype html>
 <html lang="en" dir="ltr" class="${theme === 'dark' ? 'dark' : ''}">
@@ -92,7 +117,7 @@ function writeHtml(slug, theme) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${slug} ${theme}</title>
     <link rel="stylesheet" href="../../panel-sweep.css" />
-    <script>
+${seedScript()}    <script>
       window.fetch = async function (url) {
         return {
           ok: true,
@@ -135,7 +160,9 @@ function bundle(entry, slug) {
         '--alias:next/font/google=./render-preview/sweep/stub-next.tsx',
         '--alias:next/image=./render-preview/sweep/stub-next.tsx',
         '--alias:server-only=./render-preview/sweep/stub-empty.ts',
-        '--alias:@/lib/transport=./render-preview/sweep/stub-transport-full.ts',
+        (args.lenient
+          ? '--alias:@/lib/transport=./render-preview/sweep/stub-transport-lenient.ts'
+          : '--alias:@/lib/transport=./render-preview/sweep/stub-transport-full.ts'),
         '--external:node:*',
         '--external:fs',
         '--external:path',
@@ -148,10 +175,16 @@ function bundle(entry, slug) {
     )
     return { ok: true, out }
   } catch (e) {
-    const msg = String(e.stderr || e.message || e).split('\n').filter(Boolean).slice(0, 3).join(' | ')
+    const msg = String(e.stderr || e.message || e)
+      .split('\n')
+      .filter(Boolean)
+      .slice(0, 3)
+      .join(' | ')
     return { ok: false, error: msg.slice(0, 400) }
   }
 }
+
+const contexts = new Map()
 
 async function shoot(browser, slug) {
   const results = []
@@ -160,11 +193,16 @@ async function shoot(browser, slug) {
     [360, 800],
   ]) {
     for (const theme of ['light', 'dark']) {
-      const context = await browser.newContext({
-        viewport: { width, height },
-        deviceScaleFactor: 2,
-        colorScheme: theme,
-      })
+      const key = `${width}-${theme}`
+      let context = contexts.get(key)
+      if (!context) {
+        context = await browser.newContext({
+          viewport: { width, height },
+          deviceScaleFactor: 2,
+          colorScheme: theme,
+        })
+        contexts.set(key, context)
+      }
       const page = await context.newPage()
       page.setDefaultTimeout(20000)
       const errors = []
@@ -176,7 +214,7 @@ async function shoot(browser, slug) {
       let probe = null
       try {
         await page.goto(`file://${html}`, { waitUntil: 'load' })
-        await page.waitForTimeout(600)
+        await page.waitForTimeout(400)
         probe = await page.evaluate(() => {
           const root = document.getElementById('root')
           const text = (document.body.innerText || '').trim()
@@ -205,7 +243,7 @@ async function shoot(browser, slug) {
         /* a screenshot can fail on a page that never loaded */
       }
       results.push({ width, theme, probe, errors: errors.slice(0, 4), shot: file })
-      await context.close()
+      await page.close()
     }
   }
   return results
@@ -243,7 +281,9 @@ async function shoot(browser, slug) {
     if (browser) {
       row.shots = await shoot(browser, slug)
       const errs = row.shots.flatMap((s) => s.errors)
-      const empties = row.shots.filter((s) => (s.probe?.nodes ?? 0) <= 2 || (s.probe?.textLen ?? 0) < 20)
+      const empties = row.shots.filter(
+        (s) => (s.probe?.nodes ?? 0) <= 2 || (s.probe?.textLen ?? 0) < 20,
+      )
       row.crashed = errs.length > 0
       row.empty = empties.length === row.shots.length
       row.errors = [...new Set(errs)].slice(0, 4)

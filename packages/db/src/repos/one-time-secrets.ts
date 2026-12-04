@@ -217,3 +217,17 @@ export function oneTimeSecretStatus(
     expiresAt: header.expiresAt,
   }
 }
+
+/**
+ * Delete every secret row one owner holds (spec 27, ENC-1204 and ENC-1206 rule 4).
+ *
+ * The service cannot read a row's ciphertext, so deleting the row is the whole erasure on this side.
+ * The erase route calls this after the key rows are gone and only when the person chose to take the
+ * server copy with them, so a reset that leaves the server alone never reaches it. Returns how many
+ * rows went, which is what the erase record stores as the step's row count.
+ */
+export function deleteOneTimeSecretsForOwner(ownerId: string, opts: Opts = {}): number {
+  const db = opts.db ?? getDb()
+  const res = db.delete(oneTimeSecrets).where(eq(oneTimeSecrets.ownerId, ownerId)).run()
+  return Number(res.changes ?? 0)
+}
