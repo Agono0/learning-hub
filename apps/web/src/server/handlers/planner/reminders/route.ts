@@ -22,7 +22,7 @@ import {
   takeDiagnostic,
   validateReminder,
   type BlockState,
-  type DeliveryRecord,
+  type SettledRecord,
 } from '@learning-hub/core/study-plan-rules/reminders'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
@@ -92,7 +92,7 @@ export const POST = withRoute(async (req: Request) => {
   const blocks = input.blocks
   const result = reconcileReminders({
     queue: input.queue,
-    record: (input.record ?? EMPTY_RECORD) as DeliveryRecord,
+    record: (input.record ?? EMPTY_RECORD) as SettledRecord,
     now: input.now,
     dropStale: input.dropStale,
     blockState: (blockId: string): BlockState => blocks[blockId] ?? 'unchanged',
