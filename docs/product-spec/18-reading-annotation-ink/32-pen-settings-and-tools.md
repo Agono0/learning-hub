@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Per device.
 - **Test plan:** manual with stylus.
 - **Sources:** `apps/web/src/ui/InkPad.tsx` (verified) for pressure use.
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` rules 1, 2, 3 (stored only) and 6 in `packages/core/src/ink/pen-settings.ts` and the sheet `apps/web/src/components/reading/PenSettingsSheet.tsx` at `/reading/pen`: three presets and a custom slider, optional tilt shading, a test pad that draws with the live settings, one record per device in `reading.pen`. Rule 3 is stored but nothing moves yet, because no lens or menu reads the hand. Rule 4 is not built, because no button event is read from the pen. The settings are in `pen-settings.ts` rather than `prefs.pen`, because the device store is already per device.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-002 Pen presets
@@ -51,7 +51,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Keyboard reorder.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` not built, because the preset model already lives in `packages/core/src/ink/presets.ts` (INK-002, up to 24 presets, not 8, with pattern and colour slots) and a second model would split it; sync needs a migration (076 in this entry is a placeholder) and none is reserved for it.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-003 Stroke smoothing and stabilizer
@@ -77,7 +77,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Latency budget.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` rules 1 to 5 in `pen-settings.ts` (`smoothPoints`, `smoothingEpsilon`): levels 0 to 5 per tool, 0 is raw, the raw points are never edited, and the test pad previews the smoothed stroke. Rule 6 is not checked, because IRQ-001 has no latency budget in code yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-004 Straight lines and rulers
@@ -103,7 +103,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Numeric alternative.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` not built, because the ruler is an object on the ink layer and LYR-007 and SWC-005 are not built.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-005 Highlighter behavior
@@ -129,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Names shown.
 - **Test plan:** visual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` not built, because the highlighter must sit below ink in the stack and LYR-001 is not built; the stored opacity is 0.35 (`HIGHLIGHTER_OPACITY`), not the 40 percent proposed here.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-006 Pen hover and cursor
@@ -155,7 +155,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Reduced motion.
 - **Test plan:** manual.
 - **Sources:** platform hover data (unverified).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` rules 1 to 5 in `packages/core/src/penhints/hover.ts` (HNG-002) and `pen-settings.ts`: the test pad shows a size ring for a hovering pen, never draws on hover, hides it for touch and mouse, honours reduced motion and has an off switch. The ring is on the test pad only; the real ink pad does not show it yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-007 Finger and mouse drawing
@@ -181,7 +181,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Mode shown.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` rules 1, 2, 3 and 6 in `pen-settings.ts` (`fingerWidth`): constant width by default, speed width as an option, a mouse needs no setup. Rule 4 is not built, because palm rejection (UND-005) is not built. Rule 5 is shown in the sheet, not in a toolbar.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PEN-008 Pen hardware test record
@@ -207,5 +207,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Real tests.
 - **Test plan:** process.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[ ]` not built, because it is a record of real device tests and no stylus has been tested; an empty table would claim nothing.
 - **Arabic and RTL:** no direction-specific behavior.

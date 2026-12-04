@@ -1,0 +1,169 @@
+/**
+ * The first reading experience, rendered (18/49 WLC-001 to WLC-007): the sample with each annotation,
+ * a hint that shows once, the three ways to add a first file and the error for a wrong one, the
+ * accessibility screen and its skip, the tour and its replay, and the Arabic page.
+ */
+import React from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { en } from '../../../../packages/core/src/i18n/catalogs/lanes/s5-reading-welcome'
+import { ar } from '../../../../packages/core/src/i18n/catalogs/lanes/s5-reading-welcome.ar'
+
+const lang = { current: 'en' as 'en' | 'ar' }
+vi.mock('@/components/reading/reading-locale', () => ({
+  useReadingTranslator: () => {
+    const map = lang.current === 'ar' ? ar : en
+    return {
+      locale: lang.current,
+      dir: lang.current === 'ar' ? 'rtl' : 'ltr',
+      t: (key: string, p?: Record<string, string | number>) =>
+        (map[key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(p?.[k] ?? '')),
+    }
+  },
+}))
+const { upload, send, get } = vi.hoisted(() => ({
+  get: vi.fn(async () => ({ sources: [] as unknown[] })),
+  upload: vi.fn(async () => ({ ok: true })),
+  send: vi.fn(async () => ({ ok: true })),
+}))
+vi.mock('@/lib/transport', () => ({ apiUpload: upload, apiSend: send, apiGet: get }))
+
+import { ReadingWelcome } from '../../src/components/reading/ReadingWelcome'
+import { ReadingEmptyState } from '../../src/components/reading/ReadingEmptyState'
+import { FIRST_READ_KEY, parseFirstRead } from '@learning-hub/core/firstread/state'
+
+function page() {
+  const qc = new QueryClient()
+  return render(
+    <QueryClientProvider client={qc}>
+      <ReadingWelcome />
+    </QueryClientProvider>,
+  )
+}
+
+beforeEach(() => {
+  window.localStorage.clear()
+  lang.current = 'en'
+  upload.mockClear()
+  send.mockClear()
+})
+afterEach(cleanup)
+
+describe('welcome page', () => {
+  it('shows the sample with one of each annotation, in English', () => {
+    page()
+    const sample = screen.getByTestId('welcome-sample')
+    for (const type of ['highlight', 'note', 'bookmark', 'ink']) {
+      expect(sample.querySelector(`[data-annotation="${type}"]`)).toBeTruthy()
+    }
+    expect(within(sample).getByText(/A short sample/)).toBeTruthy()
+  })
+
+  it('shows the library empty state with one action when there is nothing yet', async () => {
+    page()
+    expect(await screen.findByTestId('empty-library')).toBeTruthy()
+  })
+
+  it('shows a hint once: dismiss hides it for good, and never-again hides them all', () => {
+    page()
+    expect(screen.getByTestId('hint-select')).toBeTruthy()
+    fireEvent.click(
+      within(screen.getByTestId('hint-select')).getByRole('button', { name: 'Got it' }),
+    )
+    expect(screen.queryByTestId('hint-select')).toBeNull()
+    expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).hints.dismissed).toEqual([
+      'select',
+    ])
+    fireEvent.click(
+      within(screen.getByTestId('hint-note')).getByRole('button', { name: 'Never show hints' }),
+    )
+    expect(screen.queryByTestId('hint-note')).toBeNull()
+    expect(screen.queryByTestId('hint-ink')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Show hints again' }))
+    expect(screen.getByTestId('hint-select')).toBeTruthy()
+  })
+
+  it('has three ways in, explains a wrong file and sends a right one', async () => {
+    page()
+    const open = screen.getByTestId('welcome-open')
+    expect(within(open).getByRole('button', { name: 'Choose a file' })).toBeTruthy()
+    expect(within(open).getByRole('link', { name: 'Share to the app' }).getAttribute('href')).toBe(
+      '/capture/share',
+    )
+    expect(within(open).getByRole('button', { name: 'Paste a link' })).toBeTruthy()
+    const input = open.querySelector('input[type="file"]') as HTMLInputElement
+    fireEvent.change(input, { target: { files: [new File(['x'], 'clip.mp4')] } })
+    expect((await screen.findByRole('alert')).textContent).toContain('does not work here')
+    expect(upload).not.toHaveBeenCalled()
+    fireEvent.change(input, { target: { files: [new File(['hello'], 'notes.txt')] } })
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1))
+    expect(await screen.findByText(/Added to your library/)).toBeTruthy()
+  })
+
+  it('adds a link, and refuses text that is not a web address', async () => {
+    page()
+    fireEvent.click(screen.getByRole('button', { name: 'Paste a link' }))
+    const box = screen.getByLabelText('Web address')
+    fireEvent.change(box, { target: { value: 'javascript:x' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add the link' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('not a web address')
+    fireEvent.change(box, { target: { value: 'https://example.org/a' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add the link' }))
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1))
+  })
+
+  it('stores an accessibility choice, and skip keeps the defaults', () => {
+    page()
+    const a11y = screen.getByTestId('welcome-a11y')
+    fireEvent.click(within(a11y).getByRole('button', { name: 'High' }))
+    fireEvent.click(within(a11y).getByRole('button', { name: '130%' }))
+    expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).a11y).toMatchObject({
+      contrast: 'high',
+      textScale: 1.3,
+      seen: true,
+    })
+    fireEvent.click(within(a11y).getByRole('button', { name: 'Skip this step' }))
+    expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).a11y).toMatchObject({
+      contrast: 'normal',
+      textScale: 1,
+      seen: true,
+    })
+  })
+
+  it('runs the tour with the keyboard, skips it, and replays it', () => {
+    page()
+    fireEvent.click(screen.getByRole('button', { name: 'Start the tour' }))
+    const tour = screen.getByTestId('reading-tour')
+    expect(tour.textContent).toContain('Step 1 of 6')
+    fireEvent.keyDown(tour, { key: 'ArrowRight' })
+    expect(screen.getByTestId('reading-tour').textContent).toContain('Step 2 of 6')
+    fireEvent.keyDown(screen.getByTestId('reading-tour'), { key: 'Escape' })
+    expect(screen.queryByTestId('reading-tour')).toBeNull()
+    expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).tourFinished).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Replay the tour' }))
+    expect(screen.getByTestId('reading-tour').textContent).toContain('Step 1 of 6')
+    // Replay did not touch anything else that was stored.
+    expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).tourFinished).toBe(true)
+  })
+
+  it('renders in Arabic, right to left, with the Arabic sample', () => {
+    lang.current = 'ar'
+    const { container } = page()
+    expect(container.firstElementChild?.getAttribute('dir')).toBe('rtl')
+    const article = screen.getByTestId('welcome-sample').querySelector('article')!
+    expect(article.getAttribute('lang')).toBe('ar')
+    expect(article.getAttribute('dir')).toBe('rtl')
+    expect(screen.getByRole('button', { name: ar['wlc.sample.keep']! })).toBeTruthy()
+  })
+})
+
+describe('reader empty states', () => {
+  it('give one action each', () => {
+    for (const kind of ['library', 'notes'] as const) {
+      const { unmount } = render(<ReadingEmptyState kind={kind} />)
+      expect(screen.getByTestId(`empty-${kind}`).querySelectorAll('a')).toHaveLength(1)
+      unmount()
+    }
+  })
+})

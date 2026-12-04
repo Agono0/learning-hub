@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Sample opens offline.
 - **Test plan:** Manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` `packages/core/src/firstread/sample.ts` and the screen `/reading/welcome` (`ReadingWelcome.tsx`): own text in English and Arabic, bundled so it opens offline, one of each annotation type, and a button that keeps a copy in the library (deletable there). Keeping a copy needs the app's store.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-002 Hints on first use
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Hints show once.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` `firstread/hints.ts` and `FirstHint.tsx`: six hints, once each, dismiss, never again, reset on the welcome page, a polite live region, none in exam mode. The exam flag is a prop; nothing passes it yet, because no exam mode flag exists to read. Reset sits on the welcome page, not in settings.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-003 Default reading settings
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] System values used.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` `firstread/defaults.ts`: reads the system theme, text size and language, asks once after three minutes, reset, and the table. The values are shown, not applied to the app. Per document (rule 4) is later.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-004 Open a first file
@@ -87,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Three paths work.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` `firstread/open.ts`: a file picker, the share page and a pasted link, the supported types, an explained error, drag in. The help link goes to the tour on the same page, because no help page exists.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-005 Accessibility setup at first reading
@@ -109,7 +109,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Skip works.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` `firstread/a11y.ts`: contrast, text size and motion with a preview, skippable, stored in `reading.firstread`, reachable at `/reading/welcome`. The choice is stored and previewed; the reader does not apply it yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-006 Empty states in the reader
@@ -131,7 +131,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] One action shown.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` `firstread/empty.ts` and `ReadingEmptyState.tsx`: one action per state, both languages, no picture. Shown on the welcome page for an empty library; the `/reading` page and the notes list do not use it yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-007 Reader tour on demand
@@ -153,7 +153,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Replay works.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` `firstread/tour.ts` and `ReadingTour.tsx`: six steps, skip, arrow keys flipped for right to left, focus moves to the step, replay only resets the tour's position.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### WLC-008 First reading tests
@@ -175,5 +175,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Hints once verified.
 - **Test plan:** CI.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` tests in `packages/core/tests/firstread.test.ts` and `apps/web/tests/dom/reading-welcome.test.tsx` cover hints once, offline sample, RTL and the tour. There is no CI to run them (rule 5).
 - **Arabic and RTL:** no direction-specific behavior.

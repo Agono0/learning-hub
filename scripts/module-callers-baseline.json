@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 431,
+  "unreachable": 429,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -224,9 +224,7 @@
     "packages/core/src/pages/human-id.ts",
     "packages/core/src/pages/tree-selection.ts",
     "packages/core/src/pdf/index.ts",
-    "packages/core/src/penhints/hover.ts",
     "packages/core/src/penhints/index.ts",
-    "packages/core/src/penhints/pressure.ts",
     "packages/core/src/penhints/search.ts",
     "packages/core/src/penhints/shapes.ts",
     "packages/core/src/planner/reminder-reconcile.ts",
