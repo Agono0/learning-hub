@@ -111,6 +111,13 @@
   --color-sky-300: var(--status-info-text);
   --color-sky-400: var(--status-info-text);
   --color-sky-500: var(--status-info-strong);
+  /* cyan is the same "informational" hue as sky and is used as an ICON colour on 15 call sites
+     (Eye, Layers, Activity, Clock, ArrowRight). As text it would be a copy bug; as an icon it is
+     WCAG 1.4.11 non-text contrast, which needs 3:1. The raw step measured 2.32:1 on the atelier
+     light page (/system-dynamics), so the same aliases apply. Dark keeps the raw steps. */
+  --color-cyan-300: var(--status-info-text);
+  --color-cyan-400: var(--status-info-text);
+  --color-cyan-500: var(--status-info-strong);
 
   /* Motion tokens (values on :root below). Use the arbitrary-var syntax —
      `duration-(--duration-base)` / `ease-(--ease-enter)` — or the named
