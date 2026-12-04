@@ -20,9 +20,11 @@ import {
   Toggle,
 } from '@/ui'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { fetchAutomationUsage, runsFor, type AutomationUsageView } from '@/lib/automation-usage-api'
 import { instantiateTemplate } from '@learning-hub/core/automations'
 import {
   l7,
+  L7Error,
   type DateSourceView,
   type BackfillPreviewView,
   type DryRunView,
@@ -58,20 +60,39 @@ export function RulesPanel({
   const [runs, setRuns] = useState<Record<string, RunView[]>>({})
   const [upcoming, setUpcoming] = useState<Record<string, UpcomingView>>({})
   const { ask, confirmDialog } = useConfirm()
+  // Runs this month per rule and the enable cap, from the one usage response (AUE-009 rule 9).
+  const [usage, setUsage] = useState<AutomationUsageView | null>(null)
+  // The plan's count cap said no to the last switch-on: which refusal, and the numbers it named.
+  const [enableRefusal, setEnableRefusal] = useState<string | null>(null)
 
   const load = useCallback(() => {
     l7.rules(workspaceId).then(setRules, () => setError(true))
+    // The counts are an extra: a failed usage read leaves the list as it was, with no counts.
+    fetchAutomationUsage(workspaceId).then(setUsage, () => setUsage(null))
   }, [])
   useEffect(load, [load])
 
   const toggle = async (r: RuleView, enabled: boolean) => {
+    setEnableRefusal(null)
     try {
       await l7.setRuleEnabled(workspaceId, r.id, enabled)
       load()
       // Enabling arms future triggers only; history is a separate, confirmed act (ARH-001
       // rule 1). Offer the counted backfill when this rule can meet it.
       if (enabled && r.triggerKind === 'form_submitted') setBackfillRule(r)
-    } catch {
+    } catch (err) {
+      // The plan's count cap is a stated refusal, not a failure: say which rule limit it was and
+      // how many are on, so the person knows to turn one off (ACL-001).
+      if (
+        err instanceof L7Error &&
+        err.status === 409 &&
+        (err.code === 'automation_limit' || err.code === 'limit_unreadable')
+      ) {
+        // The numbers come from the usage read below, so the line and the counter agree.
+        setEnableRefusal(err.code)
+        load()
+        return
+      }
       setError(true)
     }
   }
@@ -107,6 +128,28 @@ export function RulesPanel({
         <Button onClick={() => setOpen(true)}>{t('l7.rules.new')}</Button>
       </div>
       {error && <Callout tone="danger">{t('l7.common.error')}</Callout>}
+      {enableRefusal && (
+        <Callout tone="warning">
+          <span data-testid="automation-enable-refusal">
+            {enableRefusal === 'automation_limit'
+              ? t('automation.usage.enableRefused', {
+                  count: usage?.enabled.count ?? 0,
+                  cap: usage?.enabled.cap ?? 0,
+                })
+              : t('automation.usage.enableUnreadable')}
+          </span>
+        </Callout>
+      )}
+      {usage && !usage.enabled.unreadable && enableRefusal === null && (
+        <p className="text-sm text-tertiary" data-testid="automation-enabled-count">
+          {usage.enabled.cap === null
+            ? t('automation.usage.enabledUncapped', { count: usage.enabled.count })
+            : t('automation.usage.enabledCount', {
+                count: usage.enabled.count,
+                cap: usage.enabled.cap,
+              })}
+        </p>
+      )}
       {rules === null && !error && (
         <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
       )}
@@ -130,6 +173,11 @@ export function RulesPanel({
                     ? t('l7.date.kind.label')
                     : r.triggerEvent || r.triggerKind}
                 </div>
+                {usage && (
+                  <div className="text-xs text-tertiary" data-testid="automation-rule-runs">
+                    {t('automation.usage.perRule', { n: runsFor(usage, r.id) ?? 0 })}
+                  </div>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 {r.pausedReason && (

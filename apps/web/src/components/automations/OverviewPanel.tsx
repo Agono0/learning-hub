@@ -10,6 +10,12 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, EmptyState } from '@/ui'
 import { l7, type IndexRuleView, type MessageView, type NoticeView } from '@/lib/l7-api'
+import {
+  fetchAutomationUsage,
+  quotaBanner,
+  runsFor,
+  type AutomationUsageView,
+} from '@/lib/automation-usage-api'
 
 const TONE = {
   failing: 'danger',
@@ -38,11 +44,22 @@ export function OverviewPanel({
   const [notices, setNotices] = useState<NoticeView[]>([])
   const [messages, setMessages] = useState<MessageView[]>([])
   const [error, setError] = useState(false)
+  // The month's run usage (AUE-009 rules 4 to 9). Its own failure never blanks the panel: the rules
+  // and notices above are still true without it.
+  const [usage, setUsage] = useState<AutomationUsageView | null>(null)
+  const [usageError, setUsageError] = useState(false)
 
   const load = useCallback(() => {
     l7.automationIndex(workspaceId).then(setRules, () => setError(true))
     l7.notices(workspaceId).then(setNotices, () => setNotices([]))
     l7.messages(workspaceId).then(setMessages, () => setMessages([]))
+    fetchAutomationUsage(workspaceId).then(
+      (u) => {
+        setUsage(u)
+        setUsageError(false)
+      },
+      () => setUsageError(true),
+    )
   }, [])
   useEffect(load, [load])
 
@@ -65,8 +82,60 @@ export function OverviewPanel({
     )
   }
 
+  const banner = quotaBanner(usage)
+  const lastDrop = usage?.drops[usage.drops.length - 1]
+  const resetDate = usage ? (formatMoment(usage.resetAt, currentAppLocale(), 'date') ?? '') : ''
+
   return (
     <div className="space-y-4">
+      {usage && (
+        <section
+          aria-label={t('l7.tab.overview')}
+          className="space-y-2"
+          data-testid="automation-usage"
+        >
+          <p className="text-sm" data-testid="automation-usage-line">
+            {usage.limit === null
+              ? usage.unreadable
+                ? ''
+                : t('automation.usage.lineUnlimited', { used: usage.used })
+              : t('automation.usage.line', { used: usage.used, limit: usage.limit })}{' '}
+            {banner !== 'over' && usage.resetAt !== null && usage.limit !== null && (
+              <span className="text-tertiary">
+                {t('automation.usage.reset', { date: resetDate })}
+              </span>
+            )}
+          </p>
+          {banner !== null && (
+            <Callout tone="info">
+              <div data-testid="automation-quota-banner" className="space-y-1">
+                <p>
+                  {banner === 'over'
+                    ? t('automation.quota.banner', { limit: usage.limit ?? 0 })
+                    : t('automation.usage.unreadable')}
+                </p>
+                {banner === 'over' && resetDate !== '' && (
+                  <p>{t('automation.quota.bannerReset', { date: resetDate })}</p>
+                )}
+                <p>{t('automation.usage.dropped', { n: usage.drops.length })}</p>
+                {lastDrop && (
+                  <p className="text-tertiary">
+                    {t('automation.usage.droppedLast', {
+                      rule: name(lastDrop.ruleId) || t('l7.msg.unknownRule'),
+                      when: when(lastDrop.at),
+                    })}
+                  </p>
+                )}
+              </div>
+            </Callout>
+          )}
+        </section>
+      )}
+      {usageError && usage === null && (
+        <p className="text-sm text-tertiary" data-testid="automation-usage-error">
+          {t('automation.usage.error')}
+        </p>
+      )}
       {notices.map((n) => (
         <Callout key={n.id} tone={n.kind === 'paused' ? 'warning' : 'danger'}>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -155,6 +224,11 @@ export function OverviewPanel({
             <div className="mt-1 text-sm text-tertiary">
               {t('l7.ov.lastRun', { when: when(r.lastRunAt) })}
             </div>
+            {usage && (
+              <div className="text-sm text-tertiary" data-testid="automation-rule-runs">
+                {t('automation.usage.perRule', { n: runsFor(usage, r.id) ?? 0 })}
+              </div>
+            )}
             {r.consecutiveFailures > 0 && (
               <div className="text-sm text-tertiary">
                 {t('l7.ov.streak', { n: String(r.consecutiveFailures) })}

@@ -92,9 +92,17 @@ async function mock(page: Page) {
 const SHOT_LOOKS = LOOKS.filter((look) => look.theme === 'light')
 
 /** The packs screen (/exam-sim/packs): one ready pack and one stale one. */
-async function packsScreen(page: Page, look: Look) {
+async function packsScreen(page: Page, look: Look, numerals?: 'arab' | 'latn') {
   await prepare(page, look)
   await mock(page)
+  // The size and the date share a line, so the numeral setting has to reach both: one shot per
+  // setting proves the two never disagree.
+  if (numerals) {
+    await page.addInitScript(
+      (value) => window.localStorage.setItem('language.numerals', JSON.stringify(value)),
+      numerals,
+    )
+  }
   await page.goto('/exam-sim/packs')
   await applyLook(page, look)
   if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
@@ -103,8 +111,21 @@ async function packsScreen(page: Page, look: Look) {
   await expect(studio).toBeVisible()
   await expect(studio).toContainText(look.rtl ? 'ورقة القراءة العربية' : 'Arabic reading paper')
 
+  // Both digits on the card come from the same setting: the size is 180 KB, the date 1 Jan 2027.
+  if (numerals === 'arab') {
+    await expect(studio).toContainText('١٨٠')
+    await expect(studio).toContainText('٢٠٢٧')
+    await expect(studio).not.toContainText('180')
+  }
+  if (numerals === 'latn') {
+    await expect(studio).toContainText('180')
+    await expect(studio).not.toContainText('١٨٠')
+  }
+
   await page.screenshot({
-    path: shotPath('exam-packs', 'list', look),
+    path: numerals
+      ? shotPath('exam-packs', `list-numerals-${numerals}`, look)
+      : shotPath('exam-packs', 'list', look),
     fullPage: true,
   })
   expect(await fitsViewport(page)).toBe(true)
@@ -117,6 +138,18 @@ for (const look of SHOT_LOOKS) {
     await applyViewport(page, look)
     await packsScreen(page, look)
   })
+}
+
+// The numeral setting, both ways, in Arabic at 360: the frame that proves the size and the date
+// follow the same setting rather than one following the locale and the other the setting.
+const arabPhone = PHONE_LOOKS.find((l) => l.rtl && l.theme === 'light' && l.width === 360)
+if (arabPhone) {
+  for (const numerals of ['arab', 'latn'] as const) {
+    test(`exam packs numerals ${numerals} (ar, 360px)`, async ({ page }) => {
+      await applyViewport(page, arabPhone)
+      await packsScreen(page, arabPhone, numerals)
+    })
+  }
 }
 
 // The phone pass: the packs screen at 360 in all four looks. A pack card carries a size, a date and

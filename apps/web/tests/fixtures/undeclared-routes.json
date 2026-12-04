@@ -129,6 +129,7 @@
     "api/automations/dry-run",
     "api/automations/from-template",
     "api/automations/templates",
+    "api/automations/usage",
     "api/backup",
     "api/backup/health",
     "api/backup/legacy-scan",

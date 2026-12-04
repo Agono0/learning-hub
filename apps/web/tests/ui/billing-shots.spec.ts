@@ -96,24 +96,44 @@ const rows = [
   },
 ]
 
+// GET /api/billing/records answers exactly this shape (apps/web/src/server/handlers/billing/
+// records/route.ts): flat values plus the record rows, and no {key, params} descriptors anywhere.
+// The first version of this fixture invented descriptors, and React rendered one as a child and
+// threw #31, which put the whole page on the error boundary.
 const records = {
-  canWrite: true,
+  workspaceId: WORKSPACE_ID,
+  role: 'owner',
   currency: 'EGP',
-  number: { number: 'INV-2026-0005' },
-  identity: {
-    seller: { ok: false, line: null, missing: ['seller.legalName', 'seller.taxId'] },
-    buyer: { key: 'billing.records.buyer.one', params: { primary: 'Studio' } },
-  },
-  retention: { line: { key: 'billing.records.retention.legal', params: {} }, kept: [] },
-  method: { present: false, line: { key: 'billing.records.method.none', params: {} } },
-  mail: {
-    replyTo: null,
-    replyProblem: null,
-    languageNote: { key: 'billing.records.mail.follows', params: { language: 'English' } },
-  },
-  delivery: { rows: [] },
-  archivePresets: ['year'],
+  timeZone: 'Africa/Cairo',
+  today: '2026-12-04',
+  now: '2026-12-04T09:00:00.000Z',
   records: [],
+  seller: {
+    legalName: 'Studio',
+    address: 'Cairo',
+    registration: '',
+    contact: 'billing@studio.test',
+  },
+  buyerReference: null,
+  invoiceLanguage: null,
+  mailLanguage: null,
+  jurisdiction: '',
+  plan: 'free',
+  displayLanguage: 'en',
+  contacts: {
+    primary: {
+      memberId: 1,
+      email: 'owner@studio.test',
+      isMember: true,
+      addressVerified: true,
+    },
+    second: null,
+  },
+  extras: [],
+  sends: [],
+  method: null,
+  creditBalanceMinor: 0,
+  canWrite: true,
   exemptionStates: ['none'],
   correctionReasons: ['amount'],
 }

@@ -21,6 +21,7 @@ import type { ExamProfile } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { formatMoment } from '@/lib/app-locale'
 import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
@@ -58,7 +59,6 @@ export function ExamPacksStudio() {
   const { t } = useAppTranslator(locale)
   const numerals = useStoredSetting<string>('language.numerals')
   const arabicUi = locale.startsWith('ar')
-  const dayLocale = arabicUi ? 'ar-EG' : 'en-GB'
   // The size and the date sit on the same line, so both follow the learner's numeral setting;
   // the size used to render as Latin digits beside an Arabic-Indic date.
   const kbText = (bytes: number) => formatNumber(kb(bytes), locale, undefined, numerals)
@@ -141,11 +141,11 @@ export function ExamPacksStudio() {
                     <p className="text-sm text-tertiary">
                       {t('exam.packs.size', { kb: kbText(pack.sizeBytes) })} ·{' '}
                       {t('exam.packs.expires', {
-                        date: new Date(pack.expiresAt).toLocaleDateString(dayLocale, {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        }),
+                        date:
+                          formatMoment(pack.expiresAt, locale, 'date', {
+                            numerals,
+                            format: { year: 'numeric', month: 'short', day: 'numeric' },
+                          }) ?? '',
                       })}
                     </p>
                     {pack.stale && (

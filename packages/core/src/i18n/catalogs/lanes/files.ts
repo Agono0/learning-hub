@@ -74,6 +74,7 @@ import { en as en_are_content } from './are-content'
 import { en as en_are_disputes } from './are-disputes'
 import { en as en_are_sitting } from './are-sitting'
 import { en as en_aue_quota } from './aue-quota'
+import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
@@ -271,6 +272,7 @@ import { ar as ar_are_content } from './are-content.ar'
 import { ar as ar_are_disputes } from './are-disputes.ar'
 import { ar as ar_are_sitting } from './are-sitting.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
+import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
@@ -479,6 +481,7 @@ export const LANE_FILES: Record<
   'are-disputes': { en: en_are_disputes, ar: ar_are_disputes },
   'are-sitting': { en: en_are_sitting, ar: ar_are_sitting },
   'aue-quota': { en: en_aue_quota, ar: ar_aue_quota },
+  'aue-usage': { en: en_aue_usage, ar: ar_aue_usage },
   'axs-planner-keyboard': { en: en_axs_planner_keyboard, ar: ar_axs_planner_keyboard },
   'bil-integrity': { en: en_bil_integrity, ar: ar_bil_integrity },
   'c1-capture-intake': { en: en_c1_capture_intake, ar: ar_c1_capture_intake },

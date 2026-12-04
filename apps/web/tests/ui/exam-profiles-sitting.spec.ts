@@ -114,6 +114,10 @@ const profile = {
   language: 'ar',
   sourceNote,
   config: presets[1]!.config,
+  // The handler maps every profile through the reference counts before returning it
+  // (src/server/handlers/exam-profiles/route.ts), so a fixture without them is not a profile.
+  references: { attempts: 0, packs: 0, examDates: 0, questions: 0, passages: 0 },
+  deletable: true,
 }
 
 const sections = [
@@ -232,6 +236,10 @@ async function mock(page: Page) {
   await page.route('**/api/exam-attempts**', (route) => {
     const url = new URL(route.request().url())
     const method = route.request().method()
+    // The resume banner asks ?running=1 and reads sittings.length; answering it with the attempt
+    // shape left that array undefined and put the page on the error boundary.
+    if (method === 'GET' && url.searchParams.get('running') === '1')
+      return route.fulfill({ json: { sittings: [] } })
     if (method === 'PATCH') return route.fulfill({ json: { saved: 1 } })
     if (method === 'POST')
       return route.fulfill({
