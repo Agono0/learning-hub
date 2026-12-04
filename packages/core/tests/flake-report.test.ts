@@ -12,7 +12,7 @@ import {
   ownerDuties,
   testKey,
   type TestRetry,
-} from '../src/tests/flake-report'
+} from '../src/test-support/flake-report'
 
 const NOW = '2026-12-01T12:00:00.000Z'
 

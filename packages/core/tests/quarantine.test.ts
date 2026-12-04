@@ -9,7 +9,7 @@ import {
   quarantineStatus,
   renewQuarantine,
   type QuarantineEntry,
-} from '../src/tests/quarantine'
+} from '../src/test-support/quarantine'
 
 const START = '2026-11-20T09:00:00.000Z'
 

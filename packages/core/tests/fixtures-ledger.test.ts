@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { SHARED_FIXTURE_USERS, fixtureLedger, sameRowCounts } from '../src/tests/fixtures'
+import { SHARED_FIXTURE_USERS, fixtureLedger, sameRowCounts } from '../src/test-support/fixtures'
 
 const AT = '2026-12-01T12:00:00.000Z'
 
