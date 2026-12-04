@@ -27,6 +27,19 @@ export interface KnowledgeSpaceHUDProps {
   className?: string
 }
 
+/**
+ * Fringe sizes for the panel. No diagnosis means no fringe, so the count is 0 and the list line
+ * says "No immediate items": the two can no longer disagree.
+ */
+export function fringeCounts(
+  diagnosis?: Pick<LearnerDiagnosis, 'innerFringe' | 'outerFringe'> | null,
+): {
+  outer: number
+  inner: number
+} {
+  return { outer: diagnosis?.outerFringe.length ?? 0, inner: diagnosis?.innerFringe.length ?? 0 }
+}
+
 export function KnowledgeSpaceHUD({
   session,
   diagnosis,
@@ -43,8 +56,7 @@ export function KnowledgeSpaceHUD({
 
   const confidencePct = Math.round((session?.confidence ?? 0.25) * 100)
   const masteredCount = diagnosis?.diagnosedState.itemIds.length ?? 0
-  const outerFringeCount = diagnosis?.outerFringe.length ?? 1
-  const innerFringeCount = diagnosis?.innerFringe.length ?? 0
+  const { outer: outerFringeCount, inner: innerFringeCount } = fringeCounts(diagnosis)
 
   return (
     <Panel
