@@ -18,17 +18,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Plus, RotateCcw, Save, Volume2, VolumeX, Waves, X } from 'lucide-react'
+import { createDefaultScene } from '@learning-hub/core/ambient/scene'
 import {
   MIXER_LIMITS,
-  SOUND_GENERATORS,
-  TONAL_DISCLOSURE_KEYS,
-  TONAL_VOLUME_CAP,
   addChannel,
-  createDefaultScene,
   createMixerState,
-  enforceTonalMasterRule,
-  formatNumber,
-  isTonalSound,
   removeChannel,
   replaceChannel,
   reseedChannels,
@@ -36,15 +30,22 @@ import {
   setChannelVolume,
   setMasterVolume,
   toggleChannel,
+} from '@learning-hub/core/audio/mixer'
+import { SOUND_GENERATORS } from '@learning-hub/core/audio/generators'
+import {
+  TONAL_DISCLOSURE_KEYS,
+  TONAL_VOLUME_CAP,
   applySafetyCapsToMixer,
+  enforceTonalMasterRule,
+  isTonalSound,
+} from '@learning-hub/core/audio/safety'
+import {
   loudMarker,
   rememberOutputVolume,
   volumeForOutput,
-  type OutputKind,
-  type OutputProfiles,
-  type MixerState,
-  type SoundFamily,
-} from '@learning-hub/core'
+} from '@learning-hub/core/audio/volume-safety'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import type { MixerState, OutputKind, OutputProfiles, SoundFamily } from '@learning-hub/core'
 import { ambientEngine } from '@/lib/ambient-engine'
 import {
   detectOutputKind,

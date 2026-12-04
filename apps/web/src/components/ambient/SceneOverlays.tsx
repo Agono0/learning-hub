@@ -12,7 +12,8 @@
  */
 
 import { useEffect, useRef } from 'react'
-import { createRandom, type SceneOverlay } from '@learning-hub/core'
+import { createRandom } from '@learning-hub/core/audio/prng'
+import type { SceneOverlay } from '@learning-hub/core'
 import { useScenePower } from './useScenePower'
 
 interface Particle {

@@ -23,8 +23,8 @@ import {
   SCENE_TASK_LIMITS,
   buildSceneTaskStrip,
   nextCurrentTask,
-  type SceneTaskLike,
-} from '@learning-hub/core'
+} from '@learning-hub/core/ambient/scene-tasks'
+import type { SceneTaskLike } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'

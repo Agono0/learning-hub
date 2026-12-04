@@ -23,7 +23,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
-import { formatNumber, type Scene } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import type { Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'
 import {
   APP_TAB_TITLE,

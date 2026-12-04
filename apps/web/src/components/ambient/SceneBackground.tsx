@@ -16,7 +16,8 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createRandom, type SceneBackground } from '@learning-hub/core'
+import { createRandom } from '@learning-hub/core/audio/prng'
+import type { SceneBackground } from '@learning-hub/core'
 import { resolvePresetParams } from '@learning-hub/core/ambient/generated-presets'
 import { useEmbedAllowed } from '@/lib/embed-policy'
 import { useScenePower } from './useScenePower'
