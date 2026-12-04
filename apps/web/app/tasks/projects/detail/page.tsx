@@ -17,16 +17,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, Trash2 } from 'lucide-react'
 import { workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import {
-  Badge,
-  Button,
-  IconButton,
-  Markdown,
-  SelectField,
-  Skeleton,
-  TextArea,
-  TextField,
-} from '@/ui'
+import { Badge, Button, IconButton, SelectField, Skeleton, TextArea, TextField } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { cx } from '@/ui/cx'
 import {
   addBookmark,
