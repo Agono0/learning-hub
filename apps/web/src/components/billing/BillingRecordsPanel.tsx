@@ -45,7 +45,14 @@ interface Snapshot {
   retention: { line: MessageShape; kept: readonly { number: string; keepUntil: string }[] }
   method: { present: boolean; line: MessageShape }
   mail: { replyTo: string | null; replyProblem: string | null; languageNote: string }
-  delivery: { rows: readonly { number: string; state: string; problem: string | null }[] }
+  delivery: {
+    rows: readonly {
+      number: string
+      state: string
+      problem: MessageShape | null
+      bounceKind?: string
+    }[]
+  }
   year: {
     allowed: boolean
     summary: { subtotals: readonly { currency: string; grossMinor: number }[] } | null
@@ -228,7 +235,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
               >
                 {snapshot.exemptionStates.map((state) => (
                   <option key={state} value={state}>
-                    {state}
+                    {t(`billing.records.exemption.${state}`)}
                   </option>
                 ))}
               </select>
@@ -278,13 +285,15 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
               {snapshot.records.map((record) => (
                 <li key={record.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                   <span className="font-mono">{record.number}</span>
-                  <Badge tone="neutral">{record.state}</Badge>
+                  <Badge tone="neutral">{t(`billing.records.state.${record.state}`)}</Badge>
                   <span>{money(record.totalMinor, record.currency, locale)}</span>
                   <span className="text-neutral-500 dark:text-secondary">{record.issuedOn}</span>
                   {deliveryByNumber.get(record.number) ? (
                     <span className="text-neutral-500 dark:text-secondary">
                       {t('billing.records.delivery', {
-                        state: deliveryByNumber.get(record.number)?.state ?? '',
+                        state: t(
+                          `billing.records.delivery.state.${deliveryByNumber.get(record.number)?.state ?? 'not-sent'}`,
+                        ),
                       })}
                     </span>
                   ) : null}
@@ -304,7 +313,11 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
         </div>
 
         <p className="text-xs text-neutral-500 dark:text-secondary">
-          {t('billing.records.archive.presets', { presets: snapshot.archivePresets.join(', ') })}
+          {t('billing.records.archive.presets', {
+            presets: snapshot.archivePresets
+              .map((preset) => t(`billing.records.archive.preset.${preset}`))
+              .join(', '),
+          })}
         </p>
       </div>
     </Panel>

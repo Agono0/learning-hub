@@ -330,11 +330,15 @@ function fixtureFor(path: string): unknown {
   return undefined
 }
 
+/**
+ * A page can also hand its own answers to the sweep: set `globalThis.__sweepFixtures` before it
+ * mounts, keyed by path without the query string. That is how a data-driven panel gets the reply its
+ * route would give, including in an Arabic render, without every fixture living in this file.
+ */
 export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
-  // A page that asks for a page of results puts its scope in the query string, so the fixture is
-  // looked up by path first and then by path without the query: an exact-key-only stub answered {}
-  // for every scoped request, which is what made /reading crash on `page.sources.filter`.
-  const fixture = fixtureFor(path.split('?')[0] ?? path)
+  const injected = (globalThis as { __sweepFixtures?: Record<string, unknown> }).__sweepFixtures
+  const fixture =
+    injected?.[path.split('?')[0] ?? path] ?? fixtureFor(path.split('?')[0] ?? path)
   return (fixture ?? {}) as T
 }
 

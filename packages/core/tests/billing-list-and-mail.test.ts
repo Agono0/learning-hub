@@ -43,9 +43,9 @@ describe('invoice delivery and resend (INR-001 to INR-003)', () => {
     })
     expect(row.latest?.state).toBe('delivered')
     expect(row.latest?.to).toBe('ap@firm.example')
-    expect(deliveryRow({ invoiceNumber: 'INV-2026-000042', sends: [] }).problem).toMatch(
-      /not been sent/,
-    )
+    expect(deliveryRow({ invoiceNumber: 'INV-2026-000042', sends: [] }).problem).toEqual({
+      key: 'billing.records.delivery.not-sent',
+    })
   })
 
   it('states a bounce in plain words and refuses a resend after a complaint', () => {
@@ -55,7 +55,8 @@ describe('invoice delivery and resend (INR-001 to INR-003)', () => {
         { state: 'bounced', at: 't', to: 'ap@firm.example', bounceKind: 'address-not-found' },
       ],
     })
-    expect(bounced.problem).toBe('the invoice could not be delivered: the address does not exist')
+    expect(bounced.problem).toEqual({ key: 'billing.records.delivery.bounced' })
+    expect(bounced.bounceKind).toBe('address-not-found')
     expect(bounced.resendAllowed).toBe(true)
     const complained = deliveryRow({
       invoiceNumber: 'INV-2026-000041',
@@ -261,12 +262,14 @@ describe('the language of billing mail (MLL-001 to MLL-003)', () => {
       language: null,
     })
     expect(decideMailLanguageChange({ actorIsOwner: false, next: 'en' }).ok).toBe(false)
-    expect(mailLanguageNote({ override: null, invoiceLanguage: 'ar' })).toMatch(
-      /follows the invoice language/,
-    )
-    expect(mailLanguageNote({ override: 'en', invoiceLanguage: 'ar' })).toMatch(
-      /invoices stay in ar/,
-    )
+    expect(mailLanguageNote({ override: null, invoiceLanguage: 'ar' })).toEqual({
+      key: 'billing.records.mail.follows',
+      params: { language: 'ar' },
+    })
+    expect(mailLanguageNote({ override: 'en', invoiceLanguage: 'ar' })).toEqual({
+      key: 'billing.records.mail.override',
+      params: { mail: 'en', invoice: 'ar' },
+    })
   })
 
   it('renders the words in the mail language and leaves the figures as formatted', () => {
