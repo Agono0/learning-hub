@@ -72,7 +72,7 @@ export function ModelInquiryHUD({
   const maturity = MATURITY_CONFIG[evaluation.tier]
 
   return (
-    <div dir="ltr" className="space-y-4">
+    <div className="space-y-4">
       {/* Top Banner: Composite Index & Maturity Tier */}
       <Panel className="space-y-4 border-s-4 border-s-indigo-500">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

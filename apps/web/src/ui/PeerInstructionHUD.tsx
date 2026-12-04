@@ -93,7 +93,6 @@ export function PeerInstructionHUD({
 
   return (
     <Panel
-      dir="ltr"
       className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
     >
       {/* Header bar */}

@@ -57,7 +57,6 @@ export function InterleavingHUD({
 
   return (
     <div
-      dir="ltr"
       className={`rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/70 dark:bg-(--hub-panel)/70 p-4 shadow-sm backdrop-blur-md ${className}`}
     >
       {/* Header */}

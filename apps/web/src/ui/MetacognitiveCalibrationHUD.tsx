@@ -97,7 +97,6 @@ export function MetacognitiveCalibrationHUD({
 
   return (
     <div
-      dir="ltr"
       className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/60 dark:bg-(--hub-panel)/60 p-4 shadow-sm backdrop-blur-md"
     >
       {/* Top Header & Status */}

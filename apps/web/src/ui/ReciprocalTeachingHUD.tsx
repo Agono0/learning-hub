@@ -76,7 +76,7 @@ export function ReciprocalTeachingHUD({
   const currentBand = bandMeta[evaluation.masteryBand]
 
   return (
-    <Panel dir="ltr" className={`space-y-4 ${className}`}>
+    <Panel className={`space-y-4 ${className}`}>
       {/* Header Banner */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2">

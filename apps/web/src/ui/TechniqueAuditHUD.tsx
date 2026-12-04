@@ -82,7 +82,6 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
 
   return (
     <div
-      dir="ltr"
       className={cx(
         'relative flex flex-col overflow-hidden rounded-2xl border bg-white/90 dark:bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         compositeIndex >= 50
