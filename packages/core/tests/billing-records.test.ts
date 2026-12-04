@@ -165,7 +165,7 @@ describe('issuing a record', () => {
     )
     expect(blank.ok).toBe(false)
     if (blank.ok) return
-    expect(blank.refusals.join(' ')).toContain('description')
+    expect(blank.refusals).toContainEqual({ key: 'billing.records.refusal.line-description' })
 
     const zero = decideIssue(
       base(),
@@ -178,7 +178,10 @@ describe('issuing a record', () => {
     const decision = decideIssue(base(), issueRequest({ buyerReference: 'R'.repeat(61) }))
     expect(decision.ok).toBe(false)
     if (decision.ok) return
-    expect(decision.refusals.join(' ')).toContain('at most 60 characters')
+    expect(decision.refusals).toContainEqual({
+      key: 'billing.records.refusal.reference-too-long',
+      params: { max: 60 },
+    })
   })
 
   it('writes the document in the chosen language and falls back to the display language', () => {
@@ -354,9 +357,10 @@ describe('the seller block', () => {
     const decision = decideIssue(base({ seller: {} }), issueRequest())
     expect(decision.ok).toBe(false)
     if (decision.ok) return
-    expect(decision.refusals[0]).toContain('seller block is missing')
-    expect(decision.refusals[0]).toContain('legalName')
-    expect(decision.refusals[0]).toContain('registration')
+    expect(decision.refusals[0]).toEqual({
+      key: 'billing.records.refusal.seller',
+      params: { fields: 'legalName, address, registration, contact' },
+    })
   })
 
   it('numbers the document once every required seller field is configured', () => {

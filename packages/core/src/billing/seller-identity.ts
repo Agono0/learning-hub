@@ -16,6 +16,7 @@
  *   refuses (rule 3).
  * - The block is separate from the buyer block in data and in layout (rule 4).
  */
+import { message, type Message } from '../i18n/message'
 
 export const REQUIRED_SELLER_FIELDS = ['legalName', 'address', 'registration', 'contact'] as const
 export type RequiredSellerField = (typeof REQUIRED_SELLER_FIELDS)[number]
@@ -37,7 +38,7 @@ export type SellerBlockDecision =
       normalized: false
       separateFromBuyerBlock: true
     }
-  | { ok: false; reason: string; missing: RequiredSellerField[] }
+  | { ok: false; reason: Message; missing: RequiredSellerField[] }
 
 /** Validate the configured seller block and render it verbatim (rules 1 to 4). */
 export function sellerBlock(input: { configured: Partial<SellerIdentity> }): SellerBlockDecision {
@@ -48,7 +49,7 @@ export function sellerBlock(input: { configured: Partial<SellerIdentity> }): Sel
   if (missing.length > 0) {
     return {
       ok: false,
-      reason: `the seller block is missing ${missing.join(', ')}; invoice generation refuses rather than printing an invalid document`,
+      reason: message('billing.records.refusal.seller', { fields: missing.join(', ') }),
       missing,
     }
   }

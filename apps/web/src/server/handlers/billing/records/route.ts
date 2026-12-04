@@ -25,6 +25,8 @@
  * yet, so this route does not claim it is one.
  */
 import { z } from 'zod'
+import { createTranslator } from '@learning-hub/core/i18n'
+import { renderMessage } from '@learning-hub/core/i18n/message'
 import {
   decideIssue,
   recordPayState,
@@ -261,8 +263,18 @@ export const POST = withRoute(async (req: Request) => {
       periodEnd: body.periodEnd,
       dueOn: body.dueOn,
     })
-    if (!decision.ok)
-      throw new ApiError(422, decision.refusals.join(' '), undefined, 'billing.records.refused')
+    if (!decision.ok) {
+      // The rule modules hand back catalog keys, so a refusal reaches an Arabic owner in Arabic
+      // while the payload keeps the keys: a log or a test still sees structure, not a sentence.
+      const asked = req.headers.get('accept-language')?.split(',')[0]?.trim() ?? 'en'
+      const { t } = createTranslator(asked)
+      throw new ApiError(
+        422,
+        decision.refusals.map((refusal) => renderMessage(refusal, t)).join(' '),
+        decision.refusals,
+        'billing.records.refused',
+      )
+    }
     const plan = decision.plan
     const saved = recordInvoice({
       workspaceId,

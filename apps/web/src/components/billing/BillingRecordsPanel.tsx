@@ -243,12 +243,15 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
         </p>
         {snapshot.mail.replyTo ? (
           <div className="space-y-1 text-sm text-neutral-600 dark:text-secondary">
-            <p>{t('billing.records.mail.to')}</p>
-            {/* The address is a Latin token in an Arabic line: it gets its own line, its own
-                direction, and it breaks at a character boundary rather than at a hyphen. */}
-            <bdi dir="ltr" className="block max-w-full break-all font-mono">
-              {snapshot.mail.replyTo}
-            </bdi>
+            {/* The address is a Latin token inside an Arabic sentence: it stays in the sentence's
+                own right-to-left flow, keeps its own direction, and breaks at a character boundary
+                rather than at a hyphen when the line is narrow. */}
+            <p>
+              {t('billing.records.mail.to')}{' '}
+              <bdi dir="ltr" className="inline-block max-w-full break-all font-mono align-bottom">
+                {snapshot.mail.replyTo}
+              </bdi>
+            </p>
             <p>{t(snapshot.mail.languageNote.key, isolated(snapshot.mail.languageNote.params))}</p>
           </div>
         ) : null}

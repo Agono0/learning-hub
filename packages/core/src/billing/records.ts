@@ -196,14 +196,14 @@ export interface IssuePlan {
   exemptionNote: string
 }
 
-export type IssueDecision = { ok: true; plan: IssuePlan } | { ok: false; refusals: string[] }
+export type IssueDecision = { ok: true; plan: IssuePlan } | { ok: false; refusals: Message[] }
 
 /**
  * Decides one invoice record. Every refusal names the rule that refused it, and the whole request is
  * refused rather than partially written: a half-issued invoice is a number consumed for nothing.
  */
 export function decideIssue(input: RecordsInput, request: IssueRequest): IssueDecision {
-  const refusals: string[] = []
+  const refusals: Message[] = []
 
   const seller = sellerBlock({ configured: input.seller })
   if (!seller.ok) refusals.push(seller.reason)
@@ -221,11 +221,13 @@ export function decideIssue(input: RecordsInput, request: IssueRequest): IssueDe
   const lines: OneOffLine[] = []
   for (const line of request.lines) {
     if (line.description.trim() === '') {
-      refusals.push('every line needs a description')
+      refusals.push(message('billing.records.refusal.line-description'))
       continue
     }
     if (!Number.isInteger(line.amountMinor) || line.amountMinor <= 0) {
-      refusals.push(`line "${line.description}" needs a positive whole amount`)
+      refusals.push(
+        message('billing.records.refusal.line-amount', { description: line.description }),
+      )
       continue
     }
     lines.push(
@@ -236,12 +238,16 @@ export function decideIssue(input: RecordsInput, request: IssueRequest): IssueDe
       }),
     )
   }
-  if (lines.length === 0) refusals.push('an invoice needs at least one line')
+  if (lines.length === 0) refusals.push(message('billing.records.refusal.no-lines'))
 
   if (refusals.length > 0) return { ok: false, refusals }
 
   const numbered = nextNumber(input.records, request.prefix, input.now, input.timeZone)
-  if ('error' in numbered) return { ok: false, refusals: [numbered.error] }
+  if ('error' in numbered)
+    return {
+      ok: false,
+      refusals: [message('billing.records.refusal.numbering', { detail: numbered.error })],
+    }
 
   const netMinor = recurringTotalMinor(lines) + oneOffTotalMinor(lines)
   const tax = taxLine({ providerTax: request.providerTax })

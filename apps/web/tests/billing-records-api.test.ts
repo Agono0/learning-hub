@@ -147,6 +147,46 @@ it('voids an un-paid record, keeps its row and number, and refuses a second void
   expect(again.status).toBe(422)
 })
 
+it('answers a refusal in the language the caller asked for', async () => {
+  const other = createWorkspace({
+    name: 'Records Arabic',
+    slug: 'records-arabic',
+    creatorId: ownerActorId(),
+    creatorEmail: 'owner@example.com',
+    creatorLanguage: 'ar',
+  }).workspaceId
+  const res = await route.POST(
+    new Request('http://localhost/api/billing/records', {
+      method: 'POST',
+      headers: {
+        ...ownerHeaders(),
+        'content-type': 'application/json',
+        'accept-language': 'ar-EG,ar;q=0.9',
+      },
+      body: JSON.stringify({
+        action: 'issue',
+        workspaceId: other,
+        lines: [{ description: 'Annual plan', amountMinor: 12_000 }],
+        providerTax: null,
+        exemption: 'none',
+        creditAppliedMinor: 0,
+        buyerReference: '',
+        language: null,
+        prefix: 'INV',
+        periodStart: '2026-12-01',
+        periodEnd: '2026-12-31',
+        dueOn: null,
+        confirmed: true,
+      }),
+    }),
+  )
+  expect(res.status).toBe(422)
+  const body = await res.json()
+  expect(body.error).toContain('بيانات البائع')
+  // The keys travel with the sentence, so a log or a test reads structure rather than prose.
+  expect(body.detail[0].key).toBe('billing.records.refusal.seller')
+})
+
 it('is registered on the API registry, so the app can reach it', async () => {
   const { readFileSync } = await import('node:fs')
   const registry = readFileSync(join(__dirname, '../src/hub/handlers-registry.ts'), 'utf8')
