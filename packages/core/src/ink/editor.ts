@@ -91,6 +91,13 @@ export type InkAction =
       /** Width after the preset's pressure response; replaces the base width when given. */
       width?: number
     }
+  | {
+      type: 'replace-points'
+      /** The stroke the clean points belong to (a hold-to-snap shape, HNG-003). */
+      id: string
+      /** The stroke's points after the change; the previous points stay in history. */
+      points: InkPoint[]
+    }
   | { type: 'erase-at'; x: number; y: number; radius: number }
   | { type: 'select-rect'; rect: Box }
   | { type: 'clear-selection' }
@@ -141,6 +148,16 @@ export function inkReducer(s: InkEditorState, a: InkAction): InkEditorState {
         ...(s.pattern !== 'solid' ? { pattern: s.pattern } : {}),
       }
       return { ...commit(s, [...s.strokes, stroke], []), nextId: s.nextId + 1 }
+    }
+    // A snap is an edit of one stroke, so it is one history step and undo puts the drawn
+    // stroke back exactly as it was (HNG-003 rule 3).
+    case 'replace-points': {
+      const index = s.strokes.findIndex((stroke) => stroke.id === a.id)
+      if (index === -1 || a.points.length < 2) return s
+      const next = s.strokes.map((stroke, i) =>
+        i === index ? { ...stroke, points: a.points } : stroke,
+      )
+      return commit(s, next)
     }
     case 'erase-at': {
       if (s.tool === 'stroke-eraser') {

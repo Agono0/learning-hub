@@ -4,7 +4,11 @@
  * A preset is a named pen: a pattern (solid, dashed, dotted), a base width, an ordered list of color
  * slots, and an optional pressure response. The default preset reproduces the colors and widths the first
  * ink pad shipped with, so nothing a user already drew changes look.
+ *
+ * The pressure response itself lives in `../penhints/pressure` (HNG-001): one curve for the whole app,
+ * so a preset decides where the curve starts and ends, never its shape.
  */
+import { DEFAULT_CURVE, strokeWidth, type PressureCurve } from '../penhints/pressure'
 
 export type PenPattern = 'solid' | 'dashed' | 'dotted'
 export type PresetTool = 'pen' | 'highlighter'
@@ -178,10 +182,15 @@ export function presetLimits(preset: InkPreset, caps: DeviceInkCaps): { pressure
 }
 
 /** The drawn width at one pressure reading. Without pressure response the base width is returned. */
-export function widthAtPressure(preset: InkPreset, pressure: number | null): number {
+export function widthAtPressure(
+  preset: InkPreset,
+  pressure: number | null,
+  curve: PressureCurve = DEFAULT_CURVE,
+): number {
   if (!preset.pressure.enabled || pressure === null) return preset.width
-  const p = Math.min(1, Math.max(0, pressure))
-  return preset.width * (preset.pressure.floor + (1 - preset.pressure.floor) * p)
+  // The preset supplies the floor and keeps its own width at full pressure; the device supplies the
+  // curve, so a firm pen and a light pen reach the same width by different routes (HNG-001 rule 7).
+  return strokeWidth(preset.width, pressure, 'pen', curve, preset.pressure.floor, 1)
 }
 
 /** SVG stroke-dasharray for a pattern at a width; null for a solid line. */
