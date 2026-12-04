@@ -18,15 +18,18 @@ export interface ScrollFadeProps extends HTMLAttributes<HTMLDivElement> {
   as?: 'div' | 'pre'
 }
 
-export function ScrollFade({ children, className, style, as: Tag = 'div', ...rest }: ScrollFadeProps) {
+export function ScrollFade({ children, className, style, as = 'div', ...rest }: ScrollFadeProps) {
   const ref = useRef<HTMLElement>(null)
   const mask = useScrollEdges(ref)
+  // The wrapper forwards generic attributes, so it types them once, as a div. `as` still decides
+  // the element that lands in the DOM: a code block wants a `pre` so its whitespace rules survive.
+  const Tag = as as 'div'
   return (
     <Tag
       ref={ref as never}
       style={mask ? { ...style, maskImage: mask, WebkitMaskImage: mask } : style}
       className={cx('scroll-x', className)}
-      {...(rest as never)}
+      {...rest}
     >
       {children}
     </Tag>
