@@ -1478,6 +1478,42 @@ export const MOTION_SURFACES = {
     purpose: 'explain hierarchy',
     note: 'Content that appears from a client action settles in once (opacity and a short rise), instant under reduced motion. Moved off the local ClayPop scale pop.',
   },
+  'bookmarks.page': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'Bookmarks and the resume panel settle in once on arrival, the first thing a reader sees on this route.',
+    reduced: 'fade',
+  },
+  'exam-sim.packs': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The offline exam packs list settles in once on arrival.',
+    reduced: 'fade',
+  },
+  'notes.paths': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The note paths studio settles in once on arrival.',
+    reduced: 'fade',
+  },
+  'reading.book': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'An opened book settles in once, so the first page does not pop in. Opacity and a short rise; instant under reduced motion.',
+    reduced: 'fade',
+  },
+  'search.result': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The result-link notice settles in once after the lookup answers. Redirect answers render nothing, so only a message ever animates.',
+    reduced: 'fade',
+  },
+  'courses.catalogue': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The catalogue settles in once on arrival, after the Suspense boundary resolves.',
+    reduced: 'fade',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */
