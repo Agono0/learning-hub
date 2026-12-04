@@ -95,6 +95,15 @@ import {
   deviceOwnerProvisioningSupported,
 } from '@/platform/device-owner'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import {
+  focusPlan,
+  localDayKey,
+  planRefreshIntervalMs,
+  planSignature,
+  startFromBlock,
+  type PlanBlockRow,
+} from '@/lib/focus-plan'
+import { FocusPlanStrip, planFloorNote } from '@/components/focus/FocusPlanStrip'
 
 // The 3D presentation canvas is optional during focus sessions — keep three.js
 // out of the focus route's critical path (same pattern as /world and the graph).
@@ -342,6 +351,10 @@ export default function FocusPage() {
   // ── standard session starter state ──
   const [minutes, setMinutes] = useState(25)
   const [task, setTask] = useState('')
+  // Today's plan (AMB-1800 to AMB-1802). The screen only reads the planner's blocks; starting from
+  // one pre-fills the task and the length, and a change during a session is noticed on the refresh.
+  const [planNote, setPlanNote] = useState<string | null>(null)
+  const planAtStart = useRef<string | null>(null)
   // Habit this session was opened from (spec 08 file 33): an id from the link, never a name.
   const [habitId, setHabitId] = useState<number | undefined>(undefined)
   // Opened from a habit's offer (AMB-401): prefill the length and the label
@@ -392,6 +405,8 @@ export default function FocusPage() {
   // timer keeps running.
   const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
+  // The digits every number on the screen uses, the plan strip included (spec 13.11 FMT-001).
+  const numeralsPref = useStoredSetting<string>('language.numerals') ?? 'auto'
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
   const { t: tShared } = useAppTranslator(locale ?? 'en')
   // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
@@ -547,7 +562,24 @@ export default function FocusPage() {
     return () => clearInterval(t)
   }, [gate])
 
+  const planQuery = useQuery<{ blocks: PlanBlockRow[] }>({
+    queryKey: ['focus-plan'],
+    queryFn: () => {
+      const day = localDayKey(new Date())
+      return apiGet<{ blocks: PlanBlockRow[] }>('/api/planner/blocks', { from: day, to: day })
+    },
+    refetchInterval: planRefreshIntervalMs(),
+  })
+  const plan = focusPlan(planQuery.data?.blocks ?? [], new Date().toISOString())
+  const planChanged =
+    planAtStart.current !== null &&
+    planAtStart.current !== planSignature(planQuery.data?.blocks ?? [])
+
   const startSession = useMutation({
+    // Remember what the plan looked like, so the wrap up can say it changed (AMB-1802 rule 6).
+    onMutate: () => {
+      planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
+    },
     onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: () =>
       apiSend<{ session: FocusSession }>('/api/focus', 'POST', {
@@ -915,6 +947,29 @@ export default function FocusPage() {
           {!running && lifecyclePhase === 'draft' && (
             <MotionSurface id="focus.page" when="view">
               <div className="panel space-y-4">
+                {/* Today's plan (AMB-1800): the blocks the planner placed, read here so a session
+                    starts from one instead of from a blank task. Hidden on a shared screen, which
+                    is what the shared-space setting promises about the plan. */}
+                {!sharedOn && (
+                  <FocusPlanStrip
+                    plan={plan}
+                    t={tShared}
+                    locale={locale ?? 'en'}
+                    numerals={numeralsPref}
+                    planChanged={planChanged}
+                    onStart={(view) => {
+                      const start = startFromBlock(view)
+                      setMinutes(start.plannedMinutes)
+                      setTask(start.taskLabel)
+                      setPlanNote(planFloorNote(start.notes, tShared))
+                    }}
+                  />
+                )}
+                {planNote !== null && (
+                  <p className="text-xs text-tertiary" data-testid="focus-plan-note">
+                    {planNote}
+                  </p>
+                )}
                 {/* S3-32: focus strategies over the standard timer — the
                     picker applies the strategy's focus length; countdown
                     defaults to the bound task's remaining estimate (S3-80,

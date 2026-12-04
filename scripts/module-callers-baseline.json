@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 458,
+  "unreachable": 454,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -144,10 +144,6 @@
     "packages/core/src/focus/partner/privacy.ts",
     "packages/core/src/focus/partner/shared-device.ts",
     "packages/core/src/focus/partner/timing.ts",
-    "packages/core/src/focus/plan-handoff/ambient-read.ts",
-    "packages/core/src/focus/plan-handoff/plan-cap.ts",
-    "packages/core/src/focus/plan-handoff/plan-changes.ts",
-    "packages/core/src/focus/plan-handoff/plan-start.ts",
     "packages/core/src/focus/plan-handoff/suggestion.ts",
     "packages/core/src/focus/plan-handoff/weekly-view.ts",
     "packages/core/src/focus/plan-handoff/write-back.ts",
