@@ -42,7 +42,7 @@ Every other key in these lanes read correctly on all four axes: `l6-learning-cap
 
 ## Left open
 
-- **Register split.** `l6*` lanes are formal Arabic (MSA). `s5-reading-pen`, `s5-reading-welcome`, `s5ink-layers` and `s5-reading-callers` are Egyptian dialect by their own lane header ('plain Egyptian'). One reader screen shows both. Not changed: it is a product decision (pick one register for the reading surface). If MSA, the s5 lanes need a full rewrite; the Egyptian lanes are internally consistent.
+- **Register split, resolved.** `l6*` lanes are formal Arabic. `s5-reading-pen`, `s5-reading-welcome`, `s5ink-layers` and `s5-reading-callers` were Egyptian dialect by their own lane header. The decision was Modern Standard Arabic for the whole reading surface: RV5k rewrote those lanes and the failure strings followed, so the surface speaks one register. What is left is a native read, not a rewrite.
 - `route.title.reading.highlights` in `a15-route-titles.ar.ts` still says تمييزات القراءة. That file is not mine to edit. Should be تظليلات القراءة.
 - `l6.rpage.alreadyCard` / `turnIntoCard` and other English that is Title Case or calques ("Mine cards", "hooks") read acceptably but are English-shaped; a native reviewer should look at `l6.rpage.surveyHint` ("خطافات") and `l6.rpage.mineCards` ("استخرج بطاقات").
 - `l6.rpage.coverageBand` `{percent}% ({band})`: percent sign before the Arabic band inside RTL can visually reorder in some renderers. Not rendered; needs a look in the live UI.
