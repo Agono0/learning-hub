@@ -220,7 +220,7 @@ export function ModelInquiryStudio() {
               const found = getGedankenScenario(e.target.value)
               if (found) handleSelectScenario(found)
             }}
-            className="px-3 py-2 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] text-sm font-semibold text-strong focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            className="px-3 py-2 rounded-lg border border-neutral-300 bg-white text-sm font-semibold text-strong focus:outline-none focus:ring-2 focus:ring-indigo-500/40 dark:border-[var(--hub-border)] dark:bg-[var(--hub-panel)]"
           >
             {GEDANKEN_SCENARIOS.map((s) => (
               <option key={s.id} value={s.id}>
@@ -332,7 +332,7 @@ export function ModelInquiryStudio() {
               {activeScenario.initialModelAssumptions.map((assumption, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-sunken)] text-xs text-secondary flex items-start gap-2.5"
+                  className="p-3 rounded-lg border border-neutral-200 bg-neutral-100 text-xs text-secondary flex items-start gap-2.5 dark:border-[var(--hub-border)] dark:bg-[var(--hub-sunken)]"
                 >
                   <span className="font-bold text-tertiary">#{idx + 1}</span>
                   <span>{assumption}</span>
