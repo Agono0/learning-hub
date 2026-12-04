@@ -83,7 +83,7 @@ hero, and no narrative marketing section anywhere in `apps/web`.
 | Routes whose rendered tree reaches a registered surface                                  | 90 (36%)             |
 | Routes that still animate through the legacy `ClayIn`/`Stagger` foundation, unregistered | 48 (0 after batch C) |
 | Routes that are static by decision                                                       | 109                  |
-| Routes that should gain one entrance (batch B)                                           | 6                    |
+| Routes that should gain one entrance (batch B)                                           | 6 (built)            |
 | Registered surfaces                                                                      | 166                  |
 | Registered surfaces referenced from at least one route                                   | 135                  |
 | Registered surfaces referenced nowhere in code                                           | 20                   |
@@ -295,8 +295,8 @@ explain hierarchy, confirm interaction, reward_, or `static`.
 Every `page.tsx` in `apps/web/app`, with the archetype it gets or the reason it is still. The
 `Motion` column names the registered surface(s) the route's tree reaches, or the static
 decision. "static: form" means the surface is a form and is static by §7; it is not an
-oversight. Routes marked _proposed_ are the six first-paint destinations that earn an entrance
-in batch B.
+oversight. The six first-paint destinations that were proposed for an entrance now have one
+(batch B).
 
 | Route                          | Area                      | Motion                                                                                                                                   |
 | ------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -316,7 +316,7 @@ in batch B.
 | `/billing`                     | billing                   | `settings.form` (static)                                                                                                                 |
 | `/blueprints`                  | blueprints                | static: form                                                                                                                             |
 | `/boards`                      | boards                    | `boards.page` (entrance)                                                                                                                 |
-| `/bookmarks`                   | bookmarks                 | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/bookmarks`                   | bookmarks                 | `bookmarks.page` (entrance)                                                                                                              |
 | `/canvas`                      | canvas                    | `canvas.page` (entrance, GSAP reveal)                                                                                                    |
 | `/capture/share`               | capture                   | static: dense table                                                                                                                      |
 | `/card-schedule`               | card-schedule             | static: form                                                                                                                             |
@@ -344,7 +344,7 @@ in batch B.
 | `/courses/authoring/outlines`  | courses                   | static: operational                                                                                                                      |
 | `/courses/bank`                | courses                   | static: form                                                                                                                             |
 | `/courses/banks`               | courses                   | static: form                                                                                                                             |
-| `/courses/catalogue`           | courses                   | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/courses/catalogue`           | courses                   | `courses.catalogue` (entrance)                                                                                                           |
 | `/courses/certificate`         | courses                   | `courses.certificate.page` (entrance, legacy foundation)                                                                                 |
 | `/courses/certificates`        | courses                   | static: operational                                                                                                                      |
 | `/courses/course`              | courses                   | `courses.course.page` (entrance, legacy foundation)                                                                                      |
@@ -390,7 +390,7 @@ in batch B.
 | `/exam-sim`                    | exam-sim                  | `exam.in-progress` (static), `exam.sim` (static), `hud.adaptive-exam` (static), `studio.adaptive-exam` (static)                          |
 | `/exam-sim/dates`              | exam-sim                  | static: operational                                                                                                                      |
 | `/exam-sim/history`            | exam-sim                  | static: dense table                                                                                                                      |
-| `/exam-sim/packs`              | exam-sim                  | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/exam-sim/packs`              | exam-sim                  | `exam-sim.packs` (entrance)                                                                                                              |
 | `/exam-sim/profiles`           | exam-sim                  | static: operational                                                                                                                      |
 | `/exam-sim/sitting`            | exam-sim                  | `exam.in-progress` (static)                                                                                                              |
 | `/exports`                     | exports                   | `exports.page` (entrance)                                                                                                                |
@@ -434,7 +434,7 @@ in batch B.
 | `/notes`                       | notes                     | `notes.page` (entrance, legacy foundation)                                                                                               |
 | `/notes/graph`                 | notes                     | static: dense table                                                                                                                      |
 | `/notes/graph/history`         | notes                     | static: dense table                                                                                                                      |
-| `/notes/paths`                 | notes                     | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/notes/paths`                 | notes                     | `notes.paths` (entrance)                                                                                                                 |
 | `/notes/transfer`              | notes                     | `notes.transfer.page` (entrance)                                                                                                         |
 | `/notifications`               | notifications             | `notifications.page` (entrance)                                                                                                          |
 | `/online`                      | online                    | `studio.study-buddies` (static)                                                                                                          |
@@ -461,7 +461,7 @@ in batch B.
 | `/readiness`                   | readiness                 | static: operational                                                                                                                      |
 | `/reading`                     | reading                   | `decks.list` (list-stagger), `highlight.palette` (static), `reading.reader` (static), `reading.resurface` (static)                       |
 | `/reading/[id]`                | reading                   | `reading.reader` (static)                                                                                                                |
-| `/reading/book/[id]`           | reading                   | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/reading/book/[id]`           | reading                   | `reading.book` (entrance)                                                                                                                |
 | `/reading/highlights`          | reading                   | `decks.list` (list-stagger), `highlight.palette` (static), `reading.resurface` (static)                                                  |
 | `/reading/lists`               | reading                   | static: list management surface, no entrance                                                                                             |
 | `/reading/split`               | reading                   | static: reading surface, no entrance                                                                                                     |
@@ -479,7 +479,7 @@ in batch B.
 | `/scene`                       | scene                     | static: form                                                                                                                             |
 | `/schedule`                    | schedule                  | static: operational                                                                                                                      |
 | `/search`                      | search                    | `search.page` (entrance, legacy foundation)                                                                                              |
-| `/search/result`               | search                    | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/search/result`               | search                    | `search.result` (entrance)                                                                                                               |
 | `/self-explanation`            | self-explanation          | `studio.self-explanation` (static)                                                                                                       |
 | `/session-regions`             | session-regions           | static: form                                                                                                                             |
 | `/sessions`                    | sessions                  | static: form                                                                                                                             |
@@ -489,6 +489,7 @@ in batch B.
 | `/settings/admin`              | settings                  | static: dense table                                                                                                                      |
 | `/settings/billing`            | settings                  | static: operational                                                                                                                      |
 | `/settings/browser`            | settings                  | static: form                                                                                                                             |
+| `/settings/capture`            | settings                  | static: form                                                                                                                             |
 | `/settings/compliance`         | settings                  | static: operational                                                                                                                      |
 | `/settings/deletions`          | settings                  | static: form                                                                                                                             |
 | `/settings/developer`          | settings                  | `webhooks.delivery-log` (static), `webhooks.inbound-list` (list-stagger), `webhooks.manage-list` (list-stagger)                          |
@@ -771,7 +772,7 @@ foundation. Revision 2 replaces that plan with batches that close measured gaps.
 | Batch | Scope                                                                                                                                                                                   | Status                                                                                              |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | A     | Registry honesty (`implementedIn`, the audit rule), token alignment (`duration.press`, `story.entrance`, `story.stagger`, `spring.snappy` out of band), ambient loop pause and its test | this branch                                                                                         |
-| B     | Coverage: the 6 proposed entrances, `static` registrations for the 109 static routes, `motion-coverage.test.ts`                                                                         | this branch                                                                                         |
+| B     | Coverage: the 6 proposed entrances, `static` registrations for the 109 static routes, `motion-coverage.test.ts`                                                                         | done                                                                                                |
 | C     | Legacy migration: the 48 `ClayIn` / `Stagger` routes onto registered ids; correct `clayEase` and `claySpring`                                                                           | done (24 routes migrated to `MotionSurface`; 24 registered on the legacy foundation; `ClayIn` kept) |
 | D     | The brief's story surfaces: CSS `ScrollReveal`, `lenis` and `story.tsx` removed, `story.*` ids reserved until a surface exists                                                          | needs the owner's nod                                                                               |
 | E     | Performance pass: bundle delta per route, CLS check, `check:perf` entry for motion                                                                                                      | after C                                                                                             |

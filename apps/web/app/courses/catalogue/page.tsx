@@ -20,6 +20,7 @@ import type {
 } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 /**
  * The bounds a band label needs. Each band key names the bound it uses, so a band without a lower or
@@ -207,7 +208,9 @@ function Catalogue() {
 export default function CataloguePage() {
   return (
     <Suspense fallback={null}>
-      <Catalogue />
+      <MotionSurface id="courses.catalogue">
+        <Catalogue />
+      </MotionSurface>
     </Suspense>
   )
 }
