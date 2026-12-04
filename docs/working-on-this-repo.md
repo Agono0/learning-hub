@@ -44,6 +44,8 @@ the clone afterwards.
 
 ## 2. What verifies your work now
 
+A one-page command sheet, for when you only want what to type: [`local-verification.md`](local-verification.md) (node 24 on a box that ships 22, the scoped typecheck, the gate runner, vitest per project).
+
 The traps that make a verification step silently not run - a test command that never loads the
 file, a typecheck the box kills, a timing quoted as a budget - are in
 [`verifying-your-work.md`](verifying-your-work.md). This section is what to run; that page is what
