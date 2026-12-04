@@ -279,7 +279,7 @@
       "sha": "f29a6f8f9451b231afd6521c9698c7fb0c21cafc",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "captured",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -576,7 +576,7 @@
       "sha": "22766921668104950bae041339675cb5fc4bd01b",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -720,7 +720,7 @@
       "sha": "5f6c6a1a039de3c366d8b0e8cfa17c6ae42915a8",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -765,7 +765,7 @@
       "sha": "6747a98a9e67135e6ca5fe21e7ce5f216a1dd9c0",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -927,7 +927,7 @@
       "sha": "2d1e65ff15ac95a0a91da27fbfd9d8638444c458",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -990,7 +990,7 @@
       "sha": "2037713c8726fa6c9643811d78c5625c817143db",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
