@@ -81,7 +81,7 @@
       "sha": "335ecb3ab441b6c6f66afbd8ff4e0b6049658a2f",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -171,7 +171,7 @@
       "sha": "bd5ed27637f92d43fc01dc60cb0f90107f81de21",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -180,7 +180,7 @@
       "sha": "1427389447eb2de464fc66bbfda64828c27e1432",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -189,7 +189,7 @@
       "sha": "10ddb32edbe3331b64499a571ca295aea8c102f6",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -198,7 +198,7 @@
       "sha": "ddd480e5edd67f0e2cde81d49f7aa923243bc005",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -234,7 +234,7 @@
       "sha": "0570466790c1c1717f1d780b92f3078e1ea03054",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -252,7 +252,7 @@
       "sha": "9cac13d634f8120afeeefe2a1029c425551a2e78",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -270,7 +270,7 @@
       "sha": "56156e9b6de1e6161b6dde3b72ba02ec480845cb",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -2151,7 +2151,7 @@
       "sha": "1ec473788bf88524492387c55b9883d46c23208f",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -2160,7 +2160,7 @@
       "sha": "43591d41607ae40fd8a0353808df4af3a5519145",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -2169,7 +2169,7 @@
       "sha": "2462d25c8fa16ec61e7d95b43fc5094ecc300274",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
