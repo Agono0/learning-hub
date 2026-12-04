@@ -210,14 +210,14 @@ const closedAttempt = {
   answers: [{ cardId: 101, value: 0, savedAtMs: Date.now() - 600_000 }],
 }
 
-async function mock(page: Page) {
+async function mock(page: Page, opts: { emptyProfiles?: boolean } = {}) {
   await page.route('**/api/exam-profiles**', (route) => {
     const { pathname } = new URL(route.request().url())
     if (pathname.endsWith('/attempts')) return route.fulfill({ json: { attempt: { id: 1 } } })
     if (pathname !== '/api/exam-profiles') return route.fulfill({ json: {} })
     return route.fulfill({
       json: {
-        profiles: [profile],
+        profiles: opts.emptyProfiles ? [] : [profile],
         presets,
         disclaimerKey: 'exam.profile.presetDisclaimer',
       },
@@ -375,6 +375,19 @@ async function result(page: Page, look: Look) {
   expect(await fitsViewport(page)).toBe(true)
   await page.screenshot({ path: shotPath('exam-sitting', 'result', look), fullPage: true })
 }
+
+// Bisect probe: the papers page was throwing on an array read I could not name. With no profile
+// rows the studio still renders its header, presets and empty state, so a pass here means the
+// missing array is in the row, and a failure means it is above it.
+test('exam papers page with an empty list (probe)', async ({ page }) => {
+  const look = SHOT_LOOKS[0]!
+  await applyViewport(page, look)
+  await prepare(page, look)
+  await mock(page, { emptyProfiles: true })
+  await page.goto('/exam-sim/profiles')
+  await applyLook(page, look)
+  await expect(page.getByTestId('exam-profiles-studio')).toBeVisible({ timeout: 60_000 })
+})
 
 for (const look of SHOT_LOOKS) {
   const label = look.rtl ? 'ar' : 'en'
