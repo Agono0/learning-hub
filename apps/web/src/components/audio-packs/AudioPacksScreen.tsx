@@ -14,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Package } from 'lucide-react'
 import type { InstalledPackRecord } from '@learning-hub/core'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { readInstalledPacks } from '@/lib/pack-store'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -44,7 +45,8 @@ interface UpdateRow {
 const LISTINGS_KEY = ['audio-packs', 'listings'] as const
 
 export function AudioPacksScreen() {
-  const t = useAppTranslator()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const { ask, confirmDialog } = useConfirm()
   const [installed, setInstalled] = useState<InstalledPackRecord[] | null>(null)
