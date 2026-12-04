@@ -67,6 +67,7 @@ export const ar = {
   's5rv5y.link.link': 'اربط ببطاقة',
   's5rv5y.link.unlink': 'افصل البطاقة {id}',
   's5rv5y.link.manualTitle': 'أضف ملاحظة يدوياً',
+  's5rv5y.link.addHighlight': 'أضف الملاحظة',
   's5rv5y.export.csv': 'CSV',
   's5rv5y.export.json': 'JSON',
 

@@ -189,7 +189,10 @@ export default function ReaderToolsPage() {
         ) : (
           <ol className="mt-4 grid gap-3 sm:grid-cols-3">
             {regions.map((r) => (
-              <li key={r.index} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
+              <li
+                key={r.index}
+                className="rounded-lg border border-neutral-200 bg-white/60 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel-2)/60"
+              >
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-strong">
                     {t('s5rv5y.tools.region', { index: r.index })}

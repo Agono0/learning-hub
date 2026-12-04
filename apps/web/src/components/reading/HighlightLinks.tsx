@@ -144,7 +144,7 @@ export function ManualHighlightForm({
           onChange={(e) => setCardId(e.target.value)}
         />
         <button className={field} disabled={!text.trim() || !cardOk} onClick={() => void add()}>
-          Add highlight
+          {t('s5rv5y.link.addHighlight')}
         </button>
       </div>
       {error && (

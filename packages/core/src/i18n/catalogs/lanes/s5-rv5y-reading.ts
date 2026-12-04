@@ -77,6 +77,7 @@ export const en = {
   's5rv5y.link.link': 'Link card',
   's5rv5y.link.unlink': 'Unlink card {id}',
   's5rv5y.link.manualTitle': 'Add a highlight by hand',
+  's5rv5y.link.addHighlight': 'Add highlight',
   's5rv5y.export.csv': 'CSV',
   's5rv5y.export.json': 'JSON',
 
