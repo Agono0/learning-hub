@@ -21,4 +21,5 @@ export * from './retake'
 export * from './duplicate'
 export * from './portable'
 export * from './lifecycle'
-
+export * from './dispute'
+export * from './certificates'

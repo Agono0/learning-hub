@@ -11929,3 +11929,153 @@ export const onlineThemes = table(
 )
 export type OnlineThemeRow = typeof onlineThemes.$inferSelect
 // ==== end C7 ===================================================================================
+
+// ─── Exam disputes, question flags and certificates (spec 24/14 ARE-166..173, 24.38 ARE-330,
+// 24.63 ARE-486..491) ─────────────────────────────────────────────────────────────────────────
+// S11's block. Appended rather than slotted beside `examAttempts` so the section's eleven slices do
+// not all edit the same lines of this file; the tables are read only through `repos/exam-disputes.ts`
+// and `repos/exam-certificates.ts`.
+
+/**
+ * One question flagged during or after a sitting (ARE-166). A flag changes no timing, no score and no
+ * grade: it is the learner's note to themselves and, on a teacher's exam, a row the teacher can list.
+ */
+export const examQuestionFlags = table(
+  'exam_question_flags',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** The question's id inside the paper (ARE-166 rule 2). */
+    cardId: integer('card_id').notNull(),
+    /** unclear, suspected_key or check_later. */
+    kind: text('kind').notNull(),
+    note: text('note').notNull().default(''),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    createdBy: text('created_by').notNull(),
+  },
+  (t) => [
+    index('exam_question_flags_attempt_idx').on(t.attemptId),
+    index('exam_question_flags_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type ExamQuestionFlagRow = typeof examQuestionFlags.$inferSelect
+
+/**
+ * A dispute on one question of a closed sitting (ARE-167, ARE-330, ARE-470). `creditBefore` is frozen
+ * when it is opened, so a later regrade cannot move the baseline the decision is read against.
+ */
+export const examDisputes = table(
+  'exam_disputes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    cardId: integer('card_id').notNull(),
+    /** The question's stable id, so a dispute survives a re-edit of the paper. */
+    stableId: text('stable_id'),
+    /** open, in_review, decided, withdrawn or escalated (see core `dispute.ts`). */
+    state: text('state').notNull().default('open'),
+    reason: text('reason').notNull().default(''),
+    /** Evidence refs the decider can open. Opaque strings, JSON array. */
+    evidence: text('evidence', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** Credit the question earned when the dispute opened, 0 to 1. */
+    creditBefore: real('credit_before').notNull().default(0),
+    openedBy: text('opened_by').notNull(),
+    openedAt: text('opened_at').notNull(),
+    /** The dispute this one appeals, when it is an appeal (ARE-552). */
+    appealOf: integer('appeal_of'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    index('exam_disputes_attempt_idx').on(t.attemptId),
+    index('exam_disputes_workspace_state_idx').on(t.workspaceId, t.state),
+  ],
+)
+export type ExamDisputeRow = typeof examDisputes.$inferSelect
+
+/** One decision on a dispute. Append-only: a second look adds a row, it never replaces one (ARE-170). */
+export const examDisputeDecisions = table(
+  'exam_dispute_decisions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    disputeId: integer('dispute_id')
+      .notNull()
+      .references(() => examDisputes.id, { onDelete: 'cascade' }),
+    /** upheld, rejected or partially_upheld. */
+    outcome: text('outcome').notNull(),
+    /** Credit the question earns after this decision, and what it earned before. */
+    credit: real('credit').notNull(),
+    creditBefore: real('credit_before').notNull(),
+    reason: text('reason').notNull(),
+    decidedBy: text('decided_by').notNull(),
+    role: text('role').notNull(),
+    decidedAt: text('decided_at').notNull(),
+    /** The result versions either side of the decision, so a regrade names what it replaced. */
+    resultVersionBefore: integer('result_version_before'),
+    resultVersionAfter: integer('result_version_after'),
+  },
+  (t) => [index('exam_dispute_decisions_dispute_idx').on(t.disputeId)],
+)
+export type ExamDisputeDecisionRow = typeof examDisputeDecisions.$inferSelect
+
+/**
+ * A certificate issued from a closed sitting (ARE-329, ARE-486). The attestation is frozen at issue
+ * time, the code is random and unique, and a revocation keeps its class rather than a free-text reason
+ * so the public check can state it.
+ */
+export const examCertificates = table(
+  'exam_certificates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    /** The workspace that issued it. Never part of a public answer. */
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** The random verification code, normalised (ARE-486 rule 1). */
+    code: text('code').notNull(),
+    examNameEn: text('exam_name_en').notNull(),
+    examNameAr: text('exam_name_ar').notNull(),
+    /** The issuer's public name only (ARE-486 rule 2). */
+    issuerName: text('issuer_name').notNull(),
+    /** The stored score at issue time, with its denominator (ARE-327 rule 2). */
+    points: real('points').notNull(),
+    maxPoints: real('max_points').notNull(),
+    fraction: real('fraction').notNull(),
+    /** single_sitting, best_of_paper or latest_of_paper. */
+    rule: text('rule').notNull(),
+    /** The result version the attestation was taken from. */
+    resultVersion: integer('result_version'),
+    issuedAt: text('issued_at').notNull(),
+    issuedBy: text('issued_by').notNull(),
+    /** issued or revoked. */
+    state: text('state').notNull().default('issued'),
+    revokedAt: text('revoked_at'),
+    /** score_changed, withdrawn_by_holder or issuer_revoked (ARE-486 rule 4). */
+    revocationClass: text('revocation_class'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('exam_certificates_code_uq').on(t.code),
+    index('exam_certificates_attempt_idx').on(t.attemptId),
+    index('exam_certificates_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type ExamCertificateRow = typeof examCertificates.$inferSelect
