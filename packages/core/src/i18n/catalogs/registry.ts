@@ -122,6 +122,7 @@ export function createLaneLoader(
 ): {
   ensureLanes: (tags: readonly string[]) => Promise<void>
   isLaneLoaded: (tag: string) => boolean
+  markLoaded: (tag: string) => void
 } {
   const done = new Set<string>(eager)
   const pending = new Map<string, Promise<void>>()
@@ -149,6 +150,9 @@ export function createLaneLoader(
       await Promise.all(tags.map(load))
     },
     isLaneLoaded: (tag) => done.has(tag),
+    markLoaded: (tag) => {
+      done.add(tag)
+    },
   }
 }
 
@@ -189,4 +193,21 @@ export async function ensureAllLanes(): Promise<void> {
  */
 export function registerWholeEnglish(whole: Catalog): void {
   Object.assign(CATALOGS.en!, whole)
+}
+
+/**
+ * Fills `CATALOGS.en` in place from a surface's own English lane maps, statically imported by the
+ * surface itself (its `*-lane-catalogs.ts`, named by the surface's lane manifest). This is the
+ * wiring half of the per-surface split: the surface carries the lanes it paints in its own module
+ * graph, so its server render and its first client paint both have words instead of keys, and no
+ * shared module imports every lane. Each tag is marked loaded so a later {@link ensureLanes} for
+ * the same lane resolves without fetching a chunk the surface already carries. Merging is in
+ * place, for the same reason as {@link registerWholeEnglish}: the lane loader and the live
+ * `layerCatalogs` views hold this object.
+ */
+export function registerLaneCatalogs(entries: Record<string, Catalog>): void {
+  for (const [tag, map] of Object.entries(entries)) {
+    Object.assign(CATALOGS.en!, map)
+    lanes.markLoaded(tag)
+  }
 }

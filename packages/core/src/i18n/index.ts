@@ -21,6 +21,7 @@ import {
   isLaneLoaded,
   layerCatalogs,
   registerCatalog,
+  registerLaneCatalogs,
   registerWholeEnglish,
 } from './catalogs/registry'
 import {
@@ -54,7 +55,10 @@ export const DEFAULT_LOCALE: SupportedLocale = 'en'
  * `ensureCatalog` loads on demand and `registerCatalog` fills in place (catalogs/registry.ts).
  * Server code and tests register all of them up front where they start: apps/web/src/lib/api.ts,
  * the two tests/setup/i18n-catalogs.ts files, the render-preview support and lock entries, and
- * scripts/check-i18n-parity.mjs. English lanes load per surface through `ensureLanes`.
+ * scripts/check-i18n-parity.mjs. A surface's own English lanes are statically imported and
+ * merged by the surface itself (`registerLaneCatalogs`, its `*-lane-catalogs.ts` named by its lane
+ * manifest), so the lanes it paints are in its module graph on both sides of the render; a caller
+ * without a manifest loads lanes on demand through `ensureLanes`.
  */
 export {
   CATALOGS,
@@ -65,6 +69,7 @@ export {
   isLaneLoaded,
   layerCatalogs,
   registerCatalog,
+  registerLaneCatalogs,
   registerWholeEnglish,
 }
 
