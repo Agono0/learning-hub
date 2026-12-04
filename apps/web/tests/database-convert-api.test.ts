@@ -2,6 +2,7 @@
  * Changing a property's type over HTTP (DBS-064): the plan is read before anything is written, a
  * lossy conversion waits for a confirmation, and the undo restores the property and its cells.
  */
+import { type RouteModules, routes } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,7 +11,7 @@ import { beforeAll, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'convert-api-')), 'db.sqlite')
 
-let H: Record<string, any>
+let H: RouteModules
 let dbm: typeof import('@learning-hub/db')
 
 const req = (path: string, method = 'GET', body?: unknown) =>
@@ -26,13 +27,13 @@ const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 beforeAll(async () => {
   dbm = await import('@learning-hub/db')
-  H = {
+  H = routes({
     root: await import('@/server/handlers/databases/route'),
     convert: await import('@/server/handlers/databases/[id]/properties/convert/route'),
     props: await import('@/server/handlers/databases/[id]/properties/route'),
     rows: await import('@/server/handlers/databases/[id]/rows/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
-  }
+  })
 })
 
 async function setup(value: string) {

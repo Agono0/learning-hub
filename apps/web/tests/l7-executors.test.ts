@@ -3,14 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { OwnerRequest as Request } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-msg-')), 'db.sqlite')
-const req = (path: string, method = 'GET', body?: unknown) =>
-  new Request(`http://localhost/api/${path}`, {
-    method,
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
 let route: typeof import('@/server/handlers/automation-messages/route')
 let repo: typeof import('@learning-hub/db').automationMessagesRepo
 let owner: Awaited<ReturnType<typeof import('./helpers/principal').makeTestOwner>>

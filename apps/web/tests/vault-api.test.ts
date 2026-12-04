@@ -1,4 +1,5 @@
 /** PR D: vault export/import, attachments and canvases through the route handlers. */
+import { type RouteModules, routes } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -6,7 +7,7 @@ import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'vault-api-')), 'db.sqlite')
-let H: Record<string, any>
+let H: RouteModules
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
@@ -20,7 +21,7 @@ const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64')
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3])
 beforeAll(async () => {
-  H = {
+  H = routes({
     workspaces: await import('@/server/handlers/workspaces/route'),
     pages: await import('@/server/handlers/pages/route'),
     exp: await import('@/server/handlers/vault/export/route'),
@@ -33,7 +34,7 @@ beforeAll(async () => {
     canvasId: await import('@/server/handlers/vault/canvases/[id]/route'),
     canvasExport: await import('@/server/handlers/vault/canvases/[id]/export/route'),
     canvasImport: await import('@/server/handlers/vault/canvases/import/route'),
-  }
+  })
 })
 async function workspace(name = 'V') {
   const { workspace: w } = await (

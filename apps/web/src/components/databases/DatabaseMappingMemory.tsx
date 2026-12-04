@@ -54,14 +54,12 @@ export function DatabaseMappingList({
   databaseId,
   scope,
   version,
-  locale,
   t,
   onCleared,
 }: {
   databaseId: string
   scope: string
   version: number
-  locale: string
   t: T
   onCleared: () => void
 }) {

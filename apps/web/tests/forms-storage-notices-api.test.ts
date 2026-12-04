@@ -3,6 +3,7 @@
  * shown (FFM-006 rule 10), the public form's options and limits (FFM-006
  * rule 1, FFM-007), the settings guard, and the owner notice feed (FRS-003).
  */
+import { type Body, type RouteModules, routes } from './helpers/json'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -23,11 +24,11 @@ const json = (method: string, body: unknown) => ({
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify(body),
 })
-const readJson = async (res: Response) => (await res.json()) as Record<string, any>
+const readJson = async (res: Response) => (await res.json()) as Body
 
-let H: Record<string, any>
+let H: RouteModules
 beforeAll(async () => {
-  H = {
+  H = routes({
     forms: await import('@/server/handlers/forms/route'),
     formId: await import('@/server/handlers/forms/[id]/route'),
     fields: await import('@/server/handlers/forms/[id]/fields/route'),
@@ -37,7 +38,7 @@ beforeAll(async () => {
     upload: await import('@/server/handlers/f/[publicId]/upload/route'),
     abuse: await import('@/server/handlers/forms/[id]/abuse/route'),
     notices: await import('@/server/handlers/forms/notices/route'),
-  }
+  })
 })
 
 const properties = [
@@ -104,9 +105,9 @@ describe('public form page data', () => {
   it('sends choice options (id and label only) and the upload limits, never the cap', async () => {
     const { publicId } = await publishedForm({ uploads: { maxFiles: 2, dailyBytes: 5000 } })
     const body = await readJson(await H.pub.GET(Req(url(`/api/f/${publicId}`))))
-    const select = body.fields.find((f: any) => f.type === 'select')
+    const select = body.fields.find((f: Body) => f.type === 'select')
     expect(select.options).toEqual([{ id: 'o1', label: 'Red' }])
-    expect(body.fields.find((f: any) => f.type === 'text').options).toEqual([])
+    expect(body.fields.find((f: Body) => f.type === 'text').options).toEqual([])
     expect(body.uploads.maxFiles).toBe(2)
     expect(body.uploads.acceptedMimes).toContain('application/pdf')
     expect(JSON.stringify(body)).not.toContain('5000')
@@ -145,7 +146,7 @@ describe('daily storage cap (FFM-006 rule 10)', () => {
     expect(text).not.toMatch(/40|cap|bytes/i)
     const abuse = await readJson(await H.abuse.GET(Req(url(`/api/forms/${formId}/abuse`))))
     expect(abuse.storage).toMatchObject({ enabled: true, usedBytes: 40, capBytes: 40 })
-    expect(abuse.counts.some((c: any) => c.kind === 'storage_cap' && c.count === 1)).toBe(true)
+    expect(abuse.counts.some((c: Body) => c.kind === 'storage_cap' && c.count === 1)).toBe(true)
   })
   it('reports no storage for a form without uploads', async () => {
     const { formId } = await publishedForm()
@@ -172,7 +173,7 @@ describe('owner notice feed (FRS-003)', () => {
       Req(url(`/api/forms/notices?since=${encodeURIComponent(before)}&workspaceId=ws-4`)),
     )
     const body = await readJson(res)
-    const group = body.groups.find((g: any) => g.formId === formId)
+    const group = body.groups.find((g: Body) => g.formId === formId)
     expect(group.title).toBe('Four')
     expect(group.responses).toHaveLength(1)
     expect(Object.keys(group.responses[0]).sort()).toEqual(['createdAt', 'id'])

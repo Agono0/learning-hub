@@ -17,9 +17,7 @@ function render(props: Record<string, unknown> = {}) {
   return renderToStaticMarkup(
     React.createElement(AccessibleFlashcard, {
       id: 'card-1',
-      front: 'What is cognitive load?',
       frontText: 'What is cognitive load?',
-      back: 'The working memory cost of a task.',
       backText: 'The working memory cost of a task.',
       currentIndex: 0,
       totalCount: 4,

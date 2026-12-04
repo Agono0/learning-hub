@@ -40,7 +40,7 @@ export function WindowedTaskList<T>({
   className,
   ariaLabel,
 }: WindowedTaskListProps<T>) {
-  const { startIndex, endIndex, offsetY, totalHeight, onScroll, viewportRef } = useWindowedList({
+  const { startIndex, endIndex, totalHeight, onScroll, viewportRef } = useWindowedList({
     itemCount: items.length,
     rowHeight,
     overscan,

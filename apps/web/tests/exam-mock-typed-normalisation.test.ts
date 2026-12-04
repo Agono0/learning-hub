@@ -12,6 +12,7 @@
  * The pair of cases is the point: the folded answer is correct, and a different
  * word is still wrong, so the change folds marks rather than accepting anything.
  */
+import { type Body } from './helpers/json'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -56,7 +57,7 @@ async function grade(answer: string) {
       json: { action: 'grade', submissions: [{ cardId, answer }] },
     }),
   )
-  const body = (await res.json()) as Record<string, any>
+  const body = (await res.json()) as Body
   return { res, body }
 }
 

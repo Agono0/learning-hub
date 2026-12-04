@@ -12,7 +12,6 @@ import { findProblems, loadTree } from '../../../scripts/check-hub-registry.mjs'
 import { HUB_METHODS, matchRoute, registeredRoutes } from '@/hub/handlers-registry'
 
 const API_DIR = resolve(__dirname, '../app/api')
-const HANDLERS_DIR = resolve(__dirname, '../src/server/handlers')
 
 function routeFiles(dir: string): string[] {
   const out: string[] = []

@@ -67,7 +67,6 @@ interface DigestRunPayload {
   digest: DigestStatusPayload
 }
 
-const PREFS_KEY = ['notifications', 'prefs']
 const WORKSPACE_KEY = 'pages-active-workspace'
 
 /** The workspace the pages screen last used, else the first one (same rule as the comment inbox). */

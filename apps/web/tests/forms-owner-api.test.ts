@@ -3,6 +3,7 @@
  * (FFM-008), burst purge and abuse panel (FRS-005), deletion requests
  * (FRS-006 rule 10), and the version id recorded on a submission.
  */
+import { type Body, type RouteModules, routes } from './helpers/json'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -23,11 +24,11 @@ const json = (method: string, body: unknown) => ({
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify(body),
 })
-const readJson = async (res: Response) => (await res.json()) as Record<string, any>
+const readJson = async (res: Response) => (await res.json()) as Body
 
-let H: Record<string, any>
+let H: RouteModules
 beforeAll(async () => {
-  H = {
+  H = routes({
     forms: await import('@/server/handlers/forms/route'),
     fields: await import('@/server/handlers/forms/[id]/fields/route'),
     publish: await import('@/server/handlers/forms/[id]/publish/route'),
@@ -40,7 +41,7 @@ beforeAll(async () => {
     delReq: await import('@/server/handlers/forms/submission/[token]/deletion-request/route'),
     delList: await import('@/server/handlers/forms/[id]/deletion-requests/route'),
     delOne: await import('@/server/handlers/forms/[id]/deletion-requests/[requestId]/route'),
-  }
+  })
 })
 
 const properties = [
@@ -129,7 +130,7 @@ describe('burst purge (FRS-005 rule 8)', () => {
         ),
       )
     const list = await readJson(await H.responses.GET(Req(url(`/api/forms/${formId}/responses`))))
-    const sample = list.rows.find((r: any) => r.values[fieldId] === 'spam').id as string
+    const sample = list.rows.find((r: Body) => r.values[fieldId] === 'spam').id as string
     const window = { since: '2000-01-01T00:00:00Z', until: '2100-01-01T00:00:00Z' }
     const preview = await readJson(
       await H.purge.POST(

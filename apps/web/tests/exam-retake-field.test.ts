@@ -1,5 +1,5 @@
 /** The retake field and the wait sentence (ARE-033), rendered in both languages. */
-import React, { createElement } from 'react'
+import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'

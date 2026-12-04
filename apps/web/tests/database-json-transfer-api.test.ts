@@ -1,4 +1,5 @@
 /** Whole-database JSON export and import, and Trello import, through the handlers. */
+import type { Body } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -80,9 +81,9 @@ it('imports a Trello board, exports it as JSON and re-imports it with the same c
   const strip = (t: string) => {
     const d = JSON.parse(t)
     return JSON.stringify({
-      n: d.properties.map((p: any) => [p.name, p.type]),
-      r: d.rows.map((r: any) => r.title),
-      v: d.views.map((v: any) => [v.name, v.layout]),
+      n: d.properties.map((p: Body) => [p.name, p.type]),
+      r: d.rows.map((r: Body) => r.title),
+      v: d.views.map((v: Body) => [v.name, v.layout]),
     })
   }
   expect(strip(again)).toBe(strip(file))

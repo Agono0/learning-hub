@@ -113,7 +113,6 @@ beforeAll(async () => {
     sourceDeckIds: [deckId],
   })
   const startedAt = new Date(Date.now() - 7_200_000).toISOString()
-  const endsAt = new Date(Date.parse(startedAt) + 1_800_000).toISOString()
   const add = (input: {
     status: 'running' | 'submitted'
     answers: unknown[]

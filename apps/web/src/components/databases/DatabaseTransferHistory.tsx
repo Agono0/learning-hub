@@ -18,14 +18,12 @@ export function DatabaseTransferHistory({
   databaseId,
   scope,
   version,
-  locale,
   t,
   changed,
 }: {
   databaseId: string
   scope: string
   version: number
-  locale: string
   t: (key: string, params?: Record<string, string | number>) => string
   changed: () => void
 }) {

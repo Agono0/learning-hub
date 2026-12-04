@@ -2,6 +2,7 @@
  * The database structure lock over HTTP (DBS-090): an owner sets the level, a structure lock refuses
  * a new property while rows still save, and a full lock refuses the rows too.
  */
+import { type RouteModules, routes } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,7 +11,7 @@ import { beforeAll, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lock-api-')), 'db.sqlite')
 
-let H: Record<string, any>
+let H: RouteModules
 
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
@@ -24,13 +25,13 @@ const req = (path: string, method = 'GET', body?: unknown) =>
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 beforeAll(async () => {
-  H = {
+  H = routes({
     root: await import('@/server/handlers/databases/route'),
     lock: await import('@/server/handlers/databases/[id]/lock/route'),
     props: await import('@/server/handlers/databases/[id]/properties/route'),
     rows: await import('@/server/handlers/databases/[id]/rows/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
-  }
+  })
 })
 
 async function setup() {

@@ -521,7 +521,6 @@ export function DatabaseTransfer({
           databaseId={database.id}
           scope={database.workspaceId}
           version={version}
-          locale={locale}
           t={t}
           onCleared={() => {
             setMemory({ status: 'none' })
@@ -542,7 +541,6 @@ export function DatabaseTransfer({
           databaseId={database.id}
           scope={database.workspaceId}
           version={version}
-          locale={locale}
           t={t}
           changed={changed}
         />

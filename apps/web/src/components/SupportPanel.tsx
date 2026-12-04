@@ -14,7 +14,7 @@
  * evidence.
  */
 import { useCallback, useMemo, useState } from 'react'
-import { BUNDLE_SECTIONS, bundlePreview, bundleSections } from '@learning-hub/core/support/bundle'
+import { BUNDLE_SECTIONS, bundleSections } from '@learning-hub/core/support/bundle'
 import {
   KEY_STORAGE_PLACES,
   RECOVERY_STEPS,
@@ -33,7 +33,6 @@ import {
 } from '@learning-hub/core/support/scripts'
 import { caseAttachment, retention } from '@learning-hub/core/support/case-attachments'
 import { exportManifest } from '@learning-hub/core/vault/log-export'
-import { crashReportConsent } from '@learning-hub/core/vault/crash-report'
 import { hubFetch } from '@/lib/transport'
 import { APP_VERSION } from '@/lib/updates'
 import { Button, Callout, SelectField, TextField } from '@/ui'
@@ -105,7 +104,6 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
   const recovery = recoveryScript({
     typedConfirmation: typed.trim().toLowerCase() === confirmWord.toLowerCase(),
   })
-  const preview = bundlePreview()
   const shape = bundleSections({ included, includeTitles })
 
   const runCheck = useCallback(async () => {
@@ -195,7 +193,6 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
   const check = states ? selfCheck({ states }) : null
   const unreadable =
     check?.items.filter((item) => item.state === 'unknown').map((item) => item.item) ?? []
-  const consent = crashReportConsent({ chosen: crashMode })
 
   return (
     <section

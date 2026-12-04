@@ -9,6 +9,7 @@
  *
  * The environment is set here rather than read from the machine, so the suite states its inputs.
  */
+import { type Body } from './helpers/json'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -23,7 +24,7 @@ delete process.env.VAPID_PUBLIC_KEY
 delete process.env.VAPID_PRIVATE_KEY
 
 const route = await import('@/server/handlers/diagnostics/platform-server/route')
-const readJson = async (res: Response) => (await res.json()) as Record<string, any>
+const readJson = async (res: Response) => (await res.json()) as Body
 
 let asOwner: Awaited<ReturnType<typeof makeTestOwner>>
 
@@ -72,9 +73,9 @@ describe('the platform server screen', () => {
     const report = await readJson(
       await route.GET(asOwner.request('/api/diagnostics/platform-server')),
     )
-    const byStatus = new Map(report.delivery.outcomes.map((o: any) => [o.status, o.decision]))
+    const byStatus = new Map(report.delivery.outcomes.map((o: Body) => [o.status, o.decision]))
     expect(byStatus.get(503)).toMatchObject({ kind: 'retry' })
-    expect((byStatus.get(503) as any).delayMs).toBeGreaterThan(0)
+    expect((byStatus.get(503) as { delayMs: number }).delayMs).toBeGreaterThan(0)
     expect(byStatus.get(404)).toMatchObject({ kind: 'give-up', reason: 'not-retryable' })
   })
 

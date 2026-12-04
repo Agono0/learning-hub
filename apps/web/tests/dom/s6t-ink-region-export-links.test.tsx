@@ -3,6 +3,7 @@
  * Decision recorded in PR #2088: implement region marking per the zones note.
  * The transport and the canvas step are replaced; the screen, hook and panel run as they do in the app.
  */
+import type { Body } from '../helpers/json'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -60,15 +61,15 @@ vi.mock('@/lib/transport', () => {
       }
       return { regions: server.regions.map((r) => ({ ...r })) }
     },
-    apiSend: async (path: string, method: string, body?: any) => {
+    apiSend: async (path: string, method: string, body?: Body) => {
       server.calls.push({ method, path, body })
       if (method === 'POST') {
-        if (body.noteId === '9') throw new HubApiError(400, 'x', undefined, 'note_limit')
-        const r = server.regions.find((x) => x.id === body.id)!
+        if (body?.noteId === '9') throw new HubApiError(400, 'x', undefined, 'note_limit')
+        const r = server.regions.find((x) => x.id === body?.id)!
         const noteIds =
-          body.action === 'link'
-            ? [...new Set([...r.noteIds, body.noteId])]
-            : r.noteIds.filter((n) => n !== body.noteId)
+          body?.action === 'link'
+            ? [...new Set([...r.noteIds, body?.noteId])]
+            : r.noteIds.filter((n) => n !== body?.noteId)
         const next = { ...r, noteIds }
         server.regions = server.regions.map((x) => (x.id === r.id ? next : x))
         return { ok: true, region: next }

@@ -1,9 +1,10 @@
 /** The note side of the region link (ZNE-005, S6-W): lists linked regions and unlinks one. */
+import type { Body } from '../helpers/json'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
-const calls: { method: string; path: string; body?: any }[] = []
+const calls: { method: string; path: string; body?: Body }[] = []
 let regions = [
   {
     id: 'a',
@@ -26,13 +27,13 @@ let regions = [
 ]
 
 vi.mock('@/lib/transport', () => ({
-  apiGet: async (path: string, query?: any) => {
+  apiGet: async (path: string, query?: Body) => {
     calls.push({ method: 'GET', path, body: query })
     return { regions: regions.map((r) => ({ ...r })) }
   },
-  apiSend: async (path: string, method: string, body?: any) => {
+  apiSend: async (path: string, method: string, body?: Body) => {
     calls.push({ method, path, body })
-    regions = regions.filter((r) => r.id !== body.id)
+    regions = regions.filter((r) => r.id !== body?.id)
     return { ok: true }
   },
 }))

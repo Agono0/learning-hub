@@ -1,11 +1,12 @@
 /** DBS-314 import rollback and DBS-177 export audit through the scoped routes. */
+import { type RouteModules, routes } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'db-rollback-')), 'db.sqlite')
-let H: Record<string, any>
+let H: RouteModules
 let getStoredDatabase: typeof import('@learning-hub/db').getStoredDatabase
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
@@ -19,7 +20,7 @@ const req = (path: string, method = 'GET', body?: unknown) =>
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 beforeAll(async () => {
-  H = {
+  H = routes({
     root: await import('@/server/handlers/databases/route'),
     importer: await import('@/server/handlers/databases/[id]/import/route'),
     transfer: await import('@/server/handlers/databases/import/route'),
@@ -28,7 +29,7 @@ beforeAll(async () => {
     audit: await import('@/server/handlers/databases/[id]/export-audit/route'),
     row: await import('@/server/handlers/databases/[id]/rows/[rowId]/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
-  }
+  })
   getStoredDatabase = (await import('@learning-hub/db')).getStoredDatabase
 })
 

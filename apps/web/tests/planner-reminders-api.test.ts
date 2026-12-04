@@ -3,6 +3,7 @@
  * start, the refusal for a block already past, and the offline reconcile that drops a stale reminder
  * with a count while a safety notice still arrives.
  */
+import { type RouteModules, routes } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -11,7 +12,7 @@ import { beforeAll, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'planner-reminders-')), 'db.sqlite')
 
-let H: Record<string, any>
+let H: RouteModules
 const HOUR = 60 * 60 * 1000
 
 const req = (path: string, method = 'GET', body?: unknown) =>
@@ -25,10 +26,10 @@ const req = (path: string, method = 'GET', body?: unknown) =>
   })
 
 beforeAll(async () => {
-  H = {
+  H = routes({
     reminders: await import('@/server/handlers/planner/reminders/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
-  }
+  })
 })
 
 async function scope() {

@@ -2,6 +2,7 @@
  * Field editor API tests (bundle 9 slice 9b-5): editing one field (FFM-002),
  * reordering (FFM-004), and refusals that leave the form unchanged.
  */
+import { type Body, type RouteModules, routes } from './helpers/json'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -22,17 +23,17 @@ const json = (method: string, body: unknown) => ({
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify(body),
 })
-const readJson = async (res: Response) => (await res.json()) as Record<string, any>
+const readJson = async (res: Response) => (await res.json()) as Body
 
-let H: Record<string, any>
+let H: RouteModules
 beforeAll(async () => {
-  H = {
+  H = routes({
     forms: await import('@/server/handlers/forms/route'),
     form: await import('@/server/handlers/forms/[id]/route'),
     fields: await import('@/server/handlers/forms/[id]/fields/route'),
     one: await import('@/server/handlers/forms/[id]/fields/[fieldId]/route'),
     order: await import('@/server/handlers/forms/[id]/fields/order/route'),
-  }
+  })
 })
 
 const properties = [

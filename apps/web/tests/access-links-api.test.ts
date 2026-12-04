@@ -2,6 +2,7 @@
  * Share links (PRM-007 to PRM-011, PRM-107): the token, its hash at rest, resolution, expiry and
  * revocation, over the real handler with the owner's credentials.
  */
+import { type Body } from './helpers/json'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -18,7 +19,7 @@ const Req = (u: string, init: RequestInit = {}) =>
   })
 const send = (u: string, method: string, body: unknown) =>
   Req(u, { method, body: JSON.stringify(body) })
-const json = async (r: Response) => (await r.json()) as Record<string, any>
+const json = async (r: Response) => (await r.json()) as Body
 
 let L: typeof import('@/server/handlers/access/links/route')
 let schema: typeof import('@learning-hub/db')

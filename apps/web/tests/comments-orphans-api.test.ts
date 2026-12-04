@@ -5,6 +5,7 @@
  * carries the quote the panel shows, and the reanchor clears the mark and puts the thread back on a
  * range the reader picked. Both directions are checked here, plus the empty-range refusal.
  */
+import { type Body } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -24,14 +25,14 @@ let dbm: typeof import('@learning-hub/db')
 let workspaceId: string
 let seq = 0
 
-async function get(ws: string): Promise<{ status: number; json: any }> {
+async function get(ws: string): Promise<{ status: number; json: Body }> {
   const res = await route.GET(
     new Request(`http://localhost/api/comments/orphans?workspaceId=${ws}`, { method: 'GET' }),
   )
   return { status: res.status, json: await res.json() }
 }
 
-async function candidates(ws: string, threadId: string): Promise<{ status: number; json: any }> {
+async function candidates(ws: string, threadId: string): Promise<{ status: number; json: Body }> {
   const res = await candidatesRoute.GET(
     new Request(
       `http://localhost/api/comments/orphans/candidates?workspaceId=${ws}&threadId=${threadId}`,
@@ -41,7 +42,7 @@ async function candidates(ws: string, threadId: string): Promise<{ status: numbe
   return { status: res.status, json: await res.json() }
 }
 
-async function post(body: unknown): Promise<{ status: number; json: any }> {
+async function post(body: unknown): Promise<{ status: number; json: Body }> {
   const res = await route.POST(
     new Request('http://localhost/api/comments/orphans', {
       method: 'POST',

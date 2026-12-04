@@ -1,11 +1,12 @@
 /** DBS-172 rule 5: row page bodies travel inside the JSON export and come back on import. */
+import { type RouteModules, routes } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'db-bodies-')), 'db.sqlite')
-let H: Record<string, any>
+let H: RouteModules
 let dbm: typeof import('@learning-hub/db')
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
@@ -18,13 +19,13 @@ const req = (path: string, method = 'GET', body?: unknown) =>
   })
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 beforeAll(async () => {
-  H = {
+  H = routes({
     root: await import('@/server/handlers/databases/route'),
     importer: await import('@/server/handlers/databases/[id]/import/route'),
     transfer: await import('@/server/handlers/databases/import/route'),
     exporter: await import('@/server/handlers/databases/[id]/export/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
-  }
+  })
   dbm = await import('@learning-hub/db')
 })
 const block = (id: string, text: string, deletedAt: number | null = null) => ({

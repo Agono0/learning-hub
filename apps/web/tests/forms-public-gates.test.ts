@@ -61,7 +61,7 @@ beforeAll(async () => {
     }),
   )
   formId = ((await created.json()) as { id: string }).id
-  const field = await h.fields.POST(
+  await h.fields.POST(
     owner(`/api/forms/${formId}/fields`, {
       propertyId: 'p1',
       propertyType: 'text',

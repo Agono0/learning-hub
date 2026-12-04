@@ -5,6 +5,7 @@
  * driven end to end: mark by dragging, name, move and resize by keyboard, Escape puts it back, relabel, change
  * type, filter, search, delete and undo, suggestions off until asked, and an Arabic label.
  */
+import type { Body } from '../helpers/json'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -28,14 +29,14 @@ vi.mock('@/lib/transport', () => {
   return {
     HubApiError,
     apiGet: async () => ({ regions: server.regions.map((r) => ({ ...r })) }),
-    apiSend: async (path: string, method: string, body?: any) => {
+    apiSend: async (path: string, method: string, body?: Body) => {
       server.calls.push({ method, path, body })
       if (method === 'PUT') {
-        const r = body.region
+        const r = body?.region
         if (!r.label.trim()) throw new HubApiError(400, 'x', undefined, 'label_required')
         const region: Region = {
           id: r.id,
-          page: body.page,
+          page: body?.page,
           label: r.label.trim(),
           kind: r.kind ?? 'text',
           rect: r.rect,
@@ -53,7 +54,7 @@ vi.mock('@/lib/transport', () => {
         server.regions = server.regions.filter((x) => x.id !== id)
         return { ok: true, region }
       }
-      const region = { ...(server as any).removed } as Region
+      const region = { ...(server as unknown as { removed: Region }).removed } as Region
       server.regions = [...server.regions, region]
       return { ok: true, region }
     },
@@ -208,7 +209,7 @@ describe('keyboard alternative (ZNE-001 rule 5, ZNE-008 rule 4)', () => {
     await waitFor(() => expect(server.calls.some((c) => c.method === 'PUT')).toBe(true), {
       timeout: 2000,
     })
-    const put = server.calls.at(-1)!.body as any
+    const put = server.calls.at(-1)!.body as Body
     expect(put.region.rect.x).toBeCloseTo(0.11, 6)
     expect(put.region.rect.h).toBeCloseTo(0.11, 6)
   })
@@ -345,7 +346,7 @@ describe('the list: relabel, type, filter, search, count (ZNE-002, ZNE-003)', ()
 describe('delete and undo (ZNE-008 rule 7)', () => {
   it('delete then undo brings the same id and label back', async () => {
     await mount([seed()])
-    ;(server as any).removed = seed()
+    ;(server as unknown as { removed: Region }).removed = seed()
     fireEvent.click(await screen.findByLabelText(/l6\.ink\.regions\.delete/))
     await waitFor(() => expect(server.regions).toHaveLength(0))
     fireEvent.click(await screen.findByText('l6.ink.regions.undo'))

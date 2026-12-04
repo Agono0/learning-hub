@@ -1,4 +1,5 @@
 /** Lane L7: roster and audit exports through the route handlers (spec 15.42, 15.89, 15.94). */
+import { type RouteModules, routes } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,7 +12,7 @@ const Req = (u: string | URL, init: RequestInit = {}) =>
     headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
   })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-export-')), 'db.sqlite')
-let H: Record<string, any>
+let H: RouteModules
 let wsId = ''
 let ownerId = ''
 let editorId = ''
@@ -25,11 +26,11 @@ const range = { from: '2026-01-01', to: '2026-12-31' }
 
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
-  H = {
+  H = routes({
     ctx: await import('@/server/handlers/admin/export-context/route'),
     roster: await import('@/server/handlers/admin/members-export/route'),
     audit: await import('@/server/handlers/admin/audit-export/route'),
-  }
+  })
   const created = db.createWorkspace({
     name: 'Export Team',
     slug: 'export-team',

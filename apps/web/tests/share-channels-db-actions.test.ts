@@ -4,6 +4,7 @@
  * the library, hosted, joined, imported into the library, then left; the
  * imported deck survives leaving the channel.
  */
+import { type Body } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,7 +17,7 @@ type Handler = { POST: (req: Request) => Promise<Response> }
 let route: Handler
 let dbmod: typeof import('@learning-hub/db')
 
-async function post(body: unknown): Promise<{ status: number; json: any }> {
+async function post(body: unknown): Promise<{ status: number; json: Body }> {
   const res = await route.POST(
     new Request('http://localhost/api/share-channels', {
       method: 'POST',

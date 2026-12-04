@@ -9,7 +9,7 @@
  */
 import React, { Suspense, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
@@ -59,7 +59,6 @@ export default function TagDetailPage() {
 }
 
 function TagDetailPageInner() {
-  const search = useSearchParams()
   const router = useRouter()
   const qc = useQueryClient()
   const tagId = useIdParam() ?? 0
