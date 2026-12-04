@@ -13275,3 +13275,39 @@ export const workspaceHumanIds = table('workspace_human_ids', {
   counter: integer('counter').notNull().default(0),
   updatedAt: integer('updated_at').notNull(),
 })
+
+/**
+ * The plan history (PLN-186): one row per kept entry. Created by migration 553; declared here so the
+ * backup and restore whitelist covers it (a table the schema does not know is left out of a backup).
+ */
+export const planHistory = table(
+  'plan_history',
+  {
+    seq: integer('seq').primaryKey().notNull(),
+    day: text('day').notNull(),
+    kind: text('kind').notNull(),
+    summary: text('summary').notNull(),
+    counts: text('counts').notNull(),
+    linkDay: text('link_day').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('plan_history_day_idx').on(t.day)],
+)
+
+/**
+ * Reminder catch-up dismissals (RMD-005). Created by migration 566; declared here so the backup
+ * envelope lists it. Device-local like the sync skip list: a read marker on the device that showed the group.
+ */
+export const reminderCatchupAcks = table(
+  'reminder_catchup_acks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    reminderKey: text('reminder_key').notNull(),
+    dueAt: text('due_at').notNull(),
+    acknowledgedAt: text('acknowledged_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('reminder_catchup_acks_key_idx').on(t.reminderKey, t.dueAt),
+    index('reminder_catchup_acks_ack_idx').on(t.acknowledgedAt),
+  ],
+)

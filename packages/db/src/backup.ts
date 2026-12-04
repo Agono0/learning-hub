@@ -116,6 +116,8 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'published_pages',
   'published_page_tokens',
   'page_reports',
+  // Reminder catch-up dismissals (RMD-005): a read marker for the device that showed the group, like the sync skip list.
+  'reminder_catchup_acks',
 ])
 
 /**
