@@ -13,7 +13,7 @@ export const ar: Record<string, string> = {
   'settings.privacy.notifyTitles.label': 'إظهار العناوين في الإشعارات',
   'settings.privacy.notifyTitles.description':
     'إيقافها يعني أن الإشعار يقول إن لدى التطبيق شيئًا لك. تشغيلها يعني أنه يسمّيه، ويقرأه من ينظر إلى الشاشة.',
-  'settings.privacy.quietHours.label': 'ساعات الهدوء',
+  'settings.privacy.quietHours.label': 'ساعات الهدوء للإشعارات',
   'settings.privacy.quietHours.description':
     'فترة مثل 22-7 بتوقيتك، لا يُرسل فيها إشعار. فارغة تعني لا شيء.',
 

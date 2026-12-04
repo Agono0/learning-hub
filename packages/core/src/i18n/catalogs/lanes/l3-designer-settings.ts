@@ -903,7 +903,7 @@ export const en: Record<string, string> = {
   'settings.calendar.dateFormat.option.dmy': 'Day / month / year',
   'settings.calendar.dateFormat.option.mdy': 'Month / day / year',
   'settings.calendar.dateFormat.option.ymd': 'Year - month - day',
-  'settings.calendar.timeFormat.label': 'Clock',
+  'settings.calendar.timeFormat.label': 'Clock format',
   'settings.calendar.timeFormat.description': '12 or 24 hour time wherever a time of day is shown.',
   'settings.calendar.timeFormat.option.auto': 'Automatic',
   'settings.calendar.timeFormat.option.12h': '12 hour',

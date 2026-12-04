@@ -17,8 +17,26 @@
  * Labels are catalog keys, not literals (I18N-001).
  */
 
+/**
+ * Registry API (stable; SET-3 and SET-4 build on it).
+ *
+ * - `SETTINGS_REGISTRY`: Map id -> {@link SettingDef}. The only declaration of a setting. Rows,
+ *   search, reset, the accessibility home, quick access, profiles, restore, revert and sync all
+ *   read it; none keeps a second list of ids that is not checked against it.
+ * - `SettingDef` extras: `keywords` (search words), `dependsOn` (a boolean parent row, BIN-005)
+ *   and `risky` (a change counts down and reverts, BIN-003). `annotations.ts` fills the last
+ *   three in so a definition file need not be edited.
+ * - `defineRegistry(defs)`: validates and returns a registry; throws on a structural problem.
+ * - `loadSetting(def, stored)`: validated read, falls back to the default, never throws.
+ * - `resetValue(def)`, `settingsInSection`, `syncableSettingIds`, `settingDescription`.
+ * - Rules that read it: `../discover/*` (explain, follow, home, profiles, quick, summary, checks)
+ *   and `../state/*` (apply, announce, depend, restore, revert, sync, wording).
+ * - Checks: `discover/checks.ts` runs over this registry in `tests/settings-registry-checks.test.ts`.
+ */
+
 /** Setting sections with stable route ids (SET-001). */
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
+import { annotate } from './annotations'
 import { L3_SETTING_DEFS } from './l3-definitions'
 import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
@@ -76,6 +94,10 @@ export interface SettingDef {
   serverBacked?: boolean
   /** Extra search keywords per locale (SET-002). */
   keywords?: { en?: string[]; ar?: string[] }
+  /** Id of the boolean row that gates this one (BIN-005). Filled from `annotations.ts`. */
+  dependsOn?: string
+  /** A change can hide something or lock the reader out, so it counts down and reverts (BIN-003). */
+  risky?: boolean
 }
 
 /** Result of loading a stored value through the registry. */
@@ -181,7 +203,7 @@ export function settingsInSection(
  * language settings this bundle adds; existing ad-hoc settings migrate onto
  * the registry in the settings-routing slice.
  */
-export const SETTINGS_REGISTRY = defineRegistry([
+export const SETTINGS_REGISTRY = defineRegistry(annotate([
   {
     id: 'ambient.online-scenes',
     section: 'privacy',
@@ -784,4 +806,4 @@ export const SETTINGS_REGISTRY = defineRegistry([
   // Lane L12: discovery and local sync (spec 26, LSYN-021 to LSYN-028). Declared in
   // local-sync-defaults.ts, and spread here so the ids the settings page reads are registered.
   ...LOCAL_SYNC_SETTING_DEFS,
-])
+]))

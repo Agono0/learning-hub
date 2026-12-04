@@ -878,7 +878,7 @@ export const ar: Record<string, string> = {
   'settings.calendar.dateFormat.option.dmy': 'يوم / شهر / سنة',
   'settings.calendar.dateFormat.option.mdy': 'شهر / يوم / سنة',
   'settings.calendar.dateFormat.option.ymd': 'سنة - شهر - يوم',
-  'settings.calendar.timeFormat.label': 'الساعة',
+  'settings.calendar.timeFormat.label': 'تنسيق الساعة',
   'settings.calendar.timeFormat.description': 'نظام 12 أو 24 ساعة أينما ظهر وقت اليوم.',
   'settings.calendar.timeFormat.option.auto': 'تلقائي',
   'settings.calendar.timeFormat.option.12h': '12 ساعة',

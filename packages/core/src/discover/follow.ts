@@ -69,3 +69,17 @@ export function systemChangeNotice(
   if (previous === next) return undefined
   return 'a11y.follow.systemChanged'
 }
+
+/**
+ * The same resolution for the registry's choice settings, whose value is `system` while the row
+ * follows the operating system. `reduce` and `on` override with true, `allow` and `off` with false.
+ */
+export function resolveFollowChoice(
+  settingId: string,
+  choice: string,
+  systemValues: Partial<Record<SystemSource, boolean>>,
+  fallback = false,
+): FollowState {
+  const override = choice === 'system' ? undefined : choice === 'reduce' || choice === 'on'
+  return resolveFollow(settingId, override, systemValues, fallback)
+}

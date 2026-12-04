@@ -16,6 +16,7 @@ import {
 } from '@learning-hub/core'
 import { Toggle } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { SettingRowMeta, useParentValue } from '@/components/settings/SettingRowMeta'
 
 export type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -86,13 +87,21 @@ export function RowFrame({
   hint?: string
   children: React.ReactNode
 }) {
+  const registered = SETTINGS_REGISTRY.has(id)
+  const parentValue = useParentValue(id)
+  const gated = parentValue === false
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="label">
         {label}
       </label>
-      {children}
-      {hint ? (
+      {/* A fieldset disables every control inside it, so a child row stays visible and says why. */}
+      <fieldset disabled={gated} className="m-0 min-w-0 space-y-1.5 border-0 p-0">
+        {children}
+      </fieldset>
+      {registered ? (
+        <SettingRowMeta id={id} />
+      ) : hint ? (
         <p className="text-sm text-tertiary" id={`${id}-d`}>
           {hint}
         </p>
@@ -116,13 +125,18 @@ export function ToggleFrame({
   disabled?: boolean
   onChange: (next: boolean) => void
 }) {
+  const registered = SETTINGS_REGISTRY.has(id)
+  const parentValue = useParentValue(id)
   return (
-    <Toggle
-      checked={checked}
-      disabled={disabled}
-      onChange={onChange}
-      label={<span className="label">{label}</span>}
-      description={hint}
-    />
+    <div id={id} className="space-y-1">
+      <Toggle
+        checked={checked}
+        disabled={disabled || parentValue === false}
+        onChange={onChange}
+        label={<span className="label">{label}</span>}
+        description={registered ? undefined : hint}
+      />
+      {registered ? <SettingRowMeta id={id} /> : null}
+    </div>
   )
 }
