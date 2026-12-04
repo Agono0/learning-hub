@@ -190,7 +190,7 @@ function Catalogue() {
                       {' · '}
                       {row.languageNotStated ? t.t('l9.catalogue.language.none') : row.language}
                       {' · '}
-                      {row.noEstimate
+                      {row.noEstimate || row.estHours == null
                         ? t.t('l9.catalogue.hours.none')
                         : t.t('l9.catalogue.hours.estimate', { hours: String(row.estHours) })}
                     </span>

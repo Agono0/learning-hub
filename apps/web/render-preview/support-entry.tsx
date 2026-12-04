@@ -1,4 +1,10 @@
-/** Mounts the help and support panel the way /settings/support does, language and theme from the query. */
+/**
+ * Mounts the help and support panel the way /settings/support does, language and theme from the query.
+ *
+ * The bundle must define the version the way next.config.ts does, or the shot shows the app version
+ * as unknown when a real build reads it:
+ *   --define:process.env.LH_APP_VERSION='"0.1.0"'
+ */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { SupportPanel } from '@/components/SupportPanel'
