@@ -1,26 +1,23 @@
-/**
- * The conflict-marker rule, driven directly: an unresolved merge is caught, and a markdown setext
- * underline is not.
- */
-import { describe, expect, it } from 'vitest'
+// The conflict-marker rule, driven directly: an unresolved merge is caught, and a markdown setext
+// underline is not. Run: node --test scripts/check-conflict-markers.test.mjs
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
 import { findMarkers } from './check-conflict-markers.mjs'
 
-describe('findMarkers', () => {
-  it('reports every marker line of an unresolved merge, with its line number', () => {
-    const text = ['a', '<<<<<<< HEAD', 'mine', '=======', 'theirs', '>>>>>>> origin/main', 'b'].join('\n')
-    expect(findMarkers([{ path: 'x.ts', text }])).toEqual([
-      { path: 'x.ts', line: 2, marker: '<<<<<<<' },
-      { path: 'x.ts', line: 4, marker: '=======' },
-      { path: 'x.ts', line: 6, marker: '>>>>>>>' },
-    ])
-  })
+test('every marker line of an unresolved merge is reported with its line number', () => {
+  const text = ['a', '<<<<<<< HEAD', 'mine', '=======', 'theirs', '>>>>>>> origin/main', 'b'].join('\n')
+  assert.deepEqual(findMarkers([{ path: 'x.ts', text }]), [
+    { path: 'x.ts', line: 2, marker: '<<<<<<<' },
+    { path: 'x.ts', line: 4, marker: '=======' },
+    { path: 'x.ts', line: 6, marker: '>>>>>>>' },
+  ])
+})
 
-  it('leaves a markdown setext underline alone', () => {
-    const text = ['Title', '=======', 'body'].join('\n')
-    expect(findMarkers([{ path: 'doc.md', text }])).toEqual([])
-  })
+test('a markdown setext underline is left alone', () => {
+  const text = ['Title', '=======', 'body'].join('\n')
+  assert.deepEqual(findMarkers([{ path: 'doc.md', text }]), [])
+})
 
-  it('finds nothing in a clean file', () => {
-    expect(findMarkers([{ path: 'x.ts', text: 'const a = 1\n' }])).toEqual([])
-  })
+test('a clean file has nothing to report', () => {
+  assert.deepEqual(findMarkers([{ path: 'x.ts', text: 'const a = 1\n' }]), [])
 })
