@@ -70,6 +70,11 @@ export const taskItemSchema = z.object({
   repeatCfgId: positiveId.nullable(),
   /** List ordinal (drag order, S3-60). */
   order: z.number().int(),
+  /**
+   * The import batch that made this task (19.8, PLN-174 rule 7), or null/absent for every task not
+   * made by an import. An undo reads it, so a task a later edit detached is never deleted by mistake.
+   */
+  importBatchId: z.string().nullable().optional(),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 })

@@ -246,6 +246,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   's5ink-layers': () => import('./s5ink-layers'),
   's60-metrics': () => import('./s60-metrics'),
   't1-study-sync': () => import('./t1-study-sync'),
+  't2-plan-sharing': () => import('./t2-plan-sharing'),
   't4-reachability': () => import('./t4-reachability'),
   't5-platform-edges': () => import('./t5-platform-edges'),
   't7-ambient-resurface': () => import('./t7-ambient-resurface'),

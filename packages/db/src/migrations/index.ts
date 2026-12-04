@@ -127,6 +127,8 @@ import { captureAttachmentsMigration } from './632-capture-attachments'
 import { capturePrivateContextMigration } from './640-capture-private-context'
 import { captureProvenanceMigration } from './641-capture-provenance'
 import { dropApiTokensMigration } from './642-drop-api-tokens'
+import { planSharesMigration } from './704-plan-shares'
+import { importBatchesMigration } from './705-import-batches'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -909,6 +911,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // The depth a chapter's book navigation nests it at (section 5 slice S5-RV5B). Number 703: one nullable integer,
   // so a reopened book keeps the nesting the nav document declared, which the stored Markdown cannot reproduce.
   readingChapterDepthMigration,
+  // Plan sharing (spec 19.14): the tables behind share/plan-share and share/plan-invite. Number 704,
+  // the next free number above main's 703 at merge time (renumbered off 621).
+  planSharesMigration,
+  // One row per task import (spec 19.08). Number 705.
+  importBatchesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

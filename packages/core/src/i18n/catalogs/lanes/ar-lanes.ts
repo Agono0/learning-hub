@@ -242,6 +242,7 @@ import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
 import { ar as ar_s60_metrics } from './s60-metrics.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
+import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
@@ -489,6 +490,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s5ink_layers,
   ar_s60_metrics,
   ar_t1_study_sync,
+  ar_t2_plan_sharing,
   ar_t4_reachability,
   ar_t5_platform_edges,
   ar_t7_ambient_resurface,
