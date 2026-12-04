@@ -15,7 +15,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: () => ({ data: { scenes: [] }, isLoading: false, error: null }),
+  // The storage page also reads the at-rest state, whose job is always present; an answer without
+  // one is not a state the route can produce, so each query gets the shape its page reads.
+  useQuery: ({ queryKey }: { queryKey: readonly unknown[] }) => ({
+    data:
+      queryKey[0] === 'vault-at-rest'
+        ? { mode: 'off', job: { kind: null, state: 'idle', cursor: 0, total: 0 }, hasParams: false, params: null }
+        : { scenes: [] },
+    isLoading: false,
+    error: null,
+    refetch: () => Promise.resolve(),
+  }),
   useQueryClient: () => ({ invalidateQueries: () => {} }),
   useMutation: ({
     mutationFn,
