@@ -134,4 +134,51 @@ describe('clip to inbox', () => {
     expect(left.map((c) => c.clientId)).toEqual(['b', 'c'])
     expect(calls).toEqual(['http://x/a', 'http://x/b'])
   })
+  it('a clip the server refuses does not stop the ones behind it, and is parked at five failures', async () => {
+    let q = ['a', 'poison', 'c'].map((id, i) => ({
+      clientId: id,
+      req: { path: `/${id}`, body: {} },
+      queuedAt: i,
+    })) as import('../src/capture').QueuedClip[]
+    const calls: string[] = []
+    const fetchFn = vi.fn(async (url: string) => {
+      calls.push(url)
+      return new Response('{}', { status: url.endsWith('/poison') ? 422 : 200 })
+    })
+    q = await drainClipQueue(fetchFn, ['http://x'], q)
+    // a and c went out; the poison clip stayed with one counted failure
+    expect(calls).toEqual(['http://x/a', 'http://x/poison', 'http://x/c'])
+    expect(q).toHaveLength(1)
+    expect(q[0]).toMatchObject({ clientId: 'poison', attempts: 1, code: '422' })
+    expect(q[0].parked).toBeFalsy()
+    for (let i = 0; i < 4; i++) q = await drainClipQueue(fetchFn, ['http://x'], q)
+    expect(q[0]).toMatchObject({ attempts: 5, parked: true })
+    // parked: still stored, never sent again
+    const before = calls.length
+    q = await drainClipQueue(fetchFn, ['http://x'], q)
+    expect(calls.length).toBe(before)
+    expect(q).toHaveLength(1)
+  })
+  it('offline and a down server never count toward parking', async () => {
+    const q = [{ clientId: 'a', req: { path: '/a', body: {} }, queuedAt: 0 }]
+    const down = vi.fn(async () => new Response('', { status: 503 }))
+    const off = vi.fn(async () => {
+      throw new Error('offline')
+    })
+    for (let i = 0; i < 8; i++) {
+      expect((await drainClipQueue(down, ['http://x'], q))[0].attempts).toBeUndefined()
+      expect((await drainClipQueue(off, ['http://x'], q))[0].attempts).toBeUndefined()
+    }
+  })
+  it('sends at most twenty clips in one drain', async () => {
+    const q = Array.from({ length: 25 }, (_, i) => ({
+      clientId: `c${i}`,
+      req: { path: `/c${i}`, body: {} },
+      queuedAt: i,
+    }))
+    const fetchFn = vi.fn(async () => new Response('{}', { status: 200 }))
+    const left = await drainClipQueue(fetchFn, ['http://x'], q)
+    expect(fetchFn).toHaveBeenCalledTimes(20)
+    expect(left).toHaveLength(5)
+  })
 })

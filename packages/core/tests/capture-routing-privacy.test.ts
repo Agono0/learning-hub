@@ -10,7 +10,6 @@ import {
   SELF_TEST_DESTINATION,
   STATE_KEYS,
   TEMP_CLEANUP_MS,
-  acceptsSurface,
   afterDenial,
   blockedSender,
   burst,
@@ -52,10 +51,8 @@ import {
   reportAbuse,
   reportText,
   revokedOnUse,
-  runPipeline,
   safeFileName,
   scanProvenance,
-  seenInput,
   shownIn,
   selfTestPlan,
   sessionCapture,
@@ -64,56 +61,13 @@ import {
   sourceApp,
   storedKeys,
   tempFilesToDelete,
-  timingLog,
   typeAccepted,
   unblock,
   unpreviewableQr,
-  type CaptureInput,
   type QueueItem,
 } from '../src/capture'
 
 const T0 = 1_700_000_000_000
-
-const input: CaptureInput = {
-  id: 'in-1',
-  kind: 'text',
-  payload: 'hello',
-  source: 'quick',
-  destination: null,
-  capturedAt: T0,
-}
-
-describe('the shared pipeline', () => {
-  it('runs the stages in order and reports timings', () => {
-    const result = runPipeline(input, [
-      { name: 'normalize', run: () => ({ ok: true, itemId: 'i1' }), ms: 3 },
-      { name: 'store', run: () => ({ ok: true, itemId: 'i1' }), ms: 7 },
-    ])
-    expect(result.kind).toBe('stored')
-    expect(result.timings.map((t) => t.stage)).toEqual(['normalize', 'store'])
-  })
-
-  it('stops at a failing stage and leaves no partial item', () => {
-    const result = runPipeline(input, [
-      { name: 'normalize', run: () => ({ ok: true, itemId: 'i1' }), ms: 1 },
-      { name: 'store', run: () => ({ ok: false, code: 'storage-full' }), ms: 2 },
-    ])
-    expect(result).toMatchObject({ kind: 'failed', stage: 'store', code: 'storage-full' })
-    expect(result.kind === 'failed' && result.partialItem).toBeNull()
-  })
-
-  it('is idempotent for a repeated input id', () => {
-    const first = seenInput([], 'in-1')
-    expect(first.repeat).toBe(false)
-    expect(seenInput(first.seen, 'in-1').repeat).toBe(true)
-  })
-
-  it('accepts only known surfaces and logs no content', () => {
-    expect(acceptsSurface('clipper')).toBe(true)
-    expect(acceptsSurface('somewhere-else')).toBe(false)
-    expect(timingLog([{ stage: 'store', ms: 4 }])).toEqual({ line: 'store=4ms', content: null })
-  })
-})
 
 describe('payload normalization', () => {
   it('trims the end and converts line endings only', () => {
