@@ -131,8 +131,10 @@ function CaptureRow({
       setError(null)
       setMode('none')
       if (action.kind === 'discard') onDiscarded(item.id)
-      else if (action.kind === 'accept') toast({ title: 'Capture accepted', tone: 'success' })
-      else if (action.kind === 'defer') toast({ title: 'Capture deferred', tone: 'success' })
+      else if (action.kind === 'accept')
+        toast({ title: t('s6m.inbox.toastAccepted'), tone: 'success' })
+      else if (action.kind === 'defer')
+        toast({ title: t('s6m.inbox.toastDeferred'), tone: 'success' })
       onChanged()
     },
     onError: (e) => setError(e.message),
@@ -148,7 +150,7 @@ function CaptureRow({
             type="checkbox"
             checked={selected}
             onChange={(e) => onToggle?.(item.id, e.target.checked)}
-            aria-label={`Select the capture: ${item.text.slice(0, 60)}`}
+            aria-label={t('s6m.inbox.selectCapture', { text: item.text.slice(0, 60) })}
             className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-400"
           />
         )}
@@ -161,8 +163,8 @@ function CaptureRow({
         </div>
       </div>
       <p className="text-xs text-tertiary">
-        {item.sourceTitle ?? item.sourceUrl ?? 'Quick capture'}
-        {item.deferredUntil ? ` · back on ${item.deferredUntil}` : ''}
+        {item.sourceTitle ?? item.sourceUrl ?? t('s6m.inbox.quickCapture')}
+        {item.deferredUntil ? ` · ${t('s6m.inbox.backOn', { date: item.deferredUntil })}` : ''}
         {item.acceptedRef ? ` · ${item.acceptedRef.replace(':', ' #')}` : ''}
       </p>
       <CaptureAttachments captureId={item.id} />
@@ -175,16 +177,16 @@ function CaptureRow({
             loading={run.isPending}
             onClick={() => run.mutate({ kind: 'accept', body: { destination: 'note' } })}
           >
-            Accept as note
+            {t('s6m.inbox.acceptNote')}
           </Button>
           <Button variant="secondary" onClick={() => setMode('card')}>
-            Accept as card
+            {t('s6m.inbox.acceptCard')}
           </Button>
           <Button variant="ghost" onClick={() => setMode('defer')}>
-            Defer
+            {t('s6m.inbox.defer')}
           </Button>
           <Button variant="ghost" onClick={() => run.mutate({ kind: 'discard', body: {} })}>
-            Discard
+            {t('s6m.inbox.discard')}
           </Button>
         </div>
       )}
@@ -193,29 +195,41 @@ function CaptureRow({
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault()
-            if (!deckId) return setError('Choose a deck first.')
+            if (!deckId) return setError(t('s6m.inbox.chooseDeckFirst'))
             run.mutate({
               kind: 'accept',
               body: { destination: 'card', deckId: Number(deckId), front, back },
             })
           }}
         >
-          <SelectField label="Deck" value={deckId} onChange={(e) => setDeckId(e.target.value)}>
-            <option value="">Choose a deck</option>
+          <SelectField
+            label={t('s6m.inbox.deck')}
+            value={deckId}
+            onChange={(e) => setDeckId(e.target.value)}
+          >
+            <option value="">{t('s6m.inbox.chooseDeck')}</option>
             {decks.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
               </option>
             ))}
           </SelectField>
-          <TextArea label="Front" value={front} onChange={(e) => setFront(e.target.value)} />
-          <TextArea label="Back" value={back} onChange={(e) => setBack(e.target.value)} />
+          <TextArea
+            label={t('s6m.inbox.front')}
+            value={front}
+            onChange={(e) => setFront(e.target.value)}
+          />
+          <TextArea
+            label={t('s6m.inbox.back')}
+            value={back}
+            onChange={(e) => setBack(e.target.value)}
+          />
           <div className="flex gap-2">
             <Button type="submit" loading={run.isPending}>
-              Create card
+              {t('s6m.inbox.createCard')}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setMode('none')}>
-              Cancel
+              {t('s6m.inbox.cancel')}
             </Button>
           </div>
         </form>
@@ -230,8 +244,8 @@ function CaptureRow({
         >
           <TextField
             type="date"
-            label="Bring it back on"
-            hint="Tomorrow up to 30 days from today."
+            label={t('s6m.inbox.bringBackOn')}
+            hint={t('s6m.inbox.bringBackHint')}
             min={localDate(1)}
             max={localDate(30)}
             value={date}
@@ -239,10 +253,10 @@ function CaptureRow({
           />
           <div className="flex gap-2">
             <Button type="submit" loading={run.isPending}>
-              Defer
+              {t('s6m.inbox.defer')}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setMode('none')}>
-              Cancel
+              {t('s6m.inbox.cancel')}
             </Button>
           </div>
         </form>
@@ -253,7 +267,7 @@ function CaptureRow({
           loading={run.isPending}
           onClick={() => run.mutate({ kind: 'restore', body: {} })}
         >
-          Restore
+          {t('s6m.inbox.restore')}
         </Button>
       )}
     </li>
@@ -363,25 +377,25 @@ export default function InboxPage() {
   return (
     <MotionSurface id="inbox.page" as="div" className="mx-auto max-w-4xl space-y-5 pb-8">
       <PageHeader
-        title="Inbox"
-        subtitle="Captures waiting for a decision: make a note or a card, bring them back later, or let them go."
+        title={t('s6m.inbox.title')}
+        subtitle={t('s6m.inbox.subtitle')}
         icon={<InboxIcon className="h-5 w-5" />}
       />
       <QuickCapturePanel entry={entry} lockScreenSupported onSaved={refresh} />
       {!showsExisting ? null : (
         <>
           <Tabs<State>
-            label="Capture state"
+            label={t('s6m.inbox.stateLabel')}
             value={tab}
             onChange={(next) => {
               setSelected(new Set())
               setTab(next)
             }}
             items={[
-              { key: 'new', label: 'New' },
-              { key: 'deferred', label: 'Deferred' },
-              { key: 'accepted', label: 'Accepted' },
-              { key: 'discarded', label: 'Discarded' },
+              { key: 'new', label: t('s6m.inbox.tabNew') },
+              { key: 'deferred', label: t('s6m.inbox.tabDeferred') },
+              { key: 'accepted', label: t('s6m.inbox.tabAccepted') },
+              { key: 'discarded', label: t('s6m.inbox.tabDiscarded') },
             ]}
           />
           {undoAction !== null && (
@@ -404,23 +418,25 @@ export default function InboxPage() {
           {selected.size > 0 && (
             <Callout tone="neutral">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm">{selected.size} selected</span>
+                <span className="text-sm">
+                  {t('s6m.inbox.selected', { count: String(selected.size) })}
+                </span>
                 <Button
                   variant="secondary"
                   loading={bulk.isPending}
                   onClick={() => bulk.mutate({ action: 'defer', date: localDate(1) })}
                 >
-                  Defer to tomorrow
+                  {t('s6m.inbox.deferTomorrow')}
                 </Button>
                 <Button
                   variant="ghost"
                   loading={bulk.isPending}
                   onClick={() => bulk.mutate({ action: 'discard' })}
                 >
-                  Discard
+                  {t('s6m.inbox.discard')}
                 </Button>
                 <Button variant="ghost" onClick={() => setSelected(new Set())}>
-                  Clear
+                  {t('s6m.inbox.clear')}
                 </Button>
               </div>
             </Callout>
