@@ -36,21 +36,21 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: bun install --frozen-lockfile
       - name: Typecheck
-        run: npm run typecheck
+        run: bun run typecheck
         env:
           NODE_OPTIONS: --max-old-space-size=6144
       - name: Lint
-        run: npm run lint
+        run: bun run lint
       - name: Prettier format check
-        run: npm run format:check
+        run: bun run format:check
       - name: Repo checks
         run: |
-          npm run check:members
+          bun run check:members
           node scripts/check-render-manifest.mjs
-          npm run check:anonymous-refusal
-          npm run check:honest-refusal
+          bun run check:anonymous-refusal
+          bun run check:honest-refusal
 
   unit:
     name: Unit tests (every workspace, every test)
@@ -63,9 +63,9 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: bun install --frozen-lockfile
       - name: Create database schema
-        run: npm run db:push
+        run: bun run db:push
       - name: Unit tests
         run: npm test
 
@@ -80,9 +80,9 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: bun install --frozen-lockfile
       - name: DOM tests
-        run: npm run test:dom
+        run: bun run test:dom
 
   e2e:
     name: E2E tests
@@ -95,57 +95,97 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: bun install --frozen-lockfile
       - name: Create database schema + seed
         run: |
-          npm run db:push
-          npm run db:seed
+          bun run db:push
+          bun run db:seed
       - name: E2E tests
-        run: npx vitest run --config vitest.e2e.config.mjs
+        run: bunx vitest run --config vitest.e2e.config.mjs
 
-  build-render:
-    name: Production build renders its pages
-    # ubuntu-latest has about 7 GB; `next build` of apps/web does not fit in the 2 GB boxes agents use,
-    # so this is the only place the build is expected to finish.
+  build:
+    name: Production build
+    # The one place a production build is expected to fit: ubuntu-latest has about 7 GB and
+    # `next build` of apps/web does not fit the 2 GB boxes agents work on.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
       - name: Setup Node 24
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-
+        run: bun install --frozen-lockfile
       - name: Build (next build, the production target)
-        run: npm run build
+        run: bun run build
         env:
           NODE_OPTIONS: --max-old-space-size=6144
+      - name: Upload the production build
+        uses: actions/upload-artifact@v7
+        with:
+          name: next-build
+          path: apps/web/.next
+          retention-days: 7
 
+  render:
+    name: Production build renders its pages
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
       - name: Create database schema + seed
         run: |
-          npm run db:push
-          npm run db:seed
-
+          bun run db:push
+          bun run db:seed
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
       - name: Install Playwright browsers
-        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install-deps chromium
+      - name: Download the production build
+        uses: actions/download-artifact@v8
+        with:
+          name: next-build
+          path: apps/web/.next
 
       # `next start` of the build above (LH_PROD=1 makes playwright.config.ts serve it). The spec fails
       # on any route that does not draw a level-1 heading, which the error boundary never does, and on
       # horizontal overflow. studios-rtl-layout fails when the boundary text is on the page.
       - name: Render the routes against the production build
-        run: npx playwright test visual-redesign.spec.ts studios-rtl-layout.spec.ts
+        run: bunx playwright test visual-redesign.spec.ts studios-rtl-layout.spec.ts
         working-directory: apps/web
         env:
           UI_SMOKE_PORT: 3101
           LH_PROD: '1'
           VISUAL_OUT: visual-out-prod
-
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v7
@@ -156,3 +196,340 @@ jobs:
             apps/web/ui-screenshots/
           if-no-files-found: ignore
           retention-days: 14
+
+  ui:
+    name: Playwright UI smoke (shard ${{ matrix.shard }}/4)
+    # The full browser suite, sharded four ways against the production build. This job used to live
+    # in ci.yml and was planner-scoped to the changed specs; a release run has no diff to scope to,
+    # so every shard runs everything.
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      UI_SMOKE_PORT: ${{ 3100 + matrix.shard }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Create database schema + seed
+        run: |
+          bun run db:push
+          bun run db:seed
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install-deps chromium
+      - name: Download the production build
+        uses: actions/download-artifact@v8
+        with:
+          name: next-build
+          path: apps/web/.next
+
+      - name: Playwright UI smoke tests
+        run: bunx playwright test --shard=${{ matrix.shard }}/4
+        working-directory: apps/web
+        env:
+          LH_PROD: '1'
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-shard-${{ matrix.shard }}
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+
+  ui-dev-share:
+    name: Share wizard UI (dev mode, loopback http)
+    # Separate from the production smoke: the share wizard publish/join flow needs plain-http
+    # loopback invites, which production refuses. Runs ONLY share-wizard-publish-join.spec.ts
+    # against `next dev`, with NODE_ENV not production and LH_SHARE_ALLOW_HTTP_LOOPBACK=1.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UI_SMOKE_PORT: 3110
+      LH_SHARE_ALLOW_HTTP_LOOPBACK: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Create database schema + seed
+        run: |
+          bun run db:push
+          bun run db:seed
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install-deps chromium
+      - name: Share wizard publish and join (dev mode)
+        run: bunx playwright test tests/ui/share-wizard-publish-join.spec.ts
+        working-directory: apps/web
+      - name: Upload light/dark screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: share-wizard-dev-shots
+          path: apps/web/test-results/shots/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: share-wizard-dev-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+
+  prod-checks:
+    name: Production visual pass, pinned fetch smoke
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Create database schema + seed
+        run: |
+          bun run db:push
+          bun run db:seed
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install-deps chromium
+      - name: Download the production build
+        uses: actions/download-artifact@v8
+        with:
+          name: next-build
+          path: apps/web/.next
+
+      - name: Production-build UI pass
+        run: bunx playwright test visual-redesign.spec.ts
+        working-directory: apps/web
+        env:
+          UI_SMOKE_PORT: 3101
+          LH_PROD: '1'
+          VISUAL_OUT: visual-out-prod
+      - name: Upload production-build screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-screenshots-prod
+          path: apps/web/visual-out-prod/
+          if-no-files-found: ignore
+          retention-days: 14
+      # Synthetic, isolated, no network egress: the built server must register the pinned fetch from
+      # src/instrumentation.ts and must refuse outbound fetches when it is missing.
+      - name: Pinned fetch server smoke
+        # Run inside a fresh network namespace that has only loopback, so nothing can leave the
+        # runner even if the test harness is wrong. The script refuses to run otherwise.
+        run: |
+          PARENT_NS=$(readlink /proc/self/ns/net)
+          echo "runner netns: $PARENT_NS"
+          sudo unshare -n sh -c "ip link set lo up && exec sudo -u $USER env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy PATH=$PATH SMOKE_PARENT_NETNS=$PARENT_NS SMOKE_REQUIRE_NO_EGRESS=1 NEXT_TELEMETRY_DISABLED=1 node apps/web/tests/smoke/pinned-server-smoke.mjs"
+
+  route-sweep:
+    name: Route render sweep + pixel baselines
+    # RV-9: the one job that opens a browser on every route and keeps what it saw, against the
+    # production build (`next start`, not `next dev`, so NODE_ENV-gated readouts do not appear in a
+    # shot of the shipped app). It used to be manual-dispatch only and was never in `gate`; here it
+    # belongs to a release run. The sweep shoots every route (265 x 4 shots today, expect over an
+    # hour), which is why it is the last job.
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Create database schema + seed
+        run: |
+          bun run db:push
+          bun run db:seed
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install-deps chromium
+      - name: Download the production build
+        uses: actions/download-artifact@v8
+        with:
+          name: next-build
+          path: apps/web/.next
+
+      - name: Serve the production build
+        run: |
+          nohup bun run --filter @learning-hub/web start -- --port 3105 >"$RUNNER_TEMP/next-start.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3105 >/dev/null 2>&1; then echo "up after ${i}s"; break; fi
+            sleep 1
+          done
+          curl -fsS http://localhost:3105 >/dev/null || { cat "$RUNNER_TEMP/next-start.log"; exit 1; }
+      - name: Route render sweep
+        run: node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/render-shots"
+      - name: Upload render sweep shots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: render-sweep
+          path: |
+            ${{ runner.temp }}/render-shots
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Pixel baselines
+        run: bunx playwright test tests/ui/render-baseline.spec.ts
+        working-directory: apps/web
+        env:
+          UI_SMOKE_PORT: '3106'
+          LH_PROD: '1'
+      - name: Upload pixel diffs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: render-baseline-diffs
+          path: apps/web/test-results/
+          retention-days: 7
+
+  ui-dev-a11y:
+    name: Accessibility fixtures (dev mode)
+    # Moved here from ci.yml, where it was gated on the planner's `a11y_dev` output and so could
+    # only fire when a diff touched an a11y fixture path. There are no diff runs any more, so the
+    # gate is gone and the assertions run on every release instead of never. It stays its own job
+    # rather than joining a `ui` shard because those shards serve the production build, and these
+    # fixtures are written for the dev server (LH_PROD=0, playwright.a11y-dev.config.ts).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      UI_SMOKE_PORT: 3112
+      LH_PROD: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Create database schema + seed
+        run: |
+          bun run db:push
+          bun run db:seed
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: bash scripts/ci-retry.sh bunx playwright install-deps chromium
+      - name: Run every available accessibility fixture spec in development
+        run: bunx playwright test --config playwright.a11y-dev.config.ts
+        working-directory: apps/web
+      - name: Upload accessibility evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-dev-evidence
+          path: |
+            apps/web/ui-screenshots/
+            apps/web/test-results/
+          if-no-files-found: warn
+          retention-days: 7
