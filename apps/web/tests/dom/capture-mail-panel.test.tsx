@@ -124,7 +124,9 @@ describe('settings → capture → the address', () => {
   it('keeps a held message from its row and shows the day against the limits', async () => {
     render(<CaptureMailPanel />)
     await screen.findByText('Over the limit')
-    expect(document.body.textContent).toContain('12 of 200 messages and 3 of 200 MB today.')
+    expect(document.body.textContent).toContain('12 of 200 messages arrived today.')
+    expect(document.body.textContent).toContain('Storage used: 3 of 200 MB.')
+    expect(document.body.textContent).toContain('December 3, 2026')
     expect(screen.getByText('Held mail (1)')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Keep it' }))
     await waitFor(() => expect(sends).toHaveLength(1))

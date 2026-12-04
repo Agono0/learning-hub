@@ -13,7 +13,8 @@ export const ar: Record<string, string> = {
   'capture.mail.notPreviewable': 'يُحفظ هذا الملف لكن لا يمكن معاينته.',
   'capture.mail.emptyBody': 'لم يكن للرسالة نص.',
   'capture.mail.forwardFlattened': 'اختُصرت سلسلة التحويل إلى خمسة مستويات.',
-  'capture.mail.usage': '{used} من {limit} رسالة و{mb} من {mbLimit} ميغابايت اليوم.',
+  'capture.mail.usage':
+    '{used} من {limit} رسالة وصلت اليوم. المساحة المستخدمة: {mb} من {mbLimit} ميغابايت.',
   'capture.mail.allowListLimit': 'بلغ مرسل مسموح به الحد اليومي.',
   'capture.mail.held': '{count} رسائل محتجزة.',
   'capture.mail.ruleNeedsPerson': 'أنت وحدك من ينشئ قاعدة تقرأ البريد.',

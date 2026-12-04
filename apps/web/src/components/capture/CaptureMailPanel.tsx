@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { copyAddress, ruleKind } from '@learning-hub/core/capture/address-settings'
 import { canAddAlias } from '@learning-hub/core/capture/addresses'
 import { maskAddress } from '@learning-hub/core/capture/mail-address'
+import { formatMoment } from '@/lib/app-locale'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui/Button'
@@ -310,7 +311,7 @@ export function CaptureMailPanel() {
               <span>{item.sender}</span>
               <span className="text-sm opacity-70">{item.subject}</span>
               <span className="text-sm opacity-70">
-                {new Date(item.receivedAt).toLocaleDateString(t.locale)}
+                {formatMoment(item.receivedAt, t.locale, 'date')}
               </span>
               <Button
                 variant="ghost"

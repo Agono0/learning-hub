@@ -113,7 +113,7 @@ export function ConversionReport({
       <ul className="mt-2 space-y-1">
         {report.lines.map((line) => (
           <li key={line.kind} className="flex items-baseline gap-2">
-            <span className="min-w-4 text-right font-medium tabular-nums">{line.count}</span>
+            <span className="min-w-4 text-end font-medium tabular-nums">{line.count}</span>
             <span dir="auto">{t(line.template)}</span>
           </li>
         ))}
