@@ -4,7 +4,8 @@
  * A share row is never deleted by a withdrawal. It gets `revokedAt`, and its token hash stays
  * reserved, so a dead link cannot come back (PLN-234). Every function takes the rows it needs and
  * returns new rows; nothing here reads a clock, a database or a random source it was not handed.
- * The rows mirror the `plan_shares` table the spec asks for, but no table exists yet.
+ * The rows mirror the `plan_shares` table: storage and the routes that read it are
+ * `packages/db/src/repos/plan-shares.ts` and `apps/web/src/server/handlers/share/plan/`.
  */
 import { sha256Hex, toBase64Url } from '../crypto-sync'
 

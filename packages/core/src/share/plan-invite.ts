@@ -1,7 +1,7 @@
 /**
  * Plan share invites (19.14, PLN-231): one recipient, one scope, an expiry, and nothing granted
- * until the named person accepts. Pure rules over rows that mirror the `plan_share_invites` table
- * the spec asks for; no table exists yet.
+ * until the named person accepts. Pure rules over rows that mirror the `plan_share_invites` table,
+ * which is created in migration 669 and written by `packages/db/src/repos/plan-shares.ts`.
  */
 import type { PlanShare, PlanShareMode } from './plan-share'
 

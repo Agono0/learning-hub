@@ -12087,8 +12087,11 @@ export type TermRow = typeof terms.$inferSelect
  * this table says the session itself happened, which is what makes "ended" a fact with a reason rather
  * than a set of rows that stopped beating.
  *
- * Nothing in this tree writes it yet. The writer is the collaboration session route, which lands on its
- * own; until then the table is defined and migrated but empty, and no rule here reads it.
+ * Nothing in this tree writes it yet, and section 6 slice S6-J (LIB-1) recorded that as a decision
+ * rather than leaving it ambiguous: the writer is the collaboration session route, which is presence
+ * work owned by S6-H, so a plan-sharing slice growing a second presence writer would be the defect
+ * this section exists to avoid. The table is defined and migrated and stays empty until that route
+ * lands; no rule reads it, and nothing reads a plan share out of it.
  */
 export const collabSessions = table(
   'collab_sessions',
@@ -12633,3 +12636,72 @@ export const dbPropertyConversions = table('db_property_conversions', {
   at: integer('at').notNull(),
   undoneAt: integer('undone_at'),
 })
+ * Plan shares (spec 19.14, PLN-230 to PLN-237): the row behind a link that lets another person
+ * open one study plan, and the row that withdraws it. The rules live in
+ * `packages/core/src/share/plan-share.ts`; this table is the storage they describe.
+ *
+ * The shape cannot hold a view count, a last-viewed time, an IP or a per-person viewer table
+ * (PLN-237 rule 2). `copy_count` is a total with no identity (PLN-237 rule 5) and `token_hash` is
+ * the sha256 of the token, so a leaked table cannot be turned back into a working link.
+ * A withdrawal never deletes the row: `revoked_at` keeps the token hash reserved (PLN-234 rule 1).
+ */
+export const planShares = table(
+  'plan_shares',
+  {
+    id: text('id').primaryKey(),
+    /** `study_plans.id`: the saved weekly plan this share points at. */
+    planId: integer('plan_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    /** 'link' | 'invite' (core `PlanShareVisibility`). */
+    visibility: text('visibility').$type<'link' | 'invite'>().notNull(),
+    groupId: text('group_id'),
+    /** 'countdown' | 'plan' (core `PlanShareMode`). */
+    mode: text('mode').$type<'countdown' | 'plan'>().notNull(),
+    includeExamDate: integer('include_exam_date', { mode: 'boolean' }).notNull().default(false),
+    includeTargets: integer('include_targets', { mode: 'boolean' }).notNull().default(false),
+    allowCopy: integer('allow_copy', { mode: 'boolean' }).notNull().default(false),
+    copyCount: integer('copy_count').notNull().default(0),
+    /** Every real countdown/plan switch, with its time (PLN-235 rule 8). JSON, read as `ScopeChange[]`. */
+    scopeChanges: text('scope_changes', { mode: 'json' })
+      .$type<{ at: number; from: string; to: string }[]>()
+      .notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    /** 'owner' | 'owner_deleted' | 'plan_deleted' | 'group_deleted' (core `ShareRevokeReason`). */
+    revokedReason: text('revoked_reason'),
+  },
+  (t) => [
+    uniqueIndex('plan_shares_token_uq').on(t.tokenHash),
+    index('plan_shares_plan_idx').on(t.planId),
+    index('plan_shares_owner_idx').on(t.ownerId),
+  ],
+)
+export type PlanShareRow = typeof planShares.$inferSelect
+
+/**
+ * One named recipient's permission to open a plan share (spec 19.14, PLN-231): an expiry, a state
+ * and nothing granted until the named person accepts. The handle is stored exactly as the owner
+ * typed it, because that is what the owner sees later (PLN-237 rule 4); comparison goes through
+ * `normalizeHandle` in core, never through this column.
+ */
+export const planShareInvites = table(
+  'plan_share_invites',
+  {
+    id: text('id').primaryKey(),
+    shareId: text('share_id')
+      .notNull()
+      .references(() => planShares.id, { onDelete: 'cascade' }),
+    recipientHandle: text('recipient_handle').notNull(),
+    /** 'pending' | 'accepted' | 'revoked' | 'expired' (core `InviteState`). */
+    state: text('state').$type<'pending' | 'accepted' | 'revoked' | 'expired'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    acceptedAt: integer('accepted_at'),
+    acceptedBy: text('accepted_by'),
+    /** Set by a re-scope after acceptance (PLN-231 rule 7). Null means the share's own mode. */
+    modeOverride: text('mode_override').$type<'countdown' | 'plan'>(),
+  },
+  (t) => [index('plan_share_invites_share_idx').on(t.shareId)],
+)
+export type PlanShareInviteRow = typeof planShareInvites.$inferSelect

@@ -414,3 +414,5 @@ export * as captureQueueRepo from './capture-queue'
 export * as captureAttachmentsRepo from './capture-attachments'
 export * as inkSearchRepo from './ink-search'
 export * from './library-search'
+
+export * from './plan-shares'

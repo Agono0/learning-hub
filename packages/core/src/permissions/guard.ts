@@ -92,6 +92,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'the address is the capability, a revocable random publicId, same as api/s/[publicId]',
   'api/share/[token]':
     'a share link is its own credential; an anonymous visitor has no session to present',
+  'api/share/plan/view':
+    'PUBLIC_BY_DESIGN: a plan share link is its own credential, the same rule as api/share/[token]; the token is random, stored only as a sha256 hash, a withdrawn and an unknown link answer the same 404, and the answer is the named payload buildSharedPayload produced (never a plan row, never a viewer count, which the schema has no column for). It reads a session when one is sent, for one question only - does this account hold an accepted invite on an invite-only share - and only to answer a read. It writes nothing.',
   'api/s/[publicId]/plain':
     'PUBLIC_BY_DESIGN: a published site page, read as plain HTML when JavaScript is off',
   'api/s/[publicId]/plain/search':
