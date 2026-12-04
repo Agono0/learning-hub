@@ -14,7 +14,7 @@ import { and, asc, eq, like } from 'drizzle-orm'
 import type { ListableInvoice } from '@learning-hub/core/billing/invoice-list'
 import type { SummaryInvoice } from '@learning-hub/core/billing/annual-summary'
 import { getDb, type LearningHubDB } from '../index'
-import { invoiceLines, invoices } from '../schema'
+import { invoiceLines, invoices, workspaces } from '../schema'
 
 export interface InvoiceLineInput {
   description: string
@@ -198,4 +198,18 @@ export function markInvoiceVoided(input: {
   if (row.status === 'void') return { ok: false, reason: 'this invoice is already void' }
   db.update(invoices).set({ status: 'void' }).where(eq(invoices.id, input.invoiceId)).run()
   return { ok: true, id: row.id, number: row.number }
+}
+
+/** The name the workspace goes by, which is what an invoice's buyer block prints; null when none is stored. */
+export function workspaceDisplayName(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ name: workspaces.name })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspaceId))
+    .get()
+  return row?.name ?? null
 }
