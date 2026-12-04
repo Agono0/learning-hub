@@ -30,7 +30,6 @@ import { en as en_a16_conversion_fidelity } from './a16-conversion-fidelity'
 import { en as en_a16_destructive } from './a16-destructive'
 import { en as en_a16_discover } from './a16-discover'
 import { en as en_a16_exam_a11y } from './a16-exam-a11y'
-import { en as en_a16_exam_grading } from './a16-exam-grading'
 import { en as en_a16_extension_screens } from './a16-extension-screens'
 import { en as en_a16_idea_inbox } from './a16-idea-inbox'
 import { en as en_a16_keyfirst } from './a16-keyfirst'
@@ -146,6 +145,7 @@ import { en as en_l14b_graph_history_empty } from './l14b-graph-history-empty'
 import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
+import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
 import { en as en_l1c_editor_ui } from './l1c-editor-ui'
@@ -181,7 +181,10 @@ import { en as en_l5s_billing_settle } from './l5s-billing-settle'
 import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
+import { en as en_l6_reading_literals } from './l6-reading-literals'
+import { en as en_l6_reading_sq3r } from './l6-reading-sq3r'
 import { en as en_l6_retention_planner } from './l6-retention-planner'
+import { en as en_l6_source_trash } from './l6-source-trash'
 import { en as en_l6b_reading_panels } from './l6b-reading-panels'
 import { en as en_l6c_capture_surfaces } from './l6c-capture-surfaces'
 import { en as en_l6c_card_schedule } from './l6c-card-schedule'
@@ -227,10 +230,17 @@ import { en as en_s4_studio_labels } from './s4-studio-labels'
 import { en as en_s4_system_leftovers } from './s4-system-leftovers'
 import { en as en_s40_billing_copy } from './s40-billing-copy'
 import { en as en_s40_diagnostics_copy } from './s40-diagnostics-copy'
+import { en as en_s5_reading_callers } from './s5-reading-callers'
+import { en as en_s5_reading_pen } from './s5-reading-pen'
+import { en as en_s5_reading_welcome } from './s5-reading-welcome'
+import { en as en_s5_rv5a_textsearch } from './s5-rv5a-textsearch'
+import { en as en_s5_rv5x_importer } from './s5-rv5x-importer'
+import { en as en_s5_rv5y_reading } from './s5-rv5y-reading'
 import { en as en_s54_hud_keys } from './s54-hud-keys'
 import { en as en_s56_tokens_removal } from './s56-tokens-removal'
 import { en as en_s57_hud_keys } from './s57-hud-keys'
 import { en as en_s58_hud_states } from './s58-hud-states'
+import { en as en_s5ink_layers } from './s5ink-layers'
 import { en as en_s60_metrics } from './s60-metrics'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -264,7 +274,6 @@ import { ar as ar_a16_conversion_fidelity } from './a16-conversion-fidelity.ar'
 import { ar as ar_a16_destructive } from './a16-destructive.ar'
 import { ar as ar_a16_discover } from './a16-discover.ar'
 import { ar as ar_a16_exam_a11y } from './a16-exam-a11y.ar'
-import { ar as ar_a16_exam_grading } from './a16-exam-grading.ar'
 import { ar as ar_a16_extension_screens } from './a16-extension-screens.ar'
 import { ar as ar_a16_idea_inbox } from './a16-idea-inbox.ar'
 import { ar as ar_a16_keyfirst } from './a16-keyfirst.ar'
@@ -380,6 +389,7 @@ import { ar as ar_l14b_graph_history_empty } from './l14b-graph-history-empty.ar
 import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
+import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
 import { ar as ar_l1c_editor_ui } from './l1c-editor-ui.ar'
@@ -415,7 +425,10 @@ import { ar as ar_l5s_billing_settle } from './l5s-billing-settle.ar'
 import { ar as ar_l5v_billing_tax } from './l5v-billing-tax.ar'
 import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
+import { ar as ar_l6_reading_literals } from './l6-reading-literals.ar'
+import { ar as ar_l6_reading_sq3r } from './l6-reading-sq3r.ar'
 import { ar as ar_l6_retention_planner } from './l6-retention-planner.ar'
+import { ar as ar_l6_source_trash } from './l6-source-trash.ar'
 import { ar as ar_l6b_reading_panels } from './l6b-reading-panels.ar'
 import { ar as ar_l6c_capture_surfaces } from './l6c-capture-surfaces.ar'
 import { ar as ar_l6c_card_schedule } from './l6c-card-schedule.ar'
@@ -461,10 +474,17 @@ import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
 import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
 import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
 import { ar as ar_s40_diagnostics_copy } from './s40-diagnostics-copy.ar'
+import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
+import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
+import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
+import { ar as ar_s5_rv5a_textsearch } from './s5-rv5a-textsearch.ar'
+import { ar as ar_s5_rv5x_importer } from './s5-rv5x-importer.ar'
+import { ar as ar_s5_rv5y_reading } from './s5-rv5y-reading.ar'
 import { ar as ar_s54_hud_keys } from './s54-hud-keys.ar'
 import { ar as ar_s56_tokens_removal } from './s56-tokens-removal.ar'
 import { ar as ar_s57_hud_keys } from './s57-hud-keys.ar'
 import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
+import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
 import { ar as ar_s60_metrics } from './s60-metrics.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
@@ -506,7 +526,6 @@ export const LANE_FILES: Record<
   'a16-destructive': { en: en_a16_destructive, ar: ar_a16_destructive },
   'a16-discover': { en: en_a16_discover, ar: ar_a16_discover },
   'a16-exam-a11y': { en: en_a16_exam_a11y, ar: ar_a16_exam_a11y },
-  'a16-exam-grading': { en: en_a16_exam_grading, ar: ar_a16_exam_grading },
   'a16-extension-screens': { en: en_a16_extension_screens, ar: ar_a16_extension_screens },
   'a16-idea-inbox': { en: en_a16_idea_inbox, ar: ar_a16_idea_inbox },
   'a16-keyfirst': { en: en_a16_keyfirst, ar: ar_a16_keyfirst },
@@ -625,6 +644,7 @@ export const LANE_FILES: Record<
   'l15-security-settings': { en: en_l15_security_settings, ar: ar_l15_security_settings },
   'l15b-admin-console': { en: en_l15b_admin_console, ar: ar_l15b_admin_console },
   'l15c-c8-workspace-admin': { en: en_l15c_c8_workspace_admin, ar: ar_l15c_c8_workspace_admin },
+  'l18-ocr-text-layer': { en: en_l18_ocr_text_layer, ar: ar_l18_ocr_text_layer },
   'l18-terms-glossary': { en: en_l18_terms_glossary, ar: ar_l18_terms_glossary },
   'l19-vault-shred': { en: en_l19_vault_shred, ar: ar_l19_vault_shred },
   'l1c-editor-ui': { en: en_l1c_editor_ui, ar: ar_l1c_editor_ui },
@@ -660,7 +680,10 @@ export const LANE_FILES: Record<
   'l5v-billing-tax': { en: en_l5v_billing_tax, ar: ar_l5v_billing_tax },
   'l5v-vault-erase': { en: en_l5v_vault_erase, ar: ar_l5v_vault_erase },
   'l6-learning-capture': { en: en_l6_learning_capture, ar: ar_l6_learning_capture },
+  'l6-reading-literals': { en: en_l6_reading_literals, ar: ar_l6_reading_literals },
+  'l6-reading-sq3r': { en: en_l6_reading_sq3r, ar: ar_l6_reading_sq3r },
   'l6-retention-planner': { en: en_l6_retention_planner, ar: ar_l6_retention_planner },
+  'l6-source-trash': { en: en_l6_source_trash, ar: ar_l6_source_trash },
   'l6b-reading-panels': { en: en_l6b_reading_panels, ar: ar_l6b_reading_panels },
   'l6c-capture-surfaces': { en: en_l6c_capture_surfaces, ar: ar_l6c_capture_surfaces },
   'l6c-card-schedule': { en: en_l6c_card_schedule, ar: ar_l6c_card_schedule },
@@ -706,10 +729,17 @@ export const LANE_FILES: Record<
   's4-system-leftovers': { en: en_s4_system_leftovers, ar: ar_s4_system_leftovers },
   's40-billing-copy': { en: en_s40_billing_copy, ar: ar_s40_billing_copy },
   's40-diagnostics-copy': { en: en_s40_diagnostics_copy, ar: ar_s40_diagnostics_copy },
+  's5-reading-callers': { en: en_s5_reading_callers, ar: ar_s5_reading_callers },
+  's5-reading-pen': { en: en_s5_reading_pen, ar: ar_s5_reading_pen },
+  's5-reading-welcome': { en: en_s5_reading_welcome, ar: ar_s5_reading_welcome },
+  's5-rv5a-textsearch': { en: en_s5_rv5a_textsearch, ar: ar_s5_rv5a_textsearch },
+  's5-rv5x-importer': { en: en_s5_rv5x_importer, ar: ar_s5_rv5x_importer },
+  's5-rv5y-reading': { en: en_s5_rv5y_reading, ar: ar_s5_rv5y_reading },
   's54-hud-keys': { en: en_s54_hud_keys, ar: ar_s54_hud_keys },
   's56-tokens-removal': { en: en_s56_tokens_removal, ar: ar_s56_tokens_removal },
   's57-hud-keys': { en: en_s57_hud_keys, ar: ar_s57_hud_keys },
   's58-hud-states': { en: en_s58_hud_states, ar: ar_s58_hud_states },
+  's5ink-layers': { en: en_s5ink_layers, ar: ar_s5ink_layers },
   's60-metrics': { en: en_s60_metrics, ar: ar_s60_metrics },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },

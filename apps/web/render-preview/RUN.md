@@ -208,3 +208,11 @@ face. No font file is committed; the app gets the face from `next/font` at its o
 and Arabic falls back to a system face, which under-reports overflow. Check a shot with
 `document.fonts` (the four `IBM Plex Sans Arabic` weights should read `loaded`). Same mechanism as
 section 6 (`87e025b6`).
+
+### The reader's find-in-document panel (S5-RV5A)
+
+`s5-rv5a-search-entry.tsx` mounts the real `DocTextSearch` with a stubbed search answer; `?locale=ar|en`,
+`?theme=dark|light` and `?state=mixed|scan|none|stale` pick the state. Build it with the esbuild command
+above (entry `s5-rv5a-search-entry.tsx`, outfile `render-preview/s5-rv5a-search-bundle.js`, which is not
+committed), then `node render-preview/shoot-s5-rv5a.cjs`. It writes 360 and 1280 shots in both themes and
+both languages to /downloads, clicks a hit, and exits non-zero on a raw key, a page error or overflow.

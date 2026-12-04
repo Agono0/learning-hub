@@ -8,6 +8,7 @@
 import React, { useState } from 'react'
 import { HubApiError, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pair-lane-catalogs'
 
 export default function PairPage() {
   const { t, dir } = useAppTranslator()

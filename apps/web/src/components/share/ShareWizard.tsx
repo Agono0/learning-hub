@@ -21,6 +21,7 @@ import { InviteManager } from './InviteManager'
 import { ShareLinkCard } from './ShareLinkCard'
 import type { ChannelManifestView, ChannelVisibilityView, DeckOptionView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './share-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 const HANDLE_KEY = 'lh-share-handle'

@@ -78,4 +78,15 @@ export const en: Record<string, string> = {
   'l6u.export.cancel': 'Cancel',
   'l6u.export.share': 'Export this list',
   'l6u.export.done': 'Copied and downloaded.',
+
+  // The whole device state as a file (slice S15, READ-5).
+  'l6u.state.title': 'Your lists and tabs, as a file',
+  'l6u.state.intro': 'The file carries every list with its order, due days, saved views, pins and skips, plus the tabs and pairs you have open.',
+  'l6u.state.download': 'Download the file',
+  'l6u.state.import': 'Choose a file',
+  'l6u.state.ready': 'Ready to import {lists} lists, {views} views and {tabs} tabs. This replaces what is on this device.',
+  'l6u.state.confirmAction': 'Replace',
+  'l6u.state.cancel': 'Cancel',
+  'l6u.state.failed': 'That file is not a reading state file. Nothing was changed.',
+  'l6u.state.done': 'Imported.',
 }

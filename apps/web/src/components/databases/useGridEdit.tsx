@@ -11,6 +11,7 @@ import {
   pasteBody,
   type GridAnchor,
 } from '@/lib/database-grid-ui'
+import './databases-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string

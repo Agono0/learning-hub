@@ -23,6 +23,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
 import { ContrastLevelRow } from '@/components/settings/ContrastLevelRow'
 import { DarkScheduleRows } from '@/components/settings/DarkScheduleRows'
+import '../settings-lane-catalogs'
 
 /** Enum rows in display order. */
 const ROWS = [

@@ -16,6 +16,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './exam-profiles-lane-catalogs'
 
 export type ResumeSitting = ResumeOffer & { profileNameEn: string; profileNameAr: string }
 type T = (key: string, vars?: Record<string, string | number>) => string

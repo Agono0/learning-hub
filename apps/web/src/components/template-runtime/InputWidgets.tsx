@@ -6,6 +6,7 @@ import {
   toggleEntry,
   type InputKind,
 } from '@learning-hub/core/template-runtime'
+import './template-runtime-lane-catalogs'
 
 export interface InputBinding {
   /** Learner values by node id. */

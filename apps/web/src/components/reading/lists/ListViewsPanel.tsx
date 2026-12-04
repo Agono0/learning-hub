@@ -23,6 +23,7 @@ import {
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
 import { useLists } from './use-lists'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 export function ListViewsPanel({ className }: { className?: string }) {
   const { t } = useReadingTranslator()

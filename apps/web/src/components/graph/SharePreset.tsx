@@ -8,6 +8,7 @@
  * copies survive unsharing (rule 6). Sharing is logged server-side.
  */
 import React, { useState } from 'react'
+import './graph-lane-catalogs'
 
 export interface SharePresetProps {
   t: (key: string, vars?: Record<string, string | number>) => string

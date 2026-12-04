@@ -17,6 +17,7 @@ import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { ConsistencyView, type ConsistencyReport } from '@/components/consistency/ConsistencyView'
 import { useConsistencyCopy } from '@/components/consistency/copy'
 import { MotionSurface } from '@/motion'
+import './consistency-lane-catalogs'
 
 export default function ConsistencyPage() {
   const { t } = useConsistencyCopy()

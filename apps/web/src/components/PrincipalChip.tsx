@@ -13,6 +13,7 @@
 import type { PrincipalState } from '@learning-hub/core/workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /** One tone per state, from the theme's own semantic tokens. */
 const TONE: Record<PrincipalState, string> = {

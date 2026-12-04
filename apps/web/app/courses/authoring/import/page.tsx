@@ -16,6 +16,7 @@ import { useIdParam } from '@/lib/use-id-param'
 import { apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../courses-lane-catalogs'
 
 interface ImportFinding {
   code: string

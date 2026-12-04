@@ -12,9 +12,10 @@
  * interval shrank when it grew.
  */
 import React from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { type createTranslator } from '@learning-hub/core/i18n/index'
 import type { HistoryRow } from '@learning-hub/core/stats/history'
 import { Button } from '@/ui'
+import './cards-lane-catalogs'
 
 type Translator = ReturnType<typeof createTranslator>['t']
 

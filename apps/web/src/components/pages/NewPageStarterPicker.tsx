@@ -3,6 +3,7 @@ import React from 'react'
 import { builtInGalleryTemplates, builtInLocale } from '@learning-hub/core/templates/builtins/index'
 import { templateCard } from '@learning-hub/core/templates/gallery'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'pages.new.start.title': 'Start a page',

@@ -14,6 +14,7 @@ import { z } from 'zod'
 import { readingStateRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { noteLayerChange, seedNativeLayers } from '@/server/page-text-layers'
 
 const noStore = { 'cache-control': 'no-store' }
 const wordSchema = z.object({
@@ -65,6 +66,15 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
       words: p.words === undefined ? null : p.words,
       ...(p.text !== undefined ? { text: p.text } : {}),
     })),
+  )
+  // A page whose text was replaced loses its old layers' freshness, and the new text is its next native layer.
+  const docId = documentIdOf(documentId)
+  for (const p of body.pages) if (p.text !== undefined) noteLayerChange(docId, p.page, 'replace')
+  seedNativeLayers(
+    docId,
+    body.pages.flatMap((p) =>
+      p.text !== undefined ? [{ page: p.page, text: p.text, words: p.words }] : [],
+    ),
   )
   return Response.json({ ok: true, saved }, { headers: noStore })
 })

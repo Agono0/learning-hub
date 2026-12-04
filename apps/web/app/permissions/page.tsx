@@ -14,6 +14,7 @@ import { PermissionCenter } from '@/components/PermissionCenter'
 import { PageHeader } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './permissions-lane-catalogs'
 
 export default function PermissionsPage() {
   const { t } = useAppTranslator()

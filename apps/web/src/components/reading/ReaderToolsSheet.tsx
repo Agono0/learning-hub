@@ -37,6 +37,7 @@ import {
   type TapZoneSettings,
 } from '@learning-hub/core/reading/tap-zones'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 export interface ReaderToolsSheetProps {
   open: boolean

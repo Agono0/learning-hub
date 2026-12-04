@@ -19,6 +19,7 @@ import type { StudioSource } from '@/components/reading/studio/use-studio-source
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { dividerStep, type MultidocApi } from './use-multidoc'
 import { useDocumentText } from './use-document-text'
+import '../reading-lane-catalogs'
 
 const NARROW = '(max-width: 599px)'
 

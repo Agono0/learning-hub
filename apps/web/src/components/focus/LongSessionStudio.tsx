@@ -80,6 +80,7 @@ import { apiSend } from '@/lib/transport'
 import { Button, Callout, TextField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { createAppTranslator } from '@/lib/app-translator'
+import './focus-lane-catalogs'
 
 /**
  * This lane's keys live in its own catalog file, in both locales. The index that spreads a lane

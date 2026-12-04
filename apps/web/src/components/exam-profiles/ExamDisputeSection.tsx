@@ -18,6 +18,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, SelectField, Skeleton, TextArea } from '@/ui'
+import './exam-profiles-lane-catalogs'
 
 interface DisputesView {
   flags: QuestionFlag[]

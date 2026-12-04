@@ -32,6 +32,7 @@ import { Panel } from '@/ui/Panel'
 import { formatAppDateTime } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { QrCreatePanel } from './QrCreatePanel'
+import './capture-lane-catalogs'
 
 export function ScanExtrasPanel() {
   const { t } = useAppTranslator()

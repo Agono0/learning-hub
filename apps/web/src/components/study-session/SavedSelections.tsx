@@ -15,6 +15,7 @@ import { Button, Panel, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './study-session-lane-catalogs'
 
 interface DescriptionPart {
   key: string

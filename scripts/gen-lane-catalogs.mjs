@@ -15,6 +15,7 @@
  *
  *   en-lanes.ts  English maps, read by lanes/index (first paint)
  *   ar-lanes.ts  Arabic maps, read by lanes/ar (on demand only)
+ *   lane-loaders.ts  one `import()` per lane's English map, read by catalogs/registry (ensureLanes)
  *   files.ts     LANE_FILES, every lane as { en, ar } for tests and tools; no app code reads it
  *
  *   node scripts/gen-lane-catalogs.mjs          # write
@@ -27,7 +28,7 @@ import * as prettier from 'prettier'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const dir = join(root, 'packages/core/src/i18n/catalogs/lanes')
-const REGISTRY = new Set(['index', 'files', 'ar', 'en-lanes', 'ar-lanes'])
+const REGISTRY = new Set(['index', 'files', 'ar', 'en-lanes', 'ar-lanes', 'lane-loaders'])
 
 const lanes = readdirSync(dir)
   .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts'))
@@ -72,6 +73,18 @@ const out = {
     'export const LANE_AR_MAPS: readonly Record<string, string>[] = [',
     ...lanes.map((l) => `  ${id(l, 'ar')},`),
     ']',
+    '',
+  ].join('\n'),
+  'lane-loaders.ts': [
+    banner([
+      "One on-demand loader per lane's English map, read by ../registry (ensureLanes). Each branch is",
+      'written out so a bundler sees a split point per lane. The Arabic maps are not named here:',
+      'they stay reachable only through ./ar, so this module cannot undo the Arabic split.',
+    ]),
+    '',
+    'export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, string> }>> = {',
+    ...lanes.map((l) => `  '${l}': () => import('./${l}'),`),
+    '}',
     '',
   ].join('\n'),
   'files.ts': [

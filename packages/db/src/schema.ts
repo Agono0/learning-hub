@@ -488,6 +488,26 @@ export const highlightTrash = table(
 )
 export type HighlightTrashRow = typeof highlightTrash.$inferSelect
 
+/** Deleted reading sources kept for 30 days as one snapshot (migration 683). Device-local. */
+export const sourceTrash = table(
+  'source_trash',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id').notNull(),
+    title: text('title').notNull(),
+    kind: text('kind').notNull(),
+    snapshotJson: text('snapshot_json').notNull(),
+    highlightCount: integer('highlight_count').notNull().default(0),
+    deletedAt: text('deleted_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+  },
+  (t) => [
+    index('source_trash_expires_idx').on(t.expiresAt),
+    index('source_trash_source_idx').on(t.sourceId),
+  ],
+)
+export type SourceTrashRow = typeof sourceTrash.$inferSelect
+
 export interface Sq3rQuestionItem {
   id: string
   question: string
@@ -567,6 +587,20 @@ export const readingBookChapters = table(
     spineId: text('spine_id').notNull(),
     title: text('title').notNull(),
     markdown: text('markdown').notNull(),
+    /**
+     * The chapter's own headings, as JSON (`BookSection[]` from `reading/book-structure`): the section tree the
+     * contents list draws, kept with the chapter instead of being re-read on every open. Null on a row written before
+     * the column existed, and on a chapter with no headings; the reader then reads the structure out of `markdown`, so
+     * the column never needs a backfill.
+     */
+    sections: text('sections'),
+    /**
+     * The depth the book's own navigation document nests this chapter at (0 top level, 1-2 under parts), as JSON is
+     * for `sections`: kept with the chapter so the contents tree survives a reload. Null on a row written before the
+     * column existed, and on a book with no navigation document; the depth then comes from the chapter's own opening
+     * heading, as it always has, so the column never needs a backfill.
+     */
+    depth: integer('depth'),
   },
   (t) => [uniqueIndex('reading_book_chapters_ordinal_idx').on(t.sourceId, t.ordinal)],
 )
@@ -12340,3 +12374,33 @@ export const captureAttachments = table(
   ],
 )
 export type CaptureAttachmentRow = typeof captureAttachments.$inferSelect
+
+/**
+ * The text layer of a page, native or recognized (spec 18/15 TLR-003; migration 701).
+ *
+ * One row per revision, so a re-run keeps the layer a highlight was anchored in. `boxes_json` holds
+ * word boxes in unrotated page space, which is why a rotation or a crop never rewrites them
+ * (TLR-003 rule 2). `stale_at_ms` is set when the page changed under the layer (TLR-008). A page id
+ * is the reader's page identifier, which is a string in the document's own page list.
+ */
+export const pageTextLayers = table(
+  'page_text_layers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    kind: text('kind').notNull(),
+    text: text('text').notNull(),
+    boxesJson: text('boxes_json', { mode: 'json' }).$type<unknown[]>().notNull(),
+    revision: integer('revision').notNull().default(0),
+    staleAtMs: integer('stale_at_ms'),
+    modelVersion: text('model_version'),
+    confidence: real('confidence'),
+    rtl: integer('rtl').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    index('page_text_layers_page_idx').on(t.pageId),
+    index('page_text_layers_stale_idx').on(t.staleAtMs),
+  ],
+)
+export type PageTextLayerRow = typeof pageTextLayers.$inferSelect

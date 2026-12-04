@@ -3,6 +3,7 @@ import React from 'react'
 import type { DatabaseImportPlan } from '@learning-hub/core/databases/csv-import'
 import { importReportCsv } from '@learning-hub/core/databases/import-report'
 import type { Translator } from '@learning-hub/core/i18n/index'
+import './databases-lane-catalogs'
 export function DatabaseImportResult({
   plan,
   committed,

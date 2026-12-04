@@ -17,6 +17,7 @@ import { adherence, carryOver, replan, unfinishedItems, type PlanItem } from '@l
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

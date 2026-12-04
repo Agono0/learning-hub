@@ -2,6 +2,7 @@
 import { useStoredSetting } from '@/lib/settings-store'
 import { bootDirection, resolveDocumentLocale } from '@/lib/locale-init'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 export function ReloadPendingBadge() {
   const locale = useStoredSetting<string>('language.locale')

@@ -48,6 +48,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 /** Shape of `GET /api/cognitive/metacognition` (spec 46.02 MTC-205). */

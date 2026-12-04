@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/core/pages/backup-plan'
 import { apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 export interface BackupPlan {
   frequency: Frequency

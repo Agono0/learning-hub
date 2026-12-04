@@ -10,6 +10,7 @@ import { COURSE_LANGUAGE_TAGS as LANGUAGE_TAGS } from '@learning-hub/core/course
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface Lifecycle {
   courseId: string

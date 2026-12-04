@@ -13,6 +13,7 @@ import { MAX_ROOM_CAPACITY, MIN_ROOM_CAPACITY } from '@learning-hub/core/groups/
 import { Badge, Button } from '@/ui'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import { isHost, mayUseHostTools, roleOf, seatCounts } from '@/lib/rooms-host-view'
+import './rooms-lane-catalogs'
 
 /** One request to the room. The server decides; the screen only asks. */
 export type RoomHostAction =

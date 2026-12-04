@@ -65,6 +65,7 @@ import {
   type GlossaryTerm,
 } from '@learning-hub/core/reading/glossary'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 const VOCAB_KEY = 'reading.studio.vocab'
 const GLOSSARY_KEY = 'reading.studio.glossary'

@@ -23,6 +23,7 @@ import { cx } from '@/ui/cx'
 import { Markdown } from '@/ui/Markdown'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../pages-lane-catalogs'
 
 const ICONS: Record<CalloutKindMeta['icon'], typeof Info> = {
   StickyNote,

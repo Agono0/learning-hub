@@ -73,6 +73,7 @@ import { StepsBlock } from './StepsBlock'
 import { keepInView, useBlockArrows } from './use-block-arrows'
 import { useAddBlockShortcut } from './use-add-block-shortcut'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'

@@ -16,6 +16,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './calendar-feed-lane-catalogs'
 
 /** One address as the owner's list reads it: never the address itself, only its state. */
 export interface FeedRow {

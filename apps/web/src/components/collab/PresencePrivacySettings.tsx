@@ -2,6 +2,7 @@
 import React from 'react'
 import { presenceIsHidden, type PresenceSettings } from '@learning-hub/core/collaborative'
 import type { Translate } from './PresenceStack'
+import './collab-lane-catalogs'
 
 /**
  * The three presence privacy switches (COL-015 UI): show me, share my cursor, share my current

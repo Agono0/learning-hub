@@ -24,6 +24,7 @@ import {
   emptyDeleteCheck,
   gracePeriodDays,
 } from '@/lib/workspace-admin-controller'
+import './workspace-admin-lane-catalogs'
 
 interface PageWorkspace {
   id: string

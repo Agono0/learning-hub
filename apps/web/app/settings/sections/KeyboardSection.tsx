@@ -2,6 +2,7 @@
 import { SectionHeader } from '@/components/ui/section-header'
 import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import '../settings-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

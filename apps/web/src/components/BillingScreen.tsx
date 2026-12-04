@@ -23,6 +23,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { BillingTaxPanel } from '@/components/BillingTaxPanel'
 import { BillingRecordsPanel } from '@/components/billing/BillingRecordsPanel'
 import { BillingSettlePanel } from '@/components/BillingSettlePanel'
+import './shared-lane-catalogs'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 

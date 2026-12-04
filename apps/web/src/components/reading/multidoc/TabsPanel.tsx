@@ -15,6 +15,7 @@ import { TAB_LIMIT } from '@learning-hub/core/multidoc'
 import type { StudioSource } from '@/components/reading/studio/use-studio-sources'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import type { MultidocApi } from './use-multidoc'
+import '../reading-lane-catalogs'
 
 export function TabsPanel({
   doc,

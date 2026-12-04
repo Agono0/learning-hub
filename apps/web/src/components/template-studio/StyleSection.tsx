@@ -20,6 +20,7 @@ import {
 import type { CommandResult } from '@learning-hub/core/template-editor'
 import { valueToCss, type TemplateDocument } from '@learning-hub/core/template-doc'
 import { Button, SelectField, TextField } from '@/ui'
+import './template-studio-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const GROUPS = ['spacing', 'layout', 'type', 'color', 'effects'] as const

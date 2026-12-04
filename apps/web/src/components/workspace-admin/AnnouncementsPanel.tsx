@@ -26,6 +26,7 @@ import {
 import { Button, Callout, Panel, Skeleton, TextArea, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
+import './workspace-admin-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface AnnouncementValue {

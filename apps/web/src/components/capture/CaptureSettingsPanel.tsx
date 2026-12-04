@@ -74,6 +74,7 @@ import { useCaptureSettings } from './settings/store'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
 import { Toggle } from '@/ui/Toggle'
+import './capture-lane-catalogs'
 
 export type { PanelRow }
 

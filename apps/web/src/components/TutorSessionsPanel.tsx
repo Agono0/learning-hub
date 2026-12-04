@@ -12,6 +12,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { StatementList } from '@/components/TutorStatementsNote'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface SessionView {
   id: string

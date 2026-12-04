@@ -25,6 +25,16 @@ import { Badge, Button, Callout, Panel, SelectField, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
 import { writeFailureText } from '@/lib/write-failure'
+import './workspace-admin-lane-catalogs'
+
+interface TokenRow {
+  id?: string
+  label?: string
+  name?: string
+  creatorId?: string
+  actorId?: string
+  lastUsedAt?: string | null
+}
 
 interface HandoverValue {
   leavingMemberId: string | null

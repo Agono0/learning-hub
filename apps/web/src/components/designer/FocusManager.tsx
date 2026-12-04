@@ -40,6 +40,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { SkipToNavigation } from '@/components/SkipToNavigation'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './designer-lane-catalogs'
 
 /**
  * What can take a tab stop inside a widget, whether or not it carries a `tabindex` right now. The

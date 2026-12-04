@@ -11,6 +11,7 @@ import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useBillingFormat } from './billing-format'
+import './billing-lane-catalogs'
 
 export function PlanLimitNotice({ error }: { error: unknown }) {
   const { t } = useAppTranslator()

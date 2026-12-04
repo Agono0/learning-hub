@@ -44,6 +44,7 @@ import {
 } from '@/lib/use-permissions'
 import { usePermissionCopy } from '@/lib/permission-copy'
 import { currentPlatform, sendTestNotification } from '@/platform/permissions'
+import './shared-lane-catalogs'
 
 /** Status → badge tone, icon and text (icon+text so color is never the only signal). Exported for the wiring-contract test. */
 export const STATUS_PRESENTATION: Record<

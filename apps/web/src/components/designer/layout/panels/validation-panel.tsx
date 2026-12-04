@@ -27,6 +27,7 @@ import type { SizeConstraint } from '@learning-hub/core/designer/constraints'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ConfigInspector } from '../../ConfigInspector'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../designer-lane-catalogs'
 
 interface PlacementLike {
   id: string

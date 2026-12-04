@@ -16,6 +16,7 @@ import {
 } from '@learning-hub/core/blocks/long-page'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function PageFindBox({
   blocks,

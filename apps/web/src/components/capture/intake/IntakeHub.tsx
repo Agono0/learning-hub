@@ -22,6 +22,7 @@ import { DropZonePanel } from './DropZonePanel'
 import { FolderImportPanel } from './FolderImportPanel'
 import { MailForwardPanel } from './MailForwardPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../capture-lane-catalogs'
 
 type SourceId = CaptureIntakeSource['id']
 

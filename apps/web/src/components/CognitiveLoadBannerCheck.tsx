@@ -17,6 +17,7 @@ import { Panel } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface BannerCheckInput {
   responseLatencyMs: number

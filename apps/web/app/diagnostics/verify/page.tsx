@@ -23,6 +23,7 @@ import {
   type VerifyLabels,
 } from '@/components/diagnostics/verify-changed-view'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../diagnostics-lane-catalogs'
 
 /** LRI…PDI around a Latin run inside a sentence in a right-to-left locale. */
 function isolate(value: string): string {

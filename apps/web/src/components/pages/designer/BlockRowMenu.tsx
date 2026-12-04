@@ -13,6 +13,7 @@ import React, { useState } from 'react'
 
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export const BLOCK_HIDE_KEY = 'designer.block.hide'
 export const BLOCK_MENU_KEY = 'designer.block.menu'

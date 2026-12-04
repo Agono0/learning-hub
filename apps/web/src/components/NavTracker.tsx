@@ -8,6 +8,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { routeTitleKey } from '@/lib/route-titles'
 import { trackRoute } from '@/lib/nav-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /**
  * Records each route change in the navigation history and the recent list (PAL-003, PAL-005).

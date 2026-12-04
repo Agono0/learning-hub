@@ -20,6 +20,7 @@ import type { PageAnchors } from '@learning-hub/core/pages/index'
 import { fetchPageAnchors, searchPages } from '@/lib/pages-api'
 import type { TriggerEvent, TriggerHandlers, TriggerKind } from '../contract'
 import { EditorMenuPopup, type MenuRow } from './EditorMenuPopup'
+import '../../pages-lane-catalogs'
 
 /** Row id of the create-a-missing-page row; never a page id. */
 const CREATE_ROW_ID = '__create_page__'

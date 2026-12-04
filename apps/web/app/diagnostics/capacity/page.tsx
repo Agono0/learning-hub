@@ -12,13 +12,14 @@ import React from 'react'
 import { formatAppNumber } from '@/lib/format'
 import { useQuery } from '@tanstack/react-query'
 import { Database, Gauge, HardDrive } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { CapacityFeatureFlags } from '@/components/CapacityFeatureFlags'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../diagnostics-lane-catalogs'
 
 interface Capacity {
   measuredAt: string

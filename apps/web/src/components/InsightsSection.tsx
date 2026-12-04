@@ -6,12 +6,13 @@
  * Small samples are labelled; correlation is never causation.
  */
 import React from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { type createTranslator } from '@learning-hub/core/i18n/index'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDownRight, ArrowUpRight, Minus, Telescope } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface Insight {
   id: string

@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import type { OutlineProgress } from '@learning-hub/core/courses'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /**
  * Where a learner stands, module by module, from a progress read the caller already has. Presentational

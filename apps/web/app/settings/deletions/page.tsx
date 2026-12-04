@@ -17,6 +17,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 interface DeletionRow {
   id: string

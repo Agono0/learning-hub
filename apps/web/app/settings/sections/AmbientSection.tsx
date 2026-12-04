@@ -22,6 +22,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { getDuckController } from '@/lib/audio-duck'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 /** Percent display for the 0.1-0.8 volume limit slider. */
 function capPercent(v: number): number {

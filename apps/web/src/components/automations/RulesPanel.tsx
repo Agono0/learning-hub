@@ -34,6 +34,7 @@ import {
   type RunView,
   type UpcomingView,
 } from '@/lib/l7-api'
+import './automations-lane-catalogs'
 
 const RUN_TONE: Record<string, 'success' | 'danger' | 'warning' | 'neutral'> = {
   success: 'success',

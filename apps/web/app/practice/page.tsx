@@ -31,6 +31,7 @@ import { apiGet } from '@/lib/transport'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Badge, Button, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './practice-lane-catalogs'
 
 interface PracticeInterval {
   grade: Grade

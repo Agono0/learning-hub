@@ -13,6 +13,7 @@ import {
 } from '@learning-hub/core/pages/page-lock'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function PageLockEntry({
   locked,

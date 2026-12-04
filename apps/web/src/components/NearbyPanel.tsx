@@ -28,6 +28,7 @@ import { getDeviceIdentity } from '@/lib/device'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface PeerRow {
   pairId: string

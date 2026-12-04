@@ -42,6 +42,7 @@ import {
   syncTemplateStoreFromServer,
 } from '@/lib/templates-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './template-studio-lane-catalogs'
 
 /** Browser-only drafts, per device. Versioned envelope; see core template-editor/storage. */
 export const TEMPLATE_DRAFTS_KEY = 'learning-hub.template-drafts.v1'

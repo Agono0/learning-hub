@@ -21,6 +21,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { SettingsHistoryBar } from '../../SettingsHistoryBar'
 import type { Announcement } from '../../use-designer-history'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../designer-lane-catalogs'
 
 const STATE_KEY: Record<ReturnType<typeof saveState>, string> = {
   saved: 'designerPanels.history.saved',

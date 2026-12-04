@@ -19,6 +19,7 @@ import { SETTINGS_REGISTRY } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 /** One registry number rendered as a slider with a percent/x readout. */
 function NumberRow({

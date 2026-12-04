@@ -21,6 +21,7 @@ import {
   selectionSegments,
 } from '@learning-hub/core/reading/rtl-selection'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 export interface ReaderSelectionBarProps {
   /** The chapter text the selection is anchored to, so offsets are logical and stable. */

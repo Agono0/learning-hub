@@ -16,6 +16,7 @@ import {
   runsFor,
   type AutomationUsageView,
 } from '@/lib/automation-usage-api'
+import './automations-lane-catalogs'
 
 const TONE = {
   failing: 'danger',

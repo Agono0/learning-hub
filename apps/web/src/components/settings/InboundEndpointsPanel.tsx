@@ -19,6 +19,7 @@ import {
 } from '@/lib/webhooks-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import './settings-lane-catalogs'
 
 interface WorkspaceRow {
   id: string

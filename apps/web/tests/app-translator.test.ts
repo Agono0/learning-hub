@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core/i18n'
+import { createTranslator, isolate } from '@learning-hub/core/i18n'
 import { createAppTranslator } from '../src/lib/app-translator'
 
+// An Arabic message wraps each filled value in a bidi isolate (FSI ... PDI) so a number stays
+// intact inside right-to-left text. The expectations below carry those isolates on purpose: the
+// numbers and separators are what these tests are about, the isolate is the translator's contract.
 describe('createAppTranslator', () => {
   it('shares one translator per locale and numerals pair', () => {
     expect(createAppTranslator('ar', 'latn')).toBe(createAppTranslator('ar', 'latn'))
@@ -10,23 +13,25 @@ describe('createAppTranslator', () => {
 
   it('keeps a year free of a separator and Latin by default in Arabic', () => {
     expect(createAppTranslator('ar', 'latn').t('nearby.devices.lastResult', { count: 2026 })).toBe(
-      '2026 تغيير في آخر مزامنة',
+      `${isolate('2026')} تغيير في آخر مزامنة`,
     )
   })
 
   it('switches digits only for the arab preference, never the separator style alone', () => {
     const out = createAppTranslator('ar', 'arab').t('nearby.devices.lastResult', { count: 2026 })
-    expect(out).toBe('٢٠٢٦ تغيير في آخر مزامنة')
+    expect(out).toBe(`${isolate('٢٠٢٦')} تغيير في آخر مزامنة`)
   })
 
   it('groups only when asked, with the grouping of the same numbering system', () => {
     const t = createAppTranslator('ar', 'arab', { grouping: true }).t
-    expect(t('nearby.devices.lastResult', { count: 1290 })).toBe('١٬٢٩٠ تغيير في آخر مزامنة')
+    expect(t('nearby.devices.lastResult', { count: 1290 })).toBe(
+      `${isolate('١٬٢٩٠')} تغيير في آخر مزامنة`,
+    )
   })
 
   it('takes a surface its own catalogs and still writes the chosen digits', () => {
     const tr = createAppTranslator('ar', 'arab', { catalogs: { ar: { k: 'عدد {n}' } } })
-    expect(tr.t('k', { n: 5 })).toBe('عدد ٥')
+    expect(tr.t('k', { n: 5 })).toBe(`عدد ${isolate('٥')}`)
   })
 
   it('is byte-identical to a translator built without the option when the preference is unset', () => {

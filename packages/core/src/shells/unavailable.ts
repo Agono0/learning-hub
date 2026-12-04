@@ -8,6 +8,7 @@ import type { Shell } from './shells'
 /** Rule 1 and 6: one decision per feature, in one table. */
 export const FEATURE_TABLE: Record<string, { mode: 'disabled' | 'absent'; shells: Shell[] }> = {
   'background-audio': { mode: 'disabled', shells: ['desktop'] },
+  'global-capture': { mode: 'disabled', shells: ['desktop'] },
   widget: { mode: 'absent', shells: ['phone'] },
   'tray-countdown': { mode: 'absent', shells: ['desktop'] },
 }

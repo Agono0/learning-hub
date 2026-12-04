@@ -27,6 +27,7 @@ import {
   type StepUpMethod,
 } from '@/lib/step-up-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 type Decisions = Record<string, StepUpDecision | undefined>
 

@@ -29,6 +29,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }
 

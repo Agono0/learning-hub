@@ -1,0 +1,115 @@
+/**
+ * Static lane catalogs for the shared surface: the English lanes its manifest
+ * (`./shared-lanes`, `SHARED_COMPONENT_LANES`) names, imported here so they are in this
+ * surface's own module graph instead of arriving after paint.
+ *
+ * Every file under this surface that renders catalog words imports this module, so the
+ * lanes are merged into `CATALOGS.en` (`registerLaneCatalogs`,
+ * packages/core/src/i18n/catalogs/registry.ts) before the surface renders, on the server
+ * and on the client: the served HTML and the first paint carry words, not keys. The
+ * per-route cost stays this surface's own lanes - no shared module imports every lane -
+ * and `registerLaneCatalogs` marks each lane loaded, so a later `ensureLanes` for the
+ * same lane resolves without fetching a chunk this graph already carries. Arabic keeps
+ * its own path: the `ar` chunk lands after mount (`LocaleBootstrap`) and the surface
+ * re-resolves against it, exactly as it does for a lane that arrives late.
+ *
+ * The imports below mirror the manifest's list one for one; a manifest edit that is not
+ * matched here leaves that lane's keys showing as keys on this surface, which is exactly the
+ * defect this module exists to remove.
+ */
+import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_a11_calibration_panel } from '@learning-hub/core/i18n/catalogs/lanes/a11-calibration-panel'
+import { en as en_a16_capture_quick } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-quick'
+import { en as en_a16_privacy_lock } from '@learning-hub/core/i18n/catalogs/lanes/a16-privacy-lock'
+import { en as en_a16_shared_device } from '@learning-hub/core/i18n/catalogs/lanes/a16-shared-device'
+import { en as en_a16_support_surface } from '@learning-hub/core/i18n/catalogs/lanes/a16-support-surface'
+import { en as en_a17_shell_mobile } from '@learning-hub/core/i18n/catalogs/lanes/a17-shell-mobile'
+import { en as en_a8_vault_keys } from '@learning-hub/core/i18n/catalogs/lanes/a8-vault-keys'
+import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lanes/c1-capture-intake'
+import { en as en_c6_platform_server } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server'
+import { en as en_insights_method } from '@learning-hub/core/i18n/catalogs/lanes/insights-method'
+import { en as en_l10b_inbox_insights } from '@learning-hub/core/i18n/catalogs/lanes/l10b-inbox-insights'
+import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
+import { en as en_l11_access_notice } from '@learning-hub/core/i18n/catalogs/lanes/l11-access-notice'
+import { en as en_l11b_deck_history } from '@learning-hub/core/i18n/catalogs/lanes/l11b-deck-history'
+import { en as en_l12_device_discovery } from '@learning-hub/core/i18n/catalogs/lanes/l12-device-discovery'
+import { en as en_l15_security_settings } from '@learning-hub/core/i18n/catalogs/lanes/l15-security-settings'
+import { en as en_l15b_admin_console } from '@learning-hub/core/i18n/catalogs/lanes/l15b-admin-console'
+import { en as en_l15c_c8_workspace_admin } from '@learning-hub/core/i18n/catalogs/lanes/l15c-c8-workspace-admin'
+import { en as en_l18_terms_glossary } from '@learning-hub/core/i18n/catalogs/lanes/l18-terms-glossary'
+import { en as en_l19_vault_shred } from '@learning-hub/core/i18n/catalogs/lanes/l19-vault-shred'
+import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph'
+import { en as en_l20_billing } from '@learning-hub/core/i18n/catalogs/lanes/l20-billing'
+import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l4_sync_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4-sync-collab'
+import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
+import { en as en_l5_access_overview } from '@learning-hub/core/i18n/catalogs/lanes/l5-access-overview'
+import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
+import { en as en_l5d_invites } from '@learning-hub/core/i18n/catalogs/lanes/l5d-invites'
+import { en as en_l5e_principals } from '@learning-hub/core/i18n/catalogs/lanes/l5e-principals'
+import { en as en_l5s_billing_settle } from '@learning-hub/core/i18n/catalogs/lanes/l5s-billing-settle'
+import { en as en_l5v_billing_tax } from '@learning-hub/core/i18n/catalogs/lanes/l5v-billing-tax'
+import { en as en_l5v_vault_erase } from '@learning-hub/core/i18n/catalogs/lanes/l5v-vault-erase'
+import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { en as en_l6x_excerpts } from '@learning-hub/core/i18n/catalogs/lanes/l6x-excerpts'
+import { en as en_l8d_platform } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
+import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
+import { en as en_l9c_tutor_counter } from '@learning-hub/core/i18n/catalogs/lanes/l9c-tutor-counter'
+import { en as en_l9d_tutor_lifecycle } from '@learning-hub/core/i18n/catalogs/lanes/l9d-tutor-lifecycle'
+import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
+import { en as en_t7_ambient_resurface } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
+import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
+import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
+
+registerLaneCatalogs({
+  'a11-calibration-panel': en_a11_calibration_panel,
+  'a16-capture-quick': en_a16_capture_quick,
+  'a16-privacy-lock': en_a16_privacy_lock,
+  'a16-shared-device': en_a16_shared_device,
+  'a16-support-surface': en_a16_support_surface,
+  'a17-shell-mobile': en_a17_shell_mobile,
+  'a8-vault-keys': en_a8_vault_keys,
+  'c1-capture-intake': en_c1_capture_intake,
+  'c6-platform-server': en_c6_platform_server,
+  'insights-method': en_insights_method,
+  'l10b-inbox-insights': en_l10b_inbox_insights,
+  'l10c-studios': en_l10c_studios,
+  'l11-access-notice': en_l11_access_notice,
+  'l11b-deck-history': en_l11b_deck_history,
+  'l12-device-discovery': en_l12_device_discovery,
+  'l15-security-settings': en_l15_security_settings,
+  'l15b-admin-console': en_l15b_admin_console,
+  'l15c-c8-workspace-admin': en_l15c_c8_workspace_admin,
+  'l18-terms-glossary': en_l18_terms_glossary,
+  'l19-vault-shred': en_l19_vault_shred,
+  'l2-pages-graph': en_l2_pages_graph,
+  'l20-billing': en_l20_billing,
+  'l3-designer-settings': en_l3_designer_settings,
+  'l4-sync-collab': en_l4_sync_collab,
+  'l4c-collab': en_l4c_collab,
+  'l5-access-overview': en_l5_access_overview,
+  'l5-security-vault': en_l5_security_vault,
+  'l5d-invites': en_l5d_invites,
+  'l5e-principals': en_l5e_principals,
+  'l5s-billing-settle': en_l5s_billing_settle,
+  'l5v-billing-tax': en_l5v_billing_tax,
+  'l5v-vault-erase': en_l5v_vault_erase,
+  'l6-learning-capture': en_l6_learning_capture,
+  'l6x-excerpts': en_l6x_excerpts,
+  'l8d-platform': en_l8d_platform,
+  'l9-courses-social': en_l9_courses_social,
+  'l9b-tutor-attendance': en_l9b_tutor_attendance,
+  'l9c-tutor-counter': en_l9c_tutor_counter,
+  'l9d-tutor-lifecycle': en_l9d_tutor_lifecycle,
+  'remedial-panel': en_remedial_panel,
+  't7-ambient-resurface': en_t7_ambient_resurface,
+  'transport-panel': en_transport_panel,
+  'a15-route-focus': en_a15_route_focus,
+})
+
+// 'a15-route-focus' holds shell.skipNav, the skip link AppShell paints on every route. The
+// manifest cannot see it: the key's camelCase segment fails the lowercase-only key pattern the
+// static scans derive manifests with, so no manifest names the lane. It is registered here
+// because this surface is the one that paints the word, and a raw key in the served HTML is the
+// defect this module exists to remove.

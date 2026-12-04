@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/core/blocks/counter'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 const ARMED_MS = 4000
 

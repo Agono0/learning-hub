@@ -18,6 +18,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './shared-lane-catalogs'
 
 /** One stored snapshot as the route returns it: the trend fields plus the counts it was taken with. */
 export interface WeaknessSnapshotRow extends WeaknessSnapshotPoint {

@@ -19,6 +19,7 @@ import { Button, Callout, EmptyState, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { HubApiError, apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 /** What the route returns, and all the reader needs: no blocks, no editor tree, no siblings. */
 export interface ShareReaderView {

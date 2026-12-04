@@ -26,6 +26,7 @@ import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../capture-lane-catalogs'
 
 const REASON_KEY: Record<string, string> = {
   'not-text': 'capture.files.reason.not-text',

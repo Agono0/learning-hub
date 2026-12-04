@@ -32,6 +32,7 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { paceHint } from '@/lib/exam-pace'
 import { examResultEffects, isNotGraded, passedScore } from '@/lib/exam-result'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-sim-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 /**

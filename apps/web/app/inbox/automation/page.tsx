@@ -26,6 +26,7 @@ import { MotionSurface } from '@/motion'
 import { Button, Callout, EmptyState, PageHeader, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import '../inbox-lane-catalogs'
 
 /** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
 const GLASS =

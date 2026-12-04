@@ -31,6 +31,9 @@ import {
 import { CalendarSubscriptions } from '../src/components/CalendarSubscriptions'
 import PlannerPage from '../app/planner/page'
 import { ownerInit } from './helpers/principal'
+import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
+import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
+import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
 
 /** Invoke the handler exactly like the App Router would (async-params shape). */
 function postImport(body: unknown): Promise<Response> {
@@ -171,7 +174,10 @@ describe('device-local subscriptions (@/lib/calendar-feeds)', () => {
   it('empty by default; add/remove/update roundtrips', () => {
     stubWindowStorage()
     expect(loadSubscriptions()).toEqual([])
-    const subs = addSubscription({ name: 'Course', url: 'https://cal.example/basic.ics' })
+    const subs = addSubscription({
+      name: en_l9_courses_social['l9.cert.check.course'],
+      url: 'https://cal.example/basic.ics',
+    })
     expect(subs).toHaveLength(1)
     expect(subs[0].visible).toBe(true)
     expect(subs[0].kind).toBe('ical')
@@ -205,6 +211,73 @@ describe('device-local subscriptions (@/lib/calendar-feeds)', () => {
     expect(loadSubscriptions()).toEqual([])
     store.set('lh-calendar-subscriptions', JSON.stringify([{ junk: true }]))
     expect(loadSubscriptions()).toEqual([])
+  })
+
+  it('drops the subscription row that is not a usable feed and keeps the sound ones', () => {
+    const store = stubWindowStorage()
+    const sound = {
+      id: 'sub-1',
+      name: en_l9_courses_social['l9.cert.check.course'],
+      url: 'https://cal.example/basic.ics',
+      kind: 'ical',
+      color: 'indigo',
+      visible: true,
+    }
+    store.set(
+      'lh-calendar-subscriptions',
+      JSON.stringify([
+        { ...sound, id: 'sub-2', url: 'javascript:alert(1)' },
+        { ...sound, id: 'sub-3', name: '   ' },
+        { ...sound, id: 'sub-4', kind: 'weird' },
+        { ...sound, id: 'sub-5', color: 'pink' },
+        { ...sound, id: 'sub-6', visible: 'yes' },
+        sound,
+      ]),
+    )
+    expect(loadSubscriptions()).toEqual([sound])
+  })
+
+  it('adding a feed that is not an http(s) URL leaves the list unchanged instead of throwing', () => {
+    stubWindowStorage()
+    expect(() => addSubscription({ name: 'Bad', url: 'not a url' })).not.toThrow()
+    expect(loadSubscriptions()).toEqual([])
+    const subs = addSubscription({
+      name: en_l7_review_flow['l7.review.grade.good'],
+      url: 'https://cal.example/basic.ics',
+    })
+    expect(subs).toHaveLength(1)
+    expect(addSubscription({ name: 'Bad', url: 'javascript:alert(1)' })).toEqual(subs)
+  })
+
+  it('a cached snapshot keeps only its sound entries and drops a broken envelope', () => {
+    const store = stubWindowStorage()
+    const event = {
+      uid: 'e1',
+      title: 'Lecture',
+      description: null,
+      start: '2026-12-04',
+      end: null,
+      allDay: true,
+      status: null,
+    }
+    store.set(
+      'lh-calendar-feed-cache',
+      JSON.stringify([
+        {
+          subscriptionId: 'sub-1',
+          events: [event, {}, { ...event, uid: 'e2', allDay: 'yes' }],
+          todos: [
+            { uid: 't1', title: 'x', description: null, status: null, due: null, priority: 99 },
+          ],
+          fetchedAt: '2026-12-04T00:00:00Z',
+        },
+        { subscriptionId: 'sub-2', events: 'nope', todos: [], fetchedAt: '2026-12-04T00:00:00Z' },
+      ]),
+    )
+    const cache = loadFeedCache()
+    expect(cache).toHaveLength(1)
+    expect(cache[0].events).toEqual([event])
+    expect(cache[0].todos).toEqual([])
   })
 
   it('unknown-id updates are no-ops', () => {
@@ -257,6 +330,6 @@ describe('CalendarSubscriptions (SSR-safe)', () => {
     expect(html).toContain('Calendar subscriptions')
     expect(html).toContain('No calendars yet')
     // Storage reads are effect-only: no subscription markup on the server.
-    expect(html).not.toContain('Refresh')
+    expect(html).not.toContain(en_p1_designer_panels['designerPanels.field.refresh'])
   })
 })

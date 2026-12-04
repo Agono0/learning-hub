@@ -35,6 +35,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, SelectField, TextArea } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../capture-lane-catalogs'
 
 const MEMORY_KEY = 'lh.capture.dest.v1'
 

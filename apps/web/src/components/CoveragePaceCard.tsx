@@ -16,6 +16,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { Button, LoadingStatus, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 type Pace =
   | { kind: 'review-only' }

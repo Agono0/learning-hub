@@ -85,6 +85,7 @@ import {
 } from '@learning-hub/core/reading/threads'
 import { codeLabel, formulaLabel } from '@learning-hub/core/reading/announce'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 const MARKS_KEY = 'reading.studio.bookmarks'
 const COLOR_KEY = 'reading.studio.bookmark-colors'
@@ -387,9 +388,7 @@ export function LayoutPanel({
             </button>
           ))}
         </div>
-        <p className="text-xs text-tertiary">
-          {t('l6d.layout.corner', { corner: cornerFor(direction) })}
-        </p>
+        <p className="text-xs text-tertiary">{t(`l6x.corner.sentence.${cornerFor(direction)}`)}</p>
         <Button size="sm" onClick={addMark} disabled={doc === ''}>
           {t('l6.bookmark.add')}
         </Button>

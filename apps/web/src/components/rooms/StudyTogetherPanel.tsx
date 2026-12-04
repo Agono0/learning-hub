@@ -18,6 +18,7 @@ import { roomErrorKey } from '@/lib/room-error'
 import { Button, Callout, Panel, TextField } from '@/ui'
 import { RoomScreen } from './RoomScreen'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './rooms-lane-catalogs'
 
 /** The room code alphabet the worker uses: no 0, 1, I, L or O, so a code reads aloud. */
 const CODE_PATTERN = /^[2-9A-HJ-KM-NP-Z]{6}$/i

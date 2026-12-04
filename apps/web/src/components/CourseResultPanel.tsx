@@ -10,6 +10,7 @@ import { resultFile, type LearnerResult } from '@learning-hub/core/grading'
 import { Button, Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /** One plain line for a refusal. */
 export function resultErrorKey(code: unknown): string {

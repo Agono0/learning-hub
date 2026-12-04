@@ -68,6 +68,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import '../courses-lane-catalogs'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
 

@@ -18,6 +18,7 @@ import {
 } from '@/components/community/RaidPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../community-lane-catalogs'
 
 function Raid() {
   const params = useParams<{ id: string }>()

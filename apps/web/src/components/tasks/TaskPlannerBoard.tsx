@@ -42,6 +42,7 @@ import {
 } from '@/lib/overcommit-view'
 import type { OvercommitAction, OvercommitInput } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './tasks-lane-catalogs'
 
 interface PlannerColumnTask {
   id: number

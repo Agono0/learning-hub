@@ -73,6 +73,32 @@ describe('project bookmarks store (S3-74)', () => {
     expect(loadBookmarks(7)).toEqual([expect.objectContaining({ id: 'y', value: 'ok' })])
   })
 
+  it('drops a row whose type or value is unusable and keeps the sound ones', () => {
+    stubStorage()
+    const sound = {
+      id: 'bm-1',
+      projectId: 7,
+      type: 'url',
+      value: 'https://docs.example.com',
+      title: null,
+      createdAt: '2026-12-04T00:00:00.000Z',
+    }
+    window.localStorage.setItem(
+      'lh-project-bookmarks',
+      JSON.stringify({
+        7: [
+          { ...sound, id: 'bm-2', type: 'script' },
+          { ...sound, id: 'bm-3', value: '' },
+          { ...sound, id: 'bm-4', value: 'x'.repeat(2001) },
+          { ...sound, id: 'bm-5', projectId: 0 },
+          { ...sound, id: 'bm-6', title: 42 },
+          sound,
+        ],
+      }),
+    )
+    expect(loadBookmarks(7)).toEqual([sound])
+  })
+
   it('reads empty without any storage (SSR/private mode)', () => {
     vi.stubGlobal('window', {})
     expect(loadBookmarks(7)).toEqual([])

@@ -15,6 +15,7 @@ import { WebhooksPanel } from '@/components/automations/WebhooksPanel'
 import { KeysPanel } from '@/components/automations/KeysPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './automations-lane-catalogs'
 
 type Tab = 'overview' | 'rules' | 'webhooks' | 'keys'
 

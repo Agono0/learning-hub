@@ -16,6 +16,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './cards-lane-catalogs'
 
 interface BrowserCard {
   id: number

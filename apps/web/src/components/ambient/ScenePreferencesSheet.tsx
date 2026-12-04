@@ -46,6 +46,7 @@ import {
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 const PREFS_KEY = 'ambient.sensory.v1'
 const INTERVAL_KEY = 'ambient.announce.interval'

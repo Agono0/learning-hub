@@ -40,6 +40,7 @@ import { SheetExportRange } from '@/components/decks/SheetExportRange'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { createAppTranslator } from '@/lib/app-translator'
+import './print-lane-catalogs'
 
 interface CardRow {
   id: number

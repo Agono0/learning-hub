@@ -28,6 +28,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import '../shell-lane-catalogs'
 
 interface Msg {
   role: 'user' | 'assistant'

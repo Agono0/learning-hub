@@ -10,6 +10,7 @@ import {
 } from '@learning-hub/core/databases/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 
 /** Properties a form can ask for; computed and system types are never writable (DBS-048). */
 function writable(property: DatabaseProperty): boolean {

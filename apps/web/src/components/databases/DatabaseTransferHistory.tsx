@@ -8,6 +8,7 @@ import {
   type ImportRunSummary,
 } from '@/lib/databases-api'
 import { exportFormatLabel, importSourceLabel, whenLabel } from '@/lib/database-transfer-ui'
+import './databases-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 /**

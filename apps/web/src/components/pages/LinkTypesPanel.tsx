@@ -14,6 +14,7 @@ import {
   type LinkType,
 } from '@learning-hub/core/pages/index'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'links.type.title': 'Link types',

@@ -17,6 +17,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { CardHistoryList, type HistoryResponse } from './CardHistoryList'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './cards-lane-catalogs'
 
 export function CardHistory({ cardId }: { cardId: number }) {
   const locale = useStoredSetting<string>('language.locale')

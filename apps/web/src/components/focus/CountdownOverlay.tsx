@@ -22,6 +22,7 @@ import {
 } from '@learning-hub/core/platform-accessibility'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 interface Props {
   remainingSeconds: number

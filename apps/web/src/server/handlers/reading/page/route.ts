@@ -15,13 +15,15 @@ import { requirePrincipal } from '@/lib/auth'
 
 function parseId(id: string): number {
   const sourceId = Number(id)
-  if (!Number.isInteger(sourceId) || sourceId <= 0) throw new ApiError(400, 'invalid id')
+  if (!Number.isInteger(sourceId) || sourceId <= 0)
+    throw new ApiError(400, 'invalid id', undefined, 'invalid_id')
   return sourceId
 }
 
 function parseOrdinal(ordinal: string): number {
   const value = Number(ordinal)
-  if (!Number.isInteger(value) || value < 0) throw new ApiError(400, 'invalid page number')
+  if (!Number.isInteger(value) || value < 0)
+    throw new ApiError(400, 'invalid page number', undefined, 'invalid_page')
   return value
 }
 
@@ -30,7 +32,7 @@ export const GET = withRoute(
     requirePrincipal(req)
     const { id, ordinal } = await ctx.params
     const page = readBookPage(parseId(id), parseOrdinal(ordinal))
-    if (!page) throw new ApiError(404, 'no such page')
+    if (!page) throw new ApiError(404, 'no such page', undefined, 'page_not_found')
 
     // `page.bytes` is a view over a buffer that may be shared; a body takes an ArrayBuffer, and
     // this copy is the page's own bytes (one image, already bounded by the import).

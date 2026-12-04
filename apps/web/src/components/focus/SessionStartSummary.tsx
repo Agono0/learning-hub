@@ -33,6 +33,7 @@ import {
   type SummaryLineId,
 } from '@learning-hub/core/focus/start/start-summary'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 interface Props {
   draft: SessionDraft

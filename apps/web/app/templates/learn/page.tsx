@@ -11,6 +11,7 @@ import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
 import { TemplateActionHost } from '@/components/template-runtime/TemplateActionHost'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../templates-lane-catalogs'
 
 const INSTALLS_KEY = 'learning-hub.template-installs.v1'
 

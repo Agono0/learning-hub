@@ -19,6 +19,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 interface BlockRow {
   id: number

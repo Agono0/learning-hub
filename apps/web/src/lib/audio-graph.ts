@@ -8,7 +8,7 @@
  * multiple audio contexts from clashing or leaking across navigation.
  */
 
-import { OUTPUT_CEILING, RAMP_MS, clampToCeiling } from '@learning-hub/core'
+import { OUTPUT_CEILING, RAMP_MS, clampToCeiling } from '@learning-hub/core/audio/volume-safety'
 // Recovery rules live in core and are imported by path so this file does not
 // need the core barrel (AMB-2000, AMB-2001, AMB-2002).
 import {

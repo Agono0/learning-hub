@@ -4,27 +4,33 @@
  * SP's project notes carry a bookmark row set; the 031/032 schema has no
  * project-attachment table, so the rows persist DEVICE-LOCAL (the same
  * pattern as board views and calendar feed caches — JSON in localStorage,
- * schema-validated, corrupted store reads as empty, never a crash). Restore
+ * narrowed on read, corrupted store reads as empty, never a crash). Restore
  * across devices would need a LEAD migration (`project_bookmarks`); the
  * shape here maps 1:1 onto such a table's columns.
+ *
+ * No schema library on purpose (BUNDLE-5, board #2065): /tasks/projects/detail
+ * reaches this module before anything is clicked, so a schema imported here
+ * would ride that route's first load for a six-field row.
  */
-import { z } from 'zod'
+
+/** A bookmark's kind: a link, a file path or a command line. */
+export type BookmarkType = 'file' | 'url' | 'command'
 
 /** One bookmark row (SP: links, files and shell commands on a project). */
-export const projectBookmarkSchema = z.object({
+export interface ProjectBookmark {
   /** Stable local id (generated at add time). */
-  id: z.string().min(1).max(64),
-  projectId: z.number().int().positive(),
-  type: z.enum(['file', 'url', 'command']),
+  id: string
+  projectId: number
+  type: BookmarkType
   /** The link href, file path or command line. */
-  value: z.string().min(1).max(2000),
+  value: string
   /** Optional display title (defaults to the value in the UI). */
-  title: z.string().max(200).nullable(),
-  createdAt: z.string().min(1),
-})
-export type ProjectBookmark = z.infer<typeof projectBookmarkSchema>
+  title: string | null
+  createdAt: string
+}
 
 const KEY = 'lh-project-bookmarks'
+const TYPES: readonly BookmarkType[] = ['file', 'url', 'command']
 
 /**
  * The schemes a bookmark may open. Only the web: a stored value that is not one of these is shown
@@ -63,6 +69,53 @@ export function bookmarkHref(bookmark: Pick<ProjectBookmark, 'type' | 'value'>):
   return isSafeBookmarkUrl(bookmark.value) ? bookmark.value.trim() : null
 }
 
+// ── Narrowing (what a stored row has to be, checked by hand) ────────────────
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/** A string of 1..max characters, or null. */
+function text(value: unknown, max: number): string | null {
+  if (typeof value !== 'string') return null
+  return value.length >= 1 && value.length <= max ? value : null
+}
+
+/**
+ * A stored row, or null. Rows that are not a bookmark are dropped one by one,
+ * so one corrupted entry cannot empty a project's whole list.
+ *
+ * Exported so a test can drive the narrowing directly; the store functions
+ * below are the only production callers.
+ */
+export function narrowBookmark(value: unknown): ProjectBookmark | null {
+  if (!isRecord(value)) return null
+  const id = text(value.id, 64)
+  const bookmarkValue = text(value.value, 2000)
+  const createdAt = text(value.createdAt, 64)
+  const projectId = value.projectId
+  const type = TYPES.find((candidate) => candidate === value.type) ?? null
+  if (
+    id === null ||
+    bookmarkValue === null ||
+    createdAt === null ||
+    type === null ||
+    typeof projectId !== 'number' ||
+    !Number.isInteger(projectId) ||
+    projectId <= 0
+  ) {
+    return null
+  }
+  let title: string | null = null
+  if (value.title !== undefined && value.title !== null) {
+    if (typeof value.title !== 'string' || value.title.length > 200) return null
+    title = value.title
+  }
+  return { id, projectId, type, value: bookmarkValue, title, createdAt }
+}
+
+// ── Store ───────────────────────────────────────────────────────────────────
+
 /** Read the whole store. Corrupted JSON / wrong shape reads as empty. */
 function loadAll(): Record<string, ProjectBookmark[]> {
   try {
@@ -73,10 +126,11 @@ function loadAll(): Record<string, ProjectBookmark[]> {
     const out: Record<string, ProjectBookmark[]> = {}
     for (const [projectId, rows] of Object.entries(parsed as Record<string, unknown>)) {
       if (!Array.isArray(rows)) continue
-      const valid = rows
-        .map((r) => projectBookmarkSchema.safeParse(r))
-        .filter((r): r is { success: true; data: ProjectBookmark } => r.success)
-        .map((r) => r.data)
+      const valid: ProjectBookmark[] = []
+      for (const row of rows) {
+        const bookmark = narrowBookmark(row)
+        if (bookmark !== null) valid.push(bookmark)
+      }
       out[projectId] = valid
     }
     return out
@@ -124,7 +178,7 @@ export function addBookmark(input: {
 export function removeBookmark(projectId: number, bookmarkId: string): ProjectBookmark[] {
   const all = loadAll()
   const key = String(projectId)
-  const remaining = (all[key] ?? []).filter((b) => b.id !== bookmarkId)
+  const remaining = (all[key] ?? []).filter((bookmark) => bookmark.id !== bookmarkId)
   all[key] = remaining
   saveAll(all)
   return remaining

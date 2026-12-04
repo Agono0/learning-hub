@@ -11,6 +11,7 @@ import {
 } from '@learning-hub/core/knowledge-graph/insights'
 import { apiDownload, apiGet } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'graph.insights.title': 'Graph insights',

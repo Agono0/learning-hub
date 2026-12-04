@@ -31,6 +31,7 @@ import { PublishPreviewPanel, type PublishPreviewFacts } from './PublishPreviewP
 import { ExportMetaPanel, type ExportFacts } from './ExportMetaPanel'
 import { GrayscalePanel, type GrayscaleFacts } from './GrayscalePanel'
 import { PrintSetPanel, type PrintSetFacts } from './PrintSetPanel'
+import './marketplace-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

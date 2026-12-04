@@ -10,6 +10,7 @@ import { useIdParam } from '@/lib/use-id-param'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../courses-lane-catalogs'
 
 function Bank() {
   const id = useIdParam()

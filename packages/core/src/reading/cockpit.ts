@@ -70,7 +70,8 @@ export interface Place {
   fraction: number
 }
 
-export interface AutoScrollState {
+/** Auto scroll as the cockpit holds it: a speed and whether it is running. */
+interface AutoScrollState {
   /** Pixels a second; zero is off, which is what a reader who never asked for it has. */
   speed: number
   running: boolean

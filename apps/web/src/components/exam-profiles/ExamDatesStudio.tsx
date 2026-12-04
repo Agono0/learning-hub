@@ -51,6 +51,7 @@ import {
   TextField,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-profiles-lane-catalogs'
 
 interface DatesResponse {
   dates: Array<ExamDate & { daysLeft: number | null; countdownZone: string }>

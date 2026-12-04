@@ -25,6 +25,7 @@ import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './tasks-lane-catalogs'
 
 interface CounterRow {
   id: number

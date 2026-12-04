@@ -35,6 +35,7 @@ import {
 } from '@learning-hub/core/layout-engine'
 import { Button, Callout, TextField, useToast } from '@/ui'
 import { WIDGET_SIZE, readDraft, writeDraft, type WidgetMeta } from '@/lib/dashboard-layout'
+import '../dashboard-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string

@@ -21,6 +21,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Callout, EmptyState, PageHeader, Panel, ProgressBar, Skeleton } from '@/ui'
+import './exam-profiles-lane-catalogs'
 
 export interface StatisticsResponse {
   profile: { id: number; nameEn: string; nameAr: string; language: string }

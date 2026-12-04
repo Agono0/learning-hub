@@ -21,6 +21,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { useSessionKind } from '@/lib/capture-session'
 import { captureNoticesSuppressed, flushQuietSummary } from '@/lib/capture-notify'
 import { QuickCaptureBox } from './QuickCaptureBox'
+import './capture-lane-catalogs'
 
 /** Panels load when their tab opens; the quick box stays eager because it is the first tab. */
 function PanelSkeleton() {

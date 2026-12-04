@@ -11,6 +11,7 @@
 import React from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Panel } from '@/ui'
+import './shared-lane-catalogs'
 
 export interface ImportDependenciesView {
   unresolved: { kind: 'course' | 'bank'; name: string; message: string }[]

@@ -87,6 +87,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
+import './decks-lane-catalogs'
 
 interface DeckInfo {
   id: number

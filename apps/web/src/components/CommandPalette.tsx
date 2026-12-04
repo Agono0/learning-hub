@@ -50,6 +50,7 @@ import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { SEARCH_KIND_LABELS, type SearchHitKind } from '@/lib/search-kinds'
 import { Marked, type SearchMarkRange } from './SearchMarks'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface SearchHit {
   kind: SearchHitKind

@@ -5,6 +5,7 @@ import { MotionSurface } from '@/motion'
 import { pagesRequest } from '@/lib/pages-api'
 import { HubApiError } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 /**
  * Approvals before publishing (spec 09 COL-038). Beside the workflow bar: the page's rule (how

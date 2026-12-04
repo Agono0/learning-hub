@@ -16,7 +16,6 @@
  */
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { SSO_PROTOCOLS } from '@learning-hub/core/admin/sso'
 import { TIMEOUT_OPTIONS_HOURS } from '@learning-hub/core/admin/session-policy'
 import {
@@ -41,6 +40,7 @@ import { Badge, Button, Callout, SelectField, Skeleton, TextField, Toggle } from
 import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface RegistryEntry {

@@ -21,6 +21,7 @@ import {
 } from '@/lib/planner-windows'
 import { Button, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 export function ExamWindowCard({
   windows,

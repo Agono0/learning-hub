@@ -10,6 +10,7 @@ import React from 'react'
 import { PINNED_UNPIN_KEY } from '@learning-hub/core/blocks/pinned'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function PinnedBlockStrip({
   locale,

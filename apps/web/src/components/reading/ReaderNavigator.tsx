@@ -34,6 +34,7 @@ import {
   type ScrubState,
 } from '@learning-hub/core/reading/scrubber'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 export interface ReaderNavigatorProps {
   /** How many units the document has: chapters in a reflowed book, pages in a fixed one. */

@@ -104,6 +104,7 @@ import { offeredDecks, useSessionKind } from '@/lib/capture-session'
 import { pickerDestinations, useDestinationPrefs } from '@/lib/capture-destination-store'
 import { TextArea } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
+import './capture-lane-catalogs'
 
 const CAPTURE_PATH = '/api/hud/capture'
 const HANDOFF_PATH = '/capture/share-target'

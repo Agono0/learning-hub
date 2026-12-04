@@ -15,6 +15,7 @@ import { apiDownload, apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Button, Callout, Panel, SelectField, TextField } from '@/ui'
+import './exam-profiles-lane-catalogs'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 type Format = 'profile' | 'anki-txt' | 'hub-deck'

@@ -22,6 +22,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, PageHeader, Skeleton } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
+import './exam-profiles-lane-catalogs'
 
 interface AttemptView {
   attempt: {

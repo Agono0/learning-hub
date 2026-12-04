@@ -14,6 +14,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 const control =

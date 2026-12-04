@@ -2,13 +2,17 @@ import { strToU8, zipSync } from 'fflate'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MAX_ARTICLE_HTML_CHARS, MAX_CHAPTER_HTML_CHARS } from '@learning-hub/core/html-scan'
 
-const createSource = vi.fn((v: Record<string, unknown>) => ({ id: 1, ...v }))
+// A spy that calls through: the epub path writes chapter rows that reference the source id, so a
+// stand-in source with an id that is not in the database fails the foreign key (a 500).
+const createSource = vi.hoisted(() => vi.fn())
 let pageHtml = ''
 
-vi.mock('@learning-hub/db', async (orig) => ({
-  ...(await orig<Record<string, unknown>>()),
-  createSource: (v: Record<string, unknown>) => createSource(v),
-}))
+vi.mock('@learning-hub/db', async (orig) => {
+  const real = await orig<Record<string, unknown>>()
+  const realCreate = real.createSource as (v: Record<string, unknown>) => unknown
+  createSource.mockImplementation((v: Record<string, unknown>) => realCreate(v))
+  return { ...real, createSource: (v: Record<string, unknown>) => createSource(v) }
+})
 
 import { setPinnedFetch } from '../src/server/bounded-fetch'
 import { POST as ingestPost } from '../src/server/handlers/reading/ingest/route'

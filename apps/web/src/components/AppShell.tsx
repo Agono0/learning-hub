@@ -21,7 +21,6 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from '@/motion'
 import { ArrowLeft, Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   DEFAULT_COLLAPSED_GROUPS,
@@ -62,6 +61,7 @@ import { AppearanceApplier } from './AppearanceApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 // v2: the 'Practice studios' group was added to the defaults in the IA

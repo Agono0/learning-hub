@@ -12,6 +12,7 @@ import { Button, Callout, TextField } from '@/ui'
 import { apiSend, HubApiError } from '@/lib/transport'
 import { getDeviceIdentity } from '@/lib/device'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 const MEDIATOR_KEY = 'lh-pairing-mediator'
 const POLL_MS = 2000

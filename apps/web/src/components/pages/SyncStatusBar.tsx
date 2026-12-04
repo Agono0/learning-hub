@@ -9,6 +9,7 @@ import {
   type SyncSnapshot,
 } from '@/lib/sync-state'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'sync.saved': 'Saved',

@@ -21,6 +21,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ink-lane-catalogs'
 
 const LEGACY_KEY = 'lh.ink.page.v1'
 const STROKES_URL = '/api/ink/page/ink-main/strokes'

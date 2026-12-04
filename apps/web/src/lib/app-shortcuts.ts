@@ -292,6 +292,91 @@ export const KEYBOARD_MAP: readonly AppShortcut[] = [
     handledIn: ['src/components/PrivateVaultStudio.tsx'],
     dispatch: 'listener',
   },
+  {
+    id: 'chunks.reader',
+    chord: null,
+    scope: 'surface',
+    title:
+      'J or Down and K or Up move between parts, Enter or Space opens one, S or Shift+Right skips one; ignored inside a text field.',
+    handledIn: ['app/chunks/page.tsx'],
+    dispatch: 'listener',
+  },
+  {
+    id: 'navHistory.arrows',
+    chord: null,
+    scope: 'surface',
+    title:
+      'Left and Right arrows step back and forward through navigation history, swapped in right-to-left layouts.',
+    handledIn: ['src/components/NavHistoryBar.tsx'],
+    dispatch: 'listener',
+  },
+  {
+    id: 'notificationBell.escape',
+    chord: null,
+    scope: 'surface',
+    title: 'Escape closes the notification panel.',
+    handledIn: ['src/components/NotificationBell.tsx'],
+    dispatch: 'listener',
+  },
+  {
+    id: 'ambientFace.activity',
+    chord: null,
+    scope: 'surface',
+    title: 'Any key press counts as activity and wakes the ambient face; it binds no command.',
+    handledIn: ['src/components/ambient/AmbientFace.tsx'],
+    dispatch: 'listener',
+  },
+  {
+    id: 'capture.triage',
+    chord: null,
+    scope: 'surface',
+    title:
+      'J and K move through the inbox, Enter opens, E archives, Delete deletes (both with undo).',
+    handledIn: ['src/components/capture/inbox/TriageKeys.tsx'],
+    dispatch: 'listener',
+  },
+  {
+    id: 'examSitting.keys',
+    chord: null,
+    scope: 'surface',
+    title:
+      'F flags, arrow keys move between questions, M opens the map, Ctrl or Cmd+Enter submits; letters do nothing inside a text answer.',
+    handledIn: ['src/components/exam-profiles/ExamSittingStudio.tsx'],
+    dispatch: 'listener',
+  },
+  {
+    id: 'focusLock.escape',
+    chord: null,
+    scope: 'surface',
+    title: 'Escape is the exit shortcut of the ambient focus lock.',
+    handledIn: ['src/components/focus/FocusLockPanel.tsx'],
+    dispatch: 'listener',
+  },
+  {
+    id: 'publicReader.keys',
+    chord: null,
+    scope: 'surface',
+    title: 'Ctrl or Cmd+F opens search inside the public reader; Escape closes it.',
+    handledIn: ['src/components/public/Reader.tsx'],
+    dispatch: 'listener',
+  },
+  {
+    id: 'readingProgress.activity',
+    chord: null,
+    scope: 'surface',
+    title: 'Any key press counts as reading activity for the progress timer; it binds no command.',
+    handledIn: ['src/components/reading/studio/ProgressPanel.tsx'],
+    dispatch: 'listener',
+  },
+  {
+    id: 'reader.keyboard',
+    chord: null,
+    scope: 'surface',
+    title:
+      'The reader region answers the reader bindings (scroll, heading, annotation, go-to, start, end) from the shortcut map.',
+    handledIn: ['src/ui/useReaderKeyboard.ts'],
+    dispatch: 'listener',
+  },
 ]
 
 /**

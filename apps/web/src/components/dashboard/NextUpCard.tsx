@@ -24,13 +24,14 @@ import {
   Flame,
   Timer,
 } from 'lucide-react'
-import { createTranslator, isSkippableAgendaKind, type AgendaItem } from '@learning-hub/core'
+import { type createTranslator, isSkippableAgendaKind, type AgendaItem } from '@learning-hub/core'
 import { isolate } from '@learning-hub/core/i18n/index'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './dashboard-lane-catalogs'
 
 const ICONS: Record<AgendaItem['kind'], typeof Brain> = {
   exam: CalendarClock,

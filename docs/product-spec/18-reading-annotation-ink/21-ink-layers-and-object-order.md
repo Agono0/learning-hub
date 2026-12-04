@@ -1,6 +1,9 @@
 # 18.21 Ink layers, object order and selection
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how things stack on an ink page: ink, typed text, images, highlights and the page template, and how the user selects and arranges them. Strokes are 18.1, notebooks 18.18, rendering 18.20. Verified anchor: `apps/web/src/ui/InkPad.tsx` keeps a flat stroke history with no layers and no selection. Research: `research/audit-learning-ink.md` (verified).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how things stack on an ink page: ink, typed text, images, highlights and the page template, and how the user selects and arranges them. Strokes are 18.1, notebooks 18.18, rendering 18.20. Verified anchor: `apps/web/src/ui/InkPad.tsx` keeps a flat stroke history with no layers and no selection.
+As built (S8): the reader page has the fixed stack of LYR-001 in `packages/core/src/ink/layers.ts`, drawn as six
+rows in `apps/web/src/components/ink/InkLayerPanel.tsx`, and hiding per kind of LYR-005 in
+`packages/core/src/ink/visibility.ts`; nothing below the layer stack exists yet. Research: `research/audit-learning-ink.md` (verified).
 
 ### LYR-001 Fixed layer stack
 
@@ -26,7 +29,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The panel shows counts per kind.
 - **Test plan:** unit on the stack comparator, visual check of ink over a highlight, export comparison.
 - **Sources:** `apps/web/src/ui/InkPad.tsx` (verified flat history), our design.
-- **Baseline:** `[ ]` no layers exist.
+- **Baseline:** `[~]` the fixed stack and its panel are built; the highlights rule and the export are not.
+- **As built (S8):** `packages/core/src/ink/layers.ts` holds the six kinds, their rank and z, the panel's per-kind counts and the page with nothing but its template. `apps/web/src/components/ink/InkLayerPanel.tsx` draws the six rows top first with a count each, and `apps/web/src/ui/PdfReader.tsx` draws the page's words at `layerZ('text')` above the ink at `layerZ('ink')`, so rules 1, 3, 6 and 7 hold on the reader's page.
+- **Not built:** rule 2, because the reader lists highlights in a panel and draws no marks on the page, so there is no highlight layer to stack under the ink yet; rule 5's export, because the reader exports no layered file (ink exports as one SVG of strokes); and the per page stored stack, because there is no `page_objects` table and nothing in area 1 needs one.
 - **Arabic and RTL:** the panel follows interface direction; layer order is direction neutral.
 
 ### LYR-002 Order inside a kind
@@ -53,7 +58,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A no op leaves no undo entry.
 - **Test plan:** unit on the four commands, manual two device check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no order exists.
+- **Baseline:** `[ ]` no order inside a kind exists.
+- **Not built:** bringing an object forward or back needs a per object store (`page_objects.z`); the reader's page is strokes and highlights, not objects, and the pad that owns stroke order is `apps/web/src/ui/VectorInkPad.tsx`, which this slice does not own. The four commands, the shortcuts, the undo step and the synced order all wait on that store.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LYR-003 Selecting objects
@@ -80,7 +86,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Tab cycles in stack order.
 - **Test plan:** unit on the containment test, manual lasso on a dense page, keyboard run.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no selection exists.
+- **Baseline:** `[ ]` no selection with a count bar exists.
+- **Not built:** `packages/core/src/ink/index.ts` already selects only strokes whose bounds are fully inside a rectangle (`selectInside`), which is rule 1's containment test, but the count bar, the locked skip of rule 6 and the Tab cycle of rule 7 need the object model above; the rectangle selection a person uses today lives in the pad, not in the reader.
 - **Arabic and RTL:** Tab order follows stack order, not direction; handles mirror only in chrome.
 
 ### LYR-004 Lock an object or a layer
@@ -108,6 +115,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** unit on each blocked action, manual lock and drag attempt.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no locks exist.
+- **Not built:** a lock is stored per object (`page_objects.locked`) and syncs, and neither the table nor the object model exists; a lock that lived only in the browser would state something about the page that a second device would contradict.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LYR-005 Hide a kind without deleting it
@@ -134,7 +142,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Export option for visible only exists.
 - **Test plan:** UI test on toggles, manual hide and export.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no visibility control exists.
+- **Baseline:** `[~]` hiding is built per kind on one page; the export option is not.
+- **As built (S8):** `packages/core/src/ink/visibility.ts` holds what can be hidden (every kind but the template), the toggle, the stack order of the hidden list, the pin, and the stored form that refuses anything it cannot read. `InkLayerPanel.tsx` draws the eye toggle per kind, the banner naming the hidden kinds with the action that brings them back, the pin, and the announcement a screen reader hears on page open; `PdfReader.tsx` drops an unpinned hiding when the page changes, keeps a pinned one on this device, and stops drawing a hidden ink layer or listing hidden highlights, so rules 1, 2, 3, 5, 6 and 7 hold.
+- **Not built:** rule 4's export choice, because the reader has no export that carries layers or hidden kinds.
 - **Arabic and RTL:** the banner follows interface direction.
 
 ### LYR-006 Group and ungroup
@@ -162,6 +172,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** unit on nesting and ungroup, manual group move.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no groups exist.
+- **Not built:** grouping needs the object model and `page_objects.group_id`; nothing on the reader's page is an object yet, so a group would have no members to hold.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LYR-007 Move, scale and rotate a selection
@@ -189,6 +200,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** unit on matrix math, manual scale with and without width.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no transform exists.
+- **Not built:** move, scale and rotate are the pad's rectangle selection and its matrix work (`packages/core/src/ink/index.ts` moves and scales strokes today), and this slice does not own that surface; the off page mark and the numeric fields wait on the object model.
 - **Arabic and RTL:** handles mirror only in chrome; transforms are page space.
 
 ### LYR-008 Layers in export and in sync
@@ -215,5 +227,6 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Hidden state is not synced.
 - **Test plan:** round trip test, manual old build check.
 - **Sources:** `packages/db/src/sync.ts` (verified), our design.
-- **Baseline:** `[ ]` no layer data exists.
+- **Baseline:** `[ ]` no layer data is exported or synced.
+- **Not built:** z, lock and group have no stored form to export or sync, because there is no `page_objects` table; the 200 object round trip has nothing to round trip.
 - **Arabic and RTL:** no direction-specific behavior.

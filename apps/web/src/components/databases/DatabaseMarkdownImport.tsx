@@ -9,6 +9,7 @@ import {
   type MarkdownFileInput,
   type MarkdownImportPreview,
 } from '@/lib/databases-api'
+import './databases-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string

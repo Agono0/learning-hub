@@ -17,6 +17,7 @@ import {
 import { Badge, Button, Callout, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { createAppTranslator } from '@/lib/app-translator'
+import './shared-lane-catalogs'
 
 /** The Arabic word accepted when the interface is Arabic (ENC-054 and ENC-055 rule 6). */
 export const AT_REST_DISABLE_WORD_AR = 'غير_مشفّر'

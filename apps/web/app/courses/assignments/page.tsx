@@ -10,6 +10,7 @@ import { CourseTeacherSubmissionsPanel } from '@/components/CourseTeacherSubmiss
 import { CourseGradingPanel } from '@/components/CourseGradingPanel'
 import { CourseMarkScalePanel } from '@/components/CourseMarkScalePanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../courses-lane-catalogs'
 
 /** The assignments desk: set the work, see every submission for it, and grade the one a learner opens. */
 function Desk() {

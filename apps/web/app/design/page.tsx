@@ -8,6 +8,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, PageHeader } from '@/ui'
 import { DesignEditor } from '@/components/marketplace/DesignEditor'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './design-lane-catalogs'
 
 export default function DesignPage() {
   const locale = useStoredSetting<string>('language.locale')

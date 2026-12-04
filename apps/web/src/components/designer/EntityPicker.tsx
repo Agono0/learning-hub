@@ -20,6 +20,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './designer-lane-catalogs'
 
 export function EntityPicker({
   scope,

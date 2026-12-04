@@ -35,6 +35,7 @@ import { createPackImportAdapters, readInstalledPacks, writeInstalledPacks } fro
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 interface SceneRow {
   id: string

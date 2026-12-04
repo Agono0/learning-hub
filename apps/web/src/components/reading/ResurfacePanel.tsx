@@ -11,7 +11,7 @@
  * or a clock. The age line ("reviewed 30 days ago") comes from `resurfaceAgeLabel`, not from the
  * component, so the wording is testable where the dates are.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
@@ -22,6 +22,7 @@ import {
   type ResurfaceCandidate,
 } from '@learning-hub/core/reading/resurface-plan'
 import { extractTimeHHMM } from '@learning-hub/core/reminders'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 /** One row as the resurface endpoint returns it: the highlight, its weight inputs, and its source title. */
 export interface ResurfaceRow extends ResurfaceCandidate {
@@ -64,17 +65,19 @@ export function ResurfaceCards({
   deferredForLoad,
   className,
 }: ResurfaceCardsProps) {
+  const { t } = useReadingTranslator()
+  // The callbacks below are stable on purpose (the load effect depends on `load`), so they read the
+  // current translator through a ref instead of listing it as a dependency.
+  const tRef = useRef(t)
+  tRef.current = t
   return (
     <MotionSurface id="reading.resurface" className={className}>
       <section
         className="rounded-2xl border border-neutral-200 bg-white/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
-        aria-label="Highlights to revisit today"
+        aria-label={t('l6.resurface.title')}
       >
-        <h2 className="text-sm font-medium">Worth another look</h2>
-        <p className="mt-1 text-xs text-tertiary">
-          A few highlights from your reading, strongest first. Keep the ones that still say
-          something; let the rest go.
-        </p>
+        <h2 className="text-sm font-medium">{t('s5rv5y.res.title')}</h2>
+        <p className="mt-1 text-xs text-tertiary">{t('l6.resurface.intro')}</p>
         {error ? (
           <p dir="auto" className="mt-2 text-xs text-danger-text" role="alert">
             {error}
@@ -84,10 +87,10 @@ export function ResurfaceCards({
         {items.length === 0 ? (
           <p className="mt-2 text-xs text-tertiary">
             {quietUntil
-              ? `Quiet hours until ${quietUntil}. Nothing comes back before then.`
+              ? t('l6.rcopy.resQuiet', { time: quietUntil })
               : deferredForLoad
-                ? `You already have ${deferredForLoad} reviews due. Highlights stay out of the way today.`
-                : 'Nothing to revisit today. Highlights come back as they fade.'}
+                ? t('l6.rcopy.resBusy', { count: deferredForLoad })
+                : t('l6.rcopy.resNone')}
           </p>
         ) : (
           <ul className="mt-3 space-y-3">
@@ -106,17 +109,17 @@ export function ResurfaceCards({
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
-                    className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
+                    className="min-h-11 rounded-lg border border-neutral-300 px-3 py-1 text-xs dark:border-(--hub-border)"
                     onClick={() => onSeen(item.id)}
                   >
-                    Still worth it
+                    {t('l6.resurface.keep')}
                   </button>
                   <button
                     type="button"
-                    className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
+                    className="min-h-11 rounded-lg border border-neutral-300 px-3 py-1 text-xs dark:border-(--hub-border)"
                     onClick={() => onDiscard(item.id)}
                   >
-                    Let it go
+                    {t('l6.resurface.drop')}
                   </button>
                 </div>
               </li>
@@ -125,7 +128,7 @@ export function ResurfaceCards({
         )}
         {discard.length > 0 ? (
           <div className="mt-3 border-t border-neutral-200 pt-2 dark:border-(--hub-border)">
-            <h3 className="text-xs font-medium">Letting these go would be honest</h3>
+            <h3 className="text-xs font-medium">{t('s5rv5y.res.discardTitle')}</h3>
             <ul className="mt-1 space-y-1">
               {discard.map((item) => (
                 <li key={item.id} className="text-xs text-tertiary">
@@ -149,6 +152,11 @@ const toItem = (row: ResurfaceRow, now: Date): ResurfaceItem => ({
 
 /** Fetch today's resurface queue and render it. */
 export function ResurfacePanel({ className }: { className?: string }) {
+  const { t } = useReadingTranslator()
+  // `load` is keyed on nothing, so it reads the current translator through a ref instead of being
+  // rebuilt (and refetching) whenever the translator changes.
+  const tRef = useRef(t)
+  tRef.current = t
   const [rows, setRows] = useState<ResurfaceRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -164,7 +172,7 @@ export function ResurfacePanel({ className }: { className?: string }) {
       setRows(body.resurface ?? [])
       setError(null)
     } catch {
-      setError('Could not load today’s highlights.')
+      setError(tRef.current('l6.rcopy.resLoadFail'))
     }
   }, [])
 
@@ -220,10 +228,10 @@ export function ResurfacePanel({ className }: { className?: string }) {
     try {
       await apiSend('/api/reading/highlights', 'POST', { seenIds: [id] })
     } catch {
-      setError('Could not record that.')
+      setError(tRef.current('l6.rcopy.resRecordFail'))
       return
     }
-    setNotice('Marked as worth keeping. It will fade more slowly now.')
+    setNotice(tRef.current('l6.rcopy.resKept'))
     setRows((prev) => (prev ?? []).filter((row) => row.id !== id))
   }, [])
 
@@ -231,10 +239,10 @@ export function ResurfacePanel({ className }: { className?: string }) {
     try {
       await apiSend('/api/reading/highlights', 'PATCH', { id, action: 'discard' })
     } catch {
-      setError('Could not discard that highlight.')
+      setError(tRef.current('l6.rcopy.resDiscardFail'))
       return
     }
-    setNotice('Discarded.')
+    setNotice(tRef.current('l6.rcopy.resDiscarded'))
     setRows((prev) => (prev ?? []).filter((row) => row.id !== id))
   }, [])
 

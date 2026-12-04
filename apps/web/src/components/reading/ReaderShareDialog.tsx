@@ -23,6 +23,7 @@ import {
   type ShareKind,
 } from '@learning-hub/core/reading/share'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 const KIND_KEYS: Record<ShareKind, string> = {
   file: 'l6b.share.kind.file',

@@ -6,6 +6,9 @@
  * same way, once, in apps/web/src/lib/api.ts.
  */
 import { ar } from '../../src/i18n/catalogs/ar'
-import { registerCatalog } from '../../src/i18n/catalogs/registry'
+import { en } from '../../src/i18n/catalogs/en'
+import { registerCatalog, registerWholeEnglish } from '../../src/i18n/catalogs/registry'
 
 registerCatalog('ar', ar)
+// The registry starts from the eager core; the suite reads every English key, like the server.
+registerWholeEnglish(en)

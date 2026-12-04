@@ -14,12 +14,13 @@
  */
 
 import React from 'react'
-import { SETTINGS_REGISTRY, createTranslator, type SettingDef } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type createTranslator, type SettingDef } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { AudienceNoteView } from '@/components/settings/AudienceNote'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 type T = ReturnType<typeof createTranslator>['t']
 

@@ -22,6 +22,7 @@ import { RestorePointsPanel } from './admin/RestorePointsPanel'
 import { StoragePanel } from './admin/StoragePanel'
 import { ManagedPolicyPanel } from './admin/ManagedPolicyPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 function Pending({ dir }: { dir: 'ltr' | 'rtl' }) {

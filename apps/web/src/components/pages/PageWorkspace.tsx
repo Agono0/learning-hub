@@ -108,6 +108,7 @@ import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 import { requireWorkspace } from '@learning-hub/core/workspaces'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 /**

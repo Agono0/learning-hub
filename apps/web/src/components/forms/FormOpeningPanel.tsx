@@ -19,6 +19,7 @@ import { apiSend } from '@/lib/transport'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 /**

@@ -15,6 +15,7 @@ import { CollectionPanel, type CollectionRowView } from '@/components/themes/Col
 import { apiGet, apiSend } from '@/lib/transport'
 import { buildCollectionBody, type OwnerKind } from '@/lib/collection-draft'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../themes-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 function Collections() {

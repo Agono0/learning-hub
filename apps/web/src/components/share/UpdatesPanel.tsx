@@ -22,6 +22,7 @@ import type {
   SyncRecordView,
 } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './share-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 /**

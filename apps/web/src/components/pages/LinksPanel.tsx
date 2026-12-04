@@ -10,6 +10,7 @@ import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 /** Enter and Space open a graph node, as on any button (spec 70 OLG-005 baseline). */
 export function isGraphActivationKey(key: string): boolean {

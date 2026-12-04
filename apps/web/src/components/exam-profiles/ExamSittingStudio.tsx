@@ -57,6 +57,7 @@ import { ExamReviewPanel } from './ExamReviewPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
+import './exam-profiles-lane-catalogs'
 
 interface PublicQuestion {
   cardId: number

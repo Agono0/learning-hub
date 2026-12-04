@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import type { HomeSection, HomeSectionKind } from '@learning-hub/core/pages/home'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'home.title': 'Workspace home',

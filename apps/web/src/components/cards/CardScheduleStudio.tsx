@@ -11,7 +11,7 @@
  * talks to the API.
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { type createTranslator } from '@learning-hub/core/i18n/index'
 import type { ScheduleFields } from '@learning-hub/core/cards/schedule-actions'
 import { Button } from '@/ui/Button'
 import { Badge, Callout, EmptyState } from '@/ui/Feedback'
@@ -20,6 +20,7 @@ import { Modal } from '@/ui/Modal'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './cards-lane-catalogs'
 
 type Translate = ReturnType<typeof createTranslator>['t']
 

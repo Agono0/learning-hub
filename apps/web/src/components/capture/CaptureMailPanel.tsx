@@ -31,6 +31,7 @@ import { destinationEntries, useDestinationPrefs } from '@/lib/capture-destinati
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
+import './capture-lane-catalogs'
 
 export interface MailAddressRow {
   id: string

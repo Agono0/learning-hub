@@ -18,6 +18,7 @@ import { conversionReport } from '@learning-hub/core/convert/report'
 import type { ConversionState, LossList } from '@learning-hub/core/convert/loss'
 import { Badge } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './capture-lane-catalogs'
 
 export interface ItemConversion {
   state: string

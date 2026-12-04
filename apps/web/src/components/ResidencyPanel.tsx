@@ -15,6 +15,7 @@ import { WorkspaceRegionDialog } from '@/components/WorkspaceRegionDialog'
 import { RESIDENCY_COVERED_IDS, RESIDENCY_EXCEPTIONS } from '@learning-hub/core/admin/residency'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface RegionRow {
   code: string

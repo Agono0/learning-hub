@@ -5,6 +5,7 @@ import { Download, Languages, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Badge } from '@/ui'
 import { MotionSurface } from '@/motion'
 import type { BrowseItem } from '@/lib/marketplace-client'
+import './marketplace-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

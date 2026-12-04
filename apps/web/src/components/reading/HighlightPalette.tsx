@@ -11,6 +11,7 @@
  */
 import React from 'react'
 import { MotionSurface } from '@/motion/MotionSurface'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 import type { HighlightColor, HighlightSlot } from '@learning-hub/core/annotations/palette'
 import { MAX_MEANING_CHARS, swatchLabel } from '@learning-hub/core/annotations/palette'
 
@@ -31,16 +32,19 @@ export function HighlightPalette({
   refusal,
   className,
 }: HighlightPaletteProps) {
+  // The legend's own two strings come from the catalog; the colour names still arrive in `names`
+  // from the caller, so a test can render the legend with fixed names and no store.
+  const { t } = useReadingTranslator()
   return (
     <MotionSurface id="highlight.palette" className={className}>
+      {/* The caption and the group label are the two strings this component owns, and they read the
+          catalog like the rest of the surface: they were English literals under an Arabic heading
+          before S5-RV5y. The colour names still arrive in `names`, translated by the caller. */}
       <section
         className="rounded-2xl border border-neutral-200 bg-white/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
-        aria-label="Highlight colours"
+        aria-label={t('s5rv5y.palette.label')}
       >
-        <p className="text-xs text-tertiary">
-          Each colour can mean something of your own. The meaning is shown beside the swatch, so
-          colour is never the only thing carrying it.
-        </p>
+        <p className="text-xs text-tertiary">{t('s5rv5y.palette.caption')}</p>
         <ul className="mt-2 space-y-2">
           {colors.map((color) => (
             <li key={color.slot} className="flex items-center gap-2">
@@ -56,7 +60,7 @@ export function HighlightPalette({
                   type="text"
                   value={color.meaning}
                   maxLength={MAX_MEANING_CHARS}
-                  placeholder={`${names[color.slot]}: what does it mean?`}
+                  placeholder={t('s5rv5y.palette.placeholder', { name: names[color.slot] })}
                   onChange={(e) => onMeaning(color.slot, e.target.value)}
                   className="min-h-11 w-full rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-neutral-600"
                 />

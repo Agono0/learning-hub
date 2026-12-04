@@ -44,6 +44,7 @@ import {
 import type { DocMetaRecord } from '@learning-hub/core/reading/meta'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
+import '../reading-lane-catalogs'
 
 interface HighlightRow {
   id: number

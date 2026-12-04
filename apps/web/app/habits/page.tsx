@@ -33,6 +33,7 @@ import { SimpleCounters } from '@/components/tasks/SimpleCounters'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import '../shell-lane-catalogs'
 
 interface Habit {
   id: number

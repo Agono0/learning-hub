@@ -8,6 +8,7 @@
  * not run. A failure names the token that failed rather than only counting failures.
  */
 import React from 'react'
+import './themes-lane-catalogs'
 
 export interface HarnessFindingView {
   check: string

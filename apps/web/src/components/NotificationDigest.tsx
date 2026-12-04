@@ -12,7 +12,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
-import { createTranslator, formatDate, type NotificationPrefs } from '@learning-hub/core'
+import { formatDate, type NotificationPrefs } from '@learning-hub/core'
 import { Badge, Button, SelectField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
@@ -20,6 +20,7 @@ import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './shared-lane-catalogs'
 
 /**
  * The digest's "next run" label, formatted the way the rest of the app formats dates.

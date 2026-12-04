@@ -13,6 +13,7 @@ import {
   type ExamRetakePolicy,
 } from '@learning-hub/core/exam-profiles'
 import { SelectField, TextField } from '@/ui'
+import './exam-profiles-lane-catalogs'
 
 /** The window a per-day limit counts over, named in the field label. */
 const RETAKE_DAY_HOURS = 24

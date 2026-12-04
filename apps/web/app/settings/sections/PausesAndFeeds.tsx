@@ -23,6 +23,7 @@ import {
 import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
+import '../settings-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

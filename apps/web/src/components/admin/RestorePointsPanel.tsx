@@ -16,7 +16,8 @@ import { History, RotateCcw } from 'lucide-react'
 import type { BlastRadius } from '@learning-hub/core/admin/restore'
 import type { SnapshotRow } from '@learning-hub/core/admin/snapshots'
 import { Button, Callout, Panel, Skeleton, TextField } from '@/ui'
-import { apiGet, apiSend } from '@/lib/transport'
+import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import './admin-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface PointsResponse {

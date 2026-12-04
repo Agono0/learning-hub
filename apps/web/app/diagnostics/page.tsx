@@ -13,7 +13,7 @@
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -31,6 +31,7 @@ import { PageHeader } from '@/ui'
 import { PlatformServerPanel } from '@/components/PlatformServerPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { formatBytes } from '@learning-hub/core/integrity'
+import './diagnostics-lane-catalogs'
 
 interface IntegritySummaryResponse {
   summary: {

@@ -115,9 +115,58 @@ import {
   webviewVersionAction,
   windowOpenDecision,
 } from '@learning-hub/core/platform-webview'
+import {
+  DIFFERENCE_AREAS,
+  SHELLS,
+  differenceTable,
+  recordShellFields,
+  sessionFields,
+  statesUnavailable,
+  type Shell,
+} from '@learning-hub/core/shells/shells'
+import {
+  askPermission,
+  backgroundAudioLine,
+  onPlatformStop,
+  shellGainChange,
+  whenCannotContinue,
+} from '@learning-hub/core/shells/shell-audio'
+import { remap, remapsSync, withAlternative } from '@learning-hub/core/shells/shortcuts'
+import {
+  FEATURE_TABLE,
+  PROHIBITED_WORDING,
+  blocksSession,
+  shortcutEntryFor,
+  shown as shellFeatureShown,
+  tableCovers,
+} from '@learning-hub/core/shells/unavailable'
+import {
+  fullScreen,
+  minimised,
+  onFullScreenChange,
+  tabFullScreenHelp,
+  widget,
+  widgetControlCalls,
+} from '@learning-hub/core/shells/window-behaviour'
+import {
+  asksToKeepTabFocused,
+  claimsBackgroundAudio,
+  elapsed as backgroundTabElapsed,
+  onAudioSuspended,
+  onReturn,
+  recordedAt,
+  warnsAboutThrottling,
+} from '@learning-hub/core/shells/background-tab'
+import {
+  PARITY_STATEMENT,
+  PROHIBITED_PHRASES,
+  describedAs,
+  whereShown,
+  wordingCheck as parityWordingCheck,
+} from '@learning-hub/core/shells/parity-statement'
 
 /** Which question a line answers, so the panel can head it. */
-export type SurfaceGroup = 'layout' | 'window' | 'desktop' | 'mobile' | 'webview'
+export type SurfaceGroup = 'layout' | 'window' | 'desktop' | 'mobile' | 'webview' | 'shells'
 
 /** One line of the answer: what was decided, and which rule decided it. */
 export interface SurfaceFact {
@@ -130,6 +179,28 @@ export interface SurfaceFact {
 
 /** The app origin the shell loads; anything else is somebody else's page. */
 export const APP_ORIGIN = 'https://app.learning-hub.example'
+
+/** The parity statement, rendered above the shell differences table (AMB-3606 rule 1). */
+export const SHELL_PARITY_STATEMENT = PARITY_STATEMENT
+
+/** The build the case describes maps to one of the three shells (AMB-3600 rule 1). */
+export function shellForPlatform(platform: CurrentPlatform): Shell {
+  if (platform === 'desktop') return 'desktop'
+  if (platform === 'android' || platform === 'ios') return 'phone'
+  return 'tab'
+}
+
+/**
+ * The shell this page is running in, from the user agent and whether the native shell is
+ * present. A server render has no navigator, so it says `tab` - the shell a plain browser
+ * page always is. Never guesses a shell it cannot see.
+ */
+export function detectShell(userAgent: string | null, nativeShell: boolean): Shell {
+  const ua = userAgent ?? ''
+  const phone = /android|iphone|ipad|ipod|mobile/i.test(ua)
+  if (nativeShell) return phone ? 'phone' : 'desktop'
+  return phone ? 'phone' : 'tab'
+}
 
 /** The case the panel asks about. Every field is something a person can set. */
 export interface SurfaceCase {
@@ -225,6 +296,24 @@ export function surfaceFacts(input: SurfaceCase): SurfaceFact[] {
   const sideloadResult = sideload(input.sideloadGrant, 'session-1')
   const navigation = navigationDecision(input.linkUrl, APP_ORIGIN)
   const memory = memoryPressureAction(input.overMemoryBudget, input.cachesTrimmable)
+  const shell = shellForPlatform(input.platform)
+  const session = sessionFields()
+  const screen = fullScreen()
+  const screenChange = onFullScreenChange()
+  const tray = minimised(shell, 600)
+  const homeWidget = widget(600)
+  const unavailable = Object.keys(FEATURE_TABLE).map((feature) => {
+    const state = shellFeatureShown(feature, shell)
+    return `${feature.replace(/-/g, ' ')}: ${state.state}`
+  })
+  const coverage = tableCovers(Object.keys(FEATURE_TABLE))
+  const exampleMap = [withAlternative('Quick capture', 'mod+shift+c', 'Ctrl+Alt+C')]
+  const clash = remap(exampleMap, 'New note', 'mod+shift+c')
+  const tick = backgroundTabElapsed({ startedAtMs: 0, nowMs: 61_000 })
+  const suspended = onAudioSuspended()
+  const back = onReturn()
+  const due = recordedAt('2026-12-04T10:00:00.000Z', '2026-12-04T10:00:25.000Z')
+  const parity = parityWordingCheck(PARITY_STATEMENT)
 
   return [
     {
@@ -466,6 +555,76 @@ export function surfaceFacts(input: SurfaceCase): SurfaceFact[] {
       label: 'Size and scaling',
       value: `Minimum window ${MIN_WINDOW_SIZE.width} by ${MIN_WINDOW_SIZE.height}; pinch zoom ${pinchZoomEnabled() ? 'is on' : 'is off'}, the shell ${shellAppliesOwnScaling() ? 'adds its own scaling' : 'adds no second scaling factor'}, and forced-colors modes ${shellOverridesForcedColors() ? 'are overridden' : 'pass through'}.`,
       rule: 'platform-webview: MIN_WINDOW_SIZE, PLAT-322',
+    },
+    {
+      key: 'shells',
+      group: 'shells',
+      label: `The ${SHELLS.length} shells`,
+      value: `One session runs in ${SHELLS.join(', ')}: ${Object.keys(session).join(', ')} are the same in all three, and the record carries only a ${recordShellFields().join(', ')} label for the shell.`,
+      rule: 'shells: SHELLS, sessionFields, recordShellFields, AMB-3600 rules 1, 2 and 5',
+    },
+    {
+      key: 'shell-differences',
+      group: 'shells',
+      label: 'Where the shells may differ',
+      value: `Only in ${DIFFERENCE_AREAS.join(', ')}, told as one table of ${differenceTable().rows} rows on one screen; a capability this shell lacks is ${statesUnavailable({ shell, feature: 'background audio' }).stated ? 'stated where you would look, never hidden' : 'hidden'}.`,
+      rule: 'shells: DIFFERENCE_AREAS, differenceTable, statesUnavailable, AMB-3600 rules 3, 4 and 6',
+    },
+    {
+      key: 'shell-audio',
+      group: 'shells',
+      label: `Background audio on the ${shell} shell`,
+      value: `${backgroundAudioLine(shell)} When the platform stops it, the session ${whenCannotContinue().pauses ? 'pauses rather than playing silence' : 'plays silence'}, says so once and ${onPlatformStop().offersResume ? 'offers to resume' : 'stays stopped'}.`,
+      rule: 'shell-audio: backgroundAudioLine, whenCannotContinue, onPlatformStop, AMB-3603 rules 1 to 4',
+    },
+    {
+      key: 'shell-audio-mix',
+      group: 'shells',
+      label: 'The mix and the permission ask',
+      value: `The mix is the same in every shell (gain change ${shellGainChange(shell)}), and a background-audio permission is asked once at most${askPermission({ refusedBefore: true }).asks ? '' : ', never again after a refusal'}.`,
+      rule: 'shell-audio: shellGainChange, askPermission, AMB-3603 rules 5 to 7',
+    },
+    {
+      key: 'shell-fullscreen',
+      group: 'shells',
+      label: 'Full screen',
+      value: `Chrome is ${screen.hidesChrome ? 'hidden' : 'kept'} and you leave with ${screen.leavesWith.join(' or the ')}; entering or leaving ${screenChange.pauses ? 'pauses the session' : 'never pauses'} and ${screenChange.changesBrightness ? 'changes brightness' : 'never touches brightness'}.${shell === 'tab' ? ` ${tabFullScreenHelp()}` : ''}`,
+      rule: 'shells/window-behaviour: fullScreen, onFullScreenChange, tabFullScreenHelp, AMB-3604 rules 1, 3 and 6',
+    },
+    {
+      key: 'shell-tray-widget',
+      group: 'shells',
+      label: shell === 'desktop' ? 'Minimised to the tray' : 'The tray and the widget',
+      value: `${tray.trayText ? `The tray reads "${tray.trayText}"` : 'No tray text on this shell'}; the widget shows "${homeWidget.text}", ${homeWidget.animates ? 'animated' : 'never animated'}, with ${widgetControlCalls().length + homeWidget.controls.length} session controls on it.`,
+      rule: 'shells/window-behaviour: minimised, widget, widgetControlCalls, AMB-3604 rules 2, 4, 5 and 7',
+    },
+    {
+      key: 'shell-unavailable',
+      group: 'shells',
+      label: 'What this shell cannot do',
+      value: `${unavailable.join('; ')}. A disabled control names the shell that has the feature and never says ${PROHIBITED_WORDING.map((wording) => `"${wording}"`).join(', ')}, a missing feature ${blocksSession() ? 'blocks other parts of the session' : 'blocks nothing else in the session'}, and every unavailable feature is ${coverage.ok ? 'in the table' : `missing from the table (${coverage.missing.join(', ')})`}.`,
+      rule: 'shells/unavailable: FEATURE_TABLE, shown, blocksSession, tableCovers, AMB-3605 rules 1, 3 and 7',
+    },
+    {
+      key: 'shell-shortcuts',
+      group: 'shells',
+      label: 'Shortcut remaps',
+      value: `A remap that clashes is refused with the conflict named${clash.conflict ? ` ("${clash.conflict}")` : ''}, remaps ${remapsSync() ? 'sync across devices' : 'stay on this device'}, a browser-reserved combination keeps a documented alternative ("${exampleMap[0]?.alternative}"), and a feature this shell lacks gets ${shortcutEntryFor('background-audio', shell) === null ? 'no entry in its shortcut map' : 'an entry anyway'}.`,
+      rule: 'shells/shortcuts: remap, remapsSync, withAlternative; shells/unavailable: shortcutEntryFor, AMB-3602 rules 3 to 5, AMB-3605 rule 5',
+    },
+    {
+      key: 'shell-background-tab',
+      group: 'shells',
+      label: 'A session in a background tab',
+      value: `The clock is monotonic (${tick.seconds} s recomputed from timestamps, so throttling cannot shift it), the app ${claimsBackgroundAudio() ? 'claims audio continues' : 'never claims audio continues'}, a suspended path is marked ${suspended.marked} and ${suspended.saysOnReturn ? 'said on return' : 'kept silent'}, returning resumes with ${back.catchUpFrames} catch-up frames, a due break is recorded at its ${due.usedScheduledTime ? 'scheduled time' : 'return time'}, and the tab ${asksToKeepTabFocused() || warnsAboutThrottling() ? 'nags about focus or throttling' : 'never nags about focus or throttling'}.`,
+      rule: 'shells/background-tab: elapsed, claimsBackgroundAudio, onAudioSuspended, onReturn, recordedAt, AMB-3601 rules 1 to 7',
+    },
+    {
+      key: 'shell-parity',
+      group: 'shells',
+      label: 'What parity does not mean',
+      value: `The statement above this table ${parity.clean ? 'avoids' : 'fails to avoid'} the prohibited phrasing (${PROHIBITED_PHRASES.join(', ')}), and the table is a ${describedAs().replace(/-/g, ' ')}, shown ${whereShown().replace(/-/g, ' ')}.`,
+      rule: 'shells/parity-statement: PARITY_STATEMENT, wordingCheck, describedAs, whereShown, AMB-3606 rules 1 to 5',
     },
   ]
 }

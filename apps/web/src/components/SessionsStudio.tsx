@@ -29,6 +29,7 @@ import {
   warningKey,
 } from '@/lib/sessions-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface WorkspaceRow {
   id: string

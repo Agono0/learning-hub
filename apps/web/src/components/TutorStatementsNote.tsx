@@ -10,6 +10,7 @@ import { Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export const STATEMENT_KEYS = [
   'l9.statement.selfDeclared',

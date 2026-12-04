@@ -46,6 +46,7 @@ import { nextGridCell, tabGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './databases-lane-catalogs'
 
 function formulaTitle(cell: FormulaCell | undefined): string | undefined {
   return cell && !cell.ok ? cell.error.message : undefined

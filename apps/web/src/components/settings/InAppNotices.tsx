@@ -16,12 +16,13 @@
 
 import React from 'react'
 import { BellRing } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { TextField, Toggle } from '@/ui'
 import { minutesToTime, timeToMinutes } from '@/lib/notice-policy'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 type T = ReturnType<typeof createTranslator>['t']
 

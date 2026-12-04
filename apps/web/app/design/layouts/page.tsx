@@ -14,6 +14,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
 import { LayoutDesigner } from '@/components/designer/layout/LayoutDesigner'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../design-lane-catalogs'
 
 export default function LayoutsPage() {
   const locale = useStoredSetting<string>('language.locale')

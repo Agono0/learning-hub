@@ -15,6 +15,7 @@
  */
 import { openBoundedZip, ArchiveLimitError, EPUB_LIMITS } from '../archive-limits'
 import { acceptEpub, type AcceptResult } from './epub'
+import { chapterNotes, convertChapter, type ConvertedChapter } from './epub-links'
 
 export interface EpubChapterRef {
   title: string
@@ -38,6 +39,19 @@ export interface EpubPreflight {
   images: { inside: number; external: number }
   /** Script files in the archive. They are never run; the count is what the summary reports. */
   scriptFiles: number
+  /**
+   * What the import's own conversion does to the first chapter, before anything is uploaded.
+   *
+   * It is the same `convertChapter` the import runs, so the summary cannot promise a footnote the
+   * import then drops: a note whose text is in the chapter is counted here, and a marker whose
+   * target is missing is counted as a loss rather than disappearing between this screen and the
+   * reader's page. Null when no chapter file could be read out of the archive.
+   */
+  preview: {
+    notes: number
+    losses: readonly string[]
+    hasExternalLink: boolean
+  } | null
 }
 
 const EMPTY: EpubPreflight = {
@@ -49,6 +63,7 @@ const EMPTY: EpubPreflight = {
   chapters: [],
   images: { inside: 0, external: 0 },
   scriptFiles: 0,
+  preview: null,
 }
 
 function attr(tag: string, name: string): string | null {
@@ -189,6 +204,23 @@ export function preflightEpub(bytes: Uint8Array, maxBytes?: number): EpubPreflig
 
   const scriptFiles = zip.names.filter((name) => /\.(m?js|jsx|ts|tsx)$/i.test(name)).length
 
+  // The conversion the import will run, on the chapter the reader opens on: the first one the book's
+  // own navigation names, never whichever file the manifest happens to list first (that is usually
+  // the navigation document itself, which has no notes and no prose).
+  const openingHref = chapters[0]?.href ?? null
+  const openingHtml =
+    openingHref === null ? null : read(resolve(openingHref.split('#')[0] ?? openingHref))
+  const converted: ConvertedChapter | null =
+    openingHtml === null ? null : convertChapter(openingHtml)
+  const preview =
+    converted === null
+      ? null
+      : {
+          notes: chapterNotes(converted.markdown).length,
+          losses: converted.losses,
+          hasExternalLink: converted.hasExternalLink,
+        }
+
   return {
     accept: verdict,
     unreadable: false,
@@ -198,5 +230,6 @@ export function preflightEpub(bytes: Uint8Array, maxBytes?: number): EpubPreflig
     chapters,
     images: { inside: imageItems.length, external },
     scriptFiles,
+    preview,
   }
 }

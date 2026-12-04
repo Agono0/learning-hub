@@ -15,6 +15,10 @@ describe('AMB-3605 unavailable features', () => {
     expect(shown('background-audio', 'tab').help).toContain('desktop')
     expect(shown('widget', 'desktop').state).toBe('absent')
     expect(shown('background-audio', 'desktop').state).toBe('enabled')
+    expect(shown('global-capture', 'tab').state).toBe('disabled')
+    expect(shown('global-capture', 'tab').help).toContain('desktop')
+    expect(shown('global-capture', 'phone').state).toBe('disabled')
+    expect(shown('global-capture', 'desktop').state).toBe('enabled')
   })
 
   it('never says coming soon', () => {

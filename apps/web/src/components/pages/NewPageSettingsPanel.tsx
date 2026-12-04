@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { titleFromTemplate, type NewPageSettings } from '@learning-hub/core/pages/new-page'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'pages.new.settings.title': 'New pages',

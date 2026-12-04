@@ -13,6 +13,7 @@
 import React from 'react'
 import type { MessageParams } from '@learning-hub/core/i18n/index'
 import type { SheetExportPlan } from '@learning-hub/core/cards/print-export'
+import './decks-lane-catalogs'
 
 const field =
   'min-h-9 w-16 rounded border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-neutral-600'

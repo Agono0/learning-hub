@@ -34,6 +34,7 @@ import {
   roleChoices,
   transferRecipients,
 } from '@/lib/workspace-admin-controller'
+import './workspace-admin-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {

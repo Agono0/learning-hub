@@ -18,6 +18,7 @@ import {
 } from '@learning-hub/core/admin/storage-breakdown'
 import { Callout, Panel, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import './admin-lane-catalogs'
 
 interface StorageResponse {
   rows: BreakdownRow[]

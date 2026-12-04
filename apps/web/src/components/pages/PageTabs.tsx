@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { arrowTarget } from '@/lib/page-tabs'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 export interface PageTabsProps {
   tabs: { id: string; title: string; dirty?: boolean }[]

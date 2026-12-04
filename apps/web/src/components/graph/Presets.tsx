@@ -11,6 +11,7 @@
  * (rule 7). Names are 1-60 chars, unique per person, 30 presets at most.
  */
 import React, { useState } from 'react'
+import './graph-lane-catalogs'
 
 export const PRESET_NAME_MAX = 60
 export const PRESET_CAP = 30

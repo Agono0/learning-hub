@@ -4,6 +4,7 @@ import { clampLabel, initialsOf, labelFits } from '@learning-hub/core/collab-pre
 import type { Translate } from './PresenceStack'
 import type { RemoteCursor } from './useRemoteCursors'
 import { MotionSurface } from '@/motion'
+import './collab-lane-catalogs'
 
 /**
  * Who else has the caret in this row. A colored bar on the row's inline-start edge and a name label on

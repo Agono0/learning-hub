@@ -17,6 +17,7 @@ import {
   type SiteRedirectView,
   type SiteView,
 } from '@/lib/sites-api'
+import './sites-lane-catalogs'
 
 type Draft = SiteNavItemView
 

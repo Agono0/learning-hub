@@ -34,6 +34,7 @@ import {
   remainingText,
   type FocusPlan,
 } from '@/lib/focus-plan'
+import './focus-lane-catalogs'
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 

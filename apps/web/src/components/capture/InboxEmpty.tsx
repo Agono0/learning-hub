@@ -10,6 +10,7 @@
 import React from 'react'
 import { isolateLtr, type InboxEmptyState } from '@learning-hub/core/capture/inbox-empty'
 import type { Translator } from '@learning-hub/core/i18n/index'
+import './capture-lane-catalogs'
 
 export interface InboxEmptyProps {
   state: InboxEmptyState

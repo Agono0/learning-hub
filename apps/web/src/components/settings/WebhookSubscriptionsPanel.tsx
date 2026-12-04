@@ -28,6 +28,7 @@ import {
   type ManagedEndpoint,
 } from '@/lib/webhooks-manage-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 /** The translate function: what a child panel gets, while the translator object stays here. */
 type Translate = Translator['t']

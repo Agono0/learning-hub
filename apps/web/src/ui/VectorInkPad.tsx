@@ -52,9 +52,20 @@ import {
   type InkPoint,
   type InkStroke,
 } from '@learning-hub/core/ink/index'
+import {
+  addSample,
+  beginStroke,
+  endStroke,
+  initialFrameBudget,
+  mayPersist,
+  observeFrame,
+  refinementLevel,
+  type StrokeCapture,
+} from '@learning-hub/core/ink/frame-budget'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ui-lane-catalogs'
 
 /** The longest preset name; the input limit and the error message both read this one value. */
 const PRESET_NAME_MAX_CHARS = 40
@@ -102,6 +113,37 @@ const WIDTHS = [
 ]
 
 const ERASER_RADIUS = 10
+/** A pen held flat marks wider than one held upright; at 90 degrees of tilt the line is this much wider. */
+const TILT_WIDTH_GAIN = 0.8
+/** A touch contact this wide (CSS px) is a palm or a fist, not a fingertip. */
+const PALM_CONTACT_PX = 40
+/** A palm often lands just before or after the pen; touches this soon after a pen lifts are ignored. */
+const PALM_GRACE_MS = 500
+/** `PointerEvent.button` for the eraser end of a stylus; `buttons` carries the same as bit 32. */
+const ERASER_BUTTON = 5
+const ERASER_BUTTONS_BIT = 32
+
+/** How far a pen is tilted from upright, 0 to 90 degrees. Zero when the device reports no tilt. */
+export function tiltDegrees(e: { tiltX?: number; tiltY?: number }): number {
+  const x = Number.isFinite(e.tiltX) ? (e.tiltX as number) : 0
+  const y = Number.isFinite(e.tiltY) ? (e.tiltY as number) : 0
+  return Math.min(90, Math.hypot(x, y))
+}
+
+/** The width multiplier for a mean tilt: 1 upright, wider as the pen lies down. */
+export function tiltWidthFactor(meanTilt: number): number {
+  return 1 + TILT_WIDTH_GAIN * (Math.min(90, Math.max(0, meanTilt)) / 90)
+}
+
+/** True when the pointer is the eraser end of a stylus. */
+export function isEraserEnd(e: {
+  button?: number
+  buttons?: number
+  pointerType?: string
+}): boolean {
+  if (e.pointerType !== 'pen') return false
+  return e.button === ERASER_BUTTON || ((e.buttons ?? 0) & ERASER_BUTTONS_BIT) !== 0
+}
 
 function pathOf(points: readonly InkPoint[]): string {
   if (points.length === 1) {
@@ -131,6 +173,12 @@ export function VectorInkPad({
   const [live, setLive] = useState<InkPoint[] | null>(null)
   const liveRef = useRef<InkPoint[] | null>(null)
   const startedAt = useRef(0)
+  /** The pointer that owns the gesture in progress; every other pointer is a palm or a stray finger. */
+  const activePointer = useRef<number | null>(null)
+  const lastPenUp = useRef(Number.NEGATIVE_INFINITY)
+  const tiltSum = useRef({ sum: 0, n: 0 })
+  /** Set while the eraser end of a stylus is down; the tool to return to afterwards. */
+  const eraserFrom = useRef<InkTool | null>(null)
   const [band, setBand] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null)
   const bandStart = useRef<{ x: number; y: number } | null>(null)
   const dragFrom = useRef<{ x: number; y: number } | null>(null)
@@ -145,16 +193,6 @@ export function VectorInkPad({
   const [newName, setNewName] = useState('')
   const [presetError, setPresetError] = useState(false)
 
-  // The parent loads presets after the first render; follow them, keeping the active one when it survives.
-  const incoming = useRef(presetsProp)
-  useEffect(() => {
-    if (presetsProp === undefined || incoming.current === presetsProp) return
-    incoming.current = presetsProp
-    const next = resolvePresets(presetsProp)
-    setPresets(next)
-    setActiveId((id) => (next.some((p) => p.id === id) ? id : next[0]!.id))
-  }, [presetsProp])
-
   const applyPreset = useCallback((p: InkPreset) => {
     setActiveId(p.id)
     dispatch({ type: 'tool', tool: p.tool })
@@ -163,7 +201,32 @@ export function VectorInkPad({
     dispatch({ type: 'pattern', pattern: p.pattern })
   }, [])
 
+  // The first stroke uses the active preset, not the editor's built-in pen: apply it once on mount.
+  const mountPreset = useRef(active)
+  useEffect(() => {
+    if (hasPresets) applyPreset(mountPreset.current)
+    // Mount only: later picks come from the strip.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // The parent loads presets after the first render; follow them, keeping the active one when it survives.
+  const incoming = useRef(presetsProp)
+  const emitted = useRef<InkPreset[] | null>(null)
+  useEffect(() => {
+    if (presetsProp === undefined || incoming.current === presetsProp) return
+    incoming.current = presetsProp
+    // The parent echoing back the list this pad just sent is not news: keep the tool, color and width.
+    if (presetsProp === emitted.current) return
+    const next = resolvePresets(presetsProp)
+    setPresets(next)
+    const keep = next.find((p) => p.id === activeId)
+    applyPreset(keep ?? next[0]!)
+    // Only the incoming list matters here; the active id is read as it was when the list arrived.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetsProp, applyPreset])
+
   const changePresets = (next: InkPreset[], changed: InkPreset | null) => {
+    emitted.current = next
     setPresets(next)
     onPresetsChange?.(next, changed)
   }
@@ -227,6 +290,8 @@ export function VectorInkPad({
       first.current = false
       return
     }
+    // Rule 4: the render path never waits on storage while a stroke is open.
+    if (capture.current && !mayPersist(capture.current)) return
     onChange?.(state.strokes)
   }, [state.strokes, onChange])
 
@@ -248,15 +313,46 @@ export function VectorInkPad({
 
   const selBox = selectionBox(state.strokes.filter((s) => state.selection.includes(s.id)))
 
+  // IRQ-001: the drawing budget. One frame per pointer sample, the level the pad earned gates the
+  // refinement pass at the end of a stroke, and nothing is pushed to the parent while a stroke is
+  // still open (rule 4). The counters live in memory for the life of the page and are shown nowhere.
+  const budget = useRef(initialFrameBudget())
+  const capture = useRef<StrokeCapture | null>(null)
+  const lastSampleAt = useRef(0)
+
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (readOnly) return
+    // Palm rejection: one pointer owns a gesture, and a big or late touch around a pen is a hand.
+    if (activePointer.current !== null && e.pointerId !== activePointer.current) return
+    if (e.pointerType === 'touch') {
+      const contact = Math.max(e.width || 0, e.height || 0)
+      if (contact >= PALM_CONTACT_PX) return
+      if (e.timeStamp - lastPenUp.current < PALM_GRACE_MS) return
+    }
+    activePointer.current = e.pointerId
     e.currentTarget.setPointerCapture(e.pointerId)
     const { x, y } = toPage(e)
-    const tool = state.tool
+    let tool = state.tool
+    if (isEraserEnd(e)) {
+      // The eraser end of a stylus erases whatever tool is picked, then hands the tool back.
+      if (tool !== 'stroke-eraser' && tool !== 'pixel-eraser') {
+        eraserFrom.current = tool
+        tool = 'stroke-eraser'
+        dispatch({ type: 'tool', tool })
+      }
+    }
+    tiltSum.current = { sum: 0, n: 0 }
+    if (e.pointerType === 'pen' && tool !== 'stroke-eraser' && tool !== 'pixel-eraser') {
+      tiltSum.current = { sum: tiltDegrees(e), n: 1 }
+    }
     if (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5) setStylus(true)
     if (tool === 'pen' || tool === 'highlighter') {
       startedAt.current = e.timeStamp
+      lastSampleAt.current = e.timeStamp
+      // Rule 7: a finger and a pen take the same path; the source is recorded, never branched on.
+      capture.current = beginStroke(e.pointerType === 'pen' ? 'pen' : 'finger')
       const p: InkPoint = { x, y, p: e.pressure > 0 ? e.pressure : 0.5, t: 0 }
+      capture.current = addSample(capture.current, p)
       liveRef.current = [p]
       setLive([p])
     } else if (tool === 'stroke-eraser' || tool === 'pixel-eraser') {
@@ -277,6 +373,7 @@ export function VectorInkPad({
 
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (readOnly) return
+    if (activePointer.current !== null && e.pointerId !== activePointer.current) return
     const { x, y } = toPage(e)
     if (liveRef.current) {
       const pts = liveRef.current
@@ -291,8 +388,16 @@ export function VectorInkPad({
           t: Math.round(e.timeStamp - startedAt.current),
         },
       ]
+      // Rules 1 and 5: the stroke is drawn from the raw points as they arrive, and a frame that took
+      // longer than the budget is counted here rather than shown to anyone.
+      budget.current = observeFrame(budget.current, e.timeStamp - lastSampleAt.current).state
+      lastSampleAt.current = e.timeStamp
+      if (capture.current) capture.current = addSample(capture.current, next[next.length - 1]!)
       liveRef.current = next
       setLive(next)
+      if (e.pointerType === 'pen') {
+        tiltSum.current = { sum: tiltSum.current.sum + tiltDegrees(e), n: tiltSum.current.n + 1 }
+      }
     } else if (
       dragFrom.current &&
       (state.tool === 'stroke-eraser' || state.tool === 'pixel-eraser')
@@ -313,6 +418,10 @@ export function VectorInkPad({
 
   const finish = (e: React.PointerEvent<SVGSVGElement>) => {
     if (readOnly) return
+    // A palm lifting is not the end of the pen's stroke.
+    if (activePointer.current !== null && e.pointerId !== activePointer.current) return
+    activePointer.current = null
+    if (e.pointerType === 'pen') lastPenUp.current = e.timeStamp
     try {
       e.currentTarget.releasePointerCapture(e.pointerId)
     } catch {
@@ -326,7 +435,20 @@ export function VectorInkPad({
         const base = state.tool === 'highlighter' ? state.width * 4 : state.width
         width = widthAtPressure({ ...active, width: base }, mean)
       }
-      dispatch({ type: 'commit-stroke', points: pts, ...(width !== undefined ? { width } : {}) })
+      // Tilt: a pen laid over marks wider. Only a device that reports tilt changes the width.
+      const { sum, n } = tiltSum.current
+      if (n > 0 && sum > 0) {
+        const base = width ?? (state.tool === 'highlighter' ? state.width * 4 : state.width)
+        width = base * tiltWidthFactor(sum / n)
+      }
+      // Rule 2: the shape is refined once, here, and only as far as the level the budget allows
+      // (rule 6). At `off` the raw points are stored untouched.
+      const ended = capture.current
+        ? endStroke(capture.current, refinementLevel(budget.current))
+        : null
+      const stored = ended?.refined ?? pts
+      dispatch({ type: 'commit-stroke', points: stored, ...(width !== undefined ? { width } : {}) })
+      capture.current = null
       liveRef.current = null
       setLive(null)
     }
@@ -336,6 +458,11 @@ export function VectorInkPad({
     if (bandStart.current && band) {
       dispatch({ type: 'select-rect', rect: band })
     }
+    if (eraserFrom.current) {
+      dispatch({ type: 'tool', tool: eraserFrom.current })
+      eraserFrom.current = null
+    }
+    tiltSum.current = { sum: 0, n: 0 }
     dragFrom.current = null
     bandStart.current = null
     setDragOffset(null)

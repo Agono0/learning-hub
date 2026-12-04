@@ -9,6 +9,7 @@
  */
 import React, { useRef } from 'react'
 import { contentBounds, type BoardRect, type Viewport } from './viewport'
+import './canvas-lane-catalogs'
 
 export const MINIMAP_MIN_NODES = 3
 const MAP_W = 160

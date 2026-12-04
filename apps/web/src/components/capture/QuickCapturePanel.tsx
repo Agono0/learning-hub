@@ -45,6 +45,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel, SelectField, TextArea } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './capture-lane-catalogs'
 
 const DRAFT_KEY = 'lh.capture.draft.v1'
 const BURST_KEY = 'lh.capture.burst.v1'

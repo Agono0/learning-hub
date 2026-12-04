@@ -17,6 +17,7 @@
  */
 import React from 'react'
 import type { SurfaceId, VerdictStatus } from '@learning-hub/core/perf/budgets'
+import './perf-lane-catalogs'
 
 export interface PerfTranslate {
   (key: string, params?: Record<string, string | number>): string

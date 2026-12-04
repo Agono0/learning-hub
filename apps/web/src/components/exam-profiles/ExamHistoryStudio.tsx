@@ -21,6 +21,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { ExamResumeBanner } from './ExamResumeBanner'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-profiles-lane-catalogs'
 
 export interface HistoryResponse {
   timeline: ExamTimelineMonth[]

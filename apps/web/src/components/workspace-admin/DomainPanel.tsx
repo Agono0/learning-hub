@@ -36,6 +36,7 @@ import {
   roleChoices,
   verificationRecord,
 } from '@/lib/workspace-admin-controller'
+import './workspace-admin-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface DomainRow {

@@ -22,6 +22,7 @@ import {
   type HistorySettingsView,
 } from '@/lib/history-settings-api'
 import { formatAppNumber } from '@/lib/format'
+import './settings-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

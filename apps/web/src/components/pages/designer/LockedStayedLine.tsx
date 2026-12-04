@@ -6,6 +6,7 @@
  */
 import React from 'react'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function LockedStayedLine({
   noticeKey,

@@ -10,6 +10,7 @@ import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { announcementForVisibility } from '@/ui/offline-banner-announce'
 import { offlineBannerTexts } from '@/ui/offline-banner-strings'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /**
  * Whether the pill is on screen: there is something to say, and this state has not been dismissed.

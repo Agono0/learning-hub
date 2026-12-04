@@ -51,6 +51,7 @@ import {
 } from '@learning-hub/core/reading/accessibility-report'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { useStudioSources, type StudioSource } from '@/components/reading/studio/use-studio-sources'
+import '../reading-lane-catalogs'
 
 interface HighlightRow {
   id: number

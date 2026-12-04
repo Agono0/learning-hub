@@ -23,6 +23,7 @@ import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../capture-lane-catalogs'
 
 const REFUSAL_KEY: Record<string, string> = {
   'too-many-files': 'capture.drop.refused.too-many-files',

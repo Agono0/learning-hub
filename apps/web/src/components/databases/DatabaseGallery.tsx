@@ -15,6 +15,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 
 /** A row without a cover still needs a distinguishable card (DBS-203 rule 2). */
 function placeholderHue(id: string): number {

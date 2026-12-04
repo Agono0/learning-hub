@@ -18,6 +18,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
+import './exam-profiles-lane-catalogs'
 
 /**
  * The practice set the server resolved from the misses: only cards the review

@@ -30,6 +30,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../study-session-lane-catalogs'
 
 /** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
 const GLASS =

@@ -16,6 +16,7 @@ import type { CoursePreview } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../courses-lane-catalogs'
 
 function Preview() {
   const params = useSearchParams()

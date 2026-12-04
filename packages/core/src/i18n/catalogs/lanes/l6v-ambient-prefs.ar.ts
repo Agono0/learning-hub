@@ -4,6 +4,8 @@
 
 export const ar: Record<string, string> = {
   'ambient.prefs.open': 'الإعدادات',
+  'ambient.prefs.sceneChoose': 'اختر مشهدًا',
+  'ambient.prefs.sceneOpenList': 'عرض المشاهد المثبتة',
   'ambient.prefs.title': 'إعدادات المشهد',
   'ambient.prefs.scope': 'تبقى هذه الإعدادات على هذا {scope}: فهي تعتمد على الشاشة والغرفة.',
   'ambient.prefs.sensory': 'الحركة والضوء والصوت',
@@ -57,4 +59,11 @@ export const ar: Record<string, string> = {
   'ambient.control.task': 'المهمة',
   'ambient.control.mixer': 'المازج',
   'ambient.control.scene-controls': 'أدوات المشهد',
+  'ambient.state.retry': 'حاول مرة أخرى',
+  'ambient.state.scenesFailedFinal':
+    'تعذّر تحميل المشاهد. فتح هذه الشاشة من جديد يبدأ محاولة جديدة.',
+  'ambient.state.savedMissing': 'المشهد الذي استخدمته آخر مرة لم يعد مثبتًا. اختر مشهدًا لتبدأ.',
+  'ambient.state.lowBattery': 'البطارية منخفضة وقد تنتهي هذه الجلسة.',
+  'ambient.screen.more': 'المزيد',
+  'ambient.screen.secondsHidden': 'الثواني مخفية',
 }
