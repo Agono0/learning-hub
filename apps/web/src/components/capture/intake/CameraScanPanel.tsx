@@ -19,12 +19,19 @@
  * Handwriting keeps the photo as the capture and offers the text in a collapsed panel; only a text
  * the person promotes is searchable (OCR-003 rules 2 to 4).
  */
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
+  CAMERA_CONSTRAINTS,
+  batchLine,
+  cameraFailure,
+  framingGuide,
   onBackground,
+  permissionDenied,
+  permissionPrompt,
   reorderPages,
   retakeHint,
+  suggestCrop,
   type CapturedPage,
 } from '@learning-hub/core/capture/camera-scan'
 import {
@@ -39,7 +46,8 @@ import {
 } from '@learning-hub/core/capture/ocr-scan'
 import { compareFixture } from '@learning-hub/core/capture/ocr-fixtures'
 import { handwritingDecision, promoteHandwriting } from '@learning-hub/core/capture/ocr-handwriting'
-import { apiSend } from '@/lib/transport'
+import { localOutboxStore } from '@/lib/capture-outbox-store'
+import { sendScanBatch, type ScanBatchPage } from '@/lib/capture-scan-batch'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -59,7 +67,12 @@ function textDetector(): TextDetectorCtor | null {
 }
 
 /** Darkness and blur from the pixels themselves, on a 160px copy so a phone photo is cheap. */
-async function measure(file: File): Promise<{ imageRef: string; darkness: number; blur: number }> {
+async function measure(file: File): Promise<{
+  imageRef: string
+  darkness: number
+  blur: number
+  crop: CapturedPage['crop']
+}> {
   const url = URL.createObjectURL(file)
   const image = new Image()
   await new Promise<void>((resolve, reject) => {
@@ -73,7 +86,7 @@ async function measure(file: File): Promise<{ imageRef: string; darkness: number
   canvas.width = width
   canvas.height = height
   const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) return { imageRef: url, darkness: 0, blur: 0 }
+  if (!context) return { imageRef: url, darkness: 0, blur: 0, crop: null }
   context.drawImage(image, 0, 0, width, height)
   const { data } = context.getImageData(0, 0, width, height)
   const luma: number[] = []
@@ -93,8 +106,46 @@ async function measure(file: File): Promise<{ imageRef: string; darkness: number
     darkness: Math.min(1, Math.max(0, 1 - mean / 255)),
     // A flat page has almost no gradient; the divisor is a calibration, not a measurement.
     blur: Math.min(1, Math.max(0, 1 - energy / 45)),
+    crop: suggestCrop(luma, width, height),
   }
 }
+
+/** A photo kept as sent when it is small, else re-encoded as a JPEG no wider than 2400px (cap: 8 MB). */
+const KEEP_BYTES = 4 * 1024 * 1024
+
+async function toBase64(blob: Blob): Promise<string> {
+  const buffer = new Uint8Array(await blob.arrayBuffer())
+  let binary = ''
+  for (let i = 0; i < buffer.length; i += 0x8000)
+    binary += String.fromCharCode(...buffer.subarray(i, i + 0x8000))
+  return btoa(binary)
+}
+
+async function keptImage(file: File): Promise<{ mimeType: string; dataBase64: string } | null> {
+  const accepted = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
+  if (accepted.includes(file.type) && file.size <= KEEP_BYTES)
+    return { mimeType: file.type, dataBase64: await toBase64(file) }
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.85),
+    )
+    return blob ? { mimeType: 'image/jpeg', dataBase64: await toBase64(blob) } : null
+  } catch {
+    // A photo the browser cannot re-encode is not sent as an image; its text is still saved.
+    return null
+  }
+}
+
+const newSessionId = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID().replace(/-/g, '').slice(0, 20)
+    : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 
 export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
@@ -110,12 +161,79 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const [blocks, setBlocks] = useState<Record<string, OcrBlock[]>>({})
   const [notice, setNotice] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const pageSeq = useRef(0)
+  // The photo of each page, kept to send with its text (OCR-001 rule 2).
+  const files_ = useRef<Record<string, File>>({})
+  // One id per scan: the keys of every page come from it, so a resent batch cannot double a page.
+  const sessionId = useRef(newSessionId())
+  const [batchLine_, setBatchLine] = useState<ReturnType<typeof batchLine> | null>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const [camera, setCamera] = useState<'closed' | 'asking' | 'open' | 'denied' | 'unavailable'>(
+    'closed',
+  )
+
+  const stopCamera = useCallback(() => {
+    streamRef.current?.getTracks().forEach((track) => track.stop())
+    streamRef.current = null
+    setCamera((c) => (c === 'open' || c === 'asking' ? 'closed' : c))
+  }, [])
+  // Leaving the page or the tab turns the camera off; the pages already taken stay (rule 6).
+  useEffect(() => {
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') stopCamera()
+    }
+    document.addEventListener('visibilitychange', onHidden)
+    return () => {
+      document.removeEventListener('visibilitychange', onHidden)
+      streamRef.current?.getTracks().forEach((track) => track.stop())
+    }
+  }, [stopCamera])
+
+  const startCamera = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCamera('unavailable')
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS)
+      streamRef.current = stream
+      setCamera('open')
+      // The video element mounts with the open state; attach on the next frame.
+      requestAnimationFrame(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream
+          void videoRef.current.play?.()
+        }
+      })
+    } catch (error) {
+      setCamera(cameraFailure(error))
+    }
+  }
+
+  const shoot = async () => {
+    const video = videoRef.current
+    if (!video || video.videoWidth === 0) return
+    const canvas = document.createElement('canvas')
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    canvas.getContext('2d')?.drawImage(video, 0, 0)
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.9),
+    )
+    if (!blob) return
+    const file = new File([blob], `camera-${Date.now()}.jpg`, {
+      type: 'image/jpeg',
+      lastModified: Date.now(),
+    })
+    await addFiles([file])
+  }
 
   const detector = textDetector()
   const plan = scanPlan({ onDeviceAvailable: detector !== null, uploadOptIn, language })
 
   const addFiles = useCallback(
-    async (files: FileList | null) => {
+    async (files: ArrayLike<File> | null) => {
       if (!files || files.length === 0) return
       setStatus('reading')
       const next: CapturedPage[] = []
@@ -123,11 +241,13 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
         try {
           const measured = await measure(file)
           const page: CapturedPage = {
-            id: `${file.name}-${file.lastModified}-${next.length}`,
+            id: `${file.name}-${file.lastModified}-${(pageSeq.current += 1)}`,
             imageRef: measured.imageRef,
             darkness: measured.darkness,
             blur: measured.blur,
+            crop: measured.crop,
           }
+          files_.current[page.id] = file
           next.push(page)
           // Recognition only when a detector exists; otherwise the person types, and the photo is
           // still the capture (OCR-001 rule 1).
@@ -171,28 +291,40 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const save = async () => {
     if (pages.length === 0) return
     setStatus('saving')
-    try {
-      for (const page of pages) {
-        const entry = texts[page.id]
-        const text = (entry?.human ?? '').trim()
-        const kept = keepOriginal(page.imageRef, text)
-        const body = handwriting && !promoted[page.id] ? '' : kept.text.body
-        if (body === '' && !handwriting) {
-          // A page with no text still becomes a capture, named by its place in the scan.
-          await apiSend('/api/hud/capture', 'POST', {
-            text: `Scanned page ${pages.indexOf(page) + 1}`,
-          })
-          continue
-        }
-        await apiSend('/api/hud/capture', 'POST', {
-          text: body === '' ? `Scanned page ${pages.indexOf(page) + 1}` : body,
-        })
-      }
-      setStatus('saved')
-      onCaptured?.()
-    } catch {
-      setStatus('failed')
+    setBatchLine(null)
+    const batch: ScanBatchPage[] = []
+    for (const [index, page] of pages.entries()) {
+      const text = (texts[page.id]?.human ?? '').trim()
+      const kept = keepOriginal(page.imageRef, text)
+      const body = handwriting && !promoted[page.id] ? '' : kept.text.body
+      const file = files_.current[page.id]
+      batch.push({
+        id: page.id,
+        // A page with no text still becomes a capture, named by its place in the scan.
+        text: body === '' ? `Scanned page ${index + 1}` : body,
+        image: file ? ((await keptImage(file)) ?? undefined) : undefined,
+      })
     }
+    // Each page is queued as its own item before anything is sent, then the outbox drains: a
+    // failure leaves the pages that did not go queued, not lost, and the keys make a resend safe.
+    const result = await sendScanBatch(localOutboxStore, sessionId.current, batch)
+    if (!result.ok) {
+      // The outbox is full: nothing was queued, so every page is told as failed and stays on screen.
+      setBatchLine(batchLine(pages.map(() => 'failed' as const)))
+      setStatus('failed')
+      return
+    }
+    setBatchLine(result.line)
+    // Pages that went are cleared; the ones still queued or failed stay on screen and in the outbox.
+    const savedIds = new Set(
+      pages.filter((_, i) => result.states[i] === 'saved').map((page) => page.id),
+    )
+    setPages((prev) => prev.filter((page) => !savedIds.has(page.id)))
+    if (result.line.queued === 0 && result.line.failed === 0) {
+      sessionId.current = newSessionId()
+      setStatus('saved')
+    } else setStatus('failed')
+    if (savedIds.size > 0) onCaptured?.()
   }
 
   return (
@@ -200,6 +332,13 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
       <p className="text-sm opacity-80">{t('capture.camera.hint')}</p>
 
       <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          disabled={camera === 'open' || camera === 'asking'}
+          onClick={() => setCamera('asking')}
+        >
+          {t('capture.camera.open')}
+        </Button>
         <Button variant="secondary" onClick={() => inputRef.current?.click()}>
           {t('capture.camera.add')}
         </Button>
@@ -213,6 +352,49 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
           onChange={(e) => void addFiles(e.target.files)}
         />
       </div>
+
+      {/* Our own sentence first, then the browser's permission (rule 1); denied keeps the file path. */}
+      {camera === 'asking' && (
+        <div className="panel space-y-2 p-3" data-testid="camera-permission">
+          <p className="text-sm">{t(permissionPrompt(uploadOptIn).template)}</p>
+          <div className="flex gap-2">
+            <Button onClick={() => void startCamera()}>{t('capture.camera.allow')}</Button>
+            <Button variant="ghost" onClick={() => setCamera('closed')}>
+              {t('capture.camera.notNow')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {camera === 'denied' && (
+        <Callout tone="warning">
+          {t('capture.camera.denied')}
+          {permissionDenied().importFromFile ? ` ${t('capture.camera.deniedImport')}` : ''}
+        </Callout>
+      )}
+      {camera === 'unavailable' && (
+        <Callout tone="warning">{t('capture.camera.unavailable')}</Callout>
+      )}
+      {camera === 'open' && (
+        <div className="space-y-2" data-testid="camera-live">
+          <div className="relative max-w-md overflow-hidden rounded-lg bg-black">
+            <video ref={videoRef} playsInline muted className="w-full" />
+            {/* The framing guide: where the page should sit. A guide, not a crop. */}
+            <div
+              aria-hidden="true"
+              data-testid="camera-guide"
+              className="pointer-events-none absolute rounded-md border-2 border-dashed border-white/80"
+              style={{ inset: '8%' }}
+            />
+          </div>
+          <p className="text-xs opacity-70">{t('capture.camera.guide')}</p>
+          <div className="flex gap-2">
+            <Button onClick={() => void shoot()}>{t('capture.camera.shoot')}</Button>
+            <Button variant="ghost" onClick={stopCamera}>
+              {t('capture.camera.close')}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* The language control gets its own row so its label starts where the row starts, lined up
           with the button above rather than floating over the middle of the card. */}
@@ -299,7 +481,23 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
                 </div>
 
                 {/* The page image is the page itself, not a thumbnail to optimise. */}
-                <img src={page.imageRef} alt="" className="max-h-48 rounded-lg object-contain" />
+                <div className="relative inline-block">
+                  <img src={page.imageRef} alt="" className="max-h-48 rounded-lg object-contain" />
+                  {page.crop && framingGuide(page.crop).suggested && (
+                    <div
+                      aria-hidden="true"
+                      data-testid="crop-suggestion"
+                      className="pointer-events-none absolute rounded-sm border-2 border-dashed border-amber-400"
+                      style={{
+                        left: `${page.crop.x * 100}%`,
+                        top: `${page.crop.y * 100}%`,
+                        width: `${page.crop.width * 100}%`,
+                        height: `${page.crop.height * 100}%`,
+                      }}
+                    />
+                  )}
+                </div>
+                {page.crop && <p className="text-xs opacity-70">{t('capture.camera.cropHint')}</p>}
 
                 {hint.retake && (
                   <Callout tone="warning">
@@ -377,10 +575,15 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
           <Button loading={status === 'saving'} onClick={() => void save()}>
             {t('capture.camera.save')}
           </Button>
-          {status === 'saved' && (
+          {status === 'saved' && batchLine_ === null && (
             <span className="text-sm opacity-80">{t('capture.camera.saved')}</span>
           )}
         </div>
+      )}
+      {batchLine_ !== null && (
+        <p role="status" data-testid="batch-line" className="text-sm opacity-80">
+          {t(batchLine_.template, batchLine_.params)}
+        </p>
       )}
     </div>
   )

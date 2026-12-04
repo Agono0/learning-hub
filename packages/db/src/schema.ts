@@ -12323,3 +12323,29 @@ export const captureQueue = table(
   ],
 )
 export type CaptureQueueRow = typeof captureQueue.$inferSelect
+ * The image a capture keeps (migration 632, spec 17.05 OCR-001 rule 2). The bytes are base64 text
+ * for the reason `form_upload_blobs` is: the schema has no blob column type. `clientId` is the
+ * outbox key, so a retried upload returns the row it already made.
+ */
+export const captureAttachments = table(
+  'capture_attachments',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    captureId: integer('capture_id')
+      .notNull()
+      .references(() => quickCaptures.id, { onDelete: 'cascade' }),
+    clientId: text('client_id').notNull(),
+    mimeType: text('mime_type').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    sha256: text('sha256').notNull(),
+    dataBase64: text('data_base64').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('capture_attachments_client_uq').on(t.clientId),
+    index('capture_attachments_capture_idx').on(t.captureId),
+  ],
+)
+export type CaptureAttachmentRow = typeof captureAttachments.$inferSelect
