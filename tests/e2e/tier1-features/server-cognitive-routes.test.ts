@@ -33,12 +33,16 @@ describe('Headless REST Server Cognitive Routes', () => {
 
   it('GET /health returns the liveness payload and leaks no path', async () => {
     // /health answers liveness only (REL-2608, REL-2612): status, version, build,
-    // channel and uptime. It used to return { ok, name }; the name was dropped and
-    // nothing path-like may come back, because a path names a home directory.
+    // channel and uptimeSeconds, beside the `ok` every server route answers with and
+    // system.ts states it keeps ("`ok: true` stays: monitors and the guard suite read
+    // it"). The name it used to carry is gone, and nothing path-like may come back,
+    // because a path names a home directory. REL-2612 rule 8 asks for the key list
+    // itself, so this asserts the whole set: a field added to the body fails here.
     // /healthz is the probe that answers exactly { ok: true }, asserted below.
     const res = await fetch(`${baseUrl}/health`)
     expect(res.status).toBe(200)
     const data = await res.json()
+    expect(data.ok).toBe(true)
     expect(data.status).toBe('ok')
     expect(typeof data.version).toBe('string')
     expect(data.version.length).toBeGreaterThan(0)
@@ -48,8 +52,15 @@ describe('Headless REST Server Cognitive Routes', () => {
     expect(data.channel.length).toBeGreaterThan(0)
     expect(typeof data.uptimeSeconds).toBe('number')
     expect(data.uptimeSeconds).toBeGreaterThanOrEqual(0)
+    expect(Object.keys(data).sort()).toEqual([
+      'build',
+      'channel',
+      'ok',
+      'status',
+      'uptimeSeconds',
+      'version',
+    ])
     expect(data.name).toBeUndefined()
-    expect(data.ok).toBeUndefined()
     expect(JSON.stringify(data)).not.toContain(process.cwd())
   })
 
