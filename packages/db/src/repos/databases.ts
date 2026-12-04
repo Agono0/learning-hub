@@ -127,7 +127,10 @@ export function getStoredDatabase(
 
 /** Calendar and other layouts share page-tree locks; no layout grants write permission. */
 /** The lock level an owner chose for this database; a database with no row reads as open. */
-export function databaseLockLevel(databaseId: string, db: LearningHubDB = getDb()): DatabaseLockLevel {
+export function databaseLockLevel(
+  databaseId: string,
+  db: LearningHubDB = getDb(),
+): DatabaseLockLevel {
   const row = db
     .select({ level: databases.lockLevel })
     .from(databases)
@@ -142,7 +145,10 @@ export function setDatabaseLock(
   db: LearningHubDB = getDb(),
 ): DatabaseLock {
   getStoredDatabase(input.databaseId, input.workspaceId, db)
-  db.update(databases).set({ lockLevel: input.level }).where(eq(databases.id, input.databaseId)).run()
+  db.update(databases)
+    .set({ lockLevel: input.level })
+    .where(eq(databases.id, input.databaseId))
+    .run()
   return { level: input.level }
 }
 
@@ -155,12 +161,19 @@ function refuseLock(code: 'structure_locked' | 'database_locked'): never {
  * structure change, so one check stands for all of them; the rule reads only the level.
  */
 export function assertStructureOpen(databaseId: string, db: LearningHubDB = getDb()): void {
-  const decision = checkStructureChange({ level: databaseLockLevel(databaseId, db) }, 'add_property')
+  const decision = checkStructureChange(
+    { level: databaseLockLevel(databaseId, db) },
+    'add_property',
+  )
   if (!decision.allowed) refuseLock(decision.code)
 }
 
 /** Refuses a row edit the lock refuses: a full lock refuses these too (DBS-090 rule 3). */
-export function assertRowEditAllowed(databaseId: string, edit: RowEdit, db: LearningHubDB = getDb()): void {
+export function assertRowEditAllowed(
+  databaseId: string,
+  edit: RowEdit,
+  db: LearningHubDB = getDb(),
+): void {
   const decision = checkRowEdit({ level: databaseLockLevel(databaseId, db) }, edit)
   if (!decision.allowed) refuseLock(decision.code)
 }
