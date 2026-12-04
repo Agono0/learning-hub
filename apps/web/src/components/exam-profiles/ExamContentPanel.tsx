@@ -304,7 +304,7 @@ export function ExamContentView({
             data-testid="exam-import-file"
           >
             <span
-              className={`min-w-0 truncate ${fileName ? 'text-primary' : 'text-tertiary'}`}
+              className={`min-w-0 truncate ${fileName ? 'text-strong' : 'text-tertiary'}`}
               dir="auto"
               data-testid="exam-import-file-name"
             >
