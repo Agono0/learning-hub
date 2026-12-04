@@ -193,6 +193,18 @@ interface OralResponse {
   summary: { answers: number; marked: number; awaitingMark: number; averageFraction: number | null }
 }
 
+/**
+ * True for a reply this screen can use as its oral answers.
+ *
+ * A reply without the section list is not one: `oral.oralSectionIds.includes` throws on it, and a
+ * sitting that throws while drawing a question loses the paper the learner was answering. The guard
+ * is a named predicate so the rule can be tested without booting the whole studio.
+ */
+export function isOralReply(data: unknown): data is OralResponse {
+  const reply = data as Partial<OralResponse> | null | undefined
+  return !!reply && Array.isArray(reply.oralSectionIds) && Array.isArray(reply.answers)
+}
+
 export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
@@ -309,8 +321,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     apiGet<OralResponse>(`/api/exam-attempts/${attemptId}/oral`)
       .then((data) => {
         // `oral.oralSectionIds.includes` below throws on a reply that has no such list.
-        if (!cancelled && data && Array.isArray(data.oralSectionIds) && Array.isArray(data.answers))
-          setOral(data)
+        if (!cancelled && isOralReply(data)) setOral(data)
       })
       .catch(() => {})
     return () => {
