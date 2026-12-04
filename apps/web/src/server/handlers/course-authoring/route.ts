@@ -1,0 +1,493 @@
+/**
+ * Course authoring over HTTP: the changelog, the release note, the feedback inbox and the report on
+ * a wrong marked answer (spec 20.22 LMS-216..220, 20.26 LMS-241..245).
+ *
+ * GET  /api/course-authoring?workspaceId=&courseId=&edition=&view=author
+ *      the changelog as a document and as its changes, the release note, the author's inbox grouped
+ *      by unit, the issues they merged, their counts and their replies.
+ * GET  /api/course-authoring?workspaceId=&view=learner
+ *      the learner's own notes, and the outcomes of their reports that they have not been told yet.
+ * POST /api/course-authoring?workspaceId= { action }
+ *      changelog.add      one change, stored so the changelog reads it back
+ *      releaseNote.save   the first note on an edition
+ *      releaseNote.edit   an edit inside the ten minute window, history kept
+ *      feedback.send      a learner's note on a unit
+ *      feedback.withdraw  the learner takes it back until the author reads it
+ *      feedback.read      the author marks one read
+ *      feedback.reply     the author's one reply to that learner
+ *      issue.merge        several notes on one unit, kind and edition become one issue
+ *      issue.close        close it with a reason, keeping every note
+ *      itemReport.send    a learner says an item's marked answer is wrong
+ *      itemReport.accept  the owner accepts it, recording a correction for new attempts
+ *      itemReport.decline the owner declines it
+ *      itemReport.seen    the learner has been told the outcome, so they hear it once
+ *
+ * Every rule is `@learning-hub/core/courses`; this file reads the workspace, checks who may act and
+ * stores what the rules returned. A learner's note moves no mark and a report moves no mark by
+ * itself, which is why no branch here writes a grade.
+ */
+import { z } from 'zod'
+import {
+  acceptItemReport,
+  addCourseChangelogEntry,
+  addCourseFeedbackNote,
+  addItemReport,
+  authoredCourses,
+  bankOfItem,
+  closeCourseFeedbackIssue,
+  declineItemReport,
+  editCourseReleaseNote,
+  getCourseFeedbackNote,
+  getCourseFeedbackReply,
+  getCourseReleaseNote,
+  listCourseChangelog,
+  listCourseFeedback,
+  listCourseFeedbackIssues,
+  markCourseFeedbackRead,
+  markItemReportOutcomeSeen,
+  mergeCourseFeedbackIssue,
+  pendingOutcomeReports,
+  replyToCourseFeedback,
+  saveCourseReleaseNote,
+  withdrawCourseFeedbackNote,
+} from '@learning-hub/db'
+import {
+  changelogDocument,
+  countsLine,
+  describeChange,
+  updateSummary,
+  type Change,
+  type Locale,
+} from '@learning-hub/core/courses/changelog'
+import {
+  KINDS,
+  checkFeedbackNote,
+  inbox,
+  noteCounts,
+  type Issue,
+} from '@learning-hub/core/courses/feedback'
+import {
+  createNote as createReleaseNote,
+  checkReleaseNote,
+} from '@learning-hub/core/courses/release-note'
+import { outcomeMessage } from '@learning-hub/core/courses/item-report'
+import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+
+const WORKSPACE_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
+
+const ENTITIES = [
+  'course',
+  'skill',
+  'module',
+  'lesson',
+  'exercise',
+  'project',
+  'stage',
+  'exam',
+] as const
+const KINDS_OF_CHANGE = ['added', 'removed', 'changed', 'moved', 'reordered'] as const
+
+const changeSchema = z
+  .object({
+    kind: z.enum(KINDS_OF_CHANGE),
+    entity: z.enum(ENTITIES),
+    key: z.string().min(1).max(120),
+    label: z.string().min(1).max(400),
+    field: z.string().max(80).optional(),
+    before: z.unknown().optional(),
+    after: z.unknown().optional(),
+    detail: z.object({ from: z.string().max(200), to: z.string().max(200) }).optional(),
+  })
+  .strict()
+
+const querySchema = z
+  .object({
+    workspaceId: z.string().regex(WORKSPACE_ID),
+    view: z.enum(['author', 'learner']).optional(),
+    courseId: z.string().max(64).optional(),
+    edition: z.string().max(64).optional(),
+  })
+  .strict()
+
+const bodySchema = z.discriminatedUnion('action', [
+  z
+    .object({
+      action: z.literal('changelog.add'),
+      courseId: z.string().min(1).max(64),
+      edition: z.string().min(1).max(64),
+      change: changeSchema,
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('releaseNote.save'),
+      courseId: z.string().min(1).max(64),
+      edition: z.string().min(1).max(64),
+      body: z.string().min(1).max(500),
+      locale: z.enum(['en', 'ar']),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('releaseNote.edit'),
+      courseId: z.string().min(1).max(64),
+      edition: z.string().min(1).max(64),
+      body: z.string().min(1).max(500),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('feedback.send'),
+      courseId: z.string().min(1).max(64),
+      unitId: z.string().min(1).max(120),
+      edition: z.string().min(1).max(64),
+      kind: z.enum(KINDS),
+      body: z.string().min(1).max(1000),
+      shareName: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('feedback.withdraw'),
+      courseId: z.string().min(1).max(64),
+      id: z.string().min(1).max(80),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('feedback.read'),
+      courseId: z.string().min(1).max(64),
+      id: z.string().min(1).max(80),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('feedback.reply'),
+      courseId: z.string().min(1).max(64),
+      noteId: z.string().min(1).max(80),
+      body: z.string().min(1).max(1000),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('issue.merge'),
+      courseId: z.string().min(1).max(64),
+      unitId: z.string().min(1).max(120),
+      kind: z.enum(KINDS),
+      edition: z.string().min(1).max(64),
+      noteIds: z.array(z.string().min(1).max(80)).min(1).max(200),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('issue.close'),
+      courseId: z.string().min(1).max(64),
+      unitId: z.string().min(1).max(120),
+      kind: z.enum(KINDS),
+      edition: z.string().min(1).max(64),
+      reason: z.string().min(1).max(400),
+      noteIds: z.array(z.string().min(1).max(80)).max(200),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('itemReport.send'),
+      itemId: z.string().min(1).max(120),
+      answer: z.string().max(2000),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('itemReport.accept'),
+      id: z.string().min(1).max(80),
+      correct: z.string().min(1).max(2000),
+      /** How many released marks the caller may re-mark; the rule clamps it. */
+      releasedRemarks: z.number().int().min(0).max(10_000).optional(),
+    })
+    .strict(),
+  z.object({ action: z.literal('itemReport.decline'), id: z.string().min(1).max(80) }).strict(),
+  z.object({ action: z.literal('itemReport.seen'), id: z.string().min(1).max(80) }).strict(),
+])
+
+function requestScope(req: Request): { workspaceId: string; actorId: string; isOwner: boolean } {
+  const principal = requirePrincipal(req)
+  const workspaceId = new URL(req.url).searchParams.get('workspaceId') ?? ''
+  if (!WORKSPACE_ID.test(workspaceId)) throw new ApiError(400, 'A valid workspaceId is required')
+  requireWorkspaceMember(principal, workspaceId)
+  return { workspaceId, actorId: principal.actorId, isOwner: principal.isOwner }
+}
+
+/** The language the caller reads, from the header the browser already sends. */
+function localeOf(req: Request): Locale {
+  return req.headers.get('accept-language')?.toLowerCase().startsWith('ar') ? 'ar' : 'en'
+}
+
+/**
+ * The courses whose inbox this actor may read. The install owner also reads the course they named,
+ * because the owner is not necessarily on a teaching roster; anyone else reads only the courses
+ * they own, so naming another author's course id reads nothing.
+ */
+function inboxCourseIds(actorId: string, isOwner: boolean, courseId?: string): string[] {
+  const authored = authoredCourses(actorId).map((course) => course.id)
+  if (isOwner && courseId && !authored.includes(courseId)) return [...authored, courseId]
+  return authored
+}
+
+function assertAuthor(courseId: string, actorId: string, isOwner: boolean): void {
+  if (isOwner) return
+  if (!inboxCourseIds(actorId, isOwner).includes(courseId)) {
+    throw new ApiError(403, 'Only the course author may do that', undefined, 'not_course_author')
+  }
+}
+
+const toChange = (change: z.infer<typeof changeSchema>): Change => ({
+  kind: change.kind,
+  entity: change.entity,
+  key: change.key,
+  label: change.label,
+  ...(change.field === undefined ? {} : { field: change.field }),
+  ...(change.before === undefined ? {} : { before: change.before }),
+  ...(change.after === undefined ? {} : { after: change.after }),
+  ...(change.detail === undefined ? {} : { detail: change.detail }),
+})
+
+/** The issue a merge or a close names, rebuilt from the request so an id is never guessed. */
+function issueFrom(input: {
+  unitId: string
+  kind: Issue['kind']
+  edition: string
+  noteIds: string[]
+}): Issue {
+  return {
+    id: `${input.unitId}:${input.kind}:${input.edition}`,
+    unitId: input.unitId,
+    kind: input.kind,
+    edition: input.edition,
+    noteIds: input.noteIds,
+    state: 'open',
+  }
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const { workspaceId, actorId, isOwner } = requestScope(req)
+  const query = readQuery(req, querySchema)
+  const locale = localeOf(req)
+
+  if (query.view === 'learner') {
+    const notes = listCourseFeedback(workspaceId, { learnerId: actorId })
+    const outcomes = pendingOutcomeReports(workspaceId, actorId).map((report) => ({
+      report,
+      message: outcomeMessage(report),
+    }))
+    return Response.json({ notes, outcomes })
+  }
+
+  if (!query.courseId || !query.edition) {
+    return Response.json({ courses: authoredCourses(actorId) })
+  }
+  assertAuthor(query.courseId, actorId, isOwner)
+  const courseId = query.courseId
+  const edition = query.edition
+  const changes = listCourseChangelog(workspaceId, courseId, edition)
+  const notes = listCourseFeedback(workspaceId, { courseId })
+  const authorCourseIds = inboxCourseIds(actorId, isOwner, courseId)
+  const groups = inbox({
+    notes,
+    authorCourseIds,
+    courseIdOfUnit: () => courseId,
+  })
+  const replies = groups.flatMap((group) =>
+    group.notes.flatMap((note) => {
+      const reply = getCourseFeedbackReply(workspaceId, note.id)
+      return reply ? [{ noteId: note.id, reply }] : []
+    }),
+  )
+  return Response.json({
+    courseId,
+    edition,
+    changes,
+    lines: changes.map((change) => describeChange(change, locale)),
+    counts: countsLine(changes, locale),
+    document: changelogDocument({ changes, locale }),
+    summary: updateSummary({ changes, locale }),
+    releaseNote: getCourseReleaseNote(workspaceId, courseId, edition),
+    inbox: groups,
+    issues: listCourseFeedbackIssues(workspaceId, courseId),
+    replies,
+    noteCounts: noteCounts(notes),
+    locale,
+  })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const { workspaceId, actorId, isOwner } = requestScope(req)
+  const input = await readJson(req, bodySchema)
+  const now = Date.now()
+
+  switch (input.action) {
+    case 'changelog.add': {
+      assertAuthor(input.courseId, actorId, isOwner)
+      const change = addCourseChangelogEntry({
+        workspaceId,
+        courseId: input.courseId,
+        edition: input.edition,
+        id: crypto.randomUUID(),
+        at: new Date(now).toISOString(),
+        change: toChange(input.change),
+      })
+      return Response.json({ change }, { status: 201 })
+    }
+    case 'releaseNote.save': {
+      assertAuthor(input.courseId, actorId, isOwner)
+      const refusal = checkReleaseNote(input.body)
+      if (refusal)
+        throw new ApiError(400, 'The note was refused', undefined, `releaseNote.${refusal}`)
+      const note = createReleaseNote({
+        courseId: input.courseId,
+        edition: input.edition,
+        body: input.body,
+        locale: input.locale,
+        at: now,
+      })
+      const saved = saveCourseReleaseNote({
+        workspaceId,
+        id: `note:${input.courseId}:${input.edition}`,
+        note,
+      })
+      return Response.json({ note: saved }, { status: 201 })
+    }
+    case 'releaseNote.edit': {
+      assertAuthor(input.courseId, actorId, isOwner)
+      const edited = editCourseReleaseNote({
+        workspaceId,
+        courseId: input.courseId,
+        edition: input.edition,
+        body: input.body,
+        at: now,
+      })
+      if (!edited.ok) {
+        throw new ApiError(
+          edited.refused === 'missing' ? 404 : 422,
+          'The edit was refused',
+          undefined,
+          `releaseNote.${edited.refused}`,
+        )
+      }
+      return Response.json({ note: edited.note })
+    }
+    case 'feedback.send': {
+      const refusal = checkFeedbackNote({ kind: input.kind, body: input.body })
+      if (refusal) throw new ApiError(400, 'The note was refused', undefined, `feedback.${refusal}`)
+      const note = addCourseFeedbackNote({
+        workspaceId,
+        courseId: input.courseId,
+        id: crypto.randomUUID(),
+        unitId: input.unitId,
+        edition: input.edition,
+        learnerId: actorId,
+        kind: input.kind,
+        body: input.body,
+        at: now,
+        shareName: input.shareName,
+      })
+      return Response.json({ note }, { status: 201 })
+    }
+    case 'feedback.withdraw': {
+      const note = getCourseFeedbackNote(workspaceId, input.id)
+      if (!note) throw new ApiError(404, 'Note not found')
+      if (note.learnerId !== actorId) throw new ApiError(403, 'That note is not yours')
+      const result = withdrawCourseFeedbackNote({
+        workspaceId,
+        courseId: input.courseId,
+        id: input.id,
+      })
+      if (!result.ok) {
+        throw new ApiError(422, 'The note was refused', undefined, `feedback.${result.refused}`)
+      }
+      return Response.json({ note: result.note })
+    }
+    case 'feedback.read': {
+      assertAuthor(input.courseId, actorId, isOwner)
+      const note = markCourseFeedbackRead({
+        workspaceId,
+        courseId: input.courseId,
+        id: input.id,
+        at: now,
+      })
+      if (!note) throw new ApiError(404, 'Note not found')
+      return Response.json({ note })
+    }
+    case 'feedback.reply': {
+      assertAuthor(input.courseId, actorId, isOwner)
+      const reply = replyToCourseFeedback({
+        workspaceId,
+        id: crypto.randomUUID(),
+        noteId: input.noteId,
+        authorId: actorId,
+        body: input.body,
+        at: now,
+      })
+      if (!reply) throw new ApiError(422, 'The reply was refused')
+      return Response.json({ reply }, { status: 201 })
+    }
+    case 'issue.merge': {
+      assertAuthor(input.courseId, actorId, isOwner)
+      const issue = mergeCourseFeedbackIssue({
+        workspaceId,
+        courseId: input.courseId,
+        issue: issueFrom(input),
+        noteIds: input.noteIds,
+        at: now,
+      })
+      return Response.json({ issue })
+    }
+    case 'issue.close': {
+      assertAuthor(input.courseId, actorId, isOwner)
+      const closed = closeCourseFeedbackIssue({
+        workspaceId,
+        courseId: input.courseId,
+        issue: issueFrom(input),
+        reason: input.reason,
+        at: now,
+      })
+      return Response.json(closed)
+    }
+    case 'itemReport.send': {
+      const bank = bankOfItem(input.itemId)
+      const report = addItemReport({
+        workspaceId,
+        id: crypto.randomUUID(),
+        itemId: input.itemId,
+        bankVersion: bank?.version ?? 0,
+        learnerId: actorId,
+        answer: input.answer,
+        at: now,
+        bankOwnerId: bank?.ownerId ?? null,
+      })
+      return Response.json({ report }, { status: 201 })
+    }
+    case 'itemReport.accept': {
+      const accepted = acceptItemReport({
+        workspaceId,
+        id: input.id,
+        correct: input.correct,
+        at: now,
+        releasedRemarks: input.releasedRemarks ?? 0,
+        correctionId: crypto.randomUUID(),
+      })
+      if (!accepted) throw new ApiError(404, 'Report not found')
+      return Response.json(accepted)
+    }
+    case 'itemReport.decline': {
+      const report = declineItemReport({ workspaceId, id: input.id })
+      if (!report) throw new ApiError(404, 'Report not found')
+      return Response.json({ report })
+    }
+    case 'itemReport.seen': {
+      const seen = markItemReportOutcomeSeen({ workspaceId, id: input.id, at: now })
+      if (!seen) throw new ApiError(404, 'Report not found')
+      return Response.json({ seen: true })
+    }
+  }
+})

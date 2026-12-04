@@ -12417,3 +12417,196 @@ export const inkRecognizedPages = table(
   (t) => [index('ink_recognized_pages_owner_idx').on(t.ownerType, t.ownerId)],
 )
 export type InkRecognizedPageRow = typeof inkRecognizedPages.$inferSelect
+
+/* -------------------------------------------------------------------------------------------------
+ * Course authoring (spec 20.22 LMS-216..220, 20.26 LMS-241..245; migration 667, section 6 slice I).
+ *
+ * The rules for every table here live in `@learning-hub/core/courses` (`changelog.ts`,
+ * `release-note.ts`, `feedback.ts`); these rows are what those rules read and write. Nothing in this
+ * block decides a rule: a changelog line is built from a stored change, a release note keeps the
+ * earlier texts it replaced, and a feedback note keeps the state the learner and the author moved it
+ * through.
+ * ---------------------------------------------------------------------------------------------- */
+
+/**
+ * One change to a course, as the changelog reads it back (LMS-241..244). `before`/`after` are the
+ * values the line shows around its arrow, kept as JSON because a field can be a number, a list or a
+ * word; `label` is data and is escaped at render, never stored as markup.
+ */
+export const courseChangelogEntries = table(
+  'course_changelog_entries',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    courseId: text('course_id').notNull(),
+    /** The course edition the change belongs to; a changelog is per edition. */
+    edition: text('edition').notNull(),
+    entity: text('entity').notNull(),
+    kind: text('kind').notNull(),
+    key: text('key').notNull(),
+    label: text('label').notNull(),
+    field: text('field'),
+    before: text('before', { mode: 'json' }).$type<unknown>(),
+    after: text('after', { mode: 'json' }).$type<unknown>(),
+    detailFrom: text('detail_from'),
+    detailTo: text('detail_to'),
+    at: text('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('course_changelog_course_idx').on(t.workspaceId, t.courseId, t.edition, t.at),
+  ],
+)
+export type CourseChangelogRow = typeof courseChangelogEntries.$inferSelect
+
+/**
+ * An author's release note (LMS-245). `history` keeps every text an edit replaced, oldest first, so
+ * a learner who read the earlier note is never shown a different story; the ten minute edit window
+ * is enforced by `editNote`, not by a column.
+ */
+export const courseReleaseNotes = table(
+  'course_release_notes',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    courseId: text('course_id').notNull(),
+    edition: text('edition').notNull(),
+    body: text('body').notNull(),
+    locale: text('locale').notNull(),
+    at: integer('at').notNull(),
+    history: text('history', { mode: 'json' })
+      .$type<{ body: string; at: number }[]>()
+      .notNull()
+      .default([]),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    uniqueIndex('course_release_notes_edition_uq').on(t.workspaceId, t.courseId, t.edition),
+  ],
+)
+export type CourseReleaseNoteRow = typeof courseReleaseNotes.$inferSelect
+
+/**
+ * A learner's note to a course author (LMS-216..218): plain text, one kind, the edition they were
+ * reading, and the state it moved through. `shareName` is the learner's own choice, so anonymous is
+ * the default and `authorSees` never guesses.
+ */
+export const courseFeedbackNotes = table(
+  'course_feedback_notes',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    courseId: text('course_id').notNull(),
+    unitId: text('unit_id').notNull(),
+    edition: text('edition').notNull(),
+    learnerId: text('learner_id').notNull(),
+    kind: text('kind').notNull(),
+    body: text('body').notNull(),
+    state: text('state').notNull().default('pending'),
+    /** Epoch milliseconds, the unit the rule module counts in. */
+    at: integer('at').notNull(),
+    shareName: integer('share_name', { mode: 'boolean' }).notNull().default(false),
+    readAt: integer('read_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('course_feedback_course_idx').on(t.workspaceId, t.courseId, t.at),
+    index('course_feedback_learner_idx').on(t.workspaceId, t.learnerId, t.at),
+  ],
+)
+export type CourseFeedbackNoteRow = typeof courseFeedbackNotes.$inferSelect
+
+/** An author's single reply to one note, to that learner only (LMS-218). */
+export const courseFeedbackReplies = table(
+  'course_feedback_replies',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    noteId: text('note_id').notNull(),
+    authorId: text('author_id').notNull(),
+    body: text('body').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    uniqueIndex('course_feedback_replies_note_uq').on(t.workspaceId, t.noteId),
+  ],
+)
+export type CourseFeedbackReplyRow = typeof courseFeedbackReplies.$inferSelect
+
+/**
+ * Notes on one unit, kind and edition merged into one issue (LMS-220). `noteIds` is the merge, so
+ * closing an issue keeps every note it holds; the row never deletes a note.
+ */
+export const courseFeedbackIssues = table(
+  'course_feedback_issues',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    courseId: text('course_id').notNull(),
+    unitId: text('unit_id').notNull(),
+    kind: text('kind').notNull(),
+    edition: text('edition').notNull(),
+    noteIds: text('note_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    state: text('state').notNull().default('open'),
+    reason: text('reason'),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('course_feedback_issues_unit_idx').on(t.workspaceId, t.courseId, t.unitId),
+  ],
+)
+export type CourseFeedbackIssueRow = typeof courseFeedbackIssues.$inferSelect
+
+/* -------------------------------------------------------------------------------------------------
+ * Reporting a wrong marked answer (spec 20.22 LMS-219; migration 668, section 6 slice I).
+ *
+ * The report carries the item, the bank version the learner answered and their own answer, and it
+ * moves no mark by itself. An accepted report records a correction for new attempts; released marks
+ * follow the released-marks rule, which the caller states as a number it is allowed to re-mark.
+ * ---------------------------------------------------------------------------------------------- */
+
+export const itemReports = table(
+  'item_reports',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    itemId: text('item_id').notNull(),
+    /** The bank version the learner answered, so a later fix does not rewrite history. */
+    bankVersion: integer('bank_version').notNull(),
+    learnerId: text('learner_id').notNull(),
+    answer: text('answer').notNull(),
+    state: text('state').notNull().default('sent'),
+    at: integer('at').notNull(),
+    /** The bank owner the report routes to, resolved when it is sent (LMS-219 rule 2). */
+    bankOwnerId: text('bank_owner_id'),
+    /** When the learner was told the outcome, so they hear it once (LMS-219 rule 4). */
+    outcomeSeenAt: integer('outcome_seen_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('item_reports_item_idx').on(t.workspaceId, t.itemId, t.at),
+    index('item_reports_state_idx').on(t.workspaceId, t.state, t.at),
+  ],
+)
+export type ItemReportRow = typeof itemReports.$inferSelect
+
+/** A correction accepted from one report (LMS-219 rule 3). One per report, never edited. */
+export const itemCorrections = table(
+  'item_corrections',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    itemId: text('item_id').notNull(),
+    correct: text('correct').notNull(),
+    at: integer('at').notNull(),
+    fromReportId: text('from_report_id').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    uniqueIndex('item_corrections_report_uq').on(t.workspaceId, t.fromReportId),
+  ],
+)
+export type ItemCorrectionRow = typeof itemCorrections.$inferSelect

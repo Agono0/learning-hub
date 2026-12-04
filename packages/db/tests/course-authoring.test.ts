@@ -1,0 +1,311 @@
+/**
+ * Course authoring storage (spec 20.22 LMS-216..220, 20.26 LMS-241..245): a changelog line comes
+ * back as the change that made it, a release note keeps the text an edit replaced and refuses an
+ * edit after the window, a note can be withdrawn until it is read and not after, an author replies
+ * once, an issue keeps every note it merged, and a report moves no mark by itself.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { initDb, setDb, type LearningHubDB } from '../src/index'
+import {
+  acceptItemReport,
+  addCourseChangelogEntry,
+  addCourseFeedbackNote,
+  addItemReport,
+  closeCourseFeedbackIssue,
+  declineItemReport,
+  editCourseReleaseNote,
+  getCourseFeedbackReply,
+  getCourseReleaseNote,
+  getItemCorrection,
+  getItemReport,
+  listCourseChangelog,
+  listCourseFeedback,
+  markCourseFeedbackRead,
+  markItemReportOutcomeSeen,
+  mergeCourseFeedbackIssue,
+  pendingOutcomeReports,
+  replyToCourseFeedback,
+  saveCourseReleaseNote,
+  withdrawCourseFeedbackNote,
+} from '../src/repos/course-authoring'
+import { createNote } from '@learning-hub/core/courses/release-note'
+
+let db: LearningHubDB
+const ws = 'ws-1'
+const course = 'c1'
+const edition = 'e1'
+
+beforeEach(async () => {
+  db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'course-authoring-')), 'db.sqlite') })
+  setDb(db)
+})
+
+describe('LMS-241 the changelog reads back what it stored', () => {
+  it('stores a change with its values and its detail, oldest first', () => {
+    addCourseChangelogEntry(
+      {
+        workspaceId: ws,
+        courseId: course,
+        edition,
+        id: 'chg-1',
+        at: '2026-12-04T00:00:00.000Z',
+        change: { kind: 'added', entity: 'lesson', key: 'l1', label: 'Variables' },
+      },
+      db,
+    )
+    addCourseChangelogEntry(
+      {
+        workspaceId: ws,
+        courseId: course,
+        edition,
+        id: 'chg-2',
+        at: '2026-12-04T00:01:00.000Z',
+        change: {
+          kind: 'changed',
+          entity: 'lesson',
+          key: 'l1',
+          label: 'Variables',
+          field: 'minutes',
+          before: 20,
+          after: 30,
+        },
+      },
+      db,
+    )
+    const changes = listCourseChangelog(ws, course, edition, db)
+    expect(changes).toHaveLength(2)
+    expect(changes[0]).toEqual({ kind: 'added', entity: 'lesson', key: 'l1', label: 'Variables' })
+    expect(changes[1]!.before).toBe(20)
+    expect(changes[1]!.after).toBe(30)
+    expect(changes[1]!.field).toBe('minutes')
+  })
+
+  it('keeps one edition apart from another', () => {
+    addCourseChangelogEntry(
+      {
+        workspaceId: ws,
+        courseId: course,
+        edition: 'e2',
+        id: 'chg-3',
+        at: '2026-12-04T00:00:00.000Z',
+        change: { kind: 'removed', entity: 'exam', key: 'x1', label: 'Mock 1' },
+      },
+      db,
+    )
+    expect(listCourseChangelog(ws, course, edition, db)).toEqual([])
+    expect(listCourseChangelog(ws, course, 'e2', db)).toHaveLength(1)
+  })
+})
+
+describe('LMS-245 the release note', () => {
+  it('saves once and edits inside the window, keeping the earlier text', () => {
+    const at = 1_000_000
+    saveCourseReleaseNote(
+      {
+        workspaceId: ws,
+        id: `note:${course}:${edition}`,
+        note: createNote({ courseId: course, edition, body: 'First words.', locale: 'en', at }),
+      },
+      db,
+    )
+    const edited = editCourseReleaseNote(
+      { workspaceId: ws, courseId: course, edition, body: 'Better words.', at: at + 60_000 },
+      db,
+    )
+    expect(edited.ok).toBe(true)
+    if (!edited.ok) return
+    expect(edited.note.body).toBe('Better words.')
+    expect(edited.note.history).toEqual([{ body: 'First words.', at }])
+    expect(getCourseReleaseNote(ws, course, edition, db)?.body).toBe('Better words.')
+  })
+
+  it('refuses an edit after the ten minute window', () => {
+    const at = 2_000_000
+    saveCourseReleaseNote(
+      {
+        workspaceId: ws,
+        id: `note:${course}:${edition}`,
+        note: createNote({ courseId: course, edition, body: 'First words.', locale: 'en', at }),
+      },
+      db,
+    )
+    const late = editCourseReleaseNote(
+      { workspaceId: ws, courseId: course, edition, body: 'Too late.', at: at + 11 * 60_000 },
+      db,
+    )
+    expect(late).toEqual({ ok: false, refused: 'window-closed' })
+    expect(getCourseReleaseNote(ws, course, edition, db)?.body).toBe('First words.')
+  })
+
+  it('refuses an edit on an edition with no note', () => {
+    expect(
+      editCourseReleaseNote({ workspaceId: ws, courseId: course, edition, body: 'x', at: 0 }, db),
+    ).toEqual({ ok: false, refused: 'missing' })
+  })
+})
+
+describe('LMS-216..218 feedback notes', () => {
+  const send = (id: string, at: number, body = 'The second paragraph is unclear.') =>
+    addCourseFeedbackNote(
+      {
+        workspaceId: ws,
+        courseId: course,
+        id,
+        unitId: 'unit-1',
+        edition,
+        learnerId: 'learner-1',
+        kind: 'unclear',
+        body,
+        at,
+      },
+      db,
+    )
+
+  it('stores a pending note and withdraws it until it is read', () => {
+    const note = send('n1', 1000)
+    expect(note.state).toBe('pending')
+    const withdrawn = withdrawCourseFeedbackNote(
+      { workspaceId: ws, courseId: course, id: 'n1' },
+      db,
+    )
+    expect(withdrawn).toEqual({ ok: true, note: { ...note, state: 'withdrawn' } })
+  })
+
+  it('refuses a withdrawal after the author read it', () => {
+    send('n2', 1000)
+    const read = markCourseFeedbackRead(
+      { workspaceId: ws, courseId: course, id: 'n2', at: 2000 },
+      db,
+    )
+    expect(read?.state).toBe('read')
+    expect(read?.readAt).toBe(2000)
+    expect(withdrawCourseFeedbackNote({ workspaceId: ws, courseId: course, id: 'n2' }, db)).toEqual(
+      {
+        ok: false,
+        refused: 'already-read',
+      },
+    )
+  })
+
+  it('replies once to the learner and refuses a second reply', () => {
+    send('n3', 1000)
+    const first = replyToCourseFeedback(
+      {
+        workspaceId: ws,
+        id: 'r1',
+        noteId: 'n3',
+        authorId: 'author-1',
+        body: 'Fixed it.',
+        at: 2000,
+      },
+      db,
+    )
+    expect(first?.body).toBe('Fixed it.')
+    expect(getCourseFeedbackReply(ws, 'n3', db)?.body).toBe('Fixed it.')
+    const second = replyToCourseFeedback(
+      { workspaceId: ws, id: 'r2', noteId: 'n3', authorId: 'author-1', body: 'Again.', at: 3000 },
+      db,
+    )
+    expect(second).toBeNull()
+    expect(getCourseFeedbackReply(ws, 'n3', db)?.body).toBe('Fixed it.')
+  })
+
+  it('lists a learner their own notes and an author the course notes', () => {
+    send('n4', 1000)
+    send('n5', 2000)
+    expect(listCourseFeedback(ws, { learnerId: 'learner-1' }, db)).toHaveLength(2)
+    expect(listCourseFeedback(ws, { learnerId: 'someone-else' }, db)).toEqual([])
+    expect(listCourseFeedback(ws, { courseId: course }, db)).toHaveLength(2)
+  })
+
+  it('merges notes into one issue and closes it without dropping a note', () => {
+    send('n6', 1000)
+    send('n7', 2000)
+    const issue = mergeCourseFeedbackIssue(
+      {
+        workspaceId: ws,
+        courseId: course,
+        issue: {
+          id: 'unit-1:unclear:e1',
+          unitId: 'unit-1',
+          kind: 'unclear',
+          edition,
+          noteIds: [],
+          state: 'open',
+        },
+        noteIds: ['n6', 'n7'],
+        at: 3000,
+      },
+      db,
+    )
+    expect(issue.noteIds).toEqual(['n6', 'n7'])
+    const closed = closeCourseFeedbackIssue(
+      { workspaceId: ws, courseId: course, issue, reason: 'Rewritten', at: 4000 },
+      db,
+    )
+    expect(closed.issue.state).toBe('closed')
+    expect(closed.issue.reason).toBe('Rewritten')
+    expect(closed.kept).toBe(2)
+    expect(listCourseFeedback(ws, { courseId: course }, db)).toHaveLength(2)
+  })
+})
+
+describe('LMS-219 reporting a wrong marked answer', () => {
+  const report = () =>
+    addItemReport(
+      {
+        workspaceId: ws,
+        id: 'rep-1',
+        itemId: 'q-1',
+        bankVersion: 4,
+        learnerId: 'learner-1',
+        answer: 'B',
+        at: 1000,
+        bankOwnerId: 'owner-1',
+      },
+      db,
+    )
+
+  it('stores the report and changes no mark', () => {
+    const sent = report()
+    expect(sent.state).toBe('sent')
+    expect(sent.bankVersion).toBe(4)
+    expect(getItemReport(ws, 'rep-1', db)?.answer).toBe('B')
+    expect(getItemCorrection(ws, 'q-1', db)).toBeNull()
+  })
+
+  it('accepts a report into one correction for new attempts', () => {
+    report()
+    const accepted = acceptItemReport(
+      {
+        workspaceId: ws,
+        id: 'rep-1',
+        correct: 'C',
+        at: 2000,
+        releasedRemarks: 3,
+        correctionId: 'cor-1',
+      },
+      db,
+    )
+    expect(accepted?.remarks).toBe(3)
+    expect(accepted?.report.state).toBe('accepted')
+    expect(getItemCorrection(ws, 'q-1', db)).toEqual({
+      itemId: 'q-1',
+      correct: 'C',
+      at: 2000,
+      fromReportId: 'rep-1',
+    })
+    expect(getItemReport(ws, 'rep-1', db)?.state).toBe('accepted')
+  })
+
+  it('tells the learner the outcome once', () => {
+    report()
+    declineItemReport({ workspaceId: ws, id: 'rep-1' }, db)
+    expect(pendingOutcomeReports(ws, 'learner-1', db).map((r) => r.id)).toEqual(['rep-1'])
+    markItemReportOutcomeSeen({ workspaceId: ws, id: 'rep-1', at: 3000 }, db)
+    expect(pendingOutcomeReports(ws, 'learner-1', db)).toEqual([])
+  })
+})
