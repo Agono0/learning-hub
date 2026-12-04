@@ -49,6 +49,11 @@ import { SynthesisPanel } from './SynthesisPanel'
 import { StoragePressurePanel } from './StoragePressurePanel'
 import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
+import { DeadEndsPanel } from './DeadEndsPanel'
+import { ExternalLinksPanel } from './ExternalLinksPanel'
+import { HeadingAnchorsPanel } from './HeadingAnchorsPanel'
+import { HumanIdPanel } from './HumanIdPanel'
+import { HomeCustomizePanel } from './HomeCustomizePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
 import { TemplateGalleryPanel } from './TemplateGallery'
@@ -1618,6 +1623,36 @@ export function PageWorkspace() {
                   <WorkspaceHomePanel
                     workspaceId={workspaceId}
                     onOpen={(id) => void openPage(id)}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <HomeCustomizePanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <DeadEndsPanel
+                    workspaceId={workspaceId}
+                    onOpen={(id) => void openPage(id)}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <ExternalLinksPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <HeadingAnchorsPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <HumanIdPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    humanId={
+                      typeof detail.page.properties.humanId === 'string'
+                        ? detail.page.properties.humanId
+                        : null
+                    }
+                    canEdit={!readOnly}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <AuditLogPanel
