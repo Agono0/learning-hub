@@ -160,9 +160,9 @@ function bundle(entry, slug) {
         '--alias:next/font/google=./render-preview/sweep/stub-next.tsx',
         '--alias:next/image=./render-preview/sweep/stub-next.tsx',
         '--alias:server-only=./render-preview/sweep/stub-empty.ts',
-        (args.lenient
+        args.lenient
           ? '--alias:@/lib/transport=./render-preview/sweep/stub-transport-lenient.ts'
-          : '--alias:@/lib/transport=./render-preview/sweep/stub-transport-full.ts'),
+          : '--alias:@/lib/transport=./render-preview/sweep/stub-transport-full.ts',
         '--external:node:*',
         '--external:fs',
         '--external:path',
@@ -207,7 +207,10 @@ async function shoot(browser, slug) {
       page.setDefaultTimeout(20000)
       const errors = []
       page.on('console', (m) => {
-        if (m.type() === 'error') errors.push(m.text().slice(0, 200))
+        // React puts the component stack in the same console.error text, after the message; 200
+        // characters cut it off at "...changes on every rende" and the stack never reached the
+        // report. Keep the whole message and let the result trim by count, not by length.
+        if (m.type() === 'error') errors.push(m.text().slice(0, 2000))
       })
       page.on('pageerror', (e) => errors.push('pageerror: ' + String(e.stack || e).slice(0, 600)))
       const html = writeHtml(slug, theme)
