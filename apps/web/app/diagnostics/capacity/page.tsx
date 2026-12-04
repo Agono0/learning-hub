@@ -16,7 +16,7 @@ import { type createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { Badge, Callout, EmptyState, PageHeader, Scroller, Skeleton } from '@/ui'
 import { CapacityFeatureFlags } from '@/components/CapacityFeatureFlags'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../diagnostics-lane-catalogs'
@@ -240,7 +240,7 @@ export default function CapacityPage() {
               <HardDrive className="h-4 w-4 text-tertiary" aria-hidden />
               {t('diagnostics.capacity.tables.title')}
             </h2>
-            <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
+            <Scroller className="rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
               <table className="w-full min-w-[21rem] text-start text-xs sm:text-sm">
                 <thead className="bg-neutral-50 text-xs text-tertiary dark:bg-(--hub-panel-2)">
                   <tr>
@@ -270,7 +270,7 @@ export default function CapacityPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Scroller>
             {data.missing.length > 0 && (
               <p className="text-xs text-tertiary">
                 {t('diagnostics.capacity.tables.missing', { tables: data.missing.join(', ') })}
@@ -307,7 +307,7 @@ export default function CapacityPage() {
                 </div>
               </div>
             </div>
-            <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
+            <Scroller className="rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
               <table className="w-full min-w-[21rem] text-start text-xs sm:text-sm">
                 <thead className="bg-neutral-50 text-xs text-tertiary dark:bg-(--hub-panel-2)">
                   <tr>
@@ -343,7 +343,7 @@ export default function CapacityPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Scroller>
           </section>
           {data.space && (
             <section className="flex flex-col gap-2">
