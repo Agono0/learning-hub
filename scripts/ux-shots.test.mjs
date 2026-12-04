@@ -11,12 +11,19 @@ import {
   DEFAULT_BASE,
   WIDTHS,
   THEMES,
+  STATES,
+  FIXTURES,
   discoverRoutes,
   routeSegments,
   selectRoutes,
   summaryLine,
+  totalShots,
+  shotName,
+  stateUrl,
+  seedArg,
   buildManifest,
   routeInventoryErrors,
+  stateInventoryErrors,
   isLocalBaseUrl,
   isReadyResponse,
   waitUp,
@@ -43,7 +50,8 @@ test('routes are derived from the app tree, unique, with one deliberate 404', ()
   assert.ok(ROUTES.some(([route, name]) => route === '' && name === 'dashboard'))
   assert.deepEqual(WIDTHS, [360, 1280])
   assert.deepEqual(THEMES, ['dark', 'light'])
-  assert.equal(summaryLine(ROUTES), `${ROUTES.length} routes, ${ROUTES.length * 4} shots`)
+  assert.equal(summaryLine(ROUTES), `${ROUTES.length} routes, ${totalShots(ROUTES)} shots`)
+  assert.ok(totalShots(ROUTES) > ROUTES.length * 4, 'states add shots to the plain sweep')
 })
 
 test('dynamic segments get a sample value and groups, slots and optional catch-alls drop out', () => {
@@ -66,7 +74,7 @@ test('selectRoutes takes named routes or an even subset that keeps the 404', () 
 test('manifest rows carry sha, widths, themes and verdict; verdicts reset when the page changes', () => {
   const rows = [['review', 'review', null]]
   const first = buildManifest(rows, {
-    previous: { routes: [{ route: 'review', sha: 'none', verdict: 'pass' }] },
+    previous: { routes: [{ route: 'review', sha: 'none', verdict: 'pass', states: ['ar'] }] },
   })
   assert.deepEqual(first.routes[0], {
     route: 'review',
@@ -75,15 +83,197 @@ test('manifest rows carry sha, widths, themes and verdict; verdicts reset when t
     widths: WIDTHS,
     themes: THEMES,
     verdict: 'pass',
+    states: ['ar'],
   })
   const stale = buildManifest(rows, {
-    previous: { routes: [{ route: 'review', sha: 'old', verdict: 'pass' }] },
+    previous: { routes: [{ route: 'review', sha: 'old', verdict: 'pass', states: ['ar'] }] },
   })
   assert.equal(stale.routes[0].verdict, 'unrun')
+  assert.deepEqual(stale.routes[0].states, [])
   assert.equal(
     buildManifest(rows, { results: { review: 'captured' } }).routes[0].verdict,
     'captured',
   )
+})
+
+test('manifest records the states a route was shot in, merged with carried-over ones', () => {
+  const rows = [['settings', 'settings', null]]
+  const merged = buildManifest(rows, {
+    previous: { routes: [{ route: 'settings', sha: 'none', verdict: 'captured', states: ['e-ink'] }] },
+    resultsStates: { settings: ['ar', 'reduced-motion'] },
+  })
+  assert.deepEqual(merged.routes[0].states, ['ar', 'e-ink', 'reduced-motion'])
+  const fresh = buildManifest(rows, {})
+  assert.deepEqual(fresh.routes[0].states, [])
+})
+
+test('shot names carry the theme, route, width and state', () => {
+  assert.equal(shotName('settings', 360, 'light'), 'light-settings-360')
+  assert.equal(shotName('settings', 360, 'light', 'ar'), 'light-settings-360-ar')
+  assert.equal(
+    shotName('settings', 1280, 'dark', 'reduced-motion'),
+    'dark-settings-1280-reduced-motion',
+  )
+  // A state that replaces the theme (e-ink) is already named by the theme slot.
+  assert.equal(shotName('settings', 360, 'e-ink', 'e-ink'), 'e-ink-settings-360')
+})
+
+test('stateUrl appends the state query to the route URL', () => {
+  assert.equal(
+    stateUrl('http://localhost:3000', 'practice', 'cardIds=101,102'),
+    'http://localhost:3000/practice?cardIds=101,102',
+  )
+  assert.equal(stateUrl('http://localhost:3000/', 'settings'), 'http://localhost:3000/settings')
+})
+
+test('seedArg writes the locale as JSON, aims e-ink through lh-theme, and merges fixture rules', () => {
+  const arabic = seedArg('light', { state: { state: 'ar', locale: 'ar' } })
+  assert.equal(arabic.storage['language.locale'], JSON.stringify('ar'))
+  assert.equal(arabic.dir, 'rtl')
+  assert.equal(arabic.theme, 'light')
+  const eInk = seedArg('dark', { state: { state: 'e-ink', theme: 'e-ink' } })
+  assert.equal(eInk.storage['lh-theme'], 'e-ink')
+  assert.equal(eInk.theme, 'e-ink')
+  assert.equal(eInk.eInk, true)
+  const seeded = seedArg('dark', {
+    fixture: { fetch: [{ match: '/api/public/pages/', body: {} }], storage: { 'lh-x': '1' } },
+    state: { state: 'card', fetch: [{ match: '/api/review/practice', body: {} }] },
+  })
+  assert.equal(seeded.storage['lh-x'], '1')
+  assert.deepEqual(
+    seeded.fetch.map((rule) => rule.match),
+    ['/api/public/pages/', '/api/review/practice'],
+  )
+})
+
+test('STATES and FIXTURES only name routes in the inventory, with file-safe labels', () => {
+  assert.deepEqual(stateInventoryErrors(ROUTES), [])
+  assert.deepEqual(
+    stateInventoryErrors(
+      ROUTES,
+      { 'no-such-route': [{ state: 'x' }], settings: [{ query: 'panel=shelf' }] },
+      { 'also-missing': {} },
+    ),
+    [
+      'STATES.no-such-route has no route in the inventory',
+      'STATES.settings has a state with no label',
+      'FIXTURES.also-missing has no route in the inventory',
+    ],
+  )
+})
+
+test('state shots use their own context for media features and name files for the state', async (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'ux-shots-state-test-'))
+  t.after(() => rmSync(out, { recursive: true, force: true }))
+  const contexts = []
+  const shots = []
+  const chromiumImpl = {
+    async launch() {
+      return {
+        async newContext(options) {
+          const context = {
+            options,
+            initArgs: [],
+            async addInitScript(fn, arg) {
+              this.initArgs.push(arg)
+            },
+            async newPage() {
+              return {
+                async goto() {
+                  return { status: 200 }
+                },
+                async waitForTimeout() {},
+                async evaluate() {},
+                async screenshot({ path }) {
+                  shots.push(path)
+                },
+              }
+            },
+            async close() {},
+          }
+          contexts.push(context)
+          return context
+        },
+        async close() {},
+      }
+    },
+  }
+  const { resultsStates } = await captureUxShots({
+    base: 'http://localhost:3000',
+    out,
+    chromiumImpl,
+    routes: [['settings', 'settings']],
+    widths: [360],
+    themes: ['light'],
+    statesTable: {
+      settings: [
+        { state: 'e-ink', theme: 'e-ink' },
+        { state: 'reduced-motion', media: 'reduce' },
+        { state: 'ar', locale: 'ar' },
+      ],
+    },
+    waitForServer: async () => {},
+    validateRoutes: false,
+  })
+  const names = shots.map((path) => path.split('/').pop())
+  assert.ok(names.includes('light-settings-360.png'))
+  assert.ok(names.includes('e-ink-settings-360.png'))
+  assert.ok(names.includes('light-settings-360-reduced-motion.png'))
+  assert.ok(names.includes('light-settings-360-ar.png'))
+  // The reduced-motion shot ran in a context with the media feature; the ar seed carries the
+  // JSON-encoded locale.
+  assert.ok(contexts.some((context) => context.options.reducedMotion === 'reduce'))
+  assert.ok(
+    contexts.some((context) =>
+      context.initArgs.some((arg) => arg?.storage?.['language.locale'] === JSON.stringify('ar')),
+    ),
+  )
+  assert.deepEqual(resultsStates.settings.sort(), ['ar', 'e-ink', 'reduced-motion'])
+})
+
+test('a theme-overriding state shoots once per width, not once per theme', async (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'ux-shots-eink-test-'))
+  t.after(() => rmSync(out, { recursive: true, force: true }))
+  const shots = []
+  const chromiumImpl = {
+    async launch() {
+      return {
+        async newContext() {
+          return {
+            async addInitScript() {},
+            async newPage() {
+              return {
+                async goto() {
+                  return { status: 200 }
+                },
+                async waitForTimeout() {},
+                async evaluate() {},
+                async screenshot({ path }) {
+                  shots.push(path)
+                },
+              }
+            },
+            async close() {},
+          }
+        },
+        async close() {},
+      }
+    },
+  }
+  await captureUxShots({
+    base: 'http://localhost:3000',
+    out,
+    chromiumImpl,
+    routes: [['settings', 'settings']],
+    widths: [360],
+    themes: ['dark', 'light'],
+    statesTable: { settings: [{ state: 'e-ink', theme: 'e-ink' }] },
+    waitForServer: async () => {},
+    validateRoutes: false,
+  })
+  const names = shots.map((path) => path.split('/').pop())
+  assert.equal(names.filter((name) => name === 'e-ink-settings-360.png').length, 1)
+  assert.equal(shots.length, 3) // dark, light, and one e-ink
 })
 
 test('route verification identifies pages missing from the app tree', (t) => {
