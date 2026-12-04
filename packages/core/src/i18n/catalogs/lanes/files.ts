@@ -90,6 +90,7 @@ import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
+import { en as en_foc_phone } from './foc-phone'
 import { en as en_foc_room } from './foc-room'
 import { en as en_foc_start } from './foc-start'
 import { en as en_foc_strip } from './foc-strip'
@@ -299,6 +300,7 @@ import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
+import { ar as ar_foc_phone } from './foc-phone.ar'
 import { ar as ar_foc_room } from './foc-room.ar'
 import { ar as ar_foc_start } from './foc-start.ar'
 import { ar as ar_foc_strip } from './foc-strip.ar'
@@ -519,6 +521,7 @@ export const LANE_FILES: Record<
   'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },
   'foc-end': { en: en_foc_end, ar: ar_foc_end },
   'foc-notes': { en: en_foc_notes, ar: ar_foc_notes },
+  'foc-phone': { en: en_foc_phone, ar: ar_foc_phone },
   'foc-room': { en: en_foc_room, ar: ar_foc_room },
   'foc-start': { en: en_foc_start, ar: ar_foc_start },
   'foc-strip': { en: en_foc_strip, ar: ar_foc_strip },

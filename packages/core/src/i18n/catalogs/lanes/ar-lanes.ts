@@ -88,6 +88,7 @@ import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
+import { ar as ar_foc_phone } from './foc-phone.ar'
 import { ar as ar_foc_room } from './foc-room.ar'
 import { ar as ar_foc_start } from './foc-start.ar'
 import { ar as ar_foc_strip } from './foc-strip.ar'
@@ -299,6 +300,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_foc_block_start,
   ar_foc_end,
   ar_foc_notes,
+  ar_foc_phone,
   ar_foc_room,
   ar_foc_start,
   ar_foc_strip,

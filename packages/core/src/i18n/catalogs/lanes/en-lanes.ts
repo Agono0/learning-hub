@@ -89,6 +89,7 @@ import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
+import { en as en_foc_phone } from './foc-phone'
 import { en as en_foc_room } from './foc-room'
 import { en as en_foc_start } from './foc-start'
 import { en as en_foc_strip } from './foc-strip'
@@ -300,6 +301,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_foc_block_start,
   en_foc_end,
   en_foc_notes,
+  en_foc_phone,
   en_foc_room,
   en_foc_start,
   en_foc_strip,
