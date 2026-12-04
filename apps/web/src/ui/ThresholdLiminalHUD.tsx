@@ -21,8 +21,16 @@ export function ThresholdLiminalHUD({
   oscillationStability,
   unlockedDownstreamCount,
   canCrossPortal = false,
-  remediationSummary = 'Portal crossed: Troublesome knowledge transformed into irreversible intuitive schema.',
+  remediationSummary,
 }: ThresholdLiminalHUDProps) {
+  // Only claim the portal was crossed when the diagnostic says it was; a
+  // missing summary otherwise stays blank rather than contradicting the phase.
+  const guidanceText =
+    remediationSummary ??
+    (canCrossPortal
+      ? 'Portal crossed: Troublesome knowledge transformed into irreversible intuitive schema.'
+      : undefined)
+
   const getPhaseTone = (): 'success' | 'warning' | 'neutral' => {
     if (phase === 'POST_LIMINAL_TRANSFORMED') return 'success'
     if (phase === 'LIMINAL_OSCILLATING') return 'warning'
@@ -53,7 +61,9 @@ export function ThresholdLiminalHUD({
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge tone={getPhaseTone()}>{getPhaseLabel()}</Badge>
+          <Badge tone={getPhaseTone()} className="whitespace-normal rounded-xl">
+            {getPhaseLabel()}
+          </Badge>
           <div className="panel-inset flex items-baseline gap-1 px-2.5 py-1">
             <span className="text-xs text-secondary">Portal Fluency:</span>
             <span className="text-base font-bold text-strong">{`${fluencyScore}%`}</span>
@@ -133,19 +143,21 @@ export function ThresholdLiminalHUD({
       </div>
 
       {/* Trajectory Status Banner */}
-      <div className="panel-inset flex items-center justify-between p-2.5 text-xs">
-        <div className="flex items-center gap-2 truncate">
-          {canCrossPortal ? (
-            <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0" />
-          ) : (
-            <Sparkles className="h-4 w-4 text-status-warning-text shrink-0" />
-          )}
-          <div className="truncate">
-            <div className="font-medium text-strong truncate">Liminal Navigation Guidance</div>
-            <div className="text-11 text-secondary truncate">{remediationSummary}</div>
+      {guidanceText ? (
+        <div className="panel-inset flex items-center justify-between p-2.5 text-xs">
+          <div className="flex min-w-0 items-center gap-2">
+            {canCrossPortal ? (
+              <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0" />
+            ) : (
+              <Sparkles className="h-4 w-4 text-status-warning-text shrink-0" />
+            )}
+            <div className="min-w-0">
+              <div className="font-medium text-strong">Liminal Navigation Guidance</div>
+              <div className="text-11 text-secondary">{guidanceText}</div>
+            </div>
           </div>
         </div>
-      </div>
+      ) : null}
     </MotionSurface>
   )
 }

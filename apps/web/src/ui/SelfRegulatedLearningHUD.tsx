@@ -87,12 +87,16 @@ export function SelfRegulatedLearningHUD({
         {/* Top Header & Zimmerman Cycle Stepper */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold tracking-wider uppercase text-secondary">
                 Zimmerman &amp; Pintrich Self-Regulated Learning HUD
               </span>
-              <Badge tone={phaseInfo.tone}>{phaseInfo.label}</Badge>
-              <Badge tone={tierInfo.tone}>{tierInfo.label}</Badge>
+              <Badge tone={phaseInfo.tone} className="shrink-0 whitespace-nowrap">
+                {phaseInfo.label}
+              </Badge>
+              <Badge tone={tierInfo.tone} className="shrink-0 whitespace-nowrap">
+                {tierInfo.label}
+              </Badge>
             </div>
             <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
               <Target className="h-4 w-4 text-ac-text dark:text-indigo-400" />
@@ -155,7 +159,7 @@ export function SelfRegulatedLearningHUD({
                     </span>
                     {isCurrent && <Badge tone="accent">Current</Badge>}
                   </div>
-                  <p className="text-11 text-secondary line-clamp-1">{PHASE_CONFIG[phase].desc}</p>
+                  <p className="text-11 text-secondary line-clamp-2">{PHASE_CONFIG[phase].desc}</p>
                 </button>
               )
             },

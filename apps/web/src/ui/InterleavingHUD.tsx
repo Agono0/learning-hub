@@ -119,7 +119,7 @@ export function InterleavingHUD({
 
       {/* Kornell-Bjork illusion callout */}
       {telemetry.totalAttempts > 0 && practiceAccuracy < 0.8 && (
-        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-200">
+        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
           <span>
             Practice feels hard at {Math.round(practiceAccuracy * 100)}% — that is the point.

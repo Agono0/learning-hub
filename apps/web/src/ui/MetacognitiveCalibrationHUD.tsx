@@ -181,7 +181,9 @@ export function MetacognitiveCalibrationHUD({
             <span>Confidence Bias</span>
             <Brain className="h-3.5 w-3.5 text-ac-text" />
           </div>
-          <div className={`mt-1 text-lg font-bold ${getBiasColor()}`}>{getBiasLabel()}</div>
+          <div className={`mt-1 text-sm sm:text-lg font-bold break-words ${getBiasColor()}`}>
+            {getBiasLabel()}
+          </div>
           <p className="mt-1 text-10 text-tertiary">
             Conf {Math.round(meanConfidence * 100)}% vs Acc {Math.round(overallAccuracy * 100)}%
           </p>

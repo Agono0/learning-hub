@@ -118,11 +118,11 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         {/* 2. Confirmation Bias Index */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Confirmation Bias</span>
+            <span className="min-w-0 break-words">Confirmation Bias</span>
             {metrics.confirmationBiasIndex > 0.75 ? (
-              <AlertTriangle className="w-3.5 h-3.5 text-status-warning-text" />
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 ms-1 text-status-warning-text" />
             ) : (
-              <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text" />
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 ms-1 text-status-success-text" />
             )}
           </div>
           <div className="flex items-baseline gap-1">

@@ -81,9 +81,7 @@ export function ReciprocalTeachingHUD({
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-strong">Reciprocal Dialogic Telemetry</h3>
             {activePassageTitle && (
-              <p className="text-xs text-secondary truncate max-w-md">
-                Passage: {activePassageTitle}
-              </p>
+              <p className="text-xs text-secondary">Passage: {activePassageTitle}</p>
             )}
           </div>
         </div>
@@ -140,7 +138,7 @@ export function ReciprocalTeachingHUD({
             <span className="font-semibold text-strong">{evaluation.strategy.rsbs}/100</span>
           </div>
           <ProgressBar value={evaluation.strategy.rsbs} className="h-2" />
-          <p className="text-11 text-secondary leading-tight truncate">
+          <p className="text-11 text-secondary leading-tight">
             Dominant:{' '}
             <span className="font-medium capitalize">{evaluation.strategy.dominantRole}</span>
           </p>

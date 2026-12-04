@@ -163,7 +163,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
             </span>
             <span
               className={cx(
-                'mt-1 inline-block rounded-full border px-2 py-0.5 text-10 font-bold',
+                'ms-1.5 mt-1 inline-block rounded-full border px-2 py-0.5 text-10 font-bold',
                 tone(risk.label),
               )}
             >

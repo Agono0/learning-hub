@@ -78,21 +78,28 @@ export function InformationGapHUD({
       {/* Top Header & Collative Variable Indicator */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase text-secondary">
               Loewenstein Information Gap &amp; Epistemic Curiosity HUD
             </span>
-            <Badge tone={collativeInfo.tone}>{collativeInfo.label}</Badge>
-            <Badge tone={driveInfo.tone}>{driveInfo.label}</Badge>
+            <Badge tone={collativeInfo.tone} className="shrink-0 whitespace-nowrap">
+              {collativeInfo.label}
+            </Badge>
+            <Badge tone={driveInfo.tone} className="shrink-0 whitespace-nowrap">
+              {driveInfo.label}
+            </Badge>
           </div>
           <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4 text-status-warning-text" />
+            <Sparkles className="h-4 w-4 shrink-0 text-status-warning-text" />
             Mystery: {currentMysteryTitle}
           </h3>
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge tone={metrics.isResolved ? 'success' : 'neutral'}>
+          <Badge
+            tone={metrics.isResolved ? 'success' : 'neutral'}
+            className="whitespace-normal rounded-xl"
+          >
             {metrics.isResolved ? 'Resolved (Closure Satiated)' : 'Epistemic Gap Open'}
           </Badge>
         </div>

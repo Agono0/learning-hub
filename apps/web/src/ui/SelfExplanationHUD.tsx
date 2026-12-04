@@ -160,7 +160,7 @@ export function SelfExplanationHUD({
                   <HelpCircle className="h-3.5 w-3.5 text-tertiary" />
                 )}
               </div>
-              <div className="text-11 font-semibold text-strong truncate">
+              <div className="text-11 font-semibold text-strong">
                 {activeRuleName ?? 'Select Governing Rule'}
               </div>
               <span className="text-10 text-tertiary block">
@@ -186,7 +186,7 @@ export function SelfExplanationHUD({
                   <HelpCircle className="h-3.5 w-3.5 text-tertiary" />
                 )}
               </div>
-              <div className="text-11 font-semibold text-strong truncate">
+              <div className="text-11 font-semibold text-strong">
                 {telemetry?.inversionMastery
                   ? 'Boundary Invariant Verified'
                   : 'Counterfactual Pending'}

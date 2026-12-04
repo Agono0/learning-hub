@@ -199,9 +199,9 @@ export function SkillsHUD({
                         className={`h-3.5 w-3.5 ${isCurrent ? 'text-indigo-600 dark:text-indigo-400' : 'text-neutral-500 dark:text-neutral-600'} shrink-0`}
                       />
                     )}
-                    <span className="truncate">{p.name}</span>
+                    <span className="break-words">{p.name}</span>
                   </div>
-                  <p className="mt-1 text-9 text-tertiary line-clamp-1">{p.description}</p>
+                  <p className="mt-1 text-9 text-tertiary line-clamp-2">{p.description}</p>
                 </div>
               )
             })}

@@ -37,17 +37,22 @@ export function SuccessiveRelearningHUD({
       {/* Top Header & Session Wave Status */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase text-secondary">
               Successive Relearning &amp; Ebbinghaus Savings HUD
             </span>
-            <Badge tone={isAcquisition ? 'accent' : 'success'}>
+            <Badge
+              tone={isAcquisition ? 'accent' : 'success'}
+              className="shrink-0 whitespace-nowrap"
+            >
               {isAcquisition
                 ? 'Wave 0: Initial Acquisition'
                 : `Relearning Wave ${currentSessionIndex} / ${totalSessions}`}
             </Badge>
             {isAllComplete && <Badge tone="success">Mastery Schedule Complete</Badge>}
-            <Badge tone="neutral">Rawson &amp; Dunlosky (2012)</Badge>
+            <Badge tone="neutral" className="shrink-0 whitespace-nowrap">
+              Rawson &amp; Dunlosky (2012)
+            </Badge>
           </div>
           <h3 className="text-base font-medium text-strong">
             {isAcquisition
@@ -144,7 +149,9 @@ export function SuccessiveRelearningHUD({
           and durable gains in retention when items are practiced to a criterion of 1–2 correct
           recalls across spaced relearning intervals.&rdquo;
         </div>
-        <Badge tone="accent">d &gt; 1.5 Effect Size</Badge>
+        <Badge tone="accent" className="shrink-0 whitespace-nowrap">
+          d &gt; 1.5 Effect Size
+        </Badge>
       </div>
     </div>
   )

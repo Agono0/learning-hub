@@ -91,9 +91,7 @@ export function OntologicalShiftHUD({
               </h3>
               <Badge tone="accent">Chi 2013 · Vosniadou · diSessa</Badge>
             </div>
-            <p className="text-xs text-secondary truncate max-w-md">
-              Target Phenomenon: {scenarioTitle}
-            </p>
+            <p className="text-xs text-secondary">Target Phenomenon: {scenarioTitle}</p>
           </div>
         </div>
 
@@ -193,7 +191,7 @@ export function OntologicalShiftHUD({
             </span>
             <span className="text-10 text-tertiary">D · I · P · F</span>
           </div>
-          <div className="grid grid-cols-4 gap-2 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
             <div className="panel-inset p-1.5">
               <span className="block text-10 text-tertiary">Dissatisfaction</span>
               <span className="text-xs font-bold text-strong">
