@@ -18,10 +18,12 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_interference_page } from '@learning-hub/core/i18n/catalogs/lanes/interference-page'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l3_page_designer_layout } from '@learning-hub/core/i18n/catalogs/lanes/l3-page-designer-layout'
 
 registerLaneCatalogs({
+  'interference-page': en_interference_page,
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,
 })

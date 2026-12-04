@@ -27,6 +27,7 @@ import { en as en_are_analytics } from '@learning-hub/core/i18n/catalogs/lanes/a
 import { en as en_are_board } from '@learning-hub/core/i18n/catalogs/lanes/are-board'
 import { en as en_are_disputes } from '@learning-hub/core/i18n/catalogs/lanes/are-disputes'
 import { en as en_cap_capture_organize } from '@learning-hub/core/i18n/catalogs/lanes/cap-capture-organize'
+import { en as en_interference_page } from '@learning-hub/core/i18n/catalogs/lanes/interference-page'
 import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
 import { en as en_l11b_consistency } from '@learning-hub/core/i18n/catalogs/lanes/l11b-consistency'
 import { en as en_l15_security_settings } from '@learning-hub/core/i18n/catalogs/lanes/l15-security-settings'
@@ -62,6 +63,7 @@ registerLaneCatalogs({
   'are-board': en_are_board,
   'are-disputes': en_are_disputes,
   'cap-capture-organize': en_cap_capture_organize,
+  'interference-page': en_interference_page,
   'l10c-studios': en_l10c_studios,
   'l11b-consistency': en_l11b_consistency,
   'l15-security-settings': en_l15_security_settings,

@@ -114,6 +114,7 @@ import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_history_cap_S6_X } from './history-cap-S6-X'
 import { en as en_history_company_S6_X } from './history-company-S6-X'
 import { en as en_insights_method } from './insights-method'
+import { en as en_interference_page } from './interference-page'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
 import { en as en_l10a_arena_economy } from './l10a-arena-economy'
 import { en as en_l10b_inbox_insights } from './l10b-inbox-insights'
@@ -395,6 +396,7 @@ import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_history_cap_S6_X } from './history-cap-S6-X.ar'
 import { ar as ar_history_company_S6_X } from './history-company-S6-X.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
+import { ar as ar_interference_page } from './interference-page.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
 import { ar as ar_l10a_arena_economy } from './l10a-arena-economy.ar'
 import { ar as ar_l10b_inbox_insights } from './l10b-inbox-insights.ar'
@@ -687,6 +689,7 @@ export const LANE_FILES: Record<
   'history-cap-S6-X': { en: en_history_cap_S6_X, ar: ar_history_cap_S6_X },
   'history-company-S6-X': { en: en_history_company_S6_X, ar: ar_history_company_S6_X },
   'insights-method': { en: en_insights_method, ar: ar_insights_method },
+  'interference-page': { en: en_interference_page, ar: ar_interference_page },
   'l1-editor-databases': { en: en_l1_editor_databases, ar: ar_l1_editor_databases },
   'l10a-arena-economy': { en: en_l10a_arena_economy, ar: ar_l10a_arena_economy },
   'l10b-inbox-insights': { en: en_l10b_inbox_insights, ar: ar_l10b_inbox_insights },
