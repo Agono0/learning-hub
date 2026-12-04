@@ -229,6 +229,7 @@ import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s6a_settings } from './s6a-settings'
 import { en as en_s6ad_library_copy } from './s6ad-library-copy'
+import { en as en_s6ak_operator_areas } from './s6ak-operator-areas'
 import { en as en_s6al_pause_notes } from './s6al-pause-notes'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
 import { en as en_s6b_search_library } from './s6b-search-library'
@@ -473,6 +474,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_rfg_retrieval_page,
   en_s6a_settings,
   en_s6ad_library_copy,
+  en_s6ak_operator_areas,
   en_s6al_pause_notes,
   en_s6am_surgery_prefs,
   en_s6b_search_library,

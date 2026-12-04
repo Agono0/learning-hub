@@ -66,6 +66,5 @@ export const en: Record<string, string> = {
   's6ak.grants.unused': 'unused',
   's6ak.grants.approvedBy': 'approved by',
   's6ak.grants.expires': 'expires {at}',
-  's6ak.grants.count':
-    '{total, plural, one {# grant} other {# grants}} opened on this workspace.',
+  's6ak.grants.count': '{total, plural, one {# grant} other {# grants}} opened on this workspace.',
 }
