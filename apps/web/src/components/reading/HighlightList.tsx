@@ -52,6 +52,19 @@ export function filterQuery(f: {
   return p.toString()
 }
 
+/** The catalog key for one triage state, so a chip reads its word from the lane and not from the value. */
+const STATE_KEY = {
+  new: 's5rv5y.hl.stateNew',
+  kept: 's5rv5y.hl.stateKept',
+  discarded: 's5rv5y.hl.stateDiscarded',
+} as const
+const CARD_KEY = { linked: 's5rv5y.hl.cardLinked', unlinked: 's5rv5y.hl.cardUnlinked' } as const
+const CALENDAR_KEY_NAME = {
+  gregorian: 's5rv5y.hl.calendarGregorian',
+  hijri: 's5rv5y.hl.calendarHijri',
+  both: 's5rv5y.hl.calendarBoth',
+} as const
+
 /** The calendar a note's date is written in, remembered on this device (VRT-007). */
 const CALENDAR_KEY = 'reading.calendar'
 
@@ -247,7 +260,7 @@ export function HighlightList() {
 
   return (
     <section aria-label={t('l6.hlist.title')} className="panel">
-      <div className="label mb-2">All highlights</div>
+      <div className="label mb-2">{t('s5rv5y.hl.all')}</div>
       {error && (
         <p role="alert" className="mb-2 text-sm text-rose-600">
           {error}
@@ -258,7 +271,7 @@ export function HighlightList() {
           {notice}
           {undo && (
             <button className={field} onClick={() => void undoLast()}>
-              Undo
+              {t('s5rv5y.hl.undo')}
             </button>
           )}
         </p>
@@ -274,7 +287,9 @@ export function HighlightList() {
       />
       {hits ? (
         <ul className="mb-3 space-y-2" aria-label={t('l6.hlist.searchResults')}>
-          {hits.length === 0 && <li className="text-sm text-tertiary">No matches.</li>}
+          {hits.length === 0 && (
+            <li className="text-sm text-tertiary">{t('s5rv5y.hl.noMatches')}</li>
+          )}
           {hits.map((h) => (
             <li key={h.annotation.id} className="text-sm">
               <span className="text-xs text-tertiary">
@@ -288,7 +303,11 @@ export function HighlightList() {
         </ul>
       ) : (
         <>
-          <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={t('l6.hlist.stateFilter')}>
+          <div
+            className="mb-2 flex flex-wrap gap-2"
+            role="group"
+            aria-label={t('l6.hlist.stateFilter')}
+          >
             {(['new', 'kept', 'discarded'] as const).map((s) => (
               <button
                 key={s}
@@ -296,7 +315,9 @@ export function HighlightList() {
                 aria-pressed={states.includes(s)}
                 onClick={() => toggleState(s)}
               >
-                {s} {counts ? `(${counts.state[s]})` : ''}
+                {counts
+                  ? t('s5rv5y.hl.chipCount', { label: t(STATE_KEY[s]), count: counts.state[s] })
+                  : t(STATE_KEY[s])}
               </button>
             ))}
             {(['linked', 'unlinked'] as const).map((c) => (
@@ -306,13 +327,15 @@ export function HighlightList() {
                 aria-pressed={card === c}
                 onClick={() => setCard(card === c ? '' : c)}
               >
-                card {c} {counts ? `(${counts.card[c]})` : ''}
+                {counts
+                  ? t('s5rv5y.hl.chipCount', { label: t(CARD_KEY[c]), count: counts.card[c] })
+                  : t(CARD_KEY[c])}
               </button>
             ))}
           </div>
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
             <label>
-              From{' '}
+              {t('s5rv5y.hl.from')}{' '}
               <input
                 type="date"
                 className={field}
@@ -321,7 +344,7 @@ export function HighlightList() {
               />
             </label>
             <label>
-              To{' '}
+              {t('s5rv5y.hl.to')}{' '}
               <input
                 type="date"
                 className={field}
@@ -330,32 +353,34 @@ export function HighlightList() {
               />
             </label>
             <span className="text-tertiary">
-              {counts?.total ?? 0} of {data?.total ?? 0}
+              {t('s5rv5y.hl.countOf', { shown: counts?.total ?? 0, total: data?.total ?? 0 })}
             </span>
           </div>
           <div className="mb-2 flex flex-wrap gap-2 text-sm">
             <button className={field} onClick={() => setSelected(selectAllIds(rows))}>
-              Select all
+              {t('s5rv5y.hl.selectAll')}
             </button>
             <button className={field} onClick={() => setSelected(invertSelection(rows, selected))}>
-              Invert
+              {t('s5rv5y.hl.invert')}
             </button>
             <button className={field} disabled={!selected.size} onClick={() => void run('keep')}>
-              Keep
+              {t('s5rv5y.hl.keep')}
             </button>
             <button className={field} disabled={!selected.size} onClick={() => void run('discard')}>
-              Discard
+              {t('s5rv5y.hl.discard')}
             </button>
             <button className={field} disabled={!selected.size} onClick={() => void openDrafts()}>
-              To card drafts
+              {t('s5rv5y.hl.toDrafts')}
             </button>
             <button className={field} disabled={!selected.size} onClick={() => void copySelected()}>
-              Copy
+              {t('s5rv5y.hl.copy')}
             </button>
-            <span className="self-center text-tertiary">{selected.size} selected</span>
+            <span className="self-center text-tertiary">
+              {t('s5rv5y.hl.selected', { count: selected.size })}
+            </span>
           </div>
           <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-tertiary">Dates</span>
+            <span className="text-tertiary">{t('s5rv5y.hl.dates')}</span>
             {(['gregorian', 'hijri', 'both'] as const).map((choice) => (
               <button
                 key={choice}
@@ -370,20 +395,20 @@ export function HighlightList() {
                   }
                 }}
               >
-                {choice}
+                {t(CALENDAR_KEY_NAME[choice])}
               </button>
             ))}
           </div>
           <div className="mb-2 flex flex-wrap gap-3 text-sm">
-            Export{selected.size ? ' selected' : ' filtered'}:
+            {selected.size ? t('s5rv5y.hl.exportSelected') : t('s5rv5y.hl.exportFiltered')}
             <a className="underline" href={exportHref('markdown')} download>
-              Markdown
+              {t('s5rv5y.hl.formatMarkdown')}
             </a>
             <a className="underline" href={exportHref('csv')} download>
-              CSV
+              {t('s5rv5y.hl.formatCsv')}
             </a>
             <a className="underline" href={exportHref('citations')} download>
-              Citations
+              {t('s5rv5y.hl.formatCitations')}
             </a>
           </div>
           <div
@@ -416,7 +441,7 @@ export function HighlightList() {
                 >
                   <input
                     type="checkbox"
-                    aria-label={`Select highlight ${h.id}`}
+                    aria-label={t('s5rv5y.hl.selectRow', { id: h.id })}
                     checked={selected.has(h.id)}
                     onChange={() => toggleId(h.id)}
                     className="mt-1 h-5 w-5"
@@ -426,9 +451,12 @@ export function HighlightList() {
                       {h.text}
                     </p>
                     <p className="text-xs text-tertiary">
-                      {h.sourceTitle} · {annotationState(h.triaged)}
+                      {t('s5rv5y.hl.rowMeta', {
+                        source: h.sourceTitle,
+                        state: t(STATE_KEY[annotationState(h.triaged)]),
+                      })}
                       {h.createdAt ? ` · ${noteDate(h.createdAt)}` : ''}
-                      {h.cardId !== null ? ` · card ${h.cardId}` : ''}
+                      {h.cardId !== null ? ` · ${t('s5rv5y.hl.rowCard', { id: h.cardId })}` : ''}
                     </p>
                   </div>
                 </li>
@@ -440,12 +468,14 @@ export function HighlightList() {
                 // nothing, so it says what to do next instead of "no matches".
                 <ReadingEmptyState kind="notes" />
               ) : (
-                <p className="text-xs text-tertiary">No highlights match.</p>
+                <p className="text-xs text-tertiary">{t('s5rv5y.hl.empty')}</p>
               ))}
           </div>
           {drafts && (
             <div className="mt-3 border-t pt-3 text-sm">
-              <div className="label mb-1">Card drafts ({drafts.drafts.length})</div>
+              <div className="label mb-1">
+                {t('s5rv5y.hl.cardDrafts', { count: drafts.drafts.length })}
+              </div>
               <ul className="space-y-1">
                 {drafts.drafts.map((d) => (
                   <li key={d.highlightId} className="space-y-1">
@@ -454,7 +484,7 @@ export function HighlightList() {
                     </p>
                     <input
                       dir="auto"
-                      aria-label={`Front for highlight ${d.highlightId}`}
+                      aria-label={t('s5rv5y.hl.frontFor', { id: d.highlightId })}
                       className={`${field} w-full`}
                       placeholder={t('l6.hlist.front')}
                       value={fronts[d.highlightId] ?? ''}
@@ -466,21 +496,23 @@ export function HighlightList() {
                 ))}
               </ul>
               <p className="mt-1 text-xs text-tertiary">
-                {drafts.skippedLinked ? `${t('l6.rcopy.hlSkippedLinked', { count: drafts.skippedLinked })} ` : ''}
+                {drafts.skippedLinked
+                  ? `${t('l6.rcopy.hlSkippedLinked', { count: drafts.skippedLinked })} `
+                  : ''}
                 {drafts.skippedOverCap
                   ? `${t('l6.rcopy.hlSkippedCap', { count: drafts.skippedOverCap })} `
                   : ''}
                 {t('l6.rcopy.hlDraftNote')}
               </p>
               <label className="mt-2 block">
-                Deck{' '}
+                {t('s5rv5y.hl.deck')}{' '}
                 <select
                   className={field}
                   aria-label={t('l6.hlist.deck')}
                   value={deckId}
                   onChange={(e) => setDeckId(e.target.value)}
                 >
-                  <option value="">Choose a deck</option>
+                  <option value="">{t('s5rv5y.hl.chooseDeck')}</option>
                   {decks.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.name}
@@ -493,10 +525,10 @@ export function HighlightList() {
                 disabled={!deckId}
                 onClick={() => void createCards()}
               >
-                Create cards
+                {t('s5rv5y.hl.createCards')}
               </button>
               <button className={`${field} mt-2`} onClick={() => setDrafts(null)}>
-                Close drafts
+                {t('s5rv5y.hl.closeDrafts')}
               </button>
             </div>
           )}

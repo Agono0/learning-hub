@@ -76,10 +76,8 @@ export function ResurfaceCards({
         className="rounded-2xl border border-neutral-200 bg-white/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
         aria-label={t('l6.resurface.title')}
       >
-        <h2 className="text-sm font-medium">Worth another look</h2>
-        <p className="mt-1 text-xs text-tertiary">
-          {t('l6.resurface.intro')}
-        </p>
+        <h2 className="text-sm font-medium">{t('s5rv5y.res.title')}</h2>
+        <p className="mt-1 text-xs text-tertiary">{t('l6.resurface.intro')}</p>
         {error ? (
           <p className="mt-2 text-xs text-danger-text" role="alert">
             {error}
@@ -109,14 +107,14 @@ export function ResurfaceCards({
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
-                    className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
+                    className="min-h-11 rounded-lg border border-neutral-300 px-3 py-1 text-xs dark:border-(--hub-border)"
                     onClick={() => onSeen(item.id)}
                   >
                     {t('l6.resurface.keep')}
                   </button>
                   <button
                     type="button"
-                    className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
+                    className="min-h-11 rounded-lg border border-neutral-300 px-3 py-1 text-xs dark:border-(--hub-border)"
                     onClick={() => onDiscard(item.id)}
                   >
                     {t('l6.resurface.drop')}
@@ -128,7 +126,7 @@ export function ResurfaceCards({
         )}
         {discard.length > 0 ? (
           <div className="mt-3 border-t border-neutral-200 pt-2 dark:border-(--hub-border)">
-            <h3 className="text-xs font-medium">Letting these go would be honest</h3>
+            <h3 className="text-xs font-medium">{t('s5rv5y.res.discardTitle')}</h3>
             <ul className="mt-1 space-y-1">
               {discard.map((item) => (
                 <li key={item.id} className="text-xs text-tertiary">

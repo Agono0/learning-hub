@@ -60,7 +60,7 @@ export function HighlightLinkRow({
         disabled={parsed === null || parsed === h.cardId}
         onClick={() => void save({ cardId: parsed })}
       >
-        Link card
+        {t('s5rv5y.link.link')}
       </button>
       {h.cardId ? (
         <button
@@ -70,7 +70,7 @@ export function HighlightLinkRow({
             void save({ cardId: null })
           }}
         >
-          Unlink card {h.cardId}
+          {t('s5rv5y.link.unlink', { id: h.cardId })}
         </button>
       ) : null}
       {error && (
@@ -117,7 +117,7 @@ export function ManualHighlightForm({
   }
   return (
     <div className="mt-3 border-t pt-3">
-      <div className="label mb-2">Add a highlight by hand</div>
+      <div className="label mb-2">{t('s5rv5y.link.manualTitle')}</div>
       <textarea
         dir="auto"
         aria-label={t('l6.hlinks.text')}

@@ -155,7 +155,7 @@ export default function ReaderToolsPage() {
       <ReadingSubNav current="/reading/tools" />
       <PageHeader
         title={t('l6.rtools.title')}
-        subtitle="What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library."
+        subtitle={t('s5rv5y.tools.subtitle')}
         actions={
           <Link href="/reading">
             <Button variant="secondary">
@@ -177,30 +177,27 @@ export default function ReaderToolsPage() {
       </p>
 
       {/* Ink regions */}
-      <section className="mt-8 rounded-xl border border-hub-border bg-hub-panel p-5">
+      <section className="mt-8 rounded-xl border border-neutral-200 bg-white/70 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
           <Highlighter className="size-5" aria-hidden /> {t('l6.rtools.inkTitle')}
         </h2>
-        <p className="mt-1 text-sm text-tertiary">
-          {t('l6.rtools.inkCaption')}
-        </p>
+        <p className="mt-1 text-sm text-tertiary">{t('l6.rtools.inkCaption')}</p>
         {empty ? (
           <div className="mt-4">
-            <EmptyState
-              title={t('l6.rtools.noInk')}
-              description={t('l6.rtools.noInkHint')}
-            />
+            <EmptyState title={t('l6.rtools.noInk')} description={t('l6.rtools.noInkHint')} />
           </div>
         ) : (
           <ol className="mt-4 grid gap-3 sm:grid-cols-3">
             {regions.map((r) => (
               <li key={r.index} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-strong">Region {r.index}</span>
-                  <span className="text-xs text-faint">p. 4</span>
+                  <span className="text-sm font-medium text-strong">
+                    {t('s5rv5y.tools.region', { index: r.index })}
+                  </span>
+                  <span className="text-xs text-faint">{t('s5rv5y.tools.regionPage')}</span>
                 </div>
                 <p className="mt-1 text-xs text-tertiary" dir="rtl" lang="ar">
-                  المنطقة {r.index}
+                  {t('s5rv5y.tools.region', { index: r.index })}
                 </p>
                 <p className="mt-1 text-xs text-faint">
                   x {Math.round(r.box.x0)}–{Math.round(r.box.x1)}, y {Math.round(r.box.y0)}–
@@ -214,11 +211,15 @@ export default function ReaderToolsPage() {
 
       {/* Footnotes and quotes */}
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-hub-border bg-hub-panel p-5">
+        <div className="rounded-xl border border-neutral-200 bg-white/70 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
-            <StickyNote className="size-5" aria-hidden /> Footnotes in the passage
+            <StickyNote className="size-5" aria-hidden /> {t('s5rv5y.tools.footnotes')}
           </h2>
-          <p className="mt-3 text-sm leading-6 text-secondary">{markdown}</p>
+          {/* The passage is English source text, so it is isolated from the Arabic frame: without
+              this the sentence-final period jumps to the start of the line on an RTL page. */}
+          <p className="mt-3 text-sm leading-6 text-secondary" dir="ltr" lang="en">
+            {markdown}
+          </p>
           <ul className="mt-3 space-y-1 text-xs text-tertiary">
             {notes.map((n) => (
               <li key={n.label}>
@@ -227,26 +228,28 @@ export default function ReaderToolsPage() {
             ))}
             {endnoteList.length > 0 && (
               <li className="pt-1 text-faint">
-                {endnoteList.length} notes would move to the end of the document.
+                {t('s5rv5y.tools.endnotes', { count: endnoteList.length })}
               </li>
             )}
           </ul>
         </div>
 
-        <div className="rounded-xl border border-hub-border bg-hub-panel p-5">
+        <div className="rounded-xl border border-neutral-200 bg-white/70 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
-            <QuoteIcon className="size-5" aria-hidden /> A quote taken from the passage
+            <QuoteIcon className="size-5" aria-hidden /> {t('s5rv5y.tools.quote')}
           </h2>
           {empty || quote.kind !== 'ok' ? (
             <div className="mt-4">
               <EmptyState
                 title={t('l6.rtools.noQuotes')}
-                description="Select text in the reader and choose Quote to keep it with its source."
+                description={t('s5rv5y.tools.noQuoteHint')}
               />
             </div>
           ) : (
             <blockquote className="mt-3 border-s-4 border-hub-accent ps-3">
-              <p className="text-sm text-strong">{quote.excerpt.text}</p>
+              <p className="text-sm text-strong" dir="auto">
+                {quote.excerpt.text}
+              </p>
               <footer className="mt-2 text-xs text-tertiary">
                 Rivers and Deltas · {quote.excerpt.pageLabel}
               </footer>
@@ -256,29 +259,35 @@ export default function ReaderToolsPage() {
       </section>
 
       {/* Fragment library */}
-      <section className="mt-6 rounded-xl border border-hub-border bg-hub-panel p-5">
+      <section className="mt-6 rounded-xl border border-neutral-200 bg-white/70 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
-          <BookOpen className="size-5" aria-hidden /> Fragment library
+          <BookOpen className="size-5" aria-hidden /> {t('s5rv5y.tools.library')}
         </h2>
         <p className="mt-1 text-sm text-tertiary">
           {empty
-            ? 'Nothing saved yet.'
-            : `${counts.all ?? 0} fragments: ${Object.entries(counts)
-                .filter(([k]) => k !== 'all')
-                .map(([k, v]) => `${v} ${k}`)
-                .join(', ')}`}
+            ? t('s5rv5y.tools.nothingSaved')
+            : t('s5rv5y.tools.libraryCounts', {
+                count: counts.all ?? 0,
+                breakdown: Object.entries(counts)
+                  .filter(([k]) => k !== 'all')
+                  .map(([k, v]) => t('s5rv5y.tools.fragmentKinds', { count: v, kind: k }))
+                  .join(' · '),
+              })}
         </p>
         {empty ? (
           <div className="mt-4">
             <EmptyState
               title={t('l6.rtools.libraryEmpty')}
-              description="Save a highlight, a diagram or an ink selection and it lands here with its tags."
+              description={t('s5rv5y.tools.libraryEmptyHint')}
             />
           </div>
         ) : (
           <ul className="mt-4 space-y-2">
             {fragments.map((f) => (
-              <li key={f.id} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
+              <li
+                key={f.id}
+                className="rounded-lg border border-neutral-200 bg-white/60 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel-2)/60"
+              >
                 <p className="text-sm font-medium text-strong">{f.title || defaultTitle(f.text)}</p>
                 <p className="mt-1 text-xs text-tertiary">{previewOf(f)}</p>
                 <p className="mt-1 text-xs text-faint">{f.tags.join(' · ')}</p>

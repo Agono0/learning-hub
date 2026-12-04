@@ -11,6 +11,7 @@
  */
 import React from 'react'
 import { MotionSurface } from '@/motion/MotionSurface'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 import type { HighlightColor, HighlightSlot } from '@learning-hub/core/annotations/palette'
 import { MAX_MEANING_CHARS, swatchLabel } from '@learning-hub/core/annotations/palette'
 
@@ -18,16 +19,6 @@ export interface HighlightPaletteProps {
   colors: readonly HighlightColor[]
   /** The visible name of each slot, translated by the caller ("Yellow", "أصفر"). */
   names: Record<HighlightSlot, string>
-  /**
-   * The legend's own words, translated by the caller like the names are (AMB-4: the section's
-   * `aria-label` used to be the English literal "Highlight colours", so an Arabic reader heard an
-   * English landmark name). Required, so a caller cannot bring back an untranslated label by
-   * forgetting to pass one.
-   */
-  sectionLabel: string
-  /** The line under the label, and the hint inside each meaning field. */
-  description: string
-  meaningHint: string
   onMeaning: (slot: HighlightSlot, meaning: string) => void
   /** Called when a reader asks for a colour the contrast check refused. */
   refusal?: string | null
@@ -37,22 +28,23 @@ export interface HighlightPaletteProps {
 export function HighlightPalette({
   colors,
   names,
-  sectionLabel,
-  description,
-  meaningHint,
   onMeaning,
   refusal,
   className,
 }: HighlightPaletteProps) {
+  // The legend's own two strings come from the catalog; the colour names still arrive in `names`
+  // from the caller, so a test can render the legend with fixed names and no store.
+  const { t } = useReadingTranslator()
   return (
     <MotionSurface id="highlight.palette" className={className}>
-      {/* Presentational by design and no translator hook: every word it paints arrives as a prop,
-          already translated by the caller, so the legend renders on the server and in a test. */}
+      {/* The caption and the group label are the two strings this component owns, and they read the
+          catalog like the rest of the surface: they were English literals under an Arabic heading
+          before S5-RV5y. The colour names still arrive in `names`, translated by the caller. */}
       <section
         className="rounded-2xl border border-neutral-200 bg-white/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
-        aria-label={sectionLabel}
+        aria-label={t('s5rv5y.palette.label')}
       >
-        <p className="text-xs text-tertiary">{description}</p>
+        <p className="text-xs text-tertiary">{t('s5rv5y.palette.caption')}</p>
         <ul className="mt-2 space-y-2">
           {colors.map((color) => (
             <li key={color.slot} className="flex items-center gap-2">
@@ -68,7 +60,7 @@ export function HighlightPalette({
                   type="text"
                   value={color.meaning}
                   maxLength={MAX_MEANING_CHARS}
-                  placeholder={`${names[color.slot]}: ${meaningHint}`}
+                  placeholder={t('s5rv5y.palette.placeholder', { name: names[color.slot] })}
                   onChange={(e) => onMeaning(color.slot, e.target.value)}
                   className="min-h-11 w-full rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-neutral-600"
                 />

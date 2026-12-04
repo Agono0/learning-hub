@@ -8,17 +8,18 @@ import { describe, it, expect } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { HighlightPalette } from '../src/components/reading/HighlightPalette'
+// The surface registers its lanes before it renders; the legend reads the catalog, so this test does too.
+import '../src/components/reading/reading-lane-catalogs'
 import { DEFAULT_HIGHLIGHT_PALETTE } from '@learning-hub/core/annotations/palette'
-import { en as paletteEn } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-appearance'
-import { ar as paletteAr } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-appearance.ar'
+import { en as paletteEn } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5y-reading'
 
 // The legend's words come from the lane catalog, so this test asserts with the strings the surface
 // actually renders rather than copies of them.
 const names = {
-  yellow: paletteEn['s5ra.palette.name.yellow'],
-  green: paletteEn['s5ra.palette.name.green'],
-  blue: paletteEn['s5ra.palette.name.blue'],
-  pink: paletteEn['s5ra.palette.name.pink'],
+  yellow: paletteEn['s5rv5y.palette.slotYellow'],
+  green: paletteEn['s5rv5y.palette.slotGreen'],
+  blue: paletteEn['s5rv5y.palette.slotBlue'],
+  pink: paletteEn['s5rv5y.palette.slotPink'],
 } as const
 
 const html = (over: Record<string, unknown> = {}) =>
@@ -26,9 +27,6 @@ const html = (over: Record<string, unknown> = {}) =>
     createElement(HighlightPalette, {
       colors: DEFAULT_HIGHLIGHT_PALETTE,
       names,
-      sectionLabel: paletteEn['s5ra.palette.section'],
-      description: 'Each colour can mean something of your own.',
-      meaningHint: paletteEn['s5ra.palette.meaningHint'],
       onMeaning: () => {},
       ...over,
     }),
@@ -53,17 +51,10 @@ describe('HighlightPalette', () => {
     expect(out).toContain('aria-hidden')
   })
 
-  it('takes the legend landmark and its words from the caller, so they can be translated (AMB-4)', () => {
-    const out = html({
-      sectionLabel: paletteAr['s5ra.palette.section'],
-      description: 'لكل لون معنى خاص بك.',
-      meaningHint: paletteAr['s5ra.palette.meaningHint'],
-    })
-    expect(out).toContain(`aria-label="${paletteAr['s5ra.palette.section']}"`)
-    expect(out).toContain('لكل لون معنى خاص بك.')
-    expect(out).toContain(`${names.yellow}: ${paletteAr['s5ra.palette.meaningHint']}`)
-    // The English literal the component used to own is gone from its own output.
-    expect(out).not.toContain(paletteEn['s5ra.palette.section'])
+  it('reads the legend landmark and its caption from the catalog, not from literals (AMB-4)', () => {
+    const out = html()
+    expect(out).toContain(`aria-label="${paletteEn['s5rv5y.palette.label']}"`)
+    expect(out).toContain(paletteEn['s5rv5y.palette.caption'])
   })
 
   it('shows a refusal when a colour was not accepted', () => {

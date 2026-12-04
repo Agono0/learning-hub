@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  One reading surface, one language, one theme. build.mjs fills the %TOKENS% and writes one of these
+  per surface x language x theme into gen/. Opened over file:// by shoot.cjs: no server, no auth.
+-->
+<html lang="%LANG%" dir="%DIR%" class="%CLASS%" data-theme="atelier">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>%TITLE%</title>
+    <link rel="stylesheet" href="%CSS%" />
+    <script>
+      // The stored interface language, as settings-store reads it (the value is JSON).
+      try {
+        localStorage.setItem('language.locale', JSON.stringify('%LANG%'))
+      } catch (e) {
+        console.error('seed locale: ' + e)
+      }
+      // The device the reading surfaces already remember things on.
+      try {
+        localStorage.setItem('reading.calendar', 'gregorian')
+      } catch (e) {}
+      // Fixtures for every /api path the surface reads, keyed by path without its query string.
+      window.__sweepFixtures = %FIXTURES%
+      // The dynamic segment a route reads through next/navigation (sweep/stub-next.tsx).
+      window.__SWEEP_PARAMS__ = { id: '1' }
+      // A fetch stub, for anything that reaches the network outside @/lib/transport: it answers
+      // every call with the empty JSON the sweep uses, so a page never hangs on a real request.
+      window.fetch = async function (url) {
+        var path = String(url).replace(/^[a-z]+:\/\/[^/]+/, '').split('?')[0]
+        var fixture = window.__sweepFixtures && window.__sweepFixtures[path]
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: function () { return 'application/json' } },
+          json: async function () { return fixture || {} },
+          text: async function () { return JSON.stringify(fixture || {}) },
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="%BUNDLE%"></script>
+  </body>
+</html>

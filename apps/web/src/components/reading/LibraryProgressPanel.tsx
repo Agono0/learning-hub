@@ -216,7 +216,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
             icon={<Download className="h-3.5 w-3.5" />}
             onClick={() => exportProgress('csv')}
           >
-            CSV
+            {t('s5rv5y.export.csv')}
           </Button>
           <Button
             variant="ghost"
@@ -224,7 +224,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
             icon={<Download className="h-3.5 w-3.5" />}
             onClick={() => exportProgress('json')}
           >
-            JSON
+            {t('s5rv5y.export.json')}
           </Button>
         </div>
       </div>
