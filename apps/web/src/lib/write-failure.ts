@@ -75,3 +75,13 @@ export function writeFailureText(err: unknown, what: string): string {
   })
   return `${notice.title} ${notice.description}`
 }
+
+/**
+ * The recovery sentence alone, for a surface that names the action itself ("the invoice could not
+ * be downloaded") and only needs what to do next. Never the error's own message.
+ */
+export function failureRecovery(err: unknown): string {
+  return classifyError(err, {
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+  }).recovery
+}
