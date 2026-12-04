@@ -642,15 +642,25 @@ export default function ReadingPage() {
           title="Reading Studio"
           subtitle="PDF, EPUB, Web Articles, YouTube transcripts & Markdown — incremental reading or guided SQ3R."
           actions={
-            <Button
-              variant="primary"
-              onClick={() => {
-                setFeedback(null)
-                setIngestOpen(true)
-              }}
-            >
-              <Plus className="h-4 w-4" /> Add source
-            </Button>
+            <div className="flex items-center gap-2">
+              {/* Lists are local to the device (spec 18/50), so the shelf's way in is a route of
+                  its own rather than a panel that would need a list table behind it. */}
+              <Link
+                href="/reading/lists"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary"
+              >
+                <ListChecks className="h-4 w-4" aria-hidden /> {tIdle('l6u.lists.title')}
+              </Link>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setFeedback(null)
+                  setIngestOpen(true)
+                }}
+              >
+                <Plus className="h-4 w-4" /> Add source
+              </Button>
+            </div>
           }
         />
       </ClayIn>

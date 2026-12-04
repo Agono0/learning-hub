@@ -43,8 +43,14 @@ export function SleepConsolidationHUD({
 
   return (
     <div
+      // Intentional dark surface (same night-mode sleep design as SleepConsolidationStudio,
+      // ux-audit D1): `dark` scopes the dark token ramp and bg-(--hub-bg) gives the
+      // translucent gradient and bg-neutral-900/60 tiles the opaque dark backdrop they
+      // assume. Without both, light mode washed the tiles to gray mud with dark-ink token
+      // text: measured 1.28-2.51:1 on /sleep-tmr light (AA floor 4.5:1). In dark mode
+      // --hub-bg paints over --hub-bg, so the dark render is pixel-identical.
       className={cx(
-        'panel-glass relative overflow-hidden p-5 space-y-5 border border-indigo-500/20 shadow-lg',
+        'dark panel-glass relative overflow-hidden p-5 space-y-5 border border-indigo-500/20 shadow-lg bg-(--hub-bg)',
         'bg-linear-to-b from-indigo-950/20 via-neutral-900/40 to-neutral-950/60',
         className,
       )}

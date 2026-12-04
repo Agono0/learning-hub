@@ -303,12 +303,10 @@ export function SocraticDialecticStudio({
       // subtree; the root already paints an opaque bg-slate-950 backdrop. Without it, light
       // mode resolved text-secondary/faint/tertiary to dark inks on the dark panels: measured
       // 1.2-1.9:1 on /debate light (AA floor 4.5:1). In dark mode nothing changes.
-      // NOTE the pre-existing shape: this className is a literal "cx(...)" string, not a call,
-      // so `dark` must sit outside the cx( text to parse as a class. Not fixed here.
-      className="dark cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+      className={cx(
+        'dark relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
-      )"
+      )}
     >
       {/* Studio Header */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">

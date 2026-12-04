@@ -242,6 +242,8 @@ const FIXTURES: Record<string, unknown> = {
   '/api/focus/allowlists': { ok: true, allowlists: [] },
   '/api/focus/bridge': { pairingToken: null, lastHeartbeatAt: null },
   '/api/focus': { sessions: [], running: null },
+  // Empty palace shelf: /palace-3d reads palaces[0] in an effect and crashes on a bare {}.
+  '/api/palace': { palaces: [] },
 }
 
 /**
@@ -257,7 +259,10 @@ function fixtureFor(path: string): unknown {
 }
 
 export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
-  const fixture = fixtureFor(path)
+  // A page that asks for a page of results puts its scope in the query string, so the fixture is
+  // looked up by path first and then by path without the query: an exact-key-only stub answered {}
+  // for every scoped request, which is what made /reading crash on `page.sources.filter`.
+  const fixture = fixtureFor(path.split('?')[0] ?? path)
   return (fixture ?? {}) as T
 }
 

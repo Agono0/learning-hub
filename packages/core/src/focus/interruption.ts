@@ -13,6 +13,14 @@
  * not implemented here: they need sync and room infrastructure.
  */
 
+import { STALE_BREAK_MINUTES } from './resume/break-away'
+import {
+  addInterruption,
+  DIAGNOSTIC_TYPE_RETENTION_HOURS,
+  emptyRecord,
+  type InterruptionRecord,
+} from './resume/interruption-record'
+
 /** State is written at least this often (AMB-2900 rule 1). */
 export const STATE_WRITE_INTERVAL_SECONDS = 15
 
@@ -23,10 +31,10 @@ export const RESTORE_WINDOW_HOURS = 12
 export const AUTO_RESUME_THRESHOLD_SECONDS = 3
 
 /** An interruption during a break longer than this ends the stale break (2903 rule 4). */
-export const STALE_BREAK_MINUTES = 10
+export { STALE_BREAK_MINUTES }
 
 /** Local diagnostics keep the interruption type this long, never synced (2905 rule 2). */
-export const DIAGNOSTICS_RETENTION_HOURS = 24
+export const DIAGNOSTICS_RETENTION_HOURS = DIAGNOSTIC_TYPE_RETENTION_HOURS
 
 /** What a reopen offers (AMB-2900 rules 2-3). */
 export type RestoreDecision =
@@ -79,9 +87,7 @@ export interface SessionInterruptionSummary {
  */
 export class InterruptionTracker {
   private openSince: number | null = null
-  private count = 0
-  private totalAwaySeconds = 0
-  private longestAwaySeconds = 0
+  private record: InterruptionRecord = emptyRecord()
 
   constructor(private readonly now: () => number) {}
 
@@ -108,18 +114,16 @@ export class InterruptionTracker {
     if (this.openSince === null) return 0
     const away = this.currentAwaySeconds()
     this.openSince = null
-    this.count += 1
-    this.totalAwaySeconds += away
-    this.longestAwaySeconds = Math.max(this.longestAwaySeconds, away)
+    this.record = addInterruption(this.record, away)
     return away
   }
 
   /** The record-facing summary (2905 rule 4: time, never a score). */
   summary(extra?: { restored?: boolean; untracked?: boolean }): SessionInterruptionSummary {
     return {
-      count: this.count,
-      totalAwaySeconds: Math.round(this.totalAwaySeconds),
-      longestAwaySeconds: Math.round(this.longestAwaySeconds),
+      count: this.record.count,
+      totalAwaySeconds: Math.round(this.record.totalAwaySeconds),
+      longestAwaySeconds: Math.round(this.record.longestAwaySeconds),
       ...extra,
     }
   }

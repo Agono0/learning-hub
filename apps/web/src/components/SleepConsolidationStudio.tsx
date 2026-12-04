@@ -215,14 +215,19 @@ export function SleepConsolidationStudio({
   return (
     <MotionSurface
       id="studio.sleep-consolidation"
-      className="cx(
-        'relative flex flex-col justify-between overflow-hidden rounded-3xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700',
+      // Intentional dark surface (ux-audit D1, the documented night-mode sleep screen):
+      // both ternary branches paint a dark surface, so `dark` scopes the dark token ramp to
+      // the subtree in both modes. Without it, light mode resolved the token text to dark
+      // inks on the dark panels: measured 1.28-4.45:1 on /sleep-tmr light, 23 of 40 text
+      // leaves failing (AA floor 4.5:1). In dark mode nothing changes.
+      className={cx(
+        'dark relative flex flex-col justify-between overflow-hidden rounded-3xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700',
         isNightActive
           ? 'bg-black text-amber-100 border-amber-950 p-6 shadow-2xl min-h-[620px]'
           : 'bg-slate-950 text-white border-white/10 p-6 shadow-2xl min-h-[620px]',
         redShiftMode && isNightActive && 'text-status-warning-text',
         className,
-      )"
+      )}
     >
       {/* Top Header / Mode Bar */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">

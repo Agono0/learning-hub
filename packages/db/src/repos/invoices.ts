@@ -173,3 +173,29 @@ export function asSummaryInvoice(row: InvoiceRow): SummaryInvoice {
     disputeOpen: row.disputeOpen,
   }
 }
+
+/**
+ * Marks an invoice void (VOD-001). The row stays, the number stays consumed, and nothing is deleted:
+ * the document is kept and marked, because a voided number that vanished is a gap nobody can read.
+ *
+ * Only the status moves. The decision that this invoice may be voided at all belongs to
+ * `decideVoid` in `packages/core/src/billing/void-invoice.ts`, which the route calls first; this
+ * function refuses a row that is already void or that belongs to another workspace rather than
+ * trusting its caller.
+ */
+export function markInvoiceVoided(input: {
+  workspaceId: string
+  invoiceId: string
+  now?: string
+}): { ok: true; id: string; number: string } | { ok: false; reason: string } {
+  const db = getDb()
+  const row = db
+    .select()
+    .from(invoices)
+    .where(and(eq(invoices.id, input.invoiceId), eq(invoices.workspaceId, input.workspaceId)))
+    .get()
+  if (!row) return { ok: false, reason: 'no invoice with that id in this workspace' }
+  if (row.status === 'void') return { ok: false, reason: 'this invoice is already void' }
+  db.update(invoices).set({ status: 'void' }).where(eq(invoices.id, input.invoiceId)).run()
+  return { ok: true, id: row.id, number: row.number }
+}

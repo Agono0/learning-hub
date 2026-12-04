@@ -64,6 +64,12 @@ const postSessionSchema = z.object({
     .min(1)
     .max(24 * 60),
   breaks: z.number().int().min(0).max(1000).optional(),
+  /** Total break seconds; the part past 40 percent of session time is kept as away time (AMB-2504). */
+  breakSeconds: z
+    .number()
+    .min(0)
+    .max(7 * 24 * 3600)
+    .optional(),
   /** Local calendar date at the start; defaults from the first segment. */
   localDate: calendarDay.optional(),
   taskId: z.string().max(80).optional(),
@@ -106,6 +112,7 @@ export const POST = withRoute(async (req: Request) => {
     segments: body.segments,
     plannedMinutes: body.plannedMinutes,
     breaks: body.breaks ?? 0,
+    breakSeconds: body.breakSeconds,
     localDate,
     taskId: body.taskId,
     taskLabel: body.taskLabel,

@@ -29,7 +29,8 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url))
 const WEB = pathResolve(here, '..')
-const css = readFileSync(join(WEB, 'app/globals.css'), 'utf8')
+// The palette blocks live in the generated theme-palettes.css, not in globals.css.
+const css = `${readFileSync(join(WEB, 'app/globals.css'), 'utf8')}\n${readFileSync(join(WEB, 'app/theme-palettes.css'), 'utf8')}`
 const blocks = parseCssCustomProperties(css)
 
 const PALETTES = ['atelier', 'calm', 'forest', 'ocean', 'sunset', 'blossom', 'midnight'] as const
