@@ -38,3 +38,13 @@ test('--json still reports exactly the path it is given', () => {
   assert.equal(report.length, 1)
   assert.equal(report[0].module, 'packages/core/src/a11y/focus-order.ts')
 })
+
+test('report mode and ratchet mode answer from one model', () => {
+  // The two used to disagree about the same file - report mode ran its own upward search with
+  // different rules - which made a red ratchet impossible to debug with the report it ships.
+  const out = execFileSync(process.execPath, [script, '--check-agreement'], {
+    encoding: 'utf8',
+    maxBuffer: 128 * 1024 * 1024,
+  })
+  assert.match(out, /agreement: \d+\/\d+ files, 0 disagree/)
+})

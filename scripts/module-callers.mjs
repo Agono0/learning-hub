@@ -392,6 +392,14 @@ if (process.env.DEBUG_CALLERS)
     'routes:',
     files.filter((f) => isEntry(f)).length,
   )
+/**
+ * The one reachability model. `readerReachable` is the set the ratchet counts, and `reachedFrom`
+ * records the surface-side file that first reached each one, so the report walks the same graph
+ * instead of building a second one. Before this, report mode ran its own upward search with
+ * different rules and the two disagreed about the same file: a red ratchet could not be debugged
+ * with the report it shipped.
+ */
+const reachedFrom = new Map()
 {
   const queue = files.filter(isSurface)
   for (const f of queue) readerReachable.add(f)
@@ -400,6 +408,7 @@ if (process.env.DEBUG_CALLERS)
     for (const down of nameEdges.get(cur) ?? [])
       if (!readerReachable.has(down)) {
         readerReachable.add(down)
+        reachedFrom.set(down, cur)
         queue.push(down)
       }
   }
@@ -424,50 +433,18 @@ function exportsWithNoCaller(target) {
 }
 
 function readerPath(target) {
-  const seen = new Set([target])
-  const queue = [[target]]
-  while (queue.length) {
-    const path = queue.shift()
-    const cur = path[path.length - 1]
-    if (path.length > MAX_DEPTH) continue
-    const provided = providedNames(cur)
-    for (const [f, list] of importsOf) {
-      if (f === cur || isTest(f) || seen.has(f)) continue
-      let hit = false
-      for (const imp of list) {
-        if (imp.ns === 'reexport-star') continue
-        if (imp.ns === '*' || (imp.ns && imp.nsProps === null)) {
-          if (closure(imp.target).has(cur)) {
-            hit = true
-            break
-          }
-          continue
-        }
-        const taken = imp.ns ? [...imp.nsProps] : [...imp.names]
-        if (taken.length === 0) continue
-        if (imp.target === cur && taken.some((n) => provided.has(n))) {
-          hit = true
-          break
-        }
-        if (closure(imp.target).has(cur) && taken.some((n) => providedNames(cur).has(n))) {
-          hit = true
-          break
-        }
-        if (
-          taken.some((n) => [...closure(imp.target)].some((t) => nsReexport.get(t)?.get(n) === cur))
-        ) {
-          hit = true
-          break
-        }
-      }
-      if (!hit) continue
-      const next = [...path, f]
-      if (isSurface(f)) return next.map((x) => relative(ROOT, x)).reverse()
-      seen.add(f)
-      queue.push(next)
-    }
+  if (!readerReachable.has(target)) return null
+  const path = [target]
+  let cur = target
+  // reachedFrom is a tree rooted at the surfaces, so this walk always ends: no depth cap, because a
+  // cap turned a long chain into "no path" and that was one of the two ways the modes disagreed.
+  for (;;) {
+    if (isSurface(cur)) return path.map((x) => relative(ROOT, x)).reverse()
+    const parent = reachedFrom.get(cur)
+    if (!parent) return null
+    path.push(parent)
+    cur = parent
   }
-  return null
 }
 
 const args = process.argv.slice(2)
@@ -476,9 +453,21 @@ const strict = args.includes('--strict')
 const writeBaseline = args.includes('--write-baseline')
 const json = args.includes('--json')
 const dirIdx = args.indexOf('--dir')
+const checkAgreement = args.includes('--check-agreement')
 
 let targets
-if (ratchet) {
+if (checkAgreement) {
+  // Both modes answer from the same graph now, so this is a guard against a future second model
+  // rather than a fix for the current one: it fails if any file's report disagrees with the set
+  // the ratchet counts.
+  const all = RULE_DIRS.flatMap((d) => walk(join(ROOT, d))).filter((f) => !isTest(f))
+  const wrong = all.filter((f) => readerReachable.has(f) !== (readerPath(f) !== null))
+  console.log(
+    `agreement: ${all.length - wrong.length}/${all.length} files, ${wrong.length} disagree`,
+  )
+  for (const f of wrong.slice(0, 10)) console.log(`  ${relative(ROOT, f)}`)
+  process.exit(wrong.length ? 1 : 0)
+} else if (ratchet) {
   targets = RULE_DIRS.flatMap((d) => walk(join(ROOT, d))).filter((f) => !isTest(f))
 } else if (dirIdx !== -1) {
   targets = walk(resolve(ROOT, args[dirIdx + 1])).filter((f) => !isTest(f))
