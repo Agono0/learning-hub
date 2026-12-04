@@ -210,10 +210,319 @@ const closedAttempt = {
   answers: [{ cardId: 101, value: 0, savedAtMs: Date.now() - 600_000 }],
 }
 
+// The review the result page reads, copied from the shape the attempts handler returns for
+// ?review=1 (and from the surfaces spec that already proved it). The result screen reads
+// review.total, practice.total, timeUse, changes, trend and drill, and throws without them.
+const review = {
+  sections: [
+    {
+      id: 'choice',
+      total: 8,
+      answered: 8,
+      correct: 6,
+      lines: [
+        {
+          cardId: 101,
+          sectionId: 'choice',
+          type: 'mcq',
+          prompt: 'أي الكلمات التالية اسم فاعل؟',
+          options: ['كاتب', 'مكتوب', 'كتابة', 'يكتب'],
+          given: 0,
+          answered: true,
+          correct: true,
+          correctIndex: 0,
+          accepted: [],
+          excluded: false,
+          policyApplied: null,
+        },
+        {
+          cardId: 102,
+          sectionId: 'choice',
+          type: 'mcq',
+          prompt: 'ما إعراب كلمة «الطالبُ» في الجملة: نجح الطالبُ؟',
+          options: ['فاعل مرفوع', 'مفعول به', 'خبر مقدم', 'مبتدأ'],
+          given: 1,
+          answered: true,
+          correct: false,
+          correctIndex: 0,
+          accepted: [],
+          excluded: false,
+          policyApplied: null,
+        },
+        {
+          cardId: 103,
+          sectionId: 'choice',
+          type: 'mcq',
+          prompt: 'What is the plural of «كتاب»?',
+          options: ['كتب', 'كاتبون', 'مكتبات', 'كتابات'],
+          given: 0,
+          answered: true,
+          correct: true,
+          correctIndex: 0,
+          accepted: [],
+          excluded: false,
+          policyApplied: null,
+        },
+      ],
+    },
+    {
+      id: 'written',
+      total: 4,
+      answered: 3,
+      correct: 2,
+      lines: [
+        {
+          cardId: 201,
+          sectionId: 'written',
+          type: 'typein',
+          prompt: 'اكتب مرادف كلمة «سريع».',
+          options: null,
+          given: 'عجول',
+          answered: true,
+          correct: true,
+          correctIndex: null,
+          accepted: ['عجول', 'سريع الحركة'],
+          excluded: false,
+          policyApplied: null,
+        },
+      ],
+    },
+  ],
+  total: 12,
+  answered: 11,
+  correct: 8,
+  excluded: 0,
+}
+
+/** The learner's own view of the attempt: one flag and one dispute waiting. */
+const statistics = {
+  sittings: [
+    { attemptId: 1, startedAt: '2026-11-29T10:00:00.000Z', fraction: 0.5, passed: false },
+    { attemptId: 2, startedAt: '2026-12-02T17:40:00.000Z', fraction: 0.667, passed: true },
+  ],
+  closedSittings: 2,
+  runningSittings: 1,
+  state: 'ready',
+  topics: [
+    {
+      id: 'grammar',
+      nameEn: 'Grammar',
+      nameAr: 'النحو',
+      questions: 8,
+      answered: 8,
+      correct: 4,
+      accuracy: 0.5,
+      lowConfidence: false,
+      sittings: 2,
+      latestFraction: 0.5,
+      bySitting: [
+        { attemptId: 1, questions: 4, correct: 2 },
+        { attemptId: 2, questions: 4, correct: 2 },
+      ],
+    },
+    {
+      id: 'vocabulary',
+      nameEn: 'Vocabulary',
+      nameAr: 'المفردات',
+      questions: 6,
+      answered: 6,
+      correct: 5,
+      accuracy: 0.833,
+      lowConfidence: false,
+      sittings: 2,
+      latestFraction: 0.833,
+      bySitting: [
+        { attemptId: 1, questions: 3, correct: 2 },
+        { attemptId: 2, questions: 3, correct: 3 },
+      ],
+    },
+    {
+      id: 'rhetoric',
+      nameEn: 'Rhetoric',
+      nameAr: 'البلاغة',
+      questions: 2,
+      answered: 2,
+      correct: 1,
+      accuracy: 0.5,
+      lowConfidence: true,
+      sittings: 1,
+      latestFraction: 0.5,
+      bySitting: [{ attemptId: 2, questions: 2, correct: 1 }],
+    },
+  ],
+  repeated: {
+    items: [
+      {
+        cardId: 102,
+        sectionId: 'choice',
+        prompt: 'ما إعراب كلمة «الطالبُ» في الجملة: نجح الطالبُ؟',
+        missedIn: [1, 2],
+        askedIn: 2,
+      },
+    ],
+    total: 1,
+    capped: false,
+  },
+  trend: {
+    points: [
+      {
+        attemptId: 1,
+        startedAt: '2026-11-29T10:00:00.000Z',
+        fraction: 0.5,
+        passed: false,
+        sections: { choice: 0.5, written: 0.5 },
+        medianMs: 31000,
+        changedAnswers: 2,
+        drill: false,
+      },
+      {
+        attemptId: 2,
+        startedAt: '2026-12-02T17:40:00.000Z',
+        fraction: 0.667,
+        passed: true,
+        sections: { choice: 0.75, written: 0.5 },
+        medianMs: 27500,
+        changedAnswers: 1,
+        drill: false,
+      },
+    ],
+    sections: [
+      {
+        id: 'choice',
+        nameEn: 'Choice',
+        nameAr: 'اختيار',
+        points: [
+          { attemptId: 1, fraction: 0.5 },
+          { attemptId: 2, fraction: 0.75 },
+        ],
+        latest: 0.75,
+        delta: 0.25,
+        weakest: false,
+      },
+      {
+        id: 'written',
+        nameEn: 'Written',
+        nameAr: 'كتابي',
+        points: [
+          { attemptId: 1, fraction: 0.5 },
+          { attemptId: 2, fraction: 0.5 },
+        ],
+        latest: 0.5,
+        delta: 0,
+        weakest: true,
+      },
+    ],
+    overallDelta: 0.167,
+    comparable: true,
+    drillsExcluded: 0,
+    timedPoints: 2,
+  },
+  weakestTopicId: 'grammar',
+  confidenceMin: 3,
+  repeatedCap: 5,
+}
+
+interface ReviewLineFacts {
+  cardId: number
+  answered: boolean
+  correct: boolean
+}
+
+const missedLines: ReviewLineFacts[] = (review.sections as Array<{ lines: ReviewLineFacts[] }>)
+  .flatMap((section) => section.lines)
+  .filter((line) => !line.answered || !line.correct)
+
+/**
+ * What GET /api/exam-attempts?id=&review=1 answers (ExamReviewPanel reads review, practice, timeUse,
+ * changes, trend and drill; the page throws on any that is missing). The trend is the statistics
+ * fixture's, the same AttemptTrend shape.
+ */
+const reviewResponse = {
+  review,
+  practice: {
+    cardIds: missedLines.map((line) => line.cardId),
+    total: missedLines.length,
+    capped: false,
+    counts: {
+      wrong: missedLines.filter((line) => line.answered).length,
+      blank: missedLines.filter((line) => !line.answered).length,
+      late: 0,
+    },
+    unavailable: [],
+  },
+  timeUse: {
+    recorded: true,
+    timedQuestions: 12,
+    totalQuestions: 12,
+    recordedMs: 330000,
+    elapsedMs: 360000,
+    accountedShare: 0.92,
+    sections: [
+      {
+        id: 'choice',
+        nameEn: 'Choice',
+        nameAr: 'اختيار',
+        questions: 8,
+        timed: 8,
+        answered: 8,
+        correct: 6,
+        recordedMs: 200000,
+        wrongMs: 60000,
+        rightMs: 140000,
+        clockMs: 300000,
+        overrun: false,
+        averageMs: 25000,
+      },
+      {
+        id: 'written',
+        nameEn: 'Written',
+        nameAr: 'كتابي',
+        questions: 4,
+        timed: 4,
+        answered: 3,
+        correct: 2,
+        recordedMs: 130000,
+        wrongMs: 50000,
+        rightMs: 80000,
+        clockMs: null,
+        overrun: false,
+        averageMs: 32500,
+      },
+    ],
+    slowest: [
+      {
+        cardId: 102,
+        sectionId: 'choice',
+        prompt: 'ما إعراب كلمة «الطالبُ» في الجملة: نجح الطالبُ؟',
+        ms: 61000,
+        changes: 1,
+        answered: true,
+        correct: false,
+        excluded: false,
+      },
+    ],
+  },
+  changes: {
+    recorded: true,
+    changedAnswers: 1,
+    endedRight: 1,
+    endedWrong: 0,
+    endedBlank: 0,
+    endedExcluded: 0,
+    untouched: 11,
+  },
+  trend: statistics.trend,
+  drill: { poolDeckIds: null },
+}
+
+
 async function mock(page: Page, opts: { emptyProfiles?: boolean } = {}) {
   await page.route('**/api/exam-profiles**', (route) => {
     const { pathname } = new URL(route.request().url())
     if (pathname.endsWith('/attempts')) return route.fulfill({ json: { attempt: { id: 1 } } })
+    // The content panel above the paper list asks for the template rows and reads templates.length;
+    // the catch-all's {} left that undefined, which is what put the page on the error boundary.
+    if (pathname.endsWith('/templates')) return route.fulfill({ json: { templates: [] } })
     if (pathname !== '/api/exam-profiles') return route.fulfill({ json: {} })
     return route.fulfill({
       json: {
@@ -243,6 +552,8 @@ async function mock(page: Page, opts: { emptyProfiles?: boolean } = {}) {
     // The sitting and result screens read their own sub-resources. Answering those with the attempt
     // shape is what threw "reading includes of undefined" and "reading length of undefined": the
     // oral list and the history rows were the attempt object, so the arrays they expect were missing.
+    if (method === 'GET' && url.searchParams.get('review') === '1')
+      return route.fulfill({ json: reviewResponse })
     if (method === 'GET' && url.pathname.endsWith('/oral'))
       return route.fulfill({
         json: {
