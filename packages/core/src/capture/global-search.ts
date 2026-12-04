@@ -125,6 +125,10 @@ export function seeAllLabel(scope: Exclude<SearchScope, 'all'>, count: number): 
 }
 
 /** Offset for the next page, or null when the page was the last one. */
-export function nextOffset(offset: number, returned: number, pageSize: number = SCOPE_PAGE_SIZE): number | null {
+export function nextOffset(
+  offset: number,
+  returned: number,
+  pageSize: number = SCOPE_PAGE_SIZE,
+): number | null {
   return returned >= pageSize ? offset + returned : null
 }

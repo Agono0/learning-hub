@@ -40,12 +40,7 @@ export function AppLockPanel({ locale = 'en' }: { locale?: string }) {
   const keepsRunning = (['audio', 'reminder', 'study_timer'] as const).every(continuesWhileLocked)
 
   return (
-    <section
-      className="space-y-3"
-      dir={dir}
-      aria-labelledby="app-lock-h"
-      data-testid="app-lock"
-    >
+    <section className="space-y-3" dir={dir} aria-labelledby="app-lock-h" data-testid="app-lock">
       <div>
         <h2 id="app-lock-h" className="text-lg font-semibold text-strong">
           {t('privacy.lock.title')}
@@ -55,7 +50,9 @@ export function AppLockPanel({ locale = 'en' }: { locale?: string }) {
       <SelectField
         label={t('privacy.lock.delayLabel')}
         value={delay}
-        onChange={(event) => setSaveFailed(!writeStoredSetting('privacy.lock.delay', event.target.value))}
+        onChange={(event) =>
+          setSaveFailed(!writeStoredSetting('privacy.lock.delay', event.target.value))
+        }
       >
         {LOCK_DELAYS.map((option) => (
           <option key={option} value={option}>
@@ -68,7 +65,10 @@ export function AppLockPanel({ locale = 'en' }: { locale?: string }) {
       {saveFailed ? <Callout tone="warning">{t('privacy.lock.saveFailed')}</Callout> : null}
       {enabled ? (
         <>
-          <ul className="list-disc space-y-1 ps-5 text-sm text-secondary" data-testid="app-lock-rules">
+          <ul
+            className="list-disc space-y-1 ps-5 text-sm text-secondary"
+            data-testid="app-lock-rules"
+          >
             {route.prompt === 'platform' ? <li>{t('privacy.lock.promptNote')}</li> : null}
             {locked.hideInSwitcher ? <li>{t('privacy.lock.hiddenNote')}</li> : null}
             {keepsRunning && locked.keepDraft ? <li>{t('privacy.lock.keepsRunning')}</li> : null}

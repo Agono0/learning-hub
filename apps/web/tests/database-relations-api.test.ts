@@ -62,8 +62,14 @@ async function setup() {
   const people = await database('People')
   const projects = await database('Projects')
   const addRow = async (databaseId: string, title: string) =>
-    (await (await H.rows.POST(req(`databases/${databaseId}/rows?${scope}`, 'POST', { title }), ctx(databaseId))).json())
-      .row as { id: string; title: string }
+    (
+      await (
+        await H.rows.POST(
+          req(`databases/${databaseId}/rows?${scope}`, 'POST', { title }),
+          ctx(databaseId),
+        )
+      ).json()
+    ).row as { id: string; title: string }
   const nour = await addRow(people.id, 'Nour')
   const sami = await addRow(people.id, 'Sami')
   const launch = await addRow(projects.id, 'Launch')
@@ -136,10 +142,7 @@ const repair = (
   projectsId: string,
   body: { propertyId: string; rowId: string; danglingId: string; replacement: string | null },
 ) =>
-  H.relations.POST(
-    req(`databases/${projectsId}/relations?${scope}`, 'POST', body),
-    ctx(projectsId),
-  )
+  H.relations.POST(req(`databases/${projectsId}/relations?${scope}`, 'POST', body), ctx(projectsId))
 
 it('repairs a dangling reference by pointing it at a live row', async () => {
   const { w, scope, people, projects, nour, sami, launch, propertyId, write } = await setup()
@@ -154,7 +157,9 @@ it('repairs a dangling reference by pointing it at a live row', async () => {
   expect(pointed.status).toBe(200)
   expect(await pointed.json()).toEqual({ value: [sami.id] })
   expect(
-    dbm.getStoredDatabase(projects.id, w.id).rows.find((r) => r.id === launch.id)!.values[propertyId],
+    dbm.getStoredDatabase(projects.id, w.id).rows.find((r) => r.id === launch.id)!.values[
+      propertyId
+    ],
   ).toEqual([sami.id])
   // The reverse side now names the same row for the person the cell points at.
   const sources = await H.relations.GET(
@@ -179,7 +184,9 @@ it('repairs a dangling reference by dropping it', async () => {
   expect(dropped.status).toBe(200)
   expect(await dropped.json()).toEqual({ value: [] })
   expect(
-    dbm.getStoredDatabase(projects.id, w.id).rows.find((r) => r.id === launch.id)!.values[propertyId],
+    dbm.getStoredDatabase(projects.id, w.id).rows.find((r) => r.id === launch.id)!.values[
+      propertyId
+    ],
   ).toEqual([])
 })
 

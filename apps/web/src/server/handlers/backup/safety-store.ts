@@ -6,7 +6,15 @@
  * name and renamed so a crash never leaves a half file under a real id. They are the same data
  * as the database file beside them, and `backupAll` already leaves device-local secrets out.
  */
-import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
   canSnapshot,

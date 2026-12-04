@@ -30,7 +30,11 @@ describe('scanBackupFile', () => {
 })
 
 describe('cloudCopyState', () => {
-  const base = { provider: 'webdav', encryptionEnabled: false, lastSyncedAt: '2026-11-01T00:00:00Z' }
+  const base = {
+    provider: 'webdav',
+    encryptionEnabled: false,
+    lastSyncedAt: '2026-11-01T00:00:00Z',
+  }
   it('covers every state', () => {
     expect(cloudCopyState({ ...base, provider: 'none' })).toBe('not_configured')
     expect(cloudCopyState({ ...base, lastSyncedAt: null })).toBe('never_synced')

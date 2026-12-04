@@ -14,7 +14,11 @@
  * desktop.
  */
 import type { SettingDef, SettingValue } from '../settings/registry'
-import { searchSettings, type SettingsSearchEntry, type SettingsSearchResult } from '../i18n/settings-search'
+import {
+  searchSettings,
+  type SettingsSearchEntry,
+  type SettingsSearchResult,
+} from '../i18n/settings-search'
 
 export const SIMPLE_MODE_SETTING_ID = 'simple-mode'
 

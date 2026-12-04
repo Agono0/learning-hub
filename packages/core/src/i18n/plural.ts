@@ -170,7 +170,17 @@ function render(
       out +=
         chosen === undefined
           ? ''
-          : render(parse(chosen), params, locale, undefined, numerals, true, key, write, isolateValues)
+          : render(
+              parse(chosen),
+              params,
+              locale,
+              undefined,
+              numerals,
+              true,
+              key,
+              write,
+              isolateValues,
+            )
     } else {
       const value = params[piece.name]
       // A plural or selectordinal argument is a number or nothing. A pre-formatted

@@ -42,7 +42,8 @@ function labels(locale: string): VerifyLabels {
     summary: t('diagnostics.verify.summary', { passed: 1, failed: 0, unverified: 1 }),
     generated: t('diagnostics.common.measured', { at: '2026-12-03T00:00:00.000Z' }),
     testsTitle: t('diagnostics.verify.tests.title'),
-    testsNotRun: (workspace: string, why: string) => t('diagnostics.verify.tests.notRun', { workspace, why }),
+    testsNotRun: (workspace: string, why: string) =>
+      t('diagnostics.verify.tests.notRun', { workspace, why }),
     union: t('diagnostics.verify.union', {
       covered: 2,
       project: 7575,
@@ -87,7 +88,9 @@ const VERIFIED: VerifyData = {
     boxRam: '1993MB',
   },
   summary: { verdict: 'pass', verified: true, passed: 1, failed: 0, unverified: 0, rows: 1 },
-  limits: ['Partitions are separate programs, so a duplicate identifier across two partitions is invisible here.'],
+  limits: [
+    'Partitions are separate programs, so a duplicate identifier across two partitions is invisible here.',
+  ],
 }
 
 const UNFINISHED: VerifyData = {
@@ -104,12 +107,21 @@ const UNFINISHED: VerifyData = {
       note: 'kernel kill',
     },
   ],
-  summary: { verdict: 'did-not-fit', verified: false, passed: 1, failed: 0, unverified: 1, rows: 2 },
+  summary: {
+    verdict: 'did-not-fit',
+    verified: false,
+    passed: 1,
+    failed: 0,
+    unverified: 1,
+    rows: 2,
+  },
 }
 
 describe('the verification panel', () => {
   it('says verified when every run finished', () => {
-    const html = renderToStaticMarkup(<VerifyChangedView data={VERIFIED} labels={labels('en')} dir="ltr" />)
+    const html = renderToStaticMarkup(
+      <VerifyChangedView data={VERIFIED} labels={labels('en')} dir="ltr" />,
+    )
     expect(html).toContain('data-verified="true"')
     expect(html).toContain('Verified')
     expect(html).not.toContain('data-testid="not-verified"')
@@ -117,7 +129,9 @@ describe('the verification panel', () => {
   })
 
   it('says not verified, in a sentence, when one run did not finish', () => {
-    const html = renderToStaticMarkup(<VerifyChangedView data={UNFINISHED} labels={labels('en')} dir="ltr" />)
+    const html = renderToStaticMarkup(
+      <VerifyChangedView data={UNFINISHED} labels={labels('en')} dir="ltr" />,
+    )
     expect(html).toContain('data-verified="false"')
     expect(html).toContain('Not verified')
     expect(html).toContain('data-testid="not-verified"')
@@ -125,7 +139,9 @@ describe('the verification panel', () => {
   })
 
   it('gives the unfinished row its own word, never the passing one', () => {
-    const html = renderToStaticMarkup(<VerifyChangedView data={UNFINISHED} labels={labels('en')} dir="ltr" />)
+    const html = renderToStaticMarkup(
+      <VerifyChangedView data={UNFINISHED} labels={labels('en')} dir="ltr" />,
+    )
     expect(html).toContain('data-verdict="did-not-fit"')
     expect(html).toContain('did not fit')
     const passing = html.slice(html.indexOf('data-verdict="pass"'))
@@ -135,7 +151,9 @@ describe('the verification panel', () => {
   })
 
   it('renders the same markup in Arabic, with paths and numbers still Latin', () => {
-    const html = renderToStaticMarkup(<VerifyChangedView data={UNFINISHED} labels={labels('ar')} dir="rtl" />)
+    const html = renderToStaticMarkup(
+      <VerifyChangedView data={UNFINISHED} labels={labels('ar')} dir="rtl" />,
+    )
     expect(html).toContain('dir="rtl"')
     expect(html).toMatch(ARABIC)
     expect(html).toContain('apps/web/src/components/diagnostics/verify-changed-view.tsx')
@@ -145,7 +163,9 @@ describe('the verification panel', () => {
 
   it('says nothing to verify rather than showing an empty table', () => {
     const empty: VerifyData = { ...VERIFIED, rows: [], summary: { ...VERIFIED.summary, rows: 0 } }
-    const html = renderToStaticMarkup(<VerifyChangedView data={empty} labels={labels('en')} dir="ltr" />)
+    const html = renderToStaticMarkup(
+      <VerifyChangedView data={empty} labels={labels('en')} dir="ltr" />,
+    )
     expect(html).toContain('Nothing to verify')
     expect(html).not.toContain('<table')
   })

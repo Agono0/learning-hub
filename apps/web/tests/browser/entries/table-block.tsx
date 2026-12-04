@@ -14,7 +14,14 @@ const t = (key: string) => key
 createRoot(document.getElementById('root')!).render(
   <div dir="rtl" id="rtl-table" style={{ padding: 16, fontFamily: 'system-ui' }}>
     <TableBlock
-      props={{ headerRow: false, headerCol: false, cells: [['مرحبا', 'عالم'], ['ثاني', 'سطر']] }}
+      props={{
+        headerRow: false,
+        headerCol: false,
+        cells: [
+          ['مرحبا', 'عالم'],
+          ['ثاني', 'سطر'],
+        ],
+      }}
       t={t}
       onChange={() => {}}
     />

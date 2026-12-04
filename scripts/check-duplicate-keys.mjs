@@ -19,12 +19,18 @@ for (const r of roots) walk(r)
 const hits = []
 for (const file of files) {
   const text = readFileSync(file, 'utf8')
-  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true,
-    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+  const sf = ts.createSourceFile(
+    file,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  )
   const keyOf = (n) => {
     const name = n.name
     if (!name) return null
-    if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) return name.text
+    if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))
+      return name.text
     return null
   }
   const visit = (node) => {
@@ -51,4 +57,6 @@ for (const [file, list] of byFile) {
   console.log(file)
   for (const h of list) console.log(`  ${h.key}: lines ${h.first} and ${h.again}`)
 }
-console.log(`\nfiles scanned: ${files.length}, files with a duplicate key: ${byFile.size}, duplicates: ${hits.length}`)
+console.log(
+  `\nfiles scanned: ${files.length}, files with a duplicate key: ${byFile.size}, duplicates: ${hits.length}`,
+)

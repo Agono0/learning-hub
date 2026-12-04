@@ -55,7 +55,13 @@ export interface ReaderBookResponse {
   /** `fixed` means the book is finished pages: the reader shows a spread instead of laying out text. */
   layout: 'reflow' | 'fixed'
   /** The page list for a fixed book, in reading order, without the image bytes; the reader asks the page route for those. */
-  pages: { ordinal: number; href: string; byteLength: number; mediaType: string; text: string | null }[]
+  pages: {
+    ordinal: number
+    href: string
+    byteLength: number
+    mediaType: string
+    text: string | null
+  }[]
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {

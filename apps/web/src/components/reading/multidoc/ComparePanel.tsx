@@ -162,7 +162,9 @@ export function ComparePanel({
                 <li
                   key={change.index}
                   className={`rounded-lg border px-2 py-1 ${
-                    change.index === current ? 'border-(--ac-strong)' : 'border-neutral-200 dark:border-(--hub-border)'
+                    change.index === current
+                      ? 'border-(--ac-strong)'
+                      : 'border-neutral-200 dark:border-(--hub-border)'
                   }`}
                 >
                   <span className="text-xs text-tertiary">{change.index + 1}.</span>{' '}

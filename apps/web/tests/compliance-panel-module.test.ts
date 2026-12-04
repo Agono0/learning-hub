@@ -27,7 +27,10 @@ import {
   type ControlReading,
   type ItemState,
 } from '@learning-hub/core/admin/compliance'
-import { ENFORCEMENT_WIRING, enforcementWired } from '@learning-hub/core/admin/enforcement-wiring.generated'
+import {
+  ENFORCEMENT_WIRING,
+  enforcementWired,
+} from '@learning-hub/core/admin/enforcement-wiring.generated'
 
 const en = createTranslator('en').t
 const ar = createTranslator('ar').t
@@ -89,9 +92,7 @@ describe('a state nobody read is unknown, with its reason', () => {
   })
 
   it('names the plan an unavailable item needs', () => {
-    const body = checklist([
-      { item: 'ip_allow_list', state: 'unavailable', planName: 'pro' },
-    ])
+    const body = checklist([{ item: 'ip_allow_list', state: 'unavailable', planName: 'pro' }])
     const row = body.rows.find((r) => r.item === 'ip_allow_list')
     expect(row?.state).toBe('unavailable')
     expect(row?.detail).toContain('pro')
@@ -163,7 +164,8 @@ describe('a stored policy is not an enforced one', () => {
 
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        if (entry.name === 'node_modules' || entry.name === '.next' || entry.name === 'tests') continue
+        if (entry.name === 'node_modules' || entry.name === '.next' || entry.name === 'tests')
+          continue
         const full = join(dir, entry.name)
         if (entry.isDirectory()) {
           walk(full)
@@ -173,9 +175,13 @@ describe('a stored policy is not an enforced one', () => {
         if (entry.name.endsWith('.test.ts') || entry.name.endsWith('.test.tsx')) continue
         const text = readFileSync(full, 'utf8')
         for (const match of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*'[^']+'/g)) {
-          const imported = match[1]
-            .split(',')
-            .map((n) => n.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim())
+          const imported = match[1].split(',').map((n) =>
+            n
+              .trim()
+              .replace(/^type\s+/, '')
+              .split(/\s+as\s+/)[0]
+              .trim(),
+          )
           for (const name of imported) {
             if (found[name]) found[name].push(relative(root, full))
           }

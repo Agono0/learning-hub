@@ -149,7 +149,10 @@ export interface RelativeLabelPreview {
 }
 
 /** Preview whether a timestamp reads as "3 hours ago" or as a date (PLAT-670 rule 2). */
-export function previewRelativeLabel(input: { instantMs: number; nowMs: number }): RelativeLabelPreview {
+export function previewRelativeLabel(input: {
+  instantMs: number
+  nowMs: number
+}): RelativeLabelPreview {
   return {
     kind: timeLabelKind(input.instantMs, input.nowMs),
     refreshMs: relativeLabelRefreshMs(true),

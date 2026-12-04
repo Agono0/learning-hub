@@ -58,11 +58,7 @@ export function repairDanglingRelation(
 }
 
 /** The live rows a relation property can point at, by title (DBS-120 rule 5). */
-export function relationChoices(
-  databaseId: string,
-  workspaceId: string,
-  limit = 200,
-) {
+export function relationChoices(databaseId: string, workspaceId: string, limit = 200) {
   const query = new URLSearchParams({ workspaceId, limit: String(limit) })
   return apiGet<{ rows?: { id: string; title?: string }[] }>(
     `/api/databases/${databaseId}/query?${query}`,

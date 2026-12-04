@@ -81,7 +81,11 @@ const profile = (
 
 const pool: ExamPoolCard[] = [mcq(1), mcq(2), mcq(3), typed(101, ['الكتاب'])]
 
-const answer = (cardId: number, value: string | number | null, savedAtMs = 0): ExamAnswerRecord => ({
+const answer = (
+  cardId: number,
+  value: string | number | null,
+  savedAtMs = 0,
+): ExamAnswerRecord => ({
   cardId,
   value,
   savedAtMs,
@@ -107,9 +111,9 @@ describe('a per-part profile is refused, not graded all-or-nothing', () => {
     expect(() =>
       buildPaper(profile('per_part'), [], { seed: 1, sourceCount: 1, smallPool: 'refuse' }),
     ).toThrow(/partial_credit_not_implemented/)
-    expect(() => buildPaper(profile('none'), [], { seed: 1, sourceCount: 1, smallPool: 'refuse' })).toThrow(
-      /Assembly failed: (?!partial_credit_not_implemented)/,
-    )
+    expect(() =>
+      buildPaper(profile('none'), [], { seed: 1, sourceCount: 1, smallPool: 'refuse' }),
+    ).toThrow(/Assembly failed: (?!partial_credit_not_implemented)/)
   })
 
   it('throws a typed refusal when a hand-built paper is graded under per_part', () => {

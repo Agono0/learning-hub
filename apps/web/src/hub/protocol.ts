@@ -162,11 +162,7 @@ export interface HubLanResultMessage {
 export type HubLanToWorker = HubLanOpenMessage | HubLanResultMessage
 
 export type HubToWorker =
-  | HubInitMessage
-  | HubRequestMessage
-  | HubDisposeMessage
-  | HubNetToWorker
-  | HubLanToWorker
+  HubInitMessage | HubRequestMessage | HubDisposeMessage | HubNetToWorker | HubLanToWorker
 
 // ─── Request bodies ─────────────────────────────────────────────────────────
 

@@ -83,8 +83,11 @@ beforeAll(async () => {
 it('refuses an anonymous caller', async () => {
   expect((await H.shred.GET(anonymous('vault/shred'))).status).toBe(401)
   expect(
-    (await H.shred.POST(anonymous('vault/shred', 'POST', { scope: 'vault_reset', confirmation: 'delete' })))
-      .status,
+    (
+      await H.shred.POST(
+        anonymous('vault/shred', 'POST', { scope: 'vault_reset', confirmation: 'delete' }),
+      )
+    ).status,
   ).toBe(401)
 })
 
@@ -110,7 +113,11 @@ it('erases nothing when the word does not match', async () => {
 
 it('runs the key-first plan and leaves a record that claims only this device', async () => {
   const res = await H.shred.POST(
-    req('vault/shred', 'POST', { scope: 'vault_reset', confirmation: 'delete', vaultName: 'Notes' }),
+    req('vault/shred', 'POST', {
+      scope: 'vault_reset',
+      confirmation: 'delete',
+      vaultName: 'Notes',
+    }),
   )
   expect(res.status).toBe(200)
   const body = await res.json()
@@ -183,16 +190,12 @@ it('leaves the server ciphertext untouched when the key step fails', async () =>
   const before = secretCount()
 
   await expect(
-    runServerShred(
-      { scope: 'account_delete', ownerId: ownerId() },
-      'delete',
-      {
-        ...serverShredDeps,
-        shredEveryVaultKey: () => {
-          throw new Error('disk full')
-        },
+    runServerShred({ scope: 'account_delete', ownerId: ownerId() }, 'delete', {
+      ...serverShredDeps,
+      shredEveryVaultKey: () => {
+        throw new Error('disk full')
       },
-    ),
+    }),
   ).rejects.toMatchObject({ code: 'step_failed', step: 'vault-key-records-all' })
 
   // Nothing else ran: the ciphertext is still there and so is the key row that failed to go.

@@ -19,13 +19,18 @@ beforeAll(async () => {
   // 30 notes and 2 captures, all matching the same word: the scope page has to page, and the
   // overview has to count each group.
   for (let index = 0; index < 30; index++)
-    db.db.insert(db.notes).values({ title: `Note ${index}`, content: `scopeword ${index}` }).run()
+    db.db
+      .insert(db.notes)
+      .values({ title: `Note ${index}`, content: `scopeword ${index}` })
+      .run()
   db.db.insert(db.quickCaptures).values({ text: 'scopeword capture one' }).run()
   db.db.insert(db.quickCaptures).values({ text: 'scopeword capture two' }).run()
 })
 
 const get = async (query: string) => {
-  const res = await GET(new Request(`http://localhost/api/search?${query}`, { headers: ownerHeaders() }))
+  const res = await GET(
+    new Request(`http://localhost/api/search?${query}`, { headers: ownerHeaders() }),
+  )
   return { status: res.status, body: await res.json() }
 }
 
@@ -43,7 +48,8 @@ describe('a scope names a group of kinds', () => {
     const { status, body } = await get('q=scopeword&scope=notes')
     expect(status).toBe(200)
     expect(body.hits.length).toBe(25)
-    for (const hit of body.hits) expect(['note', 'journal', 'sq3r', 'chat', 'goal', 'habit']).toContain(hit.kind)
+    for (const hit of body.hits)
+      expect(['note', 'journal', 'sq3r', 'chat', 'goal', 'habit']).toContain(hit.kind)
     expect(body.hasMore).toBe(true)
     expect(body.nextOffset).toBe(25)
   })

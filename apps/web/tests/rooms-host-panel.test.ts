@@ -33,9 +33,32 @@ const room = {
   removedIds: [],
   coHostIds: ['p3'],
   participants: [
-    { id: 'h1', alias: 'Ahmed', status: 'studying', streak: 4, cardsReviewed: 31, joinedAt: '2026-12-02T20:00:00.000Z', verified: true },
-    { id: 'p2', alias: 'Mahmoud', status: 'studying', streak: 1, cardsReviewed: 4, joinedAt: '2026-12-02T20:01:00.000Z' },
-    { id: 'p3', alias: 'Layla', status: 'break', streak: 9, cardsReviewed: 120, joinedAt: '2026-12-02T20:02:00.000Z', verified: true },
+    {
+      id: 'h1',
+      alias: 'Ahmed',
+      status: 'studying',
+      streak: 4,
+      cardsReviewed: 31,
+      joinedAt: '2026-12-02T20:00:00.000Z',
+      verified: true,
+    },
+    {
+      id: 'p2',
+      alias: 'Mahmoud',
+      status: 'studying',
+      streak: 1,
+      cardsReviewed: 4,
+      joinedAt: '2026-12-02T20:01:00.000Z',
+    },
+    {
+      id: 'p3',
+      alias: 'Layla',
+      status: 'break',
+      streak: 9,
+      cardsReviewed: 120,
+      joinedAt: '2026-12-02T20:02:00.000Z',
+      verified: true,
+    },
   ],
 } as unknown as StudyRoomState
 

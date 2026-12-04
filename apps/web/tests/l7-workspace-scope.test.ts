@@ -246,7 +246,11 @@ it('names the workspace it is given on the admin export routes, as its owner', a
   await l7.bundles(w, actor)
   await l7.exportSchedule(w, actor)
   await l7.auditExports(w)
-  for (const route of ['GET admin/export-bundles', 'GET admin/export-schedule', 'GET admin/audit-export']) {
+  for (const route of [
+    'GET admin/export-bundles',
+    'GET admin/export-schedule',
+    'GET admin/audit-export',
+  ]) {
     expect(named[route], route).toBeDefined()
     expect(new Set(named[route]), route).toEqual(new Set([w]))
   }
@@ -272,10 +276,12 @@ it('names the workspace it is given on every other scoped route in the client', 
   url.createObjectURL = () => 'blob:l7'
   url.revokeObjectURL = () => {}
 
-  const ignore = <T,>(p: Promise<T>) => p.catch(() => undefined)
+  const ignore = <T>(p: Promise<T>) => p.catch(() => undefined)
   try {
     const { rule } = await l7.createRule(w, rule_('all routes'))
-    const { endpoint } = await l7.createEndpoint(w, 'https://example.com/l7-all', ['quest.completed'])
+    const { endpoint } = await l7.createEndpoint(w, 'https://example.com/l7-all', [
+      'quest.completed',
+    ])
     const scopes = await l7.scopes(w)
     const { key } = await l7.createKey(w, 'all routes key', [scopes[0]!.scope])
     const { bundle } = await l7.createBundle(w, actor)

@@ -1,7 +1,12 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { A11Y_RULES, BASELINE, KNOWN_EXCEPTIONS, MAX_KNOWN_EXCEPTIONS } from '../../src/lib/a11y-rules'
+import {
+  A11Y_RULES,
+  BASELINE,
+  KNOWN_EXCEPTIONS,
+  MAX_KNOWN_EXCEPTIONS,
+} from '../../src/lib/a11y-rules'
 
 const ROOTS = [join(__dirname, '../../src'), join(__dirname, '../../app')]
 
@@ -38,11 +43,15 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     const r = rule('click-needs-keyboard')
     expect(r.check('<div>\n<div onClick={pick}>x</div>\n</div>')).toEqual([2])
     expect(r.check('<li\n key={a}\n onClick={() => pick(a)}\n>x</li>')).toEqual([1])
-    expect(r.check('<div role="button" tabIndex={0} onKeyDown={k} onClick={pick}>x</div>')).toEqual([])
+    expect(r.check('<div role="button" tabIndex={0} onKeyDown={k} onClick={pick}>x</div>')).toEqual(
+      [],
+    )
     expect(r.check('<div role="button" onClick={pick}>x</div>')).toEqual([1])
     expect(r.check('<div onClick={(e) => e.stopPropagation()}>x</div>')).toEqual([])
     expect(r.check('<div aria-hidden onClick={onClose} />')).toEqual([])
-    expect(r.check('<div data-a11y-pointer-shortcut="a real button sits inside" onClick={p}>x</div>')).toEqual([])
+    expect(
+      r.check('<div data-a11y-pointer-shortcut="a real button sits inside" onClick={p}>x</div>'),
+    ).toEqual([])
     expect(r.check('<button onClick={pick}>x</button>')).toEqual([])
     expect(r.check('<div {...props} onClick={pick}>x</div>')).toEqual([])
   })
@@ -53,7 +62,9 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     expect(rel.check('<a href="x" target="_blank" rel="noreferrer">go</a>')).toEqual([])
     expect(rel.check('<a href="x" target="_blank" rel="noopener noreferrer">go</a>')).toEqual([])
     const btn = rule('icon-button-name')
-    expect(btn.check('<button type="button" onClick={f}>\n<X className="h-3" />\n</button>')).toEqual([1])
+    expect(
+      btn.check('<button type="button" onClick={f}>\n<X className="h-3" />\n</button>'),
+    ).toEqual([1])
     expect(btn.check('<button aria-label={t(k)}><X /></button>')).toEqual([])
     expect(btn.check('<button title="Close"><X /></button>')).toEqual([])
     expect(btn.check('<button><X /> {t(k)}</button>')).toEqual([])
@@ -64,11 +75,15 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     const err = rule('error-text-needs-alert')
     expect(err.check('<p className="text-xs text-rose-600">{error}</p>')).toEqual([1])
     expect(err.check('<p role="alert" className="text-xs text-rose-600">{error}</p>')).toEqual([])
-    expect(err.check('<div role="alert"><p className="text-rose-600">{error}</p></div>')).toEqual([])
+    expect(err.check('<div role="alert"><p className="text-rose-600">{error}</p></div>')).toEqual(
+      [],
+    )
     expect(err.check('<p className="text-rose-600">{t(\'static.label\')}</p>')).toEqual([])
     const smooth = rule('smooth-scroll-needs-guard')
     expect(smooth.check("el.scrollIntoView({ behavior: 'smooth' })")).toEqual([1])
-    expect(smooth.check("el.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto' })")).toEqual([])
+    expect(smooth.check("el.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto' })")).toEqual(
+      [],
+    )
   })
 
   it('the app source has no finding beyond the ratchet baseline, and the baseline only shrinks', () => {
@@ -84,9 +99,13 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
         const lines = r.check(source)
         const allowed = BASELINE[rel]?.[r.id] ?? 0
         if (lines.length > allowed)
-          failures.push(`${r.id} ${rel}: ${lines.length} found, ${allowed} allowed, lines ${lines.join(',')}`)
+          failures.push(
+            `${r.id} ${rel}: ${lines.length} found, ${allowed} allowed, lines ${lines.join(',')}`,
+          )
         if (lines.length < allowed)
-          failures.push(`${r.id} ${rel}: fixed down to ${lines.length}, lower BASELINE from ${allowed}`)
+          failures.push(
+            `${r.id} ${rel}: fixed down to ${lines.length}, lower BASELINE from ${allowed}`,
+          )
         if (lines.length) (found[rel] ??= {})[r.id] = lines.length
       }
     }

@@ -85,11 +85,7 @@ export type RouteProbe =
  * table order, which is what the dispatcher does. A miss carries the 404 line the server writes, so
  * the screen can show the exact text a client would receive.
  */
-export function probeRoute(
-  table: readonly RouteLike[],
-  method: string,
-  path: string,
-): RouteProbe {
+export function probeRoute(table: readonly RouteLike[], method: string, path: string): RouteProbe {
   const url = targetUrl(path)
   const found = findRoute(table, method, url)
   if (found.kind === 'not-found') return { kind: 'miss', line: notFoundMessage(found.method, url) }
@@ -223,10 +219,7 @@ export interface RetryProbe {
  * A 4xx that is not 408 or 429 is the subscriber's own answer: retrying it is a slow way of ignoring
  * what they said. A 503 is worth the full schedule, which this reports delay by delay.
  */
-export function probeRetry(
-  status: number,
-  policy: RetryPolicy = DEFAULT_RETRY_POLICY,
-): RetryProbe {
+export function probeRetry(status: number, policy: RetryPolicy = DEFAULT_RETRY_POLICY): RetryProbe {
   const timeline: Array<{ attempt: number; delayMs: number }> = []
   for (let attempt = 1; attempt < policy.maxAttempts; attempt++) {
     timeline.push({ attempt, delayMs: delayBeforeAttempt(attempt, policy) })

@@ -130,8 +130,7 @@ export function scanUnlinkedMentions(
   const more: Record<string, number> = {}
   let ignored = 0
   const sorted = [...blocks].sort(
-    (a, b) =>
-      a.pageId.localeCompare(b.pageId) || compareSiblings(a, b),
+    (a, b) => a.pageId.localeCompare(b.pageId) || compareSiblings(a, b),
   )
   for (const block of sorted) {
     if (block.deletedAt !== null || SKIP_TYPES.has(block.type)) continue

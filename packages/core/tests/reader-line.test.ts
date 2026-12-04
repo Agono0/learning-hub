@@ -62,7 +62,9 @@ describe('renderLine', () => {
 
 describe('renderChapter', () => {
   it('renders a mixed chapter without losing a character', () => {
-    const markdown = ['# الفصل الأول', '', 'يشرح الكتاب 12 فكرة في Anki.', '', '- نقطة أولى'].join('\n')
+    const markdown = ['# الفصل الأول', '', 'يشرح الكتاب 12 فكرة في Anki.', '', '- نقطة أولى'].join(
+      '\n',
+    )
     const lines = renderChapter(markdown, 'rtl')
     expect(lines.every(runsAreLossless)).toBe(true)
     expect(lines.filter((l) => l.kind === 'heading')).toHaveLength(1)

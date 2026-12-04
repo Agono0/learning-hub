@@ -37,7 +37,10 @@ describe('parsing the rows', () => {
   it('treats a half-valid schedule as no schedule and falls back to the default', () => {
     expect(isValidSchedule({ start: '20:00', end: 'oops' })).toBe(false)
     expect(isValidSchedule({ start: '20:00', end: '07:00' })).toBe(true)
-    expect(normalizeSchedule({ start: '22:30', end: '06:00' })).toEqual({ start: '22:30', end: '06:00' })
+    expect(normalizeSchedule({ start: '22:30', end: '06:00' })).toEqual({
+      start: '22:30',
+      end: '06:00',
+    })
     expect(normalizeSchedule(null)).toEqual(DEFAULT_DARK_SCHEDULE)
   })
 })
@@ -60,7 +63,9 @@ describe('inside and outside the window', () => {
   })
 
   it('a zero-length window is never dark', () => {
-    expect(isDarkAt({ start: '20:00', end: '20:00' }, new Date('2026-12-02T21:00:00+02:00'), CAIRO)).toBe(false)
+    expect(
+      isDarkAt({ start: '20:00', end: '20:00' }, new Date('2026-12-02T21:00:00+02:00'), CAIRO),
+    ).toBe(false)
   })
 })
 

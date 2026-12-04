@@ -43,7 +43,9 @@ export function localDeviceId(): string {
 const lookup: PairProofLookup = {
   trustedPeer: (pairId) => {
     const peer = trustedPeersRepo.getTrustedPeer(pairId)
-    return peer ? { deviceId: peer.deviceId, keyRef: peer.keyRef ?? null, revokedAt: peer.revokedAt } : null
+    return peer
+      ? { deviceId: peer.deviceId, keyRef: peer.keyRef ?? null, revokedAt: peer.revokedAt }
+      : null
   },
   localDeviceId,
 }

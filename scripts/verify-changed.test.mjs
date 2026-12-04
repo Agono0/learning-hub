@@ -50,10 +50,12 @@ const WORKSPACES = [
 ]
 
 /** A real line from the partition script: a core partition the box killed at its peak. */
-const KILLED = 'partition=core/src files=1489 program=2911 exit=137 wall=16.0s peakRSS=1689MB (kernel kill: report did-not-fit with this peak)'
+const KILLED =
+  'partition=core/src files=1489 program=2911 exit=137 wall=16.0s peakRSS=1689MB (kernel kill: report did-not-fit with this peak)'
 
 /** A real line: a one-component web run that fitted. */
-const FITTED = 'partition=web:src/components/diagnostics files=1 program=2911 exit=0 wall=12.3s peakRSS=1493MB'
+const FITTED =
+  'partition=web:src/components/diagnostics files=1 program=2911 exit=0 wall=12.3s peakRSS=1493MB'
 
 /** A real line: a pattern that matched nothing in the project's resolved list. */
 const MATCHED_NOTHING = 'partition=ghost files=0 MATCHED-NOTHING pattern=nothing/here'
@@ -67,7 +69,11 @@ test('a gate input is a source file that is not a dotfile', () => {
   assert.equal(isGateInput('apps/web/src/a.tsx'), true)
   assert.equal(isGateInput('scripts/a.mjs'), true)
   assert.equal(isGateInput('scripts/a.cjs'), true)
-  assert.equal(isGateInput('packages/core/tests/.translator-shape.ts'), false, 'a dotfile fails on purpose')
+  assert.equal(
+    isGateInput('packages/core/tests/.translator-shape.ts'),
+    false,
+    'a dotfile fails on purpose',
+  )
   assert.equal(isGateInput('docs/a.md'), false)
   assert.equal(isGateInput('package.json'), false)
   assert.equal(isGateInput('node_modules/x/index.ts'), false)
@@ -89,7 +95,10 @@ test('a file belongs to the nearest workspace, not the first one that matches', 
 })
 
 test('a path is escaped before it becomes a grep pattern', () => {
-  assert.equal(escapeForGrep('apps/web/app/api/cards/[id]/route.ts'), 'apps/web/app/api/cards/\\[id\\]/route\\.ts')
+  assert.equal(
+    escapeForGrep('apps/web/app/api/cards/[id]/route.ts'),
+    'apps/web/app/api/cards/\\[id\\]/route\\.ts',
+  )
   assert.equal(escapeForGrep('a+b/(c).ts'), 'a\\+b/\\(c\\)\\.ts')
 })
 
@@ -101,7 +110,10 @@ test('small directories group, big ones do not', () => {
     'packages/core/src/observability/d.ts',
     'packages/core/src/observability/e.ts',
   ]
-  const counts = { 'apps/web/src/components/diagnostics': 2, 'packages/core/src/observability': 900 }
+  const counts = {
+    'apps/web/src/components/diagnostics': 2,
+    'packages/core/src/observability': 900,
+  }
   const { partitions } = planPartitions(files, WORKSPACES, {
     maxGroupFiles: 24,
     countFilesUnder: (dir) => counts[dir] ?? 0,
@@ -117,7 +129,10 @@ test('small directories group, big ones do not', () => {
 })
 
 test('a file outside every workspace is reported, not silently dropped', () => {
-  const { partitions, unowned } = planPartitions(['scripts/x.mjs', 'packages/core/src/a.ts'], WORKSPACES)
+  const { partitions, unowned } = planPartitions(
+    ['scripts/x.mjs', 'packages/core/src/a.ts'],
+    WORKSPACES,
+  )
   assert.deepEqual(unowned, ['scripts/x.mjs'])
   assert.equal(partitions.length, 1)
 })
@@ -138,7 +153,10 @@ test('an import resolves through the three forms the repo uses', () => {
     resolveSpecifier('@learning-hub/core/observability/a', 'apps/web/src/page.tsx', context),
     'packages/core/observability/a.ts',
   )
-  assert.equal(resolveSpecifier('@/components/x', 'apps/web/src/page.tsx', context), 'apps/web/src/components/x.ts')
+  assert.equal(
+    resolveSpecifier('@/components/x', 'apps/web/src/page.tsx', context),
+    'apps/web/src/components/x.ts',
+  )
   assert.equal(resolveSpecifier('react', 'apps/web/src/page.tsx', context), null)
 })
 
@@ -154,14 +172,22 @@ test('every import form the repo writes is found', () => {
 
 test('a test covers a file it imports, and a file it is named after', () => {
   const index = [
-    { file: 'packages/core/tests/a.test.ts', workspace: '@learning-hub/core', imports: ['../src/observability/a'] },
+    {
+      file: 'packages/core/tests/a.test.ts',
+      workspace: '@learning-hub/core',
+      imports: ['../src/observability/a'],
+    },
     {
       file: 'apps/web/tests/spec-registry-view.test.tsx',
       workspace: '@learning-hub/web',
       imports: ['@/components/diagnostics/spec-registry-view'],
     },
     { file: 'apps/web/tests/other.test.ts', workspace: '@learning-hub/web', imports: ['react'] },
-    { file: 'packages/core/tests/index-shape.test.ts', workspace: '@learning-hub/core', imports: [] },
+    {
+      file: 'packages/core/tests/index-shape.test.ts',
+      workspace: '@learning-hub/core',
+      imports: [],
+    },
   ]
   const context = { workspaces: WORKSPACES, aliases: { '@/': 'apps/web/src' } }
   assert.deepEqual(testsForFile('packages/core/src/observability/a.ts', index, context), [
@@ -172,7 +198,9 @@ test('a test covers a file it imports, and a file it is named after', () => {
     ['apps/web/tests/spec-registry-view.test.tsx'],
   )
   assert.deepEqual(testsForFile('packages/core/src/nobody.ts', index, context), [])
-  assert.deepEqual(testsForFile('apps/web/tests/other.test.ts', index, context), ['apps/web/tests/other.test.ts'])
+  assert.deepEqual(testsForFile('apps/web/tests/other.test.ts', index, context), [
+    'apps/web/tests/other.test.ts',
+  ])
   assert.deepEqual(
     testsForFile('packages/core/src/index.ts', index, context),
     [],
@@ -250,7 +278,11 @@ test('a run that did not finish never adds up to a pass', () => {
 
   const unverified = summarise([{ verdict: 'pass' }, { verdict: 'did-not-fit' }])
   assert.equal(unverified.verdict, 'did-not-fit')
-  assert.equal(unverified.exitCode, 2, 'a script that only checks for zero must not read this as green')
+  assert.equal(
+    unverified.exitCode,
+    2,
+    'a script that only checks for zero must not read this as green',
+  )
   assert.equal(unverified.verified, false)
 
   const notRun = summarise([{ verdict: 'pass' }, { verdict: 'not-run' }])
@@ -268,8 +300,22 @@ test('the table cuts a path from the left, so the filename survives', () => {
   assert.equal(cell('abcdefghij', 6, { from: 'end' }), '…fghij')
   assert.equal(cell('ab', 4), 'ab  ')
   const table = formatTable([
-    { file: 'apps/web/src/components/diagnostics/verify-changed-view.tsx', package: '@learning-hub/web', partition: 'web:src/components/diagnostics', exit: 137, peakRssMb: 1692, verdict: 'did-not-fit' },
-    { file: 'packages/core/src/observability/spec-honesty.ts', package: '@learning-hub/core', partition: 'core:src/observability', exit: 0, peakRssMb: 1493, verdict: 'pass' },
+    {
+      file: 'apps/web/src/components/diagnostics/verify-changed-view.tsx',
+      package: '@learning-hub/web',
+      partition: 'web:src/components/diagnostics',
+      exit: 137,
+      peakRssMb: 1692,
+      verdict: 'did-not-fit',
+    },
+    {
+      file: 'packages/core/src/observability/spec-honesty.ts',
+      package: '@learning-hub/core',
+      partition: 'core:src/observability',
+      exit: 0,
+      peakRssMb: 1493,
+      verdict: 'pass',
+    },
   ])
   assert.match(table, /file\s+package\s+partition\s+exit\s+peak\s+verdict/)
   assert.match(table, /did-not-fit/)
@@ -283,7 +329,16 @@ test('the report says whether the branch was verified at all', () => {
     base: 'origin/main',
     head: 'HEAD',
     changed: 3,
-    rows: [{ file: 'a.ts', package: '@learning-hub/core', partition: 'core:a', exit: 137, peakRssMb: 1692, verdict: 'did-not-fit' }],
+    rows: [
+      {
+        file: 'a.ts',
+        package: '@learning-hub/core',
+        partition: 'core:a',
+        exit: 137,
+        peakRssMb: 1692,
+        verdict: 'did-not-fit',
+      },
+    ],
     skipped: [{ file: 'docs/x.md', why: 'not a TypeScript or JavaScript file' }],
     union: parseUnionLine(UNION),
     tests: { rows: [], skipped: [], notRun: [] },
@@ -417,7 +472,9 @@ test('end to end: a dry run prints the plan and runs nothing', () => {
 })
 
 test('end to end: a script that could not compile anything is not-run, never green', () => {
-  const fake = fakeScript(`echo 'no tsc binary at node_modules/@typescript/typescript-linux-x64/lib/tsc' >&2\nexit 2`)
+  const fake = fakeScript(
+    `echo 'no tsc binary at node_modules/@typescript/typescript-linux-x64/lib/tsc' >&2\nexit 2`,
+  )
   const dir = mkdtempSync(join(tmpdir(), 'verify-changed-report-'))
   const report = join(dir, 'report.json')
   let status = 0
@@ -459,7 +516,10 @@ test('end to end: a script outside every workspace pulls no tests', () => {
     ['packages/core/src/observability/spec-honesty.ts'],
     'plan.mjs is unowned: its stem means nothing across the repo',
   )
-  assert.match(plan.skipped.map((entry) => entry.file).join(','), /scripts\/verify-changed\/plan\.mjs/)
+  assert.match(
+    plan.skipped.map((entry) => entry.file).join(','),
+    /scripts\/verify-changed\/plan\.mjs/,
+  )
 })
 
 test('the partition name handed to the script has no slash or colon', () => {
@@ -483,13 +543,31 @@ test('end to end: the script gets a name=pattern argument and a missing exit is 
     `case "$2" in\n  [A-Za-z0-9._-]*=*) ;;\n  *) echo 'partition=bad files=1 program= ' ; exit 1 ;;\nesac\ncase "$2" in\n  *[/:]*=*) echo 'partition=bad files=1 program= ' ; exit 1 ;;\nesac\necho '${FITTED}'\necho '${UNION}'`,
   )
   const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
-  runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted', '--report', report])
+  runCli([
+    '--files',
+    'packages/core/src/observability/spec-honesty.ts',
+    '--tsc-script',
+    fake.file,
+    '--skip-tests',
+    '--no-uncommitted',
+    '--report',
+    report,
+  ])
   assert.equal(JSON.parse(readFileSync(report, 'utf8')).rows[0].verdict, 'pass')
 
   const bare = fakeScript(`echo 'partition=x files=1 program= '\nexit 1`)
   let stdout = ''
   try {
-    runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', bare.file, '--skip-tests', '--no-uncommitted', '--report', report])
+    runCli([
+      '--files',
+      'packages/core/src/observability/spec-honesty.ts',
+      '--tsc-script',
+      bare.file,
+      '--skip-tests',
+      '--no-uncommitted',
+      '--report',
+      report,
+    ])
   } catch (error) {
     stdout = error.stdout
   }
@@ -507,7 +585,12 @@ test('end to end: the union line carries the highest peak of every partition, no
   const stdout = runCli([
     '--files',
     'packages/core/src/observability/spec-honesty.ts,packages/core/src/capture/mail-address.ts',
-    '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted', '--report', report,
+    '--tsc-script',
+    fake.file,
+    '--skip-tests',
+    '--no-uncommitted',
+    '--report',
+    report,
   ])
   assert.match(stdout, /max peak 218MB/)
 })
@@ -515,7 +598,15 @@ test('end to end: the union line carries the highest peak of every partition, no
 test('end to end: a test the runner will not load is not-run, not a failure', () => {
   const fake = fakeScript(`echo '${FITTED}'\necho '${UNION}'`)
   const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
-  const stdout = runCli(['--files', 'apps/web/tests/verify-changed-view.test.tsx', '--tsc-script', fake.file, '--no-uncommitted', '--report', report])
+  const stdout = runCli([
+    '--files',
+    'apps/web/tests/verify-changed-view.test.tsx',
+    '--tsc-script',
+    fake.file,
+    '--no-uncommitted',
+    '--report',
+    report,
+  ])
   const written = JSON.parse(readFileSync(report, 'utf8'))
   assert.equal(written.tests.rows.length, 0)
   assert.equal(written.tests.notRun.length, 1)
@@ -530,7 +621,16 @@ test('end to end: a failed partition shows the compiler errors, not the tail of 
   const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
   let stdout = ''
   try {
-    runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted', '--report', report])
+    runCli([
+      '--files',
+      'packages/core/src/observability/spec-honesty.ts',
+      '--tsc-script',
+      fake.file,
+      '--skip-tests',
+      '--no-uncommitted',
+      '--report',
+      report,
+    ])
   } catch (error) {
     stdout = error.stdout
   }
@@ -545,11 +645,22 @@ test('end to end: errors from an older run of the same partition are never shown
   writeFileSync(log, 'src/old.ts(1,1): error TS9999: from an earlier run\n')
   const old = new Date(Date.now() - 3600_000)
   utimesSync(log, old, old)
-  const fake = fakeScript(`echo 'partition=core_src_observability files=1 program=3 exit=1 wall=0.1s peakRSS=9MB'\necho 'real diagnostic line'`)
+  const fake = fakeScript(
+    `echo 'partition=core_src_observability files=1 program=3 exit=1 wall=0.1s peakRSS=9MB'\necho 'real diagnostic line'`,
+  )
   const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
   let stdout = ''
   try {
-    runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted', '--report', report])
+    runCli([
+      '--files',
+      'packages/core/src/observability/spec-honesty.ts',
+      '--tsc-script',
+      fake.file,
+      '--skip-tests',
+      '--no-uncommitted',
+      '--report',
+      report,
+    ])
   } catch (error) {
     stdout = error.stdout
   }
@@ -560,10 +671,20 @@ test('end to end: errors from an older run of the same partition are never shown
 test('end to end: each run names its partition log differently, so two runs cannot share one', () => {
   const seen = join(mkdtempSync(join(tmpdir(), 'verify-changed-names-')), 'names.txt')
   const fake = fakeScript(`echo "$2" >> ${seen}\necho '${FITTED}'\necho '${UNION}'`)
-  const args = ['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted']
+  const args = [
+    '--files',
+    'packages/core/src/observability/spec-honesty.ts',
+    '--tsc-script',
+    fake.file,
+    '--skip-tests',
+    '--no-uncommitted',
+  ]
   runCli(args)
   runCli(args)
-  const names = readFileSync(seen, 'utf8').trim().split('\n').map((line) => line.split('=')[0])
+  const names = readFileSync(seen, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => line.split('=')[0])
   assert.equal(names.length, 2)
   assert.notEqual(names[0], names[1])
   assert.match(names[0], /^core_src_observability-\d+-\d+$/)
@@ -574,7 +695,14 @@ test('end to end: a run leaves no partition log behind, whatever its verdict', (
   const fake = fakeScript(
     `name="\${2%%=*}"\necho /tmp/part-$name.log >> ${seen}\necho x > /tmp/part-$name.log\necho '${FITTED}'\necho '${UNION}'`,
   )
-  runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted'])
+  runCli([
+    '--files',
+    'packages/core/src/observability/spec-honesty.ts',
+    '--tsc-script',
+    fake.file,
+    '--skip-tests',
+    '--no-uncommitted',
+  ])
   const logs = readFileSync(seen, 'utf8').trim().split('\n')
   assert.equal(logs.length, 1)
   assert.equal(existsSync(logs[0]), false, `${logs[0]} was left behind by a passing run`)

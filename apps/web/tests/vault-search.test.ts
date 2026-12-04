@@ -15,7 +15,9 @@ const items = [
 
 const render = (props: Partial<Parameters<typeof VaultSearch>[0]> = {}) =>
   renderToStaticMarkup(
-    createElement(VaultSearch, { locked: false, items, ...props } as Parameters<typeof VaultSearch>[0]),
+    createElement(VaultSearch, { locked: false, items, ...props } as Parameters<
+      typeof VaultSearch
+    >[0]),
   )
 
 describe('a locked vault', () => {

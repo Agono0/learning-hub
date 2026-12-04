@@ -55,7 +55,10 @@ const row = (type, text, props = {}, parentId = null) => {
   return id
 }
 
-row('paragraph', 'A page that keeps its own blocks, so the sheet is the block tree and not the prose.')
+row(
+  'paragraph',
+  'A page that keeps its own blocks, so the sheet is the block tree and not the prose.',
+)
 row('heading', 'Morning routine', { level: 2 })
 row('bulleted_list_item', 'Rinse the pot')
 row('quote', 'The pot waits for nobody.')
@@ -72,7 +75,11 @@ const ARABIC =
 
 const stack = [
   { id: 'root', title: 'Chapter three', footer: 'Draft - not for circulation', markdown: LONG },
-  { id: 'm1', title: 'Fractions', markdown: ['# Fractions', '', LONG, '', '- [ ] one half is 1/2'].join('\n') },
+  {
+    id: 'm1',
+    title: 'Fractions',
+    markdown: ['# Fractions', '', LONG, '', '- [ ] one half is 1/2'].join('\n'),
+  },
   { id: 'm2', title: 'النسب المئوية', markdown: ['# النسب المئوية', '', ARABIC].join('\n') },
 ]
 
@@ -152,7 +159,11 @@ try {
     },
   })
   const out = JSON.parse(
-    execFileSync('node', [bundlePath], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }),
+    execFileSync('node', [bundlePath], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    }),
   )
 
   const failures = []
@@ -219,7 +230,9 @@ try {
     const body = latn.markup.replace(/<style>[\s\S]*?<\/style>/g, '')
     const bareBreaks = (body.match(/lh-psheet--next/g) ?? []).length
     if (bareBreaks !== pages.length - 1)
-      failures.push(`${bareBreaks} page breaks for ${pages.length} pages, expected ${pages.length - 1}`)
+      failures.push(
+        `${bareBreaks} page breaks for ${pages.length} pages, expected ${pages.length - 1}`,
+      )
 
     const wanted = [
       'Morning routine', // the block page's own heading, drawn from its blocks
@@ -237,7 +250,8 @@ try {
     if (missing.length > 0) failures.push(`missing from the mixed paper: ${missing.join(', ')}`)
 
     // The Arabic page runs right to left, and the reader's numeral choice reaches the sheet numbers.
-    if (!latn.markup.includes('dir="rtl"')) failures.push('the Arabic page is not drawn right to left')
+    if (!latn.markup.includes('dir="rtl"'))
+      failures.push('the Arabic page is not drawn right to left')
     if (!arab.markup.includes('counter(page, arabic-indic)'))
       failures.push('arab numerals do not reach the sheet counters')
     if (arab.markup.includes('counter(page)'))

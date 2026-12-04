@@ -11,7 +11,10 @@ import { CATALOGS } from '../src/i18n'
  * into the Arabic reader. The web suite dies with SIGBUS on this box, so this is the source-level
  * guard for that contract: it reads the two components and holds them to it.
  */
-const web = join(dirname(fileURLToPath(import.meta.url)), '../../../apps/web/src/components/reading')
+const web = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../../apps/web/src/components/reading',
+)
 const read = (file: string): string => readFileSync(join(web, file), 'utf8')
 
 /** Each `<input ... />` in the file, as the text of its own tag. */

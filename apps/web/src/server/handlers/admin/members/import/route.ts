@@ -6,7 +6,11 @@
  * so the screen can show the same answer as often as the admin edits the file.
  */
 import { z } from 'zod'
-import { IMPORT_DEFAULT_ROLE, IMPORT_FILE_EXAMPLE, dryRunImport } from '@learning-hub/core/admin/member-import'
+import {
+  IMPORT_DEFAULT_ROLE,
+  IMPORT_FILE_EXAMPLE,
+  dryRunImport,
+} from '@learning-hub/core/admin/member-import'
 import { memberIdForActor } from '@learning-hub/db'
 import { csvDataRows, importInputs } from '@/server/admin-console'
 import { readJson, withRoute } from '@/lib/api'
@@ -40,5 +44,9 @@ export const POST = withRoute(async (req: Request) => {
     rows: csvDataRows(body.csv),
     ...importInputs({ workspaceId: body.workspaceId, actorId: memberId, now }),
   })
-  return Response.json({ ...dryRun, example: IMPORT_FILE_EXAMPLE, defaultRole: IMPORT_DEFAULT_ROLE })
+  return Response.json({
+    ...dryRun,
+    example: IMPORT_FILE_EXAMPLE,
+    defaultRole: IMPORT_DEFAULT_ROLE,
+  })
 })

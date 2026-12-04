@@ -298,9 +298,7 @@ export function CommandPalette() {
           {debounced && !parsed.commandsOnly && (
             <Command.Group
               heading={
-                <span className="px-2 text-10 uppercase tracking-widest text-faint">
-                  Search
-                </span>
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">Search</span>
               }
             >
               <Command.Item
@@ -396,9 +394,7 @@ export function CommandPalette() {
           {debounced.length === 0 && !parsed.commandsOnly && recents.length > 0 && (
             <Command.Group
               heading={
-                <span className="px-2 text-10 uppercase tracking-widest text-faint">
-                  Recent
-                </span>
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">Recent</span>
               }
             >
               {recents.map((q, i) => (
@@ -431,9 +427,7 @@ export function CommandPalette() {
           {debounced.length === 0 && !parsed.commandsOnly && (
             <Command.Group
               heading={
-                <span className="px-2 text-10 uppercase tracking-widest text-faint">
-                  Actions
-                </span>
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">Actions</span>
               }
             >
               <Command.Item

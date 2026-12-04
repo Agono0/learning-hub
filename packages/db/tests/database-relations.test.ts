@@ -7,9 +7,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { initDb, type LearningHubDB } from '../src/index'
-import { changeStoredProperty, createStoredDatabase, getStoredDatabase } from '../src/repos/databases'
+import {
+  changeStoredProperty,
+  createStoredDatabase,
+  getStoredDatabase,
+} from '../src/repos/databases'
 import { createStoredDatabaseRow, updateStoredDatabaseCell } from '../src/repos/database-rows'
-import { relationSourcesFor, repairStoredRelation, setStoredRelation } from '../src/repos/database-relations'
+import {
+  relationSourcesFor,
+  repairStoredRelation,
+  setStoredRelation,
+} from '../src/repos/database-relations'
 import { createPageWorkspace } from '../src/repos/workspaces'
 
 let db: LearningHubDB
@@ -42,14 +50,31 @@ it('names the rows that point at a target, and repairs a dangling reference', ()
   updateStoredDatabaseCell(sources.id, w.id, app.id, propertyId, [alice.id], db)
 
   // Rule 4: the reverse side answers from the same cells the grid renders.
-  expect(relationSourcesFor({ databaseId: sources.id, workspaceId: w.id, propertyId, targetRowId: alice.id }, { db })).toEqual([site.id, app.id])
-  expect(relationSourcesFor({ databaseId: sources.id, workspaceId: w.id, propertyId, targetRowId: bob.id }, { db })).toEqual([site.id])
+  expect(
+    relationSourcesFor(
+      { databaseId: sources.id, workspaceId: w.id, propertyId, targetRowId: alice.id },
+      { db },
+    ),
+  ).toEqual([site.id, app.id])
+  expect(
+    relationSourcesFor(
+      { databaseId: sources.id, workspaceId: w.id, propertyId, targetRowId: bob.id },
+      { db },
+    ),
+  ).toEqual([site.id])
 
   // Rule 6: a dangling id can be dropped, and the live targets keep their order.
   updateStoredDatabaseCell(sources.id, w.id, site.id, propertyId, ['ghost', alice.id, bob.id], db)
   expect(
     repairStoredRelation(
-      { databaseId: sources.id, workspaceId: w.id, rowId: site.id, propertyId, danglingId: 'ghost', replacement: null },
+      {
+        databaseId: sources.id,
+        workspaceId: w.id,
+        rowId: site.id,
+        propertyId,
+        danglingId: 'ghost',
+        replacement: null,
+      },
       { db },
     ),
   ).toEqual([alice.id, bob.id])
@@ -60,7 +85,14 @@ it('names the rows that point at a target, and repairs a dangling reference', ()
   updateStoredDatabaseCell(sources.id, w.id, site.id, propertyId, ['ghost', alice.id], db)
   expect(
     repairStoredRelation(
-      { databaseId: sources.id, workspaceId: w.id, rowId: site.id, propertyId, danglingId: 'ghost', replacement: bob.id },
+      {
+        databaseId: sources.id,
+        workspaceId: w.id,
+        rowId: site.id,
+        propertyId,
+        danglingId: 'ghost',
+        replacement: bob.id,
+      },
       { db },
     ),
   ).toEqual([alice.id, bob.id])

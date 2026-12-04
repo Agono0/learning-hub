@@ -78,10 +78,7 @@ export function prefillField(field: string, store: RecentStore): Prefill {
 }
 
 /** Prefills every field that has something to reuse; leaves the rest empty. */
-export function prefillForm(
-  fields: readonly string[],
-  store: RecentStore,
-): Record<string, string> {
+export function prefillForm(fields: readonly string[], store: RecentStore): Record<string, string> {
   const filled: Record<string, string> = {}
   for (const field of fields) {
     const prefill = prefillField(field, store)

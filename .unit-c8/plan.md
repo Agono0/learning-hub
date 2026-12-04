@@ -18,28 +18,28 @@ and the loose filter says more, and the table was measured two merges ago.
 
 The 20:
 
-| Module | Subsystem |
-| --- | --- |
-| `core/src/workspace.ts` | `core:workspace` |
-| `core/src/workspace/announcements.ts` | `core:workspace` |
-| `core/src/workspace/dormancy.ts` | `core:workspace` |
-| `core/src/workspace/handover.ts` | `core:workspace` |
-| `core/src/workspace/ip-allow-list.ts` | `core:workspace` |
-| `core/src/workspace/membership-end-date.ts` | `core:workspace` |
-| `core/src/workspace/password-policy.ts` | `core:workspace` |
-| `core/src/workspace/policy-switches.ts` | `core:workspace` |
-| `core/src/workspace/session-timeout.ts` | `core:workspace` |
-| `core/src/workspace/two-factor-requirement.ts` | `core:workspace` |
-| `core/src/workspaces/identity.ts` | `core:workspaces` |
-| `core/src/workspaces/index.ts` | `core:workspaces` |
-| `core/src/admin/compliance.ts` | `core:admin` |
-| `core/src/admin/domains.ts` | `core:admin` |
-| `core/src/admin/residency.ts` | `core:admin` |
-| `core/src/admin/restore.ts` | `core:admin` |
-| `core/src/admin/snapshots.ts` | `core:admin` |
-| `core/src/admin/storage-breakdown.ts` | `core:admin` |
-| `core/src/permissions/access-cache.ts` | `core:permissions` |
-| `core/src/permissions/downgrade.ts` | `core:permissions` |
+| Module                                         | Subsystem          |
+| ---------------------------------------------- | ------------------ |
+| `core/src/workspace.ts`                        | `core:workspace`   |
+| `core/src/workspace/announcements.ts`          | `core:workspace`   |
+| `core/src/workspace/dormancy.ts`               | `core:workspace`   |
+| `core/src/workspace/handover.ts`               | `core:workspace`   |
+| `core/src/workspace/ip-allow-list.ts`          | `core:workspace`   |
+| `core/src/workspace/membership-end-date.ts`    | `core:workspace`   |
+| `core/src/workspace/password-policy.ts`        | `core:workspace`   |
+| `core/src/workspace/policy-switches.ts`        | `core:workspace`   |
+| `core/src/workspace/session-timeout.ts`        | `core:workspace`   |
+| `core/src/workspace/two-factor-requirement.ts` | `core:workspace`   |
+| `core/src/workspaces/identity.ts`              | `core:workspaces`  |
+| `core/src/workspaces/index.ts`                 | `core:workspaces`  |
+| `core/src/admin/compliance.ts`                 | `core:admin`       |
+| `core/src/admin/domains.ts`                    | `core:admin`       |
+| `core/src/admin/residency.ts`                  | `core:admin`       |
+| `core/src/admin/restore.ts`                    | `core:admin`       |
+| `core/src/admin/snapshots.ts`                  | `core:admin`       |
+| `core/src/admin/storage-breakdown.ts`          | `core:admin`       |
+| `core/src/permissions/access-cache.ts`         | `core:permissions` |
+| `core/src/permissions/downgrade.ts`            | `core:permissions` |
 
 The other 7 a name filter catches are not C8's by subsystem: `core/src/admin-export.ts`,
 `core/src/capture/permissions.ts`, `core/src/notification-center/workspace-mute.ts`,

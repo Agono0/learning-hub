@@ -49,8 +49,10 @@ describe('Arabic typography', () => {
     // Leading is a variable now, per face (THM-004 rule 3). The fallback in
     // each rule is the number to hold to: it is what renders before the
     // applier writes the chosen face's leading.
-    const prose = /:lang\(ar\)[^{]*:where\(p,[^)]*\)\s*\{[^}]*line-height:\s*var\(--lh-arabic-leading,\s*([0-9.]+)\)/
-    const heading = /:lang\(ar\)[^{]*:where\(h1,[^)]*\)\s*\{[^}]*line-height:\s*var\(--lh-arabic-heading,\s*([0-9.]+)\)/
+    const prose =
+      /:lang\(ar\)[^{]*:where\(p,[^)]*\)\s*\{[^}]*line-height:\s*var\(--lh-arabic-leading,\s*([0-9.]+)\)/
+    const heading =
+      /:lang\(ar\)[^{]*:where\(h1,[^)]*\)\s*\{[^}]*line-height:\s*var\(--lh-arabic-heading,\s*([0-9.]+)\)/
     const proseLead = Number(prose.exec(css)?.[1])
     const headingLead = Number(heading.exec(css)?.[1])
     expect(proseLead).toBeGreaterThan(1.6)

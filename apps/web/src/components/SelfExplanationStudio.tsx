@@ -326,7 +326,8 @@ export function SelfExplanationStudio({
                         key={rule}
                         type="button"
                         onClick={() => handleRuleClick(rule)}
-                        className={`rounded-lg border p-2.5 text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                          isSelected
+                        className={`rounded-lg border p-2.5 text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                          isSelected
                             ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text font-bold shadow-xs ring-1 ring-(--ac-strong)/40'
                             : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) text-strong bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
                         }`}

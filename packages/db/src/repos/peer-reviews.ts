@@ -197,7 +197,10 @@ export function getPeerReview(
     .select()
     .from(peerReviewScores)
     .where(
-      and(eq(peerReviewScores.roundId, input.roundId), eq(peerReviewScores.reviewerId, input.reviewerId)),
+      and(
+        eq(peerReviewScores.roundId, input.roundId),
+        eq(peerReviewScores.reviewerId, input.reviewerId),
+      ),
     )
     .all()[0]
   return row ? toReview(row) : null

@@ -44,7 +44,15 @@
  *   node scripts/measure-typecheck.mjs --max-wall 600 --json -- npm run typecheck
  */
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { cpus, totalmem } from 'node:os'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -267,7 +275,10 @@ async function selfTest() {
   check('a SIGKILLed run is never reported as exit 0', killed.exitCode === null)
 
   const failed = await measure([process.execPath, '-e', 'process.exit(3)'], { quiet: true })
-  check('a nonzero exit is failed with that code', failed.verdict === 'failed' && failed.exitCode === 3)
+  check(
+    'a nonzero exit is failed with that code',
+    failed.verdict === 'failed' && failed.exitCode === 3,
+  )
 
   const aborted = await measure([process.execPath, '-e', 'process.kill(process.pid, "SIGABRT")'], {
     quiet: true,
@@ -281,7 +292,11 @@ async function selfTest() {
   const fixture = mkdtempSync(join(tmpdir(), 'measure-compilers-'))
   const bin = (version) => {
     mkdirSync(join(fixture, 'node_modules', '.bin'), { recursive: true })
-    writeFileSync(join(fixture, 'node_modules', '.bin', 'tsc'), `#!/bin/sh\necho "Version ${version}"\n`, { mode: 0o755 })
+    writeFileSync(
+      join(fixture, 'node_modules', '.bin', 'tsc'),
+      `#!/bin/sh\necho "Version ${version}"\n`,
+      { mode: 0o755 },
+    )
   }
   bin('6.0.3')
   writeFileSync(
@@ -323,7 +338,10 @@ async function selfTest() {
   rmSync(empty, { recursive: true, force: true })
 
   const capacity = box()
-  check('the box line carries a total memory and a core count', capacity.totalMb > 0 && capacity.cores > 0)
+  check(
+    'the box line carries a total memory and a core count',
+    capacity.totalMb > 0 && capacity.cores > 0,
+  )
 
   const capped = await measure([process.execPath, '-e', 'setTimeout(() => {}, 30000)'], {
     quiet: true,
@@ -350,10 +368,7 @@ async function selfTest() {
     ],
     { quiet: true },
   )
-  check(
-    'a grandchild allocation is counted, not just the direct child',
-    wrapper.peakMb > 60,
-  )
+  check('a grandchild allocation is counted, not just the direct child', wrapper.peakMb > 60)
 
   const missing = await measure(['definitely-not-a-real-binary-lh'], { quiet: true })
   check('a command that cannot start is not-run', missing.verdict === 'not-run')
@@ -449,7 +464,10 @@ export function formatCompilers(rows) {
           : row.kind === 'javascript'
             ? 'V8 heap abort first'
             : 'unknown'
-      const declared = row.declared === null ? 'no declared spec' : `declared ${row.declared}${row.alias ? ' (npm alias)' : ''}`
+      const declared =
+        row.declared === null
+          ? 'no declared spec'
+          : `declared ${row.declared}${row.alias ? ' (npm alias)' : ''}`
       return `${row.workspace.padEnd(width)}  ${String(row.version ?? '-').padEnd(8)}  ${row.kind.padEnd(10)}  ${declared.padEnd(34)}  ${where}  (${expects})`
     })
     .join('\n')
@@ -464,7 +482,10 @@ function probeCompiler(binPath) {
   if (!binPath || !existsSync(binPath)) return null
   if (!/(^|\/)(tsc|tsgo)$/.test(binPath)) return null
   try {
-    const version = execFileSync(binPath, ['--version'], { encoding: 'utf8', timeout: 15000 }).trim()
+    const version = execFileSync(binPath, ['--version'], {
+      encoding: 'utf8',
+      timeout: 15000,
+    }).trim()
     const native = isNativeBinary(binPath)
     return { path: binPath, version, kind: native ? 'native' : 'javascript' }
   } catch (error) {

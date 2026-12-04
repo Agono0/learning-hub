@@ -97,7 +97,11 @@ export function reconcileReminders(input: ReconcileInput): ReconcileResult {
     notice:
       dropped.length === 0
         ? null
-        : { key: 'reminders.dropped', count: dropped.length, windowMinutes: RECONCILE_WINDOW_MINUTES },
+        : {
+            key: 'reminders.dropped',
+            count: dropped.length,
+            windowMinutes: RECONCILE_WINDOW_MINUTES,
+          },
   }
 }
 
@@ -105,7 +109,9 @@ export function reconcileReminders(input: ReconcileInput): ReconcileResult {
  * The diagnostic is the count and nothing else, sent once (PLN-215 rule 5). Returns null if it was
  * already sent or there is nothing to send.
  */
-export function takeDiagnostic(record: DeliveryRecord): null | { payload: { droppedCount: number }; record: DeliveryRecord } {
+export function takeDiagnostic(
+  record: DeliveryRecord,
+): null | { payload: { droppedCount: number }; record: DeliveryRecord } {
   if (record.diagnosticSent || record.droppedCount === 0) return null
   return {
     payload: { droppedCount: record.droppedCount },

@@ -19,7 +19,15 @@ const row = (over: Partial<CommentThreadRow>): CommentThreadRow => ({
   resolvedAt: null,
   createdBy: 'me',
   comments: [
-    { id: 'c1', body: 'first', authorId: 'me', createdAt: 1, editedAt: null, deletedAt: null, replyToId: null },
+    {
+      id: 'c1',
+      body: 'first',
+      authorId: 'me',
+      createdAt: 1,
+      editedAt: null,
+      deletedAt: null,
+      replyToId: null,
+    },
   ],
   ...over,
 })
@@ -31,7 +39,15 @@ const rows = [
     resolvedAt: 5,
     createdBy: 'other',
     comments: [
-      { id: 'c2', body: 'done', authorId: 'other', createdAt: 2, editedAt: null, deletedAt: null, replyToId: null },
+      {
+        id: 'c2',
+        body: 'done',
+        authorId: 'other',
+        createdAt: 2,
+        editedAt: null,
+        deletedAt: null,
+        replyToId: null,
+      },
     ],
   }),
   row({
@@ -44,7 +60,8 @@ const rows = [
         authorId: 'other',
         createdAt: 3,
         editedAt: null,
-        deletedAt: null, replyToId: null,
+        deletedAt: null,
+        replyToId: null,
       },
     ],
   }),

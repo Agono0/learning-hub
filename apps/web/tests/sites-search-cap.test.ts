@@ -78,7 +78,6 @@ beforeAll(async () => {
   publicId = ((await published.json()) as { site: { publicId: string } }).site.publicId
 })
 
-
 const search = (q: string, xff = '203.0.113.9', id = publicId) =>
   new Request(url(`/api/s/${id}/plain/search?q=${encodeURIComponent(q)}`), {
     headers: { 'x-forwarded-for': xff },
@@ -87,7 +86,9 @@ const search = (q: string, xff = '203.0.113.9', id = publicId) =>
 describe('plain site search under load', () => {
   it('searches the first 200 pages of a bigger site and says so', async () => {
     resetPublicLimits()
-    const res = await H.search.GET(search('zebrafish'), { params: Promise.resolve({ publicId }) } as never)
+    const res = await H.search.GET(search('zebrafish'), {
+      params: Promise.resolve({ publicId }),
+    } as never)
     expect(res.status).toBe(200)
     const html = await res.text()
     expect(html).toContain('Only the first 200 pages were searched.')
@@ -99,7 +100,9 @@ describe('plain site search under load', () => {
     // An unknown site id: the count is taken before any page is read, so this stays cheap.
     const ctx = { params: Promise.resolve({ publicId: 'nope' }) } as never
     for (let i = 0; i < PUBLIC_LIMITS.searchesPerAddressPerMinute; i += 1) {
-      expect((await H.search.GET(search('zebrafish', '198.51.100.1', 'nope'), ctx)).status).toBe(404)
+      expect((await H.search.GET(search('zebrafish', '198.51.100.1', 'nope'), ctx)).status).toBe(
+        404,
+      )
     }
     const refused = await H.search.GET(search('zebrafish', '198.51.100.1', 'nope'), ctx)
     expect(refused.status).toBe(429)

@@ -102,11 +102,7 @@ export function storeBook(input: StoreBookInput, opts: { db?: LearningHubDB } = 
 /** The book and its spine in reading order, or null when this source was never imported as a book. */
 export function getBook(sourceId: number, opts: { db?: LearningHubDB } = {}): StoredBook | null {
   const db = opts.db ?? getDb()
-  const book = db
-    .select()
-    .from(readingBooks)
-    .where(eq(readingBooks.sourceId, sourceId))
-    .all()[0]
+  const book = db.select().from(readingBooks).where(eq(readingBooks.sourceId, sourceId)).all()[0]
   if (!book) return null
   const chapters = db
     .select()
@@ -215,7 +211,6 @@ export function saveReaderSettings(
     .run()
   return stored
 }
-
 
 export interface PageToStore {
   /** The page's path inside the archive, kept so a re-import can match pages. */

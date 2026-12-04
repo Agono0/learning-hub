@@ -49,7 +49,11 @@ export function createNodeSourceStorage(): PluginSourceStorage {
   const nodeModules = (): Promise<NodeModules> => (modules ??= loadNodeModules())
 
   /** First existing entry file of a plugin directory, or null when none. */
-  function findEntryFile(dir: string, path: NodeModules['path'], fs: NodeModules['fs']): string | null {
+  function findEntryFile(
+    dir: string,
+    path: NodeModules['path'],
+    fs: NodeModules['fs'],
+  ): string | null {
     for (const file of PLUGIN_ENTRY_FILES) {
       const candidate = path.resolve(dir, file)
       if (fs.existsSync(candidate)) return candidate

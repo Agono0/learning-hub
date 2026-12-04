@@ -21,7 +21,10 @@ test('a function overload set is not a duplicate', () => {
 })
 
 test('two interfaces with one name merge, so they are not a duplicate', () => {
-  assert.deepEqual(names('export interface A { x: string }\nexport interface A { y: string }\n'), [])
+  assert.deepEqual(
+    names('export interface A { x: string }\nexport interface A { y: string }\n'),
+    [],
+  )
 })
 
 test('two type aliases with one name are a duplicate', () => {

@@ -80,7 +80,9 @@ export function OverviewPanel({
             </span>
             <Button
               variant="ghost"
-              onClick={() => void l7.dismissNotice(workspaceId, n.id).then(load, () => setError(true))}
+              onClick={() =>
+                void l7.dismissNotice(workspaceId, n.id).then(load, () => setError(true))
+              }
             >
               {t('l7.ov.notice.dismiss')}
             </Button>
@@ -115,7 +117,9 @@ export function OverviewPanel({
                 </div>
                 <Button
                   variant="ghost"
-                  onClick={() => void l7.dismissMessage(workspaceId, m.id).then(load, () => setError(true))}
+                  onClick={() =>
+                    void l7.dismissMessage(workspaceId, m.id).then(load, () => setError(true))
+                  }
                 >
                   {t('l7.msg.dismiss')}
                 </Button>

@@ -47,21 +47,35 @@ export function clampScale(scale: number): number {
  * Keep the page covering the viewport on any axis where it is larger than the viewport, and centred on any axis where
  * it is smaller. A page can never be dragged off-screen, and a fitted page cannot be moved at all.
  */
-export function clampOffset(offset: ZoomPoint, scale: number, page: ZoomBox, viewport: ZoomBox): ZoomPoint {
+export function clampOffset(
+  offset: ZoomPoint,
+  scale: number,
+  page: ZoomBox,
+  viewport: ZoomBox,
+): ZoomPoint {
   const s = clampScale(scale)
   const axis = (value: number, pageLen: number, viewLen: number) => {
     const over = (pageLen * s - viewLen) / 2
     if (!(over > 0)) return 0
     return Math.max(-over, Math.min(over, finite(value, 0)))
   }
-  return { x: axis(offset.x, page.width, viewport.width), y: axis(offset.y, page.height, viewport.height) }
+  return {
+    x: axis(offset.x, page.width, viewport.width),
+    y: axis(offset.y, page.height, viewport.height),
+  }
 }
 
 /**
  * Zoom to `nextScale` keeping the page point under `focal` (viewport pixels from the viewport centre) where it is.
  * This is what makes a pinch feel anchored to the fingers rather than to the page centre.
  */
-export function zoomAt(state: ZoomState, nextScale: number, focal: ZoomPoint, page: ZoomBox, viewport: ZoomBox): ZoomState {
+export function zoomAt(
+  state: ZoomState,
+  nextScale: number,
+  focal: ZoomPoint,
+  page: ZoomBox,
+  viewport: ZoomBox,
+): ZoomState {
   const scale = clampScale(nextScale)
   if (scale === PAGE_MIN_ZOOM) return FIT_VIEW
   const ratio = scale / state.scale
@@ -73,12 +87,22 @@ export function zoomAt(state: ZoomState, nextScale: number, focal: ZoomPoint, pa
 }
 
 /** A double tap zooms in on the tap, or returns to the fitted view when already zoomed. */
-export function toggleZoom(state: ZoomState, focal: ZoomPoint, page: ZoomBox, viewport: ZoomBox): ZoomState {
+export function toggleZoom(
+  state: ZoomState,
+  focal: ZoomPoint,
+  page: ZoomBox,
+  viewport: ZoomBox,
+): ZoomState {
   if (state.scale > PAGE_MIN_ZOOM) return FIT_VIEW
   return zoomAt(state, DOUBLE_TAP_ZOOM, focal, page, viewport)
 }
 
-export function panBy(state: ZoomState, delta: ZoomPoint, page: ZoomBox, viewport: ZoomBox): ZoomState {
+export function panBy(
+  state: ZoomState,
+  delta: ZoomPoint,
+  page: ZoomBox,
+  viewport: ZoomBox,
+): ZoomState {
   if (state.scale <= PAGE_MIN_ZOOM) return state
   const offset = { x: state.offset.x + finite(delta.x, 0), y: state.offset.y + finite(delta.y, 0) }
   return { scale: state.scale, offset: clampOffset(offset, state.scale, page, viewport) }
@@ -94,7 +118,12 @@ export function pinchScale(startScale: number, startDistance: number, distance: 
  * Whether a horizontal swipe should turn the page. While zoomed in, a swipe pans, so it turns the page only when the
  * page is already against the edge the swipe is pushing past. Fitted, every swipe turns.
  */
-export function swipeTurnsPage(state: ZoomState, deltaX: number, page: ZoomBox, viewport: ZoomBox): boolean {
+export function swipeTurnsPage(
+  state: ZoomState,
+  deltaX: number,
+  page: ZoomBox,
+  viewport: ZoomBox,
+): boolean {
   if (state.scale <= PAGE_MIN_ZOOM) return true
   const over = (page.width * state.scale - viewport.width) / 2
   if (!(over > 0)) return true
@@ -105,7 +134,10 @@ export function swipeTurnsPage(state: ZoomState, deltaX: number, page: ZoomBox, 
 }
 
 /** The turn a physical swipe means. Dragging right reveals what is to the left, which is "next" only in an RTL book. */
-export function swipeDirection(direction: BookDirection, deltaX: number): 'next' | 'previous' | null {
+export function swipeDirection(
+  direction: BookDirection,
+  deltaX: number,
+): 'next' | 'previous' | null {
   if (!deltaX) return null
   const towardsRight = deltaX > 0
   return (direction === 'rtl') === towardsRight ? 'next' : 'previous'

@@ -8,11 +8,7 @@
  *        A replace first writes a pre-restore copy (see ./safety-store.ts, GET/POST /api/backup/safety).
  */
 import { decryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
-import {
-  getSyncConfig,
-  inspectBackup,
-  mergeBackupLogged,
-} from '@learning-hub/db'
+import { getSyncConfig, inspectBackup, mergeBackupLogged } from '@learning-hub/db'
 import { ApiError, markRouteHandler, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'
@@ -96,7 +92,8 @@ export function createBackupPost(maxBytes: number) {
     try {
       safety = takeSafety('replace')
     } catch (err) {
-      if (err instanceof SafetyRefusal) throw new ApiError(409, `${err.message}; nothing was changed`)
+      if (err instanceof SafetyRefusal)
+        throw new ApiError(409, `${err.message}; nothing was changed`)
       throw err
     }
     const result = restoreKeepingAuth(payload)

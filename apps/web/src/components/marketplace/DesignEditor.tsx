@@ -258,14 +258,10 @@ export function DesignEditor({ t }: { t: T }) {
     if (!saved) return
     let res: ExportFacts & { shareString: string | null }
     try {
-      res = await apiSend<ExportFacts & { shareString: string | null }>(
-        '/api/designs',
-        'POST',
-        {
-          action: 'export',
-          id: saved,
-        },
-      )
+      res = await apiSend<ExportFacts & { shareString: string | null }>('/api/designs', 'POST', {
+        action: 'export',
+        id: saved,
+      })
     } catch (err) {
       reportWriteFailure(err, 'that share link')
       return

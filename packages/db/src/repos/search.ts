@@ -430,9 +430,10 @@ export function countAll(
   if (!q) return counts
   let ftsAvailable = false
   try {
-    ftsAvailable = db.all<{ name: string }>(
-      sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'fts_notes'`,
-    ).length > 0
+    ftsAvailable =
+      db.all<{ name: string }>(
+        sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'fts_notes'`,
+      ).length > 0
   } catch {
     ftsAvailable = false
   }
@@ -450,9 +451,7 @@ export function countAll(
         )
         counts[spec.kind] = Number(row?.n ?? 0)
       } else {
-        const [row] = db.all<{ n: number }>(
-          sql`SELECT count(*) AS n FROM (${spec.like(like)}) x`,
-        )
+        const [row] = db.all<{ n: number }>(sql`SELECT count(*) AS n FROM (${spec.like(like)}) x`)
         counts[spec.kind] = Number(row?.n ?? 0)
       }
     } catch {

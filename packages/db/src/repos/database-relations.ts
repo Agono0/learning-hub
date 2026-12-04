@@ -8,7 +8,11 @@
  *
  * The page-to-page pins in `page-relations` are a different concept (PGS-473) and are untouched.
  */
-import { repairRelation, reverseRelations, type CellValue } from '@learning-hub/core/databases/index'
+import {
+  repairRelation,
+  reverseRelations,
+  type CellValue,
+} from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
 import { getStoredDatabase } from './databases'
 import { updateStoredDatabaseCell } from './database-rows'

@@ -10,7 +10,12 @@ import {
   resolveBlueprintDir,
 } from '../../../plugins/study-blueprints/node-source'
 import studyBlueprints from '../../../plugins/study-blueprints/index'
-import { loadPlugins, listPlugins, resetPlugins, setPluginSourceStorage } from '../src/plugin-loader'
+import {
+  loadPlugins,
+  listPlugins,
+  resetPlugins,
+  setPluginSourceStorage,
+} from '../src/plugin-loader'
 import { createNodeSourceStorage } from '../src/node/plugin-source'
 import { resetBlueprintCounters } from '../src/blueprint'
 

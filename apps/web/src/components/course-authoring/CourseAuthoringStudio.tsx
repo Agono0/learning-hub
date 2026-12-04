@@ -225,7 +225,9 @@ export function CourseAuthoringStudio() {
               {course !== null && (
                 <DanglingFixes
                   course={course}
-                  onFixed={(fixed) => update({ source: courseToText(fixed as Parameters<typeof courseToText>[0]) })}
+                  onFixed={(fixed) =>
+                    update({ source: courseToText(fixed as Parameters<typeof courseToText>[0]) })
+                  }
                 />
               )}
               <FindingList findings={duplicates.others} onIgnore={ignore} />

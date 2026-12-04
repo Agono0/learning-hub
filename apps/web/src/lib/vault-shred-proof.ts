@@ -12,7 +12,7 @@
  * nothing about a copy of the key made earlier or on another device. `shredNotice` says that to the
  * person in the same words the dialog shows.
  */
-import { createHash } from 'node:crypto'
+import { sha256Hex } from '@learning-hub/core/crypto-sync'
 
 export interface ShredStepRecord {
   kind: 'key' | 'ciphertext'
@@ -48,7 +48,7 @@ export function shredRecordDigest(fields: ShredRecordFields, prevDigest: string 
     fields.steps.map((step) => [step.kind, step.name, step.rows]),
     prevDigest ?? SHRED_GENESIS,
   ])
-  return createHash('sha256').update(canonical).digest('hex')
+  return sha256Hex(canonical)
 }
 
 export interface ShredChainRow {

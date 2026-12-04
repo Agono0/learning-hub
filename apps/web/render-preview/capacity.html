@@ -1,12 +1,22 @@
 <!doctype html>
 <html lang="en" dir="ltr">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>/diagnostics/capacity harness</title><link rel="stylesheet" href="panel.css" /></head>
-  <body><div id="root"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>/diagnostics/capacity harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
     <script>
       window.__fetchLog = []
-      const json = (d) => ({ ok: true, status: 200, headers: { get: () => 'application/json' },
-        json: async () => d, text: async () => JSON.stringify(d) })
+      const json = (d) => ({
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/json' },
+        json: async () => d,
+        text: async () => JSON.stringify(d),
+      })
       const capacity = {
         measuredAt: '2026-12-03T05:00:00.000Z',
         commit: '2d66e6956abcdef',
@@ -31,7 +41,10 @@
             { key: 'sessions', days: 30, source: 'platform', notAnObservabilityRecord: false },
             { key: 'notes', days: null, source: 'person-history', notAnObservabilityRecord: true },
           ],
-          dimensions: [{ key: 'workspace', values: 3 }, { key: 'device', values: 7 }],
+          dimensions: [
+            { key: 'workspace', values: 3 },
+            { key: 'device', values: 7 },
+          ],
           refusedDimensions: ['ip'],
           notRecorded: [{ key: 'ip', why: 'privacy' }],
         },
@@ -40,8 +53,22 @@
         reachable: true,
         workspaceId: 'default',
         flags: [
-          { name: 'capacity.console', surfaces: ['diagnostics'], rolloutPercent: 100, enabled: true, reason: 'on for everyone', source: 'snapshot' },
-          { name: 'sync.push', surfaces: ['app'], rolloutPercent: 25, enabled: false, reason: 'below the rollout percentage for this workspace', source: 'snapshot' },
+          {
+            name: 'capacity.console',
+            surfaces: ['diagnostics'],
+            rolloutPercent: 100,
+            enabled: true,
+            reason: 'on for everyone',
+            source: 'snapshot',
+          },
+          {
+            name: 'sync.push',
+            surfaces: ['app'],
+            rolloutPercent: 25,
+            enabled: false,
+            reason: 'below the rollout percentage for this workspace',
+            source: 'snapshot',
+          },
         ],
       }
       window.fetch = async function (url) {

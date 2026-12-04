@@ -120,7 +120,9 @@ export function tableToMarkdown(table: ParsedHtmlTable): string {
   const header = hasHeaderRow ? rows[0]! : Array.from({ length: width }, () => '')
   const body = hasHeaderRow ? rows.slice(1) : rows
   const line = (cells: string[]): string => `| ${cells.join(' | ')} |`
-  return [line(header), line(Array.from({ length: width }, () => '---')), ...body.map(line)].join('\n')
+  return [line(header), line(Array.from({ length: width }, () => '---')), ...body.map(line)].join(
+    '\n',
+  )
 }
 
 /** True when the table is large enough to be marked (TXD-002 rule 7). */
@@ -131,7 +133,9 @@ export function isLargeTable(table: ParsedHtmlTable, maxRows = 50, maxCols = 12)
 /** The text of a `<pre>` block exactly as stored, plus its language class. */
 export function htmlPreText(html: string): { text: string; language: string | null } {
   const inner = /<pre\b[^>]*>([\s\S]*?)<\/pre>/i.exec(html)?.[1] ?? html
-  const classMatch = /class\s*=\s*("([^"]*)"|'([^']*)')/i.exec(inner) ?? /class\s*=\s*("([^"]*)"|'([^']*)')/i.exec(html)
+  const classMatch =
+    /class\s*=\s*("([^"]*)"|'([^']*)')/i.exec(inner) ??
+    /class\s*=\s*("([^"]*)"|'([^']*)')/i.exec(html)
   const classes = classMatch?.[2] ?? classMatch?.[3] ?? ''
   const langMatch = /language-([\w+#.-]+)/i.exec(classes)
   // Keep the text: strip tags only and decode entities. Every space, tab and

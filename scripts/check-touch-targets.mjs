@@ -49,7 +49,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (process.argv.includes('--update')) {
     const sorted = Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)))
     writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
-    console.log(`baseline written: ${Object.keys(sorted).length} files, ${Object.values(sorted).reduce((a, b) => a + b, 0)} controls`)
+    console.log(
+      `baseline written: ${Object.keys(sorted).length} files, ${Object.values(sorted).reduce((a, b) => a + b, 0)} controls`,
+    )
     process.exit(0)
   }
   const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
@@ -57,11 +59,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (bad.length) {
     for (const r of bad) {
       console.error(`${r.file}: ${r.now} small controls (baseline ${r.was})`)
-      for (const f of found[r.file]) console.error(`  line ${f.line} <${f.tag}> ${f.token} = ${f.px}px (${f.kind})`)
+      for (const f of found[r.file])
+        console.error(`  line ${f.line} <${f.tag}> ${f.token} = ${f.px}px (${f.kind})`)
     }
-    console.error('Add [@media(pointer:coarse)]:min-h-11 (and min-w-11 for icon-only controls) or use IconButton/Button.')
+    console.error(
+      'Add [@media(pointer:coarse)]:min-h-11 (and min-w-11 for icon-only controls) or use IconButton/Button.',
+    )
     process.exit(1)
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0)
-  console.log(`touch targets ok: ${total} legacy small controls in ${Object.keys(counts).length} files, none new`)
+  console.log(
+    `touch targets ok: ${total} legacy small controls in ${Object.keys(counts).length} files, none new`,
+  )
 }

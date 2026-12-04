@@ -125,11 +125,15 @@ describe('a block deleted after indexing', () => {
 
 /** The engine's marked window, built the way SQLite's snippet() sends it. */
 const marked = (parts: Array<string | { hit: string }>): string =>
-  parts.map((part) => (typeof part === 'string' ? part : `${MARK_START}${part.hit}${MARK_END}`)).join('')
+  parts
+    .map((part) => (typeof part === 'string' ? part : `${MARK_START}${part.hit}${MARK_END}`))
+    .join('')
 
 describe('the engine-marked snippet (QRY-005)', () => {
   it('turns markers into ranges and leaves the text alone', () => {
-    const parsed = parseMarkedSnippet(marked(['The ', { hit: 'plan' }, ' covers the ', { hit: 'plan' }, ' line.']))!
+    const parsed = parseMarkedSnippet(
+      marked(['The ', { hit: 'plan' }, ' covers the ', { hit: 'plan' }, ' line.']),
+    )!
     expect(parsed.text).toBe('The plan covers the plan line.')
     expect(parsed.text).not.toContain(MARK_START)
     expect(parsed.ranges.map((r) => parsed.text.slice(r.start, r.end))).toEqual(['plan', 'plan'])
@@ -139,7 +143,9 @@ describe('the engine-marked snippet (QRY-005)', () => {
   it('marks what the engine matched, never a slice inside a word', () => {
     // The engine matched the token `concatenate` (a prefix hit); the old client regex marked the
     // three letters `cat` inside it. The engine's range covers the whole token.
-    const parsed = parseMarkedSnippet(marked(['concatenate and the ', { hit: 'concatenate' }, ' of cat']))!
+    const parsed = parseMarkedSnippet(
+      marked(['concatenate and the ', { hit: 'concatenate' }, ' of cat']),
+    )!
     for (const range of parsed.ranges)
       expect(parsed.text.slice(range.start, range.end)).not.toBe('cat')
   })
@@ -156,7 +162,16 @@ describe('the engine-marked snippet (QRY-005)', () => {
   })
 
   it('says how many matches the window holds, and marks only the ones it kept', () => {
-    const parsed = parseMarkedSnippet(marked(['alpha beta ', { hit: 'alpha' }, ' gamma ', { hit: 'alpha' }, ' delta ', { hit: 'alpha' }]))!
+    const parsed = parseMarkedSnippet(
+      marked([
+        'alpha beta ',
+        { hit: 'alpha' },
+        ' gamma ',
+        { hit: 'alpha' },
+        ' delta ',
+        { hit: 'alpha' },
+      ]),
+    )!
     expect(parsed.matchCount).toBe(3)
     expect(parsed.ranges).toHaveLength(3)
   })

@@ -29,7 +29,11 @@ import {
   ValidationError,
 } from '@learning-hub/db'
 import { recordRouteTiming } from '@/server/route-timing'
-import { INVALID_BODY_MESSAGE, INVALID_JSON_MESSAGE, INVALID_QUERY_MESSAGE } from '@learning-hub/core/platform-server/http'
+import {
+  INVALID_BODY_MESSAGE,
+  INVALID_JSON_MESSAGE,
+  INVALID_QUERY_MESSAGE,
+} from '@learning-hub/core/platform-server/http'
 
 registerCatalog('ar', arabicCatalog)
 

@@ -31,7 +31,9 @@ export const RESTORE_KEEPS_TABLES = [
 export function restoreKeepingAuth(payload: unknown): ReturnType<typeof restoreAll> {
   const raw = getRawDb()
   const present = RESTORE_KEEPS_TABLES.filter(
-    (t) => raw.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t) !== undefined,
+    (t) =>
+      raw.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t) !==
+      undefined,
   )
   const kept = new Map<string, Row[]>(
     present.map((t) => [t, raw.prepare(`SELECT * FROM "${t}"`).all() as Row[]]),

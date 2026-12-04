@@ -65,8 +65,7 @@ export function writeFlag(flag: FlagDefinition): FlagDefinition {
 /** Read one flag back, for a caller that has just written it. */
 export function readFlag(name: string): FlagDefinition | null {
   const row = getDb().select().from(featureFlags).where(eq(featureFlags.name, name)).get() as
-    | FlagRow
-    | undefined
+    FlagRow | undefined
   return row ? toDefinition(row) : null
 }
 

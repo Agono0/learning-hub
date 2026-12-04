@@ -14,13 +14,18 @@
  * evidence.
  */
 import { useCallback, useMemo, useState } from 'react'
+import { BUNDLE_SECTIONS, bundlePreview, bundleSections } from '@learning-hub/core/support/bundle'
 import {
-  BUNDLE_SECTIONS,
-  bundlePreview,
-  bundleSections,
-} from '@learning-hub/core/support/bundle'
-import { KEY_STORAGE_PLACES, RECOVERY_STEPS, recoveryScript } from '@learning-hub/core/support/recovery'
-import { SELF_CHECK_ITEMS, selfCheck, selfCheckText, type SelfCheckState } from '@learning-hub/core/support/selfcheck'
+  KEY_STORAGE_PLACES,
+  RECOVERY_STEPS,
+  recoveryScript,
+} from '@learning-hub/core/support/recovery'
+import {
+  SELF_CHECK_ITEMS,
+  selfCheck,
+  selfCheckText,
+  type SelfCheckState,
+} from '@learning-hub/core/support/selfcheck'
 import {
   SUPPORT_ERROR_CODES,
   SUPPORT_SCRIPT_VERSION,
@@ -29,6 +34,7 @@ import {
 import { caseAttachment, retention } from '@learning-hub/core/support/case-attachments'
 import { exportManifest } from '@learning-hub/core/vault/log-export'
 import { CRASH_REPORT_MAX_BYTES, crashReportConsent } from '@learning-hub/core/vault/crash-report'
+import { hubFetch } from '@/lib/transport'
 import { APP_VERSION } from '@/lib/updates'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -96,7 +102,9 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
   )
   const script = scriptFor(code)
   const confirmWord = t('support.recovery.confirmWord')
-  const recovery = recoveryScript({ typedConfirmation: typed.trim().toLowerCase() === confirmWord.toLowerCase() })
+  const recovery = recoveryScript({
+    typedConfirmation: typed.trim().toLowerCase() === confirmWord.toLowerCase(),
+  })
   const preview = bundlePreview()
   const shape = bundleSections({ included, includeTitles })
 
@@ -141,7 +149,7 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
   const buildBundle = useCallback(async () => {
     setFailed(false)
     try {
-      const res = await fetch('/api/support/bundle', {
+      const res = await hubFetch('/api/support/bundle', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ included, includeTitles }),
@@ -156,7 +164,7 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
   const previewCrash = useCallback(async () => {
     setFailed(false)
     try {
-      const res = await fetch('/api/support/crash-report', {
+      const res = await hubFetch('/api/support/crash-report', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -176,7 +184,7 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
   const fetchLog = useCallback(async () => {
     setFailed(false)
     try {
-      const res = await fetch('/api/support/log-export')
+      const res = await hubFetch('/api/support/log-export')
       if (!res.ok) throw new Error('log')
       setLogText(await res.text())
     } catch {
@@ -185,11 +193,17 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
   }, [])
 
   const check = states ? selfCheck({ states }) : null
-  const unreadable = check?.items.filter((item) => item.state === 'unknown').map((item) => item.item) ?? []
+  const unreadable =
+    check?.items.filter((item) => item.state === 'unknown').map((item) => item.item) ?? []
   const consent = crashReportConsent({ chosen: crashMode })
 
   return (
-    <section className="space-y-8" dir={dir} aria-labelledby="support-h" data-testid="support-surface">
+    <section
+      className="space-y-8"
+      dir={dir}
+      aria-labelledby="support-h"
+      data-testid="support-surface"
+    >
       <div>
         <h2 id="support-h" className="text-lg font-semibold text-strong">
           {t('support.title')}
@@ -205,12 +219,23 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
         <p className="text-sm text-secondary">{t('support.selfCheck.intro')}</p>
         <div className="flex flex-wrap gap-2">
           <Button onClick={runCheck}>{t('support.selfCheck.run')}</Button>
-          {check ? <Button variant="secondary" onClick={copyResult}>{t('support.selfCheck.copy')}</Button> : null}
-          {copied ? <span className="self-center text-xs text-tertiary">{t('support.selfCheck.copied')}</span> : null}
+          {check ? (
+            <Button variant="secondary" onClick={copyResult}>
+              {t('support.selfCheck.copy')}
+            </Button>
+          ) : null}
+          {copied ? (
+            <span className="self-center text-xs text-tertiary">
+              {t('support.selfCheck.copied')}
+            </span>
+          ) : null}
         </div>
         {check ? (
           <>
-            <dl className="grid gap-2 text-sm sm:grid-cols-2" data-testid="support-self-check-items">
+            <dl
+              className="grid gap-2 text-sm sm:grid-cols-2"
+              data-testid="support-self-check-items"
+            >
               {SELF_CHECK_ITEMS.map((item) => {
                 const state = check.items.find((entry) => entry.item === item)?.state ?? 'unknown'
                 return (
@@ -328,7 +353,9 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
         </ul>
         <p className="text-xs text-tertiary">{t('support.crash.settingsLine')}</p>
         <p className="text-xs text-tertiary">{t('support.crash.notSent')}</p>
-        <Button variant="secondary" onClick={previewCrash}>{t('support.crash.preview')}</Button>
+        <Button variant="secondary" onClick={previewCrash}>
+          {t('support.crash.preview')}
+        </Button>
         <p className="text-xs text-tertiary">{t('support.crash.sample')}</p>
         {crash ? (
           <pre
@@ -351,7 +378,9 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
         </p>
         <p className="text-sm text-secondary">{t('support.logs.noSource')}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" onClick={fetchLog}>{t('support.logs.download')}</Button>
+          <Button variant="secondary" onClick={fetchLog}>
+            {t('support.logs.download')}
+          </Button>
           {logText !== null ? (
             <span className="text-xs text-tertiary">
               {t('support.bundle.size', {
@@ -362,7 +391,10 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
           ) : null}
         </div>
         {logText !== null ? (
-          <Button variant="secondary" onClick={() => download('log-export.txt', logText, 'text/plain')}>
+          <Button
+            variant="secondary"
+            onClick={() => download('log-export.txt', logText, 'text/plain')}
+          >
             {t('support.logs.download')}
           </Button>
         ) : null}
@@ -396,7 +428,9 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
           {t('support.recovery.reset')}
         </Button>
         <p className="text-xs text-tertiary">
-          {recovery.resetAllowed ? t('support.recovery.resetRecorded') : t('support.recovery.resetBlocked')}
+          {recovery.resetAllowed
+            ? t('support.recovery.resetRecorded')
+            : t('support.recovery.resetBlocked')}
         </p>
         <p className="text-xs text-tertiary">{t('support.recovery.notHere')}</p>
       </div>
@@ -442,8 +476,12 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
         <h3 className="text-base font-semibold text-strong">{t('support.case.title')}</h3>
         <p className="text-sm text-secondary">{t('support.case.intro')}</p>
         <ul className="list-disc space-y-1 ps-5 text-sm text-secondary">
-          {caseRules.remoteReadPathExists === false ? <li>{t('support.case.noRemoteRead')}</li> : null}
-          {caseRules.excerptStoredSeparately === false ? <li>{t('support.case.noExcerpt')}</li> : null}
+          {caseRules.remoteReadPathExists === false ? (
+            <li>{t('support.case.noRemoteRead')}</li>
+          ) : null}
+          {caseRules.excerptStoredSeparately === false ? (
+            <li>{t('support.case.noExcerpt')}</li>
+          ) : null}
           <li>{t('support.case.retention', { days: retentionRules.retentionDays })}</li>
         </ul>
       </div>

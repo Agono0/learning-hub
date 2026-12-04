@@ -35,7 +35,9 @@ import { countAuthCall, sweepAnonymous, type SweepEntry } from './helpers/anonym
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-anon-')), 'api.db')
 
-const stub = vi.hoisted(() => () => new Proxy({}, { get: (_t, key) => (key === 'then' ? undefined : () => ({})) }))
+const stub = vi.hoisted(
+  () => () => new Proxy({}, { get: (_t, key) => (key === 'then' ? undefined : () => ({})) }),
+)
 vi.mock('@ai-sdk/anthropic', stub)
 vi.mock('@ai-sdk/google', stub)
 vi.mock('@ai-sdk/openai', stub)
@@ -68,7 +70,12 @@ function routeFiles(dir = API, out: string[] = []): string[] {
   return out
 }
 
-const describeFinding = (f: { route: string; method: string; kind: string; status: number | string }) =>
+const describeFinding = (f: {
+  route: string
+  method: string
+  kind: string
+  status: number | string
+}) =>
   f.kind === 'status'
     ? `${f.method} ${f.route} answered an anonymous caller with ${f.status}`
     : `${f.method} ${f.route} refused with ${f.status} without consulting a principal`
@@ -76,15 +83,27 @@ const describeFinding = (f: { route: string; method: string; kind: string; statu
 describe('anonymous sweep: the engine fails for the right reason', () => {
   it('names a route that answers 200 anonymously, by status', async () => {
     const { findings } = await sweepAnonymous([
-      { path: 'api/planted/open', isPublic: false, module: { GET: async () => new Response('{}', { status: 200 }) } },
+      {
+        path: 'api/planted/open',
+        isPublic: false,
+        module: { GET: async () => new Response('{}', { status: 200 }) },
+      },
     ])
-    expect(findings).toEqual([{ route: 'api/planted/open', method: 'GET', kind: 'status', status: 200 }])
+    expect(findings).toEqual([
+      { route: 'api/planted/open', method: 'GET', kind: 'status', status: 200 },
+    ])
   })
   it('names a route that refuses 401 without consulting a principal, by the counter and not the status', async () => {
     const { findings } = await sweepAnonymous([
-      { path: 'api/planted/blind', isPublic: false, module: { POST: async () => new Response('no', { status: 401 }) } },
+      {
+        path: 'api/planted/blind',
+        isPublic: false,
+        module: { POST: async () => new Response('no', { status: 401 }) },
+      },
     ])
-    expect(findings).toEqual([{ route: 'api/planted/blind', method: 'POST', kind: 'no-principal-consulted', status: 401 }])
+    expect(findings).toEqual([
+      { route: 'api/planted/blind', method: 'POST', kind: 'no-principal-consulted', status: 401 },
+    ])
   })
   it('passes a route that consults a principal and refuses, and ignores a declared public route', async () => {
     const consult = async () => {
@@ -93,7 +112,11 @@ describe('anonymous sweep: the engine fails for the right reason', () => {
     }
     const { findings } = await sweepAnonymous([
       { path: 'api/planted/good', isPublic: false, module: { GET: consult } },
-      { path: 'api/planted/public', isPublic: true, module: { GET: async () => new Response('hi') } },
+      {
+        path: 'api/planted/public',
+        isPublic: true,
+        module: { GET: async () => new Response('hi') },
+      },
     ])
     expect(findings).toEqual([])
   })
@@ -103,8 +126,15 @@ describe('every non-public route refuses an anonymous caller through a principal
   it('has no route answering anonymous with anything but 401/403, or refusing without a principal', async () => {
     const entries: SweepEntry[] = []
     for (const file of routeFiles()) {
-      const path = relative(resolve(here, '../app'), file).split('\\').join('/').replace(/\/route\.ts$/, '')
-      entries.push({ path, isPublic: isPublicRoute(path), module: (await import(/* @vite-ignore */ file)) as Record<string, unknown> })
+      const path = relative(resolve(here, '../app'), file)
+        .split('\\')
+        .join('/')
+        .replace(/\/route\.ts$/, '')
+      entries.push({
+        path,
+        isPublic: isPublicRoute(path),
+        module: (await import(/* @vite-ignore */ file)) as Record<string, unknown>,
+      })
     }
     const { findings, calls } = await sweepAnonymous(entries)
     // A sweep that covered nothing would pass; refuse that.

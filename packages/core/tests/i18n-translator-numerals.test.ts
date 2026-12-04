@@ -20,7 +20,9 @@ const iso = (text: string) => `\u2068${text}\u2069`
 
 describe('digits inside a translated string (DSG-2803 rule 4)', () => {
   it('writes a number exactly as before when the surface asked for no numeral preference', () => {
-    expect(createTranslator('ar', catalogs).t('k.page', { page: 2, total: 4 })).toBe(`صفحة ${iso('2')} من ${iso('4')}`)
+    expect(createTranslator('ar', catalogs).t('k.page', { page: 2, total: 4 })).toBe(
+      `صفحة ${iso('2')} من ${iso('4')}`,
+    )
   })
 
   it('writes what the app formatter writes, for the preference it is given', () => {

@@ -20,14 +20,18 @@ afterEach(cleanup)
 describe('AppLockPanel', () => {
   it('starts off, with no rules and no enforcement notice', () => {
     render(<AppLockPanel locale="en" />)
-    expect((screen.getByLabelText(en('privacy.lock.delayLabel')) as HTMLSelectElement).value).toBe('off')
+    expect((screen.getByLabelText(en('privacy.lock.delayLabel')) as HTMLSelectElement).value).toBe(
+      'off',
+    )
     expect(screen.queryByTestId('app-lock-rules')).toBeNull()
     expect(screen.queryByText(en('privacy.lock.notEnforced'))).toBeNull()
   })
 
   it('stores the choice for this device and then states what follows and what is not enforced', () => {
     render(<AppLockPanel locale="en" />)
-    fireEvent.change(screen.getByLabelText(en('privacy.lock.delayLabel')), { target: { value: '5m' } })
+    fireEvent.change(screen.getByLabelText(en('privacy.lock.delayLabel')), {
+      target: { value: '5m' },
+    })
     expect(JSON.parse(window.localStorage.getItem('privacy.lock.delay') ?? 'null')).toBe('5m')
     expect(screen.getByText(en('privacy.lock.promptNote'))).toBeTruthy()
     expect(screen.getByText(en('privacy.lock.hiddenNote'))).toBeTruthy()
@@ -38,7 +42,9 @@ describe('AppLockPanel', () => {
 
   it('explains that "never" still locks, just not on a timer', () => {
     render(<AppLockPanel locale="en" />)
-    fireEvent.change(screen.getByLabelText(en('privacy.lock.delayLabel')), { target: { value: 'never' } })
+    fireEvent.change(screen.getByLabelText(en('privacy.lock.delayLabel')), {
+      target: { value: 'never' },
+    })
     expect(screen.getByText(en('privacy.lock.neverNote'))).toBeTruthy()
   })
 

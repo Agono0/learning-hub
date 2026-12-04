@@ -100,7 +100,6 @@ export function markerSide(direction: 'rtl' | 'ltr'): 'right' | 'left' {
   return direction === 'rtl' ? 'right' : 'left'
 }
 
-
 /**
  * FTR-005 in the reader's own numbering: the notes a body's markers point at, renumbered from one in
  * the order the markers appear, so moving a paragraph renumbers without anyone renumbering by hand.

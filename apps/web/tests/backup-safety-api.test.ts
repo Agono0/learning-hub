@@ -16,11 +16,15 @@ beforeAll(async () => {
   ownerHeaders()
 })
 const deckNames = () =>
-  (db.getRawDb().prepare('SELECT name FROM decks ORDER BY id').all() as { name: string }[]).map((d) => d.name)
+  (db.getRawDb().prepare('SELECT name FROM decks ORDER BY id').all() as { name: string }[]).map(
+    (d) => d.name,
+  )
 const addDeck = (id: number, name: string) =>
   db
     .getRawDb()
-    .prepare("INSERT INTO decks (id, name, description, created_at) VALUES (?, ?, 'x', '2026-01-01T00:00:00.000Z')")
+    .prepare(
+      "INSERT INTO decks (id, name, description, created_at) VALUES (?, ?, 'x', '2026-01-01T00:00:00.000Z')",
+    )
     .run(id, name)
 const post = (url: string, body: unknown) =>
   new Request(`http://localhost${url}`, { method: 'POST', body: JSON.stringify(body) })
@@ -43,7 +47,10 @@ describe('restore safety net', () => {
     const { checksum: _drop, ...rest } = now
     const other = {
       ...rest,
-      tables: { ...rest.tables, decks: [{ ...now.tables.decks![0]!, id: 9, name: 'From the wrong file' }] },
+      tables: {
+        ...rest.tables,
+        decks: [{ ...now.tables.decks![0]!, id: 9, name: 'From the wrong file' }],
+      },
     }
     const r = await backup.POST(post('/api/backup', other))
     expect(r.status).toBe(200)
@@ -55,7 +62,9 @@ describe('restore safety net', () => {
     expect(list).toHaveLength(1)
     expect(list[0].id).toBe(done.safetyCopy)
 
-    const undo = await safety.POST(post('/api/backup/safety', { id: done.safetyCopy, confirm: 'UNDO' }))
+    const undo = await safety.POST(
+      post('/api/backup/safety', { id: done.safetyCopy, confirm: 'UNDO' }),
+    )
     expect(undo.status).toBe(200)
     expect(deckNames()).toEqual(['Mine one', 'Mine two'])
     // The undo took its own copy first, so it can be undone too.
@@ -80,7 +89,9 @@ describe('restore safety net', () => {
   )
 
   it('answers 404 for a well-formed id whose file is gone', async () => {
-    const r = await safety.POST(post('/api/backup/safety', { id: 'pre-replace-20200101T000000000Z.json', confirm: 'UNDO' }))
+    const r = await safety.POST(
+      post('/api/backup/safety', { id: 'pre-replace-20200101T000000000Z.json', confirm: 'UNDO' }),
+    )
     expect(r.status).toBe(404)
   })
 
@@ -114,13 +125,18 @@ describe('restore safety net', () => {
 
 describe('a Full Replace keeps this device signed in', () => {
   const sessions = () =>
-    db.getRawDb().prepare('SELECT id, token_hash FROM user_sessions ORDER BY id').all() as { id: string; token_hash: string | null }[]
+    db.getRawDb().prepare('SELECT id, token_hash FROM user_sessions ORDER BY id').all() as {
+      id: string
+      token_hash: string | null
+    }[]
 
   it('keeps the current session when the file carries none, and the next request still authenticates', async () => {
     const before = sessions()
     expect(before.length).toBeGreaterThan(0)
     const { checksum: _c, ...rest } = db.backupAll()
-    const r = await backup.POST(post('/api/backup', { ...rest, tables: { ...rest.tables, user_sessions: [] } }))
+    const r = await backup.POST(
+      post('/api/backup', { ...rest, tables: { ...rest.tables, user_sessions: [] } }),
+    )
     expect(r.status).toBe(200)
     expect(sessions()).toEqual(before)
     const next = await safety.GET(get('/api/backup/safety'))
@@ -130,9 +146,17 @@ describe('a Full Replace keeps this device signed in', () => {
   it('does not let session rows that arrive in a file authenticate here', async () => {
     const before = sessions()
     const { checksum: _c, ...rest } = db.backupAll()
-    const template = db.getRawDb().prepare('SELECT * FROM user_sessions LIMIT 1').get() as Record<string, unknown>
+    const template = db.getRawDb().prepare('SELECT * FROM user_sessions LIMIT 1').get() as Record<
+      string,
+      unknown
+    >
     const foreign = { ...template, id: 'sess-from-another-install', token_hash: 'f'.repeat(64) }
-    const r = await backup.POST(post('/api/backup', { ...rest, tables: { ...rest.tables, user_sessions: [...(rest.tables.user_sessions ?? []), foreign] } }))
+    const r = await backup.POST(
+      post('/api/backup', {
+        ...rest,
+        tables: { ...rest.tables, user_sessions: [...(rest.tables.user_sessions ?? []), foreign] },
+      }),
+    )
     expect(r.status).toBe(200)
     expect(sessions()).toEqual(before)
     expect(sessions().some((s) => s.id === 'sess-from-another-install')).toBe(false)
@@ -161,7 +185,9 @@ describe('a restore file cannot create or revive a session (auth)', () => {
     return token
   }
   const withCookie = (token: string) =>
-    new Request('http://localhost/api/backup/safety', { headers: { cookie: `lh_session=${encodeURIComponent(token)}` } })
+    new Request('http://localhost/api/backup/safety', {
+      headers: { cookie: `lh_session=${encodeURIComponent(token)}` },
+    })
 
   it('a session planted in the file does not authenticate after the restore', async () => {
     const planted = await addSession('planted-by-file', null)
@@ -178,7 +204,11 @@ describe('a restore file cannot create or revive a session (auth)', () => {
   it('a session ended after the backup was taken stays ended after restoring that backup', async () => {
     const token = await addSession('later-ended', null)
     const { checksum: _c, ...old } = db.backupAll()
-    db.getRawDb().prepare("UPDATE user_sessions SET revoked_at = '2026-12-03T00:00:00.000Z' WHERE id = 'later-ended'").run()
+    db.getRawDb()
+      .prepare(
+        "UPDATE user_sessions SET revoked_at = '2026-12-03T00:00:00.000Z' WHERE id = 'later-ended'",
+      )
+      .run()
     expect((await safety.GET(withCookie(token))).status).toBe(401)
     const r = await backup.POST(post('/api/backup', old))
     expect(r.status).toBe(200)
@@ -198,7 +228,11 @@ describe('a restore file cannot change who owns the install or which keys and se
   }
   it('keeps owner_identity, owner_pairings, api_keys and install_secrets as they were', async () => {
     const raw = db.getRawDb()
-    raw.prepare("INSERT INTO install_secrets (name, value, created_at) VALUES ('local-signing', 'local-value', 1)").run()
+    raw
+      .prepare(
+        "INSERT INTO install_secrets (name, value, created_at) VALUES ('local-signing', 'local-value', 1)",
+      )
+      .run()
     raw
       .prepare(
         "INSERT INTO api_keys (id, workspace_id, principal_id, label, prefix, hash, scopes, created_at, revoked_at) VALUES ('key_local', 'w', 'p', 'local', 'lhk_localpref', 'h', '[]', 1, '2026-01-01')",
@@ -222,9 +256,25 @@ describe('a restore file cannot change who owns the install or which keys and se
       },
     ]
     t.api_keys = [
-      { id: 'key_planted', workspace_id: 'w', principal_id: 'p', label: 'planted', prefix: 'lhk_plantedp', hash: 'b'.repeat(64), scopes: '["*"]', expires_at: null, last_used_at: null, last_used_route: null, created_at: 1, revoked_at: null },
+      {
+        id: 'key_planted',
+        workspace_id: 'w',
+        principal_id: 'p',
+        label: 'planted',
+        prefix: 'lhk_plantedp',
+        hash: 'b'.repeat(64),
+        scopes: '["*"]',
+        expires_at: null,
+        last_used_at: null,
+        last_used_route: null,
+        created_at: 1,
+        revoked_at: null,
+      },
     ]
-    t.install_secrets = [{ name: 'local-signing', value: 'value-from-file', created_at: 2 }, { name: 'planted', value: 'x', created_at: 2 }]
+    t.install_secrets = [
+      { name: 'local-signing', value: 'value-from-file', created_at: 2 },
+      { name: 'planted', value: 'x', created_at: 2 },
+    ]
     const r = await backup.POST(post('/api/backup', file))
     expect(r.status).toBe(200)
     expect(dump()).toBe(before)
@@ -233,19 +283,32 @@ describe('a restore file cannot change who owns the install or which keys and se
 
 describe('the downloaded backup carries no credentials', () => {
   it('blanks the six auth tables, keeps the rest, and still verifies', async () => {
-    db.getRawDb().prepare("INSERT OR REPLACE INTO install_secrets (name, value, created_at) VALUES ('export-check', 'super-secret-value', 1)").run()
+    db.getRawDb()
+      .prepare(
+        "INSERT OR REPLACE INTO install_secrets (name, value, created_at) VALUES ('export-check', 'super-secret-value', 1)",
+      )
+      .run()
     const r = await backup.GET(new Request('http://localhost/api/backup'))
     expect(r.status).toBe(200)
     const text = await r.text()
     expect(text).not.toContain('super-secret-value')
     const file = JSON.parse(text)
-    for (const t of ['user_sessions', 'owner_identity', 'owner_pairings', 'owner_pairing_failures', 'api_keys', 'install_secrets']) {
+    for (const t of [
+      'user_sessions',
+      'owner_identity',
+      'owner_pairings',
+      'owner_pairing_failures',
+      'api_keys',
+      'install_secrets',
+    ]) {
       expect(file.tables[t]).toEqual([])
     }
     expect(Object.keys(file.tables).length).toBeGreaterThan(50)
     // The file restores cleanly (checksum restamped) and the install keeps its own auth rows.
     const secretsBefore = JSON.stringify(db.backupAll().tables.install_secrets)
-    const ok = await backup.POST(new Request('http://localhost/api/backup', { method: 'POST', body: text }))
+    const ok = await backup.POST(
+      new Request('http://localhost/api/backup', { method: 'POST', body: text }),
+    )
     expect(ok.status).toBe(200)
     expect(JSON.stringify(db.backupAll().tables.install_secrets)).toBe(secretsBefore)
   })

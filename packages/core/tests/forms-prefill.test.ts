@@ -209,7 +209,7 @@ describe('the export column (FPF-002 rule 7)', () => {
         },
       ],
     )
-    const [, header, first, second] = csv.replace(/^﻿/, '').split('\r\n')
+    const [, header, first, second] = csv.replace(/^\uFEFF/, '').split('\r\n')
     expect(header).toBe('Name,City,Name (prefilled),submitted_at,status')
     // The mark has a comma in it, so RFC 4180 quoting applies to that cell only.
     expect(first).toBe('Samira,Cairo,"prefilled, changed",2026-12-03T10:00:00.000Z,new')

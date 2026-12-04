@@ -85,7 +85,10 @@ export function KeyboardNavGroup({
       role={role}
       aria-label={ariaLabel}
       aria-orientation={orientation === 'both' ? undefined : orientation}
-      className={cx('outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)', className)}
+      className={cx(
+        'outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
+        className,
+      )}
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
           ownedFocus.current = false

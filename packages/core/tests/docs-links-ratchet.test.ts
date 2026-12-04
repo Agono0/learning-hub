@@ -43,7 +43,8 @@ function readDocs(): DocsLinkDoc[] {
   return docs
 }
 
-const analysis = () => checkDocsLinks({ docs: readDocs(), exists: (path) => existsSync(join(REPO, path)) })
+const analysis = () =>
+  checkDocsLinks({ docs: readDocs(), exists: (path) => existsSync(join(REPO, path)) })
 
 describe('the docs tree against its link baseline', () => {
   it('has no link that resolves nowhere', () => {

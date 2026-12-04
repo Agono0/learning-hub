@@ -57,8 +57,9 @@ export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated
           ). This is an assumption.
         </li>
         <li>
-          <strong>Review time</strong> ({timing.source}): {timing.secondsOverall.toFixed(1)} s overall.{' '}
-          {timing.note} Usable {timing.usable} of {timing.considered} ({Math.round(timing.coverage * 100)}%).
+          <strong>Review time</strong> ({timing.source}): {timing.secondsOverall.toFixed(1)} s
+          overall. {timing.note} Usable {timing.usable} of {timing.considered} (
+          {Math.round(timing.coverage * 100)}%).
         </li>
         <li>
           <strong>Window</strong>: this is the next {r.horizonDays} days from each card&apos;s

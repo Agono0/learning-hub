@@ -30,10 +30,7 @@ export interface SafetySnapshot {
 
 /** Stamp used in ids: sortable, no colons, millisecond precision, e.g. 20261203T001200123Z. */
 function stamp(now: Date): string {
-  return now
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace('.', '')
+  return now.toISOString().replace(/[-:]/g, '').replace('.', '')
 }
 
 export function snapshotId(reason: SafetyReason, now: Date): string {
@@ -63,7 +60,15 @@ export function listSnapshots(files: readonly { name: string; bytes: number }[])
   }
   // By time, not by name: the reason sits before the stamp in the name.
   return out.sort((a, b) =>
-    a.takenAt !== b.takenAt ? (a.takenAt < b.takenAt ? 1 : -1) : a.id < b.id ? 1 : a.id > b.id ? -1 : 0,
+    a.takenAt !== b.takenAt
+      ? a.takenAt < b.takenAt
+        ? 1
+        : -1
+      : a.id < b.id
+        ? 1
+        : a.id > b.id
+          ? -1
+          : 0,
   )
 }
 
@@ -94,7 +99,9 @@ export function canSnapshot(
   const used = listSnapshots(files)
     .filter((s) => !doomed.has(s.id))
     .reduce((n, s) => n + s.bytes, 0)
-  return used + incomingBytes > SAFETY_MAX_TOTAL_BYTES ? { ok: false, reason: 'too-large' } : { ok: true }
+  return used + incomingBytes > SAFETY_MAX_TOTAL_BYTES
+    ? { ok: false, reason: 'too-large' }
+    : { ok: true }
 }
 
 /** Whole minutes, hours or days since the snapshot, for the list. Never negative. */

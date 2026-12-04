@@ -82,7 +82,11 @@ const paperOf = (questions: ExamPaperQuestion[]): ExamPaper => ({
   report: { seed: 1, sections: [], clean: true, summary: '' },
 })
 
-const answer = (cardId: number, value: string | number | null, savedAtMs = 999_000): ExamAnswerRecord => ({
+const answer = (
+  cardId: number,
+  value: string | number | null,
+  savedAtMs = 999_000,
+): ExamAnswerRecord => ({
   cardId,
   value,
   savedAtMs,
@@ -94,9 +98,9 @@ describe('build time: a keyless question never becomes a paper (ARE-056 rule 1)'
   const poolWithKeylessTyped = [mcq(1), mcq(2), keylessTyped(103)]
 
   it('refuses to build, and names the card and its section', () => {
-    expect(() =>
-      buildPaper(profile(), poolWithKeylessTyped, { seed: 1, sourceCount: 1 }),
-    ).toThrow(/Assembly failed: keyless_question \(card 103 in written\)/)
+    expect(() => buildPaper(profile(), poolWithKeylessTyped, { seed: 1, sourceCount: 1 })).toThrow(
+      /Assembly failed: keyless_question \(card 103 in written\)/,
+    )
   })
 
   it('refuses to build on the packs consumer too, which asks to scale rather than refuse', () => {
@@ -108,10 +112,12 @@ describe('build time: a keyless question never becomes a paper (ARE-056 rule 1)'
   })
 
   it('refuses a choice question with options but no option index', () => {
-    expect(() => buildPaper(profile(), [keylessMcq(7), keylessMcq(8), typed(101, ['x'])], {
-      seed: 2,
-      sourceCount: 1,
-    })).toThrow(/Assembly failed: keyless_question \(card (7|8) in choice\)/)
+    expect(() =>
+      buildPaper(profile(), [keylessMcq(7), keylessMcq(8), typed(101, ['x'])], {
+        seed: 2,
+        sourceCount: 1,
+      }),
+    ).toThrow(/Assembly failed: keyless_question \(card (7|8) in choice\)/)
   })
 
   it('still builds when the keyless card is in the pool but not on the paper', () => {
@@ -126,23 +132,46 @@ describe('build time: a keyless question never becomes a paper (ARE-056 rule 1)'
 
 describe('grading time: the second line for a paper built elsewhere', () => {
   const questions: ExamPaperQuestion[] = [
-    { cardId: 1, sectionId: 's', type: 'mcq', prompt: 'Q1', options: ['A', 'B', 'C'], answerIndex: 1 },
-    { cardId: 2, sectionId: 's', type: 'mcq', prompt: 'Q2', options: ['A', 'B', 'C'], answerIndex: 1 },
+    {
+      cardId: 1,
+      sectionId: 's',
+      type: 'mcq',
+      prompt: 'Q1',
+      options: ['A', 'B', 'C'],
+      answerIndex: 1,
+    },
+    {
+      cardId: 2,
+      sectionId: 's',
+      type: 'mcq',
+      prompt: 'Q2',
+      options: ['A', 'B', 'C'],
+      answerIndex: 1,
+    },
     // No key of any kind: the card's accepted list is empty and it has no options.
     { cardId: 3, sectionId: 's', type: 'typein', prompt: 'Q3' },
   ]
 
   it('names the refused question and marks its line refused, not answered', () => {
     const paper = paperOf(questions)
-    const graded = gradePaper(profile(), paper, [answer(1, 1), answer(2, 0), answer(3, 'anything')], {
-      endsAtMs,
-      deckPolicy: 'strict',
-    })
+    const graded = gradePaper(
+      profile(),
+      paper,
+      [answer(1, 1), answer(2, 0), answer(3, 'anything')],
+      {
+        endsAtMs,
+        deckPolicy: 'strict',
+      },
+    )
     expect(graded.refused).toEqual([
       { cardId: 3, sectionId: 's', type: 'typein', reason: 'keyless_question' },
     ])
     const refusedLine = graded.lines.find((l) => l.cardId === 3)
-    expect(refusedLine).toMatchObject({ answered: false, correct: false, refused: 'keyless_question' })
+    expect(refusedLine).toMatchObject({
+      answered: false,
+      correct: false,
+      refused: 'keyless_question',
+    })
   })
 
   it('deducts nothing for a refused question the learner answered', () => {

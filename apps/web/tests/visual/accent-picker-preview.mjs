@@ -110,7 +110,10 @@ function picker(t, theme, presetRows, failing, passing) {
     <div class="swatches" role="radiogroup">
       ${presetRows
         .map(
-          (p, i) => `<button class="swatch${i === 0 ? ' on' : ''}" role="radio" aria-checked="${i === 0}"
+          (
+            p,
+            i,
+          ) => `<button class="swatch${i === 0 ? ' on' : ''}" role="radio" aria-checked="${i === 0}"
             style="border-color:${i === 0 ? p.value : 'transparent'}">
             <span class="dot" style="background:${p.value}"></span>
             <span class="name">${t['settings.appearance.accent.option.' + p.id]}</span>
@@ -122,7 +125,13 @@ function picker(t, theme, presetRows, failing, passing) {
       <label class="label" for="c-${theme}">${t['settings.appearance.accent.custom']}</label>
       <input id="c-${theme}" dir="ltr" value="${failing.value}" />
       <p class="status bad" data-status>${t['settings.appearance.accent.fails']
-        .replace('{surface}', t['settings.appearance.accent.surface.' + (failing.dark <= failing.light ? 'dark' : 'light')])
+        .replace(
+          '{surface}',
+          t[
+            'settings.appearance.accent.surface.' +
+              (failing.dark <= failing.light ? 'dark' : 'light')
+          ],
+        )
         .replace('{ratio}', failing.worst.toFixed(2))
         .replace('{required}', FLOOR.toFixed(1))}</p>
       <button class="save" disabled>${t['settings.appearance.accent.use']}</button>
@@ -140,7 +149,13 @@ function page() {
   const measured = steps.map((s) => {
     const light = ratio(s.value, surf.light)
     const dark = ratio(s.value, surf.dark)
-    return { ...s, light, dark, worst: Math.min(light, dark), passes: Math.min(light, dark) >= FLOOR }
+    return {
+      ...s,
+      light,
+      dark,
+      worst: Math.min(light, dark),
+      passes: Math.min(light, dark) >= FLOOR,
+    }
   })
   const offered = measured.filter((m) => m.passes)
   const passing = measured.find((m) => m.id === 'indigo')
@@ -198,7 +213,10 @@ async function main() {
     executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome',
     args: ['--no-sandbox'],
   })
-  const ctx = await browser.newContext({ viewport: { width: 960, height: 900 }, deviceScaleFactor: 2 })
+  const ctx = await browser.newContext({
+    viewport: { width: 960, height: 900 },
+    deviceScaleFactor: 2,
+  })
   const p = await ctx.newPage()
   await p.goto(`file://${htmlPath}`, { waitUntil: 'load' })
   await p.evaluate(() => document.fonts.ready)
@@ -208,7 +226,9 @@ async function main() {
     const out = []
     for (const el of document.querySelectorAll('.picker')) {
       const overflows = []
-      for (const node of el.querySelectorAll('.label, .hint, .name, .status, .ok, .tag, .save, input')) {
+      for (const node of el.querySelectorAll(
+        '.label, .hint, .name, .status, .ok, .tag, .save, input',
+      )) {
         if (node.scrollWidth > node.clientWidth + 1) overflows.push(node.className || node.tagName)
       }
       const input = el.querySelector('input')
@@ -220,7 +240,9 @@ async function main() {
         inputDirection: getComputedStyle(input).direction,
         saveDisabled: el.querySelector('.save').disabled,
         swatchCount: el.querySelectorAll('.swatch').length,
-        swatchColours: [...el.querySelectorAll('.dot')].map((d) => getComputedStyle(d).backgroundColor),
+        swatchColours: [...el.querySelectorAll('.dot')].map(
+          (d) => getComputedStyle(d).backgroundColor,
+        ),
         overflow: overflows,
         clipped: el.scrollWidth > el.clientWidth + 1,
       })

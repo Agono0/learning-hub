@@ -78,7 +78,12 @@ it('adds a term with its anchor and definition', async () => {
 
 it('returns the term already there on a second add, keeping its definition', async () => {
   const scope = await workspace()
-  await post(scope, { action: 'add', term: 'Mitosis', definition: 'Cell division.', documentId: 'd' })
+  await post(scope, {
+    action: 'add',
+    term: 'Mitosis',
+    definition: 'Cell division.',
+    documentId: 'd',
+  })
   const again = await post(scope, {
     action: 'add',
     term: 'mitosis',

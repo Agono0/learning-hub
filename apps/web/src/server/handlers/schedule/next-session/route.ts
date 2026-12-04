@@ -16,7 +16,11 @@
  * Everything is computed for the caller: `requirePrincipal` first, then the queue and the reviews
  * the signed-in owner can see. Nothing here is cached across users.
  */
-import { planNextSession, runFatigueAudit, summarizeFatigue } from '@learning-hub/core/session-fatigue'
+import {
+  planNextSession,
+  runFatigueAudit,
+  summarizeFatigue,
+} from '@learning-hub/core/session-fatigue'
 import { dueQueue, recentFatigueReviews } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

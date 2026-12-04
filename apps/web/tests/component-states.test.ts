@@ -27,7 +27,9 @@ describe('component states', () => {
       '--focus-ring-width',
       '--focus-ring-offset',
     ]) {
-      expect(css.match(new RegExp(`${token}:`, 'g'))?.length, `${token} is not declared once`).toBe(1)
+      expect(css.match(new RegExp(`${token}:`, 'g'))?.length, `${token} is not declared once`).toBe(
+        1,
+      )
     }
   })
 

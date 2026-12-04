@@ -20,7 +20,12 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { checkRouteWiring, newFindings, tipOf, unownedEntries } from '../../../scripts/check-route-wiring.mjs'
+import {
+  checkRouteWiring,
+  newFindings,
+  tipOf,
+  unownedEntries,
+} from '../../../scripts/check-route-wiring.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../..')
@@ -29,7 +34,8 @@ const baseline = JSON.parse(readFileSync(join(here, 'fixtures/route-wiring-basel
 const tip = tipOf(root)
 const report = checkRouteWiring({ root })
 const { added, fixed } = newFindings(report, baseline)
-const findings = report.withoutRoute.length + report.notRegistered.length + report.methodMismatches.length
+const findings =
+  report.withoutRoute.length + report.notRegistered.length + report.methodMismatches.length
 
 describe('route wiring', () => {
   it(`measures ${tip.branch} at ${tip.sha}: ${report.counts.handlers} handlers, ${report.counts.routes} routes, ${findings} findings`, () => {

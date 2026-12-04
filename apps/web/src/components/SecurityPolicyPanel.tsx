@@ -404,9 +404,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
                     <span dir="ltr" className="font-mono">
                       {entry.cidr}
                     </span>
-                    {entry.label ? (
-                      <span className="ms-2 text-tertiary">{entry.label}</span>
-                    ) : null}
+                    {entry.label ? <span className="ms-2 text-tertiary">{entry.label}</span> : null}
                   </span>
                   <Button
                     variant="ghost"

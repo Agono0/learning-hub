@@ -36,7 +36,10 @@ describe('detectDirection', () => {
   })
 
   it('reads a title with no letters at all as left to right', () => {
-    const book = buildBook({ title: '1234', chapters: [{ id: 'a', title: '1', content: '123 456' }] })
+    const book = buildBook({
+      title: '1234',
+      chapters: [{ id: 'a', title: '1', content: '123 456' }],
+    })
     expect(detectBookDirection(book)).toBe('ltr')
   })
 })

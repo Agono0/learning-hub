@@ -42,7 +42,9 @@ describe('the route handler seam', () => {
     expect(Object.keys(handler)).toEqual([])
     // A function serialises to nothing; the point is that the mark changes that not at all.
     expect(JSON.stringify({ handler })).toBe('{}')
-    expect(Object.getOwnPropertySymbols(handler)).toEqual([Symbol.for('learning-hub.route-handler')])
+    expect(Object.getOwnPropertySymbols(handler)).toEqual([
+      Symbol.for('learning-hub.route-handler'),
+    ])
   })
 
   it('still answers like a handler after being marked', async () => {

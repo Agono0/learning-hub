@@ -47,7 +47,16 @@
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { createReadStream } from 'node:fs'
-import { mkdir, readFile, readdir, writeFile, lstat, realpath, rename, unlink } from 'node:fs/promises'
+import {
+  mkdir,
+  readFile,
+  readdir,
+  writeFile,
+  lstat,
+  realpath,
+  rename,
+  unlink,
+} from 'node:fs/promises'
 import path from 'node:path'
 import { zipSync } from 'fflate'
 
@@ -132,7 +141,12 @@ export async function buildPatchBundle(dir, changedFiles, { allowEmpty = false }
   const root = path.resolve(dir)
   const content = {}
   for (const file of changedFiles) {
-    if (typeof file.path !== 'string' || file.path.length === 0 || file.path.includes('\\') || file.path.includes('\0')) {
+    if (
+      typeof file.path !== 'string' ||
+      file.path.length === 0 ||
+      file.path.includes('\\') ||
+      file.path.includes('\0')
+    ) {
       throw new Error(`Suspicious path in manifest: "${file.path}"`)
     }
     const segments = file.path.split('/')
@@ -203,7 +217,8 @@ export async function generateManifest(options) {
 
   assertNonEmpty(version, 'version')
   assertNonEmpty(buildSha, 'buildSha')
-  if (buildSha.length < 7 || buildSha.length > 40) throw new Error('buildSha must be 7–40 characters')
+  if (buildSha.length < 7 || buildSha.length > 40)
+    throw new Error('buildSha must be 7–40 characters')
   assertNonEmpty(minNativeVersion, 'minNativeVersion')
   assertHttpsUrl(fullPackageUrl, 'fullPackageUrl')
   if (!CHANNELS.includes(channel)) {
@@ -251,7 +266,8 @@ export async function generateManifest(options) {
     const bytes = await buildPatchBundle(dir, changed, { allowEmpty: hasDeletions })
     const nameBase = `patch-${safeNameSegment(prevManifest.version)}-${safeNameSegment(version)}`
     let filename = `${nameBase}.zip`
-    if (patchNames.has(filename)) filename = `${nameBase}-${sha256Hex(bytes).slice(0, 12)}-${patchNames.size}.zip`
+    if (patchNames.has(filename))
+      filename = `${nameBase}-${sha256Hex(bytes).slice(0, 12)}-${patchNames.size}.zip`
     patchNames.add(filename)
     const url = `${base}${filename}`
     assertHttpsUrl(url, 'patch url')
@@ -283,14 +299,22 @@ export async function writeOutputs(outPath, { manifest, patchArtifacts }) {
       bytes: artifact.bytes,
       manifest: false,
     })),
-    { target: absOut, bytes: `${JSON.stringify(manifest, null, 2)}\n`, manifest: true, encoding: 'utf8' },
+    {
+      target: absOut,
+      bytes: `${JSON.stringify(manifest, null, 2)}\n`,
+      manifest: true,
+      encoding: 'utf8',
+    },
   ]
   const backups = []
   const installed = []
   try {
     for (const item of staged) {
       item.temporary = `${item.target}${suffix}`
-      await writeFile(item.temporary, item.bytes, { flag: 'wx', ...(item.encoding ? { encoding: item.encoding } : {}) })
+      await writeFile(item.temporary, item.bytes, {
+        flag: 'wx',
+        ...(item.encoding ? { encoding: item.encoding } : {}),
+      })
     }
     // Preserve existing local outputs so a failed patch install can roll back
     // without leaving the old manifest pointing at half-replaced patch files.
@@ -298,14 +322,18 @@ export async function writeOutputs(outPath, { manifest, patchArtifacts }) {
       const backup = `${item.target}${suffix}.backup`
       try {
         const existing = await lstat(item.target)
-        if (existing.isDirectory() || existing.isSymbolicLink()) throw new Error(`Refusing to replace non-file output: ${item.target}`)
+        if (existing.isDirectory() || existing.isSymbolicLink())
+          throw new Error(`Refusing to replace non-file output: ${item.target}`)
         await rename(item.target, backup)
         backups.push({ target: item.target, backup })
       } catch (error) {
         if (error?.code !== 'ENOENT') throw error
       }
     }
-    const installOrder = [...staged.filter((item) => !item.manifest), ...staged.filter((item) => item.manifest)]
+    const installOrder = [
+      ...staged.filter((item) => !item.manifest),
+      ...staged.filter((item) => item.manifest),
+    ]
     for (const item of installOrder) {
       await rename(item.temporary, item.target)
       installed.push(item.target)
@@ -419,7 +447,8 @@ export function parseArgs(argv) {
         }
         break
       case 'requires-native':
-        if (value !== 'true' && value !== 'false') throw new Error('--requires-native must be true or false')
+        if (value !== 'true' && value !== 'false')
+          throw new Error('--requires-native must be true or false')
         opts.requiresNative = value === 'true'
         break
       case 'prev':

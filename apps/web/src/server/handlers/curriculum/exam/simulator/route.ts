@@ -267,7 +267,8 @@ async function resolveRemediationDeck(
       status: 400,
       error: 'deck_required',
       detail: {
-        message: 'The deck these misses came from no longer exists. Choose a deck for the new cards.',
+        message:
+          'The deck these misses came from no longer exists. Choose a deck for the new cards.',
       },
     }
   }

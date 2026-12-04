@@ -37,7 +37,11 @@ export const cookies = () => ({
 export const headers = () => new Headers()
 export const draftMode = () => ({ isEnabled: false, enable: noop, disable: noop })
 
-const font = () => ({ className: 'font-stub', variable: '--font-stub', style: { fontFamily: 'inherit' } })
+const font = () => ({
+  className: 'font-stub',
+  variable: '--font-stub',
+  style: { fontFamily: 'inherit' },
+})
 export const Inter = font
 export const Geist = font
 export const Geist_Mono = font
@@ -52,7 +56,15 @@ export const Playfair_Display = font
 
 export const Image = (props: any) => {
   const { src, alt, width, height, fill, priority, ...rest } = props
-  return <img src={typeof src === 'string' ? src : ''} alt={alt ?? ''} width={width} height={height} {...rest} />
+  return (
+    <img
+      src={typeof src === 'string' ? src : ''}
+      alt={alt ?? ''}
+      width={width}
+      height={height}
+      {...rest}
+    />
+  )
 }
 export default Image
 

@@ -2,7 +2,8 @@
 window.fetch = async (input) => {
   const url = String(input)
   if (url.includes('crash-report')) {
-    const text = 'version: 0.1.0\nplatform: linux x64\nat: openVault (vault/open.ts:112:9)\nat: item=[redacted:id]\nat: blob=[redacted:base64]'
+    const text =
+      'version: 0.1.0\nplatform: linux x64\nat: openVault (vault/open.ts:112:9)\nat: item=[redacted:id]\nat: blob=[redacted:base64]'
     return {
       ok: true,
       json: async () => ({
@@ -32,11 +33,22 @@ window.fetch = async (input) => {
     json: async () => ({
       ok: true,
       shape: {
-        sections: ['appVersion', 'platform', 'ceremonyRecord', 'diagnosticEntries', 'envelopeVersions', 'errorCodes'],
+        sections: [
+          'appVersion',
+          'platform',
+          'ceremonyRecord',
+          'diagnosticEntries',
+          'envelopeVersions',
+          'errorCodes',
+        ],
         titlesIncluded: false,
         excluded: ['itemTitles', 'itemIds', 'addresses', 'workspaceName'],
       },
-      file: { files: ['bundle.json', 'summary.txt'], savedLocally: true, uploadedAutomatically: false },
+      file: {
+        files: ['bundle.json', 'summary.txt'],
+        savedLocally: true,
+        uploadedAutomatically: false,
+      },
       unavailable: [{ section: 'ceremonyRecord' }, { section: 'diagnosticEntries' }],
       text: bundleText,
       summary: 'sections: appVersion',

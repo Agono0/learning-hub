@@ -10,10 +10,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { offlineBannerAr, offlineBannerEn, offlineBannerTexts } from '@/ui/offline-banner-strings'
 
-const componentSource = readFileSync(
-  join(process.cwd(), 'src/ui/OfflineBanner.tsx'),
-  'utf8',
-)
+const componentSource = readFileSync(join(process.cwd(), 'src/ui/OfflineBanner.tsx'), 'utf8')
 
 const ARABIC = /[\u0600-\u06FF]/
 

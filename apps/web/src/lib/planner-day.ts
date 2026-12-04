@@ -176,10 +176,16 @@ export function emptyCurve() {
  * cleared fit stays cleared until enough new ratings arrive, instead of being recomputed the moment
  * the page reloads.
  */
-export function readStoredFit(): { points: { hour: number; value: number }[]; sessions: number; isDefault: boolean } | null {
-  const stored = readJson<{ points: { hour: number; value: number }[]; sessions: number; isDefault: boolean }>(
-    ENERGY_FIT_KEY,
-  )
+export function readStoredFit(): {
+  points: { hour: number; value: number }[]
+  sessions: number
+  isDefault: boolean
+} | null {
+  const stored = readJson<{
+    points: { hour: number; value: number }[]
+    sessions: number
+    isDefault: boolean
+  }>(ENERGY_FIT_KEY)
   if (!stored || !Array.isArray(stored.points) || stored.points.length !== 24) return null
   return stored
 }

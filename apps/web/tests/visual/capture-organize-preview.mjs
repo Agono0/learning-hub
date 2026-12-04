@@ -69,7 +69,7 @@ const CAPTURES = [
 
 function organizeRow(c, t, locale) {
   const text = locale === 'ar' ? c.ar : c.en
-  const tags = (locale === 'ar' ? c.tagsAr : c.tags)
+  const tags = locale === 'ar' ? c.tagsAr : c.tags
   const meta =
     `#${c.id} · new` +
     (c.course ? ` · ${c.course}` : '') +
@@ -88,7 +88,8 @@ function organizeRow(c, t, locale) {
 function digestGroup(t, locale) {
   const heading = locale === 'ar' ? 'أحياء 101' : 'BIO 101'
   const items = CAPTURES.map(
-    (c) => `<li class="ditem" dir="auto">#${c.id} · ${(locale === 'ar' ? c.ar : c.en).slice(0, 80)}</li>`,
+    (c) =>
+      `<li class="ditem" dir="auto">#${c.id} · ${(locale === 'ar' ? c.ar : c.en).slice(0, 80)}</li>`,
   ).join('\n')
   return `<section class="panel group">
     <h2>${heading} (2)</h2>
@@ -164,7 +165,10 @@ async function main() {
     executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome',
     args: ['--no-sandbox'],
   })
-  const ctx = await browser.newContext({ viewport: { width: 940, height: 900 }, deviceScaleFactor: 2 })
+  const ctx = await browser.newContext({
+    viewport: { width: 940, height: 900 },
+    deviceScaleFactor: 2,
+  })
   const p = await ctx.newPage()
   await p.goto(`file://${htmlPath}`, { waitUntil: 'load' })
   await p.evaluate(() => document.fonts.ready)

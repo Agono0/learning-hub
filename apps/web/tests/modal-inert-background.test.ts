@@ -11,7 +11,11 @@ import { inertBackground, type InertTarget } from '@/lib/overlay-inert'
 
 function node(name: string) {
   const attributes = new Set<string>()
-  const self: InertTarget & { name: string; parentElement: InertTarget | null; children: InertTarget[] } = {
+  const self: InertTarget & {
+    name: string
+    parentElement: InertTarget | null
+    children: InertTarget[]
+  } = {
     name,
     parentElement: null,
     children: [],
@@ -111,17 +115,23 @@ describe('inertBackground', () => {
 
     const restoreOuter = inertBackground(outerDialog, body)
     const afterOuterOpened = state(all)
-    expect(afterOuterOpened).toBe('content:inert outer-dialog:live inner-dialog:inert parent:live header:inert')
+    expect(afterOuterOpened).toBe(
+      'content:inert outer-dialog:live inner-dialog:inert parent:live header:inert',
+    )
 
     const restoreInner = inertBackground(innerDialog, body)
-    expect(state(all)).toBe('content:inert outer-dialog:inert inner-dialog:inert parent:live header:inert')
+    expect(state(all)).toBe(
+      'content:inert outer-dialog:inert inner-dialog:inert parent:live header:inert',
+    )
     restoreInner()
 
     expect(state(all)).toBe(afterOuterOpened)
     // The outer dialog is reachable again, which is the point of restoring at all.
     expect(outerDialog.hasAttribute('inert')).toBe(false)
     restoreOuter()
-    expect(state(all)).toBe('content:live outer-dialog:live inner-dialog:live parent:live header:live')
+    expect(state(all)).toBe(
+      'content:live outer-dialog:live inner-dialog:live parent:live header:live',
+    )
   })
 
   it('keeps what the inner overlay still needs when the outer closes first', () => {
@@ -143,9 +153,13 @@ describe('inertBackground', () => {
     // inertness the inner put on the outer dialog is still needed too. The inner dialog itself goes
     // live again, which is right: the outer's restore released what the outer had put on it, and the
     // inner one is the dialog on top.
-    expect(state(all)).toBe('content:inert outer-dialog:inert inner-dialog:live parent:live header:inert')
+    expect(state(all)).toBe(
+      'content:inert outer-dialog:inert inner-dialog:live parent:live header:inert',
+    )
     restoreInner()
-    expect(state(all)).toBe('content:live outer-dialog:live inner-dialog:live parent:live header:live')
+    expect(state(all)).toBe(
+      'content:live outer-dialog:live inner-dialog:live parent:live header:live',
+    )
   })
 
   // React can detach a node between the open and the close: a conditional branch unmounts, a list

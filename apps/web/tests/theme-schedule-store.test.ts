@@ -27,7 +27,9 @@ import {
 const WEB = pathResolve(dirname(fileURLToPath(import.meta.url)), '..')
 const web = (p: string) => readFileSync(join(WEB, p), 'utf8')
 
-function store(seed: Record<string, string> = {}): KeyValueStore & { data: Record<string, string> } {
+function store(
+  seed: Record<string, string> = {},
+): KeyValueStore & { data: Record<string, string> } {
   const data = { ...seed }
   return {
     data,
@@ -49,16 +51,23 @@ describe('the stored schedule', () => {
 
   it('round-trips and normalises an invalid window back to the default', () => {
     const s = store()
-    expect(writeSchedule({ start: '22:30', end: '06:15' }, s)).toEqual({ start: '22:30', end: '06:15' })
+    expect(writeSchedule({ start: '22:30', end: '06:15' }, s)).toEqual({
+      start: '22:30',
+      end: '06:15',
+    })
     expect(readSchedule(s)).toEqual({ start: '22:30', end: '06:15' })
     expect(writeSchedule({ start: 'nope', end: '06:15' }, s)).toEqual(DEFAULT_DARK_SCHEDULE)
     expect(readSchedule(s)).toEqual(DEFAULT_DARK_SCHEDULE)
   })
 
   it('survives unreadable JSON instead of taking the theme down with it', () => {
-    expect(readSchedule(store({ [THEME_SCHEDULE_KEY]: '{not json' }))).toEqual(DEFAULT_DARK_SCHEDULE)
+    expect(readSchedule(store({ [THEME_SCHEDULE_KEY]: '{not json' }))).toEqual(
+      DEFAULT_DARK_SCHEDULE,
+    )
     expect(readOverride(store({ [THEME_OVERRIDE_KEY]: '[]' }))).toBeNull()
-    expect(readOverride(store({ [THEME_OVERRIDE_KEY]: '{"mode":"purple","at":"2026-12-02"}' }))).toBeNull()
+    expect(
+      readOverride(store({ [THEME_OVERRIDE_KEY]: '{"mode":"purple","at":"2026-12-02"}' })),
+    ).toBeNull()
     expect(readOverride(store({ [THEME_OVERRIDE_KEY]: '{"mode":"dark","at":"nope"}' }))).toBeNull()
   })
 })
@@ -88,7 +97,11 @@ describe('what the app resolves right now', () => {
     const held = resolveNow({ store: s, at: NIGHT, timeZone: CAIRO })
     expect(held.dark).toBe(false)
     expect(held.overrideHeld).toBe(true)
-    const later = resolveNow({ store: s, at: new Date('2026-12-03T21:00:00+02:00'), timeZone: CAIRO })
+    const later = resolveNow({
+      store: s,
+      at: new Date('2026-12-03T21:00:00+02:00'),
+      timeZone: CAIRO,
+    })
     expect(later.overrideHeld).toBe(false)
     expect(later.dark).toBe(true)
   })

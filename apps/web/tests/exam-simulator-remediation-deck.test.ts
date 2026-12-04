@@ -58,9 +58,7 @@ beforeAll(async () => {
 })
 
 const post = (body: Record<string, unknown>) =>
-  route.POST(
-    owner.request('/api/curriculum/exam/simulator', { method: 'POST', json: body }),
-  )
+  route.POST(owner.request('/api/curriculum/exam/simulator', { method: 'POST', json: body }))
 
 /** Cards per deck, counted in JS: the test database holds a handful of rows. */
 const countCards = (deckId: number) =>

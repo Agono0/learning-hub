@@ -15,7 +15,8 @@ import type { ItemMove, RebalanceItem } from './rebalance'
 import type { HistoryCounts, PlanHistoryEntry, HistoryKind, PlanHistory } from './history'
 
 /** The item id of a block: its day and start, unique because a day never holds two blocks with one start. */
-export const blockItemId = (b: { date: string; startMinute: number }): string => `${b.date}@${b.startMinute}`
+export const blockItemId = (b: { date: string; startMinute: number }): string =>
+  `${b.date}@${b.startMinute}`
 
 /** Blocks on or after `today` as rebalance items. */
 export function blocksToItems(blocks: readonly PlanStoredBlock[], today: string): RebalanceItem[] {
@@ -100,7 +101,14 @@ export function historyFromRows(rows: readonly HistoryRowLike[]): PlanHistory {
     } catch {
       continue
     }
-    entries.push({ seq: r.seq, day: r.day, kind: r.kind as HistoryKind, summary: r.summary, counts, linkDay: r.linkDay })
+    entries.push({
+      seq: r.seq,
+      day: r.day,
+      kind: r.kind as HistoryKind,
+      summary: r.summary,
+      counts,
+      linkDay: r.linkDay,
+    })
   }
   const maxSeq = rows.reduce((n, r) => Math.max(n, r.seq), 0)
   return { entries, nextSeq: maxSeq + 1 }
@@ -108,5 +116,12 @@ export function historyFromRows(rows: readonly HistoryRowLike[]): PlanHistory {
 
 /** The row to store for an entry. */
 export function entryToRow(e: PlanHistoryEntry): HistoryRowLike {
-  return { seq: e.seq, day: e.day, kind: e.kind, summary: e.summary, counts: JSON.stringify(e.counts), linkDay: e.linkDay }
+  return {
+    seq: e.seq,
+    day: e.day,
+    kind: e.kind,
+    summary: e.summary,
+    counts: JSON.stringify(e.counts),
+    linkDay: e.linkDay,
+  }
 }

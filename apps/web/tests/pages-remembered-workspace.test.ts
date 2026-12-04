@@ -30,7 +30,9 @@ describe('the workspace the pages screen opens on', () => {
   })
 
   it('does not fall back when the remembered workspace is not in the list at all', () => {
-    expect(resolveRememberedWorkspace([live(A)], '00000000000000000000000003')).toEqual({ kind: 'unavailable' })
+    expect(resolveRememberedWorkspace([live(A)], '00000000000000000000000003')).toEqual({
+      kind: 'unavailable',
+    })
   })
 
   it('treats a remembered value that is not a workspace id as unavailable, not as deleted', () => {

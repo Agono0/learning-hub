@@ -24,7 +24,9 @@ beforeAll(async () => {
 const HEADERS = { host: 'localhost:3000', 'sec-fetch-site': 'same-origin' }
 
 const get = (query: string, headers: Record<string, string> = {}) =>
-  new Request(`http://localhost:3000/api/planner/busy${query}`, { headers: { ...HEADERS, ...headers } })
+  new Request(`http://localhost:3000/api/planner/busy${query}`, {
+    headers: { ...HEADERS, ...headers },
+  })
 
 describe('identity', () => {
   it('refuses a read with no session', async () => {
@@ -86,7 +88,9 @@ describe('with an owner session', () => {
     }
     expect(body.periods.map((p) => p.date)).toEqual(['2026-06-09', '2026-06-10', '2026-06-11'])
     expect(body.periods.every((p) => p.allDay)).toBe(true)
-    expect(body.periods.every((p) => p.calendarId === `academic:${calendar.calendar.id}`)).toBe(true)
+    expect(body.periods.every((p) => p.calendarId === `academic:${calendar.calendar.id}`)).toBe(
+      true,
+    )
     expect(body.periods[0]?.title).toBe('Finals')
   })
 

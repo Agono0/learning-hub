@@ -70,10 +70,12 @@ function acknowledgedKeys(sinceIso: string): Set<string> {
  * Every reminder that came due inside the window and has not been dismissed on
  * this device. Anything in the future is not late, so it is not here.
  */
-export function collectDueReminders(opts: {
-  nowMs?: number
-  windowHours?: number
-} = {}): DueReminder[] {
+export function collectDueReminders(
+  opts: {
+    nowMs?: number
+    windowHours?: number
+  } = {},
+): DueReminder[] {
   const nowMs = opts.nowMs ?? Date.now()
   const windowHours = opts.windowHours ?? MISSED_WINDOW_HOURS
   const floorMs = nowMs - windowHours * 3_600_000

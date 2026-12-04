@@ -47,7 +47,8 @@ export function recordOpen(state: RecentState, item: RecentItem): RecentState {
   return { recent: [item, ...rest].slice(0, RECENT_MAX), pinned: state.pinned }
 }
 
-export type RecentPinResult = { ok: true; state: RecentState } | { ok: false; reason: 'full' | 'unknown' }
+export type RecentPinResult =
+  { ok: true; state: RecentState } | { ok: false; reason: 'full' | 'unknown' }
 
 /** Pin an item that is in the recent list (or already pinned). Pinning twice changes nothing. */
 export function pinRecent(state: RecentState, id: string): RecentPinResult {
@@ -65,7 +66,9 @@ export function pinRecent(state: RecentState, id: string): RecentPinResult {
 export function unpinRecent(state: RecentState, id: string): RecentState {
   const item = state.pinned.find((p) => p.id === id)
   if (!item) return state
-  const recent = [...state.recent, item].sort((a, b) => b.openedAt - a.openedAt).slice(0, RECENT_MAX)
+  const recent = [...state.recent, item]
+    .sort((a, b) => b.openedAt - a.openedAt)
+    .slice(0, RECENT_MAX)
   return { recent, pinned: state.pinned.filter((p) => p.id !== id) }
 }
 
@@ -93,8 +96,10 @@ function parseItem(o: unknown): RecentItem | null {
   const r = o as Partial<RecentItem>
   if (typeof r.id !== 'string' || r.id.length === 0 || r.id.length > 200) return null
   if (!KINDS.includes(r.kind as RecentKind)) return null
-  if (typeof r.path !== 'string' || r.path[0] !== '/' || r.path[1] === '/' || r.path.length > 2048) return null
-  if (typeof r.title !== 'string' || typeof r.openedAt !== 'number' || !Number.isFinite(r.openedAt)) return null
+  if (typeof r.path !== 'string' || r.path[0] !== '/' || r.path[1] === '/' || r.path.length > 2048)
+    return null
+  if (typeof r.title !== 'string' || typeof r.openedAt !== 'number' || !Number.isFinite(r.openedAt))
+    return null
   const item: RecentItem = {
     id: r.id,
     kind: r.kind as RecentKind,

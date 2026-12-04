@@ -32,13 +32,22 @@ describe('cite a passage (CIT-001)', () => {
 
   it('leaves a missing field out instead of inventing one', () => {
     expect(
-      formatCitation({ title: 'Thesis', author: null, year: '2020' }, { format: 'plain', pageLabel: 'p. 4' }),
+      formatCitation(
+        { title: 'Thesis', author: null, year: '2020' },
+        { format: 'plain', pageLabel: 'p. 4' },
+      ),
     ).toBe('Thesis. 2020. p. 4.')
     expect(
-      formatCitation({ title: null, author: null, year: '2020' }, { format: 'apa', pageLabel: null }),
+      formatCitation(
+        { title: null, author: null, year: '2020' },
+        { format: 'apa', pageLabel: null },
+      ),
     ).toBe('(2020).')
     expect(
-      formatCitation({ title: '   ', author: null, year: null }, { format: 'mla', pageLabel: null }),
+      formatCitation(
+        { title: '   ', author: null, year: null },
+        { format: 'mla', pageLabel: null },
+      ),
     ).toBe('')
   })
 
@@ -50,7 +59,11 @@ describe('cite a passage (CIT-001)', () => {
       reason: 'too-long',
       length: PASSAGE_MAX_CHARS + 1,
     })
-    expect(passageWithinLimit('a'.repeat(50), 40)).toEqual({ ok: false, reason: 'too-long', length: 50 })
+    expect(passageWithinLimit('a'.repeat(50), 40)).toEqual({
+      ok: false,
+      reason: 'too-long',
+      length: 50,
+    })
   })
 
   it('the clipboard gets the passage and the citation', () => {

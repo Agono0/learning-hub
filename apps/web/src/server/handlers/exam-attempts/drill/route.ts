@@ -33,7 +33,10 @@ export const POST = withRoute(async (req: Request) => {
     if (recorded.length > 0) deckIds = recorded
   }
   if (deckIds.length === 0) {
-    const rows = await db.select({ id: decks.id, name: decks.name }).from(decks).orderBy(asc(decks.name))
+    const rows = await db
+      .select({ id: decks.id, name: decks.name })
+      .from(decks)
+      .orderBy(asc(decks.name))
     throw new ApiError(
       400,
       'Choose the decks to drill from: this sitting did not record them.',

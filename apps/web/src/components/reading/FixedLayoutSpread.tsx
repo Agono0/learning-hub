@@ -8,7 +8,14 @@
  * of a spread sits on (the right in a right-to-left book), and the counter's own direction, because a number pair
  * around a slash lays out backwards inside an RTL block and shows the wrong page number.
  */
-import React, { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import React, {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import {
   FIT_VIEW,
   firstPageSide,
@@ -87,14 +94,17 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
       const url = page ? props.srcFor(page) : null
       if (url) new Image().src = url
     }
-    // srcFor is a fresh closure each render; the page list and position are what decide what to load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Deps are [index, pages.length, per]: srcFor is a fresh closure each render, and the page
+    // list and the position are what decide what to load.
   }, [index, pages.length, per])
 
   const onDoubleClick = (e: React.MouseEvent) => {
     const { box, rect } = boxOf()
     if (!rect) return
-    const focal = { x: e.clientX - (rect.left + rect.width / 2), y: e.clientY - (rect.top + rect.height / 2) }
+    const focal = {
+      x: e.clientX - (rect.left + rect.width / 2),
+      y: e.clientY - (rect.top + rect.height / 2),
+    }
     setZoom((z) => toggleZoom(z, focal, box, box))
   }
   const onPointerDown = (e: PointerEvent) => {
@@ -142,7 +152,7 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
     return (
       <figure className="m-0 w-[48%]" data-page={entry.page.index} data-side={entry.side}>
         {src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a page image is a page, not a thumbnail to optimise
+          // A page image is a page, not a thumbnail to optimise.
           <img
             src={src}
             alt={entry.page.text ?? labels.pageAlt(entry.page.index + 1)}

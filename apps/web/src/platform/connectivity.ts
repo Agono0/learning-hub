@@ -92,7 +92,8 @@ export type ConnectionBasis = 'platform-only' | 'partial' | 'all-signals'
 
 /** Which signals were measured, so a reader can tell a state from evidence from a state from a default. */
 export function connectionBasisOf(signals: ShellSignals): ConnectionBasis {
-  const measured = (signals.probeReachable === null ? 0 : 1) + (signals.apiReachable === null ? 0 : 1)
+  const measured =
+    (signals.probeReachable === null ? 0 : 1) + (signals.apiReachable === null ? 0 : 1)
   if (measured === 2) return 'all-signals'
   if (measured === 1) return 'partial'
   return 'platform-only'

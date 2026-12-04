@@ -1,15 +1,33 @@
 // Run: node --test scripts/update-manifest.test.mjs
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, readFileSync, readdirSync, lstatSync, rmSync } from 'node:fs'
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  symlinkSync,
+  readFileSync,
+  readdirSync,
+  lstatSync,
+  rmSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { unzipSync } from 'fflate'
 import {
-  MAX_PATCHES, hashTree, diffManifests, buildPatchBundle, sha256Hex,
-  derivePatchBaseUrl, generateManifest, writeOutputs, parseArgs,
-  validateOpts, validateAndroidPackages, main,
+  MAX_PATCHES,
+  hashTree,
+  diffManifests,
+  buildPatchBundle,
+  sha256Hex,
+  derivePatchBaseUrl,
+  generateManifest,
+  writeOutputs,
+  parseArgs,
+  validateOpts,
+  validateAndroidPackages,
+  main,
 } from './update-manifest.mjs'
 
 function fixture(t) {
@@ -43,7 +61,10 @@ test('hashTree streams content, sorts paths, uses forward slashes, and skips onl
   write('dir/version.json', 'nested')
   write('version.json', 'volatile')
   const entries = await hashTree(dir)
-  assert.deepEqual(entries.map((entry) => entry.path), ['dir/a.txt', 'dir/version.json', 'z.txt'])
+  assert.deepEqual(
+    entries.map((entry) => entry.path),
+    ['dir/a.txt', 'dir/version.json', 'z.txt'],
+  )
   assert.deepEqual(entries[0], { path: 'dir/a.txt', sha256: hash('alpha'), size: 5 })
 })
 
@@ -55,14 +76,22 @@ test('hashTree skips symlinks, including a symlinked directory, and rejects an e
   write('real.txt', 'ok')
   symlinkSync(join(outside, 'secret.txt'), join(dir, 'file-link'))
   symlinkSync(outside, join(dir, 'dir-link'), 'dir')
-  assert.deepEqual((await hashTree(dir)).map((entry) => entry.path), ['real.txt'])
+  assert.deepEqual(
+    (await hashTree(dir)).map((entry) => entry.path),
+    ['real.txt'],
+  )
   const empty = join(root, 'empty')
   mkdirSync(empty)
   await assert.rejects(() => hashTree(empty), /No files found/)
 })
 
 test('diffManifests compares exact paths, hashes, and sizes but does not report deletions', () => {
-  const old = { files: [{ path: 'a', sha256: 'old', size: 1 }, { path: 'gone', sha256: 'x', size: 1 }] }
+  const old = {
+    files: [
+      { path: 'a', sha256: 'old', size: 1 },
+      { path: 'gone', sha256: 'x', size: 1 },
+    ],
+  }
   const next = [
     { path: 'a', sha256: 'old', size: 1 },
     { path: 'b', sha256: 'new', size: 2 },
@@ -80,7 +109,14 @@ test('patch bundles contain only requested in-tree files and reject hostile path
   const zip = unzipSync(bytes)
   assert.deepEqual(Object.keys(zip), ['nested/b.txt'])
   assert.equal(Buffer.from(zip['nested/b.txt']).toString(), 'B')
-  for (const path of ['../outside', '/etc/passwd', 'nested/../a.txt', 'a//b', 'bad\\path', 'nul\u0000path']) {
+  for (const path of [
+    '../outside',
+    '/etc/passwd',
+    'nested/../a.txt',
+    'a//b',
+    'bad\\path',
+    'nul\u0000path',
+  ]) {
     await assert.rejects(() => buildPatchBundle(dir, [{ path }]), /Suspicious path|Path escapes/)
   }
   const outside = join(root, 'outside.txt')
@@ -93,7 +129,10 @@ test('patch bundles contain only requested in-tree files and reject hostile path
 
 test('hash helpers and patch-base derivation are stable', () => {
   assert.equal(sha256Hex(Buffer.from('abc')), hash('abc'))
-  assert.equal(derivePatchBaseUrl('https://example.test/releases/app.zip'), 'https://example.test/releases/')
+  assert.equal(
+    derivePatchBaseUrl('https://example.test/releases/app.zip'),
+    'https://example.test/releases/',
+  )
   assert.equal(derivePatchBaseUrl('https://example.test'), null)
 })
 
@@ -101,7 +140,13 @@ test('generateManifest validates values, caps previous manifests, and skips unch
   const { root, dir, write } = fixture(t)
   write('index.html', 'current')
   const previous = join(root, 'previous.json')
-  writeFileSync(previous, JSON.stringify({ version: '1.0.0', files: [{ path: 'index.html', sha256: hash('current'), size: 7 }] }))
+  writeFileSync(
+    previous,
+    JSON.stringify({
+      version: '1.0.0',
+      files: [{ path: 'index.html', sha256: hash('current'), size: 7 }],
+    }),
+  )
   const identical = await generateManifest(baseOptions(dir, { prev: [previous] }))
   assert.equal(identical.manifest.patches.length, 0)
   assert.equal(identical.manifest.files[0].size, 7)
@@ -112,7 +157,8 @@ test('generateManifest validates values, caps previous manifests, and skips unch
     { fullPackageUrl: 'http://example.test/a.zip' },
     { channel: 'canary' },
     { fullPackageSize: 0 },
-  ]) await assert.rejects(() => generateManifest(baseOptions(dir, options)))
+  ])
+    await assert.rejects(() => generateManifest(baseOptions(dir, options)))
 })
 
 test('duplicate previous versions get distinct patch names and same bytes have stable digest', async (t) => {
@@ -120,7 +166,8 @@ test('duplicate previous versions get distinct patch names and same bytes have s
   write('index.html', 'next')
   const prevA = join(root, 'prev-a.json')
   const prevB = join(root, 'prev-b.json')
-  for (const path of [prevA, prevB]) writeFileSync(path, JSON.stringify({ version: '1.0.0', files: [] }))
+  for (const path of [prevA, prevB])
+    writeFileSync(path, JSON.stringify({ version: '1.0.0', files: [] }))
   const result = await generateManifest(baseOptions(dir, { prev: [prevA, prevB] }))
   assert.equal(result.patchArtifacts.length, 2)
   assert.notEqual(result.patchArtifacts[0].filename, result.patchArtifacts[1].filename)
@@ -134,10 +181,16 @@ test('deletion-only patch has an empty zip payload; at most five predecessors ar
   const prev = []
   for (let i = 0; i < 6; i++) {
     const path = join(root, `prev-${i}.json`)
-    writeFileSync(path, JSON.stringify({ version: `v${i}`, files: [
-      { path: 'keep.txt', sha256: hash('same'), size: 4 },
-      { path: 'deleted.txt', sha256: hash('gone'), size: 4 },
-    ] }))
+    writeFileSync(
+      path,
+      JSON.stringify({
+        version: `v${i}`,
+        files: [
+          { path: 'keep.txt', sha256: hash('same'), size: 4 },
+          { path: 'deleted.txt', sha256: hash('gone'), size: 4 },
+        ],
+      }),
+    )
     prev.push(path)
   }
   const result = await generateManifest(baseOptions(dir, { prev }))
@@ -166,7 +219,10 @@ test('writeOutputs rolls prior local state back if a patch install fails', async
   const patch = join(outDir, 'patch.zip')
   writeFileSync(output, 'old manifest')
   mkdirSync(patch) // Makes rename of the new patch to this path fail.
-  const result = { manifest: { version: 'new' }, patchArtifacts: [{ filename: 'patch.zip', bytes: Buffer.from('new patch') }] }
+  const result = {
+    manifest: { version: 'new' },
+    patchArtifacts: [{ filename: 'patch.zip', bytes: Buffer.from('new patch') }],
+  }
   await assert.rejects(() => writeOutputs(output, result))
   assert.equal(readFileSync(output, 'utf8'), 'old manifest')
   assert.equal(lstatSync(patch).isDirectory(), true)
@@ -174,7 +230,14 @@ test('writeOutputs rolls prior local state back if a patch install fails', async
 })
 
 test('parseArgs handles equals/repeated prev and fails invalid or missing flags early', () => {
-  const parsed = parseArgs(['--dir=/tmp/tree', '--prev', 'one.json', '--prev=two.json', '--requires-native', 'true'])
+  const parsed = parseArgs([
+    '--dir=/tmp/tree',
+    '--prev',
+    'one.json',
+    '--prev=two.json',
+    '--requires-native',
+    'true',
+  ])
   assert.deepEqual(parsed.prev, ['one.json', 'two.json'])
   assert.equal(parsed.requiresNative, true)
   assert.equal(parseArgs(['--requires-native']).requiresNative, true)
@@ -189,11 +252,30 @@ test('parseArgs handles equals/repeated prev and fails invalid or missing flags 
 })
 
 test('Android package map validates all entries and returns a clean null-prototype object', () => {
-  const packages = { 'android-arm64-v8a': { url: 'https://example.test/a.apk', sha256: 'a'.repeat(64), size: 42, extra: true } }
+  const packages = {
+    'android-arm64-v8a': {
+      url: 'https://example.test/a.apk',
+      sha256: 'a'.repeat(64),
+      size: 42,
+      extra: true,
+    },
+  }
   const clean = validateAndroidPackages(packages)
   assert.equal(Object.getPrototypeOf(clean), null)
-  assert.deepEqual(clean['android-arm64-v8a'], { url: packages['android-arm64-v8a'].url, sha256: 'a'.repeat(64), size: 42 })
-  for (const value of [null, [], { bad: {} }, { 'android-a': null }, { 'android-a': { url: 'http://x', sha256: 'a'.repeat(64), size: 1 } }, { 'android-a': { url: 'https://x', sha256: 'A'.repeat(64), size: 1 } }, { 'android-a': { url: 'https://x', sha256: 'a'.repeat(64), size: 0 } }]) {
+  assert.deepEqual(clean['android-arm64-v8a'], {
+    url: packages['android-arm64-v8a'].url,
+    sha256: 'a'.repeat(64),
+    size: 42,
+  })
+  for (const value of [
+    null,
+    [],
+    { bad: {} },
+    { 'android-a': null },
+    { 'android-a': { url: 'http://x', sha256: 'a'.repeat(64), size: 1 } },
+    { 'android-a': { url: 'https://x', sha256: 'A'.repeat(64), size: 1 } },
+    { 'android-a': { url: 'https://x', sha256: 'a'.repeat(64), size: 0 } },
+  ]) {
     assert.throws(() => validateAndroidPackages(value))
   }
 })
@@ -205,9 +287,27 @@ test('main writes only local temp artifacts and reports the output summary', asy
   const lines = []
   const oldLog = console.log
   console.log = (line) => lines.push(line)
-  t.after(() => { console.log = oldLog })
-  const result = await main(['--dir', dir, '--out', out, '--version', 'v1', '--build-sha', 'abcdef0', '--min-native-version', '1', '--full-package-url', 'https://example.test/app.zip'])
+  t.after(() => {
+    console.log = oldLog
+  })
+  const result = await main([
+    '--dir',
+    dir,
+    '--out',
+    out,
+    '--version',
+    'v1',
+    '--build-sha',
+    'abcdef0',
+    '--min-native-version',
+    '1',
+    '--full-package-url',
+    'https://example.test/app.zip',
+  ])
   assert.equal(result.outPath, out)
-  assert.equal(lines.some((line) => line.startsWith('manifest: v1')), true)
+  assert.equal(
+    lines.some((line) => line.startsWith('manifest: v1')),
+    true,
+  )
   assert.ok(lines.some((line) => line.includes('no changed files')))
 })

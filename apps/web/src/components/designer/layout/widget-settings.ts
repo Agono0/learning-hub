@@ -78,20 +78,23 @@ const data = (...fields: SettingFieldSpec[]): SettingFieldSpec[] => [
 
 /** Settings per widget id. A widget absent here is placed with an empty config. */
 export const WIDGET_SETTINGS: Readonly<Record<string, readonly SettingFieldSpec[]>> = {
-  'daily-loop': data({
-    key: 'maxCards',
-    type: 'number',
-    label: 'designerPanels.field.maxCards',
-    default: 5,
-    min: 1,
-    max: 20,
-    step: 1,
-  }, {
-    key: 'includeOverdue',
-    type: 'boolean',
-    label: 'designerPanels.field.includeOverdue',
-    default: true,
-  }),
+  'daily-loop': data(
+    {
+      key: 'maxCards',
+      type: 'number',
+      label: 'designerPanels.field.maxCards',
+      default: 5,
+      min: 1,
+      max: 20,
+      step: 1,
+    },
+    {
+      key: 'includeOverdue',
+      type: 'boolean',
+      label: 'designerPanels.field.includeOverdue',
+      default: true,
+    },
+  ),
   stats: data(
     {
       key: 'showStreak',

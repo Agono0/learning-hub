@@ -378,7 +378,8 @@ export function ReciprocalTeachingStudio() {
                       key={role}
                       type="button"
                       onClick={() => setCurrentRole(role)}
-                      className={`w-full text-start rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                        isSelected
+                      className={`w-full text-start rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                        isSelected
                           ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.08)) ring-1 ring-(--hub-primary)'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
                       }`}
@@ -598,7 +599,8 @@ export function ReciprocalTeachingStudio() {
                         key={r}
                         type="button"
                         onClick={() => setCurrentRole(r)}
-                        className={`rounded px-2 py-0.5 text-11 font-medium capitalize transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                          currentRole === r
+                        className={`rounded px-2 py-0.5 text-11 font-medium capitalize transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                          currentRole === r
                             ? 'bg-(--ac-strong) text-white'
                             : 'bg-neutral-100 dark:bg-neutral-800 text-secondary hover:text-strong'
                         }`}

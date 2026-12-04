@@ -55,7 +55,13 @@ export function duplicateExports(source) {
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
-    if (name === 'node_modules' || name === '.next' || name === 'dist' || name === 'build' || name === '.turbo')
+    if (
+      name === 'node_modules' ||
+      name === '.next' ||
+      name === 'dist' ||
+      name === 'build' ||
+      name === '.turbo'
+    )
       continue
     const full = join(dir, name)
     if (statSync(full).isDirectory()) walk(full, out)

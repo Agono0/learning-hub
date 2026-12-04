@@ -205,7 +205,6 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     const previous = getPublishedPage(pageId)
     const pages = listStoredPages(workspaceId)
 
-
     if (input.regenerate) {
       const retired = previous?.token ?? null
       const plan = planRegenerateToken({ record: previous, token: freshToken(), now })

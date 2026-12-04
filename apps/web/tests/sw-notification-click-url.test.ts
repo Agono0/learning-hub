@@ -175,7 +175,9 @@ describe('the worker list matches the notification centre', () => {
     const worker = runWorker()
     const open = vm.runInContext('safeNotificationUrl', worker.sandbox) as (raw: unknown) => string
     for (const channel of Object.keys(CHANNEL_DEEP_LINK) as (keyof typeof CHANNEL_DEEP_LINK)[]) {
-      expect(open(buildDeepLink(channel, 42))).toBe(`${ORIGIN}${CHANNEL_DEEP_LINK[channel]}?target=42`)
+      expect(open(buildDeepLink(channel, 42))).toBe(
+        `${ORIGIN}${CHANNEL_DEEP_LINK[channel]}?target=42`,
+      )
       expect(open(buildDeepLink(channel))).toBe(`${ORIGIN}${CHANNEL_DEEP_LINK[channel]}`)
     }
   })

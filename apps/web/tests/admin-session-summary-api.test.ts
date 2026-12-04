@@ -101,7 +101,10 @@ describe('admin console member sessions', () => {
     expect(active.map((r) => r.id)).toContain('sx1')
     expect(active.map((r) => r.id)).not.toContain('sx3')
     expect(body.members[0].lastActiveAt).toBe(
-      active.map((r) => r.lastSeenAt).sort().at(-1),
+      active
+        .map((r) => r.lastSeenAt)
+        .sort()
+        .at(-1),
     )
   })
 

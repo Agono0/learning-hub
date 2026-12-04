@@ -103,7 +103,7 @@ export async function callRoute<T = unknown>(
       if (!reqHeaders.has(name)) reqHeaders.set(name, value)
     }
   }
-  let bodyValue: BodyInit | undefined = undefined
+  let bodyValue: BodyInit | undefined
 
   if (options.body !== undefined && method !== 'GET') {
     if (typeof options.body === 'string') {

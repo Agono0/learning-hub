@@ -5,7 +5,11 @@
  * Presentational: the page owns the requests. Mirrors under Arabic (dir on the root).
  */
 import React, { useState } from 'react'
-import { ageLabelParts, undoConfirmed, type SafetySnapshot } from '@learning-hub/core/backup-safety/index'
+import {
+  ageLabelParts,
+  undoConfirmed,
+  type SafetySnapshot,
+} from '@learning-hub/core/backup-safety/index'
 import { SAFETY_STRINGS, fill, type SafetyLocale } from './safety-strings'
 
 export interface SafetyCopiesPanelProps {
@@ -45,14 +49,19 @@ export function SafetyCopiesPanel(props: SafetyCopiesPanelProps) {
             const age = ageLabelParts(snap.takenAt, props.now)
             const open = openId === snap.id
             return (
-              <li key={snap.id} className="rounded-md border p-3 space-y-2" data-testid="safety-copy">
+              <li
+                key={snap.id}
+                className="rounded-md border p-3 space-y-2"
+                data-testid="safety-copy"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-medium break-words">
                       {snap.reason === 'replace' ? s.reasonReplace : s.reasonUndo}
                     </p>
                     <p className="text-xs text-secondary">
-                      {fill(s[age.unit]!, age.n)} · {fill(s.size, Math.max(1, Math.round(snap.bytes / 1024)))}
+                      {fill(s[age.unit]!, age.n)} ·{' '}
+                      {fill(s.size, Math.max(1, Math.round(snap.bytes / 1024)))}
                     </p>
                   </div>
                   {!open ? (
@@ -74,7 +83,8 @@ export function SafetyCopiesPanel(props: SafetyCopiesPanelProps) {
                     className="space-y-2"
                     onSubmit={(e) => {
                       e.preventDefault()
-                      if (undoConfirmed(typed) && !props.busy) props.onRestore(snap.id, typed.trim())
+                      if (undoConfirmed(typed) && !props.busy)
+                        props.onRestore(snap.id, typed.trim())
                     }}
                   >
                     <label className="block text-sm break-words" htmlFor={`confirm-${snap.id}`}>

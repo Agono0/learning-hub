@@ -25,7 +25,12 @@ import {
   previewRebalance,
   type PlanStoredBlock,
 } from '@learning-hub/core'
-import { appendPlanHistoryRow, listPlanHistory, listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db'
+import {
+  appendPlanHistoryRow,
+  listPlanHistory,
+  listPlannedBlocks,
+  replacePlannedBlocks,
+} from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -51,16 +56,18 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'refuse') return Response.json({ ok: true, action: 'refuse', changed: false })
 
   const readTo = planDayAdd(body.lastDay, READ_PAST_DAYS)
-  const stored: PlanStoredBlock[] = listPlannedBlocks({ from: body.today, to: readTo }).map((r) => ({
-    date: r.date,
-    startMinute: r.startMinute,
-    endMinute: r.endMinute,
-    minutes: r.minutes,
-    courseId: r.courseId,
-    examId: r.examId,
-    label: r.label,
-    source: r.source,
-  }))
+  const stored: PlanStoredBlock[] = listPlannedBlocks({ from: body.today, to: readTo }).map(
+    (r) => ({
+      date: r.date,
+      startMinute: r.startMinute,
+      endMinute: r.endMinute,
+      minutes: r.minutes,
+      courseId: r.courseId,
+      examId: r.examId,
+      label: r.label,
+      source: r.source,
+    }),
+  )
   const items = blocksToItems(stored, body.today)
   const input = {
     items,
@@ -73,14 +80,30 @@ export const POST = withRoute(async (req: Request) => {
   const fingerprint = planFingerprint(items)
 
   if (body.action === 'preview') {
-    return Response.json({ ok: true, action: 'preview', preview, fingerprint, itemCount: items.length })
+    return Response.json({
+      ok: true,
+      action: 'preview',
+      preview,
+      fingerprint,
+      itemCount: items.length,
+    })
   }
 
   if (body.fingerprint !== fingerprint) {
-    throw new ApiError(409, 'The plan changed after the preview was made. Preview again before accepting.')
+    throw new ApiError(
+      409,
+      'The plan changed after the preview was made. Preview again before accepting.',
+    )
   }
   if (preview.moves.length === 0) {
-    return Response.json({ ok: true, action: 'accept', changed: false, applied: 0, noRoom: 0, preview })
+    return Response.json({
+      ok: true,
+      action: 'accept',
+      changed: false,
+      applied: 0,
+      noRoom: 0,
+      preview,
+    })
   }
   const placed = placeMoves(stored, preview.moves, WINDOW)
   if (placed.applied.length > 0) {
@@ -97,7 +120,10 @@ export const POST = withRoute(async (req: Request) => {
       counts: { items: placed.applied.length, days: days.size },
     })
     const entry = next.entries[next.entries.length - 1]!
-    appendPlanHistoryRow(entryToRow(entry), next.entries.map((e) => e.seq))
+    appendPlanHistoryRow(
+      entryToRow(entry),
+      next.entries.map((e) => e.seq),
+    )
   }
   return Response.json({
     ok: true,

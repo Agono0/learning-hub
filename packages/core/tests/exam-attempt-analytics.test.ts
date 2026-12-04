@@ -196,10 +196,7 @@ describe('buildAttemptTimeUse', () => {
     expect(partial.sections.find((s) => s.id === 'a')!.overrun).toBe(false)
 
     const full = buildAttemptTimeUse({
-      review: review([
-        line(1, 'a', { correct: true }),
-        line(2, 'a', { correct: true }),
-      ]),
+      review: review([line(1, 'a', { correct: true }), line(2, 'a', { correct: true })]),
       config: config(),
       paper: paper(),
       answers: [

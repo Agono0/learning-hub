@@ -24,7 +24,12 @@
  * (never bare `npx` on Windows — spawn ENOENT)
  */
 import { getIdeaDetail, getNoteDetail, graphOverview } from '@learning-hub/db'
-import { getPluginContributions, loadPlugins, setAISettingsStore, setPluginSourceStorage } from '@learning-hub/core'
+import {
+  getPluginContributions,
+  loadPlugins,
+  setAISettingsStore,
+  setPluginSourceStorage,
+} from '@learning-hub/core'
 import { createDbAISettingsStore } from '@learning-hub/core/node/ai-settings'
 import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
 import { cardTools } from './tools/cards'

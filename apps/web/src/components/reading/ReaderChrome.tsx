@@ -192,16 +192,16 @@ export function ReaderSettingsSheet({
         {typeControls && (
           <label className="block">
             {labels.font}
-          <select
-            className="input mt-1 w-full"
-            value={settings.fontId}
-            onChange={(event) => onFont(event.target.value)}
-          >
-            {fonts.map((font) => (
-              <option key={font.id} value={font.id}>
-                {font.label}
-              </option>
-            ))}
+            <select
+              className="input mt-1 w-full"
+              value={settings.fontId}
+              onChange={(event) => onFont(event.target.value)}
+            >
+              {fonts.map((font) => (
+                <option key={font.id} value={font.id}>
+                  {font.label}
+                </option>
+              ))}
             </select>
           </label>
         )}

@@ -121,7 +121,12 @@ describe('Markdown carries them both ways', () => {
       block('counter', { value: 7, label: 'days', top: null }),
       block('links', { rows: [{ name: 'Docs', address: 'https://example.test' }] }),
       block('date', { day: '2026-03-01' }),
-      block('steps', { steps: [{ text: 'Wash', done: true }, { text: 'Dry', done: false }] }),
+      block('steps', {
+        steps: [
+          { text: 'Wash', done: true },
+          { text: 'Dry', done: false },
+        ],
+      }),
     ]
     const md = exportMarkdown(defaultRegistry, mapOf(...blocks))
     // The visible text of each block is a plain paragraph line; the body rides in the carrier.
@@ -149,20 +154,27 @@ describe('Markdown carries them both ways', () => {
   })
 
   it('gives each block plain text for search and labels', () => {
-    expect(defaultRegistry.get('counter')!.toPlainText!({ text: [], props: { value: 3, label: 'x' } })).toBe('3 x')
+    expect(
+      defaultRegistry.get('counter')!.toPlainText!({ text: [], props: { value: 3, label: 'x' } }),
+    ).toBe('3 x')
     expect(
       defaultRegistry.get('links')!.toPlainText!({
         text: [],
         props: { rows: [{ name: '', address: 'https://a.test' }] },
       }),
     ).toBe('https://a.test')
-    expect(defaultRegistry.get('date')!.toPlainText!({ text: [], props: { day: '2026-03-01' } })).toBe(
-      '2026-03-01',
-    )
+    expect(
+      defaultRegistry.get('date')!.toPlainText!({ text: [], props: { day: '2026-03-01' } }),
+    ).toBe('2026-03-01')
     expect(
       defaultRegistry.get('steps')!.toPlainText!({
         text: [],
-        props: { steps: [{ text: 'One', done: false }, { text: 'Two', done: false }] },
+        props: {
+          steps: [
+            { text: 'One', done: false },
+            { text: 'Two', done: false },
+          ],
+        },
       }),
     ).toBe('One Two')
   })

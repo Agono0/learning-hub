@@ -16,10 +16,12 @@ function fixture(t) {
   const dist = join(root, 'source/dist')
   mkdirSync(dist, { recursive: true })
   for (const file of FILES) writeFileSync(join(dist, file), `fixture:${file}`)
-  const requireFromApp = { resolve: (name) => {
-    assert.equal(name, '@sqlite.org/sqlite-wasm/package.json')
-    return join(root, 'source/package.json')
-  } }
+  const requireFromApp = {
+    resolve: (name) => {
+      assert.equal(name, '@sqlite.org/sqlite-wasm/package.json')
+      return join(root, 'source/package.json')
+    },
+  }
   writeFileSync(join(root, 'source/package.json'), '{}')
   return { root, requireFromApp, dist }
 }
@@ -28,18 +30,29 @@ test('copies exactly the three browser distribution files into the ignored vendo
   const { root, requireFromApp, dist } = fixture(t)
   const result = copySqliteWasm(root, { requireFromApp })
   assert.equal(result.files.length, 3)
-  for (const file of FILES) assert.equal(readFileSync(join(result.out, file), 'utf8'), readFileSync(join(dist, file), 'utf8'))
+  for (const file of FILES)
+    assert.equal(
+      readFileSync(join(result.out, file), 'utf8'),
+      readFileSync(join(dist, file), 'utf8'),
+    )
 })
 
 test('missing package resolution fails before creating output', (t) => {
   const { root } = fixture(t)
-  const requireFromApp = { resolve() { throw new Error('package missing') } }
+  const requireFromApp = {
+    resolve() {
+      throw new Error('package missing')
+    },
+  }
   assert.throws(() => copySqliteWasm(root, { requireFromApp }), /package missing/)
 })
 
 test('missing distribution member fails clearly and leaves no partial copy', (t) => {
   const { root, requireFromApp, dist } = fixture(t)
   rmSync(join(dist, FILES[1]))
-  assert.throws(() => copySqliteWasm(root, { requireFromApp }), /sqlite-wasm vendor input is not a file/)
+  assert.throws(
+    () => copySqliteWasm(root, { requireFromApp }),
+    /sqlite-wasm vendor input is not a file/,
+  )
   assert.throws(() => readFileSync(join(root, 'apps/web/public/vendor/sqlite-wasm', FILES[0])))
 })

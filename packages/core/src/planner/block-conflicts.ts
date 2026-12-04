@@ -78,7 +78,8 @@ export function diffFields(
  */
 export function saveBlock(current: VersionedBlock, blockId: string, save: BlockSave): SaveResult {
   if (current.id !== blockId) return { ok: false, conflict: false, refusal: 'wrong-block' }
-  if (save.baseVersion > current.version) return { ok: false, conflict: false, refusal: 'base-ahead' }
+  if (save.baseVersion > current.version)
+    return { ok: false, conflict: false, refusal: 'base-ahead' }
   if (save.baseVersion === current.version) {
     return {
       ok: true,
@@ -158,7 +159,8 @@ export function resolveBlockConflict(
     fromMine = conflict.diffs.length
     resolution = 'mine'
   } else {
-    for (const f of Object.keys(choice.picks)) if (!known.has(f)) return { ok: false, refusal: 'unknown-field' }
+    for (const f of Object.keys(choice.picks))
+      if (!known.has(f)) return { ok: false, refusal: 'unknown-field' }
     for (const d of conflict.diffs) {
       const pick = choice.picks[d.field]
       if (!pick) return { ok: false, refusal: 'missing-pick' }
@@ -200,8 +202,11 @@ export function autoResolveExpired(
   current: VersionedBlock,
   conflict: BlockConflict,
   now: number,
-): { resolved: false } | { resolved: true; block: VersionedBlock; record: ConflictRecord; notice: 'auto-resolved' } {
-  if (!conflictIsExpired(conflict, now) || current.id !== conflict.blockId) return { resolved: false }
+):
+  | { resolved: false }
+  | { resolved: true; block: VersionedBlock; record: ConflictRecord; notice: 'auto-resolved' } {
+  if (!conflictIsExpired(conflict, now) || current.id !== conflict.blockId)
+    return { resolved: false }
   return {
     resolved: true,
     notice: 'auto-resolved',

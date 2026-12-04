@@ -119,20 +119,18 @@ export const POST = withRoute(async (req: Request) => {
   const now = new Date().toISOString()
   switch (input.action) {
     case 'add': {
-      const result = addWorkspaceTerm(
-        {
-          workspaceId,
-          now,
-          term: {
-            term: input.term,
-            definition: input.definition,
-            documentId: input.documentId ?? null,
-            courseId: input.courseId ?? null,
-            tags: input.tags,
-            anchor: input.anchor ?? null,
-          },
+      const result = addWorkspaceTerm({
+        workspaceId,
+        now,
+        term: {
+          term: input.term,
+          definition: input.definition,
+          documentId: input.documentId ?? null,
+          courseId: input.courseId ?? null,
+          tags: input.tags,
+          anchor: input.anchor ?? null,
         },
-      )
+      })
       return Response.json(
         { term: result.term, added: result.added },
         { status: result.added ? 201 : 200 },
@@ -161,7 +159,8 @@ export const POST = withRoute(async (req: Request) => {
     }
     case 'link': {
       const result = linkWorkspaceTerms({ workspaceId, aId: input.aId, bId: input.bId })
-      if (!result.ok) throw new ApiError(422, 'Link refused', undefined, `terms.link.${result.reason}`)
+      if (!result.ok)
+        throw new ApiError(422, 'Link refused', undefined, `terms.link.${result.reason}`)
       const a = getTerm(workspaceId, input.aId)
       const b = getTerm(workspaceId, input.bId)
       return Response.json({ a, b })

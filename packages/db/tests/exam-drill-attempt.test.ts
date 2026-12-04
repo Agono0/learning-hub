@@ -103,8 +103,17 @@ async function closedSitting(db: Db) {
     { profileId: profile.id, deckIds: [deckId], seed: 11, endsAtMs: Date.now() + 2_400_000 },
     { db, workspaceId: 'local' },
   )
-  repo.submitExamAttempt(attempt.id, { answers: [], score: score(), status: 'submitted' }, { db, workspaceId: 'local' })
-  return { repo, deckId, profile, source: repo.getExamAttempt(attempt.id, { db, workspaceId: 'local' })! }
+  repo.submitExamAttempt(
+    attempt.id,
+    { answers: [], score: score(), status: 'submitted' },
+    { db, workspaceId: 'local' },
+  )
+  return {
+    repo,
+    deckId,
+    profile,
+    source: repo.getExamAttempt(attempt.id, { db, workspaceId: 'local' })!,
+  }
 }
 
 describe('a drill on one section', () => {

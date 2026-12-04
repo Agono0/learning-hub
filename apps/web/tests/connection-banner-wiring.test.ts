@@ -55,9 +55,9 @@ describe('the shell signals', () => {
   })
 
   it('counts a partly measured state as partial, not as measured', () => {
-    expect(connectionBasisOf({ platformOnline: true, probeReachable: true, apiReachable: null })).toBe(
-      'partial',
-    )
+    expect(
+      connectionBasisOf({ platformOnline: true, probeReachable: true, apiReachable: null }),
+    ).toBe('partial')
   })
 })
 

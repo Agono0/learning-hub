@@ -23,8 +23,7 @@ beforeAll(async () => {
 
 const url = `/api/resurface/notes?workspaceId=${WORKSPACE}`
 const get = async () => handler.GET(owner.request(url))
-const put = async (json: unknown) =>
-  handler.PUT(owner.request(url, { method: 'PUT', json }))
+const put = async (json: unknown) => handler.PUT(owner.request(url, { method: 'PUT', json }))
 
 interface Body {
   learnerId: string
@@ -55,12 +54,20 @@ describe('/api/resurface/notes', () => {
     expect(afterLater.state.answers['page-1']?.snoozedUntil).toBeGreaterThan(Date.now())
     expect(afterLater.excluded).toContain('page-1')
 
-    const never = await put({ baseRevision: afterLater.revision, pageId: 'page-2', response: 'never' })
+    const never = await put({
+      baseRevision: afterLater.revision,
+      pageId: 'page-2',
+      response: 'never',
+    })
     const afterNever = (await never.json()) as Body
     expect(afterNever.state.answers['page-2']?.excluded).toBe(true)
     expect(afterNever.excluded).toContain('page-2')
 
-    const undo = await put({ baseRevision: afterNever.revision, pageId: 'page-2', response: 'undo' })
+    const undo = await put({
+      baseRevision: afterNever.revision,
+      pageId: 'page-2',
+      response: 'undo',
+    })
     const afterUndo = (await undo.json()) as Body
     expect(afterUndo.state.answers['page-2']).toBeUndefined()
     expect(afterUndo.excluded).not.toContain('page-2')
@@ -68,7 +75,11 @@ describe('/api/resurface/notes', () => {
 
   it('refuses a write from a stale revision and hands back the stored record', async () => {
     const body = (await (await get()).json()) as Body
-    const stale = await put({ baseRevision: body.revision - 1, pageId: 'page-3', response: 'never' })
+    const stale = await put({
+      baseRevision: body.revision - 1,
+      pageId: 'page-3',
+      response: 'never',
+    })
     expect(stale.status).toBe(409)
     const conflict = (await stale.json()) as { code?: string; detail?: { revision?: number } }
     expect(conflict.code).toBe('revision_conflict')

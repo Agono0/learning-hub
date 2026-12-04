@@ -87,7 +87,6 @@ export interface ControlReading {
   planName?: string
 }
 
-
 /**
  * The state of a control that can be stored and separately enforced.
  *

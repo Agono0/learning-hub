@@ -11,8 +11,11 @@ import { createMigrationContext } from '../src/migrations/runner'
 import type { RawSqliteHandle } from '../src/index'
 
 const tables = (raw: Database.Database) =>
-  (raw.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as Array<{ name: string }>)
-    .map((row) => row.name)
+  (
+    raw.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as Array<{
+      name: string
+    }>
+  ).map((row) => row.name)
 
 it('creates both tables, twice, and keeps the rows it already holds', () => {
   const raw = new Database(':memory:')

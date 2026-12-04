@@ -12,7 +12,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 const apiGet = vi.fn(async (_path: string) => ({ decks: [] }) as Record<string, unknown>)
-const apiSend = vi.fn(async (_path: string, _method: string, _body?: unknown): Promise<unknown> => ({ ok: true }))
+const apiSend = vi.fn(
+  async (_path: string, _method: string, _body?: unknown): Promise<unknown> => ({ ok: true }),
+)
 
 vi.mock('../../src/lib/transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/lib/transport')>()

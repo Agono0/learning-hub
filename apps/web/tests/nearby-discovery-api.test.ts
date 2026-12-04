@@ -55,7 +55,13 @@ vi.mock('@/lib/auth', async (importOriginal) => {
       if (!(req.headers.get('cookie') ?? '').includes(SESSION_COOKIE)) {
         throw new ApiError(401, 'Sign in to continue', undefined, 'auth_required')
       }
-      return { actorId: 'member-1', isOwner: true, via: 'session', workspaceId: null, role: 'owner' }
+      return {
+        actorId: 'member-1',
+        isOwner: true,
+        via: 'session',
+        workspaceId: null,
+        role: 'owner',
+      }
     },
   }
 })

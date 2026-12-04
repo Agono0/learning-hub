@@ -53,18 +53,32 @@ beforeAll(async () => {
   }
 })
 
-async function publishPage(workspaceId: string, title: string): Promise<{ pageId: string; token: string }> {
+async function publishPage(
+  workspaceId: string,
+  title: string,
+): Promise<{ pageId: string; token: string }> {
   const scope = `workspaceId=${workspaceId}`
   const doc = (
     await (
-      await H.pages.POST(owner(`/api/pages?${scope}`, { method: 'POST', ...json({ title, markdown: `# ${title}\n` }) }))
+      await H.pages.POST(
+        owner(`/api/pages?${scope}`, {
+          method: 'POST',
+          ...json({ title, markdown: `# ${title}\n` }),
+        }),
+      )
     ).json()
   ).page
   await H.linkAccess.POST(
-    owner(`/api/pages/${doc.id}/link-access?${scope}`, { method: 'POST', ...json({ state: 'anyone' }) }),
+    owner(`/api/pages/${doc.id}/link-access?${scope}`, {
+      method: 'POST',
+      ...json({ state: 'anyone' }),
+    }),
     ctx(doc.id),
   )
-  const res = await H.pagePublish.POST(owner(`/api/pages/${doc.id}/publish?${scope}`, { method: 'POST', ...json({}) }), ctx(doc.id))
+  const res = await H.pagePublish.POST(
+    owner(`/api/pages/${doc.id}/publish?${scope}`, { method: 'POST', ...json({}) }),
+    ctx(doc.id),
+  )
   expect(res.status).toBe(200)
   // The address is only known in the moment it is minted; a stored row reads back with no token.
   const token = ((await res.json()) as { publish: { token: string | null } }).publish.token ?? ''
@@ -85,7 +99,10 @@ it('rewrites the level when the owner unpublishes a page', async () => {
   expect(storedMeter(workspace.id)).toBe(3)
 
   const res = await H.pagePublish.DELETE(
-    owner(`/api/pages/${published[0].pageId}/publish?workspaceId=${workspace.id}`, { method: 'DELETE', ...json({}) }),
+    owner(`/api/pages/${published[0].pageId}/publish?workspaceId=${workspace.id}`, {
+      method: 'DELETE',
+      ...json({}),
+    }),
     ctx(published[0].pageId),
   )
   expect(res.status).toBe(200)
@@ -94,17 +111,38 @@ it('rewrites the level when the owner unpublishes a page', async () => {
 
 it('rewrites the level when the owner unpublishes a site', async () => {
   const workspace = store.createPageWorkspace('Takedown site')
-  const root = store.createStoredPage({ workspaceId: workspace.id, title: 'Handbook', markdown: 'Welcome.' })
+  const root = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Handbook',
+    markdown: 'Welcome.',
+  })
   const created = await (
-    await H.sites.POST(owner('/api/sites', { method: 'POST', ...json({ workspaceId: workspace.id, rootPageId: root.id, title: 'Handbook' }) }))
+    await H.sites.POST(
+      owner('/api/sites', {
+        method: 'POST',
+        ...json({ workspaceId: workspace.id, rootPageId: root.id, title: 'Handbook' }),
+      }),
+    )
   ).json()
   const siteId: string = created.site.id
-  await H.sitePages.POST(owner(`/api/sites/${siteId}/pages`, { method: 'POST', ...json({ pages: [{ pageId: root.id }] }) }), ctx(siteId))
-  const published = await H.sitePublish.POST(owner(`/api/sites/${siteId}/publish`, { method: 'POST' }), ctx(siteId))
+  await H.sitePages.POST(
+    owner(`/api/sites/${siteId}/pages`, {
+      method: 'POST',
+      ...json({ pages: [{ pageId: root.id }] }),
+    }),
+    ctx(siteId),
+  )
+  const published = await H.sitePublish.POST(
+    owner(`/api/sites/${siteId}/publish`, { method: 'POST' }),
+    ctx(siteId),
+  )
   expect(published.status).toBe(200)
   expect(storedMeter(workspace.id)).toBe(1)
 
-  const taken = await H.siteUnpublish.POST(owner(`/api/sites/${siteId}/unpublish`, { method: 'POST' }), ctx(siteId))
+  const taken = await H.siteUnpublish.POST(
+    owner(`/api/sites/${siteId}/unpublish`, { method: 'POST' }),
+    ctx(siteId),
+  )
   expect(taken.status).toBe(200)
   expect(storedMeter(workspace.id)).toBe(0)
 })
@@ -119,7 +157,9 @@ it('rewrites the level when an expiry sweep on a public read takes the page down
   store.savePublishedPage({ ...record, expiresAt: Date.now() - 1000 })
 
   const res = await H.publicPage.GET(
-    new Request(`http://localhost/api/public/pages/${token}`, { headers: { 'x-forwarded-for': '203.0.113.9' } }),
+    new Request(`http://localhost/api/public/pages/${token}`, {
+      headers: { 'x-forwarded-for': '203.0.113.9' },
+    }),
     { params: Promise.resolve({ token }) },
   )
   expect(res.status).toBe(404)

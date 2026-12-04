@@ -154,7 +154,11 @@ export function partitionName(workspace, dir) {
  * `maxGroupFiles`, every file in it becomes its own partition: that is the case the partition
  * script measured dying, and one file per partition is what fits.
  */
-export function planPartitions(gatedFiles, workspaces, { maxGroupFiles = 24, countFilesUnder = () => 0 } = {}) {
+export function planPartitions(
+  gatedFiles,
+  workspaces,
+  { maxGroupFiles = 24, countFilesUnder = () => 0 } = {},
+) {
   const byDir = new Map()
   const unowned = []
   for (const file of gatedFiles) {
@@ -185,7 +189,8 @@ export function planPartitions(gatedFiles, workspaces, { maxGroupFiles = 24, cou
     }
     for (const file of [...group.files].sort()) {
       partitions.push({
-        name: partitionName(group.workspace, group.dir) + '/' + file.slice(file.lastIndexOf('/') + 1),
+        name:
+          partitionName(group.workspace, group.dir) + '/' + file.slice(file.lastIndexOf('/') + 1),
         workspace: group.workspace,
         dir: group.dir,
         files: [file],
@@ -326,7 +331,8 @@ export const GENERIC_STEMS = new Set([
 export function testsForFile(file, testIndex, context = {}) {
   const stem = file.slice(file.lastIndexOf('/') + 1).replace(GATE_EXTENSION, '')
   const fileWorkspace = workspaceFor(file, context.workspaces ?? [])
-  const sameWorkspace = (test) => !fileWorkspace || !test.workspace || test.workspace === fileWorkspace.name
+  const sameWorkspace = (test) =>
+    !fileWorkspace || !test.workspace || test.workspace === fileWorkspace.name
   const covering = []
   for (const test of testIndex) {
     if (test.file === file) {
@@ -370,7 +376,16 @@ export function parsePartitionLine(line) {
   if (!trimmed.startsWith('partition=')) return null
   if (trimmed.includes('MATCHED-NOTHING')) {
     const name = trimmed.slice('partition='.length).split(' ')[0]
-    return { name, matchedNothing: true, exit: null, files: 0, program: 0, wall: 0, peakRssMb: 0, note: 'matched nothing' }
+    return {
+      name,
+      matchedNothing: true,
+      exit: null,
+      files: 0,
+      program: 0,
+      wall: 0,
+      peakRssMb: 0,
+      note: 'matched nothing',
+    }
   }
   const field = (key) => {
     const match = trimmed.match(new RegExp(`${key}=([^\\s]+)`))
@@ -517,20 +532,34 @@ export function cell(value, width, { from = 'start' } = {}) {
 export function formatTable(rows, { width = 120 } = {}) {
   if (!rows.length) return 'nothing to verify: no changed file is a gate input\n'
   const columns = [
-    { key: 'file', header: 'file', width: Math.max(24, Math.min(56, Math.floor(width * 0.42))), from: 'end' },
+    {
+      key: 'file',
+      header: 'file',
+      width: Math.max(24, Math.min(56, Math.floor(width * 0.42))),
+      from: 'end',
+    },
     { key: 'package', header: 'package', width: 18 },
-    { key: 'partition', header: 'partition', width: Math.max(16, Math.min(34, Math.floor(width * 0.26))), from: 'end' },
+    {
+      key: 'partition',
+      header: 'partition',
+      width: Math.max(16, Math.min(34, Math.floor(width * 0.26))),
+      from: 'end',
+    },
     { key: 'exit', header: 'exit', width: 5, align: 'end' },
     { key: 'peak', header: 'peak', width: 9, align: 'end' },
     { key: 'verdict', header: 'verdict', width: 12 },
   ]
   const line = (cells) =>
     cells
-      .map(({ value, width: w, align }) => (align === 'end' ? String(value ?? '').padStart(w) : cell(value, w, { from: 'start' })))
+      .map(({ value, width: w, align }) =>
+        align === 'end' ? String(value ?? '').padStart(w) : cell(value, w, { from: 'start' }),
+      )
       .join('  ')
   const out = []
   out.push(line(columns.map((column) => ({ value: column.header, width: column.width }))))
-  out.push(line(columns.map((column) => ({ value: '-'.repeat(column.width), width: column.width }))))
+  out.push(
+    line(columns.map((column) => ({ value: '-'.repeat(column.width), width: column.width }))),
+  )
   for (const row of rows) {
     out.push(
       line([
@@ -538,7 +567,11 @@ export function formatTable(rows, { width = 120 } = {}) {
         { value: cell(row.package, columns[1].width), width: columns[1].width },
         { value: cell(row.partition, columns[2].width, { from: 'end' }), width: columns[2].width },
         { value: row.exit === null ? '-' : row.exit, width: columns[3].width, align: 'end' },
-        { value: row.peakRssMb ? `${row.peakRssMb}MB` : '-', width: columns[4].width, align: 'end' },
+        {
+          value: row.peakRssMb ? `${row.peakRssMb}MB` : '-',
+          width: columns[4].width,
+          align: 'end',
+        },
         { value: row.verdict, width: columns[5].width },
       ]),
     )

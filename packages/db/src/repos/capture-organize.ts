@@ -243,9 +243,7 @@ export function undoMerge(
 }
 
 /** Merges still inside their window and not undone, newest first. */
-export function listMerges(
-  opts: Opts = {},
-): {
+export function listMerges(opts: Opts = {}): {
   mergeKey: string
   mergedAt: string
   count: number
@@ -637,7 +635,10 @@ const SOURCE_ERRORS: Record<SourceError, string> = {
   'bad-isbn': 'That ISBN does not pass its check digit.',
 }
 
-export function addSource(input: SourceInput, opts: Opts = {}): OrganizeResult<CaptureSourceRecord> {
+export function addSource(
+  input: SourceInput,
+  opts: Opts = {},
+): OrganizeResult<CaptureSourceRecord> {
   const problems = validateSource(input)
   if (problems.length > 0) return fail(400, problems.map((p) => SOURCE_ERRORS[p]).join(' '))
   const db = opts.db ?? getDb()

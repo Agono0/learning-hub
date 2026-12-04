@@ -119,7 +119,8 @@ export function buildAttemptTrend(attempts: readonly TrendAttemptInput[]): Attem
     const sectionPoints = points
       .filter((p) => typeof p.sections[id] === 'number')
       .map((p) => ({ attemptId: p.attemptId, fraction: p.sections[id]! }))
-    const latest = sectionPoints.length > 0 ? sectionPoints[sectionPoints.length - 1]!.fraction : null
+    const latest =
+      sectionPoints.length > 0 ? sectionPoints[sectionPoints.length - 1]!.fraction : null
     const previous =
       sectionPoints.length > 1 ? sectionPoints[sectionPoints.length - 2]!.fraction : null
     const named = names.get(id)

@@ -35,7 +35,7 @@ export const EMPTY_NAV_HISTORY: NavHistory = { entries: [], index: -1 }
 export function isAppPath(path: unknown): path is string {
   if (typeof path !== 'string' || path.length === 0 || path.length > 2048) return false
   if (path[0] !== '/' || path[1] === '/' || path[1] === '\\') return false
-  // eslint-disable-next-line no-control-regex
+
   return !/[\u0000-\u001f\u007f\\]/.test(path)
 }
 
@@ -69,7 +69,8 @@ export function recordScroll(history: NavHistory, scrollY: number): NavHistory {
 }
 
 export const canGoBack = (h: NavHistory): boolean => h.index > 0
-export const canGoForward = (h: NavHistory): boolean => h.index >= 0 && h.index < h.entries.length - 1
+export const canGoForward = (h: NavHistory): boolean =>
+  h.index >= 0 && h.index < h.entries.length - 1
 
 export interface NavMove {
   history: NavHistory

@@ -86,7 +86,9 @@ describe('isEagerAllowedOn', () => {
       spec: 'x',
       entries: 'x',
       rule: 'x',
-      packages: [{ pkg: 'three', publishedUnpackedKb: 100, why: 'a test entry', eagerOn: ['/scene'] }],
+      packages: [
+        { pkg: 'three', publishedUnpackedKb: 100, why: 'a test entry', eagerOn: ['/scene'] },
+      ],
       alwaysEagerAllowed: [],
       serverOnly: { note: 'x', globs: [] },
     })

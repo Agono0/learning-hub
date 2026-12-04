@@ -369,7 +369,8 @@ export function CognitiveFlexibilityStudio({
                     key={node.id}
                     type="button"
                     onClick={() => handleToggleThematicNode(node.id)}
-                    className={`flex flex-col gap-2 rounded-xl border p-4 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                      isSelected
+                    className={`flex flex-col gap-2 rounded-xl border p-4 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                      isSelected
                         ? 'border-indigo-500/50 bg-indigo-950/30 ring-1 ring-indigo-400/40'
                         : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'
                     }`}

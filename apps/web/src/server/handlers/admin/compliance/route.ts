@@ -64,8 +64,7 @@ export const GET = withRoute(async (req: Request) => {
   const readings: ControlReading[] = [
     read('agreement', () => {
       const stored = setting('admin.agreement') as
-        | { version?: number; acceptedAt?: string | null }
-        | undefined
+        { version?: number; acceptedAt?: string | null } | undefined
       const version = stored?.version ?? 0
       if (!version)
         return {
@@ -94,7 +93,11 @@ export const GET = withRoute(async (req: Request) => {
             state: 'partial',
             detail: `This workspace reads ${region}, but the region was assigned when it was created rather than chosen, and there is no move path.`,
           }
-        : { item: 'region_pin', state: 'on', detail: `Content lives in ${region}, chosen at creation.` }
+        : {
+            item: 'region_pin',
+            state: 'on',
+            detail: `Content lives in ${region}, chosen at creation.`,
+          }
     }),
 
     read('retention', () => {
@@ -121,8 +124,10 @@ export const GET = withRoute(async (req: Request) => {
 
     read('two_factor', () => {
       const policy = (setting('security.twoFactor') as
-        | { required?: boolean; graceDays?: number }
-        | undefined) ?? { required: false, graceDays: 14 }
+        { required?: boolean; graceDays?: number } | undefined) ?? {
+        required: false,
+        graceDays: 14,
+      }
       if (!policy.required)
         return {
           item: 'two_factor',
@@ -184,12 +189,14 @@ export const GET = withRoute(async (req: Request) => {
         ? {
             item: 'export_path',
             state: 'on',
-            detail: 'Members can export workspace content themselves, and every member can always export their own data.',
+            detail:
+              'Members can export workspace content themselves, and every member can always export their own data.',
           }
         : {
             item: 'export_path',
             state: 'off',
-            detail: 'Members cannot export workspace content here; leaving with the data depends on an owner doing it for them.',
+            detail:
+              'Members cannot export workspace content here; leaving with the data depends on an owner doing it for them.',
           }
     }),
   ]

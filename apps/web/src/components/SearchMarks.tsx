@@ -23,7 +23,9 @@ export function Marked({ text, ranges }: { text: string; ranges?: readonly Searc
     // A range outside the text or overlapping an earlier one is skipped, never patched up.
     if (range.start < cursor || range.end > text.length || range.end <= range.start) continue
     if (range.start > cursor)
-      parts.push(<React.Fragment key={`t${cursor}`}>{text.slice(cursor, range.start)}</React.Fragment>)
+      parts.push(
+        <React.Fragment key={`t${cursor}`}>{text.slice(cursor, range.start)}</React.Fragment>,
+      )
     parts.push(
       <mark key={`m${range.start}`} className="search-mark">
         {text.slice(range.start, range.end)}
@@ -31,7 +33,8 @@ export function Marked({ text, ranges }: { text: string; ranges?: readonly Searc
     )
     cursor = range.end
   }
-  if (cursor < text.length) parts.push(<React.Fragment key={`t${cursor}`}>{text.slice(cursor)}</React.Fragment>)
+  if (cursor < text.length)
+    parts.push(<React.Fragment key={`t${cursor}`}>{text.slice(cursor)}</React.Fragment>)
   return <>{parts}</>
 }
 

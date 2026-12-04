@@ -21,7 +21,10 @@ describe('record away time', () => {
   it('the session machine passes its break total through', () => {
     let t = 1_000_000
     const now = () => t
-    const s = new FocusSession({ ...defaultSessionDraft(), countdownSeconds: 0, breakIntervalMin: 0 }, now)
+    const s = new FocusSession(
+      { ...defaultSessionDraft(), countdownSeconds: 0, breakIntervalMin: 0 },
+      now,
+    )
     s.start()
     t += 120_000
     s.startBreak()

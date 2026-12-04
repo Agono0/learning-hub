@@ -40,7 +40,15 @@
  * output instead of a compiler; the defaults are the real script and `npx vitest run`.
  */
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -89,7 +97,11 @@ function parseArgs(argv) {
     const a = argv[i]
     if (a === '--base') args.base = argv[++i]
     else if (a === '--head') args.head = argv[++i]
-    else if (a === '--files') args.files = argv[++i].split(',').map((f) => f.trim()).filter(Boolean)
+    else if (a === '--files')
+      args.files = argv[++i]
+        .split(',')
+        .map((f) => f.trim())
+        .filter(Boolean)
     else if (a === '--no-uncommitted') args.uncommitted = false
     else if (a === '--skip-tests') args.skipTests = true
     else if (a === '--dry-run') args.dryRun = true
@@ -119,7 +131,10 @@ export function changedFiles({ base, head, uncommitted, files }) {
   const out = new Set()
   let baseRef = base
   try {
-    baseRef = execFileSync('git', ['merge-base', base, head], { cwd: ROOT, encoding: 'utf8' }).trim()
+    baseRef = execFileSync('git', ['merge-base', base, head], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }).trim()
   } catch {
     // No usable base (a shallow clone, a branch that never met main): fall back to the given ref so
     // the run is slow and correct rather than fast and empty.
@@ -128,11 +143,15 @@ export function changedFiles({ base, head, uncommitted, files }) {
   for (const file of diff(baseRef, head)) out.add(file)
   if (uncommitted) {
     try {
-      const dirty = execFileSync('git', ['diff', '--name-only', '--no-renames', '--diff-filter=ACMR', 'HEAD'], {
-        cwd: ROOT,
-        encoding: 'utf8',
-        maxBuffer: 64 * 1024 * 1024,
-      })
+      const dirty = execFileSync(
+        'git',
+        ['diff', '--name-only', '--no-renames', '--diff-filter=ACMR', 'HEAD'],
+        {
+          cwd: ROOT,
+          encoding: 'utf8',
+          maxBuffer: 64 * 1024 * 1024,
+        },
+      )
         .split('\n')
         .filter(Boolean)
       for (const file of dirty) out.add(file)
@@ -184,7 +203,11 @@ function loadAliases(workspaces) {
     if (!existsSync(file)) continue
     let config
     try {
-      config = JSON.parse(readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''))
+      config = JSON.parse(
+        readFileSync(file, 'utf8')
+          .replace(/^\s*\/\/.*$/gm, '')
+          .replace(/\/\*[\s\S]*?\*\//g, ''),
+      )
     } catch {
       continue
     }
@@ -267,9 +290,12 @@ function runChild(command, argv, { cwd, timeoutMinutes }) {
     const timer = setInterval(() => {
       peakKb = Math.max(peakKb, treePeakKb(child.pid))
     }, 120)
-    const deadline = setTimeout(() => {
-      child.kill('SIGKILL')
-    }, Math.max(1, timeoutMinutes) * 60_000)
+    const deadline = setTimeout(
+      () => {
+        child.kill('SIGKILL')
+      },
+      Math.max(1, timeoutMinutes) * 60_000,
+    )
     child.stdout.on('data', (chunk) => {
       stdout += chunk
     })
@@ -279,7 +305,14 @@ function runChild(command, argv, { cwd, timeoutMinutes }) {
     child.on('error', (error) => {
       clearInterval(timer)
       clearTimeout(deadline)
-      resolve({ exit: null, stdout, stderr: `${stderr}\n${error.message}`, wall: 0, peakRssMb: 0, spawnFailed: true })
+      resolve({
+        exit: null,
+        stdout,
+        stderr: `${stderr}\n${error.message}`,
+        wall: 0,
+        peakRssMb: 0,
+        spawnFailed: true,
+      })
     })
     child.on('close', (code, signal) => {
       clearInterval(timer)
@@ -403,12 +436,16 @@ async function main() {
   for (const [key, group] of testsByWorkspace) {
     let globs = []
     try {
-      globs = vitestIncludes(readFileSync(join(ROOT, group.workspace.dir, 'vitest.config.ts'), 'utf8'))
+      globs = vitestIncludes(
+        readFileSync(join(ROOT, group.workspace.dir, 'vitest.config.ts'), 'utf8'),
+      )
     } catch {
       globs = []
     }
     if (!globs.length || args.testRunner !== 'npx vitest run') continue
-    const loadable = [...group.files].filter((f) => matchesInclude(f.slice(group.workspace.dir.length + 1), globs))
+    const loadable = [...group.files].filter((f) =>
+      matchesInclude(f.slice(group.workspace.dir.length + 1), globs),
+    )
     const unloadable = [...group.files].filter((f) => !loadable.includes(f))
     if (unloadable.length) {
       testNotRun.push({
@@ -455,7 +492,9 @@ async function main() {
     }
     if (args.json) process.stdout.write(`${JSON.stringify(plan, null, 2)}\n`)
     else {
-      console.log(`verify-changed (dry run): ${changed.length} changed, ${gated.length} gated, ${skipped.length} skipped`)
+      console.log(
+        `verify-changed (dry run): ${changed.length} changed, ${gated.length} gated, ${skipped.length} skipped`,
+      )
       for (const partition of plan.partitions) {
         console.log(`  partition ${partition.name} <- ${partition.files.join(', ')}`)
         console.log(`    ${partition.command}`)
@@ -464,7 +503,8 @@ async function main() {
         console.log(`  tests ${group.workspace} <- ${group.files.length} file(s)`)
         console.log(`    ${group.command}`)
       }
-      for (const entry of testNotRun) console.log(`  tests NOT RUN ${entry.workspace}: ${entry.why}`)
+      for (const entry of testNotRun)
+        console.log(`  tests NOT RUN ${entry.workspace}: ${entry.why}`)
     }
     return 0
   }
@@ -474,10 +514,14 @@ async function main() {
   for (const partition of partitions) {
     const startedAtMs = Date.now()
     const runId = `${process.pid}-${startedAtMs}`
-    const run = await runChild('bash', [args.tscScript, partition.workspace.dir, partitionSpec(partition, runId)], {
-      cwd: ROOT,
-      timeoutMinutes: args.timeoutMinutes,
-    })
+    const run = await runChild(
+      'bash',
+      [args.tscScript, partition.workspace.dir, partitionSpec(partition, runId)],
+      {
+        cwd: ROOT,
+        timeoutMinutes: args.timeoutMinutes,
+      },
+    )
     const report = parseTscReport(run.stdout)
     if (report.union) {
       // One script run per partition, so each union line sees one partition. The peak that matters
@@ -494,10 +538,16 @@ async function main() {
     // not-run, never a pass: reading a missing `exit=` as 0 is how a typecheck that never started
     // came back green.
     const compiled = parsed && !parsed.matchedNothing && parsed.exit !== null
-    const verdict = run.spawnFailed || (!parsed && exit === 2) || (parsed && !compiled) ? 'not-run' : verdictFor(exit)
+    const verdict =
+      run.spawnFailed || (!parsed && exit === 2) || (parsed && !compiled)
+        ? 'not-run'
+        : verdictFor(exit)
     rows.push({
       kind: 'typecheck',
-      file: partition.files.length > 1 ? `${partition.files[0]} (+${partition.files.length - 1})` : partition.files[0],
+      file:
+        partition.files.length > 1
+          ? `${partition.files[0]} (+${partition.files.length - 1})`
+          : partition.files[0],
       files: partition.files,
       package: partition.workspace.name,
       partition: partition.name,
@@ -512,8 +562,11 @@ async function main() {
           ? `the partition script printed no exit for this partition: nothing was compiled`
           : parsed
             ? verdictNote(exit, parsed.note)
-          : `the partition script did not compile anything: ${tail(run.stderr, 1)}`,
-      diagnostics: compilerErrors(partition, exit, startedAtMs, runId) ?? parsed?.diagnostics ?? tail(run.stderr),
+            : `the partition script did not compile anything: ${tail(run.stderr, 1)}`,
+      diagnostics:
+        compilerErrors(partition, exit, startedAtMs, runId) ??
+        parsed?.diagnostics ??
+        tail(run.stderr),
     })
   }
 
@@ -567,7 +620,9 @@ async function main() {
     return summary.exitCode
   }
 
-  console.log(`verify-changed: base ${args.base} -> ${args.head}, ${changed.length} changed, ${gated.length} gated`)
+  console.log(
+    `verify-changed: base ${args.base} -> ${args.head}, ${changed.length} changed, ${gated.length} gated`,
+  )
   if (skipped.length) {
     const byReason = new Map()
     for (const entry of skipped) byReason.set(entry.why, (byReason.get(entry.why) ?? 0) + 1)
@@ -587,11 +642,7 @@ async function main() {
     )
   }
   const label =
-    summary.verdict === 'pass'
-      ? 'PASS'
-      : summary.verdict === 'fail'
-        ? 'FAIL'
-        : 'NOT VERIFIED'
+    summary.verdict === 'pass' ? 'PASS' : summary.verdict === 'fail' ? 'FAIL' : 'NOT VERIFIED'
   console.log(
     `\nverify-changed: ${label} - ${summary.passed} pass, ${summary.failed} fail, ${summary.unverified} did not finish`,
   )

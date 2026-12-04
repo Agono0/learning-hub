@@ -23,7 +23,9 @@ beforeAll(async () => {
 const HEADERS = { host: 'localhost:3000', 'sec-fetch-site': 'same-origin' }
 
 const get = (headers: Record<string, string> = {}) =>
-  new Request('http://localhost:3000/api/planner/day-store', { headers: { ...HEADERS, ...headers } })
+  new Request('http://localhost:3000/api/planner/day-store', {
+    headers: { ...HEADERS, ...headers },
+  })
 
 const put = (body: unknown, headers: Record<string, string> = {}) =>
   new Request('http://localhost:3000/api/planner/day-store', {
@@ -74,9 +76,19 @@ describe('with an owner session', () => {
   })
 
   it('replaces a document rather than adding a second row', async () => {
-    await route.PUT(put({ key: 'windows', value: [{ id: 'w1', name: 'Finals', from: '2026-06-01', to: '2026-06-10' }] }, { cookie }))
+    await route.PUT(
+      put(
+        {
+          key: 'windows',
+          value: [{ id: 'w1', name: 'Finals', from: '2026-06-01', to: '2026-06-10' }],
+        },
+        { cookie },
+      ),
+    )
     await route.PUT(put({ key: 'windows', value: [] }, { cookie }))
-    const read = (await (await route.GET(get({ cookie }))).json()) as { entries: { key: string; value: unknown }[] }
+    const read = (await (await route.GET(get({ cookie }))).json()) as {
+      entries: { key: string; value: unknown }[]
+    }
     expect(read.entries.filter((entry) => entry.key === 'windows')).toHaveLength(1)
     expect(read.entries.find((entry) => entry.key === 'windows')?.value).toEqual([])
   })
@@ -87,7 +99,9 @@ describe('with an owner session', () => {
   })
 
   it('refuses a document too large to be one of these', async () => {
-    const res = await route.PUT(put({ key: 'energyFit', value: { blob: 'x'.repeat(25_000) } }, { cookie }))
+    const res = await route.PUT(
+      put({ key: 'energyFit', value: { blob: 'x'.repeat(25_000) } }, { cookie }),
+    )
     expect(res.status).toBe(413)
   })
 })

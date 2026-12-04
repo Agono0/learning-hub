@@ -12,7 +12,7 @@ import {
 const NOW = '2026-12-03T12:00:00.000Z'
 
 describe('the workspace health summary (RPT-001)', () => {
-  it('keeps main\'s row set and order, and states when it was computed', () => {
+  it("keeps main's row set and order, and states when it was computed", () => {
     const summary = healthSummary({
       computedAt: NOW,
       viewerIsAdmin: true,

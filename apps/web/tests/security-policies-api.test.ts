@@ -57,9 +57,9 @@ async function makeWorkspace() {
   )
   expect(Array.isArray(members.registry)).toBe(true)
   const list = await readJson(
-    await (await import('@/server/handlers/admin/members/route')).GET(
-      Req(url(`/api/admin/members?workspaceId=${created.workspaceId}`)),
-    ),
+    await (
+      await import('@/server/handlers/admin/members/route')
+    ).GET(Req(url(`/api/admin/members?workspaceId=${created.workspaceId}`))),
   )
   const owner = (list.members as { id: string; role: string }[]).find((m) => m.role === 'owner')!
   return { workspaceId: created.workspaceId as string, ownerId: owner.id }

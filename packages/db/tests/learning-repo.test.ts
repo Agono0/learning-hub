@@ -126,7 +126,9 @@ describe('learner journey', () => {
           db,
         )
     expect(recordExamAttempt(courseId, [1, 0, 0], 0.75, db).passed).toBe(false)
-    expect(issueCertificate(courseId, 'me', db).missing).toEqual(['Pass the final exam (75% needed)'])
+    expect(issueCertificate(courseId, 'me', db).missing).toEqual([
+      'Pass the final exam (75% needed)',
+    ])
     expect(recordExamAttempt(courseId, [1, 1, 1], 0.75, db).passed).toBe(true)
 
     const { issued } = issueCertificate(courseId, 'me', db)

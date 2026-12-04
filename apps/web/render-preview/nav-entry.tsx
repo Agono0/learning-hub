@@ -65,7 +65,10 @@ const tabBar = (): string =>
 
 const sheet = (): string =>
   renderToStaticMarkup(
-    <div dir={locale === 'ar' ? 'rtl' : 'ltr'} className="fixed inset-0 z-50 overflow-y-auto bg-white p-4">
+    <div
+      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+      className="fixed inset-0 z-50 overflow-y-auto bg-white p-4"
+    >
       <nav aria-label={t('shell.aria.allSections')} className="px-4 pb-2">
         <BranchedNav variant="sheet" pathname="/diagnostics" t={t} className="space-y-1" />
       </nav>

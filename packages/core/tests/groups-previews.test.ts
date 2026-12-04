@@ -76,7 +76,11 @@ describe('the fetch itself', () => {
 
   it('builds a card from the page it fetched', async () => {
     const { fetcher } = fetcherReturning(page('A useful page', 'What it is about'))
-    const preview = await linkPreview('https://example.com/a', fetcher, new Date('2026-12-02T10:00:00Z'))
+    const preview = await linkPreview(
+      'https://example.com/a',
+      fetcher,
+      new Date('2026-12-02T10:00:00Z'),
+    )
     expect(preview.state).toBe('ready')
     expect(preview.title).toBe('A useful page')
     expect(preview.description).toBe('What it is about')

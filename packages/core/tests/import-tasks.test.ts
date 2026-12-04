@@ -66,13 +66,22 @@ describe('PLN-174 the preview', () => {
     expect(r).toMatchObject({ action: 'create', dueDate: '2027-01-20', minutes: 20 })
   })
   it('refuses a file over the cap and names the cap', () => {
-    const big = ['title,due date', ...Array.from({ length: TASK_IMPORT_ROW_CAP + 1 }, (_, i) => `t${i},2027-01-01`)].join('\n')
+    const big = [
+      'title,due date',
+      ...Array.from({ length: TASK_IMPORT_ROW_CAP + 1 }, (_, i) => `t${i},2027-01-01`),
+    ].join('\n')
     expect(previewTaskImport(big, [])).toEqual({ ok: false, reason: 'too-many-rows', cap: 5000 })
-    const edge = ['title,due date', ...Array.from({ length: TASK_IMPORT_ROW_CAP }, (_, i) => `t${i},2027-01-01`)].join('\n')
+    const edge = [
+      'title,due date',
+      ...Array.from({ length: TASK_IMPORT_ROW_CAP }, (_, i) => `t${i},2027-01-01`),
+    ].join('\n')
     expect(previewTaskImport(edge, []).ok).toBe(true)
   })
   it('needs a title column and a non-empty file; an unusable minutes cell is noted, not fatal', () => {
-    expect(previewTaskImport('due date\n2027-01-01', [])).toEqual({ ok: false, reason: 'missing-title-column' })
+    expect(previewTaskImport('due date\n2027-01-01', [])).toEqual({
+      ok: false,
+      reason: 'missing-title-column',
+    })
     expect(previewTaskImport('', [])).toEqual({ ok: false, reason: 'empty-file' })
     const p = ok('title,due date,minutes\nA,2027-01-01,abc', [])
     expect(p.rows[0]).toMatchObject({ action: 'create', minutes: null, minutesIgnored: true })
@@ -88,15 +97,28 @@ describe('PLN-174 the commit', () => {
   const newId = (row: number) => `n${row}`
   it('needs the counts the user saw', () => {
     const p = ok()
-    expect(commitTaskImport(p, { create: 2, merge: 2, skip: 4 }, 'b1', newId, 1)).toEqual({ ok: false, refusal: 'counts-not-confirmed' })
+    expect(commitTaskImport(p, { create: 2, merge: 2, skip: 4 }, 'b1', newId, 1)).toEqual({
+      ok: false,
+      refusal: 'counts-not-confirmed',
+    })
   })
   it('builds create ops with the batch label and one fill, and nothing for a no-op merge', () => {
     const p = ok()
     const c = commitTaskImport(p, p.counts, 'b1', newId, 1)
     if (!c.ok) throw new Error('x')
     expect(c.ops.map((o) => o.op)).toEqual(['fill-minutes', 'create', 'create'])
-    expect(c.ops.filter((o) => o.op === 'create').every((o) => (o as { task: ExistingTask }).task.importBatchId === 'b1')).toBe(true)
-    expect(c.batch).toMatchObject({ id: 'b1', rowCount: 4, createdIds: ['n4', 'n10'], filledIds: ['t1'], undoneAt: null })
+    expect(
+      c.ops
+        .filter((o) => o.op === 'create')
+        .every((o) => (o as { task: ExistingTask }).task.importBatchId === 'b1'),
+    ).toBe(true)
+    expect(c.batch).toMatchObject({
+      id: 'b1',
+      rowCount: 4,
+      createdIds: ['n4', 'n10'],
+      filledIds: ['t1'],
+      undoneAt: null,
+    })
   })
   it('is one transaction: a failing op leaves every row as it was', () => {
     const p = ok()
@@ -106,7 +128,10 @@ describe('PLN-174 the commit', () => {
     const r = applyImportOps(poisoned, c.ops)
     expect(r).toMatchObject({ ok: false, refusal: 'would-overwrite' })
     expect(r.tasks).toEqual(poisoned)
-    const gone = applyImportOps(existing.filter((t) => t.id !== 't1'), c.ops)
+    const gone = applyImportOps(
+      existing.filter((t) => t.id !== 't1'),
+      c.ops,
+    )
     expect(gone).toMatchObject({ ok: false, refusal: 'task-missing' })
     expect(gone.tasks).toHaveLength(2)
     const clash = applyImportOps([...existing, { ...existing[0]!, id: 'n4' }], c.ops)
@@ -135,8 +160,22 @@ describe('PLN-174 undo', () => {
     if (!c.ok) throw new Error('x')
     const applied = applyImportOps(existing, c.ops)
     if (!applied.ok) throw new Error('x')
-    const own: ExistingTask = { id: 'mine', title: 'Typed by hand', dueDate: '2027-03-01', minutes: 10, course: null, importBatchId: null }
-    const other: ExistingTask = { id: 'o1', title: 'From another batch', dueDate: '2027-03-02', minutes: null, course: null, importBatchId: 'b0' }
+    const own: ExistingTask = {
+      id: 'mine',
+      title: 'Typed by hand',
+      dueDate: '2027-03-01',
+      minutes: 10,
+      course: null,
+      importBatchId: null,
+    }
+    const other: ExistingTask = {
+      id: 'o1',
+      title: 'From another batch',
+      dueDate: '2027-03-02',
+      minutes: null,
+      course: null,
+      importBatchId: 'b0',
+    }
     const u = undoImportBatch([...applied.tasks, own, other], c.batch, 99)
     expect(u.tasks.map((t) => t.id).sort()).toEqual(['mine', 'o1', 't1', 't2', 't3'])
     expect(u.tasks.find((t) => t.id === 't1')!.minutes).toBeNull()

@@ -70,8 +70,7 @@ export function RoomScenePanel({
       window.removeEventListener(ROOM_RECONNECT_EVENT, back)
       window.removeEventListener(ROOM_CLOSED_OFFLINE_EVENT, closed)
     }
-    // setState is stable
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Deps are []: setState is stable.
   }, [])
 
   const view = roomView({

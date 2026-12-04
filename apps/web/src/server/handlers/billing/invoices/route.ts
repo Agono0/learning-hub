@@ -10,7 +10,11 @@
  * takes a payment.
  */
 import { z } from 'zod'
-import { INVOICE_LIST_STATUSES, listInvoices, mayReadInvoiceList } from '@learning-hub/core/billing/invoice-list'
+import {
+  INVOICE_LIST_STATUSES,
+  listInvoices,
+  mayReadInvoiceList,
+} from '@learning-hub/core/billing/invoice-list'
 import { paymentState } from '@learning-hub/core/billing/invoice-state'
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
 import {
@@ -40,7 +44,8 @@ export const GET = withRoute(async (req: Request) => {
   const query = readQuery(req, querySchema)
   const { workspaceId, role } = resolveBillingWorkspace(principal, query.workspaceId ?? null)
   const decision = mayReadInvoiceList(role)
-  if (!decision.allowed) throw new ApiError(403, 'Not allowed', undefined, 'billing.list.owner_only')
+  if (!decision.allowed)
+    throw new ApiError(403, 'Not allowed', undefined, 'billing.list.owner_only')
 
   const settings = getWorkspaceSettings(workspaceId)
   const timeZone = String(

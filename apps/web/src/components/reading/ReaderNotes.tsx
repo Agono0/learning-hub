@@ -13,7 +13,11 @@
  */
 import React from 'react'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
-import { chapterNotes, externalLinkPrompt, footnoteKeyAction } from '@learning-hub/core/reading/epub-links'
+import {
+  chapterNotes,
+  externalLinkPrompt,
+  footnoteKeyAction,
+} from '@learning-hub/core/reading/epub-links'
 
 const firstUrl = (text: string): string | null => {
   const match = /https?:\/\/[^\s)]+/.exec(text)

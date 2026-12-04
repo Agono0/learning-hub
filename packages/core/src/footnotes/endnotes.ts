@@ -79,7 +79,6 @@ export function missingMarkerNotice(
   return count === 0 ? null : { key: 'l6.footnotes.missing', count }
 }
 
-
 /**
  * FTR-002 endnotes as the reader prints them: the note's own label kept (a note numbered ٤ in the book
  * is note four), shown in the reader's numeral set, with the offset of its marker for the way back.
@@ -94,7 +93,6 @@ export interface EndnoteEntry {
   returnTo: number | null
 }
 
-
 /** FTR-002 rule 5: the numeral set follows the reader, not the document. */
 export function displayLabel(label: string, numerals: 'latn' | 'arab'): string {
   if (numerals === 'latn') return label
@@ -107,7 +105,8 @@ export function endnotes(
   numerals: 'latn' | 'arab' = 'latn',
 ): EndnoteEntry[] {
   const markerAt = new Map<string, number>()
-  for (const marker of doc.markers) if (!markerAt.has(marker.label)) markerAt.set(marker.label, marker.at)
+  for (const marker of doc.markers)
+    if (!markerAt.has(marker.label)) markerAt.set(marker.label, marker.at)
   return doc.notes.map((note) => ({
     label: note.label,
     display: displayLabel(note.label, numerals),

@@ -30,7 +30,14 @@ beforeAll(async () => {
 beforeEach(() => {
   dbm.replacePlannedBlocks(
     [
-      { date: day, startMinute: 540, endMinute: 600, minutes: 60, courseId: 7, label: 'Statistics' },
+      {
+        date: day,
+        startMinute: 540,
+        endMinute: 600,
+        minutes: 60,
+        courseId: 7,
+        label: 'Statistics',
+      },
       { date: day, startMinute: 600, endMinute: 660, minutes: 60, courseId: 8, label: 'Algebra' },
     ],
     { from: day, to: day },
@@ -85,7 +92,13 @@ describe('POST /api/planner/reschedule', () => {
 
   it('undo puts a pulled-forward block back', async () => {
     const moved = await (
-      await post({ action: 'early-finish', date: day, finished: { startMinute: 540, endMinute: 600 }, freedFrom: 540, window })
+      await post({
+        action: 'early-finish',
+        date: day,
+        finished: { startMinute: 540, endMinute: 600 },
+        freedFrom: 540,
+        window,
+      })
     ).json()
     expect(moved.applied).toBe(true)
     const res = await post({ action: 'undo', date: day, undo: moved.undo })
@@ -94,7 +107,7 @@ describe('POST /api/planner/reschedule', () => {
     expect([algebra.startMinute, algebra.endMinute]).toEqual([600, 660])
   })
 
-  it('undo that would overlap the learner\'s own change is refused with 409 and changes nothing', async () => {
+  it("undo that would overlap the learner's own change is refused with 409 and changes nothing", async () => {
     const moved = await (
       await post({
         action: 'conflict',
@@ -144,7 +157,9 @@ describe('GET /api/planner/workload', () => {
 
   it('400 for weekStart without a valid zone', async () => {
     expect((await get(`day=${day}&availableMinutes=60&weekStart=1`)).status).toBe(400)
-    expect((await get(`day=${day}&availableMinutes=60&weekStart=1&zone=Nope/Zone`)).status).toBe(400)
+    expect((await get(`day=${day}&availableMinutes=60&weekStart=1&zone=Nope/Zone`)).status).toBe(
+      400,
+    )
   })
 })
 
@@ -238,11 +253,19 @@ describe('POST /api/planner/rebalance and GET /api/planner/history', () => {
   beforeEach(() => {
     // three blocks on one day, nothing on the next
     dbm.replacePlannedBlocks(
-      [540, 600, 660].map((s) => ({ date: d1, startMinute: s, endMinute: s + 60, minutes: 60, courseId: 7, label: 'Statistics' })),
+      [540, 600, 660].map((s) => ({
+        date: d1,
+        startMinute: s,
+        endMinute: s + 60,
+        minutes: 60,
+        courseId: 7,
+        label: 'Statistics',
+      })),
       { from: d1, to: '2026-12-10' },
     )
   })
-  const send = (json: unknown) => rebalance.POST(owner.request('/api/planner/rebalance', { method: 'POST', json }))
+  const send = (json: unknown) =>
+    rebalance.POST(owner.request('/api/planner/rebalance', { method: 'POST', json }))
   const base = { today: d1, lastDay: d2, ceilingItems: 2 }
 
   it('401 without a session', async () => {
@@ -287,6 +310,8 @@ describe('POST /api/planner/rebalance and GET /api/planner/history', () => {
   })
 
   it('400 when the last day is before today', async () => {
-    expect((await send({ action: 'preview', today: d2, lastDay: d1, ceilingItems: 2 })).status).toBe(400)
+    expect(
+      (await send({ action: 'preview', today: d2, lastDay: d1, ceilingItems: 2 })).status,
+    ).toBe(400)
   })
 })

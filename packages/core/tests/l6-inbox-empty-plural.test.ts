@@ -34,7 +34,9 @@ describe('the empty inbox in Arabic', () => {
     expect(ar('l6.inboxEmpty.deferred.count', { count: 2 })).toBe('عنصران مؤجّلان.')
     expect(ar('l6.inboxEmpty.deferred.count', { count: 5 })).toBe(`${iso('5')} مؤجّلة.`)
     expect(ar('l6.inboxEmpty.deferred.waiting', { count: 2 })).toBe('عنصران مؤجّلان في الانتظار.')
-    expect(ar('l6.inboxEmpty.deferred.waiting', { count: 12 })).toBe(`${iso('12')} مؤجّلة في الانتظار.`)
+    expect(ar('l6.inboxEmpty.deferred.waiting', { count: 12 })).toBe(
+      `${iso('12')} مؤجّلة في الانتظار.`,
+    )
   })
 
   it('leaves the English flat, because a count needs no agreement there', () => {
