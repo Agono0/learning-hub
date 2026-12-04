@@ -17,6 +17,9 @@ import type { MockExam } from '@learning-hub/core/curriculum'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
 import { apiGet, apiSend } from '@/lib/transport'
+import Link from 'next/link'
+import { useStoredSetting } from '@/lib/settings-store'
+import { skillGraphLocale, skillGraphText } from '@/lib/skill-graph-copy'
 import { PageHeader, Skeleton, useToast } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { staggerDelay } from '@/lib/motion'
@@ -138,6 +141,7 @@ export default function CurriculumPage() {
   })
 
   const [courseId, setCourseId] = useState<number | null>(null)
+  const storedLocale = useStoredSetting<string>('language.locale')
   const [genOpen, setGenOpen] = useState(false)
   // A refused AI request (plan limit) is its own named state in the generator, not a toast.
   const [genLimit, setGenLimit] = useState<unknown>(null)
@@ -364,9 +368,14 @@ export default function CurriculumPage() {
           title="Curriculum"
           subtitle="Backward-designed courses, a gated skill DAG, and exam mode."
           actions={
-            <button className="btn" onClick={() => setGenOpen(true)}>
-              <Wand2 className="h-4 w-4" /> Generate course
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/skill-graph" className="btn">
+                {skillGraphText(skillGraphLocale(storedLocale), 'title')}
+              </Link>
+              <button className="btn" onClick={() => setGenOpen(true)}>
+                <Wand2 className="h-4 w-4" /> Generate course
+              </button>
+            </div>
           }
         />
       </MotionSurface>
