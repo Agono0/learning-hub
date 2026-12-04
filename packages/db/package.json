@@ -41,7 +41,7 @@
     "db:seed": "tsx src/seed.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "node ../../scripts/tsc-native.mjs -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@learning-hub/core": "*",
