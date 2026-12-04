@@ -85,6 +85,7 @@ import {
   withinTarget,
 } from '@learning-hub/core/capture/share-performance'
 import { shareHandoffStore } from '@/lib/share-handoff-idb'
+import { createShareRetryScheduler, type ShareRetryScheduler } from '@/lib/share-retry-schedule'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Callout } from '@/ui/Feedback'
@@ -245,8 +246,38 @@ export function ShareStudio() {
     )
   }, [decks, destinationPrefs])
 
+  // CAP-12: one scheduler per open page; it fires the 2, 8 and 30 s attempts and keeps the budget
+  // under its own key so a reopened page continues it.
+  const [retryTick, setRetryTick] = useState(0)
+  const [droppedNotice, setDroppedNotice] = useState(0)
+  const schedulerRef = useRef<ShareRetryScheduler | null>(null)
+  if (schedulerRef.current === null && typeof window !== 'undefined') {
+    schedulerRef.current = createShareRetryScheduler({
+      now: () => Date.now(),
+      storage: window.localStorage,
+      setTimer: (fn, ms) => window.setTimeout(fn, ms),
+      clearTimer: (h) => window.clearTimeout(h as number),
+      list: () => localOutboxStore.list(),
+      remove: (id) => localOutboxStore.remove(id),
+      drain: () => drainLocalOutbox(),
+      onChange: () => setRetryTick((n) => n + 1),
+    })
+  }
+  useEffect(() => {
+    const scheduler = schedulerRef.current
+    return () => scheduler?.stop()
+  }, [])
+
+  useEffect(() => {
+    if (retryTick > 0) void localOutboxStore.list().then(setOutbox)
+  }, [retryTick])
+
   const refresh = useCallback(async () => {
-    setOutbox(await localOutboxStore.list())
+    const rows = await localOutboxStore.list()
+    setOutbox(rows)
+    await schedulerRef.current?.sync()
+    const dropped = schedulerRef.current?.takeDroppedNotice() ?? 0
+    if (dropped > 0) setDroppedNotice((n) => n + dropped)
     setContainerBytes(await shareHandoffStore.sizeBytes())
   }, [])
 
@@ -480,9 +511,24 @@ export function ShareStudio() {
   const firstFailure = failed[0]
   const failure = firstFailure === undefined ? null : failedNotification('delivery failed')
   const retryDecision = shareManualRetry(false)
-  const nextAttempt = firstFailure === undefined ? null : nextRetry(firstFailure.tries)
+  const retryEntry =
+    firstFailure === undefined ? null : (schedulerRef.current?.entry(firstFailure.clientId) ?? null)
+  void retryTick
+  const nextAttempt =
+    firstFailure === undefined
+      ? null
+      : retryEntry === null
+        ? nextRetry(firstFailure.tries)
+        : retryEntry.nextAttemptAt === null
+          ? ({ kind: 'stop' } as const)
+          : ({
+              kind: 'retry',
+              delayMs: Math.max(0, retryEntry.nextAttemptAt - Date.now()),
+            } as const)
   const payloadLife =
-    firstFailure === undefined ? null : keepPayload(firstFailure.queuedAt, Date.now())
+    firstFailure === undefined
+      ? null
+      : keepPayload(retryEntry?.lastAttemptAt ?? firstFailure.queuedAt, Date.now())
   const slow = openMs === null ? null : slowOpen(openMs)
   const rememberedTargetId =
     readJson<DestinationHistoryEntry[]>(HISTORY_KEY, [])
@@ -672,6 +718,7 @@ export function ShareStudio() {
               variant="secondary"
               disabled={!retryDecision.allowed}
               onClick={() => {
+                schedulerRef.current?.reset(firstFailure.clientId)
                 void localOutboxStore
                   .put({ ...firstFailure, tries: 0, state: 'waiting' })
                   .then(() => drainLocalOutbox())
@@ -687,6 +734,11 @@ export function ShareStudio() {
               Open it in the inbox
             </a>
           </div>
+        )}
+        {droppedNotice > 0 && (
+          <p className="text-tertiary" role="status">
+            A failed share was removed after {SHARE_FAILED_KEEP_DAYS} days.
+          </p>
         )}
         {sizeRefusalRetried() === false && (
           <p className="text-xs text-tertiary">
