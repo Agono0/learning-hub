@@ -24,6 +24,15 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+/**
+ * A real MediaStream with the track list the test wants. The panel hands the stream to
+ * `video.srcObject` on the next animation frame, and a browser (and happy-dom) refuses anything that
+ * is not a MediaStream, so a bare object literal threw after the test had finished.
+ */
+function fakeStream(tracks: { stop: () => void }[] = []) {
+  return Object.assign(new MediaStream(), { getTracks: () => tracks })
+}
+
 function mockCamera(getUserMedia: () => Promise<unknown>) {
   const spy = vi.fn(getUserMedia)
   Object.defineProperty(navigator, 'mediaDevices', {
@@ -36,7 +45,7 @@ function mockCamera(getUserMedia: () => Promise<unknown>) {
 describe('CameraScanPanel live camera', () => {
   it('says the local-only sentence first, then opens the back camera with a framing guide', async () => {
     const stop = vi.fn()
-    const spy = mockCamera(async () => ({ getTracks: () => [{ stop }] }))
+    const spy = mockCamera(async () => fakeStream([{ stop }]))
     render(<CameraScanPanel />)
     expect(screen.queryByTestId('camera-permission')).toBeNull()
     fireEvent.click(screen.getByText(en('capture.camera.open')))
@@ -53,7 +62,7 @@ describe('CameraScanPanel live camera', () => {
   })
 
   it('names the upload in the sentence when upload is on', () => {
-    mockCamera(async () => ({ getTracks: () => [] }))
+    mockCamera(async () => fakeStream())
     render(<CameraScanPanel />)
     fireEvent.click(screen.getByLabelText(en('capture.camera.uploadToggle')))
     fireEvent.click(screen.getByText(en('capture.camera.open')))
