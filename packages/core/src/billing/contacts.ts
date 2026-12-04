@@ -30,7 +30,7 @@ export interface BillingContacts {
 
 export type ContactChange =
   | { ok: true; contacts: BillingContacts; audit: string }
-  | { ok: false; reason: 'not-owner' | 'unverified-address' | 'duplicate'; message: string }
+  | { ok: false; reason: 'not-owner' | 'unverified-address' | 'duplicate'; message: Message }
 
 /**
  * Only the owner changes the billing contact, and the change is recorded with who made it (rule 4). Both
@@ -46,7 +46,7 @@ export function changeBillingContact(input: {
     return {
       ok: false,
       reason: 'not-owner',
-      message: 'Only the workspace owner can change who is billed to.',
+      message: message('billing.records.refusal.contact-owner'),
     }
   }
   for (const c of [input.next.primary, input.next.second]) {
@@ -54,12 +54,16 @@ export function changeBillingContact(input: {
       return {
         ok: false,
         reason: 'unverified-address',
-        message: `The address ${c.email} is not verified, so notices to it would bounce.`,
+        message: message('billing.records.refusal.contact-unverified', { email: c.email }),
       }
     }
   }
   if (input.next.second && input.next.second.email === input.next.primary.email) {
-    return { ok: false, reason: 'duplicate', message: 'The second contact is the same person.' }
+    return {
+      ok: false,
+      reason: 'duplicate',
+      message: message('billing.records.refusal.contact-duplicate'),
+    }
   }
   return {
     ok: true,
@@ -93,9 +97,15 @@ export function afterOwnerLeaves(contacts: BillingContacts): {
 }
 
 /** An unverified contact pauses notices with the reason shown, rather than bouncing silently (rule 6). */
-export function noticeDelivery(contact: BillingContact): { send: boolean; reason: string | null } {
+export function noticeDelivery(contact: BillingContact): {
+  send: boolean
+  reason: Message | null
+} {
   if (!contact.addressVerified) {
-    return { send: false, reason: `${contact.email} is not verified, so notices are paused.` }
+    return {
+      send: false,
+      reason: message('billing.records.refusal.contact-paused', { email: contact.email }),
+    }
   }
   return { send: true, reason: null }
 }
@@ -109,7 +119,7 @@ export interface TaxDetails {
 
 export type TaxCheck =
   | { ok: true; validated: boolean; note: string | null }
-  | { ok: false; reason: 'bad-format'; message: string }
+  | { ok: false; reason: 'bad-format'; message: Message }
 
 /**
  * Validate a tax identifier against the stated shape for its country. A country we do not validate is
@@ -129,7 +139,10 @@ export function checkTaxId(details: Pick<TaxDetails, 'country' | 'taxId'>): TaxC
     return {
       ok: false,
       reason: 'bad-format',
-      message: `A ${details.country} tax identifier is ${rule.shape}.`,
+      message: message('billing.records.refusal.tax-id-shape', {
+        country: details.country,
+        shape: rule.shape,
+      }),
     }
   }
   return { ok: true, validated: true, note: null }

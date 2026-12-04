@@ -87,7 +87,10 @@ describe('tax details are recorded, not invented (BCT-002)', () => {
     const bad = checkTaxId({ country: 'EG', taxId: '12345' })
     expect(bad).toMatchObject({ ok: false, reason: 'bad-format' })
     if (bad.ok) return
-    expect(bad.message).toContain('nine digits')
+    expect(bad.message).toEqual({
+      key: 'billing.records.refusal.tax-id-shape',
+      params: { country: 'EG', shape: 'nine digits' },
+    })
   })
 
   it('accepts an unvalidated country as given and marks it', () => {

@@ -132,6 +132,37 @@ export const en: Record<string, string> = {
   'billing.records.refusal.line-amount': 'The line "{description}" needs a positive whole amount.',
   'billing.records.refusal.no-lines': 'An invoice needs at least one line.',
   'billing.records.refusal.numbering': 'The record could not be numbered: {detail}.',
+  'billing.records.refusal.recipient-owner': 'Only the owner edits the invoice recipient list.',
+  'billing.records.refusal.recipient-reauth':
+    'Changing who receives invoices needs a fresh sign-in.',
+  'billing.records.refusal.recipient-format': 'That does not look like an email address.',
+  'billing.records.refusal.recipient-duplicate': 'That address is already on the list.',
+  'billing.records.refusal.recipient-limit': 'The list holds at most {max} addresses.',
+  'billing.records.refusal.recipient-missing': 'That address is not on the list.',
+  'billing.records.refusal.recipient-token': 'The confirmation link does not match.',
+  'billing.records.refusal.exemption-owner': 'Only the owner files a tax-exemption claim.',
+  'billing.records.refusal.exemption-kind': 'State the exemption kind.',
+  'billing.records.refusal.exemption-authority': "State the issuing authority's identifier.",
+  'billing.records.refusal.exemption-evidence':
+    'Attach the evidence reference; a claim without evidence cannot be verified.',
+  'billing.records.refusal.exemption-pending': 'Only a pending claim can be verified or rejected.',
+  'billing.records.refusal.charge-team': 'Only the team can issue a one-off charge.',
+  'billing.records.refusal.charge-description': 'A one-off charge needs a description.',
+  'billing.records.refusal.charge-amount': 'The amount must be a positive whole amount.',
+  'billing.records.refusal.charge-reason': 'A one-off charge needs a recorded reason.',
+  'billing.records.refusal.charge-placement':
+    'Choose whether it is its own invoice or a line on the next recurring invoice.',
+  'billing.records.refusal.contact-owner': 'Only the workspace owner can change who is billed to.',
+  'billing.records.refusal.contact-unverified':
+    'The address {email} is not verified, so notices to it would bounce.',
+  'billing.records.refusal.contact-duplicate': 'The second contact is the same person.',
+  'billing.records.refusal.contact-paused': '{email} is not verified, so notices are paused.',
+  'billing.records.refusal.tax-id-shape': 'A {country} tax identifier is {shape}.',
+  'billing.records.refusal.summary-allowed': 'Billing documents are theirs to download.',
+  'billing.records.refusal.summary-roles':
+    'Billing documents are available to the owner and the billing contacts.',
+  'billing.records.refusal.archive-roles':
+    'Only the owner and the billing contact download the invoice archive.',
   'billing.records.seller.ok': 'Seller block complete: {name}',
   'billing.records.seller.missing': 'Seller block incomplete: {fields}',
   'billing.records.mail': 'Invoice mail replies go to {address}.',
