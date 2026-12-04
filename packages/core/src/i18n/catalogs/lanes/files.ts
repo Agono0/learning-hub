@@ -179,6 +179,7 @@ import { en as en_l5e_principals } from './l5e-principals'
 import { en as en_l5s_billing_settle } from './l5s-billing-settle'
 import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
+import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
@@ -411,6 +412,7 @@ import { ar as ar_l5e_principals } from './l5e-principals.ar'
 import { ar as ar_l5s_billing_settle } from './l5s-billing-settle.ar'
 import { ar as ar_l5v_billing_tax } from './l5v-billing-tax.ar'
 import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
+import { ar as ar_l6_capture_triage_S6 } from './l6-capture-triage-S6.ar'
 import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
 import { ar as ar_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W.ar'
 import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
@@ -654,6 +656,7 @@ export const LANE_FILES: Record<
   'l5s-billing-settle': { en: en_l5s_billing_settle, ar: ar_l5s_billing_settle },
   'l5v-billing-tax': { en: en_l5v_billing_tax, ar: ar_l5v_billing_tax },
   'l5v-vault-erase': { en: en_l5v_vault_erase, ar: ar_l5v_vault_erase },
+  'l6-capture-triage-S6': { en: en_l6_capture_triage_S6, ar: ar_l6_capture_triage_S6 },
   'l6-ink-S6-H': { en: en_l6_ink_S6_H, ar: ar_l6_ink_S6_H },
   'l6-ink-pen-S6-W': { en: en_l6_ink_pen_S6_W, ar: ar_l6_ink_pen_S6_W },
   'l6-ink-zones-S6-Q': { en: en_l6_ink_zones_S6_Q, ar: ar_l6_ink_zones_S6_Q },

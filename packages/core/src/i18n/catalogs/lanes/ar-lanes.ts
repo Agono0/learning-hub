@@ -177,6 +177,7 @@ import { ar as ar_l5e_principals } from './l5e-principals.ar'
 import { ar as ar_l5s_billing_settle } from './l5s-billing-settle.ar'
 import { ar as ar_l5v_billing_tax } from './l5v-billing-tax.ar'
 import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
+import { ar as ar_l6_capture_triage_S6 } from './l6-capture-triage-S6.ar'
 import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
 import { ar as ar_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W.ar'
 import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
@@ -411,6 +412,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l5s_billing_settle,
   ar_l5v_billing_tax,
   ar_l5v_vault_erase,
+  ar_l6_capture_triage_S6,
   ar_l6_ink_S6_H,
   ar_l6_ink_pen_S6_W,
   ar_l6_ink_zones_S6_Q,

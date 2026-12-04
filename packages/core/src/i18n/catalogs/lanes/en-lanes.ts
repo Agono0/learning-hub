@@ -178,6 +178,7 @@ import { en as en_l5e_principals } from './l5e-principals'
 import { en as en_l5s_billing_settle } from './l5s-billing-settle'
 import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
+import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
@@ -412,6 +413,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l5s_billing_settle,
   en_l5v_billing_tax,
   en_l5v_vault_erase,
+  en_l6_capture_triage_S6,
   en_l6_ink_S6_H,
   en_l6_ink_pen_S6_W,
   en_l6_ink_zones_S6_Q,

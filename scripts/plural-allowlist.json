@@ -5,5 +5,6 @@
   "database.mapping.title": "the count sits alone in parentheses as a label, not in a sentence",
   "onboardingTips.step": "position in a sequence: Step {n} of {total}",
   "placement.item": "position in a sequence: Question {n} of {total}",
-  "placement.result.body": "score fraction: {correct} of {total} right, the total has no noun"
+  "placement.result.body": "score fraction: {correct} of {total} right, the total has no noun",
+  "l6.triage.keys.position": "position in a sequence: {current} of {total}"
 }

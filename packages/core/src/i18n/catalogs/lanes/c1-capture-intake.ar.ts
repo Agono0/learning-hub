@@ -97,7 +97,7 @@ export const ar: Record<string, string> = {
   'capture.undo.openTrash': 'افتح المهملات',
   'capture.filter.label': 'تصفية الالتقاطات',
   'capture.filter.placeholder': 'tag:biology before:2026-03-01',
-  'capture.filter.hint': 'tag: و source: و before: و after: و has:link تضيّق هذه القائمة.',
+  'capture.filter.hint': '\u2066tag:\u2069 و\u2066source:\u2069 و\u2066before:\u2069 و\u2066after:\u2069 و\u2066has:link\u2069 تضيّق هذه القائمة.',
   'capture.filter.clear': 'امسح التصفية',
   'capture.filter.unknownKey': 'مرشّح غير معروف',
   'capture.filter.badValue': 'هذه القيمة غير صالحة',

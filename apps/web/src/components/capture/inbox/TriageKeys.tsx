@@ -13,6 +13,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   TRIAGE_KEYS,
   inboxList,
@@ -41,6 +43,8 @@ export function TriageKeys({
   onDiscard: (id: string) => void
   enabled?: boolean
 }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const ordered = useMemo(
     () =>
       inboxList(
@@ -118,8 +122,12 @@ export function TriageKeys({
   return (
     <div className="rounded-[16px] border border-white/10 px-3 py-2">
       <p className="text-xs text-tertiary">
-        {`${TRIAGE_KEYS.next.toUpperCase()} and ${TRIAGE_KEYS.previous.toUpperCase()} move, Enter opens, Delete discards with undo. ${TRIAGE_KEYS.archive.toUpperCase()} does nothing here: this inbox has no archive.`}
-        {` ${Math.min(cursor + 1, ordered.length)} of ${ordered.length}.`}
+        {t('l6.triage.keys.hint', {
+          next: TRIAGE_KEYS.next.toUpperCase(),
+          previous: TRIAGE_KEYS.previous.toUpperCase(),
+          archive: TRIAGE_KEYS.archive.toUpperCase(),
+        })}
+        {` ${t('l6.triage.keys.position', { current: Math.min(cursor + 1, ordered.length), total: ordered.length })}`}
       </p>
       {note === null ? null : <p className="mt-1 text-xs text-tertiary">{note}</p>}
     </div>
