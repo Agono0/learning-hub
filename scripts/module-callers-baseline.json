@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 445,
+  "unreachable": 444,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -140,7 +140,6 @@
     "packages/core/src/focus/partner/shared-device.ts",
     "packages/core/src/focus/partner/timing.ts",
     "packages/core/src/focus/plan-handoff/suggestion.ts",
-    "packages/core/src/focus/plan-handoff/write-back.ts",
     "packages/core/src/focus/resume/device-move.ts",
     "packages/core/src/focus/resume/room-presence.ts",
     "packages/core/src/focus/start/planner-handoff.ts",

@@ -91,6 +91,7 @@ import { ar as ar_foc_notes } from './foc-notes.ar'
 import { ar as ar_foc_start } from './foc-start.ar'
 import { ar as ar_foc_strip } from './foc-strip.ar'
 import { ar as ar_foc_week } from './foc-week.ar'
+import { ar as ar_foc_writeback } from './foc-writeback.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
@@ -300,6 +301,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_foc_start,
   ar_foc_strip,
   ar_foc_week,
+  ar_foc_writeback,
   ar_fpf_forms_prefill,
   ar_insights_method,
   ar_l1_editor_databases,
