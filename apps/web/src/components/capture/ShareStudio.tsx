@@ -23,6 +23,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { enqueueCapture, type OutboxItem } from '@learning-hub/core/capture'
+import { arrivingCountAnnouncement } from '@learning-hub/core/capture/a11y/sheet'
 import {
   SHARE_MAX_BYTES,
   buildSharePayload,
@@ -758,6 +759,11 @@ export function ShareStudio() {
 
       <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
         <div className="font-medium">{t('capture.i18n.share.waitingHeading')}</div>
+        {/* CAX-007 rule 1: one polite region, present from the first render, says how many items
+            are waiting to send and nothing about them. */}
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {t(arrivingCountAnnouncement(waiting.count).template, { count: waiting.count })}
+        </p>
         <p>
           {waiting.count === 0
             ? t('capture.i18n.share.nothingWaiting')

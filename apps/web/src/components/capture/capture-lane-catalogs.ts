@@ -18,6 +18,7 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_a16_capture_accessibility } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-accessibility'
 import { en as en_a16_capture_quick } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-quick'
 import { en as en_a16_capture_scan } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-scan'
 import { en as en_a16_capture_settings } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings'
@@ -28,6 +29,7 @@ import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l6c_capture_surfaces } from '@learning-hub/core/i18n/catalogs/lanes/l6c-capture-surfaces'
 
 registerLaneCatalogs({
+  'a16-capture-accessibility': en_a16_capture_accessibility,
   'a16-capture-quick': en_a16_capture_quick,
   'a16-capture-scan': en_a16_capture_scan,
   'a16-capture-settings': en_a16_capture_settings,
