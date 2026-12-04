@@ -67,8 +67,12 @@ import { en as en_a6_scene_tasks } from './a6-scene-tasks'
 import { en as en_a6f_focus_goal } from './a6f-focus-goal'
 import { en as en_a7_history_settings } from './a7-history-settings'
 import { en as en_a8_vault_keys } from './a8-vault-keys'
+import { en as en_api_scopes } from './api-scopes'
+import { en as en_are_disputes } from './are-disputes'
+import { en as en_are_sitting } from './are-sitting'
 import { en as en_aue_quota } from './aue-quota'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
+import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
@@ -194,6 +198,7 @@ import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
+import { en as en_vlt_epoch } from './vlt-epoch'
 
 export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a11_calibration_panel,
@@ -259,8 +264,12 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a6f_focus_goal,
   en_a7_history_settings,
   en_a8_vault_keys,
+  en_api_scopes,
+  en_are_disputes,
+  en_are_sitting,
   en_aue_quota,
   en_axs_planner_keyboard,
+  en_bil_integrity,
   en_c1_capture_intake,
   en_c3_page_canvas,
   en_c4_focus_scene,
@@ -386,4 +395,5 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_t7_ambient_resurface,
   en_transport_panel,
   en_tutor_page,
+  en_vlt_epoch,
 ]

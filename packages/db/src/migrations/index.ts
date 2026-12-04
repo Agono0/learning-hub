@@ -116,6 +116,9 @@ import { captureMailMigration } from './619-capture-mail'
 import { captureConversionMigration } from './620-capture-conversion'
 import { automationRunDropsMigration } from './621-automation-run-drops'
 import { vaultContentEpochMigration } from './622-vault-content-epoch'
+import { examIntegrityEventsMigration } from './625-exam-integrity-events'
+import { examDisputesMigration } from './626-exam-disputes'
+import { examCertificatesMigration } from './627-exam-certificates'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -849,6 +852,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // The vault epoch: every sealed content row says which epoch sealed it, so a device the owner
   // removes stops being able to open what it sealed (D1, D2). Number 622, reserved for S6.
   vaultContentEpochMigration,
+  // Integrity events and consent for a sitting (C7). Number 625, reserved for S10; one migration
+  // covers both of its tables and is idempotent.
+  examIntegrityEventsMigration,
+  // Disputes, their decisions and the flags behind them (C4). Number 626, reserved for S11.
+  examDisputesMigration,
+  // Certificates issued for a result (C10). Number 627, reserved for S11.
+  examCertificatesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -361,6 +361,12 @@ import * as billingRecords from '../server/handlers/billing/records/route'
 import * as billingTaxExemption from '../server/handlers/billing/tax-exemption/route'
 import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as vaultEpoch from '../server/handlers/vault/epoch/route'
+import * as examAttemptIntegrity from '../server/handlers/exam-attempts/[id]/integrity/route'
+import * as examAttemptOral from '../server/handlers/exam-attempts/[id]/oral/route'
+import * as examAttemptDisputes from '../server/handlers/exam-attempts/disputes/route'
+import * as examAttemptDisputesId from '../server/handlers/exam-attempts/disputes/[id]/route'
+import * as examAttemptCertificates from '../server/handlers/exam-attempts/certificates/route'
+import * as verifyExamCertificate from '../server/handlers/verify/exam-certificate/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
 import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
@@ -1051,6 +1057,12 @@ add('vault/canvases/import', vaultCanvasesImport)
 add('vault/canvases/[id]', vaultCanvasesId)
 add('vault/canvases/[id]/export', vaultCanvasesIdExport)
 add('vault/epoch', vaultEpoch)
+add('exam-attempts/[id]/integrity', examAttemptIntegrity)
+add('exam-attempts/[id]/oral', examAttemptOral)
+add('exam-attempts/disputes', examAttemptDisputes)
+add('exam-attempts/disputes/[id]', examAttemptDisputesId)
+add('exam-attempts/certificates', examAttemptCertificates)
+add('verify/exam-certificate', verifyExamCertificate)
 add('automations', l7Automations)
 add('automations/[id]', l7AutomationsId)
 add('automations/[id]/enable', l7AutomationsIdEnable)

@@ -66,8 +66,12 @@ import { ar as ar_a6_scene_tasks } from './a6-scene-tasks.ar'
 import { ar as ar_a6f_focus_goal } from './a6f-focus-goal.ar'
 import { ar as ar_a7_history_settings } from './a7-history-settings.ar'
 import { ar as ar_a8_vault_keys } from './a8-vault-keys.ar'
+import { ar as ar_api_scopes } from './api-scopes.ar'
+import { ar as ar_are_disputes } from './are-disputes.ar'
+import { ar as ar_are_sitting } from './are-sitting.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
+import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
@@ -193,6 +197,7 @@ import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
+import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 
 export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a11_calibration_panel,
@@ -258,8 +263,12 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a6f_focus_goal,
   ar_a7_history_settings,
   ar_a8_vault_keys,
+  ar_api_scopes,
+  ar_are_disputes,
+  ar_are_sitting,
   ar_aue_quota,
   ar_axs_planner_keyboard,
+  ar_bil_integrity,
   ar_c1_capture_intake,
   ar_c3_page_canvas,
   ar_c4_focus_scene,
@@ -385,4 +394,5 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_t7_ambient_resurface,
   ar_transport_panel,
   ar_tutor_page,
+  ar_vlt_epoch,
 ]
