@@ -8,6 +8,7 @@
 import { selectionFront } from '@learning-hub/core/capture/selection'
 
 import { normalizeCaptureUrl, pickClipUrl } from '@learning-hub/core/capture'
+import { drainBudget, orderedQueue, recordFailure } from '@learning-hub/core/capture/queue-order'
 
 /** Max characters of a selection we turn into a card front (avoid giant cards). */
 export const MAX_CARD_FRONT = 1000
@@ -176,6 +177,51 @@ export interface QueuedClip {
   clientId: string
   req: CaptureRequest
   queuedAt: number
+  /** Failed sends that counted against this clip (CRL-007). Absent on clips queued before this. */
+  attempts?: number
+  /** Set at the fifth counted failure: the clip stays stored, the queue moves past it. */
+  parked?: boolean
+  /** The HTTP status of the last counted failure. */
+  code?: string
+}
+
+/**
+ * Why a send did not land. `offline` and `unavailable` say nothing about the clip, so they never
+ * count toward parking; `refused` is the server answering no to this clip.
+ */
+export type SendOutcome =
+  | { kind: 'sent'; base: string; res: Response }
+  | { kind: 'refused'; status: number }
+  | { kind: 'unavailable' }
+  | { kind: 'offline' }
+
+export async function sendOutcome(
+  fetchFn: FetchLike,
+  bases: string[],
+  req: CaptureRequest,
+  headers: Record<string, string> = {},
+): Promise<SendOutcome> {
+  let refused: number | null = null
+  let answered = false
+  for (const base of bases) {
+    try {
+      const res = await fetchFn(`${base}${req.path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(req.body),
+      })
+      if (res.ok) return { kind: 'sent', base, res }
+      answered = true
+      // 408 and 429 ask for a later try; any other 4xx will not change on retry.
+      if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
+        refused = res.status
+      }
+    } catch {
+      // backend not reachable, try the next one
+    }
+  }
+  if (refused !== null) return { kind: 'refused', status: refused }
+  return answered ? { kind: 'unavailable' } : { kind: 'offline' }
 }
 
 /** Adds a clip to the offline queue, or refuses it when the queue is full or it is already there. */
@@ -198,14 +244,43 @@ export async function drainClipQueue(
   queue: QueuedClip[],
   headers: Record<string, string> = {},
 ): Promise<QueuedClip[]> {
-  const left = [...queue]
-  while (left.length > 0) {
-    const first = left[0] as QueuedClip
-    const sent = await sendToFirst(fetchFn, bases, first.req, headers)
-    if (!sent) break
-    left.shift()
+  // CRL-007: oldest first, a parked clip last, at most twenty sends per drain.
+  const entries = queue.map((clip, position) => ({
+    id: clip.clientId,
+    position,
+    attempts: clip.attempts ?? 0,
+    parked: clip.parked === true,
+    code: clip.code ?? null,
+  }))
+  const order = orderedQueue(entries).filter((entry) => !entry.parked)
+  const byId = new Map(queue.map((clip) => [clip.clientId, clip]))
+  const sentIds = new Set<string>()
+  const failed = new Map<string, QueuedClip>()
+  let budget = drainBudget(0).allowed
+  for (const entry of order) {
+    if (budget === 0) break
+    const clip = byId.get(entry.id) as QueuedClip
+    const outcome = await sendOutcome(fetchFn, bases, clip.req, headers)
+    budget -= 1
+    if (outcome.kind === 'sent') {
+      sentIds.add(clip.clientId)
+    } else if (outcome.kind === 'refused') {
+      // This clip is the problem, so count it and keep going with the ones behind it.
+      const next = recordFailure(entry, String(outcome.status))
+      failed.set(clip.clientId, {
+        ...clip,
+        attempts: next.attempts,
+        parked: next.parked,
+        code: next.code ?? undefined,
+      })
+    } else {
+      // No backend, or one that is down: nothing here says the clip is bad, so stop and retry later.
+      break
+    }
   }
-  return left
+  return queue
+    .filter((clip) => !sentIds.has(clip.clientId))
+    .map((clip) => failed.get(clip.clientId) ?? clip)
 }
 
 /** True when the address is one a clip may be saved for. */
