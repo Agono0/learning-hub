@@ -1,0 +1,5 @@
+{
+  "reading.lists.v1": "{\"lists\": [{\"id\": \"list-a\", \"title\": \"Rivers, in order\", \"notes\": \"Read the delta chapters before the field notes.\", \"items\": [{\"docId\": \"1\", \"note\": \"Start with the sediment argument.\"}, {\"docId\": \"2\", \"note\": \"\"}], \"updatedAt\": \"2026-12-03T19:20:00.000Z\"}, {\"id\": \"list-b\", \"title\": \"Attention, at night\", \"notes\": \"\", \"items\": [{\"docId\": \"3\", \"note\": \"One chapter, then stop.\"}], \"updatedAt\": \"2026-12-02T21:05:00.000Z\"}], \"due\": [{\"listId\": \"list-a\", \"docId\": null, \"dayKey\": \"2026-12-06\"}, {\"listId\": \"list-a\", \"docId\": \"2\", \"dayKey\": \"2026-12-02\"}], \"views\": [{\"id\": \"v1\", \"name\": \"Rivers\", \"kind\": \"list\", \"value\": \"list-a\", \"sort\": \"listOrder\"}, {\"id\": \"v2\", \"name\": \"This week\", \"kind\": \"due\", \"value\": null, \"sort\": \"dueDate\"}]}",
+  "reading.lists.pinned": "[\"2\"]",
+  "reading.lists.skipped": "[\"3\"]"
+}

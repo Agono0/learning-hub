@@ -115,7 +115,10 @@ const FIXTURES: Record<string, unknown> = {
 }
 
 export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
-  const fixture = FIXTURES[path]
+  // A page that asks for a page of results puts its scope in the query string, so the fixture is
+  // looked up by path first and then by path without the query: an exact-key-only stub answered {}
+  // for every scoped request, which is what made /reading crash on `page.sources.filter`.
+  const fixture = FIXTURES[path] ?? FIXTURES[path.split('?')[0]]
   return (fixture ?? {}) as T
 }
 
@@ -126,11 +129,7 @@ export async function apiGetWithCache<T>(
   return {} as T
 }
 
-export async function apiSend<T>(
-  _path: string,
-  _method: string,
-  _body?: unknown,
-): Promise<T> {
+export async function apiSend<T>(_path: string, _method: string, _body?: unknown): Promise<T> {
   return {} as T
 }
 
