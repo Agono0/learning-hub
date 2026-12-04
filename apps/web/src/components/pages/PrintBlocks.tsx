@@ -23,7 +23,7 @@ function words(block: Block): string {
   return toPlainText(block.text)
 }
 
-function BlockBody({ block, locale }: { block: Block; locale: string }) {
+function BlockBody({ block, locale, place }: { block: Block; locale: string; place: number }) {
   const text = words(block)
   const level =
     typeof block.props.level === 'number' ? Math.min(Math.max(block.props.level, 1), 6) : 1
@@ -60,23 +60,43 @@ function BlockBody({ block, locale }: { block: Block; locale: string }) {
         </aside>
       )
     case 'bulleted_list_item':
+      // The bullet is drawn here rather than left to `list-style-type` on a paragraph: a CSS marker
+      // on a `p` is placed by the element's own direction, so a `dir="auto"` item whose first
+      // strong character is Latin put its bullet at the left end of an Arabic sheet, and current
+      // Chrome paints no outside marker for a non-list element at all. An element at the row's
+      // inline start follows the sheet's direction (RTL puts it on the right) and always paints;
+      // the words keep `dir="auto"` so a mixed item still reads in its own direction.
       return (
-        <p className="my-0.5 list-item list-disc ps-6" dir="auto">
-          {text}
+        <p className="my-0.5 flex items-start gap-2 ps-6">
+          <span aria-hidden="true" className="shrink-0">
+            {'\u2022'}
+          </span>
+          <span dir="auto">{text}</span>
         </p>
       )
     case 'numbered_list_item':
+      // The number is the item's place in its run of numbered items: each block is its own
+      // paragraph on the sheet, so a CSS counter would number every item 1.
       return (
-        <p className="my-0.5 list-item list-decimal ps-6" dir="auto">
-          {text}
+        <p className="my-0.5 flex items-start gap-2 ps-6">
+          <span aria-hidden="true" className="shrink-0 tabular-nums">
+            {`${place > 0 ? place : 1}.`}
+          </span>
+          <span dir="auto">{text}</span>
         </p>
       )
     case 'to_do':
       return (
-        <p className="my-0.5 flex items-start" dir="auto">
-          <input type="checkbox" checked={block.props.checked === true} readOnly aria-hidden />
+        <p className="my-0.5 flex items-start gap-2">
+          <input
+            type="checkbox"
+            className="mt-1 shrink-0"
+            checked={block.props.checked === true}
+            readOnly
+            aria-hidden
+          />
           {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
-          <span>
+          <span dir="auto">
             {'\u00A0'}
             {text}
           </span>
@@ -240,9 +260,16 @@ function BlockBody({ block, locale }: { block: Block; locale: string }) {
 }
 
 function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; locale: string }) {
+  // A numbered item's number counts the run it belongs to, not the block's place among all its
+  // siblings: a list that follows a paragraph starts at 1, the way it reads on the canvas.
+  let run = 0
+  const places = sheet.map((entry) => {
+    run = entry.block.type === 'numbered_list_item' ? run + 1 : 0
+    return run
+  })
   return (
     <>
-      {sheet.map((entry) => (
+      {sheet.map((entry, index) => (
         <div
           key={entry.block.id}
           data-print-block={entry.block.id}
@@ -250,7 +277,7 @@ function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; loc
           // A block up to the short line count is kept whole across a sheet break (DSG-9501.1).
           className={entry.short ? 'break-inside-avoid' : undefined}
         >
-          <BlockBody block={entry.block} locale={locale} />
+          <BlockBody block={entry.block} locale={locale} place={places[index] ?? 0} />
           {entry.children.length > 0 ? (
             <div className="ps-4">
               <SheetBlocks sheet={entry.children} locale={locale} />
