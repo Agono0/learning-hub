@@ -4,6 +4,7 @@ import { buildFeedImportReport } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
 import { requirePrincipal } from '@/lib/auth'
+import { feedSeriesReport } from '@/server/calendar-series'
 
 /** Feed size cap: iCal and CalDAV multistatus bodies are text; 10 MB is generous for a calendar. */
 const MAX_FEED_BYTES = 10 * 1024 * 1024
@@ -72,6 +73,8 @@ export const POST = withRoute(async (req: Request) => {
     // ICL-001: the report names what arrived, what was cancelled and every
     // feature the importer listed instead of applying (repeats, attendees).
     report: buildFeedImportReport(text, parsed),
+    // PLN-175: repeating series and the exceptions in the same feed, with what would attach to what.
+    series: feedSeriesReport(text),
     fetchedAt: new Date().toISOString(),
   })
 })
