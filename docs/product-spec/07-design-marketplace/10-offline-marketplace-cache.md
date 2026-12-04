@@ -95,6 +95,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - 5. Applying an update offline is impossible because the package is not fetched yet; the queue waits for connectivity.
   - 6. A rollback removes any queued update for that theme.
   - 7. The queue is capped at 20 entries, dropping the oldest non major entry first.
+  - 8. An update that arrives over the person's own edits does not apply: they see their version and the incoming one and choose, keeping both is one of the choices, and an update they leave alone waits rather than expiring into an overwrite.
 - **Data:** `update_queue`.
 - **API and events:** events `theme.update.queued`, `theme.update.applied`.
 - **UI:** an updates section in the theme list with a per item state.
@@ -105,7 +106,8 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] At most 3 applies per open.
   - [ ] Removed targets are dropped with a notice.
   - [ ] Rollback clears the queued update.
-- **Test plan:** unit (queue ordering and cap), handler (apply path), manual script (queue an update, go offline).
+  - [ ] An update over local edits waits for the person's choice and never overwrites.
+- **Test plan:** unit (queue ordering and cap, an update over local edits), handler (apply path), manual script (queue an update, go offline).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no update queue.
 - **Arabic and RTL:** States are translated; version strings stay left to right.

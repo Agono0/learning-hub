@@ -32,6 +32,8 @@ import {
   saveQueue,
 } from '@/lib/marketplace-offline-store'
 import { offlineCopy, type OfflineLang } from '@/lib/marketplace-offline-copy'
+import { clearQueuedUpdate } from '@/lib/marketplace-update-queue'
+import { UPDATES_CHANGED_EVENT } from './UpdateQueuePanel'
 import { QUEUE_CHANGED_EVENT, QUEUE_FLUSHED_EVENT } from './InstallQueuePanel'
 import { formatNumber } from '@learning-hub/core'
 
@@ -106,6 +108,34 @@ function PreviewRoot({
         </span>
       </div>
     </div>
+  )
+}
+
+/**
+ * Rule 8 (MKT-903): the two choices the update dialog offers when the installed copy carries the
+ * person's own edits. Keeping their version applies nothing and leaves the update pending; keeping
+ * both is the existing saveAsNew path, which installs the incoming version as its own design.
+ */
+export function UpdateOverEditsActions({
+  t,
+  busy,
+  onKeepMine,
+  onKeepBoth,
+}: {
+  t: T
+  busy: boolean
+  onKeepMine: () => void
+  onKeepBoth: () => void
+}) {
+  return (
+    <>
+      <Button variant="ghost" onClick={onKeepMine}>
+        {t('marketplace.update.keepMine')}
+      </Button>
+      <Button loading={busy} onClick={onKeepBoth}>
+        {t('marketplace.update.saveNew')}
+      </Button>
+    </>
   )
 }
 
@@ -249,19 +279,22 @@ export function MarketplaceDetail({
     }
   }
 
-  async function act(body: Record<string, unknown>, done: string) {
+  /** Runs one marketplace action. Returns whether it succeeded, for callers with follow-up work. */
+  async function act(body: Record<string, unknown>, done: string): Promise<boolean> {
     setBusy(true)
     try {
       await apiSend('/api/marketplace', 'POST', body)
       toast({ tone: 'success', title: done })
       setDialog(null)
       await load()
+      return true
     } catch (e) {
       toast({
         tone: 'danger',
         title: t('marketplace.action.failed'),
         description: e instanceof Error ? e.message : String(e),
       })
+      return false
     } finally {
       setBusy(false)
     }
@@ -500,7 +533,12 @@ export function MarketplaceDetail({
                   void act(
                     { action: 'rollback', id, version: Number(rollback) },
                     t('marketplace.rollback.done'),
-                  )
+                  ).then((ok) => {
+                    /* Rule 6: a rollback clears any queued update for this theme. */
+                    if (!ok) return
+                    clearQueuedUpdate(id)
+                    window.dispatchEvent(new Event(UPDATES_CHANGED_EVENT))
+                  })
                 }
               >
                 {t('marketplace.rollback.apply')}
@@ -550,26 +588,32 @@ export function MarketplaceDetail({
         onClose={() => setDialog(null)}
         title={t('marketplace.update.title', { from: update?.from ?? 0, to: update?.to ?? 0 })}
         footer={
-          <>
-            <Button variant="ghost" onClick={() => setDialog(null)}>
-              {t('marketplace.cancel')}
-            </Button>
-            <Button
-              loading={busy}
-              onClick={() =>
-                void act(
-                  { action: 'update', id, saveAsNew: update?.editedLocally },
-                  update?.editedLocally
-                    ? t('marketplace.update.doneNew')
-                    : t('marketplace.update.done'),
-                )
+          /* Rule 8 (MKT-903): over local edits the person chooses. Keeping their version applies
+             nothing and leaves the update pending; keeping both is the existing saveAsNew path. */
+          update?.editedLocally ? (
+            <UpdateOverEditsActions
+              t={t}
+              busy={busy}
+              onKeepMine={() => setDialog(null)}
+              onKeepBoth={() =>
+                void act({ action: 'update', id, saveAsNew: true }, t('marketplace.update.doneNew'))
               }
-            >
-              {update?.editedLocally
-                ? t('marketplace.update.saveNew')
-                : t('marketplace.update.apply')}
-            </Button>
-          </>
+            />
+          ) : (
+            <>
+              <Button variant="ghost" onClick={() => setDialog(null)}>
+                {t('marketplace.cancel')}
+              </Button>
+              <Button
+                loading={busy}
+                onClick={() =>
+                  void act({ action: 'update', id, saveAsNew: false }, t('marketplace.update.done'))
+                }
+              >
+                {t('marketplace.update.apply')}
+              </Button>
+            </>
+          )
         }
       >
         {update?.editedLocally && (

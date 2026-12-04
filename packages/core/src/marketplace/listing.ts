@@ -36,6 +36,8 @@ export function failingPairs(doc: DesignSystem): { pass: boolean; failing: strin
 export function buildListing(input: {
   doc: DesignSystem
   version: number
+  /** The publisher's own major for this version; 1 when the publisher said nothing. */
+  major?: number
   source: ListingSource
   now: string
   publishedAt?: string
@@ -47,6 +49,7 @@ export function buildListing(input: {
     id: doc.id,
     kind: 'theme',
     version: input.version,
+    major: input.major ?? 1,
     source: input.source,
     name: doc.name,
     author: doc.author,
