@@ -12385,3 +12385,35 @@ export const captureAttachments = table(
   ],
 )
 export type CaptureAttachmentRow = typeof captureAttachments.$inferSelect
+
+/**
+ * Handwriting that may be searched (migration 665, SRCH-1, spec 18/17 LSR-005). A notebook is searchable only after
+ * the reader opted it in; opting out deletes its recognized text. Derived and per device, never synced.
+ */
+export const inkSearchOptin = table(
+  'ink_search_optin',
+  {
+    ownerType: text('owner_type').notNull(),
+    ownerId: text('owner_id').notNull(),
+    optedInAt: text('opted_in_at').notNull(),
+  },
+  (t) => [uniqueIndex('ink_search_optin_owner_uq').on(t.ownerType, t.ownerId)],
+)
+export type InkSearchOptinRow = typeof inkSearchOptin.$inferSelect
+
+/** One row per recognized ink page: a re-run replaces the row, and a page that is gone takes its text with it. */
+export const inkRecognizedPages = table(
+  'ink_recognized_pages',
+  {
+    pageKey: text('page_key').primaryKey(),
+    ownerType: text('owner_type').notNull(),
+    ownerId: text('owner_id').notNull(),
+    pageNo: integer('page_no').notNull().default(0),
+    text: text('text').notNull(),
+    confidence: real('confidence').notNull(),
+    modelVersion: text('model_version').notNull(),
+    recognizedAt: text('recognized_at').notNull(),
+  },
+  (t) => [index('ink_recognized_pages_owner_idx').on(t.ownerType, t.ownerId)],
+)
+export type InkRecognizedPageRow = typeof inkRecognizedPages.$inferSelect
