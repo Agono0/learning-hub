@@ -53,6 +53,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { VectorInkPad } from './VectorInkPad'
+import type { InkPreset } from '@learning-hub/core/ink/presets'
 import {
   decodeStroke,
   encodeStroke,
@@ -144,6 +145,9 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
     null,
   )
   const [inkStrokes, setInkStrokes] = useState<InkStroke[]>([])
+  // The reader's own pens (the same list /api/ink/presets serves everywhere). Undefined until loaded, so
+  // the pad never draws a stroke at a width the reader did not pick.
+  const [inkPresets, setInkPresets] = useState<InkPreset[] | undefined>(undefined)
   const [selection, setSelection] = useState<{ start: number; end: number } | null>(null)
   const textRef = useRef<HTMLParagraphElement | null>(null)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -377,6 +381,20 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
     ...(text.trim() === '' ? [] : [{ kind: 'text' as const }]),
   ]
   // Ink is written once the pen has been still, never from the pointer loop (IRQ-001 rule 4).
+  useEffect(() => {
+    let live = true
+    apiGet<{ presets: InkPreset[] }>('/api/ink/presets')
+      .then((r) => {
+        if (live && Array.isArray(r.presets)) setInkPresets(r.presets)
+      })
+      .catch(() => {
+        // No presets endpoint answer: the pad falls back to its own default pen.
+      })
+    return () => {
+      live = false
+    }
+  }, [])
+
   const inkSave = useRef<InkSaveQueue<{
     width: number
     height: number
@@ -728,6 +746,15 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                       initialStrokes={strokesForDirection(pageDirection, inkStrokes)}
                       pageWidth={1000}
                       pageHeight={640}
+                      presets={inkPresets}
+                      onPresetsChange={(next, changed) => {
+                        setInkPresets(next)
+                        if (changed) {
+                          void apiSend('/api/ink/presets', 'PUT', { preset: changed }).catch(() =>
+                            setNote(t('l6.reader.saveFailed')),
+                          )
+                        }
+                      }}
                       onChange={(next) => {
                         setInkStrokes(next)
                         const payload = next.map((s) => ({ id: s.id, payload: encodeStroke(s) }))
