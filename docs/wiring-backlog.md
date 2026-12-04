@@ -1405,6 +1405,18 @@ Three constraints on that row when it lands: it is never written by a background
 
 **What this does not decide.** No payment provider, no price book and no discount store is approved here. (c) stays not planned until the owner says prices exist; (b) stays blocked until a provider is chosen. The number to quote after any of this moves is the same one that produced the list: `node scripts/module-callers.mjs --dir packages/core/src/billing --json`, 15 modules with no reader at `0c293ee1a`.
 
+## Capture consent, notifications and shared device (2026-12-04)
+
+Inserted in name order, between "Billing prerequisites" and "Capture wiring dispositions". Measured with `node scripts/module-callers.mjs --json --dir packages/core/src/capture` on the section 4 branch. The "readers" count includes files that import through the `capture` barrel, so it overstates; the table lists the exports that no file calls by name, which is the figure to trust.
+
+| Module                                | Exports with no caller                                           | Disposition   | Reason                                                                                                                                                                                                                                                              |
+| ------------------------------------- | ---------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `capture/capture-consent.ts`          | `consentPrompt`, `afterDenial`, `clipboardRead`, `recordingAllowed`, `CONSENT_FEATURES`, `ConsentGate` | kept, partly wired | `consentGate` and `consentRecordFor` are the wired half (CAP-23): `VoiceCapturePanel` and `CameraScanPanel` ask once per device, remember the answer in `lib/capture-consent-store.ts`, and show a way back after a decline. The clipboard has no consent prompt in the UI yet, so `clipboardRead` and the clipboard prompt text wait for a paste surface. |
+| `capture/capture-notifications.ts`    | `quietHours`, `QUIET_SUMMARY_MAX`                                | kept, unwired | The rest of the module has callers. These two have none by name: the capture quiet-hours summary has no surface that asks for it. Not checked whether the app's own quiet-hours settings should call it instead; decide that before wiring or deleting. |
+| `capture/shared-device.ts`            | `sessionCapture`, `kioskFeatures`, `guestDraft`                  | kept, partly wired | `sharedDeviceNotice`, `guestDestinations`, `outboxItemMark`, `captureControl`, `addressVisible` and `guestCaptureCount` have callers in `CaptureTools`, `CaptureMailPanel`, `GuestSessionBar`, `lib/capture-session.ts` and `lib/capture-outbox-store.ts`. The three left describe a kiosk session and a guest draft, and no screen starts either session yet. |
+
+No module here was deleted. Each row names the surface that would call the rest, so the next capture change can wire or delete it instead of rediscovering it.
+
 ## Capture wiring dispositions (Dec 4, 2026)
 
 Counts use `node scripts/module-callers.mjs --json --dir packages/core/src/capture`, modules with no reader path. 54 before the capture work, 47 after the write path (#1950), 43 after the popup (#1953).

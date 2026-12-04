@@ -19,7 +19,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, FolderKanban, Plus } from 'lucide-react'
 import { type TaskItem, workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
+import { Badge, Button, EmptyState, LoadFailure, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
@@ -217,9 +217,13 @@ export default function ProjectsPage() {
       <PageHeader />
 
       {projectsQ.error !== null && (
-        <p role="alert" className="mb-4 text-sm text-danger-text">
-          Projects could not be loaded — try again.
-        </p>
+        <div className="mb-4">
+          <LoadFailure
+            error={projectsQ.error}
+            what="your projects"
+            onRetry={() => void projectsQ.refetch()}
+          />
+        </div>
       )}
 
       <SectionHeader icon={FolderKanban} title="New project" />
@@ -276,7 +280,7 @@ export default function ProjectsPage() {
             </li>
           ))}
         </ul>
-      ) : projects.length === 0 ? (
+      ) : projects.length === 0 && projectsQ.error !== null ? null : projects.length === 0 ? (
         <EmptyState icon={<FolderKanban className="size-8" aria-hidden />} title="No projects yet">
           Create one above — projects group tasks, carry notes and a color, and can be parked in the
           backlog or archived when done.
