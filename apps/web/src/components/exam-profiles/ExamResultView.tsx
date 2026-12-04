@@ -101,6 +101,17 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
   const { attempt, profile, sections } = attemptQuery.data
   const name = locale === 'ar' ? (profile?.nameAr ?? '') : (profile?.nameEn ?? '')
   const score = attempt.score
+  const bandName = score?.band ? (locale === 'ar' ? score.band.nameAr : score.band.nameEn) : ''
+  const passText = !score
+    ? ''
+    : score.passed === null
+      ? t('exam.result.noPassRule')
+      : score.passed
+        ? t('exam.result.passed')
+        : t('exam.result.notPassed')
+  // A band such as "Pass" already says it; do not print "Pass · Passed".
+  const bandCarriesPass =
+    bandName !== '' && bandName.toLowerCase().startsWith(passText.toLowerCase().slice(0, 4))
   const sectionName = (id: string) => {
     const section = sections.find((s) => s.id === id)
     return locale === 'ar' ? (section?.nameAr ?? id) : (section?.nameEn ?? id)
@@ -140,11 +151,8 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
             </p>
             <p className="text-sm text-secondary" data-testid="exam-result-percent">
               {t('exam.result.percent', { percent: Math.round(score.fraction * 100) })}
-              {score.band
-                ? ` · ${locale === 'ar' ? score.band.nameAr : score.band.nameEn}`
-                : score.passed === null
-                  ? ` · ${t('exam.result.noPassRule')}`
-                  : ` · ${score.passed ? t('exam.result.passed') : t('exam.result.notPassed')}`}
+              {bandName ? ` · ${bandName}` : ''}
+              {passText && !bandCarriesPass ? ` · ${passText}` : ''}
             </p>
           </>
         ) : (
