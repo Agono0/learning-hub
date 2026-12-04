@@ -42,7 +42,6 @@ import {
   RotateCcw,
   ShieldAlert,
   Sparkles,
-  Target,
   Wrench,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
@@ -374,11 +373,7 @@ export function DeliberatePracticeStudio() {
         {/* Header & Suite Selector */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
-              <Target className="h-6 w-6 text-ac-text dark:text-indigo-400" />
-              Deliberate Practice &amp; Progressive Error Recovery Studio
-            </h2>
-            <p className="text-xs text-secondary mt-0.5">
+            <p className="text-xs text-secondary">
               Anders Ericsson (1993, 2016) • Kurt VanLehn (1990) Impasse Schema Repair • Keith &amp;
               Frese (2008) EMT
             </p>

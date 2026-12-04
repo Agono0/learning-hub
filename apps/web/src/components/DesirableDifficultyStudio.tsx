@@ -586,80 +586,81 @@ export function DesirableDifficultyStudio({
               </div>
 
               {/* 2D Grid with all concepts plotted */}
-              <div className="relative aspect-video w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/60 dark:bg-(--hub-panel)/60 p-3 overflow-hidden shadow-inner">
-                {/* Axes */}
-                <div className="absolute top-2 start-3 text-10 font-bold uppercase text-faint tracking-wider">
+              <div className="space-y-1">
+                {/* Axis labels sit outside the plot so they never overprint the corner labels */}
+                <div className="text-10 font-bold uppercase text-faint tracking-wider">
                   Storage Strength (SS: 0-100) ↑
                 </div>
-                <div className="absolute bottom-2 end-3 text-10 font-bold uppercase text-faint tracking-wider">
+                <div className="relative aspect-video w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/60 dark:bg-(--hub-panel)/60 p-3 overflow-hidden shadow-inner">
+                  {/* Quadrant Lines */}
+                  <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
+                  <div className="absolute inset-y-0 start-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
+
+                  {/* Quadrant Backdrops */}
+                  <div className="absolute top-2 start-3 text-9 font-semibold text-status-success-text/70 dark:text-status-success-text/70">
+                    DESIRABLE SWEET SPOT
+                    <br />
+                    (High SS / Low RS)
+                  </div>
+                  <div className="absolute top-2 end-3 text-end text-9 font-semibold text-status-info-text/70 dark:text-status-info-text/70">
+                    OVERLEARNED FLUENCY
+                    <br />
+                    (High SS / High RS)
+                  </div>
+                  <div className="absolute bottom-4 start-3 text-9 font-semibold text-faint">
+                    EXTINCT TRACE
+                    <br />
+                    (Low SS / Low RS)
+                  </div>
+                  <div className="absolute bottom-4 end-3 text-end text-9 font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
+                    FLUENCY TRAP
+                    <br />
+                    (Low SS / High RS)
+                  </div>
+
+                  {/* Render Dots for each Concept in Library */}
+                  {sessionState.challengeIds.map((id) => {
+                    const item = initialChallenges[id]!
+                    const mem = sessionState.memoryStates[id]!
+
+                    // Calculate decayed RS based on simulated hours
+                    const decayedRS = calculateRetrievalStrengthDecay(
+                      mem.retrievalStrength,
+                      mem.storageStrength,
+                      simulatedElapsedHours,
+                    )
+
+                    const isCurrent = id === sessionState.currentChallengeId
+                    return (
+                      <div
+                        key={id}
+                        className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out"
+                        style={{
+                          left: `${Math.max(6, Math.min(94, decayedRS * 100))}%`,
+                          bottom: `${Math.max(6, Math.min(94, mem.storageStrength))}%`,
+                        }}
+                        onClick={() => handleChallengeSelect(id)}
+                        title={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
+                      >
+                        <div className="group relative flex items-center justify-center">
+                          <span
+                            className={`h-4 w-4 rounded-full border-2 border-white dark:border-(--hub-panel) shadow-md transition-transform group-hover:scale-150 ${
+                              isCurrent
+                                ? 'bg-indigo-600 ring-2 ring-(--ac-strong)/40'
+                                : 'bg-neutral-400 dark:bg-neutral-500'
+                            }`}
+                          />
+                          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-neutral-900 px-1.5 py-0.5 text-9 font-medium text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900 opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+                            {item.title}
+                          </span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+                <div className="text-end text-10 font-bold uppercase text-faint tracking-wider">
                   Retrieval Strength (RS: 0-1.0) →
                 </div>
-
-                {/* Quadrant Lines */}
-                <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
-                <div className="absolute inset-y-0 start-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
-
-                {/* Quadrant Backdrops */}
-                <div className="absolute top-2 start-3 text-9 font-semibold text-status-success-text/70 dark:text-status-success-text/70">
-                  DESIRABLE SWEET SPOT
-                  <br />
-                  (High SS / Low RS)
-                </div>
-                <div className="absolute top-2 end-3 text-end text-9 font-semibold text-status-info-text/70 dark:text-status-info-text/70">
-                  OVERLEARNED FLUENCY
-                  <br />
-                  (High SS / High RS)
-                </div>
-                <div className="absolute bottom-4 start-3 text-9 font-semibold text-faint">
-                  EXTINCT TRACE
-                  <br />
-                  (Low SS / Low RS)
-                </div>
-                <div className="absolute bottom-4 end-3 text-end text-9 font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
-                  FLUENCY TRAP
-                  <br />
-                  (Low SS / High RS)
-                </div>
-
-                {/* Render Dots for each Concept in Library */}
-                {sessionState.challengeIds.map((id) => {
-                  const item = initialChallenges[id]!
-                  const mem = sessionState.memoryStates[id]!
-
-                  // Calculate decayed RS based on simulated hours
-                  const decayedRS = calculateRetrievalStrengthDecay(
-                    mem.retrievalStrength,
-                    mem.storageStrength,
-                    simulatedElapsedHours,
-                  )
-
-                  const isCurrent = id === sessionState.currentChallengeId
-                  return (
-                    <div
-                      key={id}
-                      className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out"
-                      style={{
-                        left: `${Math.max(6, Math.min(94, decayedRS * 100))}%`,
-                        bottom: `${Math.max(6, Math.min(94, mem.storageStrength))}%`,
-                      }}
-                      onClick={() => handleChallengeSelect(id)}
-                      title={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
-                    >
-                      <div className="group relative flex items-center justify-center">
-                        <span
-                          className={`h-4 w-4 rounded-full border-2 border-white dark:border-(--hub-panel) shadow-md transition-transform group-hover:scale-150 ${
-                            isCurrent
-                              ? 'bg-indigo-600 ring-2 ring-(--ac-strong)/40'
-                              : 'bg-neutral-400 dark:bg-neutral-500'
-                          }`}
-                        />
-                        <span className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-neutral-900 px-1.5 py-0.5 text-9 font-medium text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900 opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
-                          {item.title}
-                        </span>
-                      </div>
-                    </div>
-                  )
-                })}
               </div>
 
               {/* Time Decay Simulation Slider */}

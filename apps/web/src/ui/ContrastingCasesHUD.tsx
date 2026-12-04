@@ -15,6 +15,8 @@
 
 import React from 'react'
 import type { ContrastingEvaluation } from '@learning-hub/core/contrasting'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { dimensionLabel } from '@/lib/contrasting-labels'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
@@ -31,6 +33,8 @@ import {
 export interface ContrastingCasesHUDProps {
   evaluation: ContrastingEvaluation
   activeSetTitle?: string
+  /** Source names for dimension ids, used when the catalog has no entry. */
+  dimensionNames?: Record<string, string>
   className?: string
 }
 
@@ -64,8 +68,10 @@ const MATURITY_CONFIG = {
 export function ContrastingCasesHUD({
   evaluation,
   activeSetTitle,
+  dimensionNames,
   className = '',
 }: ContrastingCasesHUDProps) {
+  const { t } = useAppTranslator()
   const currentMaturity = MATURITY_CONFIG[evaluation.maturityBand]
 
   return (
@@ -173,7 +179,7 @@ export function ContrastingCasesHUD({
             <ul className="text-xs text-secondary space-y-1 list-disc list-inside">
               {evaluation.identifiedDeepDimensions.map((id) => (
                 <li key={id} className="leading-snug">
-                  {id}
+                  {dimensionLabel(t, id, dimensionNames?.[id])}
                 </li>
               ))}
             </ul>

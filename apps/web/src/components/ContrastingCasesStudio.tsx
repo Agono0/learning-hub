@@ -40,8 +40,11 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { parameterLabel } from '@/lib/contrasting-labels'
 
 export function ContrastingCasesStudio() {
+  const { t } = useAppTranslator()
   const [selectedSetId, setSelectedSetId] = useState<string>(CANONICAL_CONTRASTING_SETS[0]!.id)
   const [activeTab, setActiveTab] = useState<'variants' | 'invention' | 'telling' | 'transfer'>(
     'variants',
@@ -151,7 +154,11 @@ export function ContrastingCasesStudio() {
   return (
     <MotionSurface id="studio.contrasting-cases" className="space-y-6">
       {/* Real-time Cognitive Telemetry HUD */}
-      <ContrastingCasesHUD evaluation={evaluation} activeSetTitle={activeSet.title} />
+      <ContrastingCasesHUD
+        evaluation={evaluation}
+        activeSetTitle={activeSet.title}
+        dimensionNames={Object.fromEntries(activeSet.dimensions.map((d) => [d.id, d.name]))}
+      />
 
       {/* Case Set Navigation & Mode Selector */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -262,7 +269,7 @@ export function ContrastingCasesStudio() {
                   <div className="grid grid-cols-2 gap-1 text-secondary">
                     {Object.entries(variant.numericalParameters).map(([k, v]) => (
                       <span key={k}>
-                        {k}: <strong className="text-strong">{v}</strong>
+                        {parameterLabel(t, k)}: <strong className="text-strong">{v}</strong>
                       </span>
                     ))}
                   </div>
@@ -411,7 +418,7 @@ export function ContrastingCasesStudio() {
                       <span className="text-secondary text-11">
                         (
                         {Object.entries(variant.numericalParameters)
-                          .map(([k, v]) => `${k}:${v}`)
+                          .map(([k, v]) => `${parameterLabel(t, k)}: ${v}`)
                           .join(', ')}
                         )
                       </span>
