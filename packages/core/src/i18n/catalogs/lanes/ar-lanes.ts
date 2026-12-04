@@ -215,11 +215,14 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
 import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
 import { ar as ar_s4_english_leftovers } from './s4-english-leftovers.ar'
 import { ar as ar_s4_page_titles } from './s4-page-titles.ar'
 import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
 import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
+import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
+import { ar as ar_s40_diagnostics_copy } from './s40-diagnostics-copy.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
@@ -441,11 +444,14 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_quotes_library,
   ar_remedial_panel,
   ar_rfg_retrieval_page,
+  ar_s39_settings_states,
   ar_s4_ar_leftovers,
   ar_s4_english_leftovers,
   ar_s4_page_titles,
   ar_s4_studio_labels,
   ar_s4_system_leftovers,
+  ar_s40_billing_copy,
+  ar_s40_diagnostics_copy,
   ar_t1_study_sync,
   ar_t4_reachability,
   ar_t5_platform_edges,
