@@ -51,6 +51,18 @@ export interface SiteView {
   databases: SiteDatabaseSheetView[]
   /** The site's own assets (SIT-004). */
   assets: SiteAssetView[]
+  /** The pages whose check is owed, oldest first (SIT-008). Absent on an older answer. */
+  review?: SiteReviewRowView[]
+}
+
+/** One page in the owner's review queue (SIT-008), as the server ranks it: oldest first. */
+export interface SiteReviewRowView {
+  pageId: string
+  title: string
+  state: 'unverified' | 'verified' | 'needs_review' | 'stale'
+  ageDays: number | null
+  /** The days this page's checks are judged against; the site default until the owner sets one. */
+  intervalDays: number
 }
 
 /** The publish sheet's view of one database page: the views to pick, the columns to tick. */
@@ -221,6 +233,12 @@ export const sitesApi = {
   rotate: (id: string) =>
     apiSend<{ site: SiteView; url: string }>(`/api/sites/${id}/rotate`, 'POST').then((r) => r),
   remove: (id: string) => apiSend<{ ok: boolean }>(`/api/sites/${id}`, 'DELETE'),
+  setReviewInterval: (id: string, pageId: string, intervalDays: number) =>
+    apiSend<{ page: { pageId: string; intervalDays: number } }>(
+      `/api/sites/${id}/pages/${pageId}/verify`,
+      'PATCH',
+      { intervalDays },
+    ).then((r) => r.page),
   verify: (id: string, pageId: string) =>
     apiSend<{ page: { pageId: string; state: string } }>(
       `/api/sites/${id}/pages/${pageId}/verify`,
