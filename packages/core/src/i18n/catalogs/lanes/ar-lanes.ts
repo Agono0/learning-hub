@@ -74,6 +74,7 @@ import { ar as ar_are_sitting } from './are-sitting.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
+import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
@@ -274,6 +275,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_aue_quota,
   ar_aue_usage,
   ar_axs_planner_keyboard,
+  ar_bil_documents,
   ar_bil_integrity,
   ar_c1_capture_intake,
   ar_c3_page_canvas,

@@ -61,6 +61,8 @@ export function assertAIRequestAllowed(
       limit: refusal.limit,
       action: refusal.action,
       ...(refusal.resetAt ? { resetAt: refusal.resetAt } : {}),
+      // Where the owner reads the meter this refusal came from: the usage section on /billing.
+      usagePath: '/billing#usage',
     },
     refusal.code,
   )

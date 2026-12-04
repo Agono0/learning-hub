@@ -75,6 +75,7 @@ import { en as en_are_sitting } from './are-sitting'
 import { en as en_aue_quota } from './aue-quota'
 import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
+import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
@@ -275,6 +276,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_aue_quota,
   en_aue_usage,
   en_axs_planner_keyboard,
+  en_bil_documents,
   en_bil_integrity,
   en_c1_capture_intake,
   en_c3_page_canvas,
