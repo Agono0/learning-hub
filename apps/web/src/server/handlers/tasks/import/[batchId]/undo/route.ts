@@ -1,0 +1,56 @@
+/**
+ * /api/tasks/import/:batchId/undo — undo one import, and only that import (19.08, PLN-174 rule 7).
+ *
+ * The tasks this batch created go, the minutes it filled go back to empty, and every other task is
+ * left alone. Undoing twice does nothing more: the batch keeps its first `undoneAt` and the second
+ * call reports that it changed nothing.
+ */
+import { undoImportBatch } from '@learning-hub/core/import/tasks'
+import {
+  deleteTaskItem,
+  getImportBatch,
+  listTaskItems,
+  markImportBatchUndone,
+  updateTaskItem,
+  withTransaction,
+} from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { errorJson } from '@/server/handlers/errors'
+import { existingFromTasks } from '@/server/handlers/tasks/import/_shared'
+
+type BatchContext = { params: Promise<{ batchId: string }> }
+
+const EXISTING_LIMIT = 5000
+
+/** POST /api/tasks/import/:batchId/undo */
+export const POST = withRoute(async (req: Request, ctx: BatchContext) => {
+  requirePrincipal(req)
+  const { batchId } = await ctx.params
+  const batch = getImportBatch(batchId)
+  if (!batch) return errorJson({ error: 'not-found', code: 'not-found' }, 404)
+
+  const before = existingFromTasks(
+    listTaskItems({ parentId: 'any', includeDone: true, limit: EXISTING_LIMIT }),
+  )
+  const now = Date.now()
+  const result = undoImportBatch(before, batch, now)
+  const kept = new Set(result.tasks.map((t) => t.id))
+  const removed = before.filter((t) => !kept.has(t.id))
+  const cleared = before.filter(
+    (t) => kept.has(t.id) && t.minutes !== null && result.tasks.find((n) => n.id === t.id)?.minutes === null,
+  )
+
+  withTransaction(() => {
+    for (const task of removed) deleteTaskItem(Number(task.id))
+    for (const task of cleared) updateTaskItem(Number(task.id), { estimateMs: null })
+    if (result.batch.undoneAt !== batch.undoneAt) markImportBatchUndone(batchId, now)
+  })
+
+  return Response.json({
+    batch: result.batch,
+    deleted: removed.length,
+    cleared: cleared.length,
+    changed: result.batch.undoneAt !== batch.undoneAt,
+  })
+})

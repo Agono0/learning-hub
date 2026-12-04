@@ -109,6 +109,8 @@ import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
 import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 import { onlineThemesMigration } from './610-online-themes'
 import { collabOpsActorMigration } from './613-collab-ops-actor'
+import { planSharesMigration } from './614-plan-shares'
+import { importBatchesMigration } from './615-import-batches'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -814,6 +816,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // replica id is a browser. Nullable, so old rows read as unknown rather than guessed. Number 613
   // (written as 540 on the co-editing branch; 611 and 612 went to #1945 while this was in review).
   collabOpsActorMigration,
+  planSharesMigration,
+  importBatchesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

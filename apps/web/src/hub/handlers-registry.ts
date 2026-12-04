@@ -1510,9 +1510,27 @@ add('pages/graph/export', pagesGraphExport)
 add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
+import * as studyPlanShares from '../server/handlers/study-plan/shares/route'
+import * as studyPlanSharesId from '../server/handlers/study-plan/shares/[shareId]/route'
+import * as studyPlanSharesInvites from '../server/handlers/study-plan/shares/[shareId]/invites/route'
+import * as studyPlanSharesInviteId from '../server/handlers/study-plan/shares/[shareId]/invites/[inviteId]/route'
+import * as sharedPlanToken from '../server/handlers/shared-plan/[token]/route'
+import * as sharedPlanTokenAccept from '../server/handlers/shared-plan/[token]/accept/route'
+import * as tasksImport from '../server/handlers/tasks/import/route'
+import * as tasksImportCommit from '../server/handlers/tasks/import/commit/route'
+import * as tasksImportUndo from '../server/handlers/tasks/import/[batchId]/undo/route'
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
 import * as tasksTrashRestore from '../server/handlers/tasks-trash/route'
 import * as tasksArchiveBrowse from '../server/handlers/tasks-archive/route'
+add('study-plan/shares', studyPlanShares)
+add('study-plan/shares/[shareId]', studyPlanSharesId)
+add('study-plan/shares/[shareId]/invites', studyPlanSharesInvites)
+add('study-plan/shares/[shareId]/invites/[inviteId]', studyPlanSharesInviteId)
+add('shared-plan/[token]', sharedPlanToken)
+add('shared-plan/[token]/accept', sharedPlanTokenAccept)
+add('tasks/import', tasksImport)
+add('tasks/import/commit', tasksImportCommit)
+add('tasks/import/[batchId]/undo', tasksImportUndo)
 add('tasks/paste', tasksPaste)
 add('tasks/trash/restore', tasksTrashRestore)
 add('tasks/archive', tasksArchiveBrowse)

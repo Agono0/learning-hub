@@ -1,4 +1,5 @@
 import type { LearnerProfile } from '@learning-hub/core'
+import type { PlanShareScope, ScopeChange } from '@learning-hub/core/share/plan-share'
 /**
  * Learning HUB — complete SQLite schema (Drizzle ORM).
  * Dates are ISO-8601 strings; JSON payloads use text({ mode: 'json' }).
@@ -2866,6 +2867,8 @@ export const taskItems = table('task_items', {
   notes: text('notes'),
   priority: text('priority').notNull().default('none'), // 'none' | 'low' | 'medium' | 'high'
   estimateMs: integer('estimate_ms'),
+  /** The import batch that made this task (19.8); null on every task not made by an import. */
+  importBatchId: text('import_batch_id'),
   timeSpentOnDay: text('time_spent_on_day', { mode: 'json' })
     .$type<Record<string, number>>()
     .notNull()
@@ -11698,3 +11701,67 @@ export const onlineThemes = table(
 )
 export type OnlineThemeRow = typeof onlineThemes.$inferSelect
 // ==== end C7 ===================================================================================
+
+// ==== T2: plan shares and import batches (spec 19.14, spec 19.08) ==============================
+/**
+ * One shared study plan (19.14, PLN-230 to PLN-237). The token is never stored, only its hash, and
+ * a withdrawn share keeps its row and its hash so a dead link cannot come back (PLN-234 rule 1).
+ * `scopeJson` is the owner's `PlanShareScope`; `scopeChangesJson` the mode switches and their times
+ * (PLN-235 rule 8). No viewer identity is stored anywhere on this table (PLN-237 rules 2 and 5).
+ */
+export const planShares = table('plan_shares', {
+  id: text('id').primaryKey(),
+  /** `study_plans.id` at the time of sharing; not a foreign key, because a rebuild replaces the plan row. */
+  planId: integer('plan_id').notNull(),
+  ownerId: text('owner_id').notNull(),
+  tokenHash: text('token_hash').notNull(),
+  /** 'link' | 'invite' */
+  visibility: text('visibility').notNull(),
+  /** A group share, when the share was made to a group rather than to anyone with the link. */
+  groupId: text('group_id'),
+  scopeJson: text('scope_json', { mode: 'json' }).$type<PlanShareScope>().notNull(),
+  scopeChangesJson: text('scope_changes_json', { mode: 'json' }).$type<ScopeChange[]>().notNull().default([]),
+  createdAt: integer('created_at').notNull(),
+  revokedAt: integer('revoked_at'),
+  /** 'owner' | 'owner_deleted' | 'plan_deleted' | 'group_deleted' */
+  revokedReason: text('revoked_reason'),
+})
+export type PlanShareRow = typeof planShares.$inferSelect
+
+/**
+ * One named recipient of an invite-only share (19.14, PLN-231). The handle stays as the owner typed
+ * it, because that is what the owner sees later (PLN-237 rule 4); comparison is done by the core's
+ * `normalizeHandle`, never by changing the stored value.
+ */
+export const planShareInvites = table('plan_share_invites', {
+  id: text('id').primaryKey(),
+  shareId: text('share_id').notNull(),
+  recipientHandle: text('recipient_handle').notNull(),
+  /** 'pending' | 'accepted' | 'revoked' | 'expired' */
+  state: text('state').notNull(),
+  createdAt: integer('created_at').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+  acceptedAt: integer('accepted_at'),
+  acceptedBy: text('accepted_by'),
+  /** 'countdown' | 'plan' when a re-scope narrowed an accepted invite (PLN-231 rule 7). */
+  modeOverride: text('mode_override'),
+})
+export type PlanShareInviteRow = typeof planShareInvites.$inferSelect
+
+/**
+ * One task import (19.08, PLN-174). `createdIdsJson` and `filledIdsJson` are what an undo acts on, so
+ * it never has to match on titles; `undoneAt` is set once and kept, so a second undo does nothing.
+ */
+export const importBatches = table('import_batches', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  /** 'tasks' — the only kind today. */
+  kind: text('kind').notNull(),
+  rowCount: integer('row_count').notNull(),
+  createdIdsJson: text('created_ids_json', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  filledIdsJson: text('filled_ids_json', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  createdAt: integer('created_at').notNull(),
+  undoneAt: integer('undone_at'),
+})
+export type ImportBatchRow = typeof importBatches.$inferSelect
+// ==== end T2 ===================================================================================
