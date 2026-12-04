@@ -216,6 +216,7 @@ import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s6a_settings } from './s6a-settings.ar'
 import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
 import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
+import { ar as ar_s6e_workspace_rules } from './s6e-workspace-rules.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
@@ -439,6 +440,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6a_settings,
   ar_s6b_search_library,
   ar_s6d_page_shell,
+  ar_s6e_workspace_rules,
   ar_s6m_inbox,
   ar_t1_study_sync,
   ar_t4_reachability,

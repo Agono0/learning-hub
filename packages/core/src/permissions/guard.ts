@@ -133,6 +133,8 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
   'api/admin/agreements':
     'admin-only: reading the accepted agreement version names who accepted it, so the read requires members.read; accepting one writes the workspace setting, so it requires settings.workspace for that workspace',
+  'api/admin/workspace-rules':
+    "admin-only: GET reads the suspension, deletion and terms state and the coarse member activity marker, so it requires members.read for the workspace and a seat in it; POST sets terms, pauses or lifts the owner's own pause, so it requires settings.workspace for that workspace",
   'api/admin/members/import':
     'admin-only: the dry run classifies every address in a CSV against this workspace and creates nothing, but the classification names existing members and pending invites, so it requires the members.read capability for that workspace',
   'api/admin/members/import/commit':

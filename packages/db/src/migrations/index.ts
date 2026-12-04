@@ -403,6 +403,7 @@ import { invoiceSettlementsMigration } from './609-invoice-settlements'
 import { vaultShredProofChainMigration } from './615-vault-shred-proof-chain'
 import { workspaceVaultEpochMigration } from './616-workspace-vault-epoch'
 import { pageShellDigestMigration } from './661-s6d-page-shell'
+import { workspaceRulesMigration } from './662-workspace-rules'
 import { inkSearchMigration } from './665-ink-search'
 import { databaseStructureLockMigration } from './666-database-structure-lock'
 import { courseAuthoringMigration } from './667-course-authoring'
@@ -892,6 +893,8 @@ export const MIGRATIONS: readonly Migration[] = [
   captureAttachmentsMigration,
   // Page shell change digest and dismissals (PAGE-2). Number 661, section 6 slice S6-D.
   pageShellDigestMigration,
+  // Workspace suspension, legal hold, terms and acceptances (WS-1). Number 662, section 6 slice S6-E.
+  workspaceRulesMigration,
   // Handwriting in search: the notebooks the reader opted in and their recognized text (SRCH-1). Number 665.
   inkSearchMigration,
   // Structure lock on a database (LEARN-1). Number 666, section 6 slice S6-I.

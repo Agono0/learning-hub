@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 368,
+  "unreachable": 367,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -356,7 +356,6 @@
     "packages/core/src/workspace/member-activity.ts",
     "packages/core/src/workspace/progress-boundary.ts",
     "packages/core/src/workspace/public-face.ts",
-    "packages/core/src/workspace/suspension.ts",
     "packages/core/src/workspace/terms-acceptance.ts",
     "packages/core/src/zones/export.ts",
     "packages/core/src/zones/index.ts",

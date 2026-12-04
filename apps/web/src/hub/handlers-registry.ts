@@ -2219,10 +2219,12 @@ add('support/crash-report', supportCrashReportRoute)
 add('support/log-export', supportLogExportRoute)
 
 // Section 6 (#2065 area 6): course authoring, database lock and property conversion, planner reminders.
+import * as s6AdminWorkspaceRulesRoute from '../server/handlers/admin/workspace-rules/route'
 import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/route'
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
 import * as s6PlannerRemindersRoute from '../server/handlers/planner/reminders/route'
+add('admin/workspace-rules', s6AdminWorkspaceRulesRoute)
 add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)
