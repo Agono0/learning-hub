@@ -1,6 +1,8 @@
 # 18.20 Ink rendering quality and latency
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how a stroke looks while it is being drawn and how quickly it appears under the pen: smoothing, width, pressure, and the budget for a frame. The stroke model is 18.1 (INK-001) and the tools are 18.8 (IKT-001); this file is the render path. Verified anchor: `apps/web/src/ui/InkPad.tsx` holds six colors, widths 2, 4 and 8, stroke history undo and a PNG data URL, so width is a fixed choice and there is no pressure or smoothing today. Research: `research/audit-learning-ink.md` (verified).
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how a stroke looks while it is being drawn and how quickly it appears under the pen: smoothing, width, pressure, and the budget for a frame. The stroke model is 18.1 (INK-001) and the tools are 18.8 (IKT-001); this file is the render path. Verified anchor: `apps/web/src/ui/InkPad.tsx` holds six colors, widths 2, 4 and 8, stroke history undo and a PNG data URL, so width is a fixed choice and there is no pressure or smoothing today.
+As built (S8): the pen's render loop is `apps/web/src/ui/VectorInkPad.tsx`, which this slice does not own, so of this file
+only the storage half of IRQ-001 and the heavy page half of IRQ-007 are built, both on the reader's page. Research: `research/audit-learning-ink.md` (verified).
 
 ### IRQ-001 The frame budget for drawing
 
@@ -26,7 +28,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A slow device reduces refinement, not samples.
 - **Test plan:** timing test on both page sizes, manual drawing on a low end device, counter check.
 - **Sources:** `apps/web/src/ui/InkPad.tsx` (verified), `research/audit-learning-ink.md` (verified).
-- **Baseline:** `[~]` a pad exists with no frame budget.
+- **Baseline:** `[~]` the render path never waits on storage or network while drawing (rule 4); the frame budget itself is not built.
+- **As built (S8):** `packages/core/src/ink/save-queue.ts` is the write path the reader's ink layer uses. A push only replaces the newest payload, the write happens after the page has been still for `SAVE_SETTLE_MS`, at most one request is in flight, an edit that arrives during a write is sent after it, and a failed write keeps the newest payload and counts the failure. `PdfReader.tsx` pushes from the pad's change handler and never awaits a request from it. `packages/core/tests/ink-save-queue.test.ts` drives the queue with an injected clock, so "after the page is still" is a budget the test moves, not a stopwatch reading.
+- **Not built:** rules 1, 2, 3, 5, 6 and 7, the frame budget, the refine-after-the-stroke pass, the 2000 stroke responsiveness comparison, the dropped frame counter and the reduced refinement on a slow device. All of them are the pad's render loop, `apps/web/src/ui/VectorInkPad.tsx`, which this slice does not own; a budget measured in the reader would be a claim about a loop it does not run.
 - **Arabic and RTL:** rendering is direction neutral; Arabic handwriting renders as drawn.
 
 ### IRQ-002 Smoothing that does not fight the hand
@@ -54,6 +58,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** unit on the maximum displacement, visual comparison of the three levels, grid snap check.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no smoothing exists.
+- **Not built:** smoothing is a pass over the points the pad has just captured; the pad stores the points it captured, and a smoothing pass added in the reader would have to rewrite stored strokes that other devices already read. The three levels, the one-point displacement limit and the ruler case wait on the pad.
 - **Arabic and RTL:** the preview stroke follows interface direction only for its chrome.
 
 ### IRQ-003 Width that means something
@@ -80,7 +85,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The marker draws under other strokes.
 - **Test plan:** unit on unit conversion, visual comparison across two devices, export check.
 - **Sources:** `apps/web/src/ui/InkPad.tsx` (verified widths 2, 4 and 8).
-- **Baseline:** `[~]` three numeric widths exist; they are not in page units.
+- **Baseline:** `[~]` widths are page units with a floor; the four named sizes and the marker are not built.
+- **As built:** `packages/core/src/ink/presets.ts` stores a width in page units per preset (`width`, `MIN_PRESET_WIDTH` 0.5, `MAX_PRESET_WIDTH` 48), so a width under half a page point is refused (rule 4), the width travels with the stroke rather than the screen, and the three original widths 2, 4 and 8 are `DEFAULT_WIDTHS` (rule 2). A highlighter preset draws translucent and under the pen's strokes (`toolOpacity`).
+- **Not built:** the four names fine, medium, bold and marker, the marker's tilt response, and the sample stroke picker at the current zoom; naming them changes the picker the pad owns.
 - **Arabic and RTL:** the picker follows interface direction.
 
 ### IRQ-004 Pressure and tilt, where the pen has it
@@ -107,7 +114,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Another device renders the same variation.
 - **Test plan:** unit on the band and the zero case, manual with a pressure pen and with a finger.
 - **Sources:** `apps/web/src/ui/InkPad.tsx` (verified: no pressure today), `research/audit-learning-ink.md` (verified).
-- **Baseline:** `[ ]` no pressure is recorded.
+- **Baseline:** `[~]` pressure varies width inside a band and is never invented; tilt is not built.
+- **As built:** `packages/core/src/ink/presets.ts` `widthAtPressure` returns the base width when pressure is off or absent (rule 4, no invented variation), clamps the reading to 0 to 1 so a zero reading is the floor rather than a hairline (rule 5), and never leaves the band `floor` to 1 of the base width (rule 2). `validatePreset` raises a floor below `MIN_PRESSURE_FLOOR` instead of removing the band.
+- **Not built:** the upper half of rule 2's band (this model varies 40 to 100 percent, not 40 to 160), tilt for the marker (rule 3), storing a pressure array per stroke (rule 1), and the per-device switch (rule 7).
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### IRQ-005 Eraser preview and honest erasing
@@ -134,7 +143,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Highlights are untouched by erasing.
 - **Test plan:** unit on partial erase ranges, manual erase and undo, highlight check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no eraser exists.
+- **Baseline:** `[ ]` no eraser preview exists.
+- **Not built:** `packages/core/src/ink/index.ts` erases whole strokes (`eraseStrokes`) and cuts the covered part out of one (`erasePixels`), which is rules 2 and 5's shape, but the preview before release (rules 1, 3), the one undo step per drag (rule 4) and the eraser size in page units (rule 6) are the pad's pointer handling, which this slice does not own.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### IRQ-006 Zoom, pan and drawing at scale
@@ -161,7 +171,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Rotation does not break coordinates.
 - **Test plan:** unit on the coordinate transform, manual drawing at four zoom levels, rotation check.
 - **Sources:** our design.
-- **Baseline:** `[~]` a pad exists; zoom behaviour is unspecified.
+- **Baseline:** `[~]` a pad and a zoom control exist; the coordinate rules are not built.
+- **Not built:** the reader has a zoom step that scales the page text and no pen path of its own: the pad it mounts draws at the size it is given. The 25 to 400 percent range, the page unit coordinate transform, the pinch-never-draws rule and the rotation case are the pad's and the page's (`PGM-003`), and neither is this slice's.
 - **Arabic and RTL:** zoom and pan are direction neutral; the fit action mirrors in RTL.
 
 ### IRQ-007 When a page is too big to draw smoothly
@@ -188,7 +199,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Export uses full resolution.
 - **Test plan:** unit on tile invalidation, timing test on a 5000 stroke page, export check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no tiling exists.
+- **Baseline:** `[~]` a heavy page is drawn as a picture; culling, tiles and the reduced background are not built.
+- **As built (S8):** `packages/core/src/ink/heavy-page.ts` answers whether a page is past `HEAVY_PAGE_STROKES`, and `PdfReader.tsx` draws such a page as the still SVG the ink model exports, with one line naming the stroke count that goes away by itself on a lighter page (rule 4). `packages/core/tests/ink-heavy-page.test.ts` holds the threshold, and `apps/web/tests/dom/reader-ink-layers.test.tsx` holds the page a reader sees.
+- **Not built:** rule 1's viewport culling, rule 2's tiles, rule 3's reduced resolution background (the reader draws no background image), rule 5's incremental redraw, rule 6's 5000 stroke frame budget and rule 7's export at full resolution; the first three are the pad's render loop and the last is the export surface, neither of which this slice owns.
 - **Arabic and RTL:** the reduced mode line follows interface language.
 
 ### IRQ-008 What we measure, and what we do not claim
@@ -216,4 +229,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** manual diagnostics check on two devices, unit on the counters, regression run.
 - **Sources:** our design; no vendor latency figure is adopted.
 - **Baseline:** `[ ]` no measurement exists.
+- **Not built:** measuring pointer sample to drawn pixel is inside the pad's loop, and the diagnostics screen belongs beside the ink settings the pad owns. `packages/core/src/ink/save-queue.ts` counts what it sent, coalesced and failed, which is the one number the reader can honestly report about its own writes; nothing is sent off the device (rule 4).
 - **Arabic and RTL:** the diagnostics screen follows interface direction.

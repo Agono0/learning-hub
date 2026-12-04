@@ -1,6 +1,8 @@
 # 18.15 Text layer and search for scanned documents
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover documents that are images of pages: how we tell, how we make them searchable on request, and how the resulting text is kept honest. Verified baseline: no text extraction or OCR module exists in `packages/core/src` today, so every entry here is `[ ]` except where it reuses the anchoring model in `packages/core/src/anchored/`. Research: `research/audit-learning-ink.md` (verified). Camera capture OCR for the capture folder is a separate concern in 17.5 (OCR-001 to OCR-005); this file is about existing documents.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover documents that are images of pages: how we tell, how we make them searchable on request, and how the resulting text is kept honest. Verified baseline: no text extraction or OCR module exists in `packages/core/src` today, so every entry here is `[ ]` except where it reuses the anchoring model in `packages/core/src/anchored/`.
+As built (S8): `packages/core/src/pdf/text-state.ts` holds the state reading of TLR-001, and the reader says a scan is a
+scan once, in one line; recognition, storage, search over recognized text and export are still absent. Research: `research/audit-learning-ink.md` (verified). Camera capture OCR for the capture folder is a separate concern in 17.5 (OCR-001 to OCR-005); this file is about existing documents.
 
 ### TLR-001 Tell the user a document has no text
 
@@ -26,7 +28,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A locked document is not reported as a scan.
 - **Test plan:** unit on the four states with fixtures, manual open of a 400 page scan, check of the line behaviour.
 - **Sources:** `research/audit-learning-ink.md` (verified), our design.
-- **Baseline:** `[ ]` no text state is recorded.
+- **Baseline:** `[~]` a scan is detected and stated; the state is not stored and a locked file is not reported.
+- **As built (S8):** `packages/core/src/pdf/text-state.ts` samples the first three pages and a middle one, calls a document a scan when fewer than a tenth of the sampled pages carry text, separates a mixed document's pages with text from its pages without, and answers whether an empty search result is "no match" or "no text yet". `PdfReader.tsx` shows the line once per document state with a dismiss, marks a page with no text in the page rail, and reports a scan's empty search as no text yet. `packages/core/tests/pdf-text-state.test.ts` and `apps/web/tests/dom/reader-ink-layers.test.tsx` hold both halves.
+- **Not built:** rule 4's scan action, because there is no recognition to offer (the entry for running it says why); rule 6's stored detection, because `documents.text_state` and `text_state_checked_at` do not exist and nothing in area 1 needs a migration; and rule 7's locked document, because the reader's page route does not report a password protected file, so a locked document arrives with no pages and is read as unopened rather than locked.
 - **Arabic and RTL:** the line follows interface direction; the per page mark is direction neutral.
 
 ### TLR-002 Run text recognition on request
@@ -55,6 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** unit on the run state machine, manual run and cancel on a 40 page scan, check of background completion.
 - **Sources:** our design; the capture OCR pipeline in 17.5 is the reference for page handling.
 - **Baseline:** `[ ]` no recognition exists.
+- **Not built:** recognition needs a local OCR model, a run state machine, a worker job and three tables (`ocr_runs`, `ocr_pages`, `documents.ocr_language`); none of them exists in this tree, and the migrations reserved for this section are not needed by anything else in area 1.
 - **Arabic and RTL:** Arabic recognition is offered only when the device model supports it, and the language choice is explicit per document rather than guessed from the text direction.
 
 ### TLR-003 Store the text layer with its positions
@@ -81,7 +86,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Re-running keeps the previous layer as a revision.
 - **Test plan:** unit on box coordinates after rotation, manual highlight on a recognized page, storage size check on a 400 page scan.
 - **Sources:** `packages/core/src/anchored/` (verified anchoring model).
-- **Baseline:** `[ ]` no text layer is stored.
+- **Baseline:** `[ ]` no recognized text layer is stored.
+- **Not built:** a recognized layer needs word boxes from a run that does not exist, and `page_text_layers` to hold them; the text layer the reader shows is the one the extractor wrote at import, which is the native kind only.
 - **Arabic and RTL:** boxes are page coordinates and never mirrored; recognized Arabic text keeps its logical order, and a right-to-left page stores boxes in visual order with a direction flag.
 
 ### TLR-004 Search inside the document, including recognized text
@@ -109,7 +115,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Arabic folding matches and displays the original text.
 - **Test plan:** unit on the merged result order and folding, manual search and jump, reduced motion check.
 - **Sources:** `packages/core/src/anchored/` (verified), our design.
-- **Baseline:** `[ ]` no document search exists.
+- **Baseline:** `[~]` search over the native text layer exists and says no text yet on a scan; recognized hits do not.
+- **As built:** `packages/core/src/pdf/search.ts` searches the stored pages and `PdfReader.tsx` shows the result as a counter with previous and next, folding Arabic as the shared normalizer does; on a scan the empty result is the no text yet line rather than no match (TLR-001 rule 5).
+- **Not built:** the hits from recognized text (there is none to find), the grouping by page with a count per page, the jump that flashes the box, the crop reveal and the three character minimum; the search that exists is the reader's counter, not a grouped result list.
 - **Arabic and RTL:** the search field follows interface direction and accepts Arabic input; results show the original Arabic with the match marked.
 
 ### TLR-005 Quality, confidence and language choice
@@ -137,6 +145,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** unit on band thresholds, manual run on a mixed Arabic and English page, review of the summary wording.
 - **Sources:** our design; no vendor accuracy number is adopted, per the template rule.
 - **Baseline:** `[ ]` no confidence is recorded.
+- **Not built:** a confidence band is a property of a recognition run, and no run exists; nothing here may claim an accuracy figure before there is one to band.
 - **Arabic and RTL:** Arabic recognition is offered explicitly and never inferred from the user's locale or from the script detected in a sample.
 
 ### TLR-006 Recognized text in copy, export and citations
@@ -163,6 +172,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** unit on the note builder, manual copy and paste into a plain editor, check of the exported file metadata.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no export option exists.
+- **Not built:** the recognized mark in copy, export and citation needs recognized text first and an export that writes a text layer (INX-002), neither of which exists.
 - **Arabic and RTL:** the note is written in the interface language and pastes with correct direction marks.
 
 ### TLR-007 Page images stay on the device
@@ -190,6 +200,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Test plan:** network inspection during a local run, unit on the consent guard, manual consent and revoke.
 - **Sources:** our design; privacy posture per `packages/core/src/permissions/index.ts` (verified).
 - **Baseline:** `[ ]` no recognition exists.
+- **Not built:** the consent guard belongs to a run, and a local run is the only path this product allows; with no run and no server option there is nothing to consent to, and nothing leaves the device today because nothing runs.
 - **Arabic and RTL:** the consent text follows interface language and states the language of recognition explicitly.
 
 ### TLR-008 Re-recognize after the pages change
@@ -216,5 +227,6 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A mismatched highlight is listed, not moved.
 - **Test plan:** unit on the four change kinds, manual rebuild after a file update, check of a highlight after rebuild.
 - **Sources:** our design; the anchoring model from `packages/core/src/anchored/` (verified).
-- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
+- **Baseline:** `[ ]` no layer can be stale, because no layer is recognized.
+- **Not built:** staleness is about a recognized layer surviving a page change; with no recognized layer there is nothing to mark, and the four change kinds have no layer to compare against.
 - **Arabic and RTL:** no direction-specific behavior beyond the layer rules in TLR-003.
