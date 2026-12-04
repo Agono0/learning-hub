@@ -54,17 +54,21 @@ function conversionColumns(conversion: CaptureConversion | null): {
 /**
  * Stores one quick capture. With a `clientId` (offline outbox retry, spec 17.65 SWK-002) a capture
  * already stored under that id is returned as is and nothing new is written, so a retry after a
- * crash mid send never creates a second capture. `duplicate` says which happened.
+ * crash mid send never creates a second capture. `duplicate` says which happened. `opts.db` lets a
+ * caller run the insert inside its own transaction (CRL-002); without it the shared handle is used.
  */
-export function createQuickCaptureOnce(data: {
-  text: string
-  sourceUrl?: string | null
-  sourceTitle?: string | null
-  tags?: string[]
-  clientId?: string | null
-  conversion?: CaptureConversion | null
-}): { capture: QuickCaptureBasics; duplicate: boolean } {
-  const db = getDb()
+export function createQuickCaptureOnce(
+  data: {
+    text: string
+    sourceUrl?: string | null
+    sourceTitle?: string | null
+    tags?: string[]
+    clientId?: string | null
+    conversion?: CaptureConversion | null
+  },
+  opts: { db?: LearningHubDB } = {},
+): { capture: QuickCaptureBasics; duplicate: boolean } {
+  const db = opts.db ?? getDb()
   if (data.clientId) {
     const existing = db
       .select()

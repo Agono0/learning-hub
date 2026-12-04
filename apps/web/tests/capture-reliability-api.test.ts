@@ -5,9 +5,11 @@
  * conflict. CRL-003: a client older than the two minor window is refused with 426 and the minimum.
  * CRL-004: two devices capturing the same page inside ten minutes make one item, the second body is
  * kept as a quoted block, the tags are unioned, and the merge can be undone for 24 hours.
+ * CRL-002/CRL-006: a write that fails midway leaves zero rows and answers with the storage code.
  * CAP-002/CAP-012: the text is normalized and a payload over its cap is refused with the cap.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { sql } from 'drizzle-orm'
 import { OwnerRequest as Request } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -184,5 +186,51 @@ describe('CAP-002 and CAP-012: normalization and the size table', () => {
     const refused = await post({ text: 'x', kind: 'image', mimeType: 'application/pdf' })
     expect(refused.status).toBe(415)
     expect(await refused.json()).toMatchObject({ ok: false, code: 'type' })
+  })
+})
+
+describe('CRL-002: no partial write when the store stage fails', () => {
+  it('leaves zero items and no idempotency record when the record write throws', async () => {
+    const { getDb, quickCaptures, captureInputs } = await import('@learning-hub/db')
+    const db = getDb()
+    const countItems = () => db.select().from(quickCaptures).all().length
+    const countInputs = () => db.select().from(captureInputs).all().length
+    const before = { items: countItems(), inputs: countInputs() }
+
+    // A trigger makes the second write of the transaction fail after the item row is inserted.
+    db.run(
+      sql.raw(
+        "CREATE TEMP TRIGGER fail_capture_input BEFORE INSERT ON capture_inputs BEGIN SELECT RAISE(ABORT, 'injected'); END",
+      ),
+    )
+    try {
+      const failed = await post({
+        text: 'half written body',
+        sourceUrl: 'https://example.test/fault',
+        inputId: '01JGZ3Q9W0K7Y8M2N4P6R8T0V9',
+      })
+      expect(failed.status).toBe(500)
+      expect(await failed.json()).toMatchObject({
+        ok: false,
+        code: 'storage',
+        retryable: true,
+        stage: 'store',
+        template: 'capture.reliability.stage.store',
+      })
+      expect({ items: countItems(), inputs: countInputs() }).toEqual(before)
+    } finally {
+      db.run(sql.raw('DROP TRIGGER fail_capture_input'))
+    }
+
+    // The retry under the same id makes exactly one item.
+    const retry = await (
+      await post({
+        text: 'half written body',
+        sourceUrl: 'https://example.test/fault',
+        inputId: '01JGZ3Q9W0K7Y8M2N4P6R8T0V9',
+      })
+    ).json()
+    expect(retry.ok).toBe(true)
+    expect(countItems()).toBe(before.items + 1)
   })
 })

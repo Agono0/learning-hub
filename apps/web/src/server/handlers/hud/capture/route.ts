@@ -25,12 +25,12 @@ import { z } from 'zod'
 import {
   captureIntakeRepo,
   captureRulesRepo,
-  createQuickCaptureOnce,
   deleteQuickCapture,
   listQuickCaptures,
   markQuickCaptureProcessed,
 } from '@learning-hub/db'
 import { failureFor, type CaptureFailureCode } from '@learning-hub/core/capture/failure-taxonomy'
+import { failureForStage } from '@learning-hub/core/capture/transaction'
 import { isInputId, repeatOutcome, recordExpiry } from '@learning-hub/core/capture/idempotency'
 import { canMerge, mergeCaptures, mergeNotice, mergedBody } from '@learning-hub/core/capture/merge'
 import {
@@ -181,6 +181,28 @@ export const POST = withRoute(async (req: Request) => {
   // The outbox sends the key as a header; a body client id is the same key from the same client.
   const clientId = body.clientId ?? req.headers.get('x-client-id')?.slice(0, 80) ?? null
   const idempotencyKey = inputId ?? clientId
+  const recordFor = () =>
+    idempotencyKey === null
+      ? null
+      : {
+          inputId: idempotencyKey,
+          contentHash: hash,
+          clientVersion: clientVersionHeader,
+          expiresAt: recordExpiry(now),
+        }
+  // CRL-002: the item and its record are written in one transaction. A throw rolls both back, the
+  // answer names the failing stage with its CRL-006 code, and nothing half written stays behind.
+  const storeOrRefuse = <T>(write: () => T): { value: T } | { refused: Response } => {
+    try {
+      return { value: write() }
+    } catch (e) {
+      console.error('[api] capture store failed, nothing was kept:', e)
+      const stage = failureForStage('store')
+      return {
+        refused: refusal(stage.code, stage.status, { stage: 'store', template: stage.template }),
+      }
+    }
+  }
   if (idempotencyKey !== null) {
     const record = captureIntakeRepo.findInputRecord(idempotencyKey)
     const repeat = repeatOutcome(record, hash, now)
@@ -261,24 +283,19 @@ export const POST = withRoute(async (req: Request) => {
         }
         if (canMerge(first, second, now)) {
           const { merged } = mergeCaptures(first, second)
-          captureIntakeRepo.mergeIntoItem({
-            itemId: kept.id,
-            text: mergedBody(merged),
-            tags: merged.tags,
-          })
-          captureIntakeRepo.recordAutoMerge({
-            keptItemId: kept.id,
-            mergedInputId: second.itemId,
-            original: second,
-          })
-          if (idempotencyKey !== null)
-            captureIntakeRepo.recordInput({
-              inputId: idempotencyKey,
-              itemId: kept.id,
-              contentHash: hash,
-              clientVersion: clientVersionHeader,
-              expiresAt: recordExpiry(now),
-            })
+          const stored = storeOrRefuse(() =>
+            captureIntakeRepo.mergeCaptureWithRecord(
+              {
+                itemId: kept.id,
+                text: mergedBody(merged),
+                tags: merged.tags,
+                mergedInputId: second.itemId,
+                original: second,
+              },
+              recordFor(),
+            ),
+          )
+          if ('refused' in stored) return stored.refused
           const updated = captureIntakeRepo.findCapture(kept.id)
           return Response.json({
             ok: true,
@@ -292,22 +309,21 @@ export const POST = withRoute(async (req: Request) => {
     if (decision.kind === 'ask') {
       // CAP-003 rule 3: past the window, or on an item the person already edited, the capture is
       // created and the answer names the item it may be a duplicate of so the person can decide.
-      const { capture } = createQuickCaptureOnce({
-        text,
-        sourceUrl,
-        sourceTitle: body.sourceTitle || null,
-        tags: body.tags || [],
-        clientId,
-        conversion: body.conversion ?? null,
-      })
-      if (idempotencyKey !== null)
-        captureIntakeRepo.recordInput({
-          inputId: idempotencyKey,
-          itemId: capture.id,
-          contentHash: hash,
-          clientVersion: clientVersionHeader,
-          expiresAt: recordExpiry(now),
-        })
+      const stored = storeOrRefuse(() =>
+        captureIntakeRepo.createCaptureWithRecord(
+          {
+            text,
+            sourceUrl,
+            sourceTitle: body.sourceTitle || null,
+            tags: body.tags || [],
+            clientId,
+            conversion: body.conversion ?? null,
+          },
+          recordFor(),
+        ),
+      )
+      if ('refused' in stored) return stored.refused
+      const { capture } = stored.value
       return Response.json({
         ok: true,
         capture,
@@ -316,22 +332,21 @@ export const POST = withRoute(async (req: Request) => {
     }
   }
 
-  const { capture, duplicate } = createQuickCaptureOnce({
-    text,
-    sourceUrl,
-    sourceTitle: body.sourceTitle || null,
-    tags: body.tags || [],
-    clientId,
-    conversion: body.conversion ?? null,
-  })
-  if (idempotencyKey !== null)
-    captureIntakeRepo.recordInput({
-      inputId: idempotencyKey,
-      itemId: capture.id,
-      contentHash: hash,
-      clientVersion: clientVersionHeader,
-      expiresAt: recordExpiry(now),
-    })
+  const stored = storeOrRefuse(() =>
+    captureIntakeRepo.createCaptureWithRecord(
+      {
+        text,
+        sourceUrl,
+        sourceTitle: body.sourceTitle || null,
+        tags: body.tags || [],
+        clientId,
+        conversion: body.conversion ?? null,
+      },
+      recordFor(),
+    ),
+  )
+  if ('refused' in stored) return stored.refused
+  const { capture, duplicate } = stored.value
   if (duplicate) return Response.json({ ok: true, capture, duplicate: true })
 
   // Inbox rules (RLS-001): file the new capture before anyone sees it. A rule failure must not

@@ -13,6 +13,10 @@
  * failure, which used to answer in a different shape (HLM-003 rule 6). The order is fixed: bytes
  * first, then the character cap, then too little readable text, and exactly at a limit passes.
  * Nothing here echoes the URL, the title or a size into a refusal text.
+ *
+ * This route stores nothing, so it has no transaction of its own (CRL-002): the capture that keeps
+ * this answer's loss list is written by `/api/hud/capture`, where the item, the loss columns and the
+ * idempotency record commit together or not at all.
  */
 import { z } from 'zod'
 import { extractArticleFragment } from '@learning-hub/core'
