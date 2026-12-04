@@ -254,6 +254,31 @@ static edge (verified by planting `import { db } from '@learning-hub/db'` in
 also fails on the lazy edges. Acceptance for this item is
 `npm run check:client-graph --strict` exiting 0.
 
+### TD-15 · OPEN (waits for a real-build number) — zod ships 443 KB on the esbuild bound, 257.6 KB of it locale tables
+
+Measured 2026-12-04 with esbuild 0.28.2 (the version `check-route-bytes.mjs` pins), minified:
+`import { z } from 'zod'` is **443.3 KB (453,911 B), 91.2 KB gzip**, and 64 inputs under
+`node_modules/zod/v4/locales/` contribute **257.6 KB**. The cause is in the package: `zod/index.js`
+reaches `export * as locales from "../locales/index.js"`, and so do `zod/mini` (417.3 KB) and
+`zod/v4/core` (399.0 KB), so no import path in 4.6.7 avoids the tables. 4.6.7 is the newest version.
+`check:route-bytes` counts zod on **255 of 264 routes** (453,767 B on most, 457,799 B on `/scene` and
+`/settings/privacy`), so the finding is "nearly everywhere", not "five routes": the five routes
+(`/boards`, `/planner`, `/schedule`, `/tasks`, `/tasks/projects/detail`) are only the ones where a page
+imports zod _directly_ (`check:perf`, via four `apps/web/src/lib` files). The rest reach it through
+the core barrel.
+
+**Real-build figure: not measured.** `next build` does not finish on a 2 GB box, and Turbopack/webpack
+may shake the namespace (zod declares `sideEffects`), so 257.6 KB is an esbuild upper bound until a
+build says otherwise. On a build box: `cd apps/web && next build && grep -l 'bajt' .next/static/chunks/*.js`
+(`bajt` appears only in a locale table). A hit means the tables ship: record the chunk and its size here.
+No hit means the bundler already drops them and this item closes.
+
+**Trigger to start the work:** that grep hits. Then BUNDLE-5 moves the four client libs behind a
+server boundary, and the barrel work (BUNDLE-3) removes the core path.
+
+**Guard shipped:** `zod` is in `packages/core/src/perf/heavy-modules.json`, so a sixth route that imports
+it eagerly fails `check:perf`.
+
 ## FIXED (evidence)
 
 | Item                                                                                           | Commit    | Note                                                                                                       |

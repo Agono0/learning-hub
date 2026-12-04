@@ -85,6 +85,12 @@
       "publishedUnpackedKb": 1041,
       "why": "Drag and drop. Only a surface that actually drags something needs it, and only while it drags.",
       "eagerOn": []
+    },
+    {
+      "pkg": "zod",
+      "publishedUnpackedKb": 6005,
+      "why": "A schema validator. Measured 2026-12-04 with esbuild 0.28.2, minified: `import { z } from 'zod'` is 443.3 KB (91.2 KB gzip), and 257.6 KB of that is the 64 `v4/locales/*.js` tables, because zod 4.6.7 re-exports them as a namespace from every entry point (`zod/mini` is 417.3 KB, `zod/v4/core` 399.0 KB). That is an esbuild upper bound; the Next build is not measured yet (see TD-15 in docs/tech-debt.md). Validation belongs on the server; a client module that only needs a type should use `import type`. The five eagerOn routes are the ones check:perf found on 2026-12-04: four client libs (board-views, calendar-feeds, project-bookmarks, task-view-settings) validate stored settings with zod. They are listed so the gate is green today and fails on a sixth route; BUNDLE-5 of board #2065 owns removing them.",
+      "eagerOn": ["/boards", "/planner", "/schedule", "/tasks", "/tasks/projects/detail"]
     }
   ],
   "alwaysEagerAllowed": [
