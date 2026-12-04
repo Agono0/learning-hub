@@ -335,7 +335,9 @@ export default function MotivationPage() {
           icon={ScrollText}
           title="WOOP goals"
           action={
-            <span className="text-xs normal-case text-faint">wish · outcome · obstacle · plan</span>
+            <span className="hidden text-xs normal-case text-faint sm:inline">
+              wish · outcome · obstacle · plan
+            </span>
           }
         />
         <div className="grid gap-2 sm:grid-cols-2">
@@ -528,7 +530,9 @@ export default function MotivationPage() {
         <SectionHeader
           title="Commitment contracts"
           action={
-            <span className="text-xs normal-case text-faint">stakes you chose on purpose</span>
+            <span className="hidden text-xs normal-case text-faint sm:inline">
+              stakes you chose on purpose
+            </span>
           }
         />
         <div className="grid gap-2 sm:grid-cols-4">

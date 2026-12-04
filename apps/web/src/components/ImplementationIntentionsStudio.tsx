@@ -95,7 +95,7 @@ function BuilderPanel() {
     <div className="space-y-4">
       <Panel>
         <div className="flex flex-wrap items-end gap-3">
-          <div>
+          <div className="min-w-0 max-w-full">
             <label
               htmlFor="ii-template"
               className="mb-1 block text-sm text-neutral-600 dark:text-neutral-300"
@@ -106,7 +106,7 @@ function BuilderPanel() {
               id="ii-template"
               value={templateId}
               onChange={(e) => setTemplateId(e.target.value)}
-              className="min-h-11 rounded-lg border border-neutral-300 bg-white px-3 text-sm dark:border-neutral-700 dark:bg-neutral-900"
+              className="min-h-11 w-full max-w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm sm:w-auto dark:border-neutral-700 dark:bg-neutral-900"
             >
               {templates.map((t) => (
                 <option key={t.id} value={t.id}>
