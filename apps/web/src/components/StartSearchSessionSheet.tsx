@@ -139,7 +139,7 @@ export function StartSearchSessionSheet({
               className={[
                 'flex cursor-pointer items-start gap-2 rounded-2xl border p-3 text-sm',
                 mode === value
-                  ? 'border-(--ac-mid) bg-(--ac-soft)'
+                  ? 'border-(--ac-mid) bg-(--ac-mid)/10'
                   : 'border-neutral-200 dark:border-(--hub-border)',
               ].join(' ')}
             >
