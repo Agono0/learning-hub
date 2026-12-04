@@ -37,7 +37,23 @@ describe('AMB-3205 quiet hours', () => {
     expect(onDue({ kind: 'session-end', quiet: true, stillRelevant: false })).toEqual({
       shown: 'dropped',
     })
-    expect(onDue({ kind: 'security', quiet: true, stillRelevant: false })).toEqual({ shown: 'now' })
+    expect(onDue({ kind: 'security', quiet: true, stillRelevant: false })).toEqual({
+      shown: 'dropped',
+    })
+    expect(onDue({ kind: 'break-reminder', quiet: false, stillRelevant: true })).toEqual({
+      shown: 'now',
+    })
+  })
+
+  it('drops a stale notice whether or not the window is open', () => {
+    // The relevance rule lives here, not with the caller: a notice that stopped
+    // mattering never shows, so a caller that forgets the gate cannot show one.
+    expect(onDue({ kind: 'session-end', quiet: false, stillRelevant: false })).toEqual({
+      shown: 'dropped',
+    })
+    expect(onDue({ kind: 'break-reminder', quiet: true, stillRelevant: false })).toEqual({
+      shown: 'dropped',
+    })
     expect(onDue({ kind: 'break-reminder', quiet: false, stillRelevant: true })).toEqual({
       shown: 'now',
     })

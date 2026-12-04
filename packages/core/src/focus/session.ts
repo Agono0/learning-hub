@@ -85,6 +85,11 @@ export interface SessionDraft {
    * and chimes. Off by default, never sticky, ends with the session.
    */
   dnd?: boolean
+  /**
+   * Movement prompts on breaks (AMB-2502 rule 1). Off unless the user turns it on
+   * for this session, and like `dnd` it is never sticky across sessions.
+   */
+  movementPrompts?: boolean
 }
 
 /** A saved preset: everything about the session except records (AMB-2705 rule 5). */

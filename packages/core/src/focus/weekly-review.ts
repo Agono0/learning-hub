@@ -21,6 +21,9 @@ export const MAX_SUGGESTIONS = 2
 /** Rule 1: the prompt defaults to the first day of the week at six in the evening. */
 export const DEFAULT_REVIEW_MINUTE_OF_DAY = 18 * 60
 
+/** Rule 5 of the stats rules: a total is summed in seconds and rounded once, as /metrics does. */
+const MINUTE = 60
+
 export interface ReviewSchedule {
   /** 0 is Sunday, 1 is Monday, and so on; the app passes the user's first day of the week. */
   dayOfWeek: number
@@ -46,6 +49,11 @@ export interface ReviewSession {
   /** Local date key the session counts toward, `yyyy-mm-dd`. */
   day: string
   minutes: number
+  /**
+   * Stored focused seconds. When present the week total is summed from these and rounded once,
+   * which is how `/api/metrics/focus` rounds, so the two screens print the same number.
+   */
+  seconds?: number
   /** The user's own focus rating for the session, 1 to 5, when they gave one. */
   rating?: number
   /** Minute of day the session started, so a suggestion can talk about the morning. */
@@ -65,12 +73,20 @@ export interface WeekNumbers {
 /** Rule 2: the three numbers, each with the counts behind it. */
 export function weekNumbers(sessions: readonly ReviewSession[]): WeekNumbers {
   const byDay = new Map<string, number>()
-  let minutes = 0
+  let totalSeconds = 0
+  let rounded = 0
   for (const session of sessions) {
-    const spent = Math.max(0, Math.round(session.minutes))
-    minutes += spent
-    byDay.set(session.day, (byDay.get(session.day) ?? 0) + spent)
+    if (typeof session.seconds === 'number') {
+      const seconds = Math.max(0, session.seconds)
+      totalSeconds += seconds
+      byDay.set(session.day, (byDay.get(session.day) ?? 0) + seconds)
+    } else {
+      const spent = Math.max(0, Math.round(session.minutes))
+      rounded += spent
+      byDay.set(session.day, (byDay.get(session.day) ?? 0) + spent * MINUTE)
+    }
   }
+  const minutes = Math.round(totalSeconds / MINUTE) + rounded
   let bestDay: string | null = null
   let worstDay: string | null = null
   for (const [day, spent] of byDay) {
@@ -82,7 +98,23 @@ export function weekNumbers(sessions: readonly ReviewSession[]): WeekNumbers {
 
 export interface Suggestion {
   id: 'morning' | 'evening' | 'shorter' | 'steady' | 'longer'
+  /** Plain English, for the stored page. Screens render `suggestionKey(id)` through the catalog. */
   text: string
+}
+
+/** The catalog key a screen renders for a suggestion, so no typed sentence reaches the screen. */
+export function suggestionKey(id: Suggestion['id']): string {
+  return `focWeek.suggest.${id}`
+}
+
+/** The values the suggestion's catalog line needs: the average session length, for `shorter`. */
+export function suggestionParams(
+  id: Suggestion['id'],
+  sessions: readonly ReviewSession[],
+): Record<string, number> | undefined {
+  if (id !== 'shorter') return undefined
+  const numbers = weekNumbers(sessions)
+  return { minutes: Math.round(numbers.sessions === 0 ? 0 : numbers.minutes / numbers.sessions) }
 }
 
 const MORNING_BEFORE = 12 * 60
@@ -213,4 +245,74 @@ export function reviewPage(review: WeeklyReview): ReviewPage {
   if (review.question) lines.push(review.question)
   for (const suggestion of review.suggestions) lines.push(suggestion.text)
   return { kind: 'weekly-review', week: review.week, body: lines.join('\n') }
+}
+
+/** The review's week as seven local date keys, first day first. */
+export interface ReviewWeek {
+  /** Local date key of the week's first day; this is `WeeklyReview.week`. */
+  week: string
+  /** Last day of the week, inclusive. */
+  to: string
+}
+
+function pad(n: number): string {
+  return String(n).padStart(2, '0')
+}
+
+function keyOf(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/**
+ * Rule 1: which week the prompt is about, or null before the first prompt moment of the week.
+ *
+ * The prompt is due from the first day of the user's week at 18:00 (`schedule`), and it asks about
+ * the seven days that just ended. It stays available until the next first day passes its own 18:00,
+ * at which point it is about the new week behind it. `firstDayOfWeek` is 0 for Sunday .. 6 for
+ * Saturday, the same as `ReviewSchedule.dayOfWeek`. Dates are local, as a session's `localDate` is.
+ */
+export function dueReviewWeek(now: Date, schedule: ReviewSchedule): ReviewWeek {
+  const next = nextReviewAt(now, schedule)
+  // The most recent prompt moment at or before `now`: one week before the next one, unless the
+  // next one is exactly now.
+  const latest = new Date(next.getTime())
+  if (latest.getTime() > now.getTime()) latest.setDate(latest.getDate() - 7)
+  const to = new Date(latest.getTime())
+  to.setDate(to.getDate() - 1)
+  const from = new Date(latest.getTime())
+  from.setDate(from.getDate() - 7)
+  return { week: keyOf(from), to: keyOf(to) }
+}
+
+/** The records the review reads, as far as it needs them. */
+export interface ReviewRecordLike {
+  localDate: string
+  startedAt: string
+  focusedSeconds: number
+  rating?: number | null
+}
+
+/** Minute of day from an ISO timestamp's own clock reading, or undefined when it has none. */
+export function startMinuteOf(startedAt: string): number | undefined {
+  const match = /T(\d{2}):(\d{2})/.exec(startedAt)
+  if (!match) return undefined
+  return Number(match[1]) * 60 + Number(match[2])
+}
+
+/** Stored records in, review sessions out; `startMinute` comes from `startedAt`. */
+export function sessionsFromRecords(
+  records: readonly ReviewRecordLike[],
+  week: ReviewWeek,
+): ReviewSession[] {
+  return records
+    .filter((record) => record.localDate >= week.week && record.localDate <= week.to)
+    .map((record) => ({
+      day: record.localDate,
+      minutes: record.focusedSeconds / MINUTE,
+      seconds: record.focusedSeconds,
+      ...(typeof record.rating === 'number' ? { rating: record.rating } : {}),
+      ...(startMinuteOf(record.startedAt) !== undefined
+        ? { startMinute: startMinuteOf(record.startedAt) as number }
+        : {}),
+    }))
 }

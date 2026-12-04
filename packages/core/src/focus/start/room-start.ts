@@ -3,6 +3,7 @@
  * planned length and the start moment are shared; scene, sound and breaks stay
  * on each person's own device.
  */
+import { liveMembership, type RoomMembershipRecord } from '../resume/room-presence'
 
 /** Rule 3: the shared count each device renders in its own language. */
 export const ROOM_COUNTDOWN_SECONDS = 3
@@ -46,4 +47,15 @@ export function participantStartMs(startsAtMs: number, joinedAtMs: number): numb
 /** Rule 7: leaving the room does not end the session. */
 export function leavingRoomEndsSession(): false {
   return false
+}
+
+/**
+ * The room a session started now belongs to, for `focus_session_records.room_id`. Only a seat a
+ * live room screen confirmed counts; otherwise the record carries no room.
+ */
+export function roomIdForSession(
+  membership: RoomMembershipRecord | null | undefined,
+  nowMs: number,
+): string | undefined {
+  return liveMembership(membership, nowMs).roomCode
 }

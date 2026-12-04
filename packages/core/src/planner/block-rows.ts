@@ -17,6 +17,12 @@ export interface PlanStoredBlock {
   examId?: number | null
   label: string
   source?: string
+  /** How the block went (F13): null or absent reads as planned. */
+  status?: string | null
+  /** Seconds banked by a session that ended early. */
+  partialSeconds?: number | null
+  /** Seconds actually focused on the block. */
+  actualSeconds?: number | null
 }
 
 /** The geometric id of a stored block. */
@@ -76,6 +82,9 @@ export function rowsToStored(
       orphans.push(r.id)
       continue
     }
+    // State follows the slot, not the label: a block that still starts where its source did on the
+    // same day keeps its state; a moved one comes back as planned, the same rule the store applies.
+    const sameSlot = meta.date === r.date && meta.startMinute === r.startMinute
     out.push({
       date: r.date,
       startMinute: r.startMinute,
@@ -85,6 +94,9 @@ export function rowsToStored(
       examId: meta.examId ?? null,
       label: meta.label,
       source: meta.source ?? 'study-plan',
+      status: sameSlot ? (meta.status ?? null) : null,
+      partialSeconds: sameSlot ? (meta.partialSeconds ?? null) : null,
+      actualSeconds: sameSlot ? (meta.actualSeconds ?? null) : null,
     })
   }
   out.sort((a, b) => a.startMinute - b.startMinute)

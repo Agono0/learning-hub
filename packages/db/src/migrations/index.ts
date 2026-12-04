@@ -121,6 +121,7 @@ import { examDateRemindersMigration } from './624-exam-date-reminders'
 import { examIntegrityEventsMigration } from './625-exam-integrity-events'
 import { examDisputesMigration } from './626-exam-disputes'
 import { examCertificatesMigration } from './627-exam-certificates'
+import { focusBlockLinkMigration } from './628-focus-block-link'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -867,6 +868,9 @@ export const MIGRATIONS: readonly Migration[] = [
   examDisputesMigration,
   // Certificates issued for a result (C10). Number 627, reserved for S11.
   examCertificatesMigration,
+  // A session names the plan block it ran on, and a block remembers how it went (F13). Number 628,
+  // reserved for S1: four additive columns, no foreign key, because a block row is replaced by day key.
+  focusBlockLinkMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

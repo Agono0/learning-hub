@@ -233,7 +233,13 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
               }`}
             >
               {t(
-                `c4.scene.clock.${format === 'digital-24' ? 'digital24' : format === 'digital-12' ? 'digital12' : format}`,
+                format === 'off'
+                  ? 'c4.scene.clock.off'
+                  : format === 'digital-24'
+                    ? 'c4.scene.digital24'
+                    : format === 'digital-12'
+                      ? 'c4.scene.digital12'
+                      : 'c4.scene.analogue',
               )}
             </button>
           ))}

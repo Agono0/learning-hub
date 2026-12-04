@@ -30,7 +30,10 @@ describe('coming back', () => {
   it('removes a participant after thirty minutes with a neutral note', () => {
     expect(ROOM_AWAY_REMOVE_MINUTES).toBe(30)
     expect(removalAfterAway(29)).toBeNull()
-    expect(removalAfterAway(30)).toEqual({ removed: true, note: 'Left the room.' })
+    expect(removalAfterAway(30)).toEqual({
+      removed: true,
+      noteKey: 'focStart.discard.roomLeft',
+    })
   })
 })
 

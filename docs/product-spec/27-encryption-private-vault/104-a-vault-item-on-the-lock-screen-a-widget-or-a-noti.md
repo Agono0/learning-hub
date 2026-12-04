@@ -29,7 +29,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The happened limit is stated.
 - **Test plan:** a payload test, a label test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the product already suppresses output on a shared device (`focus/session-notices.ts:113,124`; `habits/scene-link.ts:123`) and the vault has no surface gate of its own.
+- **Baseline:** `[~]` the product already suppresses output on a shared device (`notifications/away-notice.ts`; `habits/scene-link.ts:123`) and the vault has no surface gate of its own.
 - **Arabic and RTL:** The fixed label is Arabic.
 
 ### ENC-1029 Widgets

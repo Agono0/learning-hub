@@ -15,6 +15,16 @@ order moves that cost to nobody. If you add a section, insert it in order and sa
 - "Reader": where the code shows an existing live file that is the natural caller, it is named by path. Where I could not find one, it says so rather than guessing.
 - The two-way split asked for (578 never consumed, 29 finished and tested but uncalled) could not be reproduced from the script alone: `productionCallers` in the script counts any file importing a name through a barrel, so 95 of the 607 show callers that are themselves unreachable. By direct import, 409 of the 607 have no non-test importer at all and 198 are imported only by a barrel or another unreachable module. Almost all (593) have tests, so "tested and uncalled" describes nearly the whole 607, not 29 of it. **`plans/enforce.ts` is not in the 607**: it is in the baseline and still unreachable (baseline line 246; `checkHostedWrite` has no caller outside `packages/core/tests/plans-usage.test.ts`). `plans/automation-limit.ts` is its sibling that is in the 607.
 
+## Status after the focus notice swap
+
+`components/focus/FocusLifecycle.tsx` answered the AMB-3200 to AMB-3205 notice questions itself, with the rule ids in comments, while the core modules that own those rules had no reader. The screen now asks them through one pure module, `apps/web/src/lib/focus-notice-decisions.ts`, and the baseline went 512 to 507.
+
+**Wired (5):** `notifications/dnd.ts` (`defaultDnd`, `duringSession`), `notifications/quiet-hours.ts` (`isQuiet`, `onDue`), `notifications/away-notice.ts` (`onReturn`), `notifications/break-notices.ts` (`duringBreak`), `notifications/catalogue.ts` (`sessionEndNotice`). Reader: `focus-notice-decisions.ts`, called from `FocusLifecycle.tsx` on `/focus`. Behaviour is unchanged; `apps/web/tests/focus-notice-decisions.test.ts` pins the outcomes and `focus-notice-wiring.test.ts` fails if the screen goes back to the older helpers.
+
+**Not touched here:** `notifications/prohibited.ts`, `notifications/dnd-statement.ts` and `notifications/push.ts` belong to the rest of the notifications cluster.
+
+**One copy of the same rules now:** `core/focus/session-notices.ts` is gone (this change). `notifications/*` is the only home for AMB-3200 to AMB-3205, and every reader points there: the focus screen through `focus-notice-decisions.ts`, the settings bridge through `notice-policy.ts`, and the start summary through `notifications/dnd.summaryKey`. The two edges that made the older copy disagree with the modules are settled inside `quiet-hours`: `onDue` drops a notice that stopped being relevant before it looks at the window, so the caller cannot get that edge wrong.
+
 ## Status after the billing records surface (PR #1952)
 
 This file's tables above were written on `3532c8a60` and are not regenerated. Read this section first; where it disagrees with a table below, this section wins.
@@ -341,7 +351,7 @@ Same ARE spec as live `core/exam-sim/{accessibility,direction,numerals,tashkeel}
 
 ## Focus session and ambient (spec 08) (63)
 
-Live: `app/focus`, `components/focus/{SessionNotes,CountdownOverlay,SessionStartSummary,BreathingBreak,FocusLifecycle,SessionOverlays,SessionHistory}.tsx` reading from `core/focus/session-notes.ts`, `session-record.ts`, `session-notices.ts`, `interruption.ts`, `core/habits/scene-link.ts`. These 63 modules are the per-rule AMB spec files (breaks, end, notes, offline, partner, plan-handoff, resume, start, habit-link). Many name a rule that a live file already cites (see per-module note).
+Live: `app/focus`, `components/focus/{SessionNotes,CountdownOverlay,SessionStartSummary,BreathingBreak,FocusLifecycle,SessionOverlays,SessionHistory}.tsx` reading from `core/focus/session-notes.ts`, `session-record.ts`, `interruption.ts`, `core/habits/scene-link.ts`, and the notice rules from `core/notifications/*`. These 63 modules are the per-rule AMB spec files (breaks, end, notes, offline, partner, plan-handoff, resume, start, habit-link). Many name a rule that a live file already cites (see per-module note).
 
 **Reader:** For each group, the live component named above is the reader: import the rule module there. Where the live file already enforces the rule, delete the module.
 
@@ -470,7 +480,7 @@ Live: `app/focus`, `components/focus/{SessionNotes,CountdownOverlay,SessionStart
 
 ## Session notifications (spec 08 file 34) (8)
 
-`components/focus/FocusLifecycle.tsx` and `core/focus/session-notices.ts` already cite AMB-3200..3206. `notifications/push.ts` is service push credentials (ENC-177), not session notices.
+`components/focus/FocusLifecycle.tsx`, `apps/web/src/lib/focus-notice-decisions.ts` and `core/notifications/{dnd,quiet-hours,away-notice,break-notices,catalogue}.ts` already cite AMB-3200..3206. `notifications/push.ts` is service push credentials (ENC-177), not session notices.
 
 **Reader:** Same as focus; `push.ts` goes behind the existing push route in `apps/server/src/push.ts`.
 
