@@ -122,6 +122,7 @@ import { examIntegrityEventsMigration } from './625-exam-integrity-events'
 import { examDisputesMigration } from './626-exam-disputes'
 import { examCertificatesMigration } from './627-exam-certificates'
 import { captureQueueMigration } from './629-capture-queue'
+import { captureMailNotifiedMigration } from './631-capture-mail-notified'
 import { captureAttachmentsMigration } from './632-capture-attachments'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -873,6 +874,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // capture so two browsers draining at once are ordered against each other and a parked item is
   // visible from any device.
   captureQueueMigration,
+  // When a held-mail notice was last due for an address (EML-004 rule 4, CAP-21). Number 631,
+  // section 3 slice S18: the receiver records the moment so the client shows one notice a day.
+  captureMailNotifiedMigration,
   // The image a capture keeps (OCR-001 rule 2). Number 632, section 3 slice S11: base64 text for the
   // reason form_upload_blobs is, keyed by the outbox client id so a retried upload returns its row.
   captureAttachmentsMigration,

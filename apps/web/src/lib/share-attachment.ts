@@ -84,6 +84,30 @@ export function captureNotification(input: {
   }
 }
 
+/** The tag for the held-mail notice, so a second held message replaces the first. */
+export const HELD_TAG = 'lh-capture-held'
+
+/**
+ * The held-mail notice (CAP-21): the panel's own sentence, which already carries the count and the
+ * reason, and never a message. The tap opens the inbox, where the held list lives.
+ */
+export function heldMailNotification(payload: {
+  count: number
+  title: string
+}): CaptureNotification {
+  return {
+    title: payload.title,
+    options: {
+      body: '',
+      tag: HELD_TAG,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      renotify: true,
+      data: { url: buildDeepLink('capture_waiting') },
+    },
+  }
+}
+
 /**
  * Shows the notification through the worker. Nothing happens unless notification permission is
  * already granted: this never prompts. Resolves whether a notification was shown.

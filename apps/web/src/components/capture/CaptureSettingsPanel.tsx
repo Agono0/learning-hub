@@ -59,6 +59,7 @@ import {
 } from '@/lib/capture-destination-store'
 import { apiGet } from '@/lib/transport'
 import { CaptureMailPanel } from './CaptureMailPanel'
+import { heldMailNotification, showCaptureNotification } from '@/lib/share-attachment'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
 import { Toggle } from '@/ui/Toggle'
@@ -489,7 +490,9 @@ export function CaptureSettingsPanel() {
         </div>
       </Panel>
 
-      <CaptureMailPanel />
+      <CaptureMailPanel
+        onHeldNotice={(payload) => void showCaptureNotification(heldMailNotification(payload))}
+      />
 
       <Panel title="Destinations">
         {loadFailed && <p role="alert">Could not load your decks.</p>}
