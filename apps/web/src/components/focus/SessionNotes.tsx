@@ -211,7 +211,7 @@ function NoteCounter({ length, t }: { length: number; t: Tr }) {
       ? 'text-tertiary'
       : state === 'near'
         ? 'text-amber-600 dark:text-amber-400'
-        : 'text-rose-600 dark:text-rose-400'
+        : 'text-danger-text'
   return (
     <span className="flex flex-col">
       <span className={tone}>
@@ -225,7 +225,7 @@ function NoteCounter({ length, t }: { length: number; t: Tr }) {
             : ''}
       </span>
       {state === 'at' && (
-        <span className="text-rose-600 dark:text-rose-400">
+        <span className="text-danger-text">
           {t('studios.notes.atLimit', { max: NOTE_MAX_CHARS })}
         </span>
       )}
@@ -238,7 +238,7 @@ function NoteError({ message, onRetry, t }: { message: string; onRetry?: () => v
   return (
     <p
       role="alert"
-      className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-rose-300/60 bg-rose-50/60 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/20 dark:text-rose-300"
+      className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-danger-strong/60 bg-danger-soft px-3 py-2 text-xs text-danger-text"
     >
       <span>{message}</span>
       {onRetry && (
@@ -465,7 +465,7 @@ export function SessionNotePanel({
             </button>
           )}
           {attachError && (
-            <span role="alert" className="text-rose-700 dark:text-rose-300">
+            <span role="alert" className="text-danger-text">
               {t('focus.notes.attachFailed')}
             </span>
           )}

@@ -1345,7 +1345,7 @@ export function FocusLifecycle({
           </p>
         )}
         {discardNotice === 'refused' && (
-          <p className="w-full text-center text-sm text-rose-600 dark:text-rose-400" role="alert">
+          <p className="w-full text-center text-sm text-danger-text" role="alert">
             {t('focStart.discard.refusedStrictLock')}
           </p>
         )}
@@ -1394,7 +1394,7 @@ export function FocusLifecycle({
         <button
           type="button"
           onClick={discard}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs text-rose-600 dark:border-rose-900 dark:text-rose-400 [@media(pointer:coarse)]:min-h-11"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-danger-strong px-3 py-1.5 text-xs text-danger-text [@media(pointer:coarse)]:min-h-11"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.session.discard')}
