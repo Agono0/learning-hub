@@ -55,6 +55,8 @@ import {
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { SavedMixes } from './SavedMixes'
+import { accepted } from '@learning-hub/core/audio/layering/layer-switch'
 
 const STORAGE_KEY = 'ambient.mixer.v1'
 
@@ -96,6 +98,8 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   const [outputKind, setOutputKind] = useState<OutputKind>('unknown')
   const profiles = useRef<OutputProfiles | null>(null)
   const [pendingAdd, setPendingAdd] = useState<string | null>(null)
+  // One channel switch a second (AMB-202 rule 7): a faster tap is ignored and says why.
+  const lastSwitchAt = useRef(0)
   // Save-as-scene inline form state (AMB-020.5: presets live as scenes).
   const [savingAs, setSavingAs] = useState(false)
   const [sceneName, setSceneName] = useState('')
@@ -363,7 +367,16 @@ export function MixerPanel({ className = '' }: { className?: string }) {
               <li key={channel.sound} className="panel-inset flex items-center gap-2 px-2 py-1.5">
                 <button
                   type="button"
-                  onClick={() => update(toggleChannel(mixer, channel.sound, !channel.on))}
+                  onClick={() => {
+                    const now = Date.now()
+                    if (!accepted(now - lastSwitchAt.current)) {
+                      setSaveNote(t('l6.mix.switchWait'))
+                      setTimeout(() => setSaveNote(null), 3000)
+                      return
+                    }
+                    lastSwitchAt.current = now
+                    update(toggleChannel(mixer, channel.sound, !channel.on))
+                  }}
                   aria-pressed={channel.on}
                   aria-label={generator ? t(generator.nameKey) : channel.sound}
                   className={`h-2.5 w-2.5 shrink-0 rounded-full transition-colors ${
@@ -494,6 +507,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           ))}
         </div>
       </details>
+      <SavedMixes mixer={mixer} onApply={update} t={t} locale={locale} />
     </div>
   )
 }
