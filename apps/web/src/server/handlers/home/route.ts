@@ -3,8 +3,8 @@
  *
  * GET /api/home?workspaceId=   the sections a person lands on, in the order and visibility THEY
  * arranged (`applyHomeLayout` over the stored layout), the pinned cards (`buildPinnedCards` over
- * the person's pins), the workspace note when it is for them (`noteVisible`), and the guest or
- * new-member plan (`planGuestHome`). The core decides every rule; this route supplies the pages,
+ * the person's pins), the workspace note when it is for them (`noteVisible`), and the new-member
+ * plan (`planGuestHome`). The core decides every rule; this route supplies the pages,
  * the pins, the note and the person's stored preferences.
  */
 import {
@@ -12,7 +12,6 @@ import {
   getWorkspaceHomeNote,
   listStoredPages,
   navPinsRepo,
-  pageWorkspaceRole,
   readStoredPageBlocks,
   getDb,
 } from '@learning-hub/db'
@@ -83,19 +82,16 @@ export const GET = withRoute(async (req: Request) => {
   )
   // PGS-553: the workspace note, when it is for this reader and not dismissed or expired.
   const note = getWorkspaceHomeNote(workspaceId)
-  // A guest holds no member seat in the workspace; members and the owner are never guests here.
-  const isGuest =
-    !principal.isOwner &&
-    pageWorkspaceRole({ workspaceId, principalId: principal.actorId }) === null
+  // pageScope refuses non-members before this route runs, so nobody reading this is a guest:
+  // the guest arm of the home plan was removed as unreachable (owner decision, 04 Dec).
   const visibleNote = noteVisible(note, {
     now,
     dismissedIds: prefs?.dismissedNoteIds ?? [],
-    isGuest,
+    isGuest: false,
   })
-  // PGS-555: a guest sees the shared pages; a brand new member sees space pins to start from.
+  // PGS-555: a brand new member sees space pins to start from.
   const guest = planGuestHome({
-    isGuest,
-    sharedPageIds: pages.filter((p) => p.properties.sharedWithGuests === true).map((p) => p.id),
+    sharedPageIds: [],
     spacePinnedIds: pins.map((p) => p.pageId),
     recentCount: home.sections.find((s) => s.kind === 'recent')?.pages.length ?? 0,
   })

@@ -276,7 +276,6 @@ export const showGuideCard = (o: { joinedAt: number; now: number; dismissed: boo
   !o.dismissed && o.now - o.joinedAt < GUIDE_DAYS * DAY
 
 export interface GuestHomeInput {
-  isGuest: boolean
   sharedPageIds: readonly string[]
   /** Pages pinned in spaces the person belongs to, for suggestions. */
   spacePinnedIds: readonly string[]
@@ -292,15 +291,8 @@ export interface GuestHomePlan {
 }
 
 export function planGuestHome(i: GuestHomeInput): GuestHomePlan {
-  if (i.isGuest) {
-    return {
-      sections: ['shared'],
-      shared: [...i.sharedPageIds],
-      suggested: [],
-      showNote: false,
-      showMemberCount: false,
-    }
-  }
+  // The guest arm is gone: pageScope refuses non-members before /api/home runs, so a guest could
+  // never receive this plan. A public guest page is a scope feature, not a branch here.
   const suggested = i.recentCount === 0 ? [...i.spacePinnedIds] : []
   return {
     sections: suggested.length ? ['suggested'] : [],

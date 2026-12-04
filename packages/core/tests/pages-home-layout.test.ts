@@ -156,29 +156,12 @@ describe('guests and new members (PGS-555)', () => {
     expect(showGuideCard({ joinedAt: 0, now: 7 * DAY, dismissed: false })).toBe(false)
     expect(showGuideCard({ joinedAt: 0, now: 1, dismissed: true })).toBe(false)
   })
-  it('gives guests only shared pages and no note or counts', () => {
-    const p = planGuestHome({
-      isGuest: true,
-      sharedPageIds: ['a'],
-      spacePinnedIds: ['z'],
-      recentCount: 0,
-    })
-    expect(p).toEqual({
-      sections: ['shared'],
-      shared: ['a'],
-      suggested: [],
-      showNote: false,
-      showMemberCount: false,
-    })
-  })
   it('suggests space pins to members with no recent pages', () => {
     expect(
-      planGuestHome({ isGuest: false, sharedPageIds: [], spacePinnedIds: ['z'], recentCount: 0 })
-        .suggested,
+      planGuestHome({ sharedPageIds: [], spacePinnedIds: ['z'], recentCount: 0 }).suggested,
     ).toEqual(['z'])
     expect(
-      planGuestHome({ isGuest: false, sharedPageIds: [], spacePinnedIds: ['z'], recentCount: 2 })
-        .suggested,
+      planGuestHome({ sharedPageIds: [], spacePinnedIds: ['z'], recentCount: 2 }).suggested,
     ).toEqual([])
   })
 })
