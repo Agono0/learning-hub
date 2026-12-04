@@ -727,8 +727,8 @@ export function PageWorkspace() {
           {notice}
         </p>
       )}
-      <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="order-2 rounded-2xl border border-neutral-200 p-3 md:order-1 dark:border-neutral-700">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:rtl:grid-cols-[20rem_minmax(0,1fr)]">
+        <aside className="order-2 min-w-0 rounded-2xl border border-neutral-200 p-3 md:order-1 dark:border-neutral-700">
           <label className="mb-2 block text-sm font-medium" htmlFor="page-workspace">
             {tr('pagesWs.workspace')}
           </label>

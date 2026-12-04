@@ -107,7 +107,7 @@ export function FileField({
         <span
           id={nameId}
           dir="auto"
-          className={cx('min-w-0 flex-1 truncate', shown.length === 0 && 'text-tertiary')}
+          className={cx('min-w-0 flex-1', shown.length === 0 ? 'text-tertiary' : 'truncate')}
         >
           {text}
         </span>

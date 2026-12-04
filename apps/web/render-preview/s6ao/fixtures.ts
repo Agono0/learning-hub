@@ -255,6 +255,11 @@ const table: Row[] = [
   { match: (p) => p === '/api/pages/graph/syntheses', body: () => ({ rows: [], total: 0 }) },
   { match: (p) => p === '/api/collab/ops', body: () => ({ ops: [] }) },
   { match: (p) => p === '/api/collab/seed', body: () => ({ seeded: 0 }) },
+  { match: (p) => p === '/api/home/layout', body: () => ({ layout: [{ kind: 'continue', visible: true }, { kind: 'recent', visible: true }], landing: null }) },
+  { match: (p) => p === '/api/pages/dead-ends', body: () => ({ deadEnds: [], exempt: [] }) },
+  { match: (p) => /^\/api\/pages\/[^/]+\/external-links$/.test(p), body: () => ({ links: [] }) },
+  { match: (p) => /^\/api\/pages\/[^/]+\/heading-anchors$/.test(p), body: () => ({ anchors: [], refused: [], limit: 50 }) },
+  { match: (p) => p === '/api/pages/human-id', body: () => ({ format: null, counter: 0, inUse: 0, next: null }) },
   { match: (p) => p === '/api/home', body: () => ({ empty: true, sections: [] }) },
   // The home's arrangement panel reads this; the default order is the honest empty state.
   {

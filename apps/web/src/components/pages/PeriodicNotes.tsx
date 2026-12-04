@@ -163,7 +163,7 @@ export function PeriodicNotes({
         <label className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           {t('notes.periodic.weekStart')}
           <select
-            className={classes}
+            className={`${classes} min-w-28! shrink-0`}
             value={weekStart}
             disabled={off}
             onChange={(e) =>
