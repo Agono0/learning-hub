@@ -77,6 +77,11 @@ import { nextPrompt, promptAt } from '@learning-hub/core/focus/breaks/movement'
 import { discardPlan } from '@learning-hub/core/focus/start/discard'
 import { BLOCK_IN_PROGRESS } from '@learning-hub/core/focus/plan-handoff/block-mapper'
 import { secondSessionOnBlock } from '@learning-hub/core/focus/plan-handoff/plan-start'
+import {
+  blockWriteBackSender,
+  retryPending,
+  sendWriteBack,
+} from '@learning-hub/core/focus/plan-handoff/write-back'
 import { shouldWarn, type PlannerBlock } from '@learning-hub/core/focus/start/planner-handoff'
 import {
   decideStart,
@@ -534,6 +539,7 @@ export function FocusLifecycle({
     setReflectionOpen(true)
   }, [])
 
+  const writtenBackRef = useRef(new Set<string>())
   const finish = useCallback(async () => {
     const controller = controllerRef.current
     if (!controller) return
@@ -553,11 +559,30 @@ export function FocusLifecycle({
       )
       setWrapUp(result.wrapUp)
       setRecordId(result.recordId)
+      // F15: the record writes itself back to its block once; a failed write is queued for the next open.
+      const planned = blockRef.current
+      if (
+        planned !== null &&
+        result.recordId !== null &&
+        !writtenBackRef.current.has(result.recordId)
+      ) {
+        writtenBackRef.current.add(result.recordId)
+        void sendWriteBack(
+          window.localStorage,
+          { blockId: String(planned.id), recordId: result.recordId },
+          blockWriteBackSender(apiSend),
+        )
+      }
       offerReflection()
     } finally {
       setPhase('ended')
     }
   }, [finishExtra, offerReflection])
+
+  // F15 rule 7: a write back that failed is retried when /focus opens.
+  useEffect(() => {
+    void retryPending(window.localStorage, blockWriteBackSender(apiSend))
+  }, [])
 
   // The legacy session ending finishes the machine (records + wrap-up).
   const prevRunning = useRef(legacyRunning)
