@@ -1350,3 +1350,7 @@ Two reading modules in this file are gone rather than wired, because what they i
 
 - `core/reading/evidence.ts` - it parsed this spec tree into an evidence table. That parse now lives in `scripts/check-spec-honesty.mjs` (`placementRows`, plus a report of done entries whose named placement is not in the tree: 1,702 entries name one, 515 of those files are not here), so there is no second copy in `packages/core` to drift from it.
 - `core/reading/reading-order.ts` - the page-order correction logic for extracted PDF blocks. The reader's page model (`PageRecord`: page, text, state, confidence) carries no block geometry, so there is nothing for it to order, and `packages/db/src/repos/pdf-reading-order` has no consumer either. An editor over data the reader does not have would be a surface with nothing behind it.
+
+## Motion legacy removal (2026-12-04)
+
+`ClayIn`, `Reveal`, `Stagger`, `StaggerItem` and `clayPopVariants` in `apps/web/src/lib/motion.tsx` have one consumer left: `app/review/page.tsx` (its own local `ClayPop` too). It is held by open PR #1977. When #1977 merges, migrate review onto `MotionSurface` and delete those five exports in one PR. Every other consumer is already on the registry.
