@@ -122,3 +122,30 @@ export function deletePlannedBlocksOn(date: string, opts: { db?: LearningHubDB }
   const res = db.delete(plannedBlocks).where(eq(plannedBlocks.date, date)).run()
   return res?.changes ?? 0
 }
+
+/** One block by id, or null when it is gone (a re-place can remove it). */
+export function getPlannedBlock(
+  id: number,
+  opts: { db?: LearningHubDB } = {},
+): PlannedBlockRow | null {
+  const db = opts.db ?? getDb()
+  return db.select().from(plannedBlocks).where(eq(plannedBlocks.id, id)).get() ?? null
+}
+
+/**
+ * Set one block's status (F14: 'in-progress' when a session starts on it). Returns the row after
+ * the write and the status it held before, so the caller can tell a first session from a second one
+ * without a separate read; null when the block is gone. Times and partial seconds are not touched.
+ */
+export function setPlannedBlockStatus(
+  id: number,
+  status: string | null,
+  opts: { db?: LearningHubDB } = {},
+): { block: PlannedBlockRow; previousStatus: string | null } | null {
+  return withTransaction((tx) => {
+    const before = tx.select().from(plannedBlocks).where(eq(plannedBlocks.id, id)).get()
+    if (!before) return null
+    tx.update(plannedBlocks).set({ status }).where(eq(plannedBlocks.id, id)).run()
+    return { block: { ...before, status }, previousStatus: before.status }
+  }, opts.db ?? getDb())
+}
