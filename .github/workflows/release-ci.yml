@@ -16,9 +16,16 @@ on:
 permissions:
   contents: read
 
+# cancel-in-progress is true on purpose. With false, one run that wedges holds the group for as long as
+# it stays in_progress, and every later run on the same ref queues behind it and never starts a job:
+# a run dispatched at 22:22 on 2026-12-05 sat at zero jobs for 53 minutes and the lock read as a code
+# problem. A job timeout cannot help, because a run with zero jobs has no job to time out. The group is
+# per ref, so only a second run of the same tag or branch cancels the first, and every job below
+# also carries timeout-minutes so a wedged job dies by itself. If a run sits at zero jobs: open the
+# run, read the "Concurrency" note, then cancel it (or dispatch again, which now cancels it).
 concurrency:
   group: release-ci-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
@@ -144,6 +151,33 @@ jobs:
           name: next-build
           path: apps/web/.next
           retention-days: 7
+
+  export:
+    name: Static export builds (Tauri target)
+    # The native build ships `next build` with output: 'export' (LEARNING_HUB_TARGET=tauri). It does
+    # not fit a 2 GB box (1.7 GB used of 1.99 GB, then 8 MB free), so this job is the only place it is
+    # built and proved. Runs the runner's `build` group: `bun run check:export` -> web:tauri.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Static export (next build, output export)
+        run: bun run check:export
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - name: The export exists
+        run: test -f apps/web/.next-tauri/index.html
 
   render:
     name: Production build renders its pages

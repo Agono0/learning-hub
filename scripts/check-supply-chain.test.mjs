@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import {
   duplicateMajors,
@@ -7,6 +10,7 @@ import {
   lockChangeWidth,
   lockDrift,
   unfrozenInstalls,
+  run,
   unpinnedActions,
 } from './check-supply-chain.mjs'
 
@@ -87,4 +91,25 @@ test('licenceFindings refuses no licence and unlisted licences, honours dated ex
   assert.deepEqual(found.map((f) => f.name).sort(), ['bad', 'none'])
   const expired = licenceFindings(lock, policy, '2027-02-01')
   assert.ok(expired.some((f) => f.name === '@img/sharp-x' && /has passed/.test(f.problem)))
+})
+
+function tinyRepo(workflow) {
+  const root = mkdtempSync(join(tmpdir(), 'supply-chain-'))
+  mkdirSync(join(root, '.github', 'workflows'), { recursive: true })
+  mkdirSync(join(root, 'supply-chain'))
+  writeFileSync(join(root, '.github', 'workflows', 'w.yml'), workflow)
+  writeFileSync(join(root, 'package.json'), '{}')
+  writeFileSync(join(root, 'package-lock.json'), JSON.stringify({ packages: { '': {} } }))
+  writeFileSync(join(root, 'supply-chain', 'licences.json'), JSON.stringify({ allow: [], exceptions: [] }))
+  return root
+}
+
+const sha = '3d3c42e5aac5ba805825da76410c181273ba90b1'
+
+test('an action pinned by tag is a gate failure, the same action pinned by SHA passes', () => {
+  const wrap = (ref) => `on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ${ref}\n`
+  const bad = run(tinyRepo(wrap('actions/checkout@v4')), '2026-12-05')
+  assert.ok(bad.failures.some((f) => /w\.yml:6 not pinned by SHA: actions\/checkout@v4/.test(f)))
+  const good = run(tinyRepo(wrap(`actions/checkout@${sha}`)), '2026-12-05')
+  assert.deepEqual(good.failures, [])
 })

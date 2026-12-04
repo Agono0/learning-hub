@@ -7,11 +7,12 @@
  *   - a workflow installs without the frozen lockfile (REL-1301/1),
  *   - a workspace manifest and the lockfile disagree (REL-1301/8),
  *   - a package has no declared licence, or a licence outside the allow list
- *     with no exception (REL-1303/2, /5).
+ *     with no exception (REL-1303/2, /5),
+ *   - a workflow action is not pinned by a full 40 character commit SHA
+ *     (REL-1305/1). Pinning is a live rule of this repo; a report that cannot fail
+ *     let an unpinned `actions/checkout@v4` through with exit 0.
  *
- * Reports (exit 0): duplicate major versions (REL-1301/4) and actions that are
- * not pinned by commit SHA (REL-1305/1). The pinning report is not a gate yet:
- * `ci.yml` uses tags today and this change does not invent SHAs for them.
+ * Reports (exit 0): duplicate major versions (REL-1301/4).
  *
  * Usage: node scripts/check-supply-chain.mjs [--today YYYY-MM-DD]
  */
@@ -152,7 +153,7 @@ export function run(root, today) {
       for (const hit of unfrozenInstalls(text))
         failures.push(`${file}:${hit.line} installs without the frozen lockfile: ${hit.text}`)
       for (const hit of unpinnedActions(text))
-        reports.push(`${file}:${hit.line} not pinned by SHA: ${hit.ref}`)
+        failures.push(`${file}:${hit.line} not pinned by SHA: ${hit.ref}`)
     }
   }
 
