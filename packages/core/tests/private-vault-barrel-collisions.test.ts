@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest'
  * re-export, so the choice is written down.
  */
 const dir = join(__dirname, '../src/private-vault')
-const EXPORT = /^export\s+(?:declare\s+)?(?:const|let|function|async function|class|enum|type|interface)\s+([A-Za-z_$][\w$]*)/gm
+const EXPORT =
+  /^export\s+(?:declare\s+)?(?:const|let|function|async function|class|enum|type|interface)\s+([A-Za-z_$][\w$]*)/gm
 
 describe('private-vault barrel', () => {
   it('pins every name that more than one module exports', () => {

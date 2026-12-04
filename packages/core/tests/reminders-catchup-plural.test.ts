@@ -69,7 +69,9 @@ describe('catch-up badge, Arabic', () => {
 
   it('takes the digits from the formatted string, not from #', () => {
     // A caller that wants Arabic-Indic digits can supply them without touching the category.
-    expect(ar.t('l13b.catchup.count', { count: 4, countText: '٤' })).toBe(`${iso('٤')} تذكيرات فائتة`)
+    expect(ar.t('l13b.catchup.count', { count: 4, countText: '٤' })).toBe(
+      `${iso('٤')} تذكيرات فائتة`,
+    )
   })
 
   it('a preformatted count alone is the trap this avoids', () => {

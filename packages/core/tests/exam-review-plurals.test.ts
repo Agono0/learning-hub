@@ -169,11 +169,25 @@ describe('the four counters this lane kept fixed-form until the parity fix lande
   const SIMPLE = [
     {
       key: 'exam.profiles.sections',
-      text: ['لا أقسام', 'قسم واحد', 'قسمان', `${iso(3)} أقسام`, `${iso(11)} قسمًا`, `${iso(100)} قسم`],
+      text: [
+        'لا أقسام',
+        'قسم واحد',
+        'قسمان',
+        `${iso(3)} أقسام`,
+        `${iso(11)} قسمًا`,
+        `${iso(100)} قسم`,
+      ],
     },
     {
       key: 'exam.cal.periods',
-      text: ['لا فترات', 'فترة واحدة', 'فترتان', `${iso(3)} فترات`, `${iso(11)} فترة`, `${iso(100)} فترة`],
+      text: [
+        'لا فترات',
+        'فترة واحدة',
+        'فترتان',
+        `${iso(3)} فترات`,
+        `${iso(11)} فترة`,
+        `${iso(100)} فترة`,
+      ],
     },
   ]
 

@@ -50,7 +50,9 @@ describe('PLAT-1029 webhook event catalog validation', () => {
     // The catalog is the subscribable subset of HubEventMap, not all of it: every name in it is a
     // real core event, and the events left out are named below so a new core event is a decision.
     expect(HUB_EVENT_NAMES.filter((name) => !coreKeys.includes(name))).toEqual([])
-    expect(coreKeys.filter((key) => !(HUB_EVENT_NAMES as readonly string[]).includes(key!)).sort()).toEqual(NOT_SUBSCRIBABLE)
+    expect(
+      coreKeys.filter((key) => !(HUB_EVENT_NAMES as readonly string[]).includes(key!)).sort(),
+    ).toEqual(NOT_SUBSCRIBABLE)
 
     const serverBlock = /const KNOWN_EVENTS = \[([\s\S]*?)\]/.exec(webhookSource)?.[1] ?? ''
     const serverNames = [...serverBlock.matchAll(/'([a-z.]+)'/g)].map(([, name]) => name)
