@@ -18,12 +18,16 @@ export function NavTracker() {
   const pathname = usePathname()
   const search = useSearchParams()
   const locale = useStoredSetting<string>('language.locale')
+  // A hook, so it belongs in the component body: called inside the effect below, React has already
+  // cleared the dispatcher and useState throws an invalid hook call, which took the whole shell down
+  // on every route that mounts this. useAppTranslator memoizes per locale and numeral pair, so `t`
+  // keeps its identity and the effect does not re-fire on every render.
+  const { t } = useAppTranslator(locale)
 
   useEffect(() => {
     if (!pathname) return
     const query = search?.toString() ?? ''
     const path = query ? `${pathname}?${query}` : pathname
-    const { t } = useAppTranslator(locale)
     const link = parseItemLink(path)
     const key = routeTitleKey(pathname)
     const title = link
@@ -32,7 +36,7 @@ export function NavTracker() {
         ? t(key)
         : pathname
     trackRoute(path, title)
-  }, [pathname, search, locale])
+  }, [pathname, search, t])
 
   return null
 }
