@@ -1398,6 +1398,10 @@ describe('max focus mode (milestone 6)', () => {
         description: 'Core linear algebra & gradient descent flashcards',
         tags: ['ml', 'math'],
         shareString: 'LH1_simulated_share_string',
+        // MKT-206 and MKT-200: a publish names its licence and is signed with a time and a single-use nonce.
+        license: 'CC-BY-4.0',
+        timestamp: Date.now(),
+        nonce: 'smoke-nonce-1',
       }),
     )
     expect(libPostRes.status).toBe(200)
