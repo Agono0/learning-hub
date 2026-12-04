@@ -190,13 +190,20 @@ gh pr view <n> --json headRefOid -q .headRefOid   # or the API's .head.sha
 
 # After merging: the merged commit is the change you meant.
 git fetch origin main
-git diff --stat <squash-sha>^ <squash-sha>        # only your files, no deletions
+git rev-list --parents -n1 <squash-sha> | wc -w     # 2: one parent. A 3 means a merge commit
+git diff --stat <squash-sha>^ <squash-sha>          # only your files, no deletions
 git show origin/main:<file-you-changed> | grep <a-symbol-you-added>
 ```
 
 A push that prints `! [rejected]` and a pull request that says "Create a pull request for ..." are
 not success messages. Read the push exit code before you open the pull request, and compare the
 head sha before you merge.
+
+The parent count catches the other half: a merge request whose body failed to build sends nothing, so
+GitHub falls back to its default merge method and creates a two-parent merge commit where the
+procedure asks for a squash. Build the merge payload as a file rather than as an inline string, then
+read the parent count and the diff back. Both checks cost nothing and neither can be inferred from
+the word "merged" in the response.
 
 ## Reporting what you ran
 
