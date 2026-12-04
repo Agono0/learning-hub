@@ -350,11 +350,15 @@ describe('Headless REST Server Cognitive Routes', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         suiteKey,
+        // The session contract is exactly { suiteId, resolvedTriadStrategies,
+        // recordedPredictions } and it is strict. `activeAdjustments` used to be part of
+        // it; the engine now derives confidence itself, the key is refused as unknown, and
+        // packages/core/tests/reflective-equilibrium-engine.test.ts pins the refusal.
+        // Sending it made this request a 400 in the old contract's body.
         sessionState: {
           suiteId: suiteKey,
-          activeAdjustments: {},
           resolvedTriadStrategies: {},
-          recordedPredictions: suites.suites[0].predictionBank > 0 ? [] : [],
+          recordedPredictions: [],
         },
         exportCards: true,
       }),
