@@ -6,7 +6,9 @@
  * A capture that came from a page keeps what the conversion dropped: the badge says how much, and
  * the report lists each kind with its count, most lost first, in plain words. The badge is text and
  * an icon, never colour alone (CNV-001 rule 4). A capture whose conversion dropped nothing shows no
- * badge, and its report is the single line that says the page converted fully (CNV-007 rule 3).
+ * badge, and its report is the single line that says the page converted fully (CNV-007 rule 3). A
+ * capture the converter marked degraded says parts of the page were not kept, even when it recorded
+ * no per-kind loss, because "converted fully" would be false for exactly the pages that matter most.
  *
  * Dismissing hides the report for that item on this device and changes nothing stored (rule 7). The
  * open-source action is offered only when a snapshot was kept; none is kept yet, so the report says
@@ -65,10 +67,15 @@ export function ConversionBadge({ conversion }: { conversion: ItemConversion | n
   const { t } = useAppTranslator()
   if (conversion === null) return null
   const report = reportOf(conversion, false)
-  if (report.count === 0) return null
+  // Rule 3 hides the badge for a clean capture, and the state is the test rather than the count: a
+  // degraded capture can carry no per-kind entry and still have lost most of its text, where a count
+  // of zero would read as a clean one.
+  if (report.state === 'clean') return null
   return (
     <Badge tone="neutral" icon={<AlertTriangle className="h-3.5 w-3.5" />}>
-      {t('capture.conversion.badge', { count: report.count })}
+      {report.count === 0
+        ? t('capture.conversion.badgeState')
+        : t('capture.conversion.badge', { count: report.count })}
     </Badge>
   )
 }
@@ -92,8 +99,22 @@ export function ConversionReport({
   const report = reportOf(conversion, dismissed)
   if (!report.show) return null
 
-  if (report.fullLine !== null) {
-    return <p className="text-xs text-tertiary">{t(report.fullLine)}</p>
+  // One sentence instead of a list, and rule 4's counts under it in both of its shapes: the clean
+  // capture that kept everything, and the degraded one whose loss arrived as a verdict rather than as
+  // a per-kind count.
+  const singleLine = report.fullLine ?? report.stateLine
+  if (singleLine !== null) {
+    return (
+      <div className="space-y-1">
+        <p className="text-xs text-tertiary">{t(singleLine)}</p>
+        <p className="text-xs text-tertiary">
+          {t('capture.conversion.counts', {
+            source: report.counts.sourceChars,
+            text: report.counts.textChars,
+          })}
+        </p>
+      </div>
+    )
   }
 
   // `?report=1` opens every report: a bookmarkable link, and how the expanded state is photographed

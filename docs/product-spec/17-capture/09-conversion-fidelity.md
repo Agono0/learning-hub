@@ -179,28 +179,29 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 ### CNV-007 Conversion report on the item
 
 - **Parent / sub-features:** CNV-001.
-- **What it does:** The item detail shows a short report of what conversion kept and dropped, in plain words, with a way to open the stored source.
+- **What it does:** The capture's row in the inbox shows a short report of what conversion kept and dropped, in plain words, with a way to open the stored source.
 - **Rules and edge cases:**
   1. The report lists only kinds with a non zero count, most lost first.
   2. The wording is plain: three images were not saved, one table was flattened.
-  3. The report is hidden for a clean capture; a single line says the page converted fully.
+  3. The report is hidden for a clean capture; a single line says the page converted fully. A capture the converter marked degraded says parts of the page were not kept, even when it recorded no per-kind loss, because a full conversion is exactly what such a page did not get.
   4. The report shows the character counts of source and stored text.
   5. The report offers open source, which shows the stored snapshot (CNV-008) or states that no snapshot was kept.
   6. The report never blocks reading and never appears as a modal.
   7. Dismissing the report hides it for that item only and does not change the stored loss data.
 - **Data:** reads `conversion_loss`, `source_chars`, `text_chars`.
-- **API and events:** `GET /api/capture/items/:id/conversion` returns the report shape; no new event.
-- **UI:** a collapsible section in the item detail, collapsed by default, with the count in its label.
-- **Repo placement:** `apps/web/app/ingest/[id]/` detail page (extend), `apps/web/src/components/capture/ConversionReport.tsx` (new), web test `apps/web/tests/conversion-report.test.ts` (new).
+- **API and events:** no route of its own: `GET /api/capture/items` returns `conversion` on every item (the columns migration 620 added), and the report is built in the client from it. No new event.
+- **UI:** a collapsible section on the inbox row, collapsed by default; the badge beside the capture text carries the count, and the section's label names the section rather than repeating the count.
+- **Repo placement:** `apps/web/src/components/capture/ConversionReport.tsx` (the badge and the report), rendered by the row in `apps/web/app/inbox/page.tsx`; tests `apps/web/tests/dom/conversion-report.test.tsx` and `packages/core/tests/convert-fidelity.test.ts`. There is no `apps/web/app/ingest/[id]` page to extend: the row is the detail.
 - **Dependencies:** CNV-001, CNV-008.
 - **Acceptance:**
-  - [ ] Only non zero kinds are listed.
-  - [ ] A clean capture shows the single line and no list.
-  - [ ] Dismissing does not delete the stored data.
-- **Test plan:** UI test with three item states, visual check of the expanded and collapsed report.
+  - [x] Only non zero kinds are listed.
+  - [x] A clean capture shows the single line and no list.
+  - [x] Dismissing does not delete the stored data.
+  - [x] A degraded capture that recorded no kind says parts were not kept, never that it converted fully.
+- **Test plan:** UI test over the item states (lossy, clean, degraded with no kind, typed by hand, dismissed) in `apps/web/tests/dom/conversion-report.test.tsx`; the shape in `packages/core/tests/convert-fidelity.test.ts` (CNV-007). A visual check of the expanded and collapsed report is not recorded for this change.
 - **Sources:** our design; wording follows the plain language rule in `../00-entry-template.md`.
-- **Baseline:** `[~]` no report is rendered; `packages/core/src/convert/report.ts` builds the shape (non zero kinds most lost first, the single clean line, the source action, dismissal that keeps the data) with tests in `packages/core/tests/convert-fidelity.test.ts`; the detail component and the route are `[ ]`.
-- **Arabic and RTL:** the report follows interface direction; the numbers are formatted per locale with the numeral rule in ARS-003.
+- **Baseline:** `[x]` the report renders on the inbox row: `packages/core/src/convert/report.ts` builds the shape (non zero kinds most lost first, the single clean line, the degraded line when the loss arrived as a verdict rather than as a count, the counts, the source action, dismissal that keeps the data) and `ConversionReport.tsx` renders it, with the badge from the same counts. Not done here: the per-item `conversion` route the earlier baseline named (the data rides with the item instead), and the source offer stays a sentence until CNV-008 keeps a snapshot.
+- **Arabic and RTL:** every message this entry uses has an Arabic value in lane A16, and a number written into a message follows the reader's numeral preference through the app translator. The per-kind count in the list's own column is written as a plain digit and does not follow it yet. The report follows interface direction, and the loss text carries `dir="auto"`.
 
 ### CNV-008 Source snapshot and re-conversion
 
