@@ -12835,3 +12835,21 @@ export const onboardingTips = table(
   (t) => [primaryKey({ columns: [t.ownerId, t.tipId] })],
 )
 export type OnboardingTipRow = typeof onboardingTips.$inferSelect
+
+/**
+ * One operator console attempt and the record it produced (spec 15.13 SUP-003, spec 27.18
+ * ENC-178). Number 674. No column here can hold a secret value: the console refuses a
+ * secret-shaped parameter before the row is built, and the table has nowhere to put one.
+ */
+export const operatorActions = table('operator_actions', {
+  id: text('id').primaryKey(),
+  actor: text('actor').notNull(),
+  target: text('target').notNull(),
+  action: text('action').notNull(),
+  reason: text('reason').notNull(),
+  allowed: integer('allowed').notNull(),
+  params: text('params', { mode: 'json' })
+    .$type<Record<string, string | number | boolean>>()
+    .notNull(),
+  at: integer('at').notNull(),
+})
