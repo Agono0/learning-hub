@@ -25,6 +25,7 @@ import { newItemId } from '@learning-hub/core/vault/ids'
 import {
   PageError,
   createPage,
+  normalizePageTarget,
   patchPage,
   trashPage,
   type Page,
@@ -660,7 +661,14 @@ export function importStoredVault(
         // Aliases are unique per workspace; a taken one is left with its owner.
         handle
           .insert(workspacePageAliases)
-          .values({ workspaceId, alias, pageId: page.id, legacyNoteId: null })
+          .values({
+            workspaceId,
+            alias,
+            // Filled here so an imported name clashes on the same rule a typed one does (KNW-282).
+            normalized: normalizePageTarget(alias),
+            pageId: page.id,
+            legacyNoteId: null,
+          })
           .onConflictDoNothing()
           .run()
       }
