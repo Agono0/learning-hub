@@ -129,6 +129,20 @@ export const LIMITS: readonly PlanLimit[] = [
     note: 'automation runs served per calendar month',
   },
   {
+    key: 'automations_enabled',
+    unit: 'count',
+    free: 5,
+    paid: UNLIMITED,
+    hard: true,
+    behavior: 'blocked-write',
+    hosted: true,
+    // Configuration of what may be switched on, read live from the rules themselves (ACL-002), so it
+    // has no meter and the startup check does not ask for one.
+    metered: false,
+    status: 'proposal',
+    note: 'automation rules that are switched on at once; a rule that exists but is off does not count (ACL-001)',
+  },
+  {
     key: 'workspace_seats',
     unit: 'seats',
     free: 1,
