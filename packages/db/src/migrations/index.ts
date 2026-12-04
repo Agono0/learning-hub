@@ -111,13 +111,10 @@ import { onlineThemesMigration } from './610-online-themes'
 import { collabOpsActorMigration } from './613-collab-ops-actor'
 import { captureInputsAndMergeLogMigration } from './614-capture-inputs-and-merge-log'
 import { sessionAwaySecondsMigration } from './617-session-away-seconds'
-<<<<<<< HEAD
-import { planSharesMigration } from './619-plan-shares'
-import { importBatchesMigration } from './620-import-batches'
-=======
 import { taxExemptionClaimsMigration } from './618-tax-exemption-claims'
 import { captureMailMigration } from './619-capture-mail'
->>>>>>> origin/main
+import { planSharesMigration } from './621-plan-shares'
+import { importBatchesMigration } from './622-import-batches'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -835,21 +832,18 @@ export const MIGRATIONS: readonly Migration[] = [
   workspaceVaultEpochMigration,
   // Break time past the 40 percent cap on a focus session record (spec 08 AMB-2504 rule 4).
   sessionAwaySecondsMigration,
-<<<<<<< HEAD
-  // Plan sharing (spec 19.14): the tables behind share/plan-share and share/plan-invite. Number 619,
-  // the next free number above main's 617 (614 was read off main when it was at 613; 615 and 617
-  // were taken while this was in review).
-  planSharesMigration,
-  // One row per task import (spec 19.08). Number 620.
-  importBatchesMigration,
-=======
   // Tax exemption claims, filed pending and verified or rejected once (spec 15.45 TXE-001).
   // Number 618, the next free number above 617.
   taxExemptionClaimsMigration,
   // The capture mail receiver's five tables (spec 17.04 EML-001..004, 17.12 WFD-007, WFD-008).
   // Number 619, the next free number above 618.
   captureMailMigration,
->>>>>>> origin/main
+  // Plan sharing (spec 19.14): the tables behind share/plan-share and share/plan-invite. Number 621,
+  // the next free number above main's 619 at merge time (614 was read off main when it was at 613;
+  // 615, 617, 618 and 619 were all taken while this was in review).
+  planSharesMigration,
+  // One row per task import (spec 19.08). Number 622.
+  importBatchesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
