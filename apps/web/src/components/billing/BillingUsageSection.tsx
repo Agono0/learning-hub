@@ -12,12 +12,17 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import {
+  AUTOMATION_METER_KEY,
   usageRows,
   bytesLabel,
+  withAutomationUsage,
+  type AutomationUsageInput,
   type UsageMeterInput,
   type UsageRow,
 } from '@learning-hub/core/billing/usage-rows'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadActiveWorkspaceId } from '@/lib/active-workspace'
+import { fetchAutomationUsage, type AutomationUsageView } from '@/lib/automation-usage-api'
 import { Badge, Button, Callout, EmptyState, Panel, ProgressBar, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useBillingFormat } from './billing-format'
@@ -41,13 +46,27 @@ const TONE = {
   under: 'success',
   near: 'warning',
   over: 'danger',
+  unreadable: 'warning',
 } as const
 
-export function BillingUsageSection() {
+/** The engine's answer, in the shape a row reads (AUE-009 rules 4 to 9). */
+const automationInput = (view: AutomationUsageView): AutomationUsageInput => ({
+  limit: view.limit,
+  unreadable: view.unreadable,
+  used: view.used,
+  resetAt: view.resetAt,
+  droppedRuns: view.drops.length,
+  enabled: { count: view.enabled.count, cap: view.enabled.cap },
+})
+
+/** `workspaceId` is optional: the page resolves it the way the automations screens do when it is absent. */
+export function BillingUsageSection({ workspaceId }: { workspaceId?: string } = {}) {
   const { t } = useAppTranslator()
   const format = useBillingFormat()
   const [rows, setRows] = useState<UsageRow[] | null>(null)
   const [warnings, setWarnings] = useState<WarningRow[]>([])
+  const [automation, setAutomation] = useState<AutomationUsageInput | null>(null)
+  const [automationMissing, setAutomationMissing] = useState(false)
   const [failed, setFailed] = useState(false)
   const [dismissFailed, setDismissFailed] = useState(false)
 
@@ -63,8 +82,21 @@ export function BillingUsageSection() {
       setWarnings((warned?.warnings ?? []).filter((warning) => warning.visible))
     } catch {
       setFailed(true)
+      return
     }
-  }, [])
+    // The automation meter reads the run rows the engine refuses on, not the meter table, so its
+    // figure comes from the automations usage route. A failed read leaves the row "not measured"
+    // and says so; it never becomes a confident zero.
+    try {
+      const id = workspaceId ?? (await loadActiveWorkspaceId())
+      if (id === '') throw new Error('no workspace')
+      setAutomation(automationInput(await fetchAutomationUsage(id)))
+      setAutomationMissing(false)
+    } catch {
+      setAutomation(null)
+      setAutomationMissing(true)
+    }
+  }, [workspaceId])
 
   useEffect(() => {
     void load()
@@ -84,6 +116,8 @@ export function BillingUsageSection() {
       unit: t(`billing.usage.unit.${label.unit}`),
     })
   }
+
+  const shown = rows === null ? null : withAutomationUsage(rows, automation)
 
   const dismiss = async (warning: WarningRow) => {
     setDismissFailed(false)
@@ -149,11 +183,11 @@ export function BillingUsageSection() {
                 ) : null}
               </div>
             ) : null}
-            {rows.length === 0 ? (
+            {shown === null || shown.length === 0 ? (
               <EmptyState title={t('billing.usage.empty')} />
             ) : (
               <ul className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
-                {rows.map((row) => (
+                {shown.map((row) => (
                   <li key={row.limitKey} className="space-y-1.5 py-3" data-state={row.kind}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-medium">{nameOf(row.limitKey)}</span>
@@ -165,6 +199,12 @@ export function BillingUsageSection() {
                         {row.limit === null
                           ? ` ${t('billing.usage.limit.unlimited')}`
                           : ` ${t('billing.usage.limit.value', { limit: amount(row.unit, row.limit) })}`}
+                      </p>
+                    ) : row.kind === 'unreadable' ? (
+                      <p className="text-sm">
+                        {t('billing.usage.automation.unreadable', {
+                          used: format.number(row.used ?? 0),
+                        })}
                       </p>
                     ) : (
                       <>
@@ -188,6 +228,34 @@ export function BillingUsageSection() {
                         ? t('billing.usage.no-reset')
                         : t('billing.usage.resets', { date: format.day(row.resetAt) })}
                     </p>
+                    {row.limitKey === AUTOMATION_METER_KEY ? (
+                      <div className="space-y-1 text-xs text-neutral-500 dark:text-secondary">
+                        {automation !== null && automation.droppedRuns > 0 ? (
+                          <p>
+                            {t('billing.usage.automation.dropped', {
+                              count: automation.droppedRuns,
+                            })}
+                          </p>
+                        ) : null}
+                        {automation === null ? null : automation.enabled.cap === null ? (
+                          <p>
+                            {t('billing.usage.automation.enabled.uncapped', {
+                              count: automation.enabled.count,
+                            })}
+                          </p>
+                        ) : (
+                          <p>
+                            {t('billing.usage.automation.enabled', {
+                              count: automation.enabled.count,
+                              cap: format.number(automation.enabled.cap),
+                            })}
+                          </p>
+                        )}
+                        {automationMissing ? (
+                          <p>{t('billing.usage.automation.unavailable')}</p>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>

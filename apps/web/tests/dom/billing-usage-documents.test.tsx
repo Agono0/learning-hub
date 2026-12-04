@@ -275,3 +275,41 @@ describe('the invoice download', () => {
     ).toBeTruthy()
   })
 })
+
+describe('the automation meter', () => {
+  it('shows the engine count and the rule cap, not "not measured"', async () => {
+    apiGet.mockImplementation(async (path: string) =>
+      path === '/api/usage'
+        ? {
+            plan: 'free',
+            meters: [meter({ limitKey: 'automation_runs_monthly', value: null, measured: false })],
+          }
+        : path === '/api/usage/warnings'
+          ? { warnings: [] }
+          : path === '/api/workspaces'
+            ? { workspaces: [{ id: 'ws-1' }] }
+            : {},
+    )
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          limit: 100,
+          unreadable: false,
+          used: 42,
+          periodStart: '2026-12-01T00:00:00.000Z',
+          resetAt: '2027-01-01T00:00:00.000Z',
+          drops: [],
+          perRule: [],
+          enabled: { count: 3, cap: 10, unreadable: false },
+        }),
+      })),
+    )
+    render(<BillingUsageSection />)
+    await waitFor(() => expect(screen.getByText(/42 of 100/)).toBeTruthy())
+    expect(screen.getByText(/3 of 10 automation rules are on/)).toBeTruthy()
+    expect(screen.queryByText('Not measured')).toBeNull()
+    vi.unstubAllGlobals()
+  })
+})
