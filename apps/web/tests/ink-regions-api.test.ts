@@ -20,8 +20,8 @@ let S: Source
 
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
-  const { inkRegionsMigration } = await import('@learning-hub/db/migrations/673-ink-regions')
-  const { createMigrationContext } = await import('@learning-hub/db/migrations')
+  const { inkRegionsMigration } = await import('../../../packages/db/src/migrations/673-ink-regions')
+  const { createMigrationContext } = await import('../../../packages/db/src/migrations/runner')
   await db.initDb({ path: process.env.LEARNING_HUB_DB })
   inkRegionsMigration.up(createMigrationContext(db.getRawDb()))
   R = await import('@/server/handlers/ink/[ownerType]/[ownerId]/regions/route')
