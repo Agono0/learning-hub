@@ -11,7 +11,6 @@
  * - Feltovich, Spiro & Coulson (1989) Reductive Trap Immunity
  */
 
-import { lit } from '../lib/lane-literal'
 import React from 'react'
 import {
   AlertTriangle,
