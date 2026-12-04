@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import { apiSend } from '@/lib/transport'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import { readingErrorMessage } from '@/components/reading/reading-errors'
 
 export interface LinkableHighlight {
   id: number
@@ -31,7 +32,7 @@ export function HighlightLinkRow({
       await apiSend('/api/reading/highlights', 'PATCH', { id: h.id, ...patch })
       onChanged()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('l6.rcopy.hlSaveFail'))
+      setError(readingErrorMessage(e, t, 'l6.rcopy.hlSaveFail'))
     }
   }
   const parsed = /^\d+$/.test(cardId.trim()) ? Number(cardId) : null
@@ -111,7 +112,7 @@ export function ManualHighlightForm({
       setCardId('')
       onAdded()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('l6.rcopy.hlAddFail'))
+      setError(readingErrorMessage(e, t, 'l6.rcopy.hlAddFail'))
     }
   }
   return (

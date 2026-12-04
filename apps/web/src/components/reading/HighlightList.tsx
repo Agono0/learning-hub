@@ -13,6 +13,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatNoteDate, isMonthEnd, type CalendarChoice } from '@learning-hub/core/reading/hijri'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import { readingErrorMessage } from '@/components/reading/reading-errors'
 
 /** Rows above this count are windowed: only the visible slice is in the DOM (ANN-005 rule 5). */
 export const VIRTUALIZE_ABOVE = 200
@@ -118,7 +119,7 @@ export function HighlightList() {
       setError('')
     } catch (e) {
       if (mine === seq.current)
-        setError(e instanceof Error ? e.message : tRef.current('l6.rcopy.hlLoadFail'))
+        setError(readingErrorMessage(e, tRef.current, 'l6.rcopy.hlLoadFail'))
     }
   }, [query])
   useEffect(() => {
@@ -130,7 +131,7 @@ export function HighlightList() {
     const timer = setTimeout(() => {
       apiGet<{ hits: AnnotationHit[] }>('/api/highlights/search', { q })
         .then((r) => setHits(r.hits))
-        .catch((e) => setError(e instanceof Error ? e.message : tRef.current('l6.rcopy.hlSearchFail')))
+        .catch((e) => setError(readingErrorMessage(e, tRef.current, 'l6.rcopy.hlSearchFail')))
     }, 250)
     return () => clearTimeout(timer)
   }, [q])
@@ -161,7 +162,7 @@ export function HighlightList() {
       )
       await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('l6.rcopy.hlBulkFail'))
+      setError(readingErrorMessage(e, t, 'l6.rcopy.hlBulkFail'))
     }
   }
   async function undoLast() {
@@ -176,7 +177,7 @@ export function HighlightList() {
       setUndo(null)
       await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('l6.rcopy.hlUndoFail'))
+      setError(readingErrorMessage(e, t, 'l6.rcopy.hlUndoFail'))
     }
   }
   async function makeDrafts() {
@@ -186,7 +187,7 @@ export function HighlightList() {
         await apiSend('/api/highlights/bulk', 'POST', { action: 'cards', ids: [...selected] }),
       )
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('l6.rcopy.hlDraftFail'))
+      setError(readingErrorMessage(e, t, 'l6.rcopy.hlDraftFail'))
     }
   }
   async function openDrafts() {
@@ -217,7 +218,7 @@ export function HighlightList() {
       setSelected(new Set())
       await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('l6.rcopy.hlCardsFail'))
+      setError(readingErrorMessage(e, t, 'l6.rcopy.hlCardsFail'))
     }
   }
   async function copySelected() {
