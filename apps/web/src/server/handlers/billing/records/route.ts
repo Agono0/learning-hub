@@ -25,8 +25,8 @@
  * yet, so this route does not claim it is one.
  */
 import { z } from 'zod'
-import { createTranslator } from '@learning-hub/core/i18n'
 import { renderMessage } from '@learning-hub/core/i18n/message'
+import { createAppTranslator } from '@/lib/app-translator'
 import {
   decideIssue,
   recordPayState,
@@ -127,7 +127,7 @@ const bodySchema = z.discriminatedUnion('action', [
 ])
 
 /** The language the caller asked for, from the header the browser and the client already send. */
-function callerLocale(req: Request): string {
+function localeFor(req: Request): string {
   return req.headers.get('accept-language')?.split(',')[0]?.trim() ?? 'en'
 }
 
@@ -271,7 +271,7 @@ export const POST = withRoute(async (req: Request) => {
     if (!decision.ok) {
       // The rule modules hand back catalog keys, so a refusal reaches an Arabic owner in Arabic
       // while the payload keeps the keys: a log or a test still sees structure, not a sentence.
-      const { t } = createTranslator(callerLocale(req))
+      const { t } = createAppTranslator(localeFor(req), 'latn')
       throw new ApiError(
         422,
         decision.refusals.map((refusal) => renderMessage(refusal, t)).join(' '),
@@ -333,7 +333,7 @@ export const POST = withRoute(async (req: Request) => {
       attemptInFlight: false,
     })
     if (!view.allowed) {
-      const { t } = createTranslator(callerLocale(req))
+      const { t } = createAppTranslator(localeFor(req), 'latn')
       throw new ApiError(
         422,
         view.reason ? renderMessage(view.reason, t) : 'refused',
@@ -361,7 +361,7 @@ export const POST = withRoute(async (req: Request) => {
     correctedPosition: body.correctedPosition,
   })
   if (!correction.ok) {
-    const { t } = createTranslator(callerLocale(req))
+    const { t } = createAppTranslator(localeFor(req), 'latn')
     throw new ApiError(
       422,
       renderMessage(correction.message, t),
