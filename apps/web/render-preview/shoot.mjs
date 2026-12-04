@@ -1,0 +1,416 @@
+#!/usr/bin/env node
+/**
+ * One runner for the component harness (RV-10).
+ *
+ * `apps/web/render-preview` photographs components that `next dev` cannot boot on this box (2 GB,
+ * Turbopack panics on `node:dgram`), by bundling an entry with esbuild and opening it as a `file://`
+ * page. It grew 16 entries, 20 `shoot-*.cjs` runners and 25 shells, each runner hand-copied from the
+ * last, which is how four of them ended up shooting Playwright's default width instead of 360 and how
+ * `/schedule` never got a runner at all. This is the one runner: the same launch, the same theme
+ * handling, the same probe and the same exit code, with each old shot described once in `presets.mjs`.
+ *
+ *   cd apps/web
+ *   node render-preview/shoot.mjs --preset billing-screen            # one ported runner
+ *   node render-preview/shoot.mjs --preset billing-screen --out /tmp # same, other output
+ *   node render-preview/shoot.mjs --all                              # every preset, in order
+ *   node render-preview/shoot.mjs --list                             # the port table
+ *   node render-preview/shoot.mjs --page schedule.html --widths 360,1280 --themes light,dark
+ *
+ * Flags that describe a shot: `--page`, `--state` (comma-separated; each becomes a query value and a
+ * name fragment), `--query` (template with `{state}`/`{theme}`), `--widths`, `--themes`,
+ * `--theme-mode` (`atelier`, `class`, `both`, `palette`, `query`, `none`), `--settle`, `--wait-for`,
+ * `--out`, `--name` (template with `{state}`, `{width}`, `{height}`, `{theme}`, `{index}`),
+ * `--no-full-page`, `--rtl`, `--lang`, `--reduced-motion`, `--base` (an http server instead of
+ * `file://`), `--storage-state`, `--palette`, `--json`.
+ *
+ * Every shot prints what decides the layout, the same numbers the old runners printed: whether the
+ * document scrolls sideways, the width of each table, the `--hub-bg`/`--hub-panel` the palette
+ * resolved to, and any console or page error. A sideways scroll is a failure and exits non-zero, as
+ * does any check a preset adds.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { chromium } from 'playwright'
+import { PRESETS } from './presets.mjs'
+
+const here = import.meta.dirname
+
+const DEFAULTS = {
+  out: '/downloads',
+  widths: [
+    { width: 360, height: 800 },
+    { width: 1280, height: 900 },
+  ],
+  themes: ['light', 'dark'],
+  themeMode: 'atelier',
+  settle: 900,
+  fullPage: true,
+  colorScheme: false,
+  states: [{ label: '' }],
+  name: '{state}-{width}-{theme}.png',
+  timeout: 30000,
+}
+
+/** The probe every shot runs, before a preset's own: the numbers a person checks first. */
+function commonProbe() {
+  const doc = document.documentElement
+  const style = getComputedStyle(doc)
+  return {
+    overflow: doc.scrollWidth - doc.clientWidth,
+    doc: [doc.scrollWidth, doc.clientWidth],
+    docHeight: doc.scrollHeight,
+    // A table that is wider than its panel has to scroll inside it; the width says whether it does.
+    tables: [...document.querySelectorAll('table')].map((table) => ({
+      cols: table.querySelectorAll('thead th').length,
+      rows: table.querySelectorAll('tbody tr').length,
+      w: Math.round(table.getBoundingClientRect().width),
+    })),
+    // What the palette actually resolved to. An empty string is an undefined token, which is how a
+    // mode with no palette block shows up.
+    hubBg: style.getPropertyValue('--hub-bg').trim(),
+    hubPanel: style.getPropertyValue('--hub-panel').trim(),
+    text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 200),
+  }
+}
+
+/**
+ * Put the mode on `<html>`, the way `app/layout.tsx` does it (`class="dark" data-theme="atelier"`).
+ * The modes are not interchangeable: the app reads both, and a dark shot with no `data-theme` is the
+ * calm palette rather than the one it ships.
+ */
+async function applyTheme(page, theme, themeMode, palette) {
+  if (themeMode === 'none' || themeMode === 'query') return
+  await page.evaluate(
+    ([mode, name, paletteName]) => {
+      const el = document.documentElement
+      const dark = mode === 'dark'
+      el.classList.toggle('dark', dark)
+      if (name === 'both' || name === 'palette') el.dataset.theme = paletteName || 'atelier'
+      else if (name === 'atelier') {
+        if (dark) el.dataset.theme = 'atelier'
+        else delete el.dataset.theme
+      }
+      // `class`: the class only, which is the calm palette in both modes (the older runners' way).
+    },
+    [theme, themeMode, palette || 'atelier'],
+  )
+}
+
+function fill(template, values) {
+  return template.replace(/\{(\w+)\}/g, (whole, key) =>
+    key in values ? String(values[key]) : whole,
+  )
+}
+
+function queryFor(state, theme) {
+  const query = typeof state.query === 'function' ? state.query(state, theme) : state.query
+  return query ? fill(query, { ...state.vars, theme, state: state.label }) : ''
+}
+
+function parseWidths(value) {
+  return value.split(',').map((item) => {
+    const [width, height] = item.split(/[x:]/)
+    const parsed = Number(width)
+    return { width: parsed, height: Number(height) || (parsed <= 480 ? 800 : 900) }
+  })
+}
+
+async function shootOne(browser, job, preset, state, size, theme) {
+  const { width, height } = size
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: 2,
+    ...(job.colorScheme ? { colorScheme: theme } : {}),
+    ...(job.reducedMotion ? { reducedMotion: 'reduce' } : {}),
+    ...(job.locale ? { locale: job.locale } : {}),
+    ...(job.storageState ? { storageState: job.storageState } : {}),
+  })
+  const page = await context.newPage()
+  page.setDefaultTimeout(job.timeout)
+  const errors = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text().slice(0, 200))
+  })
+  page.on('pageerror', (error) => errors.push('pageerror: ' + String(error).slice(0, 240)))
+
+  const pagePath = state.page || job.page
+  const query = queryFor(state, theme)
+  const url = job.base
+    ? `${job.base.replace(/\/$/, '')}/${pagePath.replace(/^\//, '')}${query ? `?${query}` : ''}`
+    : `file://${path.join(here, pagePath)}${query ? `?${query}` : ''}`
+
+  const nameValues = {
+    ...state.vars,
+    preset: job.name0,
+    state: state.label,
+    page: pagePath,
+    width,
+    height,
+    theme,
+    index: job.index,
+  }
+  const shotPath = (template) => path.join(job.out, fill(template, nameValues))
+
+  await page.goto(url, { waitUntil: 'load' })
+  await applyTheme(page, theme, job.themeMode, job.palette)
+  if (job.rtl) {
+    await page.evaluate(() => {
+      document.documentElement.dir = 'rtl'
+      document.documentElement.lang = 'ar'
+    })
+  }
+  const waitFor = state.waitFor || job.waitFor
+  if (waitFor) await page.waitForSelector(waitFor, { timeout: job.timeout }).catch(() => {})
+  if (job.settle) await page.waitForTimeout(job.settle)
+
+  const ctx = { state, width, height, theme, out: job.out, shotPath, errors }
+  const extra = (preset.interact && (await preset.interact(page, ctx))) || {}
+  const probe = { ...(await page.evaluate(commonProbe)), ...(extra.probe || {}) }
+  if (preset.probe) Object.assign(probe, await preset.probe(page, ctx))
+
+  const file = shotPath(job.name)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  await page.screenshot({ path: file, fullPage: job.fullPage })
+
+  // A preset that has to click past its own subject (the exam's aids sheet) takes its extra shots and
+  // reads its extra numbers after the main shot, so the main shot shows the screen on load.
+  let afterFailure = null
+  if (preset.afterShot) {
+    // A preset's second half is a click away from the shot; a control that is not there is a finding
+    // for that shot, not a reason to lose the pictures already taken.
+    try {
+      const after = (await preset.afterShot(page, ctx, probe)) || {}
+      Object.assign(probe, after.probe || {})
+    } catch (error) {
+      afterFailure = `afterShot: ${String(error).split('\n')[0]}`
+    }
+  }
+  await context.close()
+
+  const failures = []
+  if (afterFailure) failures.push(afterFailure)
+  if (probe.overflow > 1) failures.push(`sideways scroll: ${probe.overflow}px`)
+  if (preset.check) failures.push(...((await preset.check(probe, ctx)) || []))
+
+  const label = `${state.label || pagePath} ${width}px ${theme}`
+  const table = probe.tables.length ? probe.tables.map((t) => `${t.w}px`).join('/') : '-'
+  console.log(
+    `${label}: overflow=${probe.overflow}px table=${table} ` +
+      `bg=${probe.hubBg || '(none)'} panel=${probe.hubPanel || '(none)'} ${path.basename(file)}`,
+  )
+  // The common fields are on the line above; everything else is the preset's own probe.
+  const printed = ['overflow', 'doc', 'docHeight', 'tables', 'hubBg', 'hubPanel', 'text']
+  const rest = Object.fromEntries(Object.entries(probe).filter(([key]) => !printed.includes(key)))
+  if (Object.keys(rest).length) console.log(`  probe: ${JSON.stringify(rest)}`)
+  if (errors.length) console.log(`  errors: ${JSON.stringify(errors.slice(0, 4))}`)
+  for (const failure of failures) console.log(`  FAIL  ${failure}`)
+
+  return { label, file, probe, errors, failures }
+}
+
+async function runJob(job, preset = {}) {
+  const browser = await chromium.launch({
+    executablePath: process.env.BROWSER_RENDER_CHROME || '/usr/bin/google-chrome',
+    args: ['--no-sandbox'],
+  })
+  const rows = []
+  let problems = 0
+  try {
+    for (const state of job.states) {
+      for (const size of state.widths || job.widths) {
+        for (const theme of job.themes) {
+          const row = await shootOne(browser, job, preset, state, size, theme)
+          rows.push(row)
+          problems += row.failures.length
+        }
+      }
+    }
+  } finally {
+    await browser.close()
+  }
+  if (job.resultsFile) {
+    fs.writeFileSync(job.resultsFile, JSON.stringify(rows, null, 2))
+    console.log(`results: ${job.resultsFile}`)
+  }
+  if (job.json) {
+    const file = path.join(job.out, 'render-results.json')
+    fs.mkdirSync(job.out, { recursive: true })
+    fs.writeFileSync(file, JSON.stringify(rows, null, 2))
+    console.log(`results: ${file}`)
+  }
+  console.log(
+    `${rows.length} shot${rows.length === 1 ? '' : 's'}` +
+      (problems === 0 ? ', clean' : `, ${problems} problem(s)`),
+  )
+  return { rows, problems }
+}
+
+function presetJob(name, overrides = {}) {
+  const preset = PRESETS[name]
+  if (!preset) throw new Error(`unknown preset ${name}; see --list`)
+  const job = { ...DEFAULTS, ...preset, ...overrides, name0: name }
+  job.states = (preset.states || DEFAULTS.states).map((state) =>
+    typeof state === 'string' ? { label: state } : state,
+  )
+  return { preset, job }
+}
+
+export async function runPreset(name, overrides = {}) {
+  const { preset, job } = presetJob(name, overrides)
+  return runJob(job, preset)
+}
+
+function usage(message) {
+  if (message) console.error(message)
+  console.error(
+    'usage: node render-preview/shoot.mjs --preset <name> | --all | --list | --page <file.html> [...]',
+  )
+  process.exit(2)
+}
+
+/** The port table: every old runner, the preset that replaces it, and the one command that runs it. */
+export function portTable() {
+  const rows = Object.entries(PRESETS).map(([name, preset]) => ({
+    preset: name,
+    legacy: preset.legacy || '(new)',
+    command: `node render-preview/shoot.mjs --preset ${name}`,
+  }))
+  const width = Math.max(...rows.map((row) => row.legacy.length), 6)
+  return rows.map((row) => `  ${row.legacy.padEnd(width)}  ${row.command}`).join('\n')
+}
+
+export async function main(argv) {
+  const overrides = {}
+  const presets = []
+  let all = false
+  let list = false
+  let raw = null
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index]
+    const next = () => {
+      index += 1
+      if (index >= argv.length) usage(`${arg} needs a value`)
+      return argv[index]
+    }
+    switch (arg) {
+      case '--preset':
+        presets.push(...next().split(',').filter(Boolean))
+        break
+      case '--only':
+        overrides.only = next().split(',').filter(Boolean)
+        break
+      case '--all':
+        all = true
+        break
+      case '--list':
+        list = true
+        break
+      case '--page':
+        raw = { ...(raw || {}), page: next() }
+        break
+      case '--state':
+        raw = {
+          ...(raw || {}),
+          states: next()
+            .split(',')
+            .map((label) => ({ label })),
+        }
+        break
+      case '--query':
+        raw = { ...(raw || {}), query: next() }
+        break
+      case '--widths':
+        overrides.widths = parseWidths(next())
+        break
+      case '--themes':
+        overrides.themes = next().split(',')
+        break
+      case '--theme-mode':
+        overrides.themeMode = next()
+        break
+      case '--settle':
+        overrides.settle = Number(next())
+        break
+      case '--wait-for':
+        overrides.waitFor = next()
+        break
+      case '--out':
+        overrides.out = path.resolve(next())
+        break
+      case '--name':
+        overrides.name = next()
+        break
+      case '--no-full-page':
+        overrides.fullPage = false
+        break
+      case '--full-page':
+        overrides.fullPage = true
+        break
+      case '--rtl':
+        overrides.rtl = true
+        break
+      case '--lang':
+        overrides.locale = next()
+        break
+      case '--reduced-motion':
+        overrides.reducedMotion = 'reduce'
+        break
+      case '--base':
+        overrides.base = next()
+        break
+      case '--storage-state':
+        overrides.storageState = next()
+        break
+      case '--palette':
+        overrides.palette = next()
+        break
+      case '--json':
+        overrides.json = true
+        break
+      default:
+        usage(`unknown option ${arg}`)
+    }
+  }
+
+  if (list) {
+    console.log('presets:')
+    console.log(portTable())
+    return 0
+  }
+
+  if (raw) {
+    // A one-off shot that no preset describes: `--page` plus whatever the flags say.
+    const job = { ...DEFAULTS, ...raw, ...overrides, name0: 'adhoc' }
+    job.states = (job.states || DEFAULTS.states).map((state) =>
+      typeof state === 'string' ? { label: state } : state,
+    )
+    const { problems } = await runJob(job)
+    return problems === 0 ? 0 : 1
+  }
+
+  const names = all
+    ? Object.keys(PRESETS).filter((name) => !overrides.only || overrides.only.includes(name))
+    : presets
+  if (!names.length) usage()
+
+  let problems = 0
+  for (const name of names) {
+    console.log(`\n== ${name}`)
+    const result = await runPreset(name, overrides)
+    problems += result.problems
+  }
+  return problems === 0 ? 0 : 1
+}
+
+const invokedDirectly =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)
+if (invokedDirectly) {
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (error) => {
+      console.error(error instanceof Error ? error.message : error)
+      process.exit(1)
+    },
+  )
+}

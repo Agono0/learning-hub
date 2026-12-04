@@ -1,0 +1,1135 @@
+/**
+ * The 20 shots the harness knew how to take, described once (RV-10).
+ *
+ * Each preset is one of the old `shoot-*.cjs` runners (or `nav-shoot.cjs`, `page-shots.cjs`,
+ * `measure-contrast.cjs`), expressed as data for `shoot.mjs`: the shell, the states, the widths, the
+ * mode handling and the probe that made the shot worth taking. The old file is kept as a thin
+ * wrapper, so every path `RUN.md`, `docs/renders` and the wiring backlog name still works; the shot
+ * itself lives here.
+ *
+ * Two things the ports deliberately change, both from RV-10:
+ *
+ * - `shoot-admin.cjs`, `shoot-capacity.cjs`, `shoot-exam-a11y.cjs` and `shoot-tax.cjs` shot 390 (or
+ *   1280 only) and never 360, the narrowest width the app ships to. Every preset here shoots 360 and
+ *   1280.
+ * - `/schedule` had an entry, a shell and no runner. The `schedule` preset is that runner.
+ *
+ * Widths are `{width, height}` pairs, themes are `light`/`dark`, and a state's `query` may be a
+ * string template (`{state}`, `{theme}`) or a function of the state and the theme, which is how the
+ * shells that read the mode from the URL keep doing it.
+ */
+import path from 'node:path'
+
+/** The eight shells `entry.tsx` writes, four panels in two languages. */
+const DIAGNOSTIC_SHELLS = [
+  'diagnostics-platform-server',
+  'diagnostics-panel',
+  'inbox-digest',
+  'notifications',
+].flatMap((name) =>
+  ['en', 'ar'].map((variant) => ({ label: `${name}-${variant}`, page: `${name}-${variant}.html` })),
+)
+
+/** Both phone cases the navigation shoot used, at the width the app's own tab bar is drawn for. */
+const NAV_LOCALE = process.env.NAV_LOCALE === 'en' ? 'en' : 'ar'
+
+const AR = {
+  aids: 'تسهيلات الوصول',
+  submit: 'تسليم الورقة',
+  start: 'ابدأ جلسة',
+  fail: 'يحتاج إصلاحًا',
+}
+
+/** Latin words that must not appear on an Arabic screen; the app's own name and keys are excluded. */
+const ENGLISH_ON_AN_ARABIC_SCREEN = [
+  'Accessibility aids',
+  'Submit paper',
+  'answered',
+  'Keyboard:',
+  'Start session',
+]
+
+export const PRESETS = {
+  diagnostics: {
+    legacy: 'shoot.cjs',
+    page: 'diagnostics-platform-server-en.html',
+    states: DIAGNOSTIC_SHELLS,
+    widths: [
+      { width: 1280, height: 900 },
+      { width: 390, height: 844 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'class',
+    colorScheme: true,
+    settle: 0,
+    name: 'render-{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => ({
+        // A key that reached the screen instead of its sentence is the failure these panels exist to
+        // show, so the raw keys are part of the probe.
+        rawKeys: (document.body.innerText.match(/\bc6\.[a-zA-Z0-9_.]+/g) || []).slice(0, 6),
+        bodyHeight: document.body.scrollHeight,
+        sticky: [...document.querySelectorAll('*')]
+          .filter((el) => ['sticky', 'fixed'].includes(getComputedStyle(el).position))
+          .map((el) => ({
+            tag: el.tagName,
+            pos: getComputedStyle(el).position,
+            cls: (el.className || '').toString().slice(0, 60),
+          }))
+          .slice(0, 8),
+        sections: document.querySelectorAll('section').length,
+      })),
+  },
+
+  admin: {
+    legacy: 'shoot-admin.cjs',
+    page: 'admin.html',
+    // Was 390 and 1280; the phone width the app ships to is 360.
+    widths: [
+      { width: 360, height: 800 },
+      { width: 1280, height: 900 },
+    ],
+    // One pass, no mode: the console reads its own settings, and the old runner never set a theme.
+    themes: ['light'],
+    themeMode: 'none',
+    settle: 1800,
+    name: 'settings-admin-{width}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const heads = [...document.querySelectorAll('h1,h2,h3')]
+          .map((heading) => (heading.textContent || '').trim().slice(0, 40))
+          .filter(Boolean)
+        const counts = {}
+        for (const url of window.__fetchLog || []) {
+          const key = String(url).split('?')[0]
+          counts[key] = (counts[key] || 0) + 1
+        }
+        return {
+          headings: heads.slice(0, 16),
+          // An empty root is the bundle having thrown before it rendered, which no heading shows.
+          rootEmpty: (document.getElementById('root').innerHTML || '').length < 50,
+          fetches: counts,
+          total: (window.__fetchLog || []).length,
+        }
+      }),
+  },
+
+  capacity: {
+    legacy: 'shoot-capacity.cjs',
+    page: 'capacity.html',
+    widths: [
+      { width: 360, height: 800 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light'],
+    themeMode: 'none',
+    settle: 1800,
+    name: 'diagnostics-capacity-{width}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const heads = [...document.querySelectorAll('h1,h2,h3')]
+          .map((heading) => (heading.textContent || '').trim().slice(0, 40))
+          .filter(Boolean)
+        const counts = {}
+        for (const url of window.__fetchLog || []) {
+          const key = String(url).split('?')[0]
+          counts[key] = (counts[key] || 0) + 1
+        }
+        return {
+          headings: heads.slice(0, 16),
+          rootEmpty: (document.getElementById('root').innerHTML || '').length < 50,
+          fetches: counts,
+          total: (window.__fetchLog || []).length,
+        }
+      }),
+  },
+
+  tax: {
+    legacy: 'shoot-tax.cjs',
+    page: 'tax.html',
+    widths: [
+      { width: 360, height: 800 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    // The panel follows `prefers-color-scheme`; it sets no class, so the mode is the media query.
+    themeMode: 'none',
+    colorScheme: true,
+    settle: 1200,
+    name: 'tax-panel-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const panel = document.querySelector('.panel')
+        const box = panel?.getBoundingClientRect()
+        return {
+          heading: (panel?.querySelector('h2,h3')?.textContent || '').trim(),
+          panelWidth: box ? Math.round(box.width) : null,
+          overflowX: document.documentElement.scrollWidth > window.innerWidth,
+          text: (panel?.textContent || '').replace(/\s+/g, ' ').slice(0, 220),
+        }
+      }),
+  },
+
+  'exam-a11y': {
+    legacy: 'shoot-exam-a11y.cjs',
+    page: 'exam-a11y.html',
+    states: [
+      {
+        label: 'sitting',
+        query: 'screen=sitting',
+        vars: { screen: 'sitting' },
+        waitFor: '[data-testid="exam-sitting"]',
+      },
+      { label: 'profiles', query: 'screen=profiles', vars: { screen: 'profiles' } },
+    ],
+    // The old runner shot sitting at 1280 and 390 and profiles at 1280; this shoots both screens at
+    // both widths in both modes, which is the pair the sheet's animation and the map's cells need.
+    widths: [
+      { width: 360, height: 1100 },
+      { width: 1280, height: 1100 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    rtl: true,
+    reducedMotion: 'reduce',
+    settle: 0,
+    name: 'exam-a11y-{state}-{width}-{theme}.png',
+    probe: (page, ctx) =>
+      page.evaluate((screen) => {
+        const text = (document.body.innerText || '').replace(/\s+/g, ' ')
+        if (screen !== 'sitting') return { bodyText: text.slice(0, 300) }
+        const sitting = document.querySelector('[data-testid="exam-sitting"]')
+        const summary = document.querySelector('[data-testid="exam-map-summary"]')
+        const group = document.querySelector('[data-testid="exam-question-group"]')
+        const submit = document.querySelector('[data-testid="exam-submit"]')
+        const cell = document.querySelector('[role="tablist"] button')
+        const box = cell?.getBoundingClientRect()
+        return {
+          heading: (document.querySelector('h1')?.textContent || '').trim(),
+          summary: (summary?.textContent || '').replace(/\s+/g, ' ').trim(),
+          groupLabel: group?.getAttribute('aria-label') || null,
+          submit: (submit?.textContent || '').trim(),
+          cells: box ? { w: Math.round(box.width), h: Math.round(box.height) } : null,
+          bodyText: (sitting?.textContent || '').replace(/\s+/g, ' ').slice(0, 2000),
+          english: text.slice(0, 4000),
+        }
+      }, ctx.state.vars.screen),
+    afterShot: async (page, ctx) => {
+      const probe = {}
+      if (ctx.state.vars.screen === 'sitting') {
+        // The aids sheet animates in; the shot is taken after the fade so a panel is not photographed
+        // half-transparent.
+        await page.getByRole('button', { name: AR.aids }).click()
+        await page.waitForSelector('[role="dialog"]')
+        await page.waitForTimeout(600)
+        probe.panelBg = await page
+          .locator('[role="dialog"] .sheet-panel')
+          .evaluate((el) => getComputedStyle(el).backgroundColor)
+        probe.aidsPanel = await page.locator('[role="dialog"]').innerText()
+        await page.screenshot({
+          path: ctx.shotPath('exam-a11y-aids-{width}-{theme}.png'),
+          fullPage: true,
+        })
+        return { probe }
+      }
+      await page.getByRole('button', { name: AR.start }).first().waitFor()
+      await page.getByRole('button', { name: AR.start }).first().click()
+      await page.waitForSelector('[data-testid="exam-self-check"]')
+      await page.waitForTimeout(600)
+      probe.startPanelBg = await page
+        .locator('[role="dialog"] .sheet-panel')
+        .evaluate((el) => getComputedStyle(el).backgroundColor)
+      probe.selfCheck = await page.locator('[data-testid="exam-self-check"]').innerText()
+      await page.screenshot({
+        path: ctx.shotPath('exam-a11y-pre-start-{width}-{theme}.png'),
+        fullPage: true,
+      })
+      await page.getByRole('button', { name: AR.fail }).first().click()
+      await page.waitForTimeout(150)
+      probe.selfCheckAfter = await page.locator('[data-testid="exam-self-check"]').innerText()
+      await page.screenshot({
+        path: ctx.shotPath('exam-a11y-pre-start-failed-{width}-{theme}.png'),
+        fullPage: true,
+      })
+      return { probe }
+    },
+    check: (probe, ctx) => {
+      const failures = []
+      if (ctx.state.vars.screen !== 'sitting') {
+        if (!(probe.selfCheck || '').includes('لم يُفحص'))
+          failures.push('the self-check does not state that nothing has been checked yet')
+        if (!(probe.selfCheckAfter || '').includes('شغّل قارئ الشاشة'))
+          failures.push('a failed check shows no fix')
+        if (/rgba\([^)]*,\s*0?\.[0-9]+\)/.test(probe.startPanelBg || ''))
+          failures.push('the start sheet background is translucent')
+        return failures
+      }
+      if (!(probe.summary || '').includes('تمت إجابتها'))
+        failures.push('the map does not state its counts in Arabic')
+      if (!(probe.groupLabel || '').includes('السؤال'))
+        failures.push('the question has no Arabic group label')
+      if (!(probe.submit || '').includes(AR.submit)) failures.push('submit is not the Arabic label')
+      if (!(probe.bodyText || '').includes('Ctrl+Enter'))
+        failures.push('the submit shortcut is not shown')
+      if (!(probe.bodyText || '').includes('لوحة المفاتيح'))
+        failures.push('the keyboard hint is not shown')
+      if (!probe.cells || probe.cells.h < 44)
+        failures.push(`a map cell is ${probe.cells?.h ?? 0}px tall, under the 44px minimum`)
+      if (!(probe.aidsPanel || '').includes('الوقت الإضافي'))
+        failures.push('the aids panel does not say extra time is not its call')
+      if (/rgba\([^)]*,\s*0?\.[0-9]+\)/.test(probe.panelBg || ''))
+        failures.push('the panel background is translucent')
+      for (const phrase of ENGLISH_ON_AN_ARABIC_SCREEN) {
+        if ((probe.english || '').includes(phrase))
+          failures.push(`English on the Arabic screen: "${phrase}"`)
+      }
+      return failures
+    },
+  },
+
+  billing: {
+    legacy: 'shoot-billing.cjs',
+    page: 'billing.html',
+    widths: [
+      { width: 1280, height: 900 },
+      { width: 360, height: 800 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'none',
+    colorScheme: true,
+    settle: 1200,
+    name: 'billing-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const sections = [...document.querySelectorAll('section')].map((section) => ({
+          heading: (section.querySelector('h2,h3')?.textContent || '').trim().slice(0, 48),
+          w: Math.round(section.getBoundingClientRect().width),
+        }))
+        return {
+          sectionCount: sections.length,
+          sections,
+          // Anything scrolling inside itself: the panel that holds a wide table is allowed to, a
+          // section that does is a layout that did not fit.
+          wide: [...document.querySelectorAll('*')]
+            .filter((el) => el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0)
+            .slice(0, 6)
+            .map((el) => ({
+              tag: el.tagName,
+              cls: (el.className || '').toString().slice(0, 50),
+              scrollW: el.scrollWidth,
+              clientW: el.clientWidth,
+            })),
+          rawKeys: (document.body.innerText.match(/\bbilling\.[a-zA-Z0-9_.]+/g) || []).slice(0, 6),
+          emptyish: /No quotes|No invoices|No claims|not configured|Loading/i.test(
+            document.body.innerText,
+          ),
+        }
+      }),
+  },
+
+  'billing-screen': {
+    legacy: 'shoot-billing-screen.cjs',
+    page: 'billing-screen.html',
+    states: [
+      {
+        label: 'billing-empty',
+        query: 'screen=billing&state=empty',
+        vars: { screen: 'billing', view: 'empty' },
+      },
+      {
+        label: 'billing-populated',
+        query: 'screen=billing&state=populated',
+        vars: { screen: 'billing', view: 'populated' },
+      },
+      {
+        label: 'billing-refused',
+        query: 'screen=billing&state=refused',
+        vars: { screen: 'billing', view: 'refused' },
+      },
+      {
+        label: 'settings-locked',
+        query: 'screen=settings&state=locked',
+        vars: { screen: 'settings', view: 'locked' },
+      },
+      {
+        label: 'settings-editable',
+        query: 'screen=settings&state=editable',
+        vars: { screen: 'settings', view: 'editable' },
+      },
+    ],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    name: 'billing-{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const table = document.querySelector('table')
+        // The scroll container is the nearest ancestor that actually scrolls; the table sits in a
+        // min-width wrapper inside the panel, so `parentElement` is not it.
+        let scroller = table ? table.parentElement : null
+        while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowX)) {
+          scroller = scroller.parentElement
+        }
+        const input = [...document.querySelectorAll('input')].find((el) =>
+          /^[A-Z]{3}$/.test(el.value),
+        )
+        const callout = input?.closest('div')?.nextElementSibling ?? null
+        return {
+          tableWidth: table ? Math.round(table.getBoundingClientRect().width) : null,
+          tableScrolls: scroller ? scroller.scrollWidth > scroller.clientWidth + 1 : null,
+          scrollerOverflowX: scroller ? getComputedStyle(scroller).overflowX : null,
+          // The currency field's explanation is the block under it; the gap says the two belong
+          // together.
+          currencyGap:
+            input && callout
+              ? Math.round(
+                  callout.getBoundingClientRect().top - input.getBoundingClientRect().bottom,
+                )
+              : null,
+          explanation: callout
+            ? (callout.textContent || '').replace(/\s+/g, ' ').slice(0, 90)
+            : null,
+        }
+      }),
+    check: (probe, ctx) => {
+      if (
+        ctx.state.vars.screen === 'billing' &&
+        ctx.state.vars.view === 'populated' &&
+        ctx.width === 360 &&
+        probe.tableScrolls !== true
+      )
+        return ['the invoice table does not scroll inside its panel at 360']
+      return []
+    },
+  },
+
+  'public-reader': {
+    legacy: 'shoot-public-reader.cjs',
+    page: 'public-reader.html',
+    states: ['guest-off', 'guest-live', 'guest-ended'].map((state) => ({
+      label: state,
+      query: `state=${state}`,
+    })),
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    name: 'public-{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const doc = document.documentElement
+        const refusal = document.querySelector('[data-public-refusal]')
+        const banner = document.querySelector('[data-guest-session]')
+        const textOf = (el) =>
+          el ? (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160) : null
+        // Computed colours come back as oklch()/lab() in this Chrome, so a canvas resolves them to
+        // sRGB; element opacity is composited in, because a faded label is what a person sees.
+        const canvas = document.createElement('canvas')
+        canvas.width = 1
+        canvas.height = 1
+        const ctx2d = canvas.getContext('2d')
+        const toRgb = (css) => {
+          ctx2d.clearRect(0, 0, 1, 1)
+          ctx2d.fillStyle = '#000'
+          ctx2d.fillStyle = css
+          ctx2d.fillRect(0, 0, 1, 1)
+          const data = ctx2d.getImageData(0, 0, 1, 1).data
+          return [data[0], data[1], data[2], data[3]]
+        }
+        const colourOf = (el) => {
+          if (!el) return null
+          const fg = toRgb(getComputedStyle(el).color)
+          let node = el
+          let bg = null
+          while (node && !bg) {
+            const candidate = toRgb(getComputedStyle(node).backgroundColor)
+            if (candidate[3] > 0) bg = candidate
+            node = node.parentElement
+          }
+          let opacity = 1
+          let walker = el
+          while (walker) {
+            opacity *= Number(getComputedStyle(walker).opacity || 1)
+            walker = walker.parentElement
+          }
+          return { fg, bg: bg ?? [255, 255, 255, 255], opacity }
+        }
+        const ratio = (pair) => {
+          if (!pair || pair.fg.length < 3) return null
+          const luminance = (rgb) => {
+            const [r, g, b] = rgb.map((value) => {
+              const channel = value / 255
+              return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+            })
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+          }
+          const bg = pair.bg
+          const alpha = ((pair.fg[3] ?? 255) / 255) * (pair.opacity ?? 1)
+          const fg = [
+            pair.fg[0] * alpha + bg[0] * (1 - alpha),
+            pair.fg[1] * alpha + bg[1] * (1 - alpha),
+            pair.fg[2] * alpha + bg[2] * (1 - alpha),
+          ]
+          const a = luminance(fg)
+          const b = luminance(bg)
+          return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100
+        }
+        const bar = [...document.querySelectorAll('div')].find(
+          (div) =>
+            div.children.length > 1 &&
+            [...div.children].every((child) => child.tagName === 'BUTTON'),
+        )
+        return {
+          refusal: textOf(refusal),
+          refusalHeadingContrast: refusal ? ratio(colourOf(refusal.querySelector('h1'))) : null,
+          refusalHintContrast: refusal ? ratio(colourOf(refusal.querySelector('p'))) : null,
+          guestState: banner?.getAttribute('data-guest-session') ?? null,
+          // A label that wraps is two client rects for one text run; a row is a distinct top edge.
+          toolbar: bar
+            ? {
+                rows: new Set(
+                  [...bar.children].map((child) => Math.round(child.getBoundingClientRect().top)),
+                ).size,
+                buttons: [...bar.children].map((button) => {
+                  const range = document.createRange()
+                  range.selectNodeContents(button)
+                  return {
+                    label: (button.textContent || '').trim().slice(0, 24),
+                    lines: range.getClientRects().length,
+                    height: Math.round(button.getBoundingClientRect().height),
+                  }
+                }),
+              }
+            : null,
+          guestText: textOf(banner),
+          pageTitle: textOf(document.querySelector('h1')),
+          docWidth: doc.clientWidth,
+        }
+      }),
+  },
+
+  practice: {
+    legacy: 'shoot-practice.cjs',
+    page: 'practice.html',
+    states: ['card', 'suspended', 'empty'].map((state) => ({
+      label: state,
+      query: `state=${state}`,
+    })),
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    name: 'practice-{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const text = (document.body.innerText || '').replace(/\s+/g, ' ')
+        return {
+          badges: [...document.querySelectorAll('[class*="badge"], span')]
+            .map((el) => (el.textContent || '').trim())
+            .filter((value) => /practice/i.test(value))
+            .slice(0, 3),
+          pretend: (text.match(/pretend|not saved|nothing is recorded|no trace/gi) || []).length,
+          gradeButtons: [...document.querySelectorAll('button')]
+            .map((button) => (button.textContent || '').trim())
+            .filter(Boolean)
+            .slice(0, 8),
+          dashedSurfaces: [...document.querySelectorAll('*')].filter((el) =>
+            /dashed/.test(getComputedStyle(el).borderTopStyle + getComputedStyle(el).outlineStyle),
+          ).length,
+        }
+      }),
+    interact: async (page, ctx) => {
+      // The pretend intervals only exist after the answer is shown, which is where PRC-002 rule 2 has
+      // to be true: every interval a learner sees is marked as pretend.
+      if (ctx.state.label !== 'card' && ctx.state.label !== 'suspended') return {}
+      const reveal = page.getByRole('button', { name: /show the answer/i })
+      if (!(await reveal.count())) return {}
+      await reveal.first().click()
+      await page.waitForTimeout(400)
+      return {
+        probe: await page.evaluate(() => {
+          const text = (document.body.innerText || '').replace(/\s+/g, ' ')
+          return {
+            revealed: {
+              text: text.slice(0, 400),
+              buttons: [...document.querySelectorAll('button')]
+                .map((button) => (button.textContent || '').trim())
+                .filter(Boolean)
+                .slice(0, 10),
+              pretendMarks: (text.match(/pretend|~|·\s*\d+\s*(min|day)/gi) || []).length,
+            },
+          }
+        }),
+      }
+    },
+  },
+
+  layering: {
+    legacy: 'shoot-layering.cjs',
+    page: 'layering.html',
+    states: ['toolbar', 'dialog', 'settings'].map((state) => ({
+      label: state,
+      query: `screen=${state}`,
+    })),
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    // The app sets `data-theme` on <html> in both modes (layout.tsx, DEFAULT_PALETTE=atelier);
+    // deleting it for light renders the calm palette instead of the app's.
+    themeMode: 'both',
+    settle: 900,
+    name: 'layering/{state}-{width}-{theme}.png',
+    resultsFile: '/tmp/layering-results.json',
+    probe: (page, ctx) =>
+      page.evaluate((screen) => {
+        const style = (el) => (el ? getComputedStyle(el) : null)
+        const rect = (el) => {
+          if (!el) return null
+          const box = el.getBoundingClientRect()
+          return {
+            x: Math.round(box.x),
+            y: Math.round(box.y),
+            w: Math.round(box.width),
+            h: Math.round(box.height),
+          }
+        }
+        const main = document.getElementById('screen-' + screen)
+        const panel = main ? main.querySelector(':scope > div.panel, :scope > div') : null
+        const out = {
+          bodyBg: style(document.body).backgroundColor,
+          bodyColor: style(document.body).color,
+          panel: rect(panel),
+          // Whether a Tailwind utility is really in front of the unlayered CSS: a radius and a padding
+          // read back from the computed style say so, the class string does not.
+          panelRadius: panel ? style(panel).borderTopLeftRadius : null,
+          panelPadding: panel ? style(panel).paddingTop : null,
+          textLen: (document.body.innerText || '').replace(/\s+/g, ' ').trim().length,
+        }
+        const header = document.querySelector('header')
+        out.header = { rect: rect(header), z: header ? style(header).zIndex : null }
+        if (screen === 'toolbar') {
+          const bar = panel ? panel.firstElementChild : null
+          out.bar = {
+            rect: rect(bar),
+            display: bar ? style(bar).display : null,
+            flexWrap: bar ? style(bar).flexWrap : null,
+            gap: bar ? style(bar).gap : null,
+            bg: bar ? style(bar).backgroundColor : null,
+            color: bar ? style(bar).color : null,
+            children: bar
+              ? [...bar.children].map((el) => ({
+                  text: (el.textContent || '').trim().slice(0, 24),
+                  rect: rect(el),
+                }))
+              : [],
+          }
+        }
+        if (screen === 'dialog') {
+          const layer = document.querySelector('[data-slot="alert-dialog-overlay"]')
+          const content = document.querySelector('[role="alertdialog"]')
+          out.dialog = {
+            present: Boolean(content),
+            overlayZ: layer ? style(layer).zIndex : null,
+            overlayRect: rect(layer),
+            overlayBg: layer ? style(layer).backgroundColor : null,
+            contentRect: rect(content),
+            contentBg: content ? style(content).backgroundColor : null,
+            contentColor: content ? style(content).color : null,
+            // The topmost element at the header's own centre: if the dialog stacks above the app's
+            // sticky header, it is the overlay or the content, never the header.
+            atHeader: (() => {
+              const sticky = document.querySelector('header')
+              if (!sticky) return null
+              const box = sticky.getBoundingClientRect()
+              const el = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+              if (!el) return null
+              return {
+                tag: el.tagName.toLowerCase(),
+                inDialog: Boolean(
+                  el.closest('[data-slot="alert-dialog-overlay"], [role="alertdialog"]'),
+                ),
+                overlay: Boolean(el.closest('[data-slot="alert-dialog-overlay"]')),
+              }
+            })(),
+          }
+        }
+        if (screen === 'settings') {
+          const controls = main ? main.querySelectorAll('input, select, button') : []
+          out.settings = {
+            controls: controls.length,
+            widest: Math.max(
+              0,
+              ...[...controls].map((el) => Math.round(el.getBoundingClientRect().right)),
+            ),
+            headingColor: style(main.querySelector('h2, h3'))?.color ?? null,
+          }
+        }
+        return out
+      }, ctx.state.label),
+  },
+
+  lock: {
+    legacy: 'shoot-lock.cjs',
+    page: 'lock.html',
+    states: [
+      { label: 'en', vars: { lang: 'en' } },
+      { label: 'ar', vars: { lang: 'ar' } },
+    ],
+    // The shell reads the mode and the language from its own URL.
+    query: (state, theme) => `theme=${theme}&lang=${state.vars.lang}&delay=5m`,
+    widths: [
+      { width: 1280, height: 800 },
+      { width: 360, height: 780 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'query',
+    settle: 500,
+    name: 'app-lock-{width}-{theme}-{lang}.png',
+    probe: (page) =>
+      page.evaluate(() => ({
+        bg: getComputedStyle(document.body).backgroundColor,
+      })),
+  },
+
+  support: {
+    legacy: 'shoot-support.cjs',
+    page: 'support.html',
+    states: [
+      { label: 'en', vars: { lang: 'en' } },
+      { label: 'ar', vars: { lang: 'ar' } },
+    ],
+    query: (state, theme) => `theme=${theme}&lang=${state.vars.lang}`,
+    widths: [
+      { width: 1280, height: 800 },
+      { width: 360, height: 780 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'query',
+    settle: 400,
+    name: 'support-{width}-{theme}-{lang}.png',
+    interact: async (page) => {
+      // The two answers a person gets from the routes, so the shot shows the built bundle too.
+      await page.click('[data-testid="support-self-check"] button')
+      await page.click('[data-testid="support-bundle"] button')
+      await page.waitForTimeout(500)
+      return {
+        probe: await page.evaluate(() => ({
+          bundleBuilt: document.querySelector('[data-testid="support-bundle-result"]') !== null,
+          checked: document.querySelector('[data-testid="support-self-check-items"]') !== null,
+        })),
+      }
+    },
+  },
+
+  usage: {
+    legacy: 'shoot-usage.cjs',
+    page: 'usage.html',
+    widths: [
+      { width: 1280, height: 900 },
+      { width: 360, height: 800 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'none',
+    colorScheme: true,
+    settle: 1200,
+    name: 'usage-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => ({
+        rows: [...document.querySelectorAll('#usage li')].map((li) => ({
+          state: li.getAttribute('data-state'),
+          text: (li.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 220),
+        })),
+        wide: [...document.querySelectorAll('*')]
+          .filter((el) => el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0)
+          .slice(0, 6)
+          .map((el) => ({
+            tag: el.tagName,
+            cls: (el.className || '').toString().slice(0, 50),
+            scrollW: el.scrollWidth,
+            clientW: el.clientWidth,
+          })),
+        rawKeys: (document.body.innerText.match(/\bbilling\.[a-zA-Z0-9_.]+/g) || []).slice(0, 6),
+      })),
+  },
+
+  page: {
+    legacy: 'shoot-page.cjs',
+    page: 'page.html',
+    widths: [
+      { width: 1280, height: 900 },
+      { width: 360, height: 800 },
+    ],
+    themes: ['light'],
+    themeMode: 'none',
+    settle: 1500,
+    name: 'page-billing-{width}.png',
+    probe: (page) =>
+      page.evaluate(() => ({
+        headings: [...document.querySelectorAll('h1,h2,h3')]
+          .map((heading) => (heading.textContent || '').trim().slice(0, 40))
+          .filter(Boolean)
+          .slice(0, 14),
+        rootEmpty: (document.getElementById('root').innerHTML || '').length < 50,
+        alerts: [...document.querySelectorAll('[role=alert]')]
+          .map((alert) => alert.textContent.slice(0, 80))
+          .slice(0, 4),
+      })),
+  },
+
+  reader: {
+    legacy: 'shoot-reader.cjs',
+    // The one preset that needs a server: this photographs a route on a running dev server with the
+    // owner's storage state, not a `file://` bundle.
+    base: process.env.BASE || 'http://localhost:3100',
+    page: `reading/book/${process.env.SOURCE_ID || '1'}`,
+    states: (process.env.FLOWS || 'scroll,paged').split(',').map((flow) => ({ label: flow })),
+    widths: [
+      { width: 1280, height: 900 },
+      { width: 360, height: 800 },
+    ],
+    themes: ['light'],
+    themeMode: 'none',
+    locale: 'ar',
+    storageState: process.env.STATE || '/tmp/ui-owner-3100.json',
+    timeout: 110000,
+    waitFor: '[data-reader-direction]',
+    settle: 1200,
+    name: 'reader-{state}-{width}-light.png',
+    interact: async (page, ctx) => {
+      const toggle = page.locator(`[data-testid="reader-flow-${ctx.state.label}"]`)
+      if (await toggle.count()) {
+        await toggle
+          .first()
+          .click()
+          .catch(() => {})
+        await page.waitForTimeout(600)
+      } else {
+        console.log(`flow toggle ${ctx.state.label} not present`)
+      }
+      return {}
+    },
+    probe: (page) =>
+      page.evaluate(() => {
+        const nav = document.querySelector('[data-reader-direction]')
+        const notes = document.querySelector('[data-reader-notes]')
+        const scroller = document.querySelector('[data-reader-scroll]')
+        const text = document.body.innerText
+        return {
+          flow: document.querySelector('[data-flow]')?.getAttribute('data-flow') ?? null,
+          dir: nav?.getAttribute('dir') ?? null,
+          readerBox: scroller ? [scroller.scrollWidth, scroller.clientWidth] : null,
+          notes: notes ? notes.innerText.replace(/\s+/g, ' ').slice(0, 160) : null,
+          hasLostMarks: /cannot place|لا يستطيع|مكانها/i.test(text),
+          lostMarksText:
+            (text.match(/(Marks this copy cannot place|Marks?[^\n]{0,40}cannot place)/i) ||
+              [])[0] || null,
+          bodyStart: text.replace(/\s+/g, ' ').slice(0, 220),
+        }
+      }),
+  },
+
+  'reader-harness': {
+    legacy: 'shoot-reader-harness.cjs',
+    page: 'reader.html',
+    states: (process.env.FLOWS || 'scroll,paged').split(',').map((flow) => ({ label: flow })),
+    widths: [
+      { width: 1280, height: 900 },
+      { width: 360, height: 800 },
+    ],
+    themes: ['light'],
+    themeMode: 'none',
+    locale: 'ar',
+    waitFor: '[data-reader-direction]',
+    settle: 500,
+    name: 'reader-{state}-{width}-light.png',
+    interact: async (page, ctx) => {
+      const toggle = page.locator(`[data-testid="reader-flow-${ctx.state.label}"]`)
+      if (await toggle.count()) {
+        await toggle.first().click()
+        await page.waitForTimeout(700)
+      } else {
+        console.log(`flow toggle ${ctx.state.label} not present`)
+      }
+      return {}
+    },
+    probe: (page) =>
+      page.evaluate(() => {
+        const reader = document.querySelector('[data-reader-direction]')
+        const notes = document.querySelector('[data-reader-notes]')
+        const scroller = document.querySelector('[data-reader-scroll]')
+        const lost = document.querySelector('[data-reader-lost-marks], [data-lost-marks]')
+        const text = document.body.innerText
+        return {
+          flow: document.querySelector('[data-flow]')?.getAttribute('data-flow') ?? null,
+          dir: reader?.getAttribute('dir') ?? null,
+          scroller: scroller ? [scroller.scrollWidth, scroller.clientWidth] : null,
+          notesText: notes ? notes.innerText.replace(/\s+/g, ' ').slice(0, 200) : null,
+          lostMarks: lost ? lost.innerText.replace(/\s+/g, ' ').slice(0, 240) : null,
+          lostPresent: /cannot place/i.test(text),
+          firstLine: text.replace(/\s+/g, ' ').slice(0, 200),
+          bodyRunDirs: [...document.querySelectorAll('[data-run]')]
+            .slice(0, 8)
+            .map((el) => el.getAttribute('dir') + ':' + el.textContent.slice(0, 12)),
+        }
+      }),
+  },
+
+  nav: {
+    legacy: 'nav-shoot.cjs',
+    states: [
+      {
+        label: 'sidebar-expanded',
+        page: `nav-sidebar-expanded-${NAV_LOCALE}.html`,
+        widths: [{ width: 1280, height: 900 }],
+      },
+      {
+        label: 'sidebar-collapsed',
+        page: `nav-sidebar-collapsed-${NAV_LOCALE}.html`,
+        widths: [{ width: 1280, height: 900 }],
+      },
+      {
+        label: 'tabbar',
+        page: `nav-tabbar-${NAV_LOCALE}.html`,
+        widths: [{ width: 390, height: 844 }],
+      },
+      {
+        label: 'sheet',
+        page: `nav-sheet-${NAV_LOCALE}.html`,
+        widths: [{ width: 390, height: 844 }],
+      },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'class',
+    settle: 0,
+    // The rail is the subject, not the page: the shot is the viewport, as the old runner took it.
+    fullPage: false,
+    name: 'nav-{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const report = { container: null, overflowing: [], truncated: [], offside: [] }
+        const nav = document.querySelector('nav')
+        if (nav) {
+          report.container = {
+            label: nav.getAttribute('aria-label'),
+            scrollWidth: nav.scrollWidth,
+            clientWidth: nav.clientWidth,
+            scrollHeight: nav.scrollHeight,
+            clientHeight: nav.clientHeight,
+          }
+        }
+        for (const el of Array.from(document.querySelectorAll('a, button'))) {
+          const text = (el.textContent || '').trim().replace(/\s+/g, ' ')
+          if (!text) continue
+          const box = el.getBoundingClientRect()
+          if (el.scrollWidth > el.clientWidth + 1) {
+            report.overflowing.push({
+              text,
+              scrollWidth: el.scrollWidth,
+              clientWidth: el.clientWidth,
+            })
+          }
+          for (const span of Array.from(el.querySelectorAll('span'))) {
+            if (span.scrollWidth > span.clientWidth + 1) {
+              report.truncated.push({
+                text: (span.textContent || '').trim(),
+                scrollWidth: span.scrollWidth,
+                clientWidth: span.clientWidth,
+              })
+            }
+          }
+          // An item wider than the rail, or one whose icon left it, is the failure a label causes.
+          if (nav && box.width > 0) {
+            const rail = nav.getBoundingClientRect()
+            if (box.left < rail.left - 1 || box.right > rail.right + 1) {
+              report.offside.push({
+                text,
+                left: Math.round(box.left),
+                right: Math.round(box.right),
+                nav: [Math.round(rail.left), Math.round(rail.right)],
+              })
+            }
+          }
+        }
+        return report
+      }),
+  },
+
+  'page-sections': {
+    legacy: 'page-shots.cjs',
+    page: 'diagnostics-platform-server-en.html',
+    widths: [
+      { width: 1280, height: 900 },
+      { width: 390, height: 844 },
+    ],
+    themes: ['light'],
+    themeMode: 'none',
+    settle: 0,
+    name: 'page-section-{width}-{index}.png',
+    probe: (page) =>
+      page.evaluate(() => ({
+        sections: [...document.querySelectorAll('section')].map((section) =>
+          (section.querySelector('h2')?.textContent || '').slice(0, 60),
+        ),
+      })),
+    interact: async (page, ctx) => {
+      // The delivery/retry section and the rules section, shot on their own: the rest of the page
+      // belongs to another lane's panel.
+      const sections = await page.$$('section')
+      const names = await page.evaluate(() =>
+        [...document.querySelectorAll('section')].map((section) =>
+          (section.querySelector('h2')?.textContent || '').slice(0, 60),
+        ),
+      )
+      for (const [index, name] of names.entries()) {
+        if (!/Delivery and retry|Ask the rules/i.test(name)) continue
+        const file = path.join(ctx.out, `page-section-${ctx.width}-${index}.png`)
+        await sections[index].screenshot({ path: file })
+        console.log(`  section ${index} ${name}: ${path.basename(file)}`)
+      }
+      return {}
+    },
+  },
+
+  contrast: {
+    legacy: 'measure-contrast.cjs',
+    page: 'admin.html',
+    states: [
+      { label: 'computed-at', vars: { needle: 'Computed at' } },
+      { label: 'file-shape', vars: { needle: 'File shape' } },
+    ],
+    widths: [{ width: 1280, height: 900 }],
+    themes: ['light'],
+    themeMode: 'none',
+    settle: 1500,
+    name: 'measure-{state}-{width}.png',
+    probe: (page, ctx) =>
+      page.evaluate((needle) => {
+        const el = [...document.querySelectorAll('p,span,div')].find(
+          (node) =>
+            (node.textContent || '').trim().startsWith(needle) && node.children.length === 0,
+        )
+        if (!el) return { found: false }
+        // The old tool read the pixels of a clipped screenshot; the computed colour says the same
+        // thing without pngjs, and resolves oklch() through a canvas the way a reader sees it.
+        const canvas = document.createElement('canvas')
+        canvas.width = 1
+        canvas.height = 1
+        const ctx2d = canvas.getContext('2d')
+        const toRgb = (css) => {
+          ctx2d.clearRect(0, 0, 1, 1)
+          ctx2d.fillStyle = '#000'
+          ctx2d.fillStyle = css
+          ctx2d.fillRect(0, 0, 1, 1)
+          const data = ctx2d.getImageData(0, 0, 1, 1).data
+          return [data[0], data[1], data[2]]
+        }
+        const luminance = (rgb) =>
+          rgb
+            .map((value) => {
+              const channel = value / 255
+              return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+            })
+            .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0)
+        let node = el
+        let bg = null
+        while (node && !bg) {
+          const candidate = getComputedStyle(node).backgroundColor
+          if (toRgb(candidate).length && !/rgba\(0, 0, 0, 0\)|transparent/.test(candidate))
+            bg = candidate
+          node = node.parentElement
+        }
+        const fg = luminance(toRgb(getComputedStyle(el).color))
+        const back = luminance(toRgb(bg || 'rgb(255, 255, 255)'))
+        return {
+          found: true,
+          text: (el.textContent || '').trim().slice(0, 40),
+          contrast:
+            Math.round(((Math.max(fg, back) + 0.05) / (Math.min(fg, back) + 0.05)) * 100) / 100,
+        }
+      }, ctx.state.vars.needle),
+    interact: async (page, ctx) => {
+      const needle = ctx.state.vars.needle
+      const box = await page.evaluate((text) => {
+        const el = [...document.querySelectorAll('p,span,div')].find(
+          (node) => (node.textContent || '').trim().startsWith(text) && node.children.length === 0,
+        )
+        if (!el) return null
+        const rect = el.getBoundingClientRect()
+        return { x: rect.x, y: rect.y, w: rect.width, h: rect.height }
+      }, needle)
+      if (!box) {
+        console.log(`  ${needle} NOT FOUND`)
+        return {}
+      }
+      await page.screenshot({
+        path: ctx.shotPath('measure-{state}-clip.png'),
+        clip: {
+          x: Math.max(0, box.x - 2),
+          y: Math.max(0, box.y - 2),
+          width: Math.min(ctx.width, box.w + 4),
+          height: box.h + 4,
+        },
+      })
+      return {}
+    },
+  },
+
+  // New in RV-10: `/schedule` had an entry and a shell but no runner, so the one screen RUN.md told
+  // people to "shoot with the same runner shape" had never been shot by its own harness. The pill is
+  // the subject: it is the thing the rose-to-accent substitution (#1920, #1923) moved.
+  schedule: {
+    legacy: 'shoot-schedule.cjs',
+    page: 'schedule.html',
+    states: [{ label: '' }],
+    widths: [
+      { width: 360, height: 800 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    name: 'schedule-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const canvas = document.createElement('canvas')
+        canvas.width = 1
+        canvas.height = 1
+        const ctx2d = canvas.getContext('2d')
+        const toRgb = (css) => {
+          ctx2d.clearRect(0, 0, 1, 1)
+          ctx2d.fillStyle = '#000'
+          ctx2d.fillStyle = css
+          ctx2d.fillRect(0, 0, 1, 1)
+          const data = ctx2d.getImageData(0, 0, 1, 1).data
+          return [data[0], data[1], data[2], data[3]]
+        }
+        const pill = [...document.querySelectorAll('button')].find((button) =>
+          /move to today/i.test(button.textContent || ''),
+        )
+        if (!pill) return { pill: null }
+        const box = pill.getBoundingClientRect()
+        return {
+          pill: {
+            label: (pill.textContent || '').trim(),
+            bg: toRgb(getComputedStyle(pill).backgroundColor),
+            color: toRgb(getComputedStyle(pill).color),
+            w: Math.round(box.width),
+            h: Math.round(box.height),
+          },
+        }
+      }),
+    check: (probe) => (probe.pill ? [] : ['the "Move to today" pill is not on the page']),
+  },
+}

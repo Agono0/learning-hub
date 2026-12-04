@@ -67,6 +67,33 @@ const schedule = {
 
 const tasks = { tasks: [] }
 
+/**
+ * The next-session card's third state, the honest one: two reviews are not enough history to place a
+ * fatigue knee, so the route returns the queue whole and says why instead of inventing a limit.
+ */
+const nextSession = {
+  next: {
+    cards: [],
+    furtherSessions: 0,
+    perSession: null,
+    minutes: null,
+    breakMinutes: 5,
+    kneeAt: null,
+    headline: 'No session length yet',
+    why: 'There is not enough review history to place the knee, so the queue comes back whole.',
+  },
+  report: {
+    headline: 'Not enough review history to measure a sitting.',
+    advice: ['A few more days of reviews and this card will size the sitting from your own pace.'],
+    caveats: ['A limit invented from two reviews would be a guess.'],
+  },
+  dueCount: 2,
+  knee: { verdict: 'unknown', at: null, drop: null },
+  usableSessions: 0,
+  reviews: 2,
+  windowDays: 60,
+}
+
 const realFetch = window.fetch.bind(window)
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
@@ -75,6 +102,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })
+  if (url.includes('/api/schedule/next-session')) return json(nextSession)
   if (url.includes('/api/tasks-schedule')) return json(schedule)
   if (url.includes('/api/tasks')) return json(tasks)
   return realFetch(input as RequestInfo, init)

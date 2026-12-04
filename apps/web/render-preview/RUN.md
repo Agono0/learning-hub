@@ -4,123 +4,138 @@ Why it exists: `next dev` cannot run on a 2 GB box. Turbopack (the Next 16 defau
 `node:dgram` while compiling any app route; `next dev --webpack` dies with "Reached heap limit".
 So this harness photographs real components in Chromium without a server.
 
-## Three-line usage for a component that takes props or a stubbed fetch
-
-1. Point an entry file at your component (the source lives in this directory, in the tree)
-   (`browser-entry.tsx` is the pattern: `createRoot(...).render(<YourComponent />)` inside your page's
-   wrapper div; `billing-entry.tsx` mounts a component that fetches on mount).
-2. Bundle it with the esbuild command below, then write an html file next to it that loads
-   `panel.css`, a fixtures script, a `window.fetch` stub (see `billing.html`), and the bundle.
-3. Screenshot it with Playwright at `deviceScaleFactor: 2` (see `shoot-billing.cjs`); it is a
-   `file://` page, so there is no server and no auth.
-
-## Commands
+Two commands do everything. One builds an entry, one photographs it:
 
 ```bash
 cd apps/web
-node render-preview/build-css.mjs             # compiles app/globals.css -> render-preview/panel.css
-
-npx esbuild render-preview/browser-entry.tsx --bundle --outfile=render-preview/bundle.js \
-  --tsconfig=render-preview/tsconfig.json --jsx=automatic --format=iife \
-  --define:process.env.NODE_ENV='"development"' \
-  --banner:js='var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;' \
-  --alias:next/link=./render-preview/stub-link.tsx \
-  --alias:@/lib/transport=./render-preview/stub-transport.ts \
-  --external:node:* --external:fs --external:path --external:url --external:better-sqlite3 \
-  --loader:.svg=dataurl
-
-# The two page bundles the html shells load, same esbuild shape, one per entry:
-npx esbuild render-preview/admin-entry.tsx --bundle --outfile=render-preview/admin-bundle.js \
-  --tsconfig=render-preview/tsconfig.json --jsx=automatic --format=iife \
-  --define:process.env.NODE_ENV='"development"' \
-  --banner:js='var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;' \
-  --alias:next/link=./render-preview/stub-link.tsx \
-  --alias:@/lib/transport=./render-preview/stub-transport.ts \
-  --external:node:* --external:fs --external:path --external:url --external:better-sqlite3 \
-  --loader:.svg=dataurl
-
-npx esbuild render-preview/capacity-entry.tsx --bundle --outfile=render-preview/capacity-bundle.js \
-  --tsconfig=render-preview/tsconfig.json --jsx=automatic --format=iife \
-  --define:process.env.NODE_ENV='"development"' \
-  --banner:js='var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;' \
-  --alias:next/link=./render-preview/stub-link.tsx \
-  --alias:@/lib/transport=./render-preview/stub-transport.ts \
-  --external:node:* --external:fs --external:path --external:url --external:better-sqlite3 \
-  --loader:.svg=dataurl
-
-node render-preview/shoot-billing.cjs         # copy it for your own paths and selectors
+node render-preview/build.mjs billing-screen     # panel.css + billing-screen-bundle.js
+node render-preview/shoot.mjs --preset billing-screen --out /downloads
 ```
 
-### A whole route in its states, styled
+Before RV-10 this was five hand-copied esbuild flags per entry in this file and 20 `shoot-*.cjs`
+runners each copied from the last, which is how four of them ended up never shooting 360 and how
+`/schedule` never got a runner at all. The flags live in `build.mjs`, the shots in `presets.mjs`, and
+one script (`shoot.mjs`) runs them.
 
-`billing-screen-entry.tsx` mounts `/billing` and `/settings/billing` and picks the state from the
-query string, so one build covers all of them:
+## Building an entry
+
+`build.mjs` compiles `panel.css` first (the app's real Tailwind output), then the entry:
 
 ```bash
-cd apps/web
-node render-preview/build-css.mjs
-npx esbuild render-preview/billing-screen-entry.tsx --bundle --outfile=render-preview/billing-screen-bundle.js \
-  --tsconfig=render-preview/tsconfig.json --jsx=automatic --format=iife \
-  --define:process.env.NODE_ENV='"development"' \
-  --banner:js='var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;' \
-  --alias:next/link=./render-preview/stub-link.tsx \
-  --alias:@/lib/transport=./render-preview/stub-transport.ts \
-  --external:node:* --external:fs --external:path --external:url --external:better-sqlite3 \
-  --loader:.svg=dataurl
-BROWSER_RENDER_CHROME=/usr/bin/google-chrome node render-preview/shoot-billing-screen.cjs --out /downloads
+node render-preview/build.mjs <entry>...     # one or more entries
+node render-preview/build.mjs --all          # every entry (skips the stale generator, below)
+node render-preview/build.mjs --list         # what the entries are
+node render-preview/build.mjs <entry> --no-css   # skip Tailwind when panel.css has not changed
 ```
 
-States: `?screen=billing&state=empty|populated|refused`, `?screen=settings&state=locked|editable`.
-The runner shoots each at 360 and 1280 in both modes and prints what decides the layout: whether the
-document scrolls sideways, the table's width, whether the table scrolls inside its own panel, the gap
-between the currency field and its explanation, and the `--hub-bg`/`--hub-panel` the palette resolved
-to. It exits non-zero on a sideways scroll or a table that does not scroll when it should.
+A browser entry is `<name>-entry.tsx`, bundled into `<name>-bundle.js` next to it (`browser-entry.tsx`
+writes `bundle.js`, which `reader.html` loads). Every bundle gets the same aliases
+(`next/link`, `next/navigation`, `@/lib/transport`), the same `process` stub and the same externals, so
+a component that imports a Next runtime or the hub worker fails at bundle time rather than in a shot.
 
-### A published page, as a stranger sees it
+| entry            | bundle                     | what it photographs                          |
+| ---------------- | -------------------------- | -------------------------------------------- |
+| `browser`        | `bundle.js`                | the reader, via `reader.html`                |
+| `billing`        | `billing-bundle.js`        | `BillingSettings`                            |
+| `billing-screen` | `billing-screen-bundle.js` | `/billing` and `/settings/billing` in states |
+| `admin`          | `admin-bundle.js`          | the admin console settings page              |
+| `capacity`       | `capacity-bundle.js`       | `/diagnostics/capacity`                      |
+| `exam-a11y`      | `exam-a11y-bundle.js`      | the exam sitting screen and pre-start sheet  |
+| `layering`       | `layering-bundle.js`       | the three layering screens                   |
+| `lock`           | `lock-bundle.js`           | the app lock screen                          |
+| `page`           | `page-bundle.js`           | `/settings/billing` as a whole page          |
+| `practice`       | `practice-bundle.js`       | `/practice` in the states #1318 ships        |
+| `public-reader`  | `public-reader-bundle.js`  | `/p/<token>` as a stranger sees it           |
+| `schedule`       | `schedule-bundle.js`       | `/schedule` and its overdue pill             |
+| `support`        | `support-bundle.js`        | the support panel                            |
+| `tax`            | `tax-bundle.js`            | the tax panel                                |
+| `usage`          | `usage-bundle.js`          | the billing usage section                    |
+| `nav`            | (generator)                | the navigation rail, tab bar and sheet       |
+| `diagnostics`    | (generator)                | the four diagnostics panels, two languages   |
 
-`public-reader-entry.tsx` mounts `/p/<token>` and picks the state from the query string:
-`?state=guest-off` (the workspace has not opened pages to guests), `?state=guest-live` (the guest
-banner over the page) and `?state=guest-ended` (the two hours are up, the ended notice). Build it the
-same way as the billing entry, into `public-reader-bundle.js`, then:
+The two generators are Node scripts that render static HTML with `renderToStaticMarkup`; `build.mjs`
+runs them with tsx, once per variant. `diagnostics` is stale: `payloads.ts` predates
+`PlatformProbePanel`'s `exposure` block, so `entry.tsx` throws before it writes a shell. The shells it
+wrote earlier are committed and are what the runner photographs; `--all` skips it and says so.
+
+## Shooting a shot
 
 ```bash
-BROWSER_RENDER_CHROME=/usr/bin/google-chrome node render-preview/shoot-public-reader.cjs --out /downloads
+node render-preview/shoot.mjs --preset <name> [--out DIR] [--widths 360,1280] [--themes light,dark]
+node render-preview/shoot.mjs --list        # the port table below
+node render-preview/shoot.mjs --all         # every preset, in order
+node render-preview/shoot.mjs --page schedule.html --widths 360,1280 --themes light,dark
 ```
 
-It prints sideways scroll, the guest-session state the DOM reports, and the contrast of the refusal's
-heading and hint, with element opacity composited in and colours resolved through a canvas (computed
-colours come back as `oklch()` in this Chrome, which no naive parser handles).
+Flags that describe a shot: `--page`, `--state` (comma-separated), `--query` (template with
+`{state}`/`{theme}`), `--widths`, `--themes`, `--theme-mode`, `--settle`, `--wait-for`, `--out`,
+`--name` (template with `{state}`, `{width}`, `{theme}`, `{index}`), `--no-full-page`, `--rtl`,
+`--lang`, `--reduced-motion`, `--base` (an http server instead of `file://`), `--storage-state`,
+`--palette`, `--json`.
 
-### /practice, in the states #1318 ships
+Every shot prints what decides the layout, the same numbers the old runners printed: whether the
+document scrolls sideways, the width of each table, the `--hub-bg`/`--hub-panel` the palette resolved
+to, the preset's own probe, and any console or page error. It exits non-zero on a sideways scroll or
+a failed check, so a shot can gate a lane.
 
-`practice-entry.tsx` mounts the route's own default export, inside a QueryClientProvider, with
-`next/navigation` answered from the URL (`stub-navigation.ts`). States: `?state=card`,
-`?state=suspended`, `?state=empty`. Build into `practice-bundle.js` with the same esbuild line as the
-billing entry plus `--alias:next/navigation=./render-preview/stub-navigation.ts`, then:
+### The port table
 
-```bash
-BROWSER_RENDER_CHROME=/usr/bin/google-chrome node render-preview/shoot-practice.cjs --out /downloads
-```
+Each old runner is now a preset; its `.cjs` path is kept as a wrapper, so anything that names it still
+works. `node render-preview/shoot.mjs --preset <name>` is the equivalent invocation.
 
-It prints sideways scroll, the Practice badge, and - after clicking "Show the answer" - the grade row
-with its pretend markers, which is the only place PRC-002 rule 2 can be checked.
+| old runner                 | preset           | what it photographs                                  |
+| -------------------------- | ---------------- | ---------------------------------------------------- |
+| `shoot.cjs`                | `diagnostics`    | the four diagnostics panels, en and ar, 1280 and 390 |
+| `shoot-admin.cjs`          | `admin`          | the admin console settings page, 360 and 1280        |
+| `shoot-capacity.cjs`       | `capacity`       | `/diagnostics/capacity`, 360 and 1280                |
+| `shoot-tax.cjs`            | `tax`            | the tax panel, 360 and 1280, both modes              |
+| `shoot-exam-a11y.cjs`      | `exam-a11y`      | the exam sitting screen and pre-start sheet, Arabic  |
+| `shoot-billing.cjs`        | `billing`        | `BillingSettings`, 1280 and 360                      |
+| `shoot-billing-screen.cjs` | `billing-screen` | five `/billing` and `/settings/billing` states       |
+| `shoot-public-reader.cjs`  | `public-reader`  | guest off, live and ended, with the contrast ratios  |
+| `shoot-practice.cjs`       | `practice`       | card, suspended, empty; then the revealed answer     |
+| `shoot-layering.cjs`       | `layering`       | toolbar, dialog, settings                            |
+| `shoot-lock.cjs`           | `lock`           | the lock screen, both languages                      |
+| `shoot-support.cjs`        | `support`        | the support panel, both languages                    |
+| `shoot-usage.cjs`          | `usage`          | the billing usage section                            |
+| `shoot-page.cjs`           | `page`           | `/settings/billing` as a page                        |
+| `shoot-reader.cjs`         | `reader`         | `/reading/book/<id>` on a running dev server         |
+| `shoot-reader-harness.cjs` | `reader-harness` | the reader harness, scroll and paged                 |
+| `nav-shoot.cjs`            | `nav`            | the navigation rail, tab bar and sheet               |
+| `page-shots.cjs`           | `page-sections`  | the delivery and rules sections on their own         |
+| `measure-contrast.cjs`     | `contrast`       | the contrast of two labels on the admin page         |
+| — (missing until RV-10)    | `schedule`       | `/schedule` and its overdue "Move to today" pill     |
 
-### /schedule, and the pill the rose sweep touched
+`shoot-focus-plan.cjs` is not ported: section 2 owns the focus-plan entry and shell.
 
-`schedule-entry.tsx` mounts the real /schedule page with a two-day fixture and two overdue tasks, which
-is what draws the overdue strip and its "Move to today" pill. Build into `schedule-bundle.js` like the
-others (`next/navigation` stub included) and shoot it with the same runner shape.
+States are part of the preset, not the flag list. `billing-screen` is
+`?screen=billing&state=empty|populated|refused` and `?screen=settings&state=locked|editable`;
+`public-reader` is `?state=guest-off|guest-live|guest-ended`; `practice` is
+`?state=card|suspended|empty`.
 
-### Measuring a colour: three rules
+### Adding a shot
+
+1. Write `<name>-entry.tsx` and `<name>.html` (the shell links `panel.css`, any fixtures script, and
+   `<name>-bundle.js`).
+2. `node render-preview/build.mjs <name>`.
+3. Add a preset to `presets.mjs`: page, states, widths (360 and 1280 unless the screen is a rail),
+   themes, `themeMode`, settle, the probe that makes the shot worth taking, and a `check` if the shot
+   should fail loudly.
+
+## Measuring a colour: three rules
 
 1. **Build from `origin/main`, and record the commit.** A harness measures the working tree, so a
    checkout that is a few commits behind measures a page nobody is shipping. Run `git fetch`, check
    out `origin/main` (or say which commit you built from), and print it with the numbers. Two colour
-   claims tonight came from trees older than main and were wrong in both directions.
+   claims once came from trees older than main and were wrong in both directions.
 2. **Put the palette on `<html>`.** The app's default is `class="dark" data-theme="atelier"`
    (`app/layout.tsx`), and every palette carries its own accent: calm `#4f46e5` (indigo), atelier
    `#a9583e` (terracotta), sunset `#c2410c`, blossom `#db2777`, midnight `#7c3aed`, forest `#047857`,
-   ocean `#0369a1`. A dark render with no `data-theme` is **calm**, not the app.
+   ocean `#0369a1`. A dark render with no `data-theme` is **calm**, not the app. `--theme-mode` says
+   which of those a preset means: `atelier` (class plus `data-theme` in dark, neither in light),
+   `class` (the class only, the calm palette both ways), `both` (`data-theme` in both modes),
+   `palette` (`--palette <name>` in both modes), `query` (the shell reads the mode from its URL),
+   `none`.
 3. **Read the computed colour, not the class string.** `getComputedStyle(el).color` and
    `.backgroundColor` after the palette is applied, resolved through a canvas (this Chrome returns
    `oklch()`), with element `opacity` composited in. A class string says what someone meant; the
@@ -129,21 +144,25 @@ others (`next/navigation` stub included) and shoot it with the same runner shape
 Mode note: dark is the app's real default (`class="dark" data-theme="atelier"`, as `app/layout.tsx`
 sets it). Light here means no `.dark` and no `data-theme`, which falls back to the `calm` palette -
 and every palette in `theme-palettes.css` defines dark surfaces, so a "light" shot is still a dark
-surface. Colour work for a light theme has to come after a light palette exists.
+surface unless the shell sets its own. Colour work for a light theme has to come after a light palette
+exists.
 
 ## What is in here
 
+- `build.mjs` — the esbuild/Tailwind command, once, for every entry.
+- `shoot.mjs` — the runner: launch, theme, probe, screenshot, exit code.
+- `presets.mjs` — one entry per shot: shell, states, widths, modes, probe, checks.
+- `shoot-port.cjs` — what the old `shoot-*.cjs` paths call to reach the preset.
 - `build-css.mjs` — compiles the app's real Tailwind/PostCSS output to `panel.css`.
 - `browser-entry.tsx` — mounts a component that reads from react-query; seeds the cache with
   `client.setQueryData([...])` so `useQuery` returns synchronously.
 - `billing-entry.tsx` — mounts a component that fetches in `useEffect`; the html stubs `window.fetch`.
-- `stub-transport.ts` — stands in for `@/lib/transport` (`apiGet`/`apiSend` over plain `fetch`), so the
-  bundle never pulls in the hub worker, better-sqlite3 or `node:fs`.
-- `stub-link.tsx` — stands in for `next/link` outside the Next runtime.
-- `fixtures-reader.js`, `fixtures-billing.js` — example fixture payloads.
-- `reader.html`, `billing.html` — page shells with a `window.fetch` stub per API path.
-- `shoot-reader-harness.cjs`, `shoot-billing.cjs` — Playwright runners: both widths, both themes,
-  `deviceScaleFactor: 2`, plus a probe that prints overflow, section widths, tables and console errors.
+- `stub-transport.ts` — stands in for `@/lib/transport` (`apiGet`/`apiSend`/`apiDownload`/`hubFetch`
+  over plain `fetch`), so the bundle never pulls in the hub worker, better-sqlite3 or `node:fs`.
+- `stub-link.tsx`, `stub-navigation.ts` — stand-ins for `next/link` and `next/navigation` outside the
+  Next runtime.
+- `fixtures-reader.js`, `fixtures-billing.js`, `fixtures-overview.js`, `fixtures-usage.js`,
+  `support-fixtures.js` — fixture payloads per shell.
 - `seed-book.ts` — seeds a book + two unplaceable marks into a throwaway `LEARNING_HUB_DB`
   (`npm run db:push`, `npm run db:seed`, then `LEARNING_HUB_DB=/tmp/x.db npx tsx render-preview/seed-book.ts`).
 
@@ -153,6 +172,11 @@ surface. Colour work for a light theme has to come after a light palette exists.
   a route-level bug will not show up. This photographs layout, typography, RTL and labelling.
 - Nothing runs in a Next runtime: `next/headers`, `next/navigation`, server actions and route
   middleware are not available, and the page's own default export is not mounted.
-- The source lives in the tree; the output does not. `panel.css`, `bundle.js`, `admin-bundle.js` and
-  `capacity-bundle.js` are generated and gitignored by path, so a fresh clone runs the harness from
-  the committed source and produces them on the spot.
+- `panel.css` and the bundles are generated. `apps/web/.gitignore` names some of them
+  (`bundle.js`, `admin-`, `capacity-`, `billing-screen-`, `public-reader-`, `practice-`, `schedule-`,
+  `focus-plan-`, `exam-a11y-bundle.js`); the rest (`billing-`, `layering-`, `lock-`, `page-`,
+  `support-`, `tax-`, `usage-bundle.js`) are not ignored yet, which is how a 7 MB `tax-bundle.js`
+  ended up committed. Add them to that file rather than committing a bundle.
+- The `admin` shot renders an empty page: `AdminConsoleSettingsPage` throws
+  (`Cannot read properties of undefined (reading 'find')`) against the shell's fixtures, so the probe
+  reports `rootEmpty: true`. The fixture, not the runner, is what needs the fix.
