@@ -114,6 +114,8 @@ const FIXTURES: Record<string, unknown> = {
   },
   // Empty arena: /debate reads debates[0]/cases[0] in an effect and crashes on a bare {}.
   '/api/dialectic/arena': { debates: [], cases: [], fallacyCatalog: [] },
+  // Empty palace shelf: /palace-3d reads palaces[0] in an effect and crashes on a bare {}.
+  '/api/palace': { palaces: [] },
 }
 
 export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
