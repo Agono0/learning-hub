@@ -10,7 +10,8 @@
  */
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { NO_MATCH_NOTICE, highlightTerms, splitOnTerms } from '@/lib/scroll-to-match'
+import { highlightTerms, splitOnTerms } from '@/lib/scroll-to-match'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Never wrap more than this many words: a one-letter query on a long page is not worth the churn. */
 const MAX_MARKS = 200
@@ -59,10 +60,11 @@ function markMatches(root: HTMLElement, terms: readonly string[]): HTMLElement |
 
 export function ScrollToFirstMatch() {
   const pathname = usePathname()
-  const [notice, setNotice] = useState<string | null>(null)
+  const { t } = useAppTranslator()
+  const [notice, setNotice] = useState(false)
 
   useEffect(() => {
-    setNotice(null)
+    setNotice(false)
     if (pathname.startsWith('/search')) return
     const query = new URLSearchParams(window.location.search).get('q') ?? ''
     const terms = highlightTerms(query)
@@ -72,10 +74,12 @@ export function ScrollToFirstMatch() {
       const root = document.querySelector('main') ?? document.body
       const first = markMatches(root as HTMLElement, terms)
       if (!first) {
-        setNotice(NO_MATCH_NOTICE)
+        setNotice(true)
         return
       }
-      first.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      // Smooth scrolling only for a reader who has not asked for reduced motion.
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+      first.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' })
       first.focus({ preventScroll: true })
     }, 120)
     return () => window.clearTimeout(timer)
@@ -87,7 +91,7 @@ export function ScrollToFirstMatch() {
       role="status"
       className="fixed inset-x-0 bottom-20 z-40 mx-auto w-fit rounded-lg border border-neutral-200 bg-(--hub-panel) px-3 py-2 text-xs text-tertiary shadow-lg dark:border-(--hub-border)"
     >
-      {notice}
+      {t('qry.scrollToMatch.notShown')}
     </div>
   )
 }

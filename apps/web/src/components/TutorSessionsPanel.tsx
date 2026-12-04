@@ -11,6 +11,8 @@ import { MISSED_WINDOW_MS } from '@learning-hub/core/tutoring'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { StatementList } from '@/components/TutorStatementsNote'
+import { TutorNotesPanel } from '@/components/TutorNotesPanel'
+import { RatingSummary, type RatingAggregateView } from '@/components/TutorRatingSummary'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SessionView {
@@ -63,6 +65,7 @@ export function SessionRow({
   onMissed,
   onNote,
   onEnd,
+  children,
 }: {
   session: SessionView
   t: Translator
@@ -72,6 +75,8 @@ export function SessionRow({
   onMissed: (id: string) => void
   onNote: (id: string, text: string, shared: boolean) => void
   onEnd: (id: string, forSafeguarding: boolean) => void
+  /** The notes and follow-ups for this session, drawn under its actions. */
+  children?: React.ReactNode
 }) {
   const [text, setText] = useState('')
   const [shared, setShared] = useState(false)
@@ -162,6 +167,7 @@ export function SessionRow({
           {t.t('l9.sessions.saveNote')}
         </Button>
       </div>
+      {children}
     </li>
   )
 }
@@ -172,12 +178,26 @@ export function TutorSessionsPanel({ alias, locale = 'en' }: { alias: string; lo
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [ratings, setRatings] = useState<{
+    tutor: RatingAggregateView | null
+    learner: RatingAggregateView | null
+  } | null>(null)
 
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ sessions: SessionView[] }>(`/api/social/tutor-sessions`)
       setRows(res.sessions)
       setState('ok')
+      // The aggregates are best effort: a failed read leaves them out, never the sessions.
+      try {
+        const agg = await apiGet<{
+          tutor: RatingAggregateView | null
+          learner: RatingAggregateView | null
+        }>(`/api/social/tutor-sessions?ratings=1`)
+        setRatings({ tutor: agg.tutor ?? null, learner: agg.learner ?? null })
+      } catch {
+        setRatings(null)
+      }
     } catch {
       setState('error')
     }
@@ -210,6 +230,22 @@ export function TutorSessionsPanel({ alias, locale = 'en' }: { alias: string; lo
       <div className="space-y-1">
         <StatementList locale={locale} />
       </div>
+      {ratings?.tutor || ratings?.learner ? (
+        <div className="space-y-1" data-testid="session-ratings">
+          {ratings.tutor ? (
+            <div>
+              <p className="text-xs font-medium">{t.t('l9.ratings.asTutor')}</p>
+              <RatingSummary aggregate={ratings.tutor} locale={locale} />
+            </div>
+          ) : null}
+          {ratings.learner ? (
+            <div>
+              <p className="text-xs font-medium">{t.t('l9.ratings.asLearner')}</p>
+              <RatingSummary aggregate={ratings.learner} locale={locale} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
         {note}
       </p>
@@ -244,7 +280,9 @@ export function TutorSessionsPanel({ alias, locale = 'en' }: { alias: string; lo
               onEnd={(id, forSafeguarding) =>
                 void act({ action: 'end', sessionId: id, forSafeguarding }, 'l9.sessions.ended')
               }
-            />
+            >
+              <TutorNotesPanel sessionId={s.id} role={s.role} locale={locale} />
+            </SessionRow>
           ))}
         </ul>
       )}

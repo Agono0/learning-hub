@@ -17,6 +17,8 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { History, Lightbulb, Save, Send, Settings2, Sparkles } from 'lucide-react'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import type { ManualModeInfo } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiStream } from '@/lib/transport'
 import { IconButton, PageHeader } from '@/ui'
@@ -112,6 +114,12 @@ export default function TutorPage() {
   const [attempts, setAttempts] = useState(0) // student attempts made
   const [ladderStep, setLadderStep] = useState(0) // escalation ladder position
   const [error, setError] = useState<string | null>(null)
+  // The raw failure, so a refused AI request (plan limit) can be shown as its own named state.
+  const [failure, setFailure] = useState<unknown>(null)
+  const fail = (e: unknown) => {
+    setFailure(e)
+    setError(e instanceof Error ? e.message : String(e))
+  }
   const [sessionId, setSessionId] = useState<number | null>(null)
   const [scratchpad, setScratchpad] = useState('')
   const [summary, setSummary] = useState<(SessionSummary & { usedAI: boolean }) | null>(null)
@@ -204,7 +212,7 @@ export default function TutorPage() {
         (sid) => setSessionId(Number(sid)),
       )
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      fail(e)
     } finally {
       setStreaming(false)
       // the server created/updated this session — keep the sessions list current
@@ -237,7 +245,7 @@ export default function TutorPage() {
       setLadderStep(1)
       setSessionsOpen(false)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      fail(e)
     }
   }
 
@@ -260,7 +268,7 @@ export default function TutorPage() {
         usedAI: data.usedAI,
       })
     },
-    onError: (e) => setError(e instanceof Error ? e.message : String(e)),
+    onError: (e) => fail(e),
     onSettled: () => setSummaryLoading(false),
   })
 
@@ -278,7 +286,7 @@ export default function TutorPage() {
       setSummary(null)
       void queryClient.invalidateQueries({ queryKey: queryKeys.decks })
     },
-    onError: (e) => setError(e instanceof Error ? e.message : String(e)),
+    onError: (e) => fail(e),
   })
 
   const climbLadder = (idx: number) => {
@@ -418,11 +426,16 @@ export default function TutorPage() {
                 ))}
               </div>
             </div>
-            {error && (
-              <div className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text">
-                {error}
-              </div>
-            )}
+            {error &&
+              (planLimitRefusal(failure) ? (
+                <div className="mt-2">
+                  <PlanLimitNotice error={failure} />
+                </div>
+              ) : (
+                <div className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text">
+                  {error}
+                </div>
+              ))}
             <form
               className="mt-3 flex gap-2"
               onSubmit={(e) => {

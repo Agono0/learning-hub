@@ -4,7 +4,9 @@
  * "Match not shown on this page" when it finds nothing.
  */
 import { describe, expect, it } from 'vitest'
-import { NO_MATCH_NOTICE, highlightTerms, splitOnTerms } from '@/lib/scroll-to-match'
+import { highlightTerms, splitOnTerms } from '@/lib/scroll-to-match'
+import { en as wiringEn } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
+import { ar as wiringAr } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE.ar'
 
 describe('the words a page looks for', () => {
   it('removes quotes as the engine removes them', () => {
@@ -48,6 +50,7 @@ describe('marking the match on the opened page', () => {
   })
 
   it('has the notice the page shows when it cannot find the match', () => {
-    expect(NO_MATCH_NOTICE).toBe('Match not shown on this page')
+    expect(wiringEn['qry.scrollToMatch.notShown']).toBe('Match not shown on this page')
+    expect(wiringAr['qry.scrollToMatch.notShown']).toBeTruthy()
   })
 })
