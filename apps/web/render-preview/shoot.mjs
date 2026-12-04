@@ -122,6 +122,8 @@ async function shootOne(browser, job, preset, state, size, theme) {
     deviceScaleFactor: 2,
     ...(job.colorScheme ? { colorScheme: theme } : {}),
     ...(job.reducedMotion ? { reducedMotion: 'reduce' } : {}),
+    // A phone: (pointer: coarse) matches, so the `min-h-11` touch targets apply.
+    ...(job.touch ? { hasTouch: true, isMobile: true } : {}),
     ...(job.locale ? { locale: job.locale } : {}),
     ...(job.storageState ? { storageState: job.storageState } : {}),
   })

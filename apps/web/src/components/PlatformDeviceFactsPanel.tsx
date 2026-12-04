@@ -19,6 +19,7 @@ import { Copy } from 'lucide-react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   deviceFacts,
   deviceSummary,
@@ -65,7 +66,8 @@ export async function readSignals(textScalePercent: number): Promise<DeviceSigna
   }
 }
 
-export function PlatformDeviceFactsPanel() {
+export function PlatformDeviceFactsPanel({ locale }: { locale?: string }) {
+  const { t } = useAppTranslator(locale)
   const [textScalePercent, setTextScalePercent] = useState<number>(100)
   const [facts, setFacts] = useState<DeviceFact[] | null>(null)
   const [signals, setSignals] = useState<DeviceSignals | null>(null)
@@ -95,26 +97,23 @@ export function PlatformDeviceFactsPanel() {
 
   return (
     <Panel
-      title="This device"
+      title={t('s39.dfp.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()} disabled={!signals}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('s39.dfp.copy')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What the platform layer decided about this device, and the rule behind each decision. Read
-        on the device; nothing here is stored or sent.
-      </p>
+      <p className="text-sm text-tertiary">{t('s39.dfp.intro')}</p>
 
       {facts === null ? (
-        <p className="text-sm text-tertiary">Reading the device…</p>
+        <p className="text-sm text-tertiary">{t('s39.dfp.reading')}</p>
       ) : (
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           {facts.map((fact) => (
             <div key={fact.key} className="flex flex-col gap-0.5">
-              <dt className="text-tertiary">{fact.label}</dt>
+              <dt className="text-tertiary">{t(`s39.dfp.label.${fact.key}`)}</dt>
               <dd>{fact.value}</dd>
               <dd className="text-xs text-tertiary">{fact.rule}</dd>
             </div>
@@ -124,7 +123,7 @@ export function PlatformDeviceFactsPanel() {
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="text-sm" htmlFor="device-text-scale">
-          Text scale
+          {t('s39.dfp.textScale')}
         </label>
         <select
           id="device-text-scale"
@@ -139,18 +138,12 @@ export function PlatformDeviceFactsPanel() {
           ))}
         </select>
         {signals && isNarrow(signals.viewportPx) ? (
-          <span className="text-xs text-tertiary">
-            Narrow window: secondary panels collapse before content.
-          </span>
+          <span className="text-xs text-tertiary">{t('s39.dfp.narrow')}</span>
         ) : null}
       </div>
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
-      {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
-      ) : null}
+      {copied === 'copied' ? <Callout tone="success">{t('s39.dfp.copied')}</Callout> : null}
+      {copied === 'failed' ? <Callout tone="warning">{t('s39.dfp.clipboard')}</Callout> : null}
     </Panel>
   )
 }

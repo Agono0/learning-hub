@@ -77,13 +77,30 @@ counted by the probe, not fixed (below).
 | /settings/billing   | clean          | Arabic is fully translated, the seller callout and `Aqsa Learning LLC` keep the right order, trailing full stops land on the left end.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | /settings/developer | fixed          | Arabic: the Performance card at the top was hard-coded English (now keys). Token rows printed `1 قدرات` (wrong plural, count glued to an unpluralised word): now a plural key. Left: the Sync diagnostics panel is English only (F-S39-5); webhook form labels show `(REQUIRED)` in English (shared TextField, F-S39-6).                                                                                                                                                                                                                                                                            |
 
-Filed, not fixed:
+Status after the follow-up commit (supersedes the earlier filed list):
 
-- F-S39-1: controls under 44px at 360 across the seven routes (shared `ui/` Button, SelectField,
-  Toggle, TextField). Probe counts at 360 light: capture 39, developer 25, security 13, billing 10,
-  devices 8, storage 6, privacy 2. Shared ui is not this slice's.
-- F-S39-2: `PlatformDeviceFactsPanel` has no catalog keys.
-- F-S39-3: `PrivacyNetworkPanel` fields column and some core-sourced labels stay English in Arabic.
-- F-S39-4: `PASSWORD_POLICY_RULES[...].reason` strings in `SecurityPolicyPanel` hints stay English.
-- F-S39-5: `SyncDiagnosticsPanel` is hard-coded English (heading, labels, "never", "unknown size").
-- F-S39-6: the "(REQUIRED)" marker in the shared field is English in Arabic.
+- F-S39-1 (follow-up): the sub-44px counts were mostly a mouse-shot artifact. `ui/Button` already
+  carries `pointer:coarse` 44px rules. Under touch emulation (`settings-populated-touch` preset, 360,
+  en) the counts fell from 39/25/13/10/8/6/2 to 18/3/0/1/1/6/1 before fixes. Fixed here: the five
+  storage-page buttons now have `pointer:coarse` `min-h-11` (storage dropped to 2, both inline links).
+  Still under 44 on touch, not fixed: the shared `SelectField` select (34px, `.input` in Field.tsx;
+  `globals.css` has `select.input` font-size but no min-height for select), capture's file input and
+  alias input (33px), privacy quiet-hours input (33px), and inline text links (about 17-19px).
+- F-S39-2 (partly fixed): `PlatformDeviceFactsPanel` title, intro, buttons, text-scale label,
+  notices and the 13 fact labels are now catalog keys. Not fixed: the fact values and rule ids come
+  from `lib/platform-device-facts` as composed English (`standard, 2 GB reported`, `loaded whole,
+then released`, `GB of 10.0 GB free (5%) 0.5`, which also scrambles bidi in Arabic). Needs the
+  lib to return keys and params.
+- F-S39-3 (fixed): PrivacyNetworkPanel fields column now uses keys and an Arabic list separator.
+- F-S39-4 (fixed): the three password-rule hints and the password test failures are keys.
+- F-S39-5 (not changed): `SyncDiagnosticsPanel` says in its own header "Developer text stays
+  English (HIS-049)". Left English as spec, please confirm if you want it translated anyway.
+- F-S39-6 (fixed for the seven routes): webhook subscription form passes `requiredLabel` from
+  `s39.field.required`. Other callers of shared TextField `required` still default to English:
+  sites/SitesWorkspace, BillingSettlePanel, forms/FormFieldsEditor, courses/new, settings
+  PausesAndFeeds. Field.tsx is deliberately locale-free, so a fix there needs a decision.
+- Older harness entries that import `ar` directly (lock, support, focus-plan, s45): rendered
+  each in Arabic, all fine now, left unchanged. The import order is fragile.
+- Read by eye in the follow-up: devices ar 360 light, privacy ar 360 light, security ar 360 light
+  and dark, developer en 360 dark (reduced motion). Reduced-motion set (14 shots) was shot; only the
+  security ar and developer en shots were read individually, the rest were checked by probe only.

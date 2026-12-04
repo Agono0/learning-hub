@@ -473,6 +473,14 @@ export const PRESETS = {
   // screens, and visible controls under 44px.
   'settings-populated': settingsPopulated({}),
   'settings-populated-reduced': settingsPopulated({ reducedMotion: 'reduce' }),
+  // 360 only, as a touch device: the 44px targets are `[@media(pointer:coarse)]` rules, so a mouse shot
+  // cannot judge them.
+  'settings-populated-touch': settingsPopulated({
+    touch: true,
+    widths: [{ width: 360, height: 900 }],
+    themes: ['light'],
+    name: 'settings-populated-touch-{state}-{width}-{theme}.png',
+  }),
   'billing-screen': {
     legacy: 'shoot-billing-screen.cjs',
     page: 'billing-screen.html',

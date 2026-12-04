@@ -485,7 +485,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
         <div className="space-y-3">
           <TextField
             label={t('security.password.minLength')}
-            hint={`${PASSWORD_POLICY_RULES['min-length'].reason} ${PASSWORD_POLICY_RULES['min-length'].min}–${PASSWORD_POLICY_RULES['min-length'].max}.`}
+            hint={`${t('s39.pw.reason.min-length')} ${PASSWORD_POLICY_RULES['min-length'].min}–${PASSWORD_POLICY_RULES['min-length'].max}.`}
             type="number"
             min={PASSWORD_POLICY_RULES['min-length'].min}
             max={PASSWORD_POLICY_RULES['min-length'].max}
@@ -495,12 +495,12 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
           <Toggle
             checked={password.breachCheck}
             label={t('security.password.breachCheck')}
-            description={PASSWORD_POLICY_RULES['breach-check'].reason}
+            description={t('s39.pw.reason.breach-check')}
             onChange={(breachCheck) => setPolicy({ ...password, breachCheck })}
           />
           <TextField
             label={t('security.password.reuse')}
-            hint={`${PASSWORD_POLICY_RULES['reuse-horizon'].reason} ${PASSWORD_POLICY_RULES['reuse-horizon'].min}–${PASSWORD_POLICY_RULES['reuse-horizon'].max}.`}
+            hint={`${t('s39.pw.reason.reuse-horizon')} ${PASSWORD_POLICY_RULES['reuse-horizon'].min}–${PASSWORD_POLICY_RULES['reuse-horizon'].max}.`}
             type="number"
             min={PASSWORD_POLICY_RULES['reuse-horizon'].min}
             max={PASSWORD_POLICY_RULES['reuse-horizon'].max}
@@ -526,7 +526,12 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
           ) : (
             <ul className="space-y-1 text-sm">
               {passwordCheck.failures.map((failure) => (
-                <li key={failure.rule}>{failure.message}</li>
+                <li key={failure.rule}>
+                  {t(`s39.pw.fail.${failure.rule}`, {
+                    n:
+                      failure.rule === 'reuse-horizon' ? password.reuseHorizon : password.minLength,
+                  })}
+                </li>
               ))}
             </ul>
           )}

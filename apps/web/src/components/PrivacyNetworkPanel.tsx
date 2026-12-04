@@ -86,7 +86,9 @@ export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
                     <div>{t(row.purposeKey)}</div>
                     <div className="text-xs text-tertiary">{t(row.triggerKey)}</div>
                   </td>
-                  <td className="py-2 pe-3 text-xs text-tertiary">{row.fields.join(', ')}</td>
+                  <td className="py-2 pe-3 text-xs text-tertiary">
+                    {row.fields.map((f) => t(`s39.net.field.${f}`)).join(t('s39.net.sep'))}
+                  </td>
                   <td className="py-2">
                     {off ? (
                       <Badge tone="warning">{t('privacy.network.off')}</Badge>
