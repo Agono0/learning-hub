@@ -18,6 +18,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
+import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
 
 /** Upload cap per file, matching the 50 MB apkg import contract. */
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
@@ -102,6 +103,17 @@ export const POST = withRoute(async (req: Request) => {
               pages.map((pageText, i) => ({ page: i + 1, text: pageText, words: null })),
             )
           : 0
+      // The text layer the file already carries, stored per page so the reader searches it. A scan has none
+      // to store; recognition for those pages runs only when a recognizer is configured (none is today).
+      const layers = seedNativeLayers(
+        source.id,
+        pages.map((pageText, i) => ({ page: i + 1, text: pageText })),
+      )
+      const recognition = await runRecognition({
+        documentId: source.id,
+        language: 'en',
+        recognizer: configuredRecognizer(),
+      })
       // The file's own outline, copied in once so the panel can show it above the reader's own bookmarks.
       const outlineNodes = await outlineFromPdf(pdf as unknown as PdfOutlineSource)
       if (outlineNodes.length > 0) {
@@ -118,6 +130,8 @@ export const POST = withRoute(async (req: Request) => {
         pages: saved,
         pageCount: merged.totalPages,
         outlineNodes: outlineNodes.length,
+        textLayers: layers,
+        recognition: recognition.status,
       })
     }
 

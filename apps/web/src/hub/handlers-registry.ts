@@ -2207,3 +2207,10 @@ add('raids', raidsRoute)
 add('support/bundle', supportBundleRoute)
 add('support/crash-report', supportCrashReportRoute)
 add('support/log-export', supportLogExportRoute)
+
+// S5-RV5A: search inside a document's stored text layers, and the write path for recognized text
+// (spec 18/15 TLR-002 to TLR-004; migration 701).
+import * as readerDocSearchRoute from '../server/handlers/reader/documents/[id]/search/route'
+import * as readerDocTextLayersRoute from '../server/handlers/reader/documents/[id]/text-layers/route'
+add('reader/documents/[id]/search', readerDocSearchRoute)
+add('reader/documents/[id]/text-layers', readerDocTextLayersRoute)

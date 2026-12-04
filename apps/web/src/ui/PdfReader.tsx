@@ -25,6 +25,7 @@ import {
   Highlighter,
   Layers,
   ListTree,
+  ScanSearch,
   PenLine,
   Search,
   Trash2,
@@ -75,6 +76,7 @@ import { pageIsHeavy } from '@learning-hub/core/ink/heavy-page'
 import { InkSaveQueue } from '@learning-hub/core/ink/save-queue'
 import { documentTextState, searchWording } from '@learning-hub/core/pdf/text-state'
 import { InkLayerPanel } from '@/components/ink/InkLayerPanel'
+import { DocTextSearch, type TextSearchJump } from '@/components/reading/DocTextSearch'
 import {
   exportDirection,
   pageLayout,
@@ -129,6 +131,9 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   const [query, setQuery] = useState('')
   const [matches, setMatches] = useState<SearchMatch[]>([])
   const [at, setAt] = useState<SearchMatch | null>(null)
+  // The find-in-document panel (TLR-004) and the match it last jumped to, marked on the page text.
+  const [findOpen, setFindOpen] = useState(false)
+  const [jump, setJump] = useState<TextSearchJump | null>(null)
   const [color, setColor] = useState<HighlightColor>('yellow')
   const [inkOpen, setInkOpen] = useState(false)
   // A right-to-left notebook is the same notebook bound on the other side (VRT-006): the binding,
@@ -150,6 +155,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   const [inkPresets, setInkPresets] = useState<InkPreset[] | undefined>(undefined)
   const [selection, setSelection] = useState<{ start: number; end: number } | null>(null)
   const textRef = useRef<HTMLParagraphElement | null>(null)
+  const jumpRef = useRef<HTMLElement | null>(null)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const pageCount = pages.length > 0 ? Math.max(...pages.map((p) => p.page)) : 0
@@ -229,6 +235,15 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
     }, SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(id)
   }, [query, pages])
+
+  // A jump scrolls the match into view; a reader who asked for reduced motion gets it without the glide.
+  useEffect(() => {
+    if (!jump) return
+    const reduce =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    jumpRef.current?.scrollIntoView?.({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+  }, [jump, page])
 
   const go = useCallback(
     (next: number) => {
@@ -536,6 +551,17 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         <button
           type="button"
           className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          onClick={() => setFindOpen((v) => !v)}
+          aria-pressed={findOpen}
+          aria-expanded={findOpen}
+          data-testid="reader-find-toggle"
+        >
+          <ScanSearch className="h-4 w-4" aria-hidden />
+          {findOpen ? t('s5.rv5a.close') : t('s5.rv5a.open')}
+        </button>
+        <button
+          type="button"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
           onClick={() => setPageDirection((d) => (d === 'rtl' ? 'ltr' : 'rtl'))}
           aria-pressed={pageDirection === 'rtl'}
           data-testid="reader-page-direction"
@@ -565,6 +591,18 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
           {showAnnotations ? t('l6.reader.hideAnnotations') : t('l6.reader.showAnnotations')}
         </button>
       </div>
+
+      {findOpen ? (
+        <DocTextSearch
+          documentId={documentId}
+          t={t}
+          dir={dir}
+          onJump={(next) => {
+            setJump(next)
+            setPage(next.page)
+          }}
+        />
+      ) : null}
 
       <div
         className="flex gap-1 overflow-x-auto pb-1"
@@ -682,7 +720,21 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                   data-layer="text"
                   data-layer-z={layerZ('text')}
                 >
-                  {text}
+                  {jump && jump.page === page && jump.offset < text.length ? (
+                    <>
+                      {text.slice(0, jump.offset)}
+                      <mark
+                        ref={jumpRef}
+                        className="rounded bg-yellow-200 text-inherit dark:bg-yellow-700/50"
+                        data-testid="reader-jump-mark"
+                      >
+                        {text.slice(jump.offset, jump.offset + jump.length)}
+                      </mark>
+                      {text.slice(jump.offset + jump.length)}
+                    </>
+                  ) : (
+                    text
+                  )}
                 </p>
               )}
               {selection ? (

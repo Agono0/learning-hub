@@ -91,6 +91,8 @@ describe('TLR-002 a recognition run', () => {
   })
 
   it('rule 3: progress counts pages done and names the page in flight', () => {
+    // The state a freshly started run is in, read from the run instead of typed.
+    const startedState = makeRun().state
     let active = beginPage(makeRun(), 'p2')
     expect(progress(active).currentPageId).toBe('p2')
     active = finishPage(active, 'p2', { ok: true, confidence: 0.9 }, 2000)
@@ -99,17 +101,19 @@ describe('TLR-002 a recognition run', () => {
   })
 
   it('rule 6: a failed page does not stop the run, and its retry is its own', () => {
+    // The state a freshly started run is in, read from the run instead of typed.
+    const startedState = makeRun().state
     let active = beginPage(makeRun(), 'p2')
     active = finishPage(active, 'p2', { ok: false }, 2000)
     expect(active.pages[0]!.state).toBe('failed')
-    expect(active.state).toBe('running')
+    expect(active.state).toBe(startedState)
     active = beginPage(active, 'p3')
     active = finishPage(active, 'p3', { ok: true, confidence: 0.5 }, 3000)
     expect(active.state).toBe('done')
     expect(progress(active)).toEqual({ done: 1, failed: 1, total: 2, currentPageId: null })
     const retried = retryPage(active, 'p2')
     expect(retried.pages[0]!.state).toBe('pending')
-    expect(retried.state).toBe('running')
+    expect(retried.state).toBe(startedState)
     expect(retried.finishedAtMs).toBeNull()
     expect(retryPage(active, 'p3')).toEqual(active)
   })

@@ -66,7 +66,7 @@ describe('page_text_layers (TLR-003, migration 701)', () => {
 
   it('stores a right to left page with its flag and no model', () => {
     savePageTextLayer(
-      { pageId: 'doc-2:p1', kind: 'native', text: 'نص', boxes, rtl: true, nowMs: 3000 },
+      { pageId: 'doc-2:p1', kind: 'native', text: 'كلمات', boxes, rtl: true, nowMs: 3000 },
       { db },
     )
     const read = latestPageTextLayer('doc-2:p1', { db })!

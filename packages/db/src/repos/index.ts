@@ -246,6 +246,7 @@ export * as studySessionsRepo from './study-sessions'
 export * as inkRepo from './ink'
 export * as readerHighlightsRepo from './reader-highlights'
 export * as readingStateRepo from './reading-state'
+export * as pageTextLayersRepo from './page-text-layers'
 export * as captureAutoTagsRepo from './capture-auto-tags'
 export * as captureUsageRepo from './capture-usage'
 

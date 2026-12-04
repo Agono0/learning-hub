@@ -156,3 +156,11 @@ surface. Colour work for a light theme has to come after a light palette exists.
 - The source lives in the tree; the output does not. `panel.css`, `bundle.js`, `admin-bundle.js` and
   `capacity-bundle.js` are generated and gitignored by path, so a fresh clone runs the harness from
   the committed source and produces them on the spot.
+
+### The reader's find-in-document panel (S5-RV5A)
+
+`s5-rv5a-search-entry.tsx` mounts the real `DocTextSearch` with a stubbed search answer; `?locale=ar|en`,
+`?theme=dark|light` and `?state=mixed|scan|none|stale` pick the state. Build it with the esbuild command
+above (entry `s5-rv5a-search-entry.tsx`, outfile `render-preview/s5-rv5a-search-bundle.js`, which is not
+committed), then `node render-preview/shoot-s5-rv5a.cjs`. It writes 360 and 1280 shots in both themes and
+both languages to /downloads, clicks a hit, and exits non-zero on a raw key, a page error or overflow.

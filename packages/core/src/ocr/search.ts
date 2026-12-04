@@ -26,6 +26,8 @@ export interface SearchHit {
   band?: ConfidenceBand
   /** Rule 3: one line of context around the match. */
   context: string
+  /** Where the match starts in the page's own text, so the reader can jump to it (rule 4). */
+  offset: number
   /** Where the match sits inside `context`, so the reader marks it without searching again. */
   matchStart: number
   matchLength: number
@@ -98,6 +100,7 @@ export function searchLayers(layers: readonly PageTextLayer[], query: string): S
         pageId: layer.pageId,
         kind: layer.kind,
         ...(layer.kind === 'recognized' ? { band: bandFor(layer.confidence) } : {}),
+        offset: at,
         ...contextLine(layer.text, at, originalSpan(layer.text, at, needle.length)),
       })
       from = at + needle.length

@@ -88,4 +88,10 @@ describe('TLR-004 search across native and recognized text', () => {
     if (result.status !== 'ok') throw new Error(result.status)
     expect(result.total).toBe(1)
   })
+
+  it('rule 4: a hit carries where the match starts in the page text, for the jump', () => {
+    const result = searchLayers([layer('p1', 'first line\nsecond gamma line')], 'gamma')
+    if (result.status !== 'ok') throw new Error('expected a match')
+    expect(result.groups[0]!.hits[0]!.offset).toBe('first line\nsecond '.length)
+  })
 })

@@ -15,8 +15,8 @@ function layer(pageId: string, over: Partial<PageTextLayer> = {}): PageTextLayer
   return {
     pageId,
     kind: 'recognized',
-    text: 'text',
-    boxes: [{ text: 'text', x0: 10, y0: 20, x1: 50, y1: 32, line: 0, word: 0 }],
+    text: 'page words',
+    boxes: [{ text: 'pg1', x0: 10, y0: 20, x1: 50, y1: 32, line: 0, word: 0 }],
     revision: 0,
     staleAtMs: null,
     modelVersion: 'model-1',
