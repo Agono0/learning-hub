@@ -57,6 +57,7 @@ import { HumanIdPanel } from './HumanIdPanel'
 import { HomeCustomizePanel } from './HomeCustomizePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
+import { PageAliasesSection } from './PageAliasesSection'
 import { TemplateGalleryPanel } from './TemplateGallery'
 import { NewPageStarterPicker } from './NewPageStarterPicker'
 import { NewPageSettingsPanel } from './NewPageSettingsPanel'
@@ -1720,6 +1721,11 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageAliasesSection
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    canEdit={!readOnly}
                   />
                   <NewPageSettingsPanel
                     workspaceId={workspaceId}
