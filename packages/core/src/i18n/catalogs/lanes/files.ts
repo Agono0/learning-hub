@@ -173,6 +173,7 @@ import { en as en_l5e_principals } from './l5e-principals'
 import { en as en_l5s_billing_settle } from './l5s-billing-settle'
 import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
+import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
 import { en as en_l6_retention_planner } from './l6-retention-planner'
 import { en as en_l6b_reading_panels } from './l6b-reading-panels'
@@ -385,6 +386,7 @@ import { ar as ar_l5e_principals } from './l5e-principals.ar'
 import { ar as ar_l5s_billing_settle } from './l5s-billing-settle.ar'
 import { ar as ar_l5v_billing_tax } from './l5v-billing-tax.ar'
 import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
+import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
 import { ar as ar_l6_retention_planner } from './l6-retention-planner.ar'
 import { ar as ar_l6b_reading_panels } from './l6b-reading-panels.ar'
@@ -608,6 +610,7 @@ export const LANE_FILES: Record<
   'l5s-billing-settle': { en: en_l5s_billing_settle, ar: ar_l5s_billing_settle },
   'l5v-billing-tax': { en: en_l5v_billing_tax, ar: ar_l5v_billing_tax },
   'l5v-vault-erase': { en: en_l5v_vault_erase, ar: ar_l5v_vault_erase },
+  'l6-ink-S6-H': { en: en_l6_ink_S6_H, ar: ar_l6_ink_S6_H },
   'l6-learning-capture': { en: en_l6_learning_capture, ar: ar_l6_learning_capture },
   'l6-retention-planner': { en: en_l6_retention_planner, ar: ar_l6_retention_planner },
   'l6b-reading-panels': { en: en_l6b_reading_panels, ar: ar_l6b_reading_panels },

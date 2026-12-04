@@ -52,6 +52,18 @@ import {
   type InkPoint,
   type InkStroke,
 } from '@learning-hub/core/ink/index'
+import { recogniseShape } from '@learning-hub/core/ink/shapes'
+import { hoverPreview } from '@learning-hub/core/penhints/hover'
+import {
+  strokeWidth,
+  type PointerKind,
+  type PressureCurve,
+} from '@learning-hub/core/penhints/pressure'
+import {
+  snapShape,
+  undoSnape,
+  type SnapShape,
+} from '@learning-hub/core/penhints/shapes'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -76,6 +88,40 @@ export interface VectorInkPadProps {
   presets?: InkPreset[]
   /** Called with the full preset list after the user reorders colors, saves a new preset or deletes one. */
   onPresetsChange?: (presets: InkPreset[], changed: InkPreset | null) => void
+  /** This device's pressure curve, so a light pen and a firm pen reach the same width differently (HNG-001 rule 7). */
+  penCurve?: PressureCurve
+  /** Show the tool's size where a pen hovers (HNG-002). */
+  hoverPreviewEnabled?: boolean
+  /** Hold still to snap a stroke to a line, a box or a circle (HNG-003). */
+  snapEnabled?: boolean
+  /** Reduced motion: the hover preview is drawn without animating (HNG-002 rule 4). */
+  reducedMotion?: boolean
+  /** Every pointer kind the pad sees, so a pen test pad appears only after a pen has drawn (HNG-001 rule 5). */
+  onPointerKind?: (kind: PointerKind) => void
+}
+
+/** Which of the three input kinds a pointer event is. A pen, a finger and a mouse behave differently. */
+function pointerKindOf(e: { pointerType: string }): PointerKind {
+  if (e.pointerType === 'pen') return 'pen'
+  if (e.pointerType === 'touch') return 'touch'
+  return 'mouse'
+}
+
+/**
+ * The clean points for a shape the hold decided on, or null when the stroke stays as drawn.
+ *
+ * Two modules have to agree: `penhints/shapes` decides whether the hold was a shape at all and which
+ * one, `ink/shapes` builds the clean outline inside its own 15 percent tolerance. When either
+ * refuses, nothing changes, because tidying a deliberate squiggle edits the person's hand.
+ */
+function cleanShapeFor(points: readonly InkPoint[], shape: SnapShape): InkPoint[] | null {
+  const clean = recogniseShape(points)
+  if (clean === null) return null
+  const agrees =
+    (shape === 'line' && clean.kind === 'line') ||
+    (shape === 'rectangle' && clean.kind === 'rectangle') ||
+    (shape === 'circle' && clean.kind === 'ellipse')
+  return agrees ? clean.points : null
 }
 
 const COLORS = [
@@ -120,6 +166,11 @@ export function VectorInkPad({
   className,
   presets: presetsProp,
   onPresetsChange,
+  penCurve = 'normal',
+  hoverPreviewEnabled = true,
+  snapEnabled = true,
+  reducedMotion = false,
+  onPointerKind,
 }: VectorInkPadProps) {
   const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) =>
     initialInkState(s, { idPrefix: newInkIdPrefix() }),
@@ -142,6 +193,40 @@ export function VectorInkPad({
   const active = presets.find((p) => p.id === activeId) ?? presets[0]!
   /** True once a pointer reported real pen pressure, so a pressure preset is not shown as limited. */
   const [stylus, setStylus] = useState(false)
+  /** Where a hovering pen is, for the tool preview (HNG-002). */
+  const [hover, setHover] = useState<{ x: number; y: number } | null>(null)
+  /** The width the stroke being drawn is using, from its last point's pressure (HNG-001 rule 3). */
+  const [liveWidth, setLiveWidth] = useState<number | null>(null)
+  /** Pointer kinds already reported, so the parent hears each one once per session. */
+  const reported = useRef<PointerKind[]>([])
+
+  const notePointer = useCallback(
+    (kind: PointerKind) => {
+      if (reported.current.includes(kind)) return
+      reported.current = [...reported.current, kind]
+      onPointerKind?.(kind)
+    },
+    [onPointerKind],
+  )
+
+  /**
+   * The width a stroke is drawn at. A pen's pressure shapes it through the one curve in
+   * `penhints/pressure`; a mouse and a finger keep the constant width, so no input loses a feature.
+   */
+  const widthForPoints = useCallback(
+    (points: readonly InkPoint[], pointerType: PointerKind): number => {
+      const base = state.tool === 'highlighter' ? state.width * 4 : state.width
+      if (pointerType !== 'pen' || !stylus) return base
+      if (!hasPresets || !active.pressure.enabled) {
+        // Without a preset the pad still answers to a pen: the spec's curve, this device's shape.
+        const last = points[points.length - 1]
+        return strokeWidth(base, last?.p ?? 0.5, 'pen', penCurve)
+      }
+      const last = points[points.length - 1]
+      return widthAtPressure({ ...active, width: base }, last?.p ?? 0.5, penCurve)
+    },
+    [active, hasPresets, penCurve, state.tool, state.width, stylus],
+  )
   const [newName, setNewName] = useState('')
   const [presetError, setPresetError] = useState(false)
 
@@ -250,7 +335,11 @@ export function VectorInkPad({
 
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (readOnly) return
-    e.currentTarget.setPointerCapture(e.pointerId)
+    notePointer(pointerKindOf(e))
+    setHover(null)
+    if (typeof e.currentTarget.setPointerCapture === 'function') {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
     const { x, y } = toPage(e)
     const tool = state.tool
     if (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5) setStylus(true)
@@ -259,6 +348,7 @@ export function VectorInkPad({
       const p: InkPoint = { x, y, p: e.pressure > 0 ? e.pressure : 0.5, t: 0 }
       liveRef.current = [p]
       setLive([p])
+      setLiveWidth(widthForPoints([p], pointerKindOf(e)))
     } else if (tool === 'stroke-eraser' || tool === 'pixel-eraser') {
       dispatch({ type: 'erase-at', x, y, radius: ERASER_RADIUS })
       dragFrom.current = { x, y }
@@ -278,6 +368,7 @@ export function VectorInkPad({
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (readOnly) return
     const { x, y } = toPage(e)
+    const kind = pointerKindOf(e)
     if (liveRef.current) {
       const pts = liveRef.current
       const last = pts[pts.length - 1]!
@@ -293,6 +384,7 @@ export function VectorInkPad({
       ]
       liveRef.current = next
       setLive(next)
+      setLiveWidth(widthForPoints(next, kind))
     } else if (
       dragFrom.current &&
       (state.tool === 'stroke-eraser' || state.tool === 'pixel-eraser')
@@ -308,6 +400,14 @@ export function VectorInkPad({
         x1: Math.max(b.x, x),
         y1: Math.max(b.y, y),
       })
+    } else {
+      // A pen that reports hover gets a preview of the tool's size; a finger never hovers (HNG-002).
+      const preview = hoverPreview(
+        { enabled: hoverPreviewEnabled, reducedMotion },
+        kind,
+        state.width,
+      )
+      setHover(preview === null ? null : { x, y })
     }
   }
 
@@ -320,15 +420,23 @@ export function VectorInkPad({
     }
     if (liveRef.current) {
       const pts = liveRef.current
-      let width: number | undefined
-      if (hasPresets && active.pressure.enabled && stylus && pts.length > 0) {
-        const mean = pts.reduce((a, q) => a + q.p, 0) / pts.length
-        const base = state.tool === 'highlighter' ? state.width * 4 : state.width
-        width = widthAtPressure({ ...active, width: base }, mean)
+      const kind = pointerKindOf(e)
+      const width = widthForPoints(pts, kind)
+      // Hold to snap (HNG-003). The decision and the drawn points both come from the module, so an
+      // undo restores exactly what the hand drew.
+      const held = snapEnabled ? snapShape([...pts], e.timeStamp - startedAt.current) : null
+      const shape = held?.shape ?? null
+      const drawn = held === null ? pts : undoSnape(pts)
+      const clean = shape === null ? null : cleanShapeFor(drawn, shape)
+      const newId = `${state.idPrefix}${state.nextId}`
+      dispatch({ type: 'commit-stroke', points: drawn, width })
+      if (shape !== null && clean !== null) {
+        dispatch({ type: 'replace-points', id: newId, points: clean })
+        setAnnounce(t(`l6.ink.snap.${shape}`))
       }
-      dispatch({ type: 'commit-stroke', points: pts, ...(width !== undefined ? { width } : {}) })
       liveRef.current = null
       setLive(null)
+      setLiveWidth(null)
     }
     if (dragFrom.current && state.tool === 'select' && dragOffset) {
       dispatch({ type: 'move-selection', dx: dragOffset.dx, dy: dragOffset.dy })
@@ -658,14 +766,30 @@ export function VectorInkPad({
           })}
           {live && (
             <path
+              data-testid="ink-live-stroke"
+              data-width={liveWidth ?? undefined}
               d={pathOf(live)}
               fill="none"
               stroke={state.color}
               strokeOpacity={liveStyle ? 0.4 : 1}
-              strokeWidth={liveStyle ? state.width * 4 : state.width}
+              strokeWidth={liveWidth ?? (liveStyle ? state.width * 4 : state.width)}
               strokeDasharray={dashArray(state.pattern, state.width) ?? undefined}
               strokeLinecap="round"
               strokeLinejoin="round"
+            />
+          )}
+          {hover && (
+            <circle
+              data-testid="ink-hover-preview"
+              cx={hover.x}
+              cy={hover.y}
+              r={Math.max(2, state.width / 2)}
+              fill="none"
+              stroke="var(--ac-text)"
+              strokeOpacity={0.4}
+              strokeWidth={1.5}
+              pointerEvents="none"
+              aria-hidden
             />
           )}
           {selBox && (
@@ -768,7 +892,7 @@ export function VectorInkPad({
         </div>
       )}
 
-      <div className="sr-only" role="status" aria-live="polite">
+      <div className="sr-only" role="status" aria-live="polite" data-testid="ink-announce">
         {announce}
       </div>
     </div>

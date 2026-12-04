@@ -39,6 +39,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SchemaDistillationStudio } from '@/components/SchemaDistillationStudio'
+import { KnowledgeGraphEdges } from '@/components/graph/KnowledgeGraphEdges'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
 
 const ForceGraph2D = dynamic(() => import('react-force-graph-2d'), { ssr: false })
@@ -184,6 +186,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
 
 export default function GraphPage() {
   const router = useRouter()
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [viewMode, setViewMode] = useState<'web' | 'prereq' | 'schema_studio'>('web')
   // Hydration-safe canvas height: window only known after mount.
@@ -311,6 +314,8 @@ export default function GraphPage() {
           </div>
         }
       />
+
+      <KnowledgeGraphEdges t={t} />
 
       {viewMode === 'schema_studio' ? (
         <SchemaDistillationStudio />

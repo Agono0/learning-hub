@@ -10,6 +10,7 @@
  */
 import { BellRing } from 'lucide-react'
 import { NotificationCenter } from '@/components/NotificationCenter'
+import { DeepLinkReader } from '@/components/notifications/DeepLinkReader'
 import { MissedRemindersCard } from '@/components/reminders/MissedRemindersCard'
 import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
 import { PageHeader } from '@/ui'
@@ -27,6 +28,8 @@ export default function NotificationsPage() {
       />
       <MissedRemindersCard />
       <NotificationCenter />
+      {/* Where a link that arrived from outside the app goes (DPL-001..006). */}
+      <DeepLinkReader t={t} />
       {/* What the platform server sent on the user's behalf (unit C6). */}
       <PlatformDeliveryPanel />
     </MotionSurface>

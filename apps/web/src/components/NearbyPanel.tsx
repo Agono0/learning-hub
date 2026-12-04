@@ -17,8 +17,33 @@ import {
   guidanceFor,
   type PairingFailureCode,
 } from '@learning-hub/core'
+import {
+  failureStageFor,
+  isLocalSessionErrorCode,
+  type SessionFailureStage,
+} from '@learning-hub/core/local-sync/errors'
+import type { DailyDeviceRow } from '@learning-hub/core/local-sync/metrics'
+import { outcomeForFailure, outcomeForSuccess } from '@learning-hub/core/local-sync/outcome'
+import { SyncProgressTracker, type ProgressView } from '@learning-hub/core/local-sync/progress'
+import {
+  conflictCount,
+  conflictExpiresAt,
+  listResolvedConflicts,
+  restoreConflictSide,
+  type ResolvedConflict,
+} from '@learning-hub/core/history/conflict'
 import { KeyRound, Pencil, Radar, RefreshCw, Trash2 } from 'lucide-react'
-import { Badge, Button, Callout, EmptyState, PageHeader, Sheet, Skeleton, TextField } from '@/ui'
+import {
+  Badge,
+  Button,
+  Callout,
+  EmptyState,
+  PageHeader,
+  ProgressBar,
+  Sheet,
+  Skeleton,
+  TextField,
+} from '@/ui'
 import {
   announceServedPort,
   openNativeDiscovery,
@@ -72,6 +97,8 @@ export interface SessionView {
   state: 'connecting' | 'connected' | 'exchanging' | 'merging' | 'done' | 'failed'
   bytesIn: number
   bytesOut: number
+  /** Total bytes for the exchange when the other device has said, so a bar can show a percentage. */
+  bytesTotal?: number | null
   startedAt: number
   endedAt: number | null
 }
@@ -89,15 +116,12 @@ export interface SessionRecordView {
 }
 
 /**
- * The stage a failure belongs to, in plain words (LSYN-037 rule 2): raw error codes stay out
- * of the UI. Merge-stage failures never suggest a retry (rule 3).
+ * The stage a failure belongs to, in plain words (LSYN-037 rule 2): raw error codes stay out of the
+ * UI. The rule itself lives in core (`failureStageFor`), so this sheet and the server cannot drift.
+ * A code the module does not know is treated as a transfer failure, which is the default it uses.
  */
-function failureStage(code: string): 'connect' | 'authenticate' | 'transfer' | 'merge' {
-  if (code === 'unauthorized' || code === 'bad_auth') return 'authenticate'
-  if (code === 'network' || code === 'timeout' || code === 'http' || code === 'host-refused') {
-    return 'connect'
-  }
-  return 'transfer'
+function failureStage(code: string): SessionFailureStage {
+  return isLocalSessionErrorCode(code) ? failureStageFor(code) : 'transfer'
 }
 
 function formatCountdown(msLeft: number): number {
@@ -153,6 +177,25 @@ export function HostingList({
 }
 
 /**
+ * What a finished session says it did, from the same module the server answers with (LSYN-037):
+ * a set of message keys and plain counts, so the sheet cannot leak an address or a raw error code.
+ */
+function outcomeOf(record: SessionRecordView) {
+  if (record.state === 'done') {
+    return outcomeForSuccess({
+      inserted: record.summary?.inserted ?? 0,
+      updated: record.summary?.updated ?? 0,
+      tombstoned: record.summary?.tombstoned ?? 0,
+      cardsToReplay: 0,
+      bytesIn: 0,
+      bytesOut: 0,
+    })
+  }
+  const code = record.lastError?.code
+  return outcomeForFailure(isLocalSessionErrorCode(code) ? code : 'abandoned')
+}
+
+/**
  * What the last few exchanges did, read from the stored records (LSYN-002 rule 2). A user who was
  * not watching when a sync finished still sees the outcome here.
  */
@@ -172,6 +215,7 @@ export function RecentSyncsList({
       <h2 className="text-sm font-medium text-white">{t('nearby.history.title')}</h2>
       <ul className="flex flex-col gap-2">
         {shown.map((record) => {
+          const outcome = outcomeOf(record)
           const changes = record.summary
             ? record.summary.inserted + record.summary.updated + record.summary.tombstoned
             : 0
@@ -184,14 +228,95 @@ export function RecentSyncsList({
               <span className="text-xs text-white/60">
                 {record.state === 'done'
                   ? t('nearby.history.done', { count: String(changes) })
-                  : t('nearby.history.failed')}
+                  : `${t('nearby.history.failed')} · ${t(outcome.stageKey)}`}
                 {' · '}
                 {formatTime(record.endedAt)}
               </span>
+              {outcome.kind === 'failure' ? (
+                <span className="w-full text-xs text-white/50">
+                  {t(`sync.outcome.retry.${outcome.retry}`)} {t('sync.outcome.retry.manual')}
+                </span>
+              ) : null}
             </li>
           )
         })}
       </ul>
+    </section>
+  )
+}
+
+/**
+ * Sync health (LSYN-041): how the exchanges with each device have gone over the last 30 days.
+ *
+ * A device appears as a slot, never as a name or an address, and the failures are counted by the
+ * stage they failed at, which is the difference between "the network is bad" and "the pairing is
+ * wrong". The rows come from the session route, which builds them from the sessions that actually
+ * finished on this machine.
+ */
+export function SyncHealthSection({ t }: { t: Translate }) {
+  const [rows, setRows] = useState<DailyDeviceRow[] | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const res = await apiGet<{ health?: DailyDeviceRow[] }>('/api/nearby/session')
+        if (alive) setRows(res.health ?? [])
+      } catch {
+        if (alive) setRows([])
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  return (
+    <section className="flex flex-col gap-2" aria-label={t('nearby.health.title')}>
+      <h2 className="text-sm font-medium text-white">{t('nearby.health.title')}</h2>
+      <p className="text-xs text-white/50">{t('nearby.health.subtitle')}</p>
+      {rows === null ? (
+        <Skeleton className="h-16 w-full rounded-2xl" />
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-white/60">{t('nearby.health.empty')}</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {rows
+            .slice(-7)
+            .reverse()
+            .map((row) => (
+              <li
+                key={`${row.day}|${row.device}`}
+                className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-white/70"
+              >
+                <p>
+                  {t('nearby.health.row', {
+                    device: row.device,
+                    day: row.day,
+                    sessions: row.sessions,
+                    failed: row.failed,
+                  })}
+                </p>
+                <p className="mt-1 text-white/50">
+                  {t('nearby.health.bytes', { received: row.bytesIn, sent: row.bytesOut })}
+                </p>
+                {row.failed > 0 ? (
+                  <p className="mt-1 text-white/50">
+                    {(['connect', 'authenticate', 'transfer', 'merge'] as const)
+                      .filter((stage) => row.failuresByStage[stage] > 0)
+                      .map((stage) =>
+                        t('nearby.health.stage', {
+                          stage: t(`sync.outcome.stage.${stage}`),
+                          count: row.failuresByStage[stage],
+                        }),
+                      )
+                      .join(' ')}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+        </ul>
+      )}
     </section>
   )
 }
@@ -359,6 +484,19 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   )
 }
 
+/** One row of /api/nearby/conflicts: what disagreed, both values, and how it ended. */
+interface ConflictRow {
+  id: string
+  subjectTable: string
+  field: string
+  winner: string
+  localValue: string | null
+  remoteValue: string | null
+  createdAt: number
+  resolvedAt: number | null
+  resolution: string | null
+}
+
 /**
  * Conflicts a merge surfaced, and how to settle one (LSYN-033).
  *
@@ -373,24 +511,15 @@ export function ConflictsSection({
   t: Translate
   formatTime: (at: number) => string
 }) {
-  const [conflicts, setConflicts] = useState<
-    {
-      id: string
-      subjectTable: string
-      field: string
-      winner: string
-      createdAt: number
-      peerId: string
-    }[]
-  >([])
+  const [rows, setRows] = useState<ConflictRow[]>([])
   const [busy, setBusy] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<{ conflicts: typeof conflicts }>('/api/nearby/conflicts')
-      setConflicts(res.conflicts ?? [])
+      const res = await apiGet<{ conflicts: ConflictRow[] }>('/api/nearby/conflicts?all=1')
+      setRows(res.conflicts ?? [])
     } catch {
-      setConflicts([])
+      setRows([])
     }
   }, [])
 
@@ -413,13 +542,32 @@ export function ConflictsSection({
     [load],
   )
 
-  if (conflicts.length === 0) return null
+  if (rows.length === 0) return null
+
+  const now = Date.now()
+  const unsettled = rows.filter((row) => row.resolvedAt === null)
+  const settled = rows
+    .filter((row) => row.resolvedAt !== null)
+    .map((row): ResolvedConflict<{ value: string | null }> => ({
+      id: row.id,
+      recordKey: `${row.subjectTable}:${row.field}`,
+      resolvedAt: row.resolvedAt ?? row.createdAt,
+      local: { value: row.localValue },
+      remote: { value: row.remoteValue },
+      winner: row.winner === 'remote' ? 'remote' : 'local',
+    }))
+  // The 14-day rule is core's (VRS-005): a settled conflict keeps both sides for fourteen days and
+  // is listed newest first, so what this sheet shows and what a restore can reach are one rule.
+  const kept = listResolvedConflicts(settled, now)
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('nearby.conflicts.title')}>
       <h2 className="text-sm font-medium text-white">{t('nearby.conflicts.title')}</h2>
+      <p className="text-xs text-white/50">
+        {t('nearby.conflicts.count', { count: conflictCount(settled, now) })}
+      </p>
       <ul className="flex flex-col gap-2">
-        {conflicts.slice(0, 5).map((conflict) => (
+        {unsettled.slice(0, 5).map((conflict) => (
           <li
             key={conflict.id}
             className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-white/70"
@@ -431,6 +579,16 @@ export function ConflictsSection({
                 time: formatTime(conflict.createdAt),
               })}
             </p>
+            <div className="mt-2 grid gap-1">
+              <p>
+                <span className="text-white/50">{t('nearby.conflicts.local')}: </span>
+                <bdi dir="auto">{conflict.localValue ?? '—'}</bdi>
+              </p>
+              <p>
+                <span className="text-white/50">{t('nearby.conflicts.remote')}: </span>
+                <bdi dir="auto">{conflict.remoteValue ?? '—'}</bdi>
+              </p>
+            </div>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button
                 variant="ghost"
@@ -456,6 +614,52 @@ export function ConflictsSection({
             </div>
           </li>
         ))}
+        {kept.map((conflict) => {
+          const localSide = restoreConflictSide(settled, conflict.id, 'local', now)
+          const remoteSide = restoreConflictSide(settled, conflict.id, 'remote', now)
+          return (
+            <li
+              key={conflict.id}
+              className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-white/70"
+            >
+              <p>{conflict.recordKey}</p>
+              <p className="mt-1">
+                {conflict.winner === 'local'
+                  ? t('nearby.conflicts.winner.local')
+                  : t('nearby.conflicts.winner.remote')}
+              </p>
+              <div className="mt-2 grid gap-1">
+                <p>
+                  <span className="text-white/50">{t('nearby.conflicts.local')}: </span>
+                  <bdi dir="auto">{conflict.local.value ?? '—'}</bdi>
+                </p>
+                <p>
+                  <span className="text-white/50">{t('nearby.conflicts.remote')}: </span>
+                  <bdi dir="auto">{conflict.remote.value ?? '—'}</bdi>
+                </p>
+              </div>
+              <p className="mt-2 text-white/50">
+                {t('nearby.conflicts.bothSides', { date: formatTime(conflictExpiresAt(conflict)) })}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button
+                  variant="ghost"
+                  disabled={busy === conflict.id || !localSide.ok}
+                  onClick={() => void resolve(conflict.id, 'keep_local')}
+                >
+                  {t('nearby.conflicts.restore.local')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  disabled={busy === conflict.id || !remoteSide.ok}
+                  onClick={() => void resolve(conflict.id, 'keep_remote')}
+                >
+                  {t('nearby.conflicts.restore.remote')}
+                </Button>
+              </div>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )
@@ -632,6 +836,37 @@ export function SyncSessionCard({
   onCancel: () => void
   busy: boolean
 }) {
+  // The indicator is a small state machine in core (LSYN-036): a percentage when the other device
+  // has said how much is coming, "working" when it has not, and a stall warning after 30 seconds
+  // without a byte. The card only feeds it the clock and the bytes.
+  const tracker = useRef<SyncProgressTracker | null>(null)
+  if (tracker.current === null) tracker.current = new SyncProgressTracker()
+  const progress = tracker.current
+  const startedFor = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (startedFor.current === session.id) return
+    startedFor.current = session.id
+    progress.start(session.startedAt)
+  }, [progress, session.id, session.startedAt])
+
+  useEffect(() => {
+    progress.sample({
+      at: Date.now(),
+      bytesIn: session.bytesIn,
+      bytesOut: session.bytesOut,
+      bytesTotal: session.bytesTotal ?? null,
+    })
+  }, [progress, session.bytesIn, session.bytesOut, session.bytesTotal])
+
+  useEffect(() => {
+    if (session.state === 'done' || session.state === 'failed') {
+      progress.finish(session.endedAt ?? Date.now(), session.state)
+    }
+  }, [progress, session.endedAt, session.state])
+
+  const view: ProgressView = progress.view(Date.now())
+
   return (
     <div
       className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"
@@ -655,6 +890,26 @@ export function SyncSessionCard({
           {t('nearby.session.cancel')}
         </Button>
       </div>
+      {view.percent !== null ? (
+        <div className="mt-3">
+          <ProgressBar percent={view.percent} label={t('nearby.session.active.title')} />
+          <p className="mt-1 text-xs text-white/60">
+            {t('nearby.sync.percent', {
+              percent: formatNumber(view.percent),
+              total: formatNumber(
+                Math.max(session.bytesIn + session.bytesOut, session.bytesTotal ?? 0),
+              ),
+            })}
+          </p>
+        </div>
+      ) : (
+        <p className="mt-3 text-xs text-white/60">{t('nearby.sync.working')}</p>
+      )}
+      {view.stalled ? (
+        <p className="mt-1 text-xs text-amber-300" role="status">
+          {t('nearby.sync.stalled')}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -1304,6 +1559,8 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       <RecentSyncsList records={records} t={t} formatTime={(at) => formatters.time(new Date(at))} />
 
       <SyncHistorySection t={t} />
+
+      <SyncHealthSection t={t} />
 
       <ConflictsSection t={t} formatTime={(at) => formatters.time(new Date(at))} />
 

@@ -1,6 +1,15 @@
 'use client'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { UserRound } from 'lucide-react'
 import { initialsOf, stackLayout, type PresenceState } from '@learning-hub/core/collab-presence'
+import { avatarFallback } from '@learning-hub/core/presence/avatar'
+import {
+  DARK_PAGE,
+  LIGHT_PAGE,
+  MARK_CONTRAST_RATIO,
+  contrastRatio,
+  markColor,
+} from '@learning-hub/core/presence/contrast'
 import type { DeviceSessionRow, PresenceSettings } from '@learning-hub/core/collaborative'
 import { PresencePrivacySettings } from './PresencePrivacySettings'
 import { QueueSizeChip, type QueueFacts } from './QueueSizeChip'
@@ -20,6 +29,37 @@ export interface PresencePerson {
 
 const t0: Translate = (key) => key
 
+/** The page's theme, read from the document class the theme applier sets. */
+function usePageTheme(): 'light' | 'dark' {
+  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  useEffect(() => {
+    const read = () =>
+      setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light')
+    read()
+    const observer = new MutationObserver(read)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+  return theme
+}
+
+/**
+ * The colour a person's mark is drawn in (COL-1114). A colour that does not reach 3 to 1 against the
+ * page is replaced by the palette colour for that slot, because a mark nobody can see is not a mark;
+ * the text on it is chosen the same way.
+ */
+function markFor(
+  color: string,
+  index: number,
+  theme: 'light' | 'dark',
+): { background: string; text: string } {
+  const page = theme === 'dark' ? DARK_PAGE : LIGHT_PAGE
+  const background =
+    contrastRatio(color, page) >= MARK_CONTRAST_RATIO ? color : markColor(index, theme)
+  const text = contrastRatio(background, '#ffffff') >= MARK_CONTRAST_RATIO ? '#ffffff' : '#111111'
+  return { background, text }
+}
+
 /** The name shown for a person: the viewer is "You", everyone else by their id until profiles exist. */
 export function personName(person: Pick<PresencePerson, 'userId'>, self: string, t: Translate) {
   return person.userId === self ? t('collab.presence.you') : person.userId
@@ -36,24 +76,36 @@ export function PresenceStack({
   t?: Translate
 }) {
   const { shown, overflow } = stackLayout(people)
+  const theme = usePageTheme()
   return (
     <ul
       data-testid="presence-stack"
       aria-label={t('collab.presence.stack-label', { count: people.length })}
       className="flex items-center -space-x-2 rtl:space-x-reverse"
     >
-      {shown.map((p) => {
+      {shown.map((p, index) => {
         const name = personName(p, self, t)
+        // A name with no letter at all (an emoji, a symbol) shows a person shape instead of a guess.
+        const fallback = avatarFallback(name)
+        const mark = markFor(p.color, index, theme)
         return (
           <li
             key={p.userId}
             data-testid={`presence-avatar-${p.userId}`}
             data-state={p.state}
             title={`${name}, ${t(`collab.presence.state.${p.state}`)}`}
-            style={{ backgroundColor: p.color }}
-            className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-semibold text-white dark:border-neutral-900 ${p.state === 'offline' || p.state === 'away' ? 'border-dashed' : ''}`}
+            style={{ backgroundColor: mark.background, color: mark.text }}
+            className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-semibold dark:border-neutral-900 ${p.state === 'offline' || p.state === 'away' ? 'border-dashed' : ''}`}
           >
-            <span dir="auto">{initialsOf(name)}</span>
+            {fallback.kind === 'person' ? (
+              <UserRound
+                className="h-4 w-4"
+                aria-label={t('collab.presence.avatar.person')}
+                role="img"
+              />
+            ) : (
+              <span dir="auto">{initialsOf(name)}</span>
+            )}
             {p.deviceCount > 1 ? (
               <span
                 data-testid="presence-device-badge"

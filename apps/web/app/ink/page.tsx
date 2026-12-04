@@ -17,6 +17,9 @@ import { newInkIdPrefix } from '@learning-hub/core/ink/editor'
 import type { InkPreset } from '@learning-hub/core/ink/presets'
 import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { VectorInkPad, inkToSvg } from '@/ui/VectorInkPad'
+import { HandwritingSearch } from '@/components/ink/HandwritingSearch'
+import { InkPenSettings, useSeenPointers } from '@/components/ink/InkPenSettings'
+import { useInkPenPrefs } from '@/lib/ink-pen-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
@@ -55,6 +58,12 @@ export default function InkPage() {
   const { t } = useAppTranslator(locale)
   const [strokes, setStrokes] = useState<InkStroke[] | null>(null)
   const [presets, setPresets] = useState<InkPreset[] | null>(null)
+  /** This device's pen: its curve, its hover preview and its snap switch (HNG-001..003). */
+  const [penPrefs, setPenPrefs] = useInkPenPrefs()
+  /** Every pointer kind the pad has seen, so the pen test pad appears only after a pen. */
+  const [seenPointers, notePointer] = useSeenPointers()
+  /** Reduced motion: the hover preview is drawn without animating. */
+  const [reducedMotion, setReducedMotion] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const [padKey, setPadKey] = useState(0)
@@ -105,6 +114,14 @@ export default function InkPage() {
       timer.current = setTimeout(() => void flush(), RETRY_DELAY_MS)
     }
   }, [t])
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReducedMotion(query.matches)
+    const onChangeMotion = () => setReducedMotion(query.matches)
+    query.addEventListener('change', onChangeMotion)
+    return () => query.removeEventListener('change', onChangeMotion)
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -175,7 +192,6 @@ export default function InkPage() {
   )
 
   const putPreset = (p: InkPreset) => apiSend('/api/ink/presets', 'PUT', { preset: p })
-
   const onPresetsChange = useCallback(
     async (all: InkPreset[], changed: InkPreset | null) => {
       try {
@@ -245,10 +261,17 @@ export default function InkPage() {
           onChange={onChange}
           presets={presets}
           onPresetsChange={(all, changed) => void onPresetsChange(all, changed)}
+          penCurve={penPrefs.curve}
+          hoverPreviewEnabled={penPrefs.hover}
+          snapEnabled={penPrefs.snap}
+          reducedMotion={reducedMotion}
+          onPointerKind={notePointer}
         />
       ) : (
         <Skeleton className="h-[420px] w-full rounded-2xl" />
       )}
+      <InkPenSettings prefs={penPrefs} onChange={setPenPrefs} seenPointers={seenPointers} t={t} />
+      <HandwritingSearch pageId="ink-main" notebookId="ink-main" t={t} />
     </MotionSurface>
   )
 }
