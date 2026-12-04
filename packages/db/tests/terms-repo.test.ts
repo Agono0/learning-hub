@@ -8,14 +8,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
+import { findOrCreateDeck } from '../src/repos/cards'
+import { cards } from '../src/schema'
 import {
   addWorkspaceTerm,
+  createCardsFromTerms,
   deleteWorkspaceTerm,
   editWorkspaceTerm,
   findTerms,
   getTerm,
   linkWorkspaceTerms,
   listTerms,
+  termCardSource,
+  type TermCardInput,
 } from '../src/repos/terms'
 
 let db: LearningHubDB
@@ -140,5 +145,54 @@ describe('TXM-001 term list', () => {
     const sorted = findTerms(ws, { documentId: 'd' }, db).items.map((term) => term.term)
     expect(sorted).toHaveLength(2)
     expect(sorted[0]).toBe('إعراب')
+  })
+})
+
+describe('TXM-005 a term becomes a review card', () => {
+  const pair = (termId: string, front: string, back: string): TermCardInput => ({
+    termId,
+    front,
+    back,
+  })
+
+  it('writes one card into the deck and tags it with the term id', () => {
+    const deck = findOrCreateDeck('Glossary', { emoji: '\u{1F4D6}', db })
+    const outcome = createCardsFromTerms(
+      deck.id,
+      [pair('txm_a', 'Mitochondrion', 'The organelle that makes ATP.')],
+      { db },
+    )
+    expect(outcome?.created).toEqual([{ termId: 'txm_a', cardId: expect.any(Number) }])
+    const rows = db.select().from(cards).all()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.source).toBe(termCardSource('txm_a'))
+    expect(rows[0]!.content).toEqual({
+      basic: { front: 'Mitochondrion', back: 'The organelle that makes ATP.' },
+    })
+  })
+
+  it('adds nothing twice when the same term is pressed again', () => {
+    const deck = findOrCreateDeck('Glossary', { db })
+    createCardsFromTerms(deck.id, [pair('txm_a', 'Mitochondrion', 'ATP.')], { db })
+    const second = createCardsFromTerms(deck.id, [pair('txm_a', 'Mitochondrion', 'ATP.')], { db })
+    expect(second?.created).toEqual([])
+    expect(second?.skippedExisting).toEqual(['txm_a'])
+    expect(db.select().from(cards).all()).toHaveLength(1)
+  })
+
+  it('refuses a term with an empty back and writes no card for it', () => {
+    const deck = findOrCreateDeck('Glossary', { db })
+    const outcome = createCardsFromTerms(
+      deck.id,
+      [pair('txm_empty', 'Entropy', '   '), pair('txm_ok', 'Entropy', 'Disorder.')],
+      { db },
+    )
+    expect(outcome?.skippedInvalid).toEqual(['txm_empty'])
+    expect(outcome?.created).toHaveLength(1)
+    expect(db.select().from(cards).all()).toHaveLength(1)
+  })
+
+  it('returns null when the deck is gone, so the caller states a failure', () => {
+    expect(createCardsFromTerms(999_999, [pair('txm_a', 'A', 'B')], { db })).toBeNull()
   })
 })

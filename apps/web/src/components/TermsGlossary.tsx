@@ -6,13 +6,22 @@
  * a reader can land in: loading, no terms at all, no terms matching the filters, a failed read, and
  * a saved change. A term is added with the reader's own definition; a second add of the same
  * spelling comes back as the term already there, with its definition kept.
+ *
+ * Section 6 slice I adds the three views the rules already had and no screen read:
+ * - `terms`: the flat list, with each definition's known terms underlined (TXM-002), a card per term
+ *   (TXM-005), and the CSV round trip (TXM-007).
+ * - `course`: one course's glossary merged across its documents (TXM-004).
+ * - `lookup`: a word looked up in the workspace's own dictionary, or the fallback sentence when
+ *   there is none (TXM-003).
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Plus, Search, Tag, Trash2, X } from 'lucide-react'
-import { apiGet, apiSend } from '@/lib/transport'
+import { Download, Plus, Search, Tag, Trash2, Upload, X } from 'lucide-react'
+import { findTermMatches, type GlossaryEntry } from '@learning-hub/core/terms'
+import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { CourseGlossaryView, HighlightedText, LookupView, type LookupAnswer } from './terms-views'
 
 interface TermRow {
   id: string
@@ -35,13 +44,48 @@ interface TermsResponse {
   filtered: boolean
 }
 
+interface CourseGlossaryResponse {
+  courseId: string
+  entries: GlossaryEntry[]
+  conflicts: GlossaryEntry[]
+}
+
+interface CardResponse {
+  deckName: string
+  created: { termId: string; cardId: number }[]
+  skippedExisting: string[]
+  skippedInvalid: string[]
+}
+
+interface ImportResponse {
+  rows: number
+  added: number
+  existing: number
+  errors: { row: number; reason: string }[]
+}
+
 const WORKSPACE_KEY = 'pages-active-workspace'
+
+/** A stored term as the pure highlight rule wants it: the rule reads the id and the spelling. */
+const asTerm = (row: TermRow) => ({
+  id: row.id,
+  term: row.term,
+  definition: row.definition,
+  documentId: row.documentId,
+  courseId: row.courseId,
+  tags: row.tags,
+  anchor: null,
+  links: row.links,
+  createdAt: row.updatedAt,
+  updatedAt: row.updatedAt,
+})
 
 export function TermsGlossary() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
+  const [tab, setTab] = useState<'terms' | 'course' | 'lookup'>('terms')
   const [data, setData] = useState<TermsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -52,6 +96,12 @@ export function TermsGlossary() {
   const [tag, setTag] = useState('')
   const [draftTerm, setDraftTerm] = useState('')
   const [draftDefinition, setDraftDefinition] = useState('')
+  const [glossary, setGlossary] = useState<CourseGlossaryResponse | null>(null)
+  const [glossaryCourse, setGlossaryCourse] = useState('')
+  const [glossaryError, setGlossaryError] = useState<string | null>(null)
+  const [lookupWord, setLookupWord] = useState('')
+  const [lookup, setLookup] = useState<LookupAnswer | null>(null)
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
@@ -97,13 +147,17 @@ export function TermsGlossary() {
   const add = useCallback(async () => {
     if (!workspaceId || !draftTerm.trim()) return
     try {
-      const saved = await apiSend<{ term: TermRow; added: boolean }>('/api/terms', 'POST', {
-        action: 'add',
-        term: draftTerm.trim(),
-        definition: draftDefinition.trim(),
-        documentId: documentId || null,
-        courseId: courseId || null,
-      })
+      const saved = await apiSend<{ term: TermRow; added: boolean }>(
+        `/api/terms?workspaceId=${workspaceId}`,
+        'POST',
+        {
+          action: 'add',
+          term: draftTerm.trim(),
+          definition: draftDefinition.trim(),
+          documentId: documentId || null,
+          courseId: courseId || null,
+        },
+      )
       setDraftTerm('')
       setDraftDefinition('')
       setNotice(saved.added ? t('terms.added') : t('terms.exists'))
@@ -117,7 +171,7 @@ export function TermsGlossary() {
     async (id: string) => {
       if (!workspaceId) return
       try {
-        await apiSend('/api/terms', 'POST', { action: 'delete', id })
+        await apiSend(`/api/terms?workspaceId=${workspaceId}`, 'POST', { action: 'delete', id })
         setNotice(t('terms.deleted'))
         await load()
       } catch {
@@ -127,12 +181,127 @@ export function TermsGlossary() {
     [workspaceId, t, load],
   )
 
+  /** TXM-005: one term becomes one review card, and a second press adds nothing twice. */
+  const makeCard = useCallback(
+    async (id: string) => {
+      if (!workspaceId) return
+      setBusy(true)
+      setError(null)
+      try {
+        const result = await apiSend<CardResponse>(
+          `/api/terms?workspaceId=${workspaceId}`,
+          'POST',
+          {
+            action: 'card',
+            ids: [id],
+          },
+        )
+        if (result.created.length > 0) {
+          setNotice(t('terms.card.made.one', { deck: result.deckName }))
+        } else if (result.skippedExisting.length > 0) {
+          setNotice(t('terms.card.exists'))
+        } else {
+          setNotice(t('terms.card.refused'))
+        }
+      } catch {
+        setError(t('terms.card.error'))
+      } finally {
+        setBusy(false)
+      }
+    },
+    [workspaceId, t],
+  )
+
+  /** TXM-007: the whole glossary as a file, and a file back in. */
+  const exportCsv = useCallback(async () => {
+    if (!workspaceId) return
+    try {
+      await apiDownload(`/api/terms?export=csv&workspaceId=${workspaceId}`, 'glossary.csv')
+    } catch {
+      setError(t('terms.error'))
+    }
+  }, [workspaceId, t])
+
+  const importCsv = useCallback(
+    async (file: File) => {
+      if (!workspaceId) return
+      setBusy(true)
+      setError(null)
+      try {
+        const csv = await file.text()
+        const result = await apiSend<ImportResponse>(
+          `/api/terms?workspaceId=${workspaceId}`,
+          'POST',
+          {
+            action: 'import',
+            csv,
+            courseId: courseId || null,
+            documentId: documentId || null,
+          },
+        )
+        setNotice(
+          t('terms.csv.imported', {
+            added: result.added,
+            existing: result.existing,
+            errors: result.errors.length,
+          }),
+        )
+        await load()
+      } catch {
+        setError(t('terms.error'))
+      } finally {
+        setBusy(false)
+      }
+    },
+    [workspaceId, courseId, documentId, t, load],
+  )
+
+  /** TXM-004: the merged glossary of one course, read only when the tab asks for it. */
+  const loadGlossary = useCallback(
+    async (course: string) => {
+      if (!workspaceId || !course) return
+      setGlossaryError(null)
+      try {
+        setGlossary(
+          await apiGet<CourseGlossaryResponse>('/api/terms', {
+            workspaceId,
+            view: 'course',
+            courseId: course,
+          }),
+        )
+      } catch {
+        setGlossaryError(t('terms.error'))
+      }
+    },
+    [workspaceId, t],
+  )
+
+  /** TXM-003: a word, looked up in the workspace's own dictionary. */
+  const lookUp = useCallback(async () => {
+    if (!workspaceId || !lookupWord.trim()) return
+    setError(null)
+    try {
+      setLookup(
+        await apiGet<LookupAnswer>('/api/terms', {
+          workspaceId,
+          lookup: lookupWord.trim(),
+          language: locale ?? 'en',
+        }),
+      )
+    } catch {
+      setError(t('terms.error'))
+    }
+  }, [workspaceId, lookupWord, locale, t])
+
   const clearFilters = useCallback(() => {
     setText('')
     setDocumentId('')
     setCourseId('')
     setTag('')
   }, [])
+
+  const rows = data?.terms ?? []
+  const knownTerms = useMemo(() => rows.map(asTerm), [rows])
 
   if (loading && !data) {
     return (
@@ -145,7 +314,7 @@ export function TermsGlossary() {
     )
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <Callout tone="danger" title={t('terms.error')}>
         <Button variant="secondary" onClick={() => void load()}>
@@ -155,8 +324,7 @@ export function TermsGlossary() {
     )
   }
 
-  const terms = data?.terms ?? []
-  const count = terms.length
+  const count = rows.length
 
   return (
     <div className="space-y-4">
@@ -166,136 +334,282 @@ export function TermsGlossary() {
         actions={<Badge>{count === 1 ? t('terms.count.one') : t('terms.count', { count })}</Badge>}
       />
 
+      <Tabs
+        items={[
+          { key: 'terms', label: t('terms.tab.terms') },
+          { key: 'course', label: t('terms.tab.course') },
+          { key: 'lookup', label: t('terms.tab.lookup') },
+        ]}
+        value={tab}
+        onChange={setTab}
+        label={t('terms.tabs.label')}
+      />
+
       {notice ? <Callout tone="success">{notice}</Callout> : null}
+      {error ? (
+        <Callout tone="danger" title={t('terms.error')}>
+          <Button variant="secondary" onClick={() => void load()}>
+            {t('terms.retry')}
+          </Button>
+        </Callout>
+      ) : null}
 
-      <Panel className="space-y-3">
-        <label className="flex items-center gap-2">
-          <Search aria-hidden className="size-4 text-neutral-400" />
-          <input
-            aria-label={t('terms.search')}
-            className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
-            placeholder={t('terms.search.placeholder')}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <select
-            aria-label={t('terms.filter.document')}
-            className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
-            value={documentId}
-            onChange={(event) => setDocumentId(event.target.value)}
-          >
-            <option value="">{t('terms.filter.document')}</option>
-            {documents.map(([id, n]) => (
-              <option key={id} value={id}>
-                {id} ({n})
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t('terms.filter.course')}
-            className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
-            value={courseId}
-            onChange={(event) => setCourseId(event.target.value)}
-          >
-            <option value="">{t('terms.filter.course')}</option>
-            {courses.map(([id, n]) => (
-              <option key={id} value={id}>
-                {id} ({n})
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t('terms.filter.tag')}
-            className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
-            value={tag}
-            onChange={(event) => setTag(event.target.value)}
-          >
-            <option value="">{t('terms.filter.tag')}</option>
-            {tags.map(([name, n]) => (
-              <option key={name} value={name}>
-                {name} ({n})
-              </option>
-            ))}
-          </select>
-          {filtered ? (
-            <Button variant="ghost" onClick={clearFilters}>
-              <X aria-hidden className="size-4" /> {t('terms.clear-filters')}
-            </Button>
-          ) : null}
-        </div>
-      </Panel>
-
-      <Panel className="space-y-2">
-        <h2 className="text-sm font-medium">{t('terms.add')}</h2>
-        <input
-          aria-label={t('terms.add.term')}
-          className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
-          placeholder={t('terms.add.term')}
-          value={draftTerm}
-          onChange={(event) => setDraftTerm(event.target.value)}
-        />
-        <textarea
-          aria-label={t('terms.add.definition')}
-          className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
-          placeholder={t('terms.add.definition')}
-          rows={2}
-          value={draftDefinition}
-          onChange={(event) => setDraftDefinition(event.target.value)}
-        />
-        <Button onClick={() => void add()} disabled={!draftTerm.trim()}>
-          <Plus aria-hidden className="size-4" /> {t('terms.add.save')}
-        </Button>
-      </Panel>
-
-      {count === 0 ? (
-        <EmptyState
-          title={filtered ? t('terms.filtered-empty') : t('terms.empty')}
-          description={filtered ? t('terms.filtered-empty.hint') : t('terms.empty.hint')}
-          action={
-            filtered ? (
-              <Button variant="secondary" onClick={clearFilters}>
-                {t('terms.clear-filters')}
+      {tab === 'terms' ? (
+        <>
+          <Panel className="space-y-3">
+            <label className="flex items-center gap-2">
+              <Search aria-hidden className="size-4 text-neutral-400" />
+              <input
+                aria-label={t('terms.search')}
+                className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+                placeholder={t('terms.search.placeholder')}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+              />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <select
+                aria-label={t('terms.filter.document')}
+                className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+                value={documentId}
+                onChange={(event) => setDocumentId(event.target.value)}
+              >
+                <option value="">{t('terms.filter.document')}</option>
+                {documents.map(([id, n]) => (
+                  <option key={id} value={id}>
+                    {id} ({n})
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label={t('terms.filter.course')}
+                className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+                value={courseId}
+                onChange={(event) => setCourseId(event.target.value)}
+              >
+                <option value="">{t('terms.filter.course')}</option>
+                {courses.map(([id, n]) => (
+                  <option key={id} value={id}>
+                    {id} ({n})
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label={t('terms.filter.tag')}
+                className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+                value={tag}
+                onChange={(event) => setTag(event.target.value)}
+              >
+                <option value="">{t('terms.filter.tag')}</option>
+                {tags.map(([name, n]) => (
+                  <option key={name} value={name}>
+                    {name} ({n})
+                  </option>
+                ))}
+              </select>
+              {filtered ? (
+                <Button variant="ghost" onClick={clearFilters}>
+                  <X aria-hidden className="size-4" /> {t('terms.clear-filters')}
+                </Button>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" onClick={() => void exportCsv()}>
+                <Download aria-hidden className="size-4" /> {t('terms.csv.export')}
               </Button>
-            ) : null
-          }
-        />
-      ) : (
-        <ul className="space-y-2">
-          {terms.map((term) => (
-            <li key={term.id}>
-              <Panel className="space-y-1">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-sm font-medium">{term.term}</h3>
-                    <p className="text-sm text-neutral-600 dark:text-neutral-300">
-                      {term.definition || t('terms.definition.none')}
-                    </p>
-                  </div>
-                  <Button variant="ghost" onClick={() => void remove(term.id)}>
-                    <Trash2 aria-hidden className="size-4" />
-                    <span className="sr-only">{t('terms.delete')}</span>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800">
+                <Upload aria-hidden className="size-4" />
+                <span>{t('terms.csv.import')}</span>
+                <input
+                  type="file"
+                  accept="text/csv,.csv"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    if (file) void importCsv(file)
+                    event.target.value = ''
+                  }}
+                />
+              </label>
+            </div>
+            <p className="text-xs text-neutral-500">{t('terms.csv.import.hint')}</p>
+          </Panel>
+
+          <Panel className="space-y-2">
+            <h2 className="text-sm font-medium">{t('terms.add')}</h2>
+            <input
+              aria-label={t('terms.add.term')}
+              className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              placeholder={t('terms.add.term')}
+              value={draftTerm}
+              onChange={(event) => setDraftTerm(event.target.value)}
+            />
+            <textarea
+              aria-label={t('terms.add.definition')}
+              className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              placeholder={t('terms.add.definition')}
+              rows={2}
+              value={draftDefinition}
+              onChange={(event) => setDraftDefinition(event.target.value)}
+            />
+            <Button onClick={() => void add()} disabled={!draftTerm.trim()}>
+              <Plus aria-hidden className="size-4" /> {t('terms.add.save')}
+            </Button>
+          </Panel>
+
+          {count === 0 ? (
+            <EmptyState
+              title={filtered ? t('terms.filtered-empty') : t('terms.empty')}
+              description={filtered ? t('terms.filtered-empty.hint') : t('terms.empty.hint')}
+              action={
+                filtered ? (
+                  <Button variant="secondary" onClick={clearFilters}>
+                    {t('terms.clear-filters')}
                   </Button>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-                  {term.documentId ? <span>{term.documentId}</span> : null}
-                  {term.courseId ? <span>{term.courseId}</span> : null}
-                  {term.tags.length > 0 ? (
-                    term.tags.map((name) => (
-                      <Badge key={name}>
-                        <Tag aria-hidden className="size-3" /> {name}
-                      </Badge>
-                    ))
-                  ) : (
-                    <span>{t('terms.tags.none')}</span>
-                  )}
-                </div>
-              </Panel>
-            </li>
-          ))}
-        </ul>
-      )}
+                ) : null
+              }
+            />
+          ) : (
+            <ul className="space-y-2">
+              {rows.map((term) => {
+                const others = knownTerms.filter((known) => known.id !== term.id)
+                return (
+                  <li key={term.id}>
+                    <Panel className="space-y-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="text-sm font-medium">{term.term}</h3>
+                          <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                            {term.definition ? (
+                              <HighlightedText
+                                text={term.definition}
+                                terms={others}
+                                matches={findTermMatches(term.definition, others)}
+                                onPick={(id) => {
+                                  const picked = rows.find((row) => row.id === id)
+                                  if (picked) setText(picked.term)
+                                }}
+                              />
+                            ) : (
+                              t('terms.definition.none')
+                            )}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            disabled={busy || !term.definition.trim()}
+                            onClick={() => void makeCard(term.id)}
+                          >
+                            <Plus aria-hidden className="size-4" />
+                            <span className="sr-only">{t('terms.card.make')}</span>
+                          </Button>
+                          <Button variant="ghost" onClick={() => void remove(term.id)}>
+                            <Trash2 aria-hidden className="size-4" />
+                            <span className="sr-only">{t('terms.delete')}</span>
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                        {term.documentId ? <span>{term.documentId}</span> : null}
+                        {term.courseId ? <span>{term.courseId}</span> : null}
+                        {term.tags.length > 0 ? (
+                          term.tags.map((name) => (
+                            <Badge key={name}>
+                              <Tag aria-hidden className="size-3" /> {name}
+                            </Badge>
+                          ))
+                        ) : (
+                          <span>{t('terms.tags.none')}</span>
+                        )}
+                      </div>
+                    </Panel>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </>
+      ) : null}
+
+      {tab === 'course' ? (
+        <Panel className="space-y-3">
+          <label className="flex flex-wrap items-center gap-2">
+            <span className="text-sm">{t('terms.course.pick')}</span>
+            <select
+              aria-label={t('terms.course.pick')}
+              className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              value={glossaryCourse}
+              onChange={(event) => {
+                setGlossaryCourse(event.target.value)
+                void loadGlossary(event.target.value)
+              }}
+            >
+              <option value="">{t('terms.course.pick')}</option>
+              {courses.map(([id, n]) => (
+                <option key={id} value={id}>
+                  {id} ({n})
+                </option>
+              ))}
+            </select>
+          </label>
+          {glossaryError ? <Callout tone="danger" title={glossaryError} /> : null}
+          {glossary ? (
+            <CourseGlossaryView
+              entries={glossary.entries}
+              conflicts={glossary.conflicts.length}
+              terms={knownTerms}
+              labels={{
+                count: (entries, conflicts) =>
+                  t('terms.course.count', { count: entries, conflicts }),
+                conflict: t('terms.course.conflict'),
+                sources: t('terms.course.sources'),
+                empty: t('terms.course.empty'),
+                emptyHint: t('terms.course.empty.hint'),
+              }}
+              onPick={(id) => {
+                const picked = rows.find((row) => row.id === id)
+                if (picked) {
+                  setText(picked.term)
+                  setTab('terms')
+                }
+              }}
+            />
+          ) : null}
+        </Panel>
+      ) : null}
+
+      {tab === 'lookup' ? (
+        <Panel className="space-y-3">
+          <h2 className="text-sm font-medium">{t('terms.lookup.title')}</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              aria-label={t('terms.lookup.placeholder')}
+              className="min-w-48 flex-1 rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              placeholder={t('terms.lookup.placeholder')}
+              value={lookupWord}
+              onChange={(event) => setLookupWord(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') void lookUp()
+              }}
+            />
+            <Button onClick={() => void lookUp()} disabled={!lookupWord.trim()}>
+              {t('terms.lookup.action')}
+            </Button>
+          </div>
+          {lookup ? (
+            <LookupView
+              answer={lookup}
+              labels={{
+                title: t('terms.lookup.title'),
+                fallback: t('terms.lookup.fallback'),
+                none: t('terms.lookup.none'),
+                found: t('terms.lookup.found'),
+              }}
+            />
+          ) : null}
+        </Panel>
+      ) : null}
     </div>
   )
 }

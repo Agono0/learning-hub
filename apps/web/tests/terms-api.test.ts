@@ -158,3 +158,128 @@ it('keeps one workspace away from another workspace terms', async () => {
   const listed = await (await H.terms.GET(req(`terms?${other}`))).json()
   expect(listed.terms).toEqual([])
 })
+
+it('merges one course glossary across its documents and reports two definitions as a conflict', async () => {
+  const scope = await workspace()
+  await post(scope, {
+    action: 'add',
+    term: 'Mitosis',
+    definition: 'Cell division.',
+    documentId: 'd1',
+    courseId: 'bio',
+  })
+  await post(scope, {
+    action: 'add',
+    term: 'mitosis',
+    definition: 'Nuclear division.',
+    documentId: 'd2',
+    courseId: 'bio',
+  })
+  await post(scope, {
+    action: 'add',
+    term: 'Enzyme',
+    definition: 'A catalyst.',
+    documentId: 'd2',
+    courseId: 'bio',
+  })
+
+  const merged = await (await H.terms.GET(req(`terms?${scope}&view=course&courseId=bio`))).json()
+  expect(merged.entries).toHaveLength(2)
+  const mitosis = merged.entries.find((entry: { key: string }) => entry.key === 'mitosis')
+  expect(mitosis.definitions).toHaveLength(2)
+  expect(mitosis.sources.sort()).toEqual(['d1', 'd2'])
+  expect(mitosis.conflict).toBe(true)
+  expect(merged.conflicts).toHaveLength(1)
+
+  const missing = await H.terms.GET(req(`terms?${scope}&view=course`))
+  expect(missing.status).toBe(400)
+})
+
+it('exports the glossary as CSV and reads a CSV back in', async () => {
+  const scope = await workspace()
+  await post(scope, {
+    action: 'add',
+    term: 'Osmosis',
+    definition: 'Water across a membrane, "passively".',
+    documentId: 'd1',
+    tags: ['biology'],
+  })
+
+  const exported = await H.terms.GET(req(`terms?${scope}&export=csv`))
+  expect(exported.status).toBe(200)
+  expect(exported.headers.get('content-type')).toContain('text/csv')
+  const csv = await exported.text()
+  expect(csv.split('\n')[0]).toBe('term,definition,tags,course,document')
+  expect(csv).toContain('Osmosis')
+
+  // A term's id is derived from its document and its folded spelling (TXM-001), so the row that
+  // names d1 is the term already there and the row with no document is a second, new term.
+  const imported = await post(scope, {
+    action: 'import',
+    csv: '\uFEFFterm,definition,tags,course,document\nOsmosis,Water across a membrane,biology,,d1\nDiffusion,,,,\n,no term here,,,\n',
+  })
+  expect(imported.status).toBe(200)
+  const result = await imported.json()
+  expect(result.added).toBe(1)
+  expect(result.existing).toBe(1)
+  expect(result.rows).toBe(2)
+  expect(result.errors).toHaveLength(1)
+  expect(result.errors[0].row).toBe(4)
+  expect(result.errors[0].reason).toBe('missing term')
+
+  const listed = await (await H.terms.GET(req(`terms?${scope}`))).json()
+  expect(listed.terms.map((term: { term: string }) => term.term).sort()).toEqual([
+    'Diffusion',
+    'Osmosis',
+  ])
+})
+
+it('answers a lookup from the workspace glossary, and says fallback when there is no dictionary', async () => {
+  const empty = await workspace('Empty glossary')
+  const fallback = await (await H.terms.GET(req(`terms?${empty}&lookup=anything`))).json()
+  expect(fallback.plan.status).toBe('fallback')
+  expect(fallback.matches).toEqual([])
+
+  const scope = await workspace('Dictionary')
+  await post(scope, { action: 'add', term: 'Entropy', definition: 'Disorder.', documentId: 'd' })
+  const found = await (await H.terms.GET(req(`terms?${scope}&lookup=entropy&language=en`))).json()
+  expect(found.plan.status).toBe('lookup')
+  expect(found.plan.term).toBe('entropy')
+  expect(found.matches).toHaveLength(1)
+  expect(found.matches[0].definition).toBe('Disorder.')
+
+  const absent = await (await H.terms.GET(req(`terms?${scope}&lookup=enthalpy`))).json()
+  expect(absent.plan.status).toBe('lookup')
+  expect(absent.matches).toEqual([])
+})
+
+it('turns a term into one review card, and adds nothing twice', async () => {
+  const scope = await workspace()
+  const withDefinition = await (
+    await post(scope, {
+      action: 'add',
+      term: 'Ribosome',
+      definition: 'Builds proteins.',
+      documentId: 'd',
+    })
+  ).json()
+  const without = await (
+    await post(scope, { action: 'add', term: 'Vacuole', documentId: 'd' })
+  ).json()
+
+  const first = await (
+    await post(scope, { action: 'card', ids: [withDefinition.term.id, without.term.id] })
+  ).json()
+  expect(first.deckName).toBe('Glossary')
+  expect(first.created).toHaveLength(1)
+  expect(first.created[0].termId).toBe(withDefinition.term.id)
+  expect(first.skippedInvalid).toEqual([without.term.id])
+
+  const again = await (await post(scope, { action: 'card', ids: [withDefinition.term.id] })).json()
+  expect(again.created).toEqual([])
+  expect(again.skippedExisting).toEqual([withDefinition.term.id])
+
+  const unknown = await (await post(scope, { action: 'card', ids: ['txm_missing'] })).json()
+  expect(unknown.created).toEqual([])
+  expect(unknown.skippedInvalid).toEqual(['txm_missing'])
+})

@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation'
 import {
   Archive,
   ClipboardList,
+  Copy,
   Pencil,
   Play,
   Plus,
@@ -26,7 +27,6 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   EXAM_PROFILE_PRESETS,
   PRESET_DISCLAIMER_KEY,
@@ -134,6 +134,7 @@ export function ExamProfilesStudio() {
   const [deckIds, setDeckIds] = useState<number[]>([])
   const [startError, setStartError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [duplicated, setDuplicated] = useState<string | null>(null)
   const [showArchived, setShowArchived] = useState(false)
   const { ask, confirmDialog } = useConfirm()
 
@@ -188,6 +189,22 @@ export function ExamProfilesStudio() {
       void qc.invalidateQueries({ queryKey: ['exam-profiles'] })
     },
     onError: () => setActionError(t('exam.profiles.restore.failed')),
+  })
+
+  /** ARE-018: a duplicate is an independent draft under a "copy of" name, and it starts unshared. */
+  const duplicate = useMutation({
+    mutationFn: (id: number) =>
+      apiSend<{ profile: ExamProfile }>('/api/exam-profiles', 'POST', { duplicateId: id }),
+    onSuccess: (res) => {
+      setActionError(null)
+      setDuplicated(
+        t('exam.profiles.duplicate.done', {
+          name: arabicUi ? res.profile.nameAr : res.profile.nameEn,
+        }),
+      )
+      void qc.invalidateQueries({ queryKey: ['exam-profiles'] })
+    },
+    onError: () => setActionError(t('exam.profiles.duplicate.failed')),
   })
 
   /** Hard delete: only offered for a profile nothing references (ARE-019 rule 4). */
@@ -293,6 +310,7 @@ export function ExamProfilesStudio() {
       />
       {confirmDialog}
       {actionError && <Callout tone="warning">{actionError}</Callout>}
+      {duplicated && <Callout tone="success">{duplicated}</Callout>}
 
       {profilesQ.isError ? (
         <Callout tone="warning">
@@ -356,6 +374,13 @@ export function ExamProfilesStudio() {
                     </div>
                   ) : (
                     <div className="flex items-center gap-1">
+                      <IconButton
+                        label={t('exam.profiles.duplicate')}
+                        disabled={duplicate.isPending}
+                        onClick={() => duplicate.mutate(profile.id)}
+                      >
+                        <Copy className="size-4" aria-hidden />
+                      </IconButton>
                       <IconButton
                         label={t('exam.profiles.edit')}
                         onClick={() => setEditing({ id: profile.id, draft: draftFrom(profile) })}
