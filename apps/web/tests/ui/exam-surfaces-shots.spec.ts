@@ -383,7 +383,13 @@ const certificateAnswer = {
   },
 }
 
-const missedLines = review.sections
+interface ReviewLineFacts {
+  cardId: number
+  answered: boolean
+  correct: boolean
+}
+
+const missedLines: ReviewLineFacts[] = (review.sections as Array<{ lines: ReviewLineFacts[] }>)
   .flatMap((section) => section.lines)
   .filter((line) => !line.answered || !line.correct)
 
