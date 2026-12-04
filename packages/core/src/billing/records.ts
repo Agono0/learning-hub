@@ -401,15 +401,13 @@ export function identityView(input: RecordsInput): {
 /** The tax identity the invoice will print, checked against the country's stated shape. */
 export function taxIdentityView(input: RecordsInput): {
   ok: boolean
-  line: string
+  line: Message
   visibleToCaller: boolean
 } {
   const check = checkTaxId({ country: input.jurisdiction, taxId: null })
   return {
     ok: check.ok,
-    line: check.ok
-      ? (check.note ?? 'The tax identifier is shown on the invoice as given.')
-      : check.message,
+    line: check.ok ? (check.note ?? message('billing.records.tax-id.as-given')) : check.message,
     visibleToCaller: input.role === 'owner',
   }
 }
@@ -518,7 +516,11 @@ function withOffset(instant: string): string {
 export function yearView(
   input: RecordsInput,
   year: number,
-): { allowed: boolean; reason: string | null; summary: ReturnType<typeof summarizeYear> | null } {
+): {
+  allowed: boolean
+  reason: Message | null
+  summary: ReturnType<typeof summarizeYear> | null
+} {
   const access = mayDownloadSummary({
     role: input.role === 'owner' ? 'owner' : input.role,
     plan: input.plan,
@@ -591,7 +593,7 @@ export function archiveView(
   preset: ArchivePeriodPreset,
 ): {
   allowed: boolean
-  reason: string | null
+  reason: Message | null
   period: string | null
   manifest: ReturnType<typeof buildManifest> | null
 } {
@@ -657,7 +659,7 @@ export function deliveryView(input: RecordsInput): {
   rows: readonly {
     number: string
     state: string
-    problem: string | null
+    problem: Message | null
     resendAllowed: boolean
   }[]
   downloadAlwaysWorks: boolean
