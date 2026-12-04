@@ -58,13 +58,10 @@ import {
   type DestinationChip,
 } from '@learning-hub/core/capture/share-destination'
 import {
-  EMPTY_HANDOFF,
+  HANDOFF_MAX_BYTES,
   blocksOnMainApp,
-  drainHandoff,
   movedReference,
-  pushHandoff,
   storeByReference,
-  type HandoffQueue,
 } from '@learning-hub/core/capture/share-handoff'
 import {
   failedNotification,
@@ -87,6 +84,7 @@ import {
   slowOpen,
   withinTarget,
 } from '@learning-hub/core/capture/share-performance'
+import { shareHandoffStore } from '@/lib/share-handoff-idb'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Callout } from '@/ui/Feedback'
@@ -98,14 +96,24 @@ import { useToast } from '@/ui/Toast'
 
 const CAPTURE_PATH = '/api/hud/capture'
 const HANDOFF_PATH = '/capture/share-target'
-const HANDOFF_KEY = 'lh.share.handoff.v1'
-const HANDOFF_PAYLOADS_KEY = 'lh.share.handoff.payloads.v1'
 const HISTORY_KEY = 'lh.share.destinations.v1'
 const STORAGE_ROOT = 'app-storage'
 
 interface DestinationHistoryEntry {
   sourceApp: string
   targetId: string
+}
+
+function formatContainerSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+/** What a refused share says: which limit, and how many have been refused so far. */
+function refusalLine(refusal: 'items' | 'bytes' | null, dropped: number): string {
+  const limit = refusal === 'items' ? 'ten shares' : '20 MB'
+  return `The handoff container is full (${limit}), so this share was refused. ${dropped} refused so far.`
 }
 
 function newClientId(): string {
@@ -219,6 +227,8 @@ export function ShareStudio() {
   const [buttonBottom, setButtonBottom] = useState(0)
   const [sheetHeight, setSheetHeight] = useState(0)
   const [recovered, setRecovered] = useState<{ delivered: number; dropped: number } | null>(null)
+  /** Bytes the handoff container holds, shown beside its limits. */
+  const [containerBytes, setContainerBytes] = useState(0)
 
   const decks = useQueryDecks()
   // CST-002: the person's pins, labels and forgotten decks decide which three chips show.
@@ -237,23 +247,21 @@ export function ShareStudio() {
 
   const refresh = useCallback(async () => {
     setOutbox(await localOutboxStore.list())
+    setContainerBytes(await shareHandoffStore.sizeBytes())
   }, [])
 
   /** Read the handoff container a previous launch left behind (SHR-003 rules 1 and 2). */
   const recoverHandoff = useCallback(async () => {
-    const queue = readJson<HandoffQueue>(HANDOFF_KEY, EMPTY_HANDOFF)
-    if (queue.entries.length === 0) {
+    // The sheet's own POST share (the id in the address) is shown to the person, not drained.
+    const shown = readShareFromAddress().handoffId
+    const { items, dropped } = await shareHandoffStore.peek()
+    const waiting = items.filter((item) => item.entry.id !== shown)
+    if (waiting.length === 0 && dropped === 0) {
       await refresh()
       return
     }
-    const payloads = readJson<Record<string, { text: string; url: string; title: string }>>(
-      HANDOFF_PAYLOADS_KEY,
-      {},
-    )
-    const drained = drainHandoff(queue)
     let delivered = 0
-    for (const entry of drained.deliver) {
-      const payload = payloads[entry.id]
+    for (const { entry, payload } of waiting) {
       // A by-reference entry is a path into app storage; anything else carries its own bytes.
       const ref = movedReference(entry, STORAGE_ROOT)
       const body = {
@@ -270,10 +278,11 @@ export function ShareStudio() {
       })
       if (result.ok) delivered += 1
     }
-    writeJson(HANDOFF_KEY, EMPTY_HANDOFF)
-    writeJson(HANDOFF_PAYLOADS_KEY, {})
+    // One step clears the container: a POST handoff and an in-app one were drained in the same order.
+    if (shown === null) await shareHandoffStore.clearAll()
+    else for (const { entry } of waiting) await shareHandoffStore.remove(entry.id)
     if (delivered > 0) await drainLocalOutbox()
-    setRecovered({ delivered, dropped: drained.dropped })
+    setRecovered({ delivered, dropped })
     await refresh()
   }, [refresh])
 
@@ -297,6 +306,29 @@ export function ShareStudio() {
           setText(normaliseSharedText(next.item.body))
         }
         setStatus(next.refusal)
+        // The route's temp copy is only transit: the share is registered in the one container, and
+        // the temp file is deleted unless it is the by-reference copy of an oversize payload.
+        if (next.item !== null) {
+          const bytes =
+            meta.byteSize ?? new TextEncoder().encode(`${meta.text ?? ''}${meta.url ?? ''}`).length
+          const byReference = storeByReference(bytes)
+          const admitted = await shareHandoffStore.admit(
+            {
+              id,
+              byteSize: bytes,
+              byReference,
+              tempFileRef: byReference && meta.fileName !== null ? `${id}.bin` : null,
+              savedAt: Date.now(),
+            },
+            { text: meta.text ?? '', url: meta.url ?? '', title: meta.title ?? '' },
+          )
+          if (admitted.accepted && !byReference) {
+            void apiSend(`${HANDOFF_PATH}?handoff=${id}`, 'DELETE').catch(() => undefined)
+          } else if (!admitted.accepted) {
+            setStatus(refusalLine(admitted.refusal, admitted.dropped))
+          }
+          setContainerBytes(await shareHandoffStore.sizeBytes())
+        }
       } catch {
         if (live) setStatus('The shared file is no longer here. Share it again from the other app.')
       }
@@ -373,33 +405,32 @@ export function ShareStudio() {
     if (!result.ok) {
       // SHR-003 rule 5: the outbox is full, so the payload waits in the handoff container for the
       // next launch instead of being dropped.
-      const queue = readJson<HandoffQueue>(HANDOFF_KEY, EMPTY_HANDOFF)
-      const payloads = readJson<Record<string, { text: string; url: string; title: string }>>(
-        HANDOFF_PAYLOADS_KEY,
-        {},
-      )
-      payloads[clientId] = {
-        text: body.text,
-        url: body.sourceUrl,
-        title: body.sourceTitle ?? '',
-      }
-      writeJson(
-        HANDOFF_KEY,
-        pushHandoff(queue, {
+      const admitted = await shareHandoffStore.admit(
+        {
           id: clientId,
-          byteSize: item.byteSize ?? 0,
+          byteSize: Math.max(
+            item.byteSize ?? 0,
+            new TextEncoder().encode(`${body.text}${body.sourceUrl}${body.sourceTitle ?? ''}`)
+              .length,
+          ),
           byReference: storeByReference(item.byteSize ?? 0),
           tempFileRef: null,
           savedAt: Date.now(),
-        }),
+        },
+        { text: body.text, url: body.sourceUrl, title: body.sourceTitle ?? '' },
       )
-      writeJson(HANDOFF_PAYLOADS_KEY, payloads)
+      setContainerBytes(await shareHandoffStore.sizeBytes())
+      if (!admitted.accepted) {
+        setStatus(refusalLine(admitted.refusal, admitted.dropped))
+        return
+      }
       setStatus('The outbox is full, so this share waits for the next launch.')
       return
     }
     await drainLocalOutbox()
     await refresh()
     if (arrived.handoffId !== null) {
+      await shareHandoffStore.remove(arrived.handoffId)
       // The item is in the outbox, so the kept file is no longer needed (SHR-003 rule 2).
       void apiSend(`${HANDOFF_PATH}?handoff=${arrived.handoffId}`, 'DELETE').catch(() => undefined)
     }
@@ -674,15 +705,16 @@ export function ShareStudio() {
           {recovered.delivered} share{recovered.delivered === 1 ? '' : 's'} recovered from the last
           launch
           {recovered.dropped > 0
-            ? `, and ${recovered.dropped} older one${recovered.dropped === 1 ? '' : 's'} dropped by the container limit`
+            ? `, and ${recovered.dropped} more ${recovered.dropped === 1 ? 'was' : 'were'} refused by the container limit`
             : ''}
           .
         </Callout>
       )}
       {blocksOnMainApp() === false && (
         <p className="text-xs text-tertiary">
-          The handoff never waits for the main app: the container holds ten shares and 20 MB, oldest
-          dropped first with the count shown here.
+          The handoff never waits for the main app: the container holds ten shares and 20 MB, and a
+          share past either limit is refused with the count shown here. Container now:{' '}
+          {formatContainerSize(containerBytes)} of {formatContainerSize(HANDOFF_MAX_BYTES)}.
         </p>
       )}
     </Panel>

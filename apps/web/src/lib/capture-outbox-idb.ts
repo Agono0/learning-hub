@@ -19,8 +19,10 @@ import {
 } from '@/lib/device-storage'
 
 export const OUTBOX_DB_NAME = 'lh-capture-outbox'
-export const OUTBOX_DB_VERSION = 1
+export const OUTBOX_DB_VERSION = 2
 export const OUTBOX_STORE = 'outbox'
+/** The share handoff payload bodies live beside the outbox (CAP-10, SHR-003); version 2 added it. */
+export const SHARE_HANDOFF_STORE = 'share_handoff'
 /** The localStorage key the outbox lived under before IndexedDB. Deleted once its rows move. */
 export const LEGACY_OUTBOX_KEY = 'lh.capture.outbox.v1'
 /** The failure key the shell notice reads for this store. */
@@ -90,14 +92,14 @@ export function createLocalStorageRowBackend(key = LEGACY_OUTBOX_KEY): OutboxRow
   }
 }
 
-function requestResult<T>(request: IDBRequest<T>): Promise<T> {
+export function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'))
   })
 }
 
-function transactionDone(tx: IDBTransaction): Promise<void> {
+export function transactionDone(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve()
     tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'))
@@ -105,7 +107,7 @@ function transactionDone(tx: IDBTransaction): Promise<void> {
   })
 }
 
-function openOutboxDb(factory: IDBFactory): Promise<IDBDatabase> {
+export function openOutboxDb(factory: IDBFactory): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = factory.open(OUTBOX_DB_NAME, OUTBOX_DB_VERSION)
     request.onupgradeneeded = () => {
@@ -115,6 +117,9 @@ function openOutboxDb(factory: IDBFactory): Promise<IDBDatabase> {
         store.createIndex('queuedAt', 'queuedAt')
         store.createIndex('state', 'state')
       }
+      if (!db.objectStoreNames.contains(SHARE_HANDOFF_STORE)) {
+        db.createObjectStore(SHARE_HANDOFF_STORE, { keyPath: 'id' })
+      }
     }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error ?? new Error('IndexedDB open failed'))
@@ -123,7 +128,7 @@ function openOutboxDb(factory: IDBFactory): Promise<IDBDatabase> {
 }
 
 /** The IndexedDB in this page, or null when there is none (SSR, an old browser, a locked profile). */
-function currentFactory(): IDBFactory | null {
+export function currentFactory(): IDBFactory | null {
   const factory = (globalThis as { indexedDB?: IDBFactory }).indexedDB
   return factory && typeof factory.open === 'function' ? factory : null
 }
