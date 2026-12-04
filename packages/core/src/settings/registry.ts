@@ -516,6 +516,19 @@ export const SETTINGS_REGISTRY = defineRegistry([
     apply: 'live',
   },
   {
+    // The app lock's delay (LKS-001, TMP-004). One device's choice: the same account on a shared
+    // tablet is not locked the way the person's own phone is (TMP-004 rule 5), so it never syncs.
+    id: 'privacy.lock.delay',
+    section: 'privacy',
+    labelKey: 'settings.privacy.lockDelay.label',
+    descriptionKey: 'settings.privacy.lockDelay.description',
+    type: 'enum',
+    options: ['off', 'immediately', '1m', '5m', '15m', 'never'],
+    default: 'off',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
     // The quieter default is the safe one (privacy/notify-shared rule 1): a notification says the
     // app has something rather than what it is, until the person asks for titles.
     id: 'privacy.notify.show-titles',

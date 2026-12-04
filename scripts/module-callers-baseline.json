@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 595,
+  "unreachable": 594,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -473,7 +473,6 @@
     "packages/core/src/presence/avatar.ts",
     "packages/core/src/presence/contrast.ts",
     "packages/core/src/privacy/incidents.ts",
-    "packages/core/src/privacy/lock.ts",
     "packages/core/src/prompts/a11y.ts",
     "packages/core/src/prompts/policy.ts",
     "packages/core/src/prompts/reset.ts",
