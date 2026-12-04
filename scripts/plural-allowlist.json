@@ -6,5 +6,6 @@
   "onboardingTips.step": "position in a sequence: Step {n} of {total}",
   "placement.item": "position in a sequence: Question {n} of {total}",
   "placement.result.body": "score fraction: {correct} of {total} right, the total has no noun",
-  "l6.triage.keys.position": "position in a sequence: {current} of {total}"
+  "l6.triage.keys.position": "position in a sequence: {current} of {total}",
+  "capture.files.duplicates": "the count follows a colon at the end of the sentence; no counted noun agrees with it, so no category changes the wording"
 }
