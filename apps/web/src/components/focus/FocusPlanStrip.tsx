@@ -8,9 +8,23 @@
  * file draws them, and every word it draws comes from the catalog.
  */
 
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { CalendarClock, Play } from 'lucide-react'
 import { Button } from '@/ui'
 import { formatMoment } from '@/lib/app-locale'
+import { apiGet } from '@/lib/transport'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
+import {
+  accept,
+  afterIgnore,
+  pastSessionsFrom,
+  readSuggestionState,
+  suggest,
+  suggestionStateKey,
+  type PastSessionRow,
+  type SuggestionState,
+} from '@learning-hub/core/focus/plan-handoff/suggestion'
 import type { PlanBlockView } from '@learning-hub/core/focus/plan-handoff/ambient-read'
 import { MIN_PLANNED_MINUTES } from '@learning-hub/core/focus/plan-handoff/plan-start'
 import {
@@ -142,4 +156,79 @@ export function FocusPlanStrip({
 /** The note a start carries when the block was shorter than the five minute floor. */
 export function planFloorNote(notes: readonly string[], t: Translate): string | null {
   return notes.length > 0 ? t('focus.plan.floor', { minutes: MIN_PLANNED_MINUTES }) : null
+}
+
+/** The day a session record carries, thirty days back from today, as `/api/sessions` takes it. */
+function daysAgo(now: Date, days: number): string {
+  const back = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${back.getFullYear()}-${pad(back.getMonth() + 1)}-${pad(back.getDate())}`
+}
+
+/**
+ * One line when the day has no block (AMB-1803): the most common task at this hour from the
+ * person's own last thirty days, with its basis. Accepting fills the start screen and starts
+ * nothing; two ignores hide it until the switch is turned back on. The counter and the switch are
+ * stored under the user's own key. Renders nothing otherwise, never a prompt to plan.
+ */
+export function FocusPlanSuggestion({
+  t,
+  userScope,
+  dayHasAnyBlock,
+  onAccept,
+  now = new Date(),
+}: {
+  t: Translate
+  /** Names the person, so a second account on this device has its own switch and count. */
+  userScope: string
+  dayHasAnyBlock: boolean
+  /** Pre-fill the start screen. The learner still starts the session themselves. */
+  onAccept: (fill: { minutes: number; task: string }) => void
+  now?: Date
+}) {
+  const key = suggestionStateKey(userScope)
+  const [state, setState] = useState<SuggestionState>(() =>
+    readSuggestionState(readDeviceStorage(key)),
+  )
+  const history = useQuery<{ sessions: PastSessionRow[] }>({
+    queryKey: ['focus-suggestion-history', daysAgo(now, 30)],
+    queryFn: () =>
+      apiGet<{ sessions: PastSessionRow[] }>('/api/sessions', {
+        from: daysAgo(now, 30),
+        to: daysAgo(now, 0),
+      }),
+    enabled: !dayHasAnyBlock && state.enabled && state.ignores < 2,
+  })
+  const suggestion = suggest({
+    pastSessions: pastSessionsFrom(history.data?.sessions ?? []),
+    hour: now.getHours(),
+    dayHasAnyBlock,
+    enabled: state.enabled,
+    ignores: state.ignores,
+  })
+  if (suggestion === null) return null
+  const ignore = () => {
+    const next = afterIgnore(state)
+    writeDeviceStorage(key, JSON.stringify(next))
+    setState(next)
+  }
+  const use = accept(suggestion)
+  return (
+    <section className="panel space-y-2" data-testid="focus-suggestion">
+      <p className="text-sm" data-testid="focus-suggestion-line">
+        {t('focStrip.suggestion.line', { minutes: use.minutes, task: use.task })}
+      </p>
+      <p className="text-xs text-tertiary" data-testid="focus-suggestion-basis">
+        {t('focStrip.suggestion.basis', { count: suggestion.basisCount })}
+      </p>
+      <div className="flex gap-2">
+        <Button variant="secondary" onClick={() => onAccept(use)}>
+          {t('focStrip.suggestion.accept')}
+        </Button>
+        <Button variant="secondary" onClick={ignore}>
+          {t('focStrip.suggestion.ignore')}
+        </Button>
+      </div>
+    </section>
+  )
 }
