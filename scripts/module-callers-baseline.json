@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 454,
+  "unreachable": 452,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -131,9 +131,7 @@
     "packages/core/src/editor/shaping.ts",
     "packages/core/src/embeds/cycle.ts",
     "packages/core/src/focus.ts",
-    "packages/core/src/focus/breaks/movement.ts",
     "packages/core/src/focus/breaks/room-breaks.ts",
-    "packages/core/src/focus/end/interrupted-end.ts",
     "packages/core/src/focus/notes/note-subject.ts",
     "packages/core/src/focus/notes/note-sync.ts",
     "packages/core/src/focus/notes/shared-device-notes.ts",
