@@ -15,7 +15,7 @@
 import { useEffect, useState } from 'react'
 import { readDeviceStorage } from '@/lib/device-storage'
 import { readStoredSetting, writeStoredSetting } from '@/lib/settings-store'
-import { applyThemePreference, THEME_STORAGE_KEY } from '@/components/ThemeSync'
+import { THEME_STORAGE_KEY } from '@/lib/theme-keys'
 import { systemDefaults, type SystemValues } from '@learning-hub/core/firstread/defaults'
 import { FIRST_READ_KEY, parseFirstRead } from '@learning-hub/core/firstread/state'
 import {
@@ -68,7 +68,11 @@ export function applyReadingAppearance(): ReaderAppearance | null {
   // WLC-003 rule 1: with no theme chosen on this device, the reading follows the system's theme
   // instead of the app's dark default. A stored or account theme is the person's own answer and is
   // left alone (ThemeSync reads the account value first, so a write here never overrides it).
-  if (readDeviceStorage(THEME_STORAGE_KEY) === null) applyThemePreference('system')
+  if (readDeviceStorage(THEME_STORAGE_KEY) === null) {
+    // Loaded on demand: ThemeSync carries the query client and the core barrel, and a reading
+    // surface should not pay for them before it has anything to read.
+    void import('@/components/ThemeSync').then((theme) => theme.applyThemePreference('system'))
+  }
 
   // The overlap with the app's own appearance settings, so the rest of the app agrees with the
   // reading surface. Only what the person actually chose is written.

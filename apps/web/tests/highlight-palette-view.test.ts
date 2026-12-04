@@ -9,17 +9,26 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { HighlightPalette } from '../src/components/reading/HighlightPalette'
 import { DEFAULT_HIGHLIGHT_PALETTE } from '@learning-hub/core/annotations/palette'
+import { en as paletteEn } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-appearance'
+import { ar as paletteAr } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-appearance.ar'
 
-const names = { yellow: 'Yellow', green: 'Green', blue: 'Blue', pink: 'Pink' } as const
+// The legend's words come from the lane catalog, so this test asserts with the strings the surface
+// actually renders rather than copies of them.
+const names = {
+  yellow: paletteEn['s5ra.palette.name.yellow'],
+  green: paletteEn['s5ra.palette.name.green'],
+  blue: paletteEn['s5ra.palette.name.blue'],
+  pink: paletteEn['s5ra.palette.name.pink'],
+} as const
 
 const html = (over: Record<string, unknown> = {}) =>
   renderToStaticMarkup(
     createElement(HighlightPalette, {
       colors: DEFAULT_HIGHLIGHT_PALETTE,
       names,
-      sectionLabel: 'Highlight colours',
+      sectionLabel: paletteEn['s5ra.palette.section'],
       description: 'Each colour can mean something of your own.',
-      meaningHint: 'what does it mean?',
+      meaningHint: paletteEn['s5ra.palette.meaningHint'],
       onMeaning: () => {},
       ...over,
     }),
@@ -35,7 +44,7 @@ describe('HighlightPalette', () => {
     const colors = DEFAULT_HIGHLIGHT_PALETTE.map((c) =>
       c.slot === 'green' ? { ...c, meaning: 'definition' } : c,
     )
-    expect(html({ colors })).toContain('Green: definition')
+    expect(html({ colors })).toContain(`${names.green}: definition`)
   })
 
   it('paints each swatch with its own colour and hides it from a screen reader', () => {
@@ -46,15 +55,15 @@ describe('HighlightPalette', () => {
 
   it('takes the legend landmark and its words from the caller, so they can be translated (AMB-4)', () => {
     const out = html({
-      sectionLabel: 'ألوان التظليل',
+      sectionLabel: paletteAr['s5ra.palette.section'],
       description: 'لكل لون معنى خاص بك.',
-      meaningHint: 'ماذا يعني؟',
+      meaningHint: paletteAr['s5ra.palette.meaningHint'],
     })
-    expect(out).toContain('aria-label="ألوان التظليل"')
+    expect(out).toContain(`aria-label="${paletteAr['s5ra.palette.section']}"`)
     expect(out).toContain('لكل لون معنى خاص بك.')
-    expect(out).toContain('Yellow: ماذا يعني؟')
+    expect(out).toContain(`${names.yellow}: ${paletteAr['s5ra.palette.meaningHint']}`)
     // The English literal the component used to own is gone from its own output.
-    expect(out).not.toContain('Highlight colours')
+    expect(out).not.toContain(paletteEn['s5ra.palette.section'])
   })
 
   it('shows a refusal when a colour was not accepted', () => {

@@ -16,7 +16,8 @@ import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 
 export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink' | 'schedule'
 
-export const THEME_STORAGE_KEY = 'lh-theme'
+export { THEME_STORAGE_KEY } from '@/lib/theme-keys'
+import { THEME_STORAGE_KEY as THEME_KEY } from '@/lib/theme-keys'
 
 export const PALETTE_STORAGE_KEY = 'lh-palette'
 export const PALETTE_CHANGE_EVENT = 'lh-palette-change'
@@ -50,7 +51,7 @@ export function resolveIsDark(pref: ThemePreference): boolean {
 export function applyThemePreference(pref: ThemePreference): void {
   if (typeof document === 'undefined') return
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, pref)
+    window.localStorage.setItem(THEME_KEY, pref)
   } catch {
     // ignore storage restrictions
   }
@@ -147,7 +148,7 @@ export function ThemeSync() {
 
   useEffect(() => {
     const stored =
-      data?.settings?.theme == null ? window.localStorage.getItem(THEME_STORAGE_KEY) : null
+      data?.settings?.theme == null ? window.localStorage.getItem(THEME_KEY) : null
     const effective = normalizeThemePreference(data?.settings?.theme ?? stored)
     applyThemePreference(effective)
     if (effective === 'schedule') {
