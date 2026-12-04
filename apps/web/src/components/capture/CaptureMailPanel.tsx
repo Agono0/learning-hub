@@ -18,6 +18,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { copyAddress, ruleKind } from '@learning-hub/core/capture/address-settings'
 import { canAddAlias } from '@learning-hub/core/capture/addresses'
+import {
+  HELD_NOTICE_REASON_KEYS,
+  heldNoticeDue,
+} from '@learning-hub/core/capture/capture-notifications'
 import { maskAddress } from '@learning-hub/core/capture/mail-address'
 import { formatMoment } from '@/lib/app-locale'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -36,11 +40,50 @@ export interface MailAddressRow {
   main: boolean
   revokedAt: string | null
   createdAt: string
+  /** The end of a rotated-away address's grace period; null or absent for one that is not leaving. */
+  expiresAt?: string | null
 }
 
 export interface MailRuleRow {
   rule: string
   items: number
+  /** The sender addresses the count covers; absent on an older server. */
+  senders?: string[]
+}
+
+/** What the client needs to show the held-mail notice once (CAP-21). */
+export interface MailHeldNotice {
+  at: number
+  reason: string
+}
+
+/** What the held-mail notice carries: a count and a reason, never message content. */
+export interface HeldNoticePayload {
+  count: number
+  reasonKey: string
+  title: string
+}
+
+/** The last time this browser showed the held-mail notice, so a reload does not show it again. */
+const HELD_SHOWN_KEY = 'capture.mail.heldNoticeShownAt'
+
+/**
+ * The default route to the notification path: a window event the notification worker's owner
+ * listens for. A caller with the real path passes `onHeldNotice` instead.
+ */
+function dispatchHeldNotice(payload: HeldNoticePayload): void {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(new CustomEvent('capture:held-notice', { detail: payload }))
+}
+
+function readShownAt(): number | null {
+  try {
+    const raw = window.localStorage.getItem(HELD_SHOWN_KEY)
+    const at = raw === null ? NaN : Number(raw)
+    return Number.isFinite(at) ? at : null
+  } catch {
+    return null
+  }
 }
 
 export interface MailHeldRow {
@@ -59,6 +102,8 @@ export interface MailSettings {
   rules: { allow: MailRuleRow[]; block: MailRuleRow[] }
   held: MailHeldRow[]
   heldCount: number
+  /** When the receiver decided a held-mail notice was due, and why; null when none is. */
+  heldNotice?: MailHeldNotice | null
   usage: {
     messages: { used: number; limit: number }
     megabytes: { used: number; limit: number }
@@ -71,7 +116,20 @@ export interface MailSettings {
   mailLive: boolean
 }
 
-export function CaptureMailPanel() {
+export interface CaptureMailPanelProps {
+  /** Whether the person has notifications on. Off shows nothing; the held count stays. */
+  notificationsEnabled?: boolean
+  /** The notification path; defaults to a `capture:held-notice` window event. */
+  onHeldNotice?: (payload: HeldNoticePayload) => void
+  /** The clock, so a test can pin it. */
+  now?: () => number
+}
+
+export function CaptureMailPanel({
+  notificationsEnabled = true,
+  onHeldNotice = dispatchHeldNotice,
+  now = Date.now,
+}: CaptureMailPanelProps = {}) {
   const t = useAppTranslator()
   const [settings, setSettings] = useState<MailSettings | null>(null)
   const [copied, setCopied] = useState(false)
@@ -106,11 +164,60 @@ export function CaptureMailPanel() {
     void load().catch(() => setNote(t.t('capture.mail.loadFailed')))
   }, [load, t])
 
+  // CAP-21: the receiver records when a notice was due; this shows it once, through the cadence gate.
+  useEffect(() => {
+    if (settings === null) return
+    const notice = settings.heldNotice ?? null
+    const shownAt = readShownAt()
+    const due = heldNoticeDue({
+      notifiedAt: notice?.at ?? null,
+      shownAt,
+      heldCount: settings.heldCount,
+      notificationsEnabled,
+      now: now(),
+    })
+    if (!due.show || notice === null) return
+    const reasonKey =
+      HELD_NOTICE_REASON_KEYS[notice.reason as keyof typeof HELD_NOTICE_REASON_KEYS] ??
+      HELD_NOTICE_REASON_KEYS['daily-messages']
+    try {
+      window.localStorage.setItem(HELD_SHOWN_KEY, String(now()))
+    } catch {
+      // A browser that cannot store this may show the notice again on the next load, which is
+      // better than never showing it.
+    }
+    onHeldNotice({
+      count: settings.heldCount,
+      reasonKey,
+      title: t.t(
+        settings.heldCount === 1 ? 'capture.mail.heldNoticeOne' : 'capture.mail.heldNotice',
+        {
+          count: settings.heldCount,
+          reason: t.t(reasonKey),
+        },
+      ),
+    })
+    // Only a new settings read can change what is due.
+  }, [settings])
+
   const main = useMemo(() => settings?.addresses.find((entry) => entry.main) ?? null, [settings])
   const aliases = useMemo(
-    () => (settings?.addresses ?? []).filter((entry) => !entry.main),
+    () => (settings?.addresses ?? []).filter((entry) => !entry.main && !entry.expiresAt),
     [settings],
   )
+  // The address a rotation replaced keeps taking mail until its grace period ends (WFD-007 rule 7).
+  const previous = useMemo(
+    () =>
+      (settings?.addresses ?? []).filter(
+        (entry) =>
+          entry.revokedAt === null &&
+          !entry.main &&
+          entry.expiresAt != null &&
+          Date.parse(entry.expiresAt) > now(),
+      ),
+    [settings],
+  )
+  const [openRules, setOpenRules] = useState<string[]>([])
   const live = useMemo(
     () => (settings?.addresses ?? []).filter((entry) => entry.revokedAt === null),
     [settings],
@@ -191,6 +298,21 @@ export function CaptureMailPanel() {
             {copied ? t.t('capture.mail.copied') : t.t('capture.mail.copy')}
           </Button>
           <span className="text-sm opacity-70">{t.t('capture.mail.maskedHint')}</span>
+          <p className="basis-full text-sm" data-testid="capture-mail-warning">
+            {t.t('capture.mail.addressWarning')}
+          </p>
+          {previous.map((entry) => (
+            <p
+              key={entry.id}
+              className="basis-full text-sm opacity-70"
+              data-testid="capture-mail-previous"
+            >
+              {t.t('capture.mail.previousAddress', {
+                address: maskAddress(entry.address).shown,
+                time: formatMoment(entry.expiresAt, t.locale, 'date-time') ?? '',
+              })}
+            </p>
+          ))}
           {!rotating ? (
             <Button variant="ghost" onClick={() => setRotating(true)}>
               {t.t('capture.mail.changeAddress')}
@@ -330,17 +452,40 @@ export function CaptureMailPanel() {
             {settings.rules[list].map((entry) => (
               <li key={entry.rule} className="flex flex-wrap items-center gap-2">
                 <span>{entry.rule}</span>
-                {entry.items > 0 && (
-                  <span className="text-sm opacity-70">
-                    {t.t('capture.mail.ruleItems', { count: entry.items })}
-                  </span>
-                )}
+                {entry.items > 0 &&
+                  (entry.senders === undefined || entry.senders.length === 0 ? (
+                    <span className="text-sm opacity-70">
+                      {t.t('capture.mail.ruleItems', { count: entry.items })}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="text-sm underline opacity-70"
+                      aria-expanded={openRules.includes(`${list}:${entry.rule}`)}
+                      onClick={() =>
+                        setOpenRules((open) =>
+                          open.includes(`${list}:${entry.rule}`)
+                            ? open.filter((key) => key !== `${list}:${entry.rule}`)
+                            : [...open, `${list}:${entry.rule}`],
+                        )
+                      }
+                    >
+                      {t.t('capture.mail.ruleItems', { count: entry.items })}
+                    </button>
+                  ))}
                 <Button
                   variant="ghost"
                   onClick={() => void send({ action: 'remove-rule', list, rule: entry.rule })}
                 >
                   {list === 'block' ? t.t('capture.mail.unblock') : t.t('capture.mail.remove')}
                 </Button>
+                {openRules.includes(`${list}:${entry.rule}`) && (
+                  <ul className="basis-full ps-4 text-sm" data-testid="capture-mail-rule-senders">
+                    {(entry.senders ?? []).map((sender) => (
+                      <li key={sender}>{sender}</li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>

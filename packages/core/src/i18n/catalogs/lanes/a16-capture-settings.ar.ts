@@ -87,6 +87,13 @@ export const ar: Record<string, string> = {
   'capture.mail.allowTitle': 'المرسلون المسموح لهم',
   'capture.mail.allowHint':
     'المرسل المسموح يمرّ حتى في يوم مزدحم، ويصلك تنبيه مرة واحدة عند بلوغ الحد.',
+  'capture.mail.addressWarning': 'يمكن لأي شخص يملك هذا العنوان أن يضيف عناصر إلى مكتبتك.',
+  'capture.mail.previousAddress': 'العنوان القديم {address} يتوقف عن استقبال البريد في {time}.',
+  'capture.mail.heldNoticeOne': 'رسالة واحدة محتجَزة ({reason})',
+  'capture.mail.heldNotice': '{count} رسائل محتجَزة ({reason})',
+  'capture.mail.holdShort.sender-hourly': 'حد الساعة',
+  'capture.mail.holdShort.daily-messages': 'الحد اليومي',
+  'capture.mail.holdShort.daily-bytes': 'حد المساحة',
   'capture.mail.ruleItems': 'يشمل {count} مرسلًا',
   'capture.mail.ruleInput': 'عنوان أو نطاق',
   'capture.mail.addRule': 'أضف',

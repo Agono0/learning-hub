@@ -101,6 +101,28 @@ export function setExpiry(id: string, expiresAt: number, opts: Opts = {}): void 
     .run()
 }
 
+/** When the person was last told about held mail on this address; null when never (CAP-21). */
+export function lastNotifiedAt(addressId: string, opts: Opts = {}): number | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ at: captureMailAddresses.lastNotifiedAt })
+    .from(captureMailAddresses)
+    .where(eq(captureMailAddresses.id, addressId))
+    .limit(1)
+    .all()
+  const at = row[0]?.at
+  return at === null || at === undefined ? null : Date.parse(at)
+}
+
+/** Record that the person was told about held mail on this address at `at`. */
+export function recordNotified(addressId: string, at: number, opts: Opts = {}): void {
+  const db = opts.db ?? getDb()
+  db.update(captureMailAddresses)
+    .set({ lastNotifiedAt: iso(at) })
+    .where(eq(captureMailAddresses.id, addressId))
+    .run()
+}
+
 /** Both sender lists, each as it was stored. */
 export function rules(opts: Opts = {}): { allow: string[]; block: string[] } {
   const db = opts.db ?? getDb()

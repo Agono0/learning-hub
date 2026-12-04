@@ -118,6 +118,26 @@ function freshAddress(input: {
   })
 }
 
+/** A rule with the count it covers and the sender addresses behind that count (CAP-22). */
+function ruleRow(rule: string, seen: string[]) {
+  const { items } = domainCount(rule, seen)
+  const suffix = `@${rule.trim().toLowerCase()}`
+  return {
+    rule,
+    items,
+    senders:
+      items === 0 ? [] : seen.filter((sender) => sender.toLowerCase().endsWith(suffix)).sort(),
+  }
+}
+
+function heldNotice(rows: Row[], held: ReturnType<typeof captureMailRepo.heldItems>) {
+  const times = rows
+    .map((row) => (row.lastNotifiedAt === null ? NaN : Date.parse(row.lastNotifiedAt)))
+    .filter((at) => !Number.isNaN(at))
+  if (times.length === 0 || held.length === 0) return null
+  return { at: Math.max(...times), reason: held[held.length - 1].reason }
+}
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const now = Date.now()
@@ -139,10 +159,12 @@ export const GET = withRoute(async (req: Request) => {
       main: row.id === mainId,
       revokedAt: row.revokedAt,
       createdAt: row.createdAt,
+      // The end of a rotated-away address's grace period; null for an address that is not leaving.
+      expiresAt: row.expiresAt,
     })),
     rules: {
-      allow: lists.allow.map((rule) => ({ rule, items: domainCount(rule, seen).items })),
-      block: lists.block.map((rule) => ({ rule, items: domainCount(rule, seen).items })),
+      allow: lists.allow.map((rule) => ruleRow(rule, seen)),
+      block: lists.block.map((rule) => ruleRow(rule, seen)),
     },
     held: heldRows(
       held.map((item) => ({
@@ -155,6 +177,9 @@ export const GET = withRoute(async (req: Request) => {
     ).rows,
     // Every row in `held` is still open, so each one counts as held.
     heldCount: heldCount(held.map(() => ({ releasedAt: null }))).count,
+    // CAP-21: what the client needs to show the held-mail notice once. `at` is the newest time the
+    // receiver decided a notice was due, `reason` the hold reason of the newest held message.
+    heldNotice: heldNotice(rows, held),
     usage: usageLine(usage),
     abuse: { reported: abuse.reported, count: abuse.count },
     rotation: rotationNoticeParams(),

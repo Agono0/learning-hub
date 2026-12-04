@@ -61,7 +61,7 @@ import {
   mailInboundOn,
   mailInboundSecretSet,
 } from '@learning-hub/core/capture/mail-live'
-import { mailLimit } from '@learning-hub/core/capture/mail-limits'
+import { allowListNotice, mailLimit } from '@learning-hub/core/capture/mail-limits'
 import {
   mailStaysInert,
   plainMailLinks,
@@ -305,6 +305,16 @@ export const POST = withRoute(async (req: Request) => {
       outcome: 'held',
       captureId: null,
     })
+    // CAP-21: an allow-listed sender who hit a limit is worth one notice a day. The server cannot
+    // show it (the notification belongs to the client worker), so it records the time here and the
+    // settings read hands it, with the held count, to the client. No message content is involved.
+    const notice = allowListNotice(
+      body.from,
+      lists.allow,
+      captureMailRepo.lastNotifiedAt(address.id),
+      now,
+    )
+    if (notice.notify) captureMailRepo.recordNotified(address.id, now)
     return Response.json({ ok: true, accepted: true, duplicate: false, held: true })
   }
 

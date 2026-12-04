@@ -86,6 +86,7 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 ;(globalThis as unknown as { React: typeof React }).React = React
 
 import { CaptureMailPanel } from '@/components/capture/CaptureMailPanel'
+import { addressDisplay } from '@learning-hub/core/capture/addresses'
 
 describe('settings → capture → the address', () => {
   beforeEach(() => {
@@ -226,5 +227,99 @@ describe('settings → capture → the address', () => {
     expect(screen.queryByTestId('capture-mail-address')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Copy address' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Create address' })).toBeNull()
+  })
+  it('says under the address that anyone with it can add items', async () => {
+    render(<CaptureMailPanel />)
+    const warning = await screen.findByTestId('capture-mail-warning')
+    expect(warning.textContent).toBe(addressDisplay('x', 'in.learninghub.app').warning)
+    expect(screen.queryByTestId('capture-mail-previous')).toBeNull()
+  })
+
+  it('lists the previous address with its expiry while the grace period runs, and drops it after', async () => {
+    const now = Date.parse('2026-12-04T10:00:00.000Z')
+    const expiresAt = '2026-12-05T04:12:00.000Z'
+    reads.settings = {
+      ...SETTINGS,
+      addresses: [
+        ...SETTINGS.addresses,
+        {
+          id: 'addr-old',
+          address: 'oldlocalpartvalue@in.learninghub.app',
+          label: 'Main',
+          tags: [],
+          main: false,
+          revokedAt: null,
+          createdAt: '2026-12-02T00:00:00.000Z',
+          expiresAt,
+        },
+      ],
+    }
+    const view = render(<CaptureMailPanel now={() => now} />)
+    const line = await screen.findByTestId('capture-mail-previous')
+    expect(line.textContent).toContain(
+      'Old address old••••••ue@in.learninghub.app stops accepting mail at',
+    )
+    expect(line.textContent).toContain('December 5, 2026')
+    // The rotated-away address is not also listed as an alias.
+    expect(screen.queryByText('oldlocalpartvalue@in.learninghub.app')).toBeNull()
+    view.unmount()
+    render(<CaptureMailPanel now={() => Date.parse(expiresAt) + 1} />)
+    await screen.findByTestId('capture-mail-address')
+    expect(screen.queryByTestId('capture-mail-previous')).toBeNull()
+  })
+
+  it('expands a domain rule count into the senders it covers', async () => {
+    reads.settings = {
+      ...SETTINGS,
+      rules: {
+        allow: [],
+        block: [
+          {
+            rule: 'spam.example',
+            items: 2,
+            senders: ['a@spam.example', 'b@spam.example'],
+          },
+        ],
+      },
+    }
+    render(<CaptureMailPanel />)
+    const count = await screen.findByRole('button', { name: 'covers 2 senders' })
+    expect(screen.queryByTestId('capture-mail-rule-senders')).toBeNull()
+    fireEvent.click(count)
+    const list = await screen.findByTestId('capture-mail-rule-senders')
+    expect(list.textContent).toBe('a@spam.exampleb@spam.example')
+  })
+
+  it('shows the held notice once with the count and reason, and not when notifications are off', async () => {
+    const at = Date.parse('2026-12-04T09:00:00.000Z')
+    reads.settings = { ...SETTINGS, heldNotice: { at, reason: 'sender-hourly' } }
+    const shown: { count: number; title: string }[] = []
+    const now = () => Date.parse('2026-12-04T10:00:00.000Z')
+    window.localStorage.removeItem('capture.mail.heldNoticeShownAt')
+    const first = render(<CaptureMailPanel now={now} onHeldNotice={(p) => shown.push(p)} />)
+    await screen.findByTestId('capture-mail-address')
+    expect(shown).toEqual([
+      {
+        count: 1,
+        reasonKey: 'capture.mail.holdShort.sender-hourly',
+        title: '1 message held (hourly limit)',
+      },
+    ])
+    first.unmount()
+    // A reload the same day shows nothing more, and the panel still counts the held mail.
+    render(<CaptureMailPanel now={now} onHeldNotice={(p) => shown.push(p)} />)
+    await screen.findByText('Held mail (1)')
+    expect(shown).toHaveLength(1)
+    cleanup()
+    window.localStorage.removeItem('capture.mail.heldNoticeShownAt')
+    render(
+      <CaptureMailPanel
+        now={now}
+        notificationsEnabled={false}
+        onHeldNotice={(p) => shown.push(p)}
+      />,
+    )
+    await screen.findByText('Held mail (1)')
+    expect(shown).toHaveLength(1)
   })
 })

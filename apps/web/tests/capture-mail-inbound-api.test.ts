@@ -290,3 +290,26 @@ describe('over a limit', () => {
     expect(held.some((item) => item.subject === 'Held, not lost')).toBe(true)
   })
 })
+
+describe('the held-mail notice time (CAP-21)', () => {
+  // The daily limit was spent by the test above, so every message here is held.
+  it('records the time once for an allow-listed sender and leaves it alone the same day', async () => {
+    expect(db.captureMailRepo.lastNotifiedAt(ADDRESS_ID)).toBeNull()
+
+    // A sender who is not on the allow list is held with no notice.
+    expect((await post(message({ from: 'stranger@example.com' }))).status).toBe(200)
+    expect(db.captureMailRepo.lastNotifiedAt(ADDRESS_ID)).toBeNull()
+
+    db.captureMailRepo.addRule('allow', 'vip@example.com', Date.now())
+    const before = Date.now()
+    const first = await post(message({ from: 'vip@example.com' }))
+    expect(await first.json()).toMatchObject({ held: true })
+    const recorded = db.captureMailRepo.lastNotifiedAt(ADDRESS_ID)
+    expect(recorded).not.toBeNull()
+    expect(recorded as number).toBeGreaterThanOrEqual(before)
+
+    // A second held message that day does not move it: one notice, not two.
+    await post(message({ from: 'vip@example.com' }))
+    expect(db.captureMailRepo.lastNotifiedAt(ADDRESS_ID)).toBe(recorded)
+  })
+})

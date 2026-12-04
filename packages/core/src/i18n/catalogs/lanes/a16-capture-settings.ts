@@ -93,6 +93,13 @@ export const en: Record<string, string> = {
   'capture.mail.allowTitle': 'Allowed senders',
   'capture.mail.allowHint':
     'An allowed sender still gets through on a busy day, and you are told once when a limit is hit.',
+  'capture.mail.addressWarning': 'Anyone with this address can add items to your library.',
+  'capture.mail.previousAddress': 'Old address {address} stops accepting mail at {time}.',
+  'capture.mail.heldNoticeOne': '{count} message held ({reason})',
+  'capture.mail.heldNotice': '{count} messages held ({reason})',
+  'capture.mail.holdShort.sender-hourly': 'hourly limit',
+  'capture.mail.holdShort.daily-messages': 'daily limit',
+  'capture.mail.holdShort.daily-bytes': 'storage limit',
   'capture.mail.ruleItems': 'covers {count} senders',
   'capture.mail.ruleInput': 'Address or domain',
   'capture.mail.addRule': 'Add',

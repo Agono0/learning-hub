@@ -2385,6 +2385,8 @@ export const captureMailAddresses = table(
     createdAt: text('created_at').notNull(),
     revokedAt: text('revoked_at'),
     expiresAt: text('expires_at'),
+    /** When the person was last told mail was held (migration 631); null when never. */
+    lastNotifiedAt: text('last_notified_at'),
   },
   (t) => [uniqueIndex('capture_mail_addresses_local_idx').on(t.localPart)],
 )

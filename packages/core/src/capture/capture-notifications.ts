@@ -31,6 +31,33 @@ export function digestNotification(lastAt: number | null, now: number): { notify
   return { notify: now - lastAt >= DAY }
 }
 
+/** The wording the held notice uses for a hold reason (CAP-21): a short phrase, never mail content. */
+export const HELD_NOTICE_REASON_KEYS = {
+  'sender-hourly': 'capture.mail.holdShort.sender-hourly',
+  'daily-messages': 'capture.mail.holdShort.daily-messages',
+  'daily-bytes': 'capture.mail.holdShort.daily-bytes',
+} as const
+
+/**
+ * Whether the client shows the held-mail notice now (CAP-21, EML-004 rule 4, rule 3 here).
+ *
+ * The server records `notifiedAt` when it decided a notice was due. The client shows it when that
+ * time is newer than the last one it showed and the once-a-day digest gate allows it. Notifications
+ * off, or nothing held, show nothing: the held count on the panel stays as the record.
+ */
+export function heldNoticeDue(input: {
+  notifiedAt: number | null
+  shownAt: number | null
+  heldCount: number
+  notificationsEnabled: boolean
+  now: number
+}): { show: boolean } {
+  if (!input.notificationsEnabled || input.heldCount <= 0 || input.notifiedAt === null)
+    return { show: false }
+  if (input.shownAt !== null && input.notifiedAt <= input.shownAt) return { show: false }
+  return { show: digestNotification(input.shownAt, input.now).notify }
+}
+
 /** Quiet hours suppress and queue a summary instead (rule 4). */
 export function quietHours(
   now: number,
