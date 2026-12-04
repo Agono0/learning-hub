@@ -437,6 +437,8 @@ import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[ver
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
 import * as pagesHistoryExport from '../server/handlers/pages/[id]/history/[version]/export/route'
+import * as pagesHistoryCompany from '../server/handlers/pages/[id]/history/company/route'
+import * as pagesRelationsView from '../server/handlers/pages/[id]/relations-view/route'
 import * as settingsHistory from '../server/handlers/settings/history/route'
 import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
 import * as pagesHistoryRepair from '../server/handlers/pages/[id]/history/repair/route'
@@ -1064,6 +1066,8 @@ add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
 add('pages/[id]/history/[version]/export', pagesHistoryExport)
+add('pages/[id]/history/company', pagesHistoryCompany)
+add('pages/[id]/relations-view', pagesRelationsView)
 add('pages/[id]/history/retention', pagesHistoryRetention)
 add('settings/history', settingsHistory)
 add('pages/[id]/history/repair', pagesHistoryRepair)
