@@ -29,10 +29,11 @@ Method: esbuild render-preview harnesses (hud-entry, hud-a-entry), default and p
 | EpistemicNetwork | clean |
 | FadedScaffolding | fixed: "Step N of M" pill nowrap |
 | FeedbackStudio | clean |
-| GenerationMatrix | unchanged: blurred StatCard aura peeking above cards is the intended card-aura design |
+| GenerationMatrix | fixed: ar bidi on the +N% Gain / Retention badges (bdi ltr). Aura peek above cards is the intended card-aura design, unchanged |
 
 ## Gaps (honest)
 - Arabic: layout mirrors RTL correctly, but only ContrastingCases and DualCoding use a translator. All other HUD strings are hard-coded English, so no keys exist; no i18n added.
-- GenerationMatrix in ar renders the "+35% Gain" badge as "Gain 35%+" (bidi); not fixed.
+- Remaining ar bidi: English sentences in RTL containers (GenerationMatrix prompt, trailing periods/colons) land at the wrong end until the text is keyed and translated. Not fixed.
+- Keying HUD chrome into an s51-hud-a lane pair is NOT done (follow-up from main); see report.
 - Not all ar sheets were inspected one by one; en sheets were.
 - apps/web typecheck (tsc / bun check) ran out of memory on the 2 GB box; not verified. Touched vitest files pass (cardiac-coherence-hud, interactivity-studio, desirable-difficulty, core anchored-engine, element-interactivity-engine). prettier clean. copy-literal/i18n gates not run.
