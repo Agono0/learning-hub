@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-03T23:53:24.043Z",
-  "note": "Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR.",
+  "note": "Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR. 2026-12-04: /reading/studio recorded for the first time (new route, the reading studio surface; its own code is a page shell plus one studio component and the rest is the shared tail every route carries, which puts it 21 KB over the median-derived limit for a new route). /backup/legacy-scan and /backup/safety re-recorded at 697,035 and 694,818: #1964 moved 48 legacy routes from ClayIn onto the motion registry, MotionSurface, and these two crossed the 2%/8 KB tolerance by 15 KB. The growth is that migration, not these pages. Removal condition: when the motion registry is split so a route pays only for the surfaces it uses, re-measure and drop this note.",
   "esbuild": "0.28.2",
   "routes": {
     "/scene": 7341157,
@@ -241,11 +241,12 @@
     "/community/raid/[id]": 3135782,
     "/courses/shared/[token]": 3134561,
     "/themes/harness": 3134561,
+    "/reading/studio": 2477737,
     "/model-inquiry": 826317,
     "/system-dynamics": 815157,
     "/complex-problem-solving": 801359,
-    "/backup/legacy-scan": 681785,
-    "/backup/safety": 679573,
+    "/backup/legacy-scan": 697035,
+    "/backup/safety": 694818,
     "/dev/accessibility-controls": 649729,
     "/settings/windows": 135244,
     "/reading/tools": 132312,
