@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { CATALOGS, registerCatalog } from '@learning-hub/core/i18n'
+import { en as en_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
 import { en as en_ambient_prefs } from '@learning-hub/core/i18n/catalogs/lanes/l6v-ambient-prefs'
 import { ar as ar_ambient_prefs } from '@learning-hub/core/i18n/catalogs/lanes/l6v-ambient-prefs.ar'
 import { en as en_ambient_presets } from '@learning-hub/core/i18n/catalogs/lanes/l11c-ambient-presets'
@@ -28,6 +29,7 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/lib/transport', async () => {
   const { createDefaultScene } = await import('@learning-hub/core/ambient/scene')
+  const { en: panels } = await import('@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels')
   return {
     apiGet: (url: string) => {
       if (url === '/api/scenes') {
@@ -35,8 +37,8 @@ vi.mock('@/lib/transport', async () => {
           scenes: [
             {
               id: 'library',
-              name: 'Library',
-              document: createDefaultScene('library', 'Library'),
+              name: panels['designerPanels.option.library'],
+              document: createDefaultScene('library', panels['designerPanels.option.library']),
               builtIn: true,
             },
           ],

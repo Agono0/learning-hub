@@ -29,7 +29,7 @@ const state = {
     },
   ],
   due: [{ listId: 'list-a', docId: 'doc-1', dayKey: '2026-12-05' }],
-  views: [{ id: 'view-1', name: 'This week', kind: 'due', value: '' }],
+  views: [{ id: 'view-1', name: 'Week of Dec 1', kind: 'due', value: '' }],
   pinned: ['doc-1'],
   skipped: ['doc-9'],
 } as unknown as ListsState
