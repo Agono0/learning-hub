@@ -454,7 +454,7 @@ export function DualProcessStudio() {
         </div>
 
         {/* Scenario Switcher Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+        <div className="flex flex-wrap items-center gap-1.5 pb-1 max-w-full min-w-0">
           {scenarios.map((sc) => (
             <button
               key={sc.id}
