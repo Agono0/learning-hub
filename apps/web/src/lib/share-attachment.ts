@@ -19,8 +19,13 @@ import {
   waitingNotification,
 } from '@learning-hub/core/capture/share-privacy'
 import { buildDeepLink } from '@learning-hub/core/notification-center/gate'
+import {
+  channelPref,
+  deliverViaOs,
+  parseNotificationPrefs,
+} from '@learning-hub/core/notification-center'
 import { OUTBOX_ACCOUNT } from '@/lib/capture-outbox-store'
-import { hubFetch } from '@/lib/transport'
+import { apiGet, hubFetch } from '@/lib/transport'
 
 export const ATTACHMENT_PATH = '/api/capture/attachments'
 const HANDOFF_FILE_PATH = '/capture/share-target'
@@ -83,11 +88,31 @@ export function captureNotification(input: {
  * Shows the notification through the worker. Nothing happens unless notification permission is
  * already granted: this never prompts. Resolves whether a notification was shown.
  */
+/** The notification-centre channel a capture notice belongs to. */
+export const CAPTURE_CHANNEL = 'capture_waiting'
+
+/**
+ * Whether the person's own notification settings let this channel reach the OS. The centre's switch
+ * and the per-channel `viaOs` both win over the browser permission: a channel they turned off never
+ * shows. A settings read that fails falls back to the channel's default (on, through the OS), so an
+ * offline device is not silently muted.
+ */
+async function channelAllowsOs(): Promise<boolean> {
+  try {
+    const res = await apiGet<{ prefs: unknown }>('/api/notifications/prefs')
+    const prefs = parseNotificationPrefs(res?.prefs)
+    return channelPref(prefs, CAPTURE_CHANNEL).enabled && deliverViaOs(prefs, CAPTURE_CHANNEL)
+  } catch {
+    return true
+  }
+}
+
 export async function showCaptureNotification(note: CaptureNotification | null): Promise<boolean> {
   if (note === null) return false
   if (typeof window === 'undefined' || !('Notification' in window)) return false
   if (Notification.permission !== 'granted') return false
   if (!('serviceWorker' in navigator)) return false
+  if (!(await channelAllowsOs())) return false
   try {
     const reg = await navigator.serviceWorker.getRegistration()
     if (!reg) return false
