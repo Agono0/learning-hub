@@ -19,6 +19,7 @@ export const mkdirSync = (): void => unavailable('fs.mkdirSync')
 export const readFileSync = (): never => unavailable('fs.readFileSync')
 export const readdirSync = (): never => unavailable('fs.readdirSync')
 export const statSync = (): never => unavailable('fs.statSync')
+export const statfsSync = (): never => unavailable('fs.statfsSync')
 export const renameSync = (): never => unavailable('fs.renameSync')
 export const unlinkSync = (): never => unavailable('fs.unlinkSync')
 export const writeFileSync = (): never => unavailable('fs.writeFileSync')
@@ -68,6 +69,7 @@ export default {
   readFileSync,
   readdirSync,
   statSync,
+  statfsSync,
   renameSync,
   unlinkSync,
   writeFileSync,
