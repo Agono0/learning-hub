@@ -8,6 +8,7 @@ import {
   type RestoreCompany,
 } from '@learning-hub/core/history/index'
 import type { Translate } from './SuggestionPanel'
+import { SnapshotScopeNote } from './SnapshotScopeNote'
 import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
@@ -223,6 +224,7 @@ export function HistoryPanelView({
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
         {t('history.title')}
       </h2>
+      <SnapshotScopeNote locale={currentAppLocale()} />
       {repairNeeded ? (
         <p
           role="alert"

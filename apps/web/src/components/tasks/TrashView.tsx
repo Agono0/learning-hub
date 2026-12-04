@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { RotateCcw, Trash2 } from 'lucide-react'
 import type { TrashEntry } from '@learning-hub/core'
+import { daysLeft as retentionDaysLeft } from '@learning-hub/core/history-rules/trash'
 import { apiSend } from '@/lib/transport'
 import {
   expiredTrashIds,
@@ -112,9 +113,11 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
       ) : (
         <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)">
           {entries.map((e) => {
-            const daysLeft = Math.ceil(
-              (Date.parse(e.deletedAt) + 30 * 86_400_000 - Date.parse(`${today}T00:00:00.000Z`)) /
-                86_400_000,
+            // The core retention rule (HIS-002): a deletion stamp that does not parse counts as
+            // expired and shows zero days, where plain date math would print "NaNd left".
+            const daysLeft = retentionDaysLeft(
+              Date.parse(e.deletedAt),
+              Date.parse(`${today}T00:00:00.000Z`),
             )
             return (
               <li key={e.taskId} className="flex items-center justify-between gap-2 py-1.5">
