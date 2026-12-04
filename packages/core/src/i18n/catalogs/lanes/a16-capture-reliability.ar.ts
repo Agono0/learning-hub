@@ -35,4 +35,15 @@ export const ar: Record<string, string> = {
   'capture.reliability.action.rate_limit': 'انتظر دقيقة.',
   'capture.reliability.failure.server': 'حدثت مشكلة في الخادم. لقطتك محفوظة.',
   'capture.reliability.action.server': 'أعد المحاولة بعد قليل.',
+  'capture.reliability.held.numbers':
+    'لم يُحفظ. تحتاج هذه اللقطة إلى {needed} والمتاح على الجهاز {available}، حتى بعد مسح {freed} من الملفات المؤقتة.',
+  'capture.reliability.held.numbersNoCache':
+    'لم يُحفظ. تحتاج هذه اللقطة إلى {needed} والمتاح على الجهاز {available}.',
+  'capture.reliability.held.copy': 'انسخ النص',
+  'capture.reliability.held.copied': 'تم النسخ',
+  'capture.reliability.held.retry': 'أعد المحاولة الآن',
+  'capture.reliability.held.retryHint': 'ستُعاد المحاولة تلقائيًا عندما تتوفر مساحة على الجهاز.',
+  'capture.reliability.queueFull':
+    'قائمة الانتظار دون اتصال ممتلئة ({max} عنصر). لم يضِع شيء؛ أرسل عناصر أو احذفها أولًا.',
+  'capture.reliability.cacheFreed': 'مُسح {freed} من الملفات المؤقتة لإفساح مساحة.',
 }

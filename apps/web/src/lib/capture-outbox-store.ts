@@ -10,6 +10,8 @@
  */
 import {
   blockedState,
+  guardCapture,
+  retriesWhenFree,
   outboxDrainOrder,
   outboxAfterFailure,
   type DrainResult,
@@ -52,37 +54,123 @@ function rowsOver(backend: OutboxBackend): OutboxRowBackend {
 }
 
 /**
- * An outbox store over one backend. A write that does not land is not silent (CRL-005, spec 17.08):
- * the device can be full or its storage blocked, the backend reports false rather than throwing,
- * and before this the item was simply gone while the screen said "saved". The item is now held in
- * memory for the life of the page and reported as `blocked_storage`, so the surface can say it is
- * held and not saved. It does not survive a reload: the copy on screen is the only copy, and the
- * notice says so. A put is only trusted when the row reads back.
+ * A capture the device refused to store (CRL-005, spec 17.08). The text is kept and the record
+ * carries both numbers the surface prints: what the capture needed and what the device had free
+ * after the offline cache was cleared, plus how much that clear gave back.
  */
 export interface HeldCapture {
   item: OutboxItem
   state: 'blocked_storage'
   textKept: true
+  neededBytes: number
+  availableBytes: number
+  freedBytes: number
 }
 
-function createHeldStore(rows: OutboxRowBackend) {
+/** What the guard reads from the device. Injected so a test can fill or empty the device. */
+export interface StorageEnv {
+  /** Free bytes (quota minus usage), or null when the browser cannot say. Unknown means proceed. */
+  freeBytes(): Promise<number | null>
+  /** Bytes the worker's caches hold, 0 when there is no worker. */
+  cacheBytes(): Promise<number>
+  /** Clears the worker's caches; the bytes freed, or null when there is no worker. */
+  clearCaches(): Promise<number | null>
+}
+
+/** The browser's own answer: `navigator.storage.estimate()` and the service worker. */
+export const deviceStorageEnv: StorageEnv = {
+  async freeBytes() {
+    try {
+      const e = await navigator.storage?.estimate?.()
+      if (typeof e?.quota !== 'number' || typeof e.usage !== 'number') return null
+      return Math.max(0, e.quota - e.usage)
+    } catch {
+      return null
+    }
+  },
+  cacheBytes: () => askWorker('lh-cache-bytes').then((r) => r?.bytes ?? 0),
+  clearCaches: () => clearOfflineCaches(),
+}
+
+/**
+ * An outbox store over one row backend. A write that does not land is not silent. Before a write
+ * the guard (`guardCapture`) compares what the row needs with what the device has: when it does not
+ * fit, the worker's caches are cleared and the guard runs once more. A row that still does not fit,
+ * or a write that fails anyway, is held with both numbers and the text kept, and `retryHeld` writes
+ * it again once there is room. A put is only trusted when the row reads back.
+ */
+function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorageEnv) {
   const held = new Map<string, HeldCapture>()
+  const freed = new Map<string, number>()
+
+  function hold(item: OutboxItem, neededBytes: number, availableBytes: number, freedBytes: number) {
+    held.set(item.clientId, {
+      item,
+      ...blockedState(),
+      neededBytes,
+      availableBytes,
+      freedBytes,
+    })
+  }
+
+  async function put(item: OutboxItem): Promise<void> {
+    const neededBytes = JSON.stringify(item).length
+    let free = await env.freeBytes()
+    let freedBytes = 0
+    if (free !== null) {
+      const first = guardCapture({
+        neededBytes,
+        availableBytes: free,
+        cacheBytes: await env.cacheBytes(),
+      })
+      if (first.outcome !== 'ok') {
+        freedBytes = (await env.clearCaches()) ?? 0
+        free = await env.freeBytes()
+        const second = guardCapture({
+          neededBytes,
+          availableBytes: free ?? first.availableBytes,
+          cacheBytes: 0,
+        })
+        if (second.outcome === 'refused') {
+          hold(item, neededBytes, second.availableBytes, freedBytes)
+          return
+        }
+      }
+    }
+    const written = await rows.put(item)
+    const landed = written && (await rows.list()).some((i) => i.clientId === item.clientId)
+    if (landed) {
+      held.delete(item.clientId)
+      if (freedBytes > 0) freed.set(item.clientId, freedBytes)
+      return
+    }
+    hold(item, neededBytes, free ?? 0, freedBytes)
+  }
+
+  /**
+   * Writes a held row again. Without `manual` it waits for the free-space floor (`retriesWhenFree`,
+   * CRL-005 rule 4); a person pressing Retry skips the floor, and the guard still checks the fit.
+   * True when the row is now stored.
+   */
+  async function retryHeld(clientId: string, opts: { manual?: boolean } = {}): Promise<boolean> {
+    const h = held.get(clientId)
+    if (!h) return false
+    const free = await env.freeBytes()
+    if (free !== null && !opts.manual && !retriesWhenFree(free)) return false
+    held.delete(clientId)
+    await put(h.item)
+    return !held.has(clientId)
+  }
+
   return {
     async list(): Promise<OutboxItem[]> {
       return rows.list()
     },
-    async put(item: OutboxItem) {
-      const written = await rows.put(item)
-      const landed = written && (await rows.list()).some((i) => i.clientId === item.clientId)
-      if (landed) {
-        held.delete(item.clientId)
-        return
-      }
-      held.set(item.clientId, { item, ...blockedState() })
-    },
+    put,
     async remove(clientId: string) {
       await rows.remove(clientId)
       held.delete(clientId)
+      freed.delete(clientId)
     },
     /** Items the device refused to store, kept so the text is not lost while the page is open. */
     held(): HeldCapture[] {
@@ -91,17 +179,28 @@ function createHeldStore(rows: OutboxRowBackend) {
     isHeld(clientId: string): boolean {
       return held.has(clientId)
     },
+    /** Bytes of offline cache cleared to make this row fit, 0 when none was. */
+    freedFor(clientId: string): number {
+      return freed.get(clientId) ?? 0
+    },
+    retryHeld,
+    /** The automatic retry: every held row whose device is above the floor. Returns rows stored. */
+    async retryAllHeld(): Promise<number> {
+      let n = 0
+      for (const id of [...held.keys()]) if (await retryHeld(id)) n += 1
+      return n
+    },
   }
 }
 
 /** The same public store as before over a whole-array synchronous backend (tests, a plain object). */
-export function createOutboxStore(backend: OutboxBackend) {
-  return createHeldStore(rowsOver(backend))
+export function createOutboxStore(backend: OutboxBackend, env?: StorageEnv) {
+  return createHeldStore(rowsOver(backend), env)
 }
 
 /** A store over a row backend: IndexedDB on the device, any fake in a test. */
-export function createDurableOutboxStore(rows: OutboxRowBackend) {
-  return createHeldStore(rows)
+export function createDurableOutboxStore(rows: OutboxRowBackend, env?: StorageEnv) {
+  return createHeldStore(rows, env)
 }
 
 /** The outbox store backed by this browser's IndexedDB (localStorage only when there is none). */
@@ -183,22 +282,37 @@ let draining: Promise<DrainResult> | null = null
 export function drainLocalOutbox(): Promise<DrainResult> {
   // One drain at a time: a focus event and the timer firing together would send a row twice.
   if (draining) return draining
-  draining = drainOutboxDurably(localOutboxStore, OUTBOX_ACCOUNT, sendOne).finally(() => {
-    draining = null
-  })
+  // A held row goes back to the device first when there is room again, so it is sent this round.
+  draining = localOutboxStore
+    .retryAllHeld()
+    .catch(() => 0)
+    .then(() => drainOutboxDurably(localOutboxStore, OUTBOX_ACCOUNT, sendOne))
+    .finally(() => {
+      draining = null
+    })
   return draining
 }
 
-/** Asks the service worker to delete the caches it owns. Resolves false when there is no worker. */
-export async function clearOfflineCaches(): Promise<boolean> {
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return false
+/** One message to the active service worker; its reply, or null when there is none in 4 s. */
+async function askWorker(type: string): Promise<{ bytes?: number } | null> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null
   const reg = await navigator.serviceWorker.getRegistration()
   const worker = reg?.active
-  if (!worker) return false
-  return new Promise<boolean>((resolve) => {
+  if (!worker) return null
+  return new Promise((resolve) => {
     const channel = new MessageChannel()
-    channel.port1.onmessage = () => resolve(true)
-    worker.postMessage({ type: 'lh-clear-caches' }, [channel.port2])
-    setTimeout(() => resolve(false), 4000)
+    channel.port1.onmessage = (e: MessageEvent) => resolve((e.data ?? {}) as { bytes?: number })
+    worker.postMessage({ type }, [channel.port2])
+    setTimeout(() => resolve(null), 4000)
   })
+}
+
+/**
+ * Asks the service worker to delete the caches it owns. Resolves the bytes freed (0 when the caches
+ * were empty or the worker is an older one that does not report a size), or null when there is no
+ * worker to ask.
+ */
+export async function clearOfflineCaches(): Promise<number | null> {
+  const reply = await askWorker('lh-clear-caches')
+  return reply === null ? null : Math.max(0, reply.bytes ?? 0)
 }
