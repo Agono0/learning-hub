@@ -65,12 +65,17 @@ function renderSettings() {
 }
 
 beforeEach(() => {
+  // The global-capture switch is disabled outside the native desktop shell, and a click on a
+  // disabled switch changes nothing. detectShell reads this marker, so setting it puts the panel
+  // in the desktop shell where the switch is live and the storage behaviour can be exercised.
+  Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} })
   // The failure recorder is module state: one case must not see the previous case's failure.
   clearSettingStorageFailures()
 })
 
 afterEach(() => {
   cleanup()
+  delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__
   Object.defineProperty(window, 'localStorage', { configurable: true, value: realLocalStorage })
 })
 

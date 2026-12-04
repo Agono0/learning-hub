@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { stripBidi } from './helpers/bidi'
 
 const PAGE = readFileSync(
   join(fileURLToPath(new URL('..', import.meta.url)), 'app/tutor/page.tsx'),
@@ -73,17 +74,18 @@ describe('tutor page catalog', () => {
   })
 
   it('the ladder digit is a parameter: no digit is typed into either locale', () => {
-    const src = readFileSync(
-      join(
-        fileURLToPath(new URL('../../..', import.meta.url)),
-        'packages/core/src/i18n/catalogs/lanes/tutor-page.ts',
-      ),
-      'utf8',
+    // Both halves: the English file and the Arabic file next to it.
+    const lanes = join(
+      fileURLToPath(new URL('../../..', import.meta.url)),
+      'packages/core/src/i18n/catalogs/lanes',
     )
+    const src = ['tutor-page.ts', 'tutor-page.ar.ts']
+      .map((file) => readFileSync(join(lanes, file), 'utf8'))
+      .join('\n')
     const ladder = src.split('\n').filter((l) => l.includes("'tutorChat.ladder."))
     expect(ladder).toHaveLength(8)
     for (const l of ladder) expect(l).toContain('{n} · ')
     const ar = createTranslator('ar', undefined, { numerals: 'latn' }).t
-    expect(ar('tutorChat.ladder.hint', { n: 2 })).toContain('2 · ')
+    expect(stripBidi(ar('tutorChat.ladder.hint', { n: 2 }))).toContain('2 · ')
   })
 })

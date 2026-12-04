@@ -46,8 +46,5 @@ describe('database board drag', () => {
     expect(board).toContain('onChange={(e) => void move(row.id, e.target.value || null)}')
   })
 
-  it('reports a refused drop instead of losing the card', () => {
-    expect(board).toContain('role="alert"')
-    expect(board).toContain("t('database.board.moveFailed')")
-  })
+  // A refused drop is checked by behaviour in tests/dom/database-board-move-failure.test.tsx.
 })

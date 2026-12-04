@@ -14,6 +14,7 @@ import { createTranslator } from '@learning-hub/core'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import { FocusGoalToday, FocusGoalWeek } from '@/components/focus/FocusGoalCard'
 import type { DayGoalProgress, WeekGoalProgress } from '@learning-hub/core/focus-goal'
+import { stripBidi } from './helpers/bidi'
 
 const today = (patch: Partial<DayGoalProgress> = {}): DayGoalProgress => ({
   enabled: true,
@@ -108,15 +109,19 @@ const week: WeekGoalProgress = {
 const renderToday = (locale: 'en' | 'ar', data: DayGoalProgress, goalOff = !data.enabled) => {
   const { t } = createTranslator(locale)
   const nf = new Intl.NumberFormat(locale, { numberingSystem: numberingSystemFor(locale) })
-  return renderToStaticMarkup(
-    React.createElement(FocusGoalToday, { today: data, goalOff, blockMinutes: 25, t, nf }),
+  return stripBidi(
+    renderToStaticMarkup(
+      React.createElement(FocusGoalToday, { today: data, goalOff, blockMinutes: 25, t, nf }),
+    ),
   )
 }
 
 const renderWeek = (locale: 'en' | 'ar') => {
   const { t } = createTranslator(locale)
   const nf = new Intl.NumberFormat(locale, { numberingSystem: numberingSystemFor(locale) })
-  return renderToStaticMarkup(React.createElement(FocusGoalWeek, { week, t, nf, locale }))
+  return stripBidi(
+    renderToStaticMarkup(React.createElement(FocusGoalWeek, { week, t, nf, locale })),
+  )
 }
 
 describe('the daily focus goal card', () => {

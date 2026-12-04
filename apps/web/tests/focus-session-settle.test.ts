@@ -143,10 +143,14 @@ describe('what the person sees while the settlement is queued', () => {
     expect(settlement).toBe('queued')
     const pending = loadQueue(storage).length
     // The always-mounted banner is the surface: same count, same wording, one change.
-    expect(bannerMessage('unreachable', pending)).toBe(
-      'Cannot reach the server. 1 change is waiting.',
-    )
-    expect(bannerMessage('online', pending)).toBe('Sending 1 waiting change…')
+    expect(bannerMessage('unreachable', pending)).toEqual({
+      key: 'reachabilityBanner.unreachable.waiting',
+      count: 1,
+    })
+    expect(bannerMessage('online', pending)).toEqual({
+      key: 'reachabilityBanner.sending',
+      count: 1,
+    })
     expect(bannerMessage('online', 0)).toBeNull()
   })
 })

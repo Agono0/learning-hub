@@ -41,7 +41,15 @@ describe('GET', () => {
     const body = await check('s-get', 'workspace.delete')
     expect(body).toMatchObject({ required: true, allowed: false, reason: 'no_proof' })
     expect(body.windowMinutes).toBe(5)
-    expect(body.actions).toHaveLength(6)
+    // The list grows as actions are added (6 then, 11 now), so pin the ones these tests rely on.
+    expect(body.actions).toEqual(
+      expect.arrayContaining([
+        'workspace.delete',
+        'data.export',
+        'ownership.transfer',
+        'token.write',
+      ]),
+    )
   })
 
   it('asks nothing of an action that is not on the list', async () => {

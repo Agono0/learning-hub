@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders } from './helpers/principal'
+import { stripBidi } from './helpers/bidi'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-search-export-')), 'db.sqlite')
 
@@ -130,7 +131,7 @@ describe('the file envelope', () => {
       rows: [row()],
     })
     const body = (await res.json()) as { body: string }
-    expect(body.body).toContain('الاستعلام: fractions')
+    expect(stripBidi(body.body)).toContain('الاستعلام: fractions')
   })
 
   it('names the query in the file name in the caller’s script', async () => {
