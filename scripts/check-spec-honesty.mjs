@@ -61,10 +61,48 @@ export function parseEntries(text) {
  * Check the tree. Returns violations (each with a file and a reason) and the
  * per-folder counts the READMEs should state.
  */
+/**
+ * Where each done entry says it lives, and whether that file is in the tree.
+ *
+ * This is the parse the reading module `evidence.ts` used to carry, moved here so the spec check reads
+ * the entries itself instead of a second copy of the rules living in `packages/core`. It is a report,
+ * not a gate: 515 of the 1,702 entries marked done that name a placement point at a path that is not in
+ * this tree, so a missing file is a warning a reader can act on rather than a violation that blocks
+ * every merge until the spec is rewritten.
+ */
+export function placementRows(root, text) {
+  const rows = []
+  for (const entry of parseEntries(text)) {
+    if (!entry.id) continue
+    const baseline = /\*\*Baseline:\*\*(.*)/.exec(entry.body)?.[1]
+    const marker = baseline === undefined ? null : (/[\[(](x|~| )[\])]/.exec(baseline)?.[1] ?? null)
+    if (marker !== 'x') {
+      rows.push({ id: entry.id, state: 'open', file: null })
+      continue
+    }
+    const placement = /^\s*-\s+\*\*Repo placement:\*\*\s*`?([^`\n]+?)`?(?:\s*\(|$)/m.exec(
+      entry.body,
+    )?.[1]
+    const first = placement === undefined ? null : placement.split(',')[0].trim()
+    if (first === null) {
+      rows.push({ id: entry.id, state: 'unverified', file: null })
+      continue
+    }
+    rows.push({
+      id: entry.id,
+      state: existsSync(join(root, first)) ? 'verified' : 'unverified',
+      file: first,
+    })
+  }
+  return rows
+}
+
 export function checkSpec(root, { strictCommits = false } = {}) {
   const files = specFiles(root).filter((file) => !file.endsWith('README.md'))
   const violations = []
   const warnings = []
+  /** Done entries whose named placement is not in the tree: reported, never fatal. */
+  const unplaced = []
   const ids = new Map()
   const counts = new Map()
   for (const file of files) {
@@ -101,6 +139,20 @@ export function checkSpec(root, { strictCommits = false } = {}) {
       // A baseline line is optional, but one that exists must carry a marker a
       // reader can act on: [x] done, [~] partial, [ ] absent.
       const baseline = /\*\*Baseline:\*\*(.*)/.exec(entry.body)?.[1]
+      const marker =
+        baseline === undefined ? null : (/[\[(](x|~| )[\])]/.exec(baseline)?.[1] ?? null)
+      if (marker === 'x') {
+        const placement = /^\s*-\s+\*\*Repo placement:\*\*\s*`?([^`\n]+?)`?(?:\s*\(|$)/m.exec(
+          entry.body,
+        )?.[1]
+        const first = placement === undefined ? null : placement.split(',')[0].trim()
+        if (first !== null && !existsSync(join(root, first))) {
+          unplaced.push({
+            file,
+            reason: `${entry.id} is marked done, but ${first} is not in this tree`,
+          })
+        }
+      }
       if (baseline !== undefined && !/[\[(](x|~| )[\])]/.test(baseline)) {
         // A baseline without a marker is a gap in the entry, not a broken id or
         // a wrong count, so it is reported and the run continues: 2,231 legacy
@@ -134,7 +186,7 @@ export function checkSpec(root, { strictCommits = false } = {}) {
     }
   }
 
-  return { violations, warnings, counts }
+  return { violations, warnings, unplaced, counts }
 }
 
 /** Rewrite the stated counts in every folder README that states them. */
@@ -165,13 +217,18 @@ function main(argv) {
     for (const file of changed) console.log(`  ${file}`)
     return 0
   }
-  const { violations, warnings, counts } = checkSpec(root, {
+  const { violations, warnings, unplaced, counts } = checkSpec(root, {
     strictCommits: argv.includes('--strict'),
   })
   const totalEntries = [...counts.values()].reduce((sum, c) => sum + c.entries, 0)
   console.log(`Spec honesty: ${counts.size} folders, ${totalEntries} entries.`)
   if (warnings.length > 0) {
     console.log(`${warnings.length} warning(s): a baseline line without a [x], [~] or [ ] marker.`)
+  }
+  if (unplaced.length > 0) {
+    console.log(
+      `${unplaced.length} entry(s) marked done name a placement that is not in this tree (report only).`,
+    )
   }
   if (violations.length === 0) {
     console.log('No violations.')

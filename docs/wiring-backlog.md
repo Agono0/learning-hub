@@ -1317,3 +1317,10 @@ Counts use `node scripts/module-callers.mjs --json --dir packages/core/src/captu
 | `transaction.ts`      | kept        | Failure-injection model of CRL-002. The route stores one row or none, but no test proves a failed enrich leaves one pending item. Seam is the enrich step after the insert.                                                                                                                                                                                                                                                                                                 |
 
 Bug fixed alongside: before this, `drainClipQueue` stopped at the first clip that failed for any reason, so one clip the server refused blocked every clip behind it forever.
+
+## Deleted (2026-12-04)
+
+Two reading modules in this file are gone rather than wired, because what they implement is not a reading behaviour the app is missing:
+
+- `core/reading/evidence.ts` - it parsed this spec tree into an evidence table. That parse now lives in `scripts/check-spec-honesty.mjs` (`placementRows`, plus a report of done entries whose named placement is not in the tree: 1,702 entries name one, 515 of those files are not here), so there is no second copy in `packages/core` to drift from it.
+- `core/reading/reading-order.ts` - the page-order correction logic for extracted PDF blocks. The reader's page model (`PageRecord`: page, text, state, confidence) carries no block geometry, so there is nothing for it to order, and `packages/db/src/repos/pdf-reading-order` has no consumer either. An editor over data the reader does not have would be a surface with nothing behind it.
