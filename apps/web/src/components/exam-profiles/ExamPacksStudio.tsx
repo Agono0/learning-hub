@@ -20,6 +20,7 @@ import type { ExamPackState, ExamPackSummary } from '@learning-hub/core/exam-pac
 import type { ExamProfile } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
@@ -55,8 +56,12 @@ export function ExamPacksStudio() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const numerals = useStoredSetting<string>('language.numerals')
   const arabicUi = locale.startsWith('ar')
   const dayLocale = arabicUi ? 'ar-EG' : 'en-GB'
+  // The size and the date sit on the same line, so both follow the learner's numeral setting;
+  // the size used to render as Latin digits beside an Arabic-Indic date.
+  const kbText = (bytes: number) => formatNumber(kb(bytes), locale, undefined, numerals)
 
   const [deleting, setDeleting] = useState<ExamPackSummary | null>(null)
 
@@ -124,7 +129,7 @@ export function ExamPacksStudio() {
           <p className="text-xs text-faint">
             {t('exam.packs.total', {
               count: packs.length,
-              kb: kb(packsQ.data?.totalBytes ?? 0),
+              kb: kbText(packsQ.data?.totalBytes ?? 0),
             })}
           </p>
           <ul className="space-y-3">
@@ -134,7 +139,7 @@ export function ExamPacksStudio() {
                   <div className="min-w-0">
                     <p className="font-medium text-strong">{profileName(pack.profileId)}</p>
                     <p className="text-sm text-tertiary">
-                      {t('exam.packs.size', { kb: kb(pack.sizeBytes) })} ·{' '}
+                      {t('exam.packs.size', { kb: kbText(pack.sizeBytes) })} ·{' '}
                       {t('exam.packs.expires', {
                         date: new Date(pack.expiresAt).toLocaleDateString(dayLocale, {
                           year: 'numeric',
