@@ -52,7 +52,7 @@ const HAT_CONFIG: Record<
     label: 'White: Facts & Data',
     icon: HelpCircle,
     color: 'text-neutral-900 dark:text-slate-100',
-    bg: 'bg-slate-700/50',
+    bg: 'bg-neutral-200/50 dark:bg-slate-700/50',
     border: 'border-slate-500/40',
   },
   red_hat: {
@@ -236,7 +236,7 @@ export function CognitiveFlexibilityHUD({
                 className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? `${config.bg} ${config.border} ring-2 ring-sky-400/50 shadow-md`
-                    : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 hover:border-slate-700'
+                    : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 hover:border-neutral-300 dark:hover:border-slate-700'
                 }`}
               >
                 <Icon className={`h-4 w-4 shrink-0 ${config.color}`} />
@@ -275,7 +275,7 @@ export function CognitiveFlexibilityHUD({
                 className={`flex flex-col gap-1 rounded-lg border p-2.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? 'border-sky-500/50 bg-sky-50 dark:bg-sky-950/30 ring-1 ring-sky-400/40 shadow'
-                    : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/30 hover:border-slate-700'
+                    : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/30 hover:border-neutral-300 dark:hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center gap-1.5">

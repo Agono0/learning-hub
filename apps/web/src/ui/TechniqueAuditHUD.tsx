@@ -61,7 +61,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
   return (
     <div
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-2xl border bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        'relative flex flex-col overflow-hidden rounded-2xl border bg-white/90 dark:bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         compositeIndex >= 50
           ? 'border-emerald-500/30 shadow-emerald-950/20'
           : 'border-amber-500/40 shadow-amber-950/20',
@@ -71,7 +71,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
     >
       <MotionSurface id="hud.technique-audit" className="flex flex-col">
         {/* Top banner */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-950/50 px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-slate-950/50 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/20 text-status-success-text">
               <Gauge className="h-4 w-4" />
@@ -80,7 +80,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
               <span className="block text-10 font-bold uppercase tracking-wider text-faint">
                 Dunlosky et al. (2013) Technique Audit
               </span>
-              <span className="text-xs font-bold text-white">
+              <span className="text-xs font-bold text-neutral-900 dark:text-white">
                 Difficulty Dividend • {mix.totalMinutes} min self-reported
               </span>
             </div>
@@ -105,7 +105,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
         </div>
 
         {/* Telemetry grid */}
-        <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-white/5 bg-slate-900/50 text-center text-xs sm:grid-cols-4">
+        <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-neutral-200/70 dark:border-white/5 bg-neutral-50 dark:bg-slate-900/50 text-center text-xs sm:grid-cols-4">
           <div className="p-3">
             <span className="mb-0.5 block text-10 font-semibold uppercase text-faint">
               Difficulty Dividend
@@ -122,7 +122,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
             >
               {mix.totalMinutes > 0 ? dividendPct : '—'}
             </span>
-            <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-slate-800">
               <div
                 className="bg-emerald-400"
                 style={{
@@ -207,11 +207,11 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
         </div>
 
         {/* Substitution footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 px-5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-neutral-50/70 dark:bg-slate-950/70 px-5 py-2.5 text-xs">
           <div className="flex items-center gap-2 text-secondary">
             <Layers className="h-3.5 w-3.5 text-status-success-text" />
             <span>
-              Next: <strong className="text-white">{nextBestAction}</strong>
+              Next: <strong className="text-neutral-900 dark:text-white">{nextBestAction}</strong>
             </span>
           </div>
           {report.substitutions.length > 0 && (

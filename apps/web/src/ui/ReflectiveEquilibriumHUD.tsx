@@ -194,7 +194,7 @@ export function ReflectiveEquilibriumHUD({
                 className={`flex flex-col gap-1 rounded-lg border p-3 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? 'border-sky-500/50 bg-sky-50 dark:bg-sky-950/30 ring-2 ring-sky-400/40 shadow-md'
-                    : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 hover:border-slate-700'
+                    : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 hover:border-neutral-300 dark:hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center gap-2">

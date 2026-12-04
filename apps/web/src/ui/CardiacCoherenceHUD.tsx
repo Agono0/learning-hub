@@ -103,7 +103,7 @@ export function CardiacCoherenceHUD({
     <MotionSurface
       id="hud.cardiac-coherence"
       className={cx(
-        'relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        'relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-slate-900/80 p-5 shadow-xl backdrop-blur-md transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         tierColors.glow,
         className,
       )}
@@ -139,7 +139,7 @@ export function CardiacCoherenceHUD({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-base font-bold text-white tracking-tight">
+              <span className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
                 {Math.round(coherenceRatio * 100)}%
               </span>
               <span className="text-10 uppercase font-semibold text-faint tracking-wider">
@@ -165,24 +165,24 @@ export function CardiacCoherenceHUD({
               </span>
             </div>
 
-            <p className="text-sm font-medium text-slate-200">
+            <p className="text-sm font-medium text-neutral-800 dark:text-slate-200">
               {isBreathingActive ? (
                 <span className="text-status-success-text">Pacer Active: {protocolName}</span>
               ) : (
                 <span>
                   Cognitive Readiness Score:{' '}
-                  <strong className="text-white">{cognitiveReadinessScore}/100</strong>
+                  <strong className="text-neutral-900 dark:text-white">{cognitiveReadinessScore}/100</strong>
                 </span>
               )}
             </p>
 
             <div className="flex items-center gap-3 text-xs text-faint">
               <span>
-                BPM: <strong className="text-slate-200">{heartRateBpm}</strong>
+                BPM: <strong className="text-neutral-800 dark:text-slate-200">{heartRateBpm}</strong>
               </span>
               <span>•</span>
               <span>
-                RMSSD: <strong className="text-slate-200">{rmssd} ms</strong>
+                RMSSD: <strong className="text-neutral-800 dark:text-slate-200">{rmssd} ms</strong>
               </span>
             </div>
           </div>
@@ -193,7 +193,7 @@ export function CardiacCoherenceHUD({
           <button
             type="button"
             onClick={onOpenStudio}
-            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/40 px-4 py-2.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
+            className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/40 px-4 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
           >
             <Wind className="h-4 w-4" />
             <span>{isBreathingActive ? 'Adjust Pacer' : 'Prime Focus (2 min)'}</span>
@@ -203,7 +203,7 @@ export function CardiacCoherenceHUD({
 
       {/* Recommendation footer */}
       {metrics.recommendation && (
-        <div className="mt-4 border-t border-white/5 pt-3 text-xs leading-relaxed text-faint">
+        <div className="mt-4 border-t border-neutral-200/70 dark:border-white/5 pt-3 text-xs leading-relaxed text-faint">
           <span className="font-semibold text-secondary">Autonomic Insight:</span>{' '}
           {metrics.recommendation}
         </div>

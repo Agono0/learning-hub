@@ -37,8 +37,8 @@ const NODE_TYPE_META: Record<
 > = {
   claim: {
     label: 'Claim',
-    color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-300',
-    badge: 'bg-indigo-500/20 text-indigo-300',
+    color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+    badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300',
     icon: <Sparkles className="h-3 w-3" />,
     hint: 'Central assertion being established',
   },
@@ -65,8 +65,8 @@ const NODE_TYPE_META: Record<
   },
   qualifier: {
     label: 'Qualifier',
-    color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-300',
-    badge: 'bg-indigo-500/20 text-indigo-300',
+    color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+    badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300',
     icon: <Lightbulb className="h-3 w-3" />,
     hint: 'Boundary probability or degree of certainty',
   },
@@ -102,15 +102,15 @@ export function ToulminArgumentHUD({
     <MotionSurface
       id="hud.toulmin-argument"
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        'relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/90 dark:bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
       )}
     >
       {/* Header telemetry */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-white/10 px-5 py-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-11 font-bold text-indigo-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-11 font-bold text-indigo-700 dark:text-indigo-300">
               <Scale className="h-3 w-3" />
               Toulmin Argument Model (1958)
             </span>
@@ -121,7 +121,7 @@ export function ToulminArgumentHUD({
               </span>
             )}
           </div>
-          <h3 className="text-base font-bold text-white tracking-tight">{graph.topic}</h3>
+          <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">{graph.topic}</h3>
         </div>
 
         {/* Epistemic Rigor Score Meter */}
@@ -149,10 +149,10 @@ export function ToulminArgumentHUD({
             <button
               type="button"
               onClick={onExportCards}
-              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+              className="flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-900/5 dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-neutral-800 dark:text-slate-200 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-900/10 dark:hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               title="Convert Argument Elements into Spaced Retrieval Cards"
             >
-              <FileText className="h-3.5 w-3.5 text-indigo-400" />
+              <FileText className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>Export Cards</span>
             </button>
           )}
@@ -160,12 +160,12 @@ export function ToulminArgumentHUD({
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-3 divide-x divide-white/5 border-b border-white/5 bg-slate-950/40 text-center text-xs">
+      <div className="grid grid-cols-3 divide-x divide-white/5 border-b border-neutral-200/70 dark:border-white/5 bg-neutral-50/40 dark:bg-slate-950/40 text-center text-xs">
         <div className="p-2.5">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
             Grounding Ratio
           </span>
-          <span className="font-mono text-sm font-bold text-slate-200">
+          <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
             {Math.round(evaluation.groundingRatio * 100)}%
           </span>
         </div>
@@ -173,7 +173,7 @@ export function ToulminArgumentHUD({
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
             Warrant Backing
           </span>
-          <span className="font-mono text-sm font-bold text-slate-200">
+          <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
             {Math.round(evaluation.warrantBackingRatio * 100)}%
           </span>
         </div>
@@ -181,7 +181,7 @@ export function ToulminArgumentHUD({
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
             Boundary Defeaters
           </span>
-          <span className="font-mono text-sm font-bold text-slate-200">
+          <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
             {Math.round(evaluation.rebuttalIntegrity * 100)}%
           </span>
         </div>
@@ -233,7 +233,7 @@ export function ToulminArgumentHUD({
                   meta.color,
                   isSelected
                     ? 'ring-2 ring-white/40 shadow-lg'
-                    : 'hover:border-white/20 hover:bg-white/5',
+                    : 'hover:border-neutral-300 dark:hover:border-white/20 hover:bg-neutral-900/5 dark:hover:bg-white/5',
                 )}
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -258,12 +258,12 @@ export function ToulminArgumentHUD({
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-100 font-medium leading-relaxed line-clamp-2">
+                <p className="text-xs text-neutral-900 dark:text-slate-100 font-medium leading-relaxed line-clamp-2">
                   {node.text}
                 </p>
 
                 {isSelected && (
-                  <div className="mt-3 border-t border-white/10 pt-2 flex items-center justify-between gap-2 animate-fade-in text-11">
+                  <div className="mt-3 border-t border-neutral-200 dark:border-white/10 pt-2 flex items-center justify-between gap-2 animate-fade-in text-11">
                     <span className="text-faint italic">{meta.hint}</span>
                     {onChallengeNode && (
                       <button
@@ -272,7 +272,7 @@ export function ToulminArgumentHUD({
                           e.stopPropagation()
                           onChallengeNode(node.id)
                         }}
-                        className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-1 font-semibold text-white hover:bg-white/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                        className="flex items-center gap-1 rounded-md bg-neutral-900/10 dark:bg-white/10 px-2 py-1 font-semibold text-neutral-900 dark:text-white hover:bg-neutral-900/15 dark:hover:bg-white/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                       >
                         <Flame className="h-3 w-3 text-status-warning-text" /> Challenge Node
                       </button>
@@ -287,7 +287,7 @@ export function ToulminArgumentHUD({
 
       {/* Structural Vulnerabilities Dropdown */}
       {evaluation.structuralVulnerabilities.length > 0 && (
-        <div className="border-t border-white/10 bg-slate-950/60 p-4">
+        <div className="border-t border-neutral-200 dark:border-white/10 bg-neutral-50/60 dark:bg-slate-950/60 p-4">
           <button
             type="button"
             onClick={() => setShowVulnerabilities((p) => !p)}
