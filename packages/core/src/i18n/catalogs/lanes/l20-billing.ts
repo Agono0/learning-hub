@@ -88,6 +88,19 @@ export const en: Record<string, string> = {
   'billing.records.next': 'Next number {number}',
   'billing.records.buyer.one': 'Billing goes to {primary}',
   'billing.records.buyer.two': 'Billing goes to {primary} and {second}.',
+  'billing.records.refusal.void-owner': 'Only the owner can void an invoice.',
+  'billing.records.refusal.void-reauthenticate': 'Sign in again to confirm a billing change.',
+  'billing.records.refusal.void-already': 'This invoice is already void.',
+  'billing.records.refusal.void-paid':
+    'A paid or settled invoice cannot be voided; request a refund instead.',
+  'billing.records.refusal.void-in-flight':
+    'A payment attempt is in flight; wait for it to settle, then void.',
+  'billing.records.refusal.void-refund-open':
+    'Refund request {id} is open on this invoice; withdraw one of the two before voiding.',
+  'billing.records.refusal.void-reason': 'A void needs a recorded reason.',
+  'billing.records.refusal.correction-reason': 'A correction needs a stated reason: {reasons}.',
+  'billing.records.refusal.correction-position':
+    'State the corrected position in words as well as figures.',
   'billing.records.refusal.seller':
     'The seller block is missing {fields}. The invoice refuses rather than printing an invalid document.',
   'billing.records.refusal.reference-too-long': 'A reference is at most {max} characters.',

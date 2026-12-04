@@ -296,7 +296,12 @@ export function voidView(
   input: RecordsInput,
   record: StoredRecord,
   options: { reauthenticated: boolean; reason: string; attemptInFlight: boolean },
-): { allowed: boolean; reason: string | null; mark: string | null; lines: readonly string[] } {
+): {
+  allowed: boolean
+  reason: Message | null
+  mark: string | null
+  lines: readonly string[]
+} {
   const decision = decideVoid({
     actorIsOwner: input.role === 'owner',
     reauthenticated: options.reauthenticated,
@@ -329,13 +334,19 @@ export function correctionView(
   request: { reason: string; correctedAmountMinor: number; correctedPosition: string },
 ):
   | { ok: true; number: string; document: ReturnType<typeof issueCorrection> }
-  | { ok: false; message: string } {
+  | { ok: false; message: Message } {
   const numbered = nextNumber(input.records, 'CRN', input.now, input.timeZone)
-  if ('error' in numbered) return { ok: false, message: numbered.error }
+  if ('error' in numbered)
+    return {
+      ok: false,
+      message: message('billing.records.refusal.numbering', { detail: numbered.error }),
+    }
   if (!CORRECTION_REASONS.includes(request.reason as CorrectionReason)) {
     return {
       ok: false,
-      message: `a correction needs a stated reason: ${CORRECTION_REASONS.join(', ')}`,
+      message: message('billing.records.refusal.correction-reason', {
+        reasons: CORRECTION_REASONS.join(', '),
+      }),
     }
   }
   const issued = issueCorrection({

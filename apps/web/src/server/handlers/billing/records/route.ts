@@ -126,6 +126,11 @@ const bodySchema = z.discriminatedUnion('action', [
     .strict(),
 ])
 
+/** The language the caller asked for, from the header the browser and the client already send. */
+function callerLocale(req: Request): string {
+  return req.headers.get('accept-language')?.split(',')[0]?.trim() ?? 'en'
+}
+
 function settingValue(rows: { key: string; value: unknown }[], key: string): unknown {
   const row = rows.find((r) => r.key === key)
   return row ? row.value : workspaceSettingDef(key)?.default
@@ -266,8 +271,7 @@ export const POST = withRoute(async (req: Request) => {
     if (!decision.ok) {
       // The rule modules hand back catalog keys, so a refusal reaches an Arabic owner in Arabic
       // while the payload keeps the keys: a log or a test still sees structure, not a sentence.
-      const asked = req.headers.get('accept-language')?.split(',')[0]?.trim() ?? 'en'
-      const { t } = createTranslator(asked)
+      const { t } = createTranslator(callerLocale(req))
       throw new ApiError(
         422,
         decision.refusals.map((refusal) => renderMessage(refusal, t)).join(' '),
@@ -328,8 +332,15 @@ export const POST = withRoute(async (req: Request) => {
       reason: body.reason,
       attemptInFlight: false,
     })
-    if (!view.allowed)
-      throw new ApiError(422, view.reason ?? 'refused', undefined, 'billing.records.void_refused')
+    if (!view.allowed) {
+      const { t } = createTranslator(callerLocale(req))
+      throw new ApiError(
+        422,
+        view.reason ? renderMessage(view.reason, t) : 'refused',
+        view.reason,
+        'billing.records.void_refused',
+      )
+    }
     const voided = markInvoiceVoided({ workspaceId, invoiceId: record.id })
     if (!voided.ok)
       throw new ApiError(422, voided.reason, undefined, 'billing.records.void_refused')
@@ -349,8 +360,15 @@ export const POST = withRoute(async (req: Request) => {
     correctedAmountMinor: body.correctedAmountMinor,
     correctedPosition: body.correctedPosition,
   })
-  if (!correction.ok)
-    throw new ApiError(422, correction.message, undefined, 'billing.records.correction_refused')
+  if (!correction.ok) {
+    const { t } = createTranslator(callerLocale(req))
+    throw new ApiError(
+      422,
+      renderMessage(correction.message, t),
+      correction.message,
+      'billing.records.correction_refused',
+    )
+  }
   const saved = recordInvoice({
     workspaceId,
     number: correction.number,

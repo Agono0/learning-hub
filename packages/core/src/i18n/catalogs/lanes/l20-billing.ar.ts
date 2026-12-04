@@ -80,6 +80,17 @@ export const ar: Record<string, string> = {
   'billing.records.next': 'الرقم التالي {number}',
   'billing.records.buyer.one': 'الفوترة على {primary}',
   'billing.records.buyer.two': 'الفوترة على {primary} و{second}.',
+  'billing.records.refusal.void-owner': 'المالك وحده يستطيع إلغاء فاتورة.',
+  'billing.records.refusal.void-reauthenticate': 'سجّل الدخول مرة أخرى لتأكيد تغيير في الفوترة.',
+  'billing.records.refusal.void-already': 'هذه الفاتورة ملغاة بالفعل.',
+  'billing.records.refusal.void-paid':
+    'لا يمكن إلغاء فاتورة مدفوعة أو مسدّدة؛ اطلب استردادًا بدلًا من ذلك.',
+  'billing.records.refusal.void-in-flight': 'هناك محاولة دفع جارية؛ انتظر تسويتها ثم ألغِ الفاتورة.',
+  'billing.records.refusal.void-refund-open':
+    'طلب الاسترداد {id} مفتوح على هذه الفاتورة؛ اسحب أحدهما قبل الإلغاء.',
+  'billing.records.refusal.void-reason': 'الإلغاء يحتاج سببًا مسجّلًا.',
+  'billing.records.refusal.correction-reason': 'التصحيح يحتاج سببًا مذكورًا: {reasons}.',
+  'billing.records.refusal.correction-position': 'اذكر موضع التصحيح بالكلمات كما بالأرقام.',
   'billing.records.refusal.seller':
     'بيانات البائع تنقصها: {fields}. تُرفض الفاتورة بدل طبع مستند غير صحيح.',
   'billing.records.refusal.reference-too-long': 'أقصى طول للمرجع {max} حرفًا.',

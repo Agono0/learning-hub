@@ -218,7 +218,7 @@ describe('the record states', () => {
       attemptInFlight: false,
     })
     expect(refused.allowed).toBe(false)
-    expect(refused.reason).toContain('refund')
+    expect(refused.reason).toEqual({ key: 'billing.records.refusal.void-paid' })
   })
 
   it('records a correction as its own document that names the invoice', () => {

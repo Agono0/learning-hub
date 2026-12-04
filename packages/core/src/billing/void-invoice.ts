@@ -6,6 +6,7 @@
  * settle. A void keeps the document (marked VOID), consumes the number, appends a ledger row and tells
  * the billing contact once. Pure.
  */
+import { message, type Message } from '../i18n/message'
 
 export interface VoidInput {
   actorIsOwner: boolean
@@ -24,7 +25,7 @@ export interface VoidInput {
 }
 
 export type VoidDecision =
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
   | {
       ok: true
       audit: { reason: string }
@@ -38,9 +39,11 @@ export type VoidDecision =
     }
 
 export function decideVoid(i: VoidInput): VoidDecision {
-  if (!i.actorIsOwner) return { ok: false, reason: 'only the owner can void an invoice' }
-  if (!i.reauthenticated) return { ok: false, reason: 'sign in again to confirm a billing change' }
-  if (i.invoice.payState === 'void') return { ok: false, reason: 'this invoice is already void' }
+  if (!i.actorIsOwner) return { ok: false, reason: message('billing.records.refusal.void-owner') }
+  if (!i.reauthenticated)
+    return { ok: false, reason: message('billing.records.refusal.void-reauthenticate') }
+  if (i.invoice.payState === 'void')
+    return { ok: false, reason: message('billing.records.refusal.void-already') }
   if (
     i.invoice.payState === 'paid' ||
     i.invoice.payState === 'hand-settled' ||
@@ -48,19 +51,22 @@ export function decideVoid(i: VoidInput): VoidDecision {
   ) {
     return {
       ok: false,
-      reason: 'a paid or settled invoice cannot be voided; request a refund instead',
+      reason: message('billing.records.refusal.void-paid'),
     }
   }
   if (i.attemptInFlight) {
-    return { ok: false, reason: 'a payment attempt is in flight; wait for it to settle, then void' }
+    return { ok: false, reason: message('billing.records.refusal.void-in-flight') }
   }
   if (i.openRefundRequestId) {
     return {
       ok: false,
-      reason: `refund request ${i.openRefundRequestId} is open on this invoice; withdraw one of the two before voiding`,
+      reason: message('billing.records.refusal.void-refund-open', {
+        id: i.openRefundRequestId,
+      }),
     }
   }
-  if (i.reason.trim().length === 0) return { ok: false, reason: 'a void needs a recorded reason' }
+  if (i.reason.trim().length === 0)
+    return { ok: false, reason: message('billing.records.refusal.void-reason') }
   const lines = [
     `Invoice ${i.invoice.number} is void.`,
     'Nothing is owed on it and no action is needed.',
