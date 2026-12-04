@@ -181,7 +181,7 @@ export function StatCard({
             className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200/70 dark:bg-(--hub-border)"
           >
             <div
-              className="h-full rounded-full bg-indigo-500 transition-[width] duration-500"
+              className="h-full rounded-full bg-indigo-500 transition-[width] duration-(--duration-slow)"
               style={{ width: `${pct}%` }}
             />
           </div>
