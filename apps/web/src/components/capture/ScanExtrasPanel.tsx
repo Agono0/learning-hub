@@ -29,6 +29,7 @@ import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
+import { formatAppDateTime } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { QrCreatePanel } from './QrCreatePanel'
 
@@ -145,7 +146,7 @@ export function ScanExtrasPanel() {
                 <li key={`${row.at}-${row.kind}-${row.preview}`} className="break-all">
                   <span className="font-medium">{t(`l6c.scan.kind.${row.kind}`)}</span>
                   {row.preview !== '' && <span>{`: ${row.preview}`}</span>}
-                  <span className="text-tertiary">{` (${new Date(row.at).toLocaleString()})`}</span>
+                  <span className="text-tertiary">{` (${formatAppDateTime(new Date(row.at))})`}</span>
                 </li>
               ))}
             </ul>

@@ -44,6 +44,7 @@ import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
 import { PageHeader } from '@/ui/PageHeader'
 import { Panel } from '@/ui/Panel'
+import { formatAppNumber } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 const CAPTURE_PATH = '/api/hud/capture'
@@ -52,7 +53,7 @@ const DRAIN_MS = 30_000
 /** "8 KB" or "1.4 MB" in the reader's digits. Under 1 MB it says KB, and never "0 KB" for a real size. */
 function sizeLabel(bytes: number, locale: string): string {
   const ar = locale.startsWith('ar')
-  const nf = new Intl.NumberFormat(ar ? 'ar-EG' : 'en')
+  const nf = { format: (n: number) => formatAppNumber(n, { maximumFractionDigits: 1 }) }
   if (bytes >= 1024 * 1024) {
     const mb = bytes / (1024 * 1024)
     return `${nf.format(mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10)} ${ar ? 'م.ب' : 'MB'}`
