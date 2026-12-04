@@ -24,9 +24,9 @@ import {
   BREAK_INTERVALS_MIN,
   BREAK_LENGTHS_MIN,
   COUNTDOWN_OPTIONS,
-  dndStatementKey,
   type SessionDraft,
 } from '@learning-hub/core'
+import { summaryKey } from '@learning-hub/core/notifications/dnd'
 import {
   SUMMARY_LINE_ORDER,
   breakRhythmText,
@@ -223,7 +223,7 @@ export function SessionStartSummary({
                     <Toggle
                       label={t('focus.dnd.label')}
                       description={t(
-                        dndStatementKey({ on: draft.dnd === true, quietBreakReminders: false }),
+                        summaryKey({ dnd: draft.dnd === true, suppressBreakReminders: false }),
                       )}
                       checked={draft.dnd === true}
                       onChange={(checked) => onChange({ ...draft, dnd: checked })}

@@ -17,7 +17,7 @@ Analysis only. Nothing in the source tree, the baseline or CI was changed. Sourc
 
 **Not touched here:** `notifications/prohibited.ts`, `notifications/dnd-statement.ts` and `notifications/push.ts` belong to the rest of the notifications cluster.
 
-**Still two copies of the same rules:** `core/focus/session-notices.ts` holds AMB-3200 to AMB-3205 in an older shape and is still read (`notice-policy.ts` builds its bridge on `noticeTiming`, and the start summary uses `dndStatementKey`). The focus screen now asks `notifications/*` while the settings bridge still asks `session-notices`. Retiring one of the two is a decision, not a wiring fix: `noticeTiming` says "drop" for a stale notice outside the window where `quiet-hours.onDue` says "now", and the two window types differ in field names only.
+**One copy of the same rules now:** `core/focus/session-notices.ts` is gone (this change). `notifications/*` is the only home for AMB-3200 to AMB-3205, and every reader points there: the focus screen through `focus-notice-decisions.ts`, the settings bridge through `notice-policy.ts`, and the start summary through `notifications/dnd.summaryKey`. The two edges that made the older copy disagree with the modules are settled inside `quiet-hours`: `onDue` drops a notice that stopped being relevant before it looks at the window, so the caller cannot get that edge wrong.
 
 ## Status after the billing records surface (PR #1952)
 
@@ -329,7 +329,7 @@ Same ARE spec as live `core/exam-sim/{accessibility,direction,numerals,tashkeel}
 
 ## Focus session and ambient (spec 08) (63)
 
-Live: `app/focus`, `components/focus/{SessionNotes,CountdownOverlay,SessionStartSummary,BreathingBreak,FocusLifecycle,SessionOverlays,SessionHistory}.tsx` reading from `core/focus/session-notes.ts`, `session-record.ts`, `session-notices.ts`, `interruption.ts`, `core/habits/scene-link.ts`. These 63 modules are the per-rule AMB spec files (breaks, end, notes, offline, partner, plan-handoff, resume, start, habit-link). Many name a rule that a live file already cites (see per-module note).
+Live: `app/focus`, `components/focus/{SessionNotes,CountdownOverlay,SessionStartSummary,BreathingBreak,FocusLifecycle,SessionOverlays,SessionHistory}.tsx` reading from `core/focus/session-notes.ts`, `session-record.ts`, `interruption.ts`, `core/habits/scene-link.ts`, and the notice rules from `core/notifications/*`. These 63 modules are the per-rule AMB spec files (breaks, end, notes, offline, partner, plan-handoff, resume, start, habit-link). Many name a rule that a live file already cites (see per-module note).
 
 **Reader:** For each group, the live component named above is the reader: import the rule module there. Where the live file already enforces the rule, delete the module.
 
@@ -458,7 +458,7 @@ Live: `app/focus`, `components/focus/{SessionNotes,CountdownOverlay,SessionStart
 
 ## Session notifications (spec 08 file 34) (8)
 
-`components/focus/FocusLifecycle.tsx` and `core/focus/session-notices.ts` already cite AMB-3200..3206. `notifications/push.ts` is service push credentials (ENC-177), not session notices.
+`components/focus/FocusLifecycle.tsx`, `apps/web/src/lib/focus-notice-decisions.ts` and `core/notifications/{dnd,quiet-hours,away-notice,break-notices,catalogue}.ts` already cite AMB-3200..3206. `notifications/push.ts` is service push credentials (ENC-177), not session notices.
 
 **Reader:** Same as focus; `push.ts` goes behind the existing push route in `apps/server/src/push.ts`.
 

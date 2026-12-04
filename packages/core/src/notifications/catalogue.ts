@@ -47,3 +47,35 @@ export function settingsRows(
     canDisable: canDisable(kind),
   }))
 }
+
+/** Which kinds the user has switched on. Security is always on. */
+export type NoticeSettings = Record<NoticeKind, boolean>
+
+/** Rule 2: everything on by default, because a notice is opt-out not opt-in. */
+export const DEFAULT_NOTICE_SETTINGS: NoticeSettings = {
+  'break-reminder': true,
+  'session-end': true,
+  'sync-failure': true,
+  security: true,
+}
+
+/** Catalog keys for the notice copy, checked by the wording test. */
+export const NOTICE_COPY_KEYS = [
+  'focus.dnd.label',
+  'focus.dnd.off',
+  'focus.dnd.on',
+  'focus.dnd.onAll',
+  'focus.dnd.help',
+  'focus.notice.sessionEnded',
+  'focus.notice.sessionEndedShared',
+  'focus.notice.startAnother',
+  'focus.notice.dismiss',
+] as const
+
+/**
+ * Words the notice copy must not use: no claim of being distraction free,
+ * protected or uninterrupted, no blocking of the phone or other apps, and no
+ * urgency (AMB-3206 rules 2 and 4, AMB-3202 rule 7, AMB-3204 rule 5).
+ */
+export const NOTICE_COPY_BANNED =
+  /distraction|uninterrupt|protect|block|silence your|streak|missed|urgent|hurry|last chance|don't miss|countdown|only \d+|running out/i
