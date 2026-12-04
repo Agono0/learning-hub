@@ -7,7 +7,7 @@
  * new and the recovery slot missing. `loadKeyRing` returns null for a missing or half-present ring
  * ("not set up", ENC-032 rule 5). `shredVaultKeys` deletes the key rows first (ENC-067 rule 1).
  */
-import { asc, eq } from 'drizzle-orm'
+import { asc, desc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import {
   vaultKeyRecords,
@@ -19,6 +19,14 @@ import {
 } from '../schema'
 
 type Opts = { db?: LearningHubDB }
+
+/** One step of a shred plan, as the record stores it (migration 615). */
+export interface VaultShredStep {
+  kind: 'key' | 'ciphertext'
+  name: string
+  /** Rows the step changed: key rows destroyed, or ciphertext rows deleted. */
+  rows: number
+}
 
 export interface StoredSlot {
   v: 1
@@ -165,6 +173,12 @@ export function appendShredLog(
     failedStep?: string
     vaultId?: string | null
     vaultName?: string | null
+    /** The plan that ran in order, with the rows each step changed (migration 615). */
+    steps?: VaultShredStep[]
+    /** sha256 over the row's own fields and the previous row's digest. */
+    digest?: string
+    /** The digest of the row before this one, so an edited row breaks the chain after it. */
+    prevDigest?: string
   },
   opts: Opts = {},
 ): VaultShredLogRow {
@@ -178,6 +192,9 @@ export function appendShredLog(
       failedStep: entry.failedStep ?? null,
       vaultId: entry.vaultId ?? null,
       vaultName: entry.vaultName ?? null,
+      steps: entry.steps ? JSON.stringify(entry.steps) : null,
+      digest: entry.digest ?? null,
+      prevDigest: entry.prevDigest ?? null,
     })
     .returning()
     .all()
@@ -187,6 +204,33 @@ export function appendShredLog(
 export function listShredLog(opts: Opts = {}): VaultShredLogRow[] {
   const db = opts.db ?? getDb()
   return db.select().from(vaultShredLog).orderBy(asc(vaultShredLog.id)).all()
+}
+
+/**
+ * The digest of the newest record, which the next record links back to. A log written before
+ * migration 615 has no digest, so the chain starts fresh at the first row that has one.
+ */
+export function lastShredDigest(opts: Opts = {}): string | null {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ digest: vaultShredLog.digest })
+    .from(vaultShredLog)
+    .orderBy(desc(vaultShredLog.id))
+    .limit(1)
+    .all()
+  return rows[0]?.digest ?? null
+}
+
+/**
+ * How many key rows are still standing for a vault, or for the whole device when no vault is named.
+ * The ciphertext step reads this before it deletes anything (ENC-1204 rule 4).
+ */
+export function countKeyRecords(vaultId: string | null, opts: Opts = {}): number {
+  const db = opts.db ?? getDb()
+  const rows = vaultId
+    ? db.select().from(vaultKeyRecords).where(eq(vaultKeyRecords.vaultId, vaultId)).all()
+    : db.select().from(vaultKeyRecords).all()
+  return rows.length
 }
 
 /** Delete the key rows for a vault. Called before any item row is touched (ENC-067 rule 1). */

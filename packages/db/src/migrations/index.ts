@@ -385,6 +385,7 @@ import { subscriptionEndMigration } from './552-subscription-end'
 import { planHistoryMigration } from './553-plan-history'
 import { examWorkspaceScopeMigration } from './608-exam-workspace-scope'
 import { invoiceSettlementsMigration } from './609-invoice-settlements'
+import { vaultShredProofChainMigration } from './615-vault-shred-proof-chain'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -817,6 +818,9 @@ export const MIGRATIONS: readonly Migration[] = [
   collabOpsActorMigration,
   // Capture idempotency records and the automatic merge log (spec 17.8 CRL-001, CRL-003, CRL-004).
   captureInputsAndMergeLogMigration,
+  // An erase record that can be checked (spec 27 ENC-1210): the plan that ran, its digest, and the
+  // link to the row before. Number 615, the next free number above main's 614.
+  vaultShredProofChainMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

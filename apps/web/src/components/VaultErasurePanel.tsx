@@ -22,17 +22,29 @@ interface ShredEntry {
   vaultName: string | null
   at: string
   result: 'done' | 'failed'
+  /** The digest over the row's own fields, or null for a row written before migration 615. */
+  digest: string | null
+}
+
+interface ShredChainCheck {
+  valid: boolean
+  checked: number
+  brokenAt: number | null
+  unproven: number
 }
 
 interface ShredView {
   /** The word the route asks for (`SHRED_CONFIRM_WORD`); the screen never pre-fills it. */
   confirmWord: string
   record: ShredEntry[]
+  /** Recomputed over every record by the route: a row edited afterwards breaks it here. */
+  proof: ShredChainCheck
 }
 
 export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [entries, setEntries] = useState<ShredEntry[] | null>(null)
+  const [proof, setProof] = useState<ShredChainCheck | null>(null)
   const [readFailed, setReadFailed] = useState(false)
   const [word, setWord] = useState('')
   const [busy, setBusy] = useState(false)
@@ -44,6 +56,7 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
     apiGet<ShredView>('/api/vault/shred')
       .then((body) => {
         setEntries(body.record)
+        setProof(body.proof)
         setConfirmWord(body.confirmWord)
       })
       .catch(() => setReadFailed(true))
@@ -112,6 +125,14 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
           <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
             {t('vault.erase.log.title')}
           </h2>
+          {proof && entries && entries.length > 0 ? (
+            <p className="mt-2 flex items-center gap-2 text-xs text-tertiary">
+              <Badge tone={proof.valid ? 'neutral' : 'warning'}>
+                {proof.valid ? t('vault.erase.log.verified') : t('vault.erase.log.broken')}
+              </Badge>
+              <span>{t('vault.erase.log.checked', { n: proof.checked })}</span>
+            </p>
+          ) : null}
           {readFailed ? (
             <EmptyState title={t('vault.erase.error.title')}>
               {t('vault.erase.error.body')}
@@ -138,7 +159,14 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
                       ? t('vault.erase.log.done')
                       : t('vault.erase.log.failed')}
                   </Badge>
-                  <span className="text-tertiary">{entry.at}</span>
+                  <span className="text-tertiary">
+                    {entry.at}
+                    {entry.digest ? (
+                      <span className="ms-2 font-mono text-xs">
+                        {t('vault.erase.log.digest', { digest: entry.digest.slice(0, 12) })}
+                      </span>
+                    ) : null}
+                  </span>
                 </li>
               ))}
             </ul>
