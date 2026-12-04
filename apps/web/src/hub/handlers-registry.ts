@@ -2317,3 +2317,5 @@ add('reader/documents/[id]/search', readerDocSearchRoute)
 add('reader/documents/[id]/text-layers', readerDocTextLayersRoute)
 import * as settingsStorageSizeRoute from '../server/handlers/settings/storage-size/route'
 add('settings/storage-size', settingsStorageSizeRoute)
+import * as readingTrashRoute from '../server/handlers/reading/trash/route'
+add('reading/trash', readingTrashRoute)
