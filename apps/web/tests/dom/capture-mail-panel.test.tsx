@@ -1,0 +1,177 @@
+/**
+ * Settings → Capture → the capture address (spec 17.07 CST-005).
+ *
+ * The panel is a reader of the receiver's rows: the address is masked until Copy takes the whole
+ * one, an alias is added with its label, a blocked sender is unblocked from its own row, and a held
+ * message is kept from its own row. Each action is one POST, and the usage line is the limits the
+ * receiver applies, not a second copy of them.
+ */
+import React from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+
+const { sends, reads } = vi.hoisted(() => ({
+  sends: [] as { body: Record<string, unknown> }[],
+  reads: { failNext: false, calls: 0 },
+}))
+
+const SETTINGS = {
+  addresses: [
+    {
+      id: 'addr-main',
+      address: 'mainlocalpartvalue@in.learninghub.app',
+      label: 'Main',
+      tags: [],
+      main: true,
+      revokedAt: null,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 'addr-alias',
+      address: 'aliaslocalpartvalue@in.learninghub.app',
+      label: 'Newsletters',
+      tags: [],
+      main: false,
+      revokedAt: null,
+      createdAt: '2026-12-02T00:00:00.000Z',
+    },
+  ],
+  rules: { allow: [], block: [{ rule: 'spam.example', items: 3 }] },
+  held: [
+    {
+      id: '7',
+      sender: 'busy@example.com',
+      subject: 'Over the limit',
+      receivedAt: Date.parse('2026-12-03T10:00:00.000Z'),
+      reason: { key: 'capture.mail.hold.sender-hourly', namesSender: true },
+      release: true,
+      delete: true,
+    },
+  ],
+  heldCount: 1,
+  usage: { messages: { used: 12, limit: 200 }, megabytes: { used: 3, limit: 200 } },
+  abuse: { reported: true, count: 4 },
+  rotation: { hours: 24 },
+  aliasLimit: 10,
+  senderCount: 5,
+}
+
+vi.mock('@/lib/transport', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/transport')>()
+  return {
+    ...actual,
+    apiGet: () => {
+      reads.calls += 1
+      if (reads.failNext) {
+        reads.failNext = false
+        return Promise.reject(new Error('not signed in'))
+      }
+      return Promise.resolve(SETTINGS)
+    },
+    apiSend: (_path: string, _method: string, body: Record<string, unknown>) => {
+      sends.push({ body })
+      return Promise.resolve({ ok: true })
+    },
+  }
+})
+
+;(globalThis as unknown as { React: typeof React }).React = React
+
+import { CaptureMailPanel } from '@/components/capture/CaptureMailPanel'
+
+describe('settings → capture → the address', () => {
+  beforeEach(() => {
+    sends.length = 0
+    reads.failNext = false
+    reads.calls = 0
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn(() => Promise.resolve()) },
+    })
+  })
+  afterEach(cleanup)
+
+  it('shows the address masked and copies the whole one', async () => {
+    render(<CaptureMailPanel />)
+    const shown = await screen.findByTestId('capture-mail-address')
+    expect(shown.textContent).toBe('mai••••••ue@in.learninghub.app')
+    fireEvent.click(screen.getByRole('button', { name: 'Copy address' }))
+    await waitFor(() =>
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        'mainlocalpartvalue@in.learninghub.app',
+      ),
+    )
+    await screen.findByRole('button', { name: 'Copied' })
+  })
+
+  it('adds an alias with the label the person typed', async () => {
+    render(<CaptureMailPanel />)
+    const input = await screen.findByLabelText('Name this alias')
+    fireEvent.change(input, { target: { value: 'Receipts' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add an alias' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({ action: 'add-alias', label: 'Receipts' })
+  })
+
+  it('unblocks a sender from its own row, with the item count beside it', async () => {
+    render(<CaptureMailPanel />)
+    await screen.findByText('spam.example')
+    expect(screen.getByText('covers 3 senders')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Unblock' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({ action: 'remove-rule', list: 'block', rule: 'spam.example' })
+  })
+
+  it('keeps a held message from its row and shows the day against the limits', async () => {
+    render(<CaptureMailPanel />)
+    await screen.findByText('Over the limit')
+    expect(document.body.textContent).toContain('12 of 200 messages arrived today.')
+    expect(document.body.textContent).toContain('Storage used: 3 of 200 MB.')
+    expect(document.body.textContent).toContain('December 3, 2026')
+    expect(screen.getByText('Held mail (1)')).toBeTruthy()
+    // The hold reason is UI copy, and the hourly one names the sender the row already shows.
+    expect(document.body.textContent).toContain('busy@example.com sent more than the hourly limit.')
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({ action: 'release-held', id: 7 })
+  })
+
+  it('asks before changing the address, and says what happens to the old one', async () => {
+    render(<CaptureMailPanel />)
+    await screen.findByTestId('capture-mail-address')
+    fireEvent.click(screen.getByRole('button', { name: 'Change address' }))
+    await screen.findByRole('button', { name: 'Change it' })
+    expect(document.body.textContent).toContain('stops working after 24 hours')
+    fireEvent.click(screen.getByRole('button', { name: 'Change it' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({ action: 'rotate-address' })
+  })
+
+  it('offers a retry when the address could not be loaded, and loads it on the second try', async () => {
+    reads.failNext = true
+    render(<CaptureMailPanel />)
+    await screen.findByText('The capture address could not be loaded.')
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await screen.findByTestId('capture-mail-address')
+    expect(reads.calls).toBe(2)
+  })
+
+  it('says the held heading and the day in Arabic, with no raw key left in the page', async () => {
+    window.localStorage.setItem('language.locale', JSON.stringify('ar'))
+    try {
+      render(<CaptureMailPanel />)
+      await screen.findByText('بريد محتجَز (1)')
+      // The translator wraps a Latin parameter in bidi isolates, so compare without them.
+      const text = (document.body.textContent ?? '').replace(/[\u2066-\u2069]/g, '')
+      expect(text).toContain('أرسل busy@example.com أكثر من الحد المسموح في الساعة.')
+      expect(document.body.textContent).not.toMatch(/capture\.(mail|console)\./)
+    } finally {
+      window.localStorage.removeItem('language.locale')
+    }
+  })
+
+  it('reports repeated refusals once the receiver has counted them', async () => {
+    render(<CaptureMailPanel />)
+    await screen.findByText('4 messages refused in the last day.')
+  })
+})

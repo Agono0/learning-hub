@@ -68,7 +68,7 @@ hero, and no narrative marketing section anywhere in `apps/web`.
 | Piece                               | What it is                                                                                                                                                                                                                                                                                                                                                     |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/motion/`                       | `tokens.ts` (JS mirror of the CSS tokens), `capability.ts` (device tiers), `surfaces.ts` (**166** registered surfaces), `MotionSurface.tsx` (`MotionSurface`, `MotionItem`, `useSurfaceMotion`), `primitives.tsx` (`MagneticPress`, spotlight), `direction.ts` (RTL turn offsets), `story.tsx` (GSAP + Lenis story module, dynamically importable), `index.ts` |
-| `src/lib/motion.tsx`                | The older foundation: `motionOK()`, `claySpring`, `clayEase`, `staggerDelay`, and the SSR-safe `ClayIn` / `Reveal` / `Stagger` / `StaggerItem`                                                                                                                                                                                                                 |
+| `src/lib/motion.tsx`                | The older foundation, now constants and the gate only: `motionOK()`, `motionMode()`, `claySpring`, `clayEase`, `staggerDelay`. `ClayIn` / `Reveal` / `Stagger` / `StaggerItem` are deleted. |
 | `src/lib/gsap.ts`                   | The cached lazy loader for `gsap` + `ScrollTrigger`, registered once                                                                                                                                                                                                                                                                                           |
 | `Providers.tsx`                     | `<MotionConfig reducedMotion={stillness ? 'always' : 'user'}>` fed by `useStillness()` (OS query plus the in-app `appearance.reduced-motion` setting)                                                                                                                                                                                                          |
 | `scripts/check-motion-adoption.mjs` | The gate: direct motion imports outside the system, static imports of `@/motion/story`, `transition-all`, and new `.tsx` files that never touch `@/motion`                                                                                                                                                                                                     |
@@ -472,7 +472,7 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/resurface`                   | resurface                 | `resurface.queue` (entrance), `studysync.status` (entrance)                                                                              |
 | `/retention-planner`           | retention-planner         | static: dense table                                                                                                                      |
 | `/retrieval-forgetting`        | retrieval-forgetting      | static: form                                                                                                                             |
-| `/review`                      | review                    | `cards.note` (static), `decks.list` (list-stagger), `review.card-reveal` (masked-reveal), `studio.breathing-coherence` (static), +2 more |
+| `/review`                      | review                    | `cards.note` (static), `decks.list` (list-stagger), `review.card-reveal` (masked-reveal), `review.panel` (entrance), `review.grades` (list-stagger), `studio.breathing-coherence` (static), +2 more |
 | `/review-ahead`                | review-ahead              | static: form                                                                                                                             |
 | `/s/[publicId]/[[...path]]`    | s                         | `decks.list` (list-stagger), `sites.public-table` (static)                                                                               |
 | `/scaffolding`                 | scaffolding               | `hud.faded-scaffolding` (static), `studio.worked-example` (static)                                                                       |
@@ -622,15 +622,20 @@ Every motion surface registers once. The registry is the answer to "what motion 
 surface use, and why", and it is what the guard checks.
 
 ```ts
-// src/motion/surfaces.ts
+// src/motion/surfaces.ts (ships to the browser: runtime fields only)
 export const MOTION_SURFACES = {
+  'decks.list': { archetype: 'list-stagger' },
+  'settings.storage': { archetype: 'static' },
+} satisfies Record<string, MotionSurfaceSpec>
+
+// src/motion/surface-notes.ts (tests and scripts only; never imported by app code)
+export const SURFACE_NOTES = {
   'decks.list': {
-    archetype: 'list-stagger',
     purpose: 'explain hierarchy',
     note: 'Deck cards land once on first paint; re-sorts do not replay it.',
   },
-  'settings.storage': { archetype: 'static', purpose: 'static', note: 'Form surface.' },
-} satisfies Record<string, MotionSurfaceSpec>
+  'settings.storage': { purpose: 'static', note: 'Form surface.' },
+} satisfies Record<MotionSurfaceId, MotionSurfaceNote>
 ```
 
 A component uses it in one line:

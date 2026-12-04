@@ -145,6 +145,8 @@ apps/web/tsconfig.gate-*.json` deleted a tracked file that belonged to another l
 and if a file you did not create shows up as deleted or modified, stop and say so rather than
 resolving it yourself.
 
+A tracked generated config may be deleted when it is named individually in the PR body, nothing references it, and it cannot work in any checkout (it hardcodes `/home/...` or points at a `/tmp` stub).
+
 ## 6. No workflow produces a check run for a pull request
 
 `ci.yml` runs on pushes to `main` and on `workflow_dispatch`; `native-check.yml` on pushes to
@@ -171,6 +173,37 @@ git fetch origin main && git merge origin/main && git diff --stat origin/main..H
 
 Then check that every path in that list is a file you meant to touch. A file you did not edit
 appearing as added or deleted is a stale branch, not a change of yours.
+
+## 9. A rejected push leaves the pull request on the old head
+
+Opening a pull request does not prove the remote branch is the tree you tested. A rebase after a
+push makes the next `git push` a non-fast-forward, and the push exits non-zero while the pull
+request is created perfectly well from the old head. Two merges went through that way in one night:
+one carried a level function nothing called, the other lost a prune commit. So two checks, both
+cheap, and neither optional:
+
+```bash
+# Before merging: the pull request holds the tree you gated.
+git rev-parse HEAD                       # local head you ran the gates on
+gh pr view <n> --json headRefOid -q .headRefOid   # or the API's .head.sha
+# They must be the same sha. Not "close", not "it should be" - the same.
+
+# After merging: the merged commit is the change you meant.
+git fetch origin main
+git rev-list --parents -n1 <squash-sha> | wc -w     # 2: one parent. A 3 means a merge commit
+git diff --stat <squash-sha>^ <squash-sha>          # only your files, no deletions
+git show origin/main:<file-you-changed> | grep <a-symbol-you-added>
+```
+
+A push that prints `! [rejected]` and a pull request that says "Create a pull request for ..." are
+not success messages. Read the push exit code before you open the pull request, and compare the
+head sha before you merge.
+
+The parent count catches the other half: a merge request whose body failed to build sends nothing, so
+GitHub falls back to its default merge method and creates a two-parent merge commit where the
+procedure asks for a squash. Build the merge payload as a file rather than as an inline string, then
+read the parent count and the diff back. Both checks cost nothing and neither can be inferred from
+the word "merged" in the response.
 
 ## Reporting what you ran
 

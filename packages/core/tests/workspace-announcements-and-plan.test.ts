@@ -140,7 +140,7 @@ describe('approving a plan change (PLC-001 to PLC-003)', () => {
     })
     expect(askForPlanChange({ ...base, actorRole: 'owner' }).ok).toBe(false)
     expect(askForPlanChange({ ...base, reason: ' ' }).ok).toBe(false)
-    expect(askCopy().toMember).toMatch(/owner decides/)
+    expect(askCopy().toMember).toEqual({ key: 'billing.records.planask.member' })
   })
 
   it('is approved or declined by the owner only, and approval runs the upgrade flow', () => {

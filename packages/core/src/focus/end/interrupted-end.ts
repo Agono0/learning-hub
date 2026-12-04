@@ -1,18 +1,13 @@
 /**
  * Wrap up for interrupted sessions (spec 08 file 16, AMB-1605). What actually
  * happened is recorded and said plainly, with no blame.
+ *
+ * Rules 1 and 4's numbers are not here. The checkpoint cadence is
+ * `STATE_WRITE_INTERVAL_SECONDS` in `../interruption` and the sub-minute floor is
+ * `MIN_SESSION_SECONDS` with `shouldDiscardSession` in `../session-record`, both
+ * live and both tested there. A second copy of either number is how two screens
+ * come to disagree about what counts as a session.
  */
-
-/** Rule 1: the elapsed time runs to the last checkpoint, written this often. */
-export const CHECKPOINT_SECONDS = 15
-
-/** Rule 4: an interruption this close to the start is not recorded at all. */
-export const MIN_RECORDED_SECONDS = 60
-
-/** Rule 4: too short to be worth a record. */
-export function recordedInterrupted(elapsedSeconds: number): boolean {
-  return elapsedSeconds >= MIN_RECORDED_SECONDS
-}
 
 /** Rule 3: interrupted time counts toward focus minutes but not toward completed sessions. */
 export function countsTowardFocusMinutes(): true {
@@ -28,10 +23,12 @@ export function continueOffer(remainingMinutes: number): { offered: boolean; def
   return { offered: remainingMinutes > 0, default: 'no' }
 }
 
-/** Rule 6: three interruptions in a day earn one neutral note, once. */
-export function repeatedInterruptionNote(interruptionsToday: number): string | null {
+/** Rule 6: three interruptions in a day earn one neutral note, once. A key and its count, not a sentence. */
+export function repeatedInterruptionNote(
+  interruptionsToday: number,
+): { key: 'c4c.end.repeatNote'; params: { count: number } } | null {
   if (interruptionsToday < 3) return null
-  return 'Sessions have been interrupted a few times today. Power settings on this device may help.'
+  return { key: 'c4c.end.repeatNote', params: { count: interruptionsToday } }
 }
 
 /** Rule 7: an interrupted session never triggers a streak message, and there is none to trigger. */
@@ -40,6 +37,6 @@ export function streakMessage(): null {
 }
 
 /** Rule 2: the wrap up says what happened instead of claiming the session finished. */
-export function wrapUpWording(interrupted: boolean): string {
-  return interrupted ? 'This session was interrupted.' : 'Session complete.'
+export function wrapUpWording(interrupted: boolean): 'c4c.end.interrupted' | 'c4c.end.complete' {
+  return interrupted ? 'c4c.end.interrupted' : 'c4c.end.complete'
 }

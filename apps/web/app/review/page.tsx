@@ -108,6 +108,7 @@ import {
   AnimatePresence,
   motion,
   useAnimationControls,
+  MotionItem,
   MotionSurface,
   duration,
   ease,
@@ -115,7 +116,7 @@ import {
   scale,
   turnOffsets,
 } from '@/motion'
-import { ClayIn, Stagger, StaggerItem, motionOK, staggerDelay } from '@/lib/motion'
+import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
@@ -1157,17 +1158,17 @@ function ReviewPageInner() {
       // Entrance: header (beat 0) and the setup panel (beat 1) rise + fade on
       // the clay spring (motion law: transform/opacity only, gated by
       // `motionOK`). This screen CAN render on the server, so it uses the
-      // SSR-safe ClayIn (final state in the HTML; animation client-only) —
+      // SSR-safe MotionSurface (final state in the HTML; animation client-only) —
       // never a hidden initial state.
       <div className="space-y-4">
-        <ClayIn>
+        <MotionSurface id="review.panel">
           <PageHeader title={t('l7.review.title')} />
-        </ClayIn>
+        </MotionSurface>
         {/* Audit R-setup: the dense one-panel mix is now three labeled groups
             (deck selection → session mode → length & options) with the primary
             CTA isolated full-width below and Audio Digest / Workload demoted to
             a ghost secondary row. Handlers and state are byte-identical. */}
-        <ClayIn delayS={staggerDelay(1)} className="panel space-y-6">
+        <MotionSurface id="review.panel" delayS={staggerDelay(1)} className="panel space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-lg font-semibold">
@@ -1462,7 +1463,7 @@ function ReviewPageInner() {
             </Button>
             {digestStatus && <span className="text-xs text-faint">{digestStatus}</span>}
           </div>
-        </ClayIn>
+        </MotionSurface>
         <WorkloadBalancerModal
           isOpen={showWorkloadModal}
           onClose={() => setShowWorkloadModal(false)}
@@ -1477,13 +1478,13 @@ function ReviewPageInner() {
     return (
       // Summary choreography: the `.celebrate` panel pops in (ClayPop —
       // client-state mount only, gated by `motionOK`), then the insight panels
-      // follow in 40ms beats (ClayIn, total <300ms; transform/opacity only).
+      // follow in 40ms beats (MotionSurface, total <300ms; transform/opacity only).
       // This view never renders on the server (it requires client session
       // state), so the pop cannot mismatch SSR output.
       <div className="space-y-4">
-        <ClayIn>
+        <MotionSurface id="review.panel">
           <PageHeader title={t('l7.review.summary.title')} />
-        </ClayIn>
+        </MotionSurface>
         <ReviewCapNotice remainder={session.data?.cappedRemainder} />
         <ClayPop className="panel celebrate space-y-3">
           <div className="flex items-center gap-3">
@@ -1555,17 +1556,17 @@ function ReviewPageInner() {
             session was previously discarded by the summary. Missed cards first
             (front snippet + the grade given), then clean recalls, capped with
             "+N more". GSAP scroll-reveal owns the row entrances; the framer
-            ClayIn owns only the panel (one animation owner per element). */}
+            MotionSurface owns only the panel (one animation owner per element). */}
         {stats.total > 0 && (
-          <ClayIn delayS={staggerDelay(1)}>
+          <MotionSurface id="review.panel" delayS={staggerDelay(1)}>
             <SessionRecap recap={recap} cardsById={cardsById} />
-          </ClayIn>
+          </MotionSurface>
         )}
         {/* Audit S8: the meter is fed ONLY honest, session-derived shares
             (loadReadout) — the fabricated intrinsic 35 / extraneous 10 inputs
             are gone; the zone/recommendation stay keyed to real accuracy. */}
         {stats.total > 0 && loadReadout && (
-          <ClayIn delayS={staggerDelay(2)}>
+          <MotionSurface id="review.panel" delayS={staggerDelay(2)}>
             <CognitiveLoadMeter
               totalLoad={loadReadout.totalLoad}
               zone={
@@ -1586,10 +1587,10 @@ function ReviewPageInner() {
                     : t('l7.review.load.moderate')
               }
             />
-          </ClayIn>
+          </MotionSurface>
         )}
         {calibrationReport && (
-          <ClayIn delayS={staggerDelay(3)}>
+          <MotionSurface id="review.panel" delayS={staggerDelay(3)}>
             <MetacognitionRadar
               brierScore={calibrationReport.brierScore}
               bias={calibrationReport.bias}
@@ -1598,15 +1599,15 @@ function ReviewPageInner() {
               guidance={calibrationReport.guidance}
               sampleSize={calibrationReport.sampleSize}
             />
-          </ClayIn>
+          </MotionSurface>
         )}
         {stats.total > 0 && (
-          <ClayIn delayS={staggerDelay(4)}>
+          <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
             <MetacognitiveCalibrationCard
               deckName={deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined}
               className="mt-4"
             />
-          </ClayIn>
+          </MotionSurface>
         )}
         <WorkloadBalancerModal
           isOpen={showWorkloadModal}
@@ -1664,7 +1665,7 @@ function ReviewPageInner() {
   // ─── Active card ───
   return (
     <div className="space-y-4">
-      <ClayIn>
+      <MotionSurface id="review.panel">
         <PageHeader
           title={session.data?.course ? t('l7.review.session.mixed') : t('l7.review.title')}
           subtitle={
@@ -1687,12 +1688,15 @@ function ReviewPageInner() {
             </div>
           }
         />
-      </ClayIn>
+      </MotionSurface>
 
       <ReviewCapNotice remainder={session.data?.cappedRemainder} />
 
       {mode === 'commute' && (
-        <ClayIn className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs text-indigo-300">
+        <MotionSurface
+          id="review.panel"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs text-indigo-300"
+        >
           <div className="flex items-center gap-2">
             <Headphones className="h-4 w-4 animate-pulse" />
             <span>
@@ -1726,7 +1730,7 @@ function ReviewPageInner() {
               {commuteAutoPlay ? t('l7.review.commute.pause') : t('l7.review.commute.resume')}
             </Button>
           </div>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {/* Card commit transition (signature moment 2): on grade commit the
@@ -1873,15 +1877,15 @@ function ReviewPageInner() {
                     </>
                   ) : (
                     /* Signature moment: grade buttons stagger in on reveal (40ms
-                   steps, capped <300ms, gated by `motionOK` inside Stagger).
-                   The Stagger remounts each time the reveal branch flips, so
+                   steps, capped <300ms, gated by the motion capability inside MotionSurface).
+                   The surface remounts each time the reveal branch flips, so
                    the cascade plays once per reveal; commit logic untouched. */
-                    <Stagger className="flex flex-wrap items-center gap-2">
+                    <MotionSurface id="review.grades" className="flex flex-wrap items-center gap-2">
                       {GRADES.map((g, gradeIdx) => {
                         const nextLabel = current.previews?.[g.grade]
                         const isSuggested = suggestedOralGrade?.grade === g.grade
                         return (
-                          <StaggerItem key={g.grade} index={gradeIdx}>
+                          <MotionItem key={g.grade} index={gradeIdx}>
                             <Button
                               variant="bare"
                               className={`${g.color} text-white ${isSuggested ? 'ring-2 ring-amber-400 ring-offset-2' : ''}`}
@@ -1898,10 +1902,10 @@ function ReviewPageInner() {
                                 <span className="text-xs opacity-65">{g.grade}</span>
                               )}
                             </Button>
-                          </StaggerItem>
+                          </MotionItem>
                         )
                       })}
-                    </Stagger>
+                    </MotionSurface>
                   )}
                   <Button variant="ghost" onClick={() => setWhyDueOpen(true)}>
                     {t('l6.explain.open')}
@@ -2138,17 +2142,17 @@ function CorrectionsScreen({
   const t = useT()
   return (
     // Entrance: header (beat 0) and restudy panel (beat 1) rise in on the clay
-    // spring (ClayIn — SSR-safe pattern, gated by `motionOK`; transform/opacity
+    // spring (MotionSurface — SSR-safe pattern, gated by `motionOK`; transform/opacity
     // only). The correction rows themselves stay instant — reading them IS the
     // correction.
     <div className="space-y-4">
-      <ClayIn>
+      <MotionSurface id="review.panel">
         <PageHeader
           title={t('l7.review.corrections.title')}
           subtitle={t('l7.review.corrections.subtitle')}
         />
-      </ClayIn>
-      <ClayIn delayS={staggerDelay(1)} className="panel space-y-3">
+      </MotionSurface>
+      <MotionSurface id="review.panel" delayS={staggerDelay(1)} className="panel space-y-3">
         <p className="text-xs text-tertiary">{t('l7.review.corrections.body')}</p>
         {/* Audit R-corrections: the restudy list is unbounded — cap it so the
             CTA stays reachable without scrolling past every row. */}
@@ -2175,7 +2179,7 @@ function CorrectionsScreen({
         <Button variant="primary" onClick={onDone}>
           {t('l7.review.corrections.done')} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
         </Button>
-      </ClayIn>
+      </MotionSurface>
     </div>
   )
 }
@@ -2193,7 +2197,7 @@ const RECAP_GRADE: Record<Grade, { labelKey: string; tone: string }> = {
  * cards first with the grade the learner gave, then the clean recalls, capped
  * at {@link RECAP_CAP} rows with an honest "+N more" line. Rows reveal on
  * scroll via {@link useGsapReveal} (motionOK-gated, stagger-capped; the panel
- * itself is owned by the framer ClayIn at the call site — one animation owner
+ * itself is owned by the MotionSurface at the call site — one animation owner
  * per element).
  *
  * Rows are deduped by card id keeping the LAST grade (retries refine the

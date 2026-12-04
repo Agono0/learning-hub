@@ -113,6 +113,7 @@ import { captureInputsAndMergeLogMigration } from './614-capture-inputs-and-merg
 import { sessionAwaySecondsMigration } from './617-session-away-seconds'
 import { taxExemptionClaimsMigration } from './618-tax-exemption-claims'
 import { captureMailMigration } from './619-capture-mail'
+import { captureConversionMigration } from './620-capture-conversion'
 import { planSharesMigration } from './621-plan-shares'
 import { importBatchesMigration } from './622-import-batches'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
@@ -838,9 +839,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // The capture mail receiver's five tables (spec 17.04 EML-001..004, 17.12 WFD-007, WFD-008).
   // Number 619, the next free number above 618.
   captureMailMigration,
+  // The conversion a capture keeps: per-kind losses, the state and the two character counts
+  // (spec 17.09 CNV-001, CNV-007). Number 620, renumbered off 619 at merge: lane 19's capture mail
+  // tables took 619 first (035ed139).
+  captureConversionMigration,
   // Plan sharing (spec 19.14): the tables behind share/plan-share and share/plan-invite. Number 621,
-  // the next free number above main's 619 at merge time (614 was read off main when it was at 613;
-  // 615, 617, 618 and 619 were all taken while this was in review).
+  // the next free number above main's 620 at merge time (614 was read off main when it was at 613;
+  // 615, 617, 618, 619 and 620 were all taken while this was in review).
   planSharesMigration,
   // One row per task import (spec 19.08). Number 622.
   importBatchesMigration,

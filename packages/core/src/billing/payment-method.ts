@@ -20,6 +20,7 @@
  * - Removing the only method while a subscription needs it is refused, with the
  *   reason stated (rule 4).
  */
+import { message, type Message } from '../i18n/message'
 
 export const METHOD_PROVENANCE_NOTE =
   'These details are the payment provider report. This app never stores the card number.'
@@ -39,14 +40,14 @@ export interface MethodDisplay {
 /** PMT-001 rules 1 and 5, PMT-003 rule 1: the row, from the provider's own description. */
 export function methodRow(display: MethodDisplay | null): {
   present: boolean
-  line: string
+  line: Message
   note: string
   neverShows: readonly string[]
 } {
   if (!display) {
     return {
       present: false,
-      line: 'No payment method on file.',
+      line: message('billing.records.method.none'),
       note: METHOD_PROVENANCE_NOTE,
       neverShows: METHOD_NEVER_SHOWS,
     }
@@ -54,7 +55,11 @@ export function methodRow(display: MethodDisplay | null): {
   const month = String(display.expMonth).padStart(2, '0')
   return {
     present: true,
-    line: `${display.brand} ending ${display.last4}, expires ${month}/${display.expYear}`,
+    line: message('billing.records.method.stored', {
+      brand: display.brand,
+      last4: display.last4,
+      expiry: `${month}/${display.expYear}`,
+    }),
     note: METHOD_PROVENANCE_NOTE,
     neverShows: METHOD_NEVER_SHOWS,
   }

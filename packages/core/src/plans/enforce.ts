@@ -16,6 +16,7 @@
  * together so the caller cannot keep one and drop the other.
  */
 
+import { formatBytes } from '../capacity/table-sizes'
 import { getLimit, type PlanLimit } from './limits'
 import type { EntitlementSet } from './resolve'
 
@@ -52,6 +53,16 @@ export interface EnforcementInput {
   pending?: number
   /** ISO reset moment for the "wait" action when the meter is windowed. */
   resetAt?: string
+}
+
+/** The unit a refusal talks in: a byte refusal that says "items" reads as broken software. */
+function unitWord(limit: PlanLimit): string {
+  return limit.unit === 'bytes' ? 'bytes' : 'items'
+}
+
+/** A number as the refusal should show it: bytes in the reader's units, counts as they are. */
+function size(limit: PlanLimit, value: number): string {
+  return limit.unit === 'bytes' ? formatBytes(value) : String(value)
 }
 
 function wayForward(limit: PlanLimit, resetAt?: string): string {
@@ -107,8 +118,10 @@ export function checkHostedWrite(input: EnforcementInput): EnforcementCheck {
       ...(input.resetAt ? { resetAt: input.resetAt } : {}),
       ...(pending > 1 ? { fits } : {}),
       message:
-        `the ${input.limitKey} limit is ${cap} and the current usage is ${input.usage}` +
-        (pending > 1 ? `, so only ${fits} of the ${pending} requested items fit` : '') +
+        `the ${input.limitKey} limit is ${size(limit, cap)} and the current usage is ${size(limit, input.usage)}` +
+        (pending > 1
+          ? `, so only ${size(limit, fits)} of the ${size(limit, pending)} requested ${unitWord(limit)} fit`
+          : '') +
         `; ${action}`,
     },
   }

@@ -194,10 +194,19 @@ describe('changing the billing currency (CUC-001 to CUC-003)', () => {
   it('holds the window and states it', () => {
     const limited = decideCurrencyChange({ ...base, lastChangeOn: '2026-01-15' })
     expect(limited.ok).toBe(false)
-    expect(limited.ok === false && limited.reason).toContain('2027-01-15')
+    expect(limited.ok === false && limited.reason).toEqual({
+      key: 'billing.records.refusal.currency-window',
+      params: { months: 12, from: '2027-01-15' },
+    })
     expect(CURRENCY_CHANGE_WINDOW_MONTHS).toBe(12)
-    expect(currencyWindowNote({ lastChangeOn: null })).toMatch(/once every 12 months/)
-    expect(currencyWindowNote({ lastChangeOn: '2026-01-15' })).toContain('2027-01-15')
+    expect(currencyWindowNote({ lastChangeOn: null })).toEqual({
+      key: 'billing.records.currency.window',
+      params: { months: 12 },
+    })
+    expect(currencyWindowNote({ lastChangeOn: '2026-01-15' })).toEqual({
+      key: 'billing.records.currency.window-next',
+      params: { on: '2026-01-15', from: '2027-01-15' },
+    })
     expect(currencyChangeBoundaries()).toEqual({
       changesIssuedInvoices: false,
       changesBillingTimezone: false,

@@ -832,6 +832,7 @@ export const ar: Record<string, string> = {
   'l7.forms.list.responses.none': 'لا ردود',
   'l7.forms.list.responses.one': '{count} رد',
   'l7.forms.list.responses.other': '{count} ردود',
+  'l7.upload.plan.unavailable': 'لا يستقبل هذا النموذج ملفات في الوقت الحالي.',
   'l7.forms.list.state.hint':
     'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
 }

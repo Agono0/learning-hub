@@ -1,65 +1,80 @@
 /**
- * FCL-008 reading session cases, under the names the entry gives. The entry's `src/sessions/tests.ts` would be a
- * module with no caller, so the cases live here.
+ * FCL-008 reading session cases, under the names the entry gives.
+ *
+ * The cases used to drive `src/sessions/timer.ts`, a second copy of the reading session timer. They now drive
+ * `src/reading-session.ts`, the module the reader actually runs (18.70 IDG-002/003), so the same numbers are proved
+ * against the code that ships. The goal case moved to `goals.test.ts`: the goal model the app runs is
+ * `src/reading/goals.ts` (18/23 BMK-005), not a second per-session one.
  */
 
 import { describe, expect, it } from 'vitest'
-import { IDLE_MS, activeMs, emptyTimer, noteActivity, noteLeave } from '../src/sessions/timer'
-import { goalProgress } from '../src/sessions/goal'
+import {
+  noteReaderActivity,
+  readingSessionSummary,
+  resolveReadingGap,
+  startReadingSession,
+  tickReadingSession,
+} from '../src/reading-session'
 import { summarise } from '../src/sessions/summary'
 import type { SessionRecord } from '../src/sessions/summary'
 
-// Fake clock starts at 10:00:00; every event below is a millisecond offset from it.
-const T0 = new Date(2026, 11, 2, 10, 0, 0).getTime()
-const at = (seconds: number) => T0 + seconds * 1000
+// Fake clock starts at 10:00:00; every event below is a second offset from it.
+const T0 = new Date(2026, 11, 2, 10, 0, 0)
+const at = (seconds: number) => new Date(T0.getTime() + seconds * 1000)
 
-const run = (seconds: number[]) =>
-  seconds.reduce((state, s) => noteActivity(state, at(s)), emptyTimer())
+/** Feed the activity signals in order, the way the reader's activity hook does. */
+const run = (seconds: number[]) => {
+  let session = startReadingSession(at(0))
+  const prompts: number[] = []
+  for (const seconds_ of seconds.slice(1)) {
+    const result = noteReaderActivity(session, at(seconds_))
+    session = result.session
+    if (result.prompted) prompts.push(seconds_)
+  }
+  return { session, prompts }
+}
 
 describe('reading session timer (FCL-008)', () => {
   it('counts gaps under the idle limit and nothing after the last event', () => {
-    expect(activeMs(run([0, 30, 60]))).toBe(60_000)
+    expect(run([0, 30, 60]).session.countedMs).toBe(60_000)
   })
 
   it('counts every short gap in a longer run', () => {
-    expect(activeMs(run([0, 100, 200, 300, 400]))).toBe(400_000)
+    expect(run([0, 100, 200, 300, 400]).session.countedMs).toBe(400_000)
   })
 
-  it('drops a gap at or over the idle limit and starts a new run from that event', () => {
-    expect(activeMs(run([0, 121]))).toBe(0)
-    expect(activeMs(run([0, 120]))).toBe(0)
-    expect(activeMs(run([0, 121, 131]))).toBe(10_000)
+  it('drops a gap at or over the idle limit and asks instead of counting it', () => {
+    const long = run([0, 121])
+    expect(long.session.countedMs).toBe(0)
+    expect(long.prompts).toEqual([121])
+    expect(run([0, 120]).session.countedMs).toBe(0)
   })
 
   it('pauses while the reader is away and resumes without counting the time away', () => {
-    // Activity at 0, the reader leaves at 50, comes back at 500: the 50 seconds before leaving count, the 450 away
-    // do not, and the return starts a fresh run.
-    const left = noteLeave(noteActivity(emptyTimer(), at(0)), at(50))
-    expect(activeMs(left)).toBe(50_000)
-    const back = noteActivity(left, at(500))
-    expect(activeMs(back)).toBe(50_000)
-    expect(activeMs(noteActivity(back, at(530)))).toBe(80_000)
+    // Activity at 0 and at 50, then the reader comes back at 500: the 50 seconds count, the 450 away are a question.
+    const back = run([0, 50, 500])
+    expect(back.session.countedMs).toBe(50_000)
+    expect(back.session.pending?.idleMs).toBe(450_000)
+    // Keep counts the gap, so the session is 500 seconds and nothing was lost.
+    expect(resolveReadingGap(back.session, 'assign').countedMs).toBe(500_000)
   })
 
-  it('counts nothing at all when the timer is off', () => {
-    const off = noteActivity(emptyTimer(false), at(0))
-    expect(activeMs(off)).toBe(0)
-    expect(off.events).toEqual([])
+  it('ends itself when the question is left unanswered for thirty minutes', () => {
+    const back = run([0, 50, 500]).session
+    expect(tickReadingSession(back, at(500 + 29 * 60)).endedAt).toBeNull()
+    const ended = tickReadingSession(back, at(500 + 30 * 60))
+    expect(ended.autoEnded).toBe(true)
+    expect(ended.endedAt).toBe(back.lastActivityAt)
   })
 
-  it('reaches a 20 minute goal once at 1200 active seconds and never un-reaches it', () => {
-    const goal = { unit: 'minutes' as const, amount: 20 }
-    expect(goalProgress(goal, { minutes: 19, pages: 0 }).reached).toBe(false)
-    const reached = goalProgress(goal, { minutes: 20, pages: 0 })
-    expect(reached.reached).toBe(true)
-    expect(reached.key).toBe('l7b.sessions.goalReached')
-    expect(goalProgress(goal, { minutes: 21, pages: 0 }).reached).toBe(true)
+  it('reports whole counted minutes for the summary line', () => {
+    expect(readingSessionSummary(run([0, 30, 60]).session).countedMin).toBe(1)
   })
 
   it('summarises two sessions of 600 and 300 seconds as 15 minutes and 2 sessions, with no streak text', () => {
     const records: SessionRecord[] = [
-      { docId: 'd1', startedAt: at(0), activeMs: 600_000, pagesRead: 4, notesMade: 2 },
-      { docId: 'd1', startedAt: at(3600), activeMs: 300_000, pagesRead: 2, notesMade: 0 },
+      { docId: 'd1', startedAt: at(0).getTime(), activeMs: 600_000, pagesRead: 4, notesMade: 2 },
+      { docId: 'd1', startedAt: at(3600).getTime(), activeMs: 300_000, pagesRead: 2, notesMade: 0 },
     ]
     const totals = summarise(records)
     expect(totals.minutes).toBe(15)
@@ -71,9 +86,5 @@ describe('reading session timer (FCL-008)', () => {
       'pagesRead',
       'sessions',
     ])
-  })
-
-  it('uses the shared idle limit, so two minutes means two minutes', () => {
-    expect(IDLE_MS).toBe(120_000)
   })
 })

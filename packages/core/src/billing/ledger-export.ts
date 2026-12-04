@@ -20,6 +20,8 @@
  * - No running balance and no invented categories (CEX-003 rules 1 and 2), and the
  *   screen states the file's purpose and its limit in two lines (rule 3).
  */
+import { message, type Message } from '../i18n/message'
+
 import { toCsv, withBom } from '../export/csv'
 
 export const LEDGER_COLUMNS = [
@@ -84,12 +86,12 @@ const ISO_WITH_OFFSET = /T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/
 
 export function ledgerAccess(role: 'owner' | 'billing' | 'admin' | 'member'): {
   allowed: boolean
-  reason: string
+  reason: Message | null
 } {
-  if (role === 'owner' || role === 'billing') return { allowed: true, reason: '' }
+  if (role === 'owner' || role === 'billing') return { allowed: true, reason: null }
   return {
     allowed: false,
-    reason: 'the charges ledger needs the billing role; a member cannot export it',
+    reason: message('billing.records.refusal.ledger-role'),
   }
 }
 

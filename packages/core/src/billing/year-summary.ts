@@ -25,6 +25,7 @@
  * - A currency change mid-year splits the summary by currency with a subtotal
  *   each, never a converted merge (rule 10).
  */
+import { message, type Message } from '../i18n/message'
 
 export const INVOICE_KINDS = ['invoice', 'credit_note', 'void'] as const
 export type InvoiceKind = (typeof INVOICE_KINDS)[number]
@@ -171,12 +172,12 @@ export function summarizeYear(input: {
 export function mayDownloadSummary(input: {
   role: 'owner' | 'billing-contact' | 'admin' | 'member'
   plan: 'free' | 'paid'
-}): { allowed: boolean; reason: string } {
+}): { allowed: boolean; reason: Message } {
   if (input.role === 'owner' || input.role === 'billing-contact') {
-    return { allowed: true, reason: 'billing documents are theirs to download' }
+    return { allowed: true, reason: message('billing.records.refusal.summary-allowed') }
   }
   return {
     allowed: false,
-    reason: 'billing documents are available to the owner and the billing contacts',
+    reason: message('billing.records.refusal.summary-roles'),
   }
 }

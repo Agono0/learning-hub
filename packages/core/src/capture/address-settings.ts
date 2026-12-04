@@ -35,21 +35,48 @@ export function rotationWarning(): {
   }
 }
 
-/** The held list with both actions per row (rule 3). */
+/**
+ * The reasons a message can be held for, as the receiver produces them (`mailLimit` in
+ * `mail-limits.ts`). A reason outside this list has no wording, so the row shows none rather than
+ * a raw key: the vocabulary is the receiver's, not a list invented here.
+ */
+export const HOLD_REASONS = ['daily-messages', 'daily-bytes', 'sender-hourly'] as const
+
+export type HoldReason = (typeof HOLD_REASONS)[number]
+
+/**
+ * The catalog key for a hold reason, and whether the wording names the sender (the hourly limit is
+ * per sender, and the row already knows which sender it was).
+ */
+export function holdReason(reason: string): { key: string; namesSender: boolean } | null {
+  if (!(HOLD_REASONS as readonly string[]).includes(reason)) return null
+  return { key: `capture.mail.hold.${reason}`, namesSender: reason === 'sender-hourly' }
+}
+
+/** The held list with both actions and the reason per row (rule 3). */
 export function heldRows(
-  held: { id: string; sender: string; subject: string; receivedAt: number }[],
+  held: { id: string; sender: string; subject: string; receivedAt: number; reason: string }[],
 ): {
   rows: {
     id: string
     sender: string
     subject: string
     receivedAt: number
+    reason: { key: string; namesSender: boolean } | null
     release: true
     delete: true
   }[]
 } {
   return {
-    rows: held.map((item) => ({ ...item, release: true as const, delete: true as const })),
+    rows: held.map((item) => ({
+      id: item.id,
+      sender: item.sender,
+      subject: item.subject,
+      receivedAt: item.receivedAt,
+      reason: holdReason(item.reason),
+      release: true as const,
+      delete: true as const,
+    })),
   }
 }
 

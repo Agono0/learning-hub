@@ -17,6 +17,7 @@
  * - Setting and changing it writes the audit view with actor and time (rule 4).
  * - It rides the mail and the download identically (rule 5).
  */
+import { message, type Message } from '../i18n/message'
 
 /** Stated length bound (rule 1). */
 export const BUYER_REFERENCE_MAX = 60
@@ -28,19 +29,22 @@ export const BUYER_REFERENCE_POSITION = 'below the invoice number, above the lin
 const ALLOWED = /^[\p{L}\p{N} .,:/#&()_+-]+$/u
 
 export type ReferenceDecision =
-  { ok: true; value: string; printsAt: string } | { ok: false; reason: string }
+  { ok: true; value: string; printsAt: string } | { ok: false; reason: Message }
 
 /** Trim and validate a reference. Empty clears it (a workspace may have none). */
 export function normalizeReference(input: { raw: string }): ReferenceDecision {
   const value = input.raw.trim().replace(/\s+/g, ' ')
   if (value === '') return { ok: true, value: '', printsAt: BUYER_REFERENCE_POSITION }
   if (value.length > BUYER_REFERENCE_MAX) {
-    return { ok: false, reason: `a reference is at most ${BUYER_REFERENCE_MAX} characters` }
+    return {
+      ok: false,
+      reason: message('billing.records.refusal.reference-too-long', { max: BUYER_REFERENCE_MAX }),
+    }
   }
   if (!ALLOWED.test(value)) {
     return {
       ok: false,
-      reason: 'a reference may use letters, digits, spaces and ordinary punctuation only',
+      reason: message('billing.records.refusal.reference-characters'),
     }
   }
   return { ok: true, value, printsAt: BUYER_REFERENCE_POSITION }
@@ -60,7 +64,7 @@ export type ReferenceChangeDecision =
       appliesToFutureInvoicesOnly: true
       previewShown: true
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** Set or change the reference. Billing contact or owner (rule 1), audited (rule 4). */
 export function decideReferenceChange(input: {
@@ -70,12 +74,12 @@ export function decideReferenceChange(input: {
   raw: string
 }): ReferenceChangeDecision {
   if (input.actorRole !== 'owner' && input.actorRole !== 'billing-contact') {
-    return { ok: false, reason: 'the billing contact or an owner sets the reference' }
+    return { ok: false, reason: message('billing.records.refusal.reference-who') }
   }
   const normalized = normalizeReference({ raw: input.raw })
   if (!normalized.ok) return { ok: false, reason: normalized.reason }
   if ((input.current ?? '') === normalized.value) {
-    return { ok: false, reason: 'that reference is already set' }
+    return { ok: false, reason: message('billing.records.refusal.reference-set') }
   }
   return {
     ok: true,
