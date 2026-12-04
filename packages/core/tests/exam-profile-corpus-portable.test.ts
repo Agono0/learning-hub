@@ -8,8 +8,8 @@ import {
   previewNewDrafts,
   serializeExamProfileDocument,
   toExamProfileDocument,
-  type ExamQuestionDraft,
 } from '../src/exam-profiles'
+import type { ExamQuestionDraft } from '../src/exam-corpus/types'
 import { configHash } from '../src/exam-profiles/versions'
 
 const preset = EXAM_PROFILE_PRESETS[0]!
