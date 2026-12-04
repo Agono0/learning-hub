@@ -12,6 +12,12 @@
  * `{ error: string, detail?: unknown }` JSON shape.
  */
 import { z, ZodError } from 'zod'
+// Catalogs are synchronous on the server: an Arabic response must not come back English, and a
+// handler never boots a locale. Every handler goes through this module, so registering the Arabic
+// catalog here is the one place that covers all of them, and it stays out of the browser graph
+// because nothing a page imports reaches this file (i18n/catalogs/registry.ts explains the split).
+import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
+import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   CardNotFoundError,
@@ -24,6 +30,8 @@ import {
 } from '@learning-hub/db'
 import { recordRouteTiming } from '@/server/route-timing'
 import { INVALID_BODY_MESSAGE, INVALID_JSON_MESSAGE, INVALID_QUERY_MESSAGE } from '@learning-hub/core/platform-server/http'
+
+registerCatalog('ar', arabicCatalog)
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -279,7 +287,7 @@ export interface RouteHandlerMark {
 
 /** True for any function created by `withRoute`, wherever it was created and whatever exports it. */
 export function isRouteHandler(value: unknown): value is WrappedRoute<unknown> {
-  return typeof value === 'function' && (value as Record<symbol, unknown>)[ROUTE_HANDLER] !== undefined
+  return typeof value === 'function' && Reflect.get(value, ROUTE_HANDLER) !== undefined
 }
 
 /**

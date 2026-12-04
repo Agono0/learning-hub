@@ -11,7 +11,6 @@
  * - Unified XP rewards and Elo/BKT skill tree progression (DEF-005)
  * - 100% atomic synchronous transactions with rollback on failure
  */
-import { effectiveDeckOptions } from './repos/deck-presets'
 import { eq, inArray, sql } from 'drizzle-orm'
 import { DefaultScheduler, type Grade as FsrsGrade } from 'ts-fsrs'
 import {

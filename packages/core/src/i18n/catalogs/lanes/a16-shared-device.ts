@@ -36,8 +36,7 @@ export const en: Record<string, string> = {
   'settings.device.profiles.description':
     'The people who use this device, each with a name of their own. Kept on this device and never synced.',
   'settings.device.activeProfile.label': 'Profile in use',
-  'settings.device.activeProfile.description':
-    'Which profile a session on this device runs under.',
+  'settings.device.activeProfile.description': 'Which profile a session on this device runs under.',
 
   'privacy.guest.heading': 'Guest mode',
   'privacy.guest.intro':

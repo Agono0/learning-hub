@@ -30,9 +30,11 @@ export const en: Record<string, string> = {
   'billing.count.overdue': '{count} overdue',
   'billing.count.paid': '{count} paid',
   'billing.empty': 'No invoice has been recorded yet',
-  'billing.empty.hint': 'When an invoice is recorded for this workspace it appears here with its lines.',
+  'billing.empty.hint':
+    'When an invoice is recorded for this workspace it appears here with its lines.',
   'billing.filtered-empty': 'No invoice matches these filters',
-  'billing.filtered-empty.hint': 'Clear the search or the status filter to see every invoice again.',
+  'billing.filtered-empty.hint':
+    'Clear the search or the status filter to see every invoice again.',
   'billing.clear-filters': 'Clear filters',
   'billing.search': 'Search invoices',
   'billing.search.placeholder': 'An invoice number or a buyer reference',
@@ -70,7 +72,8 @@ export const en: Record<string, string> = {
     'Future usage windows are counted in this timezone; past usage never moves.',
   'billing.settings.save': 'Save',
   'billing.settings.saved': 'Saved.',
-  'billing.settings.invalid': 'That value was refused. A currency is a three-letter code; a timezone is a named zone like Africa/Cairo.',
+  'billing.settings.invalid':
+    'That value was refused. A currency is a three-letter code; a timezone is a named zone like Africa/Cairo.',
   'billing.settings.open': 'Open the billing screen',
 }
 
@@ -136,9 +139,11 @@ export const ar: Record<string, string> = {
   'billing.settings.currency.locked':
     'توجد فاتورة بالفعل، لذا تتغيّر العملة عبر الدعم: الإجمالي المحوَّل ليس الإجمالي نفسه.',
   'billing.settings.currency.hint': 'رمز من ثلاثة أحرف، يُضبط قبل الفاتورة الأولى.',
-  'billing.settings.timezone.hint': 'تُحسب نوافذ الاستخدام القادمة في هذه المنطقة؛ والماضي لا يتحرك.',
+  'billing.settings.timezone.hint':
+    'تُحسب نوافذ الاستخدام القادمة في هذه المنطقة؛ والماضي لا يتحرك.',
   'billing.settings.save': 'احفظ',
   'billing.settings.saved': 'تم الحفظ.',
-  'billing.settings.invalid': 'رُفضت هذه القيمة. العملة رمز من ثلاثة أحرف، والمنطقة الزمنية اسم منطقة مثل Africa/Cairo.',
+  'billing.settings.invalid':
+    'رُفضت هذه القيمة. العملة رمز من ثلاثة أحرف، والمنطقة الزمنية اسم منطقة مثل Africa/Cairo.',
   'billing.settings.open': 'افتح شاشة الفواتير',
 }

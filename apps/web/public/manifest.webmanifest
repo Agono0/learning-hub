@@ -39,7 +39,7 @@
       "name": "Continue reading",
       "url": "/reading/continue"
     }
-  ]
+  ],
   "share_target": {
     "action": "/capture/share",
     "method": "GET",

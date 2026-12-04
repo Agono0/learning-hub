@@ -1143,7 +1143,8 @@ export const ar: Record<string, string> = {
   'threads.panel.deleted': 'حُذف هذا التعليق.',
   'sync.unreadable': 'تعذّرت قراءة تغييراتك المنتظرة. حُفظت جانبًا ولم تُفقد، ولم يُرسل شيء.',
   'a11y.panel.jump-block': 'انتقل إلى الكتلة {block}',
-  'history.cleanup-confirm': 'حذف {count} من الإصدارات القديمة؟ تبقى الإصدارات المثبّتة وأحدث إصدار.',
+  'history.cleanup-confirm':
+    'حذف {count} من الإصدارات القديمة؟ تبقى الإصدارات المثبّتة وأحدث إصدار.',
   'template.gallery.title': 'القوالب',
   'template.gallery.search': 'ابحث في القوالب',
   'template.gallery.search-placeholder': 'العنوان أو الوصف أو التصنيف',

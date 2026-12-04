@@ -102,7 +102,9 @@ describe('RowCursors', () => {
       }),
     )
     expect(html).toContain('dir="auto"')
-    expect(html).toContain('أحمد علي يحرر هنا')
+    // The name is isolated inside the label (FSI ... PDI, both invisible), so a Latin or mixed name
+    // cannot reorder the Arabic words around it; a screen reader reads the same words.
+    expect(html).toContain('aria-label="\u2068أحمد علي\u2069 يحرر هنا"')
   })
 })
 

@@ -13,7 +13,8 @@ export const en: Record<string, string> = {
   'admin.health.refused':
     'This summary is for workspace admins. Your own usage is on the usage screen.',
   'admin.health.computedAt': 'Computed at',
-  'admin.health.unread': 'Not read by this screen yet, so shown as unavailable rather than healthy:',
+  'admin.health.unread':
+    'Not read by this screen yet, so shown as unavailable rather than healthy:',
   'admin.health.state.healthy': 'Healthy',
   'admin.health.state.attention': 'Needs attention',
   'admin.health.state.unavailable': 'Unavailable',
@@ -28,7 +29,7 @@ export const en: Record<string, string> = {
   'admin.sessions.lastActive': 'Last active',
   'admin.sessions.none': 'No active sessions',
   'admin.sessions.end': 'End sessions',
-  'admin.sessions.endNotAllowed': 'Only an owner or an admin can end a member\'s sessions.',
+  'admin.sessions.endNotAllowed': "Only an owner or an admin can end a member's sessions.",
   'admin.sessions.endConfirm':
     'End every active session for {name}? They will be signed out on all devices, and they are emailed with the reason you give.',
   'admin.sessions.endReason': 'Reason (sent to the member)',
@@ -36,7 +37,8 @@ export const en: Record<string, string> = {
   'admin.sessions.endCancel': 'Cancel',
   'admin.sessions.ended': '{count} sessions ended for {name}.',
   'admin.residency.changeable': 'This workspace can be moved to another region.',
-  'admin.import.createNeedsCheck': 'Check the file first; invitations are created only for the rows the check would invite.',
+  'admin.import.createNeedsCheck':
+    'Check the file first; invitations are created only for the rows the check would invite.',
   'admin.health.row.db': 'Database',
   'admin.health.row.push': 'Push notifications',
   'admin.health.source.seat': 'the seat count',
@@ -80,8 +82,7 @@ export const en: Record<string, string> = {
   'admin.import.sentCount':
     '{count, plural, one {# invitation created} other {# invitations created}}',
   'admin.import.failedCount': '{count, plural, one {# refused} other {# refused}}',
-  'admin.import.skippedCount':
-    '{count, plural, one {# row skipped} other {# rows skipped}}',
+  'admin.import.skippedCount': '{count, plural, one {# row skipped} other {# rows skipped}}',
   'admin.import.rowClass.would_invite': 'Would invite',
   'admin.import.rowClass.already_member': 'Already a member',
   'admin.import.rowClass.already_invited': 'Already invited',
@@ -155,7 +156,8 @@ export const ar: Record<string, string> = {
   'admin.residency.title': 'أين يعيش محتواك',
   'admin.residency.refused': 'تعذّرت قراءة المنطقة لهذه المساحة.',
   'admin.sessions.title': 'جلسات الأعضاء',
-  'admin.sessions.body': 'كم جلسة مفتوحة لكل عضو، ومتى كان آخر نشاط. لا تُعرض الأماكن ولا الأجهزة هنا.',
+  'admin.sessions.body':
+    'كم جلسة مفتوحة لكل عضو، ومتى كان آخر نشاط. لا تُعرض الأماكن ولا الأجهزة هنا.',
   'admin.sessions.refused': 'تعذّرت قراءة عدد الجلسات لهذه المساحة.',
   'admin.sessions.active': 'الجلسات النشطة',
   'admin.sessions.lastActive': 'آخر نشاط',

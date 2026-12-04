@@ -16,6 +16,7 @@ import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
 import {
   asListable,
   getWorkspaceSettings,
+  handSettledDays,
   invoicesForYear,
   listInvoicesForWorkspace,
 } from '@learning-hub/db'
@@ -58,6 +59,7 @@ export const GET = withRoute(async (req: Request) => {
     pageSize: query.pageSize ?? 25,
   })
 
+  const handSettled = handSettledDays(workspaceId)
   const byNumber = new Map(rows.map((row) => [row.number, row]))
   const now = new Date().toISOString()
   return Response.json({
@@ -67,7 +69,12 @@ export const GET = withRoute(async (req: Request) => {
       const stored = byNumber.get(row.number)
       const state = stored
         ? paymentState(
-            { dueAt: stored.dueAt ?? stored.issuedAt, paidAt: stored.paidAt, timeZone },
+            {
+              dueAt: stored.dueAt ?? stored.issuedAt,
+              // The provider's fact wins; a hand mark counts as paid from the day the owner gave.
+              paidAt: stored.paidAt ?? handSettled.get(stored.id) ?? null,
+              timeZone,
+            },
             now,
           )
         : null
@@ -78,6 +85,8 @@ export const GET = withRoute(async (req: Request) => {
         dueOn: stored?.dueAt ? stored.dueAt.slice(0, 10) : null,
         kind: stored?.kind ?? 'invoice',
         disputeOpen: stored?.disputeOpen ?? false,
+        invoiceId: stored?.id ?? null,
+        handSettledOn: stored ? (handSettled.get(stored.id) ?? null) : null,
         paymentState: state ? { state: state.state, daysOverdue: state.daysOverdue } : null,
       }
     }),

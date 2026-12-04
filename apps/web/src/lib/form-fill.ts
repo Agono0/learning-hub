@@ -12,13 +12,15 @@ import {
   type PrefillOutcome,
   type PrefillTarget,
 } from '@learning-hub/core/forms'
+import type { PropertyType } from '@learning-hub/core/databases/types'
 import { FORM_STRINGS, type FormStrings } from './form-strings'
 
 const EN = FORM_STRINGS.en
 
 export interface PublicField {
   id: string
-  type: string
+  /** The property type the server sends (the form field's `propertyType`). */
+  type: PropertyType
   label: string
   help: string
   required: boolean

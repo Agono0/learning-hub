@@ -13,7 +13,9 @@ import { describe, expect, it } from 'vitest'
  *    same user-facing outcome from the other side.
  *
  * The expected set is read from the directory, so a new file cannot slip past by not being added
- * to a list here.
+ * to a list here. Three files in that directory are not lane catalogs and are named as such below:
+ * `index.ts` builds the English merge, `ar.ts` builds the Arabic one, and `files.ts` lists the lane
+ * modules both of them read.
  */
 /**
  * Registered catalogs still waiting for copy. It is empty: `l10a-arena-economy`, the last entry,
@@ -21,6 +23,9 @@ import { describe, expect, it } from 'vitest'
  * has to be listed here, so the gap stays visible; this list may only shrink.
  */
 const KNOWN_EMPTY: string[] = []
+
+/** Files in the lanes directory that are the registry rather than a lane's copy. */
+const NOT_CATALOGS = new Set(['index', 'files', 'ar'])
 
 const LANES = join(dirname(fileURLToPath(import.meta.url)), '../src/i18n/catalogs/lanes')
 const modules = import.meta.glob<{ en?: Record<string, string>; ar?: Record<string, string> }>(
@@ -30,13 +35,15 @@ const modules = import.meta.glob<{ en?: Record<string, string>; ar?: Record<stri
 
 function catalogFiles(): string[] {
   return readdirSync(LANES)
-    .filter((name) => name.endsWith('.ts') && name !== 'index.ts')
+    .filter((name) => name.endsWith('.ts') && !NOT_CATALOGS.has(name.slice(0, -3)))
     .map((name) => name.slice(0, -3))
     .sort()
 }
 
 function registry(): { imports: Map<string, string>; entries: Map<string, string> } {
-  const source = readFileSync(join(LANES, 'index.ts'), 'utf8')
+  // The lane module list lives in files.ts, because the English merge (index.ts) and the Arabic one
+  // (ar.ts) both read it and neither may import the other.
+  const source = readFileSync(join(LANES, 'files.ts'), 'utf8')
   const imports = new Map<string, string>()
   for (const match of source.matchAll(/^import \* as (\w+) from '\.\/([\w-]+)'$/gm)) {
     imports.set(match[2]!, match[1]!)
@@ -51,7 +58,7 @@ describe('lane catalog registry', () => {
   it('the module map matches the directory, so nothing is invisible to this file', () => {
     const fromGlob = Object.keys(modules)
       .map((path) => path.split('/').pop()!.replace(/\.ts$/, ''))
-      .filter((name) => name !== 'index')
+      .filter((name) => !NOT_CATALOGS.has(name))
       .sort()
     expect(fromGlob).toEqual(catalogFiles())
   })

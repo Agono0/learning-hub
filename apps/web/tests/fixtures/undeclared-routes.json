@@ -137,6 +137,7 @@
     "api/backup/workspace",
     "api/billing/invoices",
     "api/billing/settings",
+    "api/billing/settlements",
     "api/billing/summary",
     "api/blocks/[id]",
     "api/bookmarks",
