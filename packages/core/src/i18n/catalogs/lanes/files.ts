@@ -221,6 +221,7 @@ import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
 import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
+import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -445,6 +446,7 @@ import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
 import { ar as ar_s6e_workspace_rules } from './s6e-workspace-rules.ar'
 import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
+import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
@@ -680,6 +682,7 @@ export const LANE_FILES: Record<
   's6e-workspace-rules': { en: en_s6e_workspace_rules, ar: ar_s6e_workspace_rules },
   's6f-operator-console': { en: en_s6f_operator_console, ar: ar_s6f_operator_console },
   's6j-product-areas': { en: en_s6j_product_areas, ar: ar_s6j_product_areas },
+  's6l-billing-snapshot': { en: en_s6l_billing_snapshot, ar: ar_s6l_billing_snapshot },
   's6m-inbox': { en: en_s6m_inbox, ar: ar_s6m_inbox },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },

@@ -22,7 +22,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from '@/motion'
 import { ArrowLeft, Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
-import { isShellFreeRoute } from '@learning-hub/core/print-route'
+import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   DEFAULT_COLLAPSED_GROUPS,

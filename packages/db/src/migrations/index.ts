@@ -412,7 +412,9 @@ import { courseAuthoringMigration } from './667-course-authoring'
 import { itemReportsMigration } from './668-item-reports'
 import { planSharesMigration } from './669-plan-shares'
 import { onboardingStateMigration } from './670-onboarding-state'
+import { workspaceSubscriptionsMigration } from './672-workspace-subscriptions'
 import { operatorActionsMigration } from './674-operator-actions'
+import { captureSnapshotMigration } from './676-capture-snapshot'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -917,8 +919,12 @@ export const MIGRATIONS: readonly Migration[] = [
   onboardingStateMigration,
   // A database property type change with a plan and an undo (LEARN-1). Number 671.
   databasePropertyConversionsMigration,
+  // The workspace subscription row the billing modules read (SUB-1). Number 672, section 6 slice S6-L.
+  workspaceSubscriptionsMigration,
   // The operator console's action record (OPS-1). Number 674, section 6 slice S6-F.
   operatorActionsMigration,
+  // Cleaned source kept for thirty days, its setting and purge audit (SNAP-1). Number 676, slice S6-L.
+  captureSnapshotMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
