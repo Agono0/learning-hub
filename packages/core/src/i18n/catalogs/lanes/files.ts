@@ -243,6 +243,7 @@ import { en as en_s58_hud_states } from './s58-hud-states'
 import { en as en_s5ink_layers } from './s5ink-layers'
 import { en as en_s60_metrics } from './s60-metrics'
 import { en as en_t1_study_sync } from './t1-study-sync'
+import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
@@ -487,6 +488,7 @@ import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
 import { ar as ar_s60_metrics } from './s60-metrics.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
+import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
@@ -742,6 +744,7 @@ export const LANE_FILES: Record<
   's5ink-layers': { en: en_s5ink_layers, ar: ar_s5ink_layers },
   's60-metrics': { en: en_s60_metrics, ar: ar_s60_metrics },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
+  't2-plan-sharing': { en: en_t2_plan_sharing, ar: ar_t2_plan_sharing },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },

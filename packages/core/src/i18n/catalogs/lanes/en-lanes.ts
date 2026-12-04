@@ -242,6 +242,7 @@ import { en as en_s58_hud_states } from './s58-hud-states'
 import { en as en_s5ink_layers } from './s5ink-layers'
 import { en as en_s60_metrics } from './s60-metrics'
 import { en as en_t1_study_sync } from './t1-study-sync'
+import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
@@ -488,6 +489,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s5ink_layers,
   en_s60_metrics,
   en_t1_study_sync,
+  en_t2_plan_sharing,
   en_t4_reachability,
   en_t5_platform_edges,
   en_t7_ambient_resurface,

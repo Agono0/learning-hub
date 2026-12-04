@@ -173,6 +173,7 @@ function taskFromRow(conn: DbOrTx, row: TaskItemRow): TaskItem {
     wonthado: row.wonthado,
     repeatCfgId: row.repeatCfgId,
     order: row.order,
+    importBatchId: row.importBatchId ?? null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   }
@@ -684,6 +685,24 @@ export function snapshotTaskItem(id: number, database?: DbOrTx): TaskSnapshot | 
  * tag links, reminders, attachments, time logs and the archive tier row.
  * Returns the snapshot the caller stashed in trash BEFORE calling this.
  */
+/**
+ * Record which import batch made a task (19.8, PLN-174 rule 7). Called by the commit that creates
+ * the task, in the same transaction, so an undo can find exactly the rows it made. A later edit that
+ * detaches the task leaves the column alone: the row is the batch's, and the undo still owns it.
+ */
+export function setTaskImportBatch(
+  id: number,
+  importBatchId: string,
+  database?: DbOrTx,
+): void {
+  const conn = database ?? getDb()
+  conn
+    .update(taskItems)
+    .set({ importBatchId, updatedAt: new Date().toISOString() })
+    .where(eq(taskItems.id, id))
+    .run()
+}
+
 export function deleteTaskItem(id: number, database?: DbOrTx): boolean {
   return txRun((conn) => {
     const existing = conn.select().from(taskItems).where(eq(taskItems.id, id)).get()
