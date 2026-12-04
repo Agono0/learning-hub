@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "3ef4a9b82463f478c96b69f4587bc09102864573",
+  "commit": "9545912a6ee73fe01e0c9496d2e2e339bc44d0db",
   "shots": 1202,
   "routes": [
     {
@@ -60,10 +60,10 @@
     {
       "route": "arena-3d",
       "name": "arena-3d",
-      "sha": "c16fca827e2bd60b1d63e07dad889ec30d88f74f",
+      "sha": "f9ef2f70b3a2753d023825cd182fcc4110786081",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -2283,10 +2283,10 @@
     {
       "route": "weakness",
       "name": "weakness",
-      "sha": "a60af7f53d62b75ec46507b6a92aebcd81ef48c5",
+      "sha": "a21ff97def587784562c998015490e4bf121a4af",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
