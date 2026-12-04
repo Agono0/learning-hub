@@ -36,6 +36,8 @@
 
 /** Setting sections with stable route ids (SET-001). */
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
+import { SIMPLE_MODE_SETTING } from '../cognitive/simple'
+import { TIP_PREF_DEFS } from '../tips/prefs'
 import { annotate } from './annotations'
 import { L3_SETTING_DEFS } from './l3-definitions'
 import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
@@ -64,6 +66,8 @@ export interface SettingDef {
   /** Stable id, kebab-case, unique. Stored as the user_settings key. */
   id: string
   section: SettingsSection
+  /** Declared advanced: simple mode hides the row (SET-3). Search still finds it. */
+  advanced?: boolean
   /** Catalog key for the row label. */
   labelKey: string
   /** Catalog key for the description. */
@@ -806,4 +810,6 @@ export const SETTINGS_REGISTRY = defineRegistry(annotate([
   // Lane L12: discovery and local sync (spec 26, LSYN-021 to LSYN-028). Declared in
   // local-sync-defaults.ts, and spread here so the ids the settings page reads are registered.
   ...LOCAL_SYNC_SETTING_DEFS,
+  SIMPLE_MODE_SETTING,
+  ...TIP_PREF_DEFS,
 ]))

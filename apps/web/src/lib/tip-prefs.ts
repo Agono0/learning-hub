@@ -8,20 +8,14 @@
 import { useMemo } from 'react'
 import {
   DEFAULT_TIP_PREFS,
-  SKIP_WORDING_SETTING_ID,
-  TIP_AUDIO_SETTING_ID,
-  TIP_MOTION_SETTING_ID,
   TIP_PREF_DEFS,
-  TIP_REPLAY_SETTING_ID,
-  TIP_RESET_WORDING_SETTING_ID,
-  TIP_WORDING_SETTING_ID,
   type SkipWording,
   type TipMotion,
   type TipPrefs,
   type TipWording,
 } from '@learning-hub/core/tips/prefs'
 import type { SettingDef } from '@learning-hub/core/settings/registry'
-import { clearDeviceSetting, readDeviceSetting, useDeviceSetting } from '@/lib/device-pref-store'
+import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 
 /** The device key the arena tip card stores its dismissal under. One place, read by the card and the reset. */
 export const ARENA_TIP_DISMISSED_KEY = 'lh-arena-coach-dismissed'
@@ -36,12 +30,12 @@ export function tipDef(id: string): SettingDef {
 
 /** Reactive tip choices. Re-renders when any of the six changes. */
 export function useTipPrefs(): TipPrefs {
-  const wording = useDeviceSetting<TipWording>(tipDef(TIP_WORDING_SETTING_ID))
-  const replay = useDeviceSetting<boolean>(tipDef(TIP_REPLAY_SETTING_ID))
-  const motion = useDeviceSetting<TipMotion>(tipDef(TIP_MOTION_SETTING_ID))
-  const audio = useDeviceSetting<boolean>(tipDef(TIP_AUDIO_SETTING_ID))
-  const resetWording = useDeviceSetting<TipWording>(tipDef(TIP_RESET_WORDING_SETTING_ID))
-  const skipWording = useDeviceSetting<SkipWording>(tipDef(SKIP_WORDING_SETTING_ID))
+  const wording = useStoredSetting<TipWording>('tips.wording')
+  const replay = useStoredSetting<boolean>('tips.replay')
+  const motion = useStoredSetting<TipMotion>('tips.motion')
+  const audio = useStoredSetting<boolean>('tips.audio')
+  const resetWording = useStoredSetting<TipWording>('tips.reset-wording')
+  const skipWording = useStoredSetting<SkipWording>('tips.skip-wording')
   return useMemo(
     () => ({ ...DEFAULT_TIP_PREFS, wording, replay, motion, audio, resetWording, skipWording }),
     [wording, replay, motion, audio, resetWording, skipWording],
@@ -51,18 +45,18 @@ export function useTipPrefs(): TipPrefs {
 /** Current choices, read once (for code outside React). */
 export function readTipPrefs(): TipPrefs {
   return {
-    wording: readDeviceSetting<TipWording>(tipDef(TIP_WORDING_SETTING_ID)),
-    replay: readDeviceSetting<boolean>(tipDef(TIP_REPLAY_SETTING_ID)),
-    motion: readDeviceSetting<TipMotion>(tipDef(TIP_MOTION_SETTING_ID)),
-    audio: readDeviceSetting<boolean>(tipDef(TIP_AUDIO_SETTING_ID)),
-    resetWording: readDeviceSetting<TipWording>(tipDef(TIP_RESET_WORDING_SETTING_ID)),
-    skipWording: readDeviceSetting<SkipWording>(tipDef(SKIP_WORDING_SETTING_ID)),
+    wording: readStoredSetting<TipWording>('tips.wording'),
+    replay: readStoredSetting<boolean>('tips.replay'),
+    motion: readStoredSetting<TipMotion>('tips.motion'),
+    audio: readStoredSetting<boolean>('tips.audio'),
+    resetWording: readStoredSetting<TipWording>('tips.reset-wording'),
+    skipWording: readStoredSetting<SkipWording>('tips.skip-wording'),
   }
 }
 
 /** Restores the six options to their defaults and nothing else (13.1327 UXS-005). No confirmation. */
 export function restoreTipOptions(): boolean {
-  return TIP_PREF_DEFS.map((def) => clearDeviceSetting(def)).every(Boolean)
+  return TIP_PREF_DEFS.map((def) => writeStoredSetting(def.id, def.default)).every(Boolean)
 }
 
 /** Makes every tip show again the next time its screen opens. Other settings stay as they are. */

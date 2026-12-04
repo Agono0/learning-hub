@@ -205,6 +205,7 @@ import { ar as ar_l9_courses_social } from './l9-courses-social.ar'
 import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
+import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
@@ -427,6 +428,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l9b_tutor_attendance,
   ar_l9c_tutor_counter,
   ar_l9d_tutor_lifecycle,
+  ar_onboarding_tips_S6_G,
   ar_p1_designer_panels,
   ar_p2_page_building,
   ar_pln_workload,

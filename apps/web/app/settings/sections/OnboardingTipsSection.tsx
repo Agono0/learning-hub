@@ -11,14 +11,8 @@
  */
 import { useState } from 'react'
 import {
-  SKIP_WORDING_SETTING_ID,
   SKIP_WORDINGS,
-  TIP_AUDIO_SETTING_ID,
-  TIP_MOTION_SETTING_ID,
   TIP_MOTIONS,
-  TIP_REPLAY_SETTING_ID,
-  TIP_RESET_WORDING_SETTING_ID,
-  TIP_WORDING_SETTING_ID,
   TIP_WORDINGS,
   resetDescriptionKey,
   skipLabelKey,
@@ -27,8 +21,8 @@ import {
 import type { SettingValue } from '@learning-hub/core/settings/registry'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Button } from '@/ui'
-import { writeDeviceSetting } from '@/lib/device-pref-store'
-import { restoreTipOptions, showTipsAgain, tipDef, useTipPrefs } from '@/lib/tip-prefs'
+import { writeStoredSetting } from '@/lib/settings-store'
+import { restoreTipOptions, showTipsAgain, useTipPrefs } from '@/lib/tip-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Choice {
@@ -67,7 +61,7 @@ function ChoiceRow({
               name={id}
               checked={choice.value === value}
               onChange={() => {
-                if (writeDeviceSetting(tipDef(id), choice.value)) {
+                if (writeStoredSetting(id, choice.value)) {
                   setAnnounce(`${label}: ${choice.label}`)
                 }
               }}
@@ -131,42 +125,42 @@ export function OnboardingTipsSection() {
       <SectionHeader title={t('tips.section.title')} />
       <p className="text-sm text-tertiary">{t('tips.section.scope')}</p>
       <ChoiceRow
-        id={TIP_WORDING_SETTING_ID}
+        id="tips.wording"
         label={t('tips.wording.label')}
         hint={t('tips.wording.description')}
         value={prefs.wording}
         choices={wordingChoices}
       />
       <ChoiceRow
-        id={TIP_REPLAY_SETTING_ID}
+        id="tips.replay"
         label={t('tips.replay.label')}
         hint={t('tips.replay.description')}
         value={prefs.replay}
         choices={replayChoices}
       />
       <ChoiceRow
-        id={TIP_MOTION_SETTING_ID}
+        id="tips.motion"
         label={t('tips.motion.label')}
         hint={t('tips.motion.description')}
         value={prefs.motion}
         choices={motionChoices}
       />
       <ChoiceRow
-        id={TIP_AUDIO_SETTING_ID}
+        id="tips.audio"
         label={t('tips.audio.label')}
         hint={t('tips.audio.description')}
         value={prefs.audio}
         choices={audioChoices}
       />
       <ChoiceRow
-        id={TIP_RESET_WORDING_SETTING_ID}
+        id="tips.reset-wording"
         label={t('tips.resetWording.label')}
         hint={t('tips.resetWording.description')}
         value={prefs.resetWording}
         choices={resetChoices}
       />
       <ChoiceRow
-        id={SKIP_WORDING_SETTING_ID}
+        id="tips.skip-wording"
         label={t('tips.skipWording.label')}
         hint={t('tips.skipWording.description')}
         value={prefs.skipWording}

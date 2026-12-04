@@ -134,6 +134,9 @@ import { PlaybackSection } from './sections/PlaybackSection'
 import { MotionSection } from './sections/MotionSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
+import { SimpleModeSection } from './sections/SimpleModeSection'
+import { OnboardingTipsSection } from './sections/OnboardingTipsSection'
+import { SimpleModeGate } from '@/components/cognitive/SimpleModeGate'
 import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
 import { DiscoverySyncSection } from './sections/DiscoverySyncSection'
@@ -1008,6 +1011,8 @@ export default function SettingsPage() {
         <LanguageSection />
         <CalendarSection />
         <AppearanceSection />
+        <SimpleModeSection />
+        <OnboardingTipsSection />
         <StudyDefaultsSection />
         <KeyboardSection />
         <BackupSection />
@@ -1347,17 +1352,19 @@ export default function SettingsPage() {
       {/* ── Low-frequency sections (audit L6): collapsed accordion so the page
           scans; the jump chips expand an item before scrolling to it. ── */}
       <MotionSurface id="settings.page" when="view">
-        <Accordion
-          type="multiple"
-          value={openAdvanced}
-          onValueChange={setOpenAdvanced}
-          className="space-y-4"
-        >
-          <OnlineIdentitySection />
-          <PowerToolsSection />
-          <AnkiConnectSection />
-          <WorldSettingsSection />
-        </Accordion>
+        <SimpleModeGate section="advanced">
+          <Accordion
+            type="multiple"
+            value={openAdvanced}
+            onValueChange={setOpenAdvanced}
+            className="space-y-4"
+          >
+            <OnlineIdentitySection />
+            <PowerToolsSection />
+            <AnkiConnectSection />
+            <WorldSettingsSection />
+          </Accordion>
+        </SimpleModeGate>
       </MotionSurface>
 
       <MotionSurface id="settings.page" when="view">

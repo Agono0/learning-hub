@@ -206,6 +206,7 @@ import { en as en_l9_courses_social } from './l9-courses-social'
 import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
+import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_pln_workload } from './pln-workload'
@@ -428,6 +429,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l9b_tutor_attendance,
   en_l9c_tutor_counter,
   en_l9d_tutor_lifecycle,
+  en_onboarding_tips_S6_G,
   en_p1_designer_panels,
   en_p2_page_building,
   en_pln_workload,

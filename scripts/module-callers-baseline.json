@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 372,
+  "unreachable": 368,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -71,10 +71,6 @@
     "packages/core/src/cognitive/defaults.ts",
     "packages/core/src/cognitive/distraction.ts",
     "packages/core/src/cognitive/forgiving.ts",
-    "packages/core/src/cognitive/help.ts",
-    "packages/core/src/cognitive/placement.ts",
-    "packages/core/src/cognitive/simple.ts",
-    "packages/core/src/cognitive/steps.ts",
     "packages/core/src/content/rules.ts",
     "packages/core/src/convert/index.ts",
     "packages/core/src/convert/snapshot.ts",
