@@ -19,6 +19,7 @@ import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface InboxRow {
   threadId: string
@@ -66,11 +67,11 @@ export function CommentsInbox() {
   const [hasMore, setHasMore] = useState(false)
   const [nextOffset, setNextOffset] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
 
   const load = useCallback(
     async (ws: string, nextFilter: InboxFilter, offset: number, append: boolean) => {
-      setFailed(false)
+      setFailure(null)
       try {
         const r = await apiGet<InboxResponse>(
           `/api/comments/inbox?${inboxQuery(ws, nextFilter, offset)}`,
@@ -80,8 +81,8 @@ export function CommentsInbox() {
         setUnread(r.unread)
         setHasMore(r.hasMore)
         setNextOffset(r.nextOffset)
-      } catch {
-        setFailed(true)
+      } catch (err) {
+        setFailure(loadFailureText(err, 'your comment inbox'))
       } finally {
         setLoading(false)
       }
@@ -91,14 +92,21 @@ export function CommentsInbox() {
 
   useEffect(() => {
     let cancelled = false
-    activeWorkspaceId().then((ws) => {
-      if (cancelled || !ws) {
-        if (!ws) setLoading(false)
-        return
-      }
-      setWorkspaceId(ws)
-      void load(ws, 'all', 0, false)
-    })
+    activeWorkspaceId()
+      .then((ws) => {
+        if (cancelled || !ws) {
+          if (!ws) setLoading(false)
+          return
+        }
+        setWorkspaceId(ws)
+        void load(ws, 'all', 0, false)
+      })
+      .catch((err: unknown) => {
+        // Finding the workspace failed: say so, not an endless skeleton.
+        if (cancelled) return
+        setFailure(loadFailureText(err, 'your comment inbox'))
+        setLoading(false)
+      })
     return () => {
       cancelled = true
     }
@@ -180,11 +188,34 @@ export function CommentsInbox() {
       </div>
       {loading ? (
         <Skeleton className="h-40 w-full" />
-      ) : failed ? (
+      ) : failure ? (
         <Panel>
-          <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
-            {t('comments.inbox.failed')}
+          <p role="alert" className="text-sm text-danger-text">
+            {failure}
           </p>
+          <Button
+            variant="ghost"
+            className="mt-2"
+            onClick={() => {
+              setLoading(true)
+              if (workspaceId) {
+                void load(workspaceId, filter, 0, false)
+              } else {
+                activeWorkspaceId()
+                  .then((ws) => {
+                    if (!ws) return setLoading(false)
+                    setWorkspaceId(ws)
+                    void load(ws, filter, 0, false)
+                  })
+                  .catch((err: unknown) => {
+                    setFailure(loadFailureText(err, 'your comment inbox'))
+                    setLoading(false)
+                  })
+              }
+            }}
+          >
+            {t('s4.comments.retry')}
+          </Button>
         </Panel>
       ) : rows.length === 0 ? (
         <EmptyState

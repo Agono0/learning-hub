@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Learning HUB — Productive Failure & Canonical Consolidation Studio Page
  *
@@ -9,19 +11,21 @@
  * - Free Spaced Repetition Scheduler (FSRS-6) integration
  */
 
-'use client'
-
 import React from 'react'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ProductiveFailureStudio } from '@/components/ProductiveFailureStudio'
 import { MotionSurface } from '@/motion'
+import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function ProductiveFailurePage() {
+  const { t } = useAppTranslator()
   // GSAP reveal (per-page motion mandate): the studio rises in on scroll —
   // motionOK-gated; SSR/tests keep the static content.
   const studioRef = useGsapReveal<HTMLDivElement>({ y: 12 })
   return (
     <MotionSurface id="productive-failure.page" as="div" className="space-y-5">
+      <PageHeader title={t('s4.page.pf.title')} subtitle={t('s4.page.pf.subtitle')} />
       <div ref={studioRef}>
         <ProductiveFailureStudio />
       </div>

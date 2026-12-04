@@ -14,7 +14,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ClipboardList, Sparkles } from 'lucide-react'
 import { DifficultyAuditStudio, type MeasuredPayload } from '@/components/DifficultyAuditStudio'
-import { Callout, PageHeader, Panel, Skeleton } from '@/ui'
+import { LoadFailure, PageHeader, Panel, Skeleton } from '@/ui'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
@@ -79,11 +79,22 @@ export default function DifficultyPage() {
         </p>
       ) : null}
 
-      {q.isError ? (
-        <Callout tone="danger" title={t('s4l.difficulty.errTitle')}>
-          {t('s4l.difficulty.errBody')}
-        </Callout>
-      ) : q.isLoading || !q.data ? (
+      {q.isError || (q.data && (!q.data.measured || !q.data.spacing || !q.data.interleaving)) ? (
+        <div className="space-y-2">
+          <LoadFailure
+            error={q.error ?? new Error('The audit answer had no measured block.')}
+            what="your review-log telemetry"
+            onRetry={() => void q.refetch()}
+          />
+          <p className="text-xs text-tertiary">{t('s4l.difficulty.errBody')}</p>
+        </div>
+      ) : !q.data && q.fetchStatus === 'paused' ? (
+        <Panel title={t('s4.difficulty.offlineTitle')}>
+          <p className="text-sm text-secondary" role="status">
+            {t('s4.difficulty.offlineBody')}
+          </p>
+        </Panel>
+      ) : !q.data ? (
         <Panel title={t('s4l.difficulty.reading')}>
           <div className="space-y-2" aria-hidden="true">
             <Skeleton className="h-6 w-full" />

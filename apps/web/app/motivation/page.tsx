@@ -296,6 +296,13 @@ export default function MotivationPage() {
           icon={Target}
           title={quests.data?.date ? `Daily quests · ${quests.data.date}` : 'Daily quests'}
         />
+        {quests.isError && (
+          <LoadFailure
+            error={quests.error}
+            what="your daily quests"
+            onRetry={() => void quests.refetch()}
+          />
+        )}
         {quests.data?.items.map((q, i) => {
           const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100))
           return (
@@ -407,6 +414,9 @@ export default function MotivationPage() {
             {goalError}
           </Callout>
         )}
+        {goals.isError && (
+          <LoadFailure error={goals.error} what="your goals" onRetry={() => void goals.refetch()} />
+        )}
         <ul className="space-y-2">
           {goals.data?.goals.map((g) => (
             <li
@@ -492,6 +502,13 @@ export default function MotivationPage() {
             </span>
           }
         />
+        {achievements.isError && (
+          <LoadFailure
+            error={achievements.error}
+            what="your achievements"
+            onRetry={() => void achievements.refetch()}
+          />
+        )}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {achievements.data?.catalog.map((a) => (
             <div
@@ -574,6 +591,13 @@ export default function MotivationPage() {
             Sign contract
           </button>
         </div>
+        {commitments.isError && (
+          <LoadFailure
+            error={commitments.error}
+            what="your commitment contracts"
+            onRetry={() => void commitments.refetch()}
+          />
+        )}
         <ul className="space-y-2">
           {commitments.data?.report.map((r) => (
             <li
@@ -672,6 +696,7 @@ function SeasonalStudyPassSection() {
   })
 
   const data = seasonQuery.data
+  const seasonFailed = seasonQuery.isError
   const currentTier = data?.progress.currentTier ?? 0
   const seasonXp = data?.progress.seasonXp ?? 0
   const percentToNext = data?.progress.percentToNext ?? 0
@@ -715,6 +740,14 @@ function SeasonalStudyPassSection() {
           style={{ transform: `scaleX(${Math.min(100, Math.max(0, percentToNext)) / 100})` }}
         />
       </div>
+
+      {seasonFailed && (
+        <LoadFailure
+          error={seasonQuery.error}
+          what="your season progress"
+          onRetry={() => void seasonQuery.refetch()}
+        />
+      )}
 
       {/* 30-Tier Roadmap Carousel / Scroll */}
       <div className="space-y-2 pt-2">

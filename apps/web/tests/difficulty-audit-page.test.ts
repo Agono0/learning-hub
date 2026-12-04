@@ -69,7 +69,16 @@ describe('Difficulty audit page — data gate states', () => {
     const query = qc.getQueryCache().build(qc, { queryKey: KEY })
     query.setState({ status: 'error', error: new Error('boom'), fetchStatus: 'idle' })
     const html = render(qc)
-    expect(html).toContain('Could not load telemetry')
+    expect(html).toContain('load your review-log telemetry')
+    expect(html).toContain('role="alert"')
+    expect(html).not.toContain('difficulty-audit-studio')
+  })
+
+  it('an answer with no measured block is a failure, not a crash', () => {
+    const qc = freshClient()
+    qc.setQueryData(KEY, {})
+    const html = render(qc)
+    expect(html).toContain('load your review-log telemetry')
     expect(html).not.toContain('difficulty-audit-studio')
   })
 

@@ -193,10 +193,10 @@ export function DeliberatePracticeStudio() {
         recentResults: recent,
         currentTier,
       })
-        .then((res) => res.zpd)
+        .then((res) => res.zpd ?? calculateZPDFrontier(recent, currentTier))
         .catch(() => calculateZPDFrontier(recent, currentTier)),
       apiSend<TaxonomyResponse>('/api/deliberate', 'POST', { action: 'taxonomy', recordedErrors })
-        .then((res) => res.taxonomy)
+        .then((res) => res.taxonomy ?? analyzeErrorTaxonomy(recordedErrors))
         .catch(() => analyzeErrorTaxonomy(recordedErrors)),
       apiSend<EffortResponse>('/api/deliberate', 'POST', {
         action: 'effort',
@@ -204,7 +204,15 @@ export function DeliberatePracticeStudio() {
         targetedDeficitReps,
         impasseRepairsCompleted: repairedImpasses.size,
       })
-        .then((res) => res.effort)
+        .then(
+          (res) =>
+            res.effort ??
+            calculateDeliberateEffortIndex(
+              history.length,
+              targetedDeficitReps,
+              repairedImpasses.size,
+            ),
+        )
         .catch(() =>
           calculateDeliberateEffortIndex(
             history.length,

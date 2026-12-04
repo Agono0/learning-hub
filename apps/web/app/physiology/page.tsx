@@ -15,6 +15,7 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface PhysioLog {
   id: number
@@ -132,6 +133,9 @@ export default function PhysiologyPage() {
   }
 
   const i = data.data?.insights
+  // A log that did not load must not read as "Loading…" forever or as "nothing logged".
+  const failed = data.isError
+  const waiting = failed ? loadFailureText(data.error, 'your physiology log') : 'Loading…'
   const lastCutoff = data.data?.history.find(
     (h) => h.caffeineCutoffHour != null,
   )?.caffeineCutoffHour
@@ -325,7 +329,7 @@ export default function PhysiologyPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="panel space-y-2">
               <p className="label">Sleep vs retention</p>
-              <p className="text-sm text-body">{i?.sleep.insight ?? 'Loading…'}</p>
+              <p className="text-sm text-body">{i?.sleep.insight ?? waiting}</p>
               <KeyMetricRow
                 columns={3}
                 metrics={[
@@ -343,11 +347,13 @@ export default function PhysiologyPage() {
             </div>
             <div className="panel space-y-2">
               <p className="label">Exercise timing (van Dongen 2016)</p>
-              <p className="text-sm text-body">{i?.exercise.nudge ?? 'Loading…'}</p>
+              <p className="text-sm text-body">{i?.exercise.nudge ?? waiting}</p>
               <p className="text-xs text-tertiary">
                 {i?.exercise.hoursAfterLearning != null
                   ? `last logged: T+${i.exercise.hoursAfterLearning}h`
-                  : 'no exercise logged yet'}
+                  : failed
+                    ? '—'
+                    : 'no exercise logged yet'}
               </p>
             </div>
             <div className="panel space-y-2">
@@ -355,7 +361,9 @@ export default function PhysiologyPage() {
               <p className="text-sm text-body">
                 {lastCutoff != null
                   ? `Last logged cutoff: ${String(lastCutoff).padStart(2, '0')}:00`
-                  : 'No cutoff logged yet.'}
+                  : failed
+                    ? '—'
+                    : 'No cutoff logged yet.'}
               </p>
               <p className="text-xs text-tertiary">
                 Kept as your own record. The app does not advise on caffeine.
@@ -374,7 +382,11 @@ export default function PhysiologyPage() {
           {/* history */}
           <div className="panel min-w-0 max-w-full">
             <p className="label mb-2">History</p>
-            {(data.data?.history.length ?? 0) === 0 ? (
+            {failed ? (
+              <p className="text-sm text-tertiary">{waiting}</p>
+            ) : data.isPending ? (
+              <p className="text-sm text-tertiary">Loading…</p>
+            ) : (data.data?.history.length ?? 0) === 0 ? (
               <p className="text-sm text-tertiary">No logs yet — save today&apos;s numbers.</p>
             ) : (
               <div className="overflow-x-auto">
