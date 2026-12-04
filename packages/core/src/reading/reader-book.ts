@@ -9,7 +9,13 @@
  * A chapter with no text is not a page. It is dropped and counted, because a blank page in the middle of a book reads
  * as a loading failure to the person turning to it, and the count is what lets the reader say how many were skipped
  * instead of silently shortening the book.
+ *
+ * The tree does not stop at the chapter. Each chapter keeps the sections its own headings state (`./book-structure`),
+ * and the contents list is the book's structure rather than one row per spine file: a chapter row, then a row per
+ * heading inside it, each carrying the character offset it starts at so a jump lands on the heading and not just at
+ * the top of the chapter.
  */
+import { sectionAtOffset, sectionsOf, type BookSection } from './book-structure'
 
 export interface ChapterInput {
   /** The spine item id from the package document. Stable across re-imports of the same file. */
@@ -17,6 +23,11 @@ export interface ChapterInput {
   title: string
   /** Chapter body as Markdown, already sanitised by the importer. */
   content: string
+  /**
+   * The chapter's sections as the importer read them. Omitted (or empty) means they are read out of `content`, which
+   * is what keeps a book stored before this shape existed, and a Markdown file, on the same structure as an EPUB.
+   */
+  sections?: readonly BookSection[]
 }
 
 export interface BookChapter {
@@ -26,6 +37,8 @@ export interface BookChapter {
   title: string
   markdown: string
   words: number
+  /** The headings inside this chapter, in document order. Empty for a chapter with no headings. */
+  sections: BookSection[]
 }
 
 export interface TocEntry {
@@ -33,6 +46,10 @@ export interface TocEntry {
   title: string
   /** 0 for a chapter, 1 and 2 for the sub-headings the chapter opens with. */
   depth: 0 | 1 | 2
+  /** Where the entry starts inside its chapter: 0 for the chapter itself, the heading's offset for a section. */
+  offset: number
+  /** The chapter id for a chapter row, the section id for a section row. Stable across a re-import of the same file. */
+  sectionId: string
 }
 
 export interface Book {
@@ -95,12 +112,16 @@ export function buildBook(input: BuildBookInput): Book {
     const ordinal = chapters.length
     const wordsHere = wordsIn(markdown)
     words += wordsHere
+    const given = chapter.sections ?? []
     chapters.push({
       ordinal,
       id: chapter.id,
       title: titleFor(chapter, ordinal),
       markdown,
       words: wordsHere,
+      // Read out of the body when the importer did not say, so a chapter from a Markdown file and one from an EPUB
+      // spine item answer the same question the same way.
+      sections: given.length > 0 ? [...given] : sectionsOf(markdown),
     })
   }
 
@@ -110,14 +131,50 @@ export function buildBook(input: BuildBookInput): Book {
     title,
     author,
     chapters,
-    toc: chapters.map((chapter) => ({
-      ordinal: chapter.ordinal,
-      title: chapter.title,
-      depth: depthOf(chapter.markdown),
-    })),
+    toc: contentsOf(chapters),
     words,
     skipped,
   }
+}
+
+/**
+ * The contents list: one row per chapter, then one row per section under it.
+ *
+ * A chapter whose own opening heading is the chapter's title is not listed twice: that heading is the chapter row, and
+ * repeating its words one line down would say the book has two of them. Every other heading inside the chapter is a
+ * row at depth 1 or 2, so the list shows the tree the document states.
+ */
+function contentsOf(chapters: readonly BookChapter[]): TocEntry[] {
+  const toc: TocEntry[] = []
+  for (const chapter of chapters) {
+    toc.push({
+      ordinal: chapter.ordinal,
+      title: chapter.title,
+      depth: depthOf(chapter.markdown),
+      offset: 0,
+      sectionId: chapter.id,
+    })
+    for (const section of chapter.sections) {
+      if (section.offset === 0 && section.title === chapter.title) continue
+      toc.push({
+        ordinal: chapter.ordinal,
+        title: section.title,
+        // One step in from the chapter for a `##` heading, two for a `###` or deeper one: the tree the document states,
+        // drawn in the two indents a sheet has room for.
+        depth: section.level === 3 ? 2 : 1,
+        offset: section.offset,
+        sectionId: section.id,
+      })
+    }
+  }
+  return toc
+}
+
+/** The section a character offset inside one chapter falls in, for naming the place the reader is at. */
+export function sectionAt(book: Book, ordinal: number, offset: number): BookSection | null {
+  const chapter = book.chapters[ordinal]
+  if (!chapter) return null
+  return sectionAtOffset(chapter.sections, offset)
 }
 
 /** The chapter the reader is on, or the first one when the stored ordinal no longer exists after a re-import. */

@@ -29,6 +29,7 @@ import { en as en_s5_reading_callers } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_l6_reading_literals } from '@learning-hub/core/i18n/catalogs/lanes/l6-reading-literals'
 import { en as en_s5_reading_pen } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-pen'
 import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
+import { en as en_s5_rv5x_importer } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5x-importer'
 
 registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
@@ -42,4 +43,5 @@ registerLaneCatalogs({
   'l6-reading-literals': en_l6_reading_literals,
   's5-reading-pen': en_s5_reading_pen,
   's5-reading-welcome': en_s5_reading_welcome,
+  's5-rv5x-importer': en_s5_rv5x_importer,
 })

@@ -6,21 +6,27 @@
  * settings panel. A re-import replaces the spine and leaves the reader's direction override and position alone: the
  * file changed, the reader's place in it did not.
  */
-import { buildBook, detectBookDirection } from '@learning-hub/core'
+import { buildBook, detectBookDirection, type BookSection } from '@learning-hub/core'
 import { storeBook, storeBookPages, type SourceRow } from '@learning-hub/db'
 import { ApiError } from '@/lib/api'
 
 export interface ExtractedBook {
   title: string
   author: string | null
-  chapters: readonly { id: string; title: string; content: string }[]
+  chapters: readonly {
+    id: string
+    title: string
+    content: string
+    /** The headings inside the chapter, as the extractor read them; omitted means they are read from `content`. */
+    sections?: readonly BookSection[]
+  }[]
 }
 
 /** The book row and its spine, written for a source that was just imported as an EPUB. */
 export function persistImportedBook(
   source: SourceRow,
   extracted: ExtractedBook,
-): { chapters: number; direction: 'rtl' | 'ltr'; skipped: number } {
+): { chapters: number; sections: number; direction: 'rtl' | 'ltr'; skipped: number } {
   const book = buildBook({
     title: source.title || extracted.title,
     author: extracted.author,
@@ -34,9 +40,15 @@ export function persistImportedBook(
       id: chapter.id,
       title: chapter.title,
       markdown: chapter.markdown,
+      sections: chapter.sections,
     })),
   })
-  return { chapters: book.chapters.length, direction, skipped: book.skipped }
+  return {
+    chapters: book.chapters.length,
+    sections: book.chapters.reduce((count, chapter) => count + chapter.sections.length, 0),
+    direction,
+    skipped: book.skipped,
+  }
 }
 
 /**

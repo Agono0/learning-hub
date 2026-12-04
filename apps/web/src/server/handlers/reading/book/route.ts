@@ -22,6 +22,7 @@ import {
   getReadingPosition,
   getSourceDetail,
   listBookPages,
+  readChapterSections,
   setBookDirection,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -78,11 +79,17 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const book = buildBook({
     title: source.title,
     author: null,
-    chapters: stored.chapters.map((chapter) => ({
-      id: chapter.spineId,
-      title: chapter.title,
-      content: chapter.markdown,
-    })),
+    chapters: stored.chapters.map((chapter) => {
+      const sections = readChapterSections(chapter)
+      return {
+        id: chapter.spineId,
+        title: chapter.title,
+        content: chapter.markdown,
+        // The structure the importer stored. A row written before the column existed has none, and the book then
+        // reads it out of the chapter's own Markdown, so an older import opens with its sections too.
+        ...(sections ? { sections } : {}),
+      }
+    }),
   })
   const detectedDirection = detectBookDirection(book)
   const preference = storedToPreference(stored.book.direction)

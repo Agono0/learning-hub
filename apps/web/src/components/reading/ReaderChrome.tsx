@@ -89,9 +89,24 @@ export interface ContentsEntry {
   title: string
   /** How deep the entry sits under its parent heading, from 0. */
   depth: number
+  /**
+   * Where the entry starts inside its chapter, in characters from the chapter's first character. Absent or 0 is the
+   * chapter itself; a section carries the offset of its own heading, so the jump lands on the heading and not at the
+   * top of the chapter above it.
+   */
+  offset?: number
+  /** The chapter id or section id, stable across a re-import; the list's key, since two rows can share an ordinal. */
+  id?: string
 }
 
-/** The contents sheet: the spine in reading order, the current chapter marked. */
+/** Where a contents row sends the reader: a chapter, a place inside it, and the row's own words for the notice. */
+export interface ContentsTarget {
+  ordinal: number
+  offset: number
+  title: string
+}
+
+/** The contents sheet: the book's own tree, the current chapter marked. */
 export function ReaderContentsSheet({
   open,
   onClose,
@@ -100,26 +115,38 @@ export function ReaderContentsSheet({
   currentOrdinal,
   onJump,
   labels,
+  note = null,
 }: {
   open: boolean
   onClose: () => void
   direction: BookDirection
   entries: readonly ContentsEntry[]
   currentOrdinal: number
-  onJump: (ordinal: number) => void
+  onJump: (target: ContentsTarget) => void
   labels: { title: string }
+  /** One line under the title, e.g. how many sections the book has. Null draws nothing. */
+  note?: string | null
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={labels.title} dir={direction}>
+      {note !== null && <p className="mb-2 text-xs text-tertiary">{note}</p>}
       <ol className="space-y-1">
-        {entries.map((entry) => (
-          <li key={entry.ordinal} style={{ paddingInlineStart: `${entry.depth * 12}px` }}>
+        {entries.map((entry, index) => (
+          <li
+            key={entry.id ?? `${entry.ordinal}-${entry.offset ?? 0}-${index}`}
+            style={{ paddingInlineStart: `${entry.depth * 12}px` }}
+          >
             <button
               type="button"
               className={`w-full rounded px-2 py-1.5 text-start text-sm ${
-                entry.ordinal === currentOrdinal ? 'bg-black/5 font-semibold dark:bg-white/10' : ''
+                entry.ordinal === currentOrdinal && (entry.offset ?? 0) === 0
+                  ? 'bg-black/5 font-semibold dark:bg-white/10'
+                  : ''
               }`}
-              onClick={() => onJump(entry.ordinal)}
+              onClick={() =>
+                onJump({ ordinal: entry.ordinal, offset: entry.offset ?? 0, title: entry.title })
+              }
+              data-contents-entry={entry.depth === 0 ? 'chapter' : 'section'}
             >
               {entry.title}
             </button>

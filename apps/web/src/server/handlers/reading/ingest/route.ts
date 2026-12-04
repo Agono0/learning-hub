@@ -12,6 +12,7 @@ import {
   extractYoutubeCaptionTrackFromHtml,
   extractYoutubeVideoId,
   parseYoutubeCaptionPayload,
+  splitMarkdownBook,
 } from '@learning-hub/core'
 import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -317,12 +318,17 @@ export const POST = withRoute(async (req: Request) => {
       ok: true,
       source,
       chapters: persisted.chapters,
+      sections: persisted.sections,
       direction: persisted.direction,
       skippedSections: extracted.skippedSections,
       characters: extracted.content.length,
     })
   }
 
+  // A Markdown document is a document with a structure, not one long body: its own headings are its chapters, and the
+  // headings inside those are its sections. Splitting here is what makes the reader's contents list and its chapter
+  // navigation work for a pasted or imported document the way they already work for an EPUB.
+  const split = splitMarkdownBook(body.content)
   const source = createSource({
     kind: 'markdown',
     title: body.title,
@@ -330,5 +336,22 @@ export const POST = withRoute(async (req: Request) => {
     content: body.content,
     priority,
   })
-  return Response.json({ ok: true, source, characters: body.content.length })
+  const persisted = persistImportedBook(source, {
+    title: body.title,
+    author: null,
+    chapters: split.chapters.map((chapter) => ({
+      id: chapter.id,
+      title: chapter.title,
+      content: chapter.content,
+      sections: chapter.sections,
+    })),
+  })
+  return Response.json({
+    ok: true,
+    source,
+    chapters: persisted.chapters,
+    sections: persisted.sections,
+    direction: persisted.direction,
+    characters: body.content.length,
+  })
 })

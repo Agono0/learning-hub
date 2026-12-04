@@ -364,6 +364,7 @@ import { deckPresetIdentityMigration } from './533-deck-preset-identity'
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
 import { sourceTrashMigration } from './683-source-trash'
+import { readingChapterSectionsMigration } from './702-reading-chapter-sections'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { blockDirectionMigration } from './483-block-direction'
@@ -887,6 +888,9 @@ export const MIGRATIONS: readonly Migration[] = [
   captureAttachmentsMigration,
   // Reading source trash. Number 683, section 5 slice S5-RV5j: one snapshot row per deleted source.
   sourceTrashMigration,
+  // The section tree inside a stored chapter (section 5 slice S5-RV5x). Number 702: one nullable JSON column, so an
+  // imported book's contents list shows its own headings instead of one row per spine file.
+  readingChapterSectionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -163,7 +163,7 @@ export function ReadingLibraryPanel(props: Props) {
                     })}
                   </span>
                 </button>
-                {source.kind === 'epub' && (
+                {(source.kind === 'epub' || source.kind === 'markdown') && (
                   <Link
                     className="mt-1 inline-block text-xs underline"
                     href={`/reading/book/${source.id}`}

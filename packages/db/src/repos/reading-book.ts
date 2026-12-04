@@ -13,6 +13,7 @@ import {
   DEFAULT_READER_SETTINGS,
   parseReaderSettings,
   serializeReaderSettings,
+  type BookSection,
   type ReaderSettings,
 } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
@@ -33,6 +34,11 @@ export interface ChapterToStore {
   id: string
   title: string
   markdown: string
+  /**
+   * The headings inside this chapter, as the importer read them. Omitted for a chapter with no headings, and for a
+   * caller that would rather the reader read them out of the Markdown; both leave the column NULL.
+   */
+  sections?: readonly BookSection[]
 }
 
 export interface StoredBook {
@@ -89,6 +95,10 @@ export function storeBook(input: StoreBookInput, opts: { db?: LearningHubDB } = 
           spineId: chapter.id,
           title: chapter.title,
           markdown: chapter.markdown,
+          sections:
+            chapter.sections && chapter.sections.length > 0
+              ? JSON.stringify(chapter.sections)
+              : null,
         })),
       )
       .run()
@@ -97,6 +107,31 @@ export function storeBook(input: StoreBookInput, opts: { db?: LearningHubDB } = 
   const stored = getBook(input.sourceId, { db })
   if (!stored) throw new Error('reading book row missing right after it was written')
   return stored
+}
+
+/**
+ * The sections stored with one chapter, or null when the row has none (written before the column existed, or a chapter
+ * with no headings). A row that will not parse is null for the same reason: the reader then reads the structure out of
+ * the chapter's Markdown instead of drawing a contents list it cannot trust.
+ */
+export function readChapterSections(row: ReadingChapterRow): BookSection[] | null {
+  if (!row.sections) return null
+  try {
+    const parsed: unknown = JSON.parse(row.sections)
+    if (!Array.isArray(parsed)) return null
+    const sections: BookSection[] = []
+    for (const item of parsed) {
+      if (typeof item !== 'object' || item === null) continue
+      const value = item as Partial<BookSection>
+      if (typeof value.id !== 'string' || typeof value.title !== 'string') continue
+      if (typeof value.offset !== 'number' || !Number.isFinite(value.offset)) continue
+      const level = value.level === 1 || value.level === 2 || value.level === 3 ? value.level : 2
+      sections.push({ id: value.id, title: value.title, level, offset: value.offset })
+    }
+    return sections
+  } catch {
+    return null
+  }
 }
 
 /** The book and its spine in reading order, or null when this source was never imported as a book. */

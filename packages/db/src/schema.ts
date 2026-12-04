@@ -587,6 +587,13 @@ export const readingBookChapters = table(
     spineId: text('spine_id').notNull(),
     title: text('title').notNull(),
     markdown: text('markdown').notNull(),
+    /**
+     * The chapter's own headings, as JSON (`BookSection[]` from `reading/book-structure`): the section tree the
+     * contents list draws, kept with the chapter instead of being re-read on every open. Null on a row written before
+     * the column existed, and on a chapter with no headings; the reader then reads the structure out of `markdown`, so
+     * the column never needs a backfill.
+     */
+    sections: text('sections'),
   },
   (t) => [uniqueIndex('reading_book_chapters_ordinal_idx').on(t.sourceId, t.ordinal)],
 )

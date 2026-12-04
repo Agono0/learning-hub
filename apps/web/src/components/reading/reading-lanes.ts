@@ -33,4 +33,5 @@ export const READING_LANES = [
   'l6-reading-literals',
   's5-reading-pen',
   's5-reading-welcome',
+  's5-rv5x-importer',
 ] as const

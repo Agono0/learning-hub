@@ -346,6 +346,11 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   )
   /** How many turns the book has: chapters in a reflowed book, pages in a fixed one. */
   const count = fixed ? fixedPages.length : (book?.chapters.length ?? 0)
+  /** The headings the chapters hold, which is what the contents sheet counts under its title. */
+  const sectionCount = useMemo(
+    () => (book?.toc ?? []).filter((entry) => entry.offset > 0).length,
+    [book],
+  )
 
   // Open where the reader left off, once. A resumed book says so instead of silently jumping.
   useEffect(() => {
@@ -503,6 +508,43 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     if (chapter === null) return
     setBackStack((stack) => pushPosition(stack, { chapterId: chapter.id, offset: 0 }))
   }, [chapter])
+
+  // A contents row can name a heading inside a chapter, not only the chapter: the row carries the offset the importer
+  // read for that heading. The chapter is laid out whole in scroll mode, so the heading is scrolled to; in a paged book
+  // the section is recorded as the place the reader left, which is what the next open resumes at.
+  const [landedSection, setLandedSection] = useState<{
+    ordinal: number
+    title: string
+    seq: number
+  } | null>(null)
+
+  const jumpToSection = useCallback(
+    (target: { ordinal: number; offset: number; title: string }) => {
+      if (target.ordinal !== ordinal) pushPlace()
+      landOn(target.ordinal)
+      setLandedSection(
+        target.offset > 0
+          ? { ordinal: target.ordinal, title: target.title, seq: Date.now() }
+          : null,
+      )
+      savePosition.mutate({ ordinal: target.ordinal, charOffset: target.offset })
+    },
+    [landOn, ordinal, pushPlace, savePosition],
+  )
+
+  useEffect(() => {
+    if (landedSection === null) return
+    const root = scrollRef.current
+    if (!root) return
+    const container = root.querySelector(`[data-chapter="${landedSection.ordinal}"]`)
+    if (!(container instanceof HTMLElement)) return
+    const wanted = landedSection.title.trim()
+    for (const heading of Array.from(container.querySelectorAll('h2, h3, h4'))) {
+      if (heading.textContent?.trim() !== wanted) continue
+      if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' })
+      break
+    }
+  }, [landedSection])
 
   const jumpTo = useCallback(
     (page: number) => {
@@ -1276,15 +1318,22 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
                 ordinal: page.index,
                 title: t('l6.reader.pageNumber', { number: page.index + 1 }),
                 depth: 0,
+                offset: 0,
+                id: `page-${page.index}`,
               }))
             : book.toc
         }
         currentOrdinal={ordinal}
         onJump={(target) => {
           setTocOpen(false)
-          jumpTo(target)
+          jumpToSection(target)
         }}
         labels={{ title: t('l6.reader.contents') }}
+        note={
+          !fixed && sectionCount > 0
+            ? t('s5-rv5x-importer.contents.sectionCount', { count: sectionCount })
+            : null
+        }
       />
 
       <ReaderSearchSheet
