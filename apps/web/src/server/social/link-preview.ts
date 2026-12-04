@@ -36,7 +36,12 @@ const TIMEOUT_MS = 4000
 export type ConnectLookup = (
   hostname: string,
   options: { family?: number; all?: boolean },
-  callback: (error: NodeJS.ErrnoException | null, address: string, family?: number) => void,
+  callback: (
+    error: NodeJS.ErrnoException | null,
+    /** node hands back one address, or every address it found when asked for all. */
+    address: string | { address: string; family: number }[],
+    family?: number,
+  ) => void,
 ) => void
 
 /** Resolves a host to every address it answers with, so the guard can refuse a non-public answer. */

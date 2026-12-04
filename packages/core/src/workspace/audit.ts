@@ -33,6 +33,8 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'workspace.delete.canceled',
   'workspace.delete.completed',
   'workspace.deleted',
+  // A restore point put pages back. The entry carries which point and what came back with it.
+  'workspace.restored',
   'member.role.changed',
   // MXP-001 rule 3: the date access lapses on changed. The entry carries the old and new day and
   // the cause ('end-date'), so the log can tell a date from a removal.

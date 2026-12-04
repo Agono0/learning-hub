@@ -153,7 +153,8 @@ function PlainRuns({ text }: { text: string }) {
 
 export interface SegmentViewProps {
   segment: Segment
-  dir: 'ltr' | 'rtl'
+  /** Passed through to the element's dir attribute, so 'auto' is allowed. */
+  dir: 'ltr' | 'rtl' | 'auto'
   renderers?: BlockRenderers
   readOnly: boolean
   placeholder: string
