@@ -386,6 +386,7 @@ import { planHistoryMigration } from './553-plan-history'
 import { examWorkspaceScopeMigration } from './608-exam-workspace-scope'
 import { invoiceSettlementsMigration } from './609-invoice-settlements'
 import { vaultShredProofChainMigration } from './615-vault-shred-proof-chain'
+import { workspaceVaultEpochMigration } from './616-workspace-vault-epoch'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -821,6 +822,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // An erase record that can be checked (spec 27 ENC-1210): the plan that ran, its digest, and the
   // link to the row before. Number 615, the next free number above main's 614.
   vaultShredProofChainMigration,
+  // The workspace vault epoch and the key wraps a member removal retires (spec 27 ENC-294).
+  // Number 616, the next free number above 615.
+  workspaceVaultEpochMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
