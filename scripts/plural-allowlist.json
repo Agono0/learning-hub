@@ -35,5 +35,9 @@
   "l6.rcopy.libMoreAvailable": "the count follows a colon after a label (\"Label: {count}\"); no noun agrees with it",
   "l6.rcopy.resBusy": "the count follows a colon after a label (\"Label: {count}\"); no noun agrees with it",
   "l6.rcopy.srcRemoved": "the count follows a colon after a label (\"Label: {count}\"); no noun agrees with it",
-  "l6.reviewCap.body": "the count follows a colon after a label; no noun agrees with it"
+  "l6.reviewCap.body": "the count follows a colon after a label; no noun agrees with it",
+  "interference.drill.heading": "position in a sequence: item {step} of {total}",
+  "interference.drills.row": "score fraction plus a percentage: {correct} of {total} correct, the total has no noun",
+  "interference.similarity.pct": "a percentage: {n}٪ is invariant, no counted noun agrees with it",
+  "diagnostics.resolution-card-id": "the count follows a colon as a bare tally; no counted noun in the sentence"
 }
