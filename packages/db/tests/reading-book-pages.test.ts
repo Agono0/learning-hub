@@ -64,7 +64,12 @@ describe("a fixed-layout book's pages", () => {
       {
         sourceId,
         pages: [
-          { href: 'OEBPS/images/p1.jpg', mediaType: 'image/jpeg', bytes: first, textLayer: 'تمرين ١' },
+          {
+            href: 'OEBPS/images/p1.jpg',
+            mediaType: 'image/jpeg',
+            bytes: first,
+            textLayer: 'تمرين ١',
+          },
           { href: 'OEBPS/images/p2.jpg', mediaType: 'image/jpeg', bytes: second, textLayer: null },
         ],
       },

@@ -16,7 +16,15 @@ import { join, relative } from 'node:path'
 import { CATALOGS } from '../packages/core/src/i18n/index.ts'
 
 const ROOTS = ['apps', 'packages']
-const SKIP = new Set(['node_modules', '.next', 'dist', '.git', '.render-preview', 'coverage', '.turbo'])
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  'dist',
+  '.git',
+  '.render-preview',
+  'coverage',
+  '.turbo',
+])
 const EXT = /\.(ts|tsx|js|jsx|mjs)$/
 const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
 const CALL = /\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g
@@ -65,15 +73,19 @@ for (const root of ROOTS) {
 
 const baselinePath = join('scripts', 'i18n-keys-used-baseline.json')
 const baseline = new Set(
-  existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')).keys ?? [] : [],
+  existsSync(baselinePath) ? (JSON.parse(readFileSync(baselinePath, 'utf8')).keys ?? []) : [],
 )
 const allMissing = [...used.entries()].filter(([key]) => !defined.has(key)).sort()
 const missing = allMissing.filter(([key]) => !baseline.has(key))
 const fixed = [...baseline].filter((key) => defined.has(key) || !used.has(key)).sort()
 console.log(`i18n keys used: ${used.size} distinct, defined in the catalogs: ${defined.size}`)
-console.log(`keys used but not defined: ${allMissing.length} (${missing.length} not in the baseline)`)
+console.log(
+  `keys used but not defined: ${allMissing.length} (${missing.length} not in the baseline)`,
+)
 if (fixed.length > 0) {
-  console.log(`baseline entries that no longer need to be there: ${fixed.length} - shrink the baseline`)
+  console.log(
+    `baseline entries that no longer need to be there: ${fixed.length} - shrink the baseline`,
+  )
   for (const key of fixed.slice(0, 10)) console.log(`  ${key}`)
 }
 for (const [key, files] of missing.slice(0, args.has('--list') ? missing.length : max)) {

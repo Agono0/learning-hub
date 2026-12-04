@@ -526,8 +526,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   // 18/25 EPB-002: the anchored marks, whose stored anchor either lands, moved, or did not survive a re-import.
   const anchoredQuery = useQuery({
     queryKey: ['reading-anchored-marks', sourceId],
-    queryFn: () =>
-      apiGet<{ highlights?: LostMark[] }>('/api/reader/highlights', { sourceId }),
+    queryFn: () => apiGet<{ highlights?: LostMark[] }>('/api/reader/highlights', { sourceId }),
   })
   const marks = useMemo(
     () =>

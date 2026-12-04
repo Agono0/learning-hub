@@ -7,10 +7,10 @@
 There are two `clientAddress` functions, both in production code, and the request paths use the
 second one while the allow-list that would consume the first has no importer at all.
 
-| Definition | Shape | Importers |
-| --- | --- | --- |
-| `apps/web/src/server/public-limits.ts:111` | `clientAddress(req: Request, env)` - walks `x-forwarded-for` from the right, skips trusted proxy hops, returns `string \| null` | `apps/web/src/server/handlers/forms/guard.ts`, `apps/web/src/server/handlers/public/pages/[token]/route.ts`, `apps/web/src/server/handlers/public/pages/[token]/report/route.ts` |
-| `packages/core/src/admin/ip-allowlist.ts:73` | `clientAddress({ trustedChain, clientSuppliedHeader })` - takes the last hop of a chain the caller has already built, returns `{ address, fromHeader: false }` | none |
+| Definition                                   | Shape                                                                                                                                                          | Importers                                                                                                                                                                        |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/src/server/public-limits.ts:111`   | `clientAddress(req: Request, env)` - walks `x-forwarded-for` from the right, skips trusted proxy hops, returns `string \| null`                                | `apps/web/src/server/handlers/forms/guard.ts`, `apps/web/src/server/handlers/public/pages/[token]/route.ts`, `apps/web/src/server/handlers/public/pages/[token]/report/route.ts` |
+| `packages/core/src/admin/ip-allowlist.ts:73` | `clientAddress({ trustedChain, clientSuppliedHeader })` - takes the last hop of a chain the caller has already built, returns `{ address, fromHeader: false }` | none                                                                                                                                                                             |
 
 The second one is documented as IPW-001 rule 6 ("the client address is the nearest trusted proxy's
 verified peer ... a client-supplied header is never consulted"). The first one is the one that

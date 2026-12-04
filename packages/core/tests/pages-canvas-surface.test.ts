@@ -235,7 +235,14 @@ describe('the page menu', () => {
   })
 
   it('has a closed set of page actions', () => {
-    expect(DESIGNER_PAGE_ACTIONS).toEqual(['rename', 'duplicate', 'share', 'archive', 'export', 'delete'])
+    expect(DESIGNER_PAGE_ACTIONS).toEqual([
+      'rename',
+      'duplicate',
+      'share',
+      'archive',
+      'export',
+      'delete',
+    ])
   })
 })
 

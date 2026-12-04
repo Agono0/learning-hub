@@ -96,7 +96,10 @@ async function main() {
     executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome',
     args: ['--no-sandbox'],
   })
-  const ctx = await browser.newContext({ viewport: { width: 940, height: 700 }, deviceScaleFactor: 2 })
+  const ctx = await browser.newContext({
+    viewport: { width: 940, height: 700 },
+    deviceScaleFactor: 2,
+  })
   const pageObj = await ctx.newPage()
   await pageObj.goto(`file://${htmlPath}`, { waitUntil: 'load' })
   await pageObj.evaluate(() => document.fonts.ready)

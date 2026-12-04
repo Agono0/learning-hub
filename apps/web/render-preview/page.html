@@ -1,8 +1,13 @@
 <!doctype html>
 <html lang="en" dir="ltr">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>page harness</title><link rel="stylesheet" href="panel.css" /></head>
-  <body><div id="root"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>page harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
     <script src="fixtures-billing.js"></script>
     <script src="fixtures-overview.js"></script>
     <script>
@@ -11,8 +16,13 @@
         const href = String(url)
         window.__fetchLog.push(href)
         const f = window.__BILLING__
-        const json = (data) => ({ ok: true, status: 200, headers: { get: () => 'application/json' },
-          json: async () => data, text: async () => JSON.stringify(data) })
+        const json = (data) => ({
+          ok: true,
+          status: 200,
+          headers: { get: () => 'application/json' },
+          json: async () => data,
+          text: async () => JSON.stringify(data),
+        })
         if (/\/api\/admin\/workspaces/.test(href)) return json(f.workspaces)
         if (/\/api\/billing\/plans/.test(href)) return json(f.plans)
         if (/\/api\/billing\/quotes/.test(href)) return json(f.quotes)

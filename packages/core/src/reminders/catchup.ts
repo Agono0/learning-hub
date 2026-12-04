@@ -13,7 +13,6 @@
  */
 import { MISSED_WINDOW_HOURS, planMissed } from './schedule'
 
-
 /** The classes a reminder can belong to. NTF-005 decides which one is time-critical. */
 export const REMINDER_CLASSES = ['task', 'habit', 'exam', 'study'] as const
 export type ReminderClass = (typeof REMINDER_CLASSES)[number]

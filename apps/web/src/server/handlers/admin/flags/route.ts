@@ -42,8 +42,7 @@ export const PATCH = withRoute(async (req: Request) => {
   // the workspace can reach, so it is a workspace settings write, not a personal preference.
   requirePrincipal(req, { capability: 'settings.workspace', workspaceId: body.workspaceId })
   const flipped = flipFlag(body.name, body.rolloutPercent)
-  if (!flipped)
-    return Response.json({ error: 'No flag by that name exists.' }, { status: 404 })
+  if (!flipped) return Response.json({ error: 'No flag by that name exists.' }, { status: 404 })
   const store = readFlagStore()
   return Response.json({
     flag: flipped,

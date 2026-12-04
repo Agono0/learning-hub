@@ -14,6 +14,11 @@ math-333/
 
 # Generated files
 package-lock.json
+# The render harness's esbuild output (render-preview/build-tax.sh, RUN.md): a
+# bundle is regenerated from its entry, never formatted in place. Same two
+# patterns as eslint.config.mjs, both naming the build's convention.
+apps/web/render-preview/bundle.js
+apps/web/render-preview/**/*-bundle.js
 *.tsbuildinfo
 next-env.d.ts
 

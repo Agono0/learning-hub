@@ -1,7 +1,11 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import { insertTemplateText } from '@learning-hub/core/note-system/index'
-import { applyFailureKey, isBlankBody, mergeTemplateProperties } from '@learning-hub/core/pages/template-apply'
+import {
+  applyFailureKey,
+  isBlankBody,
+  mergeTemplateProperties,
+} from '@learning-hub/core/pages/template-apply'
 import { applyTemplateToPage } from '@/lib/template-apply-api'
 import { HubApiError } from '@/lib/transport'
 import { noteProperties, noteTemplates, type StoredTemplateChoice } from '@/lib/notes-system-api'

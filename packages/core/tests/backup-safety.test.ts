@@ -68,16 +68,26 @@ describe('listing and retention', () => {
     expect(doomed).toEqual([many[2]!.name, many[1]!.name, many[0]!.name])
   })
   it('never lists a foreign file for deletion', () => {
-    expect(pruneList([{ name: 'keep-me.json', bytes: 1 }, ...names(['2026-12-01T00:00:00.000Z'])])).toEqual([])
+    expect(
+      pruneList([{ name: 'keep-me.json', bytes: 1 }, ...names(['2026-12-01T00:00:00.000Z'])]),
+    ).toEqual([])
   })
   it('refuses when the kept snapshots plus the new one exceed the cap', () => {
-    const big = [{ name: snapshotId('replace', at('2026-12-01T00:00:00.000Z')), bytes: SAFETY_MAX_TOTAL_BYTES }]
+    const big = [
+      {
+        name: snapshotId('replace', at('2026-12-01T00:00:00.000Z')),
+        bytes: SAFETY_MAX_TOTAL_BYTES,
+      },
+    ]
     expect(canSnapshot(big, 1)).toEqual({ ok: false, reason: 'too-large' })
     expect(canSnapshot([], SAFETY_MAX_TOTAL_BYTES)).toEqual({ ok: true })
   })
   it('counts only snapshots that survive the prune', () => {
     const files3 = [
-      { name: snapshotId('replace', at('2026-12-01T00:00:00.000Z')), bytes: SAFETY_MAX_TOTAL_BYTES },
+      {
+        name: snapshotId('replace', at('2026-12-01T00:00:00.000Z')),
+        bytes: SAFETY_MAX_TOTAL_BYTES,
+      },
       { name: snapshotId('replace', at('2026-12-02T00:00:00.000Z')), bytes: 1 },
       { name: snapshotId('replace', at('2026-12-03T00:00:00.000Z')), bytes: 1 },
     ]

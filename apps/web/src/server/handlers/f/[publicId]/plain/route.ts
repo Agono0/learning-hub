@@ -44,7 +44,12 @@ export const GET = withRoute(async (req: Request) => {
   const formLanguage = (form?.settings as { language?: string } | undefined)?.language
   const language: 'en' | 'ar' = formLanguage === 'ar' ? 'ar' : 'en'
   const { t } = createAppTranslator(language, 'latn')
-  if (!form || form.state === 'draft' || form.state === 'broken' || publicPhaseOf(form) === 'scheduled')
+  if (
+    !form ||
+    form.state === 'draft' ||
+    form.state === 'broken' ||
+    publicPhaseOf(form) === 'scheduled'
+  )
     return new Response(
       documentHtml({
         title: t('l7.noscript.missing'),

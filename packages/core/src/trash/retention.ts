@@ -89,7 +89,10 @@ export interface PurgePlan<T extends RetentionEntry> {
  * Split the entries into what a purge pass removes and what it keeps. Idempotent
  * by construction: running it on the kept list purges nothing.
  */
-export function planPurge<T extends RetentionEntry>(entries: readonly T[], now: string): PurgePlan<T> {
+export function planPurge<T extends RetentionEntry>(
+  entries: readonly T[],
+  now: string,
+): PurgePlan<T> {
   const purge: T[] = []
   const keep: T[] = []
   let reclaimedBytes = 0

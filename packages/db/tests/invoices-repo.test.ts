@@ -67,9 +67,15 @@ describe('BIL-001 an invoice and its lines', () => {
   })
 
   it('refuses a second invoice with the same number in one workspace', () => {
-    recordInvoice({ ...base, number: 'INV-2026-0002', issuedAt: '2026-12-01T09:00:00.000Z' }, { db, now })
+    recordInvoice(
+      { ...base, number: 'INV-2026-0002', issuedAt: '2026-12-01T09:00:00.000Z' },
+      { db, now },
+    )
     expect(() =>
-      recordInvoice({ ...base, number: 'INV-2026-0002', issuedAt: '2026-12-02T09:00:00.000Z' }, { db, now }),
+      recordInvoice(
+        { ...base, number: 'INV-2026-0002', issuedAt: '2026-12-02T09:00:00.000Z' },
+        { db, now },
+      ),
     ).toThrow()
   })
 })
@@ -115,7 +121,10 @@ describe('YBS-001 the year comes from the rows', () => {
       },
       { db, now },
     )
-    recordInvoice({ ...base, number: 'INV-2025', issuedAt: '2025-12-31T09:00:00.000Z' }, { db, now })
+    recordInvoice(
+      { ...base, number: 'INV-2025', issuedAt: '2025-12-31T09:00:00.000Z' },
+      { db, now },
+    )
 
     const rows2026 = invoicesForYear(ws, 2026, { db })
     expect(rows2026.map((r) => r.number)).toEqual(['INV-A', 'INV-B', 'CN-1'])

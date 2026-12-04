@@ -16,7 +16,8 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const HTTP = /^export\s+(?:async\s+)?(?:const|function)\s+(?:GET|POST|PUT|PATCH|DELETE)\b|^export\s*\{[^}]*\b(?:GET|POST|PUT|PATCH|DELETE)\b[^}]*\}/m
+const HTTP =
+  /^export\s+(?:async\s+)?(?:const|function)\s+(?:GET|POST|PUT|PATCH|DELETE)\b|^export\s*\{[^}]*\b(?:GET|POST|PUT|PATCH|DELETE)\b[^}]*\}/m
 const MIN_REASON = 20
 
 export function exportsHttpMethod(source) {
@@ -32,20 +33,36 @@ export function findProblems({ handlers, apiSources, exemptions }) {
   const problems = []
   const known = new Set(handlers.map((h) => h.rel))
   const imported = (rel) =>
-    apiSources.some((src) => src.includes(`handlers/${rel}/route'`) || src.includes(`handlers/${rel}/route"`))
+    apiSources.some(
+      (src) => src.includes(`handlers/${rel}/route'`) || src.includes(`handlers/${rel}/route"`),
+    )
   for (const h of handlers) {
     if (!exportsHttpMethod(h.source)) continue
     const exempt = Object.prototype.hasOwnProperty.call(exemptions, h.rel)
     if (imported(h.rel)) {
-      if (exempt) problems.push({ rel: h.rel, kind: 'stale-exemption', note: 'now reachable, remove the exemption' })
+      if (exempt)
+        problems.push({
+          rel: h.rel,
+          kind: 'stale-exemption',
+          note: 'now reachable, remove the exemption',
+        })
       continue
     }
-    if (!exempt) problems.push({ rel: h.rel, kind: 'unreachable', note: 'no apps/web/app/api route imports this handler' })
+    if (!exempt)
+      problems.push({
+        rel: h.rel,
+        kind: 'unreachable',
+        note: 'no apps/web/app/api route imports this handler',
+      })
   }
   for (const [rel, reason] of Object.entries(exemptions)) {
     if (!known.has(rel)) problems.push({ rel, kind: 'stale-exemption', note: 'no such handler' })
     else if (typeof reason !== 'string' || reason.trim().length < MIN_REASON)
-      problems.push({ rel, kind: 'bare-exemption', note: `an exemption needs a reason of at least ${MIN_REASON} characters` })
+      problems.push({
+        rel,
+        kind: 'bare-exemption',
+        note: `an exemption needs a reason of at least ${MIN_REASON} characters`,
+      })
   }
   return problems
 }

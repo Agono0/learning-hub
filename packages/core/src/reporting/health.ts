@@ -187,11 +187,10 @@ export function metersRow(
 }
 
 /** The backup reading, with the age in whole days rather than hours. */
-export function backupAgeRow(input: {
-  takenAt: string | null
-  location: string
-  nowIso: string
-}): { healthy: boolean; line: string } {
+export function backupAgeRow(input: { takenAt: string | null; location: string; nowIso: string }): {
+  healthy: boolean
+  line: string
+} {
   if (input.takenAt === null) {
     return { healthy: false, line: 'No backup is recorded for this workspace yet.' }
   }
@@ -202,5 +201,8 @@ export function backupAgeRow(input: {
       line: `The last backup was ${days} days old, stored in ${input.location}; anything past ${BACKUP_STALE_DAYS} days is stale.`,
     }
   }
-  return { healthy: true, line: `The last backup was ${days} days old, stored in ${input.location}.` }
+  return {
+    healthy: true,
+    line: `The last backup was ${days} days old, stored in ${input.location}.`,
+  }
 }

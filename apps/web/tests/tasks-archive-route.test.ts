@@ -47,7 +47,9 @@ beforeAll(async () => {
 
 function get(query = '', headers: Record<string, string> = { cookie }) {
   return H.GET(
-    new Request(`http://localhost:3000/api/tasks/archive${query}`, { headers: { ...HEADERS, ...headers } }),
+    new Request(`http://localhost:3000/api/tasks/archive${query}`, {
+      headers: { ...HEADERS, ...headers },
+    }),
   )
 }
 

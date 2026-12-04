@@ -4,11 +4,7 @@
  * each input through `executeReview`.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  partialRoundBody,
-  shouldFlushPartial,
-  unsavedInputs,
-} from '../src/lib/commute-round'
+import { partialRoundBody, shouldFlushPartial, unsavedInputs } from '../src/lib/commute-round'
 
 const grade = (cardId: number) => ({ cardId, grade: 3, inputType: 'tap' as const })
 

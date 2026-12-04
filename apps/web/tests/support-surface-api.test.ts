@@ -182,7 +182,9 @@ describe('GET /api/support/log-export', () => {
   })
 
   it('answers a text file with the three header lines and no lines this build does not have', async () => {
-    const res = await logs.GET(new OwnerRequest('http://localhost/api/support/log-export?device=laptop'))
+    const res = await logs.GET(
+      new OwnerRequest('http://localhost/api/support/log-export?device=laptop'),
+    )
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/plain')
     expect(res.headers.get('content-disposition')).toContain('attachment')

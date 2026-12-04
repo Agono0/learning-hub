@@ -66,7 +66,9 @@ export type CaptureMergeResult = { ok: true; plan: MergePlan } | { ok: false; er
 const clean = (s: string) => s.replace(/\r\n?/g, '\n').trim()
 
 /** How a source reads under a heading: title if present, else host, else a plain number. */
-export function captureSourceLabel(item: Pick<MergeInput, 'id' | 'sourceTitle' | 'sourceUrl'>): string {
+export function captureSourceLabel(
+  item: Pick<MergeInput, 'id' | 'sourceTitle' | 'sourceUrl'>,
+): string {
   const title = item.sourceTitle?.trim()
   if (title) return title
   const url = item.sourceUrl?.trim()

@@ -29,8 +29,13 @@ beforeAll(async () => {
 
 function used(): number | undefined {
   const spec = METERS.find((meter) => meter.limitKey === LIMIT)!
-  const window = windowFor({ kind: spec.window, rollingDays: spec.rollingDays }, 'UTC', new Date().toISOString())
-  return store.readMeter({ workspaceId: WORKSPACE, limitKey: LIMIT, windowStart: window.start })?.value
+  const window = windowFor(
+    { kind: spec.window, rollingDays: spec.rollingDays },
+    'UTC',
+    new Date().toISOString(),
+  )
+  return store.readMeter({ workspaceId: WORKSPACE, limitKey: LIMIT, windowStart: window.start })
+    ?.value
 }
 
 /** A provider stand-in that counts how many times it was asked for anything. */
@@ -74,15 +79,15 @@ it('refuses at the cap before the model is called', async () => {
     workspaceId: WORKSPACE,
     planId: 'free',
     grants: [],
-    restrictions: [
-      { key: LIMIT, value: 1, reason: 'test cap', author: 'test' },
-    ],
+    restrictions: [{ key: LIMIT, value: 1, reason: 'test cap', author: 'test' }],
     resolvedAt: null,
     source: 'local-default',
   })
 
   const { client, state } = fakeClient()
-  await expect(metering.meteredAIClient(client).generateText({ prompt: 'hello' })).rejects.toMatchObject({
+  await expect(
+    metering.meteredAIClient(client).generateText({ prompt: 'hello' }),
+  ).rejects.toMatchObject({
     status: 403,
   })
   // The model was never asked, and the count did not move.

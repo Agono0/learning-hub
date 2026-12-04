@@ -153,7 +153,12 @@ export function MotionSurface({
                 ? 'article'
                 : 'div'
     return (
-      <Plain className={className} dir={dir} data-motion={id} data-motion-archetype={spec.archetype}>
+      <Plain
+        className={className}
+        dir={dir}
+        data-motion={id}
+        data-motion-archetype={spec.archetype}
+      >
         <SurfaceContext.Provider value={{ animate: false, capability }}>
           {children}
         </SurfaceContext.Provider>

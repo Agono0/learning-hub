@@ -68,7 +68,9 @@ export function searchKey(query: string, scope: string): string {
   return JSON.stringify([query.trim().slice(0, 200), scope])
 }
 export function searchScopeLabel(scope: string): string {
-  return scope === 'all' ? 'All kinds overview' : (SCOPE_LABELS[scope] ?? SEARCH_KIND_LABELS[scope] ?? scope)
+  return scope === 'all'
+    ? 'All kinds overview'
+    : (SCOPE_LABELS[scope] ?? SEARCH_KIND_LABELS[scope] ?? scope)
 }
 /**
  * A scoped request (QRY-006 rule 6): the scope names a group of kinds, the server answers 25 hits a

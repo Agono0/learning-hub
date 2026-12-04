@@ -24,7 +24,12 @@ const workspace = (id: string) => ({
   createdWith: {},
 })
 
-const member = (id: string, workspaceId: string, actorId: string, over: Record<string, unknown> = {}) => ({
+const member = (
+  id: string,
+  workspaceId: string,
+  actorId: string,
+  over: Record<string, unknown> = {},
+) => ({
   id,
   workspaceId,
   email: `${id}@example.test`,
@@ -53,7 +58,9 @@ const session = (id: string, actorId: string, over: Record<string, unknown> = {}
 beforeEach(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'ems-')), 'db.sqlite') })
   setDb(db)
-  db.insert(workspaces).values([workspace('w1'), workspace('w2')]).run()
+  db.insert(workspaces)
+    .values([workspace('w1'), workspace('w2')])
+    .run()
   db.insert(workspaceMembers)
     .values([
       member('m1', 'w1', 'actor-1', { role: 'owner' }),
@@ -95,7 +102,7 @@ describe('endMemberSessions', () => {
     expect(live('actor-1')).toBe(1)
   })
 
-  it("treats a member of another workspace as unknown, so the workspace argument decides", () => {
+  it('treats a member of another workspace as unknown, so the workspace argument decides', () => {
     const out = endMemberSessions({
       workspaceId: 'w1',
       adminActorId: 'actor-1',
@@ -121,7 +128,10 @@ describe('endMemberSessions', () => {
     })
     expect(out).toEqual({ ok: true, endedCount: 2, displayName: 'Member m2' })
     expect(live('actor-2')).toBe(0)
-    const rows = db.select().from(userSessions).all() as { id: string; revokedReason: string | null }[]
+    const rows = db.select().from(userSessions).all() as {
+      id: string
+      revokedReason: string | null
+    }[]
     expect(rows.find((r) => r.id === 's1')?.revokedReason).toBe('admin_ended')
     expect(rows.find((r) => r.id === 's3')?.revokedReason).toBeNull()
   })

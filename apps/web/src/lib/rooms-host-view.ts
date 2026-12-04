@@ -28,7 +28,11 @@ export function isHost(room: StudyRoomState, participantId: string | null): bool
 }
 
 /** Seats taken and seats left. The queue never counts as seated. */
-export function seatCounts(room: StudyRoomState): { filled: number; capacity: number; free: number } {
+export function seatCounts(room: StudyRoomState): {
+  filled: number
+  capacity: number
+  free: number
+} {
   const filled = room.participants.length
   return { filled, capacity: room.capacity, free: Math.max(0, room.capacity - filled) }
 }

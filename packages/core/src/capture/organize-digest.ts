@@ -105,7 +105,12 @@ export function buildDigest(
     const course = c.course?.trim() || UNFILED_LABEL
     const g = byCourse.get(course) ?? { course, count: 0, items: [] }
     g.count += 1
-    g.items.push({ id: c.id, preview: capturePreviewOf(c.text), createdAt: c.createdAt, source: c.source })
+    g.items.push({
+      id: c.id,
+      preview: capturePreviewOf(c.text),
+      createdAt: c.createdAt,
+      source: c.source,
+    })
     byCourse.set(course, g)
     sources.set(c.source, (sources.get(c.source) ?? 0) + 1)
     const seen = new Set<string>()

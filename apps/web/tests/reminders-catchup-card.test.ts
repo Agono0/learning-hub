@@ -10,7 +10,11 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator, formatDate, formatNumber, formatTime } from '@learning-hub/core'
-import { buildCatchup, reminderKey, type ReminderCatchupPlan } from '@learning-hub/core/reminders/catchup'
+import {
+  buildCatchup,
+  reminderKey,
+  type ReminderCatchupPlan,
+} from '@learning-hub/core/reminders/catchup'
 import { MissedRemindersList } from '../src/components/reminders/MissedRemindersCard'
 
 const h = React.createElement
@@ -20,7 +24,13 @@ const ago = (hours: number) => NOW - hours * 3_600_000
 const plan = (): ReminderCatchupPlan =>
   buildCatchup(
     [
-      { id: reminderKey('task', 1), kind: 'task', title: 'Renew the library card', dueAt: ago(5), sourceId: 1 },
+      {
+        id: reminderKey('task', 1),
+        kind: 'task',
+        title: 'Renew the library card',
+        dueAt: ago(5),
+        sourceId: 1,
+      },
       {
         id: reminderKey('task', 2),
         kind: 'task',
@@ -41,7 +51,12 @@ function render(locale: string, target: ReminderCatchupPlan = plan()) {
       t,
       countText: formatNumber(target.total, locale, undefined, 'latn'),
       formatDue: (iso: string) =>
-        formatDate(new Date(iso), locale, { day: 'numeric', month: 'short', year: undefined }, 'latn') +
+        formatDate(
+          new Date(iso),
+          locale,
+          { day: 'numeric', month: 'short', year: undefined },
+          'latn',
+        ) +
         ', ' +
         formatTime(new Date(iso), locale, undefined, 'latn'),
       onDismiss: () => {},

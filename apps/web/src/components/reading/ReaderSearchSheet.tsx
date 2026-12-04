@@ -100,7 +100,11 @@ export function ReaderSearchSheet({
         {state.kind === 'error' && (
           <div role="alert" className="space-y-2 text-sm">
             <p>{labels.error}</p>
-            <button type="button" className="btn-ghost px-3 py-1" onClick={() => setAttempt((n) => n + 1)}>
+            <button
+              type="button"
+              className="btn-ghost px-3 py-1"
+              onClick={() => setAttempt((n) => n + 1)}
+            >
               {labels.retry}
             </button>
           </div>

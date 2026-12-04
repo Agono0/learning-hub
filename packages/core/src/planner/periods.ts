@@ -78,7 +78,11 @@ function sum(days: readonly PeriodDay[]): PlanPeriodTotals {
  * Roll up one month. `days` may hold more than the month (a caller can fetch a wider range); only the month's own
  * days count, and a day missing from the input counts as a day with nothing planned and nothing logged.
  */
-export function rollupMonth(month: string, weekStart: number, days: readonly PeriodDay[]): MonthRollup {
+export function rollupMonth(
+  month: string,
+  weekStart: number,
+  days: readonly PeriodDay[],
+): MonthRollup {
   const { from, to } = monthBounds(month)
   const byDate = new Map(days.map((d) => [d.date, d]))
   const own: PeriodDay[] = planDayRange(from, to).map(

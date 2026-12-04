@@ -234,7 +234,9 @@ export default function DiagnosticsPage() {
               {t('diagnostics.hub.platformEdges.title')}
               <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
             </span>
-            <span className="text-sm text-secondary">{t('diagnostics.hub.platformEdges.body')}</span>
+            <span className="text-sm text-secondary">
+              {t('diagnostics.hub.platformEdges.body')}
+            </span>
             <span className="text-xs text-tertiary">{t('diagnostics.hub.platformEdges.line')}</span>
           </Link>
         </li>

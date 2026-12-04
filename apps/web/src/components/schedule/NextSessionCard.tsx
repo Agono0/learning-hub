@@ -46,7 +46,10 @@ export function NextSessionCard() {
 
   return (
     <section className="panel mb-4 rounded-xl p-3" aria-labelledby="next-session-title">
-      <h2 id="next-session-title" className="flex items-center gap-2 text-sm font-semibold text-strong">
+      <h2
+        id="next-session-title"
+        className="flex items-center gap-2 text-sm font-semibold text-strong"
+      >
         <Timer className="size-4" aria-hidden />
         Next session
       </h2>
@@ -55,7 +58,8 @@ export function NextSessionCard() {
 
       {isError && (
         <Callout tone="danger" className="mt-2">
-          Could not work out the next session: {error instanceof Error ? error.message : 'unknown error'}.{' '}
+          Could not work out the next session:{' '}
+          {error instanceof Error ? error.message : 'unknown error'}.{' '}
           <button type="button" className="underline" onClick={() => void refetch()}>
             Try again
           </button>
@@ -98,7 +102,8 @@ export function NextSessionCard() {
               <div className="flex gap-1">
                 <dt>Then</dt>
                 <dd className="text-strong">
-                  {data.next.furtherSessions} more sitting{data.next.furtherSessions === 1 ? '' : 's'}
+                  {data.next.furtherSessions} more sitting
+                  {data.next.furtherSessions === 1 ? '' : 's'}
                 </dd>
               </div>
             )}

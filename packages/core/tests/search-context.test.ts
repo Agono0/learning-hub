@@ -58,7 +58,9 @@ describe('the assistant and a result set (COL-433)', () => {
     expect(out.pageIds).toEqual([])
     expect(searchContextFooter(out)).toBeNull()
     // The sentence a person reads, in both languages.
-    expect(createTranslator('en').t(out.messageKey)).toContain(en('collab.search.ask.nothing-readable'))
+    expect(createTranslator('en').t(out.messageKey)).toContain(
+      en('collab.search.ask.nothing-readable'),
+    )
     expect(ar.t(out.messageKey)).not.toBe(out.messageKey)
   })
 

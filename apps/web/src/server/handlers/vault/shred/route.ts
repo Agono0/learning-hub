@@ -18,7 +18,11 @@
  */
 import { z } from 'zod'
 import { vaultKeysRepo } from '@learning-hub/db'
-import { SHRED_CONFIRM_WORD, shredNotice, type ShredScope } from '@learning-hub/core/private-vault/shred'
+import {
+  SHRED_CONFIRM_WORD,
+  shredNotice,
+  type ShredScope,
+} from '@learning-hub/core/private-vault/shred'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { runServerShred } from '@/lib/vault-shred-server'

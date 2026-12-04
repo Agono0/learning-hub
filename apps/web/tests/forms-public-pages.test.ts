@@ -74,30 +74,32 @@ beforeAll(async () => {
   publicId = ((await pub.json()) as { publicId: string }).publicId
 })
 
-
 describe('public form pages hide what the JSON read hides', () => {
   it('shows no question on a scheduled form, on the plain, embed or one-question page', async () => {
     const f = store.getFormByPublicId(publicId)!
     store.updateForm(f.id, { opensAt: new Date(Date.now() + 86_400_000).toISOString() })
     const ctx = { params: Promise.resolve({ publicId }) }
-    const plain = await (await import('@/server/handlers/f/[publicId]/plain/route')).GET(
-      new Request(url(`/api/f/${publicId}/plain`)),
-      ctx as never,
-    )
+    const plain = await (
+      await import('@/server/handlers/f/[publicId]/plain/route')
+    ).GET(new Request(url(`/api/f/${publicId}/plain`)), ctx as never)
     expect(plain.status).toBe(404)
     expect(await plain.text()).not.toContain('Your name')
-    const embed = await h.publicEmbed.GET(new Request(url(`/api/f/${publicId}/embed`)), ctx as never)
-    expect(await embed.text()).not.toContain('Your name')
-    const one = await (await import('@/server/handlers/f/[publicId]/q/[fieldId]/route')).GET(
-      new Request(url(`/api/f/${publicId}/q/${nameField}`)),
+    const embed = await h.publicEmbed.GET(
+      new Request(url(`/api/f/${publicId}/embed`)),
       ctx as never,
     )
+    expect(await embed.text()).not.toContain('Your name')
+    const one = await (
+      await import('@/server/handlers/f/[publicId]/q/[fieldId]/route')
+    ).GET(new Request(url(`/api/f/${publicId}/q/${nameField}`)), ctx as never)
     expect(await one.text()).not.toContain('Your name')
     store.updateForm(f.id, { opensAt: null })
   })
 
   it('never puts an unknown id from the URL into the page as markup', async () => {
-    const evil = encodeURIComponent('x"><meta http-equiv="refresh" content="0;url=https://evil.example">')
+    const evil = encodeURIComponent(
+      'x"><meta http-equiv="refresh" content="0;url=https://evil.example">',
+    )
     const res = await h.publicEmbed.GET(new Request(url(`/api/f/${evil}/embed`)), {
       params: Promise.resolve({ publicId: evil }),
     } as never)

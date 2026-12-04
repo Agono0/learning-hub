@@ -65,7 +65,10 @@ export function groupTasks<T extends GroupableTask>(input: GroupInputs<T>): Task
 }
 
 /** The heading a group shows: its label, or the caller's word for the empty bucket. */
-export function groupHeading(group: Pick<TaskGroup<GroupableTask>, 'label'>, emptyLabel: string): string {
+export function groupHeading(
+  group: Pick<TaskGroup<GroupableTask>, 'label'>,
+  emptyLabel: string,
+): string {
   return group.label ?? emptyLabel
 }
 

@@ -244,7 +244,12 @@ describe('host tools the room enforces on itself', () => {
   })
 
   it('lets a waiting person leave the queue, and reports where they stand while they wait', () => {
-    const waiting = room({ queue: [{ userId: 'x', offeredAt: null }, { userId: 'y', offeredAt: null }] })
+    const waiting = room({
+      queue: [
+        { userId: 'x', offeredAt: null },
+        { userId: 'y', offeredAt: null },
+      ],
+    })
     expect(queuePosition(waiting, 'y')).toBe(1)
     expect(queuePosition(waiting, 'nobody')).toBe(-1)
 

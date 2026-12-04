@@ -50,7 +50,9 @@ describe('security policies in the workspace settings registry', () => {
     expect(validateSettingValue('security.twoFactor', { required: 'yes', graceDays: 7 })).toMatch(
       /required/,
     )
-    expect(validateSettingValue('security.twoFactor', null)).toMatch(/needs \{ required, graceDays \}/)
+    expect(validateSettingValue('security.twoFactor', null)).toMatch(
+      /needs \{ required, graceDays \}/,
+    )
   })
 
   it('refuses an SSO protocol it does not support', () => {
@@ -76,9 +78,9 @@ describe('security policies in the workspace settings registry', () => {
   })
 
   it('refuses a password policy with a missing rule or an impossible value', () => {
-    expect(validateSettingValue('security.passwordPolicy', { minLength: 12, breachCheck: true })).toMatch(
-      /missing reuseHorizon/,
-    )
+    expect(
+      validateSettingValue('security.passwordPolicy', { minLength: 12, breachCheck: true }),
+    ).toMatch(/missing reuseHorizon/)
     expect(
       validateSettingValue('security.passwordPolicy', {
         minLength: 4,

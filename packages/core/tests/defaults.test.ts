@@ -17,7 +17,7 @@ import {
 
 describe('recent values', () => {
   it('prefills a field from the last value used', () => {
-    let store = recordRecentValue({}, 'deck', 'Arabic 101', 1_000)
+    const store = recordRecentValue({}, 'deck', 'Arabic 101', 1_000)
     expect(prefillField('deck', store)).toEqual({ value: 'Arabic 101', source: 'recent' })
     expect(prefillField('untouched', store)).toEqual({ value: null, source: 'none' })
   })

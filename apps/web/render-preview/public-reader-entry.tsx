@@ -20,7 +20,8 @@ const TOKEN = 'pg_render_0001'
 
 // The app puts the page surface on <body>; a published page is a reader's own surface, so the
 // reader sets its own theme, but the document still needs the app's base classes to look right.
-document.body.className = 'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+document.body.className =
+  'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 
 const page = {
   title: 'Week 3 — Forces and motion',
@@ -32,7 +33,11 @@ const page = {
       id: 'b1',
       type: 'paragraph',
       props: {},
-      spans: [{ t: 'A body keeps moving unless a force acts on it. This page collects the worked examples from week 3.' }],
+      spans: [
+        {
+          t: 'A body keeps moving unless a force acts on it. This page collects the worked examples from week 3.',
+        },
+      ],
       children: [],
     },
     {
@@ -56,7 +61,12 @@ const page = {
 
 const payload = {
   page,
-  meta: { title: page.title, description: 'Week 3 of the physics unit', image: null, robots: 'noindex' },
+  meta: {
+    title: page.title,
+    description: 'Week 3 of the physics unit',
+    image: null,
+    robots: 'noindex',
+  },
   children: [],
   searchIndex: false,
   updatedAt: 1_764_000_000_000,
@@ -89,7 +99,13 @@ document.documentElement.dir = 'ltr'
 function Reader() {
   const locale = useStoredSetting<string>('language.locale')
   const translator = useAppTranslator(locale)
-  return <PublicReader token={TOKEN} t={(key, values) => translator.t(key, values)} locale={locale ?? 'en'} />
+  return (
+    <PublicReader
+      token={TOKEN}
+      t={(key, values) => translator.t(key, values)}
+      locale={locale ?? 'en'}
+    />
+  )
 }
 
 createRoot(document.getElementById('root') as HTMLElement).render(<Reader />)

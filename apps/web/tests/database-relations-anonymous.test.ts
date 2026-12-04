@@ -14,15 +14,18 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-rel-anon-')), 
 const ctx = { params: Promise.resolve({ id: 'db-1' }) }
 const url = 'http://localhost/api/databases/db-1/relations'
 
-it.each(['GET', 'POST', 'PUT'] as const)('%s answers 401 to an anonymous caller, not 400', async (method) => {
-  const route = await import('@/server/handlers/databases/[id]/relations/route')
-  const res = await route[method](
-    new Request(url, {
-      method,
-      headers: method === 'GET' ? {} : { 'content-type': 'application/json' },
-      body: method === 'GET' ? undefined : JSON.stringify({ nonsense: true }),
-    }),
-    ctx,
-  )
-  expect(res.status).toBe(401)
-})
+it.each(['GET', 'POST', 'PUT'] as const)(
+  '%s answers 401 to an anonymous caller, not 400',
+  async (method) => {
+    const route = await import('@/server/handlers/databases/[id]/relations/route')
+    const res = await route[method](
+      new Request(url, {
+        method,
+        headers: method === 'GET' ? {} : { 'content-type': 'application/json' },
+        body: method === 'GET' ? undefined : JSON.stringify({ nonsense: true }),
+      }),
+      ctx,
+    )
+    expect(res.status).toBe(401)
+  },
+)

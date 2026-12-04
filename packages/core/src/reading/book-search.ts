@@ -55,7 +55,11 @@ export function cleanBookQuery(query: string): string {
   return query.replace(/\s+/g, ' ').trim().slice(0, BOOK_SEARCH_MAX_QUERY)
 }
 
-function snippetAround(text: string, start: number, end: number): { snippet: string; matchStart: number; matchEnd: number } {
+function snippetAround(
+  text: string,
+  start: number,
+  end: number,
+): { snippet: string; matchStart: number; matchEnd: number } {
   let from = Math.max(0, start - SNIPPET_RADIUS)
   let to = Math.min(text.length, end + SNIPPET_RADIUS)
   // Start and stop on a space when there is one nearby, so a snippet does not open or close mid-word.
@@ -97,7 +101,9 @@ export function searchBook(units: readonly BookSearchUnit[], rawQuery: string): 
     if (matches.length === 0) continue
     result.total += matches.length
     const room = Math.max(0, Math.min(BOOK_SEARCH_HITS_PER_UNIT, BOOK_SEARCH_MAX_LISTED - listed))
-    const hits = matches.slice(0, room).map((m) => ({ ...m, ...snippetAround(unit.text, m.start, m.end) }))
+    const hits = matches
+      .slice(0, room)
+      .map((m) => ({ ...m, ...snippetAround(unit.text, m.start, m.end) }))
     listed += hits.length
     if (hits.length < matches.length) result.truncated = true
     result.groups.push({ ordinal: unit.ordinal, title: unit.title, count: matches.length, hits })

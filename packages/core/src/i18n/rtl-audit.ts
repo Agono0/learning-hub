@@ -14,13 +14,7 @@
  */
 
 export type DirectionUtilityKind =
-  | 'spacing'
-  | 'inset'
-  | 'text-align'
-  | 'border'
-  | 'radius'
-  | 'float'
-  | 'clear'
+  'spacing' | 'inset' | 'text-align' | 'border' | 'radius' | 'float' | 'clear'
 
 export interface DirectionUtility {
   /** The utility as written, without variant prefixes or the negative sign. */
@@ -130,7 +124,8 @@ export function classifyUtility(token: string): DirectionUtility | null {
     const m = body.match(rule.physical)
     if (!m) continue
     // `right-hand` and `left-nav` are words, not inset utilities: the suffix has to be a length.
-    if ((rule.kind === 'spacing' || rule.kind === 'inset') && !VALID_VALUE.test(m[1] ?? '')) continue
+    if ((rule.kind === 'spacing' || rule.kind === 'inset') && !VALID_VALUE.test(m[1] ?? ''))
+      continue
     return { physical: body, logical: rule.logical(m), kind: rule.kind }
   }
   return null
@@ -283,7 +278,10 @@ export function rewriteSource(source: string): { source: string; changed: number
 }
 
 /** Counts by kind, for a report line. */
-export function countFindingsByKind(findings: readonly DirectionFinding[]): Record<DirectionUtilityKind, number> & {
+export function countFindingsByKind(findings: readonly DirectionFinding[]): Record<
+  DirectionUtilityKind,
+  number
+> & {
   total: number
 } {
   const out = {

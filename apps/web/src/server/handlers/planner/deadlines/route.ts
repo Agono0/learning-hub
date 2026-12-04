@@ -7,21 +7,34 @@
  * invents one. A hard deadline is never proposed for moving, a missed one is never rolled forward.
  */
 import { z } from 'zod'
-import { bindingDeadline, deadlineStanding, isValidZone, newDeadline, proposeDeadlineMove } from '@learning-hub/core'
+import {
+  bindingDeadline,
+  deadlineStanding,
+  isValidZone,
+  newDeadline,
+  proposeDeadlineMove,
+} from '@learning-hub/core'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const bodySchema = z.object({
   zone: z.string().max(64),
   now: z.string().datetime().optional(),
-  moveTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  moveTo: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   deadlines: z
     .array(
       z.object({
         id: z.string().min(1).max(60),
         label: z.string().max(120),
         day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable().optional(),
+        time: z
+          .string()
+          .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+          .nullable()
+          .optional(),
         kind: z.enum(['hard', 'soft']).optional(),
       }),
     )
@@ -32,7 +45,8 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  if (!isValidZone(body.zone)) throw new ApiError(400, 'zone must be an IANA zone, such as Africa/Cairo')
+  if (!isValidZone(body.zone))
+    throw new ApiError(400, 'zone must be an IANA zone, such as Africa/Cairo')
   const now = body.now ?? new Date().toISOString()
   let list
   try {

@@ -75,10 +75,7 @@ function save(db: LearningHubDB, change: PageChange) {
  * created without one stays NULL, which means workspace-owned rather than unknown.
  */
 function setPageOwner(db: LearningHubDB, pageId: string, ownerPrincipalId: string | null) {
-  db.update(workspacePages)
-    .set({ ownerPrincipalId })
-    .where(eq(workspacePages.id, pageId))
-    .run()
+  db.update(workspacePages).set({ ownerPrincipalId }).where(eq(workspacePages.id, pageId)).run()
 }
 export function listStoredPages(
   workspaceId: string,

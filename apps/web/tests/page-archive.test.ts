@@ -69,7 +69,11 @@ describe('archiving a page', () => {
   })
 
   it('splits the workspace into the tree and the archived list, with no page in both', () => {
-    const pages = [page('a', 'Live'), archived('b', 'Old', 1_000), page('c', 'Gone', { deletedAt: 9 })]
+    const pages = [
+      page('a', 'Live'),
+      archived('b', 'Old', 1_000),
+      page('c', 'Gone', { deletedAt: 9 }),
+    ]
     expect(activePageList(pages).map((p) => p.id)).toEqual(['a'])
     expect(archivedPageList(pages).map((p) => p.id)).toEqual(['b'])
   })
@@ -98,7 +102,10 @@ describe('archived page list', () => {
   it('offers restore on a live page and keeps it off a locked one', () => {
     const html = render(
       React.createElement(ArchivedPageList, {
-        pages: [archived('a', 'Week one', 1_000), archived('b', 'Locked week', 2_000, { locked: true })],
+        pages: [
+          archived('a', 'Week one', 1_000),
+          archived('b', 'Locked week', 2_000, { locked: true }),
+        ],
         onOpen: () => undefined,
         onRestore: async () => undefined,
       }),

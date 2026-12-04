@@ -8,12 +8,7 @@ import { getTurnIn, withdrawTurnIn } from '@learning-hub/db'
 import { canWithdraw, withdrawLog } from '@learning-hub/core/assignments/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import {
-  pageAction,
-  pageScope,
-  routeId,
-  type IdContext,
-} from '../../../pages/_collab'
+import { pageAction, pageScope, routeId, type IdContext } from '../../../pages/_collab'
 
 const bodySchema = z.object({ workspaceId: z.string().optional() }).strict()
 

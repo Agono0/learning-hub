@@ -58,12 +58,7 @@ export const DEFAULT_CHANNEL: Readonly<Record<CollabEventClass, DeliveryChannel>
 }
 
 export type DropReason =
-  | 'unknown-class'
-  | 'self-caused'
-  | 'no-access'
-  | 'override-off'
-  | 'quiet-hours'
-  | 'no-target'
+  'unknown-class' | 'self-caused' | 'no-access' | 'override-off' | 'quiet-hours' | 'no-target'
 
 export interface RouteOverride {
   /** The content the override is about: a page id, deck id, channel id or room code. */
@@ -119,7 +114,12 @@ export function routeCollabEvent(input: RouteInput): RouteDecision {
         reason: 'override-off',
       }
     }
-    return { deliver: true, channel: override.channel, eventClass: input.eventClass, reason: 'override' }
+    return {
+      deliver: true,
+      channel: override.channel,
+      eventClass: input.eventClass,
+      reason: 'override',
+    }
   }
   const channel = DEFAULT_CHANNEL[input.eventClass]
   if (channel === 'none') {

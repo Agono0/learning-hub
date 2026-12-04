@@ -2,10 +2,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Block } from '@learning-hub/core/blocks/tree'
-import {
-  DESIGNER_PAGE_ACTIONS,
-  availablePageActions,
-} from '@learning-hub/core/pages/designer-menu'
+import { DESIGNER_PAGE_ACTIONS, availablePageActions } from '@learning-hub/core/pages/designer-menu'
 import {
   PAGE_EXPORT_VERSION,
   canSavePageFile,

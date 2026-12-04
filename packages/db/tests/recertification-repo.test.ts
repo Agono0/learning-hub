@@ -89,9 +89,9 @@ describe('three real courses: one ready, one with no audit, one already current'
       failures: { audit_missing: 1 },
     })
     // The re-issue has its own history row and its own audit row, and the failure its own row.
-    expect(R.getCertificateView(ready.courseId, 'staff', false)!.history.map((h) => h.reason)).toEqual([
-      'reissued',
-    ])
+    expect(
+      R.getCertificateView(ready.courseId, 'staff', false)!.history.map((h) => h.reason),
+    ).toEqual(['reissued'])
     const log = db.select().from(S.certificateAuditLog).all()
     expect(
       log.filter((r) => r.action === 'certificate.reissued' && r.courseId === ready.courseId),

@@ -16,7 +16,10 @@ import { ownerHeaders } from './helpers/principal'
 
 /** A request carrying the paired owner's session: the nearby routes resolve a real principal. */
 function ownerRequest(url: string, init: RequestInit = {}): Request {
-  return new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) } })
+  return new Request(url, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
 }
 
 type Handlers = {

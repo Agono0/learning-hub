@@ -92,13 +92,18 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
 
   const record = getPublishedPageByToken(token)
   if (!record || !isPublishedLive(record, now)) {
-      if (record && record.revokedAt === null && record.expiresAt !== null && record.expiresAt <= now) {
-    // The sweep above is throttled, so a page past its date can still be in the table. The level is
-    // computed from the rows and already leaves this page out, so it is rewritten here rather than
-    // waiting for the next sweep to make the usage screen agree.
-    recordExpiredPageLevels([record], now)
-  }
-  return gone()
+    if (
+      record &&
+      record.revokedAt === null &&
+      record.expiresAt !== null &&
+      record.expiresAt <= now
+    ) {
+      // The sweep above is throttled, so a page past its date can still be in the table. The level is
+      // computed from the rows and already leaves this page out, so it is rewritten here rather than
+      // waiting for the next sweep to make the usage screen agree.
+      recordExpiredPageLevels([record], now)
+    }
+    return gone()
   }
 
   let page

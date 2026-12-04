@@ -298,7 +298,7 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
                   </div>
                 </div>
 
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {/* The page image is the page itself, not a thumbnail to optimise. */}
                 <img src={page.imageRef} alt="" className="max-h-48 rounded-lg object-contain" />
 
                 {hint.retake && (

@@ -972,7 +972,8 @@ Numbers on `origin/main`: **81 files, 121 sites. 79 of the 81 reach the seat thr
 ```ts
 const principal = requirePrincipal(req, { allowMember: true })
 const id = url.searchParams.get('workspaceId')
-if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id)) throw new ApiError(400, 'A valid workspaceId is required')
+if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))
+  throw new ApiError(400, 'A valid workspaceId is required')
 requireWorkspaceMember(principal, id)
 requirePageAccess(principal.actorId, id, pageIdFromPath(url.pathname), need)
 ```
@@ -993,9 +994,9 @@ workspace answers 404. `links/*` pins the same way inside the store call.
 
 ### The two on main that do not
 
-| Route                         | Why it is not a seat                                                     |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| `invites/accept` (POST)       | the workspace comes from the invite token, not from the request           |
+| Route                         | Why it is not a seat                                                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invites/accept` (POST)       | the workspace comes from the invite token, not from the request                                                                                             |
 | `threads/[id]/resolve` (POST) | `requirePrincipal(allowMember)` then `routeId`; the repo's predicate is the thread id alone, with no workspace or page check. Tracked by the comments lane. |
 
 A new route in the second shape is a bug, not a pattern to copy. The rule for a new `allowMember`

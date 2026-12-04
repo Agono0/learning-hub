@@ -26,8 +26,7 @@ export function useLocalJson<T>(
     }
     setValue(read(raw))
     setLoaded(true)
-    // `read` is a module-level function in every caller
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Deps are [key]: `read` is a module-level function in every caller.
   }, [key])
 
   const update = useCallback(

@@ -71,7 +71,9 @@ export function resolveCertificateRows(ctx: MigrationContext): number {
     unknown
   >[]
   const taken = new Set(
-    (raw.prepare('SELECT code FROM certificates').all() as { code: string }[]).map((row) => row.code),
+    (raw.prepare('SELECT code FROM certificates').all() as { code: string }[]).map(
+      (row) => row.code,
+    ),
   )
   const learnersOf = raw.prepare(
     `SELECT user_id FROM enrollments WHERE course_id = ? AND state <> 'requested' ORDER BY user_id`,
@@ -94,12 +96,7 @@ export function resolveCertificateRows(ctx: MigrationContext): number {
     for (const learner of enrolled) {
       if (learner === owner) continue
       if (holdsRow.get(courseId, learner) !== undefined) continue
-      insert.run(
-        courseId,
-        learner,
-        nextCode(taken),
-        ...copied.map((column) => row[column] ?? null),
-      )
+      insert.run(courseId, learner, nextCode(taken), ...copied.map((column) => row[column] ?? null))
       split += 1
     }
   }

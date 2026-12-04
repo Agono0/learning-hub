@@ -40,7 +40,11 @@ function fixedEpub(pages: number, pageSize = 1024): Uint8Array {
   const items: string[] = []
   const refs: string[] = []
   for (let i = 1; i <= pages; i += 1) {
-    entries[`OEBPS/p${i}.xhtml`] = pageDoc(`images/p${i}.jpg`, `صفحة ${i}`, i === 1 ? 'مثال ١: الكسور العشرية' : undefined)
+    entries[`OEBPS/p${i}.xhtml`] = pageDoc(
+      `images/p${i}.jpg`,
+      `صفحة ${i}`,
+      i === 1 ? 'مثال ١: الكسور العشرية' : undefined,
+    )
     entries[`OEBPS/images/p${i}.jpg`] = imageBytes(i, pageSize)
     items.push(`<item id="p${i}" href="p${i}.xhtml" media-type="application/xhtml+xml"/>`)
     items.push(`<item id="i${i}" href="images/p${i}.jpg" media-type="image/jpeg"/>`)
@@ -89,7 +93,9 @@ describe('extractEpubBytes: layout', () => {
     expect(first?.byteLength).toBe(1024)
     expect(first?.alt).toBe('صفحة 1')
     // The bytes are the archive's bytes, not a size taken on trust.
-    expect(Array.from(first?.bytes.slice(0, 4) ?? [])).toEqual(Array.from(imageBytes(1, 1024).slice(0, 4)))
+    expect(Array.from(first?.bytes.slice(0, 4) ?? [])).toEqual(
+      Array.from(imageBytes(1, 1024).slice(0, 4)),
+    )
     expect(second?.href).toBe('OEBPS/images/p2.jpg')
     // A page document's text is kept as the text layer, so search still has something to find.
     expect(first?.textLayer).toContain('الكسور العشرية')
@@ -126,7 +132,10 @@ describe('extractEpubBytes: layout', () => {
     )
     expect(book.layout).toBe('fixed')
     if (!book.pages.ok) throw new Error('expected pages')
-    expect(book.pages.images.map((page) => page.href)).toEqual(['OEBPS/scan1.png', 'OEBPS/scan2.png'])
+    expect(book.pages.images.map((page) => page.href)).toEqual([
+      'OEBPS/scan1.png',
+      'OEBPS/scan2.png',
+    ])
     expect(book.pages.images[0]?.mediaType).toBe('image/png')
     expect(book.chapters).toEqual([])
   })
@@ -166,12 +175,20 @@ describe('extractEpubBytes: the bound', () => {
 
   it('refuses a page past the per-image bound and names it', () => {
     const book = extractEpubBytes(fixedEpub(2, 2048), { maxImageBytes: 1024 })
-    expect(book.pages).toEqual({ ok: false, reasonKey: 'l6.epub.imageTooBig', href: 'OEBPS/images/p1.jpg' })
+    expect(book.pages).toEqual({
+      ok: false,
+      reasonKey: 'l6.epub.imageTooBig',
+      href: 'OEBPS/images/p1.jpg',
+    })
   })
 
   it('refuses a book past the total bound and names the page that crossed it', () => {
     const book = extractEpubBytes(fixedEpub(3, 1024), { maxTotalBytes: 1500 })
-    expect(book.pages).toEqual({ ok: false, reasonKey: 'l6.epub.totalTooBig', href: 'OEBPS/images/p2.jpg' })
+    expect(book.pages).toEqual({
+      ok: false,
+      reasonKey: 'l6.epub.totalTooBig',
+      href: 'OEBPS/images/p2.jpg',
+    })
   })
 
   it('agrees with planPages on the same limits', () => {

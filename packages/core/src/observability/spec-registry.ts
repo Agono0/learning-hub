@@ -585,7 +585,9 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
         path: adr.path,
         line: adr.line,
         id: String(adr.number).padStart(4, '0'),
-        detail: adr.status ? `status "${adr.status}" is not in the template vocabulary` : 'no Status line',
+        detail: adr.status
+          ? `status "${adr.status}" is not in the template vocabulary`
+          : 'no Status line',
         params: { status: adr.status ?? '' },
       })
     }
@@ -663,13 +665,15 @@ export function analyseRegistry(input: RegistryInput): RegistryAnalysis {
     partial: entries.filter((entry) => entry.status === 'partial').length,
     open: entries.filter((entry) => entry.status === 'open').length,
     dependencies: entries.reduce((total, entry) => total + entry.deps.length, 0),
-    danglingDependencies: problems.filter((problem) => problem.kind === 'dangling-dependency').length,
+    danglingDependencies: problems.filter((problem) => problem.kind === 'dangling-dependency')
+      .length,
     dependencyCycles: cycles.length,
     unknownPrefix: problems.filter((problem) => problem.kind === 'unknown-prefix').length,
     wrongFolder: problems.filter((problem) => problem.kind === 'wrong-folder').length,
     missingParent: problems.filter((problem) => problem.kind === 'missing-parent').length,
-    parentChildContradictions: problems.filter((problem) => problem.kind === 'parent-ticked-child-open')
-      .length,
+    parentChildContradictions: problems.filter(
+      (problem) => problem.kind === 'parent-ticked-child-open',
+    ).length,
     missingFields: problems.filter((problem) => problem.kind === 'missing-field').length,
     adrs: adrs.length,
     adrProblems: problems.filter((problem) => problem.kind.startsWith('adr-')).length,

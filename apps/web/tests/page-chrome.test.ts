@@ -103,7 +103,12 @@ describe('page cover', () => {
 
   it('offers the add control only where the page view can set a cover', () => {
     const withAdd = render(
-      React.createElement(PageCover, { cover: null, locale: 'en', surface: 'page', onAdd: () => undefined }),
+      React.createElement(PageCover, {
+        cover: null,
+        locale: 'en',
+        surface: 'page',
+        onAdd: () => undefined,
+      }),
     )
     const withoutAdd = render(
       React.createElement(PageCover, { cover: null, locale: 'en', surface: 'page' }),

@@ -132,9 +132,7 @@ export function buildPaper(
   for (const section of sections) {
     const keyless = section.questions.find(isKeyless)
     if (keyless) {
-      throw new Error(
-        `Assembly failed: keyless_question (card ${keyless.cardId} in ${section.id})`,
-      )
+      throw new Error(`Assembly failed: keyless_question (card ${keyless.cardId} in ${section.id})`)
     }
   }
   return { seed: opts.seed, order: sectionOrder(config, rand), sections, report }

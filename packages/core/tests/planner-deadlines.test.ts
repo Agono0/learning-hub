@@ -1,11 +1,31 @@
 import { describe, expect, it } from 'vitest'
-import { bindingDeadline, deadlineInstant, deadlineLabel, deadlineStanding, deadlinesFromLearner, hardMovePreview, newDeadline, proposeDeadlineMove } from '../src/planner/deadlines'
-import { planDayAdd, planDayDiff, planDayRange, planDayWeekday, planWeekStart, isPlanDay } from '../src/planner/plan-days'
+import {
+  bindingDeadline,
+  deadlineInstant,
+  deadlineLabel,
+  deadlineStanding,
+  deadlinesFromLearner,
+  hardMovePreview,
+  newDeadline,
+  proposeDeadlineMove,
+} from '../src/planner/deadlines'
+import {
+  planDayAdd,
+  planDayDiff,
+  planDayRange,
+  planDayWeekday,
+  planWeekStart,
+  isPlanDay,
+} from '../src/planner/plan-days'
 
 describe('PLN-180 deadlines', () => {
   const zone = 'Africa/Cairo'
   it('defaults to soft and validates', () => {
-    expect(newDeadline({ id: 'd', label: ' Exam ', day: '2026-12-20' })).toMatchObject({ kind: 'soft', label: 'Exam', time: null })
+    expect(newDeadline({ id: 'd', label: ' Exam ', day: '2026-12-20' })).toMatchObject({
+      kind: 'soft',
+      label: 'Exam',
+      time: null,
+    })
     expect(() => newDeadline({ id: 'd', label: 'x', day: '2026-02-30' })).toThrow()
     expect(() => newDeadline({ id: 'd', label: 'x', day: '2026-02-20', time: '25:00' })).toThrow()
     expect(() => newDeadline({ id: 'd', label: '', day: '2026-02-20' })).toThrow()
@@ -23,20 +43,35 @@ describe('PLN-180 deadlines', () => {
   })
   it('never proposes moving a hard or a missed deadline', () => {
     const hard = newDeadline({ id: 'h', label: 'Exam', day: '2026-12-20', kind: 'hard' })
-    expect(proposeDeadlineMove(hard, '2026-12-22', '2026-12-01T00:00:00Z', zone)).toEqual({ allowed: false, reason: 'hard-deadline' })
+    expect(proposeDeadlineMove(hard, '2026-12-22', '2026-12-01T00:00:00Z', zone)).toEqual({
+      allowed: false,
+      reason: 'hard-deadline',
+    })
     const soft = newDeadline({ id: 's', label: 'Draft', day: '2026-11-20' })
-    expect(proposeDeadlineMove(soft, '2026-12-22', '2026-12-01T00:00:00Z', zone)).toEqual({ allowed: false, reason: 'missed' })
+    expect(proposeDeadlineMove(soft, '2026-12-22', '2026-12-01T00:00:00Z', zone)).toEqual({
+      allowed: false,
+      reason: 'missed',
+    })
   })
   it('a soft move needs a confirmed preview', () => {
     const soft = newDeadline({ id: 's', label: 'Draft', day: '2026-12-20' })
-    expect(proposeDeadlineMove(soft, '2026-12-23', '2026-12-01T00:00:00Z', zone)).toMatchObject({ allowed: true, requiresConfirmedPreview: true, daysShift: 3 })
+    expect(proposeDeadlineMove(soft, '2026-12-23', '2026-12-01T00:00:00Z', zone)).toMatchObject({
+      allowed: true,
+      requiresConfirmedPreview: true,
+      daysShift: 3,
+    })
   })
   it('a hard move is a separate confirm that says what it does', () => {
     const hard = newDeadline({ id: 'h', label: 'Exam', day: '2026-12-20', kind: 'hard' })
-    const p = hardMovePreview(hard, '2026-12-25', [{ day: '2026-12-21', items: 4 }, { day: '2026-12-26', items: 9 }])
+    const p = hardMovePreview(hard, '2026-12-25', [
+      { day: '2026-12-21', items: 4 },
+      { day: '2026-12-26', items: 9 },
+    ])
     expect(p.affectedItems).toBe(4)
     expect(p.message).toContain('Nothing moves until you confirm')
-    expect(() => hardMovePreview(newDeadline({ id: 's', label: 'x', day: '2026-12-20' }), '2026-12-21', [])).toThrow()
+    expect(() =>
+      hardMovePreview(newDeadline({ id: 's', label: 'x', day: '2026-12-20' }), '2026-12-21', []),
+    ).toThrow()
   })
   it('never invents a deadline from a course date', () => {
     const d = newDeadline({ id: 'c', label: 'Course end', day: '2026-12-31' })

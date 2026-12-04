@@ -31,12 +31,18 @@ export const countAuthCall = () => {
   counter.__anonAuthCalls = (counter.__anonAuthCalls ?? 0) + 1
 }
 
-export async function sweepAnonymous(entries: SweepEntry[]): Promise<{ findings: Finding[]; calls: number }> {
+export async function sweepAnonymous(
+  entries: SweepEntry[],
+): Promise<{ findings: Finding[]; calls: number }> {
   const findings: Finding[] = []
   let calls = 0
   for (const { path, module, isPublic } of entries) {
-    const url = 'http://localhost/' + path.replace(/\[\.\.\.([A-Za-z]+)\]/g, 'nothing/here').replace(/\[([A-Za-z]+)\]/g, '999999')
-    const params = Object.fromEntries([...path.matchAll(/\[(?:\.\.\.)?([A-Za-z]+)\]/g)].map((m) => [m[1], '999999']))
+    const url =
+      'http://localhost/' +
+      path.replace(/\[\.\.\.([A-Za-z]+)\]/g, 'nothing/here').replace(/\[([A-Za-z]+)\]/g, '999999')
+    const params = Object.fromEntries(
+      [...path.matchAll(/\[(?:\.\.\.)?([A-Za-z]+)\]/g)].map((m) => [m[1], '999999']),
+    )
     for (const method of METHODS) {
       const fn = module[method] as Handler | undefined
       if (typeof fn !== 'function') continue

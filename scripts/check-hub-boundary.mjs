@@ -33,7 +33,8 @@ function resolveSpecifier(spec, fromFile) {
   if (spec.startsWith('node:')) return { builtin: spec }
   if (spec.startsWith('.')) {
     const base = resolve(dirname(fromFile), spec)
-    for (const ext of EXTENSIONS) if (existsSync(base + ext) && statSync(base + ext).isFile()) return { file: base + ext }
+    for (const ext of EXTENSIONS)
+      if (existsSync(base + ext) && statSync(base + ext).isFile()) return { file: base + ext }
     if (existsSync(base) && statSync(base).isFile()) return { file: base }
     return { missing: spec }
   }
@@ -41,7 +42,8 @@ function resolveSpecifier(spec, fromFile) {
     const match = spec.match(pattern)
     if (match) {
       const base = build(match)
-      for (const ext of EXTENSIONS) if (existsSync(base + ext) && statSync(base + ext).isFile()) return { file: base + ext }
+      for (const ext of EXTENSIONS)
+        if (existsSync(base + ext) && statSync(base + ext).isFile()) return { file: base + ext }
       if (existsSync(base) && statSync(base).isFile()) return { file: base }
       return { missing: spec }
     }
@@ -49,7 +51,8 @@ function resolveSpecifier(spec, fromFile) {
   return { external: spec }
 }
 
-const IMPORT = /(?:^|\n)\s*(?:import|export)[^'"\n]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|(?:^|\n)\s*import\s*['"]([^'"]+)['"]/g
+const IMPORT =
+  /(?:^|\n)\s*(?:import|export)[^'"\n]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|(?:^|\n)\s*import\s*['"]([^'"]+)['"]/g
 
 function importsOf(file) {
   const source = readFileSync(file, 'utf8')
@@ -77,8 +80,14 @@ while (queue.length > 0) {
       builtins.push({ spec: resolved.builtin, file, chain: [...chain, file] })
       continue
     }
-    if (resolved.missing) { missing++; continue }
-    if (resolved.external) { externals++; continue }
+    if (resolved.missing) {
+      missing++
+      continue
+    }
+    if (resolved.external) {
+      externals++
+      continue
+    }
     if (!seen.has(resolved.file)) queue.push([resolved.file, [...chain, file]])
   }
 }

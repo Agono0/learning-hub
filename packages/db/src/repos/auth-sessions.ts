@@ -300,7 +300,12 @@ export function workspaceRoleOf(
 
 export type EndMemberSessionsOutcome =
   | { ok: true; endedCount: number; displayName: string }
-  | { ok: false; refusal: 'not_admin' | 'unknown_member' | 'reason_required' | 'last_owner'; displayName: string | null; message: string }
+  | {
+      ok: false
+      refusal: 'not_admin' | 'unknown_member' | 'reason_required' | 'last_owner'
+      displayName: string | null
+      message: string
+    }
 
 /**
  * End every active session a member holds, from the admin console (DVC-003 rules 1, 3, 4 and 5).
@@ -326,7 +331,9 @@ export function endMemberSessions(input: {
   const members = db
     .select()
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, input.workspaceId), isNull(workspaceMembers.removedAt)))
+    .where(
+      and(eq(workspaceMembers.workspaceId, input.workspaceId), isNull(workspaceMembers.removedAt)),
+    )
     .all()
   const admin = members.find((m) => m.actorId === input.adminActorId)
   const target = members.find((m) => m.id === input.memberId)
@@ -335,7 +342,7 @@ export function endMemberSessions(input: {
       ok: false,
       refusal: 'not_admin',
       displayName: target?.displayName ?? null,
-      message: 'Only an owner or an admin can end a member\'s sessions.',
+      message: "Only an owner or an admin can end a member's sessions.",
     }
   }
   if (!target) {
@@ -353,7 +360,11 @@ export function endMemberSessions(input: {
     .all()[0]
   const ownerCount = members.filter((m) => m.role === 'owner').length
   const sessions = target.actorId
-    ? (db.select().from(userSessions).where(eq(userSessions.actorId, target.actorId)).all() as AuthSession[])
+    ? (db
+        .select()
+        .from(userSessions)
+        .where(eq(userSessions.actorId, target.actorId))
+        .all() as AuthSession[])
     : []
   const outcome = adminEndMemberSessions({
     workspaceName: workspace?.name ?? 'this workspace',

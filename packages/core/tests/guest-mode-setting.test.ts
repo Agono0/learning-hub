@@ -3,10 +3,7 @@
  * guest rules it turns on are the module's own - a two-hour session that cannot capture.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  WORKSPACE_SETTINGS,
-  resolveWorkspaceSetting,
-} from '@learning-hub/core/workspace/settings'
+import { WORKSPACE_SETTINGS, resolveWorkspaceSetting } from '@learning-hub/core/workspace/settings'
 import {
   GUEST_SESSION_MS,
   canStartGuest,

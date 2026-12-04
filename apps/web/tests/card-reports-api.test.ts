@@ -59,7 +59,9 @@ describe('/api/channels/:id/reports', () => {
   })
 
   it('dismisses silently and leaves the card out of the open queue (RCE-001.5)', async () => {
-    const filed = (await (await file({ sourceKey: 'card-c', kind: 'other', note: 'the example is confusing' })).json()) as {
+    const filed = (await (
+      await file({ sourceKey: 'card-c', kind: 'other', note: 'the example is confusing' })
+    ).json()) as {
       report: { id: string }
     }
     const res = await D.POST(

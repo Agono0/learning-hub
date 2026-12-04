@@ -77,8 +77,7 @@ export function normalizeArabicFace(v: unknown): ArabicFace {
  * that clip when the leading is wrong, so a bad setting fails visibly in the
  * preview instead of quietly in a lesson.
  */
-export const ARABIC_PREVIEW_SAMPLE =
-  'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، عَلِيمٌ حَكِيمٌ، كِتَابًا مُبِينًا، فِي رَحْمَةٍ وَهُدًى'
+export const ARABIC_PREVIEW_SAMPLE = 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، عَلِيمٌ حَكِيمٌ، كِتَابًا مُبِينًا، فِي رَحْمَةٍ وَهُدًى'
 
 /** The preview renders at 150% text size, the size THM-004's acceptance names. */
 export const ARABIC_PREVIEW_SCALE = 1.5

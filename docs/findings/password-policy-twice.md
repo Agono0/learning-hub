@@ -6,10 +6,10 @@
 
 Two modules implement the workspace password policy, and neither one is on a sign-in path.
 
-| Module | Rules | Exports | Production importers |
-| --- | --- | --- | --- |
-| `packages/core/src/admin/password-policy.ts` | `POLICY_RULES`, `NO_ROTATION`, `validatePolicy`, `checkPassword`, `tighten`, `policyScreen`, `breachMechanism`, `inviteRulesLine`, `limitsNote`, `combinedLine` | 12 | `POLICY_RULES` only, by `packages/core/src/workspace/settings.ts` (validation) |
-| `packages/core/src/workspace/password-policy.ts` | `PASSWORD_POLICY_RULE_IDS`, `PASSWORD_POLICY_RULES`, `DEFAULT_PASSWORD_POLICY`, `decidePasswordPolicy`, `checkPassword`, `policyScreenNotes` | 12 | none |
+| Module                                           | Rules                                                                                                                                                           | Exports | Production importers                                                           |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------ |
+| `packages/core/src/admin/password-policy.ts`     | `POLICY_RULES`, `NO_ROTATION`, `validatePolicy`, `checkPassword`, `tighten`, `policyScreen`, `breachMechanism`, `inviteRulesLine`, `limitsNote`, `combinedLine` | 12      | `POLICY_RULES` only, by `packages/core/src/workspace/settings.ts` (validation) |
+| `packages/core/src/workspace/password-policy.ts` | `PASSWORD_POLICY_RULE_IDS`, `PASSWORD_POLICY_RULES`, `DEFAULT_PASSWORD_POLICY`, `decidePasswordPolicy`, `checkPassword`, `policyScreenNotes`                    | 12      | none                                                                           |
 
 So:
 

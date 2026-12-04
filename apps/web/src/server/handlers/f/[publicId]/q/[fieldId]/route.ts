@@ -40,7 +40,13 @@ export const GET = withRoute(async (req: Request) => {
   const fullFormHref = `/f/${encodeURIComponent(publicId)}`
 
   // A form that is gone and a form that was never published answer alike.
-  if (!form || form.state === 'draft' || form.state === 'broken' || form.state === 'closed' || publicPhaseOf(form) !== 'open')
+  if (
+    !form ||
+    form.state === 'draft' ||
+    form.state === 'broken' ||
+    form.state === 'closed' ||
+    publicPhaseOf(form) !== 'open'
+  )
     return new Response(
       statedPageHtml({
         title: form?.title ?? '',

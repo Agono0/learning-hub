@@ -51,7 +51,8 @@ export function parseImportCell(
   locale: ImportLocale,
 ): CellValue {
   if (raw.length > 10000) throw new DatabaseError('too_long', 'Cell exceeds 10000 characters')
-  if (raw === '') return property.type === 'title' ||
+  if (raw === '')
+    return property.type === 'title' ||
       property.type === 'text' ||
       property.type === 'url' ||
       property.type === 'email'

@@ -18,20 +18,38 @@ const base = () =>
 
 describe('publishUpdate and the update note', () => {
   it('puts the prepared note on the version it publishes', () => {
-    const next = publishUpdate(base(), [{ id: 'a', content: { front: 'hola' } }], 'Update', undefined, 'fixed two answers')
+    const next = publishUpdate(
+      base(),
+      [{ id: 'a', content: { front: 'hola' } }],
+      'Update',
+      undefined,
+      'fixed two answers',
+    )
     const version = next.versions[next.versions.length - 1]
     expect(version.updateNote).toBe('fixed two answers')
   })
 
   it('writes no note key when the publisher wrote none', () => {
-    const next = publishUpdate(base(), [{ id: 'a', content: { front: 'hola' } }], 'Update', undefined, null)
+    const next = publishUpdate(
+      base(),
+      [{ id: 'a', content: { front: 'hola' } }],
+      'Update',
+      undefined,
+      null,
+    )
     const version = next.versions[next.versions.length - 1]
     expect('updateNote' in version).toBe(false)
   })
 
   it('keeps the manifest valid: a note over the cap is refused by the schema, not stored', () => {
     expect(() =>
-      publishUpdate(base(), [{ id: 'a', content: { front: 'hola' } }], 'Update', undefined, 'x'.repeat(141)),
+      publishUpdate(
+        base(),
+        [{ id: 'a', content: { front: 'hola' } }],
+        'Update',
+        undefined,
+        'x'.repeat(141),
+      ),
     ).toThrow()
   })
 })

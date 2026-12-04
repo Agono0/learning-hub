@@ -173,11 +173,7 @@ export function setCapacity(
   if (!a || !mayDo(a.role, 'capacity')) return { ok: false, error: { code: 'not_allowed' } }
   // Out of range is refused with the range, not clamped silently: the host typed a number and
   // the room says which numbers it can seat.
-  if (
-    !Number.isInteger(capacity) ||
-    capacity < MIN_ROOM_CAPACITY ||
-    capacity > MAX_ROOM_CAPACITY
-  ) {
+  if (!Number.isInteger(capacity) || capacity < MIN_ROOM_CAPACITY || capacity > MAX_ROOM_CAPACITY) {
     return {
       ok: false,
       error: { code: 'capacity_out_of_range', min: MIN_ROOM_CAPACITY, max: MAX_ROOM_CAPACITY },
@@ -201,7 +197,9 @@ export function unmuteParticipant(
     ok: true,
     room: {
       ...room,
-      participants: room.participants.map((p) => (p.userId === target ? { ...p, muted: false } : p)),
+      participants: room.participants.map((p) =>
+        p.userId === target ? { ...p, muted: false } : p,
+      ),
     },
   }
 }

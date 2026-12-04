@@ -59,7 +59,10 @@ export function renameWorkspace(
       throw new ValidationError('your role does not include "settings.workspace"')
     }
     if (ws.name === checked.name) {
-      return { identity: captureWorkspaceIdentity({ name: ws.name, slug: ws.slug }), changed: false }
+      return {
+        identity: captureWorkspaceIdentity({ name: ws.name, slug: ws.slug }),
+        changed: false,
+      }
     }
     t.update(workspaces).set({ name: checked.name }).where(eq(workspaces.id, ws.id)).run()
     t.insert(workspaceAuditLog)
@@ -73,6 +76,9 @@ export function renameWorkspace(
         at: now,
       })
       .run()
-    return { identity: captureWorkspaceIdentity({ name: checked.name, slug: ws.slug }), changed: true }
+    return {
+      identity: captureWorkspaceIdentity({ name: checked.name, slug: ws.slug }),
+      changed: true,
+    }
   })
 }

@@ -87,7 +87,9 @@ it('shows a new workspace with nothing billed and nothing due', async () => {
 })
 
 it('writes the timezone, and the currency once, then sends the currency to support', async () => {
-  const before = await (await H.settings.GET(req(`billing/settings?workspaceId=${workspaceId}`))).json()
+  const before = await (
+    await H.settings.GET(req(`billing/settings?workspaceId=${workspaceId}`))
+  ).json()
   expect(before.currencyEditable).toBe(true)
   expect(before.invoiceCount).toBe(0)
 
@@ -111,7 +113,8 @@ it('writes the timezone, and the currency once, then sends the currency to suppo
   )
   expect(cur.status).toBe(200)
   expect(
-    (await (await H.settings.GET(req(`billing/settings?workspaceId=${workspaceId}`))).json()).currency,
+    (await (await H.settings.GET(req(`billing/settings?workspaceId=${workspaceId}`))).json())
+      .currency,
   ).toBe('EGP')
 
   const bad = await H.settings.POST(

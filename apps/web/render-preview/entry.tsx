@@ -20,7 +20,14 @@ import {
 const variant = process.env.VARIANT === 'ar' ? 'ar' : 'en'
 
 const client = new QueryClient({
-  defaultOptions: { queries: { staleTime: Infinity, retry: false, refetchOnMount: false, refetchOnWindowFocus: false } },
+  defaultOptions: {
+    queries: {
+      staleTime: Infinity,
+      retry: false,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+    },
+  },
 })
 client.setQueryData(['platform-digest'], digestStatus)
 client.setQueryData(['platform-deliveries'], deliveries)

@@ -12,7 +12,6 @@
  * fills them with nothing. A section filled with a plausible placeholder is worse than a named gap:
  * support would read it as evidence.
  */
-import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { ENVELOPE_VERSION } from '@learning-hub/core/ai/transport'
 import { TRANSPORT_ENVELOPE_VERSION } from '@learning-hub/core/collaborative/transport'
@@ -71,7 +70,7 @@ export const POST = withRoute(async (req: Request) => {
   // Named, never invented: see the header.
   if (unavailable.length > 0) bundle.unavailable = unavailable.map((entry) => ({ ...entry }))
 
-  const file = bundleFile({ randomId: randomUUID() })
+  const file = bundleFile({ randomId: globalThis.crypto.randomUUID() })
   const text = JSON.stringify({ ...bundle, titlesIncluded: shape.titlesIncluded }, null, 2)
   const summary = [
     `sections: ${included.join(', ') || 'none'}`,

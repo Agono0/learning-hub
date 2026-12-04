@@ -173,8 +173,7 @@ export function evaluateWarningsForMeter(
   const reading = {
     limitKey: input.limitKey,
     count: input.usage,
-    limit:
-      limitValue === undefined || limitValue === Number.POSITIVE_INFINITY ? null : limitValue,
+    limit: limitValue === undefined || limitValue === Number.POSITIVE_INFINITY ? null : limitValue,
   }
   const fired = db
     .select({ share: limitWarnings.share })

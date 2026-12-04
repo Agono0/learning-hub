@@ -58,9 +58,9 @@ export const ACCENT_PRESETS: readonly AccentPreset[] = PAGE_ACCENT_STEPS.filter(
 }))
 
 /** The shipped steps left out of the picker, with the measurement that kept them out. */
-export const ACCENT_EXCLUDED = PAGE_ACCENT_STEPS.filter((step) => !checkAccent(step.value).passes).map(
-  (step) => ({ ...checkAccent(step.value), id: step.name, value: step.value }),
-)
+export const ACCENT_EXCLUDED = PAGE_ACCENT_STEPS.filter(
+  (step) => !checkAccent(step.value).passes,
+).map((step) => ({ ...checkAccent(step.value), id: step.name, value: step.value }))
 
 export const DEFAULT_ACCENT_ID = 'indigo'
 
@@ -110,7 +110,9 @@ export function checkAccent(value: unknown, required: number = ACCENT_MIN_RATIO)
 }
 
 /** Every preset measured, which is what the picker shows next to each swatch. */
-export function checkPresets(required: number = ACCENT_MIN_RATIO): Array<AccentCheck & { id: string }> {
+export function checkPresets(
+  required: number = ACCENT_MIN_RATIO,
+): Array<AccentCheck & { id: string }> {
   return ACCENT_PRESETS.map((preset) => ({ id: preset.id, ...checkAccent(preset.value, required) }))
 }
 

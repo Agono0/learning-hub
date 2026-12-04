@@ -246,16 +246,19 @@ function oldDatabase(): InstanceType<typeof Database> {
   return raw
 }
 
-function enrol(raw: InstanceType<typeof Database>, courseId: number, userId: string, state: string) {
+function enrol(
+  raw: InstanceType<typeof Database>,
+  courseId: number,
+  userId: string,
+  state: string,
+) {
   raw
     .prepare(`INSERT INTO enrollments (course_id, user_id, state) VALUES (?, ?, ?)`)
     .run(courseId, userId, state)
 }
 
 function contextFor(raw: InstanceType<typeof Database>) {
-  return createMigrationContext(
-    raw as unknown as Parameters<typeof createMigrationContext>[0],
-  )
+  return createMigrationContext(raw as unknown as Parameters<typeof createMigrationContext>[0])
 }
 
 describe('migration 535 resolves the rows it finds', () => {
@@ -283,9 +286,9 @@ describe('migration 535 resolves the rows it finds', () => {
     expect(new Set(rows.map((row) => row.code)).size).toBe(3)
     expect(rows.find((row) => row.user_id === 'learner-a')!.code).toBe('C-1')
     // A name a learner chose is not copied onto somebody else's row.
-    expect(rows.filter((row) => row.user_id !== 'learner-a').every((r) => r.holder_name === null)).toBe(
-      true,
-    )
+    expect(
+      rows.filter((row) => row.user_id !== 'learner-a').every((r) => r.holder_name === null),
+    ).toBe(true)
 
     // A second run finds nothing left to split.
     expect(certificateLearnerKeyMigration.up(contextFor(raw))).toBe(0)
@@ -361,13 +364,21 @@ describe('the migration and the generated schema end up in the same shape', () =
           dflt_value: string | null
         }[]
       )
-        .map((c) => ({ name: c.name, type: c.type.toLowerCase(), notnull: c.notnull, dflt: c.dflt_value }))
+        .map((c) => ({
+          name: c.name,
+          type: c.type.toLowerCase(),
+          notnull: c.notnull,
+          dflt: c.dflt_value,
+        }))
         .sort((a, b) => a.name.localeCompare(b.name))
 
     expect(columns(migrated)).toEqual(columns(generated))
 
     const foreignKeys = (raw: InstanceType<typeof Database>) =>
-      raw.prepare(`PRAGMA foreign_key_list("certificates")`).all() as unknown as Record<string, unknown>[]
+      raw.prepare(`PRAGMA foreign_key_list("certificates")`).all() as unknown as Record<
+        string,
+        unknown
+      >[]
     expect(foreignKeys(migrated)).toEqual(foreignKeys(generated))
   })
 })

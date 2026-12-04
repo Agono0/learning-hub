@@ -75,7 +75,10 @@ const exportedMethods = (source) => {
   let match
   while ((match = lists.exec(source)) !== null) {
     for (const raw of match[1].split(',')) {
-      const name = raw.trim().split(/\s+as\s+/)[0].trim()
+      const name = raw
+        .trim()
+        .split(/\s+as\s+/)[0]
+        .trim()
       if (METHODS.includes(name)) names.add(name)
     }
   }
@@ -90,7 +93,12 @@ const reExports = (source) => {
     found.push({
       names: match[1]
         .split(',')
-        .map((name) => name.trim().split(/\s+as\s+/)[0].trim())
+        .map((name) =>
+          name
+            .trim()
+            .split(/\s+as\s+/)[0]
+            .trim(),
+        )
         .filter(Boolean),
       from: match[2],
     })
@@ -119,7 +127,10 @@ export function checkRouteWiring(options = {}) {
   for (const shim of shims) {
     const source = readFileSync(shim, 'utf8')
     const entries = reExports(source)
-    if (entries.length === 0 && /export\s+(?:const|async\s+function|function)\s+(GET|POST|PUT|PATCH|DELETE)/.test(source)) {
+    if (
+      entries.length === 0 &&
+      /export\s+(?:const|async\s+function|function)\s+(GET|POST|PUT|PATCH|DELETE)/.test(source)
+    ) {
       // A route that implements its method inline is a route with no handler module: allowed, and not a finding.
       continue
     }
@@ -181,7 +192,11 @@ export function checkRouteWiring(options = {}) {
       dropped: item.dropped,
       invented: item.invented,
     })),
-    unparsed: unparsed.map((item) => ({ shim: rel(item.shim), handler: rel(item.handler), why: item.why })),
+    unparsed: unparsed.map((item) => ({
+      shim: rel(item.shim),
+      handler: rel(item.handler),
+      why: item.why,
+    })),
   }
 }
 
@@ -191,7 +206,11 @@ const BASELINE = join(defaultRoot, 'apps/web/tests/fixtures/route-wiring-baselin
 export function tipOf(root = defaultRoot) {
   try {
     const run = (args) =>
-      execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+      execFileSync('git', args, {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim()
     return { sha: run(['rev-parse', 'HEAD']), branch: run(['rev-parse', '--abbrev-ref', 'HEAD']) }
   } catch {
     return { sha: 'unknown', branch: 'unknown' }
@@ -205,7 +224,9 @@ export function baselineOf(report, tip = tipOf()) {
     measuredOn: tip.branch,
     entries: {
       withoutRoute: [...report.withoutRoute].sort().map((path) => ({ path, owner: ownerOf(path) })),
-      notRegistered: [...report.notRegistered].sort().map((path) => ({ path, owner: ownerOf(path) })),
+      notRegistered: [...report.notRegistered]
+        .sort()
+        .map((path) => ({ path, owner: ownerOf(path) })),
       methodMismatches: report.methodMismatches
         .map((item) => ({
           shim: item.shim,
@@ -229,7 +250,10 @@ export function newFindings(report, baseline) {
   const compare = (key) => {
     const now = current.entries[key].map(keyOf)
     const then = baseline.entries[key].map(keyOf)
-    return { added: now.filter((item) => !then.includes(item)), fixed: then.filter((item) => !now.includes(item)) }
+    return {
+      added: now.filter((item) => !then.includes(item)),
+      fixed: then.filter((item) => !now.includes(item)),
+    }
   }
   const withoutRoute = compare('withoutRoute')
   const notRegistered = compare('notRegistered')
@@ -273,19 +297,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     report.withoutRoute.length + report.notRegistered.length + report.methodMismatches.length
   const line = (list) => list.map((item) => `  ${item}`).join('\n')
 
-  if (process.argv.includes('--all')) console.log(JSON.stringify({ ...report, tip, baseline }, null, 2))
+  if (process.argv.includes('--all'))
+    console.log(JSON.stringify({ ...report, tip, baseline }, null, 2))
 
   console.log(
     `measured on ${tip.branch} at ${tip.sha}: handlers ${report.counts.handlers}, routes ${report.counts.routes}, with a route ${report.counts.handlersWithRoute}, registered ${report.counts.handlersRegistered}, findings ${findings} (baseline measured on ${onDisk.measuredOn} at ${onDisk.measuredAt})`,
   )
   for (const key of ['withoutRoute', 'methodMismatches', 'notRegistered']) {
     if (added[key].length > 0) console.log(`new ${key}:\n${line(added[key])}`)
-    if (fixed[key].length > 0) console.log(`fixed since the baseline (regenerate it):\n${line(fixed[key])}`)
+    if (fixed[key].length > 0)
+      console.log(`fixed since the baseline (regenerate it):\n${line(fixed[key])}`)
   }
   if (unowned.length > 0) console.log(`baseline entries with no owner:\n${line(unowned)}`)
 
   const failed =
-    added.withoutRoute.length + added.methodMismatches.length + added.notRegistered.length +
-    fixed.withoutRoute.length + fixed.methodMismatches.length + fixed.notRegistered.length + unowned.length
+    added.withoutRoute.length +
+    added.methodMismatches.length +
+    added.notRegistered.length +
+    fixed.withoutRoute.length +
+    fixed.methodMismatches.length +
+    fixed.notRegistered.length +
+    unowned.length
   process.exitCode = failed > 0 ? 1 : 0
 }

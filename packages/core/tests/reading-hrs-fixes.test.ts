@@ -48,7 +48,6 @@ describe('daily chunk (HRS-001)', () => {
     const f = nextFragment({ content: Array.from({ length: 100 }, () => 'خلية').join(' ') }, 60)
     expect(f.words).toBe(60)
   })
-
 })
 
 const h = (over: Partial<HighlightRow> & { id: number }): HighlightRow => ({

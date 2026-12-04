@@ -89,9 +89,9 @@ function startSession(id: string, actorId: string, revokedAt: string | null = nu
 }
 
 const liveSessions = (actorId: string) =>
-  (getDb().select().from(userSessions).all() as { actorId: string; revokedAt: string | null }[]).filter(
-    (s) => s.actorId === actorId && !s.revokedAt,
-  )
+  (
+    getDb().select().from(userSessions).all() as { actorId: string; revokedAt: string | null }[]
+  ).filter((s) => s.actorId === actorId && !s.revokedAt)
 
 const post = (req: Request, workspaceId: string, body: unknown) =>
   route.POST(
@@ -102,16 +102,12 @@ const post = (req: Request, workspaceId: string, body: unknown) =>
     }),
   )
 
-describe('ending a member\'s sessions', () => {
+describe("ending a member's sessions", () => {
   it('refuses an anonymous caller and revokes nothing', async () => {
     const workspaceId = makeWorkspace()
     addMember(workspaceId, 'ea1', 'actor-ea1')
     startSession('es1', 'actor-ea1')
-    const res = await post(
-      new Request(url('/x')),
-      workspaceId,
-      { memberId: 'ea1', reason: 'test' },
-    )
+    const res = await post(new Request(url('/x')), workspaceId, { memberId: 'ea1', reason: 'test' })
     expect([401, 403]).toContain(res.status)
     expect(liveSessions('actor-ea1')).toHaveLength(1)
   })
@@ -120,26 +116,24 @@ describe('ending a member\'s sessions', () => {
     const workspaceId = makeWorkspace(false)
     addMember(workspaceId, 'eb1', 'actor-eb1')
     startSession('es2', 'actor-eb1')
-    const res = await post(
-      asOwner.request(url('/x'), { method: 'POST' }),
-      workspaceId,
-      { memberId: 'eb1', reason: 'test' },
-    )
+    const res = await post(asOwner.request(url('/x'), { method: 'POST' }), workspaceId, {
+      memberId: 'eb1',
+      reason: 'test',
+    })
     expect([403, 404]).toContain(res.status)
     expect(liveSessions('actor-eb1')).toHaveLength(1)
   })
 
-  it('ends the member\'s sessions and answers with the count and the name', async () => {
+  it("ends the member's sessions and answers with the count and the name", async () => {
     const workspaceId = makeWorkspace()
     addMember(workspaceId, 'ec1', 'actor-ec1')
     startSession('es3', 'actor-ec1')
     startSession('es4', 'actor-ec1')
     startSession('es5', 'actor-ec1', '2026-06-01T10:00:00.000Z')
-    const res = await post(
-      asOwner.request(url('/x'), { method: 'POST' }),
-      workspaceId,
-      { memberId: 'ec1', reason: 'Lost laptop' },
-    )
+    const res = await post(asOwner.request(url('/x'), { method: 'POST' }), workspaceId, {
+      memberId: 'ec1',
+      reason: 'Lost laptop',
+    })
     expect(res.status).toBe(200)
     const body = (await res.json()) as { memberId: string; displayName: string; endedCount: number }
     expect(body).toEqual({ memberId: 'ec1', displayName: 'Member ec1', endedCount: 2 })
@@ -151,11 +145,10 @@ describe('ending a member\'s sessions', () => {
     const other = makeWorkspace()
     addMember(other, 'ed1', 'actor-ed1')
     startSession('es6', 'actor-ed1')
-    const res = await post(
-      asOwner.request(url('/x'), { method: 'POST' }),
-      mine,
-      { memberId: 'ed1', reason: 'test' },
-    )
+    const res = await post(asOwner.request(url('/x'), { method: 'POST' }), mine, {
+      memberId: 'ed1',
+      reason: 'test',
+    })
     expect(res.status).toBe(404)
     expect(liveSessions('actor-ed1')).toHaveLength(1)
   })
@@ -164,11 +157,10 @@ describe('ending a member\'s sessions', () => {
     const workspaceId = makeWorkspace()
     addMember(workspaceId, 'ee1', 'actor-ee1')
     startSession('es7', 'actor-ee1')
-    const res = await post(
-      asOwner.request(url('/x'), { method: 'POST' }),
-      workspaceId,
-      { memberId: 'ee1', reason: '   ' },
-    )
+    const res = await post(asOwner.request(url('/x'), { method: 'POST' }), workspaceId, {
+      memberId: 'ee1',
+      reason: '   ',
+    })
     expect(res.status).toBeGreaterThanOrEqual(400)
     expect(res.status).toBeLessThan(500)
     expect(liveSessions('actor-ee1')).toHaveLength(1)

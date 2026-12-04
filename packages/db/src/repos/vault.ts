@@ -92,7 +92,7 @@ const toStoredFile = (r: WorkspaceFileRow): StoredFile => ({
 /** A file name is a name, not a path: the last segment, with control characters removed. */
 export function cleanFileName(raw: string): string {
   const last = raw.replace(/\\/g, '/').split('/').pop() ?? ''
-  // eslint-disable-next-line no-control-regex
+
   const name = last
     .replace(/[\u0000-\u001f\u007f]/g, '')
     .trim()

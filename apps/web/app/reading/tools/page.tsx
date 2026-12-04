@@ -275,9 +275,7 @@ export default function ReaderToolsPage() {
           <ul className="mt-4 space-y-2">
             {fragments.map((f) => (
               <li key={f.id} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
-                <p className="text-sm font-medium text-strong">
-                  {f.title || defaultTitle(f.text)}
-                </p>
+                <p className="text-sm font-medium text-strong">{f.title || defaultTitle(f.text)}</p>
                 <p className="mt-1 text-xs text-tertiary">{previewOf(f)}</p>
                 <p className="mt-1 text-xs text-faint">{f.tags.join(' · ')}</p>
               </li>

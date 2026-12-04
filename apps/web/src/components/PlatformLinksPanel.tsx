@@ -66,7 +66,9 @@ export function PlatformLinksPanel() {
         if (live) setActions(result.actions)
       } catch (err) {
         if (live) {
-          setActionsError(err instanceof Error ? err.message : 'The link registry could not be read.')
+          setActionsError(
+            err instanceof Error ? err.message : 'The link registry could not be read.',
+          )
         }
       }
     })()
@@ -138,13 +140,22 @@ export function PlatformLinksPanel() {
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-(--ac-soft)">
-                <th scope="col" className="p-2 text-start text-xs uppercase tracking-wider text-tertiary">
+                <th
+                  scope="col"
+                  className="p-2 text-start text-xs uppercase tracking-wider text-tertiary"
+                >
                   Action
                 </th>
-                <th scope="col" className="p-2 text-start text-xs uppercase tracking-wider text-tertiary">
+                <th
+                  scope="col"
+                  className="p-2 text-start text-xs uppercase tracking-wider text-tertiary"
+                >
                   Opens
                 </th>
-                <th scope="col" className="p-2 text-start text-xs uppercase tracking-wider text-tertiary">
+                <th
+                  scope="col"
+                  className="p-2 text-start text-xs uppercase tracking-wider text-tertiary"
+                >
                   Example
                 </th>
                 <th scope="col" className="p-2" />
@@ -278,7 +289,10 @@ export function PlatformLinksPanel() {
               </>
             ) : null}
             <p className="mt-1 text-xs text-tertiary">
-              Limits: {Object.entries(share.limits).map(([key, value]) => `${key} ${value}`).join(', ')}
+              Limits:{' '}
+              {Object.entries(share.limits)
+                .map(([key, value]) => `${key} ${value}`)
+                .join(', ')}
             </p>
           </div>
         ) : null}

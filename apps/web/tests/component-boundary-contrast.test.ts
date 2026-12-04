@@ -58,7 +58,10 @@ const resolve = (name: string, vars: Record<string, string>): Rgb => {
 
 function expectUI(fg: Rgb, bg: Rgb, label: string): void {
   const ratio = contrastRatio(fg, bg)
-  expect(ratio, `${label} = ${ratio.toFixed(2)}:1 (need 3:1 for non-text UI)`).toBeGreaterThanOrEqual(3)
+  expect(
+    ratio,
+    `${label} = ${ratio.toFixed(2)}:1 (need 3:1 for non-text UI)`,
+  ).toBeGreaterThanOrEqual(3)
 }
 
 describe('component boundary contrast (every palette, both modes)', () => {
@@ -81,7 +84,10 @@ describe('component boundary contrast (every palette, both modes)', () => {
         const fg = resolve('--hub-border-strong', dark)
         for (const [name, bg] of surfaces) {
           const ratio = contrastRatio(fg, bg)
-          expect(ratio, `dark ${palette} --hub-border-strong on ${name} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(1.5)
+          expect(
+            ratio,
+            `dark ${palette} --hub-border-strong on ${name} = ${ratio.toFixed(2)}:1`,
+          ).toBeGreaterThanOrEqual(1.5)
         }
       })
 
@@ -99,7 +105,10 @@ describe('component boundary contrast (every palette, both modes)', () => {
         const fg = resolve('--hub-border', dark)
         const bg = resolve('--hub-bg', dark)
         const ratio = contrastRatio(fg, bg)
-        expect(ratio, `dark ${palette} --hub-border on --hub-bg = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(1.25)
+        expect(
+          ratio,
+          `dark ${palette} --hub-border on --hub-bg = ${ratio.toFixed(2)}:1`,
+        ).toBeGreaterThanOrEqual(1.25)
       })
 
       it('light: the strong border separates from the page', () => {

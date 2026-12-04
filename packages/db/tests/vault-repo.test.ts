@@ -187,7 +187,11 @@ describe('export, import and undo', () => {
     expect(detail.markdown).toContain('See [[Projects]]')
     expect(detail.markdown).toMatch(/!\[diagram\.png\]\(lh-file:/)
     // Links resolved: Projects links to Alpha, so Alpha has a backlink.
-    expect(getStoredPage(tAlpha.id, target, db, { unfilteredBacklinks: true }).backlinks.map((b) => b.title)).toContain('Projects')
+    expect(
+      getStoredPage(tAlpha.id, target, db, { unfilteredBacklinks: true }).backlinks.map(
+        (b) => b.title,
+      ),
+    ).toContain('Projects')
     expect(v.listWorkspaceFiles(target, db)).toHaveLength(1)
     const [canvas] = v.listWorkspaceCanvases(target, db)
     expect(v.getWorkspaceCanvas(canvas!.id, target, db)!.doc.nodes.map((n) => n.type)).toEqual([

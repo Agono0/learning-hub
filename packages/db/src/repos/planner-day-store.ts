@@ -17,7 +17,10 @@ export function listPlannerDayStore(options: { database?: LearningHubDB } = {}):
   return db.select().from(plannerDayStore).all()
 }
 
-export function getPlannerDayValue(key: string, options: { database?: LearningHubDB } = {}): string | null {
+export function getPlannerDayValue(
+  key: string,
+  options: { database?: LearningHubDB } = {},
+): string | null {
   const db = options.database ?? getDb()
   const row = db.select().from(plannerDayStore).where(eq(plannerDayStore.key, key)).get()
   return row?.value ?? null

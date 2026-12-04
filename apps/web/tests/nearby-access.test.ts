@@ -50,7 +50,9 @@ describe('nearby access seam', () => {
 
   it('refuses a caller with no principal, whichever nearby route it asks', async () => {
     const { requirePrincipal } = await import('@/server/handlers/nearby/access')
-    expect(() => requirePrincipal(new Request('http://localhost/api/nearby/peers'))).toThrowError(/principal|sign/i)
+    expect(() => requirePrincipal(new Request('http://localhost/api/nearby/peers'))).toThrowError(
+      /principal|sign/i,
+    )
     for (const name of ['pairing', 'peers', 'session', 'events']) {
       const mod = (await import(`@/server/handlers/nearby/${name}/route`)) as {
         GET: (req: Request) => Promise<Response>
@@ -73,7 +75,9 @@ describe('nearby access seam', () => {
   it('answers the owner with their own actor id', async () => {
     const { requirePrincipal } = await import('@/server/handlers/nearby/access')
     const { ownerHeaders } = await import('./helpers/principal')
-    const got = requirePrincipal(new Request('http://localhost/api/nearby/peers', { headers: ownerHeaders() }))
+    const got = requirePrincipal(
+      new Request('http://localhost/api/nearby/peers', { headers: ownerHeaders() }),
+    )
     expect(got.principalId.length).toBeGreaterThan(0)
     expect(got.principalId).not.toBe('local')
   })

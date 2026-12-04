@@ -30,8 +30,7 @@ export const ar: Record<string, string> = {
   'support.state.unknown': 'غير معروف',
 
   'support.bundle.title': 'حزمة التشخيص',
-  'support.bundle.intro':
-    'ملف صغير للدعم. ترى كل قسم قبل إنشاء الحزمة، ويمكنك استبعاد أي قسم.',
+  'support.bundle.intro': 'ملف صغير للدعم. ترى كل قسم قبل إنشاء الحزمة، ويمكنك استبعاد أي قسم.',
   'support.bundle.section.appVersion': 'إصدار التطبيق',
   'support.bundle.section.platform': 'المنصة',
   'support.bundle.section.ceremonyRecord': 'سجل الإعداد',
@@ -41,8 +40,7 @@ export const ar: Record<string, string> = {
   'support.bundle.titles': 'أضف عناوين العناصر',
   'support.bundle.titlesWarn':
     'العناوين تكشف موضوع ملاحظاتك، لذلك تحتاج مربع اختيار مستقلاً لا يفعّله غيره.',
-  'support.bundle.excluded':
-    'مستبعدة ما لم تختر العناوين: {items}.',
+  'support.bundle.excluded': 'مستبعدة ما لم تختر العناوين: {items}.',
   'support.bundle.build': 'أنشئ الحزمة',
   'support.bundle.size': '{lines} سطراً، {kb} ك.ب',
   'support.bundle.files': 'ملفات الحزمة: {files}',
@@ -95,8 +93,7 @@ export const ar: Record<string, string> = {
   'support.recovery.resetBlocked': 'لا يُحذف شيء قبل كتابة الكلمة.',
 
   'support.scripts.title': 'ما يقوله الدعم حسب رمز الخطأ',
-  'support.scripts.intro':
-    'لكل رمز خطأ نص واحد، يُشحن مع التطبيق حتى يتغيّر الرمز ونصه معاً.',
+  'support.scripts.intro': 'لكل رمز خطأ نص واحد، يُشحن مع التطبيق حتى يتغيّر الرمز ونصه معاً.',
   'support.scripts.code': 'رمز الخطأ',
   'support.scripts.checklist': 'ما يفعله الدعم',
   'support.scripts.version': 'إصدار النص {version}',
@@ -123,8 +120,7 @@ export const ar: Record<string, string> = {
     'تستخدم المعاينة حدثاً تجريبياً وسطر مكدّس تجريبياً، حتى ترى ما يفعله المنقّي.',
   'support.recovery.notHere':
     'هذه الشاشة لا تحذف شيئاً بنفسها: إعادة الضبط تجري في الخزنة، ولا توجد نقطة لها في هذا الإصدار بعد.',
-  'support.triage.no_action_it_is_not_a_fault':
-    'لا إجراء. هذا ليس عطلاً، فانتظر المحاولة التالية.',
+  'support.triage.no_action_it_is_not_a_fault': 'لا إجراء. هذا ليس عطلاً، فانتظر المحاولة التالية.',
   'support.triage.recovery_key_then_a_second_device':
     'مفتاح الاستعادة أولاً، ثم جهاز ثانٍ بانضمام معتمد.',
   'support.triage.restore_or_interrupted_write_then_reset':

@@ -9,10 +9,7 @@
  * screen shows it, so a button that did nothing never looks like it worked.
  */
 import type { StudyRoomState } from '@learning-hub/core/online'
-import {
-  MAX_ROOM_CAPACITY,
-  MIN_ROOM_CAPACITY,
-} from '@learning-hub/core/groups/room-host'
+import { MAX_ROOM_CAPACITY, MIN_ROOM_CAPACITY } from '@learning-hub/core/groups/room-host'
 import { Badge, Button } from '@/ui'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import { isHost, mayUseHostTools, roleOf, seatCounts } from '@/lib/rooms-host-view'
@@ -117,9 +114,7 @@ export function RoomHostPanel({ room, ownId, t, onAction }: RoomHostPanelProps) 
                   <span className="flex flex-wrap items-center gap-1">
                     <Button
                       variant="ghost"
-                      onClick={() =>
-                        onAction({ action: muted ? 'unmute' : 'mute', target: p.id })
-                      }
+                      onClick={() => onAction({ action: muted ? 'unmute' : 'mute', target: p.id })}
                     >
                       {muted ? t('rooms.host.unmute') : t('rooms.host.mute')}
                     </Button>
@@ -165,7 +160,9 @@ export function RoomHostPanel({ room, ownId, t, onAction }: RoomHostPanelProps) 
                 <span className="text-tertiary">
                   {t('rooms.queue.position', { position: index + 1, waiting: room.queue.length })}
                 </span>
-                {q.offeredAt !== null ? <Badge tone="success">{t('rooms.queue.offered')}</Badge> : null}
+                {q.offeredAt !== null ? (
+                  <Badge tone="success">{t('rooms.queue.offered')}</Badge>
+                ) : null}
                 {tools ? (
                   <Button
                     variant="ghost"

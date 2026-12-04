@@ -17,7 +17,11 @@ import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
-import { persistImportedBook, persistImportedFixedBook, refuseOversizedPagePlan } from '@/server/reading-book'
+import {
+  persistImportedBook,
+  persistImportedFixedBook,
+  refuseOversizedPagePlan,
+} from '@/server/reading-book'
 
 /** Article HTML cap: real pages are well under 5 MB; larger bodies are refused, not truncated. */
 const MAX_ARTICLE_BYTES = 5 * 1024 * 1024

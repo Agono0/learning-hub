@@ -22,7 +22,15 @@ function audit(over: Partial<FatAudit> = {}): FatAudit {
     medianSessionReviews: 0,
     medianSecondsPerReview: 0,
     curve: [],
-    knee: { at: null, drop: null, dropLow: null, dropHigh: null, before: 0, after: 0, verdict: 'insufficient' },
+    knee: {
+      at: null,
+      drop: null,
+      dropLow: null,
+      dropHigh: null,
+      before: 0,
+      after: 0,
+      verdict: 'insufficient',
+    },
     warmup: { first: null, next: null, slowStart: false },
     advice: { maxReviews: null, minutes: null, breakMinutes: 5, why: 'Not enough sessions yet.' },
     recent: [],
@@ -33,7 +41,15 @@ function audit(over: Partial<FatAudit> = {}): FatAudit {
 const fatigue = (at: number, minutes: number): FatAudit =>
   audit({
     usableSessions: 9,
-    knee: { at, drop: 0.12, dropLow: 0.04, dropHigh: 0.2, before: 120, after: 90, verdict: 'fatigue' },
+    knee: {
+      at,
+      drop: 0.12,
+      dropLow: 0.04,
+      dropHigh: 0.2,
+      before: 120,
+      after: 90,
+      verdict: 'fatigue',
+    },
     advice: { maxReviews: at, minutes, breakMinutes: 5, why: `Stop near ${at}.` },
   })
 
@@ -82,7 +98,15 @@ describe('planNextSession', () => {
   it('reports the knee only when the verdict is fatigue', () => {
     const steady = audit({
       usableSessions: 9,
-      knee: { at: 25, drop: 0.01, dropLow: -0.02, dropHigh: 0.04, before: 90, after: 90, verdict: 'steady' },
+      knee: {
+        at: 25,
+        drop: 0.01,
+        dropLow: -0.02,
+        dropHigh: 0.04,
+        before: 90,
+        after: 90,
+        verdict: 'steady',
+      },
       advice: { maxReviews: null, minutes: null, breakMinutes: 5, why: 'No sign of a drop.' },
     })
     expect(planNextSession(queue(10), steady).kneeAt).toBeNull()

@@ -35,7 +35,10 @@ export default {
         const index = await page.evaluate(() =>
           [...document.querySelectorAll('#rtl-table input')].indexOf(document.activeElement),
         )
-        check(index === 1, `focus landed on cell ${index}, expected 1 (the next column, drawn left)`)
+        check(
+          index === 1,
+          `focus landed on cell ${index}, expected 1 (the next column, drawn left)`,
+        )
       },
     },
     {

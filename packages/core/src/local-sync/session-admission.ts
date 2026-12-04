@@ -56,11 +56,41 @@ export interface StartRequest {
 }
 
 export type StartRefusal =
-  | { ok: false; kind: 'no_such_peer'; message: string; code?: undefined; detail: Record<string, unknown> }
-  | { ok: false; kind: 'peer_revoked'; message: string; code: 'peer_revoked'; detail: Record<string, unknown> }
-  | { ok: false; kind: 'rate_limited'; message: string; code: string; detail: Record<string, unknown> }
-  | { ok: false; kind: 'cooldown'; message: string; code: 'cooldown'; detail: Record<string, unknown> }
-  | { ok: false; kind: 'already_active'; message: string; code: string; detail: Record<string, unknown> }
+  | {
+      ok: false
+      kind: 'no_such_peer'
+      message: string
+      code?: undefined
+      detail: Record<string, unknown>
+    }
+  | {
+      ok: false
+      kind: 'peer_revoked'
+      message: string
+      code: 'peer_revoked'
+      detail: Record<string, unknown>
+    }
+  | {
+      ok: false
+      kind: 'rate_limited'
+      message: string
+      code: string
+      detail: Record<string, unknown>
+    }
+  | {
+      ok: false
+      kind: 'cooldown'
+      message: string
+      code: 'cooldown'
+      detail: Record<string, unknown>
+    }
+  | {
+      ok: false
+      kind: 'already_active'
+      message: string
+      code: string
+      detail: Record<string, unknown>
+    }
 
 export type StartOutcome =
   | { ok: true; queued: false; session: SyncSession }
@@ -79,13 +109,19 @@ export class SessionAdmission {
   private readonly registry = new SessionRegistry()
   private readonly queue = new SessionQueue()
   private readonly limiter = new PeerSessionLimiter()
-  private readonly pendingRequests = new Map<string, { transport: string; role: 'host' | 'guest' }>()
+  private readonly pendingRequests = new Map<
+    string,
+    { transport: string; role: 'host' | 'guest' }
+  >()
   private readonly sessionsById = new Map<string, SyncSession>()
   private readonly doneSummaries = new Map<string, SessionSummary>()
   private readonly recentRecords: PresentedRecord[] = []
   private readonly peers: AdmissionPeers
   private readonly onSessionEnded: (sessionId: string) => void
-  private readonly onRecord: (record: SyncSessionRecord, summary: SessionSummary | undefined) => void
+  private readonly onRecord: (
+    record: SyncSessionRecord,
+    summary: SessionSummary | undefined,
+  ) => void
 
   private readonly recorder: SessionRecorder = {
     record: (entry) => {
@@ -126,7 +162,12 @@ export class SessionAdmission {
     const { pairId } = request
     const peer = this.peers.getPeer(pairId)
     if (!peer) {
-      return { ok: false, kind: 'no_such_peer', message: 'no such paired device', detail: { pairId } }
+      return {
+        ok: false,
+        kind: 'no_such_peer',
+        message: 'no such paired device',
+        detail: { pairId },
+      }
     }
     if (peer.revokedAt !== null) {
       return {
@@ -183,7 +224,11 @@ export class SessionAdmission {
     const nextUp = this.queue.next(now)
     if (!nextUp || nextUp.peerId !== pairId) {
       this.pendingRequests.set(pairId, { transport: request.transport, role: request.role })
-      return { ok: true, queued: true, position: this.queue.positionOf(pairId) ?? enqueued.position }
+      return {
+        ok: true,
+        queued: true,
+        position: this.queue.positionOf(pairId) ?? enqueued.position,
+      }
     }
 
     this.pendingRequests.delete(pairId)

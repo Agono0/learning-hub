@@ -32,9 +32,7 @@ describe('the verified-domain gate', () => {
   })
 
   it('still refuses a missing role and an owner grant, which are the join surface own rules', () => {
-    expect(
-      decideJoinSwitch({ enable: true, verifiedAt: '2026-01-01T00:00:00Z' }).ok,
-    ).toBe(false)
+    expect(decideJoinSwitch({ enable: true, verifiedAt: '2026-01-01T00:00:00Z' }).ok).toBe(false)
     expect(
       decideJoinSwitch({ enable: true, verifiedAt: '2026-01-01T00:00:00Z', defaultRole: 'owner' })
         .ok,

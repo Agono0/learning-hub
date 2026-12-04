@@ -13,6 +13,7 @@ applies equally to humans.
 
 This file tells you what this project is, the rules that
 keep it from breaking, and the exact recipes for common changes. When this file
+
 > and your instincts disagree, this file wins; when this file and the code
 > disagree, the code wins â€” then fix this file in the same change.
 
@@ -111,27 +112,27 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 
 ### Rule enforcement table
 
-| Rule | Statement                                  | Enforcement mechanism                                                                                             |
-| ---- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| 1    | No raw `fetch` in UI code                  | ESLint `no-restricted-syntax` on `apps/web/{app,src/{components,ui,platform}}`                                    |
-| 2    | Handlers runtime-neutral                   | ESLint `no-restricted-imports` (Node builtins banned in web handlers/hub/lib)                                     |
-| 3    | API routes registered in hub               | Test: `apps/web/tests/hub-registry.test.ts`                                                                       |
-| 4    | Schema changes = migration                 | Idempotent migration runner (`packages/db/src/migrations/index.ts`) + DDL clone tests                             |
-| 5    | zod at every boundary                      | Zod validation in `readJson`, `readQuery`, MCP argument schemas, CLI inputs                                       |
-| 6    | Multi-row writes transactional             | `withTransaction` sync wrapper + SQLite `BEGIN IMMEDIATE`                                                         |
-| 7    | One grading path                           | Structural guard (`packages/db/tests/rules-guard.test.ts`) + `review-service.ts` / `mastery-service.ts`           |
-| 8    | Append-only tables stay append-only        | Structural guard (`packages/db/tests/rules-guard.test.ts` asserts no UPDATE/DELETE on revlog, xp_events, etc.)    |
-| 9    | Every AI feature has manual mode           | Test: `apps/web/tests/manual-mode-surface.test.ts` & `apps/web/tests/search-nl-api.test.ts`                       |
-| 10   | Never change native origin                 | Code review + OPFS storage scope invariant                                                                        |
-| 11   | Untrusted content never raw HTML           | `<Markdown>` sanitizer from `@/ui` (ReactMarkdown with no dangerous HTML)                                         |
-| 12   | Never commit secrets                       | Pre-commit git hooks, `.gitignore`, secret-stripping in `backupAll`                                               |
-| 13   | Don't weaken tests to pass                 | CI pull request review & conventional commits                                                                     |
-| 14   | Autonomous push & zero breakage            | Local gate before push = `npm run typecheck` + `npm run lint` + `npm run format:check` + tests for what changed (rule 17, while CI is paused) |
-| 15   | A green gate before merge                  | Local gate green on the head commit while CI is paused; `gh pr checks` green once CI is re-enabled                                              |
-| 16   | Continuous pipelined productivity          | Overlap active development cycles while the pending PR's check runs, local or remote                                                            |
-| 17   | Local gate while CI is paused              | Pre-push gate = typecheck + lint + format:check + the tests for what changed; builds never run locally; CI takes the tests back when re-enabled   |
-| 18   | Pull before push                           | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                            |
-| 19   | Delete merged branches locally             | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub     |
+| Rule | Statement                           | Enforcement mechanism                                                                                                                           |
+| ---- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | No raw `fetch` in UI code           | ESLint `no-restricted-syntax` on `apps/web/{app,src/{components,ui,platform}}`                                                                  |
+| 2    | Handlers runtime-neutral            | ESLint `no-restricted-imports` (Node builtins banned in web handlers/hub/lib)                                                                   |
+| 3    | API routes registered in hub        | Test: `apps/web/tests/hub-registry.test.ts`                                                                                                     |
+| 4    | Schema changes = migration          | Idempotent migration runner (`packages/db/src/migrations/index.ts`) + DDL clone tests                                                           |
+| 5    | zod at every boundary               | Zod validation in `readJson`, `readQuery`, MCP argument schemas, CLI inputs                                                                     |
+| 6    | Multi-row writes transactional      | `withTransaction` sync wrapper + SQLite `BEGIN IMMEDIATE`                                                                                       |
+| 7    | One grading path                    | Structural guard (`packages/db/tests/rules-guard.test.ts`) + `review-service.ts` / `mastery-service.ts`                                         |
+| 8    | Append-only tables stay append-only | Structural guard (`packages/db/tests/rules-guard.test.ts` asserts no UPDATE/DELETE on revlog, xp_events, etc.)                                  |
+| 9    | Every AI feature has manual mode    | Test: `apps/web/tests/manual-mode-surface.test.ts` & `apps/web/tests/search-nl-api.test.ts`                                                     |
+| 10   | Never change native origin          | Code review + OPFS storage scope invariant                                                                                                      |
+| 11   | Untrusted content never raw HTML    | `<Markdown>` sanitizer from `@/ui` (ReactMarkdown with no dangerous HTML)                                                                       |
+| 12   | Never commit secrets                | Pre-commit git hooks, `.gitignore`, secret-stripping in `backupAll`                                                                             |
+| 13   | Don't weaken tests to pass          | CI pull request review & conventional commits                                                                                                   |
+| 14   | Autonomous push & zero breakage     | Local gate before push = `npm run typecheck` + `npm run lint` + `npm run format:check` + tests for what changed (rule 17, while CI is paused)   |
+| 15   | A green gate before merge           | Local gate green on the head commit while CI is paused; `gh pr checks` green once CI is re-enabled                                              |
+| 16   | Continuous pipelined productivity   | Overlap active development cycles while the pending PR's check runs, local or remote                                                            |
+| 17   | Local gate while CI is paused       | Pre-push gate = typecheck + lint + format:check + the tests for what changed; builds never run locally; CI takes the tests back when re-enabled |
+| 18   | Pull before push                    | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                                                          |
+| 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
 
 ## 4. Workflow
 

@@ -198,10 +198,7 @@ import {
   staggerWithinCeiling,
   staticContentIsFinal,
 } from '../platform-motion-law'
-import {
-  FLAP_LIMIT,
-  type ConnectivityState,
-} from '../platform-network/network'
+import { FLAP_LIMIT, type ConnectivityState } from '../platform-network/network'
 import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../touch-targets'
 import { findInBlocks, nextMatch, type FindResult } from '../search/page-find'
 import { visibleResults, type ReadAccess } from '../search/visibility'
@@ -1233,7 +1230,11 @@ function floorSection(s: DeviceSnapshot): DeviceSection {
     rows: [
       row('floor.windows', 'platform.device.row.windowsFloor', WINDOWS_FLOOR),
       row('floor.scope', 'platform.device.row.installScope', windowsInstallScope()),
-      row('floor.partial', 'platform.device.row.partialInstall', partialInstallAction('interrupted')),
+      row(
+        'floor.partial',
+        'platform.device.row.partialInstall',
+        partialInstallAction('interrupted'),
+      ),
       row('floor.downgrade', 'platform.device.row.downgrade', downgradeAction(true)),
       row('floor.integrity', 'platform.device.row.integrity', installIntegrityVerdict(true)),
       row(

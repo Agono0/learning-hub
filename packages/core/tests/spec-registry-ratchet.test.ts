@@ -95,7 +95,9 @@ describe('the spec tree against the registry rules', () => {
   it('finds the ADRs the index lists', () => {
     const measured = analysis()
     expect(measured.counts.adrs).toBeGreaterThan(0)
-    expect(measured.counts.adrProblems).toBeLessThanOrEqual(SPEC_REGISTRY_BASELINE.counts.adrProblems)
+    expect(measured.counts.adrProblems).toBeLessThanOrEqual(
+      SPEC_REGISTRY_BASELINE.counts.adrProblems,
+    )
   })
 
   it('writes the per-entry lists for the panel when asked, and only when asked', () => {

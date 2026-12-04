@@ -7,7 +7,10 @@ import {
 } from '../src'
 
 describe('pair key store and proof', () => {
-  const peers: Record<string, { deviceId: string; keyRef: string | null; revokedAt: number | null }> = {
+  const peers: Record<
+    string,
+    { deviceId: string; keyRef: string | null; revokedAt: number | null }
+  > = {
     p1: { deviceId: 'dev-b', keyRef: 'ref1', revokedAt: null },
     gone: { deviceId: 'dev-c', keyRef: 'ref2', revokedAt: 5 },
   }
@@ -43,7 +46,12 @@ describe('SessionAdmission', () => {
     new SessionAdmission({
       peers: { getPeer: (id) => rows[id] ?? null, markSynced: () => undefined, label: (id) => id },
     })
-  const req = (pairId: string) => ({ pairId, role: 'host' as const, transport: 'lan', manual: true })
+  const req = (pairId: string) => ({
+    pairId,
+    role: 'host' as const,
+    transport: 'lan',
+    manual: true,
+  })
 
   it('admits once, refuses a duplicate, a revoked peer and an unknown peer', () => {
     const a = make()

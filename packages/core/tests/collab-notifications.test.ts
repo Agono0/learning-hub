@@ -113,7 +113,11 @@ describe('COL-455 one content down means that content', () => {
 describe('COL-090 rule 8 bulk operations', () => {
   it('collapses forty items of one class and target into one row that says forty', () => {
     const merged = coalesceBulk(
-      Array.from({ length: 40 }, () => ({ eventClass: 'deck-update', targetId: 'deck-1', count: 1 })),
+      Array.from({ length: 40 }, () => ({
+        eventClass: 'deck-update',
+        targetId: 'deck-1',
+        count: 1,
+      })),
     )
     expect(merged).toEqual([{ eventClass: 'deck-update', targetId: 'deck-1', count: 40 }])
   })

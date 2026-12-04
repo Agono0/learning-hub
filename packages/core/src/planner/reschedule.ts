@@ -97,7 +97,8 @@ interface Interval {
   endMinute: number
 }
 
-const byStart = (a: Interval, b: Interval) => a.startMinute - b.startMinute || a.endMinute - b.endMinute
+const byStart = (a: Interval, b: Interval) =>
+  a.startMinute - b.startMinute || a.endMinute - b.endMinute
 
 function overlaps(a: Interval, b: Interval): boolean {
   return a.startMinute < b.endMinute && b.startMinute < a.endMinute
@@ -127,13 +128,18 @@ function mergeIntervals(list: readonly Interval[]): Interval[] {
 }
 
 /** Free gaps inside `[from, to)` after removing the occupied intervals. */
-export function freeGapsBetween(from: number, to: number, occupied: readonly Interval[]): Interval[] {
+export function freeGapsBetween(
+  from: number,
+  to: number,
+  occupied: readonly Interval[],
+): Interval[] {
   const gaps: Interval[] = []
   let cursor = from
   for (const o of mergeIntervals(occupied)) {
     if (o.endMinute <= cursor) continue
     if (o.startMinute >= to) break
-    if (o.startMinute > cursor) gaps.push({ startMinute: cursor, endMinute: Math.min(o.startMinute, to) })
+    if (o.startMinute > cursor)
+      gaps.push({ startMinute: cursor, endMinute: Math.min(o.startMinute, to) })
     cursor = Math.max(cursor, o.endMinute)
     if (cursor >= to) break
   }
@@ -155,7 +161,10 @@ function placeEarliest(
   const gaps = freeGapsBetween(floor, window.endMinute, occupied)
   const whole = gaps.find((g) => g.endMinute - g.startMinute >= minutes)
   if (whole) {
-    return { pieces: [{ startMinute: whole.startMinute, endMinute: whole.startMinute + minutes }], leftover: 0 }
+    return {
+      pieces: [{ startMinute: whole.startMinute, endMinute: whole.startMinute + minutes }],
+      leftover: 0,
+    }
   }
   const pieces: Interval[] = []
   let left = minutes
@@ -169,9 +178,17 @@ function placeEarliest(
   return { pieces, leftover: Math.max(0, left) }
 }
 
-function fixedOccupancy(window: DayWindow, blocks: readonly PlanBlockRow[], movingIds: ReadonlySet<string>): Interval[] {
-  const occ: Interval[] = window.busy.map((b) => ({ startMinute: b.startMinute, endMinute: b.endMinute }))
-  for (const b of blocks) if (!movingIds.has(b.id)) occ.push({ startMinute: b.startMinute, endMinute: b.endMinute })
+function fixedOccupancy(
+  window: DayWindow,
+  blocks: readonly PlanBlockRow[],
+  movingIds: ReadonlySet<string>,
+): Interval[] {
+  const occ: Interval[] = window.busy.map((b) => ({
+    startMinute: b.startMinute,
+    endMinute: b.endMinute,
+  }))
+  for (const b of blocks)
+    if (!movingIds.has(b.id)) occ.push({ startMinute: b.startMinute, endMinute: b.endMinute })
   return occ
 }
 
@@ -212,9 +229,11 @@ export function rescheduleOnConflict(
   const changed = day.find((b) => b.id === changedId)
   if (!changed) return nothing('conflict', day, 'The moved block is not on this day.')
   if (window.past) return nothing('conflict', day, 'Past days never move.')
-  if (settings.onConflict === false) return nothing('conflict', day, 'Rescheduling on conflict is turned off.')
+  if (settings.onConflict === false)
+    return nothing('conflict', day, 'Rescheduling on conflict is turned off.')
   if (settings.skipOnce) return nothing('conflict', day, 'Skipped once.')
-  if (changed.pinned) return nothing('conflict', day, 'A pinned block does not trigger a reschedule.')
+  if (changed.pinned)
+    return nothing('conflict', day, 'A pinned block does not trigger a reschedule.')
 
   const hit = day
     .filter((b) => b.id !== changed.id && !b.pinned && overlaps(b, changed))
@@ -241,9 +260,21 @@ export function rescheduleOnConflict(
       endMinute: p.endMinute,
     }))
     for (const a of after) {
-      placed.push({ id: a.id, taskId: b.taskId, date: b.date, startMinute: a.startMinute, endMinute: a.endMinute, pinned: false })
+      placed.push({
+        id: a.id,
+        taskId: b.taskId,
+        date: b.date,
+        startMinute: a.startMinute,
+        endMinute: a.endMinute,
+        pinned: false,
+      })
     }
-    moved.push({ id: b.id, taskId: b.taskId, before: { startMinute: b.startMinute, endMinute: b.endMinute }, after })
+    moved.push({
+      id: b.id,
+      taskId: b.taskId,
+      before: { startMinute: b.startMinute, endMinute: b.endMinute },
+      after,
+    })
     if (leftover > 0) unscheduled.push({ id: b.id, taskId: b.taskId, minutes: leftover })
   }
 
@@ -257,11 +288,17 @@ export function rescheduleOnConflict(
     skippedReason: null,
     undo: {
       restore: hit.map((b) => ({ ...b })),
-      remove: placed.map((b) => ({ date: b.date, startMinute: b.startMinute, endMinute: b.endMinute })),
+      remove: placed.map((b) => ({
+        date: b.date,
+        startMinute: b.startMinute,
+        endMinute: b.endMinute,
+      })),
     },
     summary: [
       ...moved.map(describe),
-      ...unscheduled.map((u) => `Task ${u.taskId}: ${u.minutes} minutes found no room and stay on the task list`),
+      ...unscheduled.map(
+        (u) => `Task ${u.taskId}: ${u.minutes} minutes found no room and stay on the task list`,
+      ),
     ],
   }
 }
@@ -284,7 +321,8 @@ export function rescheduleOnEarlyFinish(
   const finished = day.find((b) => b.id === finishedId)
   if (!finished) return nothing('early-finish', day, 'The finished block is not on this day.')
   if (window.past) return nothing('early-finish', day, 'Past days never move.')
-  if (settings.onEarlyFinish === false) return nothing('early-finish', day, 'Rescheduling on early finish is turned off.')
+  if (settings.onEarlyFinish === false)
+    return nothing('early-finish', day, 'Rescheduling on early finish is turned off.')
   if (settings.skipOnce) return nothing('early-finish', day, 'Skipped once.')
 
   const freed = Math.min(Math.max(freedFrom, finished.startMinute), finished.endMinute)
@@ -293,7 +331,9 @@ export function rescheduleOnEarlyFinish(
   const fixedBusy = [...window.busy].sort(byStart)
 
   const moved: MovedBlock[] = []
-  const next: PlanBlockRow[] = rest.filter((b) => b.startMinute < finished.endMinute).map((b) => ({ ...b }))
+  const next: PlanBlockRow[] = rest
+    .filter((b) => b.startMinute < finished.endMinute)
+    .map((b) => ({ ...b }))
   let cursor = freed
   let previousEnd = finished.endMinute
   let chain = true
@@ -332,7 +372,11 @@ export function rescheduleOnEarlyFinish(
   }
 
   if (moved.length === 0) {
-    return nothing('early-finish', [...next, finished], 'No back-to-back block follows the freed time.')
+    return nothing(
+      'early-finish',
+      [...next, finished],
+      'No back-to-back block follows the freed time.',
+    )
   }
   // The finished block ends where the learner stopped; that frees the time the others slid into.
   const shortened: PlanBlockRow[] =
@@ -346,7 +390,11 @@ export function rescheduleOnEarlyFinish(
     skippedReason: null,
     undo: {
       restore: originals,
-      remove: moved.map((m) => ({ date: window.date, startMinute: m.after[0]!.startMinute, endMinute: m.after[0]!.endMinute })),
+      remove: moved.map((m) => ({
+        date: window.date,
+        startMinute: m.after[0]!.startMinute,
+        endMinute: m.after[0]!.endMinute,
+      })),
     },
     summary: moved.map(describe),
   }
@@ -356,7 +404,10 @@ export function rescheduleOnEarlyFinish(
  * Undo a reschedule: the blocks it moved go back, the pieces it created are removed, and the learner's own
  * change stays because it is not part of the undo record.
  */
-export function undoReschedule(blocks: readonly PlanBlockRow[], undo: RescheduleUndo): PlanBlockRow[] {
+export function undoReschedule(
+  blocks: readonly PlanBlockRow[],
+  undo: RescheduleUndo,
+): PlanBlockRow[] {
   // Blocks the move put somewhere are found by where they are. The learner's own block is never in the list.
   const at = new Set(undo.remove.map((r) => `${r.date}|${r.startMinute}|${r.endMinute}`))
   const keep = blocks.filter((b) => !at.has(`${b.date}|${b.startMinute}|${b.endMinute}`))

@@ -1,14 +1,6 @@
 {
   "default": "calm",
-  "order": [
-    "calm",
-    "forest",
-    "ocean",
-    "sunset",
-    "blossom",
-    "midnight",
-    "atelier"
-  ],
+  "order": ["calm", "forest", "ocean", "sunset", "blossom", "midnight", "atelier"],
   "palettes": {
     "calm": {
       "--tint": "#6366f1",

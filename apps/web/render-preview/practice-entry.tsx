@@ -17,18 +17,47 @@ import PracticePage from '../app/practice/page'
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state') ?? 'card'
 
-document.body.className = 'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+document.body.className =
+  'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 
 const intervals = [
-  { grade: 'again', dueAt: '2026-12-04T09:00:00.000Z', scheduledDays: 0, label: 'Again · 10 min', pretend: true },
-  { grade: 'hard', dueAt: '2026-12-05T09:00:00.000Z', scheduledDays: 1, label: 'Hard · 1 day', pretend: true },
-  { grade: 'good', dueAt: '2026-12-07T09:00:00.000Z', scheduledDays: 3, label: 'Good · 3 days', pretend: true },
-  { grade: 'easy', dueAt: '2026-12-11T09:00:00.000Z', scheduledDays: 7, label: 'Easy · 7 days', pretend: true },
+  {
+    grade: 'again',
+    dueAt: '2026-12-04T09:00:00.000Z',
+    scheduledDays: 0,
+    label: 'Again · 10 min',
+    pretend: true,
+  },
+  {
+    grade: 'hard',
+    dueAt: '2026-12-05T09:00:00.000Z',
+    scheduledDays: 1,
+    label: 'Hard · 1 day',
+    pretend: true,
+  },
+  {
+    grade: 'good',
+    dueAt: '2026-12-07T09:00:00.000Z',
+    scheduledDays: 3,
+    label: 'Good · 3 days',
+    pretend: true,
+  },
+  {
+    grade: 'easy',
+    dueAt: '2026-12-11T09:00:00.000Z',
+    scheduledDays: 7,
+    label: 'Easy · 7 days',
+    pretend: true,
+  },
 ]
 
 const cardPayload = {
   ok: true,
-  card: { id: 41, front: 'What is the SI unit of force?', back: 'The newton (N), the force that gives 1 kg an acceleration of 1 m/s².' },
+  card: {
+    id: 41,
+    front: 'What is the SI unit of force?',
+    back: 'The newton (N), the force that gives 1 kg an acceleration of 1 m/s².',
+  },
   run: {
     cardId: 41,
     status: 'active',

@@ -333,10 +333,7 @@ export function endAllSessions(input: {
 }
 
 /** DVC-003 rule 2: what an admin may see is counts and times. */
-export function adminSessionSummary(input: {
-  actorId: string
-  sessions: readonly AuthSession[]
-}): {
+export function adminSessionSummary(input: { actorId: string; sessions: readonly AuthSession[] }): {
   activeCount: number
   lastActiveAt: string | null
   showsPlaces: false
@@ -380,9 +377,7 @@ export function adminEndMemberSessions(input: {
       path: 'Transfer ownership first, then end the sessions.',
     }
   }
-  const active = input.sessions.filter(
-    (s) => s.actorId === input.targetMemberId && !s.revokedAt,
-  )
+  const active = input.sessions.filter((s) => s.actorId === input.targetMemberId && !s.revokedAt)
   return {
     ok: true,
     endedCount: active.length,

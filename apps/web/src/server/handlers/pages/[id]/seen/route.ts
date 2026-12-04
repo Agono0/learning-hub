@@ -7,13 +7,7 @@ import { markPageSeen } from '@learning-hub/db'
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import {
-  pageAction,
-  pageScope,
-  routeId,
-  scopedPage,
-  type IdContext,
-} from '../../_collab'
+import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 

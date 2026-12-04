@@ -23,7 +23,7 @@ apps/web/src/components/diagnostics/x.tsx       @learning-hub/web   web:src/comp
 
 1. **Reads the changed files.** The merge-base diff against `--base`, plus staged, unstaged and
    untracked work. A dotfile in any path segment is not a gate input: `packages/core/tests/
-   .translator-shape.ts` is on main and fails on purpose, and a changed-file gate that names files
+.translator-shape.ts` is on main and fails on purpose, and a changed-file gate that names files
    explicitly would compile it and report its intended failure as the branch's state.
 2. **Maps each file to its workspace** by the nearest `package.json`, then groups files into
    partitions. A small directory is one partition; a directory holding more than `--max-group-files`
@@ -45,13 +45,13 @@ apps/web/src/components/diagnostics/x.tsx       @learning-hub/web   web:src/comp
 
 ## The verdicts, and why they are not two
 
-| verdict | meaning | exit |
-| --- | --- | --- |
-| `pass` | the run finished and exited 0 | 0, if every row passed |
-| `fail` | the run finished and reported an error | 1 |
-| `did-not-fit` | the box killed it: 137 (kernel), 134 (V8 heap), 135 (SIGBUS) | 2 |
-| `timed-out` | it never finished inside `--timeout-minutes` | 2 |
-| `not-run` | it could not start, or the partition script never got as far as compiling | 2 |
+| verdict       | meaning                                                                   | exit                   |
+| ------------- | ------------------------------------------------------------------------- | ---------------------- |
+| `pass`        | the run finished and exited 0                                             | 0, if every row passed |
+| `fail`        | the run finished and reported an error                                    | 1                      |
+| `did-not-fit` | the box killed it: 137 (kernel), 134 (V8 heap), 135 (SIGBUS)              | 2                      |
+| `timed-out`   | it never finished inside `--timeout-minutes`                              | 2                      |
+| `not-run`     | it could not start, or the partition script never got as far as compiling | 2                      |
 
 `did-not-fit` is not a pass and it is not red. A box limit says nothing about the branch, and a
 false green is the exact failure this command exists to prevent — so the command exits **2**, and
@@ -71,7 +71,7 @@ prints the union line as context.
 - **The whole project.** A partial run covers the files it was given. The `union:` line says how
   many project files it did not cover, and that number is expected to be large.
 - **Lint, format, the production build, the Playwright suites, the repo's own gates.** `npm run
-  lint`, `npm run format:check` and `npm run check` own those. This command answers the typecheck
+lint`, `npm run format:check` and `npm run check` own those. This command answers the typecheck
   and the covering tests, and nothing else.
 - **A green that means "shipped".** A pass here is a pass on this box with this memory. A run that
   did not fit is not evidence of anything, and the PR body should say which rows were which.

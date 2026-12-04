@@ -180,14 +180,12 @@ export function servicePartCarriesKey(link: string): boolean {
   return /(?:key|k|frag|secret)=/i.test(query)
 }
 
-
 // ─── The rule set the spec states for a one-time secret, ported from the duplicate ────────────
 // Spec 27.98 ENC-980..989. These are the rules that had no home in this file: a link that expires,
 // a secret never opened, a device that was offline for the read, copying, two recipients, a read
 // that fails after the delete, one inside a workspace folder, and one person who wants two reads.
 // They came from `core/vault/one-time.ts`, which was a second copy of this module with a different
 // id family; the duplicate is gone and these stay here so no rule lost its statement on the way out.
-
 
 export const ONE_TIME_LIMITS = [
   'cannotStopACopyAScreenshotOrAPhotograph',

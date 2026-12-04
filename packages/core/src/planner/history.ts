@@ -47,7 +47,8 @@ export interface PlanHistory {
 export const EMPTY_HISTORY: PlanHistory = { entries: [], nextSeq: 1 }
 
 function summaryFor(kind: HistoryKind, c: HistoryCounts): string {
-  const n = (x: number | undefined) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.trunc(x)) : 0)
+  const n = (x: number | undefined) =>
+    typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.trunc(x)) : 0
   switch (kind) {
     case 'plan-created':
       return `Plan created with ${n(c.items)} items over ${n(c.days)} days.`

@@ -73,7 +73,9 @@ describe('every palette has tokens in the stylesheet', () => {
   it('has a data-theme block for each palette, so the picker can select it', () => {
     for (const id of PALETTE_IDS) {
       const hasBlock = blocks.some((b) => b.selector.includes(`[data-theme='${id}']`))
-      expect(hasBlock, `no [data-theme='${id}'] block in globals.css or theme-palettes.css`).toBe(true)
+      expect(hasBlock, `no [data-theme='${id}'] block in globals.css or theme-palettes.css`).toBe(
+        true,
+      )
     }
   })
 })

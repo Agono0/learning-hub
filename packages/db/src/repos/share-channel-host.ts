@@ -121,7 +121,13 @@ export function publishHostedChannelVersion(
     // A closed channel takes no further versions: reopening would be a second
     // publication, and the link people hold is dead on purpose.
     if (isChannelClosed(manifest)) return { ok: false, error: 'channel is closed' }
-    const updated = publishUpdate(manifest, input.items, input.changelog, input.now, input.note ?? null)
+    const updated = publishUpdate(
+      manifest,
+      input.items,
+      input.changelog,
+      input.now,
+      input.note ?? null,
+    )
     tx.update(shareChannelManifests)
       .set({ manifestJson: JSON.stringify(updated), updatedAt: new Date().toISOString() })
       .where(eq(shareChannelManifests.channelId, input.channelId))

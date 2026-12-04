@@ -24,7 +24,12 @@ const out = process.argv[2] ?? '/tmp/capture.html'
 function section(title: string, child: () => unknown): string {
   try {
     return renderToStaticMarkup(
-      h('section', { className: 'space-y-3' }, h('h2', { className: 'text-lg font-bold' }, title), child() as never),
+      h(
+        'section',
+        { className: 'space-y-3' },
+        h('h2', { className: 'text-lg font-bold' }, title),
+        child() as never,
+      ),
     )
   } catch (error) {
     return `<section><h2>${title}</h2><p>render failed: ${String(error)}</p></section>`

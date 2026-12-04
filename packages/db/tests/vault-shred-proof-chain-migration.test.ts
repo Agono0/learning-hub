@@ -33,7 +33,11 @@ it('adds the proof columns to a log that predates them, twice, without losing ro
 
   expect(cols(raw)).toEqual(expect.arrayContaining(['steps', 'digest', 'prev_digest']))
   expect(
-    raw.prepare('SELECT scope, vault_id, vault_name, steps, digest, prev_digest FROM vault_shred_log').get(),
+    raw
+      .prepare(
+        'SELECT scope, vault_id, vault_name, steps, digest, prev_digest FROM vault_shred_log',
+      )
+      .get(),
   ).toEqual({
     scope: 'vault_reset',
     vault_id: 'v1',
@@ -49,7 +53,9 @@ it('does nothing on a database that never had a shred log', () => {
   const ctx = createMigrationContext(raw as unknown as RawSqliteHandle)
   expect(() => vaultShredProofChainMigration.up(ctx)).not.toThrow()
   expect(
-    raw.prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'vault_shred_log'`).get(),
+    raw
+      .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'vault_shred_log'`)
+      .get(),
   ).toBeUndefined()
 })
 

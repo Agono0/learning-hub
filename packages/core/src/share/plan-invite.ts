@@ -47,8 +47,7 @@ export type InviteRefusal =
   | 'not-pending'
 
 export type InviteResult =
-  | { ok: true; invite: PlanInvite; invites: PlanInvite[] }
-  | { ok: false; refusal: InviteRefusal }
+  { ok: true; invite: PlanInvite; invites: PlanInvite[] } | { ok: false; refusal: InviteRefusal }
 
 export interface CreateInviteInput {
   id: string
@@ -103,7 +102,12 @@ export function acceptInvite(
   if (normalizeHandle(signedInHandle) !== normalizeHandle(found.recipientHandle)) {
     return { ok: false, refusal: 'wrong-account' }
   }
-  const invite: PlanInvite = { ...found, state: 'accepted', acceptedAt: now, acceptedBy: found.recipientHandle }
+  const invite: PlanInvite = {
+    ...found,
+    state: 'accepted',
+    acceptedAt: now,
+    acceptedBy: found.recipientHandle,
+  }
   return { ok: true, invite, invites: invites.map((i) => (i.id === inviteId ? invite : i)) }
 }
 

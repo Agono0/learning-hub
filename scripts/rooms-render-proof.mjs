@@ -195,11 +195,15 @@ for (const locale of ['en', 'ar']) {
     failed = true
   }
   if (parsed.clipped > 0) {
-    console.error(`render proof: ${locale} clips ${parsed.clipped} element(s), first: ${parsed.firstClipped}`)
+    console.error(
+      `render proof: ${locale} clips ${parsed.clipped} element(s), first: ${parsed.firstClipped}`,
+    )
     failed = true
   }
   if (parsed.buttons < 8) {
-    console.error(`render proof: ${locale} rendered ${parsed.buttons} buttons, expected the host controls`)
+    console.error(
+      `render proof: ${locale} rendered ${parsed.buttons} buttons, expected the host controls`,
+    )
     failed = true
   }
   console.log(`${locale}: ${JSON.stringify(parsed)}`)

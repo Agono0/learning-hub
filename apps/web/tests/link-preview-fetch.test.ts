@@ -48,9 +48,8 @@ describe('previewLookup', () => {
         error: NodeJS.ErrnoException | null
         address?: string | { address: string; family: number }[]
         family?: number
-      }>(
-        (resolve) =>
-          lookupFn(hostname, {}, (error, address, family) => resolve({ error, address, family })),
+      }>((resolve) =>
+        lookupFn(hostname, {}, (error, address, family) => resolve({ error, address, family })),
       )
   }
 

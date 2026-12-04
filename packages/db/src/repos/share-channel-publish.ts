@@ -138,6 +138,12 @@ export function publishDeckUpdateFromLibrary(input: {
   }
   const latest = input.manifest.versions[input.manifest.versions.length - 1]
   const changeSummary = diffPublishableItems(latest.items, items)
-  const manifest = publishUpdate(input.manifest, items, input.changelog, input.now, input.note ?? null)
+  const manifest = publishUpdate(
+    input.manifest,
+    items,
+    input.changelog,
+    input.now,
+    input.note ?? null,
+  )
   return { ok: true, manifest, skipped, changeSummary }
 }

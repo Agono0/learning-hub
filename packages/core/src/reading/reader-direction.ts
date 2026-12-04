@@ -31,7 +31,10 @@ export function opposite(direction: BookDirection): BookDirection {
 
 /** The direction the book's own text asks for. Hebrew counts as right to left for the same reason Arabic does. */
 export function detectBookDirection(book: Pick<Book, 'title' | 'chapters'>): BookDirection {
-  const sample = [book.title, ...book.chapters.map((c) => c.markdown.slice(0, SAMPLE_CHARS_PER_CHAPTER))]
+  const sample = [
+    book.title,
+    ...book.chapters.map((c) => c.markdown.slice(0, SAMPLE_CHARS_PER_CHAPTER)),
+  ]
     .join('\n')
     .trim()
   const { script, share } = scriptShare(sample)

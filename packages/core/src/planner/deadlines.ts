@@ -34,9 +34,11 @@ export function newDeadline(input: {
 }): PlanDeadline {
   if (!isPlanDay(input.day)) throw new RangeError('deadline day must be a real YYYY-MM-DD')
   const time = input.time ?? null
-  if (time !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new RangeError('time must be HH:MM')
+  if (time !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
+    throw new RangeError('time must be HH:MM')
   const label = input.label.trim()
-  if (label.length === 0 || label.length > 120) throw new RangeError('label must be 1 to 120 characters')
+  if (label.length === 0 || label.length > 120)
+    throw new RangeError('label must be 1 to 120 characters')
   return { id: input.id, label, day: input.day, time, kind: input.kind ?? 'soft' }
 }
 
@@ -48,7 +50,11 @@ export function deadlineInstant(d: PlanDeadline, zone: string): Date {
 }
 
 /** Missed is a fact about the clock, not a state to roll forward (rule 5). */
-export function deadlineStanding(d: PlanDeadline, now: Date | string | number, zone: string): DeadlineStanding {
+export function deadlineStanding(
+  d: PlanDeadline,
+  now: Date | string | number,
+  zone: string,
+): DeadlineStanding {
   if (new Date(now).getTime() >= deadlineInstant(d, zone).getTime()) return 'missed'
   return dayKeyInZone(now, zone) === d.day ? 'today' : 'upcoming'
 }
@@ -61,7 +67,13 @@ export function deadlineLabel(d: PlanDeadline): string {
 
 export type MoveProposal =
   | { allowed: false; reason: 'hard-deadline' | 'missed' }
-  | { allowed: true; requiresConfirmedPreview: true; fromDay: string; toDay: string; daysShift: number }
+  | {
+      allowed: true
+      requiresConfirmedPreview: true
+      fromDay: string
+      toDay: string
+      daysShift: number
+    }
 
 /**
  * May the planner PROPOSE moving this deadline? Never for a hard one (rule 2); never for a missed one
@@ -108,7 +120,9 @@ export function hardMovePreview(
   if (!isPlanDay(toDay)) throw new RangeError('target day must be a real YYYY-MM-DD')
   const lo = toDay < d.day ? toDay : d.day
   const hi = toDay < d.day ? d.day : toDay
-  const affected = itemsOnDays.filter((x) => x.day > lo && x.day <= hi).reduce((n, x) => n + x.items, 0)
+  const affected = itemsOnDays
+    .filter((x) => x.day > lo && x.day <= hi)
+    .reduce((n, x) => n + x.items, 0)
   const dir = toDay < d.day ? 'earlier' : 'later'
   return {
     deadlineId: d.id,

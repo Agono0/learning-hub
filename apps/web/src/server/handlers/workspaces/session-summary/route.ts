@@ -30,8 +30,7 @@ export const GET = withRoute(async (req: Request) => {
   // counts so the console can show the control with its refusal next to it rather than hide it.
   // It is not the gate: the POST route decides again for itself before anything is ended.
   const role = workspaceRoleOf(q.workspaceId, principal.actorId)
-  const canEndSessions =
-    principal.isOwner || role === 'owner' || role === 'admin'
+  const canEndSessions = principal.isOwner || role === 'owner' || role === 'admin'
   return Response.json(
     { members: memberSessionSummaries(q.workspaceId), viewer: { canEndSessions } },
     { headers: { 'cache-control': 'no-store' } },

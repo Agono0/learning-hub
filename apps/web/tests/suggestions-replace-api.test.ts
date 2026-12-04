@@ -76,9 +76,14 @@ describe('replace proposals', () => {
     expect(created.status).toBe(201)
     const { suggestion } = await created.json()
 
-    const listed = await (await H.suggestions.GET(req(`pages/${page.id}/suggestions?${scope}`), ctx(page.id))).json()
+    const listed = await (
+      await H.suggestions.GET(req(`pages/${page.id}/suggestions?${scope}`), ctx(page.id))
+    ).json()
     expect(listed.pendingCount).toBe(1)
-    expect(listed.suggestions[0]).toMatchObject({ kind: 'replace', payload: { replacement: 'short' } })
+    expect(listed.suggestions[0]).toMatchObject({
+      kind: 'replace',
+      payload: { replacement: 'short' },
+    })
 
     const accepted = await H.accept.POST(
       req(`pages/${page.id}/suggestions/${suggestion.id}/accept?${scope}`, 'POST', {
@@ -89,7 +94,9 @@ describe('replace proposals', () => {
     expect(accepted.status).toBe(200)
     expect((await accepted.json()).blockText).toBe('The plan is short.')
 
-    const after = await (await H.suggestions.GET(req(`pages/${page.id}/suggestions?${scope}`), ctx(page.id))).json()
+    const after = await (
+      await H.suggestions.GET(req(`pages/${page.id}/suggestions?${scope}`), ctx(page.id))
+    ).json()
     expect(after.pendingCount).toBe(0)
     expect(after.suggestions[0].state).toBe('accepted')
   })

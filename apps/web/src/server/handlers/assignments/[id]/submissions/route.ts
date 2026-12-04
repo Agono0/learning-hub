@@ -38,13 +38,7 @@ import {
 } from '@learning-hub/core/assignments/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import {
-  pageAction,
-  pageScope,
-  routeId,
-  scopedPage,
-  type IdContext,
-} from '../../../pages/_collab'
+import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../../pages/_collab'
 
 const querySchema = z
   .object({ workspaceId: z.string().optional(), asTeacher: z.string().optional() })

@@ -210,7 +210,8 @@ export function buildFeedImportReport(
   return {
     events: parsed.events.length,
     todos: parsed.todos.length,
-    cancelled: parsed.events.filter((event) => (event.status ?? '').toLowerCase() === 'cancelled').length,
+    cancelled: parsed.events.filter((event) => (event.status ?? '').toLowerCase() === 'cancelled')
+      .length,
     unsupported: scanUnsupportedFeatures(text),
     truncated: bytes > MAX_FEED_BYTES,
   }

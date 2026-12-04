@@ -61,7 +61,13 @@ for (const file of files) {
   for (const match of text.matchAll(NAMED)) {
     const names = match[1]
       .split(',')
-      .map((n) => n.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim())
+      .map((n) =>
+        n
+          .trim()
+          .replace(/^type\s+/, '')
+          .split(/\s+as\s+/)[0]
+          .trim(),
+      )
       .filter(Boolean)
     for (const name of names) {
       if (!importedNames.has(name)) importedNames.set(name, [])

@@ -12,10 +12,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import type { Page, SheetNumerals } from '@learning-hub/core/pages/index'
 import { printOrder } from '@learning-hub/core/vault/index'
-import {
-  canSavePageFile,
-  pageExportFile,
-} from '@learning-hub/core/pages/index'
+import { canSavePageFile, pageExportFile } from '@learning-hub/core/pages/index'
 import type { Block } from '@learning-hub/core/blocks/index'
 import { fetchPageBlocks } from '@/lib/blocks-api'
 import { resolveNumberingSystem } from '@learning-hub/core/i18n/index'
@@ -151,12 +148,7 @@ export function PrintView() {
           {error}
         </p>
       )}
-      <PrintSheets
-        pages={loaded}
-        locale={locale}
-        links={pages}
-        numerals={numerals}
-      />
+      <PrintSheets pages={loaded} locale={locale} links={pages} numerals={numerals} />
     </div>
   )
 }

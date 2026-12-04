@@ -125,29 +125,32 @@ export function ReadingLibraryPanel(props: Props) {
           <div className="space-y-2">
             {sources.map((source) => (
               <div key={source.id}>
-              <button
-                key={source.id}
-                className={`panel w-full text-start text-sm ${props.activeId === source.id ? 'border-indigo-500' : ''}`}
-                aria-pressed={props.activeId === source.id}
-                onClick={() => props.onSelect(source.id)}
-              >
-                <span className="block break-words font-medium">{source.title}</span>
-                <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
-                  <div
-                    className="h-full bg-indigo-500"
-                    style={{ width: `${Math.max(0, Math.min(100, source.position))}%` }}
-                  />
-                </div>
-                <span className="mt-1 block text-xs text-tertiary">
-                  {source.kind} · {Math.round(source.position)}% · priority {source.priority} ·{' '}
-                  {source.status}
-                </span>
-              </button>
-              {source.kind === 'epub' && (
-                <Link className="mt-1 inline-block text-xs underline" href={`/reading/book/${source.id}`}>
-                  Open as book
-                </Link>
-              )}
+                <button
+                  key={source.id}
+                  className={`panel w-full text-start text-sm ${props.activeId === source.id ? 'border-indigo-500' : ''}`}
+                  aria-pressed={props.activeId === source.id}
+                  onClick={() => props.onSelect(source.id)}
+                >
+                  <span className="block break-words font-medium">{source.title}</span>
+                  <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
+                    <div
+                      className="h-full bg-indigo-500"
+                      style={{ width: `${Math.max(0, Math.min(100, source.position))}%` }}
+                    />
+                  </div>
+                  <span className="mt-1 block text-xs text-tertiary">
+                    {source.kind} · {Math.round(source.position)}% · priority {source.priority} ·{' '}
+                    {source.status}
+                  </span>
+                </button>
+                {source.kind === 'epub' && (
+                  <Link
+                    className="mt-1 inline-block text-xs underline"
+                    href={`/reading/book/${source.id}`}
+                  >
+                    Open as book
+                  </Link>
+                )}
               </div>
             ))}
           </div>

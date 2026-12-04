@@ -384,7 +384,8 @@ export function InteractiveMindmapStudio({
                         })),
                       )
                     }
-                    className="rounded-lg bg-indigo-600 px-2.5 py-1 text-11 font-semibold text-white hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"                  >
+                    className="rounded-lg bg-indigo-600 px-2.5 py-1 text-11 font-semibold text-white hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                  >
                     Export to Deck
                   </button>
                 )}

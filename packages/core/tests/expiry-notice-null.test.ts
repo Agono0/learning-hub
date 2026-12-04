@@ -28,6 +28,8 @@ describe('a grant with no expiry', () => {
     const scheduled = grants.map((grant) => expiryNotices(grant, now, { extendById: 'owner' }))
     expect(scheduled[0]).toEqual([])
     expect(scheduled[1]?.map((notice) => notice.leadMs)).toEqual([DAY, HOUR])
-    expect(scheduled[1]?.every((notice) => notice.atMs === now + 3 * DAY - notice.leadMs)).toBe(true)
+    expect(scheduled[1]?.every((notice) => notice.atMs === now + 3 * DAY - notice.leadMs)).toBe(
+      true,
+    )
   })
 })

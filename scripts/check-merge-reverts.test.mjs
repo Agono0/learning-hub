@@ -11,7 +11,17 @@ const SCRIPT = new URL('./check-merge-reverts.mjs', import.meta.url).pathname
 function repo() {
   const dir = mkdtempSync(join(tmpdir(), 'merge-reverts-'))
   const git = (...a) =>
-    execFileSync('git', a, { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 'T', GIT_AUTHOR_EMAIL: 't@e', GIT_COMMITTER_NAME: 'T', GIT_COMMITTER_EMAIL: 't@e' } })
+    execFileSync('git', a, {
+      cwd: dir,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        GIT_AUTHOR_NAME: 'T',
+        GIT_AUTHOR_EMAIL: 't@e',
+        GIT_COMMITTER_NAME: 'T',
+        GIT_COMMITTER_EMAIL: 't@e',
+      },
+    })
   git('init', '-q', '-b', 'main')
   return { dir, git }
 }

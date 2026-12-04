@@ -35,9 +35,9 @@ describe('reading_doc_positions', () => {
 
   it('leaves the source-shaped rows the reading-book repo wrote untouched, and copies document rows', async () => {
     const raw = await freshDb()
-    const columns = (raw.prepare(`PRAGMA table_info("reading_positions")`).all() as { name: string }[]).map(
-      (c) => c.name,
-    )
+    const columns = (
+      raw.prepare(`PRAGMA table_info("reading_positions")`).all() as { name: string }[]
+    ).map((c) => c.name)
     expect(columns).toContain('source_id')
     expect(columns).not.toContain('id')
 
@@ -56,16 +56,24 @@ describe('reading_doc_positions', () => {
       )
       .run(42, stamp, 7, 'u-old', 9, 0.25, 50, 'paged')
 
-    const before = (raw.prepare('SELECT count(*) AS n FROM reading_positions').get() as { n: number }).n
+    const before = (
+      raw.prepare('SELECT count(*) AS n FROM reading_positions').get() as { n: number }
+    ).n
     readingDocPositionsMigration.up(createMigrationContext(raw))
     readingDocPositionsMigration.up(createMigrationContext(raw)) // idempotent
 
-    expect((raw.prepare('SELECT count(*) AS n FROM reading_positions').get() as { n: number }).n).toBe(before)
+    expect(
+      (raw.prepare('SELECT count(*) AS n FROM reading_positions').get() as { n: number }).n,
+    ).toBe(before)
     expect(
       raw.prepare('SELECT ordinal, char_offset FROM reading_positions WHERE source_id = 41').get(),
     ).toEqual({ ordinal: 3, char_offset: 1200 })
     // Only the document-shaped row is carried over, once.
-    const copied = raw.prepare('SELECT document_id, actor_id, page, fraction, page_count, mode FROM reading_doc_positions').all()
+    const copied = raw
+      .prepare(
+        'SELECT document_id, actor_id, page, fraction, page_count, mode FROM reading_doc_positions',
+      )
+      .all()
     expect(copied).toEqual([
       { document_id: 7, actor_id: 'u-old', page: 9, fraction: 0.25, page_count: 50, mode: 'paged' },
     ])

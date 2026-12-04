@@ -121,7 +121,9 @@ export function deleteWorkspaceTerm(
   const before = listTerms(input.workspaceId, db)
   if (!before.some((term) => term.id === input.id)) return false
   const after = deleteTerm(before, input.id)
-  db.delete(terms).where(and(eq(terms.workspaceId, input.workspaceId), eq(terms.id, input.id))).run()
+  db.delete(terms)
+    .where(and(eq(terms.workspaceId, input.workspaceId), eq(terms.id, input.id)))
+    .run()
   for (const term of after) {
     const was = before.find((row) => row.id === term.id)
     if (was && was.links.length !== term.links.length) save(input.workspaceId, term, db)

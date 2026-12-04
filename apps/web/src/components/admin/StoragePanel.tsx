@@ -123,9 +123,7 @@ export function StoragePanel({
           </ul>
         )}
         {data.largest.total > data.largest.rows.length ? (
-          <p className="text-xs text-tertiary">
-            {t('c8.st.bound', { count: data.largest.bound })}
-          </p>
+          <p className="text-xs text-tertiary">{t('c8.st.bound', { count: data.largest.bound })}</p>
         ) : null}
       </Panel>
 
@@ -137,9 +135,7 @@ export function StoragePanel({
             </li>
           ))}
         </ul>
-        <p className="text-xs text-tertiary">
-          {data.memberDataNote || STORAGE_MEMBER_DATA_NOTE}
-        </p>
+        <p className="text-xs text-tertiary">{data.memberDataNote || STORAGE_MEMBER_DATA_NOTE}</p>
       </Panel>
     </div>
   )

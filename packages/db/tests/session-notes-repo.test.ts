@@ -155,7 +155,8 @@ describe('history facts and range delete (slice 5l)', () => {
 
 describe('away seconds on the session record (migration 617, AMB-2504 rule 4)', () => {
   it('round trips, and a record without it reads without the field', async () => {
-    const { sessionAwaySecondsMigration } = await import('../src/migrations/617-session-away-seconds')
+    const { sessionAwaySecondsMigration } =
+      await import('../src/migrations/617-session-away-seconds')
     expect(sessionAwaySecondsMigration.id).toBe(617)
     const base = {
       segments: [{ startedAt: '2026-12-04T10:00:00.000Z', endedAt: '2026-12-04T10:10:00.000Z' }],

@@ -152,6 +152,12 @@ describe('member removal revokes the vault (ENC-294)', () => {
     const kept = wrapsOf(workspaceId, admin)
     expect(kept).toHaveLength(1)
     expect(kept[0]!.epoch).toBe(FIRST_EPOCH + 1)
-    expect(db.select().from(workspaceKeyWraps).all().filter((w) => w.workspaceId === workspaceId)).toHaveLength(1)
+    expect(
+      db
+        .select()
+        .from(workspaceKeyWraps)
+        .all()
+        .filter((w) => w.workspaceId === workspaceId),
+    ).toHaveLength(1)
   })
 })

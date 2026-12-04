@@ -65,7 +65,9 @@ export function renderRecord(input: RecordInput): string {
     return { entry, surface, measurement, verdict }
   })
 
-  const measured = rows.filter((row) => row.verdict.status === 'under' || row.verdict.status === 'over')
+  const measured = rows.filter(
+    (row) => row.verdict.status === 'under' || row.verdict.status === 'over',
+  )
   const over = measured.filter((row) => row.verdict.status === 'over')
   const devices = [...new Set(measured.map((row) => row.measurement!.device))].sort()
 
@@ -90,9 +92,7 @@ export function renderRecord(input: RecordInput): string {
       lines.push('## Over budget')
       lines.push('')
       for (const row of over) {
-        lines.push(
-          `- \`${row.entry.path}\` (${row.surface}): ${row.verdict.detail}`,
-        )
+        lines.push(`- \`${row.entry.path}\` (${row.surface}): ${row.verdict.detail}`)
       }
       lines.push('')
     }
@@ -131,7 +131,11 @@ export function renderRecord(input: RecordInput): string {
  * A record built from the scan: one row per route the app actually has, all unmeasured, which is the
  * honest starting state for a budget that has never been run against a build.
  */
-export function emptyRecord(release: string, generatedAt: string, routes: readonly string[]): string {
+export function emptyRecord(
+  release: string,
+  generatedAt: string,
+  routes: readonly string[],
+): string {
   return renderRecord({
     release,
     generatedAt,

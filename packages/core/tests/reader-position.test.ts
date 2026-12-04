@@ -43,7 +43,12 @@ describe('clampStop', () => {
 
 describe('makePosition', () => {
   it('states the position in the book terms the reader stores', () => {
-    const pos = makePosition(book, { ordinal: 1, charOffset: 2 }, 'phone', at('2026-12-02T02:00:00Z'))
+    const pos = makePosition(
+      book,
+      { ordinal: 1, charOffset: 2 },
+      'phone',
+      at('2026-12-02T02:00:00Z'),
+    )
     expect(pos).toEqual({
       ordinal: 1,
       charOffset: 2,
@@ -62,8 +67,18 @@ describe('makePosition', () => {
 })
 
 describe('latestPosition', () => {
-  const older = makePosition(book, { ordinal: 0, charOffset: 0 }, 'phone', at('2026-12-02T02:00:00Z'))
-  const newer = makePosition(book, { ordinal: 1, charOffset: 1 }, 'laptop', at('2026-12-02T03:00:00Z'))
+  const older = makePosition(
+    book,
+    { ordinal: 0, charOffset: 0 },
+    'phone',
+    at('2026-12-02T02:00:00Z'),
+  )
+  const newer = makePosition(
+    book,
+    { ordinal: 1, charOffset: 1 },
+    'laptop',
+    at('2026-12-02T03:00:00Z'),
+  )
 
   it('takes the later write, whichever device it came from', () => {
     expect(latestPosition(older, newer)?.device).toBe('laptop')

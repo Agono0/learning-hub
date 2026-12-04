@@ -278,10 +278,7 @@ export function livePageOnly(
  * {@link readablePageIds} uses to answer a whole backlink list without asking the resolver once per
  * page, which on a personal vault is the only case there is.
  */
-function workspaceHasPageGrants(
-  workspaceId: string,
-  opts: { db?: LearningHubDB } = {},
-): boolean {
+function workspaceHasPageGrants(workspaceId: string, opts: { db?: LearningHubDB } = {}): boolean {
   const db = opts.db ?? getDb()
   const row = db
     .select({ pageId: pageShareGrants.pageId })

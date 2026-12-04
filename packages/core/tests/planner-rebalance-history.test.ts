@@ -1,16 +1,38 @@
 import { describe, expect, it } from 'vitest'
-import { applyRebalance, planFingerprint, previewRebalance, refuseRebalance, type RebalanceInput, type RebalanceItem } from '../src/planner/rebalance'
-import { EMPTY_HISTORY, HISTORY_CAP, appendHistory, planHistoryPage, historyVisibleTo } from '../src/planner/history'
+import {
+  applyRebalance,
+  planFingerprint,
+  previewRebalance,
+  refuseRebalance,
+  type RebalanceInput,
+  type RebalanceItem,
+} from '../src/planner/rebalance'
+import {
+  EMPTY_HISTORY,
+  HISTORY_CAP,
+  appendHistory,
+  planHistoryPage,
+  historyVisibleTo,
+} from '../src/planner/history'
 import { planDayAdd } from '../src/planner/plan-days'
 
 const today = '2026-12-02'
 const item = (id: string, offset: number, over: Partial<RebalanceItem> = {}): RebalanceItem => ({
-  id, day: planDayAdd(today, offset), done: false, dropped: false, ...over,
+  id,
+  day: planDayAdd(today, offset),
+  done: false,
+  dropped: false,
+  ...over,
 })
 const input = (items: RebalanceItem[], over: Partial<RebalanceInput> = {}): RebalanceInput => ({
-  items, today, lastDay: planDayAdd(today, 4), ceilingItems: 10, ...over,
+  items,
+  today,
+  lastDay: planDayAdd(today, 4),
+  ceilingItems: 10,
+  ...over,
 })
-const many = (n: number, offset: number, prefix: string) => Array.from({ length: n }, (_, i) => item(`${prefix}${i}`, offset))
+const many = (n: number, offset: number, prefix: string) =>
+  Array.from({ length: n }, (_, i) => item(`${prefix}${i}`, offset))
 
 describe('PLN-182 rebalance preview', () => {
   it('spreads overdue work over the days left, within the ceiling', () => {
@@ -53,7 +75,9 @@ describe('PLN-182 rebalance preview', () => {
   })
 
   it('never re-adds dropped or done items', () => {
-    const p = previewRebalance(input([item('a', -1, { dropped: true }), item('b', -1, { done: true }), item('c', -1)]))
+    const p = previewRebalance(
+      input([item('a', -1, { dropped: true }), item('b', -1, { done: true }), item('c', -1)]),
+    )
     expect(p.moves.map((m) => m.id)).toEqual(['c'])
     expect(p.diff.reduce((n, d) => n + d.after, 0)).toBe(1)
   })
@@ -81,8 +105,13 @@ describe('PLN-182 apply and refuse', () => {
     const preview = previewRebalance(inp)
     const out = applyRebalance(inp, preview, planFingerprint(inp.items), EMPTY_HISTORY)
     expect(out.history.entries).toHaveLength(1)
-    expect(out.history.entries[0]).toMatchObject({ kind: 'rebalance-accepted', counts: { items: preview.moves.length } })
-    expect(out.items.filter((i) => i.day !== planDayAdd(today, -1)).length).toBe(preview.moves.length)
+    expect(out.history.entries[0]).toMatchObject({
+      kind: 'rebalance-accepted',
+      counts: { items: preview.moves.length },
+    })
+    expect(out.items.filter((i) => i.day !== planDayAdd(today, -1)).length).toBe(
+      preview.moves.length,
+    )
   })
 
   it('refusing leaves the plan and history exactly as they were', () => {
@@ -103,27 +132,45 @@ describe('PLN-182 apply and refuse', () => {
 
 describe('PLN-186 history', () => {
   it('builds summaries from counts only', () => {
-    const h = appendHistory(EMPTY_HISTORY, { day: today, kind: 'ceiling-changed', counts: { from: 30, to: 20 } })
+    const h = appendHistory(EMPTY_HISTORY, {
+      day: today,
+      kind: 'ceiling-changed',
+      counts: { from: 30, to: 20 },
+    })
     expect(h.entries[0]!.summary).toBe('Daily ceiling changed from 30 to 20 items.')
   })
   it('caps at 100 entries and drops entries older than a year', () => {
     let h = EMPTY_HISTORY
-    for (let i = 0; i < 130; i++) h = appendHistory(h, { day: today, kind: 'item-deferred', counts: { items: 1 } })
+    for (let i = 0; i < 130; i++)
+      h = appendHistory(h, { day: today, kind: 'item-deferred', counts: { items: 1 } })
     expect(h.entries).toHaveLength(HISTORY_CAP)
     expect(h.entries[0]!.seq).toBe(31)
-    const old = appendHistory(EMPTY_HISTORY, { day: '2025-01-01', kind: 'plan-created', counts: { items: 5, days: 10 } })
-    const next = appendHistory(old, { day: today, kind: 'plan-created', counts: { items: 1, days: 1 } })
+    const old = appendHistory(EMPTY_HISTORY, {
+      day: '2025-01-01',
+      kind: 'plan-created',
+      counts: { items: 5, days: 10 },
+    })
+    const next = appendHistory(old, {
+      day: today,
+      kind: 'plan-created',
+      counts: { items: 1, days: 1 },
+    })
     expect(next.entries).toHaveLength(1)
   })
   it('entries are frozen: no edit path', () => {
-    const h = appendHistory(EMPTY_HISTORY, { day: today, kind: 'plan-created', counts: { items: 1, days: 1 } })
+    const h = appendHistory(EMPTY_HISTORY, {
+      day: today,
+      kind: 'plan-created',
+      counts: { items: 1, days: 1 },
+    })
     expect(() => {
       ;(h.entries[0] as { summary: string }).summary = 'x'
     }).toThrow()
   })
   it('pages newest first', () => {
     let h = EMPTY_HISTORY
-    for (let i = 0; i < 5; i++) h = appendHistory(h, { day: today, kind: 'item-dropped', counts: { items: i } })
+    for (let i = 0; i < 5; i++)
+      h = appendHistory(h, { day: today, kind: 'item-dropped', counts: { items: i } })
     const p1 = planHistoryPage(h, 2)
     expect(p1.entries.map((e) => e.seq)).toEqual([5, 4])
     const p2 = planHistoryPage(h, 2, p1.nextBeforeSeq)
@@ -134,8 +181,14 @@ describe('PLN-186 history', () => {
     expect(['teacher', 'group', 'league'].some((a) => historyVisibleTo(a as 'teacher'))).toBe(false)
   })
   it('rejects fake days and sanitizes counts', () => {
-    expect(() => appendHistory(EMPTY_HISTORY, { day: '2026-13-01', kind: 'plan-created' })).toThrow()
-    const h = appendHistory(EMPTY_HISTORY, { day: today, kind: 'item-dropped', counts: { items: -4.7 } })
+    expect(() =>
+      appendHistory(EMPTY_HISTORY, { day: '2026-13-01', kind: 'plan-created' }),
+    ).toThrow()
+    const h = appendHistory(EMPTY_HISTORY, {
+      day: today,
+      kind: 'item-dropped',
+      counts: { items: -4.7 },
+    })
     expect(h.entries[0]!.counts.items).toBe(0)
   })
 })
@@ -144,7 +197,8 @@ describe('PLN-186 history order', () => {
   it('is newest first by sequence, even when entry days are not increasing', () => {
     const days = ['2026-12-05', '2026-12-02', '2026-12-09', '2026-12-01', '2026-12-07']
     let h = EMPTY_HISTORY
-    for (const day of days) h = appendHistory(h, { day, kind: 'rebalance-accepted', counts: { items: 1, days: 1 } })
+    for (const day of days)
+      h = appendHistory(h, { day, kind: 'rebalance-accepted', counts: { items: 1, days: 1 } })
     const page = planHistoryPage(h, 10)
     expect(page.entries.map((e) => e.seq)).toEqual([5, 4, 3, 2, 1])
     expect(page.entries.map((e) => e.day)).toEqual([...days].reverse())

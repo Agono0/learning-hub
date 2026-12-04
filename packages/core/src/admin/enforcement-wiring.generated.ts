@@ -24,21 +24,21 @@ export interface EnforcementWiring {
 
 export const ENFORCEMENT_WIRING: readonly EnforcementWiring[] = [
   {
-    "item": "two_factor",
-    "module": "packages/core/src/workspace/two-factor-requirement.ts",
-    "entryPoint": "requireTwoFactor",
-    "what": "the sign-in requirement",
-    "wired": false,
-    "importedBy": []
+    item: 'two_factor',
+    module: 'packages/core/src/workspace/two-factor-requirement.ts',
+    entryPoint: 'requireTwoFactor',
+    what: 'the sign-in requirement',
+    wired: false,
+    importedBy: [],
   },
   {
-    "item": "ip_allow_list",
-    "module": "packages/core/src/admin/ip-allowlist.ts",
-    "entryPoint": "allowCheck",
-    "what": "the request check",
-    "wired": false,
-    "importedBy": []
-  }
+    item: 'ip_allow_list',
+    module: 'packages/core/src/admin/ip-allowlist.ts',
+    entryPoint: 'allowCheck',
+    what: 'the request check',
+    wired: false,
+    importedBy: [],
+  },
 ]
 
 /** Whether a control is enforced on a request path in this build. */

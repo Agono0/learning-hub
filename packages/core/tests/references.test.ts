@@ -2,9 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { citedSources, referenceRows, referencesMarkdown } from '../src/reading/references'
 
 const citations = [
-  { documentId: 'doc-b', meta: { title: 'Second Book', author: 'Zed', year: '2001' }, pageLabel: 'p. 3' },
-  { documentId: 'doc-a', meta: { title: 'First Book', author: 'Abe', year: '1999' }, pageLabel: 'p. 7' },
-  { documentId: 'doc-a', meta: { title: 'First Book', author: 'Abe', year: '1999' }, pageLabel: 'p. 19' },
+  {
+    documentId: 'doc-b',
+    meta: { title: 'Second Book', author: 'Zed', year: '2001' },
+    pageLabel: 'p. 3',
+  },
+  {
+    documentId: 'doc-a',
+    meta: { title: 'First Book', author: 'Abe', year: '1999' },
+    pageLabel: 'p. 7',
+  },
+  {
+    documentId: 'doc-a',
+    meta: { title: 'First Book', author: 'Abe', year: '1999' },
+    pageLabel: 'p. 19',
+  },
 ]
 
 describe('reference list (CIT-003)', () => {
@@ -20,7 +32,13 @@ describe('reference list (CIT-003)', () => {
 
   it('incomplete metadata is flagged, not dropped or padded', () => {
     const rows = referenceRows(
-      [{ documentId: 'doc-c', meta: { title: 'Untitled?', author: null, year: null }, pageLabel: null }],
+      [
+        {
+          documentId: 'doc-c',
+          meta: { title: 'Untitled?', author: null, year: null },
+          pageLabel: null,
+        },
+      ],
       'plain',
     )
     expect(rows[0]?.missing).toBe(true)
@@ -30,16 +48,32 @@ describe('reference list (CIT-003)', () => {
   it('Arabic and Latin sources are grouped apart and the rule is stated in the file', () => {
     const rows = referenceRows(
       [
-        { documentId: 'ar', meta: { title: 'كتاب', author: 'مؤلف', year: '2010' }, pageLabel: null },
-        { documentId: 'en', meta: { title: 'Book', author: 'Author', year: '2010' }, pageLabel: null },
+        {
+          documentId: 'ar',
+          meta: { title: 'كتاب', author: 'مؤلف', year: '2010' },
+          pageLabel: null,
+        },
+        {
+          documentId: 'en',
+          meta: { title: 'Book', author: 'Author', year: '2010' },
+          pageLabel: null,
+        },
       ],
       'plain',
     )
     expect(rows.map((r) => r.group)).toEqual(['latin', 'arabic'])
     const md = referencesMarkdown(
       [
-        { documentId: 'ar', meta: { title: 'كتاب', author: 'مؤلف', year: '2010' }, pageLabel: null },
-        { documentId: 'en', meta: { title: 'Book', author: 'Author', year: '2010' }, pageLabel: null },
+        {
+          documentId: 'ar',
+          meta: { title: 'كتاب', author: 'مؤلف', year: '2010' },
+          pageLabel: null,
+        },
+        {
+          documentId: 'en',
+          meta: { title: 'Book', author: 'Author', year: '2010' },
+          pageLabel: null,
+        },
       ],
       'plain',
       { title: 'Notebook' },

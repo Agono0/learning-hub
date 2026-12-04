@@ -19,13 +19,25 @@ const q = (id: string, agoMin: number, over: Partial<QueuedReminder> = {}): Queu
   blockId: null,
   ...over,
 })
-const run = (queue: QueuedReminder[], over: Partial<Parameters<typeof reconcileReminders>[0]> = {}) =>
-  reconcileReminders({ queue, record: EMPTY_RECORD, now: NOW, dropStale: true, blockState: () => 'unchanged', ...over })
+const run = (
+  queue: QueuedReminder[],
+  over: Partial<Parameters<typeof reconcileReminders>[0]> = {},
+) =>
+  reconcileReminders({
+    queue,
+    record: EMPTY_RECORD,
+    now: NOW,
+    dropStale: true,
+    blockState: () => 'unchanged',
+    ...over,
+  })
 
 describe('PLN-215 the window', () => {
   it('delivers within 60 minutes and drops older ones with a count, on a queue spanning the window', () => {
     const r = run([q('a', 5), q('b', 59), q('c', 60), q('d', 61), q('e', 600)])
-    expect(r.deliver.map((x) => x.id)).toEqual(['e', 'd', 'c', 'b', 'a'].filter((id) => ['c', 'b', 'a'].includes(id)))
+    expect(r.deliver.map((x) => x.id)).toEqual(
+      ['e', 'd', 'c', 'b', 'a'].filter((id) => ['c', 'b', 'a'].includes(id)),
+    )
     expect(r.dropped.map((x) => x.reminder.id).sort()).toEqual(['d', 'e'])
     expect(r.notice).toEqual({ key: 'reminders.dropped', count: 2, windowMinutes: 60 })
   })
@@ -45,7 +57,11 @@ describe('PLN-215 the window', () => {
 describe('PLN-215 what is never dropped by age', () => {
   it('a safety or account notice survives however old', () => {
     expect(PROTECTED_KINDS).toEqual(['safety', 'account'])
-    const r = run([q('s', 5000, { kind: 'safety' }), q('a', 5000, { kind: 'account' }), q('h', 5000, { kind: 'habit' })])
+    const r = run([
+      q('s', 5000, { kind: 'safety' }),
+      q('a', 5000, { kind: 'account' }),
+      q('h', 5000, { kind: 'habit' }),
+    ])
     expect(r.deliver.map((x) => x.id).sort()).toEqual(['a', 's'])
     expect(r.dropped.map((x) => x.reminder.id)).toEqual(['h'])
   })
@@ -53,10 +69,22 @@ describe('PLN-215 what is never dropped by age', () => {
 
 describe('PLN-215 a block that moved or went', () => {
   it('is dropped whatever its age, even fresh, and even with the drop switch off', () => {
-    const state = (id: string) => (id === 'moved' ? 'moved' : id === 'gone' ? 'deleted' : 'unchanged') as 'moved' | 'deleted' | 'unchanged'
+    const state = (id: string) =>
+      (id === 'moved' ? 'moved' : id === 'gone' ? 'deleted' : 'unchanged') as
+        'moved' | 'deleted' | 'unchanged'
     for (const dropStale of [true, false]) {
-      const r = run([q('r1', 1, { blockId: 'moved' }), q('r2', 1, { blockId: 'gone' }), q('r3', 1, { blockId: 'ok' })], { blockState: state, dropStale })
-      expect(r.dropped.map((d) => [d.reminder.id, d.reason])).toEqual([['r1', 'block-changed'], ['r2', 'block-changed']])
+      const r = run(
+        [
+          q('r1', 1, { blockId: 'moved' }),
+          q('r2', 1, { blockId: 'gone' }),
+          q('r3', 1, { blockId: 'ok' }),
+        ],
+        { blockState: state, dropStale },
+      )
+      expect(r.dropped.map((d) => [d.reminder.id, d.reason])).toEqual([
+        ['r1', 'block-changed'],
+        ['r2', 'block-changed'],
+      ])
       expect(r.deliver.map((x) => x.id)).toEqual(['r3'])
     }
   })

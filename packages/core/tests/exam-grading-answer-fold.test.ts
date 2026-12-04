@@ -73,7 +73,9 @@ describe('a folded answer is still graded by the raw comparison', () => {
   })
 
   it('still marks a case variant wrong', () => {
-    expect(verdict(['The letter was written by her.'], 'the letter was written by her.')).toBe(false)
+    expect(verdict(['The letter was written by her.'], 'the letter was written by her.')).toBe(
+      false,
+    )
   })
 
   it('still marks a one-letter difference wrong', () => {

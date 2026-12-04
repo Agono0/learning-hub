@@ -64,7 +64,13 @@ describe('the table block', () => {
   it('draws one auto-directed input per cell', () => {
     const html = renderToStaticMarkup(
       React.createElement(TableBlock, {
-        props: { cells: [['a', 'b'], ['c', 'd']], headerRow: true },
+        props: {
+          cells: [
+            ['a', 'b'],
+            ['c', 'd'],
+          ],
+          headerRow: true,
+        },
         t,
         onChange: () => undefined,
       }),

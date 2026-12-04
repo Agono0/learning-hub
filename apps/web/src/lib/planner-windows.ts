@@ -42,7 +42,11 @@ export function windowFromPace(pace: PaceRow, today: string): PlanWindow {
 export type WindowInputError = 'name' | 'from' | 'to' | 'order'
 
 /** The first thing wrong with a typed window, or null when it can be saved. */
-export function validateWindowInput(input: { name: string; from: string; to: string }): WindowInputError | null {
+export function validateWindowInput(input: {
+  name: string
+  from: string
+  to: string
+}): WindowInputError | null {
   if (input.name.trim().length === 0) return 'name'
   if (!DAY_KEY.test(input.from)) return 'from'
   if (!DAY_KEY.test(input.to)) return 'to'
@@ -53,13 +57,20 @@ export function validateWindowInput(input: { name: string; from: string; to: str
 /** A typed window, with the id its dates and name give it so saving it twice does not duplicate it. */
 export function windowFromInput(input: { name: string; from: string; to: string }): PlanWindow {
   const name = input.name.trim()
-  return { id: `w-${input.from}-${input.to}-${name.toLowerCase().replace(/\s+/g, '-').slice(0, 32)}`, name, from: input.from, to: input.to }
+  return {
+    id: `w-${input.from}-${input.to}-${name.toLowerCase().replace(/\s+/g, '-').slice(0, 32)}`,
+    name,
+    from: input.from,
+    to: input.to,
+  }
 }
 
 /** Save a window, replacing one with the same id, ordered by start day. */
 export function upsertWindow(windows: readonly PlanWindow[], next: PlanWindow): PlanWindow[] {
   const kept = windows.filter((window) => window.id !== next.id)
-  return [...kept, next].sort((a, b) => a.from.localeCompare(b.from) || a.name.localeCompare(b.name))
+  return [...kept, next].sort(
+    (a, b) => a.from.localeCompare(b.from) || a.name.localeCompare(b.name),
+  )
 }
 
 export function dropWindow(windows: readonly PlanWindow[], id: string): PlanWindow[] {

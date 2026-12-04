@@ -22,11 +22,7 @@
  */
 import { and, asc, desc, eq, gt, isNotNull, isNull, lte, ne } from 'drizzle-orm'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
-import {
-  bumpEpoch,
-  deleteWrapsForCustodian,
-  rewrapOthersToEpoch,
-} from './workspace-vault-epochs'
+import { bumpEpoch, deleteWrapsForCustodian, rewrapOthersToEpoch } from './workspace-vault-epochs'
 import { normalizeDomain } from '@learning-hub/core/admin/domains'
 import {
   decideCustomRoleCreate,

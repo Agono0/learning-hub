@@ -24,12 +24,7 @@ import {
   storeBook,
 } from '../src/repos/reading-book'
 
-const TABLES = [
-  'reading_books',
-  'reading_book_chapters',
-  'reading_positions',
-  'reading_prefs',
-]
+const TABLES = ['reading_books', 'reading_book_chapters', 'reading_positions', 'reading_prefs']
 
 describe('the unnumbered reading migration', () => {
   it('is not registered, so the merger owns its number and position', () => {
@@ -63,10 +58,7 @@ describe('the book repository', () => {
   beforeAll(async () => {
     const dir = mkdtempSync(join(tmpdir(), 'lh-reading-book-'))
     db = await initDb({ path: join(dir, 'reading.db') })
-    sourceId = createSource(
-      { title: 'كتاب', content: 'text', kind: 'epub' },
-      { db },
-    ).id
+    sourceId = createSource({ title: 'كتاب', content: 'text', kind: 'epub' }, { db }).id
   })
 
   it('has no book for a source that was never imported as one', () => {
@@ -120,11 +112,25 @@ describe('the book repository', () => {
 
   it('writes one position per source, with the later write winning', () => {
     saveReadingPosition(
-      { sourceId, ordinal: 0, charOffset: 3, percent: 12.5, device: 'phone', now: new Date('2026-12-02T01:00:00Z') },
+      {
+        sourceId,
+        ordinal: 0,
+        charOffset: 3,
+        percent: 12.5,
+        device: 'phone',
+        now: new Date('2026-12-02T01:00:00Z'),
+      },
       { db },
     )
     saveReadingPosition(
-      { sourceId, ordinal: 1, charOffset: 0, percent: 55, device: 'laptop', now: new Date('2026-12-02T02:00:00Z') },
+      {
+        sourceId,
+        ordinal: 1,
+        charOffset: 0,
+        percent: 55,
+        device: 'laptop',
+        now: new Date('2026-12-02T02:00:00Z'),
+      },
       { db },
     )
     const position = getReadingPosition(sourceId, { db })
@@ -155,10 +161,7 @@ describe('the book repository', () => {
   })
 
   it('round-trips the reader settings through the stored row', () => {
-    saveReaderSettings(
-      { fontId: 'amiri', sizeLevel: 4, lineHeight: 1.9, direction: 'rtl' },
-      { db },
-    )
+    saveReaderSettings({ fontId: 'amiri', sizeLevel: 4, lineHeight: 1.9, direction: 'rtl' }, { db })
     expect(getReaderSettings({ db })).toEqual({
       fontId: 'amiri',
       sizeLevel: 4,
@@ -169,7 +172,7 @@ describe('the book repository', () => {
 
   it('falls back per field when the stored row was written by an older build', () => {
     db.run(
-      "UPDATE reading_prefs SET settings = '{\"fontId\":\"gone\",\"sizeLevel\":99}' WHERE id = 'default'",
+      'UPDATE reading_prefs SET settings = \'{"fontId":"gone","sizeLevel":99}\' WHERE id = \'default\'',
     )
     const settings = getReaderSettings({ db })
     expect(settings.fontId).toBe('noto-naskh-arabic')

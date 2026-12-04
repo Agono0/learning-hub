@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 465,
+  "unreachable": 466,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -123,7 +123,6 @@
     "packages/core/src/display/dynamic-type.ts",
     "packages/core/src/display/refresh.ts",
     "packages/core/src/display/safe-area.ts",
-    "packages/core/src/editor/direction.ts",
     "packages/core/src/editor/index.ts",
     "packages/core/src/editor/message-direction.ts",
     "packages/core/src/editor/numerals.ts",

@@ -27,7 +27,7 @@ const SECRET = 'DENYMARKBODY'
 const OPEN = 'OPENMARKBODY'
 let W = ''
 let denied = ''
-let tokens: Record<string, string> = {}
+const tokens: Record<string, string> = {}
 let H: {
   workspaces: typeof import('@/server/handlers/workspaces/route')
   pages: typeof import('@/server/handlers/pages/route')
@@ -40,7 +40,10 @@ let H: {
 const ownerReq = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
-    headers: { ...ownerHeaders(), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+    headers: {
+      ...ownerHeaders(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 const as = (who: string, path: string) =>
@@ -71,10 +74,16 @@ beforeAll(async () => {
     vault: await import('@/server/handlers/vault/export/route'),
   }
   W = (
-    await (await H.workspaces.POST(ownerReq('workspaces', 'POST', { action: 'create', name: 'W1' }))).json()
+    await (
+      await H.workspaces.POST(ownerReq('workspaces', 'POST', { action: 'create', name: 'W1' }))
+    ).json()
   ).workspace.id
   const mk = async (title: string, markdown: string) =>
-    (await (await H.pages.POST(ownerReq(`pages?workspaceId=${W}`, 'POST', { title, markdown }))).json()).page.id as string
+    (
+      await (
+        await H.pages.POST(ownerReq(`pages?workspaceId=${W}`, 'POST', { title, markdown }))
+      ).json()
+    ).page.id as string
   await mk('Open page', `visible ${OPEN}`)
   denied = await mk('Hidden page', `secret ${SECRET}`)
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-edit', role: 'editor' })
@@ -82,7 +91,13 @@ beforeAll(async () => {
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-ok', role: 'editor' })
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner-denied', role: 'admin' })
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner-ok', role: 'admin' })
-  for (const who of ['actor-edit', 'actor-view', 'actor-ok', 'actor-owner-denied', 'actor-owner-ok'])
+  for (const who of [
+    'actor-edit',
+    'actor-view',
+    'actor-ok',
+    'actor-owner-denied',
+    'actor-owner-ok',
+  ])
     tokens[who] = issueMemberSession({ workspaceId: W, principalId: who }).token
   setPageGrant({ pageId: denied, principalId: 'actor-edit', level: 'view', effect: 'deny' })
   setPageGrant({ pageId: denied, principalId: 'actor-view', level: 'view', effect: 'deny' })
@@ -108,10 +123,14 @@ describe.each(['actor-edit', 'actor-view'])('denied principal %s', (who) => {
     expect(text).toContain('Open page')
   })
   it('does not get the page in note search', async () => {
-    const body = await (await H.search.GET(as(who, `note-search?workspaceId=${W}&q=${SECRET}`))).text()
+    const body = await (
+      await H.search.GET(as(who, `note-search?workspaceId=${W}&q=${SECRET}`))
+    ).text()
     expect(body).not.toContain(SECRET)
     expect(body).not.toContain('Hidden page')
-    const open = await (await H.search.GET(as(who, `note-search?workspaceId=${W}&q=${OPEN}`))).text()
+    const open = await (
+      await H.search.GET(as(who, `note-search?workspaceId=${W}&q=${OPEN}`))
+    ).text()
     expect(open).toContain('Open page')
   })
 })
@@ -142,15 +161,28 @@ describe('principals who may open the page', () => {
   it.each(['actor-owner-ok', 'owner'])('%s still gets it on all five surfaces', async (who) => {
     const list = await (await H.pages.GET(as(who, `pages?workspaceId=${W}`))).text()
     expect(list).toContain('Hidden page')
-    expect(await (await H.graph.GET(as(who, `pages/graph?workspaceId=${W}`))).text()).toContain('Hidden page')
+    expect(await (await H.graph.GET(as(who, `pages/graph?workspaceId=${W}`))).text()).toContain(
+      'Hidden page',
+    )
     expect(
       await (await H.search.GET(as(who, `note-search?workspaceId=${W}&q=${SECRET}`))).text(),
     ).toContain('Hidden page')
-    expect(await zipText(await H.backup.GET(as(who, `backup/workspace?workspaceId=${W}`)))).toContain(SECRET)
-    expect(await zipText(await H.vault.GET(as(who, `vault/export?workspaceId=${W}`)))).toContain(SECRET)
+    expect(
+      await zipText(await H.backup.GET(as(who, `backup/workspace?workspaceId=${W}`))),
+    ).toContain(SECRET)
+    expect(await zipText(await H.vault.GET(as(who, `vault/export?workspaceId=${W}`)))).toContain(
+      SECRET,
+    )
   })
   it('the vault export carries workspace files and canvases (no per-item access exists for them)', async () => {
-    const text = await zipText(await H.vault.GET(as('actor-owner-denied', `vault/export?workspaceId=${W}`)))
-    console.log('S4 vault export for denied owner-role member has FILEMARK:', text.includes('FILEMARK'), 'CANVASMARK:', text.includes('CANVASMARK'))
+    const text = await zipText(
+      await H.vault.GET(as('actor-owner-denied', `vault/export?workspaceId=${W}`)),
+    )
+    console.log(
+      'S4 vault export for denied owner-role member has FILEMARK:',
+      text.includes('FILEMARK'),
+      'CANVASMARK:',
+      text.includes('CANVASMARK'),
+    )
   })
 })

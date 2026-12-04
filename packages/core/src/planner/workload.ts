@@ -126,7 +126,8 @@ export function canStartTracking(
   parallelEnabled: boolean,
 ): StartTrackingDecision {
   const others = runningTaskIds.filter((id) => id !== taskId)
-  if (others.length === 0 || parallelEnabled) return { allowed: true, runningTaskIds: [...others], reason: null }
+  if (others.length === 0 || parallelEnabled)
+    return { allowed: true, runningTaskIds: [...others], reason: null }
   return {
     allowed: false,
     runningTaskIds: [...others],
@@ -158,7 +159,8 @@ export function weekTotals(
   const perDay: Record<string, number> = Object.fromEntries(days.map((d) => [d, 0]))
   let total = 0
   for (const s of sessions) {
-    if (!Number.isFinite(s.minutes) || s.minutes < 0 || Number.isNaN(Date.parse(s.startedAt))) continue
+    if (!Number.isFinite(s.minutes) || s.minutes < 0 || Number.isNaN(Date.parse(s.startedAt)))
+      continue
     const key = dayKeyInZone(s.startedAt, zone)
     if (key in perDay) {
       perDay[key]! += s.minutes

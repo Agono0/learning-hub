@@ -52,7 +52,12 @@ const ratio = (a, b) => {
 const PAIRS = [
   { id: 'border-on-bg', fg: '--hub-border', bg: '--hub-bg', need: { aa: 3, aaa: 3 } },
   { id: 'border-strong-on-bg', fg: '--hub-border-strong', bg: '--hub-bg', need: { aa: 3, aaa: 3 } },
-  { id: 'border-strong-on-panel-2', fg: '--hub-border-strong', bg: '--hub-panel-2', need: { aa: 3, aaa: 3 } },
+  {
+    id: 'border-strong-on-panel-2',
+    fg: '--hub-border-strong',
+    bg: '--hub-panel-2',
+    need: { aa: 3, aaa: 3 },
+  },
   { id: 'accent-on-bg', fg: '--ac-strong', bg: '--hub-bg', need: { aa: 3, aaa: 4.5 } },
   { id: 'accent-on-panel-2', fg: '--ac-strong', bg: '--hub-panel-2', need: { aa: 3, aaa: 4.5 } },
   { id: 'accent-mid-on-bg', fg: '--ac-mid', bg: '--hub-bg', need: { aa: 3, aaa: 3 } },
@@ -102,10 +107,21 @@ function summary(level, t, locale) {
   const all = measured(level)
   const failing = all.filter((m) => m.failing.length > 0)
   if (failing.length === 0) {
-    return { kind: 'all', line: t['settings.appearance.contrastMarks.summaryAll'].replace('{level}', level.toUpperCase()) }
+    return {
+      kind: 'all',
+      line: t['settings.appearance.contrastMarks.summaryAll'].replace(
+        '{level}',
+        level.toUpperCase(),
+      ),
+    }
   }
   const count = failing.reduce((n, m) => n + m.failing.length, 0)
-  const sets = failing.map((m) => m.failing.map((f) => f.id).sort().join('|'))
+  const sets = failing.map((m) =>
+    m.failing
+      .map((f) => f.id)
+      .sort()
+      .join('|'),
+  )
   if (new Set(sets).size === 1) {
     return {
       kind: 'shared-pairs',
@@ -129,17 +145,21 @@ function summary(level, t, locale) {
 
 function details(level, t, locale) {
   const sep = locale === 'ar' ? '، ' : ', '
-  return measured(level).map(({ id, failing }) => {
-    if (failing.length === 0) {
-      return `<li data-passes="true"><b>${LABEL[id]}</b> ${t['settings.appearance.contrastMarks.passes'].replace('{level}', level.toUpperCase())}</li>`
-    }
-    const areas = failing
-      .map((f) => `${t[`settings.appearance.contrastMarks.area.${f.id}`]} (${f.r.toFixed(2)}:1)`)
-      .join(sep)
-    return `<li data-passes="false"><b>${LABEL[id]}</b> ${t['settings.appearance.contrastMarks.fails']
-      .replace('{level}', level.toUpperCase())
-      .replace('{areas}', areas)}</li>`
-  }).join('\n')
+  return measured(level)
+    .map(({ id, failing }) => {
+      if (failing.length === 0) {
+        return `<li data-passes="true"><b>${LABEL[id]}</b> ${t['settings.appearance.contrastMarks.passes'].replace('{level}', level.toUpperCase())}</li>`
+      }
+      const areas = failing
+        .map((f) => `${t[`settings.appearance.contrastMarks.area.${f.id}`]} (${f.r.toFixed(2)}:1)`)
+        .join(sep)
+      return `<li data-passes="false"><b>${LABEL[id]}</b> ${t[
+        'settings.appearance.contrastMarks.fails'
+      ]
+        .replace('{level}', level.toUpperCase())
+        .replace('{areas}', areas)}</li>`
+    })
+    .join('\n')
 }
 
 function column(locale, level, dir) {
@@ -166,7 +186,9 @@ li{margin:2px 0;font-size:13px}
 .bad{color:#92400e}
 ${readFileSync(join(REPO, 'apps/web/app/globals.css'), 'utf8')
   .slice(
-    readFileSync(join(REPO, 'apps/web/app/globals.css'), 'utf8').indexOf('/* ---- Arabic and RTL typography'),
+    readFileSync(join(REPO, 'apps/web/app/globals.css'), 'utf8').indexOf(
+      '/* ---- Arabic and RTL typography',
+    ),
   )
   .split('\n/* ----')[0]
   .trim()}
@@ -194,7 +216,10 @@ async function main() {
     executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome',
     args: ['--no-sandbox'],
   })
-  const ctx = await browser.newContext({ viewport: { width: 940, height: 900 }, deviceScaleFactor: 2 })
+  const ctx = await browser.newContext({
+    viewport: { width: 940, height: 900 },
+    deviceScaleFactor: 2,
+  })
   const p = await ctx.newPage()
   await p.goto(`file://${htmlPath}`, { waitUntil: 'load' })
   await p.evaluate(() => document.fonts.ready)

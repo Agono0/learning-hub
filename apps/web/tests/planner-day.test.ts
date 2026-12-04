@@ -139,7 +139,9 @@ describe('exam windows', () => {
         null,
       ]),
     )
-    expect(readWindows()).toEqual([{ id: 'w1', name: 'Finals', from: '2026-06-01', to: '2026-06-12' }])
+    expect(readWindows()).toEqual([
+      { id: 'w1', name: 'Finals', from: '2026-06-01', to: '2026-06-12' },
+    ])
   })
 
   it('is empty when the stored value is not a list', () => {
@@ -161,7 +163,10 @@ describe('stored curve fit', () => {
   })
 
   it('ignores a fit that does not cover 24 hours', () => {
-    storage.setItem(ENERGY_FIT_KEY, JSON.stringify({ points: fit.points.slice(0, 23), sessions: 12, isDefault: false }))
+    storage.setItem(
+      ENERGY_FIT_KEY,
+      JSON.stringify({ points: fit.points.slice(0, 23), sessions: 12, isDefault: false }),
+    )
     expect(readStoredFit()).toBeNull()
   })
 

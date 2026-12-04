@@ -42,7 +42,9 @@ export function createMemoryPairKeyStore(): PairKeyStore {
 
 /** The two reads a proof needs, supplied by the runtime (database, or IPC to the shell). */
 export interface PairProofLookup {
-  trustedPeer(pairId: string): { deviceId: string; keyRef: string | null; revokedAt: number | null } | null
+  trustedPeer(
+    pairId: string,
+  ): { deviceId: string; keyRef: string | null; revokedAt: number | null } | null
   /** This install's stable device id (DISC-008 rule 5). */
   localDeviceId(): string
 }

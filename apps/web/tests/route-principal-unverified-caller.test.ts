@@ -125,7 +125,10 @@ describe('an unverified caller is refused before any row is read', () => {
   })
 
   it('/api/reading/[id]/book does not set the direction', async () => {
-    const res = await readingBook.PATCH(anon('/api/reading/1/book', 'PATCH', { direction: 'rtl' }), ctx(1))
+    const res = await readingBook.PATCH(
+      anon('/api/reading/1/book', 'PATCH', { direction: 'rtl' }),
+      ctx(1),
+    )
     await refused(res)
   })
 })

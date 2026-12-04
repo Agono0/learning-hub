@@ -28,10 +28,18 @@ beforeAll(async () => {
 const HEADERS = { host: 'localhost:3000', 'sec-fetch-site': 'same-origin' }
 
 const get = (headers: Record<string, string> = {}) =>
-  new Request('http://localhost:3000/api/schedule/next-session', { headers: { ...HEADERS, ...headers } })
+  new Request('http://localhost:3000/api/schedule/next-session', {
+    headers: { ...HEADERS, ...headers },
+  })
 
 interface Body {
-  next: { cards: number[]; headline: string; breakMinutes: number; perSession: number | null; furtherSessions: number }
+  next: {
+    cards: number[]
+    headline: string
+    breakMinutes: number
+    perSession: number | null
+    furtherSessions: number
+  }
   report: { headline: string; caveats: string[] }
   dueCount: number
   knee: { verdict: string }

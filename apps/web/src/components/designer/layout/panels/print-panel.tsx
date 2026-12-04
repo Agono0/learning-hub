@@ -142,7 +142,8 @@ export function PrintPanel({
           ))}
         </ul>
         <p className="mt-2 text-11 text-tertiary">
-          {preview.previewedPages} / {preview.totalPages} pages · rerender {preview.rerenderBudgetMs}ms
+          {preview.previewedPages} / {preview.totalPages} pages · rerender{' '}
+          {preview.rerenderBudgetMs}ms
           {preview.previewLimitNotice ? ` · ${preview.previewLimitNotice}` : ''}
         </p>
         {preview.oversizedBlocks.length > 0 && (

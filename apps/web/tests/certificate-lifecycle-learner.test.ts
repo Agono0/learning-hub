@@ -77,9 +77,7 @@ describe('learner permissions', () => {
 
   it('reads the caller own certificate when the filter names them', async () => {
     const read = await L.GET(
-      new Request(
-        'http://x/api/curriculum/certificate-lifecycle?courseId=1&learnerId=learner-1',
-      ),
+      new Request('http://x/api/curriculum/certificate-lifecycle?courseId=1&learnerId=learner-1'),
     )
     expect(read.status).toBe(200)
     const body = (await read.json()) as { certificate: unknown; staff: boolean }

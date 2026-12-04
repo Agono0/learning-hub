@@ -9,7 +9,8 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import SchedulePage from '../app/schedule/page'
 
-document.body.className = 'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+document.body.className =
+  'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 
 const schedule = {
   today: '2026-12-04',
@@ -45,8 +46,22 @@ const schedule = {
   ],
   backlog: { message: 'Nothing to move.', hitHorizon: false, moves: [], leftOver: [] },
   overdue: [
-    { id: 7, title: 'Finish the forces problem set', due: '2026-11-30', estimateMs: 1_800_000, day: '2026-11-30', daysLate: 4 },
-    { id: 8, title: 'Read chapter 12', due: '2026-12-02', estimateMs: 1_200_000, day: '2026-12-02', daysLate: 2 },
+    {
+      id: 7,
+      title: 'Finish the forces problem set',
+      due: '2026-11-30',
+      estimateMs: 1_800_000,
+      day: '2026-11-30',
+      daysLate: 4,
+    },
+    {
+      id: 8,
+      title: 'Read chapter 12',
+      due: '2026-12-02',
+      estimateMs: 1_200_000,
+      day: '2026-12-02',
+      daysLate: 2,
+    },
   ],
 }
 
@@ -56,7 +71,10 @@ const realFetch = window.fetch.bind(window)
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const json = (body: unknown) =>
-    new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+    new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
   if (url.includes('/api/tasks-schedule')) return json(schedule)
   if (url.includes('/api/tasks')) return json(tasks)
   return realFetch(input as RequestInfo, init)

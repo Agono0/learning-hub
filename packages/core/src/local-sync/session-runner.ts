@@ -18,37 +18,17 @@
  * written and a retry is allowed; a merge-stage failure means the transaction rolled back and the
  * session must not retry on its own (LSYN-037 rule 3).
  */
-import {
-  applyRemoteChangeSet,
-  type SessionMergeExecutor,
-} from './merge-adapter'
+import { applyRemoteChangeSet, type SessionMergeExecutor } from './merge-adapter'
 import {
   buildSessionManifest,
   diffManifestForResume,
   validateSessionManifest,
 } from './manifest-adapter'
-import {
-  reassembleRecord,
-  verifyAndDecodeChunk,
-  type ChunkHeader,
-} from './chunks'
-import {
-  LAN_SESSION_ID_HEADER,
-  LAN_SESSION_TOKEN_HEADER,
-} from './lan-transport'
-import {
-  type LanResponse,
-  type LanSessionHandlers,
-} from './lan-server'
-import {
-  type SessionDoneCounts,
-  type SyncSession,
-} from './session'
-import {
-  decideFieldConflict,
-  keepBothHistoryEntry,
-  type ConflictHistoryEntry,
-} from './conflicts'
+import { reassembleRecord, verifyAndDecodeChunk, type ChunkHeader } from './chunks'
+import { LAN_SESSION_ID_HEADER, LAN_SESSION_TOKEN_HEADER } from './lan-transport'
+import { type LanResponse, type LanSessionHandlers } from './lan-server'
+import { type SessionDoneCounts, type SyncSession } from './session'
+import { decideFieldConflict, keepBothHistoryEntry, type ConflictHistoryEntry } from './conflicts'
 
 /** One LWW decision from the merge, as the engine reports it. */
 export interface ObservedConflict {
@@ -476,7 +456,10 @@ export function createHostSession(options: HostSessionOptions): HostSession {
             )
             return json({ error: 'invalid-manifest', message: 'chunk missing' }, 400)
           }
-          const plain = await verifyAndDecodeChunk({ ...chunk, sessionId: manifest.sessionId }, payload)
+          const plain = await verifyAndDecodeChunk(
+            { ...chunk, sessionId: manifest.sessionId },
+            payload,
+          )
           const slices = slicesByRecord.get(chunk.recordIndex) ?? []
           slices.push({ header: { ...chunk, sessionId: manifest.sessionId }, plain })
           slicesByRecord.set(chunk.recordIndex, slices)

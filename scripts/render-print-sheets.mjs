@@ -59,16 +59,27 @@ const stack = [
   {
     id: 'a',
     title: 'Fractions',
-    markdown: ['# Fractions', '', LONG, '', '- [ ] one half is 1/2', '- [x] one quarter is 1/4'].join(
-      '\n',
-    ),
+    markdown: [
+      '# Fractions',
+      '',
+      LONG,
+      '',
+      '- [ ] one half is 1/2',
+      '- [x] one quarter is 1/4',
+    ].join('\n'),
   },
   {
     id: 'b',
     title: 'Decimals',
-    markdown: ['# Decimals', '', LONG, '', '| column | value |', '| --- | --- |', '| half | 0.5 |'].join(
-      '\n',
-    ),
+    markdown: [
+      '# Decimals',
+      '',
+      LONG,
+      '',
+      '| column | value |',
+      '| --- | --- |',
+      '| half | 0.5 |',
+    ].join('\n'),
   },
   {
     id: 'c',
@@ -174,9 +185,13 @@ function renderCase(bundlePath, name, fixture) {
   const pageCount = Number(/^Pages:\s+(\d+)/m.exec(info)?.[1] ?? '0')
   const text = execFileSync('pdftotext', [pdfPath, '-'], { encoding: 'utf8' })
   const laidOut = execFileSync('pdftotext', ['-layout', pdfPath, '-'], { encoding: 'utf8' })
-  execFileSync('pdftoppm', ['-png', '-r', '80', '-f', '1', '-l', '4', pdfPath, join(outDir, name)], {
-    stdio: 'pipe',
-  })
+  execFileSync(
+    'pdftoppm',
+    ['-png', '-r', '80', '-f', '1', '-l', '4', pdfPath, join(outDir, name)],
+    {
+      stdio: 'pipe',
+    },
+  )
   // The footer is the last line the page carries; `-layout` keeps it in the order the eye reads it.
   const footerLine = laidOut
     .split('\n')
@@ -219,7 +234,8 @@ try {
       const got = renderCase(bundlePath, one.name, one.fixture)
       if (got.pageCount !== 1) failures.push(`${one.name}: ${got.pageCount} sheets, expected 1`)
       const missing = one.want.filter((want) => !got.text.includes(want))
-      if (missing.length > 0) failures.push(`${one.name}: missing from the paper: ${missing.join(', ')}`)
+      if (missing.length > 0)
+        failures.push(`${one.name}: missing from the paper: ${missing.join(', ')}`)
       console.log(`${one.name}: footer reads <<${got.footerLine}>> (${got.pdfPath})`)
     }
     if (failures.length > 0) {

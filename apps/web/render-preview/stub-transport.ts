@@ -19,7 +19,8 @@ export class HubApiError extends Error {
 function withQuery(path: string, params?: Record<string, unknown>): string {
   if (!params) return path
   const q = new URLSearchParams()
-  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null) q.set(k, String(v))
+  for (const [k, v] of Object.entries(params))
+    if (v !== undefined && v !== null) q.set(k, String(v))
   const s = q.toString()
   return s ? `${path}?${s}` : path
 }

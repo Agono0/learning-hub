@@ -455,7 +455,8 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('attribute_crucible')}
-          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'attribute_crucible'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+            tab === 'attribute_crucible'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -470,7 +471,8 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('tree_remapping')}
-          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'tree_remapping'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+            tab === 'tree_remapping'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -485,7 +487,8 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('posner_refutation')}
-          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'posner_refutation'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+            tab === 'posner_refutation'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -500,7 +503,8 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('fsrs_deck')}
-          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'fsrs_deck'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+            tab === 'fsrs_deck'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -592,7 +596,8 @@ export function OntologicalShiftStudio() {
                         onClick={() =>
                           handleSelectAttribute(contrast.dimension, contrast.directAttribute)
                         }
-                        className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${                          currentSelected === contrast.directAttribute
+                        className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
+                          currentSelected === contrast.directAttribute
                             ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/30 shadow-xs'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
                         }`}
@@ -614,7 +619,8 @@ export function OntologicalShiftStudio() {
                         onClick={() =>
                           handleSelectAttribute(contrast.dimension, contrast.emergentAttribute)
                         }
-                        className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${                          currentSelected === contrast.emergentAttribute
+                        className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
+                          currentSelected === contrast.emergentAttribute
                             ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/30 shadow-xs'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
                         }`}

@@ -36,7 +36,10 @@ const flows = (process.env.FLOWS || 'scroll,paged').split(',')
       await page.waitForTimeout(1200)
       const toggle = page.locator(`[data-testid="reader-flow-${flow}"]`)
       if (await toggle.count()) {
-        await toggle.first().click().catch(() => {})
+        await toggle
+          .first()
+          .click()
+          .catch(() => {})
         await page.waitForTimeout(600)
       } else {
         console.log(`flow toggle ${flow} not present`)
@@ -54,7 +57,9 @@ const flows = (process.env.FLOWS || 'scroll,paged').split(',')
           docHeight: document.documentElement.scrollHeight,
           notes: notes ? notes.innerText.replace(/\s+/g, ' ').slice(0, 160) : null,
           hasLostMarks: /cannot place|لا يستطيع|مكانها/i.test(text),
-          lostMarksText: (text.match(/(Marks this copy cannot place|Marks?[^\n]{0,40}cannot place)/i) || [])[0] || null,
+          lostMarksText:
+            (text.match(/(Marks this copy cannot place|Marks?[^\n]{0,40}cannot place)/i) ||
+              [])[0] || null,
           bodyStart: text.replace(/\s+/g, ' ').slice(0, 220),
         }
       })
@@ -62,7 +67,12 @@ const flows = (process.env.FLOWS || 'scroll,paged').split(',')
         path: `/downloads/reader-${flow}-${label}-light.png`,
         fullPage: true,
       })
-      console.log(flow, label, JSON.stringify(probe), errors.length ? 'console-errors:' + JSON.stringify(errors.slice(0, 3)) : '')
+      console.log(
+        flow,
+        label,
+        JSON.stringify(probe),
+        errors.length ? 'console-errors:' + JSON.stringify(errors.slice(0, 3)) : '',
+      )
       await context.close()
     }
   }

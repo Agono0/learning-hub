@@ -13,7 +13,8 @@ export const LEGACY_SCAN_STRINGS: Record<LegacyScanLocale, Record<string, string
     clean: 'No sensitive tables were found in this file.',
     flagged:
       'This file holds {tables} sensitive tables with {rows} rows. Treat it like a password file: keep it private and delete copies you no longer need.',
-    encrypted: 'This file is encrypted, so it cannot be checked without its passphrase. It is protected by that passphrase.',
+    encrypted:
+      'This file is encrypted, so it cannot be checked without its passphrase. It is protected by that passphrase.',
     unreadable: 'This is not a backup file this app can read.',
     cloudTitle: 'Cloud copy',
     cloudLoading: 'Checking the cloud copy',
