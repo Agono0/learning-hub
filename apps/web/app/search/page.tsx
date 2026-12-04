@@ -20,6 +20,8 @@ import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
 import { Marked, matchCountLabel, type SearchMarkRange } from '@/components/SearchMarks'
 import { SavedSearchesPanel } from '@/components/SavedSearchesPanel'
 import { LibrarySearch } from '@/components/search/LibrarySearch'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import {
   SCOPE_KINDS,
   SEARCH_SCOPES,
@@ -195,6 +197,8 @@ function SearchPageInner() {
   const [nl, setNl] = useState<NlSearchResponse | null>(null)
   const [nlLoading, setNlLoading] = useState(false)
   const [nlError, setNlError] = useState<string | null>(null)
+  // A refused AI request (plan limit) is its own named state, not "Question planning failed".
+  const [nlLimit, setNlLimit] = useState<unknown>(null)
 
   // Debounce the plain FTS query
   useEffect(() => {
@@ -214,6 +218,7 @@ function SearchPageInner() {
     const request = ++nlRequest.current
     setNlLoading(true)
     setNlError(null)
+    setNlLimit(null)
     try {
       const res = await apiSend<NlSearchResponse>('/api/search/nl', 'POST', { question })
       if (request !== nlRequest.current) return
@@ -224,8 +229,10 @@ function SearchPageInner() {
         setDebounced(res.plan.queries[0])
       }
     } catch (err) {
-      if (request === nlRequest.current)
-        setNlError((err as Error).message || 'Search planning failed')
+      if (request === nlRequest.current) {
+        if (planLimitRefusal(err)) setNlLimit(err)
+        else setNlError((err as Error).message || 'Search planning failed')
+      }
     } finally {
       if (request === nlRequest.current) setNlLoading(false)
     }
@@ -381,6 +388,11 @@ function SearchPageInner() {
             </button>
           </div>
 
+          {nlLimit !== null && (
+            <div className="mt-2">
+              <PlanLimitNotice error={nlLimit} />
+            </div>
+          )}
           {nlError && (
             <div className="mt-2">
               <Callout tone="danger" title="Question planning failed">
