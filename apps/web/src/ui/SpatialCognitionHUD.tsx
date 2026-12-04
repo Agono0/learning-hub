@@ -99,7 +99,9 @@ export function SpatialCognitionHUD({
           </span>
           {isCongruentStimulus !== undefined && (
             <Badge tone={isCongruentStimulus ? 'success' : 'warning'}>
-              {isCongruentStimulus ? 'Congruent (SO3)' : 'Chiral Mirror (Enantiomer)'}
+              {isCongruentStimulus
+                ? t('s57.spatialcognitionhud.01')
+                : t('s57.spatialcognitionhud.02')}
             </Badge>
           )}
         </div>
@@ -194,7 +196,7 @@ export function SpatialCognitionHUD({
               {measuredReactionTimeMs} ms
             </span>
             <span dir="auto" className="text-secondary font-mono">
-              (Predicted: {expectedReactionTimeMs} ms)
+              {t('s57.spatialcognitionhud.03', { ms: expectedReactionTimeMs })}
             </span>
           </div>
 

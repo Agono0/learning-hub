@@ -5,6 +5,8 @@ import { AlertTriangle, CheckCircle2, Gauge, Layers, Shuffle, TrendingUp } from 
 import type { DifficultyAuditReport } from '@learning-hub/core'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { isolateFigure } from '@/lib/studio-a11y'
 
 export interface TechniqueAuditHUDProps {
   report: DifficultyAuditReport
@@ -34,8 +36,27 @@ function tone(level: string): string {
   return VERDICT_TONE[level] ?? VERDICT_TONE.no_data
 }
 
-function badge(level: string, labelOverride?: string): string {
-  return labelOverride ?? level.replace(/_/g, ' ')
+const VERDICT_KEY: Record<string, string> = {
+  no_data: 's57.techniqueaudithud.01',
+  massed: 's57.techniqueaudithud.02',
+  blocked: 's57.techniqueaudithud.03',
+  fluency_trap: 's57.techniqueaudithud.04',
+  mostly_blocked: 's57.techniqueaudithud.05',
+  mixed: 's57.techniqueaudithud.06',
+  daily_grind: 's57.techniqueaudithud.07',
+  spaced: 's57.techniqueaudithud.08',
+  interleaved: 's57.techniqueaudithud.09',
+  moderate: 's57.techniqueaudithud.10',
+  elevated: 's57.techniqueaudithud.11',
+  difficulty_healthy: 's57.techniqueaudithud.12',
+  well_spaced: 's57.techniqueaudithud.13',
+  well_interleaved: 's57.techniqueaudithud.14',
+  low: 's57.techniqueaudithud.15',
+  high: 's57.techniqueaudithud.16',
+}
+
+function badge(t: (key: string) => string, level: string, labelOverride?: string): string {
+  return labelOverride ?? t(VERDICT_KEY[level] ?? 's57.techniqueaudithud.01')
 }
 
 /**
@@ -45,6 +66,7 @@ function badge(level: string, labelOverride?: string): string {
  * report — never fabricated numbers.
  */
 export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps) {
+  const { t } = useAppTranslator()
   const { mix, risk, spacing, interleaving, compositeIndex, nextBestAction } = report
 
   const indexTone =
@@ -78,21 +100,21 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
             </span>
             <div>
               <span className="block text-10 font-bold uppercase tracking-wider text-faint">
-                Dunlosky et al. (2013) Technique Audit
+                {t('s57.techniqueaudithud.17')}
               </span>
               <span className="text-xs font-bold text-neutral-900 dark:text-white">
-                Difficulty Dividend • {mix.totalMinutes} min self-reported
+                {t('s57.techniqueaudithud.18', { minutes: mix.totalMinutes })}
               </span>
             </div>
           </div>
           <div className="flex items-center gap-3">
             {mix.status === 'fluency_trap' ? (
               <span className="inline-flex animate-pulse items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-11 font-extrabold text-danger-text">
-                <AlertTriangle className="h-3.5 w-3.5" /> Fluency trap
+                <AlertTriangle className="h-3.5 w-3.5" /> {t('s57.techniqueaudithud.19')}
               </span>
             ) : mix.status === 'difficulty_healthy' ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-11 font-extrabold text-status-success-text">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Difficulty-healthy
+                <CheckCircle2 className="h-3.5 w-3.5" /> {t('s57.techniqueaudithud.20')}
               </span>
             ) : null}
             <div className="flex items-center gap-1.5">
@@ -108,7 +130,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
         <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-neutral-200/70 dark:border-white/5 bg-neutral-50 dark:bg-slate-900/50 text-center text-xs sm:grid-cols-4">
           <div className="p-3">
             <span className="mb-0.5 block text-10 font-semibold uppercase text-faint">
-              Difficulty Dividend
+              {t('s57.techniqueaudithud.21')}
             </span>
             <span
               className={cx(
@@ -142,12 +164,14 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
                 }}
               />
             </div>
-            <span className="mt-0.5 block text-10 text-tertiary">green = high-utility minutes</span>
+            <span className="mt-0.5 block text-10 text-tertiary">
+              {t('s57.techniqueaudithud.22')}
+            </span>
           </div>
 
           <div className="p-3">
             <span className="mb-0.5 block text-10 font-semibold uppercase text-faint">
-              Fluency-Illusion Risk
+              {t('s57.techniqueaudithud.23')}
             </span>
             <span
               className={cx(
@@ -167,13 +191,13 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
                 tone(risk.label),
               )}
             >
-              {badge(risk.label)}
+              {badge(t, risk.label)}
             </span>
           </div>
 
           <div className="p-3">
             <span className="mb-0.5 flex items-center justify-center gap-1 text-10 font-semibold uppercase text-faint">
-              <TrendingUp className="h-3 w-3" /> Spacing
+              <TrendingUp className="h-3 w-3" /> {t('s57.techniqueaudithud.24')}
             </span>
             <span
               className={cx(
@@ -181,17 +205,19 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
                 tone(spacing.verdict),
               )}
             >
-              {badge(spacing.verdict)}
+              {badge(t, spacing.verdict)}
             </span>
             <span className="mt-1 block text-10 text-tertiary">
-              {spacing.totalMinutes} min ·{' '}
-              <bdi dir="ltr">{Math.round(spacing.activeDayRatio * 100)}%</bdi> days active
+              {t('s57.techniqueaudithud.25', {
+                minutes: spacing.totalMinutes,
+                value: isolateFigure(Math.round(spacing.activeDayRatio * 100), '%'),
+              })}
             </span>
           </div>
 
           <div className="p-3">
             <span className="mb-0.5 flex items-center justify-center gap-1 text-10 font-semibold uppercase text-faint">
-              <Shuffle className="h-3 w-3" /> Interleaving
+              <Shuffle className="h-3 w-3" /> {t('s57.techniqueaudithud.26')}
             </span>
             <span
               className={cx(
@@ -199,10 +225,12 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
                 tone(interleaving.verdict),
               )}
             >
-              {badge(interleaving.verdict)}
+              {badge(t, interleaving.verdict)}
             </span>
             <span className="mt-1 block text-10 text-tertiary">
-              <bdi dir="ltr">{Math.round(interleaving.switchRate * 100)}%</bdi> deck switches
+              {t('s57.techniqueaudithud.27', {
+                value: isolateFigure(Math.round(interleaving.switchRate * 100), '%'),
+              })}
             </span>
           </div>
         </div>
@@ -212,13 +240,15 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
           <div className="flex items-center gap-2 text-secondary">
             <Layers className="h-3.5 w-3.5 text-status-success-text" />
             <span>
-              Next: <strong className="text-neutral-900 dark:text-white">{nextBestAction}</strong>
+              {t('s57.techniqueaudithud.28')}
+              <strong className="text-neutral-900 dark:text-white">{nextBestAction}</strong>
             </span>
           </div>
           {report.substitutions.length > 0 && (
             <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-11 font-bold text-status-success-text">
-              +{report.substitutions.reduce((a, s) => a + s.dividendDelta, 0).toFixed(0)} dividend
-              points available
+              {t('s57.techniqueaudithud.29', {
+                value: report.substitutions.reduce((a, s) => a + s.dividendDelta, 0).toFixed(0),
+              })}
             </span>
           )}
         </div>

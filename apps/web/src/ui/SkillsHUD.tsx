@@ -28,6 +28,7 @@ import {
 } from 'lucide-react'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SkillsHUDProps {
   skill: SkillDefinition
@@ -45,11 +46,19 @@ const CATEGORY_CONFIG: Record<
     icon: React.ReactNode
   }
 > = {
-  engineering: { label: 'Engineering', tone: 'accent', icon: <Terminal className="h-3 w-3" /> },
-  pedagogy: { label: 'Pedagogy', tone: 'success', icon: <Brain className="h-3 w-3" /> },
-  metacognition: { label: 'Metacognition', tone: 'violet', icon: <Sparkles className="h-3 w-3" /> },
-  review: { label: 'Code Review', tone: 'warning', icon: <ShieldCheck className="h-3 w-3" /> },
-  architecture: { label: 'Architecture', tone: 'accent', icon: <Code2 className="h-3 w-3" /> },
+  engineering: {
+    label: 's57.skillshud.01',
+    tone: 'accent',
+    icon: <Terminal className="h-3 w-3" />,
+  },
+  pedagogy: { label: 's57.skillshud.02', tone: 'success', icon: <Brain className="h-3 w-3" /> },
+  metacognition: {
+    label: 's57.skillshud.03',
+    tone: 'violet',
+    icon: <Sparkles className="h-3 w-3" />,
+  },
+  review: { label: 's57.skillshud.04', tone: 'warning', icon: <ShieldCheck className="h-3 w-3" /> },
+  architecture: { label: 's57.skillshud.05', tone: 'accent', icon: <Code2 className="h-3 w-3" /> },
 }
 
 export function SkillsHUD({
@@ -59,6 +68,7 @@ export function SkillsHUD({
   onSelectNextSkill,
   className = '',
 }: SkillsHUDProps) {
+  const { t } = useAppTranslator()
   const cat = CATEGORY_CONFIG[skill.meta.category] ?? {
     label: skill.meta.category,
     tone: 'neutral' as const,
@@ -87,12 +97,12 @@ export function SkillsHUD({
               <Badge tone={cat.tone}>
                 <span className="flex items-center gap-1">
                   {cat.icon}
-                  {cat.label}
+                  {t(cat.label)}
                 </span>
               </Badge>
             </div>
             <p className="text-11 text-tertiary">
-              v{skill.meta.version} · Author: {skill.meta.author}
+              {t('s57.skillshud.06', { version: skill.meta.version, author: skill.meta.author })}
             </p>
           </div>
         </div>
@@ -115,45 +125,52 @@ export function SkillsHUD({
         {/* Clarity Index */}
         <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/20 p-3 space-y-1">
           <span className="text-10 font-semibold uppercase text-tertiary flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-status-warning-text" /> Socratic Clarity
+            <Sparkles className="h-3 w-3 text-status-warning-text" /> {t('s57.skillshud.07')}
           </span>
           <div className="text-xl font-bold font-mono text-status-warning-text">{clarity}%</div>
-          <ProgressBar value={clarity / 100} label="Socratic clarity index" />
-          <p className="text-9 text-tertiary">Ambiguity reduction index</p>
+          <ProgressBar value={clarity / 100} label={t('s57.skillshud.08')} />
+          <p className="text-9 text-tertiary">{t('s57.skillshud.09')}</p>
         </div>
 
         {/* Rigor Score */}
         <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/20 p-3 space-y-1">
           <span className="text-10 font-semibold uppercase text-tertiary flex items-center gap-1">
-            <ShieldCheck className="h-3 w-3 text-status-success-text" /> Invariant Rigor
+            <ShieldCheck className="h-3 w-3 text-status-success-text" /> {t('s57.skillshud.10')}
           </span>
           <div className="text-xl font-bold font-mono text-status-success-text">{rigor}%</div>
-          <ProgressBar value={rigor / 100} label="Invariant rigor score" />
-          <p className="text-9 text-tertiary">Rules & edge-case coverage</p>
+          <ProgressBar value={rigor / 100} label={t('s57.skillshud.11')} />
+          <p className="text-9 text-tertiary">{t('s57.skillshud.12')}</p>
         </div>
 
         {/* Phases Completed */}
         <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/20 p-3 space-y-1">
           <span className="text-10 font-semibold uppercase text-tertiary flex items-center gap-1">
-            <Layers className="h-3 w-3 text-indigo-600 dark:text-indigo-400" /> Pipeline Stage
+            <Layers className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />{' '}
+            {t('s57.skillshud.13')}
           </span>
           <div className="text-xl font-bold font-mono text-neutral-900 dark:text-white">
-            {phases.length > 0 ? `${currentPhaseIndex + 1}/${phases.length}` : 'Direct'}
+            {phases.length > 0
+              ? `${currentPhaseIndex + 1}/${phases.length}`
+              : t('s57.skillshud.15')}
           </div>
           <ProgressBar
             value={phases.length > 0 ? (currentPhaseIndex + 1) / phases.length : 1}
-            label="Pipeline stage progression"
+            label={t('s57.skillshud.14')}
           />
-          <p className="text-9 text-tertiary">{phases[currentPhaseIndex]?.name ?? 'Complete'}</p>
+          <p className="text-9 text-tertiary">
+            {phases[currentPhaseIndex]?.name ?? t('s57.skillshud.16')}
+          </p>
         </div>
 
         {/* Required Tools */}
         <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/20 p-3 space-y-1">
           <span className="text-10 font-semibold uppercase text-tertiary flex items-center gap-1">
-            <Wrench className="h-3 w-3 text-status-info-text" /> Active Capabilities
+            <Wrench className="h-3 w-3 text-status-info-text" /> {t('s57.skillshud.17')}
           </span>
           <div className="text-xl font-bold font-mono text-status-info-text">
-            {skill.meta.requiredTools.length > 0 ? skill.meta.requiredTools.length : 'Zero I/O'}
+            {skill.meta.requiredTools.length > 0
+              ? skill.meta.requiredTools.length
+              : t('s57.skillshud.18')}
           </div>
           <div className="flex flex-wrap gap-1 pt-0.5">
             {skill.meta.requiredTools.length > 0 ? (
@@ -166,7 +183,7 @@ export function SkillsHUD({
                 </span>
               ))
             ) : (
-              <span className="text-10 text-tertiary">Pure cognitive logic</span>
+              <span className="text-10 text-tertiary">{t('s57.skillshud.19')}</span>
             )}
           </div>
         </div>
@@ -175,7 +192,9 @@ export function SkillsHUD({
       {/* Phase Progression Stepper */}
       {phases.length > 0 && (
         <div className="space-y-1.5 pt-1">
-          <span className="text-10 font-semibold uppercase text-tertiary">Phase Continuum</span>
+          <span className="text-10 font-semibold uppercase text-tertiary">
+            {t('s57.skillshud.20')}
+          </span>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {phases.map((p, idx) => {
               const isPast = idx < currentPhaseIndex
@@ -215,7 +234,8 @@ export function SkillsHUD({
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             <span>
-              Recommended Next Workflow Skill: <strong>/{lastResult.suggestedNextSkill}</strong>
+              {t('s57.skillshud.21')}
+              <strong>/{lastResult.suggestedNextSkill}</strong>
             </span>
           </div>
           {onSelectNextSkill && (
@@ -224,7 +244,7 @@ export function SkillsHUD({
               onClick={() => onSelectNextSkill(lastResult.suggestedNextSkill!)}
               className="flex items-center gap-1 text-11 font-semibold hover:text-neutral-900 dark:hover:text-white"
             >
-              Activate <ArrowRight className="h-3 w-3 rtl:-scale-x-100" />
+              {t('s57.skillshud.22')} <ArrowRight className="h-3 w-3 rtl:-scale-x-100" />
             </button>
           )}
         </div>

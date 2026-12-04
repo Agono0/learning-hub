@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Learning HUB — Reciprocal Teaching & Dialogic Questioning HUD
  *
@@ -12,6 +14,7 @@
 
 import React from 'react'
 import type { ReciprocalEvaluation } from '@learning-hub/core/reciprocal-teaching'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
@@ -39,6 +42,7 @@ export function ReciprocalTeachingHUD({
   activePassageTitle,
   className = '',
 }: ReciprocalTeachingHUDProps) {
+  const { t } = useAppTranslator()
   const bandMeta: Record<
     ReciprocalEvaluation['masteryBand'],
     {
@@ -48,24 +52,24 @@ export function ReciprocalTeachingHUD({
     }
   > = {
     mastery_interactive: {
-      label: 'Mastery Interactive (RDMS ≥ 80)',
+      label: 's57.reciprocalhud.01',
       tone: 'success',
-      desc: 'Deep dialogic co-construction, multi-perspective synthesis, and balanced reciprocal role monitoring (Palincsar & Brown 1984).',
+      desc: 's57.reciprocalhud.02',
     },
     proficient_constructive: {
-      label: 'Proficient Constructive (60 ≤ RDMS < 80)',
+      label: 's57.reciprocalhud.03',
       tone: 'accent',
-      desc: 'Generates novel causal explanations and actively detects domain misconceptions.',
+      desc: 's57.reciprocalhud.04',
     },
     developing_active: {
-      label: 'Developing Active (40 ≤ RDMS < 60)',
+      label: 's57.reciprocalhud.05',
       tone: 'warning',
-      desc: 'Manipulates and restates text materials; developing causal depth and role variety.',
+      desc: 's57.reciprocalhud.06',
     },
     novice_passive: {
-      label: 'Novice Passive (RDMS < 40)',
+      label: 's57.reciprocalhud.07',
       tone: 'neutral',
-      desc: 'Receptive engagement; elevate through King thought-provoking question stems and clarification.',
+      desc: 's57.reciprocalhud.08',
     },
   }
 
@@ -80,17 +84,22 @@ export function ReciprocalTeachingHUD({
             <MessageCircleQuestion className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-strong">Reciprocal Dialogic Telemetry</h3>
+            <h3 className="text-sm font-semibold text-strong">{t('s57.reciprocalhud.09')}</h3>
             {activePassageTitle && (
-              <p className="text-xs text-secondary">Passage: {activePassageTitle}</p>
+              <p className="text-xs text-secondary">
+                {t('s57.reciprocalhud.10', { title: activePassageTitle })}
+              </p>
             )}
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge tone={currentBand.tone}>{currentBand.label}</Badge>
+          <Badge tone={currentBand.tone}>{t(currentBand.label)}</Badge>
           <Badge tone="neutral">
-            {evaluation.userTurnsCount} User Turns / {evaluation.totalTurns} Total
+            {t('s57.reciprocalhud.11', {
+              user: evaluation.userTurnsCount,
+              total: evaluation.totalTurns,
+            })}
           </Badge>
         </div>
       </div>
@@ -102,14 +111,12 @@ export function ReciprocalTeachingHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
-              RDMS Maturity
+              {t('s57.reciprocalhud.12')}
             </span>
             <span className="font-semibold text-strong">{evaluation.rdms}/100</span>
           </div>
           <ProgressBar percent={evaluation.rdms} className="h-2" />
-          <p className="text-11 text-secondary leading-tight">
-            Composite dialogue score across ICAP, role balance, and causal repair.
-          </p>
+          <p className="text-11 text-secondary leading-tight">{t('s57.reciprocalhud.13')}</p>
         </div>
 
         {/* 2. ICAP Composite (ICS) */}
@@ -117,24 +124,24 @@ export function ReciprocalTeachingHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Layers className="h-3.5 w-3.5 text-(--hub-accent,#8b5cf6)" />
-              ICAP Composite
+              {t('s57.reciprocalhud.14')}
             </span>
             <span className="font-semibold text-strong">{evaluation.icap.ics}/100</span>
           </div>
           <ProgressBar percent={evaluation.icap.ics} className="h-2" />
           <div className="flex items-center justify-between text-10 text-secondary">
             <MetricText
-              label="Inter"
+              label={t('s57.reciprocalhud.15')}
               value={Math.round(evaluation.icap.interactiveRatio * 100)}
               unit="%"
             />
             <MetricText
-              label="Const"
+              label={t('s57.reciprocalhud.16')}
               value={Math.round(evaluation.icap.constructiveRatio * 100)}
               unit="%"
             />
             <MetricText
-              label="Act"
+              label={t('s57.reciprocalhud.17')}
               value={Math.round(evaluation.icap.activeRatio * 100)}
               unit="%"
             />
@@ -146,13 +153,13 @@ export function ReciprocalTeachingHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <TrendingUp className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
-              Strategy Balance
+              {t('s57.reciprocalhud.18')}
             </span>
             <span className="font-semibold text-strong">{evaluation.strategy.rsbs}/100</span>
           </div>
           <ProgressBar percent={evaluation.strategy.rsbs} className="h-2" />
           <p className="text-11 text-secondary leading-tight">
-            Dominant:{' '}
+            {t('s57.reciprocalhud.19')}
             <span className="font-medium capitalize">{evaluation.strategy.dominantRole}</span>
           </p>
         </div>
@@ -162,14 +169,22 @@ export function ReciprocalTeachingHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Wrench className="h-3.5 w-3.5 text-(--hub-warning,#f59e0b)" />
-              Elaboration & Repair
+              {t('s57.reciprocalhud.20')}
             </span>
-            <span className="font-semibold text-strong">EDI: {evaluation.elaboration.edi}</span>
+            <span className="font-semibold text-strong">
+              {t('s57.reciprocalhud.21', { value: evaluation.elaboration.edi })}
+            </span>
           </div>
           <ProgressBar percent={evaluation.elaboration.edi} className="h-2" />
           <div className="flex items-center justify-between text-10 text-secondary">
-            <span>Connectors: {evaluation.elaboration.causalConnectorsCount}</span>
-            <MetricText label="MRR" value={Math.round(evaluation.repair.mrr * 100)} unit="%" />
+            <span>
+              {t('s57.reciprocalhud.22', { count: evaluation.elaboration.causalConnectorsCount })}
+            </span>
+            <MetricText
+              label={t('s57.reciprocalhud.23')}
+              value={Math.round(evaluation.repair.mrr * 100)}
+              unit="%"
+            />
           </div>
         </div>
       </div>
@@ -177,17 +192,17 @@ export function ReciprocalTeachingHUD({
       {/* Reciprocal 4-Role Mini Strip */}
       <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5">
         <div className="text-11 font-medium text-secondary mb-2 flex items-center justify-between">
-          <span>Palincsar 4-Role Engagement Profile:</span>
+          <span>{t('s57.reciprocalhud.24')}</span>
           {evaluation.strategy.neglectedRoles.length > 0 && (
             <span className="text-status-warning-text dark:text-status-warning-text">
-              Neglected: {evaluation.strategy.neglectedRoles.join(', ')}
+              {t('s57.reciprocalhud.25', { roles: evaluation.strategy.neglectedRoles.join(', ') })}
             </span>
           )}
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <div className="flex items-center justify-between rounded bg-neutral-100 dark:bg-neutral-800/50 px-2 py-1 text-xs">
             <span className="text-secondary flex items-center gap-1">
-              <HelpCircle className="h-3 w-3 text-blue-500" /> Questioner
+              <HelpCircle className="h-3 w-3 text-blue-500" /> {t('s57.reciprocalhud.26')}
             </span>
             <span className="font-semibold text-strong">
               {evaluation.strategy.roleFrequencies.questioner}
@@ -195,7 +210,7 @@ export function ReciprocalTeachingHUD({
           </div>
           <div className="flex items-center justify-between rounded bg-neutral-100 dark:bg-neutral-800/50 px-2 py-1 text-xs">
             <span className="text-secondary flex items-center gap-1">
-              <Wrench className="h-3 w-3 text-status-success-text" /> Clarifier
+              <Wrench className="h-3 w-3 text-status-success-text" /> {t('s57.reciprocalhud.27')}
             </span>
             <span className="font-semibold text-strong">
               {evaluation.strategy.roleFrequencies.clarifier}
@@ -203,7 +218,7 @@ export function ReciprocalTeachingHUD({
           </div>
           <div className="flex items-center justify-between rounded bg-neutral-100 dark:bg-neutral-800/50 px-2 py-1 text-xs">
             <span className="text-secondary flex items-center gap-1">
-              <BookOpen className="h-3 w-3 text-ac-text" /> Summarizer
+              <BookOpen className="h-3 w-3 text-ac-text" /> {t('s57.reciprocalhud.28')}
             </span>
             <span className="font-semibold text-strong">
               {evaluation.strategy.roleFrequencies.summarizer}
@@ -211,7 +226,7 @@ export function ReciprocalTeachingHUD({
           </div>
           <div className="flex items-center justify-between rounded bg-neutral-100 dark:bg-neutral-800/50 px-2 py-1 text-xs">
             <span className="text-secondary flex items-center gap-1">
-              <Lightbulb className="h-3 w-3 text-status-warning-text" /> Predictor
+              <Lightbulb className="h-3 w-3 text-status-warning-text" /> {t('s57.reciprocalhud.29')}
             </span>
             <span className="font-semibold text-strong">
               {evaluation.strategy.roleFrequencies.predictor}
@@ -225,7 +240,7 @@ export function ReciprocalTeachingHUD({
         <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface/50 p-3 space-y-1 text-xs">
           <div className="font-medium text-strong flex items-center gap-1">
             <CheckCircle2 className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
-            Formative Cognitive Feedback
+            {t('s57.reciprocalhud.30')}
           </div>
           <ul className="list-disc ps-4 space-y-0.5 text-secondary">
             {evaluation.feedback.map((item, idx) => (
@@ -233,7 +248,8 @@ export function ReciprocalTeachingHUD({
             ))}
             {evaluation.recommendations.map((rec, idx) => (
               <li key={`rec-${idx}`} className="text-(--hub-primary,#2563eb)">
-                Tip: {rec}
+                {t('s57.reciprocalhud.31')}
+                {rec}
               </li>
             ))}
           </ul>

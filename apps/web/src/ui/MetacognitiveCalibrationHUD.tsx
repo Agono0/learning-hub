@@ -20,6 +20,8 @@ import {
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { AlertTriangle, Brain, Sparkles, TrendingUp, Zap } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { isolateFigure } from '@/lib/studio-a11y'
 
 export interface MetacognitiveCalibrationHUDProps {
   profile: MetacognitiveCalibrationProfile
@@ -29,14 +31,14 @@ export interface MetacognitiveCalibrationHUDProps {
 }
 
 const ILLUSION_NAMES: Record<CognitiveIllusionType, string> = {
-  fluency_illusion: 'Fluency Illusion (Koriat 2005)',
-  base_rate_neglect: 'Base Rate Neglect (Kahneman & Tversky 1973)',
-  intuitive_physics_bias: 'Intuitive Physics Bias (McCloskey 1983)',
-  conjunction_fallacy: 'Conjunction Fallacy (Tversky 1983)',
-  lexical_familiarity: 'Lexical Familiarity Illusion (Rozenblit 2002)',
-  availability_cascade: 'Availability Cascade (Kahneman 1973)',
-  gambler_fallacy: 'Gambler Fallacy / Uniformity Bias',
-  memory_concurrency_illusion: 'Memory Concurrency Illusion',
+  fluency_illusion: 's57.metacalibrationhud.01',
+  base_rate_neglect: 's57.metacalibrationhud.02',
+  intuitive_physics_bias: 's57.metacalibrationhud.03',
+  conjunction_fallacy: 's57.metacalibrationhud.04',
+  lexical_familiarity: 's57.metacalibrationhud.05',
+  availability_cascade: 's57.metacalibrationhud.06',
+  gambler_fallacy: 's57.metacalibrationhud.07',
+  memory_concurrency_illusion: 's57.metacalibrationhud.08',
 }
 
 export function MetacognitiveCalibrationHUD({
@@ -45,6 +47,7 @@ export function MetacognitiveCalibrationHUD({
   isHypercorrectionTriggered = false,
   currentIllusion,
 }: MetacognitiveCalibrationHUDProps) {
+  const { t } = useAppTranslator()
   const {
     metacognitiveCalibrationIndex,
     goodmanKruskalGamma,
@@ -59,28 +62,30 @@ export function MetacognitiveCalibrationHUD({
   const getStatusBadge = () => {
     switch (status) {
       case 'no_evidence':
-        return <Badge tone="neutral">Not enough data yet</Badge>
+        return <Badge tone="neutral">{t('s57.metacalibrationhud.09')}</Badge>
       case 'expertly_calibrated':
-        return <Badge tone="success">Expertly Calibrated</Badge>
+        return <Badge tone="success">{t('s57.metacalibrationhud.10')}</Badge>
       case 'mild_overconfidence':
-        return <Badge tone="warning">Mild Overconfidence</Badge>
+        return <Badge tone="warning">{t('s57.metacalibrationhud.11')}</Badge>
       case 'severe_fluency_illusion':
-        return <Badge tone="danger">Severe Fluency Illusion</Badge>
+        return <Badge tone="danger">{t('s57.metacalibrationhud.12')}</Badge>
       case 'underconfident_impostor':
-        return <Badge tone="neutral">Underconfident Bias</Badge>
+        return <Badge tone="neutral">{t('s57.metacalibrationhud.13')}</Badge>
       case 'uncalibrated_guessing':
-        return <Badge tone="neutral">Uncalibrated Guessing</Badge>
+        return <Badge tone="neutral">{t('s57.metacalibrationhud.14')}</Badge>
     }
   }
 
   const getBiasLabel = () => {
     if (absoluteOverconfidenceBias > 0.05) {
-      return `+${Math.round(absoluteOverconfidenceBias * 100)}% (Overconfident)`
+      return t('s57.metacalibrationhud.15', { value: Math.round(absoluteOverconfidenceBias * 100) })
     }
     if (absoluteOverconfidenceBias < -0.05) {
-      return `${Math.round(absoluteOverconfidenceBias * 100)}% (Underconfident)`
+      return t('s57.metacalibrationhud.16', { value: Math.round(absoluteOverconfidenceBias * 100) })
     }
-    return `±${Math.round(Math.abs(absoluteOverconfidenceBias) * 100)}% (Balanced)`
+    return t('s57.metacalibrationhud.17', {
+      value: Math.round(Math.abs(absoluteOverconfidenceBias) * 100),
+    })
   }
 
   const getBiasColor = () => {
@@ -99,10 +104,8 @@ export function MetacognitiveCalibrationHUD({
             <Brain className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-strong">Metacognitive Calibration HUD</h3>
-            <p className="text-xs text-tertiary">
-              Nelson-Narens Monitoring & Butterfield Hypercorrection Dynamics
-            </p>
+            <h3 className="text-sm font-semibold text-strong">{t('s57.metacalibrationhud.18')}</h3>
+            <p className="text-xs text-tertiary">{t('s57.metacalibrationhud.19')}</p>
           </div>
         </div>
 
@@ -111,9 +114,7 @@ export function MetacognitiveCalibrationHUD({
           {hypercorrectionCount > 0 && (
             <Badge tone="warning" className="flex items-center gap-1">
               <Zap className="h-3 w-3 fill-amber-500 text-status-warning-text" />
-              <span>
-                {hypercorrectionCount} Hypercorrection{hypercorrectionCount > 1 ? 's' : ''}
-              </span>
+              <span>{t('s57.metacalibrationhud.20', { count: hypercorrectionCount })}</span>
             </Badge>
           )}
         </div>
@@ -126,15 +127,16 @@ export function MetacognitiveCalibrationHUD({
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
             <div className="text-xs">
               <span className="font-semibold">
-                Epistemic Prediction Error Triggered (Shock:{' '}
-                {Math.round(lastEpistemicSurpriseScore * 100)}%)!
+                {t('s57.metacalibrationhud.21', {
+                  value: Math.round(lastEpistemicSurpriseScore * 100),
+                })}
               </span>{' '}
-              High subjective confidence committed to an incorrect conceptual representation. This
-              triggers maximal neurocognitive attention surge (Butterfield & Metcalfe 2001) for
-              rapid long-term memory correction.
+              {t('s57.metacalibrationhud.22')}
               {currentIllusion && (
                 <div className="mt-1 font-medium text-status-warning-text dark:text-status-warning-text">
-                  Root Illusion: {ILLUSION_NAMES[currentIllusion] ?? currentIllusion}
+                  {t('s57.metacalibrationhud.23', {
+                    name: t(ILLUSION_NAMES[currentIllusion] ?? currentIllusion),
+                  })}
                 </div>
               )}
             </div>
@@ -147,7 +149,7 @@ export function MetacognitiveCalibrationHUD({
         {/* Metric 1: MCI Composite Score */}
         <div className="panel-inset p-2.5">
           <div className="flex items-center justify-between text-xs text-tertiary">
-            <span>Calibration (MCI)</span>
+            <span>{t('s57.metacalibrationhud.24')}</span>
             <Sparkles className="h-3.5 w-3.5 text-ac-text" />
           </div>
           <div className="mt-1 text-lg font-bold text-strong">
@@ -160,7 +162,7 @@ export function MetacognitiveCalibrationHUD({
         {/* Metric 2: Goodman-Kruskal Gamma */}
         <div className="panel-inset p-2.5">
           <div className="flex items-center justify-between text-xs text-tertiary">
-            <span>Resolution (γ)</span>
+            <span>{t('s57.metacalibrationhud.25')}</span>
             <TrendingUp className="h-3.5 w-3.5 text-status-info-text" />
           </div>
           <div className="mt-1 text-lg font-bold text-strong">
@@ -168,41 +170,43 @@ export function MetacognitiveCalibrationHUD({
           </div>
           <p className="mt-1 text-10 text-tertiary">
             {goodmanKruskalGamma >= 0.5
-              ? 'High Discrimination'
+              ? t('s57.metacalibrationhud.26')
               : goodmanKruskalGamma >= 0
-                ? 'Moderate'
-                : 'Negative (Illusory)'}
+                ? t('s57.metacalibrationhud.27')
+                : t('s57.metacalibrationhud.28')}
           </p>
         </div>
 
         {/* Metric 3: Confidence Bias */}
         <div className="panel-inset p-2.5">
           <div className="flex items-center justify-between text-xs text-tertiary">
-            <span>Confidence Bias</span>
+            <span>{t('s57.metacalibrationhud.29')}</span>
             <Brain className="h-3.5 w-3.5 text-ac-text" />
           </div>
           <div className={`mt-1 text-sm sm:text-lg font-bold break-words ${getBiasColor()}`}>
             {getBiasLabel()}
           </div>
           <p className="mt-1 text-10 text-tertiary">
-            Conf <bdi dir="ltr">{Math.round(meanConfidence * 100)}%</bdi> vs Acc{' '}
-            <bdi dir="ltr">{Math.round(overallAccuracy * 100)}%</bdi>
+            {t('s57.metacalibrationhud.30', {
+              a: isolateFigure(Math.round(meanConfidence * 100), '%'),
+              b: isolateFigure(Math.round(overallAccuracy * 100), '%'),
+            })}
           </p>
         </div>
 
         {/* Metric 4: Glenn Brier Quadratic Score */}
         <div className="panel-inset p-2.5">
           <div className="flex items-center justify-between text-xs text-tertiary">
-            <span>Brier Quadratic</span>
+            <span>{t('s57.metacalibrationhud.31')}</span>
             <Zap className="h-3.5 w-3.5 text-status-warning-text" />
           </div>
           <div className="mt-1 text-lg font-bold text-strong">{brierScore.toFixed(3)}</div>
           <p className="mt-1 text-10 text-tertiary">
             {brierScore < 0.15
-              ? 'Pinpoint Accuracy'
+              ? t('s57.metacalibrationhud.32')
               : brierScore < 0.3
-                ? 'Acceptable'
-                : 'High Variance'}
+                ? t('s57.metacalibrationhud.33')
+                : t('s57.metacalibrationhud.34')}
           </p>
         </div>
       </div>

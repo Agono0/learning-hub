@@ -6,6 +6,7 @@ import type { SpatialLocus } from '@learning-hub/core/spatial'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { isolateFigure } from '@/lib/studio-a11y'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SpatialLocusHUDProps {
   locus: SpatialLocus
@@ -33,25 +34,31 @@ export function SpatialLocusHUD({
   onClose,
   className,
 }: SpatialLocusHUDProps) {
+  const { t } = useAppTranslator()
   const [isRevealed, setIsRevealed] = useState(false)
 
   const panDirection =
     Math.abs(stereoPan) < 0.15
-      ? 'Center'
+      ? t('s57.spatiallocushud.08')
       : stereoPan < 0
-        ? `${isolateFigure(Math.round(Math.abs(stereoPan) * 100), '%')} Left`
-        : `${isolateFigure(Math.round(stereoPan * 100), '%')} Right`
+        ? t('s57.spatiallocushud.09', {
+            value: isolateFigure(Math.round(Math.abs(stereoPan) * 100), '%'),
+          })
+        : t('s57.spatiallocushud.10', { value: isolateFigure(Math.round(stereoPan * 100), '%') })
 
   const assetBadge =
     locus.assetType === 'holographic_orb'
-      ? { label: 'Holographic Orb', color: 'border-sky-500/30 bg-sky-500/10 text-status-info-text' }
+      ? {
+          label: 's57.spatiallocushud.01',
+          color: 'border-sky-500/30 bg-sky-500/10 text-status-info-text',
+        }
       : locus.assetType === 'wall_canvas'
         ? {
-            label: 'Wall Canvas',
+            label: 's57.spatiallocushud.02',
             color: 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text',
           }
         : {
-            label: 'Pedestal Plaque',
+            label: 's57.spatiallocushud.03',
             color: 'border-amber-500/30 bg-amber-500/10 text-status-warning-text',
           }
 
@@ -74,11 +81,11 @@ export function SpatialLocusHUD({
               )}
             >
               <Box className="h-3 w-3" />
-              {assetBadge.label}
+              {t(assetBadge.label)}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-11 font-bold text-indigo-700 dark:text-indigo-300">
               <Sparkles className="h-3 w-3 text-status-warning-text" />
-              {retentionBonusMultiplier.toFixed(2)}x Spatial Retention
+              {t('s57.spatiallocushud.04', { value: retentionBonusMultiplier.toFixed(2) })}
             </span>
           </div>
           <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
@@ -101,15 +108,16 @@ export function SpatialLocusHUD({
       <div className="my-3 grid grid-cols-2 gap-2 text-xs">
         <div className="panel-inset px-3 py-2">
           <span className="text-10 uppercase tracking-wider text-faint block mb-0.5">
-            Proximity
+            {t('s57.spatiallocushud.05')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-900 dark:text-white">
-            {distanceMeters.toFixed(1)}m away
+            {t('s57.spatiallocushud.06', { value: distanceMeters.toFixed(1) })}
           </span>
         </div>
         <div className="panel-inset px-3 py-2">
           <span className="text-10 uppercase tracking-wider text-faint block mb-0.5 flex items-center gap-1">
-            <Volume2 className="h-3 w-3 text-indigo-600 dark:text-indigo-400" /> Spatial Pan
+            <Volume2 className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />{' '}
+            {t('s57.spatiallocushud.07')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-900 dark:text-white">
             {panDirection}
@@ -122,7 +130,7 @@ export function SpatialLocusHUD({
         <div className="my-3 space-y-3 rounded-xl border border-neutral-200/70 dark:border-white/5 bg-neutral-50/60 dark:bg-slate-950/60 p-4">
           <div className="space-y-1">
             <span className="text-10 uppercase font-semibold text-faint tracking-wider">
-              Prompt (Front)
+              {t('s57.spatiallocushud.11')}
             </span>
             <p className="text-sm font-semibold text-neutral-900 dark:text-slate-100">
               {cardContent.front}
@@ -132,7 +140,7 @@ export function SpatialLocusHUD({
           {isRevealed ? (
             <div className="space-y-1 border-t border-neutral-200 dark:border-white/10 pt-2 animate-fade-in">
               <span className="text-10 uppercase font-semibold text-status-success-text tracking-wider">
-                Mnemonic Target (Back)
+                {t('s57.spatiallocushud.12')}
               </span>
               <p className="text-xs text-neutral-800 dark:text-slate-200 leading-relaxed">
                 {cardContent.back}
@@ -145,7 +153,7 @@ export function SpatialLocusHUD({
               className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-900/5 dark:bg-white/5 py-2 text-xs font-semibold text-secondary hover:bg-neutral-900/10 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
             >
               <Eye className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>Reveal Answer (Space)</span>
+              <span>{t('s57.spatiallocushud.13')}</span>
             </button>
           )}
 
@@ -157,38 +165,35 @@ export function SpatialLocusHUD({
                 onClick={() => onRecordRecall(1)}
                 className="rounded-lg border border-rose-500/30 bg-rose-500/10 py-1.5 text-center text-xs font-semibold text-danger-text hover:bg-rose-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
-                Again
+                {t('s57.spatiallocushud.14')}
               </button>
               <button
                 type="button"
                 onClick={() => onRecordRecall(2)}
                 className="rounded-lg border border-amber-500/30 bg-amber-500/10 py-1.5 text-center text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
-                Hard
+                {t('s57.spatiallocushud.15')}
               </button>
               <button
                 type="button"
                 onClick={() => onRecordRecall(3)}
                 className="rounded-lg border border-sky-500/30 bg-sky-500/10 py-1.5 text-center text-xs font-semibold text-status-info-text hover:bg-sky-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
-                Good
+                {t('s57.spatiallocushud.16')}
               </button>
               <button
                 type="button"
                 onClick={() => onRecordRecall(4)}
                 className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 py-1.5 text-center text-xs font-semibold text-status-success-text hover:bg-emerald-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
-                Easy
+                {t('s57.spatiallocushud.17')}
               </button>
             </div>
           )}
         </div>
       ) : (
         <div className="panel-inset my-3 p-3 text-xs text-faint">
-          <p>
-            {locus.contentPreview ||
-              'Spatial anchor placeholder — link a flashcard to enable spatial review.'}
-          </p>
+          <p>{locus.contentPreview || t('s57.spatiallocushud.18')}</p>
         </div>
       )}
 
@@ -200,7 +205,7 @@ export function SpatialLocusHUD({
           className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/20 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
         >
           <Compass className="h-3.5 w-3.5" />
-          <span>Start Guided Tour from Here</span>
+          <span>{t('s57.spatiallocushud.19')}</span>
         </button>
       )}
     </MotionSurface>

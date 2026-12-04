@@ -22,6 +22,7 @@ import {
 } from '@learning-hub/core/dialectic'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ToulminArgumentHUDProps {
   graph: ToulminArgumentGraph
@@ -36,46 +37,46 @@ const NODE_TYPE_META: Record<
   { label: string; color: string; badge: string; icon: React.ReactNode; hint: string }
 > = {
   claim: {
-    label: 'Claim',
+    label: 's57.toulminhud.01',
     color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
     badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300',
     icon: <Sparkles className="h-3 w-3" />,
-    hint: 'Central assertion being established',
+    hint: 's57.toulminhud.02',
   },
   ground: {
-    label: 'Grounds',
+    label: 's57.toulminhud.03',
     color: 'border-emerald-500/40 bg-emerald-500/10 text-status-success-text',
     badge: 'bg-emerald-500/20 text-status-success-text',
     icon: <CheckCircle2 className="h-3 w-3" />,
-    hint: 'Empirical data, observations & experimental facts',
+    hint: 's57.toulminhud.04',
   },
   warrant: {
-    label: 'Warrant',
+    label: 's57.toulminhud.05',
     color: 'border-amber-500/40 bg-amber-500/10 text-status-warning-text',
     badge: 'bg-amber-500/20 text-status-warning-text',
     icon: <Scale className="h-3 w-3" />,
-    hint: 'Inferential principle connecting grounds to claim',
+    hint: 's57.toulminhud.06',
   },
   backing: {
-    label: 'Backing',
+    label: 's57.toulminhud.07',
     color: 'border-sky-500/40 bg-sky-500/10 text-status-info-text',
     badge: 'bg-sky-500/20 text-status-info-text',
     icon: <Shield className="h-3 w-3" />,
-    hint: 'Underlying scientific theoretical backing',
+    hint: 's57.toulminhud.08',
   },
   qualifier: {
-    label: 'Qualifier',
+    label: 's57.toulminhud.09',
     color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
     badge: 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300',
     icon: <Lightbulb className="h-3 w-3" />,
-    hint: 'Boundary probability or degree of certainty',
+    hint: 's57.toulminhud.10',
   },
   rebuttal: {
-    label: 'Rebuttal',
+    label: 's57.toulminhud.11',
     color: 'border-rose-500/40 bg-rose-500/10 text-danger-text',
     badge: 'bg-rose-500/20 text-danger-text',
     icon: <AlertTriangle className="h-3 w-3" />,
-    hint: 'Conditions of exception where warrant fails',
+    hint: 's57.toulminhud.12',
   },
 }
 
@@ -86,6 +87,7 @@ export function ToulminArgumentHUD({
   onExportCards,
   className,
 }: ToulminArgumentHUDProps) {
+  const { t } = useAppTranslator()
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [showVulnerabilities, setShowVulnerabilities] = useState(false)
 
@@ -112,12 +114,12 @@ export function ToulminArgumentHUD({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-11 font-bold text-indigo-700 dark:text-indigo-300">
               <Scale className="h-3 w-3" />
-              Toulmin Argument Model (1958)
+              {t('s57.toulminhud.13')}
             </span>
             {evaluation.isBloomLevel6Synthesized && (
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-11 font-extrabold text-status-success-text animate-pulse">
                 <Award className="h-3 w-3 text-status-success-text" />
-                Bloom Level 6: Evaluated
+                {t('s57.toulminhud.14')}
               </span>
             )}
           </div>
@@ -131,7 +133,7 @@ export function ToulminArgumentHUD({
           <div className={cx('flex items-center gap-2 rounded-xl border px-3 py-1.5', rigorColor)}>
             <div className="text-end">
               <span className="text-10 uppercase font-semibold block leading-none opacity-80">
-                Epistemic Rigor
+                {t('s57.toulminhud.15')}
               </span>
               <span className="font-mono text-base font-black leading-none">
                 {evaluation.epistemicRigorScore}%
@@ -140,10 +142,10 @@ export function ToulminArgumentHUD({
             <div className="h-6 w-1 rounded-full bg-current opacity-30" />
             <span className="text-xs font-semibold">
               {evaluation.epistemicRigorScore >= 80
-                ? 'Robust'
+                ? t('s57.toulminhud.16')
                 : evaluation.epistemicRigorScore >= 50
-                  ? 'Moderate'
-                  : 'Fragile'}
+                  ? t('s57.toulminhud.17')
+                  : t('s57.toulminhud.18')}
             </span>
           </div>
 
@@ -152,10 +154,10 @@ export function ToulminArgumentHUD({
               type="button"
               onClick={onExportCards}
               className="flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-900/5 dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-neutral-800 dark:text-slate-200 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-900/10 dark:hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
-              title="Convert Argument Elements into Spaced Retrieval Cards"
+              title={t('s57.toulminhud.19')}
             >
               <FileText className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>Export Cards</span>
+              <span>{t('s57.toulminhud.20')}</span>
             </button>
           )}
         </div>
@@ -165,7 +167,7 @@ export function ToulminArgumentHUD({
       <div className="grid grid-cols-3 divide-x divide-white/5 border-b border-neutral-200/70 dark:border-white/5 bg-neutral-50/40 dark:bg-slate-950/40 text-center text-xs">
         <div className="p-2.5">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Grounding Ratio
+            {t('s57.toulminhud.21')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
             {Math.round(evaluation.groundingRatio * 100)}%
@@ -173,7 +175,7 @@ export function ToulminArgumentHUD({
         </div>
         <div className="p-2.5">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Warrant Backing
+            {t('s57.toulminhud.22')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
             {Math.round(evaluation.warrantBackingRatio * 100)}%
@@ -181,7 +183,7 @@ export function ToulminArgumentHUD({
         </div>
         <div className="p-2.5">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Boundary Defeaters
+            {t('s57.toulminhud.23')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
             {Math.round(evaluation.rebuttalIntegrity * 100)}%
@@ -193,7 +195,7 @@ export function ToulminArgumentHUD({
       <div className="p-4 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-11 font-bold uppercase tracking-wider text-faint">
-            Argument Elements ({graph.nodes.length})
+            {t('s57.toulminhud.24', { count: graph.nodes.length })}
           </span>
           {onAddNode && (
             <div className="flex items-center gap-1.5">
@@ -202,21 +204,21 @@ export function ToulminArgumentHUD({
                 onClick={() => onAddNode('ground')}
                 className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-11 font-semibold text-status-success-text hover:bg-emerald-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
-                <Plus className="h-3 w-3" /> Ground
+                <Plus className="h-3 w-3" /> {t('s57.toulminhud.25')}
               </button>
               <button
                 type="button"
                 onClick={() => onAddNode('warrant')}
                 className="flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-11 font-semibold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
-                <Plus className="h-3 w-3" /> Warrant
+                <Plus className="h-3 w-3" /> {t('s57.toulminhud.26')}
               </button>
               <button
                 type="button"
                 onClick={() => onAddNode('rebuttal')}
                 className="flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-11 font-semibold text-danger-text hover:bg-rose-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
-                <Plus className="h-3 w-3" /> Rebuttal
+                <Plus className="h-3 w-3" /> {t('s57.toulminhud.27')}
               </button>
             </div>
           )}
@@ -246,12 +248,12 @@ export function ToulminArgumentHUD({
                     )}
                   >
                     {meta.icon}
-                    {meta.label}
+                    {t(meta.label)}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {node.verified && (
                       <span className="text-10 text-status-success-text font-semibold flex items-center gap-0.5">
-                        <CheckCircle2 className="h-3 w-3" /> Verified
+                        <CheckCircle2 className="h-3 w-3" /> {t('s57.toulminhud.28')}
                       </span>
                     )}
                     <span className="text-10 text-faint font-mono">
@@ -266,7 +268,7 @@ export function ToulminArgumentHUD({
 
                 {isSelected && (
                   <div className="mt-3 border-t border-neutral-200 dark:border-white/10 pt-2 flex items-center justify-between gap-2 animate-fade-in text-11">
-                    <span className="text-faint italic">{meta.hint}</span>
+                    <span className="text-faint italic">{t(meta.hint)}</span>
                     {onChallengeNode && (
                       <button
                         type="button"
@@ -276,7 +278,8 @@ export function ToulminArgumentHUD({
                         }}
                         className="flex items-center gap-1 rounded-md bg-neutral-900/10 dark:bg-white/10 px-2 py-1 font-semibold text-neutral-900 dark:text-white hover:bg-neutral-900/15 dark:hover:bg-white/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                       >
-                        <Flame className="h-3 w-3 text-status-warning-text" /> Challenge Node
+                        <Flame className="h-3 w-3 text-status-warning-text" />{' '}
+                        {t('s57.toulminhud.29')}
                       </button>
                     )}
                   </div>
@@ -298,7 +301,7 @@ export function ToulminArgumentHUD({
             <div className="flex items-center gap-1.5">
               <AlertTriangle className="h-3.5 w-3.5" />
               <span>
-                {evaluation.structuralVulnerabilities.length} Dialectical Vulnerabilities Detected
+                {t('s57.toulminhud.30', { count: evaluation.structuralVulnerabilities.length })}
               </span>
             </div>
             {showVulnerabilities ? (

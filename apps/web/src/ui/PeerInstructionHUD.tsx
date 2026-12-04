@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Learning HUB — Peer Instruction & ConcepTest HUD
  *
@@ -11,6 +13,7 @@
 
 import React from 'react'
 import type { PIMetrics } from '@learning-hub/core/peer-instruction'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
@@ -36,6 +39,7 @@ export function PeerInstructionHUD({
   activeSuiteTitle,
   className = '',
 }: PeerInstructionHUDProps) {
+  const { t } = useAppTranslator()
   const engagementMeta: Record<
     PIMetrics['engagementBand'],
     {
@@ -45,24 +49,24 @@ export function PeerInstructionHUD({
     }
   > = {
     'Exceptional Interactive Engagement': {
-      label: 'Exceptional Interactive Gain (Hake <g> ≥ 0.70)',
+      label: 's57.peerinstructionhud.01',
       tone: 'success',
-      desc: 'High normalized gain; student peer discussion resolved core misconceptions with robust transfer',
+      desc: 's57.peerinstructionhud.02',
     },
     'Robust Conceptual Gain': {
-      label: 'Robust Conceptual Gain (0.45 ≤ <g> < 0.70)',
+      label: 's57.peerinstructionhud.03',
       tone: 'accent',
-      desc: 'Substantial mental model restructuring following peer deliberation',
+      desc: 's57.peerinstructionhud.04',
     },
     'Moderate Discussion Convergence': {
-      label: 'Moderate Discussion Convergence (0.25 ≤ <g> < 0.45)',
+      label: 's57.peerinstructionhud.05',
       tone: 'neutral',
-      desc: 'Partial consensus; some surface-level reasoning persists',
+      desc: 's57.peerinstructionhud.06',
     },
     'Transmissionist Baseline': {
-      label: 'Transmissionist Baseline (<g> < 0.25)',
+      label: 's57.peerinstructionhud.07',
       tone: 'warning',
-      desc: 'Misconception entrenched; requires instructor canonical intervention',
+      desc: 's57.peerinstructionhud.08',
     },
   }
 
@@ -71,15 +75,15 @@ export function PeerInstructionHUD({
     { label: string; tone: 'warning' | 'accent' | 'success' }
   > = {
     re_explain: {
-      label: 'Mazur: Direct Re-Explanation Required (<30% Correct)',
+      label: 's57.peerinstructionhud.09',
       tone: 'warning',
     },
     peer_discussion: {
-      label: 'Mazur: Optimal Peer Discussion Window (30%-70% Correct)',
+      label: 's57.peerinstructionhud.10',
       tone: 'accent',
     },
     proceed: {
-      label: 'Mazur: Mastery Achieved — Brief Synthesis (>70% Correct)',
+      label: 's57.peerinstructionhud.11',
       tone: 'success',
     },
   }
@@ -100,14 +104,14 @@ export function PeerInstructionHUD({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
-                Peer Instruction Telemetry
+                {t('s57.peerinstructionhud.12')}
               </span>
               <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
-                Mazur-Smith Engine
+                {t('s57.peerinstructionhud.13')}
               </span>
             </div>
             <h3 className="text-sm font-bold text-strong">
-              {activeSuiteTitle || 'Interactive ConcepTest Deliberation'}
+              {activeSuiteTitle || t('s57.peerinstructionhud.14')}
             </h3>
           </div>
         </div>
@@ -115,11 +119,11 @@ export function PeerInstructionHUD({
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={currentWindow.tone} className="text-xs font-medium">
             <MessageSquare className="w-3.5 h-3.5 me-1" />
-            {currentWindow.label}
+            {t(currentWindow.label)}
           </Badge>
           <Badge tone={currentEngagement.tone} className="text-xs font-medium">
             <Award className="w-3.5 h-3.5 me-1" />
-            {currentEngagement.label}
+            {t(currentEngagement.label)}
           </Badge>
         </div>
       </div>
@@ -129,14 +133,14 @@ export function PeerInstructionHUD({
         {/* Hake Normalized Learning Gain <g> */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Hake Gain ⟨g⟩</span>
+            <span>{t('s57.peerinstructionhud.15')}</span>
             <TrendingUp className="w-3.5 h-3.5 text-status-success-text" />
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-strong">
               {metrics.hakeNormalizedGain.toFixed(2)}
             </span>
-            <span className="text-11 text-secondary">normalized</span>
+            <span className="text-11 text-secondary">{t('s57.peerinstructionhud.16')}</span>
           </div>
           <p className="text-10 text-tertiary line-clamp-2">(post - pre) / (100 - pre)</p>
         </div>
@@ -144,46 +148,46 @@ export function PeerInstructionHUD({
         {/* Mazur Polarization Index (PI) */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Vote Polarization (PI)</span>
+            <span>{t('s57.peerinstructionhud.17')}</span>
             <HelpCircle className="w-3.5 h-3.5 text-ac-text" />
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
               {`${(metrics.mazurPolarizationIndex * 100).toFixed(0)}%`}
             </span>
-            <span className="text-11 text-secondary">entropy</span>
+            <span className="text-11 text-secondary">{t('s57.peerinstructionhud.18')}</span>
           </div>
-          <p className="text-10 text-tertiary line-clamp-2">Cognitive spread across choices</p>
+          <p className="text-10 text-tertiary line-clamp-2">{t('s57.peerinstructionhud.19')}</p>
         </div>
 
         {/* Peer Discussion Convergence (DCR) */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Convergence Ratio</span>
+            <span>{t('s57.peerinstructionhud.20')}</span>
             <Users className="w-3.5 h-3.5 text-status-warning-text" />
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-strong">
               {`${(metrics.peerDiscussionConvergence * 100).toFixed(0)}%`}
             </span>
-            <span className="text-11 text-secondary">consensus</span>
+            <span className="text-11 text-secondary">{t('s57.peerinstructionhud.21')}</span>
           </div>
-          <p className="text-10 text-tertiary line-clamp-2">Paired resolution rate</p>
+          <p className="text-10 text-tertiary line-clamp-2">{t('s57.peerinstructionhud.22')}</p>
         </div>
 
         {/* Isomorphic Transfer Score (Q2) */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Smith Q2 Transfer</span>
+            <span>{t('s57.peerinstructionhud.23')}</span>
             <Target className="w-3.5 h-3.5 text-status-info-text" />
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-status-info-text dark:text-status-info-text">
               {`${metrics.isomorphicTransferScore}%`}
             </span>
-            <span className="text-11 text-secondary">isomorphic</span>
+            <span className="text-11 text-secondary">{t('s57.peerinstructionhud.24')}</span>
           </div>
-          <p className="text-10 text-tertiary line-clamp-2">Novel context invariance</p>
+          <p className="text-10 text-tertiary line-clamp-2">{t('s57.peerinstructionhud.25')}</p>
         </div>
       </div>
 
@@ -192,7 +196,7 @@ export function PeerInstructionHUD({
         <div className="flex items-center justify-between text-xs">
           <span className="text-secondary font-medium flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-status-warning-text" />
-            Hake Interactive Learning Gain
+            {t('s57.peerinstructionhud.26')}
           </span>
           <div className="flex items-center gap-2">
             <span className="font-mono font-semibold text-strong">
@@ -200,8 +204,8 @@ export function PeerInstructionHUD({
             </span>
             <span className="text-11 text-tertiary">
               {metrics.smithLearningVerification
-                ? '(Smith 2009: Verified Schema Restructuring)'
-                : '(Awaiting Transfer Verification)'}
+                ? t('s57.peerinstructionhud.27')
+                : t('s57.peerinstructionhud.28')}
             </span>
           </div>
         </div>
@@ -212,11 +216,11 @@ export function PeerInstructionHUD({
       <div className="panel-inset p-3 text-xs space-y-1">
         <div className="flex items-center gap-1.5 font-semibold text-strong">
           <GraduationCap className="w-3.5 h-3.5 text-status-info-text" />
-          <span>Peer Instruction Diagnostic</span>
+          <span>{t('s57.peerinstructionhud.29')}</span>
         </div>
         <p className="text-secondary leading-relaxed">{metrics.qualitativeSummary}</p>
         <p className="text-tertiary text-11">
-          <strong className="text-secondary">Instructional Guidance: </strong>
+          <strong className="text-secondary">{t('s57.peerinstructionhud.30')}</strong>
           {metrics.pedagogicalAdvice}
         </p>
       </div>

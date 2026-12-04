@@ -157,8 +157,7 @@ export function ReflectiveEquilibriumHUD({
             <span className="font-bold uppercase tracking-wider text-status-success-text">
               {t('s4h.reflectiveequilibriumhud.05')}
             </span>{' '}
-            Your considered judgments, general principles, and background theories mutually
-            reinforce each other without active structural contradictions.
+            {t('s57.reflectivehud.11')}
           </div>
         </div>
       ) : (

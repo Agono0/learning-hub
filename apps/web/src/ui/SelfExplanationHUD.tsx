@@ -27,6 +27,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SelfExplanationHUDProps {
   telemetry: ExplanationEvaluationTelemetry | null
@@ -41,26 +42,24 @@ const JUSTIFICATION_CONFIG: Record<
   { label: string; tone: 'success' | 'cyan' | 'violet' | 'warning'; description: string }
 > = {
   principle_based: {
-    label: 'Principle-Based Grounding',
+    label: 's57.selfexplanationhud.01',
     tone: 'success',
-    description:
-      'Deep mechanistic justification explicitly connecting derivation to formal domain axioms/invariants.',
+    description: 's57.selfexplanationhud.02',
   },
   goal_operator: {
-    label: 'Goal-Operator Purpose',
+    label: 's57.selfexplanationhud.03',
     tone: 'cyan',
-    description:
-      'Intermediate explanation articulating immediate sub-goal operational transformation.',
+    description: 's57.selfexplanationhud.04',
   },
   coherence_building: {
-    label: 'Coherence-Building Link',
+    label: 's57.selfexplanationhud.05',
     tone: 'violet',
-    description: 'Inference connecting step to antecedent lemmas and global conceptual context.',
+    description: 's57.selfexplanationhud.06',
   },
   superficial_paraphrase: {
-    label: 'Superficial Paraphrase',
+    label: 's57.selfexplanationhud.07',
     tone: 'warning',
-    description: 'Surface textual restatement lacking causal rationale or principle grounding.',
+    description: 's57.selfexplanationhud.08',
   },
 }
 
@@ -71,6 +70,7 @@ export function SelfExplanationHUD({
   activeRuleName,
   className = '',
 }: SelfExplanationHUDProps) {
+  const { t } = useAppTranslator()
   const depthScore = telemetry ? telemetry.justificationDepthScore : 0
   const justType: JustificationType = telemetry
     ? telemetry.justificationType
@@ -88,9 +88,7 @@ export function SelfExplanationHUD({
             <Brain className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-strong">
-              Self-Explanation &amp; Schema Inversion HUD
-            </h3>
+            <h3 className="text-sm font-semibold text-strong">{t('s57.selfexplanationhud.09')}</h3>
             <p className="text-xs text-tertiary">
               Chi et al. (1989) Justification Depth • Aleven &amp; Koedinger (2002) Rule Naming
             </p>
@@ -98,9 +96,9 @@ export function SelfExplanationHUD({
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge tone={config.tone}>{config.label}</Badge>
+          <Badge tone={config.tone}>{t(config.label)}</Badge>
           <span className="font-mono text-xs font-semibold text-tertiary">
-            Step {currentStepNumber} of {totalSteps}
+            {t('s57.selfexplanationhud.10', { step: currentStepNumber, total: totalSteps })}
           </span>
         </div>
       </div>
@@ -111,7 +109,7 @@ export function SelfExplanationHUD({
         <div className="panel-inset lg:col-span-5 flex flex-col justify-between p-3.5 space-y-3">
           <div className="flex items-center justify-between text-xs font-semibold text-strong">
             <span className="flex items-center gap-1.5">
-              <Sparkles className="h-4 w-4 text-ac-text" /> Justification Depth Index (JDI)
+              <Sparkles className="h-4 w-4 text-ac-text" /> {t('s57.selfexplanationhud.11')}
             </span>
             <span className="font-mono text-ac-text font-bold">{depthScore} / 100</span>
           </div>
@@ -121,15 +119,17 @@ export function SelfExplanationHUD({
           {/* Retention Multiplier Display */}
           <div className="panel-inset p-2.5 flex items-center justify-between">
             <div className="text-11 text-tertiary">
-              <span className="block font-medium text-strong">FSRS Retention Multiplier:</span>
-              <span>Chi (1989) Additive Potentiation</span>
+              <span className="block font-medium text-strong">
+                {t('s57.selfexplanationhud.12')}
+              </span>
+              <span>{t('s57.selfexplanationhud.13')}</span>
             </div>
             <span className="font-mono text-base font-bold text-status-success-text dark:text-status-success-text">
               {telemetry ? `${telemetry.retentionPotentiationMultiplier}x` : '1.00x'}
             </span>
           </div>
 
-          <p className="text-11 text-tertiary leading-tight">{config.description}</p>
+          <p className="text-11 text-tertiary leading-tight">{t(config.description)}</p>
         </div>
 
         {/* Right Column: Rule-Naming & Schema Inversion Verification (7 cols) */}
@@ -137,7 +137,7 @@ export function SelfExplanationHUD({
           <div className="flex items-center justify-between text-xs font-semibold text-strong">
             <span className="flex items-center gap-1.5">
               <Award className="h-4 w-4 text-status-success-text" /> Cognitive Dual-Check
-              Verifications
+              {t('s57.selfexplanationhud.14')}
             </span>
             <span className="text-10 text-tertiary">Aleven (2002) • Renkl (2002)</span>
           </div>
@@ -148,7 +148,7 @@ export function SelfExplanationHUD({
             <div className="panel-inset p-2.5 space-y-1">
               <div className="flex items-center justify-between text-11 text-tertiary">
                 <span className="flex items-center gap-1 font-medium">
-                  <Target className="h-3.5 w-3.5 text-ac-text" /> Rule Naming
+                  <Target className="h-3.5 w-3.5 text-ac-text" /> {t('s57.selfexplanationhud.15')}
                 </span>
                 {telemetry ? (
                   telemetry.ruleNamingAccuracy ? (
@@ -161,12 +161,12 @@ export function SelfExplanationHUD({
                 )}
               </div>
               <div className="text-11 font-semibold text-strong">
-                {activeRuleName ?? 'Select Governing Rule'}
+                {activeRuleName ?? t('s57.selfexplanationhud.16')}
               </div>
               <span className="text-10 text-tertiary block">
                 {telemetry?.ruleNamingAccuracy
-                  ? 'Axiom accurately articulated'
-                  : 'Requires governing theorem'}
+                  ? t('s57.selfexplanationhud.17')
+                  : t('s57.selfexplanationhud.18')}
               </span>
             </div>
 
@@ -174,7 +174,8 @@ export function SelfExplanationHUD({
             <div className="panel-inset p-2.5 space-y-1">
               <div className="flex items-center justify-between text-11 text-tertiary">
                 <span className="flex items-center gap-1 font-medium">
-                  <Zap className="h-3.5 w-3.5 text-status-warning-text" /> Schema Inversion
+                  <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
+                  {t('s57.selfexplanationhud.19')}
                 </span>
                 {telemetry ? (
                   telemetry.inversionMastery ? (
@@ -188,13 +189,13 @@ export function SelfExplanationHUD({
               </div>
               <div className="text-11 font-semibold text-strong">
                 {telemetry?.inversionMastery
-                  ? 'Boundary Invariant Verified'
-                  : 'Counterfactual Pending'}
+                  ? t('s57.selfexplanationhud.20')
+                  : t('s57.selfexplanationhud.21')}
               </div>
               <span className="text-10 text-tertiary block">
                 {telemetry?.inversionMastery
-                  ? 'Diagnosed failure consequence'
-                  : 'Test boundary conditions'}
+                  ? t('s57.selfexplanationhud.22')
+                  : t('s57.selfexplanationhud.23')}
               </span>
             </div>
           </div>
@@ -202,7 +203,7 @@ export function SelfExplanationHUD({
           {/* Keyword Coverage Meter */}
           <div>
             <div className="flex items-center justify-between text-11 text-tertiary mb-1">
-              <span>Mechanistic Keyword Alignment:</span>
+              <span>{t('s57.selfexplanationhud.24')}</span>
               <span className="font-mono font-semibold text-strong">
                 {telemetry ? `${Math.round(telemetry.mechanisticKeywordCoverage * 100)}%` : '0%'}
               </span>

@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Learning HUB — Productive Failure & Canonical Consolidation HUD
  *
@@ -11,6 +13,7 @@
 
 import React from 'react'
 import type { PFMetrics } from '@learning-hub/core/productive-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
@@ -42,6 +45,7 @@ export function ProductiveFailureHUD({
   pfiNote = null,
   cigNote = null,
 }: ProductiveFailureHUDProps) {
+  const { t } = useAppTranslator()
   const masteryMeta: Record<
     PFMetrics['masteryBand'],
     {
@@ -51,24 +55,24 @@ export function ProductiveFailureHUD({
     }
   > = {
     'Master Adaptive Transferer': {
-      label: 'Master Adaptive Transferer',
+      label: 's57.productivefailurehud.01',
       tone: 'success',
-      desc: 'Broad exploratory generation, deep impasse awareness, and seamless deep invariant transfer',
+      desc: 's57.productivefailurehud.02',
     },
     'Consolidated Thinker': {
-      label: 'Consolidated Thinker',
+      label: 's57.productivefailurehud.03',
       tone: 'accent',
-      desc: 'Robust canonical consolidation; successfully mapped intuitive heuristics to formal parameters',
+      desc: 's57.productivefailurehud.04',
     },
     'Developing Explorer': {
-      label: 'Developing Explorer',
+      label: 's57.productivefailurehud.05',
       tone: 'neutral',
-      desc: 'Active hypothesis generator; needs closer juxtaposition to resolve edge cases',
+      desc: 's57.productivefailurehud.06',
     },
     'Novice Intuition': {
-      label: 'Novice Intuition',
+      label: 's57.productivefailurehud.07',
       tone: 'warning',
-      desc: 'Premature closure; explore boundary conditions and test limits before consulting solutions',
+      desc: 's57.productivefailurehud.08',
     },
   }
 
@@ -87,14 +91,14 @@ export function ProductiveFailureHUD({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
-                Productive Failure Telemetry
+                {t('s57.productivefailurehud.09')}
               </span>
               <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
-                Kapur-Sinha Engine
+                {t('s57.productivefailurehud.10')}
               </span>
             </div>
             <h3 className="text-sm font-bold text-strong">
-              {activeScenarioTitle || 'Exploration & Canonical Consolidation Matrix'}
+              {activeScenarioTitle || t('s57.productivefailurehud.11')}
             </h3>
           </div>
         </div>
@@ -102,7 +106,7 @@ export function ProductiveFailureHUD({
         <div className="flex items-center gap-2">
           <Badge tone={currentMastery.tone} className="text-xs font-medium">
             <Award className="w-3.5 h-3.5 me-1" />
-            {currentMastery.label}
+            {t(currentMastery.label)}
           </Badge>
         </div>
       </div>
@@ -112,7 +116,7 @@ export function ProductiveFailureHUD({
         {/* Productive Failure Index (PFI) */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Productive Failure (PFI)</span>
+            <span>{t('s57.productivefailurehud.12')}</span>
             <Sparkles className="w-3.5 h-3.5 text-status-warning-text" />
           </div>
           <div className="flex items-baseline gap-1">
@@ -123,56 +127,56 @@ export function ProductiveFailureHUD({
                 <span className="text-xl font-bold font-mono text-strong">
                   {`${metrics.productiveFailureIndex}%`}
                 </span>
-                <span className="text-11 text-secondary">overall</span>
+                <span className="text-11 text-secondary">{t('s57.productivefailurehud.13')}</span>
               </>
             )}
           </div>
-          <p className="text-10 text-tertiary line-clamp-2">Synergistic learning efficiency</p>
+          <p className="text-10 text-tertiary line-clamp-2">{t('s57.productivefailurehud.14')}</p>
         </div>
 
         {/* Generation Diversity Index (GDI) */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Generation Diversity (GDI)</span>
+            <span>{t('s57.productivefailurehud.15')}</span>
             <Layers className="w-3.5 h-3.5 text-ac-text" />
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
               {`${(metrics.generationDiversityIndex * 100).toFixed(0)}%`}
             </span>
-            <span className="text-11 text-secondary">breadth</span>
+            <span className="text-11 text-secondary">{t('s57.productivefailurehud.16')}</span>
           </div>
-          <p className="text-10 text-tertiary line-clamp-2">Novel representations explored</p>
+          <p className="text-10 text-tertiary line-clamp-2">{t('s57.productivefailurehud.17')}</p>
         </div>
 
         {/* Impasse Sensitivity Score (ISS) */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Impasse Depth (ISS)</span>
+            <span>{t('s57.productivefailurehud.18')}</span>
             <Flame className="w-3.5 h-3.5 text-danger-text" />
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-strong">
               {`${metrics.impasseSensitivityScore}%`}
             </span>
-            <span className="text-11 text-secondary">awareness</span>
+            <span className="text-11 text-secondary">{t('s57.productivefailurehud.19')}</span>
           </div>
-          <p className="text-10 text-tertiary line-clamp-2">Boundary gap articulation</p>
+          <p className="text-10 text-tertiary line-clamp-2">{t('s57.productivefailurehud.20')}</p>
         </div>
 
         {/* Adaptive Transfer Score (ATS) */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Adaptive Transfer (ATS)</span>
+            <span>{t('s57.productivefailurehud.21')}</span>
             <Target className="w-3.5 h-3.5 text-status-success-text" />
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-status-success-text">
               {`${metrics.adaptiveTransferScore}%`}
             </span>
-            <span className="text-11 text-secondary">deep</span>
+            <span className="text-11 text-secondary">{t('s57.productivefailurehud.22')}</span>
           </div>
-          <p className="text-10 text-tertiary line-clamp-2">Near, medium, far invariance</p>
+          <p className="text-10 text-tertiary line-clamp-2">{t('s57.productivefailurehud.23')}</p>
         </div>
       </div>
 
@@ -180,7 +184,7 @@ export function ProductiveFailureHUD({
         metrics.impasseSensitivityScore === 0 &&
         metrics.adaptiveTransferScore === 0 && (
           <p className="text-11 text-secondary" data-testid="pf-zero-state">
-            No attempts recorded yet. Scores read 0 until you generate solutions and run the probes.
+            {t('s57.productivefailurehud.24')}
           </p>
         )}
 
@@ -189,7 +193,7 @@ export function ProductiveFailureHUD({
         <div className="flex items-center justify-between text-xs">
           <span className="text-secondary font-medium flex items-center gap-1.5">
             <Compass className="w-3.5 h-3.5 text-secondary" />
-            Consolidation Integration Gain (CIG)
+            {t('s57.productivefailurehud.25')}
           </span>
           <div className="flex items-center gap-2">
             {cigNote ? (
@@ -217,11 +221,11 @@ export function ProductiveFailureHUD({
       <div className="panel-inset p-3 text-xs space-y-1">
         <div className="flex items-center gap-1.5 font-semibold text-strong">
           <TrendingUp className="w-3.5 h-3.5 text-status-warning-text" />
-          <span>Diagnostic Recommendation</span>
+          <span>{t('s57.productivefailurehud.26')}</span>
         </div>
         <p className="text-secondary leading-relaxed">{metrics.qualitativeFeedback}</p>
         <p className="text-tertiary text-11">
-          <strong className="text-secondary">Next Step: </strong>
+          <strong className="text-secondary">{t('s57.productivefailurehud.27')}</strong>
           {metrics.recommendedIntervention}
         </p>
       </div>
