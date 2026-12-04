@@ -15,7 +15,7 @@ export default function DeveloperSettingsPage() {
       */}
       <Link
         href="/settings/performance"
-        className="block rounded-xl border border-hub-border bg-hub-panel p-4 text-sm hover:bg-hub-panel-2"
+        className="block rounded-xl border border-neutral-200 bg-white p-4 text-sm hover:bg-neutral-50 dark:border-hub-border dark:bg-hub-panel dark:hover:bg-hub-panel-2"
       >
         <span className="font-medium">Performance</span>
         <span className="ms-2 text-tertiary">

@@ -327,6 +327,74 @@ export const PRESETS = {
       }),
   },
 
+  // RV-3: every /settings/* route's own default export, inside AppShell's content box.
+  settings: {
+    page: 'settings-503.html',
+    states: [
+      { label: 'about', query: 'route=about', vars: { route: 'about' } },
+      { label: 'account', query: 'route=account', vars: { route: 'account' } },
+      { label: 'admin', query: 'route=admin', vars: { route: 'admin' } },
+      { label: 'billing', query: 'route=billing', vars: { route: 'billing' } },
+      { label: 'browser', query: 'route=browser', vars: { route: 'browser' } },
+      { label: 'capture', query: 'route=capture', vars: { route: 'capture' } },
+      { label: 'compliance', query: 'route=compliance', vars: { route: 'compliance' } },
+      { label: 'deletions', query: 'route=deletions', vars: { route: 'deletions' } },
+      { label: 'developer', query: 'route=developer', vars: { route: 'developer' } },
+      { label: 'device', query: 'route=device', vars: { route: 'device' } },
+      { label: 'devices', query: 'route=devices', vars: { route: 'devices' } },
+      { label: 'direction', query: 'route=direction', vars: { route: 'direction' } },
+      { label: 'log-redaction', query: 'route=log-redaction', vars: { route: 'log-redaction' } },
+      { label: 'performance', query: 'route=performance', vars: { route: 'performance' } },
+      {
+        label: 'platform-failures',
+        query: 'route=platform-failures',
+        vars: { route: 'platform-failures' },
+      },
+      {
+        label: 'platform-intake',
+        query: 'route=platform-intake',
+        vars: { route: 'platform-intake' },
+      },
+      {
+        label: 'platform-runtime',
+        query: 'route=platform-runtime',
+        vars: { route: 'platform-runtime' },
+      },
+      { label: 'policy', query: 'route=policy', vars: { route: 'policy' } },
+      { label: 'privacy', query: 'route=privacy', vars: { route: 'privacy' } },
+      { label: 'residency', query: 'route=residency', vars: { route: 'residency' } },
+      { label: 'security', query: 'route=security', vars: { route: 'security' } },
+      { label: 'shortcuts', query: 'route=shortcuts', vars: { route: 'shortcuts' } },
+      { label: 'storage', query: 'route=storage', vars: { route: 'storage' } },
+      { label: 'sub-processors', query: 'route=sub-processors', vars: { route: 'sub-processors' } },
+      { label: 'support', query: 'route=support', vars: { route: 'support' } },
+      { label: 'telemetry', query: 'route=telemetry', vars: { route: 'telemetry' } },
+      { label: 'updates', query: 'route=updates', vars: { route: 'updates' } },
+      { label: 'vault-erasure', query: 'route=vault-erasure', vars: { route: 'vault-erasure' } },
+      { label: 'vault-metadata', query: 'route=vault-metadata', vars: { route: 'vault-metadata' } },
+      { label: 'windows', query: 'route=windows', vars: { route: 'windows' } },
+    ],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    name: 'settings-{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => ({
+        text: (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 160),
+        chars: (document.body.innerText || '').length,
+        rawKeys: (
+          (document.body.innerText || '').match(
+            /\b[a-z][a-z0-9-]*(\.[a-z][A-Za-z0-9-]*){1,4}\b/g,
+          ) || []
+        ).slice(0, 6),
+        scrollW: document.documentElement.scrollWidth,
+        clientW: document.documentElement.clientWidth,
+      })),
+  },
   'billing-screen': {
     legacy: 'shoot-billing-screen.cjs',
     page: 'billing-screen.html',
