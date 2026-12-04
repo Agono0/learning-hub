@@ -19,6 +19,8 @@ export interface ExtractedBook {
     content: string
     /** The headings inside the chapter, as the extractor read them; omitted means they are read from `content`. */
     sections?: readonly BookSection[]
+    /** The depth the book's own navigation nests the chapter at; omitted means the opening heading decides. */
+    depth?: 0 | 1 | 2
   }[]
 }
 
@@ -41,6 +43,7 @@ export function persistImportedBook(
       title: chapter.title,
       markdown: chapter.markdown,
       sections: chapter.sections,
+      depth: chapter.depth,
     })),
   })
   return {

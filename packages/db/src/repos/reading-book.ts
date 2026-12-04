@@ -39,6 +39,11 @@ export interface ChapterToStore {
    * caller that would rather the reader read them out of the Markdown; both leave the column NULL.
    */
   sections?: readonly BookSection[]
+  /**
+   * The depth the book's own navigation document nests this chapter at. Omitted (stored NULL) when the import had no
+   * navigation document; a reopened book then reads the depth from the chapter's opening heading, as it always has.
+   */
+  depth?: 0 | 1 | 2
 }
 
 export interface StoredBook {
@@ -99,6 +104,7 @@ export function storeBook(input: StoreBookInput, opts: { db?: LearningHubDB } = 
             chapter.sections && chapter.sections.length > 0
               ? JSON.stringify(chapter.sections)
               : null,
+          depth: chapter.depth ?? null,
         })),
       )
       .run()
@@ -132,6 +138,15 @@ export function readChapterSections(row: ReadingChapterRow): BookSection[] | nul
   } catch {
     return null
   }
+}
+
+/**
+ * The depth stored with one chapter, or null when the row has none (written before the column existed, or a book with
+ * no navigation document). Anything outside 0-2 is null for the same reason a broken sections list is: the reader
+ * then falls back on the chapter's own opening heading rather than drawing a contents list it cannot trust.
+ */
+export function readChapterDepth(row: ReadingChapterRow): 0 | 1 | 2 | null {
+  return row.depth === 0 || row.depth === 1 || row.depth === 2 ? row.depth : null
 }
 
 /** The book and its spine in reading order, or null when this source was never imported as a book. */

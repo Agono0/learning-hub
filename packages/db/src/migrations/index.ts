@@ -366,6 +366,7 @@ import { highlightTrashMigration } from './512-highlight-trash'
 import { sourceTrashMigration } from './683-source-trash'
 import { pageTextLayersMigration } from './701-page-text-layers'
 import { readingChapterSectionsMigration } from './702-reading-chapter-sections'
+import { readingChapterDepthMigration } from './703-reading-chapter-depth'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { blockDirectionMigration } from './483-block-direction'
@@ -895,6 +896,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // The section tree inside a stored chapter (section 5 slice S5-RV5x). Number 702: one nullable JSON column, so an
   // imported book's contents list shows its own headings instead of one row per spine file.
   readingChapterSectionsMigration,
+  // The depth a chapter's book navigation nests it at (section 5 slice S5-RV5B). Number 703: one nullable integer,
+  // so a reopened book keeps the nesting the nav document declared, which the stored Markdown cannot reproduce.
+  readingChapterDepthMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

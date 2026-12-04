@@ -22,6 +22,7 @@ import {
   getReadingPosition,
   getSourceDetail,
   listBookPages,
+  readChapterDepth,
   readChapterSections,
   setBookDirection,
 } from '@learning-hub/db'
@@ -81,6 +82,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
     author: null,
     chapters: stored.chapters.map((chapter) => {
       const sections = readChapterSections(chapter)
+      const depth = readChapterDepth(chapter)
       return {
         id: chapter.spineId,
         title: chapter.title,
@@ -88,6 +90,8 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
         // The structure the importer stored. A row written before the column existed has none, and the book then
         // reads it out of the chapter's own Markdown, so an older import opens with its sections too.
         ...(sections ? { sections } : {}),
+        // Same for the nesting the book's navigation declared: a row without one takes its depth from its heading.
+        ...(depth !== null ? { depth } : {}),
       }
     }),
   })

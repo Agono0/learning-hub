@@ -594,6 +594,13 @@ export const readingBookChapters = table(
      * the column never needs a backfill.
      */
     sections: text('sections'),
+    /**
+     * The depth the book's own navigation document nests this chapter at (0 top level, 1-2 under parts), as JSON is
+     * for `sections`: kept with the chapter so the contents tree survives a reload. Null on a row written before the
+     * column existed, and on a book with no navigation document; the depth then comes from the chapter's own opening
+     * heading, as it always has, so the column never needs a backfill.
+     */
+    depth: integer('depth'),
   },
   (t) => [uniqueIndex('reading_book_chapters_ordinal_idx').on(t.sourceId, t.ordinal)],
 )

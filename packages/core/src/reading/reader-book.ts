@@ -28,6 +28,11 @@ export interface ChapterInput {
    * is what keeps a book stored before this shape existed, and a Markdown file, on the same structure as an EPUB.
    */
   sections?: readonly BookSection[]
+  /**
+   * The depth the book's own navigation nests this chapter at. Omitted when the import had no navigation document:
+   * the depth then comes from the chapter's opening heading, as it always has.
+   */
+  depth?: 0 | 1 | 2
 }
 
 export interface BookChapter {
@@ -37,6 +42,8 @@ export interface BookChapter {
   title: string
   markdown: string
   words: number
+  /** Where the chapter sits in the contents: 0 top level, 1-2 nested under the parts the book's navigation states. */
+  depth: 0 | 1 | 2
   /** The headings inside this chapter, in document order. Empty for a chapter with no headings. */
   sections: BookSection[]
 }
@@ -119,6 +126,8 @@ export function buildBook(input: BuildBookInput): Book {
       title: titleFor(chapter, ordinal),
       markdown,
       words: wordsHere,
+      // The navigation's nesting when the import read one; the opening heading's level when it did not.
+      depth: chapter.depth ?? depthOf(markdown),
       // Read out of the body when the importer did not say, so a chapter from a Markdown file and one from an EPUB
       // spine item answer the same question the same way.
       sections: given.length > 0 ? [...given] : sectionsOf(markdown),
@@ -150,7 +159,7 @@ function contentsOf(chapters: readonly BookChapter[]): TocEntry[] {
     toc.push({
       ordinal: chapter.ordinal,
       title: chapter.title,
-      depth: depthOf(chapter.markdown),
+      depth: chapter.depth,
       offset: 0,
       sectionId: chapter.id,
     })
