@@ -18,6 +18,10 @@ import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture.a
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path: string) => readFileSync(join(WEB, path), 'utf8')
+// A comment may name the words a component must not render - that is what a comment is for. These
+// checks are about the code, so block and whole-line comments come out first.
+const code = (source: string) =>
+  source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
 
 /** Proper nouns and format tokens that stay Latin in Arabic. */
 const ALLOWED = /^(SQ3R|FSRS|PDF|EPUB|YouTube|Markdown|CSV|MB|Nation|Webb)$/
@@ -90,7 +94,7 @@ describe('the reading body copy', () => {
       'src/components/reading/ResurfacePanel.tsx',
     ]
     for (const file of files) {
-      const source = read(file)
+      const source = code(read(file))
       for (const key of KEYS) {
         const english = en[key]
         if (english === undefined) continue
@@ -140,10 +144,12 @@ describe('the reading copy that used to be built inside expressions (RV-5b)', ()
       'src/components/reading/ResurfacePanel.tsx',
     ]
     for (const file of files) {
-      const source = read(file)
+      const source = code(read(file))
       for (const key of keys) {
         const english = en[key]!.replace(/\{\w+\}/g, '')
-        if (english.trim().length < 8) continue
+        // A single word is a label or an enum value, and a component may legitimately compare
+        // against it; this check is about sentences built in expressions.
+        if (english.trim().length < 8 || !/\s/.test(english.trim())) continue
         expect(source, `${file} still types "${english}"`).not.toContain(english)
       }
     }
