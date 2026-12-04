@@ -88,8 +88,13 @@ export function editRefusal(submissionCount: number): string {
   return `The maximum cannot change after the first submission: ${submissionCount} submitted already.`
 }
 
-function formatIn(zone: string, at: number): string {
-  return new Intl.DateTimeFormat('en-GB', {
+/**
+ * The instant in `zone`, written for a reader of `locale`. The locale is the reader's, not a fixed
+ * one: an Arabic learner reading a due time in Latin digits and English month names is reading a
+ * date the app never formatted for them.
+ */
+function formatIn(zone: string, at: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: zone,
@@ -97,6 +102,11 @@ function formatIn(zone: string, at: number): string {
 }
 
 /** The due time in the learner's zone, with the course zone stated beside it. */
-export function dueStatement(dueAt: number, courseZone: string, learnerZone: string): string {
-  return `Due ${formatIn(learnerZone, dueAt)} your time, ${formatIn(courseZone, dueAt)} course time (${courseZone}).`
+export function dueStatement(
+  dueAt: number,
+  courseZone: string,
+  learnerZone: string,
+  locale: string,
+): string {
+  return `Due ${formatIn(learnerZone, dueAt, locale)} your time, ${formatIn(courseZone, dueAt, locale)} course time (${courseZone}).`
 }
