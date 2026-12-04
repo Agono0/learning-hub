@@ -259,7 +259,7 @@ export function AudioCommuteStudio({
       >
         <Headphones className="h-12 w-12 text-indigo-400 mb-4 animate-bounce" />
         <h3 className="text-base font-bold">Commute Audio Session Complete!</h3>
-        <p className="text-xs text-faint mt-1 max-w-sm">
+        <p className="text-xs text-white/60 mt-1 max-w-sm">
           You completed all queued audio commute cards hands-free. Graded {gradedCardsCount} cards
           with voice and earcon recall.
         </p>
@@ -288,7 +288,7 @@ export function AudioCommuteStudio({
                 Voice & Earcon Engine
               </span>
             </h2>
-            <p className="text-xs text-faint">
+            <p className="text-xs text-white/60">
               Speak your answers or grades: &quot;Easy&quot;, &quot;Good&quot;, &quot;Hard&quot;,
               &quot;Repeat&quot;, &quot;Flip&quot;.
             </p>
@@ -305,7 +305,10 @@ export function AudioCommuteStudio({
                 type="button"
                 onClick={() => setSpeechRate(rate)}
                 className={cx(
-                  'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',                  speechRate === rate ? 'bg-indigo-600 text-white' : 'text-faint hover:text-white',
+                  'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  speechRate === rate
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-white/50 hover:text-white',
                 )}
               >
                 {rate}x
@@ -321,7 +324,7 @@ export function AudioCommuteStudio({
               'rounded-xl border',
               isListening
                 ? 'bg-rose-500/20 border-rose-500 text-danger-text animate-pulse'
-                : 'bg-white/5 border-white/10 text-faint hover:text-white',
+                : 'bg-white/5 border-white/10 text-white/60 hover:text-white',
             )}
           >
             {isListening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
@@ -336,14 +339,14 @@ export function AudioCommuteStudio({
           <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-0.5 text-11 font-semibold text-indigo-400">
             {currentCard.deckName || 'Deck Review'}
           </span>
-          <span className="text-xs text-faint">
+          <span className="text-xs text-white/60">
             Card {currentIndex + 1} of {cards.length}
           </span>
         </div>
 
         {/* Card Front Question */}
         <div className="rounded-2xl border border-white/10 bg-slate-900/90 p-8 shadow-xl max-w-xl w-full">
-          <p className="text-xs uppercase font-semibold text-faint tracking-wider mb-2">
+          <p className="text-xs uppercase font-semibold text-white/50 tracking-wider mb-2">
             Prompt (Front)
           </p>
           <h3 className="text-xl sm:text-2xl font-bold text-white leading-relaxed">
@@ -440,7 +443,7 @@ export function AudioCommuteStudio({
         )}
 
         {/* Bottom Status bar */}
-        <div className="mt-4 flex items-center justify-between text-xs text-faint">
+        <div className="mt-4 flex items-center justify-between text-xs text-white/60">
           <div className="flex items-center gap-2">
             <button
               type="button"
