@@ -1,5 +1,5 @@
 /**
- * The workspace vault epoch and its key wraps (spec 27 ENC-294, migration 616).
+ * The workspace vault epoch and its key wraps (spec 27 ENC-294, migrations 616 and 622).
  *
  * The rules live in `@learning-hub/core/private-vault/vault-epoch`: an epoch only moves forward, a
  * wrap opens content from its own epoch or an older one, and a removal deletes one person's wraps.
@@ -10,9 +10,24 @@
  *
  * The service never holds a usable key. A wrap is bytes it cannot open, so it can delete one and
  * cannot read one, and nothing here touches content.
+ *
+ * ## Who a wrap belongs to
+ *
+ * `custodianId` is the caller's **workspace member row id** (`workspace_members.id`), never the auth
+ * actor id. The removal flow already passes `input.memberId` to `deleteWrapsForCustodian`, and
+ * `resolveBillingWorkspace` records the same distinction in this tree ("the caller's member row id:
+ * capability checks and audits name this, not the auth actor"). If a wrap were written under the actor
+ * id, a removal would delete nothing and the audit row would say zero — which is the defect this file
+ * was extended to close.
  */
 import { and, desc, eq } from 'drizzle-orm'
-import { FIRST_EPOCH, nextEpoch, type EpochBumpReason } from '@learning-hub/core/private-vault/vault-epoch'
+import {
+  FIRST_EPOCH,
+  nextEpoch,
+  wrapAtUnlock,
+  type ContentEpochCount,
+  type EpochBumpReason,
+} from '@learning-hub/core/private-vault/vault-epoch'
 import { getDb, type LearningHubDB } from '../index'
 import {
   workspaceKeyWraps,
@@ -96,10 +111,24 @@ export function listWrapsForCustodian(
     .all()
 }
 
+/** Every wrap in a workspace, for the owner's screen: who holds one, for which device, at which epoch. */
+export function listWraps(workspaceId: string, opts: Opts = {}): WorkspaceKeyWrapRow[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(workspaceKeyWraps)
+    .where(eq(workspaceKeyWraps.workspaceId, workspaceId))
+    .orderBy(workspaceKeyWraps.custodianId, workspaceKeyWraps.deviceId, workspaceKeyWraps.epoch)
+    .all()
+}
+
 export function countWraps(workspaceId: string, opts: Opts = {}): number {
   const db = opts.db ?? getDb()
-  return db.select().from(workspaceKeyWraps).where(eq(workspaceKeyWraps.workspaceId, workspaceId)).all()
-    .length
+  return db
+    .select()
+    .from(workspaceKeyWraps)
+    .where(eq(workspaceKeyWraps.workspaceId, workspaceId))
+    .all().length
 }
 
 /**
@@ -137,6 +166,8 @@ export function rewrapOthersToEpoch(
     .filter((row) => row.custodianId !== input.removedCustodianId)
   // One wrap per person and device on the new epoch: a person who had two wraps for one device keeps
   // the newest, because two rows would collide on the unique index and the older one is stale anyway.
+  // The bytes are not re-wrapped: the workspace key is the same key, so only the epoch label moves.
+  // (Rotating the key itself is `key-rotation.ts`, a separate approved decision.)
   const seen = new Set<string>()
   let moved = 0
   for (const row of rows) {
@@ -191,4 +222,91 @@ export function saveWrap(
       set: { wrapped: input.wrapped, pending: input.pending ? 1 : 0 },
     })
     .run()
+}
+
+/**
+ * The caller `saveWrap` never had (ENC-294). A device that unlocks the workspace vault writes the
+ * bytes it holds at the epoch in force, so a later removal has something to delete and something to
+ * move, and the audit row it writes counts real rows instead of zeros.
+ *
+ * The bytes are whatever the device serialized. The service stores them and never parses them: it
+ * cannot open a wrap, and nothing here tries.
+ */
+export function recordUnlockWrap(
+  input: {
+    id: string
+    workspaceId: string
+    custodianId: string
+    deviceId: string
+    wrapped: string
+    at: string
+  },
+  opts: Opts = {},
+): { epoch: number; created: boolean } {
+  const db = opts.db ?? getDb()
+  const epoch = currentEpoch(input.workspaceId, { db })
+  const wrap = wrapAtUnlock({
+    custodianId: input.custodianId,
+    deviceId: input.deviceId,
+    epoch,
+  })
+  const existing = db
+    .select({ id: workspaceKeyWraps.id })
+    .from(workspaceKeyWraps)
+    .where(
+      and(
+        eq(workspaceKeyWraps.workspaceId, input.workspaceId),
+        eq(workspaceKeyWraps.custodianId, input.custodianId),
+        eq(workspaceKeyWraps.deviceId, input.deviceId),
+        eq(workspaceKeyWraps.epoch, wrap.epoch),
+      ),
+    )
+    .all()[0]
+  saveWrap(
+    {
+      id: input.id,
+      workspaceId: input.workspaceId,
+      custodianId: input.custodianId,
+      deviceId: input.deviceId,
+      epoch: wrap.epoch,
+      wrapped: input.wrapped,
+      pending: wrap.pending,
+      createdAt: input.at,
+    },
+    { db },
+  )
+  return { epoch: wrap.epoch, created: !existing }
+}
+
+/**
+ * How much content sits under each epoch (migration 622). Counts only: the screen states how much was
+ * written after a removal, and never what any of it is.
+ *
+ * The column is written by the triggers migration 622 installs, not by each content writer, so this
+ * reads a number every writer produces rather than one a few of them remembered to fill.
+ */
+export function contentEpochCounts(workspaceId: string, opts: Opts = {}): ContentEpochCount[] {
+  const db = opts.db ?? getDb()
+  const rows = db.$client
+    .prepare(
+      `SELECT epoch, SUM(n) AS n FROM (
+         SELECT b.vault_epoch AS epoch, COUNT(*) AS n
+           FROM workspace_page_bodies b JOIN workspace_pages p ON p.id = b.page_id
+          WHERE p.workspace_id = ?
+          GROUP BY b.vault_epoch
+         UNION ALL
+         SELECT bl.vault_epoch AS epoch, COUNT(*) AS n
+           FROM workspace_blocks bl JOIN workspace_pages p2 ON p2.id = bl.page_id
+          WHERE p2.workspace_id = ?
+          GROUP BY bl.vault_epoch
+         UNION ALL
+         SELECT c.vault_epoch AS epoch, COUNT(*) AS n
+           FROM workspace_canvases c WHERE c.workspace_id = ? GROUP BY c.vault_epoch
+         UNION ALL
+         SELECT f.vault_epoch AS epoch, COUNT(*) AS n
+           FROM workspace_files f WHERE f.workspace_id = ? GROUP BY f.vault_epoch
+       ) GROUP BY epoch ORDER BY epoch`,
+    )
+    .all(workspaceId, workspaceId, workspaceId, workspaceId) as { epoch: number; n: number }[]
+  return rows.map((row) => ({ epoch: Number(row.epoch), rows: Number(row.n) }))
 }

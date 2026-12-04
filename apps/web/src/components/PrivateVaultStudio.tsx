@@ -43,6 +43,7 @@ import {
   type VaultItem,
   type VaultStatus,
 } from '@/lib/private-vault-controller'
+import { vaultEpochReporter } from '@/lib/vault-epoch-reporter'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -76,6 +77,9 @@ function makeController(): PrivateVaultController {
     // A reload restarts the monotonic clock, so each page load is a new boot id and a saved wait applies in full.
     bootId: crypto.randomUUID(),
     newId: () => crypto.randomUUID(),
+    // ENC-294: the device writes its wrap when the vault unlocks, so a removal has real wraps to
+    // delete and move instead of reporting zero in the audit row.
+    epoch: vaultEpochReporter,
   })
 }
 
@@ -381,10 +385,7 @@ function UnlockForm({
     }
     if (r.error === 'wrong') {
       if (r.wiped) onWiped()
-      else
-        setError(
-          useRecovery ? t('privatevault.recovery.wrong') : t('privatevault.unlock.wrong'),
-        )
+      else setError(useRecovery ? t('privatevault.recovery.wrong') : t('privatevault.unlock.wrong'))
     } else if (r.error === 'wait') setError(null)
     else if (r.error === 'no_recovery') setError(t('privatevault.recovery.noSlot'))
     else if (r.error === 'unreadable') setError(t('privatevault.unlock.unreadable'))

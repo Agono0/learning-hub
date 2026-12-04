@@ -46,6 +46,11 @@ import {
   type SealedItem,
   type WrappedVaultKey,
 } from '@learning-hub/core'
+import {
+  FIRST_EPOCH,
+  readableAtEpoch,
+  type EpochReadDecision,
+} from '@learning-hub/core/private-vault/vault-epoch'
 
 export const VAULT_STORAGE_KEY = 'lh.private-vault.v1'
 /** Shortest accepted passphrase (our proposal; the derivation cost does the rest). */
@@ -63,6 +68,12 @@ export interface StorageLike {
 interface StoredItem {
   sealed: SealedItem
   updatedAt: number
+  /**
+   * The workspace vault epoch this item was sealed under (ENC-294). Absent on items written before the
+   * column existed, which read as the first epoch: the model already states that content a person
+   * could already read stays readable to them.
+   */
+  epoch?: number
 }
 
 interface StoredVault {
@@ -79,6 +90,11 @@ interface StoredVault {
   wipeEnabled: boolean
   watermarkEnabled?: boolean
   watermarkHandle?: string
+  /**
+   * The epoch this device's wrap is at, as the server last answered. Undefined means this device has
+   * never reported, so its wrap reads as the first epoch.
+   */
+  vaultEpoch?: number
 }
 
 export interface VaultItem {
@@ -104,6 +120,16 @@ export type ItemResult =
   | { ok: true; item: VaultItem }
   | { ok: false; error: 'locked' | 'title_empty' | 'too_long' | 'too_many' | 'not_found' }
 
+/**
+ * What the controller tells the server when the vault unlocks (ENC-294). It answers the epoch in force
+ * so this device can say which epoch its wrap sits at, and null when the server could not be reached.
+ */
+export interface WorkspaceEpochReporter {
+  /** A stable id for this install, so the owner's screen can name the device that has not come back. */
+  readonly deviceId: string
+  report(wrapped: WrappedVaultKey): Promise<number | null>
+}
+
 export interface ControllerDeps {
   storage: StorageLike
   /** Wall clock, ms. Used for the notice and item times only. */
@@ -114,6 +140,11 @@ export interface ControllerDeps {
   newId: () => string
   /** Test hook: lower PBKDF2 cost. Production leaves this unset. */
   iterations?: number
+  /**
+   * The workspace vault epoch (ENC-294). Left out, this controller keeps the epoch it was given and
+   * reports nothing, which is what a build with no workspace signed in does.
+   */
+  epoch?: WorkspaceEpochReporter
 }
 
 export class PrivateVaultController {
@@ -215,6 +246,7 @@ export class PrivateVaultController {
     this.key = key
     this.touch()
     this.emit()
+    await this.reportEpoch()
     return { ok: true, recoveryDisplay }
   }
 
@@ -282,6 +314,7 @@ export class PrivateVaultController {
     this.lastLockReason = null
     this.touch()
     this.emit()
+    await this.reportEpoch()
     return { ok: true, notice: ok.notice }
   }
 
@@ -324,7 +357,45 @@ export class PrivateVaultController {
     this.lastLockReason = null
     this.touch()
     this.emit()
+    await this.reportEpoch()
     return { ok: true, notice: ok.notice }
+  }
+
+  /**
+   * Tell the server this device's wrap, at the epoch in force (ENC-294). The bytes are the wrapped key
+   * this device already stores; the server cannot open them. A device that cannot reach the server
+   * still unlocks, and its stored epoch stays where it was, so a read of newer content is refused
+   * rather than granted on a stale wrap.
+   */
+  private async reportEpoch(): Promise<void> {
+    const reporter = this.deps.epoch
+    if (!reporter) return
+    const held = this.read()
+    if (!held?.wrapped) return
+    try {
+      const epoch = await reporter.report(held.wrapped)
+      if (typeof epoch !== 'number' || !Number.isFinite(epoch) || epoch < FIRST_EPOCH) return
+      const current = this.read()
+      if (!current?.wrapped) return
+      this.write({ ...current, vaultEpoch: Math.trunc(epoch) })
+    } catch {
+      // Nothing to do: the local epoch stays as it was, and the screen shows this device behind.
+    }
+  }
+
+  /** The epoch this device's wrap sits at. Undefined until the device has reported once. */
+  epoch(): number | undefined {
+    return this.read()?.vaultEpoch
+  }
+
+  /** How many stored items this device's wrap cannot open, because they were written under a newer epoch. */
+  epochBlockedCount(): number {
+    const v = this.read()
+    if (!v) return 0
+    const wrapEpoch = v.vaultEpoch ?? FIRST_EPOCH
+    return Object.values(v.items).filter(
+      (item) => !readableAtEpoch(wrapEpoch, item.epoch ?? FIRST_EPOCH).allowed,
+    ).length
   }
 
   lock(reason: LockReason = 'manual') {
@@ -371,12 +442,22 @@ export class PrivateVaultController {
    */
   async reveal(
     id: string,
-  ): Promise<{ ok: true; item: VaultItem } | { ok: false; error: 'locked' | 'not_found' }> {
+  ): Promise<
+    | { ok: true; item: VaultItem }
+    | { ok: false; error: 'locked' | 'not_found' | 'wrap_older_than_content' }
+  > {
     const key = this.key
     const v = this.read()
     if (!key || !v) return { ok: false, error: 'locked' }
     const stored = v.items[id]
     if (!stored) return { ok: false, error: 'not_found' }
+    // ENC-294: content written under a newer epoch than this device's wrap cannot be opened here. The
+    // refusal has its own code, so a screen can say "unlock again while online" instead of "locked".
+    const decision: EpochReadDecision = readableAtEpoch(
+      v.vaultEpoch ?? FIRST_EPOCH,
+      stored.epoch ?? FIRST_EPOCH,
+    )
+    if (!decision.allowed) return { ok: false, error: decision.code }
     let plain: { title: string; body: string }
     try {
       plain = JSON.parse(await openItem(key, v.vaultId, id, stored.sealed)) as {
@@ -399,7 +480,9 @@ export class PrivateVaultController {
     const v = this.read()
     if (!this.key || !v) return []
     const out: VaultItem[] = []
+    const wrapEpoch = v.vaultEpoch ?? FIRST_EPOCH
     for (const [id, it] of Object.entries(v.items)) {
+      if (!readableAtEpoch(wrapEpoch, it.epoch ?? FIRST_EPOCH).allowed) continue
       try {
         const plain = JSON.parse(await openItem(this.key, v.vaultId, id, it.sealed)) as {
           title: string
@@ -417,7 +500,9 @@ export class PrivateVaultController {
   async damagedCount(): Promise<number> {
     const v = this.read()
     if (!v) return 0
-    return Object.keys(v.items).length - (await this.list()).length
+    // An item this device's wrap cannot open yet is counted by `epochBlockedCount`, not here: it is
+    // whole, it is just newer than this device.
+    return Object.keys(v.items).length - this.epochBlockedCount() - (await this.list()).length
   }
 
   async save(input: { id?: string; title: string; body: string }): Promise<ItemResult> {
@@ -440,7 +525,10 @@ export class PrivateVaultController {
       JSON.stringify({ title, body: input.body }),
     )
     const updatedAt = this.deps.now()
-    this.write({ ...v, items: { ...v.items, [id]: { sealed, updatedAt } } })
+    this.write({
+      ...v,
+      items: { ...v.items, [id]: { sealed, updatedAt, epoch: v.vaultEpoch ?? FIRST_EPOCH } },
+    })
     this.log(input.id ? 'item_updated' : 'item_created', { itemId: id })
     this.touch()
     this.emit()
