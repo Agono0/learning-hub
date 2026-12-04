@@ -10,14 +10,22 @@
  * not implemented: they need sync infrastructure and a device mode.
  */
 
-/** A note is plain text up to this many characters (AMB-2600 rule 2). */
-export const NOTE_MAX_CHARS = 2000
+import { NOTE_MAX_CHARS } from './notes/note-capture'
+import { DELETE_UNDO_SECONDS } from './notes/notes-list'
+import { REFLECTION_TIMEOUT_SECONDS, shouldShow } from './notes/reflection'
+
+/**
+ * A note is plain text up to this many characters (AMB-2600 rule 2). Defined
+ * once, in `notes/note-capture.ts`; the name stays here for the callers that
+ * already import it from this module.
+ */
+export { NOTE_MAX_CHARS }
 
 /** The end-of-session prompt closes by itself after this, saving nothing (AMB-2601 rule 7). */
-export const REFLECTION_AUTODISMISS_SECONDS = 60
+export const REFLECTION_AUTODISMISS_SECONDS = REFLECTION_TIMEOUT_SECONDS
 
 /** A deleted note can be restored for this long (AMB-2602 rule 4). */
-export const NOTE_UNDO_SECONDS = 10
+export const NOTE_UNDO_SECONDS = DELETE_UNDO_SECONDS
 
 export type SessionNoteKind = 'note' | 'reflection'
 
@@ -72,7 +80,7 @@ export function shouldShowReflection(state: {
   alreadyShown: boolean
   reflectionsEnabled: boolean
 }): boolean {
-  return state.reflectionsEnabled && !state.alreadyShown
+  return shouldShow({ enabled: state.reflectionsEnabled, alreadyShownThisSession: state.alreadyShown })
 }
 
 /**
