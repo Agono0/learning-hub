@@ -68,6 +68,7 @@ import { ar as ar_a7_history_settings } from './a7-history-settings.ar'
 import { ar as ar_a8_vault_keys } from './a8-vault-keys.ar'
 import { ar as ar_api_scopes } from './api-scopes.ar'
 import { ar as ar_are_analytics } from './are-analytics.ar'
+import { ar as ar_are_content } from './are-content.ar'
 import { ar as ar_are_disputes } from './are-disputes.ar'
 import { ar as ar_are_sitting } from './are-sitting.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
@@ -266,6 +267,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a8_vault_keys,
   ar_api_scopes,
   ar_are_analytics,
+  ar_are_content,
   ar_are_disputes,
   ar_are_sitting,
   ar_aue_quota,

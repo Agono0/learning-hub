@@ -70,6 +70,7 @@ import { en as en_a7_history_settings } from './a7-history-settings'
 import { en as en_a8_vault_keys } from './a8-vault-keys'
 import { en as en_api_scopes } from './api-scopes'
 import { en as en_are_analytics } from './are-analytics'
+import { en as en_are_content } from './are-content'
 import { en as en_are_disputes } from './are-disputes'
 import { en as en_are_sitting } from './are-sitting'
 import { en as en_aue_quota } from './aue-quota'
@@ -266,6 +267,7 @@ import { ar as ar_a7_history_settings } from './a7-history-settings.ar'
 import { ar as ar_a8_vault_keys } from './a8-vault-keys.ar'
 import { ar as ar_api_scopes } from './api-scopes.ar'
 import { ar as ar_are_analytics } from './are-analytics.ar'
+import { ar as ar_are_content } from './are-content.ar'
 import { ar as ar_are_disputes } from './are-disputes.ar'
 import { ar as ar_are_sitting } from './are-sitting.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
@@ -473,6 +475,7 @@ export const LANE_FILES: Record<
   'a8-vault-keys': { en: en_a8_vault_keys, ar: ar_a8_vault_keys },
   'api-scopes': { en: en_api_scopes, ar: ar_api_scopes },
   'are-analytics': { en: en_are_analytics, ar: ar_are_analytics },
+  'are-content': { en: en_are_content, ar: ar_are_content },
   'are-disputes': { en: en_are_disputes, ar: ar_are_disputes },
   'are-sitting': { en: en_are_sitting, ar: ar_are_sitting },
   'aue-quota': { en: en_aue_quota, ar: ar_aue_quota },
