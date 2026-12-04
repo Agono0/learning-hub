@@ -14,13 +14,12 @@ export { SHRED_CONFIRM_WORD, shredNotice } from '@learning-hub/core/private-vaul
 /** The store `runShred` walks for a local vault: the key step, then the ciphertext step. */
 export function localVaultShredStore(ctl: PrivateVaultController) {
   return {
-    stepsFor: (scope: ShredScope) => {
-      if (scope !== 'vault_reset') return []
-      return [
-        { kind: 'key' as const, name: 'vault-key', run: () => ctl.shredKey() },
-        { kind: 'ciphertext' as const, name: 'vault-items', run: () => ctl.shredItems() },
-      ]
-    },
+    // Every scope erases the same two things on the device: the key first, then the items it kept
+    // closed. What differs per scope is the server side, which `vault-shred-server` owns.
+    stepsFor: (_scope: ShredScope) => [
+      { kind: 'key' as const, name: 'vault-key', run: () => ctl.shredKey() },
+      { kind: 'ciphertext' as const, name: 'vault-items', run: () => ctl.shredItems() },
+    ],
     logAction: () => {
       // The durable record is the route's shred log (ENC-1210); the dialog shows it back.
     },
@@ -34,6 +33,7 @@ export function localVaultShredStore(ctl: PrivateVaultController) {
 export async function eraseLocalVault(
   ctl: PrivateVaultController,
   confirmation: string,
+  scope: ShredScope = 'vault_reset',
 ): Promise<ShredResult> {
-  return runShred(localVaultShredStore(ctl), 'vault_reset', confirmation)
+  return runShred(localVaultShredStore(ctl), scope, confirmation)
 }

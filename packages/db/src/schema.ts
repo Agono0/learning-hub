@@ -9612,6 +9612,11 @@ export const vaultShredLog = table(
     // Which vault a run destroyed, and the name the person saw at the time (migration 509).
     vaultId: text('vault_id'),
     vaultName: text('vault_name'),
+    // The plan that ran in order, its digest, and the previous row's digest (migration 615):
+    // the record is checkable rather than a sentence, and an edited row breaks the chain.
+    steps: text('steps'),
+    digest: text('digest'),
+    prevDigest: text('prev_digest'),
   },
   (t) => [index('vault_shred_log_at_idx').on(t.at)],
 )

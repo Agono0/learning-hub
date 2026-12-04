@@ -10,4 +10,18 @@ export const ar: Record<string, string> = {
   'vault.shred.confirmWrong': 'هذه ليست كلمة التأكيد، فلم يُمسح شيء.',
   'vault.shred.error': 'لم يكتمل المسح. لم يُمسح شيء إذا فشلت خطوة المفتاح.',
   'vault.shred.record': 'هذا الجهاز: أُتلف المفتاح في {at}. لا شيء هنا يثبت عدم وجود نسخة أقدم.',
+  'vault.shred.serverCopy': 'احذف أيضًا النسخة المحفوظة على الخادم',
+  'vault.shred.serverCopyHint':
+    'متوقف افتراضيًا، لأن نسخة الخادم هي ما يفتحه جهاز آخر. هذا يحذف الأسرار التي ما زالت الخدمة تحفظها لك.',
+  'vault.shred.proof.title': 'إثبات المسح',
+  'vault.shred.proof.keyStep': 'صفوف المفاتيح المُتلفة أولًا: {n}',
+  'vault.shred.proof.ciphertextStep': 'صفوف النص المشفّر المحذوفة على الخادم بعد المفتاح: {n}',
+  'vault.shred.proof.digest': 'البصمة {digest}',
+  'vault.shred.proof.verified': 'السجل يطابق بصمته ويرتبط بالسجل الذي قبله.',
+  'vault.shred.proof.broken': 'السجل لا يطابق بصمته. اعتبر هذا السجل غير موثوق.',
+  'vault.shred.proof.limit': 'هذا يثبت ما حدث على هذا الجهاز. لا شيء يثبت عدم وجود نسخة أقدم.',
+  'vault.erase.log.verified': 'السجل موثّق',
+  'vault.erase.log.broken': 'السجل مكسور',
+  'vault.erase.log.checked': 'تم فحص {n}',
+  'vault.erase.log.digest': 'بصمة {digest}',
 }
