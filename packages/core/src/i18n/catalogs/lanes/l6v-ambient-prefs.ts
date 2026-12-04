@@ -58,4 +58,9 @@ export const en: Record<string, string> = {
   'ambient.quality.level.full': 'Full quality',
   'ambient.quality.level.saver': 'Saving power',
   'ambient.quality.level.poster': 'Still poster',
+  'ambient.prefs.space': 'Space',
+  'ambient.control.pause': 'Pause',
+  'ambient.control.task': 'Task',
+  'ambient.control.mixer': 'Mixer',
+  'ambient.control.scene-controls': 'Scene controls',
 }

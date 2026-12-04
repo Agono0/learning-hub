@@ -100,8 +100,10 @@ export function SceneQualityNotice({ className = '' }: { className?: string }) {
   const background = budget === null ? null : backgroundFps(budget)
 
   return (
-    <div className={`pointer-events-none fixed inset-x-0 bottom-0 z-[55] px-4 pb-2 ${className}`}>
-      <p className="mx-auto max-w-2xl rounded-full bg-black/45 px-3 py-1 text-center text-[11px] text-white/70 backdrop-blur">
+    <div
+      className={`pointer-events-none fixed inset-x-0 bottom-20 z-[80] flex justify-center px-4 ${className}`}
+    >
+      <p className="max-w-2xl rounded-full bg-black/60 px-3 py-1 text-center text-[11px] text-white/85 backdrop-blur">
         {plan.chipKey !== null ? `${t(plan.chipKey)} · ` : ''}
         {t('ambient.quality.budget', {
           level: t(`ambient.quality.level.${plan.level}`),

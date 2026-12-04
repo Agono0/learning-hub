@@ -94,7 +94,7 @@ export function ScenePreferencesSheet({ open, onClose }: { open: boolean; onClos
 
   return (
     <Sheet open={open} onClose={onClose} title={t('ambient.prefs.title')}>
-      <div className="space-y-4 text-sm">
+      <div className="max-h-[78vh] space-y-4 overflow-y-auto pe-1 text-sm">
         <p className="text-xs text-tertiary">
           {t('ambient.prefs.scope', { scope: sensoryScope() })}
         </p>
@@ -196,8 +196,8 @@ export function ScenePreferencesSheet({ open, onClose }: { open: boolean; onClos
           </p>
           <p className="text-xs text-tertiary">
             {t('ambient.prefs.controls', {
-              pause: controlLabel('pause', 'running').label,
-              task: LANDMARKS[1],
+              pause: t(controlLabel('pause', 'running').label),
+              task: t(controlLabel(LANDMARKS[1], null).label),
             })}
           </p>
         </section>

@@ -59,6 +59,14 @@ export default function ScenePage() {
     if (saved) setCurrent(saved.document)
   }, [scenes, current])
 
+  // `?settings=1` opens the settings sheet directly: a reader can bookmark the settings they
+  // keep changing, and the render sweep can photograph the sheet without a click.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if (new URLSearchParams(window.location.search).get('settings') === '1')
+      setPreferencesOpen(true)
+  }, [])
+
   const select = (scene: Scene) => {
     setCurrent(scene)
     writeDeviceStorage(CURRENT_SCENE_KEY, scene.id)
