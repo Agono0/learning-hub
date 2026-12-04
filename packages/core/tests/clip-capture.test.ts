@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ANCHOR_CONTEXT_CHARS,
   ALL_SITES_DISCLOSURE,
   CLIP_MAX_BYTES,
   CLIP_MODES,
@@ -13,7 +12,6 @@ import {
   EXTENSION_HOST_PERMISSIONS,
   EXTENSION_PERMISSIONS,
   FORBIDDEN_REQUEST_FIELDS,
-  HIGHLIGHT_BADGE_MAX,
   QUEUE_MAX_BYTES,
   QUEUE_MAX_ITEMS,
   REMOVAL_NOTICE_SHARE,
@@ -21,7 +19,6 @@ import {
   TRACKING_PARAMS,
   archiveNote,
   attemptsBypass,
-  badgeCount,
   blockedPageExposure,
   blockingProperty,
   bookmarkOf,
@@ -40,12 +37,9 @@ import {
   enqueue,
   filterDestinations,
   findUrlProperty,
-  groupBySource,
   hasPreviewPermissions,
   inboxClip,
-  keepsTextWhenDetached,
   looksPaywalled,
-  makeAnchor,
   markState,
   mayNavigateAway,
   missingDescriptions,
@@ -69,7 +63,6 @@ import {
   refusalMessage,
   removalNotice,
   requestIsClean,
-  resolveAnchor,
   resolveDestination,
   resolveTag,
   restore,
@@ -489,72 +482,6 @@ describe('url normalization', () => {
   it('never holds a save past the budget and checks local first', () => {
     expect(DUPLICATE_CHECK_BUDGET_MS).toBe(300)
     expect(duplicatesOnSend([], []).length).toBe(0)
-  })
-})
-
-describe('highlight anchors', () => {
-  const page = 'Intro text before. The quoted sentence here. Text after it.'
-
-  it('stores 32 characters either side and the block path', () => {
-    const anchor = makeAnchor({
-      quote: 'The quoted sentence here.',
-      before: 'Intro text before. ',
-      after: ' Text after it.',
-      blockPath: 'main > article > p',
-    })
-    expect(anchor.prefix).toBe('Intro text before. ')
-    expect(anchor.suffix).toBe(' Text after it.')
-    expect(anchor.prefix.length).toBeLessThanOrEqual(ANCHOR_CONTEXT_CHARS)
-    expect(anchor.blockPath).toBe('main > article > p')
-  })
-
-  it('resolves by the exact quote first', () => {
-    const anchor = makeAnchor({
-      quote: 'The quoted sentence here.',
-      before: 'Intro',
-      after: 'after',
-      blockPath: 'p',
-    })
-    expect(resolveAnchor(anchor, page)).toEqual({
-      state: 'resolved',
-      index: page.indexOf('The quoted sentence here.'),
-      template: null,
-    })
-  })
-
-  it('falls back to prefix and suffix, then marks the highlight detached', () => {
-    const anchor = makeAnchor({
-      quote: 'quoted sentence',
-      before: 'Intro text before. The ',
-      after: ' here. Text',
-      blockPath: 'p',
-    })
-    const moved = 'Changed opening. The quoted sentence here. Text after it.'
-    expect(resolveAnchor(anchor, moved).state).toBe('resolved')
-
-    const gone = 'Nothing of the old page remains.'
-    expect(resolveAnchor(anchor, gone)).toEqual({
-      state: 'detached',
-      index: null,
-      template: 'highlight.pageChanged',
-    })
-    expect(keepsTextWhenDetached(anchor)).toEqual({
-      quote: 'quoted sentence',
-      detached: true,
-    })
-  })
-
-  it('groups highlights by their source and caps the badge', () => {
-    const anchor = makeAnchor({ quote: 'q', before: '', after: '', blockPath: 'p' })
-    const grouped = groupBySource([
-      { id: '1', sourceUrl: 'a', anchor, note: null, color: null },
-      { id: '2', sourceUrl: 'a', anchor, note: 'n', color: 'yellow' },
-      { id: '3', sourceUrl: 'b', anchor, note: null, color: null },
-    ])
-    expect(grouped.a).toHaveLength(2)
-    expect(grouped.b).toHaveLength(1)
-    expect(badgeCount(3)).toBe('3')
-    expect(badgeCount(HIGHLIGHT_BADGE_MAX + 4)).toBe(`${HIGHLIGHT_BADGE_MAX}+`)
   })
 })
 

@@ -85,8 +85,11 @@ export function editSessionNote(
   database?: LearningHubDB,
 ): SessionNoteRow | undefined {
   const conn = database ?? getDb()
-  const text = body.trim().slice(0, NOTE_MAX_CHARS)
+  const text = body.trim()
   if (text === '') throw new Error('A note cannot be empty. Delete it instead.')
+  if (text.length > NOTE_MAX_CHARS) {
+    throw new Error(`A note can be up to ${NOTE_MAX_CHARS} characters.`)
+  }
   const res = conn
     .update(focusSessionNotes)
     .set({ body: text, editedAt: new Date().toISOString() })

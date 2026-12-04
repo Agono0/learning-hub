@@ -71,6 +71,7 @@ import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
 import { en as en_c4b_focus_long } from './c4b-focus-long'
+import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
@@ -258,6 +259,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_c3_page_canvas,
   en_c4_focus_scene,
   en_c4b_focus_long,
+  en_c4c_focus_wiring,
   en_c6_platform_server,
   en_cap_capture_organize,
   en_fpf_forms_prefill,

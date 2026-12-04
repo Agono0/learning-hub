@@ -5,22 +5,37 @@
  * place on the focus page - never as modals over the ambient screen
  * (1600 rule 3).
  *
- * BreakPanel: the timer is paused by the machine; a fixed-length break
- * shows a countdown, an open-ended one waits for the user; a break that
- * reached its length says so and still waits (2500 rules 3-4). Resume
- * returns to the exact timer position (rule 5, machine-guaranteed).
+ * Both panels render from the core rule modules rather than keeping a second copy of the rules
+ * (packages/core/src/focus/breaks/*, .../end/*):
  *
- * WrapUpPanel: the short wrap-up (length, task, scene, today's total -
- * rule 1), the optional one-line note (1601), and the actions: save
- * note, start a break, start another session, close (rule 2). Under 2
- * minutes it shows the short version with no stats (rule 5). No
- * comparisons, no streak warnings, no countdowns (rule 6). The note
- * field never takes focus by itself (rule 7).
+ * BreakPanel takes the break's own state (break-state.ts `startBreak`), so the countdown it shows
+ * is the state's `remainingSeconds`, "time is up" is `endsOnItsOwn`, and the scene it dims to is
+ * `dimsScene()`. A fixed-length break says its length is up and still waits for the user; an
+ * open-ended one never ends by itself. The optional movement prompt is the one the user opted into
+ * (movement.ts), and it is absent unless they did.
+ *
+ * WrapUpPanel takes its structure from wrap-up.ts `wrapUpView`: which lines exist, the short
+ * version under two minutes, and the four actions in their stated order. The note is
+ * end-note.ts: one plain-text line, capped at END_NOTE_MAX_CHARS, saved on a deliberate press, with
+ * a rotating prompt while prompts are on. The break it offers is break-offer.ts's length - a fifth
+ * of the session, capped - and the panel carries nothing from wrap-up-limits.ts's prohibited list.
  */
 
 import { useState } from 'react'
 import { Coffee, Play, X } from 'lucide-react'
 import { formatNumber, type WrapUpSummary } from '@learning-hub/core'
+import {
+  WRAP_UP_ACTIONS,
+  type WrapUpAction,
+  wrapUpView,
+} from '@learning-hub/core/focus/end/wrap-up'
+import { END_NOTE_MAX_CHARS, clampNote, nextPrompt } from '@learning-hub/core/focus/end/end-note'
+import { breakLengthMinutes } from '@learning-hub/core/focus/end/break-offer'
+import {
+  type BreakState,
+  dimsScene,
+  endsOnItsOwn,
+} from '@learning-hub/core/focus/breaks/break-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 function mmss(totalSeconds: number): string {
@@ -30,23 +45,28 @@ function mmss(totalSeconds: number): string {
 }
 
 export function BreakPanel({
-  breakSecondsLeft,
-  lengthReached,
+  state,
+  announceLengthReached,
   onResume,
   locale,
 }: {
-  /** Seconds left for a fixed-length break; null = open ended. */
-  breakSecondsLeft: number | null
-  /** The fixed length ran out and the user has not resumed yet. */
-  lengthReached: boolean
+  /** The break's state, built by break-state.ts `startBreak` and ticked by the caller. */
+  state: BreakState
+  /**
+   * Whether the "time is up" line may be shown. The reminder obeys the notice switch and quiet
+   * hours, so the length is reached by the rule while the line is withheld by the notice policy.
+   */
+  announceLengthReached: boolean
   onResume(): void
   locale: string
 }) {
   const { t } = useAppTranslator(locale)
+  const lengthReached = endsOnItsOwn(state) && announceLengthReached
   return (
     <section
       className="panel flex flex-col items-center gap-3 p-10 text-center opacity-90"
       aria-label={t('focus.break.title')}
+      data-break-scene={dimsScene()}
     >
       <Coffee className="h-6 w-6 text-tertiary" aria-hidden="true" />
       <p className="text-lg font-medium">{t('focus.break.title')}</p>
@@ -54,9 +74,9 @@ export function BreakPanel({
         <p className="text-sm text-tertiary" role="status">
           {t('focus.break.lengthReached')}
         </p>
-      ) : breakSecondsLeft !== null ? (
+      ) : state.remainingSeconds !== null ? (
         <p className="text-4xl font-bold tabular-nums" role="status" aria-live="polite">
-          {mmss(Math.max(0, breakSecondsLeft))}
+          {mmss(Math.max(0, state.remainingSeconds))}
         </p>
       ) : (
         <p className="text-sm text-tertiary">{t('focus.break.openEnded')}</p>
@@ -73,6 +93,21 @@ export function BreakPanel({
   )
 }
 
+/** Which wrap-up line a core view-model line is, so the app's own words and digits are used. */
+const LINE_KEYS: Record<string, string> = {
+  Length: 'focus.wrapup.length',
+  Task: 'focus.wrapup.task',
+  Scene: 'focus.wrapup.scene',
+  Today: 'focus.wrapup.todayTotal',
+}
+
+const ACTION_LABELS: Record<WrapUpAction, string> = {
+  'add-note': 'focus.wrapup.saveNote',
+  'start-break': 'c4c.end.startBreakMinutes',
+  'start-another': 'focus.wrapup.another',
+  close: 'focus.wrapup.close',
+}
+
 export function WrapUpPanel({
   wrapUp,
   onSaveNote,
@@ -81,6 +116,7 @@ export function WrapUpPanel({
   onClose,
   locale,
   notes = [],
+  promptsEnabled = true,
 }: {
   /** Plain-time notes about interruptions/restores (AMB-2905): time, never a score. */
   notes?: string[]
@@ -90,13 +126,24 @@ export function WrapUpPanel({
   onStartAnother(): void
   onClose(): void
   locale: string
+  /** The note prompts are the user's to turn off (end-note.ts rule 2). */
+  promptsEnabled?: boolean
 }) {
   const { t } = useAppTranslator(locale)
   const [note, setNote] = useState('')
   const [noteSaved, setNoteSaved] = useState(false)
   const minutes = (s: number) => formatNumber(Math.round(s / 60), locale)
+  const view = wrapUpView({
+    focusedSeconds: wrapUp.focusedSeconds,
+    plannedMinutes: wrapUp.plannedMinutes,
+    taskLabel: wrapUp.taskLabel,
+    sceneName: wrapUp.sceneName,
+    todayTotalSeconds: wrapUp.todayTotalSeconds,
+  })
+  const prompt = nextPrompt(0, promptsEnabled)
+  const breakMinutes = breakLengthMinutes(null, wrapUp.plannedMinutes)
 
-  if (wrapUp.shortVersion) {
+  if (view.shortVersion) {
     // AMB-1600 rule 5: under 2 minutes there is nothing to summarize.
     return (
       <section className="panel space-y-3 p-6 text-center" aria-label={t('focus.wrapup.title')}>
@@ -112,37 +159,30 @@ export function WrapUpPanel({
     )
   }
 
+  const value = (label: string): string => {
+    if (label === 'Length')
+      return t('focus.wrapup.minutesValue', { n: minutes(wrapUp.focusedSeconds) })
+    if (label === 'Today')
+      return t('focus.wrapup.minutesValue', { n: minutes(wrapUp.todayTotalSeconds) })
+    return ''
+  }
+
   return (
     <section
-      className="panel space-y-4 p-6 transition-opacity duration-[400ms]"
+      className="panel space-y-4 p-6 transition-opacity"
+      style={{ transitionDuration: `${view.fadeMs}ms` }}
       aria-label={t('focus.wrapup.title')}
     >
       <h2 className="text-sm font-semibold text-strong">{t('focus.wrapup.title')}</h2>
       <dl className="grid grid-cols-2 gap-2 text-sm">
-        <div>
-          <dt className="text-tertiary">{t('focus.wrapup.length')}</dt>
-          <dd className="font-medium tabular-nums">
-            {t('focus.wrapup.minutesValue', { n: minutes(wrapUp.focusedSeconds) })}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-tertiary">{t('focus.wrapup.todayTotal')}</dt>
-          <dd className="font-medium tabular-nums">
-            {t('focus.wrapup.minutesValue', { n: minutes(wrapUp.todayTotalSeconds) })}
-          </dd>
-        </div>
-        {wrapUp.taskLabel && (
-          <div className="col-span-2">
-            <dt className="text-tertiary">{t('focus.wrapup.task')}</dt>
-            <dd className="font-medium">{wrapUp.taskLabel}</dd>
+        {view.lines.map((line) => (
+          <div key={line.label} className={LINE_KEYS[line.label] === undefined ? 'col-span-2' : ''}>
+            <dt className="text-tertiary">{t(LINE_KEYS[line.label] ?? line.label)}</dt>
+            <dd className="font-medium tabular-nums">
+              {value(line.label) === '' ? line.value : value(line.label)}
+            </dd>
           </div>
-        )}
-        {wrapUp.sceneName && (
-          <div className="col-span-2">
-            <dt className="text-tertiary">{t('focus.wrapup.scene')}</dt>
-            <dd className="font-medium">{wrapUp.sceneName}</dd>
-          </div>
-        )}
+        ))}
         {wrapUp.breaks > 0 && (
           <div className="col-span-2 text-xs text-tertiary">
             {t('focus.wrapup.breaksLine', {
@@ -158,6 +198,7 @@ export function WrapUpPanel({
         </p>
       ))}
 
+      {/* The note field belongs to the first action in WRAP_UP_ACTIONS. */}
       <div>
         <label className="mb-1 block text-xs text-tertiary" htmlFor="wrapup-note">
           {t('focus.wrapup.notePrompt')}
@@ -165,50 +206,68 @@ export function WrapUpPanel({
         <textarea
           id="wrapup-note"
           rows={1}
-          maxLength={500}
+          maxLength={END_NOTE_MAX_CHARS}
           value={note}
           onChange={(e) => setNote(e.target.value)}
+          placeholder={prompt ?? undefined}
           className="input w-full resize-y"
           dir="auto"
         />
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={note.trim() === '' || noteSaved}
-          onClick={() => {
-            onSaveNote(note)
-            setNoteSaved(true)
-          }}
-          className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 disabled:opacity-50"
-        >
-          {noteSaved ? t('focus.wrapup.noteSaved') : t('focus.wrapup.saveNote')}
-        </button>
-        <button
-          type="button"
-          onClick={onStartBreak}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
-        >
-          <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
-          {t('focus.wrapup.startBreak')}
-        </button>
-        <button
-          type="button"
-          onClick={onStartAnother}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-hub-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
-        >
-          <Play className="h-3.5 w-3.5" aria-hidden="true" />
-          {t('focus.wrapup.another')}
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="ms-auto inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
-        >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-          {t('focus.wrapup.close')}
-        </button>
+        {WRAP_UP_ACTIONS.map((action) => {
+          if (action === 'add-note')
+            return (
+              <button
+                key={action}
+                type="button"
+                disabled={note.trim() === '' || noteSaved}
+                onClick={() => {
+                  onSaveNote(clampNote(note))
+                  setNoteSaved(true)
+                }}
+                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 disabled:opacity-50"
+              >
+                {noteSaved ? t('focus.wrapup.noteSaved') : t('focus.wrapup.saveNote')}
+              </button>
+            )
+          if (action === 'start-break')
+            return (
+              <button
+                key={action}
+                type="button"
+                onClick={onStartBreak}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+              >
+                <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+                {t(ACTION_LABELS[action], { n: formatNumber(breakMinutes, locale) })}
+              </button>
+            )
+          if (action === 'start-another')
+            return (
+              <button
+                key={action}
+                type="button"
+                onClick={onStartAnother}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-hub-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                {t(ACTION_LABELS[action])}
+              </button>
+            )
+          return (
+            <button
+              key={action}
+              type="button"
+              onClick={onClose}
+              className="ms-auto inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              {t(ACTION_LABELS[action])}
+            </button>
+          )
+        })}
       </div>
     </section>
   )

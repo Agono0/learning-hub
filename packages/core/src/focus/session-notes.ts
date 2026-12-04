@@ -10,14 +10,30 @@
  * not implemented: they need sync infrastructure and a device mode.
  */
 
-/** A note is plain text up to this many characters (AMB-2600 rule 2). */
-export const NOTE_MAX_CHARS = 2000
+import { NOTE_MAX_CHARS, acceptText } from './notes/note-capture'
+import { DELETE_UNDO_SECONDS } from './notes/notes-list'
+import { REFLECTION_TIMEOUT_SECONDS, shouldShow } from './notes/reflection'
+
+/**
+ * A note is plain text up to this many characters (AMB-2600 rule 2). Defined
+ * once, in `notes/note-capture.ts`; the name stays here for the callers that
+ * already import it from this module.
+ */
+export { NOTE_MAX_CHARS }
 
 /** The end-of-session prompt closes by itself after this, saving nothing (AMB-2601 rule 7). */
-export const REFLECTION_AUTODISMISS_SECONDS = 60
+export const REFLECTION_AUTODISMISS_SECONDS = REFLECTION_TIMEOUT_SECONDS
 
 /** A deleted note can be restored for this long (AMB-2602 rule 4). */
-export const NOTE_UNDO_SECONDS = 10
+export const NOTE_UNDO_SECONDS = DELETE_UNDO_SECONDS
+
+/** A note over the limit is refused, with the limit in the message (AMB-2600 rule 2). */
+export class NoteTooLongError extends Error {
+  constructor(reason: string) {
+    super(reason)
+    this.name = 'NoteTooLongError'
+  }
+}
 
 export type SessionNoteKind = 'note' | 'reflection'
 
@@ -43,11 +59,14 @@ export interface SessionNoteDraft {
 /**
  * Validates a note. Returns the cleaned draft or null when there is
  * nothing to save (blank text is skipped, never stored as an empty
- * entry - AMB-2601 rule 2). Text is trimmed and cut at the limit.
+ * entry - AMB-2601 rule 2). Text is trimmed. Over the limit is refused with the
+ * limit stated, never cut silently (AMB-2600 rule 2): this throws instead.
  */
 export function buildSessionNote(input: SessionNoteInput): SessionNoteDraft | null {
-  const text = input.text.trim().slice(0, NOTE_MAX_CHARS)
+  const text = input.text.trim()
   if (text === '') return null
+  const accepted = acceptText(text)
+  if (accepted.refused) throw new NoteTooLongError(accepted.reason ?? '')
   if (!Number.isFinite(input.offsetSeconds) || input.offsetSeconds < 0) {
     throw new Error('offsetSeconds must be a non-negative number')
   }
@@ -72,7 +91,7 @@ export function shouldShowReflection(state: {
   alreadyShown: boolean
   reflectionsEnabled: boolean
 }): boolean {
-  return state.reflectionsEnabled && !state.alreadyShown
+  return shouldShow({ enabled: state.reflectionsEnabled, alreadyShownThisSession: state.alreadyShown })
 }
 
 /**
