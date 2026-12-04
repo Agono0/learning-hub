@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -72,7 +72,7 @@ async function makeForm(questionCount: number, welcome: Record<string, unknown> 
         post({
           databaseId: 'db-welcome',
           workspaceId: 'ws-welcome',
-          ownerId: 'u-welcome',
+          ownerId: ownerActorId(),
           title: 'Signup',
           properties,
         }),
@@ -99,7 +99,9 @@ async function makeForm(questionCount: number, welcome: Record<string, unknown> 
     expect(saved.status).toBe(200)
   }
   const published = await readJson(
-    await H.publish.POST(Req(url(`/api/forms/${formId}/publish`), post({ actorId: 'u-welcome' }))),
+    await H.publish.POST(
+      Req(url(`/api/forms/${formId}/publish`), post({ actorId: ownerActorId() })),
+    ),
   )
   return { formId, publicId: published.publicId as string, fieldIds }
 }

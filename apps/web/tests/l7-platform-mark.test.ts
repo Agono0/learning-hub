@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -61,7 +61,7 @@ async function publishForm(hidePlatformMark: boolean) {
         post({
           databaseId: 'db-mark',
           workspaceId: 'ws-mark',
-          ownerId: 'u-mark',
+          ownerId: ownerActorId(),
           title: 'Signup',
           properties,
         }),
@@ -76,7 +76,9 @@ async function publishForm(hidePlatformMark: boolean) {
     })
   }
   const published = await (
-    await H.publish.POST(Req(url(`/api/forms/${formId}/publish`), post({ actorId: 'u-mark' })))
+    await H.publish.POST(
+      Req(url(`/api/forms/${formId}/publish`), post({ actorId: ownerActorId() })),
+    )
   ).json()
   return { formId, publicId: published.publicId as string }
 }

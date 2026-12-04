@@ -11,7 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -70,7 +70,7 @@ async function makeForm() {
       post({
         databaseId: 'db-opening',
         workspaceId: 'ws-opening',
-        ownerId: 'u-opening',
+        ownerId: ownerActorId(),
         title: 'Autumn intake',
         properties,
       }),
@@ -91,7 +91,7 @@ async function makeForm() {
 
 async function publish(formId: string): Promise<string> {
   const res = await H.publish.POST(
-    Req(url(`/api/forms/${formId}/publish`), post({ actorId: 'u-opening' })),
+    Req(url(`/api/forms/${formId}/publish`), post({ actorId: ownerActorId() })),
   )
   expect(res.status).toBe(200)
   return (await readJson(res)).publicId as string
