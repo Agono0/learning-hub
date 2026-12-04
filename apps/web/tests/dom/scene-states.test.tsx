@@ -259,7 +259,7 @@ describe('the low battery line (AMB-7700, AMB-7702, AMB-7703, AMB-7704)', () => 
 describe('the timer across a clock change (AMB-5300, AMB-5303)', () => {
   it('a wall clock jump does not move it, and a hidden tab does not lose time', async () => {
     vi.useFakeTimers({
-      toFake: ['setInterval', 'clearInterval', 'performance', en_legacy['notes.props.type.date']],
+      toFake: ['setInterval', 'clearInterval', 'performance', 'Date'],
     })
     renderRoute()
     await vi.waitFor(() => expect(screen.getByRole('dialog', { name: /Library/ })).toBeTruthy())

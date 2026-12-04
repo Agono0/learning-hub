@@ -1000,5 +1000,6 @@
   "apps/web/tests/dom/reading-callers.test.tsx:281|option": "l7.decks.addOption",
   "apps/web/tests/dom/reading-welcome.test.tsx:101|link": "vault.canvas.type.link",
   "apps/web/tests/dom/reading-welcome.test.tsx:144|normal": "l7.review.mode.normal",
-  "apps/web/tests/dom/reading-welcome.test.tsx:179|notes": "notes.tags.notes"
+  "apps/web/tests/dom/reading-welcome.test.tsx:179|notes": "notes.tags.notes",
+  "apps/web/tests/dom/scene-states.test.tsx:262|Date": "notes.props.type.date"
 }
