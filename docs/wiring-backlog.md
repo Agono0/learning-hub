@@ -760,6 +760,8 @@ Deliberately not carried, so this does not read as a silent regression: FCL-005'
 
 Reader: `components/` ink canvas; `app/ink`, `handlers/ink` are live.
 
+**Left unwired on purpose, all 8.** A region is a rectangle in page fractions with a kind and a label (spec area 55, ZNE-001..008), and nothing in the tree marks one. The ink surface (`app/ink`, `handlers/ink`) stores strokes and presets: there is no rectangle selection, no label field and no region table, since migration 092 `session_regions` is the network region a session runs in (PRM-352), not an ink region. Every reader these modules expect (a marking gesture, a labelled region list, a region link on a note, region suggestions from ink spacing) is a surface that does not exist. Building region marking is a product decision, not wiring, so the eight stay in the baseline with this reason and no code change.
+
 | Module                  | What it does                                                                                                                                                         | Tests                          | Reader          |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | --------------- |
 | `core/zones/export.ts`  | ZNE-004 and ZNE-008 rule 6: regions export in reading order with a caption each.                                                                                     | yes (1): zones-find.test.ts    | As folder note. |
