@@ -13,6 +13,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Sheet } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 
 interface Draft {
   sentence: string
@@ -53,7 +55,10 @@ export function CardMinerSheet({
   })
 
   const mine = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your mined cards'),
+    // A refused AI request (plan limit) is shown as its own named state below, not as a toast.
+    onError: (err) => {
+      if (!planLimitRefusal(err)) reportWriteFailure(err, 'your mined cards')
+    },
     mutationFn: (mode: 'ai' | 'manual') =>
       apiSend<{ ok: boolean; usedAI: boolean; needsSetup?: boolean; drafts: Draft[] }>(
         '/api/cards/from-text',
@@ -114,6 +119,7 @@ export function CardMinerSheet({
             Heuristic (no AI)
           </Button>
         </div>
+        {mine.isError && planLimitRefusal(mine.error) && <PlanLimitNotice error={mine.error} />}
         {mine.data && !mine.data.usedAI && (
           <p className="text-xs text-status-warning-text">
             {mine.data.needsSetup

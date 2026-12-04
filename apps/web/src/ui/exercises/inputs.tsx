@@ -25,6 +25,8 @@ import { IconButton } from '../IconButton'
 import { cx } from '../cx'
 import { canRunLanguage, isSqlLanguage, runCodeTests, type CodeRunResult } from './code-runner'
 import { seedFrom, shuffledIndices } from './shuffle'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 
 /** Any answer value (per-type shapes from the core contract). */
 export type AnswerValue = AnswerOf<ExerciseType>
@@ -422,6 +424,8 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
   const [coachBusy, setCoachBusy] = useState(false)
   const [coachFeedback, setCoachFeedback] = useState<string | null>(null)
   const [coachError, setCoachError] = useState<string | null>(null)
+  // A refused AI request (plan limit) is its own named state, not the generic coach message.
+  const [coachLimit, setCoachLimit] = useState<unknown>(null)
   const [showPromptTransport, setShowPromptTransport] = useState(false)
   const text = value?.text ?? ''
   const setScore = (next: boolean[]) => {
@@ -439,6 +443,7 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
   const askRubricCoach = async () => {
     setCoachBusy(true)
     setCoachError(null)
+    setCoachLimit(null)
     try {
       const res = await apiSend<{
         ok: boolean
@@ -459,7 +464,8 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
       }
       applyCoachResult(res)
     } catch (e) {
-      setCoachError(e instanceof Error ? e.message : 'Rubric coach request failed')
+      if (planLimitRefusal(e)) setCoachLimit(e)
+      else setCoachError(e instanceof Error ? e.message : 'Rubric coach request failed')
     } finally {
       setCoachBusy(false)
     }
@@ -536,6 +542,7 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
               {coachFeedback}
             </div>
           )}
+          {coachLimit !== null && <PlanLimitNotice error={coachLimit} />}
           {coachError && (
             <p dir="auto" className="text-xs text-status-warning-text">
               {coachError}
