@@ -15,6 +15,12 @@ export const STEP_UP_ACTIONS = [
   'data.export',
   'ownership.transfer',
   'token.write',
+  // Money state (B3). Each one is its own action, so a proof for a settlement cannot authorize a
+  // void and a proof for a void cannot authorize a settlement: the store keys proofs by action.
+  'billing.settle',
+  'billing.reverse',
+  'billing.void',
+  'billing.correct',
 ] as const
 
 export type StepUpAction = (typeof STEP_UP_ACTIONS)[number]

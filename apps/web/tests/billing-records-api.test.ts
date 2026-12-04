@@ -10,7 +10,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { createWorkspace, listMembers, setWorkspaceSetting } from '@learning-hub/db'
+import {
+  createWorkspace,
+  listMembers,
+  listUserSessions,
+  recordStepUpProof,
+  setWorkspaceSetting,
+} from '@learning-hub/db'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'billing-records-')), 'db.sqlite')
 
@@ -46,6 +52,22 @@ const issue = (extra: Record<string, unknown> = {}) =>
       ...extra,
     }),
   )
+
+/** Arm one step-up proof for the session these requests carry, as the proof dialog does. */
+const armProof = (action: string) => {
+  const [session] = listUserSessions(ownerActorId())
+  if (!session) throw new Error('the test owner has no session to prove on')
+  recordStepUpProof({ sessionId: session.id, action, method: 'password' })
+}
+
+const voidBody = (invoiceId: string) => ({
+  action: 'void',
+  workspaceId,
+  invoiceId,
+  reason: 'Entered twice.',
+  reauthenticated: true,
+  confirmed: true,
+})
 
 const setSeller = (key: string, value: string) =>
   setWorkspaceSetting({
@@ -116,6 +138,27 @@ it('continues the same sequence for the next record', async () => {
   )
 })
 
+it('refuses a void without a fresh proof, and a settle proof does not open it', async () => {
+  const list = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
+  const target = list.records[0]
+  expect(list.stepUp.void.allowed).toBe(false)
+
+  const refused = await route.POST(req('billing/records', 'POST', voidBody(target.id)))
+  expect(refused.status).toBe(403)
+  const body = await refused.json()
+  expect(body.code).toBe('billing.records.step_up_required')
+  expect(body.detail.action).toBe('billing.void')
+
+  // The settlement proof is a different key: it does not authorize a void.
+  armProof('billing.settle')
+  expect((await route.POST(req('billing/records', 'POST', voidBody(target.id)))).status).toBe(403)
+
+  const after = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
+  const row = after.records.find((r: { id: string }) => r.id === target.id)
+  expect(row.state).not.toBe('void')
+  armProof('billing.void')
+})
+
 it('voids an un-paid record, keeps its row and number, and refuses a second void', async () => {
   const list = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
   const target = list.records[0]
@@ -145,6 +188,28 @@ it('voids an un-paid record, keeps its row and number, and refuses a second void
     }),
   )
   expect(again.status).toBe(422)
+})
+
+it('refuses a correction until billing.correct is proved, and then records the credit note', async () => {
+  const list = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
+  const target = list.records.find((r: { state: string }) => r.state !== 'void')
+  const body = {
+    action: 'correct',
+    workspaceId,
+    invoiceId: target.id,
+    reason: 'wrong-plan',
+    correctedAmountMinor: 1_000,
+    correctedPosition: 'the plan line',
+    confirmed: true,
+  }
+  const refused = await route.POST(req('billing/records', 'POST', body))
+  expect(refused.status).toBe(403)
+  expect((await refused.json()).code).toBe('billing.records.step_up_required')
+
+  armProof('billing.correct')
+  const saved = await route.POST(req('billing/records', 'POST', body))
+  expect(saved.status).toBe(201)
+  expect((await saved.json()).action).toBe('correct')
 })
 
 it('answers a refusal in the language the caller asked for', async () => {
