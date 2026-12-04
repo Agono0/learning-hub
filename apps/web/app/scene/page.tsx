@@ -135,8 +135,8 @@ export default function ScenePage() {
         onExit={() => router.push('/focus')}
       />
       {/* One switch control; the list itself shows installed scenes only. */}
-      {/* One pinned row for the four controls: it stays one line high and scrolls sideways at 360 instead of overlapping the timer. */}
-      <div className="fixed end-4 top-4 z-[60] flex max-w-[calc(100vw-2rem)] gap-2 overflow-x-auto">
+      {/* One pinned row for the four controls: it wraps onto a second line at 360 rather than scrolling a label out of view. */}
+      <div className="fixed end-4 top-4 z-[60] flex max-w-[calc(100vw-2rem)] flex-wrap justify-end gap-2">
         {/* The switch control; the list itself shows installed scenes only. */}
         <button
           type="button"
