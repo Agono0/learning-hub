@@ -109,13 +109,14 @@ test('an accepted route is held to its own accepted bytes and still fails past t
   // The accepted route sits at its own accepted number -> not a failure, and it does not
   // inherit its old recorded bytes. The one that grew past its accepted number fails.
   assert.deepEqual(
-    regressions(rows, baseline, { pct: 2, kb: 8 }).map((failure) => failure.route),
+    regressions(rows, baseline, { pct: 2, kb: 8, cap: 2 }).map((failure) => failure.route),
     ['/accepted-grown'],
   )
 })
 
-test('the accepted map is capped at two, and the cap bites with or without a stated reason', () => {
-  assert.equal(ACCEPTED_CAP, 2)
+test('the accepted map is capped, and the cap bites with or without a stated reason', () => {
+  assert.equal(ACCEPTED_CAP, 0)
+  const cap = 2 // the mechanism, exercised at a cap of two
   const rows = [
     { route: '/a', bytes: 1000 * 1024 },
     { route: '/b', bytes: 1000 * 1024 },
@@ -141,11 +142,16 @@ test('the accepted map is capped at two, and the cap bites with or without a sta
       '/c': { bytes: 1000 * 1024, reason: 'three' },
     },
   }
+  // The shipped cap is zero: any entry fails.
+  assert.deepEqual(
+    regressions(rows, twoAccepted, { pct: 2, kb: 8 }).map((failure) => failure.kind),
+    ['accepted-cap-exceeded'],
+  )
   // Two entries sit at the cap -> not a failure.
-  assert.deepEqual(regressions(rows, twoAccepted, { pct: 2, kb: 8 }), [])
+  assert.deepEqual(regressions(rows, twoAccepted, { pct: 2, kb: 8, cap }), [])
   // A third entry is a re-baseline with extra steps -> a failure.
   assert.deepEqual(
-    regressions(rows, threeAccepted, { pct: 2, kb: 8 }).map((failure) => failure.kind),
+    regressions(rows, threeAccepted, { pct: 2, kb: 8, cap }).map((failure) => failure.kind),
     ['accepted-cap-exceeded'],
   )
   // A stated reason records why the cap sits where it does; it does not lift it. A cap that reports
@@ -157,7 +163,7 @@ test('the accepted map is capped at two, and the cap bites with or without a sta
         ...threeAccepted,
         acceptedCapReason: 'two routes share one cause and land in different PRs',
       },
-      { pct: 2, kb: 8 },
+      { pct: 2, kb: 8, cap },
     ).map((failure) => failure.kind),
     ['accepted-cap-exceeded'],
   )
@@ -175,7 +181,7 @@ test('a route that outgrows its accepted bytes names what pays the entry down', 
       },
     },
   }
-  const [failure] = regressions(rows, baseline, { pct: 2, kb: 8 })
+  const [failure] = regressions(rows, baseline, { pct: 2, kb: 8, cap: 1 })
   assert.equal(failure.kind, 'accepted-route-grew')
   assert.equal(failure.removal, 'the i18n split')
 })
