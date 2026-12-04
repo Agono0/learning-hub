@@ -66,6 +66,7 @@ import { ar as ar_a6_scene_tasks } from './a6-scene-tasks.ar'
 import { ar as ar_a6f_focus_goal } from './a6f-focus-goal.ar'
 import { ar as ar_a7_history_settings } from './a7-history-settings.ar'
 import { ar as ar_a8_vault_keys } from './a8-vault-keys.ar'
+import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
 import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
@@ -257,6 +258,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a6f_focus_goal,
   ar_a7_history_settings,
   ar_a8_vault_keys,
+  ar_aue_quota,
   ar_axs_planner_keyboard,
   ar_c1_capture_intake,
   ar_c3_page_canvas,

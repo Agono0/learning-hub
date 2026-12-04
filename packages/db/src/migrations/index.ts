@@ -114,6 +114,7 @@ import { sessionAwaySecondsMigration } from './617-session-away-seconds'
 import { taxExemptionClaimsMigration } from './618-tax-exemption-claims'
 import { captureMailMigration } from './619-capture-mail'
 import { captureConversionMigration } from './620-capture-conversion'
+import { automationRunDropsMigration } from './621-automation-run-drops'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -841,6 +842,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // (spec 17.09 CNV-001, CNV-007). Number 620, renumbered off 619 at merge: lane 19's capture mail
   // tables took 619 first (035ed139).
   captureConversionMigration,
+  // One row per automation run the plan's monthly quota refused (AUE-009 rules 5 to 7, spec 14.5).
+  // Number 621, the next free number above 620.
+  automationRunDropsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
