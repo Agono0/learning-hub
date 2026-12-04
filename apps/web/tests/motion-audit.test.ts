@@ -17,7 +17,7 @@
  *    `src/motion/direction.ts`; a literal signed `x` in an entrance/exit would read backwards
  *    in Arabic.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import React from 'react'
@@ -147,5 +147,33 @@ describe('RTL', () => {
         path.startsWith('src/motion/')
       expect(allowed, path).toBe(true)
     }
+  })
+})
+
+describe('registry honesty', () => {
+  /** Everything the registry may legitimately point at, minus the registry itself. */
+  const consumers = [...sources.entries()].filter(([path]) => path !== 'src/motion/surfaces.ts')
+
+  it('every registered surface is either used by code or says where its motion lives', () => {
+    const orphaned: string[] = []
+    for (const [id, spec] of Object.entries(MOTION_SURFACES)) {
+      const used = consumers.some(
+        ([, code]) => code.includes(`'${id}'`) || code.includes(`"${id}"`),
+      )
+      if (!used && !spec.implementedIn) orphaned.push(id)
+    }
+    // A registry entry no code reads documents a decision nobody made. Either the surface
+    // renders through `MotionSurface`, or it declares `implementedIn`.
+    expect(orphaned).toEqual([])
+  })
+
+  it('points every implementedIn at a file that exists', () => {
+    const missing: string[] = []
+    for (const [id, spec] of Object.entries(MOTION_SURFACES)) {
+      if (!spec.implementedIn) continue
+      const path = spec.implementedIn.split(' (')[0]
+      if (!existsSync(join(WEB, path))) missing.push(`${id} -> ${path}`)
+    }
+    expect(missing).toEqual([])
   })
 })

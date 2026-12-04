@@ -181,7 +181,7 @@ export function MotionItem({ children, index = 0, className }: MotionItemProps):
 
 /** The press transition used by tactile controls (scale only, never layout). */
 export const pressTransition: Transition = {
-  duration: duration.instant / 1000,
+  duration: duration.press / 1000,
   ease: settleEase,
 }
 

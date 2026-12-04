@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { duration, ease } from '../src/motion/tokens'
+import { duration, ease, spring, story } from '../src/motion/tokens'
 import { MOTION_SURFACES } from '../src/motion/surfaces'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -47,12 +47,14 @@ describe('motion tokens mirror the CSS tokens', () => {
   })
 
   it('keeps the shared durations identical to globals.css', () => {
+    expect(duration.press).toBe(durationToken('press'))
     expect(duration.base).toBe(durationToken('base'))
     expect(duration.slow).toBe(durationToken('slow'))
+    expect(story.entrance).toBe(durationToken('story'))
   })
 
   it('keeps the duration ramp ordered', () => {
-    expect(duration.instant).toBeLessThan(duration.micro)
+    expect(duration.press).toBeLessThan(duration.micro)
     expect(duration.micro).toBeLessThan(duration.base)
     expect(duration.base).toBeLessThan(duration.slow)
     // Micro-interactions stay under the 300ms ceiling from the motion law.
@@ -92,5 +94,35 @@ describe('the surface registry stays honest', () => {
     expect(MOTION_SURFACES['settings.form'].archetype).toBe('static')
     expect(MOTION_SURFACES['databases.table'].archetype).toBe('static')
     expect(MOTION_SURFACES['exam.in-progress'].archetype).toBe('static')
+  })
+})
+
+describe("the brief's numbers live in the system, each with its surface", () => {
+  it('keeps press feedback below the micro-interaction band', () => {
+    // 120ms is the acknowledgement that a pointer landed; the brief's 160-260ms band is for
+    // micro-interactions, and nothing may blur the two.
+    expect(duration.press).toBeLessThan(160)
+    expect(duration.micro).toBeGreaterThanOrEqual(160)
+    expect(duration.base).toBeLessThanOrEqual(260)
+  })
+
+  it('keeps story-surface timing in the 550-850ms band with a 50-75ms stagger', () => {
+    expect(story.entrance).toBeGreaterThanOrEqual(550)
+    expect(story.entrance).toBeLessThanOrEqual(850)
+    expect(story.stagger).toBeGreaterThanOrEqual(50)
+    expect(story.stagger).toBeLessThanOrEqual(75)
+    // Story timing is above every operate-mode duration: a section entrance is a different
+    // thing from a tool-route entrance.
+    expect(story.entrance).toBeGreaterThan(duration.slow)
+  })
+
+  it('keeps the one spring inside the sanctioned band', () => {
+    expect(spring.calm.stiffness).toBeGreaterThanOrEqual(180)
+    expect(spring.calm.stiffness).toBeLessThanOrEqual(240)
+    expect(spring.calm.damping).toBeGreaterThanOrEqual(26)
+    expect(spring.calm.damping).toBeLessThanOrEqual(32)
+    expect(spring.calm.mass).toBe(1)
+    // A second, faster spring was removed; the token set carries exactly one.
+    expect(Object.keys(spring)).toEqual(['calm'])
   })
 })
