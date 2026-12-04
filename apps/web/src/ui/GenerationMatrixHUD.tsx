@@ -1,3 +1,5 @@
+'use client'
+
 import { lit } from '../lib/lane-literal'
 import { useState } from 'react'
 import type { GenerationEvaluationResult, GenerationLadder } from '@learning-hub/core'
