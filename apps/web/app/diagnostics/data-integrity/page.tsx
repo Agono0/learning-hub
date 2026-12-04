@@ -172,6 +172,7 @@ export default function DataIntegrityPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <Button
+              className="max-w-full whitespace-normal! text-start"
               onClick={() => repair.mutate('all')}
               disabled={repair.isPending || repairable.length === 0}
               data-testid="data-integrity-fix-all"
@@ -183,6 +184,7 @@ export default function DataIntegrityPage() {
             </Button>
             <Button
               variant="ghost"
+              className="max-w-full whitespace-normal! text-start"
               onClick={() => void report.refetch()}
               disabled={report.isFetching}
               data-testid="data-integrity-recheck"
@@ -216,7 +218,7 @@ export default function DataIntegrityPage() {
                   )}
                   {check.mode === 'repair' && check.count > 0 && (
                     <Button
-                      className="ms-auto"
+                      className="ms-auto max-w-full whitespace-normal! text-start"
                       variant="ghost"
                       onClick={() => repair.mutate(check.id)}
                       disabled={repair.isPending}

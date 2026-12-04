@@ -109,6 +109,13 @@ function candidatesOf(text: string): string[] {
     .slice(0, 5)
 }
 
+/**
+ * A button whose label grows (Extra large text, a longer Arabic word) may wrap its own text and may
+ * not be wider than the row. `.btn*` sets `white-space: nowrap` below 768px in unlayered CSS, which
+ * beats any normal utility, hence the important modifier.
+ */
+const WRAP_LABEL = 'max-w-full whitespace-normal! text-start'
+
 export default function ResurfacePage() {
   const { t } = useAppTranslator()
   const { state, status, hydrated, update, retry } = useSurfaceSync<Saved>(SYNC)
@@ -251,15 +258,16 @@ export default function ResurfacePage() {
             <h2 id="add-title" className="text-sm font-semibold text-strong">
               {t('resurface.add.heading')}
             </h2>
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               <input
-                className={`${field} flex-1`}
+                className={`${field} min-w-0 flex-1 basis-40`}
                 placeholder={t('resurface.add.placeholder')}
                 value={draft}
                 maxLength={10_000}
                 onChange={(e) => setDraft(e.target.value)}
               />
               <Button
+                className={WRAP_LABEL}
                 onClick={() => {
                   const text = draft.trim()
                   if (!text) return
@@ -365,14 +373,14 @@ export default function ResurfacePage() {
                 <p className="text-xs font-semibold text-secondary">
                   {t('resurface.cloze.heading')}
                 </p>
-                <div className="mt-1 flex gap-2">
+                <div className="mt-1 flex flex-wrap gap-2">
                   <input
-                    className={`${field} flex-1`}
+                    className={`${field} min-w-0 flex-1 basis-40`}
                     placeholder={t('resurface.cloze.placeholder')}
                     value={blankWord}
                     onChange={(e) => setBlankWord(e.target.value)}
                   />
-                  <Button variant="secondary" onClick={runCloze}>
+                  <Button variant="secondary" className={WRAP_LABEL} onClick={runCloze}>
                     {t('resurface.cloze.make')}
                   </Button>
                 </div>
