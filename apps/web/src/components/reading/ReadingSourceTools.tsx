@@ -35,6 +35,13 @@ import { DATA_CATEGORIES, dataMap, type DataCategory } from '@learning-hub/core/
 import {
   DELETE_KINDS,
   planDelete,
+  emptyMemory,
+  rememberChoice,
+  suggestedChoices,
+  type DeleteChoice,
+  type DeleteCounts,
+  type DeletePlan,
+  type SessionMemory,
   sourceGoneNoteKey,
   trashNoteKey,
   trashNoteParams,
@@ -103,6 +110,11 @@ export function cleanupRowsFor(
   }))
 }
 
+/** What was answered for the last delete, kept for this page session only (RDX-003): a reload asks afresh. */
+let sessionMemory: SessionMemory = emptyMemory()
+
+const ASK_AGAIN: DeleteChoice = 'keep'
+
 export function ReadingSourceTools({
   source,
   highlights,
@@ -118,15 +130,19 @@ export function ReadingSourceTools({
   const [note, setNote] = useState<string | null>(null)
   const [confirmCleanup, setConfirmCleanup] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [choices, setChoices] = useState<DeleteChoices>({
-    annotations: 'keep',
-    cards: 'keep',
-    notes: 'keep',
-  })
+  const [choices, setChoices] = useState<DeleteChoices>(
+    () =>
+      suggestedChoices(sessionMemory) ?? {
+        annotations: ASK_AGAIN,
+        cards: ASK_AGAIN,
+        notes: ASK_AGAIN,
+      },
+  )
+  const [remember, setRemember] = useState(false)
 
   const map = useMemo(() => dataMap(sizesFor(source, highlights)), [source, highlights])
   const plan = useMemo(() => cleanupPlan(cleanupRowsFor(source, highlights)), [source, highlights])
-  const counts = useMemo(
+  const counts = useMemo<DeleteCounts>(
     () => ({
       annotations: highlights.length,
       cards: highlights.filter((row) => row.cardId !== null && row.cardId !== undefined).length,
@@ -134,7 +150,7 @@ export function ReadingSourceTools({
     }),
     [highlights],
   )
-  const deletePlan = useMemo(() => planDelete(counts, choices), [counts, choices])
+  const deletePlan: DeletePlan = useMemo(() => planDelete(counts, choices), [counts, choices])
 
   const clean = async () => {
     const result = runCleanup(plan, { confirmed: confirmCleanup })
@@ -173,6 +189,7 @@ export function ReadingSourceTools({
         }
       }
       await apiSend(`/api/reading/${source.id}`, 'DELETE')
+      sessionMemory = rememberChoice(sessionMemory, deletePlan, remember)
       setNote(
         deletePlan.detachCards
           ? `${source.title} deleted. The cards you kept are still yours, without a source link.`
@@ -288,6 +305,15 @@ export function ReadingSourceTools({
               {trashNoteKey().split('.').pop()} {trashNoteParams().days} days
               {deletePlan.detachCards ? `. ${sourceGoneNoteKey().split('.').pop()}` : ''}
             </p>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
+                data-delete-remember
+              />
+              Use these answers for the next delete in this session
+            </label>
             <div className="flex gap-2">
               <Button variant="ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>
                 Cancel

@@ -48,6 +48,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
 import { bannerKey } from '@learning-hub/core/reading/guest'
+import { locateInLines, markRun } from '@learning-hub/core/reading/book-search'
 import { currentSession } from '@/lib/reading-guest'
 import {
   INITIAL_COCKPIT,
@@ -230,6 +231,12 @@ interface WakeLockSentinelLike {
   release: () => Promise<void>
 }
 
+interface HitPlace {
+  line: ReturnType<typeof renderChapter>[number]
+  start: number
+  end: number
+}
+
 export function ReaderBook({ sourceId }: { sourceId: number }) {
   const t = useTranslator()
   const bookQuery = useQuery({
@@ -241,6 +248,10 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const [resumed, setResumed] = useState(false)
   const [tocOpen, setTocOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  // The hit the reader chose in the search sheet, marked in the text until the reader turns away from it.
+  const [foundHit, setFoundHit] = useState<{ ordinal: number; start: number; end: number } | null>(
+    null,
+  )
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState<ReaderSettings | null>(null)
   const [directionPreference, setDirectionPreference] = useState<DirectionPreference>('auto')
@@ -412,12 +423,20 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     [spreadSecond, direction],
   )
 
+  // Where the chosen search hit sits among one chapter's drawn lines, as the line object and offsets inside it.
+  const placeHit = (chapterOrdinal: number, drawn: ReturnType<typeof renderChapter>) => {
+    if (!foundHit || foundHit.ordinal !== chapterOrdinal) return null
+    const place = locateInLines(drawn, foundHit.start, foundHit.end)
+    return place ? { line: drawn[place.line]!, start: place.start, end: place.end } : null
+  }
+
   const go = useCallback(
     (action: TurnAction) => {
       if (!book) return
       const next = action === 'next' ? ordinal + step : ordinal - step
       if (next < 0 || next >= count) return
       setOrdinal(next)
+      setFoundHit(null)
       savePosition.mutate({ ordinal: next, charOffset: 0 })
     },
     [book, count, ordinal, step, savePosition],
@@ -427,6 +446,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     (page: number) => {
       const next = Math.min(Math.max(0, page), Math.max(0, count - 1))
       setOrdinal(next)
+      setFoundHit(null)
       savePosition.mutate({ ordinal: next, charOffset: 0 })
     },
     [count, savePosition],
@@ -743,7 +763,41 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       ? { paragraphId: chapter?.title ?? null, page: payload.position.ordinal }
       : null
 
-  const renderLines = (chapterLines: ReturnType<typeof renderChapter>, keyPrefix: string) =>
+  // The search hit is cut out of the run that holds it and wrapped; the text itself is not changed.
+  const renderRuns = (line: ReturnType<typeof renderChapter>[number], hit: HitPlace | null) => {
+    const place = hit && hit.line === line ? hit : null
+    let runStart = 0
+    return line.runs.map((run, runIndex) => {
+      const start = runStart
+      runStart += run.text.length
+      const pieces = place ? markRun(run.text, start, place.start, place.end) : null
+      return (
+        <span key={runIndex} dir={run.dir} data-run={run.kind}>
+          {pieces
+            ? pieces.map((piece, pieceIndex) =>
+                piece.marked ? (
+                  <mark
+                    key={pieceIndex}
+                    data-book-search-hit
+                    className="rounded bg-yellow-200 text-inherit dark:bg-yellow-700/50"
+                  >
+                    {piece.text}
+                  </mark>
+                ) : (
+                  piece.text
+                ),
+              )
+            : run.text}
+        </span>
+      )
+    })
+  }
+
+  const renderLines = (
+    chapterLines: ReturnType<typeof renderChapter>,
+    keyPrefix: string,
+    hit: HitPlace | null = null,
+  ) =>
     chapterLines.map((line, index) => {
       if (line.kind === 'blank')
         return <div key={`${keyPrefix}-${index}`} className="h-[0.9em]" aria-hidden />
@@ -755,21 +809,13 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             className="mt-6 mb-2 font-bold text-strong"
             style={{ fontSize: '1.25em' }}
           >
-            {line.runs.map((run, runIndex) => (
-              <span key={runIndex} dir={run.dir}>
-                {run.text}
-              </span>
-            ))}
+            {renderRuns(line, hit)}
           </Tag>
         )
       }
       return (
         <p key={`${keyPrefix}-${index}`} className="my-2">
-          {line.runs.map((run, runIndex) => (
-            <span key={runIndex} dir={run.dir} data-run={run.kind}>
-              {run.text}
-            </span>
-          ))}
+          {renderRuns(line, hit)}
         </p>
       )
     })
@@ -947,29 +993,31 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               onScroll={onScroll}
               data-reader-scroll
             >
-              {book.chapters.map((each, index) => (
-                <section
-                  key={`${each.title}-${index}`}
-                  data-chapter={index}
-                  className={
-                    index === 0 ? '' : 'mt-10 border-t border-black/5 pt-6 dark:border-white/10'
-                  }
-                >
-                  {index > 0 && (
-                    <h2 className="mb-2 text-lg font-bold text-strong">{each.title}</h2>
-                  )}
-                  <article data-font={type.font.id}>
-                    {renderLines(
-                      modeState.showBody
-                        ? renderChapter(each.markdown, direction)
-                        : renderChapter(each.markdown, direction).filter(
-                            (line) => line.kind === 'heading',
-                          ),
-                      `c${index}`,
+              {book.chapters.map((each, index) => {
+                const drawn = renderChapter(each.markdown, direction)
+                return (
+                  <section
+                    key={`${each.title}-${index}`}
+                    data-chapter={index}
+                    className={
+                      index === 0 ? '' : 'mt-10 border-t border-black/5 pt-6 dark:border-white/10'
+                    }
+                  >
+                    {index > 0 && (
+                      <h2 className="mb-2 text-lg font-bold text-strong">{each.title}</h2>
                     )}
-                  </article>
-                </section>
-              ))}
+                    <article data-font={type.font.id}>
+                      {renderLines(
+                        modeState.showBody
+                          ? drawn
+                          : drawn.filter((line) => line.kind === 'heading'),
+                        `c${index}`,
+                        placeHit(index, drawn),
+                      )}
+                    </article>
+                  </section>
+                )
+              })}
             </div>
           ) : (
             <div
@@ -985,7 +1033,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               data-layout-columns={step === 2 ? 2 : resolvedLayout.columns}
             >
               <article data-font={type.font.id} data-page-slot="first">
-                {renderLines(bodyLines, 'a')}
+                {renderLines(bodyLines, 'a', placeHit(ordinal, lines))}
               </article>
               {spreadSecond && (
                 <article data-font={type.font.id} data-page-slot="second">
@@ -1090,6 +1138,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         onJump={(target, hit) => {
           setSearchOpen(false)
           setOrdinal(target)
+          setFoundHit(hit && !fixed ? { ordinal: target, ...hit } : null)
           savePosition.mutate({ ordinal: target, charOffset: hit && !fixed ? hit.start : 0 })
         }}
         labels={{

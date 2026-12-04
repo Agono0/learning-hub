@@ -9,7 +9,13 @@
  * catalog key; the snippet is the book's text and is laid out by its own direction, not the interface's.
  */
 import React, { useEffect, useRef, useState } from 'react'
-import type { BookDirection, BookSearchResult } from '@learning-hub/core'
+import {
+  BOOK_SEARCH_MAX_QUERY,
+  type BookDirection,
+  type BookSearchGroup,
+  type BookSearchHit,
+  type BookSearchResult,
+} from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { Sheet } from '@/ui'
 
@@ -90,7 +96,7 @@ export function ReaderSearchSheet({
         onChange={(event) => setQuery(event.target.value)}
         placeholder={labels.placeholder}
         aria-label={labels.title}
-        maxLength={200}
+        maxLength={BOOK_SEARCH_MAX_QUERY}
         className="input w-full"
         data-book-search-input
       />
@@ -119,7 +125,7 @@ export function ReaderSearchSheet({
               {state.result.truncated ? ` · ${labels.truncated}` : ''}
             </p>
             <ol className="space-y-3">
-              {state.result.groups.map((group) => (
+              {state.result.groups.map((group: BookSearchGroup) => (
                 <li key={group.ordinal}>
                   <button
                     type="button"
@@ -130,7 +136,7 @@ export function ReaderSearchSheet({
                     <span className="ms-2 text-xs font-normal text-secondary">{group.count}</span>
                   </button>
                   <ul className="mt-1 space-y-1">
-                    {group.hits.map((hit) => (
+                    {group.hits.map((hit: BookSearchHit) => (
                       <li key={hit.start}>
                         <button
                           type="button"
