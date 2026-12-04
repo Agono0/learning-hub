@@ -468,7 +468,7 @@ export function EpistemicNetworkStudio() {
                     Utterances within this temporal window share cognitive co-occurrence edges.
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs font-bold text-strong">{windowSize} turns</span>
                   <input
                     type="range"
