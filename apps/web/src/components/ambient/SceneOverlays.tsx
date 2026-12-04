@@ -7,13 +7,15 @@
  * dust, leaves). Particles are decorative only: the canvas is aria-hidden,
  * pointer-events-none, and renders a single static frame under reduced
  * motion, in a hidden tab, and on a low battery that is not charging
- * (AMB-002.4). Density scales with each overlay's intensity; wind tilts lateral
+ * (AMB-002.4). At most three layers move at once; a fourth is drawn as one still frame (AMB-2800
+ * rule 1, `motion/budget.ts`). Density scales with each overlay's intensity; wind tilts lateral
  * drift. Counts are capped so 4 overlays never exceed ~400 live particles.
  */
 
 import { useEffect, useRef } from 'react'
 import { createRandom } from '@learning-hub/core/audio/prng'
 import type { SceneOverlay } from '@learning-hub/core'
+import { reduceLayers } from '@learning-hub/core/motion/budget'
 import { useScenePower } from './useScenePower'
 
 interface Particle {
@@ -153,8 +155,15 @@ export function SceneOverlays({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    // AMB-2800 rule 1: layers past the third are reduced at load to their still frame.
+    const moving = new Set(
+      reduceLayers(
+        overlays.map((_, index) => ({ id: String(index), moving: true, paint: 'canvas' })),
+      ).moving.map((layer) => layer.id),
+    )
     const layers = overlays.map((overlay, index) => ({
       overlay,
+      moves: moving.has(String(index)),
       // Deterministic per kind + position so a re-render never reshuffles.
       particles: spawn(overlay.kind, createRandom(1000 + index * 7919), overlay.intensity),
     }))
@@ -171,11 +180,11 @@ export function SceneOverlays({
         canvas.height = h
       }
       ctx.clearRect(0, 0, w, h)
-      for (const { overlay, particles } of layers) {
+      for (const { overlay, particles, moves } of layers) {
         const wind = overlay.wind ?? 0
         for (const p of particles) {
-          if (!still) step(p, overlay.kind, wind, t)
-          draw(ctx, p, overlay.kind, w, h, t)
+          if (!still && moves) step(p, overlay.kind, wind, t)
+          draw(ctx, p, overlay.kind, w, h, moves ? t : 0)
         }
       }
       if (!still) raf = requestAnimationFrame(paint)

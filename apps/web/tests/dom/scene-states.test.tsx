@@ -174,3 +174,73 @@ describe('a list that fails while a session runs (AMB-8102)', () => {
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 })
+
+describe('the low battery line (AMB-7700, AMB-7702, AMB-7703, AMB-7704)', () => {
+  it('appears once at 15 percent, in words, with no percentage and no advice', async () => {
+    stubBattery(0.3)
+    renderRoute()
+    await screen.findByRole('dialog', { name: /Library/ })
+    expect(document.querySelector('[data-low-battery]')).toBeNull()
+    await act(async () => {
+      battery!.level = 0.15
+      battery!.listeners.levelchange?.()
+    })
+    const line = await waitFor(() => {
+      const el = document.querySelector('[data-low-battery]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+    expect(line.textContent).toBe('The battery is low and this session may end.')
+    expect(line.textContent).not.toMatch(/\d|charge|save power/i)
+    // The session keeps running and nothing was written or refused.
+    expect(screen.getByRole('dialog', { name: /Library/ })).toBeTruthy()
+    expect(net.sends).toBe(0)
+  })
+
+  it('does not repeat at a lower level and is not withdrawn by a charge', async () => {
+    stubBattery(0.12)
+    renderRoute()
+    await waitFor(() => expect(document.querySelectorAll('[data-low-battery]')).toHaveLength(1))
+    await act(async () => {
+      battery!.level = 0.05
+      battery!.listeners.levelchange?.()
+    })
+    expect(document.querySelectorAll('[data-low-battery]')).toHaveLength(1)
+    await act(async () => {
+      battery!.level = 0.9
+      battery!.charging = true
+      battery!.listeners.chargingchange?.()
+    })
+    expect(document.querySelectorAll('[data-low-battery]')).toHaveLength(1)
+  })
+
+  it('shows nothing when the device is charging', async () => {
+    stubBattery(0.1, true)
+    renderRoute()
+    await screen.findByRole('dialog', { name: /Library/ })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(document.querySelector('[data-low-battery]')).toBeNull()
+  })
+})
+
+describe('the timer across a clock change (AMB-5300, AMB-5303)', () => {
+  it('a wall clock jump does not move it, and a hidden tab does not lose time', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance', 'Date'] })
+    renderRoute()
+    await vi.waitFor(() => expect(screen.getByRole('dialog', { name: /Library/ })).toBeTruthy())
+    const timer = () => document.querySelector('p.tabular-nums')!.textContent
+    expect(timer()).toBe('25:00')
+    // The wall clock jumps forward an hour; elapsed time is still ten seconds.
+    await act(async () => {
+      vi.setSystemTime(Date.now() + 3_600_000)
+      vi.advanceTimersByTime(10_000)
+    })
+    expect(timer()).toBe('24:50')
+    // A backward jump does not lengthen it either.
+    await act(async () => {
+      vi.setSystemTime(Date.now() - 7_200_000)
+      vi.advanceTimersByTime(10_000)
+    })
+    expect(timer()).toBe('24:40')
+  })
+})

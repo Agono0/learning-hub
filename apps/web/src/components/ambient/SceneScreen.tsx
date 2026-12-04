@@ -14,6 +14,11 @@
  * - Named preset durations are fixed (25/50/90 minutes); `custom` uses the
  *   scene's focusMinutes; `flow` runs an open count-up.
  *
+ * - The timer counts elapsed real time from a monotonic clock, so a clock change, a daylight
+ *   saving jump or a throttled background tab cannot lengthen or shorten a session (AMB-5300
+ *   rules 1 and 2, AMB-5303 rules 1, 4 and 5). A session keeps the length it started with; a scene
+ *   change under it applies to the next session only (AMB-8501 rules 1 and 4).
+ *
  * Gaps for the next pass: scrim strength is fixed instead of computed from
  * background luminance (AMB-002.3), and the opt-in wake lock (AMB-002.5)
  * is not wired yet.
@@ -26,6 +31,7 @@ import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-rea
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import type { Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'
+import { elapsedSeconds, remainingSeconds } from '@learning-hub/core/ambient/scene-states'
 import {
   APP_TAB_TITLE,
   sessionTitle,
@@ -62,10 +68,13 @@ export function SceneScreen({
   onlineScenesEnabled?: boolean
   onExit: () => void
 }) {
-  const focusMinutes =
+  const sceneMinutes =
     scene.timer.kind === 'custom'
       ? scene.timer.focusMinutes
       : PRESET_FOCUS_MINUTES[scene.timer.kind]
+  // AMB-8501 rules 1 and 4: the length is taken once, when the session begins. A scene that changes
+  // while it runs (a switch, a saved background) has its own length for the next session only.
+  const [focusMinutes] = useState(sceneMinutes)
 
   const [controlsVisible, setControlsVisible] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
@@ -106,11 +115,26 @@ export function SceneScreen({
     }
   }, [])
 
-  // Timer tick: one second resolution is enough for a focus countdown.
+  // Timer: elapsed time comes from a monotonic clock, never from counting ticks (a throttled tab
+  // drops ticks) and never from the wall clock (a clock change moves it). AMB-5300 rules 1 and 2.
+  const banked = useRef(0)
+  const runStart = useRef<number | null>(null)
   useEffect(() => {
     if (!running) return
-    const interval = setInterval(() => setElapsed((e) => e + 1), 1000)
-    return () => clearInterval(interval)
+    runStart.current = performance.now()
+    const read = () =>
+      setElapsed(elapsedSeconds(banked.current, runStart.current, performance.now()))
+    const interval = setInterval(read, 1000)
+    // A hidden tab throttles the interval; the value is corrected the moment the tab is seen again.
+    document.addEventListener('visibilitychange', read)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', read)
+      // A pause holds the value it had (AMB-5303 rule 5).
+      if (runStart.current !== null) banked.current += performance.now() - runStart.current
+      runStart.current = null
+      setElapsed(elapsedSeconds(banked.current, null, 0))
+    }
   }, [running])
 
   // One translator per locale; the callbacks below list it, so it must be stable.
@@ -173,7 +197,7 @@ export function SceneScreen({
   }, [toggleFullscreen, toggleMute, toggleRunning, onExit])
 
   const totalSeconds = focusMinutes !== undefined ? focusMinutes * 60 : undefined
-  const remaining = totalSeconds !== undefined ? Math.max(0, totalSeconds - elapsed) : elapsed
+  const remaining = totalSeconds !== undefined ? remainingSeconds(totalSeconds, elapsed) : elapsed
   const done = totalSeconds !== undefined && remaining === 0
 
   // The tab carries a running session's time so it reads from another tab; at

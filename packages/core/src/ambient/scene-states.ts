@@ -42,3 +42,44 @@ export function restoreScene<T extends { id: string }>(
   const saved = rows.find((row) => row.id === savedId)
   return saved ? { kind: 'saved', row: saved } : { kind: 'saved-missing' }
 }
+
+/** AMB-7700 rule 1: the line appears at 15 percent. */
+export const LOW_BATTERY_LINE_PERCENT = 15
+
+export interface LowBatteryRequest {
+  /** Null when the platform shows no level. */
+  percent: number | null
+  /** True while the device is on a charger, when the platform says so. */
+  charging: boolean | null
+  /** True once the line has been shown in this session. */
+  shown: boolean
+}
+
+/**
+ * Whether the one low battery line shows. Once shown it stays shown for the session and never
+ * repeats (AMB-7700 rule 2, AMB-7703 rules 2 and 3), and a charge above the threshold says nothing
+ * (AMB-7703 rule 1). The result carries no percentage (AMB-7703 rule 4) and no instruction to
+ * charge (AMB-7702 rule 3, AMB-7704 rule 1). It never ends or changes the session (AMB-7700
+ * rule 4, AMB-7702 rules 2 and 4): this function has no way to say so.
+ */
+export function lowBatteryLine(req: LowBatteryRequest): boolean {
+  if (req.shown) return true
+  if (req.percent === null || req.charging === true) return false
+  return req.percent <= LOW_BATTERY_LINE_PERCENT
+}
+
+/**
+ * Seconds elapsed from readings of a monotonic clock (`performance.now()`), so a change of the wall
+ * clock, a daylight saving jump or a zone change cannot move it (AMB-5300 rules 1 and 2, AMB-5303
+ * rule 1). `bankedMs` is the time of the spans already finished; `runStartMs` is when the current
+ * span began, or null while paused. A pause holds the value (AMB-5303 rule 5).
+ */
+export function elapsedSeconds(bankedMs: number, runStartMs: number | null, nowMs: number): number {
+  const live = runStartMs === null ? 0 : Math.max(0, nowMs - runStartMs)
+  return Math.floor((bankedMs + live) / 1000)
+}
+
+/** AMB-5303 rule 4: never a negative remaining time. */
+export function remainingSeconds(total: number, elapsed: number): number {
+  return Math.max(0, total - elapsed)
+}

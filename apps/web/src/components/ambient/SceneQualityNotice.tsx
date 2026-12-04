@@ -9,6 +9,13 @@
  * earned: how many particles this viewport may draw, and the frame caps for overlays and the
  * background. A reader who wonders why the scene looks simpler gets the answer here instead of a
  * setting that would not change it.
+ *
+ * It also carries the one low battery line (AMB-7700): at 15 percent the screen says the battery is
+ * low and the session may end, once, in words only. The line is not a notification and has no sound
+ * (AMB-7700 rule 3), shows no percentage (AMB-7703 rule 4) and asks for nothing. Nothing in this
+ * file ends a session, refuses a start or changes a length for a battery reading (AMB-7700 rule 4,
+ * AMB-7702 rules 2 and 4). The level is read here and held in state only; it is not stored
+ * (AMB-7704 rule 3).
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import {
@@ -21,6 +28,7 @@ import {
   type DeviceClass,
 } from '@learning-hub/core/ambient/budget'
 import { qualityPlan } from '@learning-hub/core/ambient/quality'
+import { lowBatteryLine } from '@learning-hub/core/ambient/scene-states'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -34,6 +42,9 @@ export function SceneQualityNotice({ className = '' }: { className?: string }) {
   const { t } = useAppTranslator(locale)
   const [hidden, setHidden] = useState(false)
   const [batteryPercent, setBatteryPercent] = useState<number | null>(null)
+  const [charging, setCharging] = useState<boolean | null>(null)
+  // The line is once per session and is not withdrawn (AMB-7700 rule 2, AMB-7703 rules 2 and 3).
+  const [lowShown, setLowShown] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
   const [budget, setBudget] = useState<BudgetState | null>(null)
 
@@ -52,19 +63,42 @@ export function SceneQualityNotice({ className = '' }: { className?: string }) {
   }, [])
 
   useEffect(() => {
-    const nav = navigator as Navigator & { getBattery?: () => Promise<{ level: number }> }
+    type Battery = {
+      level: number
+      charging: boolean
+      addEventListener: (type: string, listener: () => void) => void
+      removeEventListener: (type: string, listener: () => void) => void
+    }
+    const nav = navigator as Navigator & { getBattery?: () => Promise<Battery> }
     if (typeof nav.getBattery !== 'function') return
     let live = true
+    let battery: Battery | null = null
+    const read = () => {
+      if (!live || !battery) return
+      setBatteryPercent(Math.round(battery.level * 100))
+      setCharging(battery.charging)
+    }
     nav
       .getBattery()
-      .then((battery) => {
-        if (live) setBatteryPercent(Math.round(battery.level * 100))
+      .then((next) => {
+        if (!live) return
+        battery = next
+        read()
+        next.addEventListener('levelchange', read)
+        next.addEventListener('chargingchange', read)
       })
       .catch(() => undefined)
     return () => {
       live = false
+      battery?.removeEventListener('levelchange', read)
+      battery?.removeEventListener('chargingchange', read)
     }
   }, [])
+
+  const lowLine = lowBatteryLine({ percent: batteryPercent, charging, shown: lowShown })
+  useEffect(() => {
+    if (lowLine) setLowShown(true)
+  }, [lowLine])
 
   // Measure a short run of frames once, so a slow device earns its downgrades instead of being guessed at.
   useEffect(() => {
@@ -103,15 +137,25 @@ export function SceneQualityNotice({ className = '' }: { className?: string }) {
     <div
       className={`pointer-events-none fixed inset-x-0 bottom-20 z-[80] flex justify-center px-4 ${className}`}
     >
-      <p className="max-w-2xl rounded-full bg-black/60 px-3 py-1 text-center text-[11px] text-white/85 backdrop-blur">
-        {plan.chipKey !== null ? `${t(plan.chipKey)} · ` : ''}
-        {t('ambient.quality.budget', {
-          level: t(`ambient.quality.level.${plan.level}`),
-          particles,
-          overlay: overlays === null ? '—' : overlays,
-          background: background === null ? '—' : background,
-        })}
-      </p>
+      <div className="flex max-w-2xl flex-col items-center gap-1">
+        {lowLine && (
+          <p
+            role="status"
+            data-low-battery
+            className="rounded-full bg-black/70 px-3 py-1 text-center text-[11px] text-white/90 backdrop-blur"
+          >
+            {t('ambient.state.lowBattery')}
+          </p>
+        )}
+        <p className="rounded-full bg-black/60 px-3 py-1 text-center text-[11px] text-white/85 backdrop-blur">
+          {t('ambient.quality.budget', {
+            level: t(`ambient.quality.level.${plan.level}`),
+            particles,
+            overlay: overlays === null ? '—' : overlays,
+            background: background === null ? '—' : background,
+          })}
+        </p>
+      </div>
     </div>
   )
 }

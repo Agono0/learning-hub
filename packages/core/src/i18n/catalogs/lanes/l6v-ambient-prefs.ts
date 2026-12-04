@@ -70,4 +70,5 @@ export const en: Record<string, string> = {
     'Scenes could not be loaded. Opening this screen again starts a new try.',
   'ambient.state.savedMissing':
     'The scene you used last is not installed any more. Choose a scene to start.',
+  'ambient.state.lowBattery': 'The battery is low and this session may end.',
 }
