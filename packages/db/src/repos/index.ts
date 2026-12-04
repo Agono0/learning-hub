@@ -415,6 +415,7 @@ export * as captureAttachmentsRepo from './capture-attachments'
 export * as inkSearchRepo from './ink-search'
 export * from './library-search'
 
+export * as workspaceRulesRepo from './workspace-rules'
 export * from './plan-shares'
 
 export * from './onboarding-tips'

@@ -9,7 +9,7 @@ import {
   readWorkspaceRules,
   type RuleMemberInput,
   type WorkspaceRules,
-} from '@learning-hub/core/workspace'
+} from '@learning-hub/core/workspace/rules'
 import { canWriteHosted } from '@learning-hub/core/workspace/suspension'
 import { ApiError } from '@/lib/api'
 

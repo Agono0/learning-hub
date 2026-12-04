@@ -4859,6 +4859,61 @@ export const workspaceDeletions = table(
   (t) => [index('workspace_deletions_ws_idx').on(t.workspaceId)],
 )
 
+/** One current suspension per workspace (WS-1); the reason is the operator's, the end is optional. */
+export const workspaceSuspensions = table('workspace_suspensions', {
+  workspaceId: text('workspace_id')
+    .primaryKey()
+    .references(() => workspaces.id),
+  reason: text('reason').notNull(),
+  sinceMs: integer('since_ms').notNull(),
+  endsAtMs: integer('ends_at_ms'),
+  setBy: text('set_by').notNull(),
+})
+
+/** One current legal hold per workspace (WS-1); an open-ended hold has no end date. */
+export const workspaceLegalHolds = table('workspace_legal_holds', {
+  workspaceId: text('workspace_id')
+    .primaryKey()
+    .references(() => workspaces.id),
+  authorityRef: text('authority_ref').notNull(),
+  endsAtMs: integer('ends_at_ms'),
+  openEnded: integer('open_ended', { mode: 'boolean' }).notNull().default(false),
+  sinceMs: integer('since_ms').notNull(),
+  setBy: text('set_by').notNull(),
+})
+
+/** The owner's versioned workspace terms (WS-1). */
+export const workspaceTerms = table(
+  'workspace_terms',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    version: integer('version').notNull(),
+    text: text('text').notNull(),
+    setBy: text('set_by').notNull(),
+    setAt: text('set_at').notNull(),
+  },
+  (t) => [uniqueIndex('workspace_terms_ws_version_idx').on(t.workspaceId, t.version)],
+)
+
+/** Who accepted which terms version through which invitation (WS-1). */
+export const workspaceTermsAcceptances = table(
+  'workspace_terms_acceptances',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    memberId: text('member_id').notNull(),
+    version: integer('version').notNull(),
+    acceptedAt: text('accepted_at').notNull(),
+    timezone: text('timezone').notNull(),
+    invitationId: text('invitation_id').notNull(),
+  },
+  (t) => [uniqueIndex('workspace_terms_acc_member_idx').on(t.workspaceId, t.memberId, t.version)],
+)
+
 /**
  * The workspace audit record (ADX-001 rule 10). Append-only: corrections are
  * new entries, never edits. The spec pointed at PRM-040's audit table; none

@@ -16,6 +16,7 @@ import {
   getDb,
   issueMemberSession,
   memberSeatLapsed,
+  workspaceRulesRepo,
   writeAudit,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -25,6 +26,9 @@ const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),
   signedInEmail: z.string().trim().email().max(320).nullable().default(null),
   acceptedBy: z.string().trim().min(1).max(320),
+  /** The person ticked the workspace terms; required while the workspace has terms. */
+  acceptTerms: z.boolean().optional(),
+  timezone: z.string().trim().min(1).max(100).default('UTC'),
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -33,7 +37,27 @@ export const POST = withRoute(async (req: Request) => {
   // joining a second workspace is the ordinary case.
   const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
-  const joined = acceptInvite({ ...body, actorId: principal.actorId })
+  // The workspace's terms gate joining (WS-1): no acceptance, no seat.
+  const gate = workspaceRulesRepo.termsGateForInviteToken(body.token)
+  if (gate && body.acceptTerms !== true) {
+    throw new ApiError(
+      409,
+      'This workspace has terms. Accept them to join.',
+      undefined,
+      'terms_required',
+    )
+  }
+  const { acceptTerms, timezone, ...acceptInput } = body
+  const joined = acceptInvite({ ...acceptInput, actorId: principal.actorId })
+  if (gate) {
+    workspaceRulesRepo.recordTermsAcceptance({
+      workspaceId: joined.workspaceId,
+      memberId: joined.memberId,
+      invitationId: gate.invitationId,
+      timezone,
+      explicitlyAccepted: acceptTerms === true,
+    })
+  }
   if (principal.isOwner) {
     return Response.json(joined, { status: 201 })
   }
