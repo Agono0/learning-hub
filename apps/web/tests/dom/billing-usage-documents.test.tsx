@@ -266,13 +266,21 @@ describe('the invoice download', () => {
     )
   })
 
-  it('says why a download failed, in the reason the route gave', async () => {
-    apiDownload.mockRejectedValue(new Error('Invoice INV-1 is inconsistent'))
+  it('says a fixed sentence when a download fails, and never leaks the raw route message', async () => {
+    const raw = 'Invoice INV-1 is inconsistent'
+    const err = new Error(raw)
+    apiDownload.mockRejectedValue(err)
     render(<BillingRecordsPanel workspaceId="ws1" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Download invoice INV-2026-000001' }))
+    // b631d32b5: a failed action says a fixed sentence, not the raw error. A download names the
+    // download, not the write helper's "couldn't save that change".
     expect(
-      await screen.findByText('The invoice could not be downloaded: Invoice INV-1 is inconsistent'),
+      await screen.findByText(
+        /^The invoice could not be downloaded: The file never reached your device\. /,
+      ),
     ).toBeTruthy()
+    expect(document.body.textContent ?? '').not.toContain("Couldn't save that change")
+    expect(document.body.textContent ?? '').not.toContain(raw)
   })
 })
 

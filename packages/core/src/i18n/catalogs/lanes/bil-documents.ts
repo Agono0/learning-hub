@@ -17,6 +17,7 @@ export const en: Record<string, string> = {
   'billing.documents.download': 'Download',
   'billing.documents.download.aria': 'Download invoice {number}',
   'billing.documents.download.failed': 'The invoice could not be downloaded: {reason}',
+  'billing.documents.download.failedReason': 'The file never reached your device.',
   'billing.documents.archive.title': 'Download all invoices',
   'billing.documents.archive.hint':
     'One zip of the invoice documents issued in the period, voided and corrected ones included and marked. If one cannot be printed, none is downloaded.',

@@ -10,6 +10,7 @@ export const ar: Record<string, string> = {
   'billing.documents.download': 'تنزيل',
   'billing.documents.download.aria': 'تنزيل الفاتورة {number}',
   'billing.documents.download.failed': 'تعذّر تنزيل الفاتورة: {reason}',
+  'billing.documents.download.failedReason': 'لم يصل الملف إلى جهازك.',
   'billing.documents.archive.title': 'تنزيل كل الفواتير',
   'billing.documents.archive.hint':
     'ملف مضغوط واحد بمستندات الفواتير الصادرة في الفترة، بما فيها الملغاة والمصحّحة مع بيان حالتها. إذا تعذّرت طباعة إحداها فلن يُنزَّل شيء.',

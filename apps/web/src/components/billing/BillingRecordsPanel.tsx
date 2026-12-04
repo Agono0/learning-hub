@@ -20,7 +20,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useBillingFormat } from './billing-format'
 import './billing-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { failureRecovery, writeFailureText } from '@/lib/write-failure'
 
 /** The shape a core rule returns instead of a sentence: a catalog key and its values. */
 interface MessageShape {
@@ -174,9 +174,10 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
     try {
       await apiDownload(path, fallbackName)
     } catch (cause) {
+      // A download is not a save: name what did not arrive, then what to do about it.
       setError(
         t(failureKey, {
-          reason: writeFailureText(cause, 'that change'),
+          reason: `${t('billing.documents.download.failedReason')} ${failureRecovery(cause)}`,
         }),
       )
     } finally {
