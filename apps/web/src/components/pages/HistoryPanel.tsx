@@ -2,7 +2,11 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
-import { groupByDay } from '@learning-hub/core/history/index'
+import {
+  groupByDay,
+  type RestoreChoice,
+  type RestoreCompany,
+} from '@learning-hub/core/history/index'
 import type { Translate } from './SuggestionPanel'
 
 const FALLBACK: Record<string, string> = {
@@ -32,6 +36,14 @@ const FALLBACK: Record<string, string> = {
   'history.restore-confirm': 'Restore version {version}? The page now is saved first.',
   'history.restore-yes': 'Yes, restore',
   'history.restore-no': 'Cancel',
+  'history.company.present':
+    'People on this page now: {count}. Restoring now replaces the page under them.',
+  'history.company.editing': 'Editing right now: {count}.',
+  'history.company.wait': 'Wait until they leave',
+  'history.company.notify': 'Tell them and restore',
+  'history.company.waiting':
+    'Waiting for {count} to leave the page. The restore runs once it is empty.',
+  'history.company.stop-waiting': 'Stop waiting',
   'history.restored': 'Restored as version {version}.',
   'history.diff': '{added} added, {removed} removed, {changed} changed, {moved} moved',
   'history.diff-none': 'No differences from now.',
@@ -144,6 +156,10 @@ export function HistoryPanelView({
   onRepair,
   unpinNotice = null,
   exportHref = null,
+  company = null,
+  waitingVersion = null,
+  onChooseCompany,
+  onStopWaiting,
   t = t0,
 }: {
   versions: readonly HistoryRow[]
@@ -177,6 +193,12 @@ export function HistoryPanelView({
   unpinNotice?: string | null
   /** Builds the download URL for one version, when the export route is available. */
   exportHref?: ((version: number, format: 'json' | 'markdown') => string) | null
+  /** HIS-021 rule 7: who else is on the page when a restore is asked. */
+  company?: RestoreCompany | null
+  /** The version whose restore is waiting for the page to empty. */
+  waitingVersion?: number | null
+  onChooseCompany?: (version: number, choice: RestoreChoice) => void
+  onStopWaiting?: () => void
   t?: Translate
 }) {
   // Grouped by the viewer's local day, newest first, with the count in each header (PGS-330 rule 2).
@@ -349,13 +371,55 @@ export function HistoryPanelView({
                     <span className="text-xs text-rose-600 dark:text-rose-400">
                       {t('history.restore-confirm', { version: item.row.version })}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onRestore?.(item.row.version)}
-                      className="min-h-9 rounded-lg bg-neutral-900 px-2 text-xs text-white dark:bg-white dark:text-neutral-900"
-                    >
-                      {t('history.restore-yes')}
-                    </button>
+                    {waitingVersion === item.row.version && company !== null ? (
+                      <>
+                        <span className="text-xs text-neutral-600 dark:text-neutral-300">
+                          {t('history.company.waiting', { count: company.others.length })}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={onStopWaiting}
+                          className="min-h-9 rounded-lg px-2 text-xs text-neutral-500 dark:text-neutral-400"
+                        >
+                          {t('history.company.stop-waiting')}
+                        </button>
+                      </>
+                    ) : company?.needsPrompt ? (
+                      <>
+                        <span className="text-xs text-neutral-600 dark:text-neutral-300">
+                          {t('history.company.present', { count: company.others.length })}
+                          {company.editors.length > 0
+                            ? ` ${t('history.company.editing', { count: company.editors.length })}`
+                            : ''}
+                        </span>
+                        {company.choices.includes('wait') ? (
+                          <button
+                            type="button"
+                            onClick={() => onChooseCompany?.(item.row.version, 'wait')}
+                            className="min-h-9 rounded-lg border border-neutral-300 px-2 text-xs dark:border-neutral-600"
+                          >
+                            {t('history.company.wait')}
+                          </button>
+                        ) : null}
+                        {company.choices.includes('notify') ? (
+                          <button
+                            type="button"
+                            onClick={() => onChooseCompany?.(item.row.version, 'notify')}
+                            className="min-h-9 rounded-lg bg-neutral-900 px-2 text-xs text-white dark:bg-white dark:text-neutral-900"
+                          >
+                            {t('history.company.notify')}
+                          </button>
+                        ) : null}
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onRestore?.(item.row.version)}
+                        className="min-h-9 rounded-lg bg-neutral-900 px-2 text-xs text-white dark:bg-white dark:text-neutral-900"
+                      >
+                        {t('history.restore-yes')}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={onCancelRestore}
@@ -451,6 +515,8 @@ export function HistoryPanel({
   const [nameDraft, setNameDraft] = useState('')
   const [restoredVersion, setRestoredVersion] = useState<number | null>(null)
   const [unpinNotice, setUnpinNotice] = useState<string | null>(null)
+  const [company, setCompany] = useState<RestoreCompany | null>(null)
+  const [waitingVersion, setWaitingVersion] = useState<number | null>(null)
   const [failed, setFailed] = useState(false)
   const [repairNeeded, setRepairNeeded] = useState(false)
   const [repairResult, setRepairResult] = useState<number | null>(null)
@@ -494,7 +560,12 @@ export function HistoryPanel({
   }, [load])
 
   const act = useCallback(
-    async (version: number, action: 'pin' | 'unpin' | 'restore', name: string | null = null) => {
+    async (
+      version: number,
+      action: 'pin' | 'unpin' | 'restore',
+      name: string | null = null,
+      choice: RestoreChoice | null = null,
+    ) => {
       if (!workspaceId || !pageId) return
       const base = `/api/pages/${encodeURIComponent(pageId)}/history/${version}`
       try {
@@ -513,20 +584,66 @@ export function HistoryPanel({
                 : translate('history.unpinned-kept'),
           )
         } else {
-          const body = await apiSend<{ version?: number }>(`${base}/restore`, 'POST')
+          const body = await apiSend<{ version?: number }>(
+            `${base}/restore`,
+            'POST',
+            choice ? { company: choice } : undefined,
+          )
           setRestoredVersion(body.version ?? null)
         }
         setConfirmVersion(null)
+        setCompany(null)
+        setWaitingVersion(null)
         setNamingVersion(null)
         setNameDraft('')
         if (action !== 'unpin') setUnpinNotice(null)
         await load()
-      } catch {
+      } catch (error) {
+        // A 409 from restore means someone joined after the prompt was read: ask again.
+        if (action === 'restore' && (error as { status?: number }).status === 409) {
+          setWaitingVersion(null)
+          await askRestore(version)
+          return
+        }
         setFailed(true)
       }
     },
     [load, pageId, workspaceId],
   )
+
+  const readCompany = useCallback(async (): Promise<RestoreCompany | null> => {
+    try {
+      return await apiGet<RestoreCompany>(
+        `/api/pages/${encodeURIComponent(pageId)}/history/company`,
+        { workspaceId },
+      )
+    } catch {
+      setFailed(true)
+      return null
+    }
+  }, [pageId, workspaceId])
+
+  const askRestore = useCallback(
+    async (version: number) => {
+      setConfirmVersion(version)
+      setWaitingVersion(null)
+      setCompany(await readCompany())
+    },
+    [readCompany],
+  )
+
+  // Waiting: look again every five seconds and restore the moment the page is empty.
+  useEffect(() => {
+    if (waitingVersion === null) return
+    const timer = setInterval(() => {
+      void readCompany().then((now) => {
+        if (now === null) return
+        setCompany(now)
+        if (!now.needsPrompt) void act(waitingVersion, 'restore', null, 'wait')
+      })
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [waitingVersion, readCompany, act])
 
   const planCleanup = useCallback(async () => {
     if (!workspaceId || !pageId) return
@@ -616,9 +733,20 @@ export function HistoryPanel({
         restoredVersion={restoredVersion}
         onCompare={compareVersion}
         onUnpin={(version) => act(version, 'unpin')}
-        onAskRestore={setConfirmVersion}
+        onAskRestore={(version) => void askRestore(version)}
+        company={company}
+        waitingVersion={waitingVersion}
+        onChooseCompany={(version, choice) => {
+          if (choice === 'wait') setWaitingVersion(version)
+          else void act(version, 'restore', null, 'notify')
+        }}
+        onStopWaiting={() => setWaitingVersion(null)}
         onRestore={(version) => act(version, 'restore')}
-        onCancelRestore={() => setConfirmVersion(null)}
+        onCancelRestore={() => {
+          setConfirmVersion(null)
+          setWaitingVersion(null)
+          setCompany(null)
+        }}
         unpinNotice={unpinNotice}
         exportHref={(version, format) =>
           `/api/pages/${encodeURIComponent(pageId)}/history/${version}/export?workspaceId=${encodeURIComponent(workspaceId)}&format=${format}`
