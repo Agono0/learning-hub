@@ -36,7 +36,17 @@ export default function SitesPage() {
           subtitle={t('l7.sites.page.subtitle')}
           icon={<Globe className="h-5 w-5" />}
         />
-        {workspaceId !== '' && <SitesWorkspace t={t} workspaceId={workspaceId} />}
+        {workspaceId !== '' ? (
+          <SitesWorkspace t={t} workspaceId={workspaceId} />
+        ) : (
+          <div
+            role="status"
+            className="space-y-1 rounded-xl border border-neutral-200 p-4 dark:border-hub-border"
+          >
+            <p className="font-medium">{t('l7.sites.empty.title')}</p>
+            <p className="text-sm text-secondary">{t('l7.sites.empty.body')}</p>
+          </div>
+        )}
       </div>
     </MotionSurface>
   )
