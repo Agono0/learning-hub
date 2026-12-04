@@ -136,6 +136,7 @@ import { ar as ar_l14b_graph_history_empty } from './l14b-graph-history-empty.ar
 import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
+import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
 import { ar as ar_l1c_editor_ui } from './l1c-editor-ui.ar'
@@ -213,6 +214,7 @@ import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
 import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
 import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
+import { ar as ar_s5_rv5a_textsearch } from './s5-rv5a-textsearch.ar'
 import { ar as ar_s5_rv5x_importer } from './s5-rv5x-importer.ar'
 import { ar as ar_s5_rv5y_reading } from './s5-rv5y-reading.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
@@ -358,6 +360,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l15_security_settings,
   ar_l15b_admin_console,
   ar_l15c_c8_workspace_admin,
+  ar_l18_ocr_text_layer,
   ar_l18_terms_glossary,
   ar_l19_vault_shred,
   ar_l1c_editor_ui,
@@ -435,6 +438,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s5_reading_callers,
   ar_s5_reading_pen,
   ar_s5_reading_welcome,
+  ar_s5_rv5a_textsearch,
   ar_s5_rv5x_importer,
   ar_s5_rv5y_reading,
   ar_s5ink_layers,

@@ -18,6 +18,8 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_l18_ocr_text_layer } from '@learning-hub/core/i18n/catalogs/lanes/l18-ocr-text-layer'
+import { en as en_s5_rv5a_textsearch } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5a-textsearch'
 import { en as en_a18_install_affordance } from '@learning-hub/core/i18n/catalogs/lanes/a18-install-affordance'
 import { en as en_a18b_sw_update } from '@learning-hub/core/i18n/catalogs/lanes/a18b-sw-update'
 import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
@@ -34,6 +36,8 @@ registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
   's5ink-layers': en_s5ink_layers,
   'a15-settings-a11y': en_a15_settings_a11y,
+  'l18-ocr-text-layer': en_l18_ocr_text_layer,
+  's5-rv5a-textsearch': en_s5_rv5a_textsearch,
 })
 
 // 'a15-settings-a11y' holds ui.toggle.on/off, the state words every Toggle paints. The manifest

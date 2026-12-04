@@ -20,4 +20,6 @@ export const UI_SURFACE_LANES = [
   'l3-designer-settings',
   'l6-learning-capture',
   's5ink-layers',
+  'l18-ocr-text-layer',
+  's5-rv5a-textsearch',
 ] as const

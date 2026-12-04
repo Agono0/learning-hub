@@ -138,6 +138,7 @@ import { en as en_l14b_graph_history_empty } from './l14b-graph-history-empty'
 import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
+import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
 import { en as en_l1c_editor_ui } from './l1c-editor-ui'
@@ -215,6 +216,7 @@ import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s5_reading_callers } from './s5-reading-callers'
 import { en as en_s5_reading_pen } from './s5-reading-pen'
 import { en as en_s5_reading_welcome } from './s5-reading-welcome'
+import { en as en_s5_rv5a_textsearch } from './s5-rv5a-textsearch'
 import { en as en_s5_rv5x_importer } from './s5-rv5x-importer'
 import { en as en_s5_rv5y_reading } from './s5-rv5y-reading'
 import { en as en_s5ink_layers } from './s5ink-layers'
@@ -358,6 +360,7 @@ import { ar as ar_l14b_graph_history_empty } from './l14b-graph-history-empty.ar
 import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
+import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
 import { ar as ar_l1c_editor_ui } from './l1c-editor-ui.ar'
@@ -435,6 +438,7 @@ import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
 import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
 import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
+import { ar as ar_s5_rv5a_textsearch } from './s5-rv5a-textsearch.ar'
 import { ar as ar_s5_rv5x_importer } from './s5-rv5x-importer.ar'
 import { ar as ar_s5_rv5y_reading } from './s5-rv5y-reading.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
@@ -589,6 +593,7 @@ export const LANE_FILES: Record<
   'l15-security-settings': { en: en_l15_security_settings, ar: ar_l15_security_settings },
   'l15b-admin-console': { en: en_l15b_admin_console, ar: ar_l15b_admin_console },
   'l15c-c8-workspace-admin': { en: en_l15c_c8_workspace_admin, ar: ar_l15c_c8_workspace_admin },
+  'l18-ocr-text-layer': { en: en_l18_ocr_text_layer, ar: ar_l18_ocr_text_layer },
   'l18-terms-glossary': { en: en_l18_terms_glossary, ar: ar_l18_terms_glossary },
   'l19-vault-shred': { en: en_l19_vault_shred, ar: ar_l19_vault_shred },
   'l1c-editor-ui': { en: en_l1c_editor_ui, ar: ar_l1c_editor_ui },
@@ -666,6 +671,7 @@ export const LANE_FILES: Record<
   's5-reading-callers': { en: en_s5_reading_callers, ar: ar_s5_reading_callers },
   's5-reading-pen': { en: en_s5_reading_pen, ar: ar_s5_reading_pen },
   's5-reading-welcome': { en: en_s5_reading_welcome, ar: ar_s5_reading_welcome },
+  's5-rv5a-textsearch': { en: en_s5_rv5a_textsearch, ar: ar_s5_rv5a_textsearch },
   's5-rv5x-importer': { en: en_s5_rv5x_importer, ar: ar_s5_rv5x_importer },
   's5-rv5y-reading': { en: en_s5_rv5y_reading, ar: ar_s5_rv5y_reading },
   's5ink-layers': { en: en_s5ink_layers, ar: ar_s5ink_layers },
