@@ -821,6 +821,65 @@ export const mastery = table(
   (t) => [uniqueIndex('mastery_skill_idx').on(t.skillId)],
 )
 
+/**
+ * The reminder cadence a learner tuned for one exam date (spec 24.13 ARE-158,
+ * 24.53 ARE-426). No row means the default cadence (7 and 1 days plus the
+ * same-day morning); a stored row is the whole cadence and overrides the
+ * default, never the other way (ARE-426 rule 5).
+ */
+export const examDateReminderSettings = table('exam_date_reminder_settings', {
+  examDateId: integer('exam_date_id').primaryKey(),
+  /** Days-before milestones the learner picked, JSON number array. */
+  milestones: text('milestones', { mode: 'json' }).$type<number[]>().notNull(),
+  /** The same-day morning reminder switch. */
+  morningOf: integer('morning_of', { mode: 'boolean' }).notNull().default(true),
+  /** Wall clock the reminders fire at, HH:MM in the date's zone. */
+  morningTime: text('morning_time').notNull().default('08:00'),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+
+/**
+ * One pending or settled exam reminder (spec 24.13 ARE-158). A row is the
+ * schedule the learner can read ("what will fire and when"); the state moves
+ * pending -> delivered or pending -> suppressed and never back, so a milestone
+ * fires once per exam (ARE-158 acceptance). `exam_date_id` is a soft reference,
+ * like `exam_dates.profile_id`: a deleted date's rows are removed by the
+ * reconcile, not by a cascade.
+ */
+export const examDateReminders = table(
+  'exam_date_reminders',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examDateId: integer('exam_date_id').notNull(),
+    /** Stable id of the instance within the date: `milestone-7` or `morning-of`. */
+    reminderKey: text('reminder_key').notNull(),
+    kind: text('kind').$type<'milestone' | 'morning_of'>().notNull(),
+    /** Days before the exam a milestone fires; 0 for the morning-of. */
+    daysBefore: integer('days_before').notNull(),
+    /** The instant it fires, ISO. Moves when the date or the cadence moves. */
+    dueAt: text('due_at').notNull(),
+    /** Days left when it fires, for the banner (ARE-158 rule 2). */
+    daysLeft: integer('days_left').notNull(),
+    /** The exam's own clock on the day, for the morning-of notice (ARE-426 rule 2). */
+    examTime: text('exam_time'),
+    state: text('state').$type<'pending' | 'delivered' | 'suppressed'>().notNull().default('pending'),
+    /** The delivery decision that settled it, once settled. */
+    decision: text('decision'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('exam_date_reminders_key_idx').on(t.examDateId, t.reminderKey),
+    index('exam_date_reminders_state_due_idx').on(t.state, t.dueAt),
+  ],
+)
+
 /** Countdown anchors that drive exam-day / cram planning. */
 export const examDates = table('exam_dates', {
   id: integer('id').primaryKey({ autoIncrement: true }),

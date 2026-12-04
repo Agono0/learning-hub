@@ -258,3 +258,185 @@ export function buildAnswerChangeSummary(
     untouched,
   }
 }
+
+/* ---------------------------------------------------------------------- */
+/* Item analysis per exam (spec 24.26 ARE-248, ARE-249)                    */
+/* ---------------------------------------------------------------------- */
+
+import { buildAttemptReview } from './review'
+import type { DiacriticsPolicy } from '../exam-sim/answer-policy'
+
+/**
+ * Fewest closed sittings an exam needs before a class figure is shown as a
+ * number (ARE-038 rule 1, ARE-248 rule 1). The spec's threshold is 5 attempts
+ * from 3 distinct members; a sitting stores no member identity in this tree,
+ * so the member half cannot be counted and the attempt half is the guard.
+ * The screen states the counts either way.
+ */
+export const CLASS_SAMPLE_MIN = 5
+
+/** One stored sitting the item analysis reads. */
+export interface ItemAnalysisSitting {
+  id: number
+  status: 'running' | 'submitted' | 'expired'
+  config: ExamProfileConfig
+  paper: ExamPaper
+  answers: readonly ExamAnswerRecord[]
+  /** The server instant the sitting closed at; the review refuses a late answer past it. */
+  endsAt: string
+  diacriticsPolicy?: DiacriticsPolicy | null
+}
+
+/** One option's share of the answers to its question (ARE-249 rule 1). */
+export interface DistractorLine {
+  optionIndex: number
+  text: string
+  picks: number
+  /** Picks over answered questions, 0 to 1; null when nobody answered. */
+  rate: number | null
+  /** The key option is marked (ARE-249 rule 1). */
+  isKey: boolean
+  /** A distractor nobody picked is dead (ARE-249 rule 2). The key is never "dead". */
+  dead: boolean
+}
+
+/** One question across the class's sittings. */
+export interface ItemAnalysisQuestion {
+  cardId: number
+  sectionId: string
+  prompt: string
+  /** Sittings that presented the question. Always shown (ARE-248 rule 1). */
+  asked: number
+  answered: number
+  /** Asked but not answered (ARE-248). */
+  skipped: number
+  correct: number
+  /** Correct over answered, 0 to 1; null below the sample floor (suppressed). */
+  percentCorrect: number | null
+  /** Mean recorded time on the question, null when no sitting recorded one. */
+  averageMs: number | null
+  /** MCQ only: how the class split across the options; null for typed questions. */
+  options: DistractorLine[] | null
+  /** True when `asked` is under {@link CLASS_SAMPLE_MIN}: the figures render suppressed. */
+  suppressed: boolean
+}
+
+export interface ItemAnalysis {
+  /** Closed sittings the figures were read from; drills and open sittings are not in this. */
+  sittings: number
+  /** Drill sittings left out: practice never enters class figures (ARE-248 rule 3). */
+  drillsExcluded: number
+  /** True when there are too few closed sittings for any figure (ARE-038 rule 1). */
+  suppressed: boolean
+  questions: ItemAnalysisQuestion[]
+}
+
+/**
+ * Per-question figures for one exam across the workspace's closed sittings
+ * (ARE-248, ARE-249). Every number is re-read from the stored sittings
+ * through the same review the result page uses, so the board can never
+ * disagree with a sitting. A drill sitting is practice and stays out; an
+ * answer that arrived late is not graded and counts as skipped, never as a
+ * distractor pick.
+ */
+export function buildItemAnalysis(sittings: readonly ItemAnalysisSitting[]): ItemAnalysis {
+  const closed = sittings.filter((s) => s.status !== 'running')
+  const classSittings = closed.filter((s) => s.config.drill === undefined)
+  const drillsExcluded = closed.length - classSittings.length
+  const byQuestion = new Map<
+    string,
+    {
+      cardId: number
+      sectionId: string
+      prompt: string
+      asked: number
+      answered: number
+      correct: number
+      timesMs: number[]
+      optionTexts: string[] | null
+      correctIndex: number | null
+      picks: Map<number, number>
+    }
+  >()
+  for (const sitting of classSittings) {
+    const review = buildAttemptReview({
+      status: sitting.status,
+      config: sitting.config,
+      paper: sitting.paper,
+      answers: sitting.answers,
+      endsAtMs: Date.parse(sitting.endsAt),
+      ...(sitting.diacriticsPolicy ? { deckPolicy: sitting.diacriticsPolicy } : {}),
+    })
+    const timings = answerTimings(sitting.answers)
+    for (const section of review.sections) {
+      for (const line of section.lines) {
+        const key = `${section.id}:${line.cardId}`
+        let q = byQuestion.get(key)
+        if (!q) {
+          q = {
+            cardId: line.cardId,
+            sectionId: line.sectionId,
+            prompt: line.prompt,
+            asked: 0,
+            answered: 0,
+            correct: 0,
+            timesMs: [],
+            optionTexts: line.options ? [...line.options] : null,
+            correctIndex: line.correctIndex,
+            picks: new Map(),
+          }
+          byQuestion.set(key, q)
+        }
+        q.asked += 1
+        if (line.excluded) continue
+        const timing = timings.get(line.cardId)
+        if (timing) q.timesMs.push(timing.ms)
+        if (!line.answered) continue
+        q.answered += 1
+        if (line.correct) q.correct += 1
+        if (typeof line.given === 'number') {
+          q.picks.set(line.given, (q.picks.get(line.given) ?? 0) + 1)
+        }
+      }
+    }
+  }
+  const questions: ItemAnalysisQuestion[] = [...byQuestion.values()].map((q) => {
+    const suppressed = q.asked < CLASS_SAMPLE_MIN
+    const options: DistractorLine[] | null = q.optionTexts
+      ? q.optionTexts.map((text, optionIndex) => {
+          const picks = q.picks.get(optionIndex) ?? 0
+          const isKey = q.correctIndex === optionIndex
+          return {
+            optionIndex,
+            text,
+            picks,
+            rate: q.answered > 0 ? picks / q.answered : null,
+            isKey,
+            dead: !isKey && picks === 0,
+          }
+        })
+      : null
+    return {
+      cardId: q.cardId,
+      sectionId: q.sectionId,
+      prompt: q.prompt,
+      asked: q.asked,
+      answered: q.answered,
+      skipped: q.asked - q.answered,
+      correct: q.correct,
+      percentCorrect: suppressed || q.answered === 0 ? null : q.correct / q.answered,
+      averageMs:
+        q.timesMs.length > 0
+          ? Math.round(q.timesMs.reduce((a, b) => a + b, 0) / q.timesMs.length)
+          : null,
+      options,
+      suppressed,
+    }
+  })
+  return {
+    sittings: classSittings.length,
+    drillsExcluded,
+    suppressed: classSittings.length < CLASS_SAMPLE_MIN,
+    questions,
+  }
+}
