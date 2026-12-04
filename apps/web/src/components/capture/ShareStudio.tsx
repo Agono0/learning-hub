@@ -88,6 +88,7 @@ import { shareHandoffStore } from '@/lib/share-handoff-idb'
 import { createShareRetryScheduler, type ShareRetryScheduler } from '@/lib/share-retry-schedule'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   captureNotification,
   queueSharedFile,
@@ -211,6 +212,7 @@ function readShareFromAddress(): Arrived {
 
 export function ShareStudio() {
   const { toast } = useToast()
+  const { t } = useAppTranslator()
   const startedAt = useRef<number>(typeof performance === 'undefined' ? 0 : performance.now())
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const saveRef = useRef<HTMLDivElement | null>(null)
@@ -525,7 +527,8 @@ export function ShareStudio() {
   const pending = outbox.filter((entry) => entry.state !== 'failed')
   const waiting = waitingNotification(pending.length)
   const firstFailure = failed[0]
-  const failure = firstFailure === undefined ? null : failedNotification('delivery failed')
+  const failure =
+    firstFailure === undefined ? null : failedNotification(t('capture.a11y.notify.reasonFailed'))
   // CAP-11: one notice through the worker, only when permission is already granted. The count line
   // for waiting captures, the reason alone for a failure; the capture text never reaches it.
   const noticeItemId = (firstFailure ?? pending[0])?.clientId ?? null
@@ -533,13 +536,16 @@ export function ShareStudio() {
   const noticeWaiting = waiting.count
   useEffect(() => {
     void showCaptureNotification(
-      captureNotification({
-        waiting: noticeWaiting,
-        failedReason: noticeFailed,
-        itemId: noticeItemId,
-      }),
+      captureNotification(
+        {
+          waiting: noticeWaiting,
+          failedReason: noticeFailed,
+          itemId: noticeItemId,
+        },
+        t,
+      ),
     )
-  }, [noticeWaiting, noticeFailed, noticeItemId])
+  }, [noticeWaiting, noticeFailed, noticeItemId, t])
   const retryDecision = shareManualRetry(false)
   const retryEntry =
     firstFailure === undefined ? null : (schedulerRef.current?.entry(firstFailure.clientId) ?? null)

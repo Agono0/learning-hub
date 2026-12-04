@@ -6,15 +6,17 @@
  * its error-correction level. Only web links (http and https) are accepted, and nothing is opened.
  */
 import { useState } from 'react'
-import { assessLink, encodeQr, qrDescription, QR_MAX_BYTES } from '@learning-hub/core/capture'
+import { assessLink, encodeQr, QR_MAX_BYTES } from '@learning-hub/core/capture'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const QUIET = 4
 
 export function QrCreatePanel({ itemLink }: { itemLink?: string }) {
+  const { t } = useAppTranslator()
   const [link, setLink] = useState('')
   const [made, setMade] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -23,11 +25,11 @@ export function QrCreatePanel({ itemLink }: { itemLink?: string }) {
     const text = value.trim()
     setMade(null)
     if (assessLink(text) === null) {
-      setError('Enter a web link that starts with http:// or https://.')
+      setError(t('capture.scan.qr.invalidLink'))
       return
     }
     if (encodeQr(text) === null) {
-      setError(`That link is too long for a code. The limit is ${QR_MAX_BYTES} bytes.`)
+      setError(t('capture.scan.qr.tooLong', { max: QR_MAX_BYTES }))
       return
     }
     setError(null)
@@ -38,15 +40,16 @@ export function QrCreatePanel({ itemLink }: { itemLink?: string }) {
   const page = itemLink ?? (typeof window === 'undefined' ? '' : window.location.href)
 
   return (
-    <Panel title="Create a QR code">
+    <Panel title={t('capture.scan.qr.title')}>
       <div className="space-y-3">
-        <p className="text-sm text-tertiary">
-          Make a code for a link so someone can scan it. It is made on this device and nothing is
-          sent anywhere.
-        </p>
-        <TextField label="Link to encode" value={link} onChange={(e) => setLink(e.target.value)} />
+        <p className="text-sm text-tertiary">{t('capture.scan.qr.hint')}</p>
+        <TextField
+          label={t('capture.scan.qr.input')}
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+        />
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => make(link)}>Create code</Button>
+          <Button onClick={() => make(link)}>{t('capture.scan.qr.create')}</Button>
           {page !== '' && (
             <Button
               variant="secondary"
@@ -55,7 +58,7 @@ export function QrCreatePanel({ itemLink }: { itemLink?: string }) {
                 make(page)
               }}
             >
-              Use this page&apos;s link
+              {t('capture.scan.qr.usePage')}
             </Button>
           )}
         </div>
@@ -64,7 +67,7 @@ export function QrCreatePanel({ itemLink }: { itemLink?: string }) {
           <div className="space-y-2" aria-live="polite">
             <svg
               role="img"
-              aria-label={`QR code for ${made}`}
+              aria-label={t('capture.scan.qr.imageLabel', { link: made ?? '' })}
               viewBox={`0 0 ${qr.size + QUIET * 2} ${qr.size + QUIET * 2}`}
               className="h-64 w-64 max-w-full rounded bg-white"
               shapeRendering="crispEdges"
@@ -85,7 +88,13 @@ export function QrCreatePanel({ itemLink }: { itemLink?: string }) {
                 ),
               )}
             </svg>
-            <p className="text-sm">{qrDescription(qr)}</p>
+            <p className="text-sm">
+              {t('capture.scan.qr.description', {
+                size: qr.size,
+                version: qr.version,
+                level: qr.level,
+              })}
+            </p>
             <p className="break-all text-xs text-tertiary">{made}</p>
           </div>
         )}

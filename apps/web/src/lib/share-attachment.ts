@@ -18,6 +18,7 @@ import {
   notificationTap,
   waitingNotification,
 } from '@learning-hub/core/capture/share-privacy'
+import type { Translator } from '@learning-hub/core/i18n'
 import { buildDeepLink } from '@learning-hub/core/notification-center/gate'
 import {
   channelPref,
@@ -55,24 +56,29 @@ export function captureTapUrl(itemId: string | null): string {
 /**
  * The notification for the sheet's outbox, or null when nothing is waiting or failed. A failure
  * wins over a count: it is the one that needs the person. The body is built from a count or a fixed
- * reason, so the capture text has no way in.
+ * reason, so the capture text has no way in. The words come from the a16-capture-accessibility lane
+ * through the caller's translator (S22); the waiting key carries a plural, which
+ * capture.share.waiting does not.
  */
-export function captureNotification(input: {
-  waiting: number
-  failedReason: string | null
-  itemId: string | null
-}): CaptureNotification | null {
+export function captureNotification(
+  input: {
+    waiting: number
+    failedReason: string | null
+    itemId: string | null
+  },
+  t: Translator['t'],
+): CaptureNotification | null {
   const failure = input.failedReason === null ? null : failedNotification(input.failedReason)
   const waiting = waitingNotification(input.waiting)
   if (failure === null && waiting.count === 0) return null
   const body =
     failure !== null
-      ? `A capture could not be sent: ${failure.reason}`
-      : `${waiting.count} ${waiting.count === 1 ? 'capture' : 'captures'} waiting`
+      ? t('capture.a11y.notify.failed', { reason: failure.reason })
+      : t('capture.a11y.notify.waiting', { count: waiting.count })
   // The lock screen never carries a picture, whatever the payload held.
   void lockScreenThumbnail()
   return {
-    title: 'Captures waiting',
+    title: t('capture.a11y.notify.title'),
     options: {
       body,
       tag: failure !== null ? FAILED_TAG : WAITING_TAG,

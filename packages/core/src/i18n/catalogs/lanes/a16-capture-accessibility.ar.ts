@@ -61,4 +61,11 @@ export const ar: Record<string, string> = {
   'capture.a11y.error.unreadable.next': 'افتح العلامة المرجعية المحفوظة للاحتفاظ بالعنوان.',
   'capture.a11y.error.rejected.sentence': 'رفض الخادم هذا الالتقاط.',
   'capture.a11y.error.rejected.next': 'تحقّق من اتصالك وأعد المحاولة.',
+  // S22: إشعار المشاركة (CAP-11) والنص البديل لصورة احتفظت بها لقطة.
+  'capture.a11y.notify.title': 'لقطات تنتظر',
+  'capture.a11y.notify.waiting':
+    '{count, plural, zero {لا لقطات تنتظر} one {لقطة واحدة تنتظر} two {لقطتان تنتظران} few {# لقطات تنتظر} many {# لقطة تنتظر} other {# لقطة تنتظر}}',
+  'capture.a11y.notify.failed': 'تعذّر إرسال لقطة: {reason}',
+  'capture.a11y.notify.reasonFailed': 'فشل التسليم',
+  'capture.a11y.alt.savedPhoto': 'صورة محفوظة مع هذه اللقطة',
 }

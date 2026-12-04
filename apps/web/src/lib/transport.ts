@@ -65,14 +65,32 @@ export class HubApiError extends Error {
   detail?: unknown
   /** The server's machine-readable reason, for example `auth_required` (absent on older routes). */
   code?: string
+  /** The Retry-After header of a 429 or 503 as milliseconds, when the server sent one. */
+  retryAfterMs?: number
 
-  constructor(status: number, message: string, detail?: unknown, code?: string) {
+  constructor(
+    status: number,
+    message: string,
+    detail?: unknown,
+    code?: string,
+    retryAfterMs?: number,
+  ) {
     super(message)
     this.name = 'HubApiError'
     this.status = status
     this.detail = detail
     this.code = code
+    this.retryAfterMs = retryAfterMs
   }
+}
+
+/** A Retry-After header (seconds or an HTTP date) as milliseconds, or undefined when unusable. */
+function parseRetryAfterMs(value: string | undefined): number | undefined {
+  if (value === undefined || value.trim() === '') return undefined
+  const secs = Number(value)
+  if (Number.isFinite(secs) && secs > 0) return Math.round(secs * 1000)
+  const at = Date.parse(value)
+  return Number.isNaN(at) ? undefined : Math.max(0, at - Date.now())
 }
 
 /** Fired on `window` when the server says there is no usable owner session (401 sign-in codes). */
@@ -89,7 +107,11 @@ const SIGN_IN_CODES = new Set([
  * server's `{ error, detail }` (or `{ message }`) JSON envelope. Malformed
  * bodies degrade to a truncated text snippet; empty bodies to the status.
  */
-export function throwForStatus(status: number, bodyText: string | null): never {
+export function throwForStatus(
+  status: number,
+  bodyText: string | null,
+  headers?: Record<string, string>,
+): never {
   let message = `Request failed (${status})`
   let detail: unknown
   let code: string | undefined
@@ -114,7 +136,7 @@ export function throwForStatus(status: number, bodyText: string | null): never {
   if (status === 401 && code && SIGN_IN_CODES.has(code) && typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(AUTH_REQUIRED_EVENT, { detail: { code } }))
   }
-  throw new HubApiError(status, message, detail, code)
+  throw new HubApiError(status, message, detail, code, parseRetryAfterMs(headers?.['retry-after']))
 }
 
 /**
@@ -123,7 +145,7 @@ export function throwForStatus(status: number, bodyText: string | null): never {
  */
 export function expectJson<T>(res: HubTunnelResponse): T {
   if (res.status < 200 || res.status >= 300) {
-    throwForStatus(res.status, res.bodyText ?? null)
+    throwForStatus(res.status, res.bodyText ?? null, res.headers)
   }
   if (res.bodyText === undefined || res.bodyText === '') return undefined as T
   return JSON.parse(res.bodyText) as T
@@ -132,7 +154,7 @@ export function expectJson<T>(res: HubTunnelResponse): T {
 /** ok → bytes + filename from content-disposition; non-ok → shared error. */
 function expectBytes(res: HubTunnelResponse): { bytes: ArrayBuffer; filename: string | null } {
   if (res.status < 200 || res.status >= 300) {
-    throwForStatus(res.status, res.bodyText ?? null)
+    throwForStatus(res.status, res.bodyText ?? null, res.headers)
   }
   const disposition = res.headers['content-disposition'] ?? ''
   const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)

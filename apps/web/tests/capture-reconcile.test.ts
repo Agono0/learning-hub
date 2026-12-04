@@ -7,6 +7,11 @@ import {
   summarizeDrain,
   RECONCILE_GAP_MS,
 } from '@learning-hub/core/capture'
+import { createTranslator } from '@learning-hub/core/i18n'
+
+const en = createTranslator('en').t
+const ar = createTranslator('ar').t
+const arArabicDigits = createTranslator('ar', undefined, { numerals: 'arab' }).t
 
 const row = (clientId: string, body: unknown, queuedAt: number) => ({ clientId, body, queuedAt })
 
@@ -47,18 +52,28 @@ describe('CAP-6 reconcile on reconnect', () => {
     )
     const s = summarizeDrain({ sent: 13, retry: 2, failed: 1 }, plan, 'too_large')
     expect(s).toEqual({ sent: 12, waiting: 2, failed: 1, failedReason: 'too_large', merged: 1 })
-    expect(reconcileLine(s)).toBe('12 sent, 2 waiting, 1 failed (too large), 1 merged')
-    expect(reconcileLine({ sent: 3, waiting: 0, failed: 0, failedReason: null, merged: 0 })).toBe(
-      '3 sent, 0 waiting, 0 failed, 0 merged',
-    )
+    expect(reconcileLine(s, en)).toBe('12 sent, 2 waiting, 1 failed (too large), 1 merged')
+    expect(
+      reconcileLine({ sent: 3, waiting: 0, failed: 0, failedReason: null, merged: 0 }, en),
+    ).toBe('3 sent, 0 waiting, 0 failed, 0 merged')
   })
 
-  it('says a failure without a known reason is rejected, and reads in Arabic digits', () => {
+  it('says a failure without a known reason is rejected, and reads in Arabic', () => {
     expect(
-      reconcileLine({ sent: 1, waiting: 0, failed: 1, failedReason: null, merged: 0 }),
+      reconcileLine({ sent: 1, waiting: 0, failed: 1, failedReason: null, merged: 0 }, en),
     ).toContain('1 failed (rejected)')
+    const line = reconcileLine(
+      { sent: 12, waiting: 2, failed: 0, failedReason: null, merged: 0 },
+      ar,
+    )
+    expect(line).toContain('ينتظر')
+    // The digits follow the translator's numeral preference: none writes Latin, 'arab' writes Arabic.
+    expect(line).toContain('12')
     expect(
-      reconcileLine({ sent: 12, waiting: 2, failed: 0, failedReason: null, merged: 0 }, 'ar'),
+      reconcileLine(
+        { sent: 12, waiting: 2, failed: 0, failedReason: null, merged: 0 },
+        arArabicDigits,
+      ),
     ).toContain('١٢')
   })
 })

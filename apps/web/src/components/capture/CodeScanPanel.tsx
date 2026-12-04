@@ -11,7 +11,9 @@
  * there is no "open" button on purpose. A `javascript:` style payload is refused and not saved.
  *
  * Save goes through `scanToCapture` into the device outbox with `scanProvenance()`, so the item
- * records `surface: 'scan'` and that it came from a printed page, then drains when online.
+ * records `surface: 'scan'` and drains when online. The printed-page record is the `printed-page`
+ * tag, which persists on the capture: the capture schema has no `fromPrintedPage` field, so the
+ * panel does not send one (S22).
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
@@ -133,7 +135,7 @@ export function CodeScanPanel() {
       }, SCAN_INTERVAL_MS)
     } catch {
       stopCamera()
-      setCameraError('The camera could not be opened. Type or paste the code below instead.')
+      setCameraError(t('capture.scan.camera.error'))
     }
   }
 
@@ -173,6 +175,9 @@ export function CodeScanPanel() {
     setSaving(true)
     try {
       const clientId = newClientId()
+      // The printed-page record is the tag: it persists. `fromPrintedPage` is not sent because
+      // the capture schema has no such field (S22).
+      const { fromPrintedPage: _notSent, ...provenance } = scanProvenance()
       const r = await enqueueCapture(localOutboxStore, {
         clientId,
         accountId: OUTBOX_ACCOUNT,
@@ -182,16 +187,16 @@ export function CodeScanPanel() {
           sourceUrl: body.sourceUrl ?? '',
           sourceTitle: body.sourceTitle ?? undefined,
           tags: [...body.tags, 'printed-page'],
-          ...scanProvenance(),
+          ...provenance,
         },
         now: Date.now(),
       })
       if (!r.ok) {
-        setStatus('The queue on this device is full. Nothing was saved.')
+        setStatus(t('capture.scan.code.queueFull'))
         return
       }
       if (localOutboxStore.isHeld(clientId)) {
-        setStatus('This device could not store it. Copy the code and try again.')
+        setStatus(t('capture.scan.code.storeRefused'))
         return
       }
       const res = await drainLocalOutbox()
@@ -205,18 +210,15 @@ export function CodeScanPanel() {
   }
 
   return (
-    <Panel title="Scan a code">
+    <Panel title={t('capture.scan.tab.scan')}>
       <div className="space-y-3">
-        <p className="text-sm text-tertiary">
-          Point the camera at a printed code. It is read on this device. Nothing is opened or looked
-          up.
-        </p>
+        <p className="text-sm text-tertiary">{t('capture.scan.camera.hint')}</p>
         {supported ? (
           <div className="space-y-2">
             <div className="relative overflow-hidden rounded-lg border border-dashed border-gray-500">
               <video
                 ref={videoRef}
-                aria-label="Camera view"
+                aria-label={t('capture.scan.camera.view')}
                 playsInline
                 muted
                 className={cameraOn ? 'aspect-square w-full object-cover' : 'hidden'}
@@ -225,10 +227,10 @@ export function CodeScanPanel() {
             <div className="flex flex-wrap gap-2">
               {cameraOn ? (
                 <Button variant="secondary" onClick={stopCamera}>
-                  Stop camera
+                  {t('capture.scan.camera.stop')}
                 </Button>
               ) : (
-                <Button onClick={() => void startCamera()}>Open camera</Button>
+                <Button onClick={() => void startCamera()}>{t('capture.scan.camera.open')}</Button>
               )}
               {cameraOn && torchAvailable && (
                 <Button
@@ -236,20 +238,18 @@ export function CodeScanPanel() {
                   aria-pressed={torchOn}
                   onClick={() => void toggleTorch()}
                 >
-                  {torchOn ? 'Torch off' : 'Torch on'}
+                  {torchOn ? t('capture.scan.camera.torchOff') : t('capture.scan.camera.torchOn')}
                 </Button>
               )}
             </div>
             {cameraError !== null && <Callout tone="warning">{cameraError}</Callout>}
           </div>
         ) : (
-          <p className="text-sm">
-            This browser cannot read codes with the camera. Type or paste the code below.
-          </p>
+          <p className="text-sm">{t('capture.scan.camera.unsupported')}</p>
         )}
 
         <TextArea
-          label="Type or paste the code"
+          label={t('capture.scan.code.input')}
           value={input}
           onChange={(e) => {
             setInput(e.target.value)
@@ -264,7 +264,9 @@ export function CodeScanPanel() {
               <Badge tone={scan.kind === 'blocked' ? 'danger' : 'neutral'}>
                 {t(`l6c.scan.kind.${scan.kind}`)}
               </Badge>
-              {payloadType !== null && <Badge tone="neutral">{`Type: ${payloadType}`}</Badge>}
+              {payloadType !== null && (
+                <Badge tone="neutral">{t('capture.scan.code.type', { type: payloadType })}</Badge>
+              )}
             </div>
             {scan.kind === 'blocked' && <Callout tone="danger">{t('l6c.scan.blocked')}</Callout>}
             {scan.kind !== 'blocked' && (
@@ -295,7 +297,7 @@ export function CodeScanPanel() {
                   onChange={(e) => setTitle(e.target.value)}
                 />
                 <Button disabled={saving} onClick={() => void save()}>
-                  Save this scan
+                  {t('capture.scan.code.save')}
                 </Button>
               </>
             )}

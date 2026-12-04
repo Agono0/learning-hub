@@ -33,6 +33,52 @@ import {
 import { shareRetryDueAt } from '@/lib/share-retry-schedule'
 
 /**
+ * The two retry rules the retired `core/capture/retry.ts` owned, back in the drain where their
+ * caller lives (S22): a server's Retry-After sets the next attempt time instead of the fixed
+ * backoff, and the drain pauses while the page has been hidden for more than a minute.
+ */
+
+/** A page hidden longer than this pauses the drain until it is visible or online again. */
+export const DRAIN_HIDDEN_PAUSE_MS = 60_000
+
+/** True while the drain should wait: the page has been hidden for more than a minute. */
+export function drainPausedWhileHidden(hiddenSince: number | null, now: number): boolean {
+  return hiddenSince !== null && now - hiddenSince > DRAIN_HIDDEN_PAUSE_MS
+}
+
+/** The next attempt time a server's Retry-After sets, or null when it sent none. */
+export function retryAfterAttemptAt(retryAfterMs: number | undefined, now: number): number | null {
+  return typeof retryAfterMs === 'number' && Number.isFinite(retryAfterMs) && retryAfterMs > 0
+    ? now + retryAfterMs
+    : null
+}
+
+/** Next-attempt times a server's Retry-After set, keyed by client id. They beat the share schedule. */
+const retryAfterDue = new Map<string, number>()
+
+/** Records the server's Retry-After as the row's next attempt time. */
+export function noteRetryAfter(
+  clientId: string,
+  retryAfterMs: number | undefined,
+  now: number,
+): void {
+  const at = retryAfterAttemptAt(retryAfterMs, now)
+  if (at !== null) retryAfterDue.set(clientId, at)
+}
+
+/**
+ * When this page went hidden, or null while it is visible. Becoming visible or the online event
+ * starts the drain again, so a background tab does not spend attempts.
+ */
+let pageHiddenSince: number | null = null
+if (typeof document !== 'undefined') {
+  pageHiddenSince = document.hidden ? Date.now() : null
+  document.addEventListener('visibilitychange', () => {
+    pageHiddenSince = document.hidden ? Date.now() : null
+  })
+}
+
+/**
  * The anonymous-device account id: the fallback when nobody is signed in. `local` is only this
  * fallback; a signed-in page tags items with the principal's id through `setOutboxScope`.
  */
@@ -314,12 +360,17 @@ async function sendOne(item: OutboxItem): Promise<SendOutcome> {
     failureReasons.delete(item.clientId)
     serverSaw.delete(item.clientId)
     waitingOnCapture.delete(item.clientId)
+    retryAfterDue.delete(item.clientId)
     return 'sent'
   } catch (e) {
     if (item.path === ATTACHMENT_ROUTE && e instanceof HubApiError && e.status === 409) {
       // Its capture is not stored yet: a wait, not a failure.
       waitingOnCapture.add(item.clientId)
       return 'retry'
+    }
+    if (e instanceof HubApiError && (e.status === 429 || e.status === 503)) {
+      // A Retry-After sets the next attempt time instead of the fixed backoff.
+      noteRetryAfter(item.clientId, e.retryAfterMs, Date.now())
     }
     if (
       e instanceof HubApiError &&
@@ -348,6 +399,8 @@ export interface DrainOptions {
   now?: () => number
   /** Puts a row on the server queue; true when the server accepted it. */
   handOff?: (item: OutboxItem) => Promise<boolean>
+  /** When this page went hidden, or null while visible. Hidden over a minute pauses the drain. */
+  hiddenSince?: number | null
 }
 
 /**
@@ -370,9 +423,11 @@ export async function drainOutboxDurably(
   send: (item: OutboxItem) => Promise<SendOutcome>,
   opts: DrainOptions = {},
 ): Promise<DrainResult> {
-  const dueAt = opts.dueAt ?? ((id: string) => shareRetryDueAt(id))
+  const dueAt = opts.dueAt ?? ((id: string) => retryAfterDue.get(id) ?? shareRetryDueAt(id))
   const clock = opts.now ?? Date.now
   const result: DrainResult = { sent: 0, retry: 0, failed: 0, skippedOtherAccount: 0 }
+  // A page hidden for more than a minute pauses the drain; nothing is sent and nothing is marked.
+  if (drainPausedWhileHidden(opts.hiddenSince ?? null, clock())) return result
   const all = (await store.list()) as StoredOutboxItem[]
   const mine = all.filter((i) => i.accountId === accountId)
   result.skippedOtherAccount = all.length - mine.length
@@ -446,6 +501,7 @@ export function drainLocalOutbox(
       drainOutboxDurably(localOutboxStore, accountId, sendOne, {
         force: opts.force,
         handOff: handOffToServer,
+        hiddenSince: pageHiddenSince,
       }),
     )
     .finally(() => {

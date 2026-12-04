@@ -147,7 +147,7 @@ export default function CaptureSharePage() {
           .filter((i) => ids.has(i.clientId) && i.state === 'failed')
           .map((i) => (i as { lastReason?: string }).lastReason)
           .find((r): r is string => typeof r === 'string') ?? null
-      setSummary(reconcileLine(summarizeDrain(res, plan, reason), activeLocale))
+      setSummary(reconcileLine(summarizeDrain(res, plan, reason), t))
       setMovedNote(gone.size > 0 ? t('capture.reliability.destinationGone') : null)
     } finally {
       reconciling.current = false

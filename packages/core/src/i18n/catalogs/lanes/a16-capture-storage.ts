@@ -17,4 +17,11 @@ export const en: Record<string, string> = {
   'capture.storage.clearUnavailable': 'There is no offline cache to clear on this device.',
   'capture.diagnostics.outboxSize': 'Outbox: {size} held on this device.',
   'capture.diagnostics.handoffSize': 'Share handoff: {size} held on this device.',
+  // S22: the reconnect summary line for the outbox drain (was a literal in reconcile.ts).
+  'capture.storage.reconnect.summary':
+    '{sent, plural, one {# sent} other {# sent}}, {waiting, plural, one {# waiting} other {# waiting}}, {failed, plural, one {# failed} other {# failed}}, {merged, plural, one {# merged} other {# merged}}',
+  'capture.storage.reconnect.summaryReason':
+    '{sent, plural, one {# sent} other {# sent}}, {waiting, plural, one {# waiting} other {# waiting}}, {failed, plural, one {# failed ({reason})} other {# failed ({reason})}}, {merged, plural, one {# merged} other {# merged}}',
+  'capture.storage.reconnect.reason.tooLarge': 'too large',
+  'capture.storage.reconnect.reason.rejected': 'rejected',
 }

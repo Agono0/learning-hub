@@ -29,4 +29,50 @@ export const ar: Record<string, string> = {
   'capture.scan.registry.keepImage.label': 'الاحتفاظ بالصورة الممسوحة',
   'capture.scan.registry.keepImage.description':
     'تُحفظ الصورة مع نصها. وتُحفظ دائماً مع الكتابة اليدوية.',
+  // S22: تبويب المسح ولوحة الرموز/السجل/QR ولوحة الكاميرا في /capture/share.
+  'capture.scan.tab.scan': 'امسح رمزًا',
+  'capture.scan.tab.extras': 'الرموز: السجل وQR',
+  'capture.scan.camera.hint':
+    'وجّه الكاميرا نحو رمز مطبوع. يُقرأ على هذا الجهاز. لا يُفتح شيء ولا يُبحث عنه.',
+  'capture.scan.camera.view': 'عرض الكاميرا',
+  'capture.scan.camera.open': 'افتح الكاميرا',
+  'capture.scan.camera.stop': 'أوقف الكاميرا',
+  'capture.scan.camera.torchOn': 'شغّل الفلاش',
+  'capture.scan.camera.torchOff': 'أطفئ الفلاش',
+  'capture.scan.camera.error': 'تعذّر فتح الكاميرا. اكتب الرمز أو الصقه أدناه بدلًا من ذلك.',
+  'capture.scan.camera.unsupported':
+    'لا يستطيع هذا المتصفح قراءة الرموز بالكاميرا. اكتب الرمز أو الصقه أدناه.',
+  'capture.scan.code.input': 'اكتب الرمز أو الصقه',
+  'capture.scan.code.type': 'النوع: {type}',
+  'capture.scan.code.save': 'احفظ هذا المسح',
+  'capture.scan.code.queueFull': 'قائمة الانتظار على هذا الجهاز ممتلئة. لم يُحفظ شيء.',
+  'capture.scan.code.storeRefused': 'تعذّر على هذا الجهاز تخزينه. انسخ الرمز وحاول مجددًا.',
+  'capture.scan.extras.readTitle': 'اقرأ رمزًا',
+  'capture.scan.extras.input': 'اكتب رمزًا أو الصقه',
+  'capture.scan.extras.readAction': 'اقرأ هذا الرمز',
+  'capture.scan.extras.decoded': 'تمت القراءة: {kind}.',
+  'capture.scan.extras.decodedBlocked': 'تمت القراءة: حمولة محظورة. لم يُحفظ شيء.',
+  'capture.scan.extras.contactNote':
+    'يُعرض كنص فقط. لا يُقرأ في جهة اتصال ولا يُضاف شيء إلى جهات اتصالك.',
+  'capture.scan.extras.noteTitle': 'عنوان الملاحظة',
+  'capture.scan.extras.saveNote': 'احفظ كملاحظة',
+  'capture.scan.extras.savedNote': 'حُفظت ملاحظة بعنوان {title}.',
+  'capture.scan.extras.lookup': 'ابحث عنه',
+  'capture.scan.extras.lookupNote':
+    'لا يُبحث عن شيء إلا إذا نقرت "ابحث عنه"، التي تفتح موقع كتب في تبويب جديد.',
+  'capture.scan.extras.historyTitle': 'سجل المسح',
+  'capture.scan.extras.historyEmpty': 'لا عمليات مسح بعد على هذا الجهاز.',
+  'capture.scan.extras.historyClear': 'امسح سجل المسح',
+  'capture.scan.extras.historyCleared': 'مُسح سجل المسح.',
+  'capture.scan.qr.title': 'أنشئ رمز QR',
+  'capture.scan.qr.hint':
+    'أنشئ رمزًا لرابط ليمسحه شخص آخر. يُصنع على هذا الجهاز ولا يُرسل إلى أي مكان.',
+  'capture.scan.qr.input': 'الرابط المراد ترميزه',
+  'capture.scan.qr.create': 'أنشئ الرمز',
+  'capture.scan.qr.usePage': 'استخدم رابط هذه الصفحة',
+  'capture.scan.qr.invalidLink': 'أدخل رابط ويب يبدأ بـ http:// أو https://.',
+  'capture.scan.qr.tooLong': 'هذا الرابط طويل جدًا لرمز. الحد الأقصى {max} بايت.',
+  'capture.scan.qr.imageLabel': 'رمز QR لـ {link}',
+  'capture.scan.qr.description':
+    '{size} في {size} وحدة، الإصدار {version}، مستوى تصحيح الخطأ {level}.',
 }

@@ -19,6 +19,9 @@ import {
   captureNotification,
   captureTapUrl,
 } from '../src/lib/share-attachment'
+import { createTranslator } from '@learning-hub/core/i18n'
+
+const { t } = createTranslator('en')
 
 const src = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
 const ORIGIN = 'https://app.test'
@@ -106,8 +109,8 @@ describe('a tap on a capture notification', () => {
 
 describe('the notification payload', () => {
   it('says how many captures wait, once, under a tag that replaces itself', () => {
-    const one = captureNotification({ waiting: 1, failedReason: null, itemId: 'a' })
-    const two = captureNotification({ waiting: 2, failedReason: null, itemId: 'a' })
+    const one = captureNotification({ waiting: 1, failedReason: null, itemId: 'a' }, t)
+    const two = captureNotification({ waiting: 2, failedReason: null, itemId: 'a' }, t)
     expect(one?.options.body).toBe('1 capture waiting')
     expect(two?.options.body).toBe('2 captures waiting')
     expect(one?.options.tag).toBe(WAITING_TAG)
@@ -116,13 +119,16 @@ describe('the notification payload', () => {
   })
 
   it('names the reason only for a failure', () => {
-    const note = captureNotification({ waiting: 3, failedReason: 'delivery failed', itemId: 'f' })
+    const note = captureNotification(
+      { waiting: 3, failedReason: 'delivery failed', itemId: 'f' },
+      t,
+    )
     expect(note?.options.tag).toBe(FAILED_TAG)
     expect(note?.options.body).toBe('A capture could not be sent: delivery failed')
   })
 
   it('is absent when nothing waits and nothing failed', () => {
-    expect(captureNotification({ waiting: 0, failedReason: null, itemId: null })).toBeNull()
+    expect(captureNotification({ waiting: 0, failedReason: null, itemId: null }, t)).toBeNull()
   })
 
   it('never carries the capture text or a picture', () => {
@@ -131,7 +137,7 @@ describe('the notification payload', () => {
       { waiting: 1, failedReason: null, itemId: 'x' },
       { waiting: 4, failedReason: 'delivery failed', itemId: 'x' },
     ]) {
-      const note = captureNotification(input)
+      const note = captureNotification(input, t)
       const json = JSON.stringify(note)
       expect(json).not.toContain(secret)
       expect(note?.options).not.toHaveProperty('image')

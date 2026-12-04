@@ -84,7 +84,8 @@ describe('scan tab decode', () => {
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1))
     const body = (apiSend.mock.calls[0] as [string, string, Record<string, unknown>])[2]
     expect(body.surface).toBe('scan')
-    expect(body.fromPrintedPage).toBe(true)
+    // The printed-page record is the tag: the capture schema has no fromPrintedPage field (S22).
+    expect(body.fromPrintedPage).toBeUndefined()
     expect(body.sourceUrl).toBe('https://bit.ly/abc123')
     expect(body.tags).toContain('printed-page')
   })

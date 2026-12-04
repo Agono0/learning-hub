@@ -65,4 +65,12 @@ export const en: Record<string, string> = {
   'capture.a11y.error.unreadable.next': 'Open the saved bookmark to keep the address.',
   'capture.a11y.error.rejected.sentence': 'The server refused this capture.',
   'capture.a11y.error.rejected.next': 'Check your connection and try again.',
+  // S22: the share notification (CAP-11) and the alt text of a photo a capture kept. The waiting
+  // count carries its own plural here because capture.share.waiting has none ("1 items").
+  'capture.a11y.notify.title': 'Captures waiting',
+  'capture.a11y.notify.waiting':
+    '{count, plural, one {# capture waiting} other {# captures waiting}}',
+  'capture.a11y.notify.failed': 'A capture could not be sent: {reason}',
+  'capture.a11y.notify.reasonFailed': 'delivery failed',
+  'capture.a11y.alt.savedPhoto': 'Photo saved with this capture',
 }

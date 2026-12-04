@@ -10,13 +10,14 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet, hubFetch } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface AttachmentMeta {
   id: number
   mimeType: string
 }
 
-function AttachmentImage({ id }: { id: number }) {
+function AttachmentImage({ id, alt }: { id: number; alt: string }) {
   const [src, setSrc] = useState<string | null>(null)
   useEffect(() => {
     let live = true
@@ -41,13 +42,14 @@ function AttachmentImage({ id }: { id: number }) {
   return (
     <img
       src={src}
-      alt="Photo saved with this capture"
+      alt={alt}
       className="max-h-48 max-w-full rounded-md border border-neutral-200 object-contain dark:border-neutral-700"
     />
   )
 }
 
 export function CaptureAttachments({ captureId }: { captureId: number }) {
+  const { t } = useAppTranslator()
   const list = useQuery({
     queryKey: ['capture-attachments', captureId],
     queryFn: () =>
@@ -58,7 +60,7 @@ export function CaptureAttachments({ captureId }: { captureId: number }) {
   return (
     <div className="flex flex-wrap gap-2" data-testid="capture-attachments">
       {images.map((a) => (
-        <AttachmentImage key={a.id} id={a.id} />
+        <AttachmentImage key={a.id} id={a.id} alt={t('capture.a11y.alt.savedPhoto')} />
       ))}
     </div>
   )

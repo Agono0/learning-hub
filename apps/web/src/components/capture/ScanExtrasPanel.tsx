@@ -29,19 +29,11 @@ import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { QrCreatePanel } from './QrCreatePanel'
 
-const KIND_LABEL: Record<ScanResult['kind'], string> = {
-  url: 'Web link',
-  wifi: 'Wi-Fi network',
-  contact: 'Contact card (text)',
-  isbn: 'Book (ISBN)',
-  ean: 'Product barcode',
-  blocked: 'Blocked',
-  text: 'Text',
-}
-
 export function ScanExtrasPanel() {
+  const { t } = useAppTranslator()
   const [input, setInput] = useState('')
   const [scan, setScan] = useState<ScanResult | null>(null)
   const [history, setHistory] = useState<ScanHistoryRow[]>(() =>
@@ -56,8 +48,8 @@ export function ScanExtrasPanel() {
     setHistory(recordScan(result))
     setStatus(
       result.kind === 'blocked'
-        ? 'Decoded: a blocked payload. Nothing was kept.'
-        : `Decoded: ${KIND_LABEL[result.kind]}.`,
+        ? t('capture.scan.extras.decodedBlocked')
+        : t('capture.scan.extras.decoded', { kind: t(`l6c.scan.kind.${result.kind}`) }),
     )
   }
 
@@ -67,6 +59,9 @@ export function ScanExtrasPanel() {
   const saveNote = async () => {
     if (!note) return
     const clientId = `scan-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+    // The printed-page record is the tag: it persists. `fromPrintedPage` is not sent because the
+    // capture schema has no such field (S22).
+    const { fromPrintedPage: _notSent, ...provenance } = scanProvenance()
     const r = await enqueueCapture(localOutboxStore, {
       clientId,
       accountId: OUTBOX_ACCOUNT,
@@ -76,35 +71,35 @@ export function ScanExtrasPanel() {
         sourceUrl: '',
         sourceTitle: note.title,
         tags: [...note.tags, 'printed-page'],
-        ...scanProvenance(),
+        ...provenance,
       },
       now: Date.now(),
     })
     if (!r.ok) {
-      setStatus('The queue on this device is full. Nothing was saved.')
+      setStatus(t('capture.scan.code.queueFull'))
       return
     }
     await drainLocalOutbox()
-    setStatus(`Saved a note titled ${note.title}.`)
+    setStatus(t('capture.scan.extras.savedNote', { title: note.title }))
   }
 
   return (
     <div className="space-y-3">
-      <Panel title="Read a code">
+      <Panel title={t('capture.scan.extras.readTitle')}>
         <div className="space-y-3">
           <TextArea
-            label="Type or paste a code"
+            label={t('capture.scan.extras.input')}
             value={input}
             onChange={(e) => {
               setInput(e.target.value)
               setStatus(null)
             }}
           />
-          <Button onClick={read}>Read this code</Button>
+          <Button onClick={read}>{t('capture.scan.extras.readAction')}</Button>
           <div aria-live="polite" className="space-y-2">
             {status !== null && <Callout tone="success">{status}</Callout>}
             {scan !== null && scan.kind !== 'blocked' && (
-              <Badge tone="neutral">{KIND_LABEL[scan.kind]}</Badge>
+              <Badge tone="neutral">{t(`l6c.scan.kind.${scan.kind}`)}</Badge>
             )}
           </div>
           {contact !== null && (
@@ -112,19 +107,17 @@ export function ScanExtrasPanel() {
               <pre className="whitespace-pre-wrap break-all rounded bg-black/20 p-2 text-sm">
                 {contact.text}
               </pre>
-              <p className="text-xs text-tertiary">
-                Shown as text only. It is not read into a contact and nothing is added to your
-                contacts.
-              </p>
+              <p className="text-xs text-tertiary">{t('capture.scan.extras.contactNote')}</p>
             </div>
           )}
           {note !== null && (
             <div className="space-y-2">
               <p className="text-sm">
-                Note title: <span className="text-lg font-semibold">{note.title}</span>
+                {t('capture.scan.extras.noteTitle')}:{' '}
+                <span className="text-lg font-semibold">{note.title}</span>
               </p>
               <div className="flex flex-wrap gap-2">
-                <Button onClick={() => void saveNote()}>Save as a note</Button>
+                <Button onClick={() => void saveNote()}>{t('capture.scan.extras.saveNote')}</Button>
                 {note.lookupUrl !== null && (
                   <a
                     href={note.lookupUrl}
@@ -132,28 +125,25 @@ export function ScanExtrasPanel() {
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm underline"
                   >
-                    Look it up
+                    {t('capture.scan.extras.lookup')}
                   </a>
                 )}
               </div>
-              <p className="text-xs text-tertiary">
-                Nothing is looked up unless you tap &quot;Look it up&quot;, which opens a book site
-                in a new tab.
-              </p>
+              <p className="text-xs text-tertiary">{t('capture.scan.extras.lookupNote')}</p>
             </div>
           )}
         </div>
       </Panel>
 
-      <Panel title="Scan history">
+      <Panel title={t('capture.scan.extras.historyTitle')}>
         <div className="space-y-2">
           {history.length === 0 ? (
-            <p className="text-sm text-tertiary">No scans yet on this device.</p>
+            <p className="text-sm text-tertiary">{t('capture.scan.extras.historyEmpty')}</p>
           ) : (
             <ul className="space-y-1 text-sm">
               {history.map((row) => (
                 <li key={`${row.at}-${row.kind}-${row.preview}`} className="break-all">
-                  <span className="font-medium">{KIND_LABEL[row.kind]}</span>
+                  <span className="font-medium">{t(`l6c.scan.kind.${row.kind}`)}</span>
                   {row.preview !== '' && <span>{`: ${row.preview}`}</span>}
                   <span className="text-tertiary">{` (${new Date(row.at).toLocaleString()})`}</span>
                 </li>
@@ -166,10 +156,10 @@ export function ScanExtrasPanel() {
             onClick={() => {
               clearScanHistory()
               setHistory([])
-              setStatus('Scan history cleared.')
+              setStatus(t('capture.scan.extras.historyCleared'))
             }}
           >
-            Clear scan history
+            {t('capture.scan.extras.historyClear')}
           </Button>
         </div>
       </Panel>

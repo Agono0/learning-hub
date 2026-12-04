@@ -3,6 +3,8 @@
  * merges duplicates, falls back to the inbox when a destination was deleted, parks an item that lost
  * access, and reports four counts before any new capture is sent (spec 17.08).
  */
+import type { Translator } from '../i18n'
+
 export const STALE_QUEUE_DAYS = 90
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -167,21 +169,27 @@ export function summarizeDrain(
   }
 }
 
-const REASONS: Record<string, { en: string; ar: string }> = {
-  too_large: { en: 'too large', ar: 'كبير جدًا' },
-  rejected: { en: 'rejected', ar: 'مرفوض' },
-}
-
-/** "12 sent, 2 waiting, 1 failed (too large), 0 merged", in the reader's language. */
-export function reconcileLine(s: ReconcileSummary, locale = 'en'): string {
-  const ar = locale.startsWith('ar')
-  const nf = new Intl.NumberFormat(ar ? 'ar-EG' : 'en')
-  const n = (v: number) => nf.format(v)
-  const reason = REASONS[s.failedReason ?? 'rejected'] ?? REASONS.rejected!
-  if (ar) {
-    const failed = s.failed > 0 ? `${n(s.failed)} فشل (${reason.ar})` : `${n(0)} فشل`
-    return `${n(s.sent)} أُرسل، ${n(s.waiting)} ينتظر، ${failed}، ${n(s.merged)} مدمج`
+/**
+ * The four counts of one drain as one line, in the reader's language. The words live in the
+ * a16-capture-storage lane (en and ar); counts go through the translator's number formatting, the
+ * templates carry plural forms, and the failure reason is a key so it translates too. The caller
+ * hands in its `t`, so this module holds no text of its own.
+ */
+export function reconcileLine(s: ReconcileSummary, t: Translator['t']): string {
+  const reason = t(
+    s.failedReason === 'too_large'
+      ? 'capture.storage.reconnect.reason.tooLarge'
+      : 'capture.storage.reconnect.reason.rejected',
+  )
+  const params = {
+    sent: s.sent,
+    waiting: s.waiting,
+    failed: s.failed,
+    merged: s.merged,
+    reason,
   }
-  const failed = s.failed > 0 ? `${n(s.failed)} failed (${reason.en})` : `${n(0)} failed`
-  return `${n(s.sent)} sent, ${n(s.waiting)} waiting, ${failed}, ${n(s.merged)} merged`
+  return t(
+    s.failed > 0 ? 'capture.storage.reconnect.summaryReason' : 'capture.storage.reconnect.summary',
+    params,
+  )
 }

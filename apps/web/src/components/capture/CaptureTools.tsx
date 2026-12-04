@@ -7,6 +7,7 @@
  */
 import { useState } from 'react'
 import { Tabs } from '@/ui/Tabs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { CaptureClipStudio } from './CaptureClipStudio'
 import { SelectionCapturePanel } from './SelectionCapturePanel'
 import { CaptureTemplatesPanel } from './CaptureTemplatesPanel'
@@ -21,6 +22,7 @@ type Tool =
   'quick' | 'clip' | 'selection' | 'templates' | 'structure' | 'voice' | 'scan' | 'extras' | 'queue'
 
 export function CaptureTools() {
+  const { t } = useAppTranslator()
   const [tool, setTool] = useState<Tool>('quick')
   return (
     <div className="space-y-3">
@@ -35,8 +37,8 @@ export function CaptureTools() {
           { key: 'templates', label: 'Templates' },
           { key: 'structure', label: 'Template structure' },
           { key: 'voice', label: 'Voice' },
-          { key: 'scan', label: 'Scan a code' },
-          { key: 'extras', label: 'Codes: history and QR' },
+          { key: 'scan', label: t('capture.scan.tab.scan') },
+          { key: 'extras', label: t('capture.scan.tab.extras') },
           { key: 'queue', label: 'Queue' },
         ]}
       />

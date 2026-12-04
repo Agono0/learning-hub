@@ -38,7 +38,7 @@ describe('scan extras', () => {
     render(<ScanExtrasPanel />)
     readCode('https://example.com/a')
     readCode('hello there')
-    expect(screen.getByText('Decoded: Text.')).toBeTruthy()
+    expect(screen.getByText('Decoded: Plain text.')).toBeTruthy()
     expect(screen.getAllByText('Web link').length).toBeGreaterThan(0)
     expect(readScanHistory()).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'Clear scan history' }))
