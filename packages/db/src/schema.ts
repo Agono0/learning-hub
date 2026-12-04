@@ -37,7 +37,7 @@ import type {
   XPSource,
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
-import type { MergeRecord } from '@learning-hub/core/capture/merge'
+import type { MergeRecord } from '@learning-hub/core/capture/organize-merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 import type { ExamQuestionSource } from '@learning-hub/core/exam-attribution'
 import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'
@@ -2046,6 +2046,13 @@ export const notificationLog = table(
     actionUrl: text('action_url'),
     /** DeliveryDecision: 'deliver' | 'suppress_*' — honest, inspectable. */
     decision: text('decision').notNull(),
+    /** The closed event class the row came from (spec 09 COL-090 rule 2); null on older rows. */
+    eventClass: text('event_class'),
+    /** What the event was about, so a dropped row can still say what it was about (COL-090 rule 3). */
+    targetKind: text('target_kind'),
+    targetId: text('target_id'),
+    /** Why it was delivered or dropped: routeCollabEvent's reason, or a decision reason. */
+    reason: text('reason'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -8673,6 +8680,8 @@ export const examProfiles = table(
   'exam_profiles',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The workspace this profile belongs to. Every read and write names it. */
+    workspaceId: text('workspace_id').notNull().default('local'),
     nameEn: text('name_en').notNull(),
     nameAr: text('name_ar').notNull(),
     /** Free text on purpose: a new region never needs a code change. */
@@ -8692,7 +8701,10 @@ export const examProfiles = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('exam_profiles_archived_idx').on(t.archivedAt)],
+  (t) => [
+    index('exam_profiles_archived_idx').on(t.archivedAt),
+    index('exam_profiles_workspace_idx').on(t.workspaceId, t.archivedAt),
+  ],
 )
 export type ExamProfileRow = typeof examProfiles.$inferSelect
 
@@ -8737,6 +8749,8 @@ export const examAttempts = table(
   'exam_attempts',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The workspace this sitting belongs to, taken from the profile it was opened against. */
+    workspaceId: text('workspace_id').notNull().default('local'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id),
@@ -8775,6 +8789,8 @@ export const examAttempts = table(
   (t) => [
     index('exam_attempts_profile_idx').on(t.profileId),
     index('exam_attempts_status_idx').on(t.status),
+    index('exam_attempts_workspace_profile_idx').on(t.workspaceId, t.profileId),
+    index('exam_attempts_workspace_status_idx').on(t.workspaceId, t.status),
   ],
 )
 export type ExamAttemptRow = typeof examAttempts.$inferSelect
@@ -9764,6 +9780,8 @@ export const examPacks = table(
   'exam_packs',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The workspace the pack was downloaded in, taken from its profile. */
+    workspaceId: text('workspace_id').notNull().default('local'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id),
@@ -9784,6 +9802,7 @@ export const examPacks = table(
   (t) => [
     index('exam_packs_profile_idx').on(t.profileId),
     index('exam_packs_state_idx').on(t.state),
+    index('exam_packs_workspace_idx').on(t.workspaceId, t.state),
   ],
 )
 
@@ -11523,6 +11542,31 @@ export const invoices = table(
   ],
 )
 
+/**
+ * An invoice settled outside the provider (MKP-001 to MKP-003, spec 15.64). One row per assertion; a
+ * removal appends a `settlement-reversal` row and never deletes the first, so both events stay.
+ * `invoices.paid_at` stays the provider's fact and is never written from here.
+ */
+export const invoiceSettlements = table(
+  'invoice_settlements',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    invoiceId: text('invoice_id')
+      .notNull()
+      .references(() => invoices.id),
+    kind: text('kind').$type<'settlement' | 'settlement-reversal'>().notNull(),
+    method: text('method').$type<'bank-transfer' | 'cash' | 'cheque' | 'other'>().notNull(),
+    /** Calendar date (YYYY-MM-DD) the money was received. */
+    settledOn: text('settled_on').notNull(),
+    referenceNote: text('reference_note'),
+    actorId: text('actor_id').notNull(),
+    recordedAt: text('recorded_at').notNull(),
+  },
+  (t) => [index('invoice_settlements_invoice_idx').on(t.workspaceId, t.invoiceId, t.recordedAt)],
+)
+export type InvoiceSettlementRow = typeof invoiceSettlements.$inferSelect
+
 /** One line of a stored invoice (BIL-001): what the charge says it is for. */
 export const invoiceLines = table(
   'invoice_lines',
@@ -11539,6 +11583,53 @@ export const invoiceLines = table(
   (t) => [primaryKey({ columns: [t.invoiceId, t.position] })],
 )
 export type TermRow = typeof terms.$inferSelect
+
+/**
+ * Collaboration sessions (spec 09, COL-004, COL-174, COL-1284): one row per page session, with when it
+ * opened, when it closed and why. `presence_sessions` holds one row per tab and says who is here now;
+ * this table says the session itself happened, which is what makes "ended" a fact with a reason rather
+ * than a set of rows that stopped beating.
+ *
+ * Nothing in this tree writes it yet. The writer is the collaboration session route, which lands on its
+ * own; until then the table is defined and migrated but empty, and no rule here reads it.
+ */
+export const collabSessions = table(
+  'collab_sessions',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    openedBy: text('opened_by').notNull(),
+    startedAt: integer('started_at').notNull(),
+    /** Set when the session closed; null while it is open. */
+    closedAt: integer('closed_at'),
+    /** 'closed-by-owner' | 'page-deleted' | 'empty' | 'expired' (core `CloseReason`). */
+    closeReason: text('close_reason'),
+    /** The last event sequence the session reached, so a client cursor is compared without a scan. */
+    lastSeq: integer('last_seq').notNull().default(0),
+  },
+  (t) => [index('collab_sessions_page_idx').on(t.pageId, t.startedAt)],
+)
+
+/**
+ * Per-content notification overrides (spec 09, COL-455, COL-394, COL-395): a person turning one deck,
+ * page or channel down means that one, not the class. `channel` is 'in_app', 'push' or 'none'.
+ */
+export const notificationRoutes = table(
+  'notification_routes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    ownerId: text('owner_id').notNull(),
+    /** 'deck' | 'page' | 'channel' | 'room' | 'guild'. */
+    contentKind: text('content_kind').notNull(),
+    contentKey: text('content_key').notNull(),
+    channel: text('channel').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('notification_routes_uq').on(t.ownerId, t.contentKind, t.contentKey),
+    index('notification_routes_owner_idx').on(t.ownerId, t.updatedAt),
+  ],
+)
 
 /**
  * A learner's study-surface state (Chunks, Resurface): one JSON record per learner and surface, with a

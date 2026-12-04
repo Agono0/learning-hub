@@ -12,7 +12,8 @@ export const en: Record<string, string> = {
   'c8.tab.list': 'Console sections',
   'c8.tab.overview': 'Overview',
   'c8.tab.workspace': 'Workspace',
-  'c8.tab.noWorkspace': 'You are not a member of a workspace yet, so there is nothing to manage here.',
+  'c8.tab.noWorkspace':
+    'You are not a member of a workspace yet, so there is nothing to manage here.',
   'c8.saved': 'Saved.',
   'c8.refused': 'Refused',
 

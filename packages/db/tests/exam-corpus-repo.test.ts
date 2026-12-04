@@ -67,7 +67,7 @@ async function setup() {
   const db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'examcorpus-')), 'db.sqlite') })
   const profiles = await import('../src/repos/exam-profiles')
   const corpus = await import('../src/repos/exam-corpus')
-  const profile = profiles.createExamProfile(profileDraft(), { db })
+  const profile = profiles.createExamProfile(profileDraft(), { db, workspaceId: 'local' })
   return { db, profile, corpus, profiles }
 }
 
@@ -168,7 +168,7 @@ describe('publishing the corpus', () => {
     expect(published?.changelog).toBe('first corpus')
 
     // The profile moved with its snapshot in the same transaction.
-    const after = profiles.getExamProfile(profile.id, { db })
+    const after = profiles.getExamProfile(profile.id, { db, workspaceId: 'local' })
     expect(after?.version).toBe(2)
     const stored = corpus.getExamProfileVersionCorpus(profile.id, 2, { db })
     expect(stored?.questions[0]?.stableId).toBe('q-prime')

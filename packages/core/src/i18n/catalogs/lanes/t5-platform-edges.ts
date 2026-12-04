@@ -9,7 +9,8 @@ export const en: Record<string, string> = {
   't5.edges.find.idle': '{count} rows across the report',
   't5.edges.fact.shell': 'Shell: {value}',
   'platform.device.section.connection.title': 'Connection',
-  'platform.device.section.connection.subtitle': 'What the shell can say about the link right now, and which of it rests on measurement.',
+  'platform.device.section.connection.subtitle':
+    'What the shell can say about the link right now, and which of it rests on measurement.',
   'platform.device.row.connectionPlatform': 'Platform signal',
   'platform.device.row.connectionProbe': 'Reachability probe',
   'platform.device.row.connectionApi': 'Our API',
@@ -20,7 +21,8 @@ export const en: Record<string, string> = {
   'platform.device.row.coarseTargetFloor': 'Coarse pointer target',
   'platform.device.row.wcagTargetFloor': 'Smallest WCAG target',
   'platform.device.section.floor.title': 'Install floor and pairing socket',
-  'platform.device.section.floor.subtitle': 'What the oldest supported install is, what an interrupted or downgraded install does, and where the desktop app pairs.',
+  'platform.device.section.floor.subtitle':
+    'What the oldest supported install is, what an interrupted or downgraded install does, and where the desktop app pairs.',
   'platform.device.row.windowsFloor': 'Oldest supported Windows',
   'platform.device.row.partialInstall': 'Interrupted install',
   'platform.device.row.downgrade': 'Downgrade',
@@ -35,14 +37,18 @@ export const en: Record<string, string> = {
   'designer.focus.moved': 'Focus moved to {title}',
   'focus.clock.label': 'Time remaining {time}',
   'diagnostics.hub.platformEdges.title': 'Platform edges',
-  'diagnostics.hub.platformEdges.body': 'The OS, form factor and input edges this device is running under, and the rule the app applies to each one.',
+  'diagnostics.hub.platformEdges.body':
+    'The OS, form factor and input edges this device is running under, and the rule the app applies to each one.',
   'diagnostics.hub.platformEdges.line': 'Measured from this device, rule by rule',
   't5.edges.title': 'Platform edges',
-  't5.edges.subtitle': 'What this device is, and which platform rule the app is applying to it right now.',
-  't5.edges.error': 'The edge report could not be read. Nothing on this screen is a measurement until it loads.',
+  't5.edges.subtitle':
+    'What this device is, and which platform rule the app is applying to it right now.',
+  't5.edges.error':
+    'The edge report could not be read. Nothing on this screen is a measurement until it loads.',
   't5.edges.loading': 'Reading this device…',
   't5.edges.empty.title': 'Nothing matched',
-  't5.edges.empty.body': 'No row on this device matches what you typed. Clear the search to see every edge again.',
+  't5.edges.empty.body':
+    'No row on this device matches what you typed. Clear the search to see every edge again.',
   't5.edges.find.label': 'Find an edge',
   't5.edges.find.placeholder': 'gesture, crash, export…',
   't5.edges.find.previous': 'Previous',
@@ -71,7 +77,8 @@ export const ar: Record<string, string> = {
   't5.edges.find.idle': '{count} صف في التقرير',
   't5.edges.fact.shell': 'الغلاف: {value}',
   'platform.device.section.connection.title': 'الاتصال',
-  'platform.device.section.connection.subtitle': 'ما يستطيع الغلاف قوله عن الرابط الآن، وأي جزء من ذلك يقوم على قياس.',
+  'platform.device.section.connection.subtitle':
+    'ما يستطيع الغلاف قوله عن الرابط الآن، وأي جزء من ذلك يقوم على قياس.',
   'platform.device.row.connectionPlatform': 'إشارة المنصة',
   'platform.device.row.connectionProbe': 'فحص الوصول',
   'platform.device.row.connectionApi': 'واجهة التطبيق',
@@ -82,7 +89,8 @@ export const ar: Record<string, string> = {
   'platform.device.row.coarseTargetFloor': 'هدف المؤشر الخشن',
   'platform.device.row.wcagTargetFloor': 'أصغر هدف مسموح به',
   'platform.device.section.floor.title': 'أرضية التثبيت ومقبس الاقتران',
-  'platform.device.section.floor.subtitle': 'ما أقدم تثبيت مدعوم، وما يفعله تثبيت متوقف أو رجوع لنسخة أقدم، وأين يقترن تطبيق الحاسوب.',
+  'platform.device.section.floor.subtitle':
+    'ما أقدم تثبيت مدعوم، وما يفعله تثبيت متوقف أو رجوع لنسخة أقدم، وأين يقترن تطبيق الحاسوب.',
   'platform.device.row.windowsFloor': 'أقدم ويندوز مدعوم',
   'platform.device.row.partialInstall': 'تثبيت متوقف',
   'platform.device.row.downgrade': 'الرجوع لنسخة أقدم',
@@ -97,7 +105,8 @@ export const ar: Record<string, string> = {
   'designer.focus.moved': 'انتقل التركيز إلى {title}',
   'focus.clock.label': 'الوقت المتبقي {time}',
   'diagnostics.hub.platformEdges.title': 'حدود المنصّة',
-  'diagnostics.hub.platformEdges.body': 'نظام التشغيل وشكل الجهاز وحدود الإدخال التي يعمل تحتها هذا الجهاز، والقاعدة التي يطبّقها التطبيق على كل حد.',
+  'diagnostics.hub.platformEdges.body':
+    'نظام التشغيل وشكل الجهاز وحدود الإدخال التي يعمل تحتها هذا الجهاز، والقاعدة التي يطبّقها التطبيق على كل حد.',
   'diagnostics.hub.platformEdges.line': 'مقيسة من هذا الجهاز، قاعدة بقاعدة',
   't5.edges.title': 'حدود المنصّة',
   't5.edges.subtitle': 'ما هذا الجهاز، وأي قاعدة منصّة يطبّقها التطبيق عليه الآن.',

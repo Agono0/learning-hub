@@ -6,15 +6,15 @@
 import { z } from 'zod'
 import { examProfilesRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { examRequest } from '../_shared'
 
 const fromAttemptSchema = z.object({ attemptId: z.number().int().positive() })
 
 /** POST /api/exam-profiles/from-attempt. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const { attemptId } = await readJson(req, fromAttemptSchema)
-  const profile = examProfilesRepo.createExamProfileFromAttempt(attemptId)
+  const profile = examProfilesRepo.createExamProfileFromAttempt(attemptId, { workspaceId })
   if (!profile) return Response.json({ error: 'Sitting not found' }, { status: 404 })
   return Response.json({ profile }, { status: 201 })
 })

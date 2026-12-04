@@ -10,13 +10,13 @@ import {
   planIntegrityRepair,
   summarizeIntegrity,
   type IntegrityCheckFinding,
-  type IntegrityReport,
+  type DataIntegrityReport,
 } from '../src/integrity/data-integrity'
 
 const check = (over: Partial<IntegrityCheckFinding> & { id: IntegrityCheckFinding['id'] }) =>
   ({ count: 0, ids: [], reasons: [], ...over }) as IntegrityCheckFinding
 
-const report = (checks: IntegrityCheckFinding[], scanIncomplete = false): IntegrityReport => ({
+const report = (checks: IntegrityCheckFinding[], scanIncomplete = false): DataIntegrityReport => ({
   checks,
   scanIncomplete,
 })

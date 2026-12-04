@@ -284,6 +284,7 @@ import * as ideasProjects from '../server/handlers/ideas/projects/route'
 import * as ideasResurface from '../server/handlers/ideas/resurface/route'
 import * as chunksState from '../server/handlers/chunks/route'
 import * as resurfaceState from '../server/handlers/resurface/route'
+import * as resurfaceNotes from '../server/handlers/resurface/notes/route'
 import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
 import * as images from '../server/handlers/images/route'
@@ -349,6 +350,7 @@ import * as terms from '../server/handlers/terms/route'
 import * as billingInvoices from '../server/handlers/billing/invoices/route'
 import * as billingSummary from '../server/handlers/billing/summary/route'
 import * as billingSettings from '../server/handlers/billing/settings/route'
+import * as billingSettlements from '../server/handlers/billing/settlements/route'
 import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
@@ -963,6 +965,7 @@ add('ideas/projects', ideasProjects)
 add('ideas/resurface', ideasResurface)
 add('chunks', chunksState)
 add('resurface', resurfaceState)
+add('resurface/notes', resurfaceNotes)
 add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
@@ -1447,6 +1450,7 @@ add('terms', terms)
 add('billing/invoices', billingInvoices)
 add('billing/summary', billingSummary)
 add('billing/settings', billingSettings)
+add('billing/settlements', billingSettlements)
 add('vault/shred', vaultShred)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)
@@ -1776,6 +1780,8 @@ import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
 add('collab/presence', collabPresenceRoute)
 import * as collabOpsRoute from '../server/handlers/collab/ops/route'
 add('collab/ops', collabOpsRoute)
+import * as notificationsRoutesRoute from '../server/handlers/notifications/routes/route'
+add('notifications/routes', notificationsRoutesRoute)
 // Lane A6 (spec 08 ambient focus, spec 37 site blocking): block list, scene
 // order and slots, saved mixer presets.
 add('focus/blocklist', focusBlocklist)

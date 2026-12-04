@@ -50,7 +50,8 @@ export const en: Record<string, string> = {
   'l8e.perf.scan.taken': 'Scanned {date} at {commit}, {pages} pages.',
   'l8e.perf.scan.unknownCommit': 'Scanned {date}, {pages} pages.',
   'l8e.perf.scan.missing': 'No saved scan yet. Run npm run check:perf to write one.',
-  'l8e.perf.record.note': 'One record per release, with the device and the method, lives in docs/perf.',
+  'l8e.perf.record.note':
+    'One record per release, with the device and the method, lives in docs/perf.',
   'l8e.perf.surface.study': 'Study',
   'l8e.perf.surface.reader': 'Reading',
   'l8e.perf.surface.studio': 'Studio',
@@ -69,7 +70,8 @@ export const en: Record<string, string> = {
     'The daily loop. A learner opens it several times a day on a phone, often on mobile data.',
   'l8e.perf.budget.why.reader':
     'Reading is the lightest surface in the product: text, a highlight layer and nothing else.',
-  'l8e.perf.budget.why.studio': 'A studio is a working surface with a canvas, a graph or a 3D scene.',
+  'l8e.perf.budget.why.studio':
+    'A studio is a working surface with a canvas, a graph or a 3D scene.',
   'l8e.perf.budget.why.scene':
     'A 3D scene route paints a WebGL canvas as its content: the engine is the page.',
   'l8e.perf.budget.why.settings':
@@ -152,10 +154,12 @@ export const ar: Record<string, string> = {
   'l8e.perf.budget.why.study':
     'الحلقة اليومية. يفتحها المتعلّم عدة مرات في اليوم على الهاتف، وغالبًا على بيانات الجوال.',
   'l8e.perf.budget.why.reader': 'القراءة أخف سطح في المنتج: نص وطبقة تظليل ولا شيء آخر.',
-  'l8e.perf.budget.why.studio': 'الاستوديو سطح عمل فيه لوحة رسم أو رسم بياني أو مشهد ثلاثي الأبعاد.',
+  'l8e.perf.budget.why.studio':
+    'الاستوديو سطح عمل فيه لوحة رسم أو رسم بياني أو مشهد ثلاثي الأبعاد.',
   'l8e.perf.budget.why.scene':
     'مسار مشهد ثلاثي الأبعاد يرسم لوحة WebGL كمحتواه: المحرّك هو الصفحة نفسها.',
-  'l8e.perf.budget.why.settings': 'الإعدادات تُزار نادرًا وتُقرأ ببطء. تحميل أولي كبير هنا لا يقدّم شيئًا.',
+  'l8e.perf.budget.why.settings':
+    'الإعدادات تُزار نادرًا وتُقرأ ببطء. تحميل أولي كبير هنا لا يقدّم شيئًا.',
   'l8e.perf.budget.why.admin': 'سطوح المالك ومساحة العمل تُستخدم على مكتبي بواسطة مسؤول.',
   'l8e.perf.budget.why.auth':
     'صفحة الدخول أو المشاركة العامة هي أول ما يراه الشخص، فلا مساحة فيها لتحميل ثقيل.',
@@ -167,6 +171,5 @@ export const ar: Record<string, string> = {
   'l8e.perf.debt.why.katex': 'تنضيد المعادلات، يُوصل عبر سجل مُصيّرات المحرر.',
   'l8e.perf.debt.why.rehype-katex':
     'جزء من خط أنابيب Markdown في src/ui/Markdown.tsx، يُوصل عبر `@/ui`.',
-  'l8e.perf.debt.why.remark-math':
-    'إضافة الرياضيات في خط الأنابيب نفسه، تُوصل عبر `@/ui`.',
+  'l8e.perf.debt.why.remark-math': 'إضافة الرياضيات في خط الأنابيب نفسه، تُوصل عبر `@/ui`.',
 }

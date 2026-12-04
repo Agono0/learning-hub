@@ -19,13 +19,13 @@ import {
   INTEGRITY_CHECKS,
   summarizeIntegrity,
   type IntegrityCheckId,
-  type IntegrityReport,
+  type DataIntegrityReport,
 } from '@learning-hub/core/integrity'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 /** The ids a repair acts on stay on the server; the screen shows counts and reasons. */
-function publicReport(report: IntegrityReport) {
+function publicReport(report: DataIntegrityReport) {
   return {
     scanIncomplete: report.scanIncomplete,
     checks: report.checks.map((check) => ({

@@ -134,7 +134,7 @@ export function cancelReview(input: {
 export function canRequestReview(input: {
   assignerId: string
   assigneeId: string
-}): { ok: true } | { ok: false; key: ReviewRefusal } {
+}): { ok: true } | { ok: false; key: 'reviews.assignee.self' } {
   if (input.assignerId === input.assigneeId) return { ok: false, key: 'reviews.assignee.self' }
   return { ok: true }
 }

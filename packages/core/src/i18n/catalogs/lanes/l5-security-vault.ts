@@ -660,7 +660,8 @@ export const en: Record<string, string> = {
   'residency.covered.exports': 'exports while they wait for download',
   'residency.exceptions.title': 'What leaves it, and why',
   'residency.exception.email.what': 'email delivery',
-  'residency.exception.email.why': 'mail transits our mail provider, which answers to its own region',
+  'residency.exception.email.why':
+    'mail transits our mail provider, which answers to its own region',
   'residency.exception.payments.what': 'payment details',
   'residency.exception.payments.why': 'card data lives with the payment provider and never with us',
   'residency.exception.integrations.what': 'connected integrations',
@@ -688,7 +689,7 @@ export const en: Record<string, string> = {
     'A dated summary of what this page shows, for filing with your own records. It is not an attestation or a certificate.',
   'compliance.readAt': 'Read at {at}.',
   'compliance.error.title': 'The controls could not be read',
-  'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.'
+  'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.',
 }
 
 export const ar: Record<string, string> = {
@@ -1350,5 +1351,5 @@ export const ar: Record<string, string> = {
     'ملخص بتاريخ اليوم لما تعرضه هذه الصفحة، لحفظه مع سجلاتك. وهو ليس شهادة امتثال ولا اعتماداً.',
   'compliance.readAt': 'قُرئ في {at}.',
   'compliance.error.title': 'تعذّرت قراءة الضوابط',
-  'compliance.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.'
+  'compliance.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
 }

@@ -30,6 +30,7 @@ export default defineConfig({
     ],
   },
   test: {
+    setupFiles: ['./tests/setup/i18n-catalogs.ts'],
     // Two projects, one runner. The node suite keeps its glob and environment; the DOM suite runs
     // in happy-dom with the same aliases and JSX runtime. Before this the .tsx files were collected
     // only by vitest.dom.config.ts, which nothing in `check` and nothing in CI ever called, so 115

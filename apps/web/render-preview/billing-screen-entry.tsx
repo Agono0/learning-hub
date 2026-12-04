@@ -135,11 +135,15 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 document.documentElement.lang = 'en'
 document.documentElement.dir = 'ltr'
 
+// The app puts the page surface on <body> (globals.css: `body { @apply bg-neutral-50
+// text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100 }`), not on a wrapper. Doing
+// it here instead of on a div is what makes the light shot a light shot: `bg-hub-bg` would paint the
+// dark palette surface even with no `.dark` class on the page.
+document.body.className = 'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+
 // The page shell the app layout gives these routes: the component itself owns no outer padding.
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <div className="min-h-screen bg-hub-bg">
-    <main className="mx-auto w-full max-w-3xl px-4 py-6">
-      {screen === 'settings' ? <BillingSettings /> : <BillingScreen />}
-    </main>
-  </div>,
+  <main className="mx-auto w-full max-w-3xl px-4 py-6">
+    {screen === 'settings' ? <BillingSettings /> : <BillingScreen />}
+  </main>,
 )

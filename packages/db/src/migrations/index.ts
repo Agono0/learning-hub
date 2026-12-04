@@ -357,6 +357,7 @@ import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 // Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
 import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
+import { collabSessionsAndRoutingMigration } from './523-collab-sessions-and-routing'
 import { captureOrganizeMigration } from './524-capture-organize'
 import { plannerDayStoreMigration } from './525-planner-day-store'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
@@ -377,6 +378,8 @@ import { channelAudienceMigration } from './550-channel-audience'
 import { deckChangeLogMigration } from './551-deck-change-log'
 import { subscriptionEndMigration } from './552-subscription-end'
 import { planHistoryMigration } from './553-plan-history'
+import { examWorkspaceScopeMigration } from './608-exam-workspace-scope'
+import { invoiceSettlementsMigration } from './609-invoice-settlements'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -753,6 +756,8 @@ export const MIGRATIONS: readonly Migration[] = [
   deckExportableMigration,
   siteNavRedirectsMigration,
   siteSearchNotFoundMigration,
+  // Collaboration sessions and notification routing (spec 09). Number 523.
+  collabSessionsAndRoutingMigration,
   captureOrganizeMigration,
   plannerDayStoreMigration,
   digestRunsMigration,
@@ -765,6 +770,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetIdentityMigration,
   pageFooterHeaderDateMigration,
   featureFlagsMigration,
+  certificateLearnerKeyMigration,
   sessionNotesFollowupsMigration,
   formPrefillMigration,
   memberEndDateMigration,
@@ -787,6 +793,10 @@ export const MIGRATIONS: readonly Migration[] = [
   reminderCatchupAcksMigration,
   pageWorkspaceGuestSessionsMigration,
   learnerStudyStateMigration,
+  // The workspace an exam profile, its sittings and its packs belong to. Renumbered 543 -> 608 at
+  // merge: 543 is main's session-notes-followups and 607 is main's learner-study-state.
+  examWorkspaceScopeMigration,
+  invoiceSettlementsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

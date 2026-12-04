@@ -987,7 +987,8 @@ export const en: Record<string, string> = {
   'settings.appearance.accent.customHint': 'Six-digit hex, such as #4f46e5.',
   'settings.appearance.accent.use': 'Use this colour',
   'settings.appearance.accent.passes': 'Readable on both themes ({ratio}:1).',
-  'settings.appearance.accent.fails': 'Too faint on the {surface} theme: {ratio}:1, needs {required}:1.',
+  'settings.appearance.accent.fails':
+    'Too faint on the {surface} theme: {ratio}:1, needs {required}:1.',
   'settings.appearance.accent.surface.light': 'light',
   'settings.appearance.accent.surface.dark': 'dark',
   'settings.appearance.accent.notColour': 'That is not a colour value.',
