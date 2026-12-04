@@ -31,6 +31,7 @@ import {
 } from '@learning-hub/core/focus/end/wrap-up'
 import { END_NOTE_MAX_CHARS, clampNote, nextPrompt } from '@learning-hub/core/focus/end/end-note'
 import { breakLengthMinutes } from '@learning-hub/core/focus/end/break-offer'
+import { wrapUpWording } from '@learning-hub/core/focus/end/interrupted-end'
 import {
   type BreakState,
   dimsScene,
@@ -49,6 +50,7 @@ export function BreakPanel({
   announceLengthReached,
   onResume,
   locale,
+  movementPrompt = null,
 }: {
   /** The break's state, built by break-state.ts `startBreak` and ticked by the caller. */
   state: BreakState
@@ -59,6 +61,11 @@ export function BreakPanel({
   announceLengthReached: boolean
   onResume(): void
   locale: string
+  /**
+   * AMB-2502: the prompt the user opted into, rotated by movement.ts `nextPrompt` and handed over
+   * as catalog keys. Null (the default) means they did not opt in, and nothing is shown.
+   */
+  movementPrompt?: { text: string; seated: string } | null
 }) {
   const { t } = useAppTranslator(locale)
   const lengthReached = endsOnItsOwn(state) && announceLengthReached
@@ -89,6 +96,15 @@ export function BreakPanel({
         <Play className="h-4 w-4" aria-hidden="true" />
         {t('focus.break.resume')}
       </button>
+      {/* AMB-2502 rules 2 and 5: one plain sentence, and the seated alternative always with it. */}
+      {movementPrompt && (
+        <div className="space-y-1" data-movement-prompt="">
+          <p className="text-sm">{t(movementPrompt.text)}</p>
+          <p className="text-xs text-tertiary">
+            {t('c4c.movement.seatedLabel')}: {t(movementPrompt.seated)}
+          </p>
+        </div>
+      )}
     </section>
   )
 }
@@ -117,6 +133,7 @@ export function WrapUpPanel({
   locale,
   notes = [],
   promptsEnabled = true,
+  interrupted = false,
 }: {
   /** Plain-time notes about interruptions/restores (AMB-2905): time, never a score. */
   notes?: string[]
@@ -128,6 +145,11 @@ export function WrapUpPanel({
   locale: string
   /** The note prompts are the user's to turn off (end-note.ts rule 2). */
   promptsEnabled?: boolean
+  /**
+   * AMB-1605 rule 2: the session ended because the app closed and came back past the restore
+   * window, so the wrap up says that rather than claiming the session finished.
+   */
+  interrupted?: boolean
 }) {
   const { t } = useAppTranslator(locale)
   const [note, setNote] = useState('')
@@ -174,6 +196,9 @@ export function WrapUpPanel({
       aria-label={t('focus.wrapup.title')}
     >
       <h2 className="text-sm font-semibold text-strong">{t('focus.wrapup.title')}</h2>
+      <p className="text-sm" data-wrap-up-wording="">
+        {t(wrapUpWording(interrupted))}
+      </p>
       <dl className="grid grid-cols-2 gap-2 text-sm">
         {view.lines.map((line) => (
           <div key={line.label} className={LINE_KEYS[line.label] === undefined ? 'col-span-2' : ''}>

@@ -81,6 +81,7 @@ import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
 import { ar as ar_c4b_focus_long } from './c4b-focus-long.ar'
+import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
@@ -283,6 +284,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_c3_page_canvas,
   ar_c4_focus_scene,
   ar_c4b_focus_long,
+  ar_c4c_focus_movement,
   ar_c4c_focus_wiring,
   ar_c6_platform_server,
   ar_cap_capture_organize,
