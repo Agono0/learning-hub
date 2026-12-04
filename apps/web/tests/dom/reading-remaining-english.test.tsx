@@ -115,19 +115,19 @@ describe('reading page: the last English literals are keyed (RV5q)', () => {
     // Guided SQ3R mode, review step: the mint badges are Arabic.
     fireEvent.click(
       Array.from(container.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('SQ3R Guided Study'),
+        b.textContent?.includes(AR_ALL['l6rs.studyTab.sq3r']!),
       )!,
     )
     await waitFor(() =>
       expect(
         Array.from(container.querySelectorAll('button')).some((b) =>
-          b.textContent?.includes('5. Review'),
+          b.textContent?.includes(AR_ALL['l6rs.sq3r.step.review']!),
         ),
       ).toBe(true),
     )
     fireEvent.click(
       Array.from(container.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('5. Review'),
+        b.textContent?.includes(AR_ALL['l6rs.sq3r.step.review']!),
       )!,
     )
     await waitFor(() => expect(container.textContent).toContain(AR_ALL['l6.rpage.readyToMint']))
@@ -136,7 +136,7 @@ describe('reading page: the last English literals are keyed (RV5q)', () => {
     // The typed placeholders are Arabic too (question step, recite step, ingest sheet).
     fireEvent.click(
       Array.from(container.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('2. Question'),
+        b.textContent?.includes(AR_ALL['l6rs.sq3r.step.question']!),
       )!,
     )
     await waitFor(() =>
@@ -144,7 +144,7 @@ describe('reading page: the last English literals are keyed (RV5q)', () => {
     )
     fireEvent.click(
       Array.from(container.querySelectorAll('button')).find((b) =>
-        b.textContent?.includes('4. Recite'),
+        b.textContent?.includes(AR_ALL['l6rs.sq3r.step.recite']!),
       )!,
     )
     await waitFor(() =>
@@ -158,9 +158,9 @@ describe('reading page: the last English literals are keyed (RV5q)', () => {
       )!,
     )
     for (const [tabLabel, key] of [
-      ['Web URL', 'l6.rpage.urlPlaceholder'],
-      [EN_ALL['l6x.kind.youtube']!, 'l6.rpage.youtubeUrlPlaceholder'],
-      ['Paste / Markdown', 'l6.rpage.pastePlaceholder'],
+      [AR_ALL['l6rs.ingest.tabUrl']!, 'l6.rpage.urlPlaceholder'],
+      [AR_ALL['l6rs.ingest.tabYoutube']!, 'l6.rpage.youtubeUrlPlaceholder'],
+      [AR_ALL['l6rs.ingest.tabMarkdown']!, 'l6.rpage.pastePlaceholder'],
     ] as const) {
       fireEvent.click(
         Array.from(container.querySelectorAll('button')).find((b) =>
@@ -187,6 +187,88 @@ describe('reading page: the last English literals are keyed (RV5q)', () => {
       'l6.rpage.pastePlaceholder',
     ]) {
       expect(placeholders(container)).not.toContain(EN_ALL[key])
+    }
+  })
+
+  it('study tabs, SQ3R, ingest sheet, triage and plurals speak Arabic (RV5t)', async () => {
+    const Page = (await import('../../app/reading/page')).default
+    const { container } = wrap(<Page />)
+    const button = (label: string) =>
+      Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes(label))!
+    await waitFor(() => expect(container.textContent).toContain('The River and Its Delta'))
+    fireEvent.click(button('The River and Its Delta'))
+
+    // Study-mode tabs.
+    await waitFor(() =>
+      expect(container.textContent).toContain(AR_ALL['l6rs.studyTab.incremental']),
+    )
+    expect(container.textContent).toContain(AR_ALL['l6rs.studyTab.ledger'])
+    expect(container.textContent).toContain(AR_ALL['l6rs.read.next'])
+    expect(container.textContent).toContain(AR_ALL['l6rs.read.extractAuto'])
+
+    // SQ3R: header, ICU plural progress (one step done), five step tabs.
+    fireEvent.click(button(AR_ALL['l6rs.studyTab.sq3r']!))
+    await waitFor(() => expect(container.textContent).toContain(AR_ALL['l6rs.sq3r.tagline']))
+    await waitFor(() => expect(container.textContent).toContain('اكتملت خطوة واحدة'))
+    for (const k of Object.keys(AR_ALL).filter((x) => x.startsWith('l6rs.sq3r.step.'))) {
+      expect(container.textContent).toContain(AR_ALL[k])
+    }
+    fireEvent.click(button(AR_ALL['l6rs.sq3r.step.recite']!))
+    await waitFor(() => expect(container.textContent).toContain(AR_ALL['l6rs.sq3r.closedBook']))
+    expect(container.textContent).toContain(AR_ALL['l6rs.sq3r.proceedReview'])
+    fireEvent.click(button(AR_ALL['l6rs.sq3r.step.review']!))
+    await waitFor(() => expect(container.textContent).toContain(AR_ALL['l6rs.sq3r.convert']))
+
+    // Ingest sheet: buttons, tab labels and field labels.
+    fireEvent.click(button(AR_ALL['l6x.page.addSource']!))
+    await waitFor(() => expect(container.textContent).toContain(AR_ALL['l6rs.ingest.customTitle']))
+    expect(container.textContent).toContain(AR_ALL['l6rs.ingest.priority'])
+    expect(container.textContent).toContain(AR_ALL['l6rs.ingest.tabFile'])
+    fireEvent.click(button(AR_ALL['l6rs.ingest.tabUrl']!))
+    await waitFor(() => expect(container.textContent).toContain(AR_ALL['l6rs.ingest.articleUrl']))
+    fireEvent.click(button(AR_ALL['l6rs.ingest.tabYoutube']!))
+    await waitFor(() => expect(container.textContent).toContain(AR_ALL['l6rs.ingest.youtubeUrl']))
+    fireEvent.click(button(AR_ALL['l6rs.ingest.tabMarkdown']!))
+    await waitFor(() => expect(container.textContent).toContain(AR_ALL['l6rs.ingest.markdownText']))
+    expect(container.textContent).toContain(AR_ALL['l6rs.ingest.import'])
+
+    // None of the English originals is left.
+    const text = container.textContent ?? ''
+    for (const key of [
+      'studyTab.incremental',
+      'studyTab.sq3r',
+      'studyTab.ledger',
+      'read.next',
+      'read.extractAuto',
+      'sq3r.tagline',
+      'sq3r.step.survey',
+      'sq3r.step.review',
+      'sq3r.closedBook',
+      'sq3r.proceedReview',
+      'sq3r.convert',
+      'ingest.import',
+      'ingest.tabFile',
+      'ingest.tabUrl',
+      'ingest.tabMarkdown',
+      'ingest.customTitle',
+      'ingest.priority',
+      'ingest.articleUrl',
+      'ingest.youtubeUrl',
+      'ingest.markdownText',
+    ]) {
+      expect(text).not.toContain(EN_ALL[`l6rs.${key}`])
+    }
+    expect(text).not.toMatch(/l6rs\./)
+  })
+
+  it('the RV5t strings exist in both locales and the plurals cover every Arabic form', () => {
+    const keys = Object.keys(EN_ALL).filter((k) => k.startsWith('l6rs.'))
+    expect(keys.length).toBeGreaterThan(50)
+    for (const k of keys) expect(AR_ALL[k], k).toBeTruthy()
+    for (const k of keys.filter((x) => EN_ALL[x]!.includes(', plural,'))) {
+      for (const form of ['one', 'two', 'few', 'many', 'other']) {
+        expect(AR_ALL[k], `${k} ${form}`).toContain(`${form} {`)
+      }
     }
   })
 

@@ -124,15 +124,19 @@ type IngestTab = 'file' | 'url' | 'youtube' | 'markdown'
 type StudyMode = 'incremental' | 'sq3r' | 'exposure'
 type Sq3rStep = 'survey' | 'question' | 'read' | 'recite' | 'review'
 
-function manualGhostHint(mode: 'define' | 'simplify' | 'flashcard', selected: string): string {
-  const quote = selected.trim() ? `"${selected.trim().slice(0, 120)}…"` : 'the fragment'
+function manualGhostHint(
+  mode: 'define' | 'simplify' | 'flashcard',
+  selected: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  const quote = selected.trim() ? `"${selected.trim().slice(0, 120)}…"` : t('l6rs.ghost.theFragment')
   switch (mode) {
     case 'define':
-      return `Manual mode — no AI configured. Write the definitions yourself in a note: list the key terms in ${quote}, one definition per line, in your own words (the effort IS the encoding).`
+      return t('l6rs.ghost.define', { quote })
     case 'simplify':
-      return `Manual mode — no AI configured. Self-explain: rewrite ${quote} for a smart 15-year-old, keeping every technical term but explaining it. Where you can't simplify is a gap — log it in the Journal.`
+      return t('l6rs.ghost.simplify', { quote })
     case 'flashcard':
-      return `Manual mode — no AI configured. Make the card by hand from ${quote}: click "→ cards" on any highlight below or use SQ3R Review mode to convert your Q&As directly into cards.`
+      return t('l6rs.ghost.flashcard', { quote })
   }
 }
 
@@ -362,12 +366,12 @@ export default function ReadingPage() {
       void qc.invalidateQueries({ queryKey: ['reading-exposure'] })
       void qc.invalidateQueries({ queryKey: ['vocab-cards'] })
       void qc.invalidateQueries({ queryKey: ['cards'] })
-      setFeedback({ kind: 'ok', text: 'Word promoted to FSRS flashcard!' })
+      setFeedback({ kind: 'ok', text: tIdle('l6rs.fb.wordPromoted') })
     },
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : 'Could not create card',
+        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardFailed'),
       }),
   })
 
@@ -408,11 +412,13 @@ export default function ReadingPage() {
       resetIngestForm()
       setFeedback({
         kind: 'ok',
-        text: `Added "${r.source.title}"${r.chapters ? ` (${r.chapters} chapters)` : ''}.`,
+        text: r.chapters
+          ? tIdle('l6rs.fb.addedWithChapters', { title: r.source.title, chapters: r.chapters })
+          : tIdle('l6rs.fb.added', { title: r.source.title }),
       })
     },
     onError: (e) =>
-      setFeedback({ kind: 'error', text: e instanceof Error ? e.message : 'Upload failed' }),
+      setFeedback({ kind: 'error', text: e instanceof Error ? e.message : tIdle('l6rs.fb.uploadFailed') }),
   })
 
   const ingestRemoteOrMarkdown = useMutation({
@@ -454,17 +460,17 @@ export default function ReadingPage() {
     },
     onSuccess: (r) => {
       if (!r.ok || !r.source) {
-        setFeedback({ kind: 'error', text: r.error ?? 'Could not import source' })
+        setFeedback({ kind: 'error', text: r.error ?? tIdle('l6rs.fb.importRejected') })
         return
       }
       invalidate()
       setActiveId(r.source.id)
       setIngestOpen(false)
       resetIngestForm()
-      setFeedback({ kind: 'ok', text: `Imported "${r.source.title}".` })
+      setFeedback({ kind: 'ok', text: tIdle('l6rs.fb.imported', { title: r.source.title }) })
     },
     onError: (e) =>
-      setFeedback({ kind: 'error', text: e instanceof Error ? e.message : 'Import failed' }),
+      setFeedback({ kind: 'error', text: e instanceof Error ? e.message : tIdle('l6rs.fb.importFailed') }),
   })
 
   const patchSource = useMutation({
@@ -505,11 +511,11 @@ export default function ReadingPage() {
       setSelected('')
       setFeedback({
         kind: 'ok',
-        text: `Extracted ${persistedRows.length} highlight candidate(s) into triage queue.`,
+        text: tIdle('l6rs.fb.extracted', { count: persistedRows.length }),
       })
     },
     onError: (e) =>
-      setFeedback({ kind: 'error', text: e instanceof Error ? e.message : 'Extraction failed' }),
+      setFeedback({ kind: 'error', text: e instanceof Error ? e.message : tIdle('l6rs.fb.extractFailed') }),
   })
 
   const triage = useMutation({
@@ -562,14 +568,14 @@ export default function ReadingPage() {
         kind: 'ok',
         text:
           res.createdCards > 0
-            ? `Created ${res.createdCards} FSRS flashcard(s) from your SQ3R Q&As!`
-            : 'All answered SQ3R questions are already linked to flashcards.',
+            ? tIdle('l6rs.fb.cardsCreated', { count: res.createdCards })
+            : tIdle('l6rs.fb.allLinked'),
       })
     },
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : 'Could not create flashcards',
+        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardsFailed'),
       }),
   })
 
@@ -792,17 +798,17 @@ export default function ReadingPage() {
                     items={[
                       {
                         key: 'incremental',
-                        label: 'Incremental Reader',
+                        label: tIdle('l6rs.studyTab.incremental'),
                         icon: <BookOpen className="h-3.5 w-3.5" />,
                       },
                       {
                         key: 'sq3r',
-                        label: 'SQ3R Guided Study',
+                        label: tIdle('l6rs.studyTab.sq3r'),
                         icon: <ListChecks className="h-3.5 w-3.5" />,
                       },
                       {
                         key: 'exposure',
-                        label: 'Vocabulary Ledger',
+                        label: tIdle('l6rs.studyTab.ledger'),
                         icon: <Sparkles className="h-3.5 w-3.5" />,
                       },
                     ]}
@@ -880,7 +886,7 @@ export default function ReadingPage() {
                             <span
                               key={item.word}
                               className="inline-flex items-center gap-1 rounded bg-indigo-500/15 px-2 py-0.5 text-xs"
-                              title={`Definition: ${item.definition}`}
+                              title={tIdle('l6rs.gloss.definition', { definition: item.definition })}
                             >
                               <span className="font-semibold text-body">{item.word}</span>
                               <span className="max-w-[120px] truncate text-xs text-faint">
@@ -902,7 +908,7 @@ export default function ReadingPage() {
                         variant="primary"
                         onClick={() => patchSource.mutate({ position: fragment.nextPosition })}
                       >
-                        {fragment.done ? 'Finish source' : 'Next fragment →'}
+                        {fragment.done ? tIdle('l6rs.read.finish') : tIdle('l6rs.read.next')}
                       </Button>
                       <Button
                         variant="ghost"
@@ -910,8 +916,8 @@ export default function ReadingPage() {
                         onClick={() => extractHighlights.mutate(source.id)}
                         disabled={extractHighlights.isPending}
                       >
-                        <Highlighter className="h-3.5 w-3.5" /> Extract highlight
-                        {selected ? ' (from selection)' : 's (auto)'}
+                        <Highlighter className="h-3.5 w-3.5" />{' '}
+                        {selected ? tIdle('l6rs.read.extractSel') : tIdle('l6rs.read.extractAuto')}
                       </Button>
                       {(['define', 'simplify', 'flashcard'] as const).map((mode) => (
                         <Button
@@ -920,17 +926,17 @@ export default function ReadingPage() {
                           className="text-xs"
                           onClick={() =>
                             manual
-                              ? setGhostResult(manualGhostHint(mode, selected))
+                              ? setGhostResult(manualGhostHint(mode, selected, tIdle))
                               : ghost.mutate(mode)
                           }
                           title={
                             manual
-                              ? 'Manual mode — no AI configured; shows offline active-learning prompt'
+                              ? tIdle('l6rs.ghost.manualTitle')
                               : undefined
                           }
                         >
                           <Sparkles className="h-3.5 w-3.5" />{' '}
-                          {mode === 'flashcard' ? 'Make flashcard' : mode}
+                          {mode === 'flashcard' ? tIdle('l6rs.mode.flashcard') : tIdle(`l6rs.mode.${mode}`)}
                         </Button>
                       ))}
                     </div>
@@ -947,12 +953,11 @@ export default function ReadingPage() {
                       <div>
                         <h2 className="font-semibold">{source.title}</h2>
                         <p className="text-xs text-tertiary">
-                          Robinson’s SQ3R method turns passive reading into retrieval-ready
-                          encoding.
+                          {tIdle('l6rs.sq3r.tagline')}
                         </p>
                       </div>
                       <span className="text-xs text-indigo-400">
-                        {completedSteps.length}/5 SQ3R steps completed
+                        {tIdle('l6rs.sq3r.progress', { count: completedSteps.length })}
                       </span>
                     </div>
 
@@ -962,11 +967,11 @@ export default function ReadingPage() {
                       onChange={setSq3rStep}
                       items={(
                         [
-                          ['survey', '1. Survey'],
-                          ['question', '2. Question'],
-                          ['read', '3. Read'],
-                          ['recite', '4. Recite'],
-                          ['review', '5. Review'],
+                          ['survey', tIdle('l6rs.sq3r.step.survey')],
+                          ['question', tIdle('l6rs.sq3r.step.question')],
+                          ['read', tIdle('l6rs.sq3r.step.read')],
+                          ['recite', tIdle('l6rs.sq3r.step.recite')],
+                          ['review', tIdle('l6rs.sq3r.step.review')],
                         ] as const
                       ).map(([k, lbl]) => ({
                         key: k,
@@ -1015,7 +1020,7 @@ export default function ReadingPage() {
                               setSq3rStep('question')
                             }}
                           >
-                            Survey done → Formulate Questions
+                            {tIdle('l6rs.sq3r.surveyDone')}
                           </Button>
                         </div>
                       </div>
@@ -1024,8 +1029,7 @@ export default function ReadingPage() {
                     {sq3rStep === 'question' && (
                       <div className="space-y-3">
                         <p className="text-xs text-faint">
-                          Write 2–5 explicit questions you intend to answer while reading. Searching
-                          for answers turns passive eye movement into active foraging.
+                          {tIdle('l6rs.sq3r.questionHint')}
                         </p>
                         <div className="flex gap-2">
                           <input
@@ -1036,7 +1040,7 @@ export default function ReadingPage() {
                             onKeyDown={(e) => e.key === 'Enter' && addGuidingQuestion(newQuestion)}
                           />
                           <Button variant="primary" onClick={() => addGuidingQuestion(newQuestion)}>
-                            Add
+                            {tIdle('l6rs.sq3r.add')}
                           </Button>
                         </div>
                         <div className="space-y-2">
@@ -1075,7 +1079,7 @@ export default function ReadingPage() {
                               setSq3rStep('read')
                             }}
                           >
-                            Start Active Reading →
+                            {tIdle('l6rs.sq3r.startReading')}
                           </Button>
                         </div>
                       </div>
@@ -1122,7 +1126,7 @@ export default function ReadingPage() {
                             variant="ghost"
                             onClick={() => patchSource.mutate({ position: fragment.nextPosition })}
                           >
-                            {fragment.done ? 'At end of source' : 'Next fragment →'}
+                            {fragment.done ? tIdle('l6rs.read.atEnd') : tIdle('l6rs.read.next')}
                           </Button>
                           <Button
                             variant="primary"
@@ -1132,7 +1136,7 @@ export default function ReadingPage() {
                               setSq3rStep('recite')
                             }}
                           >
-                            Hide text & Recite from memory →
+                            {tIdle('l6rs.sq3r.hideAndRecite')}
                           </Button>
                         </div>
                       </div>
@@ -1142,8 +1146,7 @@ export default function ReadingPage() {
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-xs text-faint">
-                            <strong>Closed-book Recitation:</strong> Without looking at the text,
-                            write everything you remember from this section.
+                            <strong>{tIdle('l6rs.sq3r.closedBook')}</strong> {tIdle('l6rs.sq3r.closedBookBody')}
                           </p>
                           <Button
                             variant="ghost"
@@ -1152,11 +1155,11 @@ export default function ReadingPage() {
                           >
                             {peekDuringRecite ? (
                               <>
-                                <EyeOff className="h-3.5 w-3.5" /> Hide text
+                                <EyeOff className="h-3.5 w-3.5" /> {tIdle('l6rs.sq3r.hideText')}
                               </>
                             ) : (
                               <>
-                                <Eye className="h-3.5 w-3.5" /> Peek text to check gaps
+                                <Eye className="h-3.5 w-3.5" /> {tIdle('l6rs.sq3r.peekText')}
                               </>
                             )}
                           </Button>
@@ -1182,7 +1185,7 @@ export default function ReadingPage() {
                               setSq3rStep('review')
                             }}
                           >
-                            Proceed to Review & Flashcard Minting →
+                            {tIdle('l6rs.sq3r.proceedReview')}
                           </Button>
                         </div>
                       </div>
@@ -1202,7 +1205,7 @@ export default function ReadingPage() {
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-body">{q.question}</span>
                                 {q.cardId ? (
-                                  <Badge tone="success">Card #{q.cardId}</Badge>
+                                  <Badge tone="success">{tIdle('l6rs.sq3r.cardBadge', { id: q.cardId })}</Badge>
                                 ) : q.answer.trim() ? (
                                   <Badge>{tIdle('l6.rpage.readyToMint')}</Badge>
                                 ) : (
@@ -1244,8 +1247,8 @@ export default function ReadingPage() {
                           >
                             <Sparkles className="h-4 w-4" />{' '}
                             {convertSq3rCards.isPending
-                              ? 'Creating cards…'
-                              : 'Convert Q&As to FSRS Flashcards'}
+                              ? tIdle('l6rs.sq3r.creating')
+                              : tIdle('l6rs.sq3r.convert')}
                           </Button>
                         </div>
                       </div>
@@ -1328,12 +1331,11 @@ export default function ReadingPage() {
                                   </span>
                                   {word.eligibleForPromotion ? (
                                     <span className="rounded bg-amber-500/20 text-status-warning-text border border-amber-500/40 px-1.5 py-0.5 text-xs font-medium">
-                                      Ready for SRS ({word.encounterCount}x / {word.distinctDays}d)
+                                      {tIdle('l6rs.ledger.readyForSrs', { count: word.encounterCount, days: word.distinctDays })}
                                     </span>
                                   ) : (
                                     <span className="text-xs text-tertiary">
-                                      {word.encounterCount} encounters &bull; {word.distinctDays}{' '}
-                                      days
+                                      {tIdle('l6rs.ledger.encounters', { count: word.encounterCount, days: word.distinctDays })}
                                     </span>
                                   )}
                                 </div>
@@ -1370,7 +1372,7 @@ export default function ReadingPage() {
                 {triageQueue.length > 0 && (
                   <div className="panel space-y-3">
                     <div className="label">
-                      Triage queue ({triageQueue.length}) — keep or discard
+                      {tIdle('l6rs.triage.title', { count: triageQueue.length })}
                     </div>
                     {triageQueue.slice(0, 3).map((h) => (
                       <div
@@ -1387,14 +1389,14 @@ export default function ReadingPage() {
                               setTriageQueue((q) => q.filter((x) => x.id !== h.id))
                             }}
                           >
-                            Keep
+                            {tIdle('l6rs.triage.keep')}
                           </Button>
                           <Button
                             variant="ghost"
                             className="text-xs"
                             onClick={() => setMineText(h.text)}
                           >
-                            → cards
+                            {tIdle('l6rs.triage.toCards')}
                           </Button>
                           <Button
                             variant="ghost"
@@ -1404,7 +1406,7 @@ export default function ReadingPage() {
                               setTriageQueue((q) => q.filter((x) => x.id !== h.id))
                             }}
                           >
-                            Discard
+                            {tIdle('l6rs.triage.discard')}
                           </Button>
                         </div>
                       </div>
@@ -1429,10 +1431,10 @@ export default function ReadingPage() {
                           className="px-2 py-1 text-xs"
                           onClick={() => setMineText(h.text)}
                         >
-                          → cards
+                          {tIdle('l6rs.triage.toCards')}
                         </Button>
                         <span className="text-xs text-tertiary">
-                          strength {Math.round(h.strength * 100)}
+                          {tIdle('l6rs.triage.strength', { percent: Math.round(h.strength * 100) })}
                         </span>
                       </div>
                       <HighlightLinkRow h={h} onChanged={invalidate} />
@@ -1493,7 +1495,7 @@ export default function ReadingPage() {
                 }
                 onClick={() => ingestRemoteOrMarkdown.mutate()}
               >
-                {ingestRemoteOrMarkdown.isPending ? 'Importing…' : 'Import source'}
+                {ingestRemoteOrMarkdown.isPending ? tIdle('l6rs.ingest.importing') : tIdle('l6rs.ingest.import')}
               </Button>
             </>
           ) : undefined
@@ -1507,14 +1509,14 @@ export default function ReadingPage() {
             items={[
               {
                 key: 'file',
-                label: 'File (PDF / EPUB / MD)',
+                label: tIdle('l6rs.ingest.tabFile'),
                 icon: <Upload className="h-3.5 w-3.5" />,
               },
-              { key: 'url', label: 'Web URL', icon: <Globe className="h-3.5 w-3.5" /> },
-              { key: 'youtube', label: 'YouTube', icon: <Video className="h-3.5 w-3.5" /> },
+              { key: 'url', label: tIdle('l6rs.ingest.tabUrl'), icon: <Globe className="h-3.5 w-3.5" /> },
+              { key: 'youtube', label: tIdle('l6rs.ingest.tabYoutube'), icon: <Video className="h-3.5 w-3.5" /> },
               {
                 key: 'markdown',
-                label: 'Paste / Markdown',
+                label: tIdle('l6rs.ingest.tabMarkdown'),
                 icon: <FileText className="h-3.5 w-3.5" />,
               },
             ]}
@@ -1522,7 +1524,7 @@ export default function ReadingPage() {
 
           <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Custom title (optional)</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.customTitle')}</span>
               <input
                 className="input w-full"
                 placeholder={tIdle('l6.rpage.autoDetect')}
@@ -1531,7 +1533,7 @@ export default function ReadingPage() {
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Priority (0–100)</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.priority')}</span>
               <input
                 type="number"
                 min={0}
@@ -1552,7 +1554,7 @@ export default function ReadingPage() {
 
           {ingestTab === 'url' && (
             <label className="block space-y-1 text-xs">
-              <span className="text-faint">Article URL</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.articleUrl')}</span>
               <input
                 type="url"
                 className="input w-full"
@@ -1568,7 +1570,7 @@ export default function ReadingPage() {
 
           {ingestTab === 'youtube' && (
             <label className="block space-y-1 text-xs">
-              <span className="text-faint">YouTube video URL</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.youtubeUrl')}</span>
               <input
                 className="input w-full"
                 placeholder={tIdle('l6.rpage.youtubeUrlPlaceholder')}
@@ -1583,7 +1585,7 @@ export default function ReadingPage() {
 
           {ingestTab === 'markdown' && (
             <label className="block space-y-1 text-xs">
-              <span className="text-faint">Markdown or plain text</span>
+              <span className="text-faint">{tIdle('l6rs.ingest.markdownText')}</span>
               <textarea
                 rows={8}
                 className="input w-full font-mono text-xs"
