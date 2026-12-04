@@ -379,7 +379,7 @@ export function ExamDatesStudio() {
                         key={period.id}
                         className="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-1.5 text-sm dark:bg-neutral-900/50"
                       >
-                        <span className="text-secondary">
+                        <span className="whitespace-nowrap text-secondary">
                           {(arabicUi ? period.nameAr : period.nameEn) ||
                             period.nameEn ||
                             period.nameAr}
