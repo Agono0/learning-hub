@@ -6,6 +6,7 @@ import {
   type SystemsMaturityTier,
   type SystemsArchetype,
 } from '@learning-hub/core/system-dynamics'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import {
@@ -56,12 +57,33 @@ const MATURITY_CONFIG: Record<
   },
 }
 
+/** A canonical-archetype match at or above this archetype score (ARS) counts as mapped. */
+const MAPPED_ARS = 90
+
+export type ArchetypeMappingState = 'discrepant' | 'mapped' | 'no-data' | 'unconfirmed'
+
+/**
+ * What the archetype panel may claim. A zero or absent SDI means nothing was scored, so an empty
+ * discrepancy list is the absence of a diagnosis, not a perfect one. "Mapped" needs the archetype
+ * score to say so; an empty list with a lower score is "unconfirmed".
+ */
+export function archetypeMappingState(
+  evaluation: Pick<SystemsDynamicsEvaluation, 'sdi' | 'ars' | 'archetypeDiscrepancies'>,
+): ArchetypeMappingState {
+  if ((evaluation.archetypeDiscrepancies ?? []).length > 0) return 'discrepant'
+  const sdi = Number(evaluation.sdi)
+  if (!Number.isFinite(sdi) || sdi <= 0) return 'no-data'
+  return Number(evaluation.ars) >= MAPPED_ARS ? 'mapped' : 'unconfirmed'
+}
+
 export function SystemDynamicsHUD({
   evaluation,
   scenarioTitle,
   canonicalArchetype,
 }: SystemDynamicsHUDProps) {
+  const { t } = useAppTranslator()
   const maturity = MATURITY_CONFIG[evaluation.maturityTier]
+  const mappingState = archetypeMappingState(evaluation)
 
   return (
     <div className="space-y-4">
@@ -162,8 +184,8 @@ export function SystemDynamicsHUD({
             )}
           </div>
 
-          {evaluation.archetypeDiscrepancies.length > 0 ? (
-            <div className="space-y-2">
+          {mappingState === 'discrepant' ? (
+            <div className="space-y-2" data-mapping-state="discrepant">
               {evaluation.archetypeDiscrepancies.map((disc, idx) => (
                 <div
                   key={idx}
@@ -174,12 +196,29 @@ export function SystemDynamicsHUD({
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="rounded border border-emerald-500/20 bg-emerald-500/10 p-3 flex items-start gap-2 text-xs text-emerald-800 dark:text-status-success-text">
+          ) : mappingState === 'mapped' ? (
+            <div
+              data-mapping-state="mapped"
+              className="rounded border border-emerald-500/20 bg-emerald-500/10 p-3 flex items-start gap-2 text-xs text-emerald-800 dark:text-status-success-text"
+            >
               <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
               <span>
                 Canonical archetype perfectly mapped. Feedback loops, stock delays, and behavioral
                 trajectories exhibit cohesive structural congruence.
+              </span>
+            </div>
+          ) : (
+            <div
+              data-mapping-state={mappingState}
+              className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 flex items-start gap-2 text-xs text-secondary"
+            >
+              <Repeat className="h-4 w-4 text-tertiary shrink-0 mt-0.5" aria-hidden="true" />
+              <span>
+                {t(
+                  mappingState === 'no-data'
+                    ? 's58.hud.systemdynamics.noData'
+                    : 's58.hud.systemdynamics.unconfirmed',
+                )}
               </span>
             </div>
           )}
