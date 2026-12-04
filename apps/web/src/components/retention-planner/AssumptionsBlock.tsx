@@ -6,7 +6,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated: boolean }) {
   const { t } = useAppTranslator()
   const c = r.coverage
-  const t = r.timing
+  const timing = r.timing
   const cal = r.calibration
   const when = formatMoment(new Date(r.asOf), currentAppLocale(), 'date-time') ?? ''
   return (
@@ -57,8 +57,8 @@ export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated
           ). This is an assumption.
         </li>
         <li>
-          <strong>Review time</strong> ({t.source}): {t.secondsOverall.toFixed(1)} s overall.{' '}
-          {t.note} Usable {t.usable} of {t.considered} ({Math.round(t.coverage * 100)}%).
+          <strong>Review time</strong> ({timing.source}): {timing.secondsOverall.toFixed(1)} s overall.{' '}
+          {timing.note} Usable {timing.usable} of {timing.considered} ({Math.round(timing.coverage * 100)}%).
         </li>
         <li>
           <strong>Window</strong>: this is the next {r.horizonDays} days from each card&apos;s
