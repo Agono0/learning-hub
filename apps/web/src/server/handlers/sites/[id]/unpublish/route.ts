@@ -6,6 +6,7 @@
 import { sitesRepo } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { recordPublishedPageLevel } from '@/server/plan-guard'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
 
@@ -18,6 +19,9 @@ export const POST = withRoute(async (req: Request) => {
   return guardSiteError(() => {
     const was = site.publicId
     const row = sitesRepo.unpublishSite(id)
+    // A site that stopped answering is no longer a hosted page that exists, so the level is
+    // rewritten from the rows rather than left at what the publish wrote.
+    recordPublishedPageLevel(site.workspaceId, Date.now())
     void emitSiteEvent('site.unpublished', site.workspaceId, { siteId: id, publicId: was }, [
       new URL(req.url).hostname,
     ])
