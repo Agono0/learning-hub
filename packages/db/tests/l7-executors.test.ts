@@ -9,9 +9,7 @@ import * as msgs from '../src/repos/automation-messages'
 import { createStoredPage, getStoredPage, updateStoredPage } from '../src/repos/pages'
 import { ensurePersonalPageWorkspace, PERSONAL_PAGE_WORKSPACE } from '../src/repos/workspaces'
 import { addTagToPage, createStoredExecutor } from '../src/automation-executors'
-import { dispatchEvent,
-  noRunQuota,
-} from '../src/automation-engine'
+import { dispatchEvent, noRunQuota } from '../src/automation-engine'
 
 async function setup() {
   const { initDb } = await import('../src/index')

@@ -35,12 +35,17 @@ it('counts a started run, not a dropped duplicate, not a retry, not a plan', asy
   const rule = auto.createRule({ workspaceId: 'w', ownerId: 'u', draft }, db.getDb())
   const now = Date.now()
 
-  const started = auto.claimRun({ ruleId: rule.id, workspaceId: 'w', sourceId: 'e1', now }, db.getDb())
+  const started = auto.claimRun(
+    { ruleId: rule.id, workspaceId: 'w', sourceId: 'e1', now },
+    db.getDb(),
+  )
   expect(started).not.toBeNull()
   expect(auto.countRunsSince('w', now - 1000, db.getDb())).toBe(1)
 
   // A duplicate of the same run key is dropped, and a dropped duplicate is not counted (rule 1).
-  expect(auto.claimRun({ ruleId: rule.id, workspaceId: 'w', sourceId: 'e1', now }, db.getDb())).toBeNull()
+  expect(
+    auto.claimRun({ ruleId: rule.id, workspaceId: 'w', sourceId: 'e1', now }, db.getDb()),
+  ).toBeNull()
   expect(auto.countRunsSince('w', now - 1000, db.getDb())).toBe(1)
 
   // A retry reuses the same run id, so it is not counted again (rule 3).
@@ -82,7 +87,13 @@ it('a drop does not move the count, and drops are per period', async () => {
     db.getDb(),
   )
   auto.recordRunDrop(
-    { workspaceId: 'w2', ruleId: rule.id, runKey: 'k4', periodStart: '2027-01-01T00:00:00.000Z', now },
+    {
+      workspaceId: 'w2',
+      ruleId: rule.id,
+      runKey: 'k4',
+      periodStart: '2027-01-01T00:00:00.000Z',
+      now,
+    },
     db.getDb(),
   )
   expect(auto.dropsInPeriod('w2', periodStart, db.getDb())).toHaveLength(2)

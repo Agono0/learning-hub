@@ -7,9 +7,7 @@ import { RunGuard, type PlannedAction } from '@learning-hub/core/automations'
 import * as auto from '../src/repos/automations'
 import { addFormField, createForm, recordSubmission } from '../src/repos/forms'
 import { formSubmissions } from '../src/schema'
-import { tickDateWatchers, upcomingForRule,
-  noRunQuota,
-} from '../src/automation-engine'
+import { tickDateWatchers, upcomingForRule, noRunQuota } from '../src/automation-engine'
 import { eq } from 'drizzle-orm'
 
 async function setup() {
@@ -77,7 +75,8 @@ describe('date watcher tick', () => {
     auto.setEnabled(r.id, true, db, 2000)
     const seen: PlannedAction[] = []
     const o = {
-      runQuota: noRunQuota, executor: async (a: PlannedAction) => (seen.push(a), { ok: true }),
+      runQuota: noRunQuota,
+      executor: async (a: PlannedAction) => (seen.push(a), { ok: true }),
       guard: new RunGuard(),
     }
     const at = Date.parse('2026-12-07T09:30:00Z')
