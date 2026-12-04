@@ -80,3 +80,27 @@ editing the file alongside another lane; two lanes editing one map lose one of t
 missing property reads as another proxy, so a page that dereferences a field it was never given still
 renders. Use it to judge layout, never to clear a page. Strict stays the default, and a page that
 renders only under `--lenient` keeps its crash on the record as "renders only with a permissive stub".
+
+## Baseline (reading and scene routes)
+
+`baseline.json` is the committed record of the eight reading and scene pages: one row per page per
+variant (1280 and 360, light and dark) with `status`, `crashed`, `empty`, `errors`, `nodes`,
+`textLen`, the computed `bg` and `fg`, and `scrollWidth` against `clientWidth`. It holds nothing that
+changes between two runs of one commit, so a page that newly crashes, empties or overflows at 360 shows
+up as a diff in the PR that causes it.
+
+Taken 2026-12-04 at origin/main `54181d612` plus this slice's harness changes (Chromium from
+`/usr/bin/google-chrome`, node 22, CSS built with `build-css-sweep.mjs`). Two runs were byte-identical.
+
+```bash
+cd apps/web
+node render-preview/sweep/build-css-sweep.mjs
+node render-preview/sweep/sweep.cjs --shoot --baseline=render-preview/sweep/baseline.json \
+  --pages=app/reading/page.tsx,app/reading/studio/,app/reading/lists/,app/reading/split/,app/reading/tools/,app/reading/highlights/,app/reading/book/,app/scene/
+```
+
+`seeds/<slug>.json` seeds that page's localStorage automatically (`reading-lists`, `reading-split`).
+`/reading/book/[id]` is a thin server page, so the sweep mounts its client child `ReaderBookRoute`
+with `id=1` (`CLIENT_CHILD` in `sweep.cjs`); its `/api/reading/1/book` fixture is in
+`stub-transport-full.ts`. Pages render against empty or fixture data: a green row means the page
+mounted, not that its real data paths work.

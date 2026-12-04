@@ -1,0 +1,668 @@
+[
+  {
+    "page": "app/reading/book/[id]/page.tsx",
+    "mounted": "ReaderBookRoute",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 317,
+    "textLen": 590,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/book/[id]/page.tsx",
+    "mounted": "ReaderBookRoute",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 317,
+    "textLen": 590,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/book/[id]/page.tsx",
+    "mounted": "ReaderBookRoute",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 317,
+    "textLen": 590,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/book/[id]/page.tsx",
+    "mounted": "ReaderBookRoute",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 317,
+    "textLen": 590,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/highlights/page.tsx",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 82,
+    "textLen": 750,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 42,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 40,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 29,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 28,
+        "cw": 1
+      }
+    ]
+  },
+  {
+    "page": "app/reading/highlights/page.tsx",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 82,
+    "textLen": 750,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 42,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 40,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 29,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 28,
+        "cw": 1
+      }
+    ]
+  },
+  {
+    "page": "app/reading/highlights/page.tsx",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 82,
+    "textLen": 750,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 42,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 40,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 29,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 28,
+        "cw": 1
+      }
+    ]
+  },
+  {
+    "page": "app/reading/highlights/page.tsx",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 82,
+    "textLen": 750,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 42,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 40,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 29,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 28,
+        "cw": 1
+      }
+    ]
+  },
+  {
+    "page": "app/reading/lists/page.tsx",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 157,
+    "textLen": 1516,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "INPUT",
+        "w": 227,
+        "cw": 193
+      }
+    ]
+  },
+  {
+    "page": "app/reading/lists/page.tsx",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 157,
+    "textLen": 1516,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "INPUT",
+        "w": 227,
+        "cw": 193
+      }
+    ]
+  },
+  {
+    "page": "app/reading/lists/page.tsx",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 157,
+    "textLen": 1516,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/lists/page.tsx",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 157,
+    "textLen": 1516,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/page.tsx",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 174,
+    "textLen": 1981,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/page.tsx",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 174,
+    "textLen": 1981,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/page.tsx",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 174,
+    "textLen": 1981,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/page.tsx",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 174,
+    "textLen": 1981,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/split/page.tsx",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 331,
+    "textLen": 2975,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/split/page.tsx",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 331,
+    "textLen": 2975,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/split/page.tsx",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 318,
+    "textLen": 2644,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 284,
+        "cw": 193
+      }
+    ]
+  },
+  {
+    "page": "app/reading/split/page.tsx",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 318,
+    "textLen": 2644,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 284,
+        "cw": 193
+      }
+    ]
+  },
+  {
+    "page": "app/reading/studio/page.tsx",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 438,
+    "textLen": 4548,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 148,
+        "cw": 68
+      },
+      {
+        "tag": "SPAN",
+        "w": 160,
+        "cw": 45
+      },
+      {
+        "tag": "SPAN",
+        "w": 125,
+        "cw": 58
+      },
+      {
+        "tag": "SPAN",
+        "w": 127,
+        "cw": 49
+      }
+    ]
+  },
+  {
+    "page": "app/reading/studio/page.tsx",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 438,
+    "textLen": 4548,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 148,
+        "cw": 68
+      },
+      {
+        "tag": "SPAN",
+        "w": 160,
+        "cw": 45
+      },
+      {
+        "tag": "SPAN",
+        "w": 125,
+        "cw": 58
+      },
+      {
+        "tag": "SPAN",
+        "w": 127,
+        "cw": 49
+      }
+    ]
+  },
+  {
+    "page": "app/reading/studio/page.tsx",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 438,
+    "textLen": 4543,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/studio/page.tsx",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 438,
+    "textLen": 4543,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/tools/page.tsx",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 79,
+    "textLen": 1384,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/tools/page.tsx",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 79,
+    "textLen": 1384,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/tools/page.tsx",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 79,
+    "textLen": 1384,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/tools/page.tsx",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 79,
+    "textLen": 1384,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/scene/page.tsx",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 57,
+    "textLen": 272,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/scene/page.tsx",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 57,
+    "textLen": 272,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/scene/page.tsx",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 57,
+    "textLen": 174,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/scene/page.tsx",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 57,
+    "textLen": 174,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  }
+]

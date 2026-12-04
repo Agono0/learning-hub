@@ -208,6 +208,47 @@ const FIXTURES: Record<string, unknown> = {
         '# The river\n\nRivers carry sediment downstream and build deltas where they meet the sea.\n\n# The delta\n\nThe delta is the record of everything the river dropped on the way. A delta grows where the current slows, and its shape is the shape of the floods that made it.\n\n# Field notes\n\nMeasure the bank at the same stake every year and the change is the river telling you what it carried.',
     },
   },
+  // `/api/reading/<id>/book` is the shape of ReaderBookPayload (src/components/reading/ReaderBook.tsx,
+  // `bookQuery`): the book, the saved position, the settings, the layout and the fixed page list.
+  // It serves /reading/book/[id]; the longest key wins over `/api/reading/1` above.
+  '/api/reading/1/book': {
+    sourceId: 1,
+    book: {
+      title: 'The River and Its Delta',
+      author: 'A. Fixture',
+      direction: 'ltr',
+      detectedDirection: 'ltr',
+      directionPreference: 'auto',
+      words: 52,
+      skipped: 0,
+      chapters: [
+        {
+          ordinal: 0,
+          id: 'c0',
+          title: 'The river',
+          markdown:
+            '# The river\n\nRivers carry sediment downstream and build deltas where they meet the sea.',
+          words: 14,
+        },
+        {
+          ordinal: 1,
+          id: 'c1',
+          title: 'The delta',
+          markdown:
+            '# The delta\n\nThe delta is the record of everything the river dropped on the way.',
+          words: 15,
+        },
+      ],
+      toc: [
+        { ordinal: 0, title: 'The river', depth: 0 },
+        { ordinal: 1, title: 'The delta', depth: 0 },
+      ],
+    },
+    position: null,
+    settings: { fontId: 'noto-naskh-arabic', sizeLevel: 3, lineHeight: 1.8, direction: 'auto' },
+    layout: 'reflow',
+    pages: [],
+  },
   '/api/reading/2': {
     source: {
       id: 2,

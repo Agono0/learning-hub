@@ -32,9 +32,34 @@ export const ROUTES = [
   ['diagnostics', 'diagnostics'],
   ['diagnostics/spec-honesty', 'diagnostics-spec'],
   ['diagnostics/capacity', 'diagnostics-capacity'],
+  ['reading', 'reading'],
+  ['reading/studio', 'reading-studio'],
+  ['reading/lists', 'reading-lists'],
+  ['reading/split', 'reading-split'],
+  ['reading/tools', 'reading-tools'],
+  ['reading/highlights', 'reading-highlights'],
+  ['reading/book/[id]', 'reading-book'],
+  ['scene', 'scene'],
   ['definitely-not-a-route', '404'],
 ]
-export const LIGHT_PAGES = new Set(['dashboard', 'review', 'settings', 'decks'])
+export const LIGHT_PAGES = new Set([
+  'dashboard',
+  'review',
+  'settings',
+  'decks',
+  'reading',
+  'reading-studio',
+  'reading-lists',
+  'reading-split',
+  'reading-tools',
+  'reading-highlights',
+  'reading-book',
+  'scene',
+])
+
+// A dynamic segment is written as `[id]` in ROUTES so the inventory check finds its page file.
+// The URL uses the one param the route exports from generateStaticParams; any id renders on web.
+export const DYNAMIC_PARAM_SAMPLE = '1'
 
 export function routeInventoryErrors(routes, appRoot) {
   const errors = []
@@ -103,7 +128,7 @@ export async function waitUp(
 
 function routeUrl(base, route) {
   const root = base.endsWith('/') ? base : `${base}/`
-  return new URL(route, root).href
+  return new URL(route.replace(/\[[^\]]+\]/g, DYNAMIC_PARAM_SAMPLE), root).href
 }
 
 async function scrollPage(page) {

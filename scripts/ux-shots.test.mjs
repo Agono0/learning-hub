@@ -33,7 +33,45 @@ test('the route inventory is unique and has a deliberate missing route', () => {
   const names = ROUTES.map(([, name]) => name)
   assert.equal(new Set(names).size, names.length)
   assert.ok(ROUTES.some(([route, name]) => route === 'definitely-not-a-route' && name === '404'))
-  assert.deepEqual([...LIGHT_PAGES], ['dashboard', 'review', 'settings', 'decks'])
+  assert.deepEqual(
+    [...LIGHT_PAGES],
+    [
+      'dashboard',
+      'review',
+      'settings',
+      'decks',
+      'reading',
+      'reading-studio',
+      'reading-lists',
+      'reading-split',
+      'reading-tools',
+      'reading-highlights',
+      'reading-book',
+      'scene',
+    ],
+  )
+})
+
+test('the eight reading and scene routes are listed, and every light page is a listed route', () => {
+  const eight = [
+    ['reading', 'reading'],
+    ['reading/studio', 'reading-studio'],
+    ['reading/lists', 'reading-lists'],
+    ['reading/split', 'reading-split'],
+    ['reading/tools', 'reading-tools'],
+    ['reading/highlights', 'reading-highlights'],
+    ['reading/book/[id]', 'reading-book'],
+    ['scene', 'scene'],
+  ]
+  for (const [route, name] of eight) {
+    assert.ok(
+      ROUTES.some(([r, n]) => r === route && n === name),
+      name,
+    )
+    assert.ok(LIGHT_PAGES.has(name), name)
+  }
+  const names = new Set(ROUTES.map(([, name]) => name))
+  for (const light of LIGHT_PAGES) assert.ok(names.has(light), light)
 })
 
 test('route verification identifies pages missing from the app tree', (t) => {

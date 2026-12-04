@@ -60,12 +60,35 @@ function slugOf(page) {
   )
 }
 
+/**
+ * A server page that only wraps one client component cannot be mounted itself. Naming that child
+ * here mounts it instead, and the row says so (`mounted`), so the sweep tries the route's real UI
+ * rather than reporting it as untried.
+ */
+const CLIENT_CHILD = {
+  'app/reading/book/[id]/page.tsx': {
+    file: 'ReaderBookRoute.tsx',
+    name: 'ReaderBookRoute',
+    params: { id: '1' },
+  },
+}
+
+function clientChildOf(page) {
+  const rel = path.relative(web, page).replace(/\\/g, '/')
+  const child = CLIENT_CHILD[rel]
+  return child ? { ...child, file: path.join(path.dirname(page), child.file) } : null
+}
+
 function writeEntry(page, slug) {
-  const rel = path.relative(gen, page).replace(/\\/g, '/')
+  const child = clientChildOf(page)
+  const rel = path.relative(gen, child ? child.file : page).replace(/\\/g, '/')
+  const importLine = child
+    ? `import { ${child.name} as Page } from '${rel}'`
+    : `import Page from '${rel}'`
   const src = `import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import Page from '${rel}'
+${importLine}
 
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
@@ -93,9 +116,14 @@ try {
  * an empty state is not a render of the feature. `--seed-storage=<json file>` seeds localStorage from
  * a plain `{key: stringValue}` object before the bundle loads.
  */
-function seedScript() {
-  if (!args['seed-storage']) return ''
-  const file = path.resolve(process.cwd(), String(args['seed-storage']))
+function seedScript(slug) {
+  // `--seed-storage=<file>` wins; otherwise `seeds/<slug>.json` seeds its own page, so a baseline
+  // run needs no per-page flags.
+  const auto = path.join(__dirname, 'seeds', `${slug}.json`)
+  if (!args['seed-storage'] && !fs.existsSync(auto)) return ''
+  const file = args['seed-storage']
+    ? path.resolve(process.cwd(), String(args['seed-storage']))
+    : auto
   const seed = JSON.parse(fs.readFileSync(file, 'utf8'))
   const payload = JSON.stringify(seed).replace(/</g, '\\u003c')
   return `    <script>
@@ -109,7 +137,7 @@ function seedScript() {
 `
 }
 
-function writeHtml(slug, theme) {
+function writeHtml(slug, theme, params) {
   const html = `<!doctype html>
 <html lang="en" dir="ltr" class="${theme === 'dark' ? 'dark' : ''}">
   <head>
@@ -117,7 +145,8 @@ function writeHtml(slug, theme) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${slug} ${theme}</title>
     <link rel="stylesheet" href="../../panel-sweep.css" />
-${seedScript()}    <script>
+${seedScript(slug)}    <script>
+      window.__SWEEP_PARAMS__ = ${JSON.stringify(params || {}).replace(/</g, '\\u003c')}
       window.fetch = async function (url) {
         return {
           ok: true,
@@ -186,7 +215,7 @@ function bundle(entry, slug) {
 
 const contexts = new Map()
 
-async function shoot(browser, slug) {
+async function shoot(browser, slug, params) {
   const results = []
   for (const [width, height] of [
     [1280, 900],
@@ -213,7 +242,7 @@ async function shoot(browser, slug) {
         if (m.type() === 'error') errors.push(m.text().slice(0, 2000))
       })
       page.on('pageerror', (e) => errors.push('pageerror: ' + String(e.stack || e).slice(0, 600)))
-      const html = writeHtml(slug, theme)
+      const html = writeHtml(slug, theme, params)
       let probe = null
       try {
         const query = args.query ? String(args.query) : ''
@@ -235,6 +264,8 @@ async function shoot(browser, slug) {
             fg: cs.color,
             rawKeys: (text.match(/\b[a-z][a-zA-Z0-9]*\.[a-zA-Z0-9_.]{3,}/g) || []).slice(0, 5),
             overflow: wide,
+            docScrollWidth: document.documentElement.scrollWidth,
+            docClientWidth: document.documentElement.clientWidth,
           }
         })
       } catch (e) {
@@ -253,6 +284,50 @@ async function shoot(browser, slug) {
   return results
 }
 
+/**
+ * `--baseline=<file>`: one row per page per variant, with nothing that changes between two runs of
+ * the same commit (no timestamps, no absolute paths, no screenshot paths). Committed, it turns "has
+ * this page been looked at, and did it hold?" into a diff: a page that newly crashes, empties or
+ * overflows at 360 changes a row.
+ */
+function writeBaseline(rows, file) {
+  const out = []
+  for (const r of [...rows].sort((a, b) => a.page.localeCompare(b.page))) {
+    if (!r.shots) {
+      out.push({ page: r.page, status: r.status, ...(r.error ? { error: r.error } : {}) })
+      continue
+    }
+    for (const s of [...r.shots].sort(
+      (a, b) => b.width - a.width || a.theme.localeCompare(b.theme),
+    )) {
+      const p = s.probe
+      out.push({
+        page: r.page,
+        ...(r.mounted ? { mounted: r.mounted } : {}),
+        variant: `${s.width}-${s.theme}`,
+        status: r.status,
+        crashed: s.errors.length > 0,
+        empty: !p || p.nodes <= 2 || p.textLen < 20,
+        errors: s.errors.map((e) => e.replace(/\/[^\s)]*\//g, '/')),
+        nodes: p ? p.nodes : 0,
+        textLen: p ? p.textLen : 0,
+        bg: p ? p.bg : null,
+        fg: p ? p.fg : null,
+        scrollWidth: p ? p.docScrollWidth : null,
+        clientWidth: p ? p.docClientWidth : null,
+        overflowX: p ? p.docScrollWidth > p.docClientWidth : null,
+        wideElements: p ? p.overflow : [],
+      })
+    }
+  }
+  fs.writeFileSync(file, JSON.stringify(out, null, 1) + '\n')
+  // The repo's `format:check` covers this file, so write it the way Prettier would.
+  execFileSync(path.join(web, '..', '..', 'node_modules', '.bin', 'prettier'), ['--write', file], {
+    stdio: 'ignore',
+  })
+  console.log('baseline', out.length, 'rows', file)
+}
+
 ;(async () => {
   const rows = []
   let browser = null
@@ -266,8 +341,11 @@ async function shoot(browser, slug) {
   for (const page of pages) {
     const slug = slugOf(page)
     const src = fs.readFileSync(page, 'utf8')
-    const client = /^\s*['"]use client['"]/m.test(src.split('\n').slice(0, 3).join('\n'))
+    const child = clientChildOf(page)
+    const client =
+      Boolean(child) || /^\s*['"]use client['"]/m.test(src.split('\n').slice(0, 3).join('\n'))
     const row = { page: path.relative(web, page), slug, client }
+    if (child) row.mounted = child.name
     if (!client) {
       row.status = 'server-component'
       rows.push(row)
@@ -283,7 +361,7 @@ async function shoot(browser, slug) {
     }
     row.status = 'bundled'
     if (browser) {
-      row.shots = await shoot(browser, slug)
+      row.shots = await shoot(browser, slug, child && child.params)
       const errs = row.shots.flatMap((s) => s.errors)
       const empties = row.shots.filter(
         (s) => (s.probe?.nodes ?? 0) <= 2 || (s.probe?.textLen ?? 0) < 20,
@@ -298,6 +376,7 @@ async function shoot(browser, slug) {
   if (browser) await browser.close()
   const out = '/tmp/sweep-results.json'
   fs.writeFileSync(out, JSON.stringify(rows, null, 1))
+  if (args.baseline) writeBaseline(rows, path.resolve(process.cwd(), String(args.baseline)))
   const counts = rows.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {})
   console.log('counts', JSON.stringify(counts), 'rows', rows.length, 'out', out)
 })()
