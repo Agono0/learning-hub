@@ -17,6 +17,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { MOTION_SURFACES } from '../src/motion/surfaces'
 
@@ -57,6 +58,19 @@ describe('the placement map covers the router', () => {
   it('has no row for a route that no longer exists', () => {
     const stale = [...mapped].filter((route) => !routes.has(route))
     expect(stale).toEqual([])
+  })
+
+  /**
+   * The rows above are maintained by scripts/motion-map.mjs, which measures every page file and
+   * writes the row a new route needs. Running its check here is what stops the map drifting again:
+   * a page added without a row fails this test and the fix is one command, not a hand edit.
+   */
+  it('is what the map generator measures', () => {
+    const result = spawnSync(process.execPath, [join(ROOT, 'scripts/motion-map.mjs'), '--check'], {
+      encoding: 'utf8',
+    })
+    expect(result.stdout.trim()).toBe('motion map: the map matches the router')
+    expect(result.status).toBe(0)
   })
 
   it('names only surfaces the registry knows', () => {
