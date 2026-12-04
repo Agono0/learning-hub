@@ -70,6 +70,16 @@ const nextConfig: NextConfig = {
   // Transpile the workspace TS packages (no build step needed)
   transpilePackages: ['@learning-hub/core', '@learning-hub/db'],
   devIndicators: false,
+  /**
+   * The build does not type-check, and that is deliberate.
+   *
+   * `next build` runs one unpartitioned `tsc` over the whole app. On this tree that does not fit:
+   * measured on 2026-12-04 it died at 6128 MB with `Ineffective mark-compacts near heap limit` after
+   * compiling fine, and the gate's own heap is 6144 MB. The type gate lives in CI's Typecheck job,
+   * which #2076 split into six bounded partitions for exactly this reason, and in
+   * `npm run typecheck`. Duplicating it inside the build only turns a green build into an OOM.
+   */
+  typescript: { ignoreBuildErrors: true },
   env: {
     NEXT_PUBLIC_LEARNING_HUB_TARGET: isTauri ? 'tauri' : 'web',
     // Build-time update flavor (O1-12): CI sets LH_UPDATE_CHANNEL=play for
