@@ -405,3 +405,6 @@ export * from './online-themes'
 // ==== S11: exam disputes, question flags and certificates (spec 24/14, 24.38, 24.63) ====
 export * as examDisputesRepo from './exam-disputes'
 export * as examCertificatesRepo from './exam-certificates'
+
+// ==== Section 3: the server capture queue (CRL-007, migration 629) ====
+export * as captureQueueRepo from './capture-queue'

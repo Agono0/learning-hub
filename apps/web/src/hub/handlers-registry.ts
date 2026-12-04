@@ -249,6 +249,7 @@ import * as captureOrganizeMergesRoute from '../server/handlers/capture/organize
 import * as captureMergeLogUndoRoute from '../server/handlers/capture/merge-log/undo/route'
 import * as captureMailInboundRoute from '../server/handlers/capture/mail/inbound/route'
 import * as captureMailSettingsRoute from '../server/handlers/capture/mail/settings/route'
+import * as captureQueueRetryRoute from '../server/handlers/capture/queue/retry/route'
 import * as captureOrganizeSplitRoute from '../server/handlers/capture/organize/split/route'
 import * as captureOrganizeSplitPreviewRoute from '../server/handlers/capture/organize/split/preview/route'
 import * as captureOrganizeTagsRoute from '../server/handlers/capture/organize/tags/route'
@@ -956,6 +957,9 @@ add('capture/merge-log/undo', captureMergeLogUndoRoute)
 // it authenticates with the address token and the provider secret, and off unless the flag is on.
 add('capture/mail/inbound', captureMailInboundRoute)
 add('capture/mail/settings', captureMailSettingsRoute)
+// A user's retry of a queued capture (CRL-007, migration 629): moves the item to the front of the
+// server queue so the order holds across devices.
+add('capture/queue/retry', captureQueueRetryRoute)
 add('capture/organize/split', captureOrganizeSplitRoute)
 add('capture/organize/split/preview', captureOrganizeSplitPreviewRoute)
 add('capture/organize/tags', captureOrganizeTagsRoute)

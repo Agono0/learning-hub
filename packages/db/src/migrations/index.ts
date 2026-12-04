@@ -121,6 +121,7 @@ import { examDateRemindersMigration } from './624-exam-date-reminders'
 import { examIntegrityEventsMigration } from './625-exam-integrity-events'
 import { examDisputesMigration } from './626-exam-disputes'
 import { examCertificatesMigration } from './627-exam-certificates'
+import { captureQueueMigration } from './629-capture-queue'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -867,6 +868,10 @@ export const MIGRATIONS: readonly Migration[] = [
   examDisputesMigration,
   // Certificates issued for a result (C10). Number 627, reserved for S11.
   examCertificatesMigration,
+  // The server-side capture queue (CRL-007). Number 629, section 3 slice S2: a row per queued
+  // capture so two browsers draining at once are ordered against each other and a parked item is
+  // visible from any device.
+  captureQueueMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

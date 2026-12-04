@@ -187,6 +187,7 @@
     "api/capture/organize/stale",
     "api/capture/organize/tags",
     "api/capture/organize/tags/undo",
+    "api/capture/queue/retry",
     "api/capture/remove-tag",
     "api/capture/review",
     "api/capture/rules",

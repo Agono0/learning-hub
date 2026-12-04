@@ -174,7 +174,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The drain rate is capped.
 - **Test plan:** unit on ordering, manual retry, rate test.
 - **Sources:** our design.
-- **Baseline:** `[~]` no queue ordering; the park-last order, automatic retry keeping its position, manual retry to the front, parking on the fifth failure and the twenty a minute drain are in `packages/core/src/capture/queue-order.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the queue table and the retry route are `[ ]`.
+- **Baseline:** `[x]` the queue table and the retry route exist: `capture_queue` (migration 629) with `packages/db/src/repos/capture-queue.ts`, `POST /api/capture/queue/retry` (`apps/web/src/server/handlers/capture/queue/retry/route.ts`), and the ordering rules in `packages/core/src/capture/queue-order.ts` (`serverEntry`, `retryDelayMs`, `drainPlan`) tested in `packages/core/tests/capture-queue-order-server.test.ts`. Not yet wired: nothing enqueues or drains the server queue from a capture surface, so the table is dormant until the queue console (CAP-3) reads it.
 - **Arabic and RTL:** the console mirrors and the counts use locale digits.
 
 ### CRL-008 Capture after a long offline period
