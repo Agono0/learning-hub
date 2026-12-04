@@ -25,17 +25,17 @@ import {
   SETTINGS_REGISTRY,
   accentPreset,
   checkAccent,
-  createTranslator,
   normalizeAccent,
   type SettingDef,
 } from '@learning-hub/core'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const SETTING_ID = 'appearance.accent'
 
 export function AccentPicker() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const def = SETTINGS_REGISTRY.get(SETTING_ID) as SettingDef
   const stored = useStoredSetting<string>(SETTING_ID)
   const [draft, setDraft] = useState('')
@@ -96,7 +96,9 @@ export function AccentPicker() {
             data-testid="accent-custom-status"
             className="text-sm"
             aria-live="polite"
-            style={{ color: draftCheck.passes ? 'var(--color-hub-accent)' : 'var(--hub-danger, #b3261e)' }}
+            style={{
+              color: draftCheck.passes ? 'var(--color-hub-accent)' : 'var(--hub-danger, #b3261e)',
+            }}
           >
             {draftCheck.value === null
               ? t('settings.appearance.accent.notColour')

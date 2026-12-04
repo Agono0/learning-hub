@@ -82,6 +82,13 @@ utilities plus 112 unconditioned `text-indigo-300/400`.
   scattered `bg-red-600` usages (review grade buttons, NotificationBell dot, games, online)
   are the defect. Tokens: `--danger-strong` (fills), `--danger-text` (rose-600 light /
   rose-400 dark), `--danger-soft` (tints).
+  **Rose is for danger only.** One narrow exception, a marker and not a colour scheme: a live
+  or recording indicator may be rose when it is a dot or a ring whose whole meaning is "this is
+  recording right now" (the voice-tutor listening ring, the dictation dot in QuickHudModal),
+  because that convention is older than this product. Rose as a surface, border, fill or
+  body-text colour is never allowed outside danger: a selected state, a link, a primary action,
+  a category or a pulse uses the palette accent (`--ac-*`) or a status token. A selected or
+  categorical control that looks like an error tells the learner the opposite of what it does.
 - **Success = emerald, warning = amber, info = sky**, each as a mode-aware
   `--status-*-text` / `--status-*-soft` pair (dark text steps 300/400, light text steps
   600/700).

@@ -11,7 +11,6 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import {
   INITIAL_CONNECTION,
   connectionSignalsOf,
@@ -35,6 +34,7 @@ import { Badge, PageHeader, Panel, TextField, Toggle } from '@/ui'
 import { DeviceReportView } from '@/components/DeviceReportView'
 import { readStoredSetting } from '@/lib/settings-store'
 import { readDirection } from '@/lib/use-direction'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const VISITS_KEY = 'platform.device.visits'
 const DISMISSED_KEY = 'platform.device.install-dismissed-at'
@@ -140,7 +140,7 @@ function matchedRowIds(sections: readonly DeviceSection[], query: string): Set<s
 export function PlatformDevicePanel({ locale: localeProp }: { locale?: string }) {
   const storedLocale = readStoredSetting<string>('language.locale')
   const locale = localeProp ?? (typeof storedLocale === 'string' ? storedLocale : 'en')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
 
   const [snapshot, setSnapshot] = useState<DeviceSnapshot | null>(null)
   const [query, setQuery] = useState('')

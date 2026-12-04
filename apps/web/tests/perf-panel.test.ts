@@ -13,7 +13,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { PerfBudgetPanel, type PerfPanelModel } from '../src/components/perf/PerfBudgetPanel'
 import { createTranslator } from '../../../packages/core/src/i18n'
-import { ar, en } from '../../../packages/core/src/i18n/catalogs/lanes/l8e-perf'
+import { en } from '../../../packages/core/src/i18n/catalogs/lanes/l8e-perf'
+import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/l8e-perf.ar'
 
 /**
  * The translator isolates a numeral that sits inside an Arabic sentence (U+2068 FSI … U+2069 PDI),
@@ -34,7 +35,10 @@ function model(over: Partial<PerfPanelModel> = {}, locale: 'en' | 'ar' = 'en'): 
       path: '/review',
       surface: 'study',
       budgetKb: 250,
-      verdict: { status: 'unmeasured', detail: 'Not measured against the 250 KB budget for this surface.' },
+      verdict: {
+        status: 'unmeasured',
+        detail: 'Not measured against the 250 KB budget for this surface.',
+      },
     },
     live: { kb: null, requests: 0, note: null },
     budgets: [
@@ -52,7 +56,8 @@ function model(over: Partial<PerfPanelModel> = {}, locale: 'en' | 'ar' = 'en'): 
   }
 }
 
-const render = (value: PerfPanelModel) => renderToStaticMarkup(React.createElement(PerfBudgetPanel, { model: value }))
+const render = (value: PerfPanelModel) =>
+  renderToStaticMarkup(React.createElement(PerfBudgetPanel, { model: value }))
 
 describe('an unmeasured page', () => {
   it('shows the budget and says not measured instead of printing zero', () => {
@@ -123,8 +128,20 @@ describe('the debt list', () => {
     const html = render(
       model({
         debt: [
-          { pkg: 'three', kind: 'direct', routeCount: 1, importedBy: 'app/palace-3d/page.tsx', why: 'A WebGL engine.' },
-          { pkg: 'react-markdown', kind: 'indirect', routeCount: 167, importedBy: 'src/ui/Markdown.tsx', why: 'A markdown renderer.' },
+          {
+            pkg: 'three',
+            kind: 'direct',
+            routeCount: 1,
+            importedBy: 'app/palace-3d/page.tsx',
+            why: 'A WebGL engine.',
+          },
+          {
+            pkg: 'react-markdown',
+            kind: 'indirect',
+            routeCount: 167,
+            importedBy: 'src/ui/Markdown.tsx',
+            why: 'A markdown renderer.',
+          },
         ],
       }),
     )
@@ -156,7 +173,13 @@ describe('Arabic', () => {
       model(
         {
           debt: [
-            { pkg: 'three', kind: 'direct', routeCount: 1, importedBy: 'app/palace-3d/page.tsx', why: null },
+            {
+              pkg: 'three',
+              kind: 'direct',
+              routeCount: 1,
+              importedBy: 'app/palace-3d/page.tsx',
+              why: null,
+            },
           ],
         },
         'ar',
@@ -189,7 +212,13 @@ describe('translated reasons', () => {
       model(
         {
           debt: [
-            { pkg: 'three', kind: 'direct', routeCount: 1, importedBy: 'app/palace-3d/page.tsx', why: 'A WebGL engine.' },
+            {
+              pkg: 'three',
+              kind: 'direct',
+              routeCount: 1,
+              importedBy: 'app/palace-3d/page.tsx',
+              why: 'A WebGL engine.',
+            },
           ],
         },
         'ar',
@@ -203,7 +232,13 @@ describe('translated reasons', () => {
     const html = render(
       model({
         debt: [
-          { pkg: 'some-new-package', kind: 'direct', routeCount: 2, importedBy: 'app/x/page.tsx', why: 'Why it is here.' },
+          {
+            pkg: 'some-new-package',
+            kind: 'direct',
+            routeCount: 2,
+            importedBy: 'app/x/page.tsx',
+            why: 'Why it is here.',
+          },
         ],
       }),
     )
@@ -234,7 +269,8 @@ describe('every reason a reader can see has a translation', () => {
   // A missing key would fall back to English inside an Arabic screen, which is the defect this test
   // exists to catch. It reads the data files rather than a copy of them, so a new surface or a new
   // accepted package fails here until both locales have a sentence for it.
-  const readJson = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+  const readJson = (path: string) =>
+    JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
   const budgets = readJson('../../../packages/core/src/perf/budgets.json') as {
     classes: Array<{ id: string }>
   }
@@ -253,7 +289,10 @@ describe('every reason a reader can see has a translation', () => {
 
     it(`${locale}: every accepted package has a reason`, () => {
       for (const entry of baseline.accepted) {
-        expect(catalog[`l8e.perf.debt.why.${slug(entry.pkg)}`], `${locale} ${entry.pkg}`).toBeTruthy()
+        expect(
+          catalog[`l8e.perf.debt.why.${slug(entry.pkg)}`],
+          `${locale} ${entry.pkg}`,
+        ).toBeTruthy()
       }
     })
   }

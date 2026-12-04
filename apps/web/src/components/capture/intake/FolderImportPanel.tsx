@@ -13,8 +13,8 @@
  * saved on an old Windows machine needs. The panel shows which encoding each file got, because a
  * wrong guess is visible in the preview and not after the import.
  */
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useCallback, useRef, useState } from 'react'
+
 import {
   MAX_FILES,
   planFolderImport,
@@ -25,6 +25,7 @@ import {
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const REASON_KEY: Record<string, string> = {
   'not-text': 'capture.files.reason.not-text',
@@ -35,7 +36,7 @@ const REASON_KEY: Record<string, string> = {
 
 export function FolderImportPanel({ onCaptured }: { onCaptured?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [plan, setPlan] = useState<FolderPlan | null>(null)
   const [status, setStatus] = useState<'idle' | 'reading' | 'importing' | 'done' | 'failed'>('idle')

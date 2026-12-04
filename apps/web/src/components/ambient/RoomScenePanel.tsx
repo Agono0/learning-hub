@@ -8,15 +8,15 @@
  * and is never reported to the room.
  */
 
-import React from 'react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { blockEnds, hostPicks, roomView } from '@learning-hub/core/ambient/room-view'
 import { ROOM_FAILED_EVENT, ROOM_RECONNECT_EVENT } from '@learning-hub/core/ambient/room-connection'
 import type { RoomSceneState } from '@learning-hub/core/ambient/room-scene'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The transport reports a room that closed while this device was offline with this event. */
 export const ROOM_CLOSED_OFFLINE_EVENT = 'room.closed-offline'
@@ -53,7 +53,7 @@ export function RoomScenePanel({
   floating?: boolean
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [state, setState] = useLocalJson('ambient.room', readRoom)
   const [open, setOpen] = useState(!floating)
 

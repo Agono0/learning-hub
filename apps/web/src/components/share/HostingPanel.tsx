@@ -8,14 +8,15 @@
  * subscribers pick it up on their next check. The merge rules never touch a
  * subscriber's notes, progress or schedule.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useCallback, useEffect, useState } from 'react'
+
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { shareAction } from './api'
 import { DeckPicker } from './DeckPicker'
 import { InviteManager } from './InviteManager'
 import type { ChannelManifestView, DeckOptionView, HostedChannelView } from './types'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ProposalView {
   id: string
@@ -47,7 +48,7 @@ type Mode = 'invites' | 'proposals' | 'analytics' | 'update' | 'close' | null
 
 export function HostingPanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [hosted, setHosted] = useState<HostedChannelView[] | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>(null)

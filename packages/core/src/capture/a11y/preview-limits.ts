@@ -29,6 +29,8 @@ export function captureTitle(title: string): { title: string | null; cut: boolea
 export interface PairingError {
   field: 'token' | 'port'
   template: string
+  /** Values the message's placeholders need, so the sentence carries no literal number. */
+  params?: Record<string, number | string>
   ariaInvalid: true
   describedBy: string
 }
@@ -58,6 +60,7 @@ export function validatePairing(input: {
     errors.push({
       field: 'port',
       template: 'capture.a11y.pairing.portRange',
+      params: { min: PORT_MIN, max: PORT_MAX },
       ariaInvalid: true,
       describedBy: 'port-error',
     })

@@ -593,12 +593,12 @@ export function OntologicalShiftStudio() {
                           handleSelectAttribute(contrast.dimension, contrast.directAttribute)
                         }
                         className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${                          currentSelected === contrast.directAttribute
-                            ? 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/30 shadow-xs'
+                            ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/30 shadow-xs'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-bold text-rose-900 dark:text-danger-text">
+                          <span className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
                             {directMeta.label}
                           </span>
                           <span className="text-10 text-tertiary">Direct Process</span>
@@ -679,15 +679,15 @@ export function OntologicalShiftStudio() {
               onClick={() => handleShiftBranch('matter_entity')}
               className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'matter_entity'
-                  ? 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/30 ring-2 ring-rose-500/20'
+                  ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30 ring-2 ring-indigo-500/20'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 hover:border-neutral-300'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-rose-950 dark:text-rose-200">
+                <span className="text-xs font-bold text-indigo-950 dark:text-indigo-200">
                   Branch A: Matter / Entity
                 </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
               </div>
               <p className="text-xs text-secondary leading-relaxed">
                 Substances, fluids, or localized material objects (e.g. caloric heat fluid,

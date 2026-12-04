@@ -24,13 +24,13 @@
 import { useEffect, useState } from 'react'
 import {
   checkPalette,
-  createTranslator,
   normalizeContrastLevel,
   type ContrastLevel,
   type PaletteCompliance,
 } from '@learning-hub/core'
 import { PALETTES, type PaletteId } from '@/lib/palettes'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Token names the palette owns and the checks need. */
 const TOKENS = [
@@ -91,7 +91,12 @@ export function summarizeMarks(marks: readonly PaletteCompliance[]): MarksSummar
   const count = failing.reduce((n, m) => n + m.failing.length, 0)
   // When every failing palette misses exactly the same pairs, that is one cause
   // and one line: a palette decision, not something a theme can fix on its own.
-  const sets = failing.map((m) => m.failing.map((f) => f.id).sort().join('|'))
+  const sets = failing.map((m) =>
+    m.failing
+      .map((f) => f.id)
+      .sort()
+      .join('|'),
+  )
   if (new Set(sets).size === 1) {
     return { kind: 'shared-pairs', pairs: failing[0].failing.map((f) => f.id), count }
   }
@@ -100,7 +105,7 @@ export function summarizeMarks(marks: readonly PaletteCompliance[]): MarksSummar
 
 export function PaletteContrastMarks() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const level = normalizeContrastLevel(
     useStoredSetting<string>('appearance.contrast-level'),
   ) as ContrastLevel

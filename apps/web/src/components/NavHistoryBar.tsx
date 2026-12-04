@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { canGoBack, canGoForward } from '@learning-hub/core/nav/index'
 import { IconButton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -14,6 +14,7 @@ import {
   stepHistory,
   subscribeNav,
 } from '@/lib/nav-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Standalone windows (installed app, Tauri) have no browser buttons, so the shell draws them. */
 function isStandalone(): boolean {
@@ -29,7 +30,7 @@ function isStandalone(): boolean {
 export function NavHistoryBar() {
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const history = useSyncExternalStore(subscribeNav, getHistorySnapshot, serverHistorySnapshot)
 
   const step = (direction: 'back' | 'forward') => {

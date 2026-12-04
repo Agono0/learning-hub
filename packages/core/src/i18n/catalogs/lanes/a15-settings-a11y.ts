@@ -7,8 +7,3 @@ export const en: Record<string, string> = {
   'ui.toggle.on': 'On',
   'ui.toggle.off': 'Off',
 }
-
-export const ar: Record<string, string> = {
-  'ui.toggle.on': 'مفعّل',
-  'ui.toggle.off': 'متوقف',
-}

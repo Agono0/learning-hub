@@ -167,7 +167,9 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
   it('does not spread rose past the sites that already use it (§3.2: rose means danger)', () => {
     // Rose is the danger hue, so a rose class on a selected state, a link or a primary action says
     // the opposite of what the control does (the /practice "Make it count" link was red). A
-    // mechanical test cannot tell a danger site from a misuse, so this is a ratchet: each file may
+    // mechanical test cannot tell a danger site from a misuse, and cannot tell the one allowed
+    // exception (a rose live/recording dot or ring, ui-design-signature.md 3.2) from a rose fill, so
+    // it does NOT enforce 'rose only for danger or a recording marker'; it is a ratchet: each file may
     // not use rose more often than the baseline records. A new rose use fails here; if it really is
     // danger (an error, a wrong answer, a destructive confirm), prefer the --danger-* tokens
     // (text-danger-text, bg-danger-soft); if the utility is right, raise that file's count in

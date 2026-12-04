@@ -6,13 +6,14 @@
  * other screen. Nothing is duplicated here: a local copy would be a second source of truth for the
  * same sentences, and the Arabic would drift the first time one of them was edited.
  */
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type ConsistencyCopy = ReturnType<typeof translator>
 
 function translator(locale: string) {
-  return createTranslator(locale)
+  return useAppTranslator(locale)
 }
 
 /** The screen's translator. `locale` overrides the stored setting (render tests). */

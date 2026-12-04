@@ -21,21 +21,3 @@ export const en: Record<string, string> = {
   'capture.abuse.reported': 'Repeated failed capture attempts were reported on this account.',
   'capture.policy.tooLarge': 'That file is larger than the {cap} limit for this kind.',
 }
-
-export const ar: Record<string, string> = {
-  'capture.provenance.unknownApp': 'تطبيق غير معروف',
-  'capture.privacy.notSaved': 'لم يُحفظ. تعذّر إرسال هذا الالتقاط وأُزيل.',
-  'capture.privacy.queueFull': 'قائمة الانتظار ممتلئة. لم يُحفظ هذا الالتقاط.',
-  'capture.device.guestWarning': 'العناصر الملتقطة كزائر تُزال عند تسجيل الخروج.',
-  'capture.device.notice': 'هذا جهاز مشترك.',
-  'capture.device.noticeGuest': 'يمكن للزائر الالتقاط، وتغادر العناصر عند انتهاء الجلسة.',
-  'capture.device.noticeKiosk': 'جلسة الكشك لا تسمح بتثبيت الأداة أو باستخدام عنوان التقاط.',
-  'capture.consent.microphone': 'يسجّل الميكروفون مذكرة صوتية تبدأها بنفسك.',
-  'capture.consent.camera': 'تلتقط الكاميرا الصفحة التي تؤطّرها للمسح.',
-  'capture.consent.clipboard': 'تُقرأ الحافظة فقط عند اللصق.',
-  'capture.consent.reEnable.microphone': 'أعد تشغيل الميكروفون من إعدادات جهازك.',
-  'capture.consent.reEnable.camera': 'أعد تشغيل الكاميرا من إعدادات جهازك.',
-  'capture.consent.reEnable.clipboard': 'أعد تشغيل الوصول إلى الحافظة من إعدادات جهازك.',
-  'capture.abuse.reported': 'أُبلغ عن محاولات التقاط فاشلة متكررة على هذا الحساب.',
-  'capture.policy.tooLarge': 'هذا الملف أكبر من حد {cap} لهذا النوع.',
-}

@@ -177,14 +177,15 @@ export function knownZone(zone: string): boolean {
   }
 }
 
-function rangeIn(zone: string, startsAt: number, endsAt: number): string {
-  const day = new Intl.DateTimeFormat('en-GB', {
+/** The range as a reader of `locale` sees it: the day and the clock in their language. */
+function rangeIn(zone: string, startsAt: number, endsAt: number, locale: string): string {
+  const day = new Intl.DateTimeFormat(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
     timeZone: zone,
   })
-  const clock = new Intl.DateTimeFormat('en-GB', {
+  const clock = new Intl.DateTimeFormat(locale, {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -199,14 +200,18 @@ function rangeIn(zone: string, startsAt: number, endsAt: number): string {
  * The occurrences as a learner in `viewerZone` reads them. An unknown viewer zone falls back to
  * the tutor's zone instead of throwing, so a bad header never empties the list.
  */
-export function viewerOccurrences(list: Occurrence[], viewerZone: string): ViewerOccurrence[] {
+export function viewerOccurrences(
+  list: Occurrence[],
+  viewerZone: string,
+  locale: string,
+): ViewerOccurrence[] {
   return list.map((o) => {
     const zone = knownZone(viewerZone) ? viewerZone : o.tutorZone
     return {
       ...o,
       viewerZone: zone,
-      viewerLine: rangeIn(zone, o.startsAt, o.endsAt),
-      tutorLine: rangeIn(o.tutorZone, o.startsAt, o.endsAt),
+      viewerLine: rangeIn(zone, o.startsAt, o.endsAt, locale),
+      tutorLine: rangeIn(o.tutorZone, o.startsAt, o.endsAt, locale),
     }
   })
 }

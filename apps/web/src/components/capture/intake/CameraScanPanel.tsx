@@ -19,8 +19,8 @@
  * Handwriting keeps the photo as the capture and offers the text in a collapsed panel; only a text
  * the person promotes is searchable (OCR-003 rules 2 to 4).
  */
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useCallback, useRef, useState } from 'react'
+
 import {
   onBackground,
   reorderPages,
@@ -43,6 +43,7 @@ import { handwritingDecision, promoteHandwriting } from '@learning-hub/core/capt
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The shape the browser's own detector returns; it is not in the DOM lib yet. */
 interface DetectedBlock {
@@ -98,7 +99,7 @@ async function measure(file: File): Promise<{ imageRef: string; darkness: number
 
 export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [pages, setPages] = useState<CapturedPage[]>([])
   const [language, setLanguage] = useState<OcrLanguage>('mixed')

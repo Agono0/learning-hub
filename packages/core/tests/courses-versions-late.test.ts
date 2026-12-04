@@ -83,16 +83,16 @@ describe('versions', () => {
 
 describe('the late policy', () => {
   it('states the policy before the deadline, in the learner zone', () => {
-    expect(latePolicyLine({ kind: 'none' }, 'Africa/Cairo')).toBe(
+    expect(latePolicyLine({ kind: 'none' }, 'Africa/Cairo', 'en')).toBe(
       'There is no penalty for late work.',
     )
     expect(
-      latePolicyLine({ kind: 'deduct_per_day', deductionPerDay: 2 }, 'Africa/Cairo'),
+      latePolicyLine({ kind: 'deduct_per_day', deductionPerDay: 2 }, 'Africa/Cairo', 'en'),
     ).toContain('2 points')
-    expect(latePolicyLine({ kind: 'cutoff', cutoffAt: NOW + DAY }, 'Africa/Cairo')).toContain(
+    expect(latePolicyLine({ kind: 'cutoff', cutoffAt: NOW + DAY }, 'Africa/Cairo', 'en')).toContain(
       'Africa/Cairo',
     )
-    expect(latePolicyLine({ kind: 'feedback_only' }, 'Africa/Cairo')).toContain('no points')
+    expect(latePolicyLine({ kind: 'feedback_only' }, 'Africa/Cairo', 'en')).toContain('no points')
   })
 
   it('applies no penalty, a deduction with the arithmetic, a cut off, or feedback only', () => {

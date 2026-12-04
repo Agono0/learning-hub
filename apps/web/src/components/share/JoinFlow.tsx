@@ -8,14 +8,15 @@
  * before anything is shown, and the subscribe step records the subscription
  * (with its host and invite token) in the local database.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useCallback, useEffect, useState } from 'react'
+
 import { useStoredSetting } from '@/lib/settings-store'
 import Link from 'next/link'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { appOrigin } from '@/lib/share-links'
 import { shareAction } from './api'
 import { itemTitle, type ChannelManifestView } from './types'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Stage = 'loading' | 'error' | 'closed' | 'ready' | 'joining' | 'joined'
 
@@ -29,7 +30,7 @@ export function JoinFlow({
   inviteToken: string | null
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [stage, setStage] = useState<Stage>('loading')
   const [manifest, setManifest] = useState<ChannelManifestView | null>(null)
   const [message, setMessage] = useState<string | null>(null)

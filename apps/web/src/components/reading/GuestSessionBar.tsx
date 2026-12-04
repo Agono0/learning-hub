@@ -9,11 +9,11 @@
  */
 import React, { useEffect, useState } from 'react'
 import { LogOut, UserCheck } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { bannerKey, signInCopyKey } from '@learning-hub/core/reading/guest'
 import { currentSession, enterGuest, signOutGuest } from '@/lib/reading-guest'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function GuestSessionBar({ onChange }: { onChange?: (guest: boolean) => void }) {
   const locale = useStoredSetting<string>('language.locale')
@@ -71,6 +71,6 @@ export function GuestSessionBar({ onChange }: { onChange?: (guest: boolean) => v
 
 /** One translator for the bar, so the component stays renderable with nothing around it. */
 function useMemoTranslator(locale: string) {
-  const t = createTranslator(locale).t
+  const t = useAppTranslator(locale).t
   return { t }
 }

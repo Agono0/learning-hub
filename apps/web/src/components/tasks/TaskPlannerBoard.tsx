@@ -24,7 +24,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, CalendarDays } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useStoredSetting } from '@/lib/settings-store'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
 import { Badge, Button, Skeleton } from '@/ui'
@@ -41,6 +41,7 @@ import {
   type OvercommitView,
 } from '@/lib/overcommit-view'
 import type { OvercommitAction, OvercommitInput } from '@learning-hub/core'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PlannerColumnTask {
   id: number
@@ -103,7 +104,7 @@ export function eventsForDay(cache: CalendarFeedCache[], day: string, visible: S
 export function TaskPlannerBoard() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [capacityMinutes, setCapacityMinutes] = useState<number | null>(null)
   const [draggingTaskId, setDraggingTaskId] = useState<number | null>(null)
   const [feedCache, setFeedCache] = useState<CalendarFeedCache[]>([])

@@ -141,7 +141,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
       {!ended && raid.joined > 0 ? (
         <button
           type="button"
-          className="mt-6 ml-2 rounded border px-4 py-2 disabled:opacity-50"
+          className="mt-6 ms-2 rounded border px-4 py-2 disabled:opacity-50"
           onClick={onLeave}
           disabled={busy}
         >

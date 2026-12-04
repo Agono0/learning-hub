@@ -3,7 +3,8 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { LANE_AR, LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes'
+import { LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes'
+import { LANE_AR } from '@learning-hub/core/i18n/catalogs/lanes/ar'
 import {
   COUNTER_ERROR_KEYS,
   CounterRow,

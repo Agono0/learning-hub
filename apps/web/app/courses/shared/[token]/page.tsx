@@ -10,19 +10,20 @@
  */
 import React, { Suspense, useCallback, useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import {
   SharedCoursePanel,
   type SharedCourseAccess,
   type SharedCoursePreview,
 } from '@/components/community/SharedCoursePanel'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 function SharedCourse() {
   const params = useParams<{ token: string }>()
   const search = useSearchParams()
   const lang = search.get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const token = params.token
 
   const [preview, setPreview] = useState<SharedCoursePreview | null>(null)

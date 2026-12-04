@@ -9,9 +9,9 @@
  */
 
 import React from 'react'
-import { createTranslator } from '@learning-hub/core'
 import type { DeviceSection } from '@learning-hub/core/platform-report'
 import { Badge, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function DeviceReportView({
   sections,
@@ -20,7 +20,7 @@ export function DeviceReportView({
   sections: readonly DeviceSection[]
   locale: string
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return (
     <>
       {sections.map((section) => (

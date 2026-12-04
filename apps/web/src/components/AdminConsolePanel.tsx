@@ -23,7 +23,6 @@ import { StoragePanel } from './admin/StoragePanel'
 import { ManagedPolicyPanel } from './admin/ManagedPolicyPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
-
 function Pending({ dir }: { dir: 'ltr' | 'rtl' }) {
   return (
     <div className="space-y-3" dir={dir}>
@@ -424,9 +423,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               ))}
             </ul>
             <p className="text-sm text-start">{dryRun.seatNote}</p>
-            <p className="text-xs text-tertiary text-start">
-              {t('admin.import.createsNothing')}
-            </p>
+            <p className="text-xs text-tertiary text-start">{t('admin.import.createsNothing')}</p>
             <table className="w-full text-sm">
               <thead>
                 <tr>
@@ -507,7 +504,6 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
   )
 }
 
-
 interface SessionSummaryRow {
   memberId: string
   displayName: string
@@ -541,7 +537,7 @@ function EndSessionsControl({
   member: SessionSummaryRow
   canEnd: boolean
 }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const [confirming, setConfirming] = useState(false)
   const [reason, setReason] = useState('')
@@ -583,9 +579,7 @@ function EndSessionsControl({
             {t('admin.sessions.endNotAllowed')}
           </span>
         )}
-        {done && (
-          <span className="text-xs text-neutral-600 dark:text-neutral-300">{done}</span>
-        )}
+        {done && <span className="text-xs text-neutral-600 dark:text-neutral-300">{done}</span>}
       </div>
       {confirming && canEnd && (
         <div className="space-y-2 rounded border border-amber-500/60 p-2">
@@ -599,10 +593,7 @@ function EndSessionsControl({
             onChange={(event) => setReason(event.target.value)}
           />
           <div className="flex flex-wrap gap-2">
-            <Button
-              disabled={end.isPending || reason.trim() === ''}
-              onClick={() => end.mutate()}
-            >
+            <Button disabled={end.isPending || reason.trim() === ''} onClick={() => end.mutate()}>
               {t('admin.sessions.endGo', { name: member.displayName })}
             </Button>
             <Button variant="ghost" onClick={() => setConfirming(false)}>
@@ -621,7 +612,7 @@ function EndSessionsControl({
  * place or a device, so this panel cannot show one even by accident.
  */
 function AdminSessionSummaryPanel({ locale }: { locale: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const sessions = useQuery<SessionSummaryPayload>({
     queryKey: ['admin-console', 'session-summary', workspaceId],
@@ -684,7 +675,7 @@ function AdminSessionSummaryPanel({ locale }: { locale: string }) {
 
 /** The console: health, residency, agreement, member import, then the five security policies. */
 export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const [tab, setTab] = useState<'overview' | 'workspace'>('overview')
   const { workspaceId } = useConsoleWorkspace()
 
@@ -695,7 +686,11 @@ export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
 
   return (
     <div className="space-y-6" dir={dir}>
-      <div role="tablist" aria-label={t('c8.tab.list')} className="flex gap-1 border-b border-neutral-200 dark:border-neutral-800">
+      <div
+        role="tablist"
+        aria-label={t('c8.tab.list')}
+        className="flex gap-1 border-b border-neutral-200 dark:border-neutral-800"
+      >
         {tabs.map((entry) => (
           <button
             key={entry.id}

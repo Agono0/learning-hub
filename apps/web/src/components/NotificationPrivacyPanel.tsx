@@ -9,7 +9,6 @@
  * The settings live in the registry (`privacy.notify.show-titles`, `privacy.notify.quiet-hours`),
  * which is the store every other privacy row uses; nothing new is invented here.
  */
-import { createTranslator } from '@learning-hub/core'
 import {
   DEFAULT_NOTIFICATION_PRIVACY,
   inQuietHours,
@@ -19,6 +18,7 @@ import {
 } from '@learning-hub/core/privacy/notify-shared'
 import { Callout, Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** "22-7" to quiet hours; anything else is no quiet period rather than a guess. */
 export function parseQuietHours(raw: string): QuietHours | null {
@@ -35,7 +35,7 @@ export function formatQuietHours(quiet: QuietHours | null): string {
 }
 
 export function NotificationPrivacyPanel({ locale = 'en' }: { locale?: string }) {
-  const translator = createTranslator(locale)
+  const translator = useAppTranslator(locale)
   const { t, dir } = translator
   const showTitles = useStoredSetting<boolean>('privacy.notify.show-titles')
   const quietRaw = useStoredSetting<string>('privacy.notify.quiet-hours')

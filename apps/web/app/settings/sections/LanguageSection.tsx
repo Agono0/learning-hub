@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useMemo } from 'react'
 
 /**
  * Settings > Language and region (spec 13.01, LAN-001/003/004, I18N-002).
@@ -13,14 +13,13 @@ import React from 'react'
  * the Hijri calendar option (LAN-004).
  */
 
-import { createTranslator } from '@learning-hub/core'
 import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { ReloadPendingBadge } from '@/components/settings/ReloadPendingBadge'
 import { AudienceNote } from '@/components/settings/AudienceNote'
-import { useAppTranslator } from '@/lib/use-app-translator'
+import { createAppTranslator } from '@/lib/app-translator'
 
 interface EnumRowProps {
   id: string
@@ -67,7 +66,14 @@ export function LanguageSection() {
   const calendar = useStoredSetting<string>('language.calendar')
   const numerals = useStoredSetting<string>('language.numerals')
   const direction = useStoredSetting<string>('language.direction-override')
-  const { t } = createTranslator(locale, undefined, { numerals })
+  // The preview shows what the choice does to a number: the digits the preference resolves to,
+  // grouped, so an unset preference reads as the Latin default the app formats with ("5,000").
+  // It takes the factory's grouping option rather than the bare hook, which leaves grouping off.
+  const shown = numerals === 'arab' ? 'arab' : 'latn'
+  const { t } = useMemo(
+    () => createAppTranslator(locale, shown, { grouping: true }),
+    [locale, shown],
+  )
   const fmt = useAppFormatters()
 
   // Fixed reference instant: rendering new Date() here would differ between

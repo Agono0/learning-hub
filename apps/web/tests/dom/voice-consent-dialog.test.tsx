@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 import { VoiceConsentDialog } from '../../src/components/capture/VoiceConsentDialog'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 describe('VoiceConsentDialog', () => {
   beforeEach(() => {
@@ -39,7 +40,7 @@ describe('VoiceConsentDialog', () => {
     expect(screen.getByText('On-device model (whisper-tiny.en)')).toBeTruthy()
     const body = screen
       .getAllByText(/whisper-tiny\.en/)
-      .find((node) => node.textContent?.includes('43 MB'))
+      .find((node) => stripIsolates(node.textContent ?? '').includes('43 MB'))
     expect(body).toBeTruthy()
     expect(body!.textContent).toContain('Nothing is downloaded until you allow it.')
     expect(screen.queryByText(/may send your voice/)).toBeNull()
@@ -63,7 +64,7 @@ describe('VoiceConsentDialog', () => {
     expect(screen.getByText('أستخدم الميكروفون للإملاء؟')).toBeTruthy()
     const body = screen
       .getAllByText(/whisper-tiny\.en/)
-      .find((node) => node.textContent?.includes('43 ميغابايت'))
+      .find((node) => stripIsolates(node.textContent ?? '').includes('43 ميغابايت'))
     expect(body).toBeTruthy()
     expect(body!.textContent).not.toContain('Dictation on this device')
     expect(screen.getByRole('button', { name: 'استخدام الميكروفون' })).toBeTruthy()

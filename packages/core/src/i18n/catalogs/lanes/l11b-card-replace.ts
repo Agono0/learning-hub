@@ -37,34 +37,3 @@ export const en: Record<string, string> = {
   'l11b.replace.announce.undoFailed':
     'The undo did not run. The cards are as the replacement left them.',
 }
-
-export const ar: Record<string, string> = {
-  'l11b.replace.menu': 'بحث واستبدال',
-  'l11b.replace.title': 'بحث واستبدال',
-  'l11b.replace.scope': 'بطاقاتك في هذه المجموعة. لا شيء خارج ما يعرضه المتصفح يتغيّر.',
-  'l11b.replace.field': 'الحقل',
-  'l11b.replace.find': 'ابحث عن',
-  'l11b.replace.replace': 'استبدل بـ',
-  'l11b.replace.case': 'مطابقة حالة الأحرف',
-  'l11b.replace.arabic': 'تجاهل التشكيل وصيغ الألف',
-  'l11b.replace.literal': 'النص المكتوب حرفي: لا أنماط ولا رموز بديلة.',
-  'l11b.replace.preview': 'معاينة',
-  'l11b.replace.matches':
-    '{count, plural, zero {لا بطاقات مطابقة} one {بطاقة واحدة مطابقة} two {بطاقتان مطابقتان} few {# بطاقات مطابقة} many {# بطاقة مطابقة} other {# بطاقة مطابقة}}',
-  'l11b.replace.sample': 'أول التغييرات',
-  'l11b.replace.refused':
-    '{count, plural, zero {لا شيء مرفوض} one {بطاقة واحدة مرفوضة} two {بطاقتان مرفوضتان} few {# بطاقات مرفوضة} many {# بطاقة مرفوضة} other {# بطاقة مرفوضة}}',
-  'l11b.replace.refusedCloze': 'المطابقة داخل علامة ملء فراغ تُفسد بنية البطاقة.',
-  'l11b.replace.run': 'استبدل في {count} بطاقة',
-  'l11b.replace.ran': 'تم الاستبدال في {count} بطاقة',
-  'l11b.replace.undo': 'تراجع',
-  'l11b.replace.undone': 'تم التراجع',
-  'l11b.replace.untouched': 'الجدولة والوسوم والملاحظات لا تُمسّ أبدًا.',
-  'l11b.replace.err': 'لم يُنفَّذ الاستبدال. لم يتغيّر شيء.',
-  'l11b.replace.err.undo': 'لم يُنفَّذ التراجع. البطاقات كما تركها الاستبدال.',
-  'l11b.replace.close': 'إغلاق',
-  'l11b.replace.announce.ran': 'تم استبدال النص في {count} بطاقة. يمكن التراجع من النافذة.',
-  'l11b.replace.announce.undone': 'تم التراجع عن الاستبدال. عادت البطاقات كما كانت.',
-  'l11b.replace.announce.failed': 'لم يُنفَّذ الاستبدال. لم يتغيّر شيء.',
-  'l11b.replace.announce.undoFailed': 'لم يُنفَّذ التراجع. البطاقات كما تركها الاستبدال.',
-}

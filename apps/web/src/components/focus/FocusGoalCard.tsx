@@ -14,7 +14,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Minus, Timer } from 'lucide-react'
-import { createTranslator, formatNumber, parseWholeNumber } from '@learning-hub/core'
+import { formatNumber, parseWholeNumber } from '@learning-hub/core'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import {
   DEFAULT_FOCUS_GOAL_SETTINGS,
@@ -30,6 +30,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { readFocusGoalSettings, writeFocusGoalSettings } from '@/lib/focus-goal-store'
 import { Badge, Button, Callout, Panel, Skeleton } from '@/ui'
 import { ProgressRing } from '@/ui/Progress'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface GoalResponse {
   todayKey: string
@@ -47,7 +48,7 @@ const WEEKDAY_INDEX = [1, 2, 3, 4, 5, 6, 7] as const
 
 export function FocusGoalCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   // The numbering system is chosen here, not by the runtime: Node's ICU gives
   // `ar` Latin digits while Chrome's gives Arabic-Indic, so leaving it to the
   // default would render one thing on the server and another after hydration.

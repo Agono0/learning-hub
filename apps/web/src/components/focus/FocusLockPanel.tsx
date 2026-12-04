@@ -17,7 +17,7 @@
  * breaks it would be worse than one that stays quiet.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator, formatClock } from '@learning-hub/core'
+import { formatClock } from '@learning-hub/core'
 import {
   EXIT_SHORTCUT,
   exitOutcome,
@@ -41,6 +41,7 @@ import type { LifecyclePhase } from '@/components/focus/FocusLifecycle'
 import { formatAppMinutes } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const GLASS =
   'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
@@ -131,7 +132,7 @@ export function FocusLockPanel({
   room = { inRoom: false, host: false, ended: false },
 }: FocusLockPanelProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [device, setDevice] = useState<DeviceRecord | null>(null)
   const [owner, setOwner] = useState<OwnerRecord | null>(null)
   const [asking, setAsking] = useState(false)

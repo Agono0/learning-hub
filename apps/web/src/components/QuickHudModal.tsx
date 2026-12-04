@@ -11,7 +11,6 @@ import {
   Mic,
   Search,
   Sparkles,
-  Square,
   X,
   Zap,
 } from 'lucide-react'
@@ -480,11 +479,18 @@ export function QuickHudModal() {
                     aria-pressed={dictating}
                     className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                       dictating
-                        ? 'border-rose-500/60 bg-rose-600/10 text-rose-600 dark:text-rose-400'
+                        ? 'border-neutral-300 bg-neutral-100 text-strong dark:border-(--hub-border) dark:bg-(--hub-panel-2)'
                         : 'border-neutral-300 text-secondary hover:text-strong dark:border-(--hub-border)'
                     }`}
                   >
-                    {dictating ? <Square className="h-3 w-3" /> : <Mic className="h-3 w-3" />}
+                    {dictating ? (
+                      <span
+                        aria-hidden
+                        className="h-2 w-2 animate-pulse rounded-full bg-rose-500"
+                      />
+                    ) : (
+                      <Mic className="h-3 w-3" />
+                    )}
                     {dictating ? t('capture.dictation.listening') : t('capture.dictation.start')}
                   </button>
                   {consentGranted && !dictating && (

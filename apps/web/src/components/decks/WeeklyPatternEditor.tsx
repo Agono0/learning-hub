@@ -8,14 +8,15 @@
  * no card moves. A deck with no daily limit says there is no number, rather than inventing one. An
  * all-rest week is refused on the spot, because there would be no day to study on.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { CalendarDays } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { DAY_MARKS, type DayMark } from '@learning-hub/core/decks/weekly-pattern'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PlanDay {
   dayKey: string
@@ -69,7 +70,7 @@ function weekdayName(locale: string, weekday: number): string {
 
 export function WeeklyPatternEditor({ deckId }: { deckId: number }): React.ReactElement {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [loaded, setLoaded] = useState<PatternResponse | null>(null)
   const [failed, setFailed] = useState(false)
   const [draft, setDraft] = useState<DayMark[]>([])

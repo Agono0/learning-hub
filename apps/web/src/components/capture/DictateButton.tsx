@@ -13,9 +13,8 @@
  * consent-gated recorder, and transcribed with the language named so an English-only model
  * refuses Arabic instead of guessing.
  */
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { Mic, Square } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   applyTranscript,
   DICTATION_MAX_CHARS,
@@ -39,6 +38,7 @@ import {
   type SpeechRefusal,
 } from '@/lib/speech-engine-ui'
 import { VoiceConsentDialog } from './VoiceConsentDialog'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const CONSENT_SETTING = 'voice.speech-consent'
 /** A dictated capture is a thought, not a lecture; the model gets half a minute at most. */
@@ -73,7 +73,7 @@ export interface DictateButtonProps {
 
 export function DictateButton({ value, onChange }: DictateButtonProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const storedConsent = useStoredSetting<string>(CONSENT_SETTING)
 
   const [whisperReady, setWhisperReady] = useState(false)

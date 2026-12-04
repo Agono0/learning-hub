@@ -15,13 +15,13 @@
  * second number chosen here.
  */
 
-import React, { useEffect, useMemo, useRef } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import React, { useEffect, useRef } from 'react'
 import {
   ANNOUNCEMENT_RATE_LIMIT_MS,
   announcementPriority,
 } from '@learning-hub/core/platform-accessibility'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Props {
   remainingSeconds: number
@@ -30,7 +30,7 @@ interface Props {
 }
 
 export function CountdownOverlay({ remainingSeconds, onSkip, locale }: Props) {
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const announce = useAnnounce()
   const lastAnnouncedAt = useRef(0)
 

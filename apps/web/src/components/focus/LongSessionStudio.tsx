@@ -28,7 +28,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Monitor, Pause, Play, Plus, Square, Timer } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   MAX_CUSTOM_MINUTES,
   MIN_CUSTOM_MINUTES,
@@ -73,12 +72,14 @@ import {
   timeCopyViolations,
   usageTimesRecorded,
 } from '@learning-hub/core/focus/clock/time-claims'
-import { ar as LANE_AR, en as LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long'
+import { en as LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long'
+import { ar as LANE_AR } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long.ar'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, TextField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import { createAppTranslator } from '@/lib/app-translator'
 
 /**
  * This lane's keys live in its own catalog file, in both locales. The index that spreads a lane
@@ -110,7 +111,7 @@ export function LongSessionStudio() {
   const locale = useStoredSetting<string>('language.locale')
   const numerals = useStoredSetting<string>('language.numerals')
   const { t, dir } = useMemo(
-    () => createTranslator(locale, LANE_CATALOGS, { numerals }),
+    () => createAppTranslator(locale, numerals, { catalogs: LANE_CATALOGS, grouping: true }),
     [locale, numerals],
   )
   const fmt = useAppFormatters()

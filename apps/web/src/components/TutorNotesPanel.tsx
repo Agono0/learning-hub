@@ -7,9 +7,11 @@
  * properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
+import { NOTE_MAX } from '@learning-hub/core/tutoring/notes'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface NoteView {
   id: string
@@ -115,7 +117,7 @@ export function TutorNotesPanel({
   role: 'tutor' | 'learner'
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [notes, setNotes] = useState<NoteView[] | null>(null)
   const [followups, setFollowups] = useState<FollowupView[] | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
@@ -152,7 +154,9 @@ export function TutorNotesPanel({
       if (message) setNote(t.t(message))
       await load()
     } catch (e) {
-      setNote(t.t(noteErrorKey((e as { detail?: { code?: string } })?.detail?.code)))
+      setNote(
+        t.t(noteErrorKey((e as { detail?: { code?: string } })?.detail?.code), { max: NOTE_MAX }),
+      )
     } finally {
       setBusy(false)
     }

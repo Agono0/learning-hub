@@ -14,7 +14,6 @@
  * person picks.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { CLOCK_FORMATS, type ClockFormat } from '@learning-hub/core/focus/clock/clock-display'
 import { DIM_FLOOR, RESTORE_SECONDS, type DimRate } from '@learning-hub/core/focus/clock/dimming'
 import {
@@ -30,6 +29,7 @@ import { contrastRatio, focusScene } from '@learning-hub/core/focus/scene'
 import { formatAppNumber } from '@/lib/format'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The panel's own colours, measured once here so the clock's contrast is a fact, not a hope. */
 const SCENE_BG = '#0b1220'
@@ -49,7 +49,7 @@ export interface FocusScenePanelProps {
 
 export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const numerals = useStoredSetting<string>('language.numerals')
   const clockChoice = useStoredSetting<string>('focus.scene.clock')
   const dimChoice = useStoredSetting<string>('focus.scene.dim')
@@ -415,7 +415,7 @@ export function FocusDayTotals({
   sessions: { id: number; startedAt: string; minutes: number }[]
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 

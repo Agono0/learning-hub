@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowDownRight, ArrowUpRight, Minus, Telescope } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Insight {
   id: string
@@ -113,7 +114,7 @@ export function splitInsights(insights: Insight[]): { cards: Insight[]; rest: In
 
 export function InsightsSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const tzOffset = new Date().getTimezoneOffset()
   const q = useQuery<InsightsResponse>({
     queryKey: ['insights', tzOffset],
