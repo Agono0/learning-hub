@@ -72,7 +72,8 @@ import {
   timeCopyViolations,
   usageTimesRecorded,
 } from '@learning-hub/core/focus/clock/time-claims'
-import { ar as LANE_AR, en as LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long'
+import { en as LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long'
+import { ar as LANE_AR } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long.ar'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { apiSend } from '@/lib/transport'

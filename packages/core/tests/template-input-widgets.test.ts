@@ -15,7 +15,8 @@ import { addWidgetNear } from '../src/template-editor/tree'
 import { createStarter } from '../src/template-editor'
 import { applyPatch } from '../src/template-editor/patch'
 import { validateTemplateDocument } from '../src/template-doc'
-import { en, ar } from '../src/i18n/catalogs/lanes/l11-template-builder'
+import { en } from '../src/i18n/catalogs/lanes/l11-template-builder'
+import { ar } from '../src/i18n/catalogs/lanes/l11-template-builder.ar'
 
 describe('input widget catalog (VTB-310.5)', () => {
   it('registers the five input widgets as learner input with valid defaults', () => {

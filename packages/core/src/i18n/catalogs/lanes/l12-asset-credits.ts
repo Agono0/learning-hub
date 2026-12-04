@@ -30,30 +30,3 @@ export const en: Record<string, string> = {
   'about.notices.version': 'Version {version}',
   'settings.packs.aboutLink': 'Image, icon and software credits',
 }
-
-export const ar: Record<string, string> = {
-  'about.title': 'حول التطبيق والشكر',
-  'about.intro': 'كل صورة وأيقونة يشحنها هذا التطبيق، والبرمجيات التي بُني عليها، مع رخصة كل منها.',
-  'about.back': 'العودة إلى الإعدادات',
-  'about.assets.title': 'الصور والأيقونات',
-  'about.assets.count': 'الملفات المنسوبة: {count}',
-  'about.assets.empty': 'لا توجد صور أو أيقونات مدرجة بعد.',
-  'about.assets.attribution': 'يلزم ذكر المصدر',
-  'about.assets.author': 'المؤلف',
-  'about.assets.source': 'المصدر',
-  'about.assets.origin.commit':
-    'أُضيف إلى هذا المستودع في الالتزام {commit}. المصدر موثّق من تاريخ المستودع، لا بموافقة منفصلة.',
-  'about.assets.added': 'تاريخ الإضافة',
-  'about.assets.folder': 'عدد الملفات في هذا المجلد: {count}',
-  'about.licence.read': 'اقرأ نص الرخصة',
-  'about.licence.label': 'الرخصة',
-  'about.licence.original': 'عمل أصلي',
-  'about.notices.title': 'البرمجيات التي بُني عليها هذا التطبيق',
-  'about.notices.intro':
-    'حزم تطلب رخصتها منا شيئًا، مثل الإبقاء على إشعار أو السماح باستبدال مكتبة. أما الباقي فرخصه متساهلة ولا يُذكر كل منها على حدة. تمت المطابقة مع ملف القفل: {count} حزمة.',
-  'about.notices.empty': 'لا توجد حزم بشروط رخصة إضافية.',
-  'about.notices.scope.prod': 'ضمن التطبيق',
-  'about.notices.scope.dev': 'للبناء والاختبار فقط',
-  'about.notices.version': 'الإصدار {version}',
-  'settings.packs.aboutLink': 'شكر الصور والأيقونات والبرمجيات',
-}

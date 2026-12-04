@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { removalBodyKey } from '../src/lib/marketplace-client'
-import { ar, en } from '../../../packages/core/src/i18n/catalogs/lanes/l3-design-marketplace'
+import { en } from '../../../packages/core/src/i18n/catalogs/lanes/l3-design-marketplace'
+import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ar'
 
 /**
  * Rule 3: the remove dialog must not promise a reinstall that a withdrawn pack

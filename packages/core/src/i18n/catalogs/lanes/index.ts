@@ -4,18 +4,11 @@
  * lines and on the key count). The lane files themselves are listed in ./files; the Arabic merge is
  * ./ar, reachable only from catalogs/ar, so a reader who is not reading Arabic never downloads it.
  */
-import { LANE_FILES } from './files'
+import { LANE_EN_MAPS } from './en-lanes'
 
-export { LANE_FILES }
+// LANE_AR is not re-exported here, on purpose. A bundler splits by module, and a re-export is an
+// edge from this static module to ./ar, which would drag every lane's Arabic strings (1,617,657
+// bytes, measured) into every route that translates. Import it from './ar', which only the
+// on-demand Arabic catalog reaches.
 
-// LANE_AR lives in ./ar on purpose: this module is in the browser's static graph through
-// catalogs/en, and a locale's words are only worth bundling for a reader of that locale. Keeping the
-// Arabic merge here would drag every lane's Arabic strings into every route that translates, which
-// is 1,617,657 bytes measured on main 688e0ba9c. ./ar is reachable only from catalogs/ar, which
-// catalogs/registry loads on demand.
-export { LANE_AR } from './ar'
-
-export const LANE_EN: Record<string, string> = Object.assign(
-  {},
-  ...Object.values(LANE_FILES).map((l) => l.en),
-)
+export const LANE_EN: Record<string, string> = Object.assign({}, ...LANE_EN_MAPS)

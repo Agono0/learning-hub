@@ -19,17 +19,3 @@ export const en: Record<string, string> = {
   'preview.action.openInSplit': 'Open in split',
   'preview.action.copyLink': 'Copy link',
 }
-
-export const ar: Record<string, string> = {
-  'resurface.title': 'من ملاحظاتك',
-  'resurface.emptyPool': 'لا شيء لإعادة عرضه الآن.',
-  'resurface.action.open': 'فتح',
-  'resurface.action.later': 'لاحقًا',
-  'resurface.action.never': 'أبدًا مرة أخرى',
-  'resurface.action.undo': 'تراجع',
-  'resurface.excluded': 'الملاحظات المستبعدة',
-  'preview.state.missing': 'هذه الملاحظة غير موجودة.',
-  'preview.state.locked': 'هذه الملاحظة مقفلة.',
-  'preview.action.openInSplit': 'فتح في تقسيم',
-  'preview.action.copyLink': 'نسخ الرابط',
-}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n'
-import { ar, en } from '../src/i18n/catalogs/lanes/l8-platform-a11y'
+import { en } from '../src/i18n/catalogs/lanes/l8-platform-a11y'
+import { ar } from '../src/i18n/catalogs/lanes/l8-platform-a11y.ar'
 
 describe('L8 catalog (idle dialog)', () => {
   it('has the same keys in both locales and no key falls back to itself', () => {

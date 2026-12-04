@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Block } from '@learning-hub/core/blocks'
-import { ar, en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 import {
   PRINT_LINE_CHARS,
   PRINT_SHORT_LINES,

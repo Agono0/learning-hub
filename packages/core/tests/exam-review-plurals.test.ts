@@ -10,7 +10,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { createTranslator, pluralCategory, validateMessage } from '../src/i18n'
-import { ar, en } from '../src/i18n/catalogs/lanes/l8-platform-a11y'
+import { en } from '../src/i18n/catalogs/lanes/l8-platform-a11y'
+import { ar } from '../src/i18n/catalogs/lanes/l8-platform-a11y.ar'
 
 const COUNTS = [0, 1, 2, 3, 11, 100]
 const CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other']
@@ -76,7 +77,11 @@ const ARABIC: Array<{ key: string; text: string[] }> = [
 
 /** English has two categories, so the pairs are one then other. */
 const ENGLISH: Array<{ key: string; one: string; other: string }> = [
-  { key: 'exam.review.practice', one: 'Practise 1 missed question', other: 'Practise 3 missed questions' },
+  {
+    key: 'exam.review.practice',
+    one: 'Practise 1 missed question',
+    other: 'Practise 3 missed questions',
+  },
   { key: 'exam.review.practiceWrong', one: '1 wrong', other: '3 wrong' },
   { key: 'exam.review.practiceBlank', one: '1 not answered', other: '3 not answered' },
   { key: 'exam.review.practiceLate', one: '1 answered too late', other: '3 answered too late' },
@@ -232,14 +237,54 @@ describe('exam.review.practiceCapped renders the sentence a user sees', () => {
    * pinned here at limit 1, 2, 3 and 11, each with count 0 and 1.
    */
   const CASES: Array<{ limit: number; count: number; en: string; ar: string }> = [
-    { limit: 1, count: 0, en: 'The review queue takes 1 card at a time: this is the first 0 of 34.', ar: 'قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول لا شيء من 34.' },
-    { limit: 1, count: 1, en: 'The review queue takes 1 card at a time: this is the first of 34.', ar: 'قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول بطاقة من 34.' },
-    { limit: 2, count: 0, en: 'The review queue takes 2 cards at a time: this is the first 0 of 34.', ar: 'قائمة المراجعة تقبل بطاقتين في المرة: هذه أول لا شيء من 34.' },
-    { limit: 2, count: 1, en: 'The review queue takes 2 cards at a time: this is the first of 34.', ar: 'قائمة المراجعة تقبل بطاقتين في المرة: هذه أول بطاقة من 34.' },
-    { limit: 3, count: 0, en: 'The review queue takes 3 cards at a time: this is the first 0 of 34.', ar: 'قائمة المراجعة تقبل 3 بطاقات في المرة: هذه أول لا شيء من 34.' },
-    { limit: 3, count: 1, en: 'The review queue takes 3 cards at a time: this is the first of 34.', ar: 'قائمة المراجعة تقبل 3 بطاقات في المرة: هذه أول بطاقة من 34.' },
-    { limit: 11, count: 0, en: 'The review queue takes 11 cards at a time: this is the first 0 of 34.', ar: 'قائمة المراجعة تقبل 11 بطاقة في المرة: هذه أول لا شيء من 34.' },
-    { limit: 11, count: 1, en: 'The review queue takes 11 cards at a time: this is the first of 34.', ar: 'قائمة المراجعة تقبل 11 بطاقة في المرة: هذه أول بطاقة من 34.' },
+    {
+      limit: 1,
+      count: 0,
+      en: 'The review queue takes 1 card at a time: this is the first 0 of 34.',
+      ar: 'قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول لا شيء من 34.',
+    },
+    {
+      limit: 1,
+      count: 1,
+      en: 'The review queue takes 1 card at a time: this is the first of 34.',
+      ar: 'قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول بطاقة من 34.',
+    },
+    {
+      limit: 2,
+      count: 0,
+      en: 'The review queue takes 2 cards at a time: this is the first 0 of 34.',
+      ar: 'قائمة المراجعة تقبل بطاقتين في المرة: هذه أول لا شيء من 34.',
+    },
+    {
+      limit: 2,
+      count: 1,
+      en: 'The review queue takes 2 cards at a time: this is the first of 34.',
+      ar: 'قائمة المراجعة تقبل بطاقتين في المرة: هذه أول بطاقة من 34.',
+    },
+    {
+      limit: 3,
+      count: 0,
+      en: 'The review queue takes 3 cards at a time: this is the first 0 of 34.',
+      ar: 'قائمة المراجعة تقبل 3 بطاقات في المرة: هذه أول لا شيء من 34.',
+    },
+    {
+      limit: 3,
+      count: 1,
+      en: 'The review queue takes 3 cards at a time: this is the first of 34.',
+      ar: 'قائمة المراجعة تقبل 3 بطاقات في المرة: هذه أول بطاقة من 34.',
+    },
+    {
+      limit: 11,
+      count: 0,
+      en: 'The review queue takes 11 cards at a time: this is the first 0 of 34.',
+      ar: 'قائمة المراجعة تقبل 11 بطاقة في المرة: هذه أول لا شيء من 34.',
+    },
+    {
+      limit: 11,
+      count: 1,
+      en: 'The review queue takes 11 cards at a time: this is the first of 34.',
+      ar: 'قائمة المراجعة تقبل 11 بطاقة في المرة: هذه أول بطاقة من 34.',
+    },
   ]
 
   it('renders the sentence a user sees, both languages, eight combinations', () => {

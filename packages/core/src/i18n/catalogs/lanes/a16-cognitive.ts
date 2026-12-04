@@ -6,8 +6,3 @@ export const en: Record<string, string> = {
   'cognitive.steps.text': 'Step {step} of {total}',
   'cognitive.steps.exitConfirm': 'Leave this setup? Your answers are kept.',
 }
-
-export const ar: Record<string, string> = {
-  'cognitive.steps.text': 'الخطوة {step} من {total}',
-  'cognitive.steps.exitConfirm': 'هل تريد مغادرة هذا الإعداد؟ ستُحفظ إجاباتك.',
-}

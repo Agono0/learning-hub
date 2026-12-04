@@ -4,7 +4,8 @@ import React from 'react'
 import { SpatialCognitionStudio } from '../src/components/SpatialCognitionStudio'
 import { DualCodingStudio } from '../src/components/DualCodingStudio'
 import { RepresentationalFluencyStudio } from '../src/components/RepresentationalFluencyStudio'
-import { en, ar } from '../../../packages/core/src/i18n/catalogs/lanes/l10c-studios'
+import { en } from '../../../packages/core/src/i18n/catalogs/lanes/l10c-studios'
+import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/l10c-studios.ar'
 
 vi.mock('../src/lib/settings-store', () => ({ useStoredSetting: () => 'ar' }))
 

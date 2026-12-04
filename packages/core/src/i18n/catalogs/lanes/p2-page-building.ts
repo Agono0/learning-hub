@@ -18,20 +18,3 @@ export const en: Record<string, string> = {
   'pagesWs.unarchived': 'The page is back in the tree.',
   'blocks.addBlock': 'Add a block',
 }
-
-export const ar: Record<string, string> = {
-  'pagesWs.coverUrl': 'عنوان صورة الغلاف',
-  'designer.pageMenu.archive': 'أرشفة',
-  'pagesWs.cancel': 'إلغاء',
-  'pagesWs.exportDone': 'حُفظ ملف الصفحة على جهازك.',
-  'pagesWs.exportFailed': 'لم يُبنَ ملف الصفحة، فلم يُحفظ شيء.',
-  'pagesWs.undoTrash': 'تراجع عن النقل إلى المهملات',
-  'pagesWs.archivedTitle': 'الصفحات المؤرشفة',
-  'pagesWs.archivedEmpty': 'لا توجد صفحة مؤرشفة.',
-  'pagesWs.archive': 'أرشفة',
-  'pagesWs.share': 'مشاركة',
-  'pagesWs.workspace': 'مساحة العمل',
-  'pagesWs.unarchive': 'استعادة من الأرشيف',
-  'pagesWs.unarchived': 'عادت الصفحة إلى الشجرة.',
-  'blocks.addBlock': 'أضف كتلة',
-}

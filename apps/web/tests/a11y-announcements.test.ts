@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve as pathResolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes'
+import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 
 /**
  * Status messages (WCAG 2.2 SC 4.1.3). Three things in this app change without a page load and used

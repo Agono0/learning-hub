@@ -37,35 +37,3 @@ export const en: Record<string, string> = {
   'fpf.response.prefilled': 'Filled from the link',
   'fpf.response.changed': 'Changed after the link filled it',
 }
-
-export const ar: Record<string, string> = {
-  'fpf.toggle.label': 'السماح للرابط بتعبئة هذا الحقل',
-  'fpf.toggle.hint': 'مغلق افتراضيًا. لا يملأ الرابط هذا الحقل إلا إذا ذكره بمفتاحه.',
-  'fpf.toggle.readOnly': 'الحقل للقراءة فقط ولا يقبل إدخالًا، لذلك لا يستطيع الرابط ملأه.',
-  'fpf.badge.link': 'يملؤه الرابط',
-  'fpf.builder.title': 'رابط يملأ الإجابات',
-  'fpf.builder.subtitle':
-    'أنشئ رابطًا يفتح النموذج والإجابات معبأة فيه. يستطيع الشخص تغيير أي منها.',
-  'fpf.builder.loading': 'جارٍ تحميل الحقول التي يستطيع الرابط ملأها.',
-  'fpf.builder.empty':
-    'لا يسمح أي حقل للرابط بملئه بعد. فعّل "السماح للرابط بتعبئة هذا الحقل" لحقل من الحقول أعلاه.',
-  'fpf.builder.unpublished': 'انشر النموذج للحصول على رابطه. حتى ذلك الحين لا يوجد رابط لإنشائه.',
-  'fpf.builder.error': 'تعذّر إنشاء الرابط. أعد تحميل الصفحة وحاول مرة أخرى.',
-  'fpf.builder.value': 'القيمة لـ {label}',
-  'fpf.builder.yes': 'نعم',
-  'fpf.builder.no': 'لا',
-  'fpf.builder.choose': 'اتركه فارغًا',
-  'fpf.builder.output': 'الرابط للمشاركة',
-  'fpf.builder.copy': 'انسخ الرابط',
-  'fpf.builder.copied': 'تم نسخ الرابط',
-  'fpf.builder.copyFailed': 'تعذّر نسخ الرابط. حدده وانسخه يدويًا.',
-  'fpf.builder.visible': 'يستطيع كل من يملك هذا الرابط أن يرى كل قيمة فيه. لا تضع فيه أي شيء سري.',
-  'fpf.builder.personal.email':
-    'تبدو هذه القيمة عنوان بريد إلكتروني. هي بيانات شخصية، ويستطيع أي شخص يملك الرابط رؤيتها.',
-  'fpf.builder.personal.phone':
-    'تبدو هذه القيمة رقم هاتف. هي بيانات شخصية، ويستطيع أي شخص يملك الرابط رؤيتها.',
-  'fpf.builder.hidden':
-    'الحقل الذي تخفيه قاعدة في النموذج لا يُملأ من الرابط أبدًا، حتى لو ورد مفتاحه في الرابط.',
-  'fpf.response.prefilled': 'تمت تعبئته من الرابط',
-  'fpf.response.changed': 'تم تغييره بعد أن ملأه الرابط',
-}

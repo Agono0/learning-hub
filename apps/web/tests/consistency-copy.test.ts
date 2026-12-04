@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { formatMessage, validateMessage } from '@learning-hub/core/i18n/index'
-import {
-  ar as consistencyAr,
-  en as consistencyEn,
-} from '@learning-hub/core/i18n/catalogs/lanes/l11b-consistency'
+import { en as consistencyEn } from '@learning-hub/core/i18n/catalogs/lanes/l11b-consistency'
+import { ar as consistencyAr } from '@learning-hub/core/i18n/catalogs/lanes/l11b-consistency.ar'
 
 const CONSISTENCY_COPY = { en: consistencyEn, ar: consistencyAr }
 

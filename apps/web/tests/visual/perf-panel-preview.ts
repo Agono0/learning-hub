@@ -28,7 +28,8 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PerfBudgetPanel, type PerfPanelModel } from '../../src/components/perf/PerfBudgetPanel'
 import { createTranslator } from '../../../../packages/core/src/i18n'
-import { ar, en } from '../../../../packages/core/src/i18n/catalogs/lanes/l8e-perf'
+import { en } from '../../../../packages/core/src/i18n/catalogs/lanes/l8e-perf'
+import { ar } from '../../../../packages/core/src/i18n/catalogs/lanes/l8e-perf.ar'
 
 const HERE = dirname(new URL(import.meta.url).pathname)
 const WEB = join(HERE, '../..')
@@ -106,13 +107,48 @@ const base: Omit<PerfPanelModel, 't'> = {
   },
   live: { kb: 268.4, requests: 21, note: null },
   budgets: [
-    { surface: 'study', budgetKb: 250, why: 'The daily loop. A learner opens it several times a day on a phone, often on mobile data.', routes: 26 },
-    { surface: 'reader', budgetKb: 200, why: 'Reading is the lightest surface in the product: text, a highlight layer and nothing else.', routes: 9 },
-    { surface: 'studio', budgetKb: 380, why: 'A studio is a working surface with a canvas, a graph or a 3D scene.', routes: 66 },
-    { surface: 'scene', budgetKb: 700, why: 'A 3D scene route paints a WebGL canvas as its content: the engine is the page.', routes: 1 },
-    { surface: 'settings', budgetKb: 220, why: 'Settings is visited rarely and read slowly. A large first load here buys nothing.', routes: 10 },
-    { surface: 'admin', budgetKb: 260, why: 'Owner and workspace surfaces are used on a desktop by an administrator.', routes: 4 },
-    { surface: 'auth', budgetKb: 150, why: 'A sign-in or public share page is the first thing a person sees.', routes: 6 },
+    {
+      surface: 'study',
+      budgetKb: 250,
+      why: 'The daily loop. A learner opens it several times a day on a phone, often on mobile data.',
+      routes: 26,
+    },
+    {
+      surface: 'reader',
+      budgetKb: 200,
+      why: 'Reading is the lightest surface in the product: text, a highlight layer and nothing else.',
+      routes: 9,
+    },
+    {
+      surface: 'studio',
+      budgetKb: 380,
+      why: 'A studio is a working surface with a canvas, a graph or a 3D scene.',
+      routes: 66,
+    },
+    {
+      surface: 'scene',
+      budgetKb: 700,
+      why: 'A 3D scene route paints a WebGL canvas as its content: the engine is the page.',
+      routes: 1,
+    },
+    {
+      surface: 'settings',
+      budgetKb: 220,
+      why: 'Settings is visited rarely and read slowly. A large first load here buys nothing.',
+      routes: 10,
+    },
+    {
+      surface: 'admin',
+      budgetKb: 260,
+      why: 'Owner and workspace surfaces are used on a desktop by an administrator.',
+      routes: 4,
+    },
+    {
+      surface: 'auth',
+      budgetKb: 150,
+      why: 'A sign-in or public share page is the first thing a person sees.',
+      routes: 6,
+    },
     { surface: 'other', budgetKb: 250, why: 'The default for a route no rule names.', routes: 0 },
   ],
   heavy: [
@@ -124,9 +160,27 @@ const base: Omit<PerfPanelModel, 't'> = {
     { pkg: 'cmdk', publishedUnpackedKb: 80, exempt: false, eagerOn: [] },
   ],
   debt: [
-    { pkg: 'three', kind: 'direct', routeCount: 1, importedBy: 'apps/web/app/palace-3d/page.tsx', why: 'A WebGL engine. Only a 3D route needs it.' },
-    { pkg: '@dnd-kit/core', kind: 'direct', routeCount: 1, importedBy: 'apps/web/app/games/page.tsx', why: 'Drag and drop. Only a surface that actually drags something needs it.' },
-    { pkg: 'react-markdown', kind: 'indirect', routeCount: 167, importedBy: 'apps/web/src/ui/Markdown.tsx', why: 'A markdown renderer with a remark/rehype pipeline.' },
+    {
+      pkg: 'three',
+      kind: 'direct',
+      routeCount: 1,
+      importedBy: 'apps/web/app/palace-3d/page.tsx',
+      why: 'A WebGL engine. Only a 3D route needs it.',
+    },
+    {
+      pkg: '@dnd-kit/core',
+      kind: 'direct',
+      routeCount: 1,
+      importedBy: 'apps/web/app/games/page.tsx',
+      why: 'Drag and drop. Only a surface that actually drags something needs it.',
+    },
+    {
+      pkg: 'react-markdown',
+      kind: 'indirect',
+      routeCount: 167,
+      importedBy: 'apps/web/src/ui/Markdown.tsx',
+      why: 'A markdown renderer with a remark/rehype pipeline.',
+    },
   ],
   scan: { dateLabel: '2026-12-03', commit: 'abc1234', pages: 180 },
 }
@@ -183,7 +237,13 @@ let failures = 0
 for (const locale of ['en', 'ar'] as const) {
   const htmlPath = join(ARTIFACTS, `perf-panel-${locale}.html`)
   writeFileSync(htmlPath, page(locale))
-  const common = ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--virtual-time-budget=4000']
+  const common = [
+    '--headless=new',
+    '--disable-gpu',
+    '--no-sandbox',
+    '--hide-scrollbars',
+    '--virtual-time-budget=4000',
+  ]
   const dom = run([...common, '--dump-dom', `file://${htmlPath}`])
   const match = /PERF_RESULT:(\{.*?\})<\/pre>/s.exec(dom)
   if (!match) {
@@ -206,17 +266,22 @@ for (const locale of ['en', 'ar'] as const) {
   run([...common, `--window-size=900,${shotHeight}`, `--screenshot=${png}`, `file://${htmlPath}`])
 
   const problems: string[] = []
-  if (result.documentOverflow > 0) problems.push(`document overflows by ${result.documentOverflow}px`)
+  if (result.documentOverflow > 0)
+    problems.push(`document overflows by ${result.documentOverflow}px`)
   if (result.clipped.length) {
     for (const item of result.clipped.slice(0, 5)) {
-      problems.push(`<${item.tag} class="${item.cls}"> is ${item.scroll}px wide in a ${item.client}px box`)
+      problems.push(
+        `<${item.tag} class="${item.cls}"> is ${item.scroll}px wide in a ${item.client}px box`,
+      )
     }
   }
   if (result.dir !== (locale === 'ar' ? 'rtl' : 'ltr')) problems.push(`dir is ${result.dir}`)
   if (locale === 'ar' && !/[ء-ي]/.test(result.text)) problems.push('no Arabic text rendered')
 
   if (result.documentHeight > 2000) {
-    console.warn(`note ${locale}: page is ${result.documentHeight}px tall; the shot covers the top 2000px`)
+    console.warn(
+      `note ${locale}: page is ${result.documentHeight}px tall; the shot covers the top 2000px`,
+    )
   }
 
   const line = `${locale}: dir=${result.dir} overflow=${result.documentOverflow}px clipped=${result.clipped.length} height=${result.documentHeight}px`
@@ -226,7 +291,10 @@ for (const locale of ['en', 'ar'] as const) {
   } else {
     console.log(`ok   ${line}`)
   }
-  writeFileSync(join(ARTIFACTS, `perf-panel-${locale}.json`), `${JSON.stringify(result, null, 2)}\n`)
+  writeFileSync(
+    join(ARTIFACTS, `perf-panel-${locale}.json`),
+    `${JSON.stringify(result, null, 2)}\n`,
+  )
 }
 
 if (failures > 0) {

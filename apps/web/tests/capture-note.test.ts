@@ -9,7 +9,8 @@ import {
   captureLimitKeys,
   printMaskApplies,
 } from '@learning-hub/core'
-import { ar, en } from '../../../packages/core/src/i18n/catalogs/lanes/l5-security-vault'
+import { en } from '../../../packages/core/src/i18n/catalogs/lanes/l5-security-vault'
+import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/l5-security-vault.ar'
 
 const here = dirname(fileURLToPath(import.meta.url))
 

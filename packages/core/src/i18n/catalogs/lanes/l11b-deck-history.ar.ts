@@ -1,0 +1,38 @@
+export const ar: Record<string, string> = {
+  'l11b.history.title': 'ما الذي تغيّر في هذه المجموعة',
+  'l11b.history.empty': 'لم يتغيّر شيء في هذه المجموعة بعد.',
+  'l11b.history.emptyImported': 'تبدأ هذه المجموعة هنا، بالاستيراد الذي أنشأها.',
+  'l11b.history.retention': 'يحتفظ السجل بـ {days} يومًا. تُحذف السطور الأقدم.',
+  'l11b.history.import':
+    '{n, plural, zero {لم تُستورد بطاقات من {source}} one {استُوردت بطاقة واحدة من {source}} two {استُوردت بطاقتان من {source}} few {استُوردت # بطاقات من {source}} many {استُوردت # بطاقة من {source}} other {استُوردت # بطاقة من {source}}}',
+  'l11b.history.sourceUpdate':
+    '{n, plural, zero {لم تُحدَّث بطاقات من {source}} one {حُدِّثت بطاقة واحدة من {source}} two {حُدِّثت بطاقتان من {source}} few {حُدِّثت # بطاقات من {source}} many {حُدِّثت # بطاقة من {source}} other {حُدِّثت # بطاقة من {source}}}',
+  'l11b.history.moveIn':
+    '{n, plural, zero {لم تُنقل بطاقات من {source}} one {نُقلت بطاقة واحدة من {source}} two {نُقلت بطاقتان من {source}} few {نُقلت # بطاقات من {source}} many {نُقلت # بطاقة من {source}} other {نُقلت # بطاقة من {source}}}',
+  'l11b.history.moveOut':
+    '{n, plural, zero {لم تُنقل بطاقات إلى {target}} one {نُقلت بطاقة واحدة إلى {target}} two {نُقلت بطاقتان إلى {target}} few {نُقلت # بطاقات إلى {target}} many {نُقلت # بطاقة إلى {target}} other {نُقلت # بطاقة إلى {target}}}',
+  'l11b.history.copy':
+    '{n, plural, zero {لم تُنسخ بطاقات من {source}} one {نُسخت بطاقة واحدة من {source}} two {نُسخت بطاقتان من {source}} few {نُسخت # بطاقات من {source}} many {نُسخت # بطاقة من {source}} other {نُسخت # بطاقة من {source}}}',
+  'l11b.history.reset':
+    '{n, plural, zero {لم تُعَد أي بطاقة إلى الجديدة} one {أُعيدت بطاقة واحدة إلى الجديدة} two {أُعيدت بطاقتان إلى الجديدة} few {أُعيدت # بطاقات إلى الجديدة} many {أُعيدت # بطاقة إلى الجديدة} other {أُعيدت # بطاقة إلى الجديدة}}',
+  'l11b.history.bulkEdit':
+    '{n, plural, zero {لم تُحرَّر بطاقات في المتصفح} one {حُرِّرت بطاقة واحدة في المتصفح} two {حُرِّرت بطاقتان في المتصفح} few {حُرِّرت # بطاقات في المتصفح} many {حُرِّرت # بطاقة في المتصفح} other {حُرِّرت # بطاقة في المتصفح}}',
+  'l11b.history.rename': 'أُعيدت التسمية من {from} إلى {to}',
+  'l11b.history.settings': 'تغيّر إعداد في الجدولة: {field}',
+  'l11b.history.originImport': 'أُنشئت باستيراد {source}',
+  'l11b.history.originCopy': 'نُسخت من {source}',
+  'l11b.history.originFresh': 'أُنشئت فارغة',
+  'l11b.history.originShared': 'أُنشئت من مجموعة مشتركة، {source}',
+  'l11b.history.actorLabel': 'بواسطة {actor}',
+  'l11b.history.open': 'السجل',
+  'l11b.history.loadMore': 'حمّل التغييرات الأقدم',
+  'l11b.history.loading': 'يُحمَّل سجل المجموعة',
+  'l11b.history.err': 'لم يُحمَّل السجل. لم يتغيّر شيء.',
+  'l11b.history.countLine':
+    '{n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+  'l11b.history.field.retention': 'نسبة الاحتفاظ المستهدفة',
+  'l11b.history.field.fsrsWeights': 'أوزان الجدولة',
+  'l11b.history.field.delayedFeedback': 'التغذية الراجعة المؤجلة',
+  'l11b.history.field.options': 'خيارات المجموعة',
+  'l11b.history.field.reviewsPerDay': 'مراجعات في اليوم',
+}
