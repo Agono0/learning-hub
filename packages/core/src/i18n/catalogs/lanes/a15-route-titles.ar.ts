@@ -83,4 +83,7 @@ export const ar: Record<string, string> = {
   'route.title.terms': 'قاموس المصطلحات',
   'route.title.themes.collections': 'مجموعات السمات',
   'route.title.courses.catalogue': 'كتالوج المقررات',
+  'route.title.billing': 'الفوترة',
+  'route.title.settings.billing': 'إعدادات الفوترة',
+  'route.title.pages.designer': 'مصمم الصفحات',
 }
