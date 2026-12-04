@@ -115,7 +115,7 @@ export function ComplexProblemSolvingHUD({
               </span>
               <span className="font-bold text-strong">{evaluation.controlEfficiency}%</span>
             </div>
-            <ProgressBar value={evaluation.controlEfficiency} />
+            <ProgressBar percent={evaluation.controlEfficiency} />
             <p className="text-11 text-tertiary">{t('s54.cps.dce-desc')}</p>
           </div>
 
@@ -128,7 +128,7 @@ export function ComplexProblemSolvingHUD({
               </span>
               <span className="font-bold text-strong">{evaluation.sideEffectAnticipation}%</span>
             </div>
-            <ProgressBar value={evaluation.sideEffectAnticipation} />
+            <ProgressBar percent={evaluation.sideEffectAnticipation} />
             <p className="text-11 text-tertiary">{t('s54.cps.seai-desc')}</p>
           </div>
 
@@ -141,7 +141,7 @@ export function ComplexProblemSolvingHUD({
               </span>
               <span className="font-bold text-strong">{evaluation.thematicFocus}%</span>
             </div>
-            <ProgressBar value={evaluation.thematicFocus} />
+            <ProgressBar percent={evaluation.thematicFocus} />
             <p className="text-11 text-tertiary">{t('s54.cps.tfs-desc')}</p>
           </div>
 
@@ -154,7 +154,7 @@ export function ComplexProblemSolvingHUD({
               </span>
               <span className="font-bold text-strong">{evaluation.feedbackMonitoring}%</span>
             </div>
-            <ProgressBar value={evaluation.feedbackMonitoring} />
+            <ProgressBar percent={evaluation.feedbackMonitoring} />
             <p className="text-11 text-tertiary">{t('s54.cps.fmr-desc')}</p>
           </div>
         </div>

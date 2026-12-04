@@ -826,7 +826,7 @@ export default function Arena3DPage() {
                 <p className="mt-1 text-xs text-faint">{record.trial.description}</p>
                 <div className="mt-2">
                   <ProgressBar
-                    value={(record.trial.progress / Math.max(1, record.trial.target)) * 100}
+                    value={record.trial.progress / Math.max(1, record.trial.target)}
                     label={tr('arena.setup.trialProgressLabel')}
                   />
                 </div>

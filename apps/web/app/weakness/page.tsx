@@ -330,7 +330,7 @@ export default function WeaknessRadarPage() {
                             {cur}%
                           </span>
                         </div>
-                        <ProgressBar value={cur} className="h-2" />
+                        <ProgressBar value={topic.currentRetention} className="h-2" />
 
                         <div className="grid grid-cols-3 gap-2 pt-2 text-center text-xs">
                           <div className="rounded bg-neutral-50 p-2 dark:bg-neutral-900/50">

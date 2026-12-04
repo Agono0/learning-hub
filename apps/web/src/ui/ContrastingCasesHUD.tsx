@@ -112,7 +112,7 @@ export function ContrastingCasesHUD({
             </span>
             <span className="font-semibold text-strong">{evaluation.cdts}/100</span>
           </div>
-          <ProgressBar value={evaluation.cdts} className="h-2" />
+          <ProgressBar percent={evaluation.cdts} className="h-2" />
           <p className="text-11 text-secondary leading-tight">{t('s4h.contrastingcaseshud.03')}</p>
         </div>
 
@@ -126,7 +126,7 @@ export function ContrastingCasesHUD({
             <span className="font-semibold text-strong">{evaluation.fdrs}/100</span>
           </div>
           <ProgressBar
-            value={evaluation.fdrs}
+            percent={evaluation.fdrs}
             className={`h-2 ${evaluation.fdrs < 50 ? 'accent-rose-500' : ''}`}
           />
           <p className="text-11 text-secondary leading-tight">{t('s4h.contrastingcaseshud.05')}</p>
@@ -141,7 +141,7 @@ export function ContrastingCasesHUD({
             </span>
             <span className="font-semibold text-strong">{evaluation.imi}/100</span>
           </div>
-          <ProgressBar value={evaluation.imi} className="h-2" />
+          <ProgressBar percent={evaluation.imi} className="h-2" />
           <p className="text-11 text-secondary leading-tight">{t('s4h.contrastingcaseshud.07')}</p>
         </div>
 
@@ -154,7 +154,7 @@ export function ContrastingCasesHUD({
             </span>
             <span className="font-semibold text-strong">{evaluation.pfri}/100</span>
           </div>
-          <ProgressBar value={evaluation.pfri} className="h-2" />
+          <ProgressBar percent={evaluation.pfri} className="h-2" />
           <p className="text-11 text-secondary leading-tight">{t('s4h.contrastingcaseshud.09')}</p>
         </div>
       </div>

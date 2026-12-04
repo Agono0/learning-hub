@@ -106,7 +106,7 @@ export function AnchoredInstructionHUD({
             </span>
             <span className="font-semibold text-strong">{evaluation.ikrs}/100</span>
           </div>
-          <ProgressBar value={evaluation.ikrs} className="h-2" />
+          <ProgressBar percent={evaluation.ikrs} className="h-2" />
           <p className="text-11 text-secondary leading-tight">{t('s54.anchored.ikrs-desc')}</p>
         </div>
 
@@ -119,7 +119,7 @@ export function AnchoredInstructionHUD({
             </span>
             <span className="font-semibold text-strong">{evaluation.sgai}/100</span>
           </div>
-          <ProgressBar value={evaluation.sgai} className="h-2" />
+          <ProgressBar percent={evaluation.sgai} className="h-2" />
           <p className="text-11 text-secondary leading-tight">{t('s54.anchored.sgai-desc')}</p>
         </div>
 
@@ -133,7 +133,7 @@ export function AnchoredInstructionHUD({
             <span className="font-semibold text-strong">{evaluation.eier}/100</span>
           </div>
           <ProgressBar
-            value={evaluation.eier}
+            percent={evaluation.eier}
             className={`h-2 ${evaluation.eier < 50 ? 'accent-rose-500' : ''}`}
           />
           <p className="text-11 text-secondary leading-tight">{t('s54.anchored.eier-desc')}</p>
@@ -148,7 +148,7 @@ export function AnchoredInstructionHUD({
             </span>
             <span className="font-semibold text-strong">{evaluation.cpr}/100</span>
           </div>
-          <ProgressBar value={evaluation.cpr} className="h-2" />
+          <ProgressBar percent={evaluation.cpr} className="h-2" />
           <p className="text-11 text-secondary leading-tight">{t('s54.anchored.cpr-desc')}</p>
         </div>
       </div>

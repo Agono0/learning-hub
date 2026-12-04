@@ -76,10 +76,10 @@ export function SelfRegulatedLearningHUD({
   const phaseInfo = PHASE_CONFIG[activePhase]
   const tierInfo = TIER_CONFIG[metrics.currentMaturityTier]
 
-  const maturityPercent = Math.min(100, Math.round(metrics.cyclicalMaturityIndex * 100))
-  const forethoughtPercent = Math.min(100, Math.round(metrics.forethoughtPlanningQuality * 100))
-  const volitionalPercent = Math.min(100, Math.round(metrics.volitionalControlEfficiency * 100))
-  const attributionPercent = Math.min(100, Math.round(metrics.attributionalResilienceScore * 100))
+  const maturityFraction = Math.min(1, Math.max(0, metrics.cyclicalMaturityIndex))
+  const forethoughtFraction = Math.min(1, Math.max(0, metrics.forethoughtPlanningQuality))
+  const volitionalFraction = Math.min(1, Math.max(0, metrics.volitionalControlEfficiency))
+  const attributionFraction = Math.min(1, Math.max(0, metrics.attributionalResilienceScore))
 
   return (
     <Panel className="p-5 shadow-sm space-y-5">
@@ -179,7 +179,7 @@ export function SelfRegulatedLearningHUD({
                 {metrics.cyclicalMaturityIndex.toFixed(2)}
               </span>
             </div>
-            <ProgressBar value={maturityPercent} />
+            <ProgressBar value={maturityFraction} />
             <p className="text-11 text-tertiary">
               Zimmerman (2000) tripartite cyclical regulatory index.
             </p>
@@ -196,7 +196,7 @@ export function SelfRegulatedLearningHUD({
                 {Math.round(metrics.forethoughtPlanningQuality * 100)}%
               </span>
             </div>
-            <ProgressBar value={forethoughtPercent} />
+            <ProgressBar value={forethoughtFraction} />
             <p className="text-11 text-tertiary">
               Winne &amp; Hadwin COPES goal specificity and planning.
             </p>
@@ -213,7 +213,7 @@ export function SelfRegulatedLearningHUD({
                 {Math.round(metrics.volitionalControlEfficiency * 100)}%
               </span>
             </div>
-            <ProgressBar value={volitionalPercent} />
+            <ProgressBar value={volitionalFraction} />
             <p className="text-11 text-tertiary">
               Corno (1993) strategy adherence against distraction.
             </p>
@@ -230,7 +230,7 @@ export function SelfRegulatedLearningHUD({
                 {Math.round(metrics.attributionalResilienceScore * 100)}%
               </span>
             </div>
-            <ProgressBar value={attributionPercent} />
+            <ProgressBar value={attributionFraction} />
             <p className="text-11 text-tertiary">
               Weiner (1986) internal-controllable adaptive causal style.
             </p>

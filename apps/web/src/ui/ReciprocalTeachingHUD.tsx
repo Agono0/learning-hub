@@ -106,7 +106,7 @@ export function ReciprocalTeachingHUD({
             </span>
             <span className="font-semibold text-strong">{evaluation.rdms}/100</span>
           </div>
-          <ProgressBar value={evaluation.rdms} className="h-2" />
+          <ProgressBar percent={evaluation.rdms} className="h-2" />
           <p className="text-11 text-secondary leading-tight">
             Composite dialogue score across ICAP, role balance, and causal repair.
           </p>
@@ -121,7 +121,7 @@ export function ReciprocalTeachingHUD({
             </span>
             <span className="font-semibold text-strong">{evaluation.icap.ics}/100</span>
           </div>
-          <ProgressBar value={evaluation.icap.ics} className="h-2" />
+          <ProgressBar percent={evaluation.icap.ics} className="h-2" />
           <div className="flex items-center justify-between text-10 text-secondary">
             <MetricText
               label="Inter"
@@ -150,7 +150,7 @@ export function ReciprocalTeachingHUD({
             </span>
             <span className="font-semibold text-strong">{evaluation.strategy.rsbs}/100</span>
           </div>
-          <ProgressBar value={evaluation.strategy.rsbs} className="h-2" />
+          <ProgressBar percent={evaluation.strategy.rsbs} className="h-2" />
           <p className="text-11 text-secondary leading-tight">
             Dominant:{' '}
             <span className="font-medium capitalize">{evaluation.strategy.dominantRole}</span>
@@ -166,7 +166,7 @@ export function ReciprocalTeachingHUD({
             </span>
             <span className="font-semibold text-strong">EDI: {evaluation.elaboration.edi}</span>
           </div>
-          <ProgressBar value={evaluation.elaboration.edi} className="h-2" />
+          <ProgressBar percent={evaluation.elaboration.edi} className="h-2" />
           <div className="flex items-center justify-between text-10 text-secondary">
             <span>Connectors: {evaluation.elaboration.causalConnectorsCount}</span>
             <MetricText label="MRR" value={Math.round(evaluation.repair.mrr * 100)} unit="%" />

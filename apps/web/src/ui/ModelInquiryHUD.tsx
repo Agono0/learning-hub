@@ -128,7 +128,7 @@ export function ModelInquiryHUD({
               </span>
               <span className="font-bold text-strong">{evaluation.extremeCaseScore}%</span>
             </div>
-            <ProgressBar value={evaluation.extremeCaseScore} />
+            <ProgressBar percent={evaluation.extremeCaseScore} />
             <p className="text-11 text-tertiary">Asymptotic limit testing</p>
           </div>
 
@@ -141,7 +141,7 @@ export function ModelInquiryHUD({
               </span>
               <span className="font-bold text-strong">{evaluation.animationFidelityScore}%</span>
             </div>
-            <ProgressBar value={evaluation.animationFidelityScore} />
+            <ProgressBar percent={evaluation.animationFidelityScore} />
             <p className="text-11 text-tertiary">Mental kinetic animation</p>
           </div>
 
@@ -154,7 +154,7 @@ export function ModelInquiryHUD({
               </span>
               <span className="font-bold text-strong">{evaluation.bridgingAnalogyScore}%</span>
             </div>
-            <ProgressBar value={evaluation.bridgingAnalogyScore} />
+            <ProgressBar percent={evaluation.bridgingAnalogyScore} />
             <p className="text-11 text-tertiary">Anchor-to-target transfer</p>
           </div>
 
@@ -167,7 +167,7 @@ export function ModelInquiryHUD({
               </span>
               <span className="font-bold text-strong">{evaluation.modelModificationScore}%</span>
             </div>
-            <ProgressBar value={evaluation.modelModificationScore} />
+            <ProgressBar percent={evaluation.modelModificationScore} />
             <p className="text-11 text-tertiary">Canonical invariant synthesis</p>
           </div>
         </div>

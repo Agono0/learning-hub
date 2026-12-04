@@ -100,7 +100,7 @@ export function ArgumentationHUD({
               </span>
               <span className="font-semibold text-strong">{evaluation.ers}/100</span>
             </div>
-            <ProgressBar value={evaluation.ers} className="h-2" />
+            <ProgressBar percent={evaluation.ers} className="h-2" />
             <p className="text-11 text-secondary leading-tight">
               {t('s54.argumentation.ers-desc')}
             </p>
@@ -115,7 +115,7 @@ export function ArgumentationHUD({
               </span>
               <span className="font-semibold text-strong">{evaluation.ccs}/100</span>
             </div>
-            <ProgressBar value={evaluation.ccs} className="h-2" />
+            <ProgressBar percent={evaluation.ccs} className="h-2" />
             <p className="text-11 text-secondary leading-tight">
               {t('s54.argumentation.ccs-desc')}
             </p>
@@ -131,7 +131,7 @@ export function ArgumentationHUD({
               <span className="font-semibold text-strong">{evaluation.eqi}/100</span>
             </div>
             <ProgressBar
-              value={evaluation.eqi}
+              percent={evaluation.eqi}
               className={`h-2 ${evaluation.eqi < 50 ? 'accent-rose-500' : ''}`}
             />
             <p className="text-11 text-secondary leading-tight">
@@ -148,7 +148,7 @@ export function ArgumentationHUD({
               </span>
               <span className="font-semibold text-strong">{evaluation.rdi}/100</span>
             </div>
-            <ProgressBar value={evaluation.rdi} className="h-2" />
+            <ProgressBar percent={evaluation.rdi} className="h-2" />
             <p className="text-11 text-secondary leading-tight">
               {t('s54.argumentation.rdi-desc')}
             </p>
@@ -164,7 +164,7 @@ export function ArgumentationHUD({
               <span className="font-semibold text-strong">{evaluation.evidenceSideFit}%</span>
             </div>
             <ProgressBar
-              value={evaluation.evidenceSideFit}
+              percent={evaluation.evidenceSideFit}
               className={`h-2 ${evaluation.evidenceSideFit < 50 ? 'accent-rose-500' : ''}`}
             />
             <p className="text-11 text-secondary leading-tight">

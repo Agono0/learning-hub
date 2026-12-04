@@ -66,11 +66,11 @@ export function InformationGapHUD({
   const driveInfo = DRIVE_CONFIG[metrics.epistemicDriveStatus]
   const collativeInfo = COLLATIVE_BADGES[collativeVariable]
 
-  // Tension percentage for visual bar
-  const tensionPercent = Math.min(100, Math.round(metrics.epistemicTensionScore * 100))
-  const multiplierPercent = Math.min(
-    100,
-    Math.round(((metrics.memoryFacilitationMultiplier - 1.0) / 0.85) * 100),
+  // Tension as a 0..1 fraction for the visual bar
+  const tensionFraction = Math.min(1, Math.max(0, metrics.epistemicTensionScore))
+  const multiplierFraction = Math.min(
+    1,
+    Math.max(0, (metrics.memoryFacilitationMultiplier - 1.0) / 0.85),
   )
 
   return (
@@ -118,7 +118,7 @@ export function InformationGapHUD({
               {metrics.epistemicTensionScore.toFixed(2)}
             </span>
           </div>
-          <ProgressBar value={tensionPercent} />
+          <ProgressBar value={tensionFraction} />
           <p className="text-11 text-tertiary">
             Loewenstein Inverted-U peak at ~50% perceived knowledge.
           </p>
@@ -135,7 +135,7 @@ export function InformationGapHUD({
               {metrics.memoryFacilitationMultiplier.toFixed(2)}x
             </span>
           </div>
-          <ProgressBar value={multiplierPercent} />
+          <ProgressBar value={multiplierFraction} />
           <p className="text-11 text-tertiary">
             Kang et al. (2009 Neuron) striatal dopamine recall boost.
           </p>

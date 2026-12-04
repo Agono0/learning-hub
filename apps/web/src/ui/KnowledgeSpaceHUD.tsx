@@ -49,10 +49,7 @@ export function KnowledgeSpaceHUD({
 }: KnowledgeSpaceHUDProps) {
   const currentEntropy = session?.currentEntropy ?? 2.0
   const maxInitialEntropy = Math.log2(Math.max(2, totalDomainItems * 2))
-  const entropyPercentage = Math.max(
-    0,
-    Math.min(100, Math.round((1 - currentEntropy / maxInitialEntropy) * 100)),
-  )
+  const entropyFraction = Math.max(0, Math.min(1, 1 - currentEntropy / maxInitialEntropy))
 
   const confidencePct = Math.round((session?.confidence ?? 0.25) * 100)
   const masteredCount = diagnosis?.diagnosedState.itemIds.length ?? 0
@@ -141,7 +138,7 @@ export function KnowledgeSpaceHUD({
             <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">bits</span>
           </div>
           <div className="mt-1.5">
-            <ProgressBar value={entropyPercentage} />
+            <ProgressBar value={entropyFraction} />
           </div>
         </div>
 

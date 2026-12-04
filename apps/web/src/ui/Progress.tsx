@@ -4,13 +4,18 @@ import { cx } from './cx'
 const clampFraction = (v: number) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0))
 const clampPercent = (v: number) => Math.min(100, Math.max(0, Number.isFinite(v) ? v : 0))
 
+/** Slack for float noise such as 1.0000000002 from a ratio of sums. */
+const FRACTION_TOLERANCE = 1 + 1e-6
+
 /**
  * Horizontal progress bar (spec 16, BRP-001).
  *
  * `value` is a fraction 0..1 and `percent` is 0..100; pass one of them, never a
- * percent into `value`. Five call sites did exactly that and every one of them
- * rendered a full bar while the number beside it read 40%, so a percent passed
- * to `value` now warns outside production instead of failing silently.
+ * percent into `value`. A percent passed to `value` used to render a full bar
+ * while the number beside it read 40%, then only warned. Outside production it
+ * now throws, so the mistake fails tests and dev renders instead of shipping.
+ * In production an out-of-range `value` still clamps to 0..1 (non-finite reads
+ * as 0), and `percent` clamps to 0..100.
  */
 export function ProgressBar({
   value,
@@ -24,8 +29,8 @@ export function ProgressBar({
   className?: string
 }) {
   const raw = value ?? 0
-  if (percent === undefined && raw > 1 && process.env.NODE_ENV !== 'production') {
-    console.warn(
+  if (percent === undefined && raw > FRACTION_TOLERANCE && process.env.NODE_ENV !== 'production') {
+    throw new RangeError(
       `ProgressBar: value is a fraction 0..1, received ${raw}; pass percent for a 0..100 scale.`,
     )
   }
