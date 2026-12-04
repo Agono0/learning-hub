@@ -11,7 +11,8 @@
 import React, { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertTriangle, RefreshCw, RotateCcw } from 'lucide-react'
 import { Bidi, Button, Callout } from '@/ui'
-import { initGlobalErrorHandlers, reportError } from '@/lib/telemetry'
+import { initGlobalErrorHandlers, reportCrash } from '@/lib/telemetry'
+import { CrashReportPrompt } from './CrashReportPrompt'
 import { appLog } from '@/lib/log'
 
 export interface GlobalErrorBoundaryProps {
@@ -57,10 +58,12 @@ export class GlobalErrorBoundary extends Component<
         // Safe when invoked outside of an active React mounting lifecycle
       }
     }
-    void reportError(error, {
-      component: 'GlobalErrorBoundary',
-      componentStack: errorInfo.componentStack,
-    })
+    // Mode decides: review parks the crash for the screen below, automatic sends, off drops it.
+    void reportCrash(
+      error,
+      { component: 'GlobalErrorBoundary', componentStack: errorInfo.componentStack },
+      { ask: true },
+    )
 
     try {
       this.props.onError?.(error, errorInfo)
@@ -141,6 +144,7 @@ export class GlobalErrorBoundary extends Component<
               Reload application
             </Button>
           </div>
+          <CrashReportPrompt />
         </div>
       </div>
     )
