@@ -1282,3 +1282,23 @@ Every file here opens "Pure, no I/O" and states a rule from spec 25 (PLAT-xxx). 
 - Reachability is name-level (see the header of `scripts/module-callers.mjs`): a module can be listed as unreachable because a name collision hides its reader, or reached by a route that never exercises it.
 - "Same rule id also cited by" is a text match on spec ids such as `AMB-2701` in non-test source. It says a live file mentions the rule. It does not say the live file enforces all of it. Check before deleting.
 - Delete/keep calls are left to the group notes; no module here was removed or edited.
+
+## Capture wiring dispositions (Dec 4, 2026)
+
+Counts use `node scripts/module-callers.mjs --json --dir packages/core/src/capture`, modules with no reader path. 54 before the capture work, 47 after the write path (#1950), 43 after the popup (#1953).
+
+### `capture/a11y`, the four left after #1953
+
+| Module                      | Disposition      | Reason                                                                                                                                                                                                                                                                                                                  |
+| --------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `a11y/manifest-commands.ts` | kept, superseded | CAX-001 declares two commands; spec 17.11 (CPA-006, `access/commands.ts`) narrows it to one and names the blocker for the card command. The extension ships the one command from `access/commands.ts`. Delete this module together with its half of `capture-accessibility.test.ts` once the owner confirms 17.11 wins. |
+| `a11y/alt-text.ts`          | kept, unwired    | The only implementation of CAX-005. Its surface (an alt row per captured image) does not exist in the extension or the web capture sheet; deleting it would drop a tested, spec'd rule.                                                                                                                                 |
+| `a11y/sheet.ts`             | kept, unwired    | The only implementation of CAX-007. There is no mobile capture sheet in this repo to announce from.                                                                                                                                                                                                                     |
+| `a11y/index.ts`             | kept             | Barrel for the above; goes when they do.                                                                                                                                                                                                                                                                                |
+
+### `capture/access`, wired in the extension
+
+| Module                 | Disposition | Where                                                                                                                                                                                                                 |
+| ---------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access/restricted.ts` | wired       | `urlVerdict` gates the menu save, the menu clip and the command in `apps/extension/src/service-worker.ts`; a refused page sends nothing and shows the `!` badge. Test: `apps/extension/tests/capture-access.test.ts`. |
+| `access/commands.ts`   | wired       | `SAVE_PAGE_COMMAND` is the manifest `save-page` command and the `chrome.commands` handler.                                                                                                                            |
