@@ -7,7 +7,7 @@
  */
 import { and, asc, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
-import { commentComments, commentMentions, commentThreads } from '../schema'
+import { commentComments, commentMentions, commentThreads, workspacePages } from '../schema'
 
 export interface CommentThreadRecord {
   id: string
@@ -286,6 +286,11 @@ export function reanchorCommentThread(
   return row ? toThread(row) : null
 }
 
+export interface OrphanedThreadRecord extends CommentThreadRecord {
+  /** The page title, so the review list can name where the thread lives. */
+  pageTitle: string
+}
+
 /**
  * One thread of one workspace, or null.
  *
@@ -314,7 +319,8 @@ export function getCommentThread(
  * must check `requireWorkspaceMember` on the returned workspace before acting, and no other caller
  * may use this: the writes above are scoped so that this one read stays the only unscoped one.
  *
- * Callers today: POST /api/threads/[id]/resolve and POST /api/threads/[id]/reopen. A new caller
+ * Callers today: POST /api/threads/[id]/resolve, POST /api/threads/[id]/reopen and POST /api/comments/orphans
+ * (whose thread id arrives in the body). A new caller
  * here needs a reason as good as theirs.
  */
 export function findCommentThreadAnywhere(
@@ -324,6 +330,35 @@ export function findCommentThreadAnywhere(
   const db = opts.db ?? getDb()
   const row = db.select().from(commentThreads).where(eq(commentThreads.id, id)).get()
   return row ? toThread(row) : null
+}
+
+/**
+ * Threads that lost their anchor (spec PGS-311), newest first, across one workspace.
+ *
+ * An orphan is never deleted on its own: it waits with its quote until a reader reanchors it or
+ * removes it, so this list is what the review surface reads. Threads already deleted and threads
+ * that never had an anchor (the page discussion) are not in it.
+ */
+export function listOrphanedThreads(
+  input: { workspaceId: string; limit?: number },
+  opts: { db?: LearningHubDB } = {},
+): OrphanedThreadRecord[] {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ thread: commentThreads, pageTitle: workspacePages.title })
+    .from(commentThreads)
+    .innerJoin(workspacePages, eq(workspacePages.id, commentThreads.pageId))
+    .where(
+      and(
+        eq(commentThreads.workspaceId, input.workspaceId),
+        isNotNull(commentThreads.orphanedAt),
+        isNull(commentThreads.deletedAt),
+      ),
+    )
+    .orderBy(desc(commentThreads.orphanedAt))
+    .limit(input.limit ?? 50)
+    .all()
+  return rows.map((row) => ({ ...toThread(row.thread), pageTitle: row.pageTitle }))
 }
 
 export interface AddCommentInput {

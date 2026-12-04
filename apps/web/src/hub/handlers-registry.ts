@@ -1841,6 +1841,10 @@ import * as commentsInboxRoute from '../server/handlers/comments/inbox/route'
 add('comments/inbox', commentsInboxRoute)
 import * as commentsInboxReadRoute from '../server/handlers/comments/inbox/read/route'
 add('comments/inbox/read', commentsInboxReadRoute)
+import * as commentsOrphansRoute from '../server/handlers/comments/orphans/route'
+add('comments/orphans', commentsOrphansRoute)
+import * as commentsOrphansCandidatesRoute from '../server/handlers/comments/orphans/candidates/route'
+add('comments/orphans/candidates', commentsOrphansCandidatesRoute)
 
 // L2: related pages panel and pinned relations (spec 04.36 PGS-470 to PGS-475).
 import * as relatedRoute from '../server/handlers/pages/[id]/related/route'
