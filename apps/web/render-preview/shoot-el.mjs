@@ -10,6 +10,7 @@ for(const w of widths)for(const t of ['light','dark']){
  await p.addInitScript(th=>document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.toggle('dark',th==='dark')),t)
  await p.goto('file://'+path.join(import.meta.dirname,'s4.html')+`?lang=${lang}#/${route}`); await p.waitForTimeout(900)
  for(const c of click.split('|').filter(Boolean)){await p.locator(c).first().click({timeout:2500}).catch(()=>console.log('miss',c));await p.waitForTimeout(500)}
+ const sv=arg('select','');if(sv){await p.selectOption('select',sv);await p.waitForTimeout(600)}
  const f=path.join(out,`${tag}-${w}-${t}.png`)
  await p.locator(sel).nth(idx).screenshot({path:f}); console.log(f)}
 await b.close()

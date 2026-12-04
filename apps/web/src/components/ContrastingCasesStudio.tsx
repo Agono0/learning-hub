@@ -162,7 +162,7 @@ export function ContrastingCasesStudio() {
 
       {/* Case Set Navigation & Mode Selector */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
           {CANONICAL_CONTRASTING_SETS.map((set) => (
             <button
               key={set.id}
