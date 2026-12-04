@@ -8,7 +8,8 @@ export function useSearchParams(): URLSearchParams {
 }
 
 export function usePathname(): string {
-  return window.location.pathname
+  // A harness page may stand in for a route: `?pathname=/settings/billing`.
+  return new URLSearchParams(window.location.search).get('pathname') ?? window.location.pathname
 }
 
 export function useParams<T = Record<string, string>>(): T {

@@ -725,7 +725,7 @@ export default function SettingsPage() {
   const meta = PROVIDERS.find((p) => p.key === provider) ?? PROVIDERS[0]!
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="w-full space-y-5">
       <MotionSurface id="settings.page">
         <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
       </MotionSurface>

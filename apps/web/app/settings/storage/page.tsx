@@ -182,7 +182,7 @@ export default function StorageSettingsPage() {
   const summary = packStorageSummary(list)
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-6">
+    <div className="w-full space-y-4">
       {atRest.data && (
         <VaultAtRestPanel
           mode={atRest.data.mode}

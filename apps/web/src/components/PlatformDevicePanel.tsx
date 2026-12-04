@@ -191,7 +191,7 @@ export function PlatformDevicePanel({ locale: localeProp }: { locale?: string })
 
   if (!snapshot) {
     return (
-      <div className="mx-auto w-full max-w-3xl p-6">
+      <div className="w-full">
         <PageHeader title={t('platform.device.title')} />
         <p className="mt-2 text-sm text-tertiary">{t('platform.device.loading')}</p>
       </div>
@@ -203,7 +203,7 @@ export function PlatformDevicePanel({ locale: localeProp }: { locale?: string })
   const matchTotal = matched?.size ?? 0
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
+    <div className="flex w-full flex-col gap-6" dir={dir}>
       <MotionSurface id="settings.device" className="flex flex-col gap-6">
         <PageHeader title={t('platform.device.title')} subtitle={t('platform.device.subtitle')} />
 

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Account' }
  */
 export default function AccountSettingsPage() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pb-16 pt-8">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader title="Account" />
       <AccountPrincipalSection />
     </div>

@@ -388,22 +388,22 @@ export function CaptureMailPanel({
       )}
       {aliasRoom.allowed && (
         <div className="mt-2 flex flex-wrap items-end gap-2">
-          <label className="text-sm">
+          <label className="max-w-full text-sm">
             {t.t('capture.mail.aliasLabel')}
             <input
               aria-label={t.t('capture.mail.aliasLabel')}
               value={label}
               onChange={(event) => setLabel(event.target.value)}
-              className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
+              className="ms-2 max-w-full rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             />
           </label>
-          <label className="text-sm">
+          <label className="max-w-full text-sm">
             {t.t('capture.mail.aliasDestination')}
             <select
               aria-label={t.t('capture.mail.aliasDestination')}
               value={destination}
               onChange={(event) => setDestination(event.target.value)}
-              className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
+              className="ms-2 max-w-full rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             >
               <option value="">{t.t('capture.mail.aliasDestinationInbox')}</option>
               {destinations
@@ -415,14 +415,14 @@ export function CaptureMailPanel({
                 ))}
             </select>
           </label>
-          <label className="text-sm">
+          <label className="max-w-full text-sm">
             {t.t('capture.mail.aliasTags')}
             <input
               aria-label={t.t('capture.mail.aliasTags')}
               placeholder={t.t('capture.mail.aliasTagsHint')}
               value={tagText}
               onChange={(event) => setTagText(event.target.value)}
-              className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
+              className="ms-2 max-w-full rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             />
           </label>
           <Button
@@ -502,7 +502,7 @@ export function CaptureMailPanel({
             ))}
           </ul>
           <div className="mt-2 flex flex-wrap items-end gap-2">
-            <label className="text-sm">
+            <label className="max-w-full text-sm">
               {t.t('capture.mail.ruleInput')}
               <input
                 aria-label={`${t.t('capture.mail.ruleInput')} ${list}`}
@@ -512,7 +512,7 @@ export function CaptureMailPanel({
                     ? setBlockInput(event.target.value)
                     : setAllowInput(event.target.value)
                 }
-                className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
+                className="ms-2 max-w-full rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
               />
             </label>
             <Button

@@ -132,7 +132,7 @@ export function OperatorConsole() {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
+    <section className="flex w-full flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-xl font-semibold">{t('s6f.operator.title')}</h1>
         <p className="text-sm opacity-80">{t('s6f.operator.intro')}</p>

@@ -65,7 +65,7 @@ function settingsPopulated(extra) {
     states: SETTINGS_POPULATED_ROUTES.flatMap((route) =>
       ['en', 'ar'].map((lang) => ({
         label: `${route}-${lang}`,
-        query: `route=${route}&lang=${lang}`,
+        query: `route=${route}&lang=${lang}&pathname=/settings/${route}`,
       })),
     ),
     widths: [
