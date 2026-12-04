@@ -30,7 +30,6 @@ import { en as en_a16_conversion_fidelity } from './a16-conversion-fidelity'
 import { en as en_a16_destructive } from './a16-destructive'
 import { en as en_a16_discover } from './a16-discover'
 import { en as en_a16_exam_a11y } from './a16-exam-a11y'
-import { en as en_a16_exam_grading } from './a16-exam-grading'
 import { en as en_a16_idea_inbox } from './a16-idea-inbox'
 import { en as en_a16_keyfirst } from './a16-keyfirst'
 import { en as en_a16_maint } from './a16-maint'
@@ -246,7 +245,6 @@ import { ar as ar_a16_conversion_fidelity } from './a16-conversion-fidelity.ar'
 import { ar as ar_a16_destructive } from './a16-destructive.ar'
 import { ar as ar_a16_discover } from './a16-discover.ar'
 import { ar as ar_a16_exam_a11y } from './a16-exam-a11y.ar'
-import { ar as ar_a16_exam_grading } from './a16-exam-grading.ar'
 import { ar as ar_a16_idea_inbox } from './a16-idea-inbox.ar'
 import { ar as ar_a16_keyfirst } from './a16-keyfirst.ar'
 import { ar as ar_a16_maint } from './a16-maint.ar'
@@ -470,7 +468,6 @@ export const LANE_FILES: Record<
   'a16-destructive': { en: en_a16_destructive, ar: ar_a16_destructive },
   'a16-discover': { en: en_a16_discover, ar: ar_a16_discover },
   'a16-exam-a11y': { en: en_a16_exam_a11y, ar: ar_a16_exam_a11y },
-  'a16-exam-grading': { en: en_a16_exam_grading, ar: ar_a16_exam_grading },
   'a16-idea-inbox': { en: en_a16_idea_inbox, ar: ar_a16_idea_inbox },
   'a16-keyfirst': { en: en_a16_keyfirst, ar: ar_a16_keyfirst },
   'a16-maint': { en: en_a16_maint, ar: ar_a16_maint },

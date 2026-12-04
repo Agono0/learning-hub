@@ -32,7 +32,6 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'a16-destructive': () => import('./a16-destructive'),
   'a16-discover': () => import('./a16-discover'),
   'a16-exam-a11y': () => import('./a16-exam-a11y'),
-  'a16-exam-grading': () => import('./a16-exam-grading'),
   'a16-idea-inbox': () => import('./a16-idea-inbox'),
   'a16-keyfirst': () => import('./a16-keyfirst'),
   'a16-maint': () => import('./a16-maint'),
