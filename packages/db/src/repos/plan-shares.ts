@@ -222,6 +222,8 @@ export function createPlanShare(
   const now = opts.now ?? Date.now()
   if (!planExists(input.planId, db)) return { ok: false, refusal: 'plan-not-found' }
   const planOwnerId = getOwnerActorId({ db })
+  // No owner account means there is no plan to share.
+  if (!planOwnerId) return { ok: false, refusal: 'plan-not-found' }
   const existing = db.select().from(planShares).where(eq(planShares.planId, input.planId)).all()
   const token = newShareToken(randomBytes(24))
   const result = createShare(existing.map(toShare), {
@@ -597,7 +599,10 @@ export function ownerHandle(opts: { db?: LearningHubDB } = {}): string {
   const db = opts.db ?? getDb()
   const row = db.select().from(onlineIdentity).orderBy(onlineIdentity.id).limit(1).get()
   const alias = row?.alias?.trim()
-  return alias && alias !== '' ? alias : getOwnerActorId({ db })
+  if (alias && alias !== '') return alias
+  const owner = getOwnerActorId({ db })
+  if (!owner) throw new Error('no owner account to name as the sharer')
+  return owner
 }
 
 /** The mode a share is live in, for the owner's own screen. */
