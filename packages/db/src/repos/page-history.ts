@@ -17,6 +17,7 @@ import {
   parseBlock,
   toBlockMap,
 } from '@learning-hub/core/blocks/index'
+import { HISTORY_CAP_BYTES, planHistoryCap } from '@learning-hub/core/history/limits'
 import { PageError, type Page } from '@learning-hub/core/pages/index'
 import {
   DIFF_CACHE_TTL_MS,
@@ -168,6 +169,53 @@ export function getHistoryPolicy(handle: LearningHubDB, workspaceId: string): Re
   })
 }
 
+/** The size cap on one page's history in this workspace (VRS-007): the stored one, else 5 MB. */
+export function getHistoryCap(handle: LearningHubDB, workspaceId: string): number {
+  const row = handle
+    .select({ cap: noteSystemSettings.historyCapBytes })
+    .from(noteSystemSettings)
+    .where(eq(noteSystemSettings.workspaceId, workspaceId))
+    .get()
+  const stored = row?.cap
+  return stored === null || stored === undefined ? HISTORY_CAP_BYTES : stored
+}
+
+/**
+ * The versions one page's history loses: what the age and count rules name, then, while the rest
+ * still weigh more than the cap, the oldest of what is left (VRS-007). A pinned version, version 1,
+ * a baseline and the newest version are never cap candidates, the same protection retention gives.
+ */
+export function planPageRemovals(
+  rows: readonly (typeof pageSnapshots.$inferSelect)[],
+  now: number,
+  policy: RetentionPolicy,
+  capBytes: number,
+): Set<number> {
+  const doomed = new Set(
+    planRetention(
+      rows.map((r) => ({
+        version: r.version,
+        createdAt: r.createdAt,
+        pinned: r.pinned === 1,
+        reason: r.reason,
+      })),
+      now,
+      policy,
+    ),
+  )
+  const newest = rows.reduce((max, r) => Math.max(max, r.version), 0)
+  const lines = rows
+    .filter((r) => !doomed.has(r.version))
+    .map((r) => ({
+      id: String(r.version),
+      at: r.version,
+      bytes: r.bytes,
+      pinned: r.pinned === 1 || r.version === 1 || r.reason === 'baseline' || r.version === newest,
+    }))
+  for (const line of planHistoryCap(lines, capBytes).removed) doomed.add(Number(line.id))
+  return doomed
+}
+
 function pageWorkspace(handle: LearningHubDB, pageId: string): string | null {
   return (
     handle
@@ -193,17 +241,11 @@ function applyRetention(
   const effective =
     policy ?? (workspaceId ? getHistoryPolicy(handle, workspaceId) : DEFAULT_RETENTION_POLICY)
   const rows = rowsOf(handle, pageId)
-  const doomed = new Set(
-    planRetention(
-      rows.map((r) => ({
-        version: r.version,
-        createdAt: r.createdAt,
-        pinned: r.pinned === 1,
-        reason: r.reason,
-      })),
-      now,
-      effective,
-    ),
+  const doomed = planPageRemovals(
+    rows,
+    now,
+    effective,
+    workspaceId ? getHistoryCap(handle, workspaceId) : HISTORY_CAP_BYTES,
   )
   if (doomed.size === 0) return { removed: 0, bytesFreed: 0 }
   const bytesFreed = rows.filter((r) => doomed.has(r.version)).reduce((n, r) => n + r.bytes, 0)

@@ -3892,6 +3892,8 @@ export const noteSystemSettings = table('note_system_settings', {
   // Page history retention (spec 12 HIS-022, migration 307). Null means the core default; 0 days means forever.
   historyRetentionDays: integer('history_retention_days'),
   historyMaxVersions: integer('history_max_versions'),
+  // Size cap on one page's history (VRS-007, migration 689). Null means the core default (5 MB).
+  historyCapBytes: integer('history_cap_bytes'),
 })
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
 

@@ -46,6 +46,10 @@ export function formatBytes(bytes: number): string {
   return `${formatAppNumber(rounded)} ${units[unit]}`
 }
 
+/** The size limits offered for one page's history (VRS-007 rule 1): 1 MB to 100 MB. */
+export const CAP_CHOICES_MB = [1, 5, 10, 25, 100] as const
+const MB = 1024 * 1024
+
 const choiceLabel = (days: number | null, t: T) =>
   days === null ? t('history.retention.forever') : t('history.retention.days', { count: days })
 
@@ -78,6 +82,7 @@ export function HistoryRetentionSection({ t }: { t: T }) {
   const [view, setView] = useState<HistorySettingsView | null>(null)
   const [choice, setChoice] = useState<number | null | undefined>(undefined)
   const [maxVersions, setMaxVersions] = useState<string>('')
+  const [capBytes, setCapBytes] = useState<number | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -92,6 +97,7 @@ export function HistoryRetentionSection({ t }: { t: T }) {
         setView(r)
         setChoice(r.policy.maxAgeDays)
         setMaxVersions(String(r.policy.maxVersions))
+        setCapBytes(r.capBytes)
       })
       .catch((e: unknown) => {
         if (live) setError(e instanceof Error ? e.message : t('history.retention.failed'))
@@ -117,6 +123,7 @@ export function HistoryRetentionSection({ t }: { t: T }) {
       const versions = Number(maxVersions)
       if (Number.isInteger(versions) && versions >= 10 && versions <= 1000)
         patch.maxVersions = versions
+      if (capBytes !== undefined) patch.capBytes = capBytes
       if (confirm) patch.confirm = true
       const result = await writeHistorySettings(workspaceId, patch)
       setConfirming(null)
@@ -140,7 +147,10 @@ export function HistoryRetentionSection({ t }: { t: T }) {
 
   const policy = view?.policy
   const dirty =
-    view !== null && (choice !== policy?.maxAgeDays || Number(maxVersions) !== policy?.maxVersions)
+    view !== null &&
+    (choice !== policy?.maxAgeDays ||
+      Number(maxVersions) !== policy?.maxVersions ||
+      (capBytes !== undefined && capBytes !== view.capBytes))
 
   return (
     <HistoryRetentionView
@@ -148,6 +158,8 @@ export function HistoryRetentionSection({ t }: { t: T }) {
       view={view}
       choice={choice}
       maxVersions={maxVersions}
+      capBytes={capBytes}
+      onCap={setCapBytes}
       busy={busy}
       error={error}
       notice={notice}
@@ -169,6 +181,8 @@ export function HistoryRetentionView({
   view,
   choice,
   maxVersions,
+  capBytes,
+  onCap,
   busy,
   error,
   notice,
@@ -185,6 +199,9 @@ export function HistoryRetentionView({
   view: HistorySettingsView | null
   choice: number | null | undefined
   maxVersions: string
+  /** The size limit on one page's history in bytes; undefined hides the choice. */
+  capBytes?: number
+  onCap?: (bytes: number) => void
   busy: boolean
   error: string
   notice: string
@@ -263,6 +280,34 @@ export function HistoryRetentionView({
               disabled={busy}
             />
           </label>
+          {capBytes === undefined ? null : (
+            <div className="space-y-1">
+              <p className="text-sm">{t('history.cap.label')}</p>
+              <div
+                role="radiogroup"
+                aria-label={t('history.cap.label')}
+                className="flex flex-wrap gap-2"
+              >
+                {CAP_CHOICES_MB.map((mb) => {
+                  const on = capBytes === mb * MB
+                  return (
+                    <button
+                      key={mb}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      className={`${chip} ${on ? chipOn : chipOff}`}
+                      disabled={busy}
+                      onClick={() => onCap?.(mb * MB)}
+                    >
+                      {formatBytes(mb * MB)}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="text-xs opacity-70">{t('history.cap.hint')}</p>
+            </div>
+          )}
           {view.lastPurge && (
             <p className="text-sm opacity-70">
               {t('history.retention.last-purge', {

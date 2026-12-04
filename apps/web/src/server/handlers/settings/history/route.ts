@@ -3,7 +3,8 @@
  *
  * GET ?workspaceId=   the workspace's limits, stored bytes, the bytes each choice (30, 90, 365 days,
  *                     forever) would keep, and the last purge.
- * PUT ?workspaceId=   { maxAgeDays?: 30 | 90 | 365 | null, maxVersions?: 10..1000, confirm?: boolean }.
+ * PUT ?workspaceId=   { maxAgeDays?: 30 | 90 | 365 | null, maxVersions?: 10..1000, capBytes?: 1 MB..100 MB,
+ *                     confirm?: boolean }.
  *                     A change that would delete versions answers 409 `confirmation_required` with the
  *                     count and bytes until it is sent again with confirm: true.
  *
@@ -22,6 +23,8 @@ const putSchema = z
   .object({
     maxAgeDays: z.union([z.literal(30), z.literal(90), z.literal(365), z.null()]).optional(),
     maxVersions: z.number().int().min(10).max(1000).optional(),
+    /** VRS-007: bytes one page's history may take; the repo refuses a value outside 1 to 100 MB. */
+    capBytes: z.number().int().optional(),
     confirm: z.boolean().optional(),
   })
   .strict()

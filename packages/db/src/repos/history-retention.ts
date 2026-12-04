@@ -12,6 +12,11 @@ import {
   planRetention,
   type RetentionPolicy,
 } from '@learning-hub/core/history/index'
+import {
+  MAX_HISTORY_CAP_BYTES,
+  MIN_HISTORY_CAP_BYTES,
+  resolveHistoryCapSetting,
+} from '@learning-hub/core/history/limits'
 import { getDb, type LearningHubDB } from '../index'
 import {
   historyPurges,
@@ -21,7 +26,7 @@ import {
   workspacePages,
 } from '../schema'
 import { withTransaction } from '../transaction'
-import { getHistoryPolicy, sweepPageHistory } from './page-history'
+import { getHistoryCap, getHistoryPolicy, planPageRemovals, sweepPageHistory } from './page-history'
 
 export class HistorySettingsError extends Error {
   constructor(
@@ -63,6 +68,7 @@ function plan(
   rows: ReturnType<typeof workspaceRows>,
   now: number,
   policy: RetentionPolicy,
+  capBytes: number,
 ): { versions: number; bytes: number; byPage: Map<string, number[]> } {
   const byPage = new Map<string, typeof rows>()
   for (const row of rows) byPage.set(row.pageId, [...(byPage.get(row.pageId) ?? []), row])
@@ -70,20 +76,11 @@ function plan(
   let bytes = 0
   const doomedByPage = new Map<string, number[]>()
   for (const [pageId, list] of byPage) {
-    const remove = planRetention(
-      list.map((r) => ({
-        version: r.version,
-        createdAt: r.createdAt,
-        pinned: r.pinned === 1,
-        reason: r.reason,
-      })),
-      now,
-      policy,
-    )
-    if (remove.length === 0) continue
-    doomedByPage.set(pageId, remove)
-    versions += remove.length
-    bytes += list.filter((r) => remove.includes(r.version)).reduce((n, r) => n + r.bytes, 0)
+    const remove = planPageRemovals(list, now, policy, capBytes)
+    if (remove.size === 0) continue
+    doomedByPage.set(pageId, [...remove])
+    versions += remove.size
+    bytes += list.filter((r) => remove.has(r.version)).reduce((n, r) => n + r.bytes, 0)
   }
   return { versions, bytes, byPage: doomedByPage }
 }
@@ -113,6 +110,8 @@ export function getHistoryUsage(
 
 export interface HistorySettingsView {
   policy: RetentionPolicy
+  /** VRS-007: the size cap on one page's history, in bytes. */
+  capBytes: number
   usage: { totalBytes: number; totalVersions: number }
   /** Per choice: the bytes the stored history would take if that choice were applied now. */
   costs: { maxAgeDays: number | null; bytes: number; versions: number }[]
@@ -127,10 +126,11 @@ export function getHistorySettings(
 ): HistorySettingsView {
   assertWorkspace(db, workspaceId)
   const policy = getHistoryPolicy(db, workspaceId)
+  const capBytes = getHistoryCap(db, workspaceId)
   const rows = workspaceRows(db, workspaceId)
   const total = rows.reduce((n, r) => n + r.bytes, 0)
   const costs = RETENTION_CHOICES.map((days) => {
-    const p = plan(rows, now, { ...policy, maxAgeDays: days })
+    const p = plan(rows, now, { ...policy, maxAgeDays: days }, capBytes)
     return { maxAgeDays: days, bytes: total - p.bytes, versions: rows.length - p.versions }
   })
   const last = db
@@ -141,6 +141,7 @@ export function getHistorySettings(
     .sort((a, b) => b.createdAt - a.createdAt)[0]
   return {
     policy,
+    capBytes,
     usage: { totalBytes: total, totalVersions: rows.length },
     costs,
     lastPurge: last
@@ -151,6 +152,7 @@ export function getHistorySettings(
 
 export interface HistorySettingsResult {
   policy: RetentionPolicy
+  capBytes: number
   applied: boolean
   /** What the new policy deletes at once. A lowering is refused with this count until confirmed. */
   wouldDelete: { versions: number; bytes: number }
@@ -164,13 +166,14 @@ export interface HistorySettingsResult {
  */
 export function setHistorySettings(
   workspaceId: string,
-  patch: { maxAgeDays?: number | null; maxVersions?: number },
+  patch: { maxAgeDays?: number | null; maxVersions?: number; capBytes?: number },
   opts: { confirm?: boolean; now?: number; db?: LearningHubDB } = {},
 ): HistorySettingsResult {
   const db = opts.db ?? getDb()
   const now = opts.now ?? Date.now()
   assertWorkspace(db, workspaceId)
   const current = getHistoryPolicy(db, workspaceId)
+  const currentCap = getHistoryCap(db, workspaceId)
   const next = normalizeRetentionPolicy({
     maxAgeDays: patch.maxAgeDays === undefined ? current.maxAgeDays : patch.maxAgeDays,
     maxVersions: patch.maxVersions === undefined ? current.maxVersions : patch.maxVersions,
@@ -182,15 +185,33 @@ export function setHistorySettings(
     )
   if (patch.maxVersions !== undefined && patch.maxVersions !== next.maxVersions)
     throw new HistorySettingsError('invalid_policy', 'Versions per page must be 10 to 1000')
-  const preview = plan(workspaceRows(db, workspaceId), now, next)
+  let nextCap = currentCap
+  if (patch.capBytes !== undefined) {
+    // VRS-007 rule 1: refuse, never clamp, so the screen can say why.
+    const resolved = resolveHistoryCapSetting(patch.capBytes)
+    if (!resolved.ok)
+      throw new HistorySettingsError(
+        'invalid_policy',
+        `The size limit must be ${MIN_HISTORY_CAP_BYTES} to ${MAX_HISTORY_CAP_BYTES} bytes`,
+      )
+    nextCap = resolved.capBytes
+  }
+  const preview = plan(workspaceRows(db, workspaceId), now, next, nextCap)
   const wouldDelete = { versions: preview.versions, bytes: preview.bytes }
-  if (isLowering(current, next) && preview.versions > 0 && !opts.confirm)
-    return { policy: current, applied: false, wouldDelete, freed: { versions: 0, bytes: 0 } }
+  if ((isLowering(current, next) || nextCap < currentCap) && preview.versions > 0 && !opts.confirm)
+    return {
+      policy: current,
+      capBytes: currentCap,
+      applied: false,
+      wouldDelete,
+      freed: { versions: 0, bytes: 0 },
+    }
   return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     const stored = {
       historyRetentionDays: next.maxAgeDays === null ? 0 : next.maxAgeDays,
       historyMaxVersions: next.maxVersions,
+      historyCapBytes: nextCap,
     }
     handle
       .insert(noteSystemSettings)
@@ -206,7 +227,7 @@ export function setHistorySettings(
       freed.versions += r.removed
       freed.bytes += r.bytesFreed
     }
-    return { policy: next, applied: true, wouldDelete, freed }
+    return { policy: next, capBytes: nextCap, applied: true, wouldDelete, freed }
   }, db)
 }
 
