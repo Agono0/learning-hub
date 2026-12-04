@@ -1514,6 +1514,11 @@ export const MOTION_SURFACES = {
     note: 'The catalogue settles in once on arrival, after the Suspense boundary resolves.',
     reduced: 'fade',
   },
+  'journal.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The journal page settles in once on arrival, moved off the legacy ClayIn; opacity and a short rise, instant under reduced motion.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */
