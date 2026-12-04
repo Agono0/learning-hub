@@ -19,12 +19,7 @@ import {
   bundlePreview,
   bundleSections,
 } from '@learning-hub/core/support/bundle'
-import {
-  KEY_STORAGE_PLACES,
-  RECOVERY_STEPS,
-  recoveryScript,
-  triage,
-} from '@learning-hub/core/support/recovery'
+import { KEY_STORAGE_PLACES, RECOVERY_STEPS, recoveryScript } from '@learning-hub/core/support/recovery'
 import { SELF_CHECK_ITEMS, selfCheck, selfCheckText, type SelfCheckState } from '@learning-hub/core/support/selfcheck'
 import {
   SUPPORT_ERROR_CODES,
@@ -422,13 +417,19 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
         </SelectField>
         {script ? (
           <>
+            {/* One sentence per code: the script's own words. The triage path said the same
+                thing again in a second sentence, so it is not printed twice. */}
             <p className="text-sm text-secondary">{t(script.textKey)}</p>
-            <p className="text-sm text-secondary">{t(`support.triage.${triage({ code }).path}`)}</p>
             <p className="text-xs text-tertiary">{t('support.scripts.checklist')}</p>
             <ul className="list-disc space-y-1 ps-5 text-sm text-tertiary">
-              {script.checklist.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
+              {script.checklist.map((line, index) => {
+                // The module owns the checklist; the lane owns its words, one key per line, so a
+                // line added to the module without a key falls back to the module's own text
+                // rather than printing a key. tests/dom/support-panel.test.tsx guards the pair.
+                const key = `support.checklist.${script.code}.${index}`
+                const text = t(key)
+                return <li key={key}>{text === key ? line : text}</li>
+              })}
             </ul>
             <p className="text-xs text-tertiary">
               {t('support.scripts.version', { version: SUPPORT_SCRIPT_VERSION })}

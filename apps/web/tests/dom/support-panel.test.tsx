@@ -10,6 +10,7 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core'
+import { SUPPORT_SCRIPTS } from '@learning-hub/core/support/scripts'
 import { SupportPanel } from '../../src/components/SupportPanel'
 
 const en = createTranslator('en').t
@@ -102,6 +103,16 @@ describe('SupportPanel', () => {
     })
     expect(JSON.parse(window.localStorage.getItem('privacy.crash-reports.mode') ?? 'null')).toBe('off')
     expect(screen.getByText(en('support.crash.notSent'))).toBeTruthy()
+  })
+
+  it('has a catalog line for every checklist line the scripts ship', () => {
+    for (const script of SUPPORT_SCRIPTS) {
+      script.checklist.forEach((_line, index) => {
+        const key = `support.checklist.${script.code}.${index}`
+        expect(en(key)).not.toBe(key)
+        expect(ar(key)).not.toBe(key)
+      })
+    }
   })
 
   it('reads in Arabic, right to left', () => {
