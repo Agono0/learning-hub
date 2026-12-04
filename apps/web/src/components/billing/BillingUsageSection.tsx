@@ -189,9 +189,11 @@ export function BillingUsageSection({ workspaceId }: { workspaceId?: string } = 
               <ul className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
                 {shown.map((row) => (
                   <li key={row.limitKey} className="space-y-1.5 py-3" data-state={row.kind}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium">{nameOf(row.limitKey)}</span>
-                      <Badge tone={TONE[row.kind]}>{t(`billing.usage.state.${row.kind}`)}</Badge>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 font-medium">{nameOf(row.limitKey)}</span>
+                      <span className="shrink-0">
+                        <Badge tone={TONE[row.kind]}>{t(`billing.usage.state.${row.kind}`)}</Badge>
+                      </span>
                     </div>
                     {row.kind === 'not-measured' ? (
                       <p className="text-sm text-neutral-600 dark:text-secondary">

@@ -4,8 +4,7 @@
  * Numbers, money and dates for the billing screens, built from the core's number formatter and the
  * two stored settings it needs (locale and numerals). This file exists so the billing panels do not
  * import the app-wide `@/lib/format` module, which pulls its whole date and calendar surface into the
- * /billing route (check:route-bytes). Money is composed as one left-to-right token, symbol first, so an
- * Arabic line does not read a price backwards.
+ * /billing route (check:route-bytes).
  */
 import { useMemo } from 'react'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
@@ -25,28 +24,18 @@ export function useBillingFormat(): BillingFormat {
   return useMemo(() => {
     const number = (value: number, options?: Intl.NumberFormatOptions) =>
       formatNumber(value, locale, options, numerals)
-    const symbols = new Map<string, string>()
-    const symbol = (currency: string): string => {
-      const cached = symbols.get(currency)
-      if (cached !== undefined) return cached
-      const zero = number(0, {
-        style: 'currency',
-        currency,
-        currencyDisplay: 'narrowSymbol',
-        minimumFractionDigits: 2,
-      })
-      const found = zero.replace(/[\p{Nd}\p{Cf}.,\s-]/gu, '') || currency
-      symbols.set(currency, found)
-      return found
-    }
     return {
       locale,
       number,
-      money: (minor, currency) =>
-        `${symbol(currency)} ${number(minor / 100, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}`,
+      // The same call the invoice table makes (its own formatter is this one with the same locale and
+      // numerals), so one amount reads the same everywhere on the billing page.
+      money: (minor, currency) => {
+        try {
+          return number(minor / 100, { style: 'currency', currency })
+        } catch {
+          return `${(minor / 100).toFixed(2)} ${currency}`
+        }
+      },
       day: (iso) => {
         const at = new Date(iso)
         if (Number.isNaN(at.getTime())) return iso
