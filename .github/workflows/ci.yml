@@ -79,6 +79,8 @@ jobs:
   #   ui-dev-share  : share wizard publish/join in dev mode (full runs only)
   #   prod-checks   : production visual pass + pinned-fetch no-egress smoke (full ui runs)
   #   native-bundle : static export the Windows/Android apps ship (PRs and manual runs only)
+  #   render        : RV-9 route sweep vs the production build + pixel baselines
+  #                   (manual dispatch only, never in gate, so never required for merge)
   #   gate          : single required check
   changes:
     name: Plan changed checks
@@ -102,6 +104,7 @@ jobs:
       ui_total: ${{ steps.plan.outputs.ui_total }}
       ui_matrix: ${{ steps.plan.outputs.ui_matrix }}
       native_bundle: ${{ steps.plan.outputs.native_bundle }}
+      render: ${{ steps.plan.outputs.render }}
       full_ci: ${{ steps.pause.outputs.full_ci }}
     steps:
       - name: Checkout
@@ -110,7 +113,7 @@ jobs:
           fetch-depth: 0
 
       - name: Planner unit test
-        run: node --test scripts/ci-changes.test.mjs
+        run: node --test scripts/ci-changes.test.mjs scripts/check-render-manifest.test.mjs
       - run: node --test scripts/commitlint-config.test.mjs
 
       - name: Pause the jobs Ag paused
@@ -207,6 +210,15 @@ jobs:
       - name: Repo checks (npm run check:members)
         if: needs.changes.outputs.code == 'true'
         run: npm run check:members
+
+      # RV-9: the mechanical half of "a page handed to a merger without that line has not
+      # been rendered": a page file changed since docs/render-shots.json was last written
+      # whose route still carries a not-seen verdict fails here, named by route. Also runs
+      # locally via npm run check (check:members); this step keeps the signal when someone
+      # runs the workflow without the members list.
+      - name: Render manifest check (changed pages must be rendered)
+        if: needs.changes.outputs.code == 'true'
+        run: node scripts/check-render-manifest.mjs
 
       # Two route-wide sweeps. Both walk app/api with readdirSync and import each route module at
       # runtime, so the dependency graph never connects them to the route that breaks them and
@@ -770,6 +782,113 @@ jobs:
           PARENT_NS=$(readlink /proc/self/ns/net)
           echo "runner netns: $PARENT_NS"
           sudo unshare -n sh -c "ip link set lo up && exec sudo -u $USER env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy PATH=$PATH SMOKE_PARENT_NETNS=$PARENT_NS SMOKE_REQUIRE_NO_EGRESS=1 NEXT_TELEMETRY_DISABLED=1 node apps/web/tests/smoke/pinned-server-smoke.mjs"
+
+  # RV-9: the one job that opens a browser on a page and keeps what it saw.
+  # Runs the route sweep (scripts/ux-shots.mjs, RV-1) against the PRODUCTION
+  # build - `next start`, not `next dev`, so the NODE_ENV-gated readouts do not
+  # appear in a shot that is supposed to be the shipped app
+  # (docs/render-verification.md documents that trap) - then the pixel-baseline
+  # spec, and uploads every PNG with 14-day retention.
+  #
+  # Manual dispatch only, by design, and deliberately NOT in `gate`'s needs:
+  # the sweep shoots every route (265 x 4 shots today, expect over an hour) and
+  # the owner has CI paused to typecheck-only, so this job never runs on a push
+  # and can never be required for merge. The planner's `render` output stays
+  # path-aware (apps/web/app or apps/web/src earns it) for a future that wants
+  # it elsewhere; do not add a push trigger without asking the owner.
+  render:
+    name: Route render sweep + pixel baselines (manual)
+    needs: [changes, build]
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.render == 'true' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    # 1060 full-page PNGs with a settle each; the first full run is slow (RV-1).
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      # The sweep shoots a plain `next start`, which reads the app's database,
+      # so create the schema and the idempotent seed data the same way the ui
+      # job does. The pixel-baseline spec clones its own DB via
+      # tests/ui/setup/with-test-server.mjs.
+      - name: Create database schema + seed
+        run: |
+          npm run db:push
+          npm run db:seed
+
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+
+      - name: Install Playwright system deps (browsers cached)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
+
+      - name: Download Next.js production build
+        uses: actions/download-artifact@v8
+        with:
+          name: next-build
+          path: apps/web/.next
+
+      - name: Serve the production build
+        run: nohup npm run start --workspace @learning-hub/web -- --port 3105 >"$RUNNER_TEMP/next-start.log" 2>&1 &
+
+      # Every route at 360 and 1280, dark and light. Per-route failures are
+      # recorded as "failed" verdicts in the manifest instead of killing the
+      # sweep, so one broken page costs one row, not the run. The sweep also
+      # rewrites docs/render-shots.json; that updated copy uploads below.
+      - name: Route render sweep
+        run: node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/render-shots"
+
+      - name: Upload render sweep shots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: render-sweep
+          path: |
+            ${{ runner.temp }}/render-shots/
+            docs/render-shots.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Ten routes, 1280 and 360, dark and light, against the same production
+      # build. A route without a committed baseline skips (see
+      # tests/ui/__screenshots__/README.md); once baselines land this is the
+      # pixel-diff half of RV-9.
+      - name: Pixel baselines
+        run: npm run test:ui --workspace @learning-hub/web -- tests/ui/render-baseline.spec.ts
+        env:
+          UI_SMOKE_PORT: '3106'
+          LH_PROD: '1'
+
+      - name: Upload pixel diffs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: render-baseline-diffs
+          path: apps/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
 
   native-bundle:
     name: Native web bundle (static export)

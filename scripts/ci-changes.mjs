@@ -197,6 +197,12 @@ export function plan(files, opts = {}) {
   const nativeBundle =
     full || webSrcChanged || depChanged || [...direct].includes('@learning-hub/native')
 
+  // RV-9: the render sweep earns a run when a page or the code under it moves
+  // (apps/web/app or apps/web/src, per the task text). docs/render-shots.json
+  // stays docs-only on purpose: a manifest refresh is a record, not a change.
+  const render =
+    full || nonDocs.some((f) => f.startsWith('apps/web/app/') || f.startsWith('apps/web/src/'))
+
   return {
     a11y_dev: String(a11yDev),
     docs_only: String(!code),
@@ -216,6 +222,7 @@ export function plan(files, opts = {}) {
     ui_total: String(shards),
     ui_matrix: JSON.stringify(matrix),
     native_bundle: String(nativeBundle),
+    render: String(render),
   }
 }
 
