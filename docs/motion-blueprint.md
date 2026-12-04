@@ -776,3 +776,80 @@ foundation. Revision 2 replaces that plan with batches that close measured gaps.
 Batches A and B are additive or internal, change no existing behaviour a person can see, and
 conflict with nothing in flight. C touches components that other lanes also touch, so it goes
 after the current merge queue drains.
+
+---
+
+## 12. Source study: React Bits, Awwwards, Godly
+
+Added 2026-12-04. Ag named three sources and asked which of their component types genuinely
+serve this project. The answer for most of them is "not here", and that is the useful part:
+this is a reading instrument used daily, not a launch page seen once.
+
+### 12.1 The three rules this section is held to
+
+1. **Adapt, never copy raw.** Anything borrowed is rewritten against this project's tokens,
+   palette, radii, type scale and spacing. No template look, no demo defaults.
+2. **Dial the intensity down 30-50%.** A demo is built to be noticed; this product is built to
+   be read. A pattern that arrives at 600ms of travel and a 12px scale change leaves at 240ms
+   and a 3px one.
+3. **Read the licence before taking a pattern or code, and say what it is.**
+
+### 12.2 React Bits (`reactbits.dev`)
+
+**What it is:** a copy-in library of animated React components and backgrounds, organised as
+Text Animations, Animations, Components and Backgrounds, 215+ entries. The catalogue includes
+Heatwave, Line Spiral, Neon Glyphs, Neon Logo, Holo Mosaic, Gradient ASCII, Flux Lines, Holo
+Card, Crystalized Ball, Pattern Waves, Circular Carousel, Micro Slats, Flex Carousel, Electric
+Logo, Tech Text, Dither Veil, Shredder and Paper Crumple.
+
+**Licence:** MIT **with the Commons Clause License Condition v1.0** (Copyright (c) 2026 David
+Haz). The Commons Clause restricts selling the software and is not an OSI licence, so it is not
+on this repo's supply-chain allow-list (`scripts/check-supply-chain.mjs`). **Nothing is
+vendored.** Every item below is a pattern to re-implement, which rule 1 requires anyway.
+
+| Component type (as React Bits names it)                                                           | Fits?               | Where, or why not                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text reveal on scroll (masked line/word)                                                          | Yes, as pattern     | Already the `masked-reveal` archetype. The borrow is "uncover, do not slide"; the implementation stays ours.                                                |
+| Count-up numbers                                                                                  | Already have        | `useGsapCountUp`, used by `review.session-complete`. Nothing to add.                                                                                        |
+| Magnetic / cursor-follow button                                                                   | Already have, gated | `MagneticPress`, `high` tier only. A demo runs it everywhere; here it is one CTA on a fine pointer.                                                         |
+| Spotlight / glow that follows the pointer                                                         | No                  | On a 253-route tool it becomes a moving light under the cursor on every card. Decorative, and it fights the glass surface.                                  |
+| Full-bleed animated background (Heatwave, Line Spiral, Flux Lines, Pattern Waves, Gradient ASCII) | No                  | The decorative layer is the aura shapes (`card-aura.tsx`), static by law. A shader background behind reading text is the "AI slop" failure the owner named. |
+| Dither / ASCII / neon text treatments (Tech Text, Neon Glyphs, Neon Logo, Dither Veil)            | No                  | High-contrast, high-frequency, and unreadable at body sizes. Banned by the no-flashing rule and by the reading default.                                     |
+| Glitch, scramble, shred, paper-crumple text                                                       | No                  | These say "look at me" while a learner is mid-review. Directly against the thesis.                                                                          |
+| Carousels (Circular, Flex)                                                                        | No                  | The product has no hero carousel and should not grow one; horizontal scroll on a reading page is a trap.                                                    |
+| Micro-slats / accordion-style image strips                                                        | No                  | No image-led composition exists in `apps/web`.                                                                                                              |
+
+**Net from React Bits: nothing to install and nothing to copy.** Three patterns it names are
+already in the system, and the rest are the genre this blueprint exists to refuse.
+
+### 12.3 Awwwards (`awwwards.com`)
+
+**What it is:** a juried gallery of sites (Site of the Day, nominees, honours). It ships no
+code and no components.
+
+**What to study:** the calm entries, and specifically three habits: one idea per viewport, a
+single accent moment per screen, and hierarchy carried by type scale rather than by motion.
+
+**What not to take:** the award-bait genre, which is scroll-jacked storytelling, WebGL heroes,
+cursor-follow everywhere and horizontal-scroll sections. That is the opposite of operate mode,
+and it is exactly what a daily tool must not become.
+
+### 12.4 Godly (`godly.website`)
+
+**What it is:** a curated design-inspiration gallery with a Motion category alongside Web,
+Interface, Branding, Illustration, Posters and Print. Also no code.
+
+**What to study:** its Motion category is the best current sample of what "calm premium" looks
+like in 2026: short travel, one easing family, generous gaps between staggered items, and
+motion concentrated on one element per composition instead of distributed across the page.
+
+**What not to take:** poster-first compositions that assume a single viewport and a single
+visit. A tool a learner opens four times a day cannot afford a poster; it needs an instrument.
+
+### 12.5 What this changes in the system
+
+Nothing structural, and that is the finding: the primitives this product needs (entrance,
+list-stagger, masked reveal, shared-layout, press, static) already cover every pattern from
+these sources that fits. The study produced one concrete constraint instead: **no vendored
+component code from any of the three**, because React Bits carries the Commons Clause and the
+other two carry no code at all.

@@ -4,10 +4,11 @@
  * `src/lib/gsap.ts` and `src/ui` kit files are the pre-existing exceptions, migrated in
  * batches; `check:motion` lists any new bypass).
  *
- * Story surfaces are deliberately NOT re-exported here: `./story` statically imports GSAP and
- * Lenis and must stay behind a dynamic import, so importing it from this barrel would drag it
- * into every chunk. Load it with
- * `next/dynamic(() => import('@/motion/story'), { ssr: false })`.
+ * Story surfaces are not part of this barrel and there is no story module: the app has no
+ * hero or narrative section, `lenis` and `./story` were removed, and a future story surface
+ * uses native scroll timelines (`animation-timeline: view()`) with no JS to load at all. The
+ * `check:motion` guard still flags a static import of `@/motion/story` so the old shape cannot
+ * come back by accident.
  */
 
 export {
@@ -50,6 +51,8 @@ export {
   pressScale,
 } from './MotionSurface'
 export type { MotionSurfaceProps, MotionItemProps } from './MotionSurface'
+
+export { useAmbientPause } from './useAmbientPause'
 
 export { MagneticPress } from './primitives'
 export type { MagneticPressProps } from './primitives'
