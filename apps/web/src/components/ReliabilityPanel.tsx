@@ -204,7 +204,7 @@ export function ReliabilityPanel() {
           {t('coreActions')}: <bdi dir="ltr">{CORE_ACTIONS.join(', ')}</bdi>
         </p>
         <Callout tone={classified.verdict === 'outage' ? 'warning' : 'neutral'}>
-          {t(`verdict.${classified.verdict}` as ReliabilityCopyKey)} {t('share')}:{' '}
+          {t(`verdict.${classified.verdict}` as ReliabilityCopyKey)} {t('reliability.share')}:{' '}
           <bdi dir="ltr">{(classified.affectedShare * 100).toFixed(1)}%</bdi>.
         </Callout>
       </section>

@@ -10,7 +10,7 @@ export type ReleaseCopyKey =
   | 'channelDenies'
   | 'selfUpdateOn'
   | 'selfUpdateOff'
-  | 'platform'
+  | 'readiness.platform'
   | 'installed'
   | 'latest'
   | 'invalidVersion'
@@ -57,7 +57,7 @@ export const RELEASE_COPY: Record<'en' | 'ar', Record<ReleaseCopyKey, string>> =
     channelDenies: 'This channel may not',
     selfUpdateOn: 'The in-app updater is on for this channel.',
     selfUpdateOff: 'The in-app updater is off for this channel; the store delivers updates.',
-    platform: 'Platform',
+    'readiness.platform': 'Platform',
     installed: 'Installed version',
     latest: 'Latest version (optional)',
     invalidVersion: 'Write a version as MAJOR.MINOR.PATCH, for example 0.1.0.',
@@ -103,7 +103,7 @@ export const RELEASE_COPY: Record<'en' | 'ar', Record<ReleaseCopyKey, string>> =
     channelDenies: 'هذه القناة لا تسمح بـ',
     selfUpdateOn: 'التحديث من داخل التطبيق مفعّل لهذه القناة.',
     selfUpdateOff: 'التحديث من داخل التطبيق متوقف لهذه القناة، والمتجر هو من يوصل التحديثات.',
-    platform: 'المنصة',
+    'readiness.platform': 'المنصة',
     installed: 'النسخة المثبتة',
     latest: 'آخر نسخة (اختياري)',
     invalidVersion: 'اكتب النسخة بصيغة MAJOR.MINOR.PATCH، مثل 0.1.0.',

@@ -116,7 +116,7 @@ export function ReleaseReadinessPanel() {
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">{t('platform')}</span>
+          <span className="text-tertiary">{t('readiness.platform')}</span>
           <select
             className={FIELD}
             value={platform}
