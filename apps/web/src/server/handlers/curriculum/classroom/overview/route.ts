@@ -36,6 +36,7 @@ export const GET = withRoute(async (req: Request) => {
       learnerId: learner.userId,
       name: learner.userId,
       done: submitted.length,
+      total: snapshot.assignments.length,
       expected: due.length,
       lastActiveAt: submitted.at(-1)?.submittedAt ?? learner.enrolledAt ?? 0,
       recentMarks,

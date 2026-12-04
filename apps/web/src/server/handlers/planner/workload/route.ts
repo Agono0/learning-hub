@@ -10,13 +10,7 @@
 import { z } from 'zod'
 import { dayWorkload, isValidZone, weekTotals, planWeekStart, planDayAdd } from '@learning-hub/core'
 import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
-import {
-  LOOKAHEAD_DAYS,
-  overcommitOffer,
-  slippage,
-  type DayLoad,
-  type DayResult,
-} from '@learning-hub/core/study-plan-rules'
+import { pace, sessionBreaks } from '@learning-hub/core/study-plan-rules'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 
@@ -70,7 +64,7 @@ export const GET = withRoute(async (req: Request) => {
     if (!l.day) continue
     trackedByDay.set(l.day, (trackedByDay.get(l.day) ?? 0) + l.sessionMs / 60_000)
   }
-  const last7: DayResult[] = Array.from({ length: 7 }, (_, i) => {
+  const last7: pace.DayResult[] = Array.from({ length: 7 }, (_, i) => {
     const key = planDayAdd(windowStart, i)
     return {
       day: key,
@@ -86,17 +80,17 @@ export const GET = withRoute(async (req: Request) => {
   if (day.overcommitted) {
     const firstAhead = planDayAdd(q.day, 1)
     const ahead = new Map<string, number>()
-    for (const b of listPlannedBlocks({ from: firstAhead, to: planDayAdd(q.day, LOOKAHEAD_DAYS) })) {
+    for (const b of listPlannedBlocks({ from: firstAhead, to: planDayAdd(q.day, sessionBreaks.LOOKAHEAD_DAYS) })) {
       ahead.set(b.date, (ahead.get(b.date) ?? 0) + b.minutes)
     }
-    const days: DayLoad[] = Array.from({ length: LOOKAHEAD_DAYS }, (_, i) => {
+    const days: sessionBreaks.DayLoad[] = Array.from({ length: sessionBreaks.LOOKAHEAD_DAYS }, (_, i) => {
       const key = planDayAdd(firstAhead, i)
       return { day: key, freeMinutes: Math.max(0, q.availableMinutes - (ahead.get(key) ?? 0)) }
     })
     overcommit = {
       needMinutes: day.overByMinutes,
       assumption: 'same-available-minutes-every-day',
-      offer: overcommitOffer(days, day.overByMinutes),
+      offer: sessionBreaks.overcommitOffer(days, day.overByMinutes),
     }
   }
   return Response.json({
@@ -104,7 +98,7 @@ export const GET = withRoute(async (req: Request) => {
     day: { ...day, blockCount: blocks.length, trackedSessions: logs.length },
     week,
     overcommit,
-    slippage: { unit: 'minutes', ...slippage(last7) },
+    slippage: { unit: 'minutes', ...pace.slippage(last7) },
   })
 })
 

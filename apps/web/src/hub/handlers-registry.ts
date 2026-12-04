@@ -2319,3 +2319,23 @@ import * as settingsStorageSizeRoute from '../server/handlers/settings/storage-s
 add('settings/storage-size', settingsStorageSizeRoute)
 import * as readingTrashRoute from '../server/handlers/reading/trash/route'
 add('reading/trash', readingTrashRoute)
+
+// L6: classroom staff routes, per-question exam analysis, home-screen widget snapshot.
+import * as l6ClassroomOverviewRoute from '../server/handlers/curriculum/classroom/overview/route'
+import * as l6ClassroomQueueRoute from '../server/handlers/curriculum/classroom/queue/route'
+import * as l6ClassroomGradebookCsvRoute from '../server/handlers/curriculum/classroom/gradebook-csv/route'
+import * as l6ClassroomLearnerRoute from '../server/handlers/curriculum/classroom/learner/route'
+import * as l6ClassroomGuardianPreviewRoute from '../server/handlers/curriculum/classroom/guardian-preview/route'
+import * as l6ExamQuestionAnalysisRoute from '../server/handlers/exam-attempts/question-analysis/route'
+import * as l6WidgetsSnapshotRoute from '../server/handlers/widgets/snapshot/route'
+add('curriculum/classroom/overview', l6ClassroomOverviewRoute)
+add('curriculum/classroom/queue', l6ClassroomQueueRoute)
+add('curriculum/classroom/gradebook-csv', l6ClassroomGradebookCsvRoute)
+add('curriculum/classroom/learner', l6ClassroomLearnerRoute)
+add('curriculum/classroom/guardian-preview', l6ClassroomGuardianPreviewRoute)
+add('exam-attempts/question-analysis', l6ExamQuestionAnalysisRoute)
+add('widgets/snapshot', l6WidgetsSnapshotRoute)
+
+// KNW-282: a page's other names, edited from the page itself.
+import * as pagesIdAliasesRoute from '../server/handlers/pages/[id]/aliases/route'
+add('pages/[id]/aliases', pagesIdAliasesRoute)
