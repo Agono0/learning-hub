@@ -1,26 +1,26 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { runCli } from '../helpers/cli-runner'
 import { McpTestClient } from '../helpers/mcp-client'
 import { getActiveDbPath } from '../helpers/setup'
+
+/**
+ * The budget for every test in this file, because every one of them drives a child process.
+ *
+ * runCli spawns "node <tsx> apps/cli/src/index.ts" per call, so each assertion pays a full process
+ * start: tsx transforms the module graph (the core barrel plus the CLI's 40 command modules) and
+ * the command then opens the SQLite file. Measured on a quiet machine that start is ~2.4s, and the
+ * commands themselves answer in tens of milliseconds, so the worklog test's 12 calls need ~29s.
+ * That is inside vitest's 30s default by a hair here and over it on a slower CI runner, which is
+ * exactly where this file timed out at 30s (29.5s and 31.1s in two consecutive runs on the same
+ * tree). The budget covers the process starts, not a slow answer.
+ */
+vi.setConfig({ testTimeout: 120_000 })
 
 interface Res {
   ok?: boolean
   error?: string
   [k: string]: unknown
 }
-
-/**
- * The budget for one test that drives the CLI through child processes.
- *
- * `runCli` spawns `node <tsx> apps/cli/src/index.ts` per call, so every assertion pays a
- * full process start: tsx transforms the module graph (the core barrel plus the CLI's 40
- * command modules) and the command then opens the SQLite file. Measured on a quiet machine
- * that start is ~2.4s, and the commands themselves answer in tens of milliseconds, so a
- * test that makes 11 or 12 calls needs 27-29s: inside vitest's 30s default by a hair here
- * and over it on a slower CI runner, which is exactly where this test timed out at 30s.
- * The budget is raised to cover the process starts, not because anything is slow to answer.
- */
-const CLI_TEST_TIMEOUT_MS = 120_000
 
 describe('Tier 1: task views, worklog, metrics and finish-day over CLI and MCP', () => {
   let client: McpTestClient
@@ -32,7 +32,7 @@ describe('Tier 1: task views, worklog, metrics and finish-day over CLI and MCP',
 
   const cli = (...a: string[]) => runCli(a, getActiveDbPath())
 
-  it('CLI views: add, list, rm, bad input', { timeout: CLI_TEST_TIMEOUT_MS }, async () => {
+  it('CLI views: add, list, rm, bad input', async () => {
     const add = await cli('task-views', 'add', 'Focus', '--kind', 'kanban')
     expect(add.exitCode).toBe(0)
     const id = /#(\d+)/.exec(add.stdout)![1]!
@@ -44,41 +44,37 @@ describe('Tier 1: task views, worklog, metrics and finish-day over CLI and MCP',
     expect((await cli('task-views', 'rm', 'abc')).exitCode).toBe(2)
   })
 
-  it(
-    'CLI worklog, metrics and finish-day validate dates and ranges',
-    { timeout: CLI_TEST_TIMEOUT_MS },
-    async () => {
-      expect((await cli('worklog')).exitCode).toBe(0)
-      expect((await cli('worklog', '--from', '2026-03-05', '--to', '2026-03-01')).exitCode).toBe(2)
-      expect((await cli('worklog', '--from', '2026-02-30')).exitCode).toBe(2)
-      expect((await cli('worklog', '--to')).exitCode).toBe(2)
+  it('CLI worklog, metrics and finish-day validate dates and ranges', async () => {
+    expect((await cli('worklog')).exitCode).toBe(0)
+    expect((await cli('worklog', '--from', '2026-03-05', '--to', '2026-03-01')).exitCode).toBe(2)
+    expect((await cli('worklog', '--from', '2026-02-30')).exitCode).toBe(2)
+    expect((await cli('worklog', '--to')).exitCode).toBe(2)
 
-      const set = await cli(
-        'task-metrics',
-        'set',
-        '2026-03-01',
-        '--impact',
-        '3',
-        '--energy',
-        '2',
-        '--note',
-        'good day',
-      )
-      expect(set.exitCode).toBe(0)
-      expect((await cli('task-metrics', 'list')).stdout).toContain('2026-03-01  impact 3  energy 2')
-      expect((await cli('task-metrics', 'set', '2026-03-01', '--impact', '9')).exitCode).toBe(2)
-      expect((await cli('task-metrics', 'set', '2026-03-01', '--energy', '0')).exitCode).toBe(2)
-      expect((await cli('task-metrics', 'set', 'nope')).exitCode).toBe(2)
-      expect(
-        (await cli('task-metrics', 'list', '--from', '2026-03-05', '--to', '2026-03-01')).exitCode,
-      ).toBe(2)
+    const set = await cli(
+      'task-metrics',
+      'set',
+      '2026-03-01',
+      '--impact',
+      '3',
+      '--energy',
+      '2',
+      '--note',
+      'good day',
+    )
+    expect(set.exitCode).toBe(0)
+    expect((await cli('task-metrics', 'list')).stdout).toContain('2026-03-01  impact 3  energy 2')
+    expect((await cli('task-metrics', 'set', '2026-03-01', '--impact', '9')).exitCode).toBe(2)
+    expect((await cli('task-metrics', 'set', '2026-03-01', '--energy', '0')).exitCode).toBe(2)
+    expect((await cli('task-metrics', 'set', 'nope')).exitCode).toBe(2)
+    expect(
+      (await cli('task-metrics', 'list', '--from', '2026-03-05', '--to', '2026-03-01')).exitCode,
+    ).toBe(2)
 
-      const fin = await cli('finish-day', '2026-03-01')
-      expect(fin.exitCode).toBe(0)
-      expect(fin.stdout).toContain('FINISH DAY 2026-03-01')
-      expect((await cli('finish-day', '2026-13-45')).exitCode).toBe(2)
-    },
-  )
+    const fin = await cli('finish-day', '2026-03-01')
+    expect(fin.exitCode).toBe(0)
+    expect(fin.stdout).toContain('FINISH DAY 2026-03-01')
+    expect((await cli('finish-day', '2026-13-45')).exitCode).toBe(2)
+  })
 
   it('MCP views, worklog, metrics and finish-day', async () => {
     const names = (await client.listTools()).map((t) => t.name)
