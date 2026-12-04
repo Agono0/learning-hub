@@ -11,7 +11,6 @@ import {
   cellValue,
   computeFormulaTable,
   computeRollupTable,
-  formulaCellText,
   gridCopyTsv,
   groupedGridRows,
   groupId,
@@ -31,6 +30,7 @@ import {
   type QueryResult,
 } from '@learning-hub/core/databases/index'
 import type { FormulaCell } from '@learning-hub/core/databases/formula/index'
+import { formulaCellDisplay, formulaColumnDisplay } from '@/lib/database-formula-display'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseBoard } from './DatabaseBoard'
@@ -112,6 +112,18 @@ export function DatabaseTable({
     () => computeFormulaTable(database, result.rows, { locale: 'en' }),
     [database, result.rows],
   )
+  /**
+   * What each formula column shows as (DBS-063): the type the rule decides, the formats an author may
+   * choose, and whether the branches return more than one concrete type.
+   */
+  const formulaDisplays = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof formulaColumnDisplay>>()
+    for (const property of database.properties) {
+      if (property.type !== 'formula') continue
+      map.set(property.id, formulaColumnDisplay(property.config?.formula))
+    }
+    return map
+  }, [database.properties])
   // Rollups aggregate the related rows of the visible window (DBS-150).
   const rollupTable = useMemo(
     () => computeRollupTable(database, result.rows, localLookup(database)),
@@ -371,6 +383,7 @@ export function DatabaseTable({
                   data-formula-error={
                     formulaTable.get(row.id)?.[p.id]?.ok === false ? '' : undefined
                   }
+                  data-formula-mixed={formulaDisplays.get(p.id)?.mixed ? '' : undefined}
                   title={formulaTitle(formulaTable.get(row.id)?.[p.id])}
                   dir="auto"
                   className={`block min-h-6 w-full break-words py-1 ${
@@ -379,7 +392,11 @@ export function DatabaseTable({
                       : ''
                   }`}
                 >
-                  {formulaCellText(formulaTable.get(row.id)?.[p.id])}
+                  {formulaCellDisplay(
+                    formulaTable.get(row.id)?.[p.id],
+                    p.config?.format,
+                    p.config?.currency,
+                  )}
                 </span>
               )}
               {p.type === 'rollup' && (
