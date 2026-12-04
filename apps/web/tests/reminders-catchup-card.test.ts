@@ -15,6 +15,7 @@ import {
   reminderKey,
   type ReminderCatchupPlan,
 } from '@learning-hub/core/reminders/catchup'
+import { stripIsolates } from './helpers/strip-isolates'
 import { MissedRemindersList } from '../src/components/reminders/MissedRemindersCard'
 
 const h = React.createElement
@@ -45,22 +46,24 @@ const plan = (): ReminderCatchupPlan =>
 
 function render(locale: string, target: ReminderCatchupPlan = plan()) {
   const { t } = createTranslator(locale)
-  return renderToStaticMarkup(
-    h(MissedRemindersList, {
-      plan: target,
-      t,
-      countText: formatNumber(target.total, locale, undefined, 'latn'),
-      formatDue: (iso: string) =>
-        formatDate(
-          new Date(iso),
-          locale,
-          { day: 'numeric', month: 'short', year: undefined },
-          'latn',
-        ) +
-        ', ' +
-        formatTime(new Date(iso), locale, undefined, 'latn'),
-      onDismiss: () => {},
-    }),
+  return stripIsolates(
+    renderToStaticMarkup(
+      h(MissedRemindersList, {
+        plan: target,
+        t,
+        countText: formatNumber(target.total, locale, undefined, 'latn'),
+        formatDue: (iso: string) =>
+          formatDate(
+            new Date(iso),
+            locale,
+            { day: 'numeric', month: 'short', year: undefined },
+            'latn',
+          ) +
+          ', ' +
+          formatTime(new Date(iso), locale, undefined, 'latn'),
+        onDismiss: () => {},
+      }),
+    ),
   )
 }
 

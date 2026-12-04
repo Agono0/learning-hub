@@ -7,6 +7,7 @@ import { createElement as h } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { stripIsolates } from './helpers/strip-isolates'
 import { AheadPanel, type AheadPanelState } from '@/components/review/ReviewAheadOffer'
 
 const plan = (counts: number[], windowDays = 3): AheadPanelState => ({
@@ -32,7 +33,9 @@ const plan = (counts: number[], windowDays = 3): AheadPanelState => ({
 
 const render = (state: AheadPanelState, locale: string, startHref?: string) => {
   const { t, dir } = createTranslator(locale)
-  return renderToString(h(AheadPanel, { state, dir, t, onWindowChange: () => {}, startHref }))
+  return stripIsolates(
+    renderToString(h(AheadPanel, { state, dir, t, onWindowChange: () => {}, startHref })),
+  )
 }
 
 describe('the offer', () => {
