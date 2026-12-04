@@ -21,6 +21,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { routeReport, renderRouteReport } from './route-callers.mjs'
+import { cruiseRootJson } from './depcruise-shared.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTROLS = join(ROOT, 'tests', 'wiring-controls')
@@ -159,7 +160,8 @@ function control(name, ok, detail) {
 // ---------------------------------------------------------------- real tree
 const knip = knipJson(ROOT)
 const knipAll = knipJson(ROOT, [], false)
-const cruise = cruiseJson(ROOT, ['apps', 'packages'], '.dependency-cruiser.cjs')
+// Shared with check:deps: one cruiser run per tree state (scripts/depcruise-shared.mjs).
+const cruise = cruiseRootJson().json
 
 const projectFiles = (() => {
   const r = run('git', ['ls-files', 'apps/*/src/*', 'packages/*/src/*'], ROOT)
