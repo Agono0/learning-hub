@@ -61,7 +61,10 @@ describe('who is billed to (BCT-001)', () => {
   })
 
   it('states who holds it in one line, and keeps it when the owner leaves', () => {
-    expect(whoIsBilledLine(contacts)).toBe('Billing goes to ap@x.test.')
+    expect(whoIsBilledLine(contacts)).toEqual({
+      key: 'billing.records.buyer.one',
+      params: { primary: 'ap@x.test' },
+    })
     const after = afterOwnerLeaves(contacts)
     expect(after.contacts).toEqual(contacts)
     expect(after.noOwnerFlag).toBe(true)

@@ -5,6 +5,7 @@
  * address, and being a member or an admin never implies it. Tax details are recorded as given and validated
  * against the stated rule for their country, never invented.
  */
+import { message, type Message } from '../i18n/message'
 
 /** Tax identifier shapes we validate. A country not on this list is accepted as given and marked so. */
 export const TAX_ID_PATTERNS: Record<string, { pattern: RegExp; shape: string }> = {
@@ -67,11 +68,17 @@ export function changeBillingContact(input: {
   }
 }
 
-/** The one line the billing screen states (rule 3). */
-export function whoIsBilledLine(contacts: BillingContacts): string {
+/**
+ * The one line the billing screen states (rule 3), as a catalog key and its addresses: the words
+ * belong to the catalog, so an Arabic screen says it in Arabic.
+ */
+export function whoIsBilledLine(contacts: BillingContacts): Message {
   return contacts.second
-    ? `Billing goes to ${contacts.primary.email} and ${contacts.second.email}.`
-    : `Billing goes to ${contacts.primary.email}.`
+    ? message('billing.records.buyer.two', {
+        primary: contacts.primary.email,
+        second: contacts.second.email,
+      })
+    : message('billing.records.buyer.one', { primary: contacts.primary.email })
 }
 
 /**

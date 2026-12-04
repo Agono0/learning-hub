@@ -86,6 +86,8 @@ export const en: Record<string, string> = {
   'billing.records.void.reason': 'Voided from the billing screen.',
   'billing.records.void.action': 'Void',
   'billing.records.next': 'Next number {number}',
+  'billing.records.buyer.one': 'Billing goes to {primary}.',
+  'billing.records.buyer.two': 'Billing goes to {primary} and {second}.',
   'billing.records.seller.ok': 'Seller block complete: {name}',
   'billing.records.seller.missing': 'Seller block incomplete: {fields}',
   'billing.records.mail': 'Invoice mail replies go to {address}.',

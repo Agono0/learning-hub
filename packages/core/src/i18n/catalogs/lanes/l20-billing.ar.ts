@@ -78,6 +78,8 @@ export const ar: Record<string, string> = {
   'billing.records.void.reason': 'أُلغيت من شاشة الفواتير.',
   'billing.records.void.action': 'ألغِ',
   'billing.records.next': 'الرقم التالي {number}',
+  'billing.records.buyer.one': 'الفوترة على {primary}.',
+  'billing.records.buyer.two': 'الفوترة على {primary} و{second}.',
   'billing.records.seller.ok': 'بيانات البائع كاملة: {name}',
   'billing.records.seller.missing': 'بيانات البائع ناقصة: {fields}',
   'billing.records.mail': 'ردود بريد الفواتير تذهب إلى {address}.',

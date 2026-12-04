@@ -35,6 +35,7 @@ import { exemptionTaxLine, type ExemptionState } from './tax-exemption'
 import { creditApplication } from './credit-application'
 import { INVOICE_LANGUAGES, invoiceCopy, resolveInvoiceLanguage } from './invoice-language'
 import { checkTaxId, invoiceRecipients, whoIsBilledLine, type BillingContacts } from './contacts'
+import type { Message } from '../i18n/message'
 import { sellerBlock, type SellerIdentity } from './seller-identity'
 import { mailLanguageNote, resolveMailLanguage } from './mail-language'
 import { recipientsForInvoice, type ExtraRecipient } from './recipients'
@@ -354,7 +355,7 @@ export function correctionView(
 /** The seller block and the buyer block, or the reason an invoice cannot be generated. */
 export function identityView(input: RecordsInput): {
   seller: { ok: boolean; line: string | null; missing: readonly string[] }
-  buyer: string
+  buyer: Message
   /** Every billing address the mail path may write to, the billing contact first. */
   billedContacts: readonly string[]
   recipients: { to: string; cc: readonly string[]; unconfirmedSkipped: readonly string[] }

@@ -324,7 +324,10 @@ describe('what the screen states', () => {
 
   it('names the buyer and every address the invoice mail may write to', () => {
     const view = identityView(base())
-    expect(view.buyer).toContain('owner@example.test')
+    expect(view.buyer).toEqual({
+      key: 'billing.records.buyer.one',
+      params: { primary: 'owner@example.test' },
+    })
     expect(view.billedContacts).toContain('owner@example.test')
     expect(view.recipients.to).toBe('owner@example.test')
   })

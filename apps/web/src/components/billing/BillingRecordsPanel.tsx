@@ -175,7 +175,9 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                 })}
           </Badge>
           <Badge tone="neutral">{t('billing.records.next', { number: nextNumber })}</Badge>
-          <Badge tone="neutral">{snapshot.identity.buyer}</Badge>
+          <Badge tone="neutral">
+            {t(snapshot.identity.buyer.key, snapshot.identity.buyer.params)}
+          </Badge>
         </div>
 
         <p className="text-sm text-neutral-600 dark:text-secondary">{snapshot.method.line}</p>
