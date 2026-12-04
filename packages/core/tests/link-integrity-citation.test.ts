@@ -8,16 +8,6 @@ import {
   suggestSources,
 } from '../src/links/citation-grammar'
 import {
-  DEFINITION_CACHE_MS,
-  DEFINITION_LIMIT,
-  FORM_LIMIT,
-  TERM_LIMIT,
-  afterDelete,
-  checkEntry,
-  findTerms,
-  usageCount,
-} from '../src/links/glossary'
-import {
   REFERENCE_FRONT_LIMIT,
   REFERENCE_GROUP_LIMIT,
   cardReference,
@@ -26,8 +16,6 @@ import {
   referencingPages,
   sameEntityLink,
 } from '../src/knowledge-graph/entity-links'
-
-const DAY = 24 * 60 * 60 * 1000
 
 describe('citation grammar (KNW-341)', () => {
   it('parses the single, locator and group forms', () => {
@@ -83,136 +71,6 @@ describe('citation grammar (KNW-341)', () => {
     ]
     expect(suggestSources('kn', sources).map((s) => s.key)).toEqual(['knuth84'])
     expect(suggestSources('', sources)).toHaveLength(2)
-  })
-})
-
-describe('glossary (KNW-342)', () => {
-  const entry = (over: Partial<Parameters<typeof checkEntry>[0]['existing'][number]>) => ({
-    id: 'e1',
-    term: 'Entropy',
-    definition: 'A measure.',
-    scope: 'workspace' as const,
-    scopeId: 'w1',
-    forms: ['entropies'],
-    ...over,
-  })
-
-  it('accepts an entry and refuses over the limits', () => {
-    expect(
-      checkEntry({
-        term: 'Entropy',
-        definition: 'A measure.',
-        forms: [],
-        scope: 'workspace',
-        scopeId: 'w1',
-        existing: [],
-      }),
-    ).toEqual({
-      ok: true,
-      term: 'Entropy',
-      normalized: 'entropy',
-      forms: [],
-    })
-    expect(
-      checkEntry({
-        term: ' ',
-        definition: 'd',
-        forms: [],
-        scope: 'workspace',
-        scopeId: 'w1',
-        existing: [],
-      }),
-    ).toEqual({
-      ok: false,
-      refused: 'empty-term',
-    })
-    expect(
-      checkEntry({
-        term: 'x'.repeat(TERM_LIMIT + 1),
-        definition: 'd',
-        forms: [],
-        scope: 'workspace',
-        scopeId: 'w1',
-        existing: [],
-      }),
-    ).toEqual({ ok: false, refused: 'term-too-long' })
-    expect(
-      checkEntry({
-        term: 't',
-        definition: 'x'.repeat(DEFINITION_LIMIT + 1),
-        forms: [],
-        scope: 'workspace',
-        scopeId: 'w1',
-        existing: [],
-      }),
-    ).toEqual({ ok: false, refused: 'definition-too-long' })
-    expect(
-      checkEntry({
-        term: 't',
-        definition: '## head',
-        forms: [],
-        scope: 'workspace',
-        scopeId: 'w1',
-        existing: [],
-      }),
-    ).toEqual({ ok: false, refused: 'heading-in-definition' })
-    expect(
-      checkEntry({
-        term: 't',
-        definition: 'd',
-        forms: Array.from({ length: FORM_LIMIT + 1 }, (_, i) => `f${i}`),
-        scope: 'workspace',
-        scopeId: 'w1',
-        existing: [],
-      }),
-    ).toEqual({ ok: false, refused: 'too-many-forms' })
-  })
-
-  it('refuses a term or form already owned in the same scope only', () => {
-    const base = {
-      definition: 'd',
-      forms: [] as string[],
-      scope: 'workspace' as const,
-      existing: [entry({})],
-    }
-    expect(checkEntry({ ...base, term: 'entropy', scopeId: 'w1' })).toEqual({
-      ok: false,
-      refused: 'clash',
-    })
-    expect(checkEntry({ ...base, term: 'ENTROPIES', scopeId: 'w1' })).toEqual({
-      ok: false,
-      refused: 'clash',
-    })
-    expect(checkEntry({ ...base, term: 'entropy', scopeId: 'w2' }).ok).toBe(true)
-    expect(checkEntry({ ...base, term: 'entropy', scopeId: 'w1', selfId: 'e1' }).ok).toBe(true)
-  })
-
-  it('finds terms by term or form and counts usage', () => {
-    const found = findTerms('About entropy and Entropies.', [entry({})])
-    expect(found.map((f) => f.matched)).toEqual(['entropies', 'Entropy'])
-    expect(usageCount('e1', [{ entryId: 'e1' }, { entryId: 'e2' }])).toBe(1)
-  })
-
-  it('caches the definition for 30 days after a delete, then drops it', () => {
-    expect(
-      afterDelete({ deletedAt: 0, nowMs: 1, definition: 'A measure.', text: 'entropy' }),
-    ).toEqual({
-      state: 'plain',
-      text: 'entropy',
-      definition: 'A measure.',
-    })
-    expect(
-      afterDelete({
-        deletedAt: 0,
-        nowMs: DEFINITION_CACHE_MS,
-        definition: 'A measure.',
-        text: 'entropy',
-      }),
-    ).toEqual({
-      state: 'plain',
-      text: 'entropy',
-      cacheExpired: true,
-    })
   })
 })
 

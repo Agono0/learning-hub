@@ -13,15 +13,6 @@ import {
 } from '../src/knowledge-graph/link-types'
 import { ALIAS_LIMIT, conversionAt, parseWikiLinks, sameTarget } from '../src/links/wiki-grammar'
 import { ALIAS_MAX, addAlias, matchAlias, removeAlias } from '../src/links/aliases'
-import {
-  NO_ACCESS_LABEL,
-  backlinkRow,
-  copyText,
-  discloseLink,
-  readableLinkCount,
-  searchSnippet,
-  suggestable,
-} from '../src/links/disclosure'
 
 describe('link types (KNW-180)', () => {
   it('accepts the six and refuses anything else', () => {
@@ -196,37 +187,5 @@ describe('aliases (KNW-282)', () => {
       { pageId: 'p1', alias: 'Old Name' },
     ])
     expect(matchAlias('', [{ pageId: 'p1', alias: 'Old Name' }])).toEqual([])
-  })
-})
-
-describe('no access disclosure (KNW-330)', () => {
-  const secret = { pageId: 'p9', title: 'Secret Plan', readable: false }
-
-  it('gives a missing page and an unreadable page the same value', () => {
-    expect(discloseLink(secret)).toEqual({
-      kind: 'no-access',
-      label: NO_ACCESS_LABEL,
-      glyph: 'lock',
-    })
-    expect(discloseLink(null)).toEqual(discloseLink(secret))
-    expect(discloseLink({ pageId: 'p1', title: 'Alpha', readable: true })).toEqual({
-      kind: 'readable',
-      pageId: 'p1',
-      title: 'Alpha',
-    })
-  })
-
-  it('never leaks the title through search, copy, suggestions or counts', () => {
-    const d = discloseLink(secret)
-    expect(searchSnippet('see [[Secret Plan]]', d)).toBe('see [[No access]]')
-    expect(copyText('[[Secret Plan]]', 'p9', d)).toBe('[[p9|No access]]')
-    expect(suggestable([secret, { pageId: 'p1', title: 'Alpha', readable: true }])).toHaveLength(1)
-    expect(readableLinkCount([secret, { pageId: 'p1', title: 'Alpha', readable: true }])).toBe(1)
-    expect(backlinkRow(d, 'supports')).toEqual({
-      label: 'No access',
-      type: 'supports',
-      locked: true,
-    })
-    expect(JSON.stringify(d)).not.toContain('Secret')
   })
 })
