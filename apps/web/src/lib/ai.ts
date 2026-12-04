@@ -12,6 +12,7 @@
 import '@learning-hub/ai-adapters'
 import { getActiveAIClientFromDb, getAISettingsFromDb, setAISettingsStore, type AIClient } from '@learning-hub/core/ai'
 import { createDbAISettingsStore } from '@learning-hub/core/node/ai-settings'
+import { meteredAIClient } from '@/server/ai-metering'
 
 /**
  * THE SETTINGS REGISTRATION STEP: core's ai/settings.ts holds no db import of its own — it takes the
@@ -41,5 +42,7 @@ export class AIUnavailableError extends Error {
 export async function requireAI(): Promise<AIClient> {
   const client = await getActiveAIClientFromDb()
   if (!client) throw new AIUnavailableError()
-  return client
+  // Every route reaches the model through here, so this is where the month's request is checked
+  // before the call and counted after it (USE-001 rule 7, ENT-003).
+  return meteredAIClient(client)
 }
