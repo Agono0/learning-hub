@@ -8,10 +8,11 @@
  * would land on the wrong weeks for anyone reading it tomorrow. Identity comes from the session.
  */
 import { z } from 'zod'
-import { getCourseOverview } from '@learning-hub/db'
+import { getCourseOverview, latestPlacement } from '@learning-hub/db'
 import {
   allocateStudyMinutes,
   buildCourseOutline,
+  placeOutline,
   studyPlanToCsv,
   studyPlanToIcs,
 } from '@learning-hub/core/courses'
@@ -30,6 +31,10 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   const overview = id ? getCourseOverview(id, principal.actorId) : null
   if (!overview) return notFound('course')
+
+  // The plan spends the weeks from the unit the learner was placed at; no lesson is dropped or locked.
+  const placedModuleId =
+    latestPlacement(principal.actorId, overview.course.id)?.placedUnit?.id ?? null
 
   const url = new URL(req.url)
   if (url.searchParams.get('format') === 'csv') {
@@ -57,7 +62,12 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
       })),
     })
     return new Response(
-      studyPlanToCsv(allocateStudyMinutes(csvOutline, parsedCsv.data.minutesPerWeek)),
+      studyPlanToCsv(
+        allocateStudyMinutes(
+          placeOutline(csvOutline, placedModuleId),
+          parsedCsv.data.minutesPerWeek,
+        ),
+      ),
       {
         headers: {
           'content-type': 'text/csv; charset=utf-8',
@@ -91,7 +101,10 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
       })),
     })),
   })
-  const plan = allocateStudyMinutes(outline, parsed.data.minutesPerWeek)
+  const plan = allocateStudyMinutes(
+    placeOutline(outline, placedModuleId),
+    parsed.data.minutesPerWeek,
+  )
   const ics = studyPlanToIcs(plan, {
     startDate: parsed.data.start,
     courseTitle: overview.course.title,

@@ -10,6 +10,8 @@
  * the course. Those items are placement only (rule 7): `examEligible` keeps them out of the graded
  * final exam of the same course.
  */
+import { recordEvent, type EventEntry, type RecordedEvent } from '../observability/events'
+import type { CourseOutline } from './outline'
 import type { BankItem } from './question-bank'
 
 /** The longest check (rule 2, a proposal). */
@@ -205,3 +207,54 @@ export const PLACEMENT_RESULT_NOTES = [
   'placementCheck.note.adjusts',
   'placementCheck.note.opens',
 ] as const
+
+/**
+ * The outline the study plan allocates minutes over (rule 6). The module the learner was placed at
+ * comes first, the modules after it follow, and the earlier modules come last. Every module and
+ * every lesson is still there once, with its own course position, so nothing is locked or dropped:
+ * only the order the plan spends the learner's weeks in changes. With no placement, or a module that
+ * is not in the outline, the outline comes back as it was.
+ */
+export function placeOutline(outline: CourseOutline, placedModuleId: number | null): CourseOutline {
+  if (placedModuleId === null) return outline
+  const ids = outline.modules.map((m) => String(m.id))
+  const order = scheduleOrder(ids, String(placedModuleId))
+  if (order.every((id, i) => id === ids[i])) return outline
+  const byId = new Map(outline.modules.map((m) => [String(m.id), m]))
+  return { ...outline, modules: order.map((id) => byId.get(id)!) }
+}
+
+/**
+ * The event a finished check emits (spec LMS-081 names it `placement.completed`; the event registry
+ * wants `<domain>.<object>.<action>`, so it is `placement.check.completed`). It carries the course
+ * id and two counts, no unit title, no answer and no learner id (REL-2302).
+ */
+export const PLACEMENT_EVENT_ENTRY: EventEntry = {
+  name: 'placement.check.completed',
+  meaning: 'A learner finished a placement check in a course and was placed at a unit.',
+  fields: [
+    { name: 'courseId', kind: 'id' },
+    { name: 'correctCount', kind: 'count' },
+    { name: 'itemCount', kind: 'count' },
+  ],
+}
+
+export function placementCompletedEvent(input: {
+  courseId: number
+  correctCount: number
+  itemCount: number
+  at: number
+}): RecordedEvent {
+  return recordEvent(
+    {
+      name: PLACEMENT_EVENT_ENTRY.name,
+      at: new Date(input.at).toISOString(),
+      fields: {
+        courseId: String(input.courseId),
+        correctCount: input.correctCount,
+        itemCount: input.itemCount,
+      },
+    },
+    [PLACEMENT_EVENT_ENTRY],
+  )
+}

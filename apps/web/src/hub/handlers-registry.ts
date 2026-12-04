@@ -2241,6 +2241,7 @@ import * as s6OperatorActionsRoute from '../server/handlers/operator/actions/rou
 import * as s6OperatorAreasRoute from '../server/handlers/operator/areas/route'
 import * as s6OperatorAuditRoute from '../server/handlers/operator/audit/route'
 import * as s6OperatorGrantsRoute from '../server/handlers/operator/grants/route'
+import * as s6OperatorGrantsReadsRoute from '../server/handlers/operator/grants/reads/route'
 import * as s6BillingSubscriptionRoute from '../server/handlers/billing/subscription/route'
 import * as s6SnapshotsRoute from '../server/handlers/snapshots/route'
 import * as s6InkRegionsRoute from '../server/handlers/ink/[ownerType]/[ownerId]/regions/route'
@@ -2278,6 +2279,7 @@ add('operator/actions', s6OperatorActionsRoute)
 add('operator/areas', s6OperatorAreasRoute)
 add('operator/audit', s6OperatorAuditRoute)
 add('operator/grants', s6OperatorGrantsRoute)
+add('operator/grants/reads', s6OperatorGrantsReadsRoute)
 add('billing/subscription', s6BillingSubscriptionRoute)
 add('snapshots', s6SnapshotsRoute)
 add('ink/[ownerType]/[ownerId]/regions', s6InkRegionsRoute)

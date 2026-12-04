@@ -6,12 +6,15 @@ import {
   eligiblePlacementItems,
   examEligible,
   placeLearner,
+  placeOutline,
+  placementCompletedEvent,
   placementMinutes,
   placementRetake,
   publicPlacementItem,
   scheduleOrder,
   selectPlacementItems,
   type BankItem,
+  type CourseOutline,
 } from '../src/courses'
 
 const UNITS = ['basics', 'loops', 'functions', 'recursion']
@@ -175,5 +178,81 @@ describe('what the plan schedules first (rule 6)', () => {
     expect(scheduleOrder(UNITS, 'basics')).toEqual(UNITS)
     expect(scheduleOrder(UNITS, null)).toEqual(UNITS)
     expect(scheduleOrder(UNITS, 'gone')).toEqual(UNITS)
+  })
+})
+
+describe('the outline the plan reads (rule 6)', () => {
+  const mod = (id: number, position: number) => ({
+    id,
+    position,
+    title: `Unit ${id}`,
+    lessonCount: 1,
+    cardCount: 0,
+    estMinutes: 20,
+    lessons: [
+      {
+        id: id * 10,
+        position,
+        title: `Lesson ${id}`,
+        type: 'concept',
+        objective: null,
+        estMinutes: 20,
+        cardCount: 0,
+        locked: false,
+        status: 'not_started' as const,
+      },
+    ],
+  })
+  const outline: CourseOutline = {
+    title: 'C',
+    moduleCount: 4,
+    lessonCount: 4,
+    cardCount: 0,
+    estMinutes: 80,
+    modules: [mod(1, 1), mod(2, 2), mod(3, 3), mod(4, 4)],
+  }
+
+  it('puts the placed module first, then the later ones, then the earlier ones', () => {
+    const out = placeOutline(outline, 3)
+    expect(out.modules.map((m) => m.id)).toEqual([3, 4, 1, 2])
+  })
+
+  it('drops and locks nothing, and keeps every lesson at its own course position', () => {
+    const out = placeOutline(outline, 3)
+    expect(out.modules.flatMap((m) => m.lessons.map((l) => l.id)).sort()).toEqual([10, 20, 30, 40])
+    expect(out.modules.flatMap((m) => m.lessons.map((l) => l.locked))).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ])
+    expect(out.modules[0]!.lessons[0]!.position).toBe(3)
+    expect(outline.modules.map((m) => m.id)).toEqual([1, 2, 3, 4])
+  })
+
+  it('leaves the outline alone with no placement, a first-module placement or an unknown module', () => {
+    expect(placeOutline(outline, null)).toBe(outline)
+    expect(placeOutline(outline, 1)).toBe(outline)
+    expect(placeOutline(outline, 99)).toBe(outline)
+  })
+})
+
+describe('the event a finished check emits', () => {
+  it('carries the course and two counts and nothing else', () => {
+    const event = placementCompletedEvent({
+      courseId: 7,
+      correctCount: 3,
+      itemCount: 5,
+      at: 1_800_000_000_000,
+    })
+    expect(event.name).toBe('placement.check.completed')
+    expect(event.fields).toEqual({ courseId: '7', correctCount: 3, itemCount: 5 })
+    expect(event.at).toBe('2027-01-15T08:00:00.000Z')
+  })
+
+  it('has a name the event registry accepts', () => {
+    expect(
+      placementCompletedEvent({ courseId: 1, correctCount: 0, itemCount: 1, at: 0 }).name,
+    ).toMatch(/^[a-z][a-z0-9]*(\.[a-z][a-z0-9-]*){2}$/)
   })
 })

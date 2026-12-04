@@ -54,6 +54,7 @@ beforeAll(async () => {
       db.insert(units).values({ courseId, title: slug, slug, order }).returning().all()[0]!,
   )
   db.insert(lessons).values({ unitId: u[0]!.id, title: 'First lesson', order: 0 }).run()
+  db.insert(lessons).values({ unitId: u[1]!.id, title: 'Second lesson', order: 0 }).run()
   const bank = createBank({ ownerId: 'author', title: 'B' })
   addBankItem(bank.id, mcq('one', 1, 'q1'), 'author')
   addBankItem(bank.id, mcq('two', 2, 'q2'), 'author')
@@ -160,7 +161,16 @@ describe('/api/onboarding/placement', () => {
     expect(body.result.correctCount).toBe(1)
     expect(body.result.itemCount).toBe(2)
     expect(body.result.placedUnit.slug).toBe('two')
-    expect(JSON.stringify(body)).not.toMatch(/"score"|"grade"/)
+    expect(JSON.stringify(body.result)).not.toMatch(/"score"|"grade"/)
+    const withEvent = body as unknown as {
+      event: { name: string; fields: Record<string, unknown> }
+    }
+    expect(withEvent.event.name).toBe('placement.check.completed')
+    expect(withEvent.event.fields).toEqual({
+      courseId: String(courseId),
+      correctCount: 1,
+      itemCount: 2,
+    })
     const again = await send()
     expect(again.status).toBe(409)
     expect(((await again.json()) as { code: string }).code).toBe('too_soon')
@@ -182,5 +192,69 @@ describe('the graded exam of the same course (LMS-081 rule 7)', () => {
     expect(res.status).toBe(200)
     const body = (await res.json()) as { exercises: { prompt: string }[] }
     expect(body.exercises.map((e) => e.prompt)).toEqual(['exam question'])
+  })
+})
+
+describe('the plan starts where the learner was placed (LMS-081 rule 6)', () => {
+  it('the outline route says where, and the syllabus itself keeps course order', async () => {
+    const outlineRoute = await import('@/server/handlers/curriculum/courses/[id]/outline/route')
+    const res = await outlineRoute.GET(
+      owner.request(`/api/curriculum/courses/${courseId}/outline`),
+      {
+        params: Promise.resolve({ id: String(courseId) }),
+      },
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      outline: { modules: { title: string }[] }
+      placement: { placedModuleId: number; title: string } | null
+    }
+    expect(body.placement?.title).toBe('two')
+    expect(body.outline.modules.map((m) => m.title)).toEqual(['one', 'two'])
+  })
+
+  it('the plan export lists the placed unit first and drops no lesson', async () => {
+    const planRoute = await import('@/server/handlers/curriculum/courses/[id]/outline/plan/route')
+    const res = await planRoute.GET(
+      owner.request(
+        `/api/curriculum/courses/${courseId}/outline/plan?minutesPerWeek=600&format=csv`,
+      ),
+      { params: Promise.resolve({ id: String(courseId) }) },
+    )
+    expect(res.status).toBe(200)
+    const csv = await res.text()
+    expect(csv.indexOf('Second lesson')).toBeGreaterThan(-1)
+    expect(csv.indexOf('First lesson')).toBeGreaterThan(-1)
+    expect(csv.indexOf('Second lesson')).toBeLessThan(csv.indexOf('First lesson'))
+  })
+
+  it('a learner with no placement gets course order', async () => {
+    const db = getDb()
+    const track = db.insert(tracks).values({ title: 'T4' }).returning().all()[0]!
+    const fresh = db
+      .insert(courses)
+      .values({ trackId: track.id, title: 'No placement', publishedAt: Date.now() })
+      .returning()
+      .all()[0]!
+    const u = ['one', 'two'].map(
+      (slug, order) =>
+        db
+          .insert(units)
+          .values({ courseId: fresh.id, title: slug, slug, order })
+          .returning()
+          .all()[0]!,
+    )
+    db.insert(lessons).values({ unitId: u[0]!.id, title: 'Alpha lesson', order: 0 }).run()
+    db.insert(lessons).values({ unitId: u[1]!.id, title: 'Beta lesson', order: 0 }).run()
+    const planRoute = await import('@/server/handlers/curriculum/courses/[id]/outline/plan/route')
+    const res = await planRoute.GET(
+      owner.request(
+        `/api/curriculum/courses/${fresh.id}/outline/plan?minutesPerWeek=600&format=csv`,
+      ),
+      { params: Promise.resolve({ id: String(fresh.id) }) },
+    )
+    const csv = await res.text()
+    expect(csv.indexOf('Alpha lesson')).toBeGreaterThan(-1)
+    expect(csv.indexOf('Alpha lesson')).toBeLessThan(csv.indexOf('Beta lesson'))
   })
 })

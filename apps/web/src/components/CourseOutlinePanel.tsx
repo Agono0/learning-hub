@@ -10,6 +10,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   allocateStudyMinutes,
   outlineToMarkdown,
+  placeOutline,
   searchOutline,
   type CourseOutline,
   type OutlineDiff,
@@ -24,6 +25,8 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface OutlineResponse {
   outline: CourseOutline
+  /** Where the learner's placement check put them; null when they never took it. */
+  placement?: { placedModuleId: number; title: string } | null
   findings: OutlineFinding[]
   progress: OutlineProgress
   stats: OutlineStats
@@ -76,7 +79,13 @@ export function CourseOutlinePanel({
   )
 
   const plan = useMemo(
-    () => (data ? allocateStudyMinutes(data.outline, weeklyMinutes) : null),
+    () =>
+      data
+        ? allocateStudyMinutes(
+            placeOutline(data.outline, data.placement?.placedModuleId ?? null),
+            weeklyMinutes,
+          )
+        : null,
     [data, weeklyMinutes],
   )
 
@@ -302,6 +311,11 @@ export function CourseOutlinePanel({
                   onChange={(event) => setWeeklyMinutes(Number(event.target.value) || 0)}
                 />
               </div>
+              {data?.placement ? (
+                <p className="text-sm text-secondary" data-testid="outline-plan-placement">
+                  {t.t('placementCheck.plan.note', { unit: data.placement.title })}
+                </p>
+              ) : null}
               {plan.weeks.length === 0 ? (
                 <p className="text-sm text-tertiary">{t.t('l9.outline.plan.none')}</p>
               ) : (

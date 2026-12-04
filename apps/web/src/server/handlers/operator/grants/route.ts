@@ -57,16 +57,31 @@ function grantsFromRecords(workspaceId: string): Grant[] {
     }))
 }
 
+/** The recorded reads per grant, rebuilt from the log: kind and count, never content. */
+function readsByGrant(workspaceId: string): Map<string, { kind: string; count: number }[]> {
+  const byGrant = new Map<string, { kind: string; count: number }[]>()
+  for (const row of listOperatorActions({ target: workspaceId, limit: 200 })) {
+    if (row.action !== 'operator.grant.read' || !row.allowed) continue
+    const grantId = String(row.params.grantId ?? '')
+    if (!grantId) continue
+    const reads = byGrant.get(grantId) ?? []
+    reads.push({ kind: String(row.params.kind ?? ''), count: Number(row.params.count ?? 0) })
+    byGrant.set(grantId, reads)
+  }
+  return byGrant
+}
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   const grants = grantsFromRecords(workspaceId)
+  const reads = readsByGrant(workspaceId)
   return Response.json(
     {
       grants: grants.map((grant) => ({
         ...grant,
-        /** BGL-002 rule 5: opened and never used is itself a fact; reads are not recorded yet. */
-        summary: grantSummary(grant, []),
+        /** BGL-002 rule 5: opened and never used is itself a fact, and so is every read. */
+        summary: grantSummary(grant, reads.get(grant.id) ?? []),
       })),
       reasons: GRANT_REASONS,
       maxHours: GRANT_MAX_HOURS,

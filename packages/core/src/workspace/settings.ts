@@ -31,6 +31,7 @@ import { TIMEOUT_OPTIONS_HOURS } from '../admin/session-policy'
 import { POLICY_RULES } from '../admin/password-policy'
 import { TWO_FACTOR_GRACE_DAYS_OPTIONS } from '../admin/two-factor'
 import { parseCidr } from '../admin/ip-allowlist'
+import { normalizeWorkspaceRetention } from '../retention/settings'
 import { publishAnnouncement, type Announcement } from './announcements'
 import { HANDOVER_ACTIONS } from './handover'
 import { TWO_FACTOR_GRACE_DAYS } from './two-factor-requirement'
@@ -245,6 +246,67 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     effect:
       'Days an export archive is kept before it is deleted (RET-004); shortening deletes at the next run.',
     minPlan: 'pro',
+  },
+  {
+    key: 'retention.settings',
+    type: 'json',
+    default: null,
+    effect:
+      'The workspace retention periods per data kind (RET-001); every kind needs a period or an explicit keep-forever, and shortening one deletes at the next run.',
+    minPlan: null,
+    validate: (value) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value))
+        return '"retention.settings" needs an object with one period per data kind'
+      const normalized = normalizeWorkspaceRetention(value as Record<string, unknown>)
+      return normalized.ok ? null : normalized.problems.map((problem) => problem.detail).join(' ')
+    },
+  },
+  {
+    key: 'admin.backupRuns',
+    type: 'json',
+    default: [],
+    effect:
+      'The recent backup run outcomes the operator console reads (BKP-001); written by the backup-run job completion hook, never by hand.',
+    minPlan: null,
+    validate: (value) => {
+      if (!Array.isArray(value)) return '"admin.backupRuns" needs a list of runs'
+      for (const run of value) {
+        if (
+          typeof run !== 'object' ||
+          run === null ||
+          typeof (run as { id?: unknown }).id !== 'string' ||
+          typeof (run as { startedAt?: unknown }).startedAt !== 'string' ||
+          !['succeeded', 'failed'].includes(String((run as { outcome?: unknown }).outcome))
+        ) {
+          return 'every backup run needs an id, a start time and an outcome'
+        }
+      }
+      return null
+    },
+  },
+  {
+    key: 'admin.lastDrillAt',
+    type: 'json',
+    default: null,
+    effect:
+      'The day the last restore drill ran (BKP-002); the 90-day cadence nudge reads it, and the drill job completion hook writes it.',
+    minPlan: null,
+    validate: (value) =>
+      typeof value === 'string' && Number.isFinite(Date.parse(value))
+        ? null
+        : '"admin.lastDrillAt" needs a date string',
+  },
+  {
+    key: 'operator.monthsSinceRotationRehearsal',
+    type: 'json',
+    default: 0,
+    effect:
+      'Months since the last service-key rotation rehearsal (ENC-173); the operator console shows the rehearsal-due state from it.',
+    minPlan: null,
+    validate: (value) =>
+      typeof value === 'number' && Number.isInteger(value) && value >= 0
+        ? null
+        : '"operator.monthsSinceRotationRehearsal" needs a whole number of months',
   },
   {
     key: 'auditRetentionDays',

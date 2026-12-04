@@ -30,4 +30,8 @@ export const ar: Record<string, string> = {
   'placementCheck.tooSoon': 'يمكن إعادة الاختبار بعد {date}.',
   'placementCheck.loadFailed': 'تعذّر تحميل اختبار تحديد المستوى.',
   'placementCheck.submitFailed': 'تعذّر حفظ إجاباتك. حاول مرة أخرى.',
+  'placementCheck.plan.note':
+    'تبدأ خطتك من {unit}، حيث وضعك اختبار تحديد المستوى. تأتي الوحدات السابقة بعده، وتبقى كل الدروس مفتوحة.',
+  'placementCheck.link': 'لست متأكدًا من أين تبدأ؟ خُذ اختبار تحديد المستوى القصير.',
+  'placementCheck.link.done': 'موضعك: {unit}. اطّلع عليه أو أعد الاختبار.',
 }

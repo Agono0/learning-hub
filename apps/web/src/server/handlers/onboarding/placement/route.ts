@@ -4,7 +4,7 @@
  * GET ?courseId=  → the check: items without their answers, the stated minutes and item cap, the
  *                   retake state, the learner's latest result and where a skip starts.
  * POST { courseId, answers: { [itemKey]: answer } } → grades on the server, keeps the result and
- *                   answers it. One retake, no sooner than 7 days later.
+ *                   answers it with the `placement.check.completed` event record. One retake, no sooner than 7 days later.
  * POST { courseId, skip: true } → writes nothing (rule 8) and answers the first lesson, which is
  *                   where a learner who skips starts. Skipping is never an error.
  *
@@ -14,7 +14,7 @@ import { z } from 'zod'
 import { jsonError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { placementOffer, recordPlacement } from '@learning-hub/db'
-import { PLACEMENT_RESULT_NOTES } from '@learning-hub/core/courses'
+import { PLACEMENT_RESULT_NOTES, placementCompletedEvent } from '@learning-hub/core/courses'
 
 const querySchema = z.object({ courseId: z.coerce.number().int().positive() })
 
@@ -69,5 +69,17 @@ export const POST = withRoute(async (req: Request) => {
       saved.error,
     )
   }
-  return Response.json({ skipped: false, result: saved.result, notes: PLACEMENT_RESULT_NOTES })
+  // The event carries the course and two counts and nothing else; a skip emits none (no check was taken).
+  const event = placementCompletedEvent({
+    courseId: body.courseId,
+    correctCount: saved.result.correctCount,
+    itemCount: saved.result.itemCount,
+    at: saved.result.createdAt,
+  })
+  return Response.json({
+    skipped: false,
+    result: saved.result,
+    notes: PLACEMENT_RESULT_NOTES,
+    event,
+  })
 })

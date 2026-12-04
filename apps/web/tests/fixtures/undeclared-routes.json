@@ -596,6 +596,7 @@
     "api/operator/areas",
     "api/operator/audit",
     "api/operator/grants",
+    "api/operator/grants/reads",
     "api/pages",
     "api/pages/[id]",
     "api/pages/[id]/access-requests",

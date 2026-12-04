@@ -35,4 +35,8 @@ export const en: Record<string, string> = {
   'placementCheck.tooSoon': 'The check can be taken again after {date}.',
   'placementCheck.loadFailed': 'The placement check could not be loaded.',
   'placementCheck.submitFailed': 'Your answers could not be saved. Try again.',
+  'placementCheck.plan.note':
+    'Your plan starts at {unit}, where your placement check put you. Earlier units come after it, and every lesson stays open.',
+  'placementCheck.link': 'Not sure where to start? Take the short placement check.',
+  'placementCheck.link.done': 'Your placement: {unit}. See it or take the check again.',
 }
