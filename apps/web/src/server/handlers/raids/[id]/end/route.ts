@@ -15,10 +15,13 @@ const bodySchema = z.object({
   guildXpGained: z.number().int().min(0).optional(),
 })
 
+/** The body an absent or unreadable one stands in for: every field of the schema is optional. */
+const EMPTY_BODY: z.infer<typeof bodySchema> = {}
+
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  const body = await readJson(req, bodySchema).catch(() => ({}))
+  const body = await readJson(req, bodySchema).catch(() => EMPTY_BODY)
   const ended = endPartyRaid(id, {
     guildXpBefore: body.guildXpBefore,
     guildXpGained: body.guildXpGained,

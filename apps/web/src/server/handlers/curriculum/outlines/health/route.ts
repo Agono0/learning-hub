@@ -15,11 +15,11 @@ import { requirePrincipal } from '@/lib/auth'
 const MAX_COURSES = 100
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const courses = listCourses().slice(0, MAX_COURSES)
+  const principal = requirePrincipal(req)
+  const courses = listCourses(principal.actorId).slice(0, MAX_COURSES)
   const inputs = []
   for (const course of courses) {
-    const overview = getCourseOverview(course.id)
+    const overview = getCourseOverview(course.id, principal.actorId)
     if (!overview) continue
     inputs.push({
       courseId: course.id,
