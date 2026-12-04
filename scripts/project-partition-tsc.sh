@@ -4,6 +4,15 @@
 # `tsc -p tsconfig.json` run that cannot finish on a 2 GB box.
 #
 #   scripts/project-partition-tsc.sh <project-dir> <name=pattern> [<name=pattern> ...] [--heap=1536] [--probe]
+#   scripts/project-partition-tsc.sh <project-dir> --buckets=<n> [--heap=1536] [--probe]
+#
+# `--buckets=<n>` needs no patterns: it takes the project's own resolved list, sorts it, deals it
+# round-robin into n partitions, and runs each as its own program. Coverage is total by
+# construction, and it is the shape to use when the project is one flat directory of many files
+# (apps/web/tests holds ~1200 test files at its root) where no useful region pattern exists. Dealt
+# round-robin rather than in runs, so every partition carries files from every region and the
+# closures stay comparable; a partition that is short on files is still one program, so a large n
+# buys memory back with wall time, and nothing else.
 #
 # Why the config is shaped this way, measured on a 1993 MiB box: the SAME 2285-file web closure
 # under an `extends`+`files` config was killed (137) twice and once limped to 61 s, and under a
@@ -88,17 +97,20 @@ set -u
 heap=1536
 probe=0
 compiler=native
+buckets=0
 args=()
 for a in "$@"; do
   case "$a" in
     --heap=*) heap="${a#--heap=}" ;;
     --probe) probe=1 ;;
     --compiler=*) compiler="${a#--compiler=}" ;;
+    --buckets=*) buckets="${a#--buckets=}" ;;
     *) args+=("$a") ;;
   esac
 done
-if [ "${#args[@]}" -lt 2 ]; then
+if [ "${#args[@]}" -lt 1 ] || { [ "${#args[@]}" -lt 2 ] && [ "$buckets" -le 0 ]; }; then
   echo "usage: $0 <project-dir> <name=pattern> [<name=pattern> ...] [--heap=1536] [--probe]" >&2
+  echo "       $0 <project-dir> --buckets=<n> [--heap=1536] [--probe]" >&2
   exit 2
 fi
 
@@ -144,14 +156,14 @@ covered=$(mktemp); : > "$covered"
 type_err=0; killed=0; shortfall=0
 maxpeak=0
 
-for spec in "${args[@]:1}"; do
-  name="${spec%%=*}"; pattern="${spec#*=}"
-  list=$(mktemp)
-  printf '%s\n' "$project_files" | grep -E "$pattern" > "$list" || true
+# One partition: $1 is the name it reports under, $2 the file list it compiles. Called from the
+# pattern loop below and, when --rest is given, once more for every project file no pattern matched.
+run_partition() {
+  name="$1"; list="$2"
   count=$(grep -c . "$list" || true)
   if [ "$count" -eq 0 ]; then
-    echo "partition=$name files=0 MATCHED-NOTHING pattern=$pattern"
-    shortfall=1; rm -f "$list"; continue
+    echo "partition=$name files=0 MATCHED-NOTHING"
+    shortfall=1; rm -f "$list"; return
   fi
   cat "$list" >> "$covered"
   if [ "$probe" -eq 1 ]; then
@@ -230,10 +242,36 @@ PY
   echo "partition=$name files=$count program=$program $stats$note"
   if [ "$code" != "0" ]; then
     case "$code" in 134|135|137) killed=1 ;; *) type_err=1 ;; esac
-    echo "--- $name diagnostics (last 15 lines of $out) ---"
-    tail -15 "$out"
+    # --listFiles prints the program after the diagnostics, so a plain tail of $out shows file
+    # names and hides the errors. Print the errors themselves, then the last few lines.
+    echo "--- $name diagnostics ---"
+    echo "error_lines=$(grep -c 'error TS' "$out" || true)"
+    grep -E 'error TS' "$out"
+    tail -5 "$out"
   fi
+}
+
+for spec in "${args[@]:1}"; do
+  list=$(mktemp)
+  printf '%s\n' "$project_files" | grep -E "${spec#*=}" > "$list" || true
+  run_partition "${spec%%=*}" "$list"
 done
+# --buckets=<n>: no patterns, the project's own list dealt round-robin into n partitions.
+if [ "$buckets" -gt 0 ]; then
+  tmpd=$(mktemp -d)
+  printf '%s\n' "$project_files" | sort -u | awk -v n="$buckets" -v d="$tmpd" '{print > (d "/b" ((NR-1)%n) ".txt")}'
+  i=0
+  while [ "$i" -lt "$buckets" ]; do
+    if [ -f "$tmpd/b$i.txt" ]; then
+      run_partition "bucket$((i+1))" "$tmpd/b$i.txt"
+    else
+      echo "partition=bucket$((i+1)) files=0 MATCHED-NOTHING"
+      shortfall=1
+    fi
+    i=$((i+1))
+  done
+  rm -rf "$tmpd"
+fi
 
 dupes=$(sort "$covered" | uniq -d)
 dupcount=$(printf '%s\n' "$dupes" | grep -c . || true)

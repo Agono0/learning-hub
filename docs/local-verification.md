@@ -10,6 +10,8 @@ export PATH="$HOME/.local/node24/bin:$PATH" && node -v
 
 # 2. the typecheck that fits
 bash scripts/project-partition-tsc.sh packages/core/src practice=src/practice/
+# apps/web has no useful region patterns; it is gated as bounded partitions
+bash scripts/typecheck-web.sh
 
 # 3. the gate runner
 bash /tmp/gates.sh --no-dom
@@ -177,12 +179,12 @@ and writes `.verify-changed/report.json`.
 
 Measured on the 1 CPU, 2 GB box on 2026-12-04, one part at a time from a warm tree:
 
-| part | seconds |
-| --- | --- |
-| `knip --production` | 20 |
-| `knip` with tests counted | 33 |
-| `depcruise apps packages` | 88 |
-| `check:wiring` end to end, with the depcruise result already cached | 32 |
+| part                                                                | seconds |
+| ------------------------------------------------------------------- | ------- |
+| `knip --production`                                                 | 20      |
+| `knip` with tests counted                                           | 33      |
+| `depcruise apps packages`                                           | 88      |
+| `check:wiring` end to end, with the depcruise result already cached | 32      |
 
 **Read this as an estimate.** No single uncached `check:wiring` run has been timed on this box from
 start to finish. The tool calls here are capped at 120 s and kill what is left running when a call

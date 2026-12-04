@@ -9,12 +9,12 @@ A production build of `apps/web` needs about **1.72 GB of resident memory**, hel
 build (it reaches that within ~30 seconds and stays there). On a 2 GB box that leaves under 100 MB
 free, so any other process on the machine kills it. The build itself was killed twice this way:
 
-| attempt | command | outcome |
-| --- | --- | --- |
-| dev, Turbopack | `next dev` (heap 3000 / 1200 / 700) | OOM-killed while compiling the first route, `anon-rss` 1,596,632 kB |
-| dev, webpack | `next dev --webpack --disable-source-maps`, heap 900 | `FATAL ERROR: Reached heap limit` at 889 MB, ~70 s in |
-| build, Turbopack | `next build`, heap 1400 | killed at 20 min, `anon-rss` 1,716,996 kB |
-| build, Turbopack | `next build`, heap 1200 | killed at ~10 min, `anon-rss` 1,719,308 kB |
+| attempt          | command                                              | outcome                                                             |
+| ---------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
+| dev, Turbopack   | `next dev` (heap 3000 / 1200 / 700)                  | OOM-killed while compiling the first route, `anon-rss` 1,596,632 kB |
+| dev, webpack     | `next dev --webpack --disable-source-maps`, heap 900 | `FATAL ERROR: Reached heap limit` at 889 MB, ~70 s in               |
+| build, Turbopack | `next build`, heap 1400                              | killed at 20 min, `anon-rss` 1,716,996 kB                           |
+| build, Turbopack | `next build`, heap 1200                              | killed at ~10 min, `anon-rss` 1,719,308 kB                          |
 
 **A 4 GB box (or a build run somewhere else and the output copied in) is the practical requirement.**
 This is not a flag that can be tuned down.
@@ -82,3 +82,12 @@ cd apps/web && NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS='--max-old-space-size=1400
 CI runners have more memory, so this only bites local and agent-side verification. Any lane that
 needs to look at a page should either run on a 4 GB machine or reuse a build produced elsewhere;
 building on a 2 GB box will fail, and it will fail as a kill with no Next.js error in the log.
+
+For the typecheck the numbers are different and were measured on the runner itself. The runner is
+15,983 MB, and `tsc` through `node_modules/.bin` is the JavaScript compiler (6.0.3), which is what
+died at a 6,144 MB heap with `Ineffective mark-compacts near heap limit`. Raising that number was
+never going to work: the whole-project program needs more than the runner has. `apps/web` now runs
+as six bounded partitions (`scripts/typecheck-web.sh`), each its own program: 894-895 files listed,
+`program=` 7,615-8,803, 30-35 s wall, peak RSS 3,583-4,349 MB, coverage complete. The compiler the
+partition script resolves there is the native one (7.0.2), so `--max-old-space-size` is inert on
+those runs and the box, not a flag, is the bound.
