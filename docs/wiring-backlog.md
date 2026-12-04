@@ -1393,6 +1393,17 @@ Counts use `node scripts/module-callers.mjs --json --dir packages/core/src/captu
 
 Bug fixed alongside: before this, `drainClipQueue` stopped at the first clip that failed for any reason, so one clip the server refused blocked every clip behind it forever.
 
+## Focus cluster, first pass (2026-12-04)
+
+The `packages/core/src/focus` group is the largest no-reader cluster (27 modules). Its triage splits into rules already live, rules whose live surface exists but does not call them, and rules for features that do not exist (paired sessions, rooms, planner handoff). This pass removed only what a live implementation and a live test already cover, so nothing had to move.
+
+| Removed from                   | What                                                  | Where it lives now                                                                                                                                 |
+| ------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `focus/end/interrupted-end.ts` | `CHECKPOINT_SECONDS` (15)                             | `focus/interruption.ts` `STATE_WRITE_INTERVAL_SECONDS`, tested in `tests/focus-interruption.test.ts` ("writes state at least every 15 seconds")    |
+| `focus/end/interrupted-end.ts` | `MIN_RECORDED_SECONDS` (60) and `recordedInterrupted` | `focus/session-record.ts` `MIN_SESSION_SECONDS` and `shouldDiscardSession`, tested in `tests/focus-session-record.test.ts` (59 discarded, 60 kept) |
+
+What is left in that module is not a duplicate: the interrupted/complete wording, the continue offer with the remaining minutes, the one neutral note after three interruptions in a day, the focus-minutes-versus-completed-sessions split, and the no-streak-message rule are represented nowhere, and they need the wrap-up surface plus a day-scoped interruption count. They go with the ports, not with a delete.
+
 ## Deleted (2026-12-04)
 
 Two reading modules in this file are gone rather than wired, because what they implement is not a reading behaviour the app is missing:
