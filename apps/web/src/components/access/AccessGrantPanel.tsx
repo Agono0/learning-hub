@@ -1,0 +1,196 @@
+'use client'
+
+/**
+ * AccessGrantList / AccessGrantPanel: the workspace owner's view of every page grant, with revoke.
+ *
+ * The list is pure (rows in, markup out; revoke is a callback) so the render test can put both
+ * locales through `react-dom/server`. Words carry the state, never colour alone: a grant says
+ * "ends <date>", "no end" or "ended", a deny says so, and a tree grant says it covers sub-pages.
+ * Revoking asks once on the row itself, then calls the page's own grant route.
+ */
+import React, { useEffect, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+
+const WORKSPACE_KEY = 'pages-active-workspace'
+
+export interface GrantRowView {
+  pageId: string
+  pageTitle: string
+  principalId: string
+  level: 'full' | 'edit' | 'comment' | 'view'
+  scope: 'page' | 'tree'
+  effect: 'allow' | 'deny'
+  expiresAt: number | null
+  state: 'permanent' | 'active' | 'expired'
+}
+
+export function AccessGrantList({
+  grants,
+  locale,
+  confirming = null,
+  busyKey = null,
+  onAskRevoke,
+  onRevoke,
+  onCancel,
+}: {
+  grants: GrantRowView[]
+  locale?: string | null
+  confirming?: string | null
+  busyKey?: string | null
+  onAskRevoke?: (key: string) => void
+  onRevoke?: (grant: GrantRowView) => void
+  onCancel?: () => void
+}) {
+  const { t, dir } = useAppTranslator(locale ?? 'en')
+  if (grants.length === 0) {
+    return (
+      <div dir={dir}>
+        <EmptyState title={t('grantPanel.empty')} description={t('grantPanel.emptyBody')} />
+      </div>
+    )
+  }
+  return (
+    <ul dir={dir} className="space-y-2" data-testid="grant-list">
+      {grants.map((g) => {
+        const key = `${g.pageId}::${g.principalId}`
+        return (
+          <li
+            key={key}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-subtle p-3"
+            data-testid="grant-row"
+            data-state={g.state}
+          >
+            <div className="min-w-0 space-y-0.5 text-sm">
+              <p dir="auto" className="truncate font-medium">
+                {g.pageTitle || t('grantPanel.untitled')}
+              </p>
+              <p dir="auto" className="text-secondary">
+                {g.principalId}
+              </p>
+              <p className="flex flex-wrap gap-1">
+                <Badge tone="neutral">{t(`grantPanel.level.${g.level}`)}</Badge>
+                {g.effect === 'deny' ? <Badge tone="neutral">{t('grantPanel.deny')}</Badge> : null}
+                {g.scope === 'tree' ? <Badge tone="neutral">{t('grantPanel.tree')}</Badge> : null}
+                <Badge tone="neutral">
+                  {g.state === 'permanent'
+                    ? t('grantPanel.noEnd')
+                    : g.state === 'expired'
+                      ? t('grantPanel.ended')
+                      : t('grantPanel.endsOn', {
+                          date: new Date(g.expiresAt ?? 0).toISOString().slice(0, 10),
+                        })}
+                </Badge>
+              </p>
+            </div>
+            {onRevoke && onAskRevoke ? (
+              confirming === key ? (
+                <div className="flex gap-2">
+                  <Button
+                    variant="secondary"
+                    disabled={busyKey === key}
+                    onClick={() => onRevoke(g)}
+                    data-testid="grant-revoke-confirm"
+                  >
+                    {t('grantPanel.revokeConfirm')}
+                  </Button>
+                  <Button variant="ghost" onClick={onCancel}>
+                    {t('grantPanel.cancel')}
+                  </Button>
+                </div>
+              ) : (
+                <Button variant="ghost" onClick={() => onAskRevoke(key)} data-testid="grant-revoke">
+                  {t('grantPanel.revoke')}
+                </Button>
+              )
+            ) : null}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+interface GrantsResponse {
+  workspaceName: string
+  grants: GrantRowView[]
+  summary: { total: number; live: number; expired: number }
+}
+
+export function AccessGrantPanel() {
+  const { t, dir } = useAppTranslator()
+  const queryClient = useQueryClient()
+  const [workspaceId, setWorkspaceId] = useState<string | null | undefined>(undefined)
+  const [confirming, setConfirming] = useState<string | null>(null)
+
+  useEffect(() => {
+    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+  }, [])
+
+  const grants = useQuery<GrantsResponse>({
+    queryKey: ['workspace-grants', workspaceId],
+    queryFn: () =>
+      apiGet<GrantsResponse>(
+        `/api/access/workspace-grants?workspaceId=${encodeURIComponent(workspaceId!)}`,
+      ),
+    enabled: Boolean(workspaceId),
+    retry: false,
+  })
+
+  const revoke = useMutation<unknown, Error, GrantRowView>({
+    mutationFn: (g) =>
+      apiSend(
+        `/api/pages/${encodeURIComponent(g.pageId)}/grants?workspaceId=${encodeURIComponent(
+          workspaceId!,
+        )}&principalId=${encodeURIComponent(g.principalId)}`,
+        'DELETE',
+      ),
+    onSuccess: async () => {
+      setConfirming(null)
+      await queryClient.invalidateQueries({ queryKey: ['workspace-grants', workspaceId] })
+    },
+  })
+
+  return (
+    <div dir={dir} className="mx-auto max-w-2xl space-y-4 p-4" data-testid="grant-panel">
+      <header className="space-y-1">
+        <h1 className="text-xl font-semibold">{t('grantPanel.title')}</h1>
+        <p className="text-sm text-secondary">{t('grantPanel.subtitle')}</p>
+      </header>
+      {workspaceId === undefined || grants.isLoading ? (
+        <Skeleton className="h-32" />
+      ) : !workspaceId ? (
+        <EmptyState
+          title={t('grantPanel.noWorkspace')}
+          description={t('grantPanel.noWorkspaceBody')}
+        />
+      ) : grants.isError || !grants.data ? (
+        <Callout tone="warning">{t('grantPanel.failed')}</Callout>
+      ) : (
+        <Panel
+          title={t('grantPanel.workspace', { name: grants.data.workspaceName })}
+          description={t('grantPanel.summary', {
+            live: grants.data.summary.live,
+            expired: grants.data.summary.expired,
+          })}
+        >
+          {revoke.isError ? <Callout tone="danger">{t('grantPanel.revokeFailed')}</Callout> : null}
+          <AccessGrantList
+            grants={grants.data.grants}
+            confirming={confirming}
+            busyKey={
+              revoke.isPending && revoke.variables
+                ? `${revoke.variables.pageId}::${revoke.variables.principalId}`
+                : null
+            }
+            onAskRevoke={setConfirming}
+            onRevoke={(g) => revoke.mutate(g)}
+            onCancel={() => setConfirming(null)}
+          />
+        </Panel>
+      )}
+    </div>
+  )
+}

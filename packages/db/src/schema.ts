@@ -13032,3 +13032,27 @@ export const inkRegions = table(
   ],
 )
 export type InkRegionRow = typeof inkRegions.$inferSelect
+
+/**
+ * A shared study plan copied into the viewer's own account (PLN-232 rules 4 and 5, LIB-1).
+ *
+ * Deliberately has no share id, source plan id or sharer id: a copy belongs to the viewer and
+ * cannot be traced back to the link it came from. `blocks` is the titles and per-day targets the
+ * viewer was allowed to see, nothing the owner left out.
+ */
+export const planCopies = table(
+  'plan_copies',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    title: text('title').notNull(),
+    courseName: text('course_name'),
+    blocks: text('blocks', { mode: 'json' })
+      .$type<{ title: string; dailyTarget: number | null }[]>()
+      .notNull(),
+    examDate: text('exam_date'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('plan_copies_owner_idx').on(t.ownerId)],
+)
+export type PlanCopyRow = typeof planCopies.$inferSelect

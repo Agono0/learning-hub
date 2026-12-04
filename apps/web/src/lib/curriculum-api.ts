@@ -52,6 +52,8 @@ export interface ExamResponse {
   attempts: number
   /** Exam-date row ids tied to this course — how a `&exam=` link is checked (NTI-124). */
   examIds?: number[]
+  /** Bank item key per question, or null when the questions are not bank items (LMS-219). */
+  itemKeys?: string[] | null
 }
 
 export interface ExamResult {

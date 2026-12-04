@@ -424,6 +424,8 @@ export * as inkSearchRepo from './ink-search'
 export * from './library-search'
 
 export * from './plan-shares'
+export * from './plan-copies'
+export * from './workspace-grants'
 
 export * from './onboarding-tips'
 export * from './workspace-welcome'

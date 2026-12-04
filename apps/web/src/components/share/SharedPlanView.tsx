@@ -13,7 +13,7 @@
  * date and the per-day targets.
  */
 import React from 'react'
-import { Badge, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
 import type { SharedPlanPayload } from '@learning-hub/core/share/plan-view'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -34,12 +34,19 @@ const EXCLUDED_ORDER = [
   'completionTotals',
 ] as const
 
+export type CopyState = 'idle' | 'busy' | 'done' | 'off' | 'error'
+
 export function SharedPlanView({
   payload,
   locale,
+  onCopy,
+  copyState = 'idle',
 }: {
   payload: SharedPlanPayload
   locale?: string | null
+  /** Copy this plan into the reader's account. Shown only when the owner allowed copying. */
+  onCopy?: () => void
+  copyState?: CopyState
 }) {
   const { t, dir } = useAppTranslator(locale ?? 'en')
   const excluded = [...payload.excluded].sort(
@@ -146,6 +153,28 @@ export function SharedPlanView({
         </ul>
         <p className="text-xs text-tertiary">{t('planShare.view.excludedNote')}</p>
       </Panel>
+
+      {payload.copyAllowed && onCopy ? (
+        <Panel title={t('planShare.copy.title')}>
+          <p className="text-sm">{t('planShare.copy.body')}</p>
+          <Button
+            onClick={onCopy}
+            disabled={copyState === 'busy' || copyState === 'done'}
+            data-testid="shared-plan-copy"
+          >
+            {copyState === 'busy' ? t('planShare.copy.busy') : t('planShare.copy.action')}
+          </Button>
+          <p className="text-xs text-secondary" role="status" data-testid="shared-plan-copy-status">
+            {copyState === 'done'
+              ? t('planShare.copy.done')
+              : copyState === 'off'
+                ? t('planShare.copy.off')
+                : copyState === 'error'
+                  ? t('planShare.copy.error')
+                  : ''}
+          </p>
+        </Panel>
+      ) : null}
 
       <p className="text-xs text-secondary">{t('planShare.view.readOnly')}</p>
     </div>

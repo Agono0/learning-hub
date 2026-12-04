@@ -55,10 +55,12 @@ function examOf(courseId: number) {
       passScore: spec?.passScore ?? 0.8,
       minutes: spec?.minutes,
       exercises: bank.items.map((i) => i.exercise) as unknown as Exercise[],
+      /** The stable key of each question, so a learner's wrong-answer report names the same item. */
+      itemKeys: bank.items.map((i) => i.key),
       bank: { bankId: bank.bankId, bankVersion: bank.bankVersion },
     }
   }
-  return spec ? { ...spec, bank: null } : null
+  return spec ? { ...spec, bank: null, itemKeys: null } : null
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
@@ -76,6 +78,8 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
     examIds: examIdsOf(id),
     /** The bank version the questions came from, so the page can say which one (LMS-210). */
     bank: exam.bank,
+    /** Per question, in order; null when the questions are not bank items (nothing to report on). */
+    itemKeys: exam.itemKeys,
   })
 })
 
