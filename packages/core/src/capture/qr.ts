@@ -52,3 +52,6 @@ export function unpreviewableQr(
 export function opensAutomatically(): false {
   return false
 }
+
+/** QR creation lives in its own file and is reached through this one (CAP-15, QRS-003). */
+export * from './qr-encode'
