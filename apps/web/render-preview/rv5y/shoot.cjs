@@ -254,6 +254,10 @@ const PROBE = () => {
           deviceScaleFactor: 2,
           colorScheme: theme,
           locale: 'ar-EG',
+          // A 360 viewport is a phone, so the coarse-pointer rules the app writes
+          // (`[@media(pointer:coarse)]:min-h-11`) are the ones a phone reader gets. Without this the
+          // narrow shot measures a desktop pointer at phone width and misses every one of them.
+          hasTouch: width === 360,
         }),
       )
     }

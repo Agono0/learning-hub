@@ -225,8 +225,17 @@ export default function ReaderToolsPage() {
           </p>
           <ul className="mt-3 space-y-1 text-xs text-tertiary">
             {notes.map((n) => (
-              <li key={n.label}>
-                <span className="font-medium">{n.label}.</span> {n.text}
+              <li key={n.label} className="flex gap-1.5">
+                {/* The number and its full stop are one LTR run and isolated from the line around
+                    them. As two runs in an Arabic line the bidi algorithm put the dot at the far end
+                    of the line, which read as ".1" at the wrong end of the note. `dir` on the span
+                    isolates it, so the note reads "1." then its words in both directions. */}
+                <span className="font-medium" dir="ltr">
+                  {n.label}.
+                </span>
+                {/* The note's own words are source text (English in this passage); `dir="auto"`
+                    keeps their full stops where they belong on an Arabic page. */}
+                <span dir="auto">{n.text}</span>
               </li>
             ))}
             {endnoteList.length > 0 && (

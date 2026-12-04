@@ -994,19 +994,39 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               <Badge>
                 {direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr')}
               </Badge>
-              <Button variant="ghost" className="text-sm" onClick={() => setSearchOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setSearchOpen(true)}
+              >
                 <Search className="h-4 w-4" /> {t('l6.reader.search.title')}
               </Button>
-              <Button variant="ghost" className="text-sm" onClick={() => setTocOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setTocOpen(true)}
+              >
                 <List className="h-4 w-4" /> {t('l6.reader.contents')}
               </Button>
-              <Button variant="ghost" className="text-sm" onClick={() => setSettingsOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setSettingsOpen(true)}
+              >
                 <Settings2 className="h-4 w-4" /> {t('l6.reader.settings')}
               </Button>
-              <Button variant="ghost" className="text-sm" onClick={() => setToolsOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setToolsOpen(true)}
+              >
                 <SlidersHorizontal className="h-4 w-4" /> {t('l6.reader.tools')}
               </Button>
-              <Button variant="ghost" className="text-sm" onClick={() => setShareOpen(true)}>
+              <Button
+                variant="ghost"
+                className="text-sm [@media(pointer:coarse)]:min-h-11"
+                onClick={() => setShareOpen(true)}
+              >
                 <Share2 className="h-4 w-4" /> {t('l6.reader.share')}
               </Button>
             </>
