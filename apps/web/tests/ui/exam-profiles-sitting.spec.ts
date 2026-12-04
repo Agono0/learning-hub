@@ -515,7 +515,6 @@ const reviewResponse = {
   drill: { poolDeckIds: null },
 }
 
-
 async function mock(page: Page, opts: { emptyProfiles?: boolean } = {}) {
   await page.route('**/api/exam-profiles**', (route) => {
     const { pathname } = new URL(route.request().url())
