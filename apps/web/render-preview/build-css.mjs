@@ -21,6 +21,7 @@ const sources = [
   path.join(web, 'app/capture'),
   path.join(web, 'app/weakness'),
   path.join(web, 'app/arena-3d'),
+  path.join(web, 'app/tasks/projects'),
   path.join(web, 'render-preview/s44-entry.tsx'),
 ]
   .map((p) => `@source ${JSON.stringify(p)};`)

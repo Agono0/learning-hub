@@ -19,7 +19,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, FolderKanban, Plus } from 'lucide-react'
 import { type TaskItem, workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, EmptyState, LoadFailure, Skeleton, TextField } from '@/ui'
+import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
@@ -61,6 +63,7 @@ function colorDot(color: string | null): string {
 
 export default function ProjectsPage() {
   const qc = useQueryClient()
+  const { t } = useAppTranslator()
   const [today, setToday] = useState('')
   const [title, setTitle] = useState('')
   const [color, setColor] = useState<PaletteKey>('indigo')
@@ -218,9 +221,9 @@ export default function ProjectsPage() {
 
       {projectsQ.error !== null && (
         <div className="mb-4">
-          <LoadFailure
+          <LocalizedLoadFailure
             error={projectsQ.error}
-            what="your projects"
+            what={t('s4.failure.what.projects')}
             onRetry={() => void projectsQ.refetch()}
           />
         </div>
