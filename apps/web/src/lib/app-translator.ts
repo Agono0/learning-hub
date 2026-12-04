@@ -28,7 +28,12 @@ export function createAppTranslator(
   locale: string,
   numerals: string,
   options: {
-    /** A surface's own keys over the shared catalogs. Not cached: the caller memoizes. */
+    /**
+     * A surface's own keys over the shared catalogs, usually a `layerCatalogs` view. Not cached:
+     * the caller memoizes, because the view is live and two surfaces' views are not interchangeable.
+     * The reading surface is the first caller (`components/reading/reading-locale.ts`), so a lane
+     * its route loads after first paint resolves in a translator that was built before it landed.
+     */
     catalogs?: Record<string, Record<string, string>>
     /** Group quantities in messages. Default false: an argument is often not a quantity (a year). */
     grouping?: boolean
