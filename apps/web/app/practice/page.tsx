@@ -124,7 +124,7 @@ function PracticeSession() {
           action={
             <Link
               href="/search"
-              className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
+              className="text-sm font-medium text-(--ac-strong) underline-offset-2 hover:underline dark:text-(--ac-text)"
             >
               {t('l6.practice.empty.search')}
             </Link>
@@ -155,20 +155,20 @@ function PracticeSession() {
       {done ? (
         <MotionSurface id="practice.session" className="mt-4">
           <div className="panel flex flex-col items-center gap-3 p-6 text-center">
-            <Check size={22} className="text-rose-600 dark:text-rose-400" />
+            <Check size={22} className="text-(--ac-strong) dark:text-(--ac-text)" />
             <p className="font-medium">{t('l6.practice.done.title')}</p>
             {/* The one line that states the whole contract: nothing was saved. */}
             <p className="max-w-sm text-sm text-tertiary">{t('l6.practice.noTrace')}</p>
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Link
                 href="/review"
-                className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
+                className="text-sm font-medium text-(--ac-strong) underline-offset-2 hover:underline dark:text-(--ac-text)"
               >
                 {t('l6.practice.done.review')}
               </Link>
               <Link
                 href="/search"
-                className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
+                className="text-sm font-medium text-(--ac-strong) underline-offset-2 hover:underline dark:text-(--ac-text)"
               >
                 {t('l6.practice.empty.search')}
               </Link>
@@ -224,10 +224,8 @@ function PracticeSession() {
                     aria-pressed={grades[data.card.id] === interval.grade}
                     className={[
                       'rounded-2xl border p-2 text-center text-sm transition',
-                      'border-neutral-200 bg-white/70 hover:border-rose-300 dark:border-(--hub-border) dark:bg-(--hub-panel)/60',
-                      grades[data.card.id] === interval.grade
-                        ? 'ring-2 ring-rose-400 dark:ring-rose-500'
-                        : '',
+                      'border-neutral-200 bg-white/70 hover:border-(--ac-mid) dark:border-(--hub-border) dark:bg-(--hub-panel)/60',
+                      grades[data.card.id] === interval.grade ? 'ring-2 ring-(--ac-mid)' : '',
                     ].join(' ')}
                   >
                     <span className="block font-medium tabular-nums">{interval.label}</span>
@@ -239,7 +237,7 @@ function PracticeSession() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link
                   href={data.realHref}
-                  className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
+                  className="text-sm font-medium text-(--ac-strong) underline-offset-2 hover:underline dark:text-(--ac-text)"
                 >
                   {t('l6.practice.makeItCount')}
                 </Link>

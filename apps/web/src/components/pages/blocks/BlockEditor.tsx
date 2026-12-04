@@ -60,8 +60,16 @@ import {
   type History,
 } from './undo'
 import { useStoredSetting } from '@/lib/settings-store'
+import { readDirection } from '@/lib/use-direction'
 import { blocksEditorEnabled } from './flag'
-import { hiddenProps, intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
+import {
+  hiddenProps,
+  intentFor,
+  liveBlocks,
+  opsForIntent,
+  previousSibling,
+  siblingIndex,
+} from './block-editing'
 import { hiddenList } from '@learning-hub/core/blocks/hidden'
 import { HiddenBlocksBar } from '../designer/HiddenBlocksBar'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -731,8 +739,7 @@ export function BlockEditor({
       </p>
     )
 
-  const dir: 'ltr' | 'rtl' =
-    typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+  const dir: 'ltr' | 'rtl' = readDirection()
   const iconButton =
     'inline-flex h-7 w-7 items-center justify-center rounded text-neutral-500 hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-800'
 

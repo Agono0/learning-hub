@@ -178,7 +178,7 @@ export function BillingTaxPanel() {
             <p className="text-sm text-secondary">{t('tax.none.body')}</p>
             <div className="mt-3">
               <a
-                className="text-sm font-medium text-accent underline-offset-2 hover:underline"
+                className="text-sm font-medium text-(--ac-strong) underline-offset-2 hover:underline dark:text-(--ac-text)"
                 href="/private-vault"
               >
                 {t('tax.none.action')}
@@ -190,7 +190,7 @@ export function BillingTaxPanel() {
             <p className="text-sm text-secondary">{t('tax.locked.body')}</p>
             <div className="mt-3">
               <a
-                className="text-sm font-medium text-accent underline-offset-2 hover:underline"
+                className="text-sm font-medium text-(--ac-strong) underline-offset-2 hover:underline dark:text-(--ac-text)"
                 href="/private-vault"
               >
                 {t('tax.locked.action')}
