@@ -64,3 +64,20 @@ export function inertBackground(node: InertTarget, body: InertTarget): () => voi
     }
   }
 }
+
+/**
+ * Whether an element is inert for a reason other than an open overlay: its own `inert` attribute, or
+ * one on an ancestor, that no overlay put there. A focus trap asks this when it opens to decide if
+ * its opener can ever be given focus back. The plain `closest('[inert]')` cannot answer it: in
+ * development React mounts an effect, unmounts it and mounts it again, and by the second mount the
+ * overlay's first mark is still on the background, so the opener looked permanently inert and focus
+ * was never returned to it.
+ */
+export function inertWithoutOverlay(node: InertTarget | null): boolean {
+  for (let current = node; current; current = current.parentElement) {
+    if (!current.hasAttribute('inert')) continue
+    const record = marked.get(current)
+    if (!record || record.wasInert) return true
+  }
+  return false
+}
