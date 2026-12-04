@@ -52,15 +52,18 @@ export function PlannedVersusDone() {
   const blocks = useQuery<{ blocks: WeekViewBlock[] }>({
     queryKey: ['planned-versus-done', 'blocks', firstDay],
     queryFn: () =>
-      apiGet<{ blocks: WeekViewBlock[] }>('/api/planner/blocks', { from: firstDay, to: lastDay }),
+      apiGet<{ blocks: WeekViewBlock[] }>('/api/planner/blocks', {
+        from: firstDay ?? undefined,
+        to: lastDay ?? undefined,
+      }),
     enabled: firstDay !== null,
   })
   const sessions = useQuery<{ sessions: WeekViewSession[] }>({
     queryKey: ['planned-versus-done', 'sessions', firstDay],
     queryFn: () =>
       apiGet<{ sessions: WeekViewSession[] }>('/api/sessions', {
-        from: firstDay,
-        to: lastDay,
+        from: firstDay ?? undefined,
+        to: lastDay ?? undefined,
         limit: 500,
       }),
     enabled: firstDay !== null,
