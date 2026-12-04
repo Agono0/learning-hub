@@ -377,7 +377,7 @@ export function ExamDatesStudio() {
                     {found.periods.map((period) => (
                       <li
                         key={period.id}
-                        className="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-1.5 text-sm dark:bg-neutral-900/50"
+                        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-lg bg-neutral-50 px-3 py-1.5 text-sm dark:bg-neutral-900/50"
                       >
                         <span className="whitespace-nowrap text-secondary">
                           {(arabicUi ? period.nameAr : period.nameEn) ||
