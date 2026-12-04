@@ -189,6 +189,11 @@ async function mock(page: Page) {
       json: { rows, totalCount: rows.length, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' },
     }),
   )
+  // The usage section resolves the workspace for the automations meter through /api/workspaces; left
+  // to the catch-all it threw and the Automation runs row was silently absent.
+  await page.route('**/api/workspaces', (route) =>
+    route.fulfill({ json: { workspaces: [{ id: WORKSPACE_ID, name: 'Studio' }] } }),
+  )
   await page.route('**/api/usage**', (route) => route.fulfill({ json: usageMeters }))
   await page.route('**/api/usage/warnings**', (route) => route.fulfill({ json: { warnings: [] } }))
   await page.route('**/api/automations/usage**', (route) =>
