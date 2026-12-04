@@ -9,8 +9,13 @@ import { test } from 'node:test'
 import {
   DEFAULT_OUT,
   DEFAULT_BASE,
-  ROUTES,
-  LIGHT_PAGES,
+  WIDTHS,
+  THEMES,
+  discoverRoutes,
+  routeSegments,
+  selectRoutes,
+  summaryLine,
+  buildManifest,
   routeInventoryErrors,
   isLocalBaseUrl,
   isReadyResponse,
@@ -29,11 +34,56 @@ test('uses a portable absolute default output and only allows loopback bases', (
   assert.ok(!isLocalBaseUrl('file:///tmp/page'))
 })
 
-test('the route inventory is unique and has a deliberate missing route', () => {
+const ROUTES = discoverRoutes()
+
+test('routes are derived from the app tree, unique, with one deliberate 404', () => {
   const names = ROUTES.map(([, name]) => name)
   assert.equal(new Set(names).size, names.length)
-  assert.ok(ROUTES.some(([route, name]) => route === 'definitely-not-a-route' && name === '404'))
-  assert.deepEqual([...LIGHT_PAGES], ['dashboard', 'review', 'settings', 'decks'])
+  assert.equal(ROUTES.filter(([, name]) => name === '404').length, 1)
+  assert.ok(ROUTES.some(([route, name]) => route === '' && name === 'dashboard'))
+  assert.deepEqual(WIDTHS, [360, 1280])
+  assert.deepEqual(THEMES, ['dark', 'light'])
+  assert.equal(summaryLine(ROUTES), `${ROUTES.length} routes, ${ROUTES.length * 4} shots`)
+})
+
+test('dynamic segments get a sample value and groups, slots and optional catch-alls drop out', () => {
+  assert.deepEqual(routeSegments(['invite', '[token]']), ['invite', 'sample'])
+  assert.deepEqual(routeSegments(['(app)', 'tasks', '@modal']), ['tasks'])
+  assert.deepEqual(routeSegments(['s', '[publicId]', '[[...path]]']), ['s', 'sample'])
+})
+
+test('selectRoutes takes named routes or an even subset that keeps the 404', () => {
+  assert.deepEqual(
+    selectRoutes(ROUTES, { only: ['review', '404'] }).map(([, n]) => n),
+    ['review', '404'],
+  )
+  assert.throws(() => selectRoutes(ROUTES, { only: ['nope-nope'] }), /unknown routes/)
+  const subset = selectRoutes(ROUTES, { limit: 12 })
+  assert.equal(subset.length, 12)
+  assert.ok(subset.some(([, n]) => n === '404'))
+})
+
+test('manifest rows carry sha, widths, themes and verdict; verdicts reset when the page changes', () => {
+  const rows = [['review', 'review', null]]
+  const first = buildManifest(rows, {
+    previous: { routes: [{ route: 'review', sha: 'none', verdict: 'pass' }] },
+  })
+  assert.deepEqual(first.routes[0], {
+    route: 'review',
+    name: 'review',
+    sha: 'none',
+    widths: WIDTHS,
+    themes: THEMES,
+    verdict: 'pass',
+  })
+  const stale = buildManifest(rows, {
+    previous: { routes: [{ route: 'review', sha: 'old', verdict: 'pass' }] },
+  })
+  assert.equal(stale.routes[0].verdict, 'unrun')
+  assert.equal(
+    buildManifest(rows, { results: { review: 'captured' } }).routes[0].verdict,
+    'captured',
+  )
 })
 
 test('route verification identifies pages missing from the app tree', (t) => {
@@ -180,19 +230,56 @@ test('capture writes outside repo, sets each theme and closes every resource on 
     waitForServer: async () => {},
     validateRoutes: false,
   })
-  assert.equal(count, 5)
+  assert.equal(count.count, 8)
   assert.deepEqual(
     contexts.map((context) => context.options.viewport.width),
-    [1440, 1440, 390],
+    [360, 1280, 360, 1280],
   )
   assert.deepEqual(
     contexts.map((context) => context.initArgs[0]),
-    ['dark', 'light', 'dark'],
+    ['dark', 'dark', 'light', 'light'],
   )
   assert.ok(events.some(([kind, path]) => kind === 'screenshot' && path.startsWith(out)))
   assert.equal(events.at(-1)[0], 'browser-close')
 
   const failureEvents = []
+  const failed = await captureUxShots({
+    base: 'http://localhost:3000',
+    out,
+    routes: [['', 'dashboard']],
+    waitForServer: async () => {},
+    validateRoutes: false,
+    chromiumImpl: {
+      async launch() {
+        return {
+          async newContext() {
+            return {
+              async addInitScript() {},
+              async newPage() {
+                return {
+                  async goto() {
+                    return { status: 500 }
+                  },
+                }
+              },
+              async close() {
+                failureEvents.push('context')
+              },
+            }
+          },
+          async close() {
+            failureEvents.push('browser')
+          },
+        }
+      },
+    },
+  })
+  assert.equal(failed.results.dashboard, 'failed')
+  assert.deepEqual(
+    failureEvents.filter((e) => e === 'browser'),
+    ['browser'],
+  )
+  failureEvents.length = 0
   await assert.rejects(
     () =>
       captureUxShots({
@@ -206,13 +293,11 @@ test('capture writes outside repo, sets each theme and closes every resource on 
             return {
               async newContext() {
                 return {
-                  async addInitScript() {},
+                  async addInitScript() {
+                    throw new Error('HTTP 500')
+                  },
                   async newPage() {
-                    return {
-                      async goto() {
-                        return { status: 500 }
-                      },
-                    }
+                    return {}
                   },
                   async close() {
                     failureEvents.push('context')
