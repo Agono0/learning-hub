@@ -154,7 +154,7 @@ function storedRecords(workspaceId: string): StoredRecord[] {
       kind:
         summary.kind === 'credit_note'
           ? 'credit_note'
-          : summary.kind === 'void'
+          : summary.kind === 'voided'
             ? 'void'
             : 'invoice',
       currency: row.currency,

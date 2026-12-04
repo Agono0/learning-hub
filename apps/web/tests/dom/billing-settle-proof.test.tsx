@@ -102,9 +102,7 @@ describe('the proof gate on a hand settlement', () => {
       outcome: 'success',
     })
     // The mark itself was not sent: the proof comes first.
-    expect(
-      (apiSend.mock.calls as [string][]).some(([path]) => path === '/api/billing/settlements'),
-    ).toBe(false)
+    expect(apiSend.mock.calls.some(([path]) => path === '/api/billing/settlements')).toBe(false)
   })
 
   it('offers the mark as it always was once a fresh proof exists', async () => {
