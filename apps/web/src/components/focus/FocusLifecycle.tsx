@@ -61,6 +61,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { isAppSpeaking, isInBackground, playAppCue, readDeviceSound } from '@/lib/session-cues'
 import { isNoteShortcut } from '@/lib/session-notes-client'
 import { type BreakState, startBreak } from '@learning-hub/core/focus/breaks/break-state'
+import { nextPrompt, promptAt } from '@learning-hub/core/focus/breaks/movement'
 import { discardPlan } from '@learning-hub/core/focus/start/discard'
 import { ReflectionPrompt, SessionNotePanel, SessionNotesList } from './SessionNotes'
 import { SessionHistory } from './SessionHistory'
@@ -146,6 +147,11 @@ export function FocusLifecycle({
   const [breakState, setBreakState] = useState<BreakState | null>(null)
   const breakBaseRef = useRef<BreakState | null>(null)
   const [breakLengthReached, setBreakLengthReached] = useState(false)
+  // AMB-2502 rule 3: which prompt a break shows, and the one before it, so it never repeats.
+  const [movementIndex, setMovementIndex] = useState(0)
+  const movementPrevRef = useRef<number | null>(null)
+  // AMB-1605 rule 2: a session the restore window closed ended interrupted, not completed.
+  const [interruptedEnd, setInterruptedEnd] = useState(false)
   const [wrapUp, setWrapUp] = useState<WrapUpSummary | null>(null)
   const [recordId, setRecordId] = useState<string | null>(null)
   /** Standalone rest after the wrap-up (no session is running). */
@@ -399,6 +405,12 @@ export function FocusLifecycle({
     })
     breakBaseRef.current = state
     setBreakState(state)
+    // AMB-2502 rule 3: rotate from the fixed list, never the same prompt twice in a row.
+    setMovementIndex((current) => {
+      const next = nextPrompt({ index: current, previousIndex: movementPrevRef.current })
+      movementPrevRef.current = next
+      return next
+    })
   }, [])
 
   // Time-driven transitions (countdown end, auto breaks, break length).
@@ -492,6 +504,7 @@ export function FocusLifecycle({
   const closeRestored = useCallback(
     async (saved: PersistedSession) => {
       restoredRef.current = true
+      setInterruptedEnd(true)
       const machine = rebuild(saved, () => saved.snapshot.savedAtMs)
       const controller = buildController(saved.draft, 0, machine)
       controllerRef.current = controller
@@ -637,6 +650,9 @@ export function FocusLifecycle({
       setReflectionOpen(false)
       setResumePrompt(null)
       setStaleBreakNote(false)
+      setInterruptedEnd(false)
+      setMovementIndex(0)
+      movementPrevRef.current = null
       const controller = buildController(draftRef.current, todayBefore)
       controllerRef.current = controller
       controller.machine.start()
@@ -846,6 +862,9 @@ export function FocusLifecycle({
     )
   }
 
+  // AMB-2502 rule 1: the prompt line exists only in a session where the user turned it on.
+  const movementPrompt = draft.movementPrompts === true ? promptAt(movementIndex) : null
+
   if (phase === 'break') {
     // The break-length reminder obeys its switch and quiet hours (AMB-3203,
     // AMB-3205): switched off or inside the window, the break panel stays and
@@ -865,6 +884,7 @@ export function FocusLifecycle({
           announceLengthReached={breakReminderDue}
           onResume={resumeBreak}
           locale={locale}
+          movementPrompt={movementPrompt}
         />
         <div className="mt-2 flex justify-center">{notesUi}</div>
       </>
@@ -878,6 +898,7 @@ export function FocusLifecycle({
         announceLengthReached={false}
         onResume={settle}
         locale={locale}
+        movementPrompt={movementPrompt}
       />
     )
   }
@@ -921,6 +942,7 @@ export function FocusLifecycle({
           onStartAnother={settle}
           onClose={settle}
           notes={wrapNotes}
+          interrupted={interruptedEnd}
         />
         {reflectionOpen && (
           <ReflectionPrompt

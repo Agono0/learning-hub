@@ -39,7 +39,13 @@ export function streakMessage(): null {
   return null
 }
 
+/** Rule 2: the two sentences in one place, so a panel can pick the one its locale says. */
+export const WRAP_UP_WORDING = {
+  interrupted: 'This session was interrupted.',
+  complete: 'Session complete.',
+} as const
+
 /** Rule 2: the wrap up says what happened instead of claiming the session finished. */
 export function wrapUpWording(interrupted: boolean): string {
-  return interrupted ? 'This session was interrupted.' : 'Session complete.'
+  return interrupted ? WRAP_UP_WORDING.interrupted : WRAP_UP_WORDING.complete
 }

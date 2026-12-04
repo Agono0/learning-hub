@@ -230,6 +230,22 @@ export function SessionStartSummary({
                     />
                     <p className="mt-1 text-xs text-tertiary">{t('focus.dnd.help')}</p>
                   </li>
+                  {/* AMB-2502 rule 1: the movement prompt is a choice per session, offered only
+                      when the session actually takes breaks, and off unless it is turned on. */}
+                  {draft.breakIntervalMin > 0 && (
+                    <li>
+                      <Toggle
+                        label={t('c4c.movement.toggle')}
+                        description={t(
+                          draft.movementPrompts === true
+                            ? 'c4c.movement.toggleOn'
+                            : 'c4c.movement.toggleOff',
+                        )}
+                        checked={draft.movementPrompts === true}
+                        onChange={(checked) => onChange({ ...draft, movementPrompts: checked })}
+                      />
+                    </li>
+                  )}
                 </>
               )}
             </Fragment>

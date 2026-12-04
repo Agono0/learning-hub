@@ -6,7 +6,7 @@ Measure with `node scripts/module-callers.mjs packages/core/src/focus`. A module
 
 **Where this started:** 96 modules in the directory, 64 with no production reader. Blind spots were checked first and account for none of them: every computed `import()` in production is a test loading a route handler, Next file routing already makes the page and route files entries, and grepping every tracked production file in `apps/`, `packages/` and `plugins/` for each module's basename and path turned up only word matches and `/focus` UI copy.
 
-**Where it stands:** 64 unreachable, now 27. This file covers `packages/core/src/focus` only; `docs/wiring-backlog.md` is the whole-tree analysis. Every row below is one of: wired, deleted, or deliberately left with a reason.
+**Where it stands:** 64 unreachable, now 25. This file covers `packages/core/src/focus` only; `docs/wiring-backlog.md` is the whole-tree analysis. Every row below is one of: wired, deleted, or deliberately left with a reason.
 
 ## Wired
 
@@ -17,6 +17,8 @@ Measure with `node scripts/module-callers.mjs packages/core/src/focus`. A module
 | `end/break-offer` | `SessionOverlays.tsx` (the wrap-up break action) |
 | `end/end-note` | `SessionOverlays.tsx` (`END_NOTE_MAX_CHARS`, `clampNote`, `nextPrompt`) |
 | `end/wrap-up` | `SessionOverlays.tsx` (`wrapUpView`) |
+| `breaks/movement` | `SessionOverlays.tsx` (BreakPanel, the prompt line), `FocusLifecycle.tsx` (`nextPrompt`, `promptAt`) |
+| `end/interrupted-end` | `SessionOverlays.tsx` (`wrapUpWording`), `FocusLifecycle.tsx` (the interrupted flag on the wrap-up) |
 | `start/discard` | `FocusLifecycle.tsx` (`discardPlan`) |
 | `start/start-summary` | `apps/web/src/components/focus/SessionStartSummary.tsx` (`SUMMARY_LINE_ORDER`) |
 | `notes/note-capture` | `focus/session-notes.ts` imports `NOTE_MAX_CHARS` from it and re-exports it |
@@ -26,9 +28,9 @@ Measure with `node scripts/module-callers.mjs packages/core/src/focus`. A module
 | `habit-link/routine`, `habit-link/review` | `habits/scene-link.ts` takes `ROUTINE_MAX_STEPS` (3), `ROUTINE_STALE_HOURS` (6) and `HABIT_TIME_WINDOW_DAYS` (30) from them, so the habits screen and routines read one definition |
 | `resume/interruption-record` | `focus/interruption.ts` imports `addInterruption`, `emptyRecord` and the diagnostics retention from it; `InterruptionTracker` accumulates through `addInterruption` instead of its own counters |
 
-`break-boundary` rule 4 is wired end to end: `buildSessionRecord` splits break time at 40 percent of session time, `POST /api/sessions` takes `breakSeconds`, and migration 616 adds `focus_session_records.away_seconds`. Pinned by `apps/web/tests/session-away-seconds-api.test.ts`. Rules 1 and 3 already hold by construction (a break closes at the end time; a fixed length break never extends the session).
+`break-boundary` rule 4 is wired end to end: `buildSessionRecord` splits break time at 40 percent of session time, `POST /api/sessions` takes `breakSeconds`, and migration 617 adds `focus_session_records.away_seconds` (617 because 616 went to the workspace vault epoch). Pinned by `apps/web/tests/session-away-seconds-api.test.ts`. Rules 1 and 3 already hold by construction (a break closes at the end time; a fixed length break never extends the session).
 
-Reachability is proved by DOM tests that render the real `/focus` tree, not by unit tests: `apps/web/tests/focus-wrap-up-and-break.test.ts`, `apps/web/tests/focus-start-summary.test.ts`. The core modules above are covered by the existing `packages/core/tests/focus-*` suites, which pass unchanged after the swap.
+Reachability is proved by DOM tests that render the real `/focus` tree, not by unit tests: `apps/web/tests/focus-wrap-up-and-break.test.ts`, `apps/web/tests/focus-start-summary.test.ts`, `apps/web/tests/focus-movement-and-interrupted.test.ts`. The core modules above are covered by the existing `packages/core/tests/focus-*` suites, which pass unchanged after the swap.
 
 ## Deleted
 
@@ -58,7 +60,6 @@ Spec'd work, not dead code. Building these means building the screen they belong
 | `breaks/room-breaks`, `start/room-start`, `resume/room-presence` | A room in the focus flow. |
 | `resume/device-move` | AMB-2902, resuming on another device. Needs sync infrastructure that does not exist. |
 | `notes/note-sync`, `notes/shared-device-notes` | AMB-2604 and AMB-2605. `session-notes.ts` says in its own header that both are unimplemented because they need sync infrastructure and a device mode. |
-| `breaks/movement` | Content: 20 prompts plus seated alternatives in both locales. Assigned separately. |
 
 ## Left in place, duplicate of a rule that is already wired
 
@@ -71,7 +72,8 @@ Swapping one copy for the other moves the number without changing what runs, and
 | `start/planner-handoff` | The planner builds a template and exports `.ics`; there is no persisted block to hand off. |
 | `weekly-review` | AMB-904 has no surface: `/weekly` shows focus minutes, but the review prompt, its question and the skip flow are not built, and its suggestion copy is English-only. Waiting on a product decision to build the card. |
 
-## Open product questions
+## Decided in this work, and why
 
-- `end/interrupted-end` would add "interrupted" and "complete" wording to the wrap-up. The panel has never said either. Needs a copy decision before wiring.
+- `end/interrupted-end` wording: the wrap-up says "This session was interrupted." when the restore window closed the session, and "Session complete." otherwise. It is one line under the heading; the numbers, the break line and the note field stay, so the session is not hidden, only described. An interrupted session never shows a streak line, which is `streakMessage()` returning null rather than a second check in the panel. `continueOffer` is not wired: `end/wrap-up.ts` pins exactly four actions, and the remaining-time offer is its own change.
+- `breaks/movement` is opt-in per session, next to the auto-pause and DND switches in the start summary, because `breaks/break-settings` was deleted and per-session is the existing precedent for a switch that is never sticky.
 - None on notes: `buildSessionNote` and `editSessionNote` now refuse over 2000 characters with the limit stated instead of cutting (the editor and routes already stopped at 2000).
