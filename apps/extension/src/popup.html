@@ -162,6 +162,15 @@
       .msg.warn {
         color: #fbbf24;
       }
+      .err {
+        font-size: 12px;
+        color: #fbbf24;
+        margin: 4px 0 0;
+        min-height: 0;
+      }
+      .err:empty {
+        display: none;
+      }
     </style>
   </head>
   <body>
@@ -182,8 +191,10 @@
     <form id="pairing-form">
       <label for="pairing-token">Pairing Token (from App Settings):</label>
       <input type="text" id="pairing-token" placeholder="Paste token here…" autocomplete="off" />
+      <p id="token-error" class="err" role="status"></p>
       <label for="loopback-port">Loopback Port:</label>
       <input type="number" id="loopback-port" value="47615" />
+      <p id="port-error" class="err" role="status"></p>
       <label for="app-origin">App address (web fallback):</label>
       <input
         type="text"

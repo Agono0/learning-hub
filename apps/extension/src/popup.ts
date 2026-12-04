@@ -1,12 +1,36 @@
 import {
-  STATE_KEYS,
-  isLockActive,
-  normalizeAppOrigin,
-  normalizePort,
-  parseStoredState,
-} from './state'
+  MESSAGE_MIN_VISIBLE_MS,
+  liveRegion,
+  pairingText,
+} from '@learning-hub/core/capture/a11y/announce'
+import { popupFirstFocus } from '@learning-hub/core/capture/a11y/focus'
+import { PORT_MAX, PORT_MIN, validatePairing } from '@learning-hub/core/capture/a11y/preview-limits'
+import { portExplanation } from '@learning-hub/core/capture/a11y/capture-errors'
+import { STATE_KEYS, isLockActive, normalizeAppOrigin, parseStoredState } from './state'
 import { formatEnd, pickLocale } from './blocked-view'
 import { checkConnection } from './sync'
+
+/**
+ * The words for the template keys the a11y modules return. Which message applies is the modules'
+ * decision (CAX-002: never claim a connection before the check answers); only the copy lives here.
+ */
+const PAIRING_TEXT: Record<string, { text: string; warn: boolean }> = {
+  'capture.a11y.pairing.saved': { text: 'Saved. Checking the connection\u2026', warn: false },
+  'capture.a11y.pairing.connected': { text: 'Saved. Connected to Learning HUB.', warn: false },
+  'capture.a11y.pairing.noAnswer': {
+    text: 'Saved, but Learning HUB did not answer. Check the token, port and address.',
+    warn: true,
+  },
+}
+
+/** CAX-008 rule 2: a field that fails validation says what is wrong, in words. */
+const PAIRING_ERROR_TEXT: Record<string, string> = {
+  'capture.a11y.pairing.tokenEmpty': 'Enter the pairing token from App Settings.',
+  'capture.a11y.pairing.portRange': `The port must be a whole number from ${PORT_MIN} to ${PORT_MAX}.`,
+}
+
+const UNVERIFIED_TEXT =
+  'Saved, but the app answered without proving it is Learning HUB. Update the app; if it is current, something else may be using the port. Until then the lock syncs through the verified web app or the last known lock.'
 
 document.addEventListener('DOMContentLoaded', async () => {
   const tokenInput = document.getElementById('pairing-token') as HTMLInputElement
@@ -14,15 +38,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   const originInput = document.getElementById('app-origin') as HTMLInputElement
   const form = document.getElementById('pairing-form') as HTMLFormElement
   const savedMsg = document.getElementById('saved-msg') as HTMLDivElement
+  const tokenError = document.getElementById('token-error') as HTMLParagraphElement
+  const portError = document.getElementById('port-error') as HTMLParagraphElement
   const statusBadge = document.getElementById('status-badge') as HTMLSpanElement
   const frictionBadge = document.getElementById('friction-badge') as HTMLSpanElement | null
   const activeInfo = document.getElementById('active-info') as HTMLDivElement
   const endsAtSpan = document.getElementById('ends-at') as HTMLSpanElement
 
+  // CAX-002 rule 5: the region exists at load, so a message written into it is announced.
+  const region = liveRegion()
+  savedMsg.setAttribute('role', region.role)
+  savedMsg.setAttribute('aria-live', region.polite ? 'polite' : 'assertive')
+
   const state = parseStoredState(await chrome.storage.local.get(STATE_KEYS))
   if (state.pairingToken) tokenInput.value = state.pairingToken
   portInput.value = String(state.loopbackPort)
   if (state.appOrigin) originInput.value = state.appOrigin
+
+  // CAX-003: the popup picks its own first field and never touches page focus.
+  const first = popupFirstFocus({ hasToken: state.pairingToken !== '' })
+  if (first.target === 'token') tokenInput.focus()
+  else form.querySelector('button[type="submit"]')?.focus()
 
   const lock = state.lastKnownLock
   if (lock && isLockActive(lock, Date.now())) {
@@ -44,9 +80,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   let hideTimer: ReturnType<typeof setTimeout> | undefined
-  function say(text: string, warn: boolean, ms = 6000) {
+  function say(text: string, warn: boolean, ms = MESSAGE_MIN_VISIBLE_MS) {
     savedMsg.textContent = text
     savedMsg.className = warn ? 'msg warn' : 'msg'
+    savedMsg.setAttribute('role', warn ? 'alert' : 'status')
     savedMsg.style.display = 'block'
     if (hideTimer) clearTimeout(hideTimer)
     hideTimer = setTimeout(() => {
@@ -56,9 +93,41 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
+
+    // CAX-004 rule 6: both fields are validated before anything is written, and the first bad
+    // field takes focus with its message attached.
+    const validation = validatePairing({ token: tokenInput.value, port: portInput.value })
+    for (const field of ['token', 'port'] as const) {
+      const input = field === 'token' ? tokenInput : portInput
+      const target = field === 'token' ? tokenError : portError
+      const error = validation.errors.find((entry) => entry.field === field)
+      if (error) {
+        input.setAttribute('aria-invalid', 'true')
+        input.setAttribute('aria-describedby', error.describedBy)
+        target.textContent = PAIRING_ERROR_TEXT[error.template] ?? 'Not saved.'
+      } else {
+        input.removeAttribute('aria-invalid')
+        input.removeAttribute('aria-describedby')
+        target.textContent = ''
+      }
+    }
+    if (!validation.ok) {
+      const bad = validation.focus === 'port' ? portInput : tokenInput
+      bad.focus()
+      say('Not saved. Fix the field marked below.', true)
+      return
+    }
+
+    // CAX-008 rule 2: a port that is replaced is explained, not silently swapped.
+    const typedPort = portInput.value
+    const explained = portExplanation(typedPort, state.loopbackPort)
+    portInput.value = String(explained.used)
+    if (explained.template !== '') {
+      portError.textContent = `Port ${typedPort} is not usable; using ${explained.used}.`
+    }
+
     const token = tokenInput.value.trim()
-    const port = normalizePort(portInput.value)
-    portInput.value = String(port)
+    const port = explained.used
     const typedOrigin = originInput.value.trim()
     const origin = typedOrigin ? normalizeAppOrigin(typedOrigin) : null
     if (typedOrigin && !origin) {
@@ -73,7 +142,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     // An emptied field goes back to the default address.
     if (origin) await chrome.storage.local.set({ appOrigin: origin })
     else await chrome.storage.local.remove('appOrigin')
-    say('Saved. Checking the connection\u2026', false)
+
+    const checking = PAIRING_TEXT[pairingText('saved').template]
+    say(checking.text, checking.warn)
     // The service worker syncs on this change; here we only report whether the app answers.
     const next = parseStoredState(await chrome.storage.local.get(STATE_KEYS))
     const via = await checkConnection(
@@ -85,12 +156,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       },
       next,
     )
-    if (via === 'loopback-unverified')
-      say(
-        'Saved, but the app answered without proving it is Learning HUB. Update the app; if it is current, something else may be using the port. Until then the lock syncs through the verified web app or the last known lock.',
-        true,
-      )
-    else if (via) say('Saved. Connected to Learning HUB.', false)
-    else say('Saved, but Learning HUB did not answer. Check the token, port and address.', true)
+    if (via === 'loopback-unverified') {
+      say(UNVERIFIED_TEXT, true)
+      return
+    }
+    // CAX-002 rule 3: "Connected" only after a real check answers.
+    const answered = PAIRING_TEXT[pairingText(via ? 'connected' : 'no-answer', port).template]
+    say(answered.text, answered.warn)
   })
 })
