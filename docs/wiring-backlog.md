@@ -15,6 +15,16 @@ order moves that cost to nobody. If you add a section, insert it in order and sa
 - "Reader": where the code shows an existing live file that is the natural caller, it is named by path. Where I could not find one, it says so rather than guessing.
 - The two-way split asked for (578 never consumed, 29 finished and tested but uncalled) could not be reproduced from the script alone: `productionCallers` in the script counts any file importing a name through a barrel, so 95 of the 607 show callers that are themselves unreachable. By direct import, 409 of the 607 have no non-test importer at all and 198 are imported only by a barrel or another unreachable module. Almost all (593) have tests, so "tested and uncalled" describes nearly the whole 607, not 29 of it. **`plans/enforce.ts` is not in the 607**: it is in the baseline and still unreachable (baseline line 246; `checkHostedWrite` has no caller outside `packages/core/tests/plans-usage.test.ts`). `plans/automation-limit.ts` is its sibling that is in the 607.
 
+## Status after the focus notice swap
+
+`components/focus/FocusLifecycle.tsx` answered the AMB-3200 to AMB-3205 notice questions itself, with the rule ids in comments, while the core modules that own those rules had no reader. The screen now asks them through one pure module, `apps/web/src/lib/focus-notice-decisions.ts`, and the baseline went 512 to 507.
+
+**Wired (5):** `notifications/dnd.ts` (`defaultDnd`, `duringSession`), `notifications/quiet-hours.ts` (`isQuiet`, `onDue`), `notifications/away-notice.ts` (`onReturn`), `notifications/break-notices.ts` (`duringBreak`), `notifications/catalogue.ts` (`sessionEndNotice`). Reader: `focus-notice-decisions.ts`, called from `FocusLifecycle.tsx` on `/focus`. Behaviour is unchanged; `apps/web/tests/focus-notice-decisions.test.ts` pins the outcomes and `focus-notice-wiring.test.ts` fails if the screen goes back to the older helpers.
+
+**Not touched here:** `notifications/prohibited.ts`, `notifications/dnd-statement.ts` and `notifications/push.ts` belong to the rest of the notifications cluster.
+
+**Still two copies of the same rules:** `core/focus/session-notices.ts` holds AMB-3200 to AMB-3205 in an older shape and is still read (`notice-policy.ts` builds its bridge on `noticeTiming`, and the start summary uses `dndStatementKey`). The focus screen now asks `notifications/*` while the settings bridge still asks `session-notices`. Retiring one of the two is a decision, not a wiring fix: `noticeTiming` says "drop" for a stale notice outside the window where `quiet-hours.onDue` says "now", and the two window types differ in field names only.
+
 ## Status after the billing records surface (PR #1952)
 
 This file's tables above were written on `3532c8a60` and are not regenerated. Read this section first; where it disagrees with a table below, this section wins.

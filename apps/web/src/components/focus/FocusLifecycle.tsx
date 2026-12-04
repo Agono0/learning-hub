@@ -32,14 +32,11 @@ import {
   dayKey,
   decideCue,
   decideRestore,
-  dndSuppresses,
   defaultSessionDraft,
   formatNumber,
   grantAllowance,
   isBreakStale,
   milestoneDue,
-  sessionEndAwayNotice,
-  inNoticeQuietWindow,
   shouldAutoResume,
   speakerSilenced,
   type AppCueId,
@@ -48,7 +45,15 @@ import {
   type SessionOutcome,
   type WrapUpSummary,
 } from '@learning-hub/core'
-import { minuteOfDay, noticeDueNow } from '@/lib/notice-policy'
+import { minuteOfDay } from '@/lib/notice-policy'
+import {
+  noticeOnReturn,
+  breakEndShown,
+  cueAllowed,
+  dndOn,
+  dueNow,
+  recordsSessionEnd,
+} from '@/lib/focus-notice-decisions'
 import { useMinuteOfDay, useNoticeSettings, useQuietWindow } from '@/lib/use-notice-policy'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
@@ -207,15 +212,19 @@ export function FocusLifecycle({
   noticeSettingsRef.current = noticeSettings
 
   const fireCue = useCallback((cue: AppCueId, sessionEnded = false) => {
-    // Do not disturb quiets the app's own chimes and banners for this
-    // session (AMB-3200 rule 2). Break reminders are not cues.
-    if (dndSuppresses({ on: draftRef.current.dnd === true, quietBreakReminders: false }, 'chime')) {
+    // Do not disturb quiets the app's own chimes and banners for this session
+    // (AMB-3200 rule 2), and quiet hours stop the app speaking (AMB-3205 rule 5).
+    // A cue is about the moment it marks, so inside the window it is dropped
+    // rather than held: a start chime replayed at 07:00 would be noise.
+    if (
+      !cueAllowed({
+        dnd: dndOn(draftRef.current.dnd),
+        window: quietWindowRef.current,
+        minute: minuteOfDay(new Date()),
+      })
+    ) {
       return
     }
-    // Quiet hours stop the app speaking (AMB-3205 rule 5). A cue is about the
-    // moment it marks, so inside the window it is dropped rather than held:
-    // a start chime replayed at 07:00 would be noise, not information.
-    if (inNoticeQuietWindow(quietWindowRef.current, minuteOfDay(new Date()))) return
     const device = readDeviceSound()
     const decision = decideCue({
       cue,
@@ -261,8 +270,15 @@ export function FocusLifecycle({
   const AWAY_KEY = 'focus.notice.session-end.v1'
   useEffect(() => {
     if (phase !== 'ended') return
-    if (document.visibilityState !== 'hidden') return
-    if (draftRef.current.dnd === true || noticeSessionEnd === false) return
+    // AMB-3201 rule 4: one session end notice, and only when the view was hidden.
+    if (
+      !recordsSessionEnd({
+        viewVisible: document.visibilityState === 'visible',
+        alreadySent: false,
+      })
+    )
+      return
+    if (dndOn(draftRef.current.dnd) || noticeSessionEnd === false) return
     const seconds = wrapUpRef.current?.focusedSeconds ?? 0
     writeDeviceStorage(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
   }, [phase, noticeSessionEnd])
@@ -271,21 +287,21 @@ export function FocusLifecycle({
       if (document.visibilityState !== 'visible') return
       const raw = window.localStorage.getItem(AWAY_KEY)
       if (!raw) return
-      const timing = noticeDueNow({
+      const timing = dueNow({
         kind: 'session-end',
         window: quietWindowRef.current,
-        date: new Date(),
+        minute: minuteOfDay(new Date()),
         stillRelevant: noticeSettingsRef.current['session-end'],
       })
       // Held: keep the note and let the next tick (or the window ending) show it.
-      if (timing.action === 'hold') return
+      if (timing === 'held') return
       // Read once and remove at once: it is never shown a second time.
       window.localStorage.removeItem(AWAY_KEY)
-      if (timing.action === 'drop') return
+      if (timing === 'dropped') return
       try {
         const saved = JSON.parse(raw) as { minutes?: number }
         setAwayNotice(
-          sessionEndAwayNotice({
+          noticeOnReturn({
             viewVisibleAtEnd: false,
             endedByUser: false,
             discarded: false,
@@ -852,12 +868,11 @@ export function FocusLifecycle({
     // only the reminder line is withheld.
     const breakReminderDue =
       breakLengthReached &&
-      noticeDueNow({
-        kind: 'break-reminder',
+      breakEndShown({
+        breakEndEnabled: noticeSettings['break-reminder'],
         window: quietWindow,
-        date: new Date(),
-        stillRelevant: noticeSettings['break-reminder'],
-      }).action === 'show-now'
+        minute: minuteOfDay(new Date()),
+      })
     return (
       <>
         <BreakPanel
