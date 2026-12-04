@@ -70,7 +70,7 @@ describe('settings → capture → storage', () => {
   beforeEach(() => {
     window.localStorage.clear()
     cache.clears = 0
-    cache.cleared = true
+    cache.cleared = 783.4 * 1024 * 1024
   })
   afterEach(() => {
     cleanup()
