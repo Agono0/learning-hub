@@ -13380,3 +13380,76 @@ export const importBatches = table('import_batches', {
 })
 export type ImportBatchRow = typeof importBatches.$inferSelect
 // ==== end T2 ===================================================================================
+// ==== T713: subject skill graph (spec 05.26 KNW-351, the editor behind core/knowledge-space/skill-graph) ====
+/**
+ * A subject the person draws a skill graph for. This is the authoring graph, separate from the live
+ * `skills` / `skill_edges` tables that drive mastery and unlocking: those have integer ids and no
+ * subject, and a drawing someone is still editing must not move what a learner is unlocked for.
+ */
+export const skillSubjects = table(
+  'skill_subjects',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    /** The name in `normalizePageTarget` form, so two subjects cannot differ only by case or spacing. */
+    normalizedName: text('normalized_name').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('skill_subjects_user_name_idx').on(t.userId, t.normalizedName)],
+)
+export type SkillSubjectRow = typeof skillSubjects.$inferSelect
+
+/** A node. The id is text, minted once and never reused, even after the node is deleted (KNW-351). */
+export const skillGraphNodes = table(
+  'skill_graph_nodes',
+  {
+    id: text('id').primaryKey(),
+    subjectId: text('subject_id')
+      .notNull()
+      .references(() => skillSubjects.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    /** Normalized title, unique within a subject. `checkNode` decides; the index is the backstop. */
+    normalizedTitle: text('normalized_title').notNull(),
+    description: text('description'),
+    teachesJson: text('teaches_json', { mode: 'json' })
+      .$type<{ kind: 'page' | 'card' | 'source'; id: string }[]>()
+      .notNull()
+      .default([]),
+    testsJson: text('tests_json', { mode: 'json' })
+      .$type<{ kind: 'page' | 'card' | 'source'; id: string }[]>()
+      .notNull()
+      .default([]),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('skill_graph_nodes_title_idx').on(t.subjectId, t.normalizedTitle),
+    index('skill_graph_nodes_subject_idx').on(t.subjectId),
+  ],
+)
+export type SkillGraphNodeRow = typeof skillGraphNodes.$inferSelect
+
+/** A directed pair: `fromNodeId` is needed before `toNodeId`. Redundant edges are flagged on read, not stored. */
+export const skillGraphEdges = table(
+  'skill_graph_edges',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    subjectId: text('subject_id')
+      .notNull()
+      .references(() => skillSubjects.id, { onDelete: 'cascade' }),
+    fromNodeId: text('from_node_id')
+      .notNull()
+      .references(() => skillGraphNodes.id, { onDelete: 'cascade' }),
+    toNodeId: text('to_node_id')
+      .notNull()
+      .references(() => skillGraphNodes.id, { onDelete: 'cascade' }),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('skill_graph_edges_pair_idx').on(t.subjectId, t.fromNodeId, t.toNodeId),
+    index('skill_graph_edges_subject_idx').on(t.subjectId),
+  ],
+)
+export type SkillGraphEdgeRow = typeof skillGraphEdges.$inferSelect
+// ==== end T713 ==================================================================================

@@ -193,3 +193,21 @@ describe('skill graph (KNW-351)', () => {
     expect(prerequisites('c1', edges)).toEqual(['n', 'p1', 'p2'])
   })
 })
+
+describe('skill graph, cycles and redundant edges (editor)', () => {
+  const e = (from: string, to: string) => ({ subjectId: 's', from, to })
+
+  it('sees a loop before it is stored', async () => {
+    const { wouldCycle } = await import('../src/knowledge-space/skill-graph')
+    const edges = [e('a', 'b'), e('b', 'c')]
+    expect(wouldCycle(edges, 'c', 'a')).toBe(true)
+    expect(wouldCycle(edges, 'a', 'c')).toBe(false)
+  })
+
+  it('flags the edge that skips a level and keeps it', async () => {
+    const { redundantEdges } = await import('../src/knowledge-space/skill-graph')
+    const edges = [e('a', 'b'), e('b', 'c'), e('a', 'c')]
+    expect(redundantEdges(edges)).toEqual([e('a', 'c')])
+    expect(redundantEdges([e('a', 'b'), e('b', 'c')])).toEqual([])
+  })
+})
