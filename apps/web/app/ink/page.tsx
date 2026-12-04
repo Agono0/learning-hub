@@ -81,6 +81,7 @@ export default function InkPage() {
     ...REGION_OWNER,
     getStrokes,
     pageSize: PAGE,
+    pen: { handle: penPrefs.handle, grid: penPrefs.grid, palm: penPrefs.palm },
     t,
   })
   /** `/ink?region=<id>` (a search result) selects and highlights that region once the list has loaded. */

@@ -126,3 +126,29 @@ describe('note links (ZNE-005)', () => {
     expect(list.regions.find((r) => r.id === 'low')!.noteIds).toEqual([])
   })
 })
+
+describe('deleting a note prunes its region links (ZNE-005 rule 2, S6-W)', () => {
+  it('drops the link at delete time, on the notes route', async () => {
+    const db = await import('@learning-hub/db')
+    const N = await import('@/server/handlers/notes/[id]/route')
+    const doomed = String(db.createNote({ title: 'Doomed' }).note.id)
+    await put('del-1', 'Linked region')
+    const link = await R.POST(
+      req('POST', { action: 'link', id: 'del-1', noteId: doomed, page: 0 }),
+      ctx(),
+    )
+    expect(link.status).toBe(200)
+    expect(db.inkRegionsRepo.listRegionsForNote(doomed)).toHaveLength(1)
+    const res = await N.DELETE(
+      new Request(`http://localhost/api/notes/${doomed}`, {
+        method: 'DELETE',
+        headers: ownerHeaders(),
+      }),
+      { params: Promise.resolve({ id: doomed }) },
+    )
+    expect(res.status).toBe(200)
+    expect(db.inkRegionsRepo.listRegionsForNote(doomed)).toHaveLength(0)
+    const mine = db.inkRegionsRepo.listRegions('page', 'ink-main', 0).find((r) => r.id === 'del-1')
+    expect(mine?.noteIds).toEqual([])
+  })
+})

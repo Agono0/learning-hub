@@ -352,3 +352,38 @@ export function pruneDeadNoteLinks(
 export function listRegionsForNote(noteId: string, opts: Opts = {}): OwnedRegionRow[] {
   return listAllRegions(opts).filter((row) => row.region.noteIds.includes(noteId))
 }
+
+/**
+ * ZNE-005 rule 2, delete handling: when a note is deleted, take its id out of every live region that holds it,
+ * on every page and owner, in one transaction. Returns how many regions changed. The notes delete route calls
+ * this, so the links are gone at delete time and not only at the next page read.
+ */
+export function dropNoteLinks(noteId: string, opts: Opts = {}): number {
+  const at = (opts.now ?? new Date()).toISOString()
+  return withTransaction((tx) => {
+    const t = (opts.db ?? tx) as unknown as LearningHubDB
+    const rows = t
+      .select()
+      .from(inkRegions)
+      .where(
+        and(
+          isNull(inkRegions.deletedAt),
+          sql`${inkRegions.noteIdsJson} like ${'%"' + noteId + '"%'}`,
+        ),
+      )
+      .all()
+    let changed = 0
+    for (const row of rows) {
+      const ids = noteIds(row.noteIdsJson)
+      if (!ids.includes(noteId)) continue
+      writeNoteIds(
+        t,
+        row,
+        ids.filter((n) => n !== noteId),
+        at,
+      )
+      changed += 1
+    }
+    return changed
+  })
+}

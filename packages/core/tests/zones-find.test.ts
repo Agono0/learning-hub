@@ -3,11 +3,7 @@ import {
   countRegionsByKind,
   exportRegions,
   exportRegionsAsText,
-  linkNote,
-  dropNote,
-  regionsForNote,
   searchRegions,
-  unlinkNote,
   type Region,
 } from '../src/zones'
 
@@ -87,25 +83,5 @@ describe('ZNE-004 region export', () => {
 
   it('exports a text list a reader can scan', () => {
     expect(exportRegionsAsText(regions)).toBe('Page 1: Note\nPage 1: Summary\nPage 3: Diagram')
-  })
-})
-
-describe('ZNE-005 region links to notes', () => {
-  it('links a note to a region and back again', () => {
-    const linked = linkNote([r({ id: 'a' })], 'a', 'n1')
-    expect(regionsForNote(linked, 'n1').map((x) => x.id)).toEqual(['a'])
-    const unlinked = unlinkNote(linked, 'a', 'n1')
-    expect(regionsForNote(unlinked, 'n1')).toHaveLength(0)
-  })
-
-  it('does not link the same note twice', () => {
-    const once = linkNote([r({ id: 'a' })], 'a', 'n1')
-    expect(linkNote(once, 'a', 'n1')[0]!.noteIds).toEqual(['n1'])
-  })
-
-  it('drops a deleted note from every region that pointed at it', () => {
-    const linked = linkNote(linkNote([r({ id: 'a' }), r({ id: 'b' })], 'a', 'n1'), 'b', 'n1')
-    const after = dropNote(linked, 'n1')
-    expect(after.every((x) => x.noteIds.length === 0)).toBe(true)
   })
 })

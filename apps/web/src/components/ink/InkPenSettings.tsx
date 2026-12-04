@@ -16,6 +16,12 @@ import {
   type PointerKind,
   type PressureCurve,
 } from '@learning-hub/core/penhints/pressure'
+import {
+  GRID_CHOICES,
+  HANDLE_SIZES,
+  type GridChoice,
+  type HandleSize,
+} from '@learning-hub/core/zones/index'
 import { Panel, SelectField, Toggle } from '@/ui'
 import type { InkPenPrefs } from '@/lib/ink-pen-prefs'
 
@@ -148,6 +154,36 @@ export function InkPenSettings({
         onChange={(next) => onChange({ snap: next })}
         label={t('l6.ink.pen.snap')}
         description={t('l6.ink.pen.snapHint')}
+      />
+      <SelectField
+        label={t('l6.ink.pen.handle')}
+        hint={t('l6.ink.pen.handleHint')}
+        value={prefs.handle}
+        onChange={(e) => onChange({ handle: e.target.value as HandleSize })}
+      >
+        {HANDLE_SIZES.map((size) => (
+          <option key={size} value={size}>
+            {t(`l6.ink.pen.handle.${size}`)}
+          </option>
+        ))}
+      </SelectField>
+      <SelectField
+        label={t('l6.ink.pen.grid')}
+        hint={t('l6.ink.pen.gridHint')}
+        value={prefs.grid}
+        onChange={(e) => onChange({ grid: e.target.value as GridChoice })}
+      >
+        {GRID_CHOICES.map((grid) => (
+          <option key={grid} value={grid}>
+            {t(`l6.ink.pen.grid.${grid}`)}
+          </option>
+        ))}
+      </SelectField>
+      <Toggle
+        checked={prefs.palm}
+        onChange={(next) => onChange({ palm: next })}
+        label={t('l6.ink.pen.palm')}
+        description={t('l6.ink.pen.palmHint')}
       />
       {withPen ? (
         <PenTestPad curve={prefs.curve} t={t} />

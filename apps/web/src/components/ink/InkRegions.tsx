@@ -33,7 +33,13 @@ import {
   countRegionsByKind,
   exportRegionsAsJson,
   exportRegionsAsText,
+  PALM_IDLE,
+  REGION_PEN_DEFAULT,
+  handleDiameter,
   moveRectBy,
+  notePointer,
+  rejectsPalm,
+  snapRect,
   nudgeRegion,
   patternDash,
   rectFromDrag,
@@ -44,6 +50,9 @@ import {
   suggestRegions,
   toFraction,
   type Fraction,
+  type PalmState,
+  type PenPointerKind,
+  type RegionPenPrefs,
   type Region,
   type RegionImage,
   type RegionKind,
@@ -74,7 +83,20 @@ export interface Draft {
   kind: RegionKind
 }
 
+/** The pointer kind and the contact size a pointer event reports. */
+function sampleOf(e: React.PointerEvent, type: 'down' | 'move' | 'up') {
+  const kind: PenPointerKind =
+    e.pointerType === 'pen' ? 'pen' : e.pointerType === 'touch' ? 'touch' : 'mouse'
+  return { kind, type, at: e.timeStamp, contact: Math.max(e.width || 0, e.height || 0) }
+}
+
 export interface InkRegionsState {
+  /** ZNE-007: this device's handle size, grid and palm rejection. */
+  pen: RegionPenPrefs
+  /** The kind of pointer that last worked the layer: the handle is sized for it. */
+  pointerKind: PenPointerKind
+  /** ZNE-007 rule 3: false when this pointer event is a resting palm and must be ignored. */
+  accept: (e: React.PointerEvent, type: 'down' | 'move' | 'up') => boolean
   regions: Region[]
   mode: RegionMode
   setMode: (m: RegionMode) => void
@@ -122,9 +144,24 @@ export function useInkRegions(opts: {
   /** Strokes in page units, read when the reader asks for suggestions. */
   getStrokes: () => { points: Fraction[] }[]
   pageSize: { width: number; height: number }
+  /** ZNE-007 preferences; omitted means the defaults. */
+  pen?: RegionPenPrefs
   t: Translate
 }): InkRegionsState {
   const { ownerType, ownerId, pageNo = 0, getStrokes, pageSize, t } = opts
+  const pen = opts.pen ?? REGION_PEN_DEFAULT
+  const palm = useRef<PalmState>(PALM_IDLE)
+  const [lastKind, setLastKind] = useState<PenPointerKind>('mouse')
+  const accept = useCallback(
+    (e: React.PointerEvent, type: 'down' | 'move' | 'up') => {
+      const sample = sampleOf(e, type)
+      const refused = rejectsPalm(palm.current, sample, pen.palm)
+      palm.current = notePointer(palm.current, sample)
+      if (!refused) setLastKind(sample.kind)
+      return !refused
+    },
+    [pen.palm],
+  )
   const url = `/api/ink/${ownerType}/${ownerId}/regions`
   const [regions, setRegions] = useState<Region[]>([])
   const regionsRef = useRef<Region[]>([])
@@ -439,6 +476,9 @@ export function useInkRegions(opts: {
   )
 
   return {
+    pen,
+    pointerKind: lastKind,
+    accept,
     regions,
     mode,
     setMode,
@@ -511,6 +551,7 @@ function RegionBox({
 
   const begin = (e: React.PointerEvent, kind: 'move' | 'resize') => {
     if (!interactive) return
+    if (!state.accept(e, 'down')) return
     e.stopPropagation()
     const parent = ref.current?.parentElement?.getBoundingClientRect()
     if (!parent) return
@@ -522,15 +563,20 @@ function RegionBox({
   const move = (e: React.PointerEvent) => {
     const d = drag.current
     if (!d) return
+    if (!state.accept(e, 'move')) return
     const now = toFraction(e, d.box)
     const dx = now.x - d.start.x
     const dy = now.y - d.start.y
     state.previewRect(
       region.id,
-      d.kind === 'move' ? moveRectBy(d.origin, dx, dy) : resizeRectBy(d.origin, dx, dy),
+      snapRect(
+        d.kind === 'move' ? moveRectBy(d.origin, dx, dy) : resizeRectBy(d.origin, dx, dy),
+        state.pen.grid,
+      ),
     )
   }
-  const end = () => {
+  const end = (e?: React.PointerEvent) => {
+    if (e) state.accept(e, 'up')
     if (!drag.current) return
     drag.current = null
     state.commitRect(region.id)
@@ -625,8 +671,16 @@ function RegionBox({
         <span
           data-testid="ink-region-handle"
           aria-hidden
-          className="pointer-events-auto absolute -bottom-3 -end-3 h-6 w-6 cursor-nwse-resize rounded-full border-2 bg-white dark:bg-neutral-900"
-          style={{ borderColor: style.color, touchAction: 'none' }}
+          data-size={state.pen.handle}
+          className="pointer-events-auto absolute cursor-nwse-resize rounded-full border-2 bg-white dark:bg-neutral-900"
+          style={{
+            borderColor: style.color,
+            touchAction: 'none',
+            width: handleDiameter(state.pointerKind, state.pen.handle),
+            height: handleDiameter(state.pointerKind, state.pen.handle),
+            bottom: -handleDiameter(state.pointerKind, state.pen.handle) / 2,
+            insetInlineEnd: -handleDiameter(state.pointerKind, state.pen.handle) / 2,
+          }}
           onPointerDown={(e) => begin(e, 'resize')}
           onPointerMove={move}
           onPointerUp={end}
@@ -654,6 +708,7 @@ export function RegionLayer({
 
   const down = (e: React.PointerEvent) => {
     if (mode !== 'mark' || !layer.current) return
+    if (!state.accept(e, 'down')) return
     e.currentTarget.setPointerCapture?.(e.pointerId)
     start.current = toFraction(e, layer.current.getBoundingClientRect())
     state.setDraft({
@@ -664,14 +719,16 @@ export function RegionLayer({
   }
   const move = (e: React.PointerEvent) => {
     if (mode !== 'mark' || !start.current || !layer.current) return
+    if (!state.accept(e, 'move')) return
     const now = toFraction(e, layer.current.getBoundingClientRect())
     state.setDraft({
-      rect: rectFromDrag(start.current, now),
+      rect: snapRect(rectFromDrag(start.current, now), state.pen.grid),
       label: draft?.label ?? '',
       kind: draft?.kind ?? 'text',
     })
   }
-  const up = () => {
+  const up = (e: React.PointerEvent) => {
+    state.accept(e, 'up')
     if (!start.current) return
     start.current = null
     // A click with no drag marks nothing: a region with no area cannot be seen, so none is started.

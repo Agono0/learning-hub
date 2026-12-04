@@ -17,6 +17,13 @@ import {
   type PenDevicePrefs,
   type PressureCurve,
 } from '@learning-hub/core/penhints/pressure'
+import {
+  REGION_PEN_DEFAULT,
+  isGridChoice,
+  isHandleSize,
+  type GridChoice,
+  type HandleSize,
+} from '@learning-hub/core/zones/index'
 import { getDeviceIdentity } from '@/lib/device'
 
 export const INK_PEN_STORAGE_KEY = 'lh.ink.pen.v1'
@@ -29,15 +36,38 @@ export interface InkPenPrefs {
   hover: boolean
   /** HNG-003: holding still offers a shape instead of the freehand stroke. */
   snap: boolean
+  /** ZNE-007 rule 1: size of the region corner handle. */
+  handle: HandleSize
+  /** ZNE-007 rule 2: grid the region marks snap to. */
+  grid: GridChoice
+  /** ZNE-007 rule 3: ignore a resting hand while a pen is working. */
+  palm: boolean
 }
 
 interface StoredInkPenPrefs {
   curves: PenDevicePrefs[]
   hover: boolean
   snap: boolean
+  handle: HandleSize
+  grid: GridChoice
+  palm: boolean
 }
 
-export const INK_PEN_DEFAULT: InkPenPrefs = { curve: DEFAULT_CURVE, hover: true, snap: true }
+export const INK_PEN_DEFAULT: InkPenPrefs = {
+  curve: DEFAULT_CURVE,
+  hover: true,
+  snap: true,
+  ...REGION_PEN_DEFAULT,
+}
+
+const EMPTY_RECORD: StoredInkPenPrefs = {
+  curves: [],
+  hover: INK_PEN_DEFAULT.hover,
+  snap: INK_PEN_DEFAULT.snap,
+  handle: INK_PEN_DEFAULT.handle,
+  grid: INK_PEN_DEFAULT.grid,
+  palm: INK_PEN_DEFAULT.palm,
+}
 
 const CURVES: readonly PressureCurve[] = ['light', 'normal', 'firm']
 
@@ -60,13 +90,13 @@ export function inkDeviceId(): string {
 }
 
 function readRecord(target: Storage | null): StoredInkPenPrefs {
-  if (!target) return { curves: [], hover: INK_PEN_DEFAULT.hover, snap: INK_PEN_DEFAULT.snap }
+  if (!target) return { ...EMPTY_RECORD }
   try {
     const raw = target.getItem(INK_PEN_STORAGE_KEY)
-    if (!raw) return { curves: [], hover: INK_PEN_DEFAULT.hover, snap: INK_PEN_DEFAULT.snap }
+    if (!raw) return { ...EMPTY_RECORD }
     const parsed: unknown = JSON.parse(raw)
     if (typeof parsed !== 'object' || parsed === null) {
-      return { curves: [], hover: INK_PEN_DEFAULT.hover, snap: INK_PEN_DEFAULT.snap }
+      return { ...EMPTY_RECORD }
     }
     const record = parsed as Partial<StoredInkPenPrefs>
     const curves = Array.isArray(record.curves)
@@ -82,9 +112,12 @@ function readRecord(target: Storage | null): StoredInkPenPrefs {
       curves,
       hover: typeof record.hover === 'boolean' ? record.hover : INK_PEN_DEFAULT.hover,
       snap: typeof record.snap === 'boolean' ? record.snap : INK_PEN_DEFAULT.snap,
+      handle: isHandleSize(record.handle) ? record.handle : INK_PEN_DEFAULT.handle,
+      grid: isGridChoice(record.grid) ? record.grid : INK_PEN_DEFAULT.grid,
+      palm: typeof record.palm === 'boolean' ? record.palm : INK_PEN_DEFAULT.palm,
     }
   } catch {
-    return { curves: [], hover: INK_PEN_DEFAULT.hover, snap: INK_PEN_DEFAULT.snap }
+    return { ...EMPTY_RECORD }
   }
 }
 
@@ -94,7 +127,14 @@ export function readInkPenPrefs(
   deviceId: string = inkDeviceId(),
 ): InkPenPrefs {
   const record = readRecord(target)
-  return { curve: curveForDevice(record.curves, deviceId), hover: record.hover, snap: record.snap }
+  return {
+    curve: curveForDevice(record.curves, deviceId),
+    hover: record.hover,
+    snap: record.snap,
+    handle: record.handle,
+    grid: record.grid,
+    palm: record.palm,
+  }
 }
 
 /** Saves this device's preferences and tells every open pad on the page. */
@@ -109,6 +149,9 @@ export function writeInkPenPrefs(
     curves: saveCurve(record.curves, deviceId, prefs.curve),
     hover: prefs.hover,
     snap: prefs.snap,
+    handle: prefs.handle,
+    grid: prefs.grid,
+    palm: prefs.palm,
   }
   try {
     target.setItem(INK_PEN_STORAGE_KEY, JSON.stringify(next))
