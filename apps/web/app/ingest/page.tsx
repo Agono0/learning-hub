@@ -11,14 +11,11 @@ import { PageHeader } from '@/ui/PageHeader'
 import { UniversalIngestStudio } from '@/components/UniversalIngestStudio'
 import { ScanToCards } from '@/components/capture/ScanToCards'
 import { IntakeHub } from '@/components/capture/intake/IntakeHub'
-import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MotionSurface } from '@/motion'
 
 export default function UniversalIngestPage() {
-  // GSAP moment: the header + studio rise in with a capped stagger as the
-  // page enters (SSR-safe; reduced-motion keeps the static layout).
-  const pageRef = useGsapReveal()
   return (
-    <div ref={pageRef} className="mx-auto max-w-4xl space-y-6">
+    <MotionSurface id="ingest.page" as="div" className="mx-auto max-w-4xl space-y-6">
       <PageHeader
         title="Universal Ingest"
         subtitle="Turn lecture transcripts, academic papers, source code, or markdown study notes into high-retention review cards. Curate, edit, and save directly to your review queue."
@@ -30,6 +27,6 @@ export default function UniversalIngestPage() {
       <UniversalIngestStudio />
 
       <ScanToCards />
-    </div>
+    </MotionSurface>
   )
 }

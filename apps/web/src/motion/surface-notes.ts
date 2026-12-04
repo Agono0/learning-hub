@@ -815,12 +815,6 @@ export const SURFACE_NOTES = {
     cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
-  'canvas.page': {
-    purpose: 'explain hierarchy',
-    cue: 'content-in-place',
-    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'app/canvas/page.tsx (useGsapReveal)',
-  },
   'categorization.page': {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
@@ -886,11 +880,11 @@ export const SURFACE_NOTES = {
     cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
-  'games.page': {
+  'gsap.reveal': {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
-    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'app/games/page.tsx (useGsapReveal)',
+    note: 'Shared by /canvas, /games, /palace and /palace-3d: their pages reveal through the GSAP hook (useGsapReveal), not the framer foundation, and clean up with gsap.context().revert(). Opacity and transform only; the stagger is capped at min(index*0.04,0.26) seconds and every run is gated by motionOK(), so reduced motion and e-ink keep the static layout (instant).',
+    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
   },
   'habits.page': {
     purpose: 'explain hierarchy',
@@ -905,8 +899,7 @@ export const SURFACE_NOTES = {
   'ingest.page': {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
-    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'app/ingest/page.tsx (useGsapReveal)',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'interleaving.page': {
     purpose: 'explain hierarchy',
@@ -943,18 +936,6 @@ export const SURFACE_NOTES = {
     cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
-  'palace.page': {
-    purpose: 'explain hierarchy',
-    cue: 'content-in-place',
-    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'app/palace/page.tsx (useGsapReveal)',
-  },
-  'palace-3d.page': {
-    purpose: 'explain hierarchy',
-    cue: 'content-in-place',
-    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'app/palace-3d/page.tsx (useGsapReveal)',
-  },
   'permissions.page': {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
@@ -963,8 +944,7 @@ export const SURFACE_NOTES = {
   'pretest.page': {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
-    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'app/pretest/page.tsx (useGsapReveal)',
+    note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'prototype-exemplar.page': {
     purpose: 'explain hierarchy',

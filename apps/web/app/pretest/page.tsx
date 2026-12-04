@@ -15,7 +15,7 @@ import { FlaskConical, Lightbulb } from 'lucide-react'
 import { PretestingLab, type PretestCandidate } from '@/components/PretestingLab'
 import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
-import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MotionSurface } from '@/motion'
 
 interface PretestingPayload {
   ok: boolean
@@ -33,11 +33,9 @@ export default function PretestPage() {
     queryKey: ['cognitive-pretesting'],
     queryFn: () => apiGet<PretestingPayload>('/api/cognitive/pretesting'),
   })
-  // GSAP moment: header + lab rise in as the page enters (SSR-safe).
-  const pageRef = useGsapReveal()
 
   return (
-    <div ref={pageRef} className="space-y-4 pb-8">
+    <MotionSurface id="pretest.page" as="div" className="space-y-4 pb-8">
       <PageHeader
         title="Pretest Lab"
         subtitle="Guess before you study: failed retrieval attempts are encoding events, not wasted time (Kornell, Hays & Bjork 2009)."
@@ -66,6 +64,6 @@ export default function PretestPage() {
           </p>
         </>
       )}
-    </div>
+    </MotionSurface>
   )
 }

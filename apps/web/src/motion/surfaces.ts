@@ -582,9 +582,6 @@ export const MOTION_SURFACES = {
   'boards.page': {
     archetype: 'entrance',
   },
-  'canvas.page': {
-    archetype: 'entrance',
-  },
   'categorization.page': {
     archetype: 'entrance',
   },
@@ -624,8 +621,9 @@ export const MOTION_SURFACES = {
   'feynman.page': {
     archetype: 'entrance',
   },
-  'games.page': {
+  'gsap.reveal': {
     archetype: 'entrance',
+    reduced: 'instant',
   },
   'habits.page': {
     archetype: 'entrance',
@@ -655,12 +653,6 @@ export const MOTION_SURFACES = {
     archetype: 'entrance',
   },
   'notifications.page': {
-    archetype: 'entrance',
-  },
-  'palace.page': {
-    archetype: 'entrance',
-  },
-  'palace-3d.page': {
     archetype: 'entrance',
   },
   'permissions.page': {
