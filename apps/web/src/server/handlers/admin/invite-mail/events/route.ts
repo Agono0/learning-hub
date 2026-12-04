@@ -14,6 +14,8 @@ import { z } from 'zod'
 import { inviteMailRepo } from '@learning-hub/db'
 import {
   advanceMailState,
+  MAIL_WEBHOOK_TOKEN_ENV,
+  MAIL_WEBHOOK_TOKEN_HEADER,
   type InviteMail,
   type MailEvent,
 } from '@learning-hub/core/admin/invite-mail'
@@ -39,10 +41,10 @@ function sameToken(given: string, expected: string): boolean {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const expected = process.env.LEARNING_HUB_MAIL_WEBHOOK_TOKEN
+  const expected = process.env[MAIL_WEBHOOK_TOKEN_ENV]
   if (!expected)
     throw new ApiError(503, 'Mail events are not configured', undefined, 'mail_events_unconfigured')
-  const given = req.headers.get('x-learning-hub-mail-token') ?? ''
+  const given = req.headers.get(MAIL_WEBHOOK_TOKEN_HEADER) ?? ''
   if (!sameToken(given, expected))
     throw new ApiError(401, 'Not allowed', undefined, 'bad_mail_token')
 

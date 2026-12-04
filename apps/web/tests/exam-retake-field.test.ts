@@ -3,6 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { isolate, stripIsolates } from '@learning-hub/core/i18n/isolate'
 import {
   ExamRetakeField,
   retakeWaitMinutes,
@@ -44,7 +45,11 @@ describe('wait sentence', () => {
   it('speaks minutes under an hour and hours and minutes above', () => {
     expect(retakeWaitText(en, 30)).toBe('30 min')
     expect(retakeWaitText(en, 125)).toBe('2 h 5 min')
-    expect(retakeWaitText(ar, 125)).toBe('2 س 5 د')
+    // A number inside an Arabic sentence is isolated from the words around it (LAN-003), as every
+    // translated sentence with a value is, so the words are read through stripIsolates and the
+    // isolates themselves are pinned on the next line.
+    expect(stripIsolates(retakeWaitText(ar, 125))).toBe('2 س 5 د')
+    expect(retakeWaitText(ar, 125)).toBe(`${isolate('2')} س ${isolate('5')} د`)
     expect(retakeWaitText(en, 0)).toBe('1 min')
   })
 

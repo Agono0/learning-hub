@@ -39,6 +39,41 @@ export const MAIL_STATE_NOTES = {
   expiry: 'The mail state never extends or shortens the invitation expiry.',
 } as const
 
+/**
+ * The shared secret the mail system presents when it reports what happened to an invitation's mail
+ * (MLG-001 rule 2). There is no mailer in this repo, so this token is the whole proof that an event
+ * came from the mail system and not from anyone who can reach the route.
+ *
+ * The variable is optional, and unset is a real state: the route then answers 503 and invitations
+ * read "sending" rather than accepting an unauthenticated event. A value that is present but
+ * unusable is a different thing from an absent one, and it is caught at boot instead of on the
+ * first delivery, where it would look like a mail system that never reports anything.
+ */
+export const MAIL_WEBHOOK_TOKEN_ENV = 'LEARNING_HUB_MAIL_WEBHOOK_TOKEN'
+
+/** The header the mail system presents the token in. */
+export const MAIL_WEBHOOK_TOKEN_HEADER = 'x-learning-hub-mail-token'
+
+/** A shared secret shorter than this is guessable by anyone who can reach the route. */
+export const MAIL_WEBHOOK_TOKEN_MIN_LENGTH = 16
+
+/**
+ * What is wrong with the configured token, in a sentence an operator can act on, or null when the
+ * value is usable. Unset (undefined) is usable: it means "no mail events", which the route says
+ * with a 503. An empty string is not the same thing as unset, and neither is a padded one: both
+ * look configured and neither can ever match, so both are refused at boot.
+ */
+export function mailWebhookTokenProblem(raw: string | undefined): string | null {
+  if (raw === undefined) return null
+  if (raw.trim() === '')
+    return `${MAIL_WEBHOOK_TOKEN_ENV} is set but empty. Unset it to leave mail events off (the route then answers 503), or set the token the mail system sends in ${MAIL_WEBHOOK_TOKEN_HEADER}.`
+  if (raw !== raw.trim())
+    return `${MAIL_WEBHOOK_TOKEN_ENV} has leading or trailing whitespace, so no delivery would ever match it. Set it to the token alone.`
+  if (raw.length < MAIL_WEBHOOK_TOKEN_MIN_LENGTH)
+    return `${MAIL_WEBHOOK_TOKEN_ENV} is ${raw.length} characters. A shared secret guarding a write endpoint needs at least ${MAIL_WEBHOOK_TOKEN_MIN_LENGTH}.`
+  return null
+}
+
 export interface InviteMail {
   invitationId: string
   address: string

@@ -1340,6 +1340,13 @@ Every file here opens "Pure, no I/O" and states a rule from spec 25 (PLAT-xxx). 
 | `core/platform-worker-input-bounds/index.ts`   | Worker public input validation rules . Pure, no I/O.                                                                                                                                                                                   | yes (1): platform-worker-input-bounds.test.ts   | Contract for a platform that does not exist yet, stated in the file's header. Reader is `packages/core/tests/` only.                                                     |
 | `core/platform-worker-routing/index.ts`        | Worker routing and publish bounds . Pure, no I/O.                                                                                                                                                                                      | yes (1): platform-worker-routing.test.ts        | One rule, in core: the app file imports it (S6-F).                                                                                                                       |
 
+`core/platform-three/index.ts` was reconciled against the tree at commit 97b23303. The app's
+`WORLD_MOODS` in `apps/web/src/lib/three/WorldMood.ts` holds seven palette-keyed presets (atelier,
+calm, forest, ocean, sunset, blossom, midnight), one per `PALETTES` id and resolved by
+`resolveWorldMood`; core's `WORLD_MOODS` (dawn, day, dusk, night) matches none of them, is stale,
+and should be dropped rather than adopted. No test ties the two lists, so a new palette would not
+fail one.
+
 ## Exceptions: modules with no test
 
 - `core/capture/a11y/index.ts`: barrel or types only

@@ -28,6 +28,19 @@ const readJson = async (res: Response) => (await res.json()) as Body
 
 let H: RouteModules
 beforeAll(async () => {
+  // This suite is about forms, not plans: it publishes more forms than the free plan's five
+  // published pages (a publish charges the workspace's hosted-page level, USE-001 rule 8), so its
+  // workspace is given the paid set once here. The plan limit itself is proved at the route in
+  // plan-forms-limit.test.ts.
+  const db = await import('@learning-hub/db')
+  db.saveEntitlementInputs({
+    workspaceId: 'ws-4',
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: null,
+    source: 'local-default',
+  })
   H = routes({
     forms: await import('@/server/handlers/forms/route'),
     formId: await import('@/server/handlers/forms/[id]/route'),
