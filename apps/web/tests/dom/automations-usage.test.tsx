@@ -20,9 +20,11 @@ import { OverviewPanel } from '../../src/components/automations/OverviewPanel'
 import { RulesPanel } from '../../src/components/automations/RulesPanel'
 
 const en = createTranslator('en', { en: { ...CATALOGS.en, ...usageEn, ...quotaEn } }).t
+// The real Arabic catalog (registered by the suite setup) with this slice's lanes laid over it, so
+// every label on the screen is the shipped Arabic copy, not an English fallback.
 const ar = createTranslator('ar', {
   en: { ...CATALOGS.en, ...usageEn, ...quotaEn },
-  ar: { ...usageAr, ...quotaAr },
+  ar: { ...CATALOGS.ar, ...usageAr, ...quotaAr },
 }).t
 
 const WS = 'ws-usage'
@@ -37,7 +39,8 @@ const indexRule = (id: string, name: string) => ({
   flags: [],
   triggerKind: 'event',
   triggerEvent: 'quest.completed',
-  lastRunAt: null,
+  // A rule with runs this month has a last run: the index reads it from the same run rows.
+  lastRunAt: Date.UTC(2026, 11, 21, 9),
   consecutiveFailures: 0,
   pausedReason: null,
   missedTriggers: 0,
@@ -113,6 +116,8 @@ describe('the Overview usage line and banner', () => {
     expect(screen.queryByTestId('automation-quota-banner')).toBeNull()
     const counts = (await screen.findAllByTestId('automation-rule-runs')).map((n) => n.textContent)
     expect(counts).toEqual(['30 runs this month', '10 runs this month'])
+    // A rule that has run this month never reads "never run".
+    expect(screen.queryByText(/Never run/)).toBeNull()
     // One request for the usage, not one per rule.
     expect(calls.filter((c) => c.endsWith('/api/automations/usage'))).toHaveLength(1)
   })
@@ -187,6 +192,7 @@ describe('the Overview usage line and banner', () => {
       }),
     })
     overview(ar)
+    expect(await screen.findByText(ar('l7.ov.advice'))).toBeTruthy()
     const banner = await screen.findByTestId('automation-quota-banner')
     expect(banner.textContent).toContain('استهلكت مساحة العمل كل')
     expect(banner.textContent).toContain('تبدأ تشغيلات الأتمتة من جديد في')
