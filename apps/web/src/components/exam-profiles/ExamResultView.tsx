@@ -11,13 +11,13 @@
  * Nothing on this page writes a score. The certificate is issued from the stored score, and a dispute
  * decision is the only thing that can move it, through its own route.
  */
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AttemptReview, PaperScore } from '@learning-hub/core/exam-profiles'
 import { formatVerificationCode, type ExamCertificate } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
-import { formatAppDate, formatAppNumber } from '@/lib/format'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, PageHeader, Skeleton } from '@/ui'
@@ -45,10 +45,9 @@ interface CertificateView {
   certificates: ExamCertificate[]
 }
 
-const formatPoints = (value: number): string => formatAppNumber(value, { maximumFractionDigits: 1 })
-
 export function ExamResultView({ attemptId }: { attemptId: number | null }) {
   const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [certificateError, setCertificateError] = useState('')
@@ -93,6 +92,13 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
     onError: (err: unknown) => setCertificateError(certificateRefusal(err)),
   })
 
+  const dateFormat = useMemo(
+    () => new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', { dateStyle: 'medium' }),
+    [locale],
+  )
+  const formatPoints = (value: number): string =>
+    formatNumber(value, locale, { maximumFractionDigits: 1 }, numerals)
+
   if (attemptId === null) {
     return (
       <EmptyState title={t('exam.result.notFound')} description={t('exam.result.notFoundBody')} />
@@ -132,7 +138,7 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
       <PageHeader
         title={name || t('exam.result.title')}
         subtitle={t('exam.result.subtitle', {
-          date: formatAppDate(new Date(closedAt), { dateStyle: 'medium' }),
+          date: dateFormat.format(new Date(closedAt)),
         })}
         actions={
           <Button variant="secondary" data-print-hide onClick={() => window.print()}>
