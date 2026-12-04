@@ -13,7 +13,7 @@ import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Callout } from '@/ui'
+import { Callout, Scroller } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -101,7 +101,7 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
           {data.records.length === 0 ? (
             <p className="opacity-70">{t('c6.delivery.empty')}</p>
           ) : (
-            <div className="-mx-1 overflow-x-auto">
+            <Scroller className="-mx-1">
               <table className="w-full text-start">
                 <thead className="opacity-60">
                   <tr>
@@ -142,7 +142,7 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Scroller>
           )}
 
           <div>
@@ -152,7 +152,7 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
             ) : (
               // The notification log carries no subscriber column, so the row is keyed by the two
               // things it does carry that differ per entry: when it happened and what was decided.
-              <div className="-mx-1 overflow-x-auto">
+              <Scroller className="-mx-1">
                 <table className="w-full text-start">
                   <thead className="opacity-60">
                     <tr>
@@ -187,7 +187,7 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </Scroller>
             )}
           </div>
         </div>

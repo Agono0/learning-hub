@@ -18,6 +18,7 @@ import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { Callout } from '@/ui/Feedback'
+import { Scroller } from '@/ui/Scroller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface RouteProbe {
@@ -101,9 +102,12 @@ interface ReportWithProbes {
  */
 function Body({ text }: { text: string }) {
   return (
-    <pre className="mt-1 overflow-x-auto rounded-lg bg-neutral-100/70 p-2 font-mono text-11 leading-4 text-strong dark:bg-(--hub-panel)/70">
+    <Scroller
+      as="pre"
+      className="mt-1 rounded-lg bg-neutral-100/70 p-2 font-mono text-11 leading-4 text-strong dark:bg-(--hub-panel)/70"
+    >
       {text}
-    </pre>
+    </Scroller>
   )
 }
 

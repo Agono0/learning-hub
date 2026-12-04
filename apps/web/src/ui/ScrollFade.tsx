@@ -14,19 +14,21 @@ import { useScrollEdges } from './scroll-edges'
 
 export interface ScrollFadeProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
+  /** The element that scrolls. A code block wants `pre`, so its whitespace rules survive. */
+  as?: 'div' | 'pre'
 }
 
-export function ScrollFade({ children, className, style, ...rest }: ScrollFadeProps) {
-  const ref = useRef<HTMLDivElement>(null)
+export function ScrollFade({ children, className, style, as: Tag = 'div', ...rest }: ScrollFadeProps) {
+  const ref = useRef<HTMLElement>(null)
   const mask = useScrollEdges(ref)
   return (
-    <div
-      ref={ref}
+    <Tag
+      ref={ref as never}
       style={mask ? { ...style, maskImage: mask, WebkitMaskImage: mask } : style}
       className={cx('scroll-x', className)}
-      {...rest}
+      {...(rest as never)}
     >
       {children}
-    </div>
+    </Tag>
   )
 }
