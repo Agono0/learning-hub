@@ -31,6 +31,7 @@ const t = (key: string) => key
 const line = (over: Partial<ReviewLine> = {}): ReviewLine => ({
   cardId: 55,
   sectionId: 'writing',
+  type: 'text',
   prompt: 'Rewrite the sentence in the passive voice.',
   options: null,
   given: 'The letter was written by her.',
@@ -39,6 +40,7 @@ const line = (over: Partial<ReviewLine> = {}): ReviewLine => ({
   correct: true,
   answered: true,
   excluded: false,
+  policyApplied: null,
   ...over,
 })
 

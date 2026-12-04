@@ -7,17 +7,17 @@ import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-rs-')), 'api.db')
 
-type Position = typeof import('@/server/handlers/reader/documents/[documentId]/position/route')
-type Bookmarks = typeof import('@/server/handlers/reader/documents/[documentId]/bookmarks/route')
-type Pages = typeof import('@/server/handlers/reader/documents/[documentId]/pages/route')
+type Position = typeof import('@/server/handlers/reader/documents/[id]/position/route')
+type Bookmarks = typeof import('@/server/handlers/reader/documents/[id]/bookmarks/route')
+type Pages = typeof import('@/server/handlers/reader/documents/[id]/pages/route')
 let P: Position
 let B: Bookmarks
 let T: Pages
 
 beforeAll(async () => {
-  P = await import('@/server/handlers/reader/documents/[documentId]/position/route')
-  B = await import('@/server/handlers/reader/documents/[documentId]/bookmarks/route')
-  T = await import('@/server/handlers/reader/documents/[documentId]/pages/route')
+  P = await import('@/server/handlers/reader/documents/[id]/position/route')
+  B = await import('@/server/handlers/reader/documents/[id]/bookmarks/route')
+  T = await import('@/server/handlers/reader/documents/[id]/pages/route')
 })
 
 const ctx = (documentId: string) => ({ params: Promise.resolve({ documentId }) })

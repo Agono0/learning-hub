@@ -10,7 +10,7 @@ vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).own
 
 let role: 'publisher' | 'learner' = 'publisher'
 vi.mock('@/server/curriculum-identity', async (orig) => {
-  const actual = (await orig()) as typeof import('../../src/server/curriculum-identity')
+  const actual = (await orig()) as typeof import('../src/server/curriculum-identity')
   return {
     ...actual,
     courseActor: async (req: Request) => ({ ...(await actual.courseActor(req)), role }),

@@ -13,6 +13,8 @@ describe('Reflective Equilibrium Studio SSR & Integration', () => {
   it('renders ReflectiveEquilibriumHUD with metrics and epistemic tiers', () => {
     const mockEval = {
       coherenceIndex: 85,
+      resolvedTriadCount: 3,
+      skippedTriadIds: [],
       unresolvedContradictionCount: 0,
       brierMetrics: {
         brierScore: 0.08,

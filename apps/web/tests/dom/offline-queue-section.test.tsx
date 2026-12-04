@@ -18,6 +18,15 @@ const mocks = vi.hoisted(() => ({
   net: { mode: 'sent' as 'sent' | 'offline' | 'refused' },
   HubApiError: class HubApiError extends Error {
     status = 0
+    detail?: unknown
+    code?: string
+    constructor(status: number, message: string, detail?: unknown, code?: string) {
+      super(message)
+      this.name = 'HubApiError'
+      this.status = status
+      this.detail = detail
+      this.code = code
+    }
   },
 }))
 

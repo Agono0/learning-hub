@@ -151,7 +151,7 @@ it('disable stops and keeps, enable resumes; rotate shows once and audits (WMG-0
 
   // The four audit rows exist with the actor and the time (WMG-003 rule 8).
   const { getDb } = await import('@learning-hub/db')
-  const { workspaceAuditLog } = await import('@learning-hub/db/schema')
+  const { workspaceAuditLog } = await import('@learning-hub/db')
   const { eq, and } = await import('drizzle-orm')
   const rows = getDb()
     .select()

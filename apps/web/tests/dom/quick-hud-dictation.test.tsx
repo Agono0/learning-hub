@@ -10,7 +10,7 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
-const apiSend = vi.fn(async () => ({ ok: true }))
+const apiSend = vi.fn(async (_path: string, _method: string, _body?: unknown) => ({ ok: true }))
 const apiGet = vi.fn(async () => ({ ok: true, cards: [] }))
 
 vi.mock('../../src/lib/transport', () => ({

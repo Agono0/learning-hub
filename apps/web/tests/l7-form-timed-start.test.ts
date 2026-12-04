@@ -118,7 +118,8 @@ async function submissionRows(formId: string) {
     .select()
     .from(H.db.formSubmissions)
     .where(eq(H.db.formSubmissions.formId, formId))
-  return rows.sort((a, b) => a.rowid - b.rowid)
+    .orderBy(H.db.formSubmissions.createdAt, H.db.formSubmissions.id)
+  return rows
 }
 
 describe('starting an attempt (TMF-001 rules 1 and 2)', () => {

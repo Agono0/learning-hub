@@ -327,7 +327,9 @@ describe('the CSV round trip: export, import the same file, export again', () =>
     for (const row of parsed.rows) {
       const key = `${row[titleIndex] ?? ''}`
       const kept = row.filter((_, index) => index !== idIndex)
-      rows.set(key, [...(rows.get(key) ?? []), kept])
+      const prior = rows.get(key)
+      if (prior) prior.push(kept)
+      else rows.set(key, [kept])
     }
     return rows
   }

@@ -90,12 +90,13 @@ describe('GET /api/nearby/history', () => {
     const json = (await res.json()) as {
       storage: StorageJson
       recent: { id: string; inserted: number }[]
+      gaps: unknown[]
     }
     expect(json.storage.events).toEqual({ count: 2, oldestAt: OLDEST, newestAt: NEWEST })
     expect(json.storage.sessions.count).toBe(1)
     expect(json.recent[0]).toMatchObject({ id: 's1', inserted: 3 })
     // No listener has stored a cursor here, so there is no gap to report.
-    expect((json as { gaps: unknown[] }).gaps).toEqual([])
+    expect(json.gaps).toEqual([])
   })
 })
 

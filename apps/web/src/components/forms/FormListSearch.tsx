@@ -61,7 +61,8 @@ export function FormListSearch({
   total: number
   query: string
   sort: FormListSort
-  selectedId: string
+  /** The open form, or null when the list has no selection yet. */
+  selectedId: string | null
   onQuery: (value: string) => void
   onSort: (value: FormListSort) => void
   onSelect: (id: string) => void
