@@ -18,6 +18,7 @@ import {
   inboundWebhooksRepo,
   publishEvent,
   type Sender,
+  workspaceRunQuota,
 } from '@learning-hub/db'
 import {
   IDEMPOTENCY_HEADER,
@@ -146,7 +147,7 @@ export const POST = withRoute(async (req: Request) => {
         sourceId: eventId,
         payload: data,
       },
-      { executor: createStoredExecutor() },
+      { executor: createStoredExecutor(), runQuota: workspaceRunQuota },
     )
   } catch {
     // A rule's failure lives in its own run record, never in the sender's acknowledgement.

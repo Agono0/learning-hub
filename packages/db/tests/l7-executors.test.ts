@@ -9,7 +9,9 @@ import * as msgs from '../src/repos/automation-messages'
 import { createStoredPage, getStoredPage, updateStoredPage } from '../src/repos/pages'
 import { ensurePersonalPageWorkspace, PERSONAL_PAGE_WORKSPACE } from '../src/repos/workspaces'
 import { addTagToPage, createStoredExecutor } from '../src/automation-executors'
-import { dispatchEvent } from '../src/automation-engine'
+import { dispatchEvent,
+  noRunQuota,
+} from '../src/automation-engine'
 
 async function setup() {
   const { initDb } = await import('../src/index')
@@ -86,7 +88,7 @@ describe('through the engine', () => {
       db,
     )
     auto.setEnabled(r.id, true, db)
-    const o = { executor: createStoredExecutor(db), guard: new RunGuard() }
+    const o = { runQuota: noRunQuota, executor: createStoredExecutor(db), guard: new RunGuard() }
     expect((await dispatchEvent(ev('e1'), o, db)).ran).toBe(1)
     expect(tagsOf(db as never, p.id)).toEqual(['done'])
     const list = msgs.listMessages('me', 50, db)
@@ -132,7 +134,7 @@ describe('through the engine', () => {
       db,
     )
     auto.setEnabled(r.id, true, db)
-    const o = { executor: createStoredExecutor(db), guard: new RunGuard() }
+    const o = { runQuota: noRunQuota, executor: createStoredExecutor(db), guard: new RunGuard() }
     expect((await dispatchEvent(ev('e2'), o, db)).failed).toBe(1)
     const run = auto.listRuns(r.id, 10, db)[0]!
     expect(run.status).toBe('failed')
@@ -150,7 +152,7 @@ describe('through the engine', () => {
       db,
     )
     auto.setEnabled(r.id, true, db)
-    const o = { executor: createStoredExecutor(db), guard: new RunGuard() }
+    const o = { runQuota: noRunQuota, executor: createStoredExecutor(db), guard: new RunGuard() }
     await dispatchEvent(ev('e3'), o, db)
     expect(auto.listRuns(r.id, 10, db)[0]!.nextAttemptAt).toBeNull()
   })
@@ -307,7 +309,7 @@ describe('write actions through the engine', () => {
       db,
     )
     auto.setEnabled(r.id, true, db)
-    const o = { executor: createStoredExecutor(db), guard: new RunGuard() }
+    const o = { runQuota: noRunQuota, executor: createStoredExecutor(db), guard: new RunGuard() }
     expect((await dispatchEvent(ev('w1'), o, db)).ran).toBe(1)
     const run = auto.listRuns(r.id, 10, db)[0]!
     expect(run.status).toBe('success')

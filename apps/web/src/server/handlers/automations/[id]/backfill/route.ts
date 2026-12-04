@@ -19,6 +19,7 @@ import {
   createStoredExecutor,
   planRuleBackfill,
   toRule,
+  workspaceRunQuota,
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -63,6 +64,7 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
     throw new ApiError(422, 'Only a rule that fires on a form submission can backfill')
   const summary = await backfillRule(cur, {
     executor: createStoredExecutor(),
+    runQuota: workspaceRunQuota,
   })
   return Response.json(summary)
 })

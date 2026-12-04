@@ -21,6 +21,7 @@ import { fetchSender } from './delivery-sender'
 import { CATALOG_EVENTS, type ActionExecutor } from '@learning-hub/core/automations'
 import {
   createStoredExecutor,
+  workspaceRunQuota,
   dispatchEvent,
   exportBundlesRepo,
   publishEvent,
@@ -70,7 +71,7 @@ export function setupAutomations(
         )
         void dispatchEvent(
           { type, workspaceId: LOCAL_WORKSPACE, sourceId, payload: data },
-          { executor },
+          { executor, runQuota: workspaceRunQuota },
         ).catch((e) =>
           console.error('[automations] dispatch failed:', e instanceof Error ? e.message : e),
         )
@@ -80,10 +81,10 @@ export function setupAutomations(
   }
 
   const sweep = setInterval(() => {
-    void tickSchedules({ executor }).catch((e) =>
+    void tickSchedules({ executor, runQuota: workspaceRunQuota }).catch((e) =>
       console.error('[automations] schedule tick failed:', e),
     )
-    void tickDateWatchers({ executor }).catch((e) =>
+    void tickDateWatchers({ executor, runQuota: workspaceRunQuota }).catch((e) =>
       console.error('[automations] date watcher tick failed:', e),
     )
     // Scheduled owner exports (SCX-003): due slots build a bundle, failures pause the schedule.
@@ -92,7 +93,7 @@ export function setupAutomations(
     } catch (e) {
       console.error('[automations] export schedule tick failed:', e)
     }
-    void retryDueRuns({ executor }).catch((e) =>
+    void retryDueRuns({ executor, runQuota: workspaceRunQuota }).catch((e) =>
       console.error('[automations] run retry failed:', e),
     )
     void retryDeliveries({ send }).catch((e) =>

@@ -68,8 +68,37 @@ export function toRule(r: AutomationRuleRow): AutomationRule {
   }
 }
 
+/**
+ * A workspace's own monthly run cap, resolved by the caller that owns entitlements. `limit` is null
+ * when the plan does not cap runs, which is the only way to say "no cap": an unresolved quota is
+ * never treated as unlimited.
+ */
+export interface RunQuota {
+  limit: number | null
+  /** ISO start of the meter's calendar month: the same window the usage screen reads. */
+  periodStart: string
+  /** ISO moment the window resets, so a banner can name the date. */
+  resetAt: string | null
+}
+
+/**
+ * Resolves a workspace's run quota. Required on DispatchOptions on purpose: an optional resolver
+ * with a permissive default is the fail-open shape that let every plan check see null for months,
+ * so the compiler is made to find every caller instead of a default silently allowing the run.
+ */
+export type RunQuotaResolver = (workspaceId: string) => RunQuota
+
+/** No cap. Explicit at the call site, for a caller with no plan to enforce. */
+export const noRunQuota: RunQuotaResolver = () => ({
+  limit: null,
+  periodStart: new Date(0).toISOString(),
+  resetAt: null,
+})
+
 export interface DispatchOptions {
   executor: ActionExecutor
+  /** Required, never defaulted: see {@link RunQuotaResolver}. */
+  runQuota: RunQuotaResolver
   guard?: RunGuard
   now?: number
   random?: () => number
@@ -79,6 +108,8 @@ export interface DispatchSummary {
   ran: number
   skipped: number
   refused: number
+  /** Refused by the workspace's monthly run quota (AUE-009 rule 5), recorded as a drop. */
+  dropped: number
   failed: number
 }
 
@@ -87,13 +118,45 @@ function ctxOf(row: AutomationRuleRow): ExecContext {
   return { workspaceId: row.workspaceId, ruleId: row.id, ownerId: row.ownerId }
 }
 
+/**
+ * The claim-time quota check (AUE-009 rules 5 to 7). A run the period's cap refuses is recorded as a
+ * drop and never as a run: the cap counts run rows (rule 8), so a refused run that wrote one would
+ * count itself and the count would climb by exactly the thing it exists to stop. The rule is left
+ * enabled and nothing is deleted (rule 7); the drop carries the workspace, the period, the rule and
+ * the run key, which is also where "tell the owner once per period" counts from.
+ */
+function refuseOverQuota(
+  row: AutomationRuleRow,
+  runKey: string,
+  o: DispatchOptions,
+  db: LearningHubDB,
+  now: number,
+): boolean {
+  const quota = o.runQuota(row.workspaceId)
+  if (quota.limit === null) return false
+  const used = repo.countRunsSince(row.workspaceId, Date.parse(quota.periodStart), db)
+  if (used < quota.limit) return false
+  repo.recordRunDrop(
+    {
+      workspaceId: row.workspaceId,
+      ruleId: row.id,
+      runKey,
+      periodStart: quota.periodStart,
+      reason: 'plan_quota',
+      now,
+    },
+    db,
+  )
+  return true
+}
+
 /** Run one rule against one subject. Returns the outcome word for the summary. */
 async function runOne(
   row: AutomationRuleRow,
   subject: TriggerSubject,
   o: DispatchOptions,
   db: LearningHubDB,
-): Promise<'ran' | 'skipped' | 'refused' | 'failed'> {
+): Promise<'ran' | 'skipped' | 'refused' | 'dropped' | 'failed'> {
   const now = o.now ?? Date.now()
   const rule = toRule(row)
   const plan = planRun(rule, subject, {
@@ -109,6 +172,7 @@ async function runOne(
     repo.pauseRule(rule.id, plan.reason, db, now)
     return 'refused'
   }
+  if (refuseOverQuota(row, runKeyOf(rule.id, subject.sourceId), o, db, now)) return 'dropped'
   const run = repo.claimRun(
     {
       ruleId: rule.id,
@@ -153,7 +217,7 @@ export async function dispatchEvent(
   o: DispatchOptions,
   db: LearningHubDB = getDb(),
 ): Promise<DispatchSummary> {
-  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, dropped: 0, failed: 0 }
   const subject: TriggerSubject = {
     sourceId: event.sourceId,
     data: { event: event.type, payload: event.payload },
@@ -192,7 +256,7 @@ export async function dispatchFormSubmission(
   o: DispatchOptions,
   db: LearningHubDB = getDb(),
 ): Promise<DispatchSummary> {
-  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, dropped: 0, failed: 0 }
   const subject: TriggerSubject = {
     sourceId: input.submission.id,
     objectKey: `form:${input.formId}`,
@@ -224,7 +288,7 @@ export async function tickSchedules(
   db: LearningHubDB = getDb(),
 ): Promise<DispatchSummary> {
   const now = o.now ?? Date.now()
-  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, dropped: 0, failed: 0 }
   for (const row of repo.listScheduleRules(db)) {
     const schedule = (row.trigger as unknown as { schedule: Schedule }).schedule
     const since = row.lastSlotAt ?? row.updatedAt
@@ -254,7 +318,7 @@ export async function tickDateWatchers(
   db: LearningHubDB = getDb(),
 ): Promise<DispatchSummary> {
   const now = o.now ?? Date.now()
-  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, dropped: 0, failed: 0 }
   for (const row of repo.listDateRules(db)) {
     const watch = watcherInputs(row, db)
     if (!watch) continue
@@ -340,7 +404,7 @@ export async function runManually(
   const row = repo.getRule(ruleId, db)
   if (!row || row.triggerKind !== 'manual') return null
   const now = o.now ?? Date.now()
-  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, failed: 0 }
+  const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, dropped: 0, failed: 0 }
   const r = await runOne(
     row,
     { sourceId: `manual:${now}:${Math.random().toString(36).slice(2, 8)}`, data: sample },
@@ -432,6 +496,8 @@ export interface BackfillSummary {
   duplicates: number
   /** Matched but over the rule's own quota: stated, never borrowed (rule 4). */
   remaining: number
+  /** Refused by the workspace's monthly run quota (AUE-009 rule 5), recorded as a drop. */
+  dropped: number
   failed: number
 }
 
@@ -484,9 +550,14 @@ export async function backfillRule(
     ran: 0,
     duplicates: plan.duplicates,
     remaining: plan.remaining,
+    dropped: 0,
     failed: 0,
   }
   for (const item of plan.runnable) {
+    if (refuseOverQuota(row, runKeyOf(rule.id, item.sourceId), o, db, now)) {
+      summary.dropped++
+      continue
+    }
     const run = repo.claimRun(
       {
         ruleId: rule.id,
