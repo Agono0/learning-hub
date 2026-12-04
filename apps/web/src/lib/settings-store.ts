@@ -75,6 +75,20 @@ export function settingStorageFailure(id?: string): SettingStorageFailure | null
   return first.done ? null : { id: first.value[0], kind: first.value[1] }
 }
 
+/**
+ * What this device has already been read for, per setting id.
+ *
+ * `useStoredSetting` starts from the registry default because the server cannot see `localStorage`,
+ * and it reads the real value in an effect so the first client paint matches the server's. The cost
+ * is one frame in the default: on a screen whose every word is a label, that frame is the wrong
+ * language, and a screenshot of it is a screenshot of the wrong language. Remembering each read
+ * here lets a component that mounts after the read start from the stored value instead of the
+ * default, so a shell that waits for its locale before painting hands its children the right
+ * language on their own first render. Empty during server render and the first client paint, so
+ * the markup still matches.
+ */
+const readSoFar = new Map<string, SettingValue>()
+
 /** Reads one setting, falling back to the registry default when unset or invalid. */
 export function readStoredSetting<T extends SettingValue = SettingValue>(id: string): T {
   const def = SETTINGS_REGISTRY.get(id)
@@ -88,14 +102,19 @@ export function readStoredSetting<T extends SettingValue = SettingValue>(id: str
     recordStorageFailure(id, 'read')
     return def.default as T
   }
-  if (raw === null) return def.default as T
+  if (raw === null) {
+    readSoFar.set(id, def.default)
+    return def.default as T
+  }
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
   } catch {
     return def.default as T
   }
-  return loadSetting(def, parsed).value as T
+  const value = loadSetting(def, parsed).value
+  readSoFar.set(id, value)
+  return value as T
 }
 
 /**
@@ -129,7 +148,10 @@ export function writeStoredSetting(id: string, value: SettingValue): boolean {
 export function useStoredSetting<T extends SettingValue = SettingValue>(id: string): T {
   const def = SETTINGS_REGISTRY.get(id)
   if (!def) throw new Error(`unknown setting id: ${id}`)
-  const [value, setValue] = useState<T>(def.default as T)
+  // A component that mounts after this device was read starts from the stored value: see readSoFar.
+  const [value, setValue] = useState<T>(
+    () => (readSoFar.get(id) as T | undefined) ?? (def.default as T),
+  )
   useEffect(() => {
     const sync = () => setValue(readStoredSetting<T>(id))
     sync()
@@ -137,6 +159,34 @@ export function useStoredSetting<T extends SettingValue = SettingValue>(id: stri
     return () => window.removeEventListener(SETTINGS_CHANGED_EVENT, sync)
   }, [id])
   return value
+}
+
+/**
+ * The stored value, or `undefined` until this device has been read.
+ *
+ * `useStoredSetting` answers with the registry default on the first paint and the stored value after
+ * mount. That is right for a switch and wrong for a language: a surface that paints its chrome in
+ * the default locale and swaps a frame later shows English to an Arabic reader for that frame, and
+ * a screenshot taken then is a screenshot of the wrong language. A surface that cannot say anything
+ * true before it knows the locale asks for this instead and draws a skeleton until it does. The
+ * server render and the first client paint both get `undefined`, so the markup still matches.
+ */
+export function useStoredSettingHydrated<T extends SettingValue = SettingValue>(
+  id: string,
+): {
+  value: T
+  ready: boolean
+} {
+  const def = SETTINGS_REGISTRY.get(id)
+  if (!def) throw new Error(`unknown setting id: ${id}`)
+  const [stored, setStored] = useState<T | undefined>(undefined)
+  useEffect(() => {
+    const sync = () => setStored(readStoredSetting<T>(id))
+    sync()
+    window.addEventListener(SETTINGS_CHANGED_EVENT, sync)
+    return () => window.removeEventListener(SETTINGS_CHANGED_EVENT, sync)
+  }, [id])
+  return { value: stored ?? (def.default as T), ready: stored !== undefined }
 }
 
 /**

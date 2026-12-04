@@ -65,7 +65,7 @@ import {
   withInsertIds,
   type History,
 } from './undo'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useStoredSettingHydrated } from '@/lib/settings-store'
 import { readDirection } from '@/lib/use-direction'
 import { useEditorPrefs } from '@/lib/editor-prefs-store'
 import {
@@ -107,6 +107,7 @@ import {
 import { hiddenList } from '@learning-hub/core/blocks/hidden'
 import { HiddenBlocksBar } from '../designer/HiddenBlocksBar'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { Skeleton } from '@/ui/Feedback'
 
 const ROW_TEXT: Record<string, string> = {
   paragraph: 'text-base',
@@ -264,7 +265,10 @@ export function BlockEditor({
   /** Text a key press already put on the wire, so the row it came from does not send it again. */
   const heldText = useRef<Record<string, string>>({})
   const enabled = blocksEditorEnabled()
-  const locale = useStoredSetting<string>('language.locale')
+  // The editor's own chrome (the layout controls, the row hints, the menu) is words, so it waits for
+  // the locale instead of painting in the registry default for one frame.
+  const storedLocale = useStoredSettingHydrated<string>('language.locale')
+  const locale = storedLocale.value
   const { t } = useAppTranslator(locale)
   const { prefs: editorPrefs } = useEditorPrefs(pageId)
   const families = useMemo(() => autoformatFamilies(editorPrefs), [editorPrefs])
@@ -1249,8 +1253,7 @@ export function BlockEditor({
        * draw its dot at the far right of a 640px row with its text at the far left. Code is LTR
        * whatever the page is, because a right-aligned `const` line is unreadable.
        */
-      const rowDir =
-        type === 'code' ? 'ltr' : resolveDirection(block?.dir ?? 'auto', text, 'ltr')
+      const rowDir = type === 'code' ? 'ltr' : resolveDirection(block?.dir ?? 'auto', text, 'ltr')
       const area = (
         <textarea
           ref={(el) => {
@@ -1569,6 +1572,17 @@ export function BlockEditor({
     )
   }
 
+  // One frame with no language to write the chrome in. A skeleton here is honest; English that
+  // becomes Arabic a frame later is not.
+  if (!storedLocale.ready)
+    return (
+      <section aria-busy data-testid="blocks-editor-skeleton" className="min-w-0 space-y-2">
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-5/6" />
+        <Skeleton className="h-4 w-1/2" />
+      </section>
+    )
   return (
     <section
       aria-label={t('blocks.section')}

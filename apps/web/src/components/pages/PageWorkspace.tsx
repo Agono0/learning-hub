@@ -103,7 +103,7 @@ import { DeletePageUndo } from './designer/DeletePageUndo'
 import { savePageFile } from './designer/savePageFile'
 import { pageExportFile } from '@learning-hub/core/pages/export'
 import { fetchPageBlocks } from '@/lib/blocks-api'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useStoredSettingHydrated } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { VersionList } from '@/components/history/VersionList'
 import {
@@ -117,6 +117,7 @@ import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 import { requireWorkspace } from '@learning-hub/core/workspaces'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { Skeleton } from '@/ui/Feedback'
 
 /**
  * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
@@ -344,7 +345,11 @@ export function PageWorkspace() {
   // An archived page keeps its row and its blocks; it leaves the tree and waits in the list below.
   const livePages = activePageList(pages)
   const archivedPages = archivedPageList(pages)
-  const uiLocale = useStoredSetting<string>('language.locale')
+  // The locale is read before anything is painted: see `useStoredSettingHydrated`. The shell used to
+  // paint in the registry default and swap a frame later, so an Arabic reader got one frame of
+  // English chrome and a screenshot of that frame was a screenshot of the wrong language.
+  const locale = useStoredSettingHydrated<string>('language.locale')
+  const uiLocale = locale.value
   const translator = useAppTranslator(uiLocale)
   // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
   useEffect(() => {
@@ -659,6 +664,31 @@ export function PageWorkspace() {
   // legacy note keep the read-only Markdown view they had.
   const blocksOn = blocksEditorEnabled() && !readOnly
   bodyRef.current = { markdown, caret, readOnly }
+  // One frame, before this device has been read, with no language to write the shell in. A skeleton
+  // is honest about that; an English frame that turns into Arabic is not.
+  if (!locale.ready)
+    return (
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-28 sm:px-6" data-testid="pages-shell-skeleton">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="mt-3 h-8 w-64" />
+        <Skeleton className="mt-3 h-4 w-full max-w-xl" />
+        <div className="mt-8 grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
+          <div className="space-y-3">
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-5 w-36" />
+            <Skeleton className="h-5 w-44" />
+          </div>
+          <div className="space-y-3">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-11/12" />
+            <Skeleton className="h-4 w-10/12" />
+          </div>
+        </div>
+      </div>
+    )
   return (
     <div
       dir={translator.dir}
@@ -793,6 +823,7 @@ export function PageWorkspace() {
           />
           <DailyNotes
             workspaceId={workspaceId}
+            t={(key, params) => translator.t(key, params)}
             disabled={busy}
             classes={classes}
             mayLeave={mayLeave}
@@ -1249,12 +1280,12 @@ export function PageWorkspace() {
                   <ScreenHeaderLine
                     title={title}
                     headerDate={detail.page.headerDate}
-                    locale={uiLocale ?? 'en'}
+                    locale={uiLocale}
                   />
                   <PageChangeBanner
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    locale={uiLocale ?? 'en'}
+                    locale={uiLocale}
                     onOpenHistory={() => setShowHistory(true)}
                     t={tr}
                   />
@@ -1262,7 +1293,7 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     readOnly={readOnly}
-                    locale={uiLocale ?? 'en'}
+                    locale={uiLocale}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PageApprovals
@@ -1288,7 +1319,7 @@ export function PageWorkspace() {
                   <PageInsightsPanel
                     pageId={detail.page.id}
                     markdown={markdown}
-                    locale={uiLocale ?? 'en'}
+                    locale={uiLocale}
                     t={(key, params) => translator.t(key, params)}
                     onJump={(from, to) => editorRef.current?.scrollToOffset(from, to)}
                   />
@@ -1331,7 +1362,7 @@ export function PageWorkspace() {
                       {menus.menu}
                     </>
                   )}
-                  <ScreenFooterLine footer={detail.page.footer} locale={uiLocale ?? 'en'} />
+                  <ScreenFooterLine footer={detail.page.footer} locale={uiLocale} />
                   <AttachmentStrip workspaceId={workspaceId} markdown={markdown} />
                   {!detail.legacyNoteId && (
                     <TemplatePicker
@@ -1680,7 +1711,7 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     page={detail.page}
                     onSaved={(page) => setDetail({ ...detail, page: { ...detail.page, ...page } })}
-                    locale={uiLocale ?? 'en'}
+                    locale={uiLocale}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <LinkTypesPanel
@@ -1743,7 +1774,11 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
-                  <DiscussionFooter workspaceId={workspaceId} pageId={detail.page.id} />
+                  <DiscussionFooter
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <LinksPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}

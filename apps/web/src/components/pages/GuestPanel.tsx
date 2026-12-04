@@ -29,14 +29,17 @@ const FALLBACK: Record<string, string> = {
   'guest.panel.language': 'Invite language',
   'guest.panel.failed-send': 'That invite did not send.',
   'guest.panel.failed-remove': 'That guest was not removed.',
+  'guest.level.view': 'Can view',
+  'guest.level.comment': 'Can comment',
+  'guest.level.edit': 'Can edit',
 }
 
 const t0: Translate = (key) => FALLBACK[key] ?? key
 
 const LEVEL_WORD: Record<GuestLevel, string> = {
-  view: 'Can view',
-  comment: 'Can comment',
-  edit: 'Can edit',
+  view: 'guest.level.view',
+  comment: 'guest.level.comment',
+  edit: 'guest.level.edit',
 }
 
 /** A guest's invite end date in the invite's language, or a dash when it has no date. */
@@ -123,7 +126,7 @@ export function GuestPanelView({
                 {guest.email}
               </span>
               <span className="block text-xs text-neutral-500 dark:text-neutral-400">
-                {LEVEL_WORD[guest.level]}
+                {t(LEVEL_WORD[guest.level])}
                 {' · '}
                 {t('guest.panel.expires')} {guestExpiryLabel(guest.expiresAt, guest.language)}
               </span>
@@ -179,7 +182,7 @@ export function GuestPanelView({
         >
           {(Object.keys(LEVEL_WORD) as GuestLevel[]).map((level) => (
             <option key={level} value={level}>
-              {LEVEL_WORD[level]}
+              {t(LEVEL_WORD[level])}
             </option>
           ))}
         </select>

@@ -615,4 +615,18 @@ export const ar: Record<string, string> = {
   'reviews.state': 'طلب المراجعة هذا مغلق بالفعل',
   'reviews.assignee.self': 'اختر شخصًا آخر لمراجعة هذا',
   'storage.freed': 'هذا يوفر {size}.',
+  'guest.level.view': 'يمكنه العرض',
+  'guest.level.comment': 'يمكنه التعليق',
+  'guest.level.edit': 'يمكنه التحرير',
+  'discussion.title': 'النقاش',
+  'discussion.count':
+    '{badge} {count, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}',
+  'discussion.empty': 'لا توجد تعليقات بعد. ابدأ النقاش أدناه.',
+  'discussion.deleted': 'حُذف هذا التعليق.',
+  'discussion.draft': 'أضف تعليقًا',
+  'discussion.placeholder': 'اكتب تعليقًا، أو أشر إلى شخص بـ @',
+  'discussion.send': 'علّق',
+  'discussion.sending': 'يُرسل',
+  'discussion.failed': 'تعذّر تحميل النقاش.',
+  'discussion.sendFailed': 'لم يُرسل هذا التعليق. نصّك ما زال هنا.',
 }

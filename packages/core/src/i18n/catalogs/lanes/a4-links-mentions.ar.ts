@@ -18,4 +18,9 @@ export const ar: Record<string, string> = {
   'links.mentions.skip.stale': 'تغيّر النص',
   'links.mentions.skip.read_only_snapshot': 'الملاحظات المستوردة للقراءة فقط',
   'links.mentions.failed': 'تعذر ربط هذا النص. ربما تغيّر أو أن الصفحة مقفلة.',
+  'links.outgoing': 'الروابط الصادرة ({count})',
+  'links.outgoing.empty': 'لا تشير هذه الصفحة إلى أي مكان بعد.',
+  'links.localGraph': 'الرسم المحلي',
+  'links.depth': 'العمق',
+  'links.localGraph.empty': 'لا توجد صفحات مرتبطة لرسمها.',
 }

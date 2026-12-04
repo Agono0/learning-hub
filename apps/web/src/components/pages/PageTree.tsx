@@ -119,12 +119,12 @@ export function PageTree({
   }
   const activeRendered = currentIndex >= start && currentIndex < end
   return (
-    <nav aria-label="Workspace pages">
+    <nav aria-label={t('pagesWs.tree.label')}>
       <div
         ref={viewport}
         role="tree"
         aria-multiselectable={onSelect ? true : undefined}
-        aria-label={search ? 'Matching workspace pages' : 'Page tree'}
+        aria-label={search ? t('pagesWs.tree.matches') : t('pagesWs.tree.tree')}
         tabIndex={0}
         aria-activedescendant={
           current && activeRendered ? `page-tree-${current.page.id}` : undefined
@@ -245,7 +245,7 @@ export function PageTree({
               {row.hasChildren ? (
                 <button
                   tabIndex={-1}
-                  aria-label={`${expanded.has(row.page.id) ? 'Collapse' : 'Expand'} ${row.page.title || 'Untitled page'}`}
+                  aria-label={`${expanded.has(row.page.id) ? t('pagesWs.tree.collapse') : t('pagesWs.tree.expand')} ${row.page.title || t('pagesWs.untitledPage')}`}
                   className="h-11 w-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 shrink-0"
                   onClick={() => {
                     setActive(row.page.id)
@@ -261,7 +261,7 @@ export function PageTree({
               {onSelect && (
                 <input
                   type="checkbox"
-                  aria-label={`${t('s6d.bulk.selectRow')}: ${row.page.title || 'Untitled page'}`}
+                  aria-label={`${t('s6d.bulk.selectRow')}: ${row.page.title || t('pagesWs.untitledPage')}`}
                   className="h-4 w-4 shrink-0"
                   checked={selectedIds?.has(row.page.id) ?? false}
                   onChange={() => onSelect(row.page.id, 'toggle')}
@@ -270,7 +270,7 @@ export function PageTree({
               <button
                 tabIndex={-1}
                 className="h-11 min-w-0 flex-1 truncate px-2 text-start text-sm"
-                title={row.page.title || 'Untitled page'}
+                title={row.page.title || t('pagesWs.untitledPage')}
                 onClick={(event) => {
                   setActive(row.page.id)
                   if (onSelect && (event.metaKey || event.ctrlKey)) {
@@ -287,7 +287,7 @@ export function PageTree({
               >
                 <span dir="auto">
                   {row.page.icon ? `${row.page.icon} ` : ''}
-                  {row.page.title || 'Untitled page'}
+                  {row.page.title || t('pagesWs.untitledPage')}
                 </span>
                 {row.page.locked && <span className="ms-1 text-xs">(locked)</span>}
               </button>
@@ -364,7 +364,7 @@ export function PageTree({
       </p>
       {rows.length === 0 && (
         <p className="px-3 py-5 text-sm opacity-70">
-          {search ? 'No matching pages.' : 'No pages yet. Create one to begin.'}
+          {search ? t('pagesWs.tree.noMatches') : t('pagesWs.tree.empty')}
         </p>
       )}
     </nav>

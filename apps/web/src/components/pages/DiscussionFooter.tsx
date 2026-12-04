@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import { countBadge } from '@learning-hub/core/comments/discussion'
+import type { Translate } from './SuggestionPanel'
 import { MentionPicker, filterMentions, mentionQuery, type MentionCandidate } from './MentionPicker'
 
 export interface DiscussionComment {
@@ -20,19 +21,45 @@ export interface DiscussionComment {
  * The badge stops at 99+, so a long thread never widens the header. Core owns the cap
  * (`countBadge`, PGS-312); this only adds the noun.
  */
-export function commentCountLabel(count: number): string {
-  if (count <= 0) return 'Comments'
-  return `${countBadge(count).text} comments`
+export function commentCountLabel(count: number, t?: Translate): string {
+  if (count <= 0) return t ? t('discussion.title') : 'Comments'
+  const badge = countBadge(count).text
+  return t ? t('discussion.count', { count, badge }) : `${badge} comments`
 }
 
-function relativeTime(at: number, now = Date.now()): string {
+function relativeTime(at: number, now = Date.now(), t?: Translate): string {
   const minutes = Math.max(0, Math.round((now - at) / 60_000))
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes} min ago`
+  const say = (key: string, count: number, fallback: string) => (t ? t(key, { count }) : fallback)
+  if (minutes < 1) return t ? t('dash.time.justNow') : 'just now'
+  if (minutes < 60) return say('dash.time.minutesAgo', minutes, `${minutes} min ago`)
   const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours} h ago`
+  if (hours < 24) return say('dash.time.hoursAgo', hours, `${hours} h ago`)
   const days = Math.round(hours / 24)
-  return days === 1 ? 'yesterday' : `${days} days ago`
+  return say('dash.time.daysAgo', days, days === 1 ? 'yesterday' : `${days} days ago`)
+}
+
+/**
+ * The words this footer says. The fallback map is for a caller with no translator (a test that
+ * renders the view alone); the page passes its own `t`, so a reader never sees these.
+ */
+const FALLBACK: Record<string, string> = {
+  'discussion.title': 'Discussion',
+  'discussion.count': '{badge} comments',
+  'discussion.empty': 'No comments yet. Start the discussion below.',
+  'discussion.deleted': 'This comment was deleted.',
+  'discussion.draft': 'Add a comment',
+  'discussion.placeholder': 'Comment, or @ someone',
+  'discussion.send': 'Comment',
+  'discussion.sending': 'Sending',
+  'discussion.failed': 'The discussion could not be loaded.',
+  'discussion.sendFailed': 'That comment did not send. Your text is still here.',
+}
+const t0: Translate = (key, params) => {
+  const raw = FALLBACK[key] ?? key
+  if (!params) return raw
+  return raw.replace(/\{(\w+)\}/g, (_, name) =>
+    String((params as Record<string, string | number>)[name] ?? ''),
+  )
 }
 
 /**
@@ -51,6 +78,7 @@ export function DiscussionView({
   onMentionMove,
   onMentionPick,
   count,
+  t = t0,
 }: {
   comments: readonly DiscussionComment[]
   draft: string
@@ -63,16 +91,17 @@ export function DiscussionView({
   onMentionMove: (delta: number) => void
   onMentionPick: (person: MentionCandidate) => void
   count: number
+  t?: Translate
 }) {
   return (
     <section
       data-testid="discussion-footer"
-      aria-label="Discussion"
+      aria-label={t('discussion.title')}
       className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
     >
       <header className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
-          {commentCountLabel(count)}
+          {commentCountLabel(count, t)}
         </h2>
       </header>
 
@@ -87,7 +116,7 @@ export function DiscussionView({
           data-testid="discussion-empty"
           className="mt-3 text-sm text-neutral-500 dark:text-neutral-400"
         >
-          No comments yet. Start the discussion below.
+          {t('discussion.empty')}
         </p>
       ) : (
         <ol className="mt-3 space-y-3">
@@ -101,7 +130,7 @@ export function DiscussionView({
                   dateTime={new Date(comment.createdAt).toISOString()}
                   className="text-xs text-neutral-500 dark:text-neutral-400"
                 >
-                  {relativeTime(comment.createdAt)}
+                  {relativeTime(comment.createdAt, Date.now(), t)}
                 </time>
               </div>
               <p
@@ -111,7 +140,7 @@ export function DiscussionView({
                     : 'text-neutral-700 dark:text-neutral-300'
                 }`}
               >
-                {comment.deletedAt ? 'This comment was deleted.' : comment.body}
+                {comment.deletedAt ? t('discussion.deleted') : comment.body}
               </p>
             </li>
           ))}
@@ -130,7 +159,7 @@ export function DiscussionView({
           </div>
         ) : null}
         <label htmlFor="discussion-draft" className="sr-only">
-          Add a comment
+          {t('discussion.draft')}
         </label>
         <textarea
           id="discussion-draft"
@@ -152,7 +181,7 @@ export function DiscussionView({
             }
           }}
           rows={2}
-          placeholder="Comment, or @ someone"
+          placeholder={t('discussion.placeholder')}
           className="w-full resize-none rounded-xl border border-neutral-200/80 bg-white/80 px-3 py-2 text-sm text-start text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:border-neutral-700/70 dark:bg-neutral-900/70 dark:text-neutral-100 dark:focus-visible:ring-white/30"
         />
         <div className="mt-2 flex items-center justify-end">
@@ -162,7 +191,7 @@ export function DiscussionView({
             disabled={sending || draft.trim().length === 0}
             className="min-h-11 rounded-xl bg-neutral-900 px-4 text-sm font-medium text-white transition-opacity disabled:opacity-40 dark:bg-white dark:text-neutral-900"
           >
-            {sending ? 'Sending' : 'Comment'}
+            {sending ? t('discussion.sending') : t('discussion.send')}
           </button>
         </div>
       </div>
@@ -174,7 +203,15 @@ export function DiscussionView({
  * The footer as the page mounts it: it loads the discussion, posts comments, and keeps the mention
  * popover in step with the caret.
  */
-export function DiscussionFooter({ workspaceId, pageId }: { workspaceId: string; pageId: string }) {
+export function DiscussionFooter({
+  workspaceId,
+  pageId,
+  t,
+}: {
+  workspaceId: string
+  pageId: string
+  t: Translate
+}) {
   const [comments, setComments] = useState<DiscussionComment[]>([])
   const [count, setCount] = useState(0)
   const [draft, setDraft] = useState('')
@@ -196,7 +233,7 @@ export function DiscussionFooter({ workspaceId, pageId }: { workspaceId: string;
         setCount(body.count)
       })
       .catch(() => {
-        if (live) setError('The discussion could not be loaded.')
+        if (live) setError(t('discussion.failed'))
       })
     // Who may be mentioned is who can already open the page, so the picker cannot offer someone
     // the comment would leak the page to.
@@ -237,7 +274,7 @@ export function DiscussionFooter({ workspaceId, pageId }: { workspaceId: string;
       setDraft('')
       setMention(null)
     } catch {
-      setError('That comment did not send. Your text is still here.')
+      setError(t('discussion.sendFailed'))
     } finally {
       setSending(false)
     }
@@ -262,6 +299,7 @@ export function DiscussionFooter({ workspaceId, pageId }: { workspaceId: string;
 
   return (
     <DiscussionView
+      t={t}
       comments={comments}
       count={count}
       draft={draft}

@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import type { Translate } from './SuggestionPanel'
 
 /** Local calendar date as YYYY-MM-DD (never UTC, so late evenings open the right day). */
 export function localDateString(d: Date): string {
@@ -15,6 +16,8 @@ function localTimeString(d: Date): string {
 
 interface Props {
   workspaceId: string
+  /** The page workspace's translator: every word this section says is the reader's language. */
+  t: Translate
   disabled: boolean
   classes: string
   /** Called before opening; return false to stay (unsaved changes). */
@@ -29,7 +32,15 @@ interface Props {
  * editor. Opening a day never duplicates it: the server returns the live note,
  * restores the most recently trashed one, or creates it from the template.
  */
-export function DailyNotes({ workspaceId, disabled, classes, mayLeave, onOpened, onError }: Props) {
+export function DailyNotes({
+  workspaceId,
+  t,
+  disabled,
+  classes,
+  mayLeave,
+  onOpened,
+  onError,
+}: Props) {
   const [date, setDate] = useState(() => localDateString(new Date()))
   const [editing, setEditing] = useState(false)
   const [template, setTemplate] = useState('')
@@ -51,7 +62,7 @@ export function DailyNotes({ workspaceId, disabled, classes, mayLeave, onOpened,
       })
       await onOpened(r.page.id, r.created ? 'created' : r.restored ? 'restored' : 'opened')
     } catch (e) {
-      onError(e instanceof Error ? e.message : 'Could not open the daily note')
+      onError(e instanceof Error ? e.message : t('pagesWs.daily.openFailed'))
     } finally {
       setWorking(false)
     }
@@ -68,7 +79,7 @@ export function DailyNotes({ workspaceId, disabled, classes, mayLeave, onOpened,
       setVariables(r.variables)
       setEditing(true)
     } catch (e) {
-      onError(e instanceof Error ? e.message : 'Could not load the daily template')
+      onError(e instanceof Error ? e.message : t('pagesWs.daily.templateFailed'))
     } finally {
       setWorking(false)
     }
@@ -79,33 +90,33 @@ export function DailyNotes({ workspaceId, disabled, classes, mayLeave, onOpened,
       await pagesRequest('pages/daily/template', workspaceId, 'PUT', { markdown: template })
       setEditing(false)
     } catch (e) {
-      onError(e instanceof Error ? e.message : 'Could not save the daily template')
+      onError(e instanceof Error ? e.message : t('pagesWs.daily.templateSaveFailed'))
     } finally {
       setWorking(false)
     }
   }
   const off = disabled || working || !workspaceId
   return (
-    <section aria-label="Daily notes" className="my-3 border-t pt-3">
-      <h2 className="text-sm font-medium">Daily notes</h2>
+    <section aria-label={t('pagesWs.daily.title')} className="my-3 border-t pt-3">
+      <h2 className="text-sm font-medium">{t('pagesWs.daily.title')}</h2>
       <div className="my-2 flex flex-wrap gap-2">
         <button
           className={classes}
           disabled={off}
           onClick={() => void open(localDateString(new Date()))}
         >
-          Today
+          {t('pagesWs.daily.today')}
         </button>
         <input
           type="date"
-          aria-label="Daily note date"
+          aria-label={t('pagesWs.daily.date')}
           className={classes}
           value={date}
           disabled={off}
           onChange={(e) => setDate(e.target.value)}
         />
         <button className={classes} disabled={off || !date} onClick={() => void open(date)}>
-          Open day
+          {t('pagesWs.daily.open')}
         </button>
       </div>
       <button
@@ -113,12 +124,12 @@ export function DailyNotes({ workspaceId, disabled, classes, mayLeave, onOpened,
         disabled={off}
         onClick={() => void toggleTemplate()}
       >
-        {editing ? 'Hide daily template' : 'Edit daily template'}
+        {editing ? t('pagesWs.daily.hideTemplate') : t('pagesWs.daily.editTemplate')}
       </button>
       {editing && (
         <div className="mt-2">
           <label htmlFor="daily-template" className="block text-sm">
-            Template for new daily notes
+            {t('pagesWs.daily.templateLabel')}
           </label>
           <textarea
             id="daily-template"
@@ -129,11 +140,12 @@ export function DailyNotes({ workspaceId, disabled, classes, mayLeave, onOpened,
             onChange={(e) => setTemplate(e.target.value)}
           />
           <p className="text-xs opacity-70">
-            Variables: {variables.map((v) => `{{${v}}}`).join(' ')}. An unknown name shows as
-            [name]. Existing notes are not changed.
+            {t('pagesWs.daily.variables', {
+              names: variables.map((v) => `{{${v}}}`).join(' '),
+            })}
           </p>
           <button className={classes} disabled={off} onClick={() => void saveTemplate()}>
-            Save template
+            {t('pagesWs.daily.saveTemplate')}
           </button>
         </div>
       )}

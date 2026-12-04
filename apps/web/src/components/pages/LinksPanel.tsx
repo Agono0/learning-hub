@@ -364,7 +364,7 @@ export function LinksPanel({
             aria-expanded={!outgoingHidden}
             onClick={() => setOutgoingHidden((h) => !h)}
           >
-            Outgoing links ({links.length})
+            {t('links.outgoing', { count: links.length })}
           </button>
         </h2>
         {outgoingHidden ? null : links.length ? (
@@ -401,7 +401,7 @@ export function LinksPanel({
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-sm opacity-60">This page links nowhere yet.</p>
+          <p className="mt-2 text-sm opacity-60">{t('links.outgoing.empty')}</p>
         )}
       </section>
       <MentionsSection
@@ -417,10 +417,10 @@ export function LinksPanel({
       <section aria-labelledby="local-graph" data-testid="local-graph">
         <div className="flex items-center justify-between">
           <h2 id="local-graph" className="font-medium">
-            Local graph
+            {t('links.localGraph')}
           </h2>
           <label className="text-sm">
-            Depth{' '}
+            {t('links.depth')}{' '}
             <select
               className="min-h-11 rounded border px-2"
               value={depth}
@@ -500,7 +500,7 @@ export function LinksPanel({
             })}
           </svg>
         ) : (
-          <p className="mt-2 text-sm opacity-60">No linked pages to draw.</p>
+          <p className="mt-2 text-sm opacity-60">{t('links.localGraph.empty')}</p>
         )}
       </section>
       {confirmDialog}
