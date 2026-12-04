@@ -20,8 +20,12 @@ export default tseslint.config(
       // commands in render-preview/RUN.md, all writing <name>-bundle.js next to the
       // entry). A bundle is output, not source: it is regenerated from the entry, and
       // linting one reports the shapes the bundler emits (1,850 errors in
-      // tax-bundle.js) and exhausts the heap before eslint can print them.
-      'apps/web/render-preview/**/*bundle.js',
+      // tax-bundle.js) and exhausts the heap before eslint can print them. Two
+      // patterns, both naming the build's convention, so nothing a person wrote in
+      // that directory can match: `bundle.js` (RUN.md's browser-entry output) and
+      // `<name>-bundle.js` (every other entry).
+      'apps/web/render-preview/bundle.js',
+      'apps/web/render-preview/**/*-bundle.js',
       'apps/native/src-tauri/target/**',
       'apps/native/src-tauri/gen/**',
       'data/**',
