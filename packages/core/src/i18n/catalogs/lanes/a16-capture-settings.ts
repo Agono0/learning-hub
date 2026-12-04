@@ -50,6 +50,8 @@ export const en: Record<string, string> = {
   'capture.mail.loadFailed': 'The capture address could not be loaded.',
   'capture.mail.actionFailed': 'That did not go through. Try again.',
   'capture.mail.noAddress': 'No address yet. Create one to start receiving mail.',
+  'capture.mail.off':
+    'Mail-in is not switched on for this deployment. Mail sent to an address here would not arrive, so there is no address to copy yet.',
   'capture.mail.copy': 'Copy address',
   'capture.mail.copied': 'Copied',
   'capture.mail.maskedHint': 'Only part of the address is shown. Copy gets the whole one.',

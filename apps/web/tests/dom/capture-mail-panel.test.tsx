@@ -12,7 +12,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const { sends, reads } = vi.hoisted(() => ({
   sends: [] as { body: Record<string, unknown> }[],
-  reads: { failNext: false, calls: 0 },
+  reads: { failNext: false, calls: 0, settings: null as Record<string, unknown> | null },
 }))
 
 const SETTINGS = {
@@ -54,6 +54,7 @@ const SETTINGS = {
   rotation: { hours: 24 },
   aliasLimit: 10,
   senderCount: 5,
+  mailLive: true,
 }
 
 vi.mock('@/lib/transport', async (importOriginal) => {
@@ -66,7 +67,7 @@ vi.mock('@/lib/transport', async (importOriginal) => {
         reads.failNext = false
         return Promise.reject(new Error('not signed in'))
       }
-      return Promise.resolve(SETTINGS)
+      return Promise.resolve(reads.settings ?? SETTINGS)
     },
     apiSend: (_path: string, _method: string, body: Record<string, unknown>) => {
       sends.push({ body })
@@ -84,6 +85,7 @@ describe('settings → capture → the address', () => {
     sends.length = 0
     reads.failNext = false
     reads.calls = 0
+    reads.settings = null
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText: vi.fn(() => Promise.resolve()) },
@@ -173,5 +175,15 @@ describe('settings → capture → the address', () => {
   it('reports repeated refusals once the receiver has counted them', async () => {
     render(<CaptureMailPanel />)
     await screen.findByText('4 messages refused in the last day.')
+  })
+
+  it('says mail-in is off and offers no address to copy when the deployment is not receiving', async () => {
+    reads.settings = { ...SETTINGS, mailLive: false }
+    render(<CaptureMailPanel />)
+    await screen.findByText(/not switched on for this deployment/)
+    // A masked address that looks ready is how mail gets lost: nothing to copy, no copy button.
+    expect(screen.queryByTestId('capture-mail-address')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Copy address' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Create address' })).toBeNull()
   })
 })

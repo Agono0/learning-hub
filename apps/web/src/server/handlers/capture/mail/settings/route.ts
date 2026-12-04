@@ -10,7 +10,7 @@
  *   { action: 'revoke-address', id }             an address that stops accepting mail at once
  *   { action: 'add-rule', list, rule }           an address or a domain, validated before storing
  *   { action: 'remove-rule', list, rule }        which is what "unblock" does for the block list
- *   { action: 'release-held', id }               keep a held message's place in the list as resolved
+ *   { action: 'release-held', id }               keep a held message: it becomes a capture and the row is marked released with the capture id
  *   { action: 'delete-held', id }                drop a held message's body and subject
  *
  * Every decision stays in `@learning-hub/core/capture/*`: `newAddress`, `canAddAlias`,
@@ -18,7 +18,7 @@
  * `reportAbuse` and `rotationNoticeParams`. This route reads and writes rows for those answers.
  */
 import { z } from 'zod'
-import { captureMailRepo } from '@learning-hub/db'
+import { captureMailRepo, createQuickCaptureOnce } from '@learning-hub/db'
 import { unblock, reportAbuse } from '@learning-hub/core/capture/abuse'
 import {
   canAddAlias,
@@ -34,6 +34,11 @@ import {
   rotateAddress,
   rotationNoticeParams,
 } from '@learning-hub/core/capture/mail-address'
+import {
+  MAIL_INBOUND_FLAG,
+  MAIL_INBOUND_SECRET_ENV,
+  mailInboundLive,
+} from '@learning-hub/core/capture/mail-live'
 import { heldCount, usageLine } from '@learning-hub/core/capture/mail-limits'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -146,6 +151,9 @@ export const GET = withRoute(async (req: Request) => {
     rotation: rotationNoticeParams(),
     aliasLimit: 10,
     senderCount: seen.length,
+    // The same two answers the receiver reads, so the panel never offers an address that would not
+    // take its mail.
+    mailLive: mailInboundLive(process.env[MAIL_INBOUND_FLAG], process.env[MAIL_INBOUND_SECRET_ENV]),
   })
 })
 
@@ -261,9 +269,35 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'release-held') {
-    const changed = captureMailRepo.markHeldReleased(body.id, now)
-    if (!changed) return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
-    return Response.json({ ok: true })
+    const held = captureMailRepo.heldItem(body.id)
+    if (held === null || held.deletedAt !== null)
+      return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
+    // An old row with no stored body cannot become a capture: refuse with a code and leave the
+    // row in place rather than marking it resolved.
+    if (held.body.trim() === '')
+      return Response.json({ ok: false, code: 'body_missing' }, { status: 409 })
+    // The same path the receiver takes on acceptance: the stored body is the text, the subject is
+    // the source title, the sender goes on the message row, and the release client id makes a
+    // second press find the first capture instead of making a second one.
+    const { capture } = createQuickCaptureOnce({
+      text: held.body,
+      sourceUrl: null,
+      sourceTitle: held.subject,
+      clientId: `mail-release:${held.id}`,
+    })
+    captureMailRepo.recordMessage({
+      addressId: held.addressId,
+      messageId: held.messageId,
+      sender: held.sender,
+      byteSize: held.byteSize,
+      receivedAt: Date.parse(held.receivedAt),
+      outcome: 'captured',
+      captureId: capture.id,
+    })
+    // An earlier press already marked the row: the capture above is the one that press made, so
+    // the answer is the same either way.
+    captureMailRepo.markHeldReleased(body.id, now)
+    return Response.json({ ok: true, captureId: capture.id })
   }
 
   const deleted = captureMailRepo.markHeldDeleted(body.id, now)

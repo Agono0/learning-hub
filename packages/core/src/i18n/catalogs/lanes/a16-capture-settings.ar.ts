@@ -45,6 +45,8 @@ export const ar: Record<string, string> = {
   'capture.mail.loadFailed': 'تعذّر تحميل عنوان الالتقاط.',
   'capture.mail.actionFailed': 'لم ينجح ذلك. حاول مرة أخرى.',
   'capture.mail.noAddress': 'لا يوجد عنوان بعد. أنشئ واحدًا لتبدأ استقبال البريد.',
+  'capture.mail.off':
+    'استقبال البريد متوقف في هذا النشر. ما يُرسَل إلى عنوان هنا لن يصل، لذلك لا يوجد عنوان تنسخه بعد.',
   'capture.mail.copy': 'نسخ العنوان',
   'capture.mail.copied': 'نُسخ',
   'capture.mail.maskedHint': 'يُعرض جزء من العنوان فقط. النسخ يأخذ العنوان كاملًا.',

@@ -4,7 +4,9 @@
  * Settings → Capture → the capture address (spec 17.07 CST-005, 17.04 EML-001..004, 17.12 WFD-007).
  *
  * The address is shown masked and Copy puts the whole one on the clipboard with a two second
- * confirmation. Aliases are listed with their labels and can be turned off, up to the ten cap. Both
+ * confirmation. When the deployment's mail-in is off the panel says so in one line and offers no
+ * address to copy, because a copied address that would bounce is how mail gets lost. Aliases are
+ * listed with their labels and can be turned off, up to the ten cap. Both
  * sender lists accept an address or a domain, a domain shows how many senders it covers, and a
  * blocked sender is unblocked from the same row. Held mail shows sender, subject and time with Keep
  * it and Delete per row, and the day's usage sits above it so a held message is never a surprise.
@@ -61,6 +63,8 @@ export interface MailSettings {
   rotation: { hours: number }
   aliasLimit: number
   senderCount: number
+  /** Whether the deployment's mail-in would actually take mail sent to an address. */
+  mailLive: boolean
 }
 
 export function CaptureMailPanel() {
@@ -144,7 +148,9 @@ export function CaptureMailPanel() {
     <Panel title={t.t('capture.mail.title')}>
       <p className="text-sm opacity-70">{t.t('capture.mail.consequence')}</p>
 
-      {main === null ? (
+      {settings.mailLive === false ? (
+        <p className="mt-2 text-sm">{t.t('capture.mail.off')}</p>
+      ) : main === null ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <p>{t.t('capture.mail.noAddress')}</p>
           <Button onClick={() => void send({ action: 'create-address' })}>

@@ -54,6 +54,12 @@ import {
 import { blockedSender } from '@learning-hub/core/capture/abuse'
 import { classifyEmail, oversizeResponse } from '@learning-hub/core/capture/email-rules'
 import { afterGrace, MAIL_DOMAIN } from '@learning-hub/core/capture/mail-address'
+import {
+  MAIL_INBOUND_FLAG,
+  MAIL_INBOUND_SECRET_ENV,
+  mailInboundOn,
+  mailInboundSecretSet,
+} from '@learning-hub/core/capture/mail-live'
 import { mailLimit } from '@learning-hub/core/capture/mail-limits'
 import {
   mailStaysInert,
@@ -65,10 +71,9 @@ import { constantTimeEqual } from '@learning-hub/core/crypto-sync'
 import { createInboundRateTracker, hashPathToken } from '@learning-hub/core/webhooks/inbound'
 import { ApiError, readBoundedBodyText, withRoute } from '@/lib/api'
 
-/** The switch: set it to `on` and the receiver answers. Any other value keeps it off. */
-export const MAIL_INBOUND_FLAG = 'CAPTURE_MAIL_INBOUND'
-/** The provider shared secret. Absent, every call is refused. */
-export const MAIL_INBOUND_SECRET_ENV = 'CAPTURE_MAIL_INBOUND_SECRET'
+// The flag and the secret live in `@learning-hub/core/capture/mail-live`, the one place both this
+// route and the settings route read them; they stay exported here for the callers that know them.
+export { MAIL_INBOUND_FLAG, MAIL_INBOUND_SECRET_ENV }
 export const MAIL_TOKEN_HEADER = 'x-capture-mail-token'
 export const MAIL_SECRET_HEADER = 'x-capture-mail-secret'
 
@@ -118,7 +123,7 @@ function refuse(status: number, code: string): Response {
 }
 
 function isOn(): boolean {
-  return process.env[MAIL_INBOUND_FLAG] === 'on'
+  return mailInboundOn(process.env[MAIL_INBOUND_FLAG])
 }
 
 function configuredSecret(): string {
@@ -171,7 +176,7 @@ export const POST = withRoute(async (req: Request) => {
   if (!isOn()) return refuse(404, 'not_found')
 
   const secret = configuredSecret()
-  if (secret === '') return refuse(503, 'not_configured')
+  if (!mailInboundSecretSet(secret)) return refuse(503, 'not_configured')
 
   // Both credentials, or nothing. The answer is the same for a missing token, a missing secret and
   // a wrong one, so a guesser learns nothing from the difference.
