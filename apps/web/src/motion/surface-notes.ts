@@ -859,8 +859,7 @@ export const SURFACE_NOTES = {
   },
   'palace-3d.page': {
     purpose: 'explain hierarchy',
-    note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+    note: 'The page settles in once on arrival, moved off the GSAP reveal hook; opacity and a short rise, instant under reduced motion. The 3D scene inside is loaded on demand and moves only as the person walks it.',
   },
   'permissions.page': {
     purpose: 'explain hierarchy',

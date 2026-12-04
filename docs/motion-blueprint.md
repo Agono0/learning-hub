@@ -445,7 +445,7 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/pages/print`                 | pages                     | static: form                                                                                                                             |
 | `/pair`                        | pair                      | static: form                                                                                                                             |
 | `/palace`                      | palace                    | `palace.page` (entrance, GSAP reveal)                                                                                                    |
-| `/palace-3d`                   | palace-3d                 | `palace-3d.page` (entrance, GSAP reveal)                                                                                                 |
+| `/palace-3d`                   | palace-3d                 | `palace-3d.page` (entrance)                                                                                                              |
 | `/peer-instruction`            | peer-instruction          | `studio.peer-instruction` (static)                                                                                                       |
 | `/permissions`                 | permissions               | `permissions.page` (entrance)                                                                                                            |
 | `/physiology`                  | physiology                | `studio.breathing-coherence` (static), `studio.circadian-alertness` (static)                                                             |

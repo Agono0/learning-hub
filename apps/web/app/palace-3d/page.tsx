@@ -69,7 +69,7 @@ import {
   Skeleton,
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
-import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MotionSurface } from '@/motion'
 import { reportWriteFailure } from '@/lib/write-failure'
 
 interface PalaceListResponse {
@@ -262,11 +262,9 @@ export default function Palace3dPage() {
     : null
   const padBtn =
     'flex h-11 w-11 items-center justify-center rounded-lg bg-neutral-800 text-white hover:bg-neutral-700'
-  // GSAP moment: header + active view rise in (SSR-safe; reduced-motion skips).
-  const pageRef = useGsapReveal<HTMLDivElement>()
 
   return (
-    <div ref={pageRef} className="mx-auto max-w-5xl space-y-6">
+    <MotionSurface id="palace-3d.page" className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader
           title="3D Memory Palace"
@@ -485,6 +483,6 @@ export default function Palace3dPage() {
           )}
         </>
       )}
-    </div>
+    </MotionSurface>
   )
 }
