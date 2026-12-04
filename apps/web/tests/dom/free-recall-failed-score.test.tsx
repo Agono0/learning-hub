@@ -37,7 +37,11 @@ describe('Free recall page when the score request fails', () => {
     await user.type(recallBox, 'Sunlight becomes chemical energy in chloroplasts.')
     await user.click(screen.getByRole('button', { name: 'Check my recall' }))
 
-    expect((await screen.findByRole('alert')).textContent).toContain('network down')
+    const alert = (await screen.findByRole('alert')).textContent ?? ''
+    // The alert names what failed and offers a retry; it never echoes the transport's message.
+    expect(alert).toContain("Couldn't load the score for this round")
+    expect(alert).not.toContain('network down')
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeDefined()
     expect((recallBox as HTMLTextAreaElement).value).toBe(
       'Sunlight becomes chemical energy in chloroplasts.',
     )

@@ -10,7 +10,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
-import { EmptyState, PageHeader, Panel } from '@/ui'
+import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
 import type {
   CalibrationPoint,
   CalibrationReport,
@@ -57,6 +57,12 @@ export default function ElaborativeInterrogationPage() {
   const [markdown, setMarkdown] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The queue-load failure keeps the error itself, not its message: a non-JSON 5xx makes the
+  // transport build that message from the response body, so rendering it printed a fragment of
+  // the server's error page as body text. LoadFailure classifies the error and never echoes it.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  // Bumped by the retry control to re-run the queue build.
+  const [queueAttempt, setQueueAttempt] = useState(0)
 
   useEffect(() => {
     setSaved(load())
@@ -70,6 +76,7 @@ export default function ElaborativeInterrogationPage() {
       setQueue([])
       setSummary(null)
       setIssues([])
+      setLoadError(null)
       return
     }
     apiSend<{ issues: FactIssue[] }>(API, 'POST', { action: 'lint', facts: saved.facts })
@@ -92,9 +99,10 @@ export default function ElaborativeInterrogationPage() {
       .then((r) => {
         setQueue(r.queue)
         setSummary(r.summary)
+        setLoadError(null)
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Could not build the queue'))
-  }, [saved, ready])
+      .catch((e: unknown) => setLoadError(e))
+  }, [saved, ready, queueAttempt])
 
   const current = queue[0]
   const rubricTotal = useMemo(
@@ -119,7 +127,9 @@ export default function ElaborativeInterrogationPage() {
         }))
       setText('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Extraction failed')
+      // Fixed copy, never e.message: the transport builds that from the response body, which can
+      // be a fragment of the server's HTML error page.
+      setError('Extraction failed. Try again.')
     } finally {
       setBusy(false)
     }
@@ -148,7 +158,8 @@ export default function ElaborativeInterrogationPage() {
         states: [...s.states.filter((x) => x.factId !== r.state.factId), r.state],
       }))
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Grading failed')
+      // Fixed copy, never e.message: see the note at the extract catch above.
+      setError('Grading failed. Try again.')
     } finally {
       setBusy(false)
     }
@@ -160,6 +171,13 @@ export default function ElaborativeInterrogationPage() {
         title="Elaborative Interrogation"
         subtitle="Explain why each fact is true. Explaining beats re-reading."
       />
+      {loadError ? (
+        <LoadFailure
+          error={loadError}
+          what="the question queue"
+          onRetry={() => setQueueAttempt((n) => n + 1)}
+        />
+      ) : null}
       {error ? (
         <p role="alert" className="text-sm text-rose-600">
           {error}
@@ -315,7 +333,8 @@ export default function ElaborativeInterrogationPage() {
                 states: saved.states,
               })
                 .then((r) => setMarkdown(r.markdown))
-                .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Export failed'))
+                // Fixed copy, never e.message: see the note at the extract catch above.
+                .catch(() => setError('Export failed. Try again.'))
             }}
           >
             Export bank as Markdown

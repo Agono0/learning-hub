@@ -10,7 +10,7 @@ import { Brain } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { handoffState, scoreBody, suggestedWaitLabel } from '@/lib/free-recall-round'
 import { canStartStudy, MIN_PASSAGE_LENGTH } from '@/lib/free-recall-passage'
-import { EmptyState, PageHeader, Panel } from '@/ui'
+import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
 import type { EiFact } from '@learning-hub/core/elaborative-interrogation'
 import type { RecallReport, UnitResult } from '@learning-hub/core/free-recall'
 
@@ -35,11 +35,19 @@ export default function FreeRecallPage() {
   const [result, setResult] = useState<ScoreResponse | null>(null)
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // A failed request keeps the error itself plus the retry that can fix it, never its message:
+  // a non-JSON 5xx makes the transport build that message from the response body, so rendering
+  // it printed a fragment of the server's error page as body text. LoadFailure classifies the
+  // error and never echoes it.
+  const [failure, setFailure] = useState<{
+    error: unknown
+    what: string
+    onRetry: () => void
+  } | null>(null)
 
   async function score() {
     setBusy(true)
-    setError(null)
+    setFailure(null)
     try {
       const r = await apiSend<ScoreResponse>(API, 'POST', scoreBody(passage, recall, history))
       setResult(r)
@@ -47,7 +55,7 @@ export default function FreeRecallPage() {
       setPhase('result')
       setSent(false)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Scoring failed')
+      setFailure({ error: e, what: 'the score for this round', onRetry: () => void score() })
     } finally {
       setBusy(false)
     }
@@ -67,7 +75,7 @@ export default function FreeRecallPage() {
       }
       setSent(true)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not add facts')
+      setFailure({ error: e, what: 'sending the gaps to the bank', onRetry: () => void sendGaps() })
     } finally {
       setBusy(false)
     }
@@ -82,10 +90,8 @@ export default function FreeRecallPage() {
         title="Free Recall"
         subtitle="Study, close the page, write what you remember. Retrieval beats re-reading."
       />
-      {error ? (
-        <p role="alert" className="text-sm text-rose-600">
-          {error}
-        </p>
+      {failure ? (
+        <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
       ) : null}
 
       {phase === 'edit' ? (

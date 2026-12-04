@@ -9,7 +9,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { Copy } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { drillLogBody } from '@/lib/interference-drill'
-import { EmptyState, PageHeader, Panel } from '@/ui'
+import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
 import type { Drill, InfAudit, InfReport, PairReport } from '@learning-hub/core/interference'
 import { evidenceLine, PAIR_KIND_LABEL, similarityLabel } from '@/lib/interference-pair-copy'
 
@@ -44,12 +44,17 @@ export default function InterferencePage() {
   const [revealed, setRevealed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The load failure keeps the error itself, not its message: a non-JSON 5xx makes the transport
+  // build that message from the response body, so rendering it printed a fragment of the server's
+  // error page as body text. LoadFailure classifies the error and never echoes it.
+  const [loadError, setLoadError] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
       setData(await apiGet<Response>(API, { windowDays: 90 }))
+      setLoadError(null)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load the audit')
+      setLoadError(e)
     }
   }, [])
   useEffect(() => {
@@ -63,7 +68,9 @@ export default function InterferencePage() {
       const res = await apiSend<unknown>(API, 'POST', body)
       return res
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Action failed')
+      // Fixed copy, never e.message: the transport builds that from the response body, which can
+      // be a fragment of the server's HTML error page.
+      setError('The action could not be saved. Try again.')
       return null
     } finally {
       setBusy(false)
@@ -105,6 +112,9 @@ export default function InterferencePage() {
         title="Interference & Lookalikes"
         subtitle="Cards that look alike compete when you try to recall them. Find them, then make them distinct."
       />
+      {loadError ? (
+        <LoadFailure error={loadError} what="the interference audit" onRetry={() => void load()} />
+      ) : null}
       {error ? (
         <p role="alert" className="text-sm text-rose-600">
           {error}
