@@ -1,1 +1,1 @@
-export { POST } from '@/server/handlers/exam-attempts/drill/route'
+export { GET, POST } from '@/server/handlers/exam-attempts/drill/route'

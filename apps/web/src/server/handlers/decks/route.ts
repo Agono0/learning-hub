@@ -1,5 +1,10 @@
 /**
  * /api/decks — list decks (with card + due counts) and create decks.
+ *
+ * The read needs `content.read` and the create needs `content.create`, so an API key is bounded by
+ * the scopes it was minted with: a `deck:read` key reads and cannot create, and a key minted for
+ * automations only does not reach decks at all. A session is unchanged: the owner's session holds
+ * `*`, and a member is refused here as before (this route has no per-workspace seat to check).
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
@@ -14,7 +19,7 @@ const createDeckSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   // Shared stats repo — the headless server serves the same rows from the
   // same query (repos/stats); the aggregate SQL exists exactly once.
   // `offsetMinutes` is the client's `getTimezoneOffset()`, so a deck's goal progress counts the
@@ -26,7 +31,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, createDeckSchema)
   const name = body.name
   const [existing] = await db.select().from(decks).where(eq(decks.name, name)).limit(1)

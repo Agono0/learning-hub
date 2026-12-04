@@ -68,7 +68,17 @@ import { en as en_a6_scene_tasks } from './a6-scene-tasks'
 import { en as en_a6f_focus_goal } from './a6f-focus-goal'
 import { en as en_a7_history_settings } from './a7-history-settings'
 import { en as en_a8_vault_keys } from './a8-vault-keys'
+import { en as en_api_scopes } from './api-scopes'
+import { en as en_are_analytics } from './are-analytics'
+import { en as en_are_board } from './are-board'
+import { en as en_are_content } from './are-content'
+import { en as en_are_disputes } from './are-disputes'
+import { en as en_are_sitting } from './are-sitting'
+import { en as en_aue_quota } from './aue-quota'
+import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
+import { en as en_bil_documents } from './bil-documents'
+import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
@@ -194,6 +204,7 @@ import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
+import { en as en_vlt_epoch } from './vlt-epoch'
 import { ar as ar_a11_calibration_panel } from './a11-calibration-panel.ar'
 import { ar as ar_a11_metacognition } from './a11-metacognition.ar'
 import { ar as ar_a11_weakness_history } from './a11-weakness-history.ar'
@@ -257,7 +268,17 @@ import { ar as ar_a6_scene_tasks } from './a6-scene-tasks.ar'
 import { ar as ar_a6f_focus_goal } from './a6f-focus-goal.ar'
 import { ar as ar_a7_history_settings } from './a7-history-settings.ar'
 import { ar as ar_a8_vault_keys } from './a8-vault-keys.ar'
+import { ar as ar_api_scopes } from './api-scopes.ar'
+import { ar as ar_are_analytics } from './are-analytics.ar'
+import { ar as ar_are_board } from './are-board.ar'
+import { ar as ar_are_content } from './are-content.ar'
+import { ar as ar_are_disputes } from './are-disputes.ar'
+import { ar as ar_are_sitting } from './are-sitting.ar'
+import { ar as ar_aue_quota } from './aue-quota.ar'
+import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
+import { ar as ar_bil_documents } from './bil-documents.ar'
+import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
@@ -383,6 +404,7 @@ import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
+import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 
 export const LANE_FILES: Record<
   string,
@@ -457,7 +479,17 @@ export const LANE_FILES: Record<
   'a6f-focus-goal': { en: en_a6f_focus_goal, ar: ar_a6f_focus_goal },
   'a7-history-settings': { en: en_a7_history_settings, ar: ar_a7_history_settings },
   'a8-vault-keys': { en: en_a8_vault_keys, ar: ar_a8_vault_keys },
+  'api-scopes': { en: en_api_scopes, ar: ar_api_scopes },
+  'are-analytics': { en: en_are_analytics, ar: ar_are_analytics },
+  'are-board': { en: en_are_board, ar: ar_are_board },
+  'are-content': { en: en_are_content, ar: ar_are_content },
+  'are-disputes': { en: en_are_disputes, ar: ar_are_disputes },
+  'are-sitting': { en: en_are_sitting, ar: ar_are_sitting },
+  'aue-quota': { en: en_aue_quota, ar: ar_aue_quota },
+  'aue-usage': { en: en_aue_usage, ar: ar_aue_usage },
   'axs-planner-keyboard': { en: en_axs_planner_keyboard, ar: ar_axs_planner_keyboard },
+  'bil-documents': { en: en_bil_documents, ar: ar_bil_documents },
+  'bil-integrity': { en: en_bil_integrity, ar: ar_bil_integrity },
   'c1-capture-intake': { en: en_c1_capture_intake, ar: ar_c1_capture_intake },
   'c3-page-canvas': { en: en_c3_page_canvas, ar: ar_c3_page_canvas },
   'c4-focus-scene': { en: en_c4_focus_scene, ar: ar_c4_focus_scene },
@@ -583,4 +615,5 @@ export const LANE_FILES: Record<
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
+  'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },
 }

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { ExamProfileDraft } from '@learning-hub/core/exam-profiles'
+import { copyName } from '@learning-hub/core/exam-profiles'
 
 const draft = (over: Partial<ExamProfileDraft> = {}): ExamProfileDraft => ({
   nameEn: 'Mock paper',
@@ -211,25 +212,62 @@ describe('profile from a sitting (ARE-018)', () => {
     edited.config.timing.totalMinutes = 45
     repo.updateExamProfile(source.id, edited, { db, workspaceId: 'local' })
 
-    const copy = repo.createExamProfileFromAttempt(sitting.id, { db, workspaceId: 'local' })
-    expect(copy).not.toBeNull()
-    expect(copy!.id).not.toBe(source.id)
-    expect(copy!.config.timing.totalMinutes).toBe(30)
-    expect(copy!.config).toEqual(sitting.configSnapshot)
-    expect(copy!.nameEn).toBe(`From attempt ${sitting.id}: Live`)
-    expect(copy!.nameAr).toBe(`من المحاولة ${sitting.id}: حي`)
-    expect(copy!.origin).toBe('user')
-    expect(copy!.presetId).toBeNull()
-    expect(copy!.sourceNote).toContain(`From sitting ${sitting.id}`)
+    const result = repo.createExamProfileFromAttempt(sitting.id, {
+      db,
+      workspaceId: 'local',
+      namePrefix: { en: `From attempt ${sitting.id}: `, ar: `من المحاولة ${sitting.id}: ` },
+      sourceNote: ({ attemptId, profileVersion }) =>
+        `From sitting ${attemptId}, profile version ${profileVersion}.`,
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) throw new Error('expected a profile')
+    const copy = result.profile
+    expect(copy.id).not.toBe(source.id)
+    expect(copy.config.timing.totalMinutes).toBe(30)
+    expect(copy.config).toEqual(sitting.configSnapshot)
+    expect(copy.nameEn).toBe(`From attempt ${sitting.id}: Live`)
+    expect(copy.nameAr).toBe(`من المحاولة ${sitting.id}: حي`)
+    expect(copy.origin).toBe('user')
+    expect(copy.presetId).toBeNull()
+    expect(copy.sourceNote).toContain(`From sitting ${sitting.id}`)
 
     const live = repo.getExamProfile(source.id, { db, workspaceId: 'local' })
     expect(live?.config.timing.totalMinutes).toBe(45)
     expect(live?.nameEn).toBe('Live')
   })
 
-  it('returns null for a missing sitting', async () => {
+  it('answers not_found for a missing sitting', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    expect(repo.createExamProfileFromAttempt(9999, { db, workspaceId: 'local' })).toBeNull()
+    expect(
+      repo.createExamProfileFromAttempt(9999, {
+        db,
+        workspaceId: 'local',
+        namePrefix: { en: 'From attempt 9999: ', ar: 'من المحاولة 9999: ' },
+        sourceNote: ({ attemptId }) => `From sitting ${attemptId}.`,
+      }),
+    ).toEqual({ ok: false, reason: 'not_found' })
+  })
+
+  it('names the copy through the core rule, in both languages (ARE-018)', async () => {
+    const db = await setup()
+    const repo = await import('../src/repos/exam-profiles')
+    const source = repo.createExamProfile(draft({ nameEn: 'Mock', nameAr: 'تجريبي' }), {
+      db,
+      workspaceId: 'local',
+    })
+    const sitting = await insertAttempt(db, source.id, source.version, source.config)
+    const result = repo.createExamProfileFromAttempt(sitting.id, {
+      db,
+      workspaceId: 'local',
+      namePrefix: { en: 'Copy of ', ar: 'نسخة من ' },
+      sourceNote: ({ attemptId, profileVersion }) => `${attemptId}/${profileVersion}`,
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) throw new Error('expected a profile')
+    // The same rule the duplicate path applies: the prefix, then the name, in
+    // each language, so a copy is a copy whichever path made it.
+    expect(result.profile.nameEn).toBe(copyName('Mock', 'Copy of '))
+    expect(result.profile.nameAr).toBe(copyName('تجريبي', 'نسخة من '))
   })
 })

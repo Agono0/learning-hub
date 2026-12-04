@@ -27,12 +27,16 @@ import {
 import { groupDeviceRows } from '@learning-hub/core/collaborative'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { pageAction, pageScope } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
-/** Held by the owner's session (`*`); a scoped key holds it only if its scopes name it. */
-/** Without this a caller is a read-only viewer: counted, never shown as editing. */
-const EDIT_CAPABILITY = 'collab.edit'
+/**
+ * Without this a caller is a read-only viewer: counted, never shown as editing. The id comes from
+ * the catalog (`ROUTE_CAPABILITIES`) so the roles screen and this gate name the same power; an
+ * owner's session holds `*`, and no API key scope grants it today, so a key is a viewer here.
+ */
+const EDIT_CAPABILITY = ROUTE_CAPABILITIES.collabEdit
 
 const noStore = { 'cache-control': 'no-store' }
 

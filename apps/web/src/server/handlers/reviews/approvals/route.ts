@@ -26,7 +26,7 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
-  requirePageAccess(principal.actorId, workspaceId, query.pageId)
+  requirePageAccess(principal, workspaceId, query.pageId)
   const page = await pageAction(() => scopedPage(query.pageId, workspaceId))
   const versionHash = hashText(page.markdown)
   return Response.json({
@@ -53,7 +53,7 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const input = await readJson(req, decideSchema)
-  requirePageAccess(principal.actorId, workspaceId, input.pageId)
+  requirePageAccess(principal, workspaceId, input.pageId)
   const page = await pageAction(() => scopedPage(input.pageId, workspaceId))
   const outcome = recordReviewApproval({
     id: newId('appr'),

@@ -2,7 +2,8 @@
  * An invoice settled outside the provider (MKP-001 to MKP-003, spec 15.64).
  *
  * GET  /api/billing/settlements?workspaceId=&invoiceId=   the invoice's payment state, the
- *                                                          reconciliation note and every event
+ *                                                          reconciliation note, every event, and
+ *                                                          whether the caller may mark or reverse it
  * POST { action: 'mark' }                                  the owner says the money arrived: the
  *                                                          method, the day and the actor go on record
  * POST { action: 'reverse' }                               remove the mark; a reversing row is
@@ -12,8 +13,11 @@
  * day given and touches nothing else: no provider call, no document change, no plan change, and no
  * retraction of an overdue notice already sent.
  *
- * `confirmed` is the owner's explicit yes on the screen. It is not a proof of identity: the step-up
- * gate (PRM-351) is not wired to any billing action yet, so this route does not claim it is.
+ * Both writes change what an invoice says about money, so both go through the step-up gate
+ * (PRM-351, `../step-up-gate`): `mark` needs a fresh proof for `billing.settle` and `reverse` one
+ * for `billing.reverse`, and the proof store keys by action so one never authorizes the other. The
+ * check runs on the server against the session that made the request; `confirmed` stays the owner's
+ * explicit yes on the screen and is not a proof of identity.
  */
 import { z } from 'zod'
 import { SETTLEMENT_METHODS } from '@learning-hub/core/billing/settle-by-hand'
@@ -25,6 +29,13 @@ import {
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import {
+  MONEY_STEP_UP,
+  MONEY_STEP_UP_CODES,
+  auditMoneyProof,
+  moneyProofState,
+  requireMoneyProof,
+} from '../step-up-gate'
 import { resolveBillingWorkspace } from '../workspace'
 
 const idPart = z.string().trim().min(1).max(200)
@@ -73,6 +84,13 @@ export const GET = withRoute(async (req: Request) => {
       ...state,
       settlements: listInvoiceSettlements(workspaceId, query.invoiceId),
       methods: SETTLEMENT_METHODS,
+      stepUp: {
+        // The caller's own session id, so the dialog can ask for a proof on it. It stays a claim on
+        // the write side: `requireSessionOwner` checks it before a proof is recorded.
+        sessionId: principal.sessionId ?? null,
+        settle: moneyProofState(principal, MONEY_STEP_UP.settle),
+        reverse: moneyProofState(principal, MONEY_STEP_UP.reverse),
+      },
     },
     { headers: noStore },
   )
@@ -89,6 +107,11 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(403, 'Not allowed', undefined, 'billing.settlements.owner_only')
 
   if (body.action === 'mark') {
+    const proof = requireMoneyProof(
+      principal,
+      MONEY_STEP_UP.settle,
+      MONEY_STEP_UP_CODES.settlements,
+    )
     const settlement = markInvoiceSettled({
       workspaceId,
       invoiceId: body.invoiceId,
@@ -99,11 +122,13 @@ export const POST = withRoute(async (req: Request) => {
       settledOn: body.settledOn,
       ...(body.referenceNote === undefined ? {} : { referenceNote: body.referenceNote }),
     })
+    auditMoneyProof(principal, workspaceId, proof, body.invoiceId)
     return Response.json(
       { action: 'mark', settlement, state: invoiceSettlementState(workspaceId, body.invoiceId) },
       { status: 201, headers: noStore },
     )
   }
+  const proof = requireMoneyProof(principal, MONEY_STEP_UP.reverse, MONEY_STEP_UP_CODES.settlements)
   const settlement = reverseInvoiceSettlement({
     workspaceId,
     invoiceId: body.invoiceId,
@@ -112,6 +137,7 @@ export const POST = withRoute(async (req: Request) => {
     confirmed: body.confirmed,
     reason: body.reason,
   })
+  auditMoneyProof(principal, workspaceId, proof, body.invoiceId)
   return Response.json(
     { action: 'reverse', settlement, state: invoiceSettlementState(workspaceId, body.invoiceId) },
     { headers: noStore },

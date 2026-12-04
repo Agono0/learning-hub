@@ -172,7 +172,36 @@ export function TimeUsePanel({
           elapsed: timeUse.elapsedMs === null ? '-' : formatClock(timeUse.elapsedMs),
         })}
       </p>
-      <div className="overflow-x-auto">
+      <ul className="space-y-3 sm:hidden" data-testid="exam-time-stacked">
+        {timeUse.sections.map((section) => (
+          <li key={section.id} className="space-y-1 border-t border-subtle pt-2 text-sm">
+            <p className="font-medium" dir="auto">
+              {arabicUi ? section.nameAr : section.nameEn}
+            </p>
+            <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-secondary">
+              <dt>{t('exam.insights.time')}</dt>
+              <dd className="text-end tabular-nums">{formatClock(section.recordedMs)}</dd>
+              <dt>{t('exam.insights.perQuestion')}</dt>
+              <dd className="text-end tabular-nums">
+                {section.averageMs === null ? '-' : formatClock(section.averageMs)}
+              </dd>
+              <dt>{t('exam.insights.timed')}</dt>
+              <dd className="text-end tabular-nums">
+                {section.timed}/{section.questions}
+              </dd>
+              <dt>{t('exam.insights.clock')}</dt>
+              <dd className="text-end">
+                {section.clockMs === null
+                  ? '-'
+                  : section.overrun
+                    ? t('exam.insights.sectionOverrun')
+                    : t('exam.insights.sectionWithin')}
+              </dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-start text-xs text-tertiary">

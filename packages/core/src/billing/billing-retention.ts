@@ -11,7 +11,10 @@
  *
  * - The keep-until date is set at issue from a stated period per seller
  *   jurisdiction, kept in one config table with its source note (rule 1). The
- *   exact lengths are `[unverified]`; nothing here hard-codes one.
+ *   exact lengths are `[unverified]`; nothing here hard-codes one. The date
+ *   itself is computed in `./record-retention`, which is the only place it is
+ *   computed (B4); this module re-exports it so the retention engine and the
+ *   record screen cannot answer with two different lengths.
  * - The retention engine never selects a billing record, whatever a workspace's
  *   retention settings say (rule 2).
  * - Workspace deletion deletes content on schedule but keeps billing records
@@ -45,40 +48,17 @@ export const BILLING_LEGAL_MINIMUM = [
   "the buyer's billing details as issued",
 ] as const
 
-export interface RetentionPeriod {
-  jurisdiction: string
-  /** Years the jurisdiction requires the record be kept. */
-  years: number
-  /** Where the number came from - the config's own footnote (rule 1). */
-  sourceNote: string
-}
-
-export type KeepUntilDecision =
-  { ok: true; keepUntil: string; period: RetentionPeriod } | { ok: false; reason: string }
-
-function dayKey(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10)
-}
-
 /**
- * The keep-until date for a record issued on `issuedOn` under one jurisdiction's
- * period. Computed once at issue and stored (rule 7).
+ * The keep-until date is computed in ONE place, `./record-retention` (B4). It is re-exported here
+ * rather than copied, so the retention engine's callers and the records screen cannot answer with
+ * two different lengths for the same invoice. The rule id that survives is BRR-001.
  */
-export function keepUntil(input: { issuedOn: string; period: RetentionPeriod }): KeepUntilDecision {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.issuedOn)) {
-    return { ok: false, reason: 'the issue date must be a calendar day (YYYY-MM-DD)' }
-  }
-  if (!Number.isInteger(input.period.years) || input.period.years <= 0) {
-    return { ok: false, reason: 'the jurisdiction has no stated retention period' }
-  }
-  if (input.period.sourceNote.trim() === '') {
-    return { ok: false, reason: 'the retention period needs its source note' }
-  }
-  const issued = new Date(`${input.issuedOn}T00:00:00.000Z`)
-  const until = new Date(issued.getTime())
-  until.setUTCFullYear(until.getUTCFullYear() + input.period.years)
-  return { ok: true, keepUntil: dayKey(until.getTime()), period: input.period }
-}
+export {
+  keepUntil,
+  type KeepUntilDecision,
+  type KeepUntilPeriod,
+  type RetentionPeriod,
+} from './record-retention'
 
 /** Rule 2: the retention engine may never select a billing record. */
 export function retentionMaySelect(kind: RetentionKind): boolean {

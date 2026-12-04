@@ -21,8 +21,9 @@
  *                          never edited, renumbered or withdrawn.
  *
  * Only the owner writes (IVL-003, MKP-001's rule for the same screen). `confirmed` is the owner's
- * explicit yes on the screen; it is not proof of identity, and no step-up gate is wired to billing
- * yet, so this route does not claim it is one.
+ * explicit yes on the screen; it is not proof of identity. The two writes that change money state,
+ * `void` and `correct`, go through the step-up gate (PRM-351, `../step-up-gate`) as `billing.void`
+ * and `billing.correct`, checked here against the session that made the request.
  */
 import { z } from 'zod'
 import { renderMessage } from '@learning-hub/core/i18n/message'
@@ -38,6 +39,13 @@ import {
   type StoredRecord,
 } from '@learning-hub/core/billing/records'
 import { CORRECTION_REASONS } from '@learning-hub/core/billing/correction'
+import {
+  MONEY_STEP_UP,
+  MONEY_STEP_UP_CODES,
+  auditMoneyProof,
+  moneyProofState,
+  requireMoneyProof,
+} from '../step-up-gate'
 import { EXEMPTION_STATES } from '@learning-hub/core/billing/tax-exemption'
 import {
   asSummaryInvoice,
@@ -234,6 +242,13 @@ export const GET = withRoute(async (req: Request) => {
         issuedOn: record.issuedAt.slice(0, 10),
       })),
       canWrite: role === 'owner',
+      stepUp: {
+        // The caller's own session id, so the dialog can ask for a proof on it. It stays a claim on
+        // the write side: `requireSessionOwner` checks it before a proof is recorded.
+        sessionId: principal.sessionId ?? null,
+        void: moneyProofState(principal, MONEY_STEP_UP.void),
+        correct: moneyProofState(principal, MONEY_STEP_UP.correct),
+      },
       exemptionStates: EXEMPTION_STATES,
       correctionReasons: CORRECTION_REASONS,
     },
@@ -327,6 +342,7 @@ export const POST = withRoute(async (req: Request) => {
   if (!record) throw new ApiError(404, 'No such invoice', undefined, 'billing.records.missing')
 
   if (body.action === 'void') {
+    const proof = requireMoneyProof(principal, MONEY_STEP_UP.void, MONEY_STEP_UP_CODES.records)
     const view = voidView(input, record, {
       reauthenticated: body.reauthenticated,
       reason: body.reason,
@@ -344,6 +360,7 @@ export const POST = withRoute(async (req: Request) => {
     const voided = markInvoiceVoided({ workspaceId, invoiceId: record.id })
     if (!voided.ok)
       throw new ApiError(422, voided.reason, undefined, 'billing.records.void_refused')
+    auditMoneyProof(principal, workspaceId, proof, record.id)
     return Response.json(
       {
         action: 'void',
@@ -355,6 +372,7 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
+  const proof = requireMoneyProof(principal, MONEY_STEP_UP.correct, MONEY_STEP_UP_CODES.records)
   const correction = correctionView(input, record, {
     reason: body.reason,
     correctedAmountMinor: body.correctedAmountMinor,
@@ -390,6 +408,7 @@ export const POST = withRoute(async (req: Request) => {
       },
     ],
   })
+  auditMoneyProof(principal, workspaceId, proof, saved.id)
   return Response.json(
     {
       action: 'correct',

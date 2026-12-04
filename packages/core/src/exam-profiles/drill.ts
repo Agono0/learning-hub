@@ -170,3 +170,28 @@ export function deriveDrillPlan(
     },
   }
 }
+
+/** A section as the review knows it: its id, its latest fraction and how many questions it asked. */
+export interface WeakestCandidate {
+  id: string
+  /** Latest fraction correct, 0 to 1, or null when the section has no result yet. */
+  latest: number | null
+  /** Questions the section asked in the sitting; a section with none cannot be drilled. */
+  questions: number
+}
+
+/**
+ * The section a one-tap "drill my weakest" starts on: the lowest latest fraction
+ * among sections that asked at least one question. A tie goes to the section that
+ * comes first in the paper, so the answer never depends on object order. Null when
+ * no section has both a result and a question to ask, so the button is not shown
+ * rather than guessing.
+ */
+export function pickWeakestSection(sections: readonly WeakestCandidate[]): string | null {
+  let best: WeakestCandidate | null = null
+  for (const s of sections) {
+    if (s.questions <= 0 || s.latest === null) continue
+    if (best === null || s.latest < (best.latest as number)) best = s
+  }
+  return best?.id ?? null
+}

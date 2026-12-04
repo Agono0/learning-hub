@@ -163,3 +163,29 @@ export function downloadAvailability(): {
 } {
   return { alwaysAvailable: true, requiresMailState: false, requiresDelivery: false }
 }
+
+/**
+ * Whether this build has any way to send mail. It does not: there is no mail transport in
+ * `packages` or `apps`, so no send is ever observed. The screen reads this so that it never writes a
+ * delivery state the app cannot see (a "sent" or "delivered" with no message behind it).
+ */
+export const MAIL_TRANSPORT_CONNECTED = false
+
+/**
+ * The line a record's delivery row shows, and whether a resend is offered. With no transport the
+ * honest line is that the owner downloads the document and sends it themselves, and no resend is
+ * offered because there is nothing to resend with (INR-003: the download is the path that works).
+ * With a transport, the line is the mail path's own latest state, as before.
+ */
+export function deliveryWording(input: { row: DeliveryRow; transportConnected: boolean }): {
+  line: Message
+  resendOffered: boolean
+} {
+  if (!input.transportConnected) {
+    return { line: message('billing.documents.delivery.by-hand'), resendOffered: false }
+  }
+  return {
+    line: message(`billing.records.delivery.state.${input.row.latest?.state ?? 'not-sent'}`),
+    resendOffered: input.row.resendAllowed,
+  }
+}

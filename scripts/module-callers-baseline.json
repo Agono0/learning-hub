@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 466,
+  "unreachable": 463,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -130,7 +130,6 @@
     "packages/core/src/editor/selection-bidi.ts",
     "packages/core/src/editor/shaping.ts",
     "packages/core/src/embeds/cycle.ts",
-    "packages/core/src/exam-profiles/duplicate.ts",
     "packages/core/src/focus.ts",
     "packages/core/src/focus/breaks/movement.ts",
     "packages/core/src/focus/breaks/room-breaks.ts",
@@ -263,7 +262,6 @@
     "packages/core/src/penhints/search.ts",
     "packages/core/src/penhints/shapes.ts",
     "packages/core/src/planner/reminder-reconcile.ts",
-    "packages/core/src/plans/automation-limit.ts",
     "packages/core/src/plans/cache.ts",
     "packages/core/src/plans/grandfather.ts",
     "packages/core/src/plans/notice.ts",
@@ -455,7 +453,6 @@
     "packages/core/src/workspace/public-face.ts",
     "packages/core/src/workspace/suspension.ts",
     "packages/core/src/workspace/terms-acceptance.ts",
-    "packages/core/src/workspace/tokens.ts",
     "packages/core/src/zones/export.ts",
     "packages/core/src/zones/index.ts",
     "packages/core/src/zones/links.ts",

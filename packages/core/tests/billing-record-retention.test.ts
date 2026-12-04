@@ -97,3 +97,56 @@ describe('billing record retention (BRR-001 and BRR-002)', () => {
     expect(archiveBoundary().line).toContain('not billing records')
   })
 })
+
+/**
+ * The one `keepUntil` (B4). `billing-retention.ts` used to hold a second one that took an explicit
+ * period; these are the cases it covered, moved here so the surviving rule proves them itself, plus
+ * the parity check that the two entry points agree about the same invoice.
+ */
+describe('one keepUntil: the explicit-period cases it now owns', () => {
+  const period = { jurisdiction: 'EG', years: 5, sourceNote: 'tax code art. 1' }
+
+  it('keeps a record inside its period, at the boundary and past it', () => {
+    const decided = keepUntil({ issuedOn: '2026-06-01', period })
+    expect(decided.ok).toBe(true)
+    if (!decided.ok) return
+    expect(decided.keepUntil).toBe('2031-06-01')
+    expect(decided.period).toEqual(period)
+
+    // The day before the keep-until is still inside the period; the day itself is the end of it.
+    expect(
+      deletionDecision({
+        record: { kind: 'invoice', keepUntil: decided.keepUntil },
+        now: '2031-05-31T00:00:00Z',
+      }).deletable,
+    ).toBe(false)
+    expect(
+      deletionDecision({
+        record: { kind: 'invoice', keepUntil: decided.keepUntil },
+        now: '2031-06-01T00:00:00Z',
+      }).deletable,
+    ).toBe(true)
+  })
+
+  it('refuses a period with no stated length, no source note or a date that is not a day', () => {
+    expect(keepUntil({ issuedOn: '2026-06-01', period: { ...period, years: 0 } })).toEqual({
+      ok: false,
+      reason: 'the jurisdiction has no stated retention period',
+    })
+    expect(keepUntil({ issuedOn: '2026-06-01', period: { ...period, sourceNote: ' ' } })).toEqual({
+      ok: false,
+      reason: 'the retention period needs its source note',
+    })
+    expect(keepUntil({ issuedOn: '2026-06', period })).toEqual({
+      ok: false,
+      reason: 'the issue date must be a calendar day (YYYY-MM-DD)',
+    })
+  })
+
+  it('answers the same date from the jurisdiction and from the period handed in', () => {
+    const byJurisdiction = keepUntil({ issuedAt: '2026-06-01T10:00:00Z', jurisdiction: 'EG' })
+    const byPeriod = keepUntil({ issuedOn: '2026-06-01', period })
+    expect(byPeriod.ok && byPeriod.keepUntil).toBe(byJurisdiction.keepUntil)
+    expect(byJurisdiction.periodYears).toBe(period.years)
+  })
+})

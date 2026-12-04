@@ -47,7 +47,9 @@ import {
 } from '@learning-hub/core'
 import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profiles'
 import { plainMathText } from '@learning-hub/core/notation'
+import { leaveFromTimestamps, oralSurfaceState } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
+import { isSpeechAvailable, speak } from '@/lib/speech'
 import { useStoredSetting } from '@/lib/settings-store'
 import { readAidPrefs, writeAidPrefs } from '@/lib/exam-a11y-prefs'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Toggle } from '@/ui'
@@ -171,6 +173,26 @@ export function reviewableSittings(
     .map(({ attemptId, day, fraction }) => ({ attemptId, day, fraction }))
 }
 
+/** What `/api/exam-attempts/[id]/integrity` returns, narrowed to what this screen reads. */
+interface IntegrityResponse {
+  mode: 'allow' | 'warn' | 'end'
+  asksConsent: boolean
+  disclosureVersion: string
+  collected: string[]
+  neverCollected: string[]
+  statement: { required: boolean; text: string }
+  consent: 'granted' | 'declined' | null
+  summary: { leaves: number; totalAwayMs: number; longestAwayMs: number }
+}
+
+/** What `/api/exam-attempts/[id]/oral` returns. */
+interface OralResponse {
+  oralSectionIds: string[]
+  defaultRubric: OralRubricView
+  answers: OralAnswerView[]
+  summary: { answers: number; marked: number; awaitingMark: number; averageFraction: number | null }
+}
+
 export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
@@ -209,6 +231,27 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const [polite, setPolite] = useState('')
   const [assertive, setAssertive] = useState('')
   const [hideTashkeel, setHideTashkeel] = useState(false)
+  // The two things this sitting grew: its integrity disclosure and its oral answers.
+  // Both are read after mount rather than during render, so the sitting still renders
+  // without them and a failed read leaves the screen exactly as it was before.
+  const [integrity, setIntegrity] = useState<IntegrityResponse | null>(null)
+  const [consentBusy, setConsentBusy] = useState(false)
+  const [oral, setOral] = useState<OralResponse | null>(null)
+  const [oralDraft, setOralDraft] = useState<{
+    transcript: string
+    retention: 'keep' | 'after_grading' | 'days'
+    recording: boolean
+    hasTake: boolean
+    saved: boolean
+  }>({ transcript: '', retention: 'keep', recording: false, hasTake: false, saved: false })
+  const [speechAvailable, setSpeechAvailable] = useState(false)
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  /** Where this device keeps each take; the row stores the id, never the audio. */
+  const takesRef = useRef<Map<number, string>>(new Map())
+  const takeUrlsRef = useRef<Map<string, string>>(new Map())
+  const leftAtRef = useRef<number | null>(null)
+  /** The question on screen, for the handlers that were written before it was known. */
+  const draftCardRef = useRef<number | null>(null)
   const lastAutosaveAt = useRef<number | null>(null)
   const warned = useRef(false)
   const mapRef = useRef<HTMLDivElement | null>(null)
@@ -251,6 +294,209 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     const id = setInterval(() => setNowMs(Date.now()), 1000)
     return () => clearInterval(id)
   }, [])
+
+  // The disclosure and the oral answers, read after mount: a failed read leaves the
+  // sitting exactly as it was before this screen grew these two responsibilities.
+  useEffect(() => {
+    if (attemptId === null) return
+    let cancelled = false
+    apiGet<IntegrityResponse>(`/api/exam-attempts/${attemptId}/integrity`)
+      .then((data) => {
+        if (!cancelled) setIntegrity(data)
+      })
+      .catch(() => {})
+    apiGet<OralResponse>(`/api/exam-attempts/${attemptId}/oral`)
+      .then((data) => {
+        if (!cancelled) setOral(data)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [attemptId])
+
+  useEffect(() => {
+    setSpeechAvailable(isSpeechAvailable())
+  }, [])
+
+  /** Answer the disclosure. The server writes the decline too, and nothing else after it. */
+  const answerConsent = async (granted: boolean) => {
+    if (attemptId === null) return
+    setConsentBusy(true)
+    try {
+      const res = await apiSend<{
+        consent: 'granted' | 'declined' | null
+        summary: IntegrityResponse['summary']
+      }>(`/api/exam-attempts/${attemptId}/integrity`, 'POST', {
+        consent: { granted, version: integrity?.disclosureVersion },
+      })
+      setIntegrity((prev) =>
+        prev ? { ...prev, consent: res.consent, summary: res.summary } : prev,
+      )
+    } catch {
+      /* the sheet stays up: an unanswered disclosure records nothing */
+    } finally {
+      setConsentBusy(false)
+    }
+  }
+
+  // ARE-196: a leave counts once it is longer than the threshold, and the client's
+  // decision is the core function so it is tested without a real focus change.
+  useEffect(() => {
+    if (!running || !integrity || integrity.consent !== 'granted' || integrity.mode === 'allow')
+      return
+    if (attemptId === null) return
+    const send = (durationMs: number) => {
+      void apiSend<{ summary: IntegrityResponse['summary'] }>(
+        `/api/exam-attempts/${attemptId}/integrity`,
+        'POST',
+        { events: [{ kind: 'leave', durationMs }] },
+      )
+        .then((res) => {
+          if (res?.summary)
+            setIntegrity((prev) => (prev ? { ...prev, summary: res.summary } : prev))
+        })
+        .catch(() => {})
+    }
+    const leave = () => {
+      if (leftAtRef.current === null) leftAtRef.current = Date.now()
+    }
+    const back = () => {
+      const leftAt = leftAtRef.current
+      leftAtRef.current = null
+      if (leftAt === null) return
+      const decided = leaveFromTimestamps({ leftAtMs: leftAt, returnedAtMs: Date.now() })
+      if (decided.counts) send(decided.durationMs)
+    }
+    const onVisibility = () => (document.visibilityState === 'hidden' ? leave() : back())
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('blur', leave)
+    window.addEventListener('focus', back)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('blur', leave)
+      window.removeEventListener('focus', back)
+    }
+  }, [running, integrity, attemptId])
+
+  const startRecording = async () => {
+    const cardId = draftCardRef.current
+    if (
+      cardId === null ||
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const recorder = new MediaRecorder(stream)
+      const chunks: Blob[] = []
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunks.push(event.data)
+      }
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop())
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
+        const ref = `oral/${attemptId ?? 0}/${cardId}`
+        takeUrlsRef.current.set(ref, URL.createObjectURL(blob))
+        takesRef.current.set(cardId, ref)
+        setOralDraft((prev) => ({ ...prev, recording: false, hasTake: true, saved: false }))
+      }
+      recorderRef.current = recorder
+      recorder.start()
+      setOralDraft((prev) => ({ ...prev, recording: true, saved: false }))
+    } catch {
+      /* no microphone: the learner types instead, and the panel already says so */
+    }
+  }
+
+  const stopRecording = () => {
+    recorderRef.current?.stop()
+    recorderRef.current = null
+  }
+
+  /** Save this question's oral answer. A take is a reference; the audio stays on the device. */
+  const saveOralAnswer = async () => {
+    if (attemptId === null || !current) return
+    const mediaRef = takesRef.current.get(current.cardId) ?? null
+    const transcript = oralDraft.transcript.trim()
+    if (mediaRef === null && transcript === '') return
+    const kind: 'recording' | 'transcript' = mediaRef ? 'recording' : 'transcript'
+    try {
+      const res = await apiSend<{ summary: OralResponse['summary'] }>(
+        `/api/exam-attempts/${attemptId}/oral`,
+        'POST',
+        {
+          action: 'answer',
+          cardId: current.cardId,
+          sectionId: current.sectionId,
+          kind,
+          transcript,
+          ...(mediaRef ? { mediaRef } : {}),
+          retention: { kind: oralDraft.retention },
+        },
+      )
+      const cardId = current.cardId
+      const sectionId = current.sectionId
+      setOralDraft((prev) => ({ ...prev, saved: true }))
+      setOral((prev) =>
+        prev
+          ? {
+              ...prev,
+              summary: res.summary,
+              answers: [
+                ...prev.answers.filter((row) => row.cardId !== cardId),
+                {
+                  cardId,
+                  sectionId,
+                  kind,
+                  transcript,
+                  mediaRef,
+                  durationMs: null,
+                  retention: { kind: oralDraft.retention },
+                  mark: null,
+                  graderId: null,
+                  comment: '',
+                  mediaDeletedAt: null,
+                },
+              ],
+            }
+          : prev,
+      )
+    } catch {
+      /* the box keeps what was typed: a save that failed must not look saved */
+    }
+  }
+
+  /** Mark one oral answer against the rubric. Server-side arithmetic, stored with its rubric. */
+  const gradeOralAnswer = async (
+    cardId: number,
+    picks: Array<{ criterionId: string; levelId: string; comment?: string }>,
+    comment: string,
+  ) => {
+    if (attemptId === null || !oral) return
+    try {
+      const res = await apiSend<{ mark: OralAnswerView['mark']; summary: OralResponse['summary'] }>(
+        `/api/exam-attempts/${attemptId}/oral`,
+        'POST',
+        { action: 'grade', cardId, rubric: oral.defaultRubric, picks, comment },
+      )
+      setOral((prev) =>
+        prev
+          ? {
+              ...prev,
+              summary: res.summary,
+              answers: prev.answers.map((row) =>
+                row.cardId === cardId ? { ...row, mark: res.mark, comment } : row,
+              ),
+            }
+          : prev,
+      )
+    } catch {
+      /* nothing changed, and the panel still shows the previous mark */
+    }
+  }
 
   const endsAtMs = sitting ? new Date(sitting.attempt.endsAt).getTime() : null
   const remainingMs =
@@ -396,6 +642,23 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     if (currentCardId === null) return
     if (!firstSeen.current.has(currentCardId)) firstSeen.current.set(currentCardId, Date.now())
   }, [currentCardId])
+
+  // The oral answer this question already has, loaded into the box when it is opened.
+  const draftSectionId = current?.sectionId ?? null
+  draftCardRef.current = currentCardId
+  useEffect(() => {
+    if (!oral || currentCardId === null || draftSectionId === null) return
+    if (!oral.oralSectionIds.includes(draftSectionId)) return
+    const stored = oral.answers.find((row) => row.cardId === currentCardId)
+    const kind = stored?.retention?.kind
+    setOralDraft({
+      transcript: stored?.transcript ?? '',
+      retention: kind === 'after_grading' ? 'after_grading' : kind === 'days' ? 'days' : 'keep',
+      recording: false,
+      hasTake: Boolean(stored?.mediaRef) || takesRef.current.has(currentCardId),
+      saved: Boolean(stored),
+    })
+  }, [oral, currentCardId, draftSectionId])
 
   // ARE-122 to ARE-125: the aids this sitting may turn on. The profile carries
   // no aid lock yet, so every aid the exam knows is allowed; a lock arrives with
@@ -637,13 +900,18 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               {t('exam.result.band')}: {bandName}
             </div>
           )}
-          <div className="text-sm font-medium">
-            {passed === null
-              ? t('exam.result.noPassRule')
-              : passed
-                ? t('exam.result.passed')
-                : t('exam.result.failed')}
-          </div>
+          {(() => {
+            const passText =
+              passed === null
+                ? t('exam.result.noPassRule')
+                : passed
+                  ? t('exam.result.passed')
+                  : t('exam.result.failed')
+            // A band such as "Pass" already says it; do not print "Band: Pass" and then "Passed".
+            const bandCarriesPass =
+              !!bandName && bandName.toLowerCase().startsWith(passText.toLowerCase().slice(0, 4))
+            return bandCarriesPass ? null : <div className="text-sm font-medium">{passText}</div>
+          })()}
           {result?.attempt.status === 'expired' && (
             <Callout tone="warning">{t('exam.sitting.expired')}</Callout>
           )}
@@ -680,6 +948,19 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
         )}
 
         {attemptId !== null && <ExamReviewPanel attemptId={attemptId} />}
+
+        {oral && oral.answers.length > 0 && (
+          <OralGradingPanel
+            answers={oral.answers}
+            rubric={oral.defaultRubric}
+            sectionName={sectionName}
+            onGrade={(cardId, picks, comment) => void gradeOralAnswer(cardId, picks, comment)}
+          />
+        )}
+
+        {integrity && integrity.mode !== 'allow' && (
+          <IntegrityNotice consent={integrity.consent} summary={integrity.summary} />
+        )}
 
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/exam-sim/profiles">
@@ -725,6 +1006,23 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             </Button>
           }
         />
+
+        {integrity?.asksConsent && integrity.consent === null && (
+          <IntegrityConsentSheet
+            disclosure={{
+              mode: integrity.mode,
+              collected: integrity.collected,
+              neverCollected: integrity.neverCollected,
+              statement: integrity.statement,
+            }}
+            busy={consentBusy}
+            onAnswer={(granted) => void answerConsent(granted)}
+          />
+        )}
+
+        {integrity && integrity.mode !== 'allow' && (
+          <IntegrityNotice consent={integrity.consent} summary={integrity.summary} />
+        )}
 
         <Panel className="space-y-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -909,6 +1207,35 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             />
           )}
 
+          {oral && oral.oralSectionIds.includes(current.sectionId) && (
+            <OralAnswerBox
+              question={{ cardId: current.cardId, prompt: current.prompt }}
+              state={oralSurfaceState({
+                speechAvailable,
+                recording: oralDraft.recording,
+                hasTake: oralDraft.hasTake,
+                hasTranscript: oralDraft.transcript.trim() !== '',
+              })}
+              transcript={oralDraft.transcript}
+              retention={oralDraft.retention}
+              mediaAvailable={oralDraft.hasTake}
+              saved={oralDraft.saved}
+              onStart={() => void startRecording()}
+              onStop={stopRecording}
+              onTranscript={(value) =>
+                setOralDraft((prev) => ({ ...prev, transcript: value, saved: false }))
+              }
+              onRetention={(value) =>
+                setOralDraft((prev) => ({ ...prev, retention: value, saved: false }))
+              }
+              onSave={() => void saveOralAnswer()}
+              onSpeak={() => {
+                if (arabicUi) speak(current.prompt, 'ar-EG')
+                else speak(current.prompt, 'en-US')
+              }}
+            />
+          )}
+
           <div className="flex items-center justify-between border-t border-neutral-100 pt-4 dark:border-(--hub-border)">
             <Button
               variant="ghost"
@@ -1008,5 +1335,423 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
         </Sheet>
       </div>
     </MotionSurface>
+  )
+}
+
+// ── Integrity: the disclosure, the consent, and the counts ──────────────────
+//
+// Spec 24/18 ARE-196 to ARE-202 and 24/72 ARE-540 to ARE-543. The sheet lists
+// what this sitting records and, in the same breath, what it never records, so
+// the two lists cannot drift: both come from `integrity.ts`. Nothing is
+// recorded before the learner answers it, and a decline writes nothing but the
+// decline itself, which the sitting then states in plain words.
+
+export interface IntegrityDisclosureView {
+  mode: 'allow' | 'warn' | 'end'
+  collected: string[]
+  neverCollected: string[]
+  statement: { required: boolean; text: string }
+}
+
+/** The pre-start disclosure and its two answers (ARE-540, ARE-541). */
+export function IntegrityConsentSheet({
+  disclosure,
+  busy,
+  onAnswer,
+}: {
+  disclosure: IntegrityDisclosureView
+  busy: boolean
+  onAnswer: (granted: boolean) => void
+}) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  return (
+    <div
+      className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)"
+      data-testid="exam-integrity-sheet"
+    >
+      <div>
+        <h2 className="text-base font-semibold text-strong">{t('exam.integrity.sheet.title')}</h2>
+        <p className="mt-1 text-sm text-secondary">
+          {t(
+            disclosure.mode === 'end'
+              ? 'exam.integrity.mode.end'
+              : disclosure.mode === 'warn'
+                ? 'exam.integrity.mode.warn'
+                : 'exam.integrity.mode.allow',
+          )}
+        </p>
+      </div>
+
+      <div>
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-faint">
+          {t('exam.integrity.sheet.collectedTitle')}
+        </h3>
+        <ul className="mt-1 list-disc ps-5 text-sm text-secondary">
+          {disclosure.collected.map((key) => (
+            <li key={key}>{t(key)}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-faint">
+          {t('exam.integrity.sheet.neverTitle')}
+        </h3>
+        <ul
+          className="mt-1 list-disc ps-5 text-sm text-secondary"
+          data-testid="exam-integrity-never"
+        >
+          {disclosure.neverCollected.map((key) => (
+            <li key={key}>{t(key)}</li>
+          ))}
+        </ul>
+      </div>
+
+      {disclosure.statement.required && (
+        <p className="rounded-lg bg-neutral-50 p-3 text-sm text-secondary dark:bg-neutral-900/60">
+          {disclosure.statement.text || t('exam.integrity.statement.default')}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={() => onAnswer(true)} loading={busy}>
+          {t('exam.integrity.consent.agree')}
+        </Button>
+        <Button variant="ghost" onClick={() => onAnswer(false)} disabled={busy}>
+          {t('exam.integrity.consent.decline')}
+        </Button>
+      </div>
+      <p className="text-xs text-tertiary">{t('exam.integrity.sheet.noPressure')}</p>
+    </div>
+  )
+}
+
+/** What the sitting says about its own signals once the learner has answered. */
+export function IntegrityNotice({
+  consent,
+  summary,
+}: {
+  consent: 'granted' | 'declined' | null
+  summary: { leaves: number; totalAwayMs: number } | null
+}) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  if (consent === 'declined') {
+    return (
+      <p
+        className="rounded-xl bg-neutral-50 px-3 py-2 text-xs text-secondary dark:bg-neutral-900/60"
+        data-testid="exam-integrity-notice"
+      >
+        {t('exam.integrity.declinedNotice')}
+      </p>
+    )
+  }
+  if (consent !== 'granted') return null
+  return (
+    <p
+      className="rounded-xl bg-neutral-50 px-3 py-2 text-xs text-secondary dark:bg-neutral-900/60"
+      data-testid="exam-integrity-notice"
+    >
+      {t('exam.integrity.notice.recording', { count: summary?.leaves ?? 0 })} ·{' '}
+      {t('exam.integrity.signalsNotProof')}
+    </p>
+  )
+}
+
+// ── Oral answers: the recorder, the transcript, and the rubric ──────────────
+//
+// Spec 24/15 ARE-174, ARE-177, ARE-178, ARE-181. The recorder starts only when
+// the learner presses start and never stops itself on silence (rule 4). When the
+// browser has no speech at all, the panel says so and the learner types instead
+// (rule 3). The rubric is filled by a person next to the answer, one level per
+// criterion, and an unmarked criterion is left missing rather than scored zero.
+
+export interface OralAnswerView {
+  cardId: number
+  sectionId: string
+  kind: string
+  transcript: string
+  mediaRef: string | null
+  durationMs: number | null
+  retention: { kind: string; days?: number }
+  mark: {
+    total: number
+    maximum: number
+    fraction: number | null
+    missing: string[]
+    picks: Array<{ criterionId: string; levelId: string; points: number; comment: string }>
+  } | null
+  graderId: string | null
+  comment: string
+  mediaDeletedAt: string | null
+}
+
+export interface OralRubricView {
+  id: string
+  titleEn: string
+  titleAr: string
+  criteria: Array<{
+    id: string
+    labelEn: string
+    labelAr: string
+    weight: number
+    levels: Array<{ id: string; labelEn: string; labelAr: string; fraction: number }>
+  }>
+}
+
+const RETENTION_OPTIONS: ReadonlyArray<{
+  kind: 'keep' | 'after_grading' | 'days'
+  labelKey: string
+}> = [
+  { kind: 'keep', labelKey: 'exam.oral.retention.keep' },
+  { kind: 'after_grading', labelKey: 'exam.oral.retention.afterGrading' },
+]
+
+/** The answer box for one question of an oral section. */
+export function OralAnswerBox({
+  question,
+  state,
+  transcript,
+  retention,
+  mediaAvailable,
+  saved,
+  onStart,
+  onStop,
+  onTranscript,
+  onRetention,
+  onSave,
+  onSpeak,
+}: {
+  question: { cardId: number; prompt: string }
+  state: 'unavailable' | 'idle' | 'recording' | 'recorded' | 'typed'
+  transcript: string
+  retention: 'keep' | 'after_grading' | 'days'
+  mediaAvailable: boolean
+  saved: boolean
+  onStart: () => void
+  onStop: () => void
+  onTranscript: (value: string) => void
+  onRetention: (value: 'keep' | 'after_grading' | 'days') => void
+  onSave: () => void
+  onSpeak: () => void
+}) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  return (
+    <div
+      className="space-y-3 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)"
+      data-testid="exam-oral-answer"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wide text-faint">
+          {t('exam.oral.title')}
+        </span>
+        <Button variant="ghost" onClick={onSpeak} disabled={state === 'unavailable'}>
+          {t('exam.oral.speakQuestion')}
+        </Button>
+      </div>
+
+      {state === 'unavailable' ? (
+        <p className="text-sm text-secondary" data-testid="exam-oral-unavailable">
+          {t('exam.oral.unavailable')}
+        </p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          {state === 'recording' ? (
+            <Button variant="secondary" onClick={onStop}>
+              {t('exam.oral.stop')}
+            </Button>
+          ) : (
+            <Button variant="secondary" onClick={onStart}>
+              {state === 'recorded' ? t('exam.oral.rerecord') : t('exam.oral.record')}
+            </Button>
+          )}
+          <span className="text-xs text-tertiary">
+            {state === 'recording'
+              ? t('exam.oral.state.recording')
+              : state === 'recorded'
+                ? t('exam.oral.state.recorded')
+                : t('exam.oral.state.idle')}
+          </span>
+          {mediaAvailable && (
+            <span className="text-xs text-status-success-text">{t('exam.oral.playable')}</span>
+          )}
+        </div>
+      )}
+
+      <label className="block text-xs text-tertiary">
+        {t('exam.oral.transcript')}
+        <textarea
+          value={transcript}
+          onChange={(event) => onTranscript(event.target.value)}
+          rows={3}
+          className="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-(--hub-border) dark:bg-(--hub-panel)"
+        />
+      </label>
+
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="text-tertiary">{t('exam.oral.retention.title')}</span>
+        {RETENTION_OPTIONS.map((option) => (
+          <button
+            key={option.kind}
+            type="button"
+            onClick={() => onRetention(option.kind)}
+            aria-pressed={retention === option.kind}
+            className={`rounded-full px-3 py-1 font-medium ${
+              retention === option.kind
+                ? 'bg-indigo-50 text-ac-text ring-1 ring-indigo-500 dark:bg-indigo-950/60 dark:text-indigo-300'
+                : 'bg-neutral-100 text-secondary dark:bg-neutral-800'
+            }`}
+          >
+            {t(option.labelKey)}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Button onClick={onSave} disabled={state === 'recording'}>
+          {t('exam.oral.save')}
+        </Button>
+        {saved && (
+          <span className="text-xs text-status-success-text" data-testid="exam-oral-saved">
+            {t('exam.oral.saved')}
+          </span>
+        )}
+        <span className="text-xs text-tertiary">
+          {t('exam.oral.neverAudio', { id: question.cardId })}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/** The grader's surface: the answer beside the rubric, one level per criterion. */
+export function OralGradingPanel({
+  answers,
+  rubric,
+  sectionName,
+  onGrade,
+}: {
+  answers: OralAnswerView[]
+  rubric: OralRubricView
+  sectionName: (id: string) => string
+  onGrade: (
+    cardId: number,
+    picks: Array<{ criterionId: string; levelId: string; comment?: string }>,
+    comment: string,
+  ) => void
+}) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  const arabic = locale.startsWith('ar')
+  const [picks, setPicks] = useState<Record<number, Record<string, string>>>({})
+  const [comments, setComments] = useState<Record<number, string>>({})
+  if (answers.length === 0) return null
+  const marked = answers.filter((a) => a.mark && a.mark.missing.length === 0).length
+  return (
+    <Panel className="space-y-4 p-5" data-testid="exam-oral-grading">
+      <div>
+        <h2 className="text-sm font-semibold text-strong">{t('exam.oral.grading.title')}</h2>
+        <p className="text-xs text-tertiary">
+          {t('exam.oral.grading.summary', { marked, total: answers.length })}
+        </p>
+      </div>
+      <ul className="space-y-4">
+        {answers.map((answer) => {
+          const chosen = picks[answer.cardId] ?? {}
+          return (
+            <li
+              key={answer.cardId}
+              className="space-y-2 border-t border-neutral-100 pt-3 dark:border-(--hub-border)"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tertiary">
+                <span>{sectionName(answer.sectionId)}</span>
+                <span>{t('exam.oral.grading.question', { id: answer.cardId })}</span>
+              </div>
+              <p className="text-sm text-secondary">
+                {answer.transcript || t('exam.oral.grading.noTranscript')}
+              </p>
+              {answer.mediaDeletedAt ? (
+                <p className="text-xs text-tertiary" data-testid="exam-oral-media-gone">
+                  {t('exam.oral.grading.mediaGone')}
+                </p>
+              ) : answer.mediaRef ? (
+                <p className="text-xs text-tertiary">{t('exam.oral.grading.mediaHere')}</p>
+              ) : null}
+              <div className="grid gap-2 sm:grid-cols-2">
+                {rubric.criteria.map((criterion) => (
+                  <label key={criterion.id} className="block text-xs text-tertiary">
+                    {arabic ? criterion.labelAr || criterion.labelEn : criterion.labelEn}
+                    <select
+                      value={chosen[criterion.id] ?? ''}
+                      onChange={(event) =>
+                        setPicks((prev) => ({
+                          ...prev,
+                          [answer.cardId]: {
+                            ...(prev[answer.cardId] ?? {}),
+                            [criterion.id]: event.target.value,
+                          },
+                        }))
+                      }
+                      className="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
+                    >
+                      <option value="">{t('exam.oral.grading.choose')}</option>
+                      {criterion.levels.map((level) => (
+                        <option key={level.id} value={level.id}>
+                          {arabic ? level.labelAr || level.labelEn : level.labelEn}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <label className="block text-xs text-tertiary">
+                {t('exam.oral.grading.comment')}
+                <input
+                  value={comments[answer.cardId] ?? ''}
+                  onChange={(event) =>
+                    setComments((prev) => ({ ...prev, [answer.cardId]: event.target.value }))
+                  }
+                  className="mt-1 w-full rounded-lg border border-neutral-300 bg-white p-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
+                />
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    onGrade(
+                      answer.cardId,
+                      Object.entries(chosen)
+                        .filter(([, levelId]) => levelId !== '')
+                        .map(([criterionId, levelId]) => ({
+                          criterionId,
+                          levelId,
+                          comment: comments[answer.cardId] ?? '',
+                        })),
+                      comments[answer.cardId] ?? '',
+                    )
+                  }
+                >
+                  {t('exam.oral.grading.save')}
+                </Button>
+                {answer.mark && (
+                  <span className="text-xs text-secondary" data-testid="exam-oral-mark">
+                    {t('exam.oral.grading.mark', {
+                      points: Math.round(answer.mark.total * 100) / 100,
+                      max: Math.round(answer.mark.maximum * 100) / 100,
+                    })}
+                    {answer.mark.missing.length > 0
+                      ? ` · ${t('exam.oral.grading.incomplete')}`
+                      : ''}
+                  </span>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="text-xs text-tertiary">{t('exam.oral.grading.notAutomatic')}</p>
+    </Panel>
   )
 }

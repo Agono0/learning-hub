@@ -302,7 +302,11 @@ export function principalLookup(opts: Opts = {}): PrincipalLookup {
       const owner = getOwnerActorId({ db })
       const res = authenticateKey(
         presented,
-        { route, now: nowMs, principalActive: (ws, pid) => principalActive(db, ws, pid, owner) },
+        {
+          route,
+          now: nowMs,
+          principalActive: (ws, pid) => principalActive(db, ws, pid, owner, true),
+        },
         db,
       )
       if (!res.ok) return { ok: false, reason: res.refusal }
@@ -327,9 +331,12 @@ export function principalLookup(opts: Opts = {}): PrincipalLookup {
  * A deleted tenant workspace seats nobody. `held-for-support` and `read-only-deleting` still
  * seat, on purpose: they are states of a workspace that is not deleted.
  *
- * `allowPage` is true only for session lookups. A page workspace is a different table, its people
- * live in `page_workspace_members` rather than `workspace_members`, and an API key belongs to a
- * tenant workspace, so the key path passes false and never authenticates against one.
+ * `allowPage` is true for session lookups and for the key path. A page workspace is a different
+ * table, its people live in `page_workspace_members` rather than `workspace_members`, and a key
+ * pinned to a page workspace authenticates against those seats; the key's scopes still bound what
+ * it may do there (PRM-004: `page:read` and `page:write` are sold, recorded and mapped). The key
+ * path passed false until 2026-12-04, so every key pinned to a page workspace answered 401
+ * `key_refused` and those two scopes could not be used by any key at all.
  */
 function principalActive(
   db: LearningHubDB,
@@ -353,7 +360,7 @@ function principalActive(
   }
   if (live === undefined) {
     // A page workspace has no `workspace_members` rows; its people are in
-    // `page_workspace_members`, which only a session may authenticate against (PRM-004, PRM-006).
+    // `page_workspace_members`, which a session or a scoped key authenticates against (PRM-004).
     if (!allowPage) return false
     return pageWorkspaceSeats({ workspaceId, principalId }, { db })
   }

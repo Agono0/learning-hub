@@ -10,13 +10,15 @@
  * lane needs from it (confirmed by that lane). A full-access owner holds it through the wildcard.
  */
 import { hasCapability } from '@learning-hub/core/auth/index'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import type { Principal } from '@learning-hub/core/auth/index'
 import type { z } from 'zod'
 import { ApiError, readJson } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { INVALID_JSON_MESSAGE } from '@learning-hub/core/platform-server/http'
 
-export const COURSE_STAFF_CAPABILITY = 'courses.staff'
+/** The teacher capability, named from the catalog so it cannot drift from the roles screen. */
+export const COURSE_STAFF_CAPABILITY = ROUTE_CAPABILITIES.coursesStaff
 
 const ACTOR_FIELDS = [
   'actorId',

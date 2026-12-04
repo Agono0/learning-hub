@@ -61,7 +61,13 @@ import {
   type ArchiveInvoice,
   type ArchivePeriodPreset,
 } from './invoice-archive'
-import { decideResend, deliveryRow, type InvoiceSend } from './invoice-delivery'
+import {
+  MAIL_TRANSPORT_CONNECTED,
+  decideResend,
+  deliveryRow,
+  deliveryWording,
+  type InvoiceSend,
+} from './invoice-delivery'
 import { methodRow, METHOD_NEVER_SHOWS, type MethodDisplay } from './payment-method'
 
 /** One stored invoice row, as the list and the summary already read it. */
@@ -660,9 +666,12 @@ export function deliveryView(input: RecordsInput): {
     number: string
     state: string
     problem: Message | null
+    /** What the row says about the mail: with no transport, that the owner sends it by hand. */
+    line: Message
     resendAllowed: boolean
   }[]
   downloadAlwaysWorks: boolean
+  mailTransportConnected: boolean
 } {
   const rows = input.records.map((record) => {
     const row = deliveryRow({ invoiceNumber: record.number, sends: input.sends })
@@ -672,14 +681,17 @@ export function deliveryView(input: RecordsInput): {
       to: input.contacts.primary.email,
       billingContact: input.contacts.primary.email,
     })
+    const wording = deliveryWording({ row, transportConnected: MAIL_TRANSPORT_CONNECTED })
     return {
       number: record.number,
       state: row.latest === null ? 'not-sent' : row.latest.state,
-      problem: row.problem,
-      resendAllowed: resend.ok,
+      // With no mail transport the "not sent" problem is not a fault to fix, it is the build.
+      problem: MAIL_TRANSPORT_CONNECTED ? row.problem : null,
+      line: wording.line,
+      resendAllowed: wording.resendOffered && resend.ok,
     }
   })
-  return { rows, downloadAlwaysWorks: true }
+  return { rows, downloadAlwaysWorks: true, mailTransportConnected: MAIL_TRANSPORT_CONNECTED }
 }
 
 /** The stored payment method, or the plain statement that there is none (PMT-001). */

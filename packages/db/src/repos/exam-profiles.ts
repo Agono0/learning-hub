@@ -15,8 +15,9 @@ import {
   buildPaper,
   canHardDelete,
   configHash,
+  copyNames,
   deriveDrillPlan,
-  draftFromAttempt,
+  draftFromSnapshot,
   type ProfileReferenceCounts,
   snapshotFor,
   validateExamProfile,
@@ -325,29 +326,66 @@ export function deleteExamProfileIfUnreferenced(
 }
 
 /**
+ * What a from-attempt call needs on top of the workspace: the copy's name
+ * prefixes and its source note, both resolved from the catalog by the caller.
+ * They are required, not defaulted, so no English wording is hard-coded here
+ * (ARE-018: the copy is a copy in both languages).
+ */
+export interface FromAttemptOptions extends ExamWorkspaceOptions {
+  /** The prefix each language's name carries, already worded for that language. */
+  namePrefix: { en: string; ar: string }
+  /**
+   * The one line stored with the draft, worded by the caller in the language it
+   * is writing. It receives the sitting it describes, so the note can name the
+   * profile version the sitting was assembled from (ARE-006).
+   */
+  sourceNote: (sitting: { attemptId: number; profileVersion: number }) => string
+}
+
+/** Why a from-attempt call produced nothing. */
+export type FromAttemptReason = 'not_found' | 'snapshot_unreadable' | 'snapshot_invalid'
+
+export type FromAttemptOutcome =
+  { ok: true; profile: ExamProfile } | { ok: false; reason: FromAttemptReason }
+
+/**
  * A new profile from a past sitting (ARE-018 rule 2): the config is the
- * sitting's own snapshot, never the live profile. Null when the sitting or its
- * profile is gone.
+ * sitting's own snapshot, never the live profile, and the copy is built by the
+ * one rule module (`copyNames` + `draftFromSnapshot`) so the name suffix and
+ * the fields copied cannot disagree with the duplicate path.
+ *
+ * A snapshot that is no longer readable or no longer validates is refused with
+ * its reason instead of being copied half-broken: the caller answers 422, and
+ * the sitting it came from stays untouched.
  */
 export function createExamProfileFromAttempt(
   attemptId: number,
-  opts: ExamWorkspaceOptions,
-): ExamProfile | null {
+  opts: FromAttemptOptions,
+): FromAttemptOutcome {
   const db = opts.db ?? getDb()
   const attempt = getExamAttempt(attemptId, { db, workspaceId: opts.workspaceId })
-  if (!attempt) return null
+  if (!attempt) return { ok: false, reason: 'not_found' }
   const source = getExamProfile(attempt.profileId, { db, workspaceId: opts.workspaceId })
-  if (!source) return null
-  const draft = draftFromAttempt({
-    attemptId: attempt.id,
-    profileVersion: attempt.profileVersion,
-    configSnapshot: attempt.configSnapshot,
-    profileNameEn: source.nameEn,
-    profileNameAr: source.nameAr,
+  if (!source) return { ok: false, reason: 'not_found' }
+  const names = copyNames(
+    { nameEn: source.nameEn, nameAr: source.nameAr },
+    { en: opts.namePrefix.en, ar: opts.namePrefix.ar },
+  )
+  const draft = draftFromSnapshot(JSON.stringify(attempt.configSnapshot), {
+    nameEn: names.nameEn,
+    nameAr: names.nameAr,
     regionTag: source.regionTag,
     language: source.language,
+    sourceNote: opts.sourceNote({
+      attemptId: attempt.id,
+      profileVersion: attempt.profileVersion,
+    }),
   })
-  return createExamProfile(draft, { db, now: opts.now, workspaceId: opts.workspaceId })
+  if (!draft.ok) return { ok: false, reason: draft.reason }
+  return {
+    ok: true,
+    profile: createExamProfile(draft.draft, { db, now: opts.now, workspaceId: opts.workspaceId }),
+  }
 }
 
 /** Every stored version of a profile in the caller's workspace, oldest first. */

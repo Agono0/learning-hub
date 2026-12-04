@@ -7,10 +7,11 @@
  *   of Delete.
  * - A profile made from a past sitting reads that sitting's config snapshot
  *   (ARE-006), never the live profile, so the copy reproduces the same paper
- *   for the same seed (ARE-018 rule 2 and acceptance).
+ *   for the same seed (ARE-018 rule 2 and acceptance). That draft is built by
+ *   `duplicate.ts` (`copyNames` + `draftFromSnapshot`), which is the one
+ *   implementation of the copy rule; this module only decides deletion.
  * - The copy starts unshared and as a user profile (ARE-018 rule 3).
  */
-import type { ExamLanguage, ExamProfileConfig, ExamProfileDraft } from './types'
 
 /** Everything that points at a profile row, counted per kind. */
 export interface ProfileReferenceCounts {
@@ -65,58 +66,4 @@ export function profileReferenceBlockers(
  */
 export function canHardDelete(counts: ProfileReferenceCounts): boolean {
   return profileReferenceTotal(counts) === 0
-}
-
-/** Max length of a profile name, in characters, after a from-attempt prefix. */
-export const PROFILE_NAME_MAX = 120
-
-/**
- * Bilingual name for a profile made from a sitting (ARE-018). The English and
- * Arabic names are separate fields, so each gets its own prefix; the Arabic
- * prefix is one noun phrase, so no plural form is needed.
- */
-export function fromAttemptNames(
-  source: { nameEn: string; nameAr: string },
-  attemptId: number,
-): { nameEn: string; nameAr: string } {
-  return {
-    nameEn: `From attempt ${attemptId}: ${source.nameEn}`.slice(0, PROFILE_NAME_MAX),
-    nameAr: `من المحاولة ${attemptId}: ${source.nameAr}`.slice(0, PROFILE_NAME_MAX),
-  }
-}
-
-/** What a from-attempt draft is built from: the sitting, and the profile's labels. */
-export interface AttemptSourceForDraft {
-  /** The sitting id, used in the name and the source note. */
-  attemptId: number
-  /** The profile version the sitting was assembled from (ARE-006). */
-  profileVersion: number
-  /** The config the sitting stored when it was opened. Never the live profile. */
-  configSnapshot: ExamProfileConfig
-  /** The profile's labels today; only names and region come from here, never the assembly. */
-  profileNameEn: string
-  profileNameAr: string
-  regionTag: string
-  language: ExamLanguage
-}
-
-/**
- * The draft for a profile made from a sitting (ARE-018 rule 2). The config is a
- * deep copy of the sitting's snapshot, so the copy assembles the same paper as
- * the sitting did for the same seed, and editing the copy never reaches the
- * source. The result is a user profile with no preset id and nothing shared.
- */
-export function draftFromAttempt(source: AttemptSourceForDraft): ExamProfileDraft {
-  const names = fromAttemptNames(
-    { nameEn: source.profileNameEn, nameAr: source.profileNameAr },
-    source.attemptId,
-  )
-  return {
-    nameEn: names.nameEn,
-    nameAr: names.nameAr,
-    regionTag: source.regionTag,
-    language: source.language,
-    sourceNote: `From sitting ${source.attemptId}, profile version ${source.profileVersion}.`,
-    config: structuredClone(source.configSnapshot),
-  }
 }

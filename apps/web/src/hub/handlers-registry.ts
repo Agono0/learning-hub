@@ -354,12 +354,22 @@ import * as workspacesIdMe from '../server/handlers/workspaces/[id]/me/route'
 import * as pagesIdReviews from '../server/handlers/pages/[id]/peer-reviews/route'
 import * as terms from '../server/handlers/terms/route'
 import * as billingInvoices from '../server/handlers/billing/invoices/route'
+import * as billingInvoicesIdDocument from '../server/handlers/billing/invoices/[id]/document/route'
+import * as billingInvoicesArchive from '../server/handlers/billing/invoices/archive/route'
 import * as billingSummary from '../server/handlers/billing/summary/route'
 import * as billingSettings from '../server/handlers/billing/settings/route'
 import * as billingSettlements from '../server/handlers/billing/settlements/route'
 import * as billingRecords from '../server/handlers/billing/records/route'
 import * as billingTaxExemption from '../server/handlers/billing/tax-exemption/route'
 import * as vaultShred from '../server/handlers/vault/shred/route'
+import * as vaultEpoch from '../server/handlers/vault/epoch/route'
+import * as examAttemptIntegrity from '../server/handlers/exam-attempts/[id]/integrity/route'
+import * as examAttemptOral from '../server/handlers/exam-attempts/[id]/oral/route'
+import * as examAttemptDisputes from '../server/handlers/exam-attempts/disputes/route'
+import * as examAttemptDisputesId from '../server/handlers/exam-attempts/disputes/[id]/route'
+import * as examAttemptCertificates from '../server/handlers/exam-attempts/certificates/route'
+import * as verifyExamCertificate from '../server/handlers/verify/exam-certificate/route'
+import * as examAttemptStatistics from '../server/handlers/exam-attempts/statistics/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
 import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
@@ -697,6 +707,7 @@ import * as l7AutomationsDryRun from '../server/handlers/automations/dry-run/rou
 import * as l7AutomationsTemplates from '../server/handlers/automations/templates/route'
 import * as l7AutomationsFromTemplate from '../server/handlers/automations/from-template/route'
 import * as l7AutomationsIdBackfill from '../server/handlers/automations/[id]/backfill/route'
+import * as l7AutomationsUsage from '../server/handlers/automations/usage/route'
 import * as l7Webhooks from '../server/handlers/webhooks/route'
 import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
 import * as l7WebhooksIdRotate from '../server/handlers/webhooks/[id]/rotate/route'
@@ -1049,6 +1060,14 @@ add('vault/canvases', vaultCanvases)
 add('vault/canvases/import', vaultCanvasesImport)
 add('vault/canvases/[id]', vaultCanvasesId)
 add('vault/canvases/[id]/export', vaultCanvasesIdExport)
+add('vault/epoch', vaultEpoch)
+add('exam-attempts/[id]/integrity', examAttemptIntegrity)
+add('exam-attempts/[id]/oral', examAttemptOral)
+add('exam-attempts/disputes', examAttemptDisputes)
+add('exam-attempts/disputes/[id]', examAttemptDisputesId)
+add('exam-attempts/certificates', examAttemptCertificates)
+add('verify/exam-certificate', verifyExamCertificate)
+add('exam-attempts/statistics', examAttemptStatistics)
 add('automations', l7Automations)
 add('automations/[id]', l7AutomationsId)
 add('automations/[id]/enable', l7AutomationsIdEnable)
@@ -1059,6 +1078,7 @@ add('automations/[id]/upcoming', l7AutomationsIdUpcoming)
 add('automations/templates', l7AutomationsTemplates)
 add('automations/from-template', l7AutomationsFromTemplate)
 add('automations/[id]/backfill', l7AutomationsIdBackfill)
+add('automations/usage', l7AutomationsUsage)
 add('webhooks', l7Webhooks)
 add('webhooks/[id]', l7WebhooksId)
 add('webhooks/[id]/rotate', l7WebhooksIdRotate)
@@ -1477,6 +1497,8 @@ add('workspaces/[id]/me', workspacesIdMe)
 add('pages/[id]/peer-reviews', pagesIdReviews)
 add('terms', terms)
 add('billing/invoices', billingInvoices)
+add('billing/invoices/[id]/document', billingInvoicesIdDocument)
+add('billing/invoices/archive', billingInvoicesArchive)
 add('billing/summary', billingSummary)
 add('billing/settings', billingSettings)
 add('billing/settlements', billingSettlements)
@@ -1635,6 +1657,8 @@ import * as examProfileImport from '../server/handlers/exam-profiles/import/rout
 import * as examProfileRestore from '../server/handlers/exam-profiles/[id]/restore/route'
 import * as examProfileDelete from '../server/handlers/exam-profiles/[id]/delete/route'
 import * as examProfileFromAttempt from '../server/handlers/exam-profiles/from-attempt/route'
+import * as examProfileTemplates from '../server/handlers/exam-profiles/templates/route'
+import * as examProfileTemplateStart from '../server/handlers/exam-profiles/templates/[id]/start/route'
 import * as examAttempts from '../server/handlers/exam-attempts/route'
 add('exam-profiles', examProfiles)
 add('exam-profiles/[id]', examProfile)
@@ -1644,13 +1668,21 @@ add('exam-profiles/import', examProfileImport)
 add('exam-profiles/[id]/restore', examProfileRestore)
 add('exam-profiles/[id]/delete', examProfileDelete)
 add('exam-profiles/from-attempt', examProfileFromAttempt)
+add('exam-profiles/templates', examProfileTemplates)
+add('exam-profiles/templates/[id]/start', examProfileTemplateStart)
 add('exam-attempts', examAttempts)
 import * as examDates from '../server/handlers/exam-dates/route'
 import * as examDate from '../server/handlers/exam-dates/[id]/route'
+import * as examDateReminders from '../server/handlers/exam-dates/[id]/reminders/route'
+import * as examDateRemindersDispatch from '../server/handlers/exam-dates/reminders/dispatch/route'
+import * as examsBoard from '../server/handlers/exams/board/route'
 import * as academicCalendars from '../server/handlers/academic-calendars/route'
 import * as academicCalendar from '../server/handlers/academic-calendars/[id]/route'
 add('exam-dates', examDates)
 add('exam-dates/[id]', examDate)
+add('exam-dates/[id]/reminders', examDateReminders)
+add('exam-dates/reminders/dispatch', examDateRemindersDispatch)
+add('exams/board', examsBoard)
 add('academic-calendars', academicCalendars)
 add('academic-calendars/[id]', academicCalendar)
 add('devices/pairing', devicesPairing)

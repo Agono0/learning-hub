@@ -370,6 +370,18 @@ describe('the drill built from a closed sitting', () => {
     expect(body.detail.decks.some((d) => d.id === deckId)).toBe(true)
   })
 
+  it('refuses a deck that holds nothing this paper can grade, and starts nothing', async () => {
+    const db = await import('@learning-hub/db')
+    const before = db.examProfilesRepo.listExamAttempts({ workspaceId: 'local' }).length
+    const res = await drillRoute.POST(
+      post({ fromAttemptId: secondId, sectionId: 'grammar', deckIds: [999_999] }),
+    )
+    expect(res.status).toBe(400)
+    const body = (await res.json()) as { code: string }
+    expect(body.code).toBe('pool_empty')
+    expect(db.examProfilesRepo.listExamAttempts({ workspaceId: 'local' }).length).toBe(before)
+  })
+
   it('refuses a running sitting and an unknown section', async () => {
     const running = await drillRoute.POST(post({ fromAttemptId: runningId, sectionId: 'grammar' }))
     expect(running.status).toBe(409)

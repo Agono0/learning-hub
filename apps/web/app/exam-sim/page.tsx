@@ -23,6 +23,8 @@ import {
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight } from '@/platform/haptics'
 import { AdaptiveExamStudio } from '@/components/AdaptiveExamStudio'
+import { ExamDrillEntry } from '@/components/exam-profiles/ExamDrillEntry'
+import { ExamResumeBanner } from '@/components/exam-profiles/ExamResumeBanner'
 import { Button, Callout, PageHeader, Panel, Sheet, Skeleton, useToast } from '@/ui'
 import { isRtlDocument, MotionSurface, MotionItem } from '@/motion'
 import { staggerDelay } from '@/lib/motion'
@@ -391,6 +393,9 @@ export default function ExamSimulatorPage() {
             }
           />
         </MotionSurface>
+
+        <ExamResumeBanner />
+        <ExamDrillEntry />
 
         <MotionSurface id="exam-sim.page" delayS={staggerDelay(1)}>
           {viewMode === 'studio' ? (

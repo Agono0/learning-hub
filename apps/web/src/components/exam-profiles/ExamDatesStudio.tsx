@@ -17,12 +17,15 @@
  * Arabic fields, and the list shows the one that matches the interface
  * language.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react'
 import { type MessageParams } from '@learning-hub/core'
 import {
+  DEFAULT_REMINDER_SETTINGS,
+  REMINDER_MILESTONES,
   validateAcademicCalendar,
+  type ExamReminderSettings,
   validateExamDate,
   type AcademicCalendarDraft,
   type AcademicCalendarWithPeriods,
@@ -116,6 +119,211 @@ function countdownText(daysLeft: number, t: (k: string, v?: MessageParams) => st
   return t('exam.dates.daysLeft', { count: daysLeft })
 }
 
+export interface ReminderRow {
+  id: number
+  reminderKey: string
+  kind: 'milestone' | 'morning_of'
+  daysBefore: number
+  dueAt: string
+  state: 'pending' | 'delivered' | 'suppressed'
+  decision: string | null
+}
+
+export interface RemindersResponse {
+  settings: ExamReminderSettings | null
+  pending: ReminderRow[]
+  settled: ReminderRow[]
+}
+
+type Translate = (k: string, v?: MessageParams) => string
+
+/** The instant a reminder fires, in the reader's locale and zone. */
+function fireTime(iso: string, locale: string): string {
+  try {
+    return new Date(iso).toLocaleString(locale || undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })
+  } catch {
+    return iso
+  }
+}
+
+/**
+ * What will fire and when, and what already settled, for one exam date
+ * (ARE-158 rule 2, ARE-426 rule 4). Pure: the container owns the queries.
+ */
+export function ExamReminderSummary({
+  data,
+  t,
+  locale,
+}: {
+  data: RemindersResponse
+  t: Translate
+  locale: string
+}) {
+  return (
+    <div className="space-y-2" data-testid="exam-reminder-summary">
+      <p className="text-xs font-semibold text-tertiary">{t('exam.reminders.pending.title')}</p>
+      {data.pending.length === 0 ? (
+        <p className="text-sm text-faint">{t('exam.reminders.pending.none')}</p>
+      ) : (
+        <ul className="space-y-0.5 text-sm text-secondary">
+          {data.pending.map((row) => (
+            <li key={row.id} data-testid={`exam-reminder-pending-${row.reminderKey}`}>
+              {row.kind === 'morning_of'
+                ? t('exam.reminders.fires.morningOf', { at: fireTime(row.dueAt, locale) })
+                : t('exam.reminders.fires.milestone', {
+                    days: t('exam.reminders.milestone.days', { count: row.daysBefore }),
+                    at: fireTime(row.dueAt, locale),
+                  })}
+            </li>
+          ))}
+        </ul>
+      )}
+      {data.settled.length > 0 && (
+        <>
+          <p className="pt-1 text-xs font-semibold text-tertiary">
+            {t('exam.reminders.settled.title')}
+          </p>
+          <ul className="space-y-0.5 text-sm text-faint">
+            {data.settled.map((row) => (
+              <li key={row.id}>
+                {row.state === 'delivered'
+                  ? t('exam.reminders.settled.delivered', { at: fireTime(row.dueAt, locale) })
+                  : t('exam.reminders.settled.suppressed', {
+                      reason: t(`exam.reminders.reason.${row.decision ?? 'suppress_master'}`),
+                    })}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** The cadence editor: milestone checkboxes, morning-of and its time. Pure. */
+export function ExamReminderForm({
+  value,
+  onChange,
+  onSave,
+  saving,
+  t,
+}: {
+  value: ExamReminderSettings
+  onChange: (next: ExamReminderSettings) => void
+  onSave: () => void
+  saving: boolean
+  t: Translate
+}) {
+  return (
+    <div className="space-y-3" data-testid="exam-reminder-form">
+      <p className="text-xs text-faint">{t('exam.reminders.note')}</p>
+      <fieldset className="space-y-1">
+        <legend className="text-xs font-semibold text-tertiary">
+          {t('exam.reminders.milestones')}
+        </legend>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {REMINDER_MILESTONES.map((days) => (
+            <label key={days} className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={value.milestones.includes(days)}
+                onChange={(e) =>
+                  onChange({
+                    ...value,
+                    milestones: REMINDER_MILESTONES.filter((d) =>
+                      d === days ? e.target.checked : value.milestones.includes(d),
+                    ),
+                  })
+                }
+              />
+              {t('exam.reminders.milestone.days', { count: days })}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={value.morningOf}
+          onChange={(e) => onChange({ ...value, morningOf: e.target.checked })}
+        />
+        {t('exam.reminders.morningOf')}
+      </label>
+      {value.morningOf && (
+        <TextField
+          label={t('exam.reminders.morningTime')}
+          type="time"
+          value={value.morningTime}
+          onChange={(e) => onChange({ ...value, morningTime: e.target.value })}
+          dir="ltr"
+        />
+      )}
+      <Button loading={saving} onClick={onSave}>
+        {saving ? t('exam.reminders.saving') : t('exam.reminders.save')}
+      </Button>
+    </div>
+  )
+}
+
+function DateReminders({
+  dateId,
+  t,
+  locale,
+  readerZone,
+}: {
+  dateId: number
+  t: Translate
+  locale: string
+  readerZone: string
+}) {
+  const qc = useQueryClient()
+  const [editing, setEditing] = useState<ExamReminderSettings | null>(null)
+  const q = useQuery({
+    queryKey: ['exam-date-reminders', dateId],
+    queryFn: () => apiGet<RemindersResponse>(`/api/exam-dates/${dateId}/reminders`),
+  })
+  const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reminders'),
+    mutationFn: (settings: ExamReminderSettings) =>
+      apiSend(`/api/exam-dates/${dateId}/reminders?zone=${encodeURIComponent(readerZone)}`, 'PUT', {
+        settings,
+      }),
+    onSuccess: () => {
+      setEditing(null)
+      void qc.invalidateQueries({ queryKey: ['exam-date-reminders', dateId] })
+    },
+  })
+  return (
+    <div className="basis-full space-y-3 border-t border-subtle pt-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">{t('exam.reminders.title')}</h3>
+        {editing === null && (
+          <Button
+            variant="ghost"
+            onClick={() => setEditing(q.data?.settings ?? DEFAULT_REMINDER_SETTINGS)}
+          >
+            {t('exam.reminders.edit')}
+          </Button>
+        )}
+      </div>
+      {q.isLoading && <Skeleton className="h-10 w-full" />}
+      {q.data && editing === null && <ExamReminderSummary data={q.data} t={t} locale={locale} />}
+      {editing !== null && (
+        <ExamReminderForm
+          value={editing}
+          onChange={setEditing}
+          onSave={() => save.mutate(editing)}
+          saving={save.isPending}
+          t={t}
+        />
+      )}
+    </div>
+  )
+}
+
 export function ExamDatesStudio() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
@@ -135,6 +343,9 @@ export function ExamDatesStudio() {
     id: number | null
     draft: ExamDateDraft
   } | null>(null)
+  // A blank draft is invalid by definition, so the editor used to open already listing its
+  // errors, before the learner had typed anything. Nothing is reported until they do.
+  const [dateEditorTouched, setDateEditorTouched] = useState(false)
   const [editingCalendar, setEditingCalendar] = useState<{
     id: number | null
     draft: AcademicCalendarDraft
@@ -155,6 +366,13 @@ export function ExamDatesStudio() {
     queryKey: ['exam-profiles'],
     queryFn: () => apiGet<{ profiles: ExamProfile[] }>('/api/exam-profiles'),
   })
+
+  // Opening the screen delivers whatever came due; a row whose exam is gone is removed there.
+  useEffect(() => {
+    apiSend('/api/exam-dates/reminders/dispatch', 'POST')
+      .then(() => qc.invalidateQueries({ queryKey: ['exam-date-reminders'] }))
+      .catch(() => undefined)
+  }, [qc])
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['exam-dates'] })
@@ -235,7 +453,12 @@ export function ExamDatesStudio() {
         title={t('exam.dates.title')}
         subtitle={t('exam.dates.subtitle')}
         actions={
-          <Button onClick={() => setEditingDate({ id: null, draft: blankDateDraft() })}>
+          <Button
+            onClick={() => {
+              setDateEditorTouched(false)
+              setEditingDate({ id: null, draft: blankDateDraft() })
+            }}
+          >
             <Plus className="me-1 size-4" aria-hidden /> {t('exam.dates.new')}
           </Button>
         }
@@ -273,7 +496,10 @@ export function ExamDatesStudio() {
                   )}
                   <IconButton
                     label={t('exam.dates.edit')}
-                    onClick={() => setEditingDate({ id: date.id, draft: dateDraftFrom(date) })}
+                    onClick={() => {
+                      setDateEditorTouched(false)
+                      setEditingDate({ id: date.id, draft: dateDraftFrom(date) })
+                    }}
                   >
                     <Pencil className="size-4" aria-hidden />
                   </IconButton>
@@ -281,6 +507,7 @@ export function ExamDatesStudio() {
                     <Trash2 className="size-4" aria-hidden />
                   </IconButton>
                 </div>
+                <DateReminders dateId={date.id} t={t} locale={locale} readerZone={readerZone} />
               </Panel>
             </li>
           ))}
@@ -366,15 +593,18 @@ export function ExamDatesStudio() {
                     {found.periods.map((period) => (
                       <li
                         key={period.id}
-                        className="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-1.5 text-sm dark:bg-neutral-900/50"
+                        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-lg bg-neutral-50 px-3 py-1.5 text-sm dark:bg-neutral-900/50"
                       >
-                        <span className="text-secondary">
+                        <span className="whitespace-nowrap text-secondary">
                           {(arabicUi ? period.nameAr : period.nameEn) ||
                             period.nameEn ||
                             period.nameAr}
                         </span>
                         <span className="tabular-nums text-faint">
-                          {period.startDate} → {period.endDate}
+                          {/* Each date stays one unbreakable token: at 360 a range used to break
+                              inside the end date ("2026-12-1" / "31"), which reads as another number. */}
+                          <span className="whitespace-nowrap">{period.startDate}</span>{' '}
+                          <span className="whitespace-nowrap">→ {period.endDate}</span>
                         </span>
                       </li>
                     ))}
@@ -407,8 +637,12 @@ export function ExamDatesStudio() {
         }
       >
         {editingDate && (
-          <div className="space-y-4">
-            {dateViolations.length > 0 && (
+          <div
+            className="space-y-4"
+            onInput={() => setDateEditorTouched(true)}
+            onChange={() => setDateEditorTouched(true)}
+          >
+            {dateEditorTouched && dateViolations.length > 0 && (
               <Callout tone="warning">
                 <ul className="list-disc space-y-0.5 ps-5">
                   {violationText(dateViolations).map((line) => (

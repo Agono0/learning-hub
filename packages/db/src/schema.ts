@@ -56,6 +56,9 @@ import type {
   ExamAnswerRecord,
   ExamPaper,
   ExamProfileConfig,
+  OralRetention,
+  OralRubric,
+  OralRubricMark,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
 import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim/answer-policy'
@@ -816,6 +819,68 @@ export const mastery = table(
       .$defaultFn(() => new Date().toISOString()),
   },
   (t) => [uniqueIndex('mastery_skill_idx').on(t.skillId)],
+)
+
+/**
+ * The reminder cadence a learner tuned for one exam date (spec 24.13 ARE-158,
+ * 24.53 ARE-426). No row means the default cadence (7 and 1 days plus the
+ * same-day morning); a stored row is the whole cadence and overrides the
+ * default, never the other way (ARE-426 rule 5).
+ */
+export const examDateReminderSettings = table('exam_date_reminder_settings', {
+  examDateId: integer('exam_date_id').primaryKey(),
+  /** Days-before milestones the learner picked, JSON number array. */
+  milestones: text('milestones', { mode: 'json' }).$type<number[]>().notNull(),
+  /** The same-day morning reminder switch. */
+  morningOf: integer('morning_of', { mode: 'boolean' }).notNull().default(true),
+  /** Wall clock the reminders fire at, HH:MM in the date's zone. */
+  morningTime: text('morning_time').notNull().default('08:00'),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+
+/**
+ * One pending or settled exam reminder (spec 24.13 ARE-158). A row is the
+ * schedule the learner can read ("what will fire and when"); the state moves
+ * pending -> delivered or pending -> suppressed and never back, so a milestone
+ * fires once per exam (ARE-158 acceptance). `exam_date_id` is a soft reference,
+ * like `exam_dates.profile_id`: a deleted date's rows are removed by the
+ * reconcile, not by a cascade.
+ */
+export const examDateReminders = table(
+  'exam_date_reminders',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examDateId: integer('exam_date_id').notNull(),
+    /** Stable id of the instance within the date: `milestone-7` or `morning-of`. */
+    reminderKey: text('reminder_key').notNull(),
+    kind: text('kind').$type<'milestone' | 'morning_of'>().notNull(),
+    /** Days before the exam a milestone fires; 0 for the morning-of. */
+    daysBefore: integer('days_before').notNull(),
+    /** The instant it fires, ISO. Moves when the date or the cadence moves. */
+    dueAt: text('due_at').notNull(),
+    /** Days left when it fires, for the banner (ARE-158 rule 2). */
+    daysLeft: integer('days_left').notNull(),
+    /** The exam's own clock on the day, for the morning-of notice (ARE-426 rule 2). */
+    examTime: text('exam_time'),
+    state: text('state')
+      .$type<'pending' | 'delivered' | 'suppressed'>()
+      .notNull()
+      .default('pending'),
+    /** The delivery decision that settled it, once settled. */
+    decision: text('decision'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('exam_date_reminders_key_idx').on(t.examDateId, t.reminderKey),
+    index('exam_date_reminders_state_due_idx').on(t.state, t.dueAt),
+  ],
 )
 
 /** Countdown anchors that drive exam-day / cram planning. */
@@ -4186,6 +4251,12 @@ export const workspacePageBodies = table('workspace_page_bodies', {
    * only copy. Every writer of `blocks` clears it and deletes the page's rows in the same transaction.
    */
   blocksMigratedAt: integer('blocks_migrated_at'),
+  /**
+   * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
+   * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
+   * produces it. 1 means the row predates the column, and the true epoch was never recorded.
+   */
+  vaultEpoch: integer('vault_epoch').notNull().default(1),
 })
 /**
  * One row per block (bundle 1b, BLK-001.1). Device-local like the other page tables: it is listed in
@@ -4209,6 +4280,12 @@ export const workspaceBlocks = table(
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
+    /**
+     * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
+     * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
+     * produces it. 1 means the row predates the column, and the true epoch was never recorded.
+     */
+    vaultEpoch: integer('vault_epoch').notNull().default(1),
   },
   (t) => [
     primaryKey({ columns: [t.pageId, t.id] }),
@@ -5286,6 +5363,12 @@ export const workspaceFiles = table(
       .references(() => workspaceFileBlobs.hash),
     createdAt: integer('created_at').notNull(),
     deletedAt: integer('deleted_at'),
+    /**
+     * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
+     * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
+     * produces it. 1 means the row predates the column, and the true epoch was never recorded.
+     */
+    vaultEpoch: integer('vault_epoch').notNull().default(1),
   },
   (t) => [index('workspace_files_workspace_idx').on(t.workspaceId, t.deletedAt)],
 )
@@ -5303,6 +5386,12 @@ export const workspaceCanvases = table(
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
+    /**
+     * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
+     * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
+     * produces it. 1 means the row predates the column, and the true epoch was never recorded.
+     */
+    vaultEpoch: integer('vault_epoch').notNull().default(1),
   },
   (t) => [index('workspace_canvases_workspace_idx').on(t.workspaceId, t.deletedAt)],
 )
@@ -6241,6 +6330,33 @@ export type TrustedPeerRow = typeof trustedPeers.$inferSelect
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.
 
 /** One automation rule (AUE-001): one trigger, conditions, ordered actions, an owner. */
+/**
+ * Automation runs the plan's monthly quota refused (AUE-009 rules 5 to 7). A drop is not a run: the
+ * quota counts run rows (rule 8), so a refused run that wrote one would count itself. The row keeps
+ * what was dropped and why, and gives "tell the owner once per period" something to count.
+ */
+export const automationRunDrops = table(
+  'automation_run_drops',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    ruleId: text('rule_id').notNull(),
+    runKey: text('run_key').notNull(),
+    /** The meter window the drop belongs to, ISO start of the calendar month. */
+    periodStart: text('period_start').notNull(),
+    /** Why it was dropped, in the vocabulary the banner reads. */
+    reason: text('reason').$type<'plan_quota'>().notNull(),
+    /** Which refusal: over the cap, or a cap the plan's limit table could not give. */
+    code: text('code').$type<'over_cap' | 'limit_unreadable'>().notNull().default('over_cap'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('automation_run_drops_workspace_idx').on(t.workspaceId, t.periodStart),
+    uniqueIndex('automation_run_drops_key_idx').on(t.runKey),
+  ],
+)
+export type AutomationRunDropRow = typeof automationRunDrops.$inferSelect
+
 export const automationRules = table(
   'automation_rules',
   {
@@ -10483,6 +10599,8 @@ export const examBlueprints = table(
     config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
     provenance: text('provenance', { mode: 'json' }).$type<ExamBlueprintProvenance | null>(),
     authorCredit: text('author_credit').notNull().default(''),
+    /** The workspace the template belongs to (migration 623); `local` for rows from before it. */
+    workspaceId: text('workspace_id').notNull().default('local'),
     retiredAt: text('retired_at'),
     createdAt: text('created_at')
       .notNull()
@@ -10491,7 +10609,10 @@ export const examBlueprints = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('exam_blueprints_name_idx').on(t.nameEn)],
+  (t) => [
+    index('exam_blueprints_name_idx').on(t.nameEn),
+    index('exam_blueprints_workspace_idx').on(t.workspaceId, t.retiredAt),
+  ],
 )
 export type ExamBlueprintRow = typeof examBlueprints.$inferSelect
 
@@ -11523,6 +11644,97 @@ export const examAttemptLog = table(
 )
 export type ExamAttemptLogRow = typeof examAttemptLog.$inferSelect
 
+/**
+ * One integrity event of a sitting (spec 24/18 ARE-196, ARE-201, 24/41 ARE-347).
+ *
+ * What is stored is a kind, a server instant and - for a leave - how long focus
+ * was away. There is no content column and there will not be one: no keystroke,
+ * no screenshot, no window title, no other app's name. A kind outside the
+ * module's `RECORDED_KINDS` is refused before it reaches this table, so a row
+ * here is always one of the three the spec allows.
+ *
+ * `consent` is the learner's answer to the disclosure and is kept even when it
+ * is a decline: a decline is the record that nothing was collected, and without
+ * it "records nothing" would be indistinguishable from "the client never asked".
+ * `granted` is null on every other kind.
+ */
+export const examIntegrityEvents = table(
+  'exam_integrity_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    /** The sitting's workspace, so a teacher's read is scoped without a join. */
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** consent, statement or leave. */
+    kind: text('kind').notNull(),
+    /** Server instant: the client's clock never writes this column. */
+    at: text('at').notNull(),
+    /** A leave's length in milliseconds; null on every other kind. */
+    durationMs: integer('duration_ms'),
+    /** On a consent row, whether the learner granted it. */
+    granted: integer('granted', { mode: 'boolean' }),
+    /** The disclosure version the learner answered (ARE-540 rule 5). */
+    disclosureVersion: text('disclosure_version'),
+  },
+  (t) => [
+    index('exam_integrity_events_attempt_idx').on(t.attemptId),
+    index('exam_integrity_events_attempt_kind_idx').on(t.attemptId, t.kind),
+    index('exam_integrity_events_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type ExamIntegrityEventRow = typeof examIntegrityEvents.$inferSelect
+
+/**
+ * One oral answer and the rubric mark it received (spec 24/15 ARE-174, ARE-177,
+ * ARE-178, ARE-181).
+ *
+ * The recording is referenced, never stored: `media_ref` names where the device
+ * keeps it and `media_deleted_at` says when the bytes went, so deleting a
+ * recording leaves the answer, its transcript and its grade intact (ARE-178
+ * rule 4). The rubric and the mark are stored as they stood when the mark was
+ * given, so editing a rubric never regrades an answer that was already marked
+ * (ARE-177 rule 4). `practice` keeps a self-graded practice run out of a
+ * teacher's aggregates.
+ */
+export const examOralAnswers = table(
+  'exam_oral_answers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** The question this answer belongs to, which is the card id in a sitting. */
+    cardId: integer('card_id').notNull(),
+    sectionId: text('section_id').notNull(),
+    /** recording, transcript or typed. */
+    kind: text('kind').notNull(),
+    transcript: text('transcript').notNull().default(''),
+    /** Where the device keeps the recording; null for a typed answer. */
+    mediaRef: text('media_ref'),
+    durationMs: integer('duration_ms'),
+    /** keep, after_grading or days (ARE-178). */
+    retention: text('retention', { mode: 'json' }).$type<OralRetention>().notNull(),
+    recordedAt: text('recorded_at').notNull(),
+    /** The rubric as it stood when it was applied to this answer. */
+    rubric: text('rubric', { mode: 'json' }).$type<OralRubric>(),
+    mark: text('mark', { mode: 'json' }).$type<OralRubricMark>(),
+    /** Who marked it; null while it waits for a person. */
+    graderId: text('grader_id'),
+    gradedAt: text('graded_at'),
+    comment: text('comment').notNull().default(''),
+    practice: integer('practice', { mode: 'boolean' }).notNull().default(false),
+    mediaDeletedAt: text('media_deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('exam_oral_answers_attempt_card_uq').on(t.attemptId, t.cardId),
+    index('exam_oral_answers_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type ExamOralAnswerRow = typeof examOralAnswers.$inferSelect
+
 /** A comment, block or page handed to one person to check (spec 09 COL-036). */
 export const reviewRequests = table(
   'review_requests',
@@ -11931,3 +12143,153 @@ export const onlineThemes = table(
 )
 export type OnlineThemeRow = typeof onlineThemes.$inferSelect
 // ==== end C7 ===================================================================================
+
+// ─── Exam disputes, question flags and certificates (spec 24/14 ARE-166..173, 24.38 ARE-330,
+// 24.63 ARE-486..491) ─────────────────────────────────────────────────────────────────────────
+// S11's block. Appended rather than slotted beside `examAttempts` so the section's eleven slices do
+// not all edit the same lines of this file; the tables are read only through `repos/exam-disputes.ts`
+// and `repos/exam-certificates.ts`.
+
+/**
+ * One question flagged during or after a sitting (ARE-166). A flag changes no timing, no score and no
+ * grade: it is the learner's note to themselves and, on a teacher's exam, a row the teacher can list.
+ */
+export const examQuestionFlags = table(
+  'exam_question_flags',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** The question's id inside the paper (ARE-166 rule 2). */
+    cardId: integer('card_id').notNull(),
+    /** unclear, suspected_key or check_later. */
+    kind: text('kind').notNull(),
+    note: text('note').notNull().default(''),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    createdBy: text('created_by').notNull(),
+  },
+  (t) => [
+    index('exam_question_flags_attempt_idx').on(t.attemptId),
+    index('exam_question_flags_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type ExamQuestionFlagRow = typeof examQuestionFlags.$inferSelect
+
+/**
+ * A dispute on one question of a closed sitting (ARE-167, ARE-330, ARE-470). `creditBefore` is frozen
+ * when it is opened, so a later regrade cannot move the baseline the decision is read against.
+ */
+export const examDisputes = table(
+  'exam_disputes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    cardId: integer('card_id').notNull(),
+    /** The question's stable id, so a dispute survives a re-edit of the paper. */
+    stableId: text('stable_id'),
+    /** open, in_review, decided, withdrawn or escalated (see core `dispute.ts`). */
+    state: text('state').notNull().default('open'),
+    reason: text('reason').notNull().default(''),
+    /** Evidence refs the decider can open. Opaque strings, JSON array. */
+    evidence: text('evidence', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** Credit the question earned when the dispute opened, 0 to 1. */
+    creditBefore: real('credit_before').notNull().default(0),
+    openedBy: text('opened_by').notNull(),
+    openedAt: text('opened_at').notNull(),
+    /** The dispute this one appeals, when it is an appeal (ARE-552). */
+    appealOf: integer('appeal_of'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    index('exam_disputes_attempt_idx').on(t.attemptId),
+    index('exam_disputes_workspace_state_idx').on(t.workspaceId, t.state),
+  ],
+)
+export type ExamDisputeRow = typeof examDisputes.$inferSelect
+
+/** One decision on a dispute. Append-only: a second look adds a row, it never replaces one (ARE-170). */
+export const examDisputeDecisions = table(
+  'exam_dispute_decisions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    disputeId: integer('dispute_id')
+      .notNull()
+      .references(() => examDisputes.id, { onDelete: 'cascade' }),
+    /** upheld, rejected or partially_upheld. */
+    outcome: text('outcome').notNull(),
+    /** Credit the question earns after this decision, and what it earned before. */
+    credit: real('credit').notNull(),
+    creditBefore: real('credit_before').notNull(),
+    reason: text('reason').notNull(),
+    decidedBy: text('decided_by').notNull(),
+    role: text('role').notNull(),
+    decidedAt: text('decided_at').notNull(),
+    /** The result versions either side of the decision, so a regrade names what it replaced. */
+    resultVersionBefore: integer('result_version_before'),
+    resultVersionAfter: integer('result_version_after'),
+  },
+  (t) => [index('exam_dispute_decisions_dispute_idx').on(t.disputeId)],
+)
+export type ExamDisputeDecisionRow = typeof examDisputeDecisions.$inferSelect
+
+/**
+ * A certificate issued from a closed sitting (ARE-329, ARE-486). The attestation is frozen at issue
+ * time, the code is random and unique, and a revocation keeps its class rather than a free-text reason
+ * so the public check can state it.
+ */
+export const examCertificates = table(
+  'exam_certificates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    /** The workspace that issued it. Never part of a public answer. */
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** The random verification code, normalised (ARE-486 rule 1). */
+    code: text('code').notNull(),
+    examNameEn: text('exam_name_en').notNull(),
+    examNameAr: text('exam_name_ar').notNull(),
+    /** The issuer's public name only (ARE-486 rule 2). */
+    issuerName: text('issuer_name').notNull(),
+    /** The stored score at issue time, with its denominator (ARE-327 rule 2). */
+    points: real('points').notNull(),
+    maxPoints: real('max_points').notNull(),
+    fraction: real('fraction').notNull(),
+    /** single_sitting, best_of_paper or latest_of_paper. */
+    rule: text('rule').notNull(),
+    /** The result version the attestation was taken from. */
+    resultVersion: integer('result_version'),
+    issuedAt: text('issued_at').notNull(),
+    issuedBy: text('issued_by').notNull(),
+    /** issued or revoked. */
+    state: text('state').notNull().default('issued'),
+    revokedAt: text('revoked_at'),
+    /** score_changed, withdrawn_by_holder or issuer_revoked (ARE-486 rule 4). */
+    revocationClass: text('revocation_class'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('exam_certificates_code_uq').on(t.code),
+    index('exam_certificates_attempt_idx').on(t.attemptId),
+    index('exam_certificates_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type ExamCertificateRow = typeof examCertificates.$inferSelect

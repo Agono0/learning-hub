@@ -88,10 +88,12 @@ describe('the seller identity (SEL-001 to SEL-003)', () => {
     expect(sellerBlock({ configured: {} }).ok).toBe(false)
   })
 
-  it('is configuration, not a UI field, and picks the entity per region', () => {
+  it('is configuration with one form, and picks the entity per region', () => {
     expect(sellerIdentityChangePath()).toMatchObject({
-      editableInUi: false,
+      editableInUi: true,
+      surface: '/settings/billing',
       affectsIssuedInvoices: false,
+      appliesTo: 'invoices issued from now on',
     })
     const eg = { ...configured, region: 'EG' }
     const uk = { ...configured, region: 'UK', legalName: 'Learning Hub Ltd' }

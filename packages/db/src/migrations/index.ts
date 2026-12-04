@@ -114,6 +114,13 @@ import { sessionAwaySecondsMigration } from './617-session-away-seconds'
 import { taxExemptionClaimsMigration } from './618-tax-exemption-claims'
 import { captureMailMigration } from './619-capture-mail'
 import { captureConversionMigration } from './620-capture-conversion'
+import { automationRunDropsMigration } from './621-automation-run-drops'
+import { vaultContentEpochMigration } from './622-vault-content-epoch'
+import { examTemplateWorkspaceMigration } from './623-exam-template-workspace'
+import { examDateRemindersMigration } from './624-exam-date-reminders'
+import { examIntegrityEventsMigration } from './625-exam-integrity-events'
+import { examDisputesMigration } from './626-exam-disputes'
+import { examCertificatesMigration } from './627-exam-certificates'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -841,6 +848,25 @@ export const MIGRATIONS: readonly Migration[] = [
   // (spec 17.09 CNV-001, CNV-007). Number 620, renumbered off 619 at merge: lane 19's capture mail
   // tables took 619 first (035ed139).
   captureConversionMigration,
+  // One row per automation run the plan's monthly quota refused (AUE-009 rules 5 to 7, spec 14.5).
+  // Number 621, the next free number above 620.
+  automationRunDropsMigration,
+  // The vault epoch: every sealed content row says which epoch sealed it, so a device the owner
+  // removes stops being able to open what it sealed (D1, D2). Number 622, reserved for S6.
+  vaultContentEpochMigration,
+  // The workspace an exam template belongs to (B4). Number 623, reserved for S8: one text column,
+  // defaulted to the install's own workspace so rows written before it keep the scope they have.
+  examTemplateWorkspaceMigration,
+  // Pending reminders for an exam date (C3). Number 624, reserved for S9: one table of what will
+  // fire and when, rewritten when the date moves.
+  examDateRemindersMigration,
+  // Integrity events and consent for a sitting (C7). Number 625, reserved for S10; one migration
+  // covers both of its tables and is idempotent.
+  examIntegrityEventsMigration,
+  // Disputes, their decisions and the flags behind them (C4). Number 626, reserved for S11.
+  examDisputesMigration,
+  // Certificates issued for a result (C10). Number 627, reserved for S11.
+  examCertificatesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

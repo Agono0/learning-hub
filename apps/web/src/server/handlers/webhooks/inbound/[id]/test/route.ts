@@ -10,6 +10,7 @@ import {
   inboundWebhooksRepo,
   publishEvent,
   type Sender,
+  workspaceRunQuota,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -59,7 +60,7 @@ export const POST = withRoute(async (req: Request) => {
   try {
     await dispatchEvent(
       { type: 'webhook.received', workspaceId: workspace, sourceId: eventId, payload: data },
-      { executor: createStoredExecutor() },
+      { executor: createStoredExecutor(), runQuota: workspaceRunQuota },
     )
   } catch {
     // A rule's failure lives in its own run record, never in the test's answer.

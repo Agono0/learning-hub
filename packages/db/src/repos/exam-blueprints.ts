@@ -33,6 +33,11 @@ import {
 export interface ExamBlueprintOptions {
   db?: LearningHubDB
   now?: Date
+  /**
+   * The workspace to read or write in. Set by the template routes; left out by older callers,
+   * which then see every workspace's rows as before. A write with none set lands in `local`.
+   */
+  workspaceId?: string
 }
 
 const nowIso = (opts: ExamBlueprintOptions) => (opts.now ?? new Date()).toISOString()
@@ -56,14 +61,15 @@ export function listExamBlueprints(
   opts: ExamBlueprintOptions & { includeRetired?: boolean } = {},
 ): ExamBlueprint[] {
   const db = opts.db ?? getDb()
-  const rows = opts.includeRetired
-    ? db.select().from(examBlueprints).orderBy(desc(examBlueprints.updatedAt)).all()
-    : db
-        .select()
-        .from(examBlueprints)
-        .where(isNull(examBlueprints.retiredAt))
-        .orderBy(desc(examBlueprints.updatedAt))
-        .all()
+  const scope =
+    opts.workspaceId === undefined ? undefined : eq(examBlueprints.workspaceId, opts.workspaceId)
+  const where = opts.includeRetired
+    ? scope
+    : scope
+      ? and(scope, isNull(examBlueprints.retiredAt))
+      : isNull(examBlueprints.retiredAt)
+  const query = db.select().from(examBlueprints)
+  const rows = (where ? query.where(where) : query).orderBy(desc(examBlueprints.updatedAt)).all()
   return rows.map(toBlueprint)
 }
 
@@ -73,7 +79,11 @@ export function getExamBlueprint(
   opts: ExamBlueprintOptions = {},
 ): ExamBlueprint | null {
   const db = opts.db ?? getDb()
-  const row = db.select().from(examBlueprints).where(eq(examBlueprints.id, id)).get()
+  const where =
+    opts.workspaceId === undefined
+      ? eq(examBlueprints.id, id)
+      : and(eq(examBlueprints.id, id), eq(examBlueprints.workspaceId, opts.workspaceId))
+  const row = db.select().from(examBlueprints).where(where).get()
   return row ? toBlueprint(row) : null
 }
 
@@ -112,6 +122,7 @@ export function createExamBlueprint(
       config: draft.config,
       provenance: draft.provenance,
       authorCredit: draft.authorCredit.trim(),
+      workspaceId: opts.workspaceId ?? 'local',
       createdAt: at,
       updatedAt: at,
     })
@@ -178,7 +189,7 @@ export function createProfileFromBlueprint(
   opts: ExamBlueprintOptions & ExamWorkspaceOptions,
 ): ReturnType<typeof createExamProfile> | null {
   const db = opts.db ?? getDb()
-  const blueprint = getExamBlueprint(id, { db })
+  const blueprint = getExamBlueprint(id, { db, workspaceId: opts.workspaceId })
   if (!blueprint) return null
   const applied = applyExamBlueprint(blueprint)
   return createExamProfile(
@@ -194,7 +205,15 @@ export function examBlueprintNameTaken(nameEn: string, opts: ExamBlueprintOption
     db
       .select({ id: examBlueprints.id })
       .from(examBlueprints)
-      .where(and(eq(examBlueprints.nameEn, nameEn), isNull(examBlueprints.retiredAt)))
+      .where(
+        and(
+          eq(examBlueprints.nameEn, nameEn),
+          isNull(examBlueprints.retiredAt),
+          ...(opts.workspaceId === undefined
+            ? []
+            : [eq(examBlueprints.workspaceId, opts.workspaceId)]),
+        ),
+      )
       .get() !== undefined
   )
 }

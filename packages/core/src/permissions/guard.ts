@@ -102,6 +102,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'a published site search, typed by whoever holds the site link; the answer holds published pages only',
   'api/verify/certificate':
     'a certificate check by code, opened without an account; it returns only the title, state, dates and an opted-in name, and is rate limited',
+  'api/verify/exam-certificate':
+    'PUBLIC_BY_DESIGN: an exam certificate check by code, opened without an account (spec 24.63 ARE-487, ARE-489); it answers valid, not_valid or revoked and nothing else, no learner name, workspace or attempt, and is rate limited per address',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
   'api/public/pages/[token]':

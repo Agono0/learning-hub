@@ -185,6 +185,18 @@ export const NAV: NavGroup[] = [
         icon: FileCheck,
         shortLabel: 'Exam',
       },
+      {
+        href: '/exam-sim/statistics',
+        label: 'Exam statistics',
+        icon: BarChart3,
+        shortLabel: 'Stats',
+      },
+      {
+        href: '/exam-sim/board',
+        label: 'Exam board',
+        icon: BarChart3,
+        shortLabel: 'Board',
+      },
       { href: '/feynman', label: 'Feynman', icon: NotebookPen },
       {
         href: '/audio-commute',

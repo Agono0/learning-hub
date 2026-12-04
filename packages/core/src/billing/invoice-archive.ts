@@ -184,3 +184,112 @@ export function buildManifest(input: {
 export function archiveLinkNote(input: { expiresOn: string }): string {
   return `This link works until ${input.expiresOn}. The archive is deleted on that date and the deletion is logged.`
 }
+
+/**
+ * The archive file itself (rules 3 and 5). A zip with every entry stored uncompressed and a fixed
+ * timestamp, so asking twice for the same closed period gives the same bytes. Entries are written in
+ * the order given; the caller passes them in manifest order. Pure: no clock, no file system.
+ */
+export interface ZipEntry {
+  name: string
+  data: Uint8Array
+}
+
+let crcTable: Uint32Array | null = null
+
+/** CRC-32 (IEEE), the checksum the zip format asks for. */
+export function crc32(bytes: Uint8Array): number {
+  if (crcTable === null) {
+    crcTable = new Uint32Array(256)
+    for (let n = 0; n < 256; n++) {
+      let c = n
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+      crcTable[n] = c >>> 0
+    }
+  }
+  let crc = 0xffffffff
+  for (const byte of bytes) crc = (crcTable[(crc ^ byte) & 0xff] as number) ^ (crc >>> 8)
+  return (crc ^ 0xffffffff) >>> 0
+}
+
+// 1980-01-01 00:00:00, the earliest instant a zip can carry: a fixed stamp keeps the bytes stable.
+const DOS_DATE = (0 << 9) | (1 << 5) | 1
+const DOS_TIME = 0
+
+/** Builds the zip. Names are UTF-8 (flag bit 11); a name with a path separator is refused. */
+export function buildZip(entries: readonly ZipEntry[]): Uint8Array {
+  const encoder = new TextEncoder()
+  const seen = new Set<string>()
+  const prepared = entries.map((entry) => {
+    if (entry.name === '' || /[\\/]/.test(entry.name))
+      throw new RangeError(`an archive entry name cannot be empty or hold a path: ${entry.name}`)
+    if (seen.has(entry.name)) throw new RangeError(`duplicate archive entry: ${entry.name}`)
+    seen.add(entry.name)
+    return { name: encoder.encode(entry.name), data: entry.data, crc: crc32(entry.data) }
+  })
+  let size = 22
+  for (const p of prepared) size += 30 + p.name.length + p.data.length + 46 + p.name.length
+  const out = new Uint8Array(size)
+  const view = new DataView(out.buffer)
+  let at = 0
+  const offsets: number[] = []
+  for (const p of prepared) {
+    offsets.push(at)
+    view.setUint32(at, 0x04034b50, true)
+    view.setUint16(at + 4, 20, true)
+    view.setUint16(at + 6, 0x0800, true)
+    view.setUint16(at + 8, 0, true)
+    view.setUint16(at + 10, DOS_TIME, true)
+    view.setUint16(at + 12, DOS_DATE, true)
+    view.setUint32(at + 14, p.crc, true)
+    view.setUint32(at + 18, p.data.length, true)
+    view.setUint32(at + 22, p.data.length, true)
+    view.setUint16(at + 26, p.name.length, true)
+    view.setUint16(at + 28, 0, true)
+    out.set(p.name, at + 30)
+    out.set(p.data, at + 30 + p.name.length)
+    at += 30 + p.name.length + p.data.length
+  }
+  const centralStart = at
+  prepared.forEach((p, i) => {
+    view.setUint32(at, 0x02014b50, true)
+    view.setUint16(at + 4, 20, true)
+    view.setUint16(at + 6, 20, true)
+    view.setUint16(at + 8, 0x0800, true)
+    view.setUint16(at + 10, 0, true)
+    view.setUint16(at + 12, DOS_TIME, true)
+    view.setUint16(at + 14, DOS_DATE, true)
+    view.setUint32(at + 16, p.crc, true)
+    view.setUint32(at + 20, p.data.length, true)
+    view.setUint32(at + 24, p.data.length, true)
+    view.setUint16(at + 28, p.name.length, true)
+    view.setUint32(at + 42, offsets[i] as number, true)
+    out.set(p.name, at + 46)
+    at += 46 + p.name.length
+  })
+  view.setUint32(at, 0x06054b50, true)
+  view.setUint16(at + 8, prepared.length, true)
+  view.setUint16(at + 10, prepared.length, true)
+  view.setUint32(at + 12, at - centralStart, true)
+  view.setUint32(at + 16, centralStart, true)
+  return out
+}
+
+/** The manifest as the text file that sits first in the archive: the period as chosen, then one line each. */
+export function manifestText(manifest: ArchiveManifest): string {
+  const lines = [
+    `Period: ${manifest.period}`,
+    `Invoices: ${manifest.invoiceCount}`,
+    '',
+    ...manifest.entries.map(
+      (entry) => `${entry.number}\t${entry.issuedOn}\t${entry.kind}\t${entry.state}`,
+    ),
+  ]
+  return `${lines.join('\n')}\n`
+}
+
+/** The archive's download name: the period's own dates, or `all`, never a quietly narrower word. */
+export function archiveFileName(period: ArchivePeriod): string {
+  if (period.from === null || period.to === null) return 'invoices-all.zip'
+  return `invoices-${period.from}_${period.to}.zip`
+}

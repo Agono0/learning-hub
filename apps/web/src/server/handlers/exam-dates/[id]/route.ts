@@ -7,11 +7,11 @@
  *        prep plan points at the date (ARE-080 rule 4); by the time the
  *        request lands, the answer was yes.
  */
-import { examDatesRepo } from '@learning-hub/db'
+import { examDatesRepo, examRemindersRepo } from '@learning-hub/db'
 import { validateExamDate } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { routeId, type IdContext } from '../_shared'
+import { reconcileRemindersForDate, routeId, type IdContext } from '../_shared'
 import { upsertExamDateSchema } from '../schema'
 
 /** GET /api/exam-dates/[id]. */
@@ -36,6 +36,9 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   }
   const date = examDatesRepo.updateExamDate(id, draft)
   if (!date) return Response.json({ error: 'Exam date not found' }, { status: 404 })
+  // Moving the date moves its pending reminders; settled ones stay as history (ARE-426 rule 4).
+  const callerZone = new URL(req.url).searchParams.get('zone')
+  reconcileRemindersForDate(date, Date.now(), callerZone ?? date.zoneId ?? 'UTC')
   return Response.json({ date })
 })
 
@@ -47,5 +50,7 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   if (!examDatesRepo.deleteExamDate(id)) {
     return Response.json({ error: 'Exam date not found' }, { status: 404 })
   }
+  // A deleted exam's reminders are removed, never fired.
+  examRemindersRepo.cancelExamRemindersFor(id)
   return Response.json({ deleted: true })
 })

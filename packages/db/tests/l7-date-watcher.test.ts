@@ -7,7 +7,7 @@ import { RunGuard, type PlannedAction } from '@learning-hub/core/automations'
 import * as auto from '../src/repos/automations'
 import { addFormField, createForm, recordSubmission } from '../src/repos/forms'
 import { formSubmissions } from '../src/schema'
-import { tickDateWatchers, upcomingForRule } from '../src/automation-engine'
+import { tickDateWatchers, upcomingForRule, noRunQuota } from '../src/automation-engine'
 import { eq } from 'drizzle-orm'
 
 async function setup() {
@@ -75,6 +75,7 @@ describe('date watcher tick', () => {
     auto.setEnabled(r.id, true, db, 2000)
     const seen: PlannedAction[] = []
     const o = {
+      runQuota: noRunQuota,
       executor: async (a: PlannedAction) => (seen.push(a), { ok: true }),
       guard: new RunGuard(),
     }
@@ -98,7 +99,7 @@ describe('date watcher tick', () => {
       db,
     )
     auto.setEnabled(r.id, true, db, 2000)
-    const o = { executor: async () => ({ ok: true }), guard: new RunGuard() }
+    const o = { runQuota: noRunQuota, executor: async () => ({ ok: true }), guard: new RunGuard() }
     const t1 = Date.parse('2026-12-07T09:30:00Z')
     expect((await tickDateWatchers({ ...o, now: t1 }, db)).ran).toBe(1)
     // Edit a's date later: it re-arms for its new moment. Delete b: it never fires.
@@ -134,7 +135,7 @@ describe('date watcher tick', () => {
     const { db } = await setup()
     const r = auto.createRule({ workspaceId: 'w', ownerId: 'u', draft: rule('nope'), now: 1 }, db)
     auto.setEnabled(r.id, true, db, 2)
-    const o = { executor: async () => ({ ok: true }), guard: new RunGuard() }
+    const o = { runQuota: noRunQuota, executor: async () => ({ ok: true }), guard: new RunGuard() }
     expect((await tickDateWatchers({ ...o, now: 1e13 }, db)).ran).toBe(0)
     expect(() =>
       auto.createRule(

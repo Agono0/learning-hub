@@ -1,20 +1,19 @@
 /**
  * Pure rules for exam profile lifecycle (spec 24/01 ARE-018 from-attempt half,
  * ARE-019): what counts as a reference, when a hard delete is allowed, and the
- * draft a profile made from a sitting starts from.
+ * draft a profile made from a sitting starts from. The draft itself is built by
+ * `duplicate.ts` (one copy rule for both the duplicate and from-attempt paths),
+ * so these cases go through that module rather than a second implementation.
  */
 import { describe, expect, it } from 'vitest'
 import {
   NO_PROFILE_REFERENCES,
-  PROFILE_NAME_MAX,
   canHardDelete,
-  draftFromAttempt,
-  fromAttemptNames,
   profileReferenceBlockers,
   profileReferenceTotal,
-  type AttemptSourceForDraft,
   type ProfileReferenceCounts,
 } from '../src/exam-profiles/lifecycle'
+import { COPY_NAME_MAX, copyNames, draftFromSnapshot } from '../src/exam-profiles/duplicate'
 import type { ExamProfileConfig } from '../src/exam-profiles/types'
 
 const config: ExamProfileConfig = {
@@ -70,45 +69,52 @@ describe('reference rules (ARE-019)', () => {
 
 describe('from-attempt names (ARE-018)', () => {
   it('prefixes both languages with the sitting id', () => {
-    expect(fromAttemptNames({ nameEn: 'Mock', nameAr: 'تجريبي' }, 42)).toEqual({
-      nameEn: 'From attempt 42: Mock',
-      nameAr: 'من المحاولة 42: تجريبي',
-    })
+    expect(
+      copyNames(
+        { nameEn: 'Mock', nameAr: 'تجريبي' },
+        { en: 'From attempt 42: ', ar: 'من المحاولة 42: ' },
+      ),
+    ).toEqual({ nameEn: 'From attempt 42: Mock', nameAr: 'من المحاولة 42: تجريبي' })
   })
 
   it('keeps each name within the length limit', () => {
     const long = 'x'.repeat(200)
-    const names = fromAttemptNames({ nameEn: long, nameAr: long }, 1)
-    expect(names.nameEn.length).toBe(PROFILE_NAME_MAX)
-    expect(names.nameAr.length).toBe(PROFILE_NAME_MAX)
+    const names = copyNames(
+      { nameEn: long, nameAr: long },
+      { en: 'From attempt 1: ', ar: 'من المحاولة 1: ' },
+    )
+    expect(names.nameEn.length).toBe(COPY_NAME_MAX)
+    expect(names.nameAr.length).toBe(COPY_NAME_MAX)
   })
 })
 
 describe('draft from a sitting (ARE-018 rule 2)', () => {
-  const source: AttemptSourceForDraft = {
-    attemptId: 9,
-    profileVersion: 3,
-    configSnapshot: config,
-    profileNameEn: 'Mock',
-    profileNameAr: 'تجريبي',
+  const snapshot = JSON.stringify(config)
+  const meta = {
+    nameEn: 'From attempt 9: Mock',
+    nameAr: 'من المحاولة 9: تجريبي',
     regionTag: 'eg',
-    language: 'ar',
+    language: 'ar' as const,
+    sourceNote: 'From sitting 9, profile version 3.',
   }
 
   it('deep-copies the sitting snapshot so later edits never reach the source', () => {
-    const draft = draftFromAttempt(source)
-    expect(draft.config).toEqual(config)
-    expect(draft.config).not.toBe(config)
-    expect(draft.config.sections).not.toBe(config.sections)
-    draft.config.timing.totalMinutes = 99
+    const made = draftFromSnapshot(snapshot, meta)
+    expect(made.ok).toBe(true)
+    if (!made.ok) return
+    expect(made.draft.config).toEqual(config)
+    expect(made.draft.config).not.toBe(config)
+    made.draft.config.timing.totalMinutes = 99
     expect(config.timing.totalMinutes).toBe(30)
   })
 
-  it('carries the region and language, and records the sitting and version', () => {
-    const draft = draftFromAttempt(source)
-    expect(draft.regionTag).toBe('eg')
-    expect(draft.language).toBe('ar')
-    expect(draft.nameEn).toBe('From attempt 9: Mock')
-    expect(draft.sourceNote).toBe('From sitting 9, profile version 3.')
+  it('carries the region, language, names and source note it was given', () => {
+    const made = draftFromSnapshot(snapshot, meta)
+    expect(made.ok).toBe(true)
+    if (!made.ok) return
+    expect(made.draft.regionTag).toBe('eg')
+    expect(made.draft.language).toBe('ar')
+    expect(made.draft.nameEn).toBe('From attempt 9: Mock')
+    expect(made.draft.sourceNote).toBe('From sitting 9, profile version 3.')
   })
 })

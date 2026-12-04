@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
+import {
+  LOOKS,
+  PHONE_LOOKS,
+  applyLook,
+  applyViewport,
+  fitsViewport,
+  prepare,
+  shotPath,
+  type Look,
+} from './studios-shots-helpers'
 
 /**
  * The offline exam packs screen (/exam-sim/packs), rendered in English and in
@@ -79,28 +88,77 @@ async function mock(page: Page) {
   )
 }
 
-// Light theme in both directions: the point is copy and layout, not palette.
+// Light theme in both directions at 1280: the point is copy and layout, not palette.
 const SHOT_LOOKS = LOOKS.filter((look) => look.theme === 'light')
+
+/** The packs screen (/exam-sim/packs): one ready pack and one stale one. */
+async function packsScreen(page: Page, look: Look, numerals?: 'arab' | 'latn') {
+  await prepare(page, look)
+  await mock(page)
+  // The size and the date share a line, so the numeral setting has to reach both: one shot per
+  // setting proves the two never disagree.
+  if (numerals) {
+    await page.addInitScript(
+      (value) => window.localStorage.setItem('language.numerals', JSON.stringify(value)),
+      numerals,
+    )
+  }
+  await page.goto('/exam-sim/packs')
+  await applyLook(page, look)
+  if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+
+  const studio = page.getByTestId('exam-packs-studio')
+  await expect(studio).toBeVisible()
+  await expect(studio).toContainText(look.rtl ? 'ورقة القراءة العربية' : 'Arabic reading paper')
+
+  // Both digits on the card come from the same setting: the size is 180 KB, the date 1 Jan 2027.
+  if (numerals === 'arab') {
+    await expect(studio).toContainText('١٨٠')
+    await expect(studio).toContainText('٢٠٢٧')
+    await expect(studio).not.toContainText('180')
+  }
+  if (numerals === 'latn') {
+    await expect(studio).toContainText('180')
+    await expect(studio).not.toContainText('١٨٠')
+  }
+
+  await page.screenshot({
+    path: numerals
+      ? shotPath('exam-packs', `list-numerals-${numerals}`, look)
+      : shotPath('exam-packs', 'list', look),
+    fullPage: true,
+  })
+  expect(await fitsViewport(page)).toBe(true)
+}
 
 for (const look of SHOT_LOOKS) {
   const label = look.rtl ? 'ar' : 'en'
 
   test(`exam packs (${label})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await prepare(page, look)
-    await mock(page)
-    await page.goto('/exam-sim/packs')
-    await applyLook(page, look)
-    if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await applyViewport(page, look)
+    await packsScreen(page, look)
+  })
+}
 
-    const studio = page.getByTestId('exam-packs-studio')
-    await expect(studio).toBeVisible()
-    await expect(studio).toContainText(look.rtl ? 'ورقة القراءة العربية' : 'Arabic reading paper')
-
-    await page.screenshot({
-      path: shotPath('exam-packs', 'list', look),
-      fullPage: true,
+// The numeral setting, both ways, in Arabic at 360: the frame that proves the size and the date
+// follow the same setting rather than one following the locale and the other the setting.
+const arabPhone = PHONE_LOOKS.find((l) => l.rtl && l.theme === 'light' && l.width === 360)
+if (arabPhone) {
+  for (const numerals of ['arab', 'latn'] as const) {
+    test(`exam packs numerals ${numerals} (ar, 360px)`, async ({ page }) => {
+      await applyViewport(page, arabPhone)
+      await packsScreen(page, arabPhone, numerals)
     })
-    expect(await fitsViewport(page)).toBe(true)
+  }
+}
+
+// The phone pass: the packs screen at 360 in all four looks. A pack card carries a size, a date and
+// two buttons on one row, which is the shape that has to reflow rather than widen the page.
+for (const look of PHONE_LOOKS) {
+  const label = `${look.rtl ? 'ar' : 'en'}, ${look.theme}, ${look.width}px`
+
+  test(`exam packs at phone width (${label})`, async ({ page }) => {
+    await applyViewport(page, look)
+    await packsScreen(page, look)
   })
 }
