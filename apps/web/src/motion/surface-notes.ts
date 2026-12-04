@@ -70,6 +70,14 @@ export const SURFACE_NOTES = {
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
     implementedIn: 'app/review/page.tsx (ClayPop + .celebrate)',
   },
+  'review.panel': {
+    purpose: 'guide attention',
+    note: "The review screen's panels settle in once per mode (queue, summary, exam, results), moved off the legacy ClayIn; opacity and a short rise, instant under reduced motion.",
+  },
+  'review.grades': {
+    purpose: 'confirm interaction',
+    note: 'The grade buttons land in sequence each time the answer is revealed, so the choice appears after the answer rather than with it; commit logic is untouched.',
+  },
   'chunks.reader': {
     purpose: 'explain hierarchy',
     note: 'The reader lands once as one block (document, progress, parts, plan); typing, marking a part done and moving through parts never replay it.',
