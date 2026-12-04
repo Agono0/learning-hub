@@ -8,6 +8,8 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 import React from 'react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 
 vi.mock('@/lib/use-app-translator', async () => {
@@ -80,8 +82,19 @@ describe('the start summary', () => {
     expect(render({ draft: { ...(draft as object), breakIntervalMin: 0 } })).toContain('no breaks')
   })
 
-  it('keeps the start action as the first focusable control (rule 5)', () => {
+  it('is the only control that starts a session on the focus page (F1)', () => {
+    // One element in the summary carries the start action.
     const html = render()
-    expect(html.indexOf('Start session')).toBeLessThan(html.indexOf('>Length<'))
+    expect(html.split('Start session')).toHaveLength(2)
+    // And the page's own panel no longer renders a second start control beside it.
+    const page = readFileSync(join(process.cwd(), 'app', 'focus', 'page.tsx'), 'utf8')
+    expect(page).not.toContain('> Start session')
+    expect(page).not.toContain('onClick={() => startSession.mutate()')
+  })
+
+  it('starts the session with the draft the summary shows, not the page copy of it (F2)', () => {
+    const page = readFileSync(join(process.cwd(), 'app', 'focus', 'page.tsx'), 'utf8')
+    expect(page).toContain('onRequestLegacyStart={(draft) =>')
+    expect(page).toContain('plannedMinutes: draft.plannedMinutes')
   })
 })
