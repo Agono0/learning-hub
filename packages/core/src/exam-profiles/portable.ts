@@ -179,9 +179,7 @@ export function toExamProfileDocument(
     sourceNote: profile.sourceNote,
     config: profile.config,
     presetId,
-    ...(opts.questions !== undefined
-      ? { questions: opts.questions.map(toPortableQuestion) }
-      : {}),
+    ...(opts.questions !== undefined ? { questions: opts.questions.map(toPortableQuestion) } : {}),
     ...(opts.passages !== undefined ? { passages: opts.passages.map(toPortablePassage) } : {}),
     ...(opts.exportedAt !== undefined ? { exportedAt: opts.exportedAt } : {}),
   }

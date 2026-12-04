@@ -41,10 +41,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const passages = withQuestions
     ? listExamPassages(id, { includeRetired: true }).filter((p) => wanted.has(p.stableId))
     : []
-  const doc = toExamProfileDocument(
-    profile,
-    withQuestions ? { questions, passages } : {},
-  )
+  const doc = toExamProfileDocument(profile, withQuestions ? { questions, passages } : {})
 
   const headers = (name: string) => ({
     'content-type': 'application/json; charset=utf-8',

@@ -14,6 +14,9 @@ export const examTemplateWorkspaceMigration: Migration = {
   name: 'exam-template-workspace',
   up(ctx) {
     ctx.addColumn('exam_blueprints', 'workspace_id', "TEXT NOT NULL DEFAULT 'local'")
-    ctx.createIndex('exam_blueprints_workspace_idx', 'exam_blueprints', ['workspace_id', 'retired_at'])
+    ctx.createIndex('exam_blueprints_workspace_idx', 'exam_blueprints', [
+      'workspace_id',
+      'retired_at',
+    ])
   },
 }

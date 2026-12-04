@@ -389,6 +389,8 @@
     "api/exam-profiles/[id]/restore",
     "api/exam-profiles/from-attempt",
     "api/exam-profiles/import",
+    "api/exam-profiles/templates",
+    "api/exam-profiles/templates/[id]/start",
     "api/export",
     "api/first-run",
     "api/focus",

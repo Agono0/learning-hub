@@ -67,6 +67,7 @@ import { en as en_a6_scene_tasks } from './a6-scene-tasks'
 import { en as en_a6f_focus_goal } from './a6f-focus-goal'
 import { en as en_a7_history_settings } from './a7-history-settings'
 import { en as en_a8_vault_keys } from './a8-vault-keys'
+import { en as en_are_content } from './are-content'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
@@ -258,6 +259,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a6f_focus_goal,
   en_a7_history_settings,
   en_a8_vault_keys,
+  en_are_content,
   en_axs_planner_keyboard,
   en_c1_capture_intake,
   en_c3_page_canvas,

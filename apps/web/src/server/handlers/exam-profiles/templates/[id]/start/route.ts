@@ -28,7 +28,8 @@ type Ctx = { params: Promise<{ id: string }> }
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   const { workspaceId } = await examRequest(req)
   const id = Number((await ctx.params).id)
-  if (!Number.isInteger(id) || id <= 0) return Response.json({ error: 'Invalid id' }, { status: 400 })
+  if (!Number.isInteger(id) || id <= 0)
+    return Response.json({ error: 'Invalid id' }, { status: 400 })
   const body = await readJson(req, startSchema)
   const profile = createProfileFromBlueprint(
     id,

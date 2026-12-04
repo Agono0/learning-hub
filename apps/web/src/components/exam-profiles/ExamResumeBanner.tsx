@@ -44,6 +44,7 @@ export function ExamResumeView({
   return (
     <Panel className="space-y-3 p-5" data-testid="exam-resume">
       <h2 className="text-sm font-semibold">{t('exam.resume.title')}</h2>
+      <p className="text-xs text-tertiary">{t('exam.content.resume.rule')}</p>
       {failed && <Callout tone="warning">{t('exam.resume.discardFailed')}</Callout>}
       <ul className="space-y-3">
         {sittings.map((s) => {

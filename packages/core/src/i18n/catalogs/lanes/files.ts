@@ -68,6 +68,7 @@ import { en as en_a6_scene_tasks } from './a6-scene-tasks'
 import { en as en_a6f_focus_goal } from './a6f-focus-goal'
 import { en as en_a7_history_settings } from './a7-history-settings'
 import { en as en_a8_vault_keys } from './a8-vault-keys'
+import { en as en_are_content } from './are-content'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
@@ -257,6 +258,7 @@ import { ar as ar_a6_scene_tasks } from './a6-scene-tasks.ar'
 import { ar as ar_a6f_focus_goal } from './a6f-focus-goal.ar'
 import { ar as ar_a7_history_settings } from './a7-history-settings.ar'
 import { ar as ar_a8_vault_keys } from './a8-vault-keys.ar'
+import { ar as ar_are_content } from './are-content.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
 import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
@@ -457,6 +459,7 @@ export const LANE_FILES: Record<
   'a6f-focus-goal': { en: en_a6f_focus_goal, ar: ar_a6f_focus_goal },
   'a7-history-settings': { en: en_a7_history_settings, ar: ar_a7_history_settings },
   'a8-vault-keys': { en: en_a8_vault_keys, ar: ar_a8_vault_keys },
+  'are-content': { en: en_are_content, ar: ar_are_content },
   'axs-planner-keyboard': { en: en_axs_planner_keyboard, ar: ar_axs_planner_keyboard },
   'c1-capture-intake': { en: en_c1_capture_intake, ar: ar_c1_capture_intake },
   'c3-page-canvas': { en: en_c3_page_canvas, ar: ar_c3_page_canvas },

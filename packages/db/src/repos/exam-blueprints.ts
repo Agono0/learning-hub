@@ -61,7 +61,8 @@ export function listExamBlueprints(
   opts: ExamBlueprintOptions & { includeRetired?: boolean } = {},
 ): ExamBlueprint[] {
   const db = opts.db ?? getDb()
-  const scope = opts.workspaceId === undefined ? undefined : eq(examBlueprints.workspaceId, opts.workspaceId)
+  const scope =
+    opts.workspaceId === undefined ? undefined : eq(examBlueprints.workspaceId, opts.workspaceId)
   const where = opts.includeRetired
     ? scope
     : scope

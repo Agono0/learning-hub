@@ -40,7 +40,9 @@ describe('portable corpus', () => {
     expect(back.ok).toBe(true)
     if (!back.ok) return
     expect(configHash(back.draft.config)).toBe(configHash(profile.config))
-    expect(examCorpusHash(back.questions, back.passages)).toBe(examCorpusHash(doc.questions!, doc.passages!))
+    expect(examCorpusHash(back.questions, back.passages)).toBe(
+      examCorpusHash(doc.questions!, doc.passages!),
+    )
     expect(back.questions).toHaveLength(2)
   })
 
@@ -60,7 +62,9 @@ describe('portable corpus', () => {
 
   it('refuses a question that names an unknown passage', () => {
     const q = { ...draft('q1', 'x?'), passageStableId: 'nope' }
-    const r = importExamProfileDocument(toExamProfileDocument(profile, { questions: [q], passages: [] }))
+    const r = importExamProfileDocument(
+      toExamProfileDocument(profile, { questions: [q], passages: [] }),
+    )
     expect(r.ok).toBe(false)
   })
 })
@@ -69,9 +73,21 @@ describe('text import preview', () => {
   const deck = exportDeckToJSON({
     name: 'Bio',
     cards: [
-      { type: 'basic', content: { basic: { front: 'Powerhouse?', back: 'Mitochondria' } }, tags: [] },
-      { type: 'basic', content: { basic: { front: 'Powerhouse?', back: 'Mitochondria' } }, tags: [] },
-      { type: 'mcq', content: { mcq: { question: 'Pick', options: ['a', 'b'], correctIndex: 1 } }, tags: [] },
+      {
+        type: 'basic',
+        content: { basic: { front: 'Powerhouse?', back: 'Mitochondria' } },
+        tags: [],
+      },
+      {
+        type: 'basic',
+        content: { basic: { front: 'Powerhouse?', back: 'Mitochondria' } },
+        tags: [],
+      },
+      {
+        type: 'mcq',
+        content: { mcq: { question: 'Pick', options: ['a', 'b'], correctIndex: 1 } },
+        tags: [],
+      },
       { type: 'sketch', content: { sketch: { prompt: 'Draw', reference: '' } } as never, tags: [] },
     ],
   })
@@ -82,7 +98,9 @@ describe('text import preview', () => {
     expect(p.counts.duplicate).toBe(1)
     expect(p.counts.total).toBe(p.rows.length)
     expect(previewNewDrafts(p)).toHaveLength(2)
-    expect(p.rows.every((r) => r.status !== 'new' || r.draft?.provenance?.source === 'deck_import')).toBe(true)
+    expect(
+      p.rows.every((r) => r.status !== 'new' || r.draft?.provenance?.source === 'deck_import'),
+    ).toBe(true)
   })
 
   it('skips ids already in the profile and changes the fingerprint with the input', () => {
@@ -92,7 +110,9 @@ describe('text import preview', () => {
     const again = previewExamQuestionImport('hub-deck', text, { existingStableIds: ids })
     expect(again.counts.new).toBe(0)
     expect(again.fingerprint).not.toBe(first.fingerprint)
-    expect(previewExamQuestionImport('hub-deck', text + ' ').fingerprint).not.toBe(first.fingerprint)
+    expect(previewExamQuestionImport('hub-deck', text + ' ').fingerprint).not.toBe(
+      first.fingerprint,
+    )
   })
 
   it('reads Anki text, with a blank answer reported as invalid', () => {

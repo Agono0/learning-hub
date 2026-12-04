@@ -1635,6 +1635,8 @@ import * as examProfileImport from '../server/handlers/exam-profiles/import/rout
 import * as examProfileRestore from '../server/handlers/exam-profiles/[id]/restore/route'
 import * as examProfileDelete from '../server/handlers/exam-profiles/[id]/delete/route'
 import * as examProfileFromAttempt from '../server/handlers/exam-profiles/from-attempt/route'
+import * as examProfileTemplates from '../server/handlers/exam-profiles/templates/route'
+import * as examProfileTemplateStart from '../server/handlers/exam-profiles/templates/[id]/start/route'
 import * as examAttempts from '../server/handlers/exam-attempts/route'
 add('exam-profiles', examProfiles)
 add('exam-profiles/[id]', examProfile)
@@ -1644,6 +1646,8 @@ add('exam-profiles/import', examProfileImport)
 add('exam-profiles/[id]/restore', examProfileRestore)
 add('exam-profiles/[id]/delete', examProfileDelete)
 add('exam-profiles/from-attempt', examProfileFromAttempt)
+add('exam-profiles/templates', examProfileTemplates)
+add('exam-profiles/templates/[id]/start', examProfileTemplateStart)
 add('exam-attempts', examAttempts)
 import * as examDates from '../server/handlers/exam-dates/route'
 import * as examDate from '../server/handlers/exam-dates/[id]/route'

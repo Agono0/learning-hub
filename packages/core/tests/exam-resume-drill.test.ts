@@ -7,7 +7,12 @@ import {
   type DraftAnswer,
 } from '../src/exam-profiles'
 
-const a = (cardId: number, value: DraftAnswer['value'], savedAtMs: number, changes?: number): DraftAnswer => ({
+const a = (
+  cardId: number,
+  value: DraftAnswer['value'],
+  savedAtMs: number,
+  changes?: number,
+): DraftAnswer => ({
   cardId,
   value,
   savedAtMs,
@@ -42,7 +47,9 @@ describe('parseResumeDraft', () => {
   it('reads a stored draft and treats damage as no draft', () => {
     expect(parseResumeDraft(JSON.stringify([a(1, 'x', 5, 2)]))).toEqual([a(1, 'x', 5, 2)])
     expect(parseResumeDraft('{not json')).toEqual([])
-    expect(parseResumeDraft(JSON.stringify([{ cardId: 'x' }, a(2, null, 3)]))).toEqual([a(2, null, 3)])
+    expect(parseResumeDraft(JSON.stringify([{ cardId: 'x' }, a(2, null, 3)]))).toEqual([
+      a(2, null, 3),
+    ])
     expect(parseResumeDraft(null)).toEqual([])
     expect(resumeDraftKey(7)).not.toBe(resumeDraftKey(8))
   })
@@ -59,7 +66,12 @@ describe('pickWeakestSection', () => {
     ).toBe('b')
   })
   it('skips empty and unscored sections, and returns null when none is left', () => {
-    expect(pickWeakestSection([{ id: 'a', latest: 0, questions: 0 }, { id: 'b', latest: null, questions: 4 }])).toBeNull()
+    expect(
+      pickWeakestSection([
+        { id: 'a', latest: 0, questions: 0 },
+        { id: 'b', latest: null, questions: 4 },
+      ]),
+    ).toBeNull()
     expect(pickWeakestSection([])).toBeNull()
   })
 })

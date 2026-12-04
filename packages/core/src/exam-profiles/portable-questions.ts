@@ -19,11 +19,7 @@ import { parseHubDeckJson } from '../anki-export'
 import { fnv1a64 } from '../export/hash'
 import { normaliseProvenance } from '../exam-attribution'
 import type { ExamQuestionProvenance } from '../exam-attribution'
-import type {
-  ExamQuestion,
-  ExamQuestionDraft,
-  ExamQuestionPayload,
-} from '../exam-corpus/types'
+import type { ExamQuestion, ExamQuestionDraft, ExamQuestionPayload } from '../exam-corpus/types'
 import { questionKeyHash, validateExamQuestion } from '../exam-corpus/validate'
 import type { ExamPassage, ExamPassageDraft } from '../exam-corpus/passages'
 import { validateExamPassage } from '../exam-corpus/passages'
@@ -100,8 +96,12 @@ export function examCorpusHash(
   questions: readonly PortableQuestion[],
   passages: readonly PortablePassage[],
 ): string {
-  const q = [...questions].map(toPortableQuestion).sort((a, b) => a.stableId.localeCompare(b.stableId))
-  const p = [...passages].map(toPortablePassage).sort((a, b) => a.stableId.localeCompare(b.stableId))
+  const q = [...questions]
+    .map(toPortableQuestion)
+    .sort((a, b) => a.stableId.localeCompare(b.stableId))
+  const p = [...passages]
+    .map(toPortablePassage)
+    .sort((a, b) => a.stableId.localeCompare(b.stableId))
   return fnv1a64(canonicalJson({ questions: q, passages: p }))
 }
 
@@ -131,13 +131,15 @@ export interface ReadCorpus {
  * `validateExamQuestion` the editor runs, and every violation is returned with
  * its path, so a file is accepted whole or not at all.
  */
-export function readDocumentCorpus(raw: Record<string, unknown>): {
-  ok: true
-  corpus: ReadCorpus
-} | {
-  ok: false
-  violations: CorpusDocumentViolation[]
-} {
+export function readDocumentCorpus(raw: Record<string, unknown>):
+  | {
+      ok: true
+      corpus: ReadCorpus
+    }
+  | {
+      ok: false
+      violations: CorpusDocumentViolation[]
+    } {
   const violations: CorpusDocumentViolation[] = []
   const rawQuestions = raw.questions ?? []
   const rawPassages = raw.passages ?? []
@@ -158,18 +160,26 @@ export function readDocumentCorpus(raw: Record<string, unknown>): {
       title: typeof entry.title === 'string' ? entry.title : '',
       body: typeof entry.body === 'string' ? entry.body : '',
       language: entry.language === 'ar' ? 'ar' : entry.language === 'en' ? 'en' : ('' as 'en'),
-      direction:
-        entry.direction === 'ltr' || entry.direction === 'rtl' ? entry.direction : 'auto',
+      direction: entry.direction === 'ltr' || entry.direction === 'rtl' ? entry.direction : 'auto',
       footnotes: Array.isArray(entry.footnotes)
         ? (entry.footnotes as PortablePassage['footnotes'][number][]).map((f) => ({ ...f }))
         : [],
       wordsPerMinute: typeof entry.wordsPerMinute === 'number' ? entry.wordsPerMinute : null,
     }
     for (const v of validateExamPassage(draft)) {
-      violations.push({ path: `${path}.${v.path}`, code: v.code, messageKey: v.messageKey, ...(v.params ? { params: v.params } : {}) })
+      violations.push({
+        path: `${path}.${v.path}`,
+        code: v.code,
+        messageKey: v.messageKey,
+        ...(v.params ? { params: v.params } : {}),
+      })
     }
     if (passageIds.has(draft.stableId)) {
-      violations.push({ path: `${path}.stableId`, code: 'duplicate_stable_id', messageKey: 'exam.profile.import.error.duplicate_stable_id' })
+      violations.push({
+        path: `${path}.stableId`,
+        code: 'duplicate_stable_id',
+        messageKey: 'exam.profile.import.error.duplicate_stable_id',
+      })
     }
     passageIds.add(draft.stableId)
     passages.push(draft)
@@ -206,7 +216,12 @@ export function readDocumentCorpus(raw: Record<string, unknown>): {
         : null,
     }
     for (const v of validateExamQuestion(draft)) {
-      violations.push({ path: `${path}.${v.path}`, code: v.code, messageKey: v.messageKey, ...(v.params ? { params: v.params } : {}) })
+      violations.push({
+        path: `${path}.${v.path}`,
+        code: v.code,
+        messageKey: v.messageKey,
+        ...(v.params ? { params: v.params } : {}),
+      })
     }
     if (passageStableId !== null && !passageIds.has(passageStableId)) {
       violations.push({
@@ -217,7 +232,11 @@ export function readDocumentCorpus(raw: Record<string, unknown>): {
       })
     }
     if (questionIds.has(draft.stableId)) {
-      violations.push({ path: `${path}.stableId`, code: 'duplicate_stable_id', messageKey: 'exam.profile.import.error.duplicate_stable_id' })
+      violations.push({
+        path: `${path}.stableId`,
+        code: 'duplicate_stable_id',
+        messageKey: 'exam.profile.import.error.duplicate_stable_id',
+      })
     }
     questionIds.add(draft.stableId)
     questions.push(toPortableQuestion(draft))
@@ -307,7 +326,11 @@ function mapCard(card: CardLike): Mapped {
         level: 'remember',
         prompt,
         promptDirection: 'auto',
-        payload: { kind: 'typed', accepted: answer === '' || answer === '...' ? [] : [answer], caseSensitive: false },
+        payload: {
+          kind: 'typed',
+          accepted: answer === '' || answer === '...' ? [] : [answer],
+          caseSensitive: false,
+        },
         explanation: '',
       },
     }
@@ -449,8 +472,8 @@ export function previewExamQuestionImport(
         row,
         status: 'invalid',
         excerpt: mapped.excerpt,
-        reasonKey: `exam.profile.import.row.${violations[0]!.code}`,
-        reasonParams: { count: violations.length },
+        reasonKey: 'exam.profile.import.row.invalid_question',
+        reasonParams: { code: violations[0]!.code, count: violations.length },
       })
       continue
     }

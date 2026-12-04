@@ -114,14 +114,24 @@ async function importDeckText(
 ): Promise<Response> {
   const profileId = Number(params.get('profileId'))
   if (!Number.isInteger(profileId) || profileId <= 0) {
-    throw new ApiError(400, 'Choose the profile these questions go into', undefined, 'profile_required')
+    throw new ApiError(
+      400,
+      'Choose the profile these questions go into',
+      undefined,
+      'profile_required',
+    )
   }
   const profile = examProfilesRepo.getExamProfile(profileId, { workspaceId })
   if (!profile) throw new ApiError(404, 'Exam profile not found', undefined, 'profile_not_found')
 
-  const text = await readBoundedBodyText(req, MAX_DECK_TEXT_BYTES)
+  const text = deckTextFrom(
+    await readBoundedBodyText(req, MAX_DECK_TEXT_BYTES),
+    req.headers.get('content-type') ?? '',
+  )
   const options = {
-    existingStableIds: listExamQuestions(profileId, { includeRetired: true }).map((q) => q.stableId),
+    existingStableIds: listExamQuestions(profileId, { includeRetired: true }).map(
+      (q) => q.stableId,
+    ),
     licenseNote: params.get('licenseNote') ?? '',
     ...(params.get('sourceRef') ? { sourceRef: params.get('sourceRef') as string } : {}),
   }
@@ -130,7 +140,12 @@ async function importDeckText(
     report = previewExamQuestionImport(format, text, options)
   } catch (err) {
     if (err instanceof ExamImportFormatError) {
-      throw new ApiError(400, 'That file is not a deck this import reads', undefined, 'invalid_deck_file')
+      throw new ApiError(
+        400,
+        'That file is not a deck this import reads',
+        undefined,
+        'invalid_deck_file',
+      )
     }
     throw err
   }
@@ -146,7 +161,12 @@ async function importDeckText(
 
   const sent = params.get('fingerprint')
   if (!sent) {
-    throw new ApiError(400, 'Preview the file before confirming it', undefined, 'fingerprint_required')
+    throw new ApiError(
+      400,
+      'Preview the file before confirming it',
+      undefined,
+      'fingerprint_required',
+    )
   }
   if (sent !== importFingerprint(format, text, options) || sent !== report.fingerprint) {
     throw new ApiError(
@@ -161,4 +181,26 @@ async function importDeckText(
     { imported: written, skipped: report.counts.total - written, counts: report.counts },
     { status: 201 },
   )
+}
+
+/**
+ * The deck text of a request. A browser sends `{ "text": "..." }` as JSON; a script can post the
+ * file itself. A hub deck is itself JSON, but it has no `text` key, so the two never collide.
+ */
+function deckTextFrom(body: string, contentType: string): string {
+  if (!contentType.includes('json')) return body
+  try {
+    const parsed: unknown = JSON.parse(body)
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      !Array.isArray(parsed) &&
+      typeof (parsed as { text?: unknown }).text === 'string'
+    ) {
+      return (parsed as { text: string }).text
+    }
+  } catch {
+    // Not JSON: it is deck text sent with a JSON content type. Read it as is.
+  }
+  return body
 }
