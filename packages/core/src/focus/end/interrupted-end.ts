@@ -23,6 +23,22 @@ export function continueOffer(remainingMinutes: number): { offered: boolean; def
   return { offered: remainingMinutes > 0, default: 'no' }
 }
 
+/**
+ * Rule 5's number: the planned minutes the session did not use, rounded up so a half minute left
+ * is still offered as one. Zero when the plan was met or passed.
+ */
+export function remainingMinutes(plannedMinutes: number, focusedSeconds: number): number {
+  return Math.max(0, Math.ceil(plannedMinutes - focusedSeconds / 60))
+}
+
+/**
+ * Rule 6, once: the note is due on the session that takes the day's count to three, not on every
+ * interrupted session after it. `interruptionsToday` includes this session's own.
+ */
+export function repeatNoteDue(interruptionsToday: number, thisSession: number): boolean {
+  return thisSession > 0 && interruptionsToday >= 3 && interruptionsToday - thisSession < 3
+}
+
 /** Rule 6: three interruptions in a day earn one neutral note, once. A key and its count, not a sentence. */
 export function repeatedInterruptionNote(
   interruptionsToday: number,

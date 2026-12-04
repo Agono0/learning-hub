@@ -63,6 +63,13 @@ import {
   type FocusSessionController,
 } from '@/lib/focus-session-controller'
 import { useStoredSetting } from '@/lib/settings-store'
+import {
+  continueOffer,
+  remainingMinutes,
+  repeatNoteDue,
+  repeatedInterruptionNote,
+} from '@learning-hub/core/focus/end/interrupted-end'
+import { restoredSession, untrackedNote } from '@learning-hub/core/focus/resume/restore-notes'
 import { isAppSpeaking, isInBackground, playAppCue, readDeviceSound } from '@/lib/session-cues'
 import { isNoteShortcut } from '@/lib/session-notes-client'
 import { type BreakState, startBreak } from '@learning-hub/core/focus/breaks/break-state'
@@ -156,9 +163,69 @@ async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
     // Interruption facts and the session's notes ride along (slice 5k).
     interruptions: record.interruptions,
     restored: record.restored,
+    interruptionsUntracked: extra?.interruptionsUntracked ? true : undefined,
     sessionNoteIds: extra?.sessionNoteIds,
   })
   return res?.session?.id ?? null
+}
+
+/** A wrap-up line as a catalog key and its params, so the words come from the catalogs. */
+interface EndNote {
+  key: string
+  params?: Record<string, number>
+}
+
+/** Whether the scene the session named is gone. A failed read says nothing, so it is not "gone". */
+async function sceneIsGone(sceneName: string | undefined): Promise<boolean> {
+  if (!sceneName) return false
+  try {
+    const res = await apiGet<{ scenes?: { name: string }[] }>('/api/scenes')
+    return !(res.scenes ?? []).some((scene) => scene.name === sceneName)
+  } catch {
+    return false
+  }
+}
+
+/** Interruptions recorded on one local day, this session's included. Null when it cannot be read. */
+async function interruptionsOnDay(localDate: string): Promise<number | null> {
+  try {
+    const res = await apiGet<{
+      sessions?: { interruptions?: { count: number }; deletedAt?: string | null }[]
+    }>(`/api/sessions?from=${localDate}&to=${localDate}&limit=500`)
+    return (res.sessions ?? [])
+      .filter((s) => !s.deletedAt)
+      .reduce((sum, s) => sum + (s.interruptions?.count ?? 0), 0)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * What the wrap-up says beyond its numbers (AMB-1605 rule 6, AMB-2900 rules 5 and 7, AMB-2906
+ * rule 7): the restored line and the scene fallback, the untracked line, and the day's count once.
+ * Each is a key, and each appears at most once.
+ */
+async function endNotesFor(facts: {
+  restored: boolean
+  draft: SessionDraft
+  interruptionCount: number
+  recordSaved: boolean
+}): Promise<EndNote[]> {
+  const notes: EndNote[] = []
+  if (facts.restored) {
+    const sceneExists = !(await sceneIsGone(facts.draft.sceneName))
+    for (const key of restoredSession({ sceneExists }).notes) notes.push({ key })
+  }
+  const untracked = untrackedNote(facts.draft.autoPause !== false)
+  if (untracked) notes.push({ key: untracked.key })
+  if (facts.interruptionCount > 0 && facts.recordSaved) {
+    const today = await interruptionsOnDay(dayKey(new Date(), new Date().getTimezoneOffset()))
+    if (today !== null && repeatNoteDue(today, facts.interruptionCount)) {
+      const note = repeatedInterruptionNote(today)
+      if (note) notes.push({ key: note.key, params: note.params })
+    }
+  }
+  return notes
 }
 
 export function FocusLifecycle({
@@ -197,6 +264,7 @@ export function FocusLifecycle({
   const movementPrevRef = useRef<number | null>(null)
   // AMB-1605 rule 2: a session the restore window closed ended interrupted, not completed.
   const [interruptedEnd, setInterruptedEnd] = useState(false)
+  const [endNotes, setEndNotes] = useState<EndNote[]>([])
   const [wrapUp, setWrapUp] = useState<WrapUpSummary | null>(null)
   const [recordId, setRecordId] = useState<string | null>(null)
   /** Standalone rest after the wrap-up (no session is running). */
@@ -427,9 +495,10 @@ export function FocusLifecycle({
 
   /** What only the UI knows, added to the record at the end. */
   const finishExtra = useCallback(
-    (): FinishExtra => ({
+    (draftOf: SessionDraft = draftRef.current): FinishExtra => ({
       interruptions: trackerRef.current.summary(),
       restored: restoredRef.current,
+      interruptionsUntracked: draftOf.autoPause === false ? true : undefined,
       sessionNoteIds: noteIdsRef.current,
     }),
     [],
@@ -446,7 +515,19 @@ export function FocusLifecycle({
     const controller = controllerRef.current
     if (!controller) return
     try {
-      const result = await controller.finish(undefined, finishExtra())
+      const extra = finishExtra()
+      const result = await controller.finish(undefined, extra)
+      const count = extra.interruptions?.count ?? 0
+      // AMB-1605 rule 2: a session the user was interrupted out of says so, and offers its minutes.
+      setInterruptedEnd(count > 0)
+      setEndNotes(
+        await endNotesFor({
+          restored: restoredRef.current,
+          draft: draftRef.current,
+          interruptionCount: count,
+          recordSaved: result.recordId !== null,
+        }),
+      )
       setWrapUp(result.wrapUp)
       setRecordId(result.recordId)
       offerReflection()
@@ -589,7 +670,16 @@ export function FocusLifecycle({
       clearSessionState(window.localStorage)
       onRequestLegacyEnd()
       try {
-        const result = await controller.finish(undefined, finishExtra())
+        const extra = finishExtra(saved.draft)
+        const result = await controller.finish(undefined, extra)
+        setEndNotes(
+          await endNotesFor({
+            restored: true,
+            draft: saved.draft,
+            interruptionCount: extra.interruptions?.count ?? 0,
+            recordSaved: result.recordId !== null,
+          }),
+        )
         setWrapUp(result.wrapUp)
         setRecordId(result.recordId)
         offerReflection()
@@ -967,8 +1057,8 @@ export function FocusLifecycle({
       }),
     )
   }
-  if (restoredRef.current) wrapNotes.push(t('focus.wrapup.restored'))
-  if (draft.autoPause === false) wrapNotes.push(t('focus.wrapup.untracked'))
+  // The restored, scene-fallback, untracked and day-count lines were decided once, at the end.
+  for (const note of endNotes) wrapNotes.push(t(note.key, note.params))
 
   if (restoreOffer && legacyRunning) {
     // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.
@@ -1091,6 +1181,21 @@ export function FocusLifecycle({
           onClose={settle}
           notes={wrapNotes}
           interrupted={interruptedEnd}
+          continueMinutes={
+            interruptedEnd
+              ? (() => {
+                  const left = remainingMinutes(wrapUp.plannedMinutes, wrapUp.focusedSeconds)
+                  return continueOffer(left).offered ? left : null
+                })()
+              : null
+          }
+          onContinue={(n) => {
+            // The offer is the one press that starts the rest. Nothing starts until it is made.
+            settle()
+            draftRef.current = { ...draftRef.current, plannedMinutes: n }
+            setDraft(draftRef.current)
+            begin()
+          }}
         />
         {reflectionOpen && (
           <ReflectionPrompt

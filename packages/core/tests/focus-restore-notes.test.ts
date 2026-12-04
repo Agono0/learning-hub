@@ -13,13 +13,13 @@ describe('a restored session', () => {
     const restored = restoredSession({ sceneExists: true })
     expect(restored.restored).toBe(true)
     expect(restored.scene).toBe('kept')
-    expect(restored.notes[0]).toMatch(/restored/)
+    expect(restored.notes).toEqual(['focus.wrapup.restored'])
   })
 
   it('falls back to the default scene with a note when the scene is gone', () => {
     const restored = restoredSession({ sceneExists: false })
     expect(restored.scene).toBe('default')
-    expect(restored.notes.join(' ')).toMatch(/default scene/)
+    expect(restored.notes).toEqual(['focus.wrapup.restored', 'focEnd.restore.sceneGone'])
   })
 
   it('keeps the record when the continue offer is dismissed', () => {
@@ -34,7 +34,7 @@ describe('a restored session', () => {
 describe('interruptions switched off', () => {
   it('is a note on the record, not a warning', () => {
     expect(untrackedNote(true)).toBeNull()
-    expect(untrackedNote(false)?.kind).toBe('note')
+    expect(untrackedNote(false)).toEqual({ kind: 'note', key: 'focus.wrapup.untracked' })
   })
 
   it('is not offered while a strict focus lock block runs', () => {
