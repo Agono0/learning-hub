@@ -24,7 +24,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const REPO = resolve(HERE, '..')
@@ -109,7 +109,32 @@ export function newFindings(file, src, catalogs, baseline) {
   return found
 }
 
-function main(argv) {
+/**
+ * The reader for `packages/core/src/motion/claims.ts` and `cues.ts` (AMB-1 of #2065). Both are rule
+ * modules whose input is copy and a manifest, not a runtime value, so this gate is where they run:
+ * - claims: every scene description string in the catalog (ambient `.body` / `description` keys) is
+ *   reviewed for effect claims ("reduces stress", "improves focus") with `reviewSceneDescription`;
+ * - cues: the cue manifest must pass `manifestErrors` (no unpaired motion, no value carried by
+ *   motion, no colour-only cue).
+ * Both modules import nothing, so Node loads the TypeScript directly.
+ */
+export const SCENE_COPY_KEY = /^ambient\..*(?:\.body|description)/i
+
+export async function motionCopyFindings(catalogs = catalogStrings(), root = REPO) {
+  const claims = await import(pathToFileURL(join(root, 'packages/core/src/motion/claims.ts')).href)
+  const cues = await import(pathToFileURL(join(root, 'packages/core/src/motion/cues.ts')).href)
+  const findings = []
+  for (const [text, key] of catalogs) {
+    if (!SCENE_COPY_KEY.test(key)) continue
+    const review = claims.reviewSceneDescription(text)
+    if (!review.ok)
+      findings.push(`${key}: scene copy claims an effect on the person: "${review.sentence}"`)
+  }
+  for (const error of cues.manifestErrors()) findings.push(`cue manifest: ${error}`)
+  return findings
+}
+
+async function main(argv) {
   const baseFlag = argv.indexOf('--base')
   const base = baseFlag === -1 ? 'origin/main' : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
@@ -129,10 +154,13 @@ function main(argv) {
   for (const f of findings) {
     console.log(`${f.file}:${f.line}: "${f.text}" is the catalog string for ${f.key} - import it`)
   }
-  if (findings.length > 0) {
-    console.log(
-      `\n${findings.length} new copy literal(s). Import the string from the catalog instead.`,
-    )
+  const motion = await motionCopyFindings(catalogs)
+  for (const line of motion) console.log(line)
+  if (findings.length > 0 || motion.length > 0) {
+    if (findings.length > 0)
+      console.log(
+        `\n${findings.length} new copy literal(s). Import the string from the catalog instead.`,
+      )
     return 1
   }
   if (!quiet) console.log('copy-literals: no new literals')
@@ -140,5 +168,5 @@ function main(argv) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
-  process.exit(main(process.argv.slice(2)))
+  main(process.argv.slice(2)).then((code) => process.exit(code))
 }

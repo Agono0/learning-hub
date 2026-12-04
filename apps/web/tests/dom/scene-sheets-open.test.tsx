@@ -7,9 +7,9 @@
  * resolves is a sheet that never opens, and neither a type check nor a bundle measurement can see
  * that: the chunk exists, the import statement compiles, and the button still renders. This test
  * renders the real route, clicks each of the four controls, and asserts the sheet each one owns is
- * in the document afterwards. The two that are still eager (the background picker and the scene
- * settings sheet, whose lazy moves belong to a later slice) are clicked too, so a change here
- * cannot quietly take them away.
+ * in the document afterwards. The background picker and the scene settings sheet moved behind
+ * `next/dynamic` in the page itself (S12) and are clicked too, so a lazy import that never
+ * resolves cannot quietly take them away.
  */
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'

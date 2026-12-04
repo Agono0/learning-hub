@@ -4,6 +4,8 @@
 
 export const ar: Record<string, string> = {
   'ambient.prefs.open': 'الإعدادات',
+  'ambient.prefs.sceneChoose': 'اختر مشهدًا',
+  'ambient.prefs.sceneOpenList': 'عرض المشاهد المثبتة',
   'ambient.prefs.title': 'إعدادات المشهد',
   'ambient.prefs.scope': 'تبقى هذه الإعدادات على هذا {scope}: فهي تعتمد على الشاشة والغرفة.',
   'ambient.prefs.sensory': 'الحركة والضوء والصوت',

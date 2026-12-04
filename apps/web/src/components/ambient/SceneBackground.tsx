@@ -3,8 +3,9 @@
 /**
  * Scene background layer (AMB-001, AMB-010, AMB-011).
  *
- * Renders the scene's background union and crossfades between scenes over
- * 600 ms (instant under reduced motion, per the AMB-001 acceptance). Pure
+ * Renders the scene's background union and crossfades between scenes. The duration and whether
+ * there is a fade at all come from the core transition rule (`transitionPlan`): 600 ms, instant
+ * under reduced motion, no fade on a low battery. Pure
  * rendering: the parent owns scene selection; this component owns the fade.
  *
  * Two kinds are gated behind the "Online scenes" opt-in (AMB-011.2, privacy
@@ -19,25 +20,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRandom } from '@learning-hub/core/audio/prng'
 import type { SceneBackground } from '@learning-hub/core'
 import { resolvePresetParams } from '@learning-hub/core/ambient/generated-presets'
+import { transitionPlan } from '@learning-hub/core/motion/transitions'
+import { useStillness } from '@/motion/capability'
 import { useEmbedAllowed } from '@/lib/embed-policy'
 import { useScenePower } from './useScenePower'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-
-/** Crossfade duration, matching the mixer crossfade (AMB-001 acceptance). */
-export const SCENE_CROSSFADE_MS = 600
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false)
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReduced(query.matches)
-    const onChange = () => setReduced(query.matches)
-    query.addEventListener('change', onChange)
-    return () => query.removeEventListener('change', onChange)
-  }, [])
-  return reduced
-}
 
 /** CSS gradient string for the gradient kind. */
 function gradientCss(background: Extract<SceneBackground, { kind: 'gradient' }>): string {
@@ -316,7 +304,7 @@ function StillFallback({
 
 /**
  * The scene's background with crossfade. Keeps the previous layer mounted
- * under the new one for SCENE_CROSSFADE_MS whenever the document changes.
+ * under the new one for the plan's duration whenever the document changes.
  */
 export function SceneBackgroundView({
   background,
@@ -329,8 +317,14 @@ export function SceneBackgroundView({
   resolveAsset?: (hash: string) => string | undefined
   className?: string
 }) {
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useStillness()
   const power = useScenePower()
+  // One rule for a scene change. A low battery defers the fade (no fade is drawn now).
+  const plan = transitionPlan({
+    reducedMotion,
+    lowBattery: power.reason === 'low-battery',
+  })
+  const fadeMs = plan.kind === 'crossfade' ? plan.durationMs : 0
   const [layers, setLayers] = useState<Array<{ key: number; background: SceneBackground }>>([
     { key: 0, background },
   ])
@@ -340,18 +334,18 @@ export function SceneBackgroundView({
     const latest = layers[layers.length - 1]
     if (latest && latest.background === background) return
     const key = counter.current++
-    if (reducedMotion) {
-      // Reduced motion: no fade, swap immediately (AMB-001 acceptance).
+    if (fadeMs === 0) {
+      // Instant or deferred by the rule: no fade, swap immediately (AMB-001 acceptance).
       setLayers([{ key, background }])
       return
     }
     setLayers((prev) => [...prev.slice(-1), { key, background }])
     const timer = setTimeout(() => {
       setLayers((prev) => prev.filter((layer) => layer.key === key))
-    }, SCENE_CROSSFADE_MS + 60)
+    }, fadeMs + 60)
     return () => clearTimeout(timer)
     // deps intentionally pinned to the renderer lifecycle
-  }, [background, reducedMotion])
+  }, [background, fadeMs])
 
   return (
     <div className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
@@ -363,10 +357,10 @@ export function SceneBackgroundView({
             className="absolute inset-0 transition-opacity"
             style={{
               opacity: isTop ? 1 : undefined,
-              transitionDuration: `${SCENE_CROSSFADE_MS}ms`,
+              transitionDuration: `${fadeMs}ms`,
               // New layer fades in from transparent on mount.
               ...(isTop && layers.length > 1
-                ? { animation: `scene-fade-in ${SCENE_CROSSFADE_MS}ms ease-out` }
+                ? { animation: `scene-fade-in ${fadeMs}ms ease-out` }
                 : {}),
             }}
           >

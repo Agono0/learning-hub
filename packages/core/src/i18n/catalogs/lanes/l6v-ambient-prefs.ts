@@ -5,6 +5,8 @@
 
 export const en: Record<string, string> = {
   'ambient.prefs.open': 'Settings',
+  'ambient.prefs.sceneChoose': 'Choose a scene',
+  'ambient.prefs.sceneOpenList': 'Show installed scenes',
   'ambient.prefs.title': 'Scene settings',
   'ambient.prefs.scope':
     'These settings stay on this {scope}: they depend on the screen and the room.',

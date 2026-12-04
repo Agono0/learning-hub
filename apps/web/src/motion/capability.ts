@@ -21,6 +21,12 @@
  */
 
 import { useEffect, useState } from 'react'
+import {
+  degradeOnMiss,
+  sessionReset,
+  type MotionLevel,
+} from '@learning-hub/core/motion/degradation'
+import { reducedMotionActive } from '@learning-hub/core/motion/reduced-motion'
 
 export type MotionTier = 'off' | 'low' | 'std' | 'high'
 
@@ -44,11 +50,33 @@ export const SERVER_CAPABILITY: MotionCapability = {
   saveData: false,
 }
 
-/** Reduced motion is on, either from the OS or from the app's e-ink theme. */
+/**
+ * Reduced motion is on, either from the OS or from the app's e-ink theme. The answer is the core
+ * rule (`reducedMotionActive`): this function only reads the browser and passes the facts in. The
+ * e-ink theme is the in-app setting, so it can only make the result stricter.
+ */
 export function prefersStillness(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return true
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true
-  return document.documentElement.classList.contains('theme-e-ink')
+  return reducedMotionActive({
+    system: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    app: document.documentElement.classList.contains('theme-e-ink') ? true : null,
+  })
+}
+
+/**
+ * The core degradation level a device starts at. A constrained device begins one step down the
+ * core order (fewer layers) rather than at full motion; reduced motion is a still frame.
+ */
+export function startingLevel(input: { reduced: boolean; constrained: boolean }): MotionLevel {
+  if (input.reduced) return 'still'
+  return degradeOnMiss(sessionReset(), input.constrained).level
+}
+
+/** The app's tier for a core degradation level; `std`/`high` split on pointer and viewport. */
+export function tierForLevel(level: MotionLevel, richDevice: boolean): MotionTier {
+  if (level === 'still') return 'off'
+  if (level !== 'full') return 'low'
+  return richDevice ? 'high' : 'std'
 }
 
 /** Read the current capability. Browser only; returns {@link SERVER_CAPABILITY} elsewhere. */
@@ -65,8 +93,6 @@ export function readMotionCapability(): MotionCapability {
   const narrow = window.matchMedia('(max-width: 480px)').matches
   const wide = window.matchMedia('(min-width: 1024px)').matches
 
-  if (reduced) return { tier: 'off', reduced, coarse, saveData, cores }
-
   const constrained =
     (cores !== undefined && cores <= 4) ||
     (memory !== undefined && memory <= 4) ||
@@ -74,9 +100,7 @@ export function readMotionCapability(): MotionCapability {
     // A phone in one hand: a coarse pointer on a small viewport is the shape that cannot
     // afford stagger chains or story effects.
     (coarse && narrow)
-  if (constrained) return { tier: 'low', reduced, coarse, saveData, cores }
-
-  const tier: MotionTier = !coarse && wide ? 'high' : 'std'
+  const tier = tierForLevel(startingLevel({ reduced, constrained }), !coarse && wide)
   return { tier, reduced, coarse, saveData, cores }
 }
 
