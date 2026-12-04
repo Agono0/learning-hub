@@ -243,6 +243,19 @@ export function listInstalls(db: Db = getDb()): InstallRecord[] {
     .map(toRecord)
 }
 
+/**
+ * The fingerprint of a design as it reads back from the store, not as it was written.
+ *
+ * `getDesign` returns the document with derived fields filled in (the print set and its version), which
+ * the document handed to `createDesign` does not carry. A fingerprint taken before the write therefore
+ * never equals the one `isEditedLocally` takes after it, and every install looked edited from the first
+ * second: "Save the update as a new design" for a copy nobody touched. Falls back to the written
+ * document when the row cannot be read back.
+ */
+function installedFingerprint(tx: Transaction, designId: string, written: DesignSystem): string {
+  return docFingerprint(getDesign(designId, tx) ?? written)
+}
+
 /** Does the installed design differ from what was installed? Drives "save as new" (MKT-302 rule 6). */
 export function isEditedLocally(record: InstallRecord, db: Db = getDb()): boolean {
   const doc = getDesign(record.designId, db)
@@ -313,7 +326,7 @@ export function installListing(
     const doc = coerceDocument({ ...listing.doc, id: designId })
     createDesign({ doc, activate: false }, tx)
     const now = new Date().toISOString()
-    const fingerprint = docFingerprint(doc)
+    const fingerprint = installedFingerprint(tx, designId, doc)
     const prior = tx
       .select()
       .from(marketplaceInstalls)
@@ -389,7 +402,11 @@ export function updateInstall(
     updateDesign(record.designId, { doc }, tx)
     snapshot(tx, record.designId, listing.version, doc)
     tx.update(marketplaceInstalls)
-      .set({ version: listing.version, fingerprint: docFingerprint(doc), updatedAt: now })
+      .set({
+        version: listing.version,
+        fingerprint: installedFingerprint(tx, record.designId, doc),
+        updatedAt: now,
+      })
       .where(eq(marketplaceInstalls.listingId, listing.id))
       .run()
     return { design: doc, record: getInstall(listing.id, tx)!, savedAsNew: false }
@@ -414,7 +431,11 @@ export function rollbackInstall(
     const doc = coerceDocument({ ...row.doc, id: record.designId })
     updateDesign(record.designId, { doc }, tx)
     tx.update(marketplaceInstalls)
-      .set({ version, fingerprint: docFingerprint(doc), updatedAt: new Date().toISOString() })
+      .set({
+        version,
+        fingerprint: installedFingerprint(tx, record.designId, doc),
+        updatedAt: new Date().toISOString(),
+      })
       .where(eq(marketplaceInstalls.listingId, record.listingId))
       .run()
     return { design: doc, record: getInstall(record.listingId, tx)! }
