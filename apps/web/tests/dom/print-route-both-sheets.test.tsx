@@ -30,7 +30,7 @@ import Print from '../../app/print/page'
 import { createAppTranslator } from '@/lib/app-translator'
 
 /** The app's own translator, so a label is read from the catalog rather than typed into the test. */
-const t = createAppTranslator('en')
+const t = createAppTranslator('en', 'latn')
 
 const card = (id: number) => ({
   id,

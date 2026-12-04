@@ -225,13 +225,13 @@ export function LibrarySearch({
               label: value === 'all' ? t('s6b.search.kind.all') : t(KIND_LABEL[value] as string),
             }))}
             value={kind}
-            onChange={setKind}
+            onChange={(next) => setKind(next as typeof kind)}
           />
           <ChipPicker
             label={t('s6b.search.highlights.legend')}
             items={STATES.map((value) => ({ value, label: t(`s6b.search.highlights.${value}`) }))}
             value={state}
-            onChange={setState}
+            onChange={(next) => setState(next as typeof state)}
           />
           <InkPanel t={t} />
         </div>

@@ -21,7 +21,7 @@ import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { CourseGlossaryView, HighlightedText, LookupView, type LookupAnswer } from './terms-views'
+import { CourseGlossaryView, HighlightedText, LookupView, type LookupAnswer } from './terms/terms-views'
 
 interface TermRow {
   id: string

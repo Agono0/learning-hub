@@ -228,7 +228,7 @@ export function RecentSyncsList({
               <span className="text-xs text-white/60">
                 {record.state === 'done'
                   ? t('nearby.history.done', { count: String(changes) })
-                  : `${t('nearby.history.failed')} · ${t(outcome.stageKey)}`}
+                  : `${t('nearby.history.failed')} · ${'stageKey' in outcome ? t(outcome.stageKey) : ''}`}
                 {' · '}
                 {formatTime(record.endedAt)}
               </span>

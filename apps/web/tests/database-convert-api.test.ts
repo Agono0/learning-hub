@@ -75,17 +75,17 @@ it('plans a conversion before writing, then applies it and undoes it', async () 
   expect(plan).toMatchObject({ from: 'text', to: 'number', changedRows: 1 })
   expect(plan.refusal ?? null).toBeNull()
   // The plan writes nothing.
-  expect(state().properties.find((p: { id: string }) => p.id === propId).type).toBe('text')
+  expect(state().properties.find((p: { id: string }) => p.id === propId)!.type).toBe('text')
 
   const applied = await post({ action: 'apply', propertyId: propId, toType: 'number' })
   expect(applied.status).toBe(200)
-  expect(state().properties.find((p: { id: string }) => p.id === propId).type).toBe('number')
-  expect(state().rows.find((r: { id: string }) => r.id === rowId).values[propId]).toBe(12)
+  expect(state().properties.find((p: { id: string }) => p.id === propId)!.type).toBe('number')
+  expect(state().rows.find((r: { id: string }) => r.id === rowId)!.values[propId]).toBe(12)
 
   const undone = await post({ action: 'undo' })
   expect(undone.status).toBe(200)
-  expect(state().properties.find((p: { id: string }) => p.id === propId).type).toBe('text')
-  expect(state().rows.find((r: { id: string }) => r.id === rowId).values[propId]).toBe('12')
+  expect(state().properties.find((p: { id: string }) => p.id === propId)!.type).toBe('text')
+  expect(state().rows.find((r: { id: string }) => r.id === rowId)!.values[propId]).toBe('12')
 })
 
 it('empties a cell it cannot read and says which row it was', async () => {
@@ -100,7 +100,7 @@ it('empties a cell it cannot read and says which row it was', async () => {
   expect(plan.requiresConfirmation).toBe(false)
 
   expect((await post({ action: 'apply', propertyId: propId, toType: 'number' })).status).toBe(200)
-  expect(state().rows.find((r: { id: string }) => r.id === rowId).values[propId] ?? null).toBeNull()
+  expect(state().rows.find((r: { id: string }) => r.id === rowId)!.values[propId] ?? null).toBeNull()
 })
 
 it('refuses the undo when the property was edited after the conversion', async () => {

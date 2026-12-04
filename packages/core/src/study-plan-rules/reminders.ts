@@ -217,7 +217,7 @@ export interface QueuedReminder {
 
 export type BlockState = 'unchanged' | 'moved' | 'deleted'
 
-export interface DeliveryRecord {
+export interface SettledRecord {
   /** Every reminder that has been delivered or dropped, so none fires twice (rule 4). */
   settled: Readonly<Record<string, 'delivered' | 'dropped'>>
   /** Running local total of dropped reminders. */
@@ -226,13 +226,13 @@ export interface DeliveryRecord {
   diagnosticSent: boolean
 }
 
-export const EMPTY_RECORD: DeliveryRecord = { settled: {}, droppedCount: 0, diagnosticSent: false }
+export const EMPTY_RECORD: SettledRecord = { settled: {}, droppedCount: 0, diagnosticSent: false }
 
 export type DropReason = 'stale' | 'block-changed'
 
 export interface ReconcileInput {
   queue: readonly QueuedReminder[]
-  record: DeliveryRecord
+  record: SettledRecord
   now: number
   /** The user's switch. When false, stale reminders are delivered late (PLN-215 rule 6). */
   dropStale: boolean
@@ -244,7 +244,7 @@ export interface ReconcileResult {
   dropped: { reminder: QueuedReminder; reason: DropReason }[]
   /** Reminders skipped because the record says they were already settled. */
   alreadySettled: string[]
-  record: DeliveryRecord
+  record: SettledRecord
   /** What the notice centre line needs. Null when nothing was dropped. */
   notice: null | { key: 'reminders.dropped'; count: number; windowMinutes: number }
 }
@@ -302,8 +302,8 @@ export function reconcileReminders(input: ReconcileInput): ReconcileResult {
  * already sent or there is nothing to send.
  */
 export function takeDiagnostic(
-  record: DeliveryRecord,
-): null | { payload: { droppedCount: number }; record: DeliveryRecord } {
+  record: SettledRecord,
+): null | { payload: { droppedCount: number }; record: SettledRecord } {
   if (record.diagnosticSent || record.droppedCount === 0) return null
   return {
     payload: { droppedCount: record.droppedCount },

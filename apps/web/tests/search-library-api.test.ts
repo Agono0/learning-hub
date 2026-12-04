@@ -34,9 +34,9 @@ const search = async (query: string) => {
 
 beforeAll(async () => {
   dbm = await import('@learning-hub/db')
-  const { inkPagesMigration } = await import('@learning-hub/db/migrations/385-ink-pages')
-  const { inkSearchMigration } = await import('@learning-hub/db/migrations/665-ink-search')
-  const { createMigrationContext } = await import('@learning-hub/db/migrations')
+  const { inkPagesMigration } = await import('../../../packages/db/src/migrations/385-ink-pages')
+  const { inkSearchMigration } = await import('../../../packages/db/src/migrations/665-ink-search')
+  const { createMigrationContext } = await import('../../../packages/db/src/migrations')
   const ctx = createMigrationContext(dbm.getRawDb())
   inkPagesMigration.up(ctx)
   inkSearchMigration.up(ctx)

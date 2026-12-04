@@ -680,8 +680,9 @@ export function bulkChangeStoredPageTree(
           pages.set(page.id, page)
           changed.set(page.id, page)
         }
-        if ('missingParentId' in change && change.missingParentId) {
-          missingParentId = change.missingParentId
+        const reportedParentId = (change as { missingParentId?: string | null }).missingParentId
+        if (typeof reportedParentId === 'string' && reportedParentId) {
+          missingParentId = reportedParentId
         }
         done.push(id)
       } catch (error) {

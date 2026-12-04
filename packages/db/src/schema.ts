@@ -4513,7 +4513,7 @@ export const databases = table('databases', {
   defaultViewId: text('default_view_id').notNull(),
   /** `open`, `structure` or `full`; the rules are core/databases/structure-lock (DBS-090). */
   lockLevel: text('lock_level')
-    .$type<import('@learning-hub/core/databases/index').DatabaseLockLevel>()
+    .$type<import('@learning-hub/core/databases/structure-lock').DatabaseLockLevel>()
     .notNull()
     .default('open'),
 })
