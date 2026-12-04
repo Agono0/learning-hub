@@ -256,6 +256,32 @@ const table: Row[] = [
   { match: (p) => p === '/api/collab/ops', body: () => ({ ops: [] }) },
   { match: (p) => p === '/api/collab/seed', body: () => ({ seeded: 0 }) },
   { match: (p) => p === '/api/home', body: () => ({ empty: true, sections: [] }) },
+  // The home's arrangement panel reads this; the default order is the honest empty state.
+  {
+    match: (p) => p === '/api/home/layout',
+    body: () => ({
+      layout: ['continue', 'today', 'favorites', 'recent', 'catch-up', 'reviews-due', 'reminders'].map(
+        (kind) => ({ kind, visible: true }),
+      ),
+      landing: null,
+    }),
+  },
+  // AJ's panels: dead ends, the readable-id picker, and the page's external links, all empty.
+  { match: (p) => p === '/api/pages/dead-ends', body: () => ({ deadEnds: [], exempt: [] }) },
+  { match: (p) => p === '/api/pages/human-id', body: () => ({ format: null, counter: 0, inUse: 0 }) },
+  { match: (p) => p.endsWith('/external-links'), body: () => ({ links: [] }) },
+  // The page-open side panels, all in their honest empty state (shapes from the handlers).
+  { match: (p) => p.endsWith('/heading-anchors'), body: () => ({ anchors: [], refused: [], limit: 50 }) },
+  { match: (p) => p.endsWith('/audit'), body: () => ({ entries: [] }) },
+  { match: (p) => p.endsWith('/history'), body: () => ({ versions: [], hasMore: false }) },
+  { match: (p) => p.endsWith('/access-requests'), body: () => ({ requests: [] }) },
+  { match: (p) => p.endsWith('/guests'), body: () => ({ guests: [] }) },
+  { match: (p) => p.endsWith('/link-annotations'), body: () => ({ annotations: [] }) },
+  { match: (p) => p.endsWith('/links'), body: () => ({ links: [] }) },
+  { match: (p) => p.endsWith('/mentions'), body: () => ({ mentions: [] }) },
+  { match: (p) => p.endsWith('/relations-view'), body: () => ({ rows: [], edges: [], mutualPairs: [] }) },
+  { match: (p) => p.endsWith('/slug'), body: () => ({ slugs: [] }) },
+  { match: (p) => p.endsWith('/suggestions'), body: () => ({ suggestions: [], pendingCount: 0 }) },
   { match: (p) => p === '/api/backup/schedule', body: () => ({ schedule: { enabled: false, frequency: 'daily', hour: 3, keep: 7, destination: '/data/backups', nextRunAt: null } }) },
   { match: (p) => p === '/api/backup/health', body: () => ({ line: { kind: 'ok', lastBackupAt: null, bytes: 0, verify: null }, banner: { show: false, days: 0 } }) },
 ]
