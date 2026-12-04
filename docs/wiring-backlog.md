@@ -200,7 +200,6 @@ Live: `app/workspace-admin`, `workspace-members`, `workspace-roles`, `workspace-
 | `core/workspace/public-face.ts`       | A deleted workspace's public face . The moment an owner confirms the first delete step, every public surface stops serving with the same not-found answer an unpublished page gives.        | yes (1): workspace-public-face.test.ts       | As group note. |
 | `core/workspace/suspension.ts`        | Suspension and legal hold . A suspended workspace stops accepting new hosted work and keeps every read, export and download.                                                                | yes (1): workspace-suspension.test.ts        | As group note. |
 | `core/workspace/terms-acceptance.ts`  | Recording members' terms acceptance . The record that a workspace's members agreed to the workspace's own terms when the owner requires it: who accepted what, when, and what the text was. | yes (1): billing-policy-extras.test.ts       | As group note. |
-| `core/workspace/tokens.ts`            | Personal access tokens in a workspace . The workspace's side of a token: who may mint one, what a token may do, when it stops working.                                                      | yes (1): workspace-tokens.test.ts            | As group note. |
 
 ## Service keys, support, privacy (spec 27) (14)
 

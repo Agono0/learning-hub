@@ -227,6 +227,7 @@ import { en as en_s4_system_leftovers } from './s4-system-leftovers'
 import { en as en_s40_billing_copy } from './s40-billing-copy'
 import { en as en_s40_diagnostics_copy } from './s40-diagnostics-copy'
 import { en as en_s54_hud_keys } from './s54-hud-keys'
+import { en as en_s56_tokens_removal } from './s56-tokens-removal'
 import { en as en_s57_hud_keys } from './s57-hud-keys'
 import { en as en_s58_hud_states } from './s58-hud-states'
 import { en as en_s60_metrics } from './s60-metrics'
@@ -462,6 +463,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s40_billing_copy,
   en_s40_diagnostics_copy,
   en_s54_hud_keys,
+  en_s56_tokens_removal,
   en_s57_hud_keys,
   en_s58_hud_states,
   en_s60_metrics,

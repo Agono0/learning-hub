@@ -226,6 +226,7 @@ import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
 import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
 import { ar as ar_s40_diagnostics_copy } from './s40-diagnostics-copy.ar'
 import { ar as ar_s54_hud_keys } from './s54-hud-keys.ar'
+import { ar as ar_s56_tokens_removal } from './s56-tokens-removal.ar'
 import { ar as ar_s57_hud_keys } from './s57-hud-keys.ar'
 import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
 import { ar as ar_s60_metrics } from './s60-metrics.ar'
@@ -461,6 +462,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s40_billing_copy,
   ar_s40_diagnostics_copy,
   ar_s54_hud_keys,
+  ar_s56_tokens_removal,
   ar_s57_hud_keys,
   ar_s58_hud_states,
   ar_s60_metrics,

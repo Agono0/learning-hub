@@ -903,8 +903,6 @@
   "packages/core/tests/workspace-announcements-and-plan.test.ts:176|admin": "l11.access.role.admin",
   "packages/core/tests/workspace-announcements-and-plan.test.ts:188|owner": "l11.access.role.owner",
   "packages/core/tests/workspace-handover.test.ts:15|Nightly export": "tokens.field.labelPlaceholder",
-  "packages/db/tests/api-tokens.test.ts:42|Nightly export": "tokens.field.labelPlaceholder",
-  "packages/db/tests/api-tokens.test.ts:57|Nightly export": "tokens.field.labelPlaceholder",
   "packages/db/tests/exam-attempts-repo.test.ts:60|exam attempts": "l9.del.reason.exam_attempts",
   "packages/db/tests/exam-attempts-repo.test.ts:86|You have 3 attempts for this exam.": "l9.exam.limit.some",
   "packages/db/tests/natural-key-goals-commitments.test.ts:102|Weekly review": "l6.automation.reviewTitle",

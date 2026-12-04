@@ -228,6 +228,7 @@ import { en as en_s4_system_leftovers } from './s4-system-leftovers'
 import { en as en_s40_billing_copy } from './s40-billing-copy'
 import { en as en_s40_diagnostics_copy } from './s40-diagnostics-copy'
 import { en as en_s54_hud_keys } from './s54-hud-keys'
+import { en as en_s56_tokens_removal } from './s56-tokens-removal'
 import { en as en_s57_hud_keys } from './s57-hud-keys'
 import { en as en_s58_hud_states } from './s58-hud-states'
 import { en as en_s60_metrics } from './s60-metrics'
@@ -461,6 +462,7 @@ import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
 import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
 import { ar as ar_s40_diagnostics_copy } from './s40-diagnostics-copy.ar'
 import { ar as ar_s54_hud_keys } from './s54-hud-keys.ar'
+import { ar as ar_s56_tokens_removal } from './s56-tokens-removal.ar'
 import { ar as ar_s57_hud_keys } from './s57-hud-keys.ar'
 import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
 import { ar as ar_s60_metrics } from './s60-metrics.ar'
@@ -705,6 +707,7 @@ export const LANE_FILES: Record<
   's40-billing-copy': { en: en_s40_billing_copy, ar: ar_s40_billing_copy },
   's40-diagnostics-copy': { en: en_s40_diagnostics_copy, ar: ar_s40_diagnostics_copy },
   's54-hud-keys': { en: en_s54_hud_keys, ar: ar_s54_hud_keys },
+  's56-tokens-removal': { en: en_s56_tokens_removal, ar: ar_s56_tokens_removal },
   's57-hud-keys': { en: en_s57_hud_keys, ar: ar_s57_hud_keys },
   's58-hud-states': { en: en_s58_hud_states, ar: ar_s58_hud_states },
   's60-metrics': { en: en_s60_metrics, ar: ar_s60_metrics },

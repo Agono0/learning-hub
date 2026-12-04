@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "494386a3cd0ab77f3d5a11f3b7b9820108f427fc",
+  "commit": "2a87cd202acad915c6a8d28eccbbdb4f1e843093",
   "shots": 1202,
   "routes": [
     {
@@ -1779,7 +1779,7 @@
     {
       "route": "settings/developer",
       "name": "settings-developer",
-      "sha": "9c010664790e262c43cfed92bbe97ac1d308df1b",
+      "sha": "80e2427c3b2f0e3a549ebe790479ce7e49af819b",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
