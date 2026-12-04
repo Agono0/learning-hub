@@ -108,7 +108,7 @@ import { pageWidthMigration } from './109-page-width'
 import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
 import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 import { onlineThemesMigration } from './610-online-themes'
-import { collabOpsActorMigration } from './611-collab-ops-actor'
+import { collabOpsActorMigration } from './613-collab-ops-actor'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -802,8 +802,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // Installed community themes (spec 07.03 MKT-701), number 610 (renumbered from 537 at merge; 609 was main's highest).
   onlineThemesMigration,
   // Who wrote a collaboration op (spec 09 COL-010 rule 5): the activity entry needs a person and the
-  // replica id is a browser. Nullable, so old rows read as unknown rather than guessed. Number 611
-  // (written as 540 on the co-editing branch, which main had passed by 70 numbers).
+  // replica id is a browser. Nullable, so old rows read as unknown rather than guessed. Number 613
+  // (written as 540 on the co-editing branch; 611 and 612 went to #1945 while this was in review).
   collabOpsActorMigration,
 ]
 

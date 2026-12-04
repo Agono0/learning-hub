@@ -1,5 +1,5 @@
 /**
- * Migration 611: `collab_ops.actor_id` exists after the registry runs, and the op writer fills it
+ * Migration 613: `collab_ops.actor_id` exists after the registry runs, and the op writer fills it
  * (spec 09 COL-010 rule 5 - every applied remote operation updates its activity entry, and an activity
  * entry needs a person; the op row's replica id is a browser, not a person).
  *
@@ -29,9 +29,9 @@ function migratedDb(): { db: LearningHubDB; raw: RawSqliteHandle } {
 const columns = (raw: RawSqliteHandle, table: string) =>
   (raw.pragma(`table_info(${table})`) as { name: string }[]).map((c) => c.name)
 
-describe('migration 611, the actor on a collaboration op', () => {
+describe('migration 613, the actor on a collaboration op', () => {
   it('is registered and adds the column when the registry runs', () => {
-    expect(MIGRATIONS.some((m) => m.id === 611)).toBe(true)
+    expect(MIGRATIONS.some((m) => m.id === 613)).toBe(true)
     const { raw } = migratedDb()
     expect(columns(raw, 'collab_ops')).toContain('actor_id')
   })
