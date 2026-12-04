@@ -58,6 +58,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from '
 import { join, resolve, relative, dirname } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { wiringVerdict } from './lib/wiring-ratchet.mjs'
+import { barrelOnlyModules } from './lib/barrel-only.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const BASELINE = join(ROOT, 'scripts/module-callers-baseline.json')
@@ -567,10 +568,22 @@ if (checkAgreement) {
     added: unreachable.filter((m) => !known.has(m)),
     nowReachable: (saved?.modules ?? []).filter((m) => !unreachable.includes(m)),
   }
+  // A module a barrel re-exports and nothing names looks public to every reader of the barrel. It
+  // stays in the count above (the number has to stay comparable), and it is named here as its own
+  // category so the two facts are not confused for each other.
+  const barrelOnly = barrelOnlyModules(
+    scanned.filter((t) => !readerReachable.has(t)),
+    importsOf,
+    { isTest },
+  ).map((b) => ({
+    module: relative(ROOT, b.module),
+    barrels: b.barrels.map((f) => relative(ROOT, f)),
+  }))
+  summary.barrelOnly = barrelOnly.length
   console.log(
     json
-      ? JSON.stringify(summary, null, 2)
-      : `modules: ${summary.modules}, no reader surface: ${summary.unreachable}, baseline: ${summary.baseline}, not in the baseline: ${summary.added.length}`,
+      ? JSON.stringify({ ...summary, barrelOnlyModules: barrelOnly }, null, 2)
+      : `modules: ${summary.modules}, no reader surface: ${summary.unreachable}, of those barrel-only: ${summary.barrelOnly}, baseline: ${summary.baseline}, not in the baseline: ${summary.added.length}`,
   )
   process.exit(0)
 } else {

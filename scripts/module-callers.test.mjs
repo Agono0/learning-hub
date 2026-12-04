@@ -110,3 +110,73 @@ test('--ratchet --strict on this tree prints its verdict and agrees with the bas
   const out = run(['--ratchet', '--strict'])
   assert.match(out, /ratchet holds: \d+ modules have no reader surface/)
 })
+
+// The barrel category: a module `export *` re-exports and nothing names. These are invented
+// modules and a real function, because a gate that only ever reads code that passes is not a gate.
+import { barrelOnlyModules } from './lib/barrel-only.mjs'
+
+const entry = (target, extra = {}) => ({ target, names: new Set(), ns: null, ...extra })
+
+test('a module a barrel re-exports and nothing names is barrel-only', () => {
+  const importsOf = new Map([
+    [
+      'packages/core/src/capture/index.ts',
+      [entry('packages/core/src/capture/provenance.ts', { ns: 'reexport-star' })],
+    ],
+  ])
+  const out = barrelOnlyModules(['packages/core/src/capture/provenance.ts'], importsOf)
+  assert.deepEqual(out, [
+    {
+      module: 'packages/core/src/capture/provenance.ts',
+      barrels: ['packages/core/src/capture/index.ts'],
+    },
+  ])
+})
+
+test('a module something names is not barrel-only, even when a barrel also re-exports it', () => {
+  const importsOf = new Map([
+    [
+      'packages/core/src/capture/index.ts',
+      [entry('packages/core/src/capture/qr.ts', { ns: 'reexport-star' })],
+    ],
+    [
+      'apps/web/app/capture/share/page.tsx',
+      [entry('packages/core/src/capture/qr.ts', { names: new Set(['decodeQr']) })],
+    ],
+  ])
+  assert.deepEqual(barrelOnlyModules(['packages/core/src/capture/qr.ts'], importsOf), [])
+})
+
+test('a module with no importer at all is not barrel-only', () => {
+  assert.deepEqual(barrelOnlyModules(['packages/core/src/capture/nowhere.ts'], new Map()), [])
+})
+
+test('a test file naming a module does not make it named', () => {
+  const importsOf = new Map([
+    [
+      'packages/core/src/capture/index.ts',
+      [entry('packages/core/src/capture/provenance.ts', { ns: 'reexport-star' })],
+    ],
+    [
+      'packages/core/tests/provenance.test.ts',
+      [entry('packages/core/src/capture/provenance.ts', { names: new Set(['shownIn']) })],
+    ],
+  ])
+  const out = barrelOnlyModules(['packages/core/src/capture/provenance.ts'], importsOf, {
+    isTest: (f) => f.includes('/tests/'),
+  })
+  assert.equal(out.length, 1)
+})
+
+test('the default report names the barrel category and still prints its counts', () => {
+  // The script lost its output once to a shadowed flag; silence read as clean. Adding a category
+  // must not do that again, so the same run asserts the counts are still there beside it.
+  const summary = JSON.parse(run(['--json']))
+  assert.ok(summary.modules > 1000, `expected the real tree, got ${summary.modules}`)
+  assert.equal(typeof summary.barrelOnly, 'number')
+  assert.ok(Array.isArray(summary.barrelOnlyModules))
+  assert.equal(summary.barrelOnly, summary.barrelOnlyModules.length)
+  assert.ok(
+    summary.barrelOnlyModules.every((b) => Array.isArray(b.barrels) && b.barrels.length > 0),
+  )
+})
