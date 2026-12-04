@@ -10,6 +10,8 @@ export const en: Record<string, string> = {
   'vaultepoch.readFailed': 'The epoch record could not be read.',
   'vaultepoch.readFailedNote':
     'While it cannot be read, this screen claims nothing about this workspace’s epoch.',
+  'vaultepoch.reveal.behind':
+    'This device is behind the content: its key wrap is older than the epoch this item was written under. Unlock the vault on this device while it is online, and its wrap moves to the current epoch.',
   'vaultepoch.current': 'Epoch in force',
   'vaultepoch.neverBumped':
     'This workspace has never moved its epoch, so everything it holds is under the first epoch.',

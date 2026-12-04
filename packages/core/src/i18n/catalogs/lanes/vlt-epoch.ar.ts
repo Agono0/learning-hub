@@ -5,6 +5,8 @@ export const ar: Record<string, string> = {
   'vaultepoch.loading': 'جارٍ قراءة سجل العصور…',
   'vaultepoch.readFailed': 'تعذّرت قراءة سجل العصور.',
   'vaultepoch.readFailedNote': 'ما دام غير مقروء، لا تدّعي هذه الشاشة شيئًا عن عصر مساحة العمل.',
+  'vaultepoch.reveal.behind':
+    'هذا الجهاز متأخر عن المحتوى: غلاف مفتاحه أقدم من العصر الذي كُتب تحته هذا العنصر. افتح الخزنة على هذا الجهاز وهو متصل لينتقل غلافه إلى العصر الساري.',
   'vaultepoch.current': 'العصر الساري',
   'vaultepoch.neverBumped': 'لم تنقل مساحة العمل عصرها قط، فكل ما فيها تحت العصر الأول.',
   'vaultepoch.movedAt': 'نُقل في {date}',

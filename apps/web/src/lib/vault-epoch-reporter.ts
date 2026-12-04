@@ -24,6 +24,20 @@ export function vaultDeviceId(storage: Storage): string {
 }
 
 /**
+ * Which message a failed reveal shows (ENC-294). Only the epoch case has its own line: a device whose
+ * wrap is older than the item is not locked, and telling it "locked" would send the person to the
+ * wrong action. Every other failure keeps the locked line, because that is what the controller means
+ * by it (`locked`, `not_found`).
+ */
+export function revealFailureMessageKey(
+  error: 'locked' | 'not_found' | 'wrap_older_than_content',
+): string {
+  return error === 'wrap_older_than_content'
+    ? 'vaultepoch.reveal.behind'
+    : 'privatevault.error.locked'
+}
+
+/**
  * What the private vault controller calls when it unlocks. Answers the epoch in force, or null when
  * the server could not be reached: a device that cannot report still unlocks, and the screen shows it
  * behind the epoch rather than pretending it caught up.
