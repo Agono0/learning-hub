@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const WEB = resolve(root, 'apps/web')
 const SHIM = resolve(WEB, 'src/platform/shims/node-builtins.ts')
+const NEXT_CONFIG = resolve(WEB, 'next.config.ts')
 const PACKAGES = resolve(root, 'packages')
 const EXTS = ['.ts', '.tsx', '.mts', '.js', '.jsx']
 const SKIP = new Set(['node_modules', '.next', '.git', 'dist', 'coverage'])
@@ -87,7 +88,10 @@ const bodyOf = (file) => {
 const seeds = new Set()
 for (const [file, body] of text) {
   if (/^\s*['"]use client['"]/m.test(body)) seeds.add(file)
-  if (/^apps\/web\/app\/(layout|page)\.tsx$/.test(relative(root, file))) seeds.add(file)
+  // Every page, layout and template: a page that imports the transport pulls the worker chunk in,
+  // which is how a server handler reached the browser bundle from app/analytics in the first place.
+  if (/^apps\/web\/app\/.+\/(page|layout|template)\.tsx$/.test(relative(root, file)))
+    seeds.add(file)
 }
 for (const [file, body] of text) {
   for (const match of body.matchAll(WORKER)) {
@@ -128,6 +132,26 @@ if (defaultBlock) {
   }
 }
 
+/** Every Node built-in specifier the graph reaches, and whether next.config aliases it to the shim. */
+const reachedBuiltins = new Set()
+for (const file of seen) {
+  for (const match of bodyOf(file).matchAll(STATIC)) {
+    const specifier = match[2] ?? match[3] ?? match[4]
+    if (specifier && BUILTINS.test(specifier)) reachedBuiltins.add(specifier)
+  }
+}
+const configText = bodyOf(NEXT_CONFIG)
+// Every key of the browserAliases map, plus the NODE_BUILTINS list it is built from: both are
+// alias sources, and better-sqlite3 is aliased as its own entry rather than through the list.
+const aliasSources = [
+  /const NODE_BUILTINS = \[([\s\S]*?)\]/.exec(configText),
+  /const browserAliases[^{]*\{([\s\S]*?)\n\}/.exec(configText),
+].filter(Boolean)
+const aliased = new Set(
+  aliasSources.flatMap((block) => [...block[1].matchAll(/'([^']+)'/g)].map((m) => m[1])),
+)
+const unaliased = [...reachedBuiltins].filter((spec) => !aliased.has(spec)).sort()
+
 const missing = new Map()
 for (const file of seen) {
   for (const match of bodyOf(file).matchAll(STATIC)) {
@@ -143,7 +167,7 @@ for (const file of seen) {
   }
 }
 
-if (missing.size === 0) {
+if (missing.size === 0 && unaliased.length === 0) {
   const result = { ok: true, clientModules: seen.size, shimExports: exported.size }
   console.log(
     process.argv.includes('--json')
@@ -155,9 +179,16 @@ if (missing.size === 0) {
 
 const rendered = [...missing].map(([name, uses]) => ({ name, uses }))
 if (process.argv.includes('--json')) {
-  console.log(JSON.stringify({ ok: false, missing: rendered }, null, 2))
+  console.log(JSON.stringify({ ok: false, missing: rendered, unaliased }, null, 2))
 } else {
-  console.error('The webview shim is missing names the browser graph imports:\n')
+  if (missing.size > 0) {
+    console.error('These Node built-ins reach the browser graph and are not aliased to the shim in')
+    console.error('apps/web/next.config.ts, so the bundler treats them as external modules:\n')
+    for (const spec of unaliased) console.error(`  ${spec}`)
+    console.error('')
+  }
+  if (missing.size > 0)
+    console.error('The webview shim is missing names the browser graph imports:\n')
   for (const { name, uses } of rendered) {
     console.error(`  ${name}`)
     for (const use of uses.slice(0, 3)) console.error(`    ${use}`)
