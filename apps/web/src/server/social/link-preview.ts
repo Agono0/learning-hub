@@ -33,11 +33,7 @@ const MAX_BODY_BYTES = 200_000
 const TIMEOUT_MS = 4000
 
 /** The shape node's own `lookup` option takes, so this can be handed straight to the socket. */
-export type ConnectLookup = (
-  hostname: string,
-  options: { family?: number; all?: boolean },
-  callback: (error: NodeJS.ErrnoException | null, address: string, family: number) => void,
-) => void
+export type ConnectLookup = NonNullable<RequestOptions['lookup']>
 
 /** Resolves a host to every address it answers with, so the guard can refuse a non-public answer. */
 export const resolveHostAddresses: PreviewHostResolver = async (hostname) => {

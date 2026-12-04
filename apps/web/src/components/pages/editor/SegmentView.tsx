@@ -64,7 +64,7 @@ function EmbedView({ span }: { span: RefSpan }) {
           <SegmentView
             key={seg.index}
             segment={seg}
-            dir={resolveDirection(excerpt.markdown)}
+            dir={resolveDirection('auto', excerpt.markdown)}
             readOnly
             placeholder=""
             taskLabel=""
