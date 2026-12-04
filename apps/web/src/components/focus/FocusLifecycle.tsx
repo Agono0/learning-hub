@@ -153,6 +153,8 @@ interface Props {
   planChanged?: boolean
   /** A study-room membership: a discard leaves the room and says only that (AMB-2706 rule 4). */
   inRoom?: boolean
+  /** The room that membership names; the finished record carries it as `room_id`. */
+  roomId?: string
   /** A focus lock block is running (AMB-1302). */
   lockRunning?: boolean
   /** That block is strict, so it refuses the discard (AMB-2706 rule 6). */
@@ -165,7 +167,7 @@ interface Props {
 async function postRecord(
   outcome: SessionOutcome,
   extra?: FinishExtra,
-  link?: { blockId?: string; courseId?: string },
+  link?: { blockId?: string; courseId?: string; roomId?: string },
 ) {
   const record = outcome.record
   if (!record) return null
@@ -179,6 +181,7 @@ async function postRecord(
     habitId: record.habitId,
     blockId: link?.blockId,
     courseId: link?.courseId,
+    roomId: link?.roomId,
     sceneName: record.sceneName,
     // Interruption facts and the session's notes ride along (slice 5k).
     interruptions: record.interruptions,
@@ -264,12 +267,17 @@ export function FocusLifecycle({
   block,
   subject,
   inRoom,
+  roomId,
   lockRunning,
   lockStrict,
   onLeaveRoom,
 }: Props) {
   const { t } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
+  // The room the session ran in. Leaving the room mid-session keeps the session (rule 7), so the
+  // id sticks until the record is posted.
+  const roomIdRef = useRef<string | undefined>(undefined)
+  if (roomId) roomIdRef.current = roomId
   const controllerRef = useRef<FocusSessionController | null>(null)
   const [draft, setDraft] = useState<SessionDraft>(() => defaultSessionDraft())
   const draftRef = useRef(draft)
@@ -669,11 +677,15 @@ export function FocusLifecycle({
         d,
         todayBefore,
         {
-          saveRecord: (outcome, extra) =>
-            postRecord(outcome, extra, {
+          saveRecord: (outcome, extra) => {
+            const ranIn = roomIdRef.current
+            roomIdRef.current = undefined
+            return postRecord(outcome, extra, {
               blockId: blockRef.current?.id,
               courseId: subjectRef.current?.id,
-            }),
+              roomId: ranIn,
+            })
+          },
           saveNote: async (text) => {
             const res = await apiSend<{ note: { id: number | string } }>('/api/notes', 'POST', {
               title: text.slice(0, 80),

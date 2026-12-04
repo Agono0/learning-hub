@@ -63,11 +63,11 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { LongSessionStudio } from '@/components/focus/LongSessionStudio'
 import { SessionReportPanel } from '@/components/focus/SessionReportPanel'
 import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
-import { FocusLockPanel, type RoomRecord } from '@/components/focus/FocusLockPanel'
-import { endRoom, joinRoom, leaveRoom } from '@learning-hub/core/focus-lock/room-lock'
+import { FocusLockPanel } from '@/components/focus/FocusLockPanel'
+import { leaveRoom } from '@learning-hub/core/focus-lock/room-lock'
+import { roomIdForSession } from '@learning-hub/core/focus/start/room-start'
+import { useRoomMembership } from '@/lib/room-membership'
 
-/** Where the study-room membership is kept, shared with any room surface. */
-const ROOM_KEY = 'focus.lock.room'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
@@ -468,19 +468,10 @@ export default function FocusPage() {
   // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
   // five elements and nothing else, so the control that changes membership lives
   // here on the page and the locked screen only shows the chip and the notices.
-  const [room, setRoom] = useState<RoomRecord>({ inRoom: false, host: false, ended: false })
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(ROOM_KEY)
-      if (raw !== null) setRoom(JSON.parse(raw) as RoomRecord)
-    } catch {
-      // A record that cannot be read means no membership, not a broken page.
-    }
-  }, [])
-  const writeRoom = useCallback((next: RoomRecord) => {
-    setRoom(next)
-    window.localStorage.setItem(ROOM_KEY, JSON.stringify(next))
-  }, [])
+  // The record is the room screen's to write: it holds a seat only while a live room screen says
+  // so, and a stale or code-less flag reads as no room (so this page never names one it is not in).
+  const { room, writeRoom } = useRoomMembership()
+  const roomId = roomIdForSession(room, Date.now())
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
 
   // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
@@ -922,30 +913,20 @@ export default function FocusPage() {
           an exit that asks a two-answer question. */}
       <div className="flex flex-wrap items-center gap-2">
         {room.inRoom ? (
-          <>
-            <button
-              type="button"
-              onClick={() => writeRoom(endRoom(room))}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-            >
-              {tShared('c4.lock.endRoom')}
-            </button>
-            <button
-              type="button"
-              onClick={() => writeRoom(leaveRoom())}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-            >
-              {tShared('c4.lock.leaveRoom')}
-            </button>
-          </>
-        ) : (
           <button
             type="button"
-            onClick={() => writeRoom(joinRoom())}
+            onClick={() => writeRoom(leaveRoom())}
             className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
-            {tShared('c4.lock.joinRoom')}
+            {tShared('c4.lock.leaveRoom')}
           </button>
+        ) : (
+          <Link
+            href="/rooms"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            {tShared('focRoom.open')}
+          </Link>
         )}
       </div>
       <FocusLockPanel
@@ -1015,6 +996,7 @@ export default function FocusPage() {
             block={startBlock}
             subject={subject}
             inRoom={room.inRoom}
+            roomId={roomId}
             lockRunning={isMaxFocusActive}
             lockStrict={isMaxFocusActive}
             onLeaveRoom={() => writeRoom(leaveRoom())}
