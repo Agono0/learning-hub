@@ -190,7 +190,11 @@ export function StudyLogPanel() {
         </div>
       )}
 
-      {error && <p className="text-xs text-status-warning-text">{error}</p>}
+      {error && (
+        <p dir="auto" className="text-xs text-status-warning-text">
+          {error}
+        </p>
+      )}
 
       {sessionsQ.isLoading ? (
         <p className="text-sm text-tertiary">Loading…</p>

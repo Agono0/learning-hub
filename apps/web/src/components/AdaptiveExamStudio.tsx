@@ -559,9 +559,11 @@ export function AdaptiveExamStudio({
                   </span>
                   <h3 className="text-lg font-bold text-white tracking-tight">
                     Examination Completed · Latent Ability θ ={' '}
-                    {diagnosticReport.theta > 0
-                      ? `+${diagnosticReport.theta.toFixed(2)}`
-                      : diagnosticReport.theta.toFixed(2)}
+                    <bdi dir="ltr">
+                      {diagnosticReport.theta > 0
+                        ? `+${diagnosticReport.theta.toFixed(2)}`
+                        : diagnosticReport.theta.toFixed(2)}
+                    </bdi>
                   </h3>
                 </div>
 
@@ -642,7 +644,10 @@ export function AdaptiveExamStudio({
                             {level}
                           </span>
                           <span className="font-mono font-bold text-white">
-                            {data.correct}/{data.total} ({data.accuracy}%)
+                            <bdi dir="ltr">
+                              {data.correct}/{data.total}
+                            </bdi>{' '}
+                            ({data.accuracy}%)
                           </span>
                         </div>
                       )

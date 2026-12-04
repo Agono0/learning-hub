@@ -113,7 +113,11 @@ export function AttachmentManager({
     <div data-testid="attachment-manager">
       <h3 className="font-semibold">{t('vault.files.title')}</h3>
       {error && (
-        <p role="alert" className="mb-2 break-words rounded-lg border border-rose-400 p-2">
+        <p
+          dir="auto"
+          role="alert"
+          className="mb-2 break-words rounded-lg border border-rose-400 p-2"
+        >
           {error}
         </p>
       )}

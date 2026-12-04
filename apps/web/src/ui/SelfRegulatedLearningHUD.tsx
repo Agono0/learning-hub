@@ -86,7 +86,7 @@ export function SelfRegulatedLearningHUD({
   const attributionFraction = Math.min(1, Math.max(0, metrics.attributionalResilienceScore))
 
   return (
-    <Panel className="p-5 shadow-sm space-y-5">
+    <Panel dir="ltr" className="p-5 shadow-sm space-y-5">
       <MotionSurface id="hud.self-regulated-learning" className="space-y-5">
         {/* Top Header & Zimmerman Cycle Stepper */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">

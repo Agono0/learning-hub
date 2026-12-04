@@ -280,7 +280,9 @@ export default function TagsPage() {
             <ul className="mt-2 flex flex-col gap-1">
               {filtered.map((t) => (
                 <li key={t.id} className="flex items-center gap-2 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-body">{t.title}</span>
+                  <span dir="auto" className="min-w-0 flex-1 truncate text-body">
+                    {t.title}
+                  </span>
                   {t.due !== null && <span className="text-tertiary">{t.due.slice(0, 10)}</span>}
                   <span className="flex gap-1">
                     {t.tagIds.map((id) => (
@@ -298,7 +300,7 @@ export default function TagsPage() {
 
       {pageError !== null && (
         <div className="mt-4">
-          <p role="alert" className="text-sm text-danger-text">
+          <p dir="auto" role="alert" className="text-sm text-danger-text">
             {pageError}
           </p>
         </div>

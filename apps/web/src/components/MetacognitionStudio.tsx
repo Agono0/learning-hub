@@ -281,7 +281,9 @@ export function MetacognitionStudio({
             <Target className="h-4 w-4" />
             <span>Epistemic Crucible</span>
             <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-10">
-              {state.currentProblemIndex + 1}/{state.problemIds.length}
+              <bdi dir="ltr">
+                {state.currentProblemIndex + 1}/{state.problemIds.length}
+              </bdi>
             </Badge>
           </button>
 
@@ -858,7 +860,7 @@ export function MetacognitionStudio({
                       <div className="flex flex-wrap gap-1">
                         {card.tags.map((tag) => (
                           <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-10">
-                            #{tag}
+                            <bdi dir="auto">#{tag}</bdi>
                           </Badge>
                         ))}
                       </div>

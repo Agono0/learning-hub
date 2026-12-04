@@ -303,7 +303,7 @@ export default function ProjectsPage() {
 
       {pageError !== null && (
         <div className="mt-4">
-          <p role="alert" className="text-sm text-danger-text">
+          <p dir="auto" role="alert" className="text-sm text-danger-text">
             {pageError}
           </p>
         </div>

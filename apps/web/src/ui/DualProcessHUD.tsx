@@ -56,7 +56,7 @@ export function DualProcessHUD({
   const isSnapJudgement = metrics.system1DecisionLatencyMs < 3000
 
   return (
-    <Panel className="p-4 sm:p-5 space-y-4">
+    <Panel dir="ltr" className="p-4 sm:p-5 space-y-4">
       <MotionSurface id="hud.dual-process" className="space-y-4">
         {/* Top Banner: Scenario Context & Reflective Tier */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">

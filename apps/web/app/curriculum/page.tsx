@@ -584,7 +584,9 @@ export default function CurriculumPage() {
               </h2>
               {course.units.map((u) => (
                 <div key={u.id}>
-                  <div className="label">{u.title}</div>
+                  <div dir="auto" className="label">
+                    {u.title}
+                  </div>
                   {u.lessons.map((l) => (
                     <label
                       key={l.id}
@@ -623,7 +625,9 @@ export default function CurriculumPage() {
               <ul ref={recommendationsRevealRef} className="space-y-1.5 text-sm">
                 {skillData.recommendations.map((r) => (
                   <li key={r.skillId} className="flex items-baseline gap-2">
-                    <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
+                    <span dir="auto" className="min-w-0 flex-1 truncate font-medium">
+                      {r.name}
+                    </span>
                     <span className="text-xs text-tertiary">{r.reason}</span>
                   </li>
                 ))}
@@ -641,7 +645,9 @@ export default function CurriculumPage() {
                   <div className="space-y-1.5">
                     {skillData.radar.skills.map((s) => (
                       <div key={s.skillId} className="flex items-center gap-2 text-xs">
-                        <span className="w-40 min-w-0 flex-1 truncate">{s.name}</span>
+                        <span dir="auto" className="w-40 min-w-0 flex-1 truncate">
+                          {s.name}
+                        </span>
                         <div className="h-1.5 w-24 rounded-full bg-neutral-200 dark:bg-(--hub-border)">
                           <div
                             className="h-full rounded-full bg-rose-400"
@@ -712,7 +718,9 @@ export default function CurriculumPage() {
                       ) : (
                         <Lock className="h-3 w-3 text-tertiary" />
                       )}
-                      <span className="truncate">{s.name}</span>
+                      <span dir="auto" className="truncate">
+                        {s.name}
+                      </span>
                     </div>
                     <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
                       <div

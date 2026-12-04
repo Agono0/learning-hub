@@ -131,6 +131,7 @@ export function TonightConsolidationPanel({
 
   return (
     <Panel
+      dir="ltr"
       title="Tonight's consolidation plan"
       className={className}
       actions={
@@ -144,7 +145,9 @@ export function TonightConsolidationPanel({
         </Button>
       }
     >
-      <div className="space-y-4">
+      {/* Every string in this panel is English (engine output and fixed copy), so the Panel is one
+          explicit LTR block: punctuation and alignment stay put inside an Arabic page. */}
+      <div className="space-y-4 text-start">
         {/* ── Sleep profile inputs ── */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <label className="text-xs text-tertiary dark:text-faint">

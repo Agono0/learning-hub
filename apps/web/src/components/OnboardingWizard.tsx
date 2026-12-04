@@ -586,7 +586,9 @@ export function OnboardingWizard() {
                     ))}
                   </div>
                   <span className="text-xs tabular-nums text-tertiary">
-                    {quizIndex + 1}/{PROFILE_QUESTIONS.length}
+                    <bdi dir="ltr">
+                      {quizIndex + 1}/{PROFILE_QUESTIONS.length}
+                    </bdi>
                   </span>
                 </div>
 

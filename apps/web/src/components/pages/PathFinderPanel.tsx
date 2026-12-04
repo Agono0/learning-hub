@@ -92,7 +92,12 @@ export function PathFinderView({
     <section className="mt-6 space-y-3" data-testid="path-finder">
       <h2 className="font-medium">{t('graph.path.title')}</h2>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600" data-testid="path-finder-error">
+        <p
+          dir="auto"
+          role="alert"
+          className="text-sm text-rose-600"
+          data-testid="path-finder-error"
+        >
           {error}
         </p>
       ) : null}

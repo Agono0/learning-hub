@@ -285,7 +285,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       ) : (
         <div className="flex flex-col gap-5">
           {saveError !== null && (
-            <p role="alert" className="text-sm text-danger-text">
+            <p dir="auto" role="alert" className="text-sm text-danger-text">
               {saveError}
             </p>
           )}
@@ -430,7 +430,9 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   >
                     <Check className="size-4" aria-hidden />
                   </IconButton>
-                  <span className="min-w-0 flex-1 truncate">{sub.title}</span>
+                  <span dir="auto" className="min-w-0 flex-1 truncate">
+                    {sub.title}
+                  </span>
                 </li>
               ))}
               {(subtasksQ.data?.tasks.length ?? 0) === 0 && (

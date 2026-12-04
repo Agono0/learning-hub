@@ -135,7 +135,7 @@ export function DailyGoalRow({ deckId }: { deckId: number }): React.ReactElement
         <p className="text-xs text-tertiary">{t.t('l11b.goal.noHistory')}</p>
       )}
       {error ? (
-        <p role="alert" className="text-sm text-secondary">
+        <p dir="auto" role="alert" className="text-sm text-secondary">
           {error}
         </p>
       ) : null}

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { isFreshStartMoment } from '@learning-hub/core/src/motivation'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, PageHeader } from '@/ui'
+import { Callout, PageHeader, Bidi } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -415,7 +415,7 @@ export default function MotivationPage() {
         </div>
         {goalError && (
           <Callout tone="danger" title="Couldn't save goal">
-            {goalError}
+            <Bidi>{goalError}</Bidi>
           </Callout>
         )}
         {goals.isError && (
@@ -541,7 +541,9 @@ export default function MotivationPage() {
                     />
                   </div>
                   <p className="mt-1 text-end text-xs tabular-nums text-faint">
-                    {Math.min(a.current, a.target)} / {a.target}
+                    <bdi dir="ltr">
+                      {Math.min(a.current, a.target)} / {a.target}
+                    </bdi>
                   </p>
                 </div>
               )}
@@ -623,7 +625,10 @@ export default function MotivationPage() {
               <span
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${r.met ? 'bg-emerald-500/15 text-status-success-text' : 'bg-amber-500/15 text-status-warning-text'}`}
               >
-                {r.value}/{r.threshold} {r.met ? '· kept' : '· pending'}
+                <bdi dir="ltr">
+                  {r.value}/{r.threshold}
+                </bdi>{' '}
+                {r.met ? '· kept' : '· pending'}
               </span>
             </li>
           ))}

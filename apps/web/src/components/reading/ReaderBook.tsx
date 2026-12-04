@@ -956,7 +956,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
                   }
                 >
                   {index > 0 && (
-                    <h2 className="mb-2 text-lg font-bold text-strong">{each.title}</h2>
+                    <h2 dir="auto" className="mb-2 text-lg font-bold text-strong">
+                      {each.title}
+                    </h2>
                   )}
                   <article data-font={type.font.id}>
                     {renderLines(

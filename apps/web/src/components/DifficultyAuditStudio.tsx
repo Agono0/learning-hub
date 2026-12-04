@@ -256,7 +256,7 @@ export function DifficultyAuditStudio({
               </button>
             </div>
             {submitError && (
-              <p role="alert" className="mt-2 text-xs text-danger-text">
+              <p dir="auto" role="alert" className="mt-2 text-xs text-danger-text">
                 {submitError}
               </p>
             )}

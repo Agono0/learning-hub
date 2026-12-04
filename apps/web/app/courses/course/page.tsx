@@ -93,7 +93,9 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
           aria-hidden
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm">{lesson.title}</span>
+          <span dir="auto" className="block truncate text-sm">
+            {lesson.title}
+          </span>
           <span className="block text-xs text-tertiary">
             {lesson.estMinutes ? `${lesson.estMinutes} min · ` : ''}
             {lesson.exercises} exercise{lesson.exercises === 1 ? '' : 's'}
@@ -358,11 +360,17 @@ function Course() {
                 }
                 actions={
                   <span className="text-xs text-tertiary">
-                    {done}/{m.lessons.length}
+                    <bdi dir="ltr">
+                      {done}/{m.lessons.length}
+                    </bdi>
                   </span>
                 }
               >
-                {m.description && <p className="text-sm text-tertiary">{m.description}</p>}
+                {m.description && (
+                  <p dir="auto" className="text-sm text-tertiary">
+                    {m.description}
+                  </p>
+                )}
                 <ProgressBar
                   value={m.lessons.length ? done / m.lessons.length : 0}
                   label={`${m.title} progress`}

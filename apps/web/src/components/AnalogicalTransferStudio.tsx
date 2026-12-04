@@ -223,7 +223,10 @@ export function AnalogicalTransferStudio({
           </select>
           {/* APT-306: which suites the learner has actually passed, judged by the one pass mark. */}
           <span className="text-xs font-semibold text-faint">
-            Passed {sessionState.completedSuiteIds.length}/{Object.keys(initialSuites).length}
+            Passed{' '}
+            <bdi dir="ltr">
+              {sessionState.completedSuiteIds.length}/{Object.keys(initialSuites).length}
+            </bdi>
           </span>
           {sessionState.completedSuiteIds.map((id) => (
             <span

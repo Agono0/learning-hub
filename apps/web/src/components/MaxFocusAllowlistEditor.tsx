@@ -128,7 +128,7 @@ export function MaxFocusAllowlistEditor() {
       </p>
 
       {error && (
-        <p className="text-xs text-danger-text" role="alert">
+        <p dir="auto" className="text-xs text-danger-text" role="alert">
           {error}
         </p>
       )}

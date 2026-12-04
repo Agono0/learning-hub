@@ -239,7 +239,7 @@ export function HighlightList() {
     <section aria-label="Highlight list" className="panel">
       <div className="label mb-2">All highlights</div>
       {error && (
-        <p role="alert" className="mb-2 text-sm text-rose-600">
+        <p dir="auto" role="alert" className="mb-2 text-sm text-rose-600">
           {error}
         </p>
       )}

@@ -96,7 +96,10 @@ export function MetacognitiveCalibrationHUD({
   }
 
   return (
-    <div className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/60 dark:bg-(--hub-panel)/60 p-4 shadow-sm backdrop-blur-md">
+    <div
+      dir="ltr"
+      className="rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/60 dark:bg-(--hub-panel)/60 p-4 shadow-sm backdrop-blur-md"
+    >
       {/* Top Header & Status */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-3">
         <div className="flex items-center gap-2">

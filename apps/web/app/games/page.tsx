@@ -458,7 +458,10 @@ function BossBattleSection() {
                   <Swords className="h-3.5 w-3.5" /> Boss Health
                 </span>
                 <span>
-                  {active.currentHp} / {active.maxHp} HP
+                  <bdi dir="ltr">
+                    {active.currentHp} / {active.maxHp}
+                  </bdi>{' '}
+                  HP
                 </span>
               </div>
               <ProgressBar
@@ -473,7 +476,10 @@ function BossBattleSection() {
                   <Heart className="h-3.5 w-3.5" /> Your Health
                 </span>
                 <span>
-                  {active.playerHp} / {active.playerMaxHp} HP
+                  <bdi dir="ltr">
+                    {active.playerHp} / {active.playerMaxHp}
+                  </bdi>{' '}
+                  HP
                 </span>
               </div>
               <ProgressBar

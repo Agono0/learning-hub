@@ -237,7 +237,9 @@ export function ShareChannelsPanel() {
       )}
       {error && (
         <Callout tone="warning">
-          <p className="text-sm">{error}</p>
+          <p dir="auto" className="text-sm">
+            {error}
+          </p>
         </Callout>
       )}
 

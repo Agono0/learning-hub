@@ -179,7 +179,7 @@ export default function ElaborativeInterrogationPage() {
         />
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-rose-600">
           {error}
         </p>
       ) : null}
@@ -281,12 +281,19 @@ export default function ElaborativeInterrogationPage() {
             {result ? (
               <div className="space-y-2" aria-live="polite">
                 <p className="text-sm font-medium">
-                  Score {result.grade.total}/{rubricTotal} ({result.grade.band})
+                  Score{' '}
+                  <bdi dir="ltr">
+                    {result.grade.total}/{rubricTotal}
+                  </bdi>{' '}
+                  ({result.grade.band})
                 </p>
                 <ul className="text-sm">
                   {result.grade.rubric.map((r) => (
                     <li key={r.key}>
-                      {r.label}: {r.score}/{r.max}{' '}
+                      {r.label}:{' '}
+                      <bdi dir="ltr">
+                        {r.score}/{r.max}
+                      </bdi>{' '}
                       <span className="text-neutral-500">({r.note})</span>
                     </li>
                   ))}

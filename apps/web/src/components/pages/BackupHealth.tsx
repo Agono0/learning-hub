@@ -85,7 +85,12 @@ export function BackupHealthView({
 }: BackupHealthViewProps) {
   if (error) {
     return (
-      <p role="alert" className="text-sm text-rose-600" data-testid="backup-health-error">
+      <p
+        dir="auto"
+        role="alert"
+        className="text-sm text-rose-600"
+        data-testid="backup-health-error"
+      >
         {error}
       </p>
     )

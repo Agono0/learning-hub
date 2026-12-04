@@ -107,7 +107,7 @@ export function FormsWorkspace() {
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">{t('s4.el.forms.title')}</h1>
       {error ? (
-        <p role="alert" className="text-danger-text">
+        <p dir="auto" role="alert" className="text-danger-text">
           {error}
         </p>
       ) : null}

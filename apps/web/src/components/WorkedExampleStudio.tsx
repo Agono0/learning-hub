@@ -1448,7 +1448,7 @@ export function WorkedExampleStudio({
                       <div className="flex gap-1">
                         {card.tags.map((t, tIdx) => (
                           <span key={tIdx} className="text-10 text-tertiary">
-                            #{t}
+                            <bdi dir="auto">#{t}</bdi>
                           </span>
                         ))}
                       </div>

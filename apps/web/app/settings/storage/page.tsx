@@ -254,7 +254,9 @@ export default function StorageSettingsPage() {
               </p>
               <ul className="list-disc ps-5 text-xs text-tertiary">
                 {report.errors.map((err) => (
-                  <li key={err}>{err}</li>
+                  <li dir="auto" key={err}>
+                    {err}
+                  </li>
                 ))}
               </ul>
             </>

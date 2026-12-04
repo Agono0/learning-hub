@@ -808,7 +808,9 @@ export default function ExamSimulatorPage() {
                 <div className="text-xs uppercase font-semibold text-faint">{lvl}</div>
                 <div className="text-xl font-bold">{pct}%</div>
                 <div className="text-xs text-tertiary">
-                  {b.correct} / {b.total}
+                  <bdi dir="ltr">
+                    {b.correct} / {b.total}
+                  </bdi>
                 </div>
               </Panel>
             )

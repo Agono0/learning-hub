@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { createPinVault, pinVaultSchema, toAsciiDigits, type PinVault } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
-import { Button, Callout, TextArea, TextField } from '@/ui'
+import { Button, Callout, TextArea, TextField, Bidi } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
 
 /**
@@ -209,7 +209,7 @@ export function MaxFocusExitGate({
               Save PIN and continue
             </Button>
             {error && (
-              <p className="text-xs text-danger-text" role="alert">
+              <p dir="auto" className="text-xs text-danger-text" role="alert">
                 {error}
               </p>
             )}
@@ -245,7 +245,7 @@ export function MaxFocusExitGate({
       />
       {error && (
         <Callout tone="danger" title="Exit refused">
-          {error}
+          <Bidi>{error}</Bidi>
         </Callout>
       )}
       <div className="flex flex-wrap gap-2">

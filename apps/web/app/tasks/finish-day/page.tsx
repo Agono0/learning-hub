@@ -102,7 +102,7 @@ export default function FinishDayPage() {
       />
 
       {pageError !== null && (
-        <p role="alert" className="mb-4 text-sm text-danger-text">
+        <p dir="auto" role="alert" className="mb-4 text-sm text-danger-text">
           {pageError}
         </p>
       )}
@@ -190,7 +190,9 @@ export default function FinishDayPage() {
               <ul className="flex flex-col gap-1">
                 {result.stillOpenForDay.map((t) => (
                   <li key={t.id} className="flex items-center gap-2 text-sm">
-                    <span className="min-w-0 flex-1 truncate text-body">{t.title}</span>
+                    <span dir="auto" className="min-w-0 flex-1 truncate text-body">
+                      {t.title}
+                    </span>
                     {tomorrow !== '' && (
                       <Button
                         variant="ghost"

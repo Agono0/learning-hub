@@ -303,7 +303,7 @@ export function SimpleCounters({ today }: SimpleCountersProps) {
       )}
 
       {pageError !== null && (
-        <p role="alert" className="mt-3 text-sm text-danger-text">
+        <p dir="auto" role="alert" className="mt-3 text-sm text-danger-text">
           {pageError}
         </p>
       )}

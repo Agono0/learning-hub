@@ -761,7 +761,7 @@ export function SelfExplanationStudio({
                             key={t}
                             className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) px-1.5 py-0.5 font-mono"
                           >
-                            #{t}
+                            <bdi dir="auto">#{t}</bdi>
                           </span>
                         ))}
                       </div>

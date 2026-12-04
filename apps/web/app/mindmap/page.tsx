@@ -413,7 +413,9 @@ export default function MindmapPage() {
                         : 'text-faint hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) hover:text-body'
                     }`}
                   >
-                    <span className="truncate flex-1">{m.title}</span>
+                    <span dir="auto" className="truncate flex-1">
+                      {m.title}
+                    </span>
                     <IconButton
                       label="Delete map"
                       onClick={(e) => {

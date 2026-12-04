@@ -136,7 +136,9 @@ export function CognitiveApprenticeshipHUD({
             <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
             <span className="text-tertiary">{t('s54.apprenticeship.principles')}</span>
             <span className="font-bold text-strong">
-              {metrics.extractedPrincipleCount}/{metrics.totalAvailablePrinciples}
+              <bdi dir="ltr">
+                {metrics.extractedPrincipleCount}/{metrics.totalAvailablePrinciples}
+              </bdi>
             </span>
           </div>
         </div>

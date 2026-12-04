@@ -1109,7 +1109,9 @@ export default function Arena3DPage() {
                     className="flex-1"
                   />
                   <span className="text-xs font-semibold" data-testid="arena-hp">
-                    {arena.hp}/{arena.maxHp}
+                    <bdi dir="ltr">
+                      {arena.hp}/{arena.maxHp}
+                    </bdi>
                   </span>
                 </div>
               </Panel>

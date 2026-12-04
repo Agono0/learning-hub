@@ -174,7 +174,9 @@ export function PlatformCapabilitiesPanel() {
   if (error) {
     return (
       <Callout tone="warning" title="The capability report is not available">
-        <p className="text-sm">{error}</p>
+        <p dir="auto" className="text-sm">
+          {error}
+        </p>
         <p className="mt-1 text-sm text-tertiary">
           This is the report the screen reads from the app server. Nothing else on the page depends
           on it, so the rest of Settings still works.

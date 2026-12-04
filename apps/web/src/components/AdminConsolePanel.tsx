@@ -131,7 +131,9 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
                 <li key={meter.limitKey}>
                   {t(`admin.meter.${meter.limitKey}`)}:{' '}
                   <bdi dir="ltr">
-                    {meter.value} / {meter.limit}
+                    <bdi dir="ltr">
+                      {meter.value} / {meter.limit}
+                    </bdi>
                   </bdi>
                 </li>
               ))}

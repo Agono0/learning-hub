@@ -160,6 +160,7 @@ export function LayoutSwitcher({
     >
       {error ? (
         <p
+          dir="auto"
           role="alert"
           className="mb-2 rounded-lg bg-danger-soft px-2.5 py-2 text-xs text-danger-text"
         >

@@ -114,7 +114,7 @@ export function SkillsHUD({
               key={tag}
               className="rounded-full bg-neutral-900/5 dark:bg-white/5 px-2 py-0.5 text-10 font-mono text-tertiary border border-neutral-200/70 dark:border-white/5"
             >
-              #{tag}
+              <bdi dir="auto">#{tag}</bdi>
             </span>
           ))}
         </div>
@@ -235,7 +235,7 @@ export function SkillsHUD({
             <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             <span>
               {t('s57.skillshud.21')}
-              <strong>/{lastResult.suggestedNextSkill}</strong>
+              <strong><bdi dir="ltr">/{lastResult.suggestedNextSkill}</bdi></strong>
             </span>
           </div>
           {onSelectNextSkill && (

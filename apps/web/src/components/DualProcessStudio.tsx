@@ -519,7 +519,9 @@ export function DualProcessStudio() {
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span>Stage 2: Forcing</span>
             <span className="text-10 text-status-info-text dark:text-status-info-text">
-              {completedForcingStepIds.length}/{scenario.cognitiveForcingSteps.length}
+              <bdi dir="ltr">
+                {completedForcingStepIds.length}/{scenario.cognitiveForcingSteps.length}
+              </bdi>
             </span>
           </div>
           <p className="text-11 text-secondary">Croskerry CFF Checkpoints</p>

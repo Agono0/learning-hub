@@ -129,7 +129,11 @@ export default function MatchingBoard({
             <Timer className="h-4 w-4" /> {seconds}s
           </span>
           <span className="flex items-center gap-1 text-faint">
-            <Trophy className="h-4 w-4" /> {Object.keys(matched).length}/{game.pairs.length} matched
+            <Trophy className="h-4 w-4" />{' '}
+            <bdi dir="ltr">
+              {Object.keys(matched).length}/{game.pairs.length}
+            </bdi>{' '}
+            matched
           </span>
           {misses > 0 && (
             <span className="text-danger-text">

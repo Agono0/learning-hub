@@ -28,6 +28,7 @@ import {
   SelectField,
   Skeleton,
   TextField,
+  Bidi,
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -621,7 +622,7 @@ export default function ConstellationPage() {
         ) : null}
         {formError ? (
           <Callout tone="danger" title="Graph edit rejected">
-            {formError}
+            <Bidi>{formError}</Bidi>
           </Callout>
         ) : null}
       </Panel>

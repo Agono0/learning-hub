@@ -889,9 +889,11 @@ export function ElementInteractivityStudio() {
                     efficiency.efficiency >= 0.5 ? 'text-status-success-text' : 'text-danger-text'
                   }
                 >
-                  {efficiency.efficiency > 0
-                    ? `+${efficiency.efficiency.toFixed(2)}`
-                    : efficiency.efficiency.toFixed(2)}
+                  <bdi dir="ltr">
+                    {efficiency.efficiency > 0
+                      ? `+${efficiency.efficiency.toFixed(2)}`
+                      : efficiency.efficiency.toFixed(2)}
+                  </bdi>
                 </span>
               </div>
             </div>

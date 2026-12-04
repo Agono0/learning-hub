@@ -14,7 +14,7 @@ import { Search, Sparkles, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chips'
 import { TagChip } from '@/components/TagChip'
-import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton, Bidi } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
 import { Marked, matchCountLabel, type SearchMarkRange } from '@/components/SearchMarks'
@@ -378,7 +378,7 @@ function SearchPageInner() {
           {nlError && (
             <div className="mt-2">
               <Callout tone="danger" title="Question planning failed">
-                {nlError}
+                <Bidi>{nlError}</Bidi>
               </Callout>
             </div>
           )}
@@ -429,7 +429,7 @@ function SearchPageInner() {
           buttons; StaggerItem only wraps them. */}
       {debounced && searchError && (
         <Callout tone="danger" title="Search failed">
-          {searchError}{' '}
+          <Bidi>{searchError}</Bidi>{' '}
           <button type="button" className="underline" onClick={search.retry}>
             Retry search
           </button>

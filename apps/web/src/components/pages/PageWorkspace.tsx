@@ -648,7 +648,7 @@ export function PageWorkspace() {
         )}
       </header>
       {error && (
-        <p role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
+        <p dir="auto" role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
           {error}
         </p>
       )}

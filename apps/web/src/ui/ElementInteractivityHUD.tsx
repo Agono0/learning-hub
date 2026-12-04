@@ -75,7 +75,7 @@ export function ElementInteractivityHUD({
   const markerY = mapCoordY(efficiency.zPerformance)
 
   return (
-    <MotionSurface id="hud.element-interactivity" className="panel-inset p-5 space-y-5">
+    <MotionSurface id="hud.element-interactivity" dir="ltr" className="panel-inset p-5 space-y-5">
       {/* Top Header & Badges */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-3">
         <div className="space-y-1">

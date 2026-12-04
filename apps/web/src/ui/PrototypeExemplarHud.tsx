@@ -56,7 +56,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
   const { prototype, exemplar, ruleFit } = evaluation.modelComparison
 
   return (
-    <div className="space-y-4">
+    <div dir="ltr" className="space-y-4">
       {/* Top banner: composite index & maturity band */}
       <Panel className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -146,7 +146,9 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
               <div className="flex justify-between">
                 <dt>AIC / BIC</dt>
                 <dd className="text-secondary">
-                  {prototype.aic.toFixed(1)} / {prototype.bic.toFixed(1)}
+                  <bdi dir="ltr">
+                    {prototype.aic.toFixed(1)} / {prototype.bic.toFixed(1)}
+                  </bdi>
                 </dd>
               </div>
               <div className="flex justify-between">
@@ -175,7 +177,9 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
               <div className="flex justify-between">
                 <dt>AIC / BIC</dt>
                 <dd className="text-secondary">
-                  {exemplar.aic.toFixed(1)} / {exemplar.bic.toFixed(1)}
+                  <bdi dir="ltr">
+                    {exemplar.aic.toFixed(1)} / {exemplar.bic.toFixed(1)}
+                  </bdi>
                 </dd>
               </div>
               <div className="flex justify-between">

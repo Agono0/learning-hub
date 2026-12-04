@@ -257,7 +257,7 @@ export function DatabaseBulkActions({
         </div>
       )}
       {error && (
-        <p role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

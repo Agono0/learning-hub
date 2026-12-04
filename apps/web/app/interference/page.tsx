@@ -116,7 +116,7 @@ export default function InterferencePage() {
         <LoadFailure error={loadError} what="the interference audit" onRetry={() => void load()} />
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-rose-600">
           {error}
         </p>
       ) : null}

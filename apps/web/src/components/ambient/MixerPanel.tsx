@@ -239,7 +239,9 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           </span>
           {activeCount > 0 && (
             <span className="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-10 font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text">
-              {formatNumber(activeCount, locale)}/{formatNumber(MIXER_LIMITS.maxChannels, locale)}
+              <bdi dir="ltr">
+                {formatNumber(activeCount, locale)}/{formatNumber(MIXER_LIMITS.maxChannels, locale)}
+              </bdi>
             </span>
           )}
         </div>

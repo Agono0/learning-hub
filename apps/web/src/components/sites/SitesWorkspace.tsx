@@ -91,7 +91,9 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
               onClick={() => sitesApi.detail(site.id).then(refresh, () => setError(true))}
             >
               <span className="space-y-1">
-                <span className="block font-medium">{site.title}</span>
+                <span dir="auto" className="block font-medium">
+                  {site.title}
+                </span>
                 <span className="block text-xs text-tertiary">
                   {site.publicId ? `/s/${site.publicId}` : t('l7.sites.unpublish')} ·{' '}
                   {site.pageCount} {t('l7.sites.pages.label')}
@@ -462,7 +464,9 @@ function DatabaseSheetEditor({
   }, [sheet])
   return (
     <div className="space-y-2 rounded-md border border-default p-3">
-      <p className="text-sm font-medium">{sheet.title}</p>
+      <p dir="auto" className="text-sm font-medium">
+        {sheet.title}
+      </p>
       <SelectField
         label={t('l7.sites.databases.view')}
         value={viewId}

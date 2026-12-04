@@ -245,7 +245,7 @@ function TagDetailPageInner() {
           )}
 
           {pageError !== null && (
-            <p role="alert" className="mt-4 text-sm text-danger-text">
+            <p dir="auto" role="alert" className="mt-4 text-sm text-danger-text">
               {pageError}
             </p>
           )}

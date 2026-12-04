@@ -100,7 +100,12 @@ export function CommonContextView({
     <section className="mt-6 space-y-3" data-testid="common-context">
       <h2 className="font-medium">{t('graph.common.title')}</h2>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600" data-testid="common-context-error">
+        <p
+          dir="auto"
+          role="alert"
+          className="text-sm text-rose-600"
+          data-testid="common-context-error"
+        >
           {error}
         </p>
       ) : null}

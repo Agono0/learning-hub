@@ -448,7 +448,7 @@ export function ProductiveFailureStudio() {
                               key={idx}
                               className="text-10 px-1.5 py-0.5 rounded-full bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary"
                             >
-                              #{f}
+                              <bdi dir="auto">#{f}</bdi>
                             </span>
                           ))}
                         </div>

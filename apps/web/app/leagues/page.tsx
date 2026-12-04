@@ -17,6 +17,7 @@ import {
   Tabs,
   TextArea,
   TextField,
+  Bidi,
 } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { RemoteLeaguesPanel } from '@/components/RemoteLeaguesPanel'
@@ -269,7 +270,7 @@ export default function LeaguesPage() {
       </Callout>
       {error && (
         <Callout tone="danger" title="Something went wrong">
-          {error}
+          <Bidi>{error}</Bidi>
         </Callout>
       )}
       {notice && <Callout tone="success">{notice}</Callout>}
@@ -611,7 +612,7 @@ function TransferPanel({
       </p>
       {transferError && (
         <Callout tone="danger" title="Transfer failed">
-          {transferError}
+          <Bidi>{transferError}</Bidi>
         </Callout>
       )}
       <div className="space-y-3">
@@ -938,7 +939,7 @@ function PlayerProfilePanel({
   if (error) {
     return (
       <Callout tone="danger" title="Profile failed to load">
-        {error}
+        <Bidi>{error}</Bidi>
       </Callout>
     )
   }
@@ -1085,7 +1086,7 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
   if (error) {
     return (
       <Callout tone="danger" title="Division failed to load">
-        {error}
+        <Bidi>{error}</Bidi>
       </Callout>
     )
   }
@@ -1203,7 +1204,7 @@ function HeadToHeadPanel({ detail, selected }: { detail: Detail; selected: strin
       </p>
       {h2hError && (
         <Callout tone="danger" title="Head-to-head failed">
-          {h2hError}
+          <Bidi>{h2hError}</Bidi>
         </Callout>
       )}
       <div className="flex flex-wrap items-end gap-2">
@@ -1716,7 +1717,7 @@ function GuidedDuelPlayer({
   if (loadError) {
     return (
       <Callout tone="danger" title="Duel failed to load">
-        {loadError}
+        <Bidi>{loadError}</Bidi>
       </Callout>
     )
   }

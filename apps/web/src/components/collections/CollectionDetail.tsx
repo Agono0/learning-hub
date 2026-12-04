@@ -252,7 +252,11 @@ export function CollectionDetail({ id }: { id: string }) {
             ))}
           </ul>
         ) : null}
-        {noteError ? <p className="mt-2 text-sm text-danger-text">{noteError}</p> : null}
+        {noteError ? (
+          <p dir="auto" className="mt-2 text-sm text-danger-text">
+            {noteError}
+          </p>
+        ) : null}
       </Panel>
 
       {data.items.length === 0 ? (

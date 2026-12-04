@@ -1366,7 +1366,7 @@ export function DynamicAssessmentStudio() {
                             key={t}
                             className="px-1.5 py-0.5 rounded bg-neutral-200/60 dark:bg-(--hub-panel-2) text-10"
                           >
-                            #{t}
+                            <bdi dir="auto">#{t}</bdi>
                           </span>
                         ))}
                       </div>

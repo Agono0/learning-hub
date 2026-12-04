@@ -836,7 +836,10 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
                   <Swords className="h-3.5 w-3.5" /> Colossus Boss HP
                 </span>
                 <span>
-                  {activeRaid.bossHp} / {activeRaid.bossMaxHp} HP
+                  <bdi dir="ltr">
+                    {activeRaid.bossHp} / {activeRaid.bossMaxHp}
+                  </bdi>{' '}
+                  HP
                 </span>
               </div>
               <ProgressBar
@@ -851,7 +854,10 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
                   <Heart className="h-3.5 w-3.5" /> Party Shared Health
                 </span>
                 <span>
-                  {activeRaid.partyHp} / {activeRaid.partyMaxHp} HP
+                  <bdi dir="ltr">
+                    {activeRaid.partyHp} / {activeRaid.partyMaxHp}
+                  </bdi>{' '}
+                  HP
                 </span>
               </div>
               <ProgressBar
@@ -1022,7 +1028,7 @@ function CommunityLibrarySection() {
                       key={t}
                       className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel)"
                     >
-                      #{t}
+                      <bdi dir="auto">#{t}</bdi>
                     </span>
                   ))}
                 </div>

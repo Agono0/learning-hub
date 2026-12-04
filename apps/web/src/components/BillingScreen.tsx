@@ -500,7 +500,9 @@ export function BillingScreen() {
                 ‹
               </Button>
               <span>
-                {list.page} / {list.pageCount}
+                <bdi dir="ltr">
+                  {list.page} / {list.pageCount}
+                </bdi>
               </span>
               <Button
                 variant="ghost"

@@ -282,7 +282,7 @@ export function WeeklyPatternEditor({ deckId }: { deckId: number }): React.React
       </section>
 
       {error ? (
-        <p role="alert" className="text-sm text-secondary">
+        <p dir="auto" role="alert" className="text-sm text-secondary">
           {error}
         </p>
       ) : null}

@@ -386,7 +386,11 @@ export default function WeeklyPage() {
             ) : undefined
           }
         />
-        {s?.error && <p className="text-xs text-status-warning-text">{s.error}</p>}
+        {s?.error && (
+          <p dir="auto" className="text-xs text-status-warning-text">
+            {s.error}
+          </p>
+        )}
         {q.isLoading && <p className="text-sm text-tertiary">{t('s4l.weekly.27')}</p>}
         {(transport?.ok ? transport.suggestions! : (s?.suggestions ?? [])).map((sug, i) => (
           <div
@@ -399,7 +403,9 @@ export default function WeeklyPage() {
           </div>
         ))}
         {transport?.ok === false && (
-          <p className="text-xs text-status-warning-text">{transport.error}</p>
+          <p dir="auto" className="text-xs text-status-warning-text">
+            {transport.error}
+          </p>
         )}
 
         {/* prompt transport: only shown in manual mode — copy envelope, paste the reply back */}

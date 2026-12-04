@@ -116,7 +116,9 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
 function TaskCard({ task, today }: { task: TaskItem; today: string }) {
   return (
     <div className="panel-inset p-3">
-      <p className="text-sm font-medium text-strong">{task.title}</p>
+      <p dir="auto" className="text-sm font-medium text-strong">
+        {task.title}
+      </p>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         <Badge tone="neutral">{priorityBadge(task.priority)}</Badge>
         {task.due ? (

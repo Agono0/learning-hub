@@ -70,7 +70,7 @@ export function DatabaseBoard({
   return (
     <div className="max-w-full">
       {error && (
-        <p role="alert" className="mb-3 rounded border border-rose-400 p-3 text-sm">
+        <p dir="auto" role="alert" className="mb-3 rounded border border-rose-400 p-3 text-sm">
           {error}
         </p>
       )}

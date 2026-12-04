@@ -379,7 +379,9 @@ function DeckPanel() {
               <p className="line-clamp-2 font-medium">
                 <MathText text={c.front} />
               </p>
-              <p className="mt-1 text-xs text-neutral-500">{c.tags.join(' · ')}</p>
+              <p dir="auto" className="mt-1 text-xs text-neutral-500">
+                {c.tags.join(' · ')}
+              </p>
             </li>
           ))}
         </ul>

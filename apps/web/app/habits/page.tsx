@@ -8,7 +8,7 @@ import { dayKey } from '@learning-hub/core/src/streaks'
 import { getHabitLink, offerSession } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
-import { Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { Callout, EmptyState, IconButton, PageHeader, Skeleton, Bidi } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -389,7 +389,7 @@ export default function HabitsPage() {
         </div>
         {formError && (
           <Callout tone="danger" title="Couldn't create habit">
-            {formError}
+            <Bidi>{formError}</Bidi>
           </Callout>
         )}
         <button

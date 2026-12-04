@@ -500,7 +500,9 @@ export default function IdeasPage() {
                   style={{ width: `${Math.round(score * 100)}%` }}
                 />
               </div>
-              <span className="min-w-0 flex-1 truncate">{idea.title}</span>
+              <span dir="auto" className="min-w-0 flex-1 truncate">
+                {idea.title}
+              </span>
               <button
                 className="btn-ghost text-xs"
                 onClick={() => patchIdea.mutate({ id: idea.id, patch: { resurface: true } })}

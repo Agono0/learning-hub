@@ -877,7 +877,10 @@ export function MemoryPalace3DStudio({
 
         <div className="flex items-center gap-3">
           <span className="text-secondary font-semibold">
-            Loci Progress: {sessionStats.reviewed} / {sessionStats.total}
+            Loci Progress:{' '}
+            <bdi dir="ltr">
+              {sessionStats.reviewed} / {sessionStats.total}
+            </bdi>
           </span>
           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
             <div

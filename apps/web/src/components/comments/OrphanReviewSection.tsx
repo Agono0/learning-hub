@@ -123,7 +123,7 @@ export function OrphanReviewSection() {
     <section className="flex flex-col gap-3">
       <h2 className="text-base font-semibold">Comments that lost their place</h2>
       {error ? (
-        <p role="alert" className="text-sm text-danger-text">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       ) : null}

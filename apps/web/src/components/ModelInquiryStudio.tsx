@@ -800,7 +800,7 @@ export function ModelInquiryStudio() {
                           key={tag}
                           className="px-1.5 py-0.5 rounded text-10 font-medium bg-[var(--bg-subtle)] text-tertiary"
                         >
-                          #{tag}
+                          <bdi dir="auto">#{tag}</bdi>
                         </span>
                       ))}
                     </div>

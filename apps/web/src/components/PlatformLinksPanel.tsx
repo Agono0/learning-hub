@@ -129,7 +129,9 @@ export function PlatformLinksPanel() {
 
       {actionsError ? (
         <Callout tone="warning" title="The link registry is not available">
-          <p className="text-sm">{actionsError}</p>
+          <p dir="auto" className="text-sm">
+            {actionsError}
+          </p>
         </Callout>
       ) : null}
 
@@ -197,7 +199,11 @@ export function PlatformLinksPanel() {
             Check
           </Button>
         </div>
-        {linkError ? <p className="text-sm">{linkError}</p> : null}
+        {linkError ? (
+          <p dir="auto" className="text-sm">
+            {linkError}
+          </p>
+        ) : null}
         {inspection ? (
           <div className="rounded-lg border border-(--ac-soft)/70 p-3 text-sm">
             {inspection.ok ? (
@@ -270,7 +276,11 @@ export function PlatformLinksPanel() {
             onChange={(event) => setSample(event.target.value)}
           />
         </label>
-        {shareError ? <p className="text-sm">{shareError}</p> : null}
+        {shareError ? (
+          <p dir="auto" className="text-sm">
+            {shareError}
+          </p>
+        ) : null}
         {share ? (
           <div className="rounded-lg border border-(--ac-soft)/70 p-3 text-sm">
             <p>

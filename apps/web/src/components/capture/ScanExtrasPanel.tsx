@@ -115,7 +115,9 @@ export function ScanExtrasPanel() {
             <div className="space-y-2">
               <p className="text-sm">
                 {t('capture.scan.extras.noteTitle')}:{' '}
-                <span className="text-lg font-semibold">{note.title}</span>
+                <span dir="auto" className="text-lg font-semibold">
+                  {note.title}
+                </span>
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => void saveNote()}>{t('capture.scan.extras.saveNote')}</Button>

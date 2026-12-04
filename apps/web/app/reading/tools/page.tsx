@@ -245,7 +245,9 @@ export default function ReaderToolsPage() {
             </div>
           ) : (
             <blockquote className="mt-3 border-s-4 border-hub-accent ps-3">
-              <p className="text-sm text-strong">{quote.excerpt.text}</p>
+              <p dir="auto" className="text-sm text-strong">
+                {quote.excerpt.text}
+              </p>
               <footer className="mt-2 text-xs text-tertiary">
                 Rivers and Deltas · {quote.excerpt.pageLabel}
               </footer>

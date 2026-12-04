@@ -51,7 +51,7 @@ export function DatabaseTrash({
         {t('database.bulk.refresh')}
       </button>
       {error && (
-        <p role="alert" className="break-words text-sm">
+        <p dir="auto" role="alert" className="break-words text-sm">
           {error}
         </p>
       )}

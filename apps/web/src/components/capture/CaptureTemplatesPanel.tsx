@@ -273,7 +273,10 @@ export function CaptureTemplatesPanel() {
           )}
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={preview.cut ? 'warning' : 'neutral'}>
-              preview {preview.text.length} / {previewCutParams().count}
+              preview{' '}
+              <bdi dir="ltr">
+                {preview.text.length} / {previewCutParams().count}
+              </bdi>
             </Badge>
             <span className="text-xs text-tertiary">
               {previewClock.render

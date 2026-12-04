@@ -80,7 +80,7 @@ export function DatabaseCellEditor({
           onChange={(e) => void save(e.target.checked)}
         />
         {error && (
-          <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+          <p dir="auto" role="alert" className="text-xs text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
@@ -120,7 +120,11 @@ export function DatabaseCellEditor({
             </option>
           ))}
         </select>
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p dir="auto" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     )
   // A relation cell picks from the live rows of the database it points at, so a pick can never
@@ -157,7 +161,11 @@ export function DatabaseCellEditor({
             {t('database.relation.noTargets')}
           </p>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p dir="auto" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     )
   }
@@ -244,7 +252,7 @@ export function DatabaseCellEditor({
         }}
       />
       {error && (
-        <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="text-xs text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

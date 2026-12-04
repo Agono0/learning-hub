@@ -82,7 +82,7 @@ export function DatabaseXlsxPicker({ t, chosen }: { t: T; chosen: (csv: string) 
         </ul>
       )}
       {error && (
-        <p role="alert" className="break-words text-rose-800 dark:text-rose-200">
+        <p dir="auto" role="alert" className="break-words text-rose-800 dark:text-rose-200">
           {error}
         </p>
       )}

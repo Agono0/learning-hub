@@ -182,7 +182,7 @@ export function VersionList({
       {confirmDialog}
       <h3 className="text-sm font-medium">History</h3>
       {error && (
-        <p role="alert" className="mt-2 rounded-lg border border-rose-400 p-2 text-sm">
+        <p dir="auto" role="alert" className="mt-2 rounded-lg border border-rose-400 p-2 text-sm">
           {error}
         </p>
       )}

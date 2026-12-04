@@ -258,7 +258,9 @@ export function TaskPlannerBoard() {
           <ul className="mt-1.5 flex flex-col gap-1">
             {overdue.map((t) => (
               <li key={t.id} className="flex items-center gap-2 text-sm">
-                <span className="min-w-0 flex-1 truncate text-body">{t.title}</span>
+                <span dir="auto" className="min-w-0 flex-1 truncate text-body">
+                  {t.title}
+                </span>
                 {today !== '' && (
                   <Button
                     variant="ghost"
@@ -392,7 +394,9 @@ export function TaskPlannerBoard() {
                       <li key={ev.uid} className="flex items-center gap-1 text-xs text-tertiary">
                         <CalendarDays className="size-3 shrink-0" aria-hidden />
                         {ev.time !== null && <span className="font-medium">{ev.time}</span>}
-                        <span className="min-w-0 flex-1 truncate">{ev.title}</span>
+                        <span dir="auto" className="min-w-0 flex-1 truncate">
+                          {ev.title}
+                        </span>
                       </li>
                     ))}
                   </ul>

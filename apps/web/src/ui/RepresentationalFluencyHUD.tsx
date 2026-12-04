@@ -272,7 +272,9 @@ export function RepresentationalFluencyHUD({
             <span dir="auto" className="flex items-center gap-1">
               {t('studios.repr.solvedLabel')}{' '}
               <strong dir="auto" className="text-strong">
-                {metrics.correctChallengeIds.length}/{metrics.completedChallengeIds.length}
+                <bdi dir="ltr">
+                  {metrics.correctChallengeIds.length}/{metrics.completedChallengeIds.length}
+                </bdi>
               </strong>
             </span>
           </div>

@@ -93,6 +93,7 @@ export function PeerInstructionHUD({
 
   return (
     <Panel
+      dir="ltr"
       className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
     >
       {/* Header bar */}
@@ -142,7 +143,9 @@ export function PeerInstructionHUD({
             </span>
             <span className="text-11 text-secondary">{t('s57.peerinstructionhud.16')}</span>
           </div>
-          <p className="text-10 text-tertiary line-clamp-2">(post - pre) / (100 - pre)</p>
+          <p dir="ltr" className="text-start text-10 text-tertiary line-clamp-2">
+            (post - pre) / (100 - pre)
+          </p>
         </div>
 
         {/* Mazur Polarization Index (PI) */}

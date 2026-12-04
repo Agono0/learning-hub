@@ -651,7 +651,9 @@ export default function BackupPage() {
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     <Laptop className="h-3.5 w-3.5 shrink-0 text-faint" />
-                    <span className="truncate font-medium">{d.name}</span>
+                    <span dir="auto" className="truncate font-medium">
+                      {d.name}
+                    </span>
                     {d.platform && (
                       <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
                         {d.platform}
@@ -1233,14 +1235,18 @@ export default function BackupPage() {
             </AlertDialogTitle>
             {pendingBackup?.encrypted ? (
               <AlertDialogDescription>
-                <span className="font-medium text-strong">{pendingBackup.name}</span>
+                <bdi dir="auto" className="font-medium text-strong">
+                  {pendingBackup.name}
+                </bdi>
                 {t('s4.el.backup.dialog.encrypted.pre')}
                 <span className="text-status-success-text">AES-256-GCM E2EE</span>
                 {t('s4.el.backup.dialog.encrypted.post')}
               </AlertDialogDescription>
             ) : (
               <AlertDialogDescription>
-                <span className="font-medium text-strong">{pendingBackup?.name}</span>
+                <bdi dir="auto" className="font-medium text-strong">
+                  {pendingBackup?.name}
+                </bdi>
                 {t('s4.el.backup.dialog.plain.mid')}
                 {pendingBackup?.rows ?? 0}
                 {t('s4.el.backup.dialog.plain.post', { tables: pendingBackup?.tables ?? 0 })}

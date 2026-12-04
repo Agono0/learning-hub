@@ -25,7 +25,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { Callout, EmptyState, PageHeader, Skeleton, Bidi } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -423,7 +423,7 @@ export default function GraphPage() {
 
             {edgeError && (
               <Callout tone="danger" title="Could not add dependency">
-                {edgeError}
+                <Bidi>{edgeError}</Bidi>
               </Callout>
             )}
 

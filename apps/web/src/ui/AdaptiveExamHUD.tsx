@@ -136,7 +136,9 @@ export function AdaptiveExamHUD({
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-neutral-900 dark:text-white">
-              {currentTheta > 0 ? `+${currentTheta.toFixed(2)}` : currentTheta.toFixed(2)}
+              <bdi dir="ltr">
+                {currentTheta > 0 ? `+${currentTheta.toFixed(2)}` : currentTheta.toFixed(2)}
+              </bdi>
             </span>
             <span className={cx('rounded-md border px-1.5 py-0.5 text-10 font-bold', abilityColor)}>
               {t('s54.adaptive-exam.percentile', { n: percentile })}
@@ -184,11 +186,13 @@ export function AdaptiveExamHUD({
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-neutral-900 dark:text-white">
-              {currentItem
-                ? currentItem.difficulty > 0
-                  ? `+${currentItem.difficulty.toFixed(2)}`
-                  : currentItem.difficulty.toFixed(2)
-                : '0.00'}
+              <bdi dir="ltr">
+                {currentItem
+                  ? currentItem.difficulty > 0
+                    ? `+${currentItem.difficulty.toFixed(2)}`
+                    : currentItem.difficulty.toFixed(2)
+                  : '0.00'}
+              </bdi>
             </span>
             {predictedProbability !== null && (
               <span className="text-10 text-faint font-mono">

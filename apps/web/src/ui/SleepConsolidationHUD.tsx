@@ -47,6 +47,7 @@ export function SleepConsolidationHUD({
 
   return (
     <div
+      dir="ltr"
       // Intentional dark surface (same night-mode sleep design as SleepConsolidationStudio,
       // ux-audit D1): `dark` scopes the dark token ramp and bg-(--hub-bg) gives the
       // translucent gradient and bg-neutral-900/60 tiles the opaque dark backdrop they

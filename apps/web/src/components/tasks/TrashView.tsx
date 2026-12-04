@@ -98,7 +98,7 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
       </div>
 
       {error !== null && (
-        <p className="text-xs text-danger-text" role="alert">
+        <p dir="auto" className="text-xs text-danger-text" role="alert">
           {error}
         </p>
       )}
@@ -119,7 +119,9 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
             return (
               <li key={e.taskId} className="flex items-center justify-between gap-2 py-1.5">
                 <div className="min-w-0">
-                  <p className="truncate text-neutral-700 dark:text-neutral-200">{e.title}</p>
+                  <p dir="auto" className="truncate text-neutral-700 dark:text-neutral-200">
+                    {e.title}
+                  </p>
                   <p className="text-xs text-tertiary">
                     deleted {e.deletedAt.slice(0, 10)} · via {e.deletedVia.replace('-', ' ')}
                   </p>

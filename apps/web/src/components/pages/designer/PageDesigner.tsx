@@ -562,7 +562,7 @@ export function PageDesigner() {
         </div>
 
         {error !== null ? (
-          <p role="alert" className="rounded border border-rose-300 p-2 text-sm">
+          <p dir="auto" role="alert" className="rounded border border-rose-300 p-2 text-sm">
             {error}
           </p>
         ) : null}

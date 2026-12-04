@@ -99,6 +99,41 @@ export function Badge({
   )
 }
 
+/**
+ * A value whose direction is not known at build time (a service error, a learner's title, an
+ * imported document name) inside a sentence or block that has its own direction. `bdi` isolates it
+ * from the surrounding text and `dir="auto"` gives it the direction of its own first strong letter,
+ * so an English clause in an Arabic block keeps its full stop at its own end. Never force `ltr`
+ * or `rtl` on such a value; use `LtrBlock` for text that is always English.
+ */
+export function Bidi({ children, className }: { children?: ReactNode; className?: string }) {
+  return (
+    <bdi dir="auto" className={className}>
+      {children}
+    </bdi>
+  )
+}
+
+/**
+ * Text that is always English (engine output, a fixed advisory) inside a page that can be RTL. The
+ * block carries `dir="ltr"` and an start alignment so its punctuation and its edge stay put.
+ */
+export function LtrBlock({
+  children,
+  className,
+  as: Tag = 'div',
+}: {
+  children?: ReactNode
+  className?: string
+  as?: 'div' | 'p' | 'span'
+}) {
+  return (
+    <Tag dir="ltr" className={cx('text-start', className)}>
+      {children}
+    </Tag>
+  )
+}
+
 /** Inline alert for errors / warnings / confirmations. */
 export function Callout({
   tone = 'neutral',

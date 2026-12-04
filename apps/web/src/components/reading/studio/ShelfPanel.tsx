@@ -506,7 +506,9 @@ export function ShelfPanel({ className }: { className?: string }) {
                   key={collection.id}
                   className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 px-2 py-1 text-xs dark:border-(--hub-border)"
                 >
-                  <span className="font-medium">{collection.name}</span>
+                  <span dir="auto" className="font-medium">
+                    {collection.name}
+                  </span>
                   <span className="text-tertiary">
                     {t('l6d.shelf.collectionProgress', {
                       count: String(progress.count),

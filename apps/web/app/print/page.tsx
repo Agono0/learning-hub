@@ -232,7 +232,11 @@ export default function PrintPage() {
   }, [deckName, printed.length, exportPlan, sections.length, t])
 
   if (error) {
-    return <p className="p-6 text-sm text-neutral-700 dark:text-neutral-200">{error}</p>
+    return (
+      <p dir="auto" className="p-6 text-sm text-neutral-700 dark:text-neutral-200">
+        {error}
+      </p>
+    )
   }
   if (!cards) return null
 

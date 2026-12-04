@@ -19,7 +19,7 @@ import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListChecks } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Bidi } from '@/ui'
 import { Button, TextField } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
@@ -629,7 +629,7 @@ export default function TasksPage() {
       {pageError !== null && (
         <div className="mt-4">
           <Callout tone="danger" title="Something did not save">
-            {pageError}
+            <Bidi>{pageError}</Bidi>
           </Callout>
         </div>
       )}

@@ -37,7 +37,7 @@ export function SuccessiveRelearningHUD({
   const isAllComplete = currentSessionIndex >= totalSessions
 
   return (
-    <div className="panel p-5 space-y-5">
+    <div dir="ltr" className="panel p-5 space-y-5">
       {/* Top Header & Session Wave Status */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="space-y-1">

@@ -66,7 +66,12 @@ export function NewPageSettingsView({
     <section className="mt-6 space-y-3" data-testid="new-page-settings">
       <h2 className="font-medium">{t('pages.new.settings.title')}</h2>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600" data-testid="new-page-settings-error">
+        <p
+          dir="auto"
+          role="alert"
+          className="text-sm text-rose-600"
+          data-testid="new-page-settings-error"
+        >
           {error}
         </p>
       ) : null}
@@ -225,7 +230,7 @@ export function NewPageSettingsPanel({
 
   if (!settings) {
     return error ? (
-      <p role="alert" className="mt-6 text-sm text-rose-600">
+      <p dir="auto" role="alert" className="mt-6 text-sm text-rose-600">
         {error}
       </p>
     ) : null

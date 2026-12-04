@@ -151,7 +151,9 @@ export function InformationGapHUD({
               {t('s57.informationgaphud.08')}
             </span>
             <span className="font-mono text-strong">
-              {metrics.cluesRevealedCount} / {metrics.totalAvailableClues}{' '}
+              <bdi dir="ltr">
+                {metrics.cluesRevealedCount} / {metrics.totalAvailableClues}
+              </bdi>{' '}
               {t('s57.informationgaphud.09')}
             </span>
           </div>

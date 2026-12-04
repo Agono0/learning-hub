@@ -441,7 +441,10 @@ export default function TutorPage() {
               </div>
             </div>
             {error && (
-              <div className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text">
+              <div
+                dir="auto"
+                className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text"
+              >
                 {error}
               </div>
             )}
