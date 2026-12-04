@@ -872,7 +872,7 @@ export function PageCanvas() {
                             })
                           }
                         >
-                          #{row.key}
+                          <bdi dir="auto">#{row.key}</bdi>
                         </button>
                         <span className="shrink-0 opacity-70">
                           {pageRules.isCleanupCandidate(row)

@@ -30,6 +30,7 @@ import { IdeaLinksPanel } from '@/components/ideas/IdeaLinksPanel'
 import { PromotedProjects, type PromotedProjectView } from '@/components/ideas/PromotedProjects'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface Idea {
   id: number
@@ -75,12 +76,7 @@ export default function IdeasPage() {
   // Tags are searchable, not just stored: a chip filters the board to that exact
   // tag through the list query (IDE-112).
   const [tag, setTag] = useState<string | null>(null)
-  const {
-    data,
-    isError,
-    error: queryError,
-    refetch,
-  } = useQuery<{
+  const { data, isError, refetch } = useQuery<{
     ideas: Idea[]
     links: IdeaLink[]
     total: number
@@ -155,7 +151,7 @@ export default function IdeasPage() {
       setTitle('')
       invalidate()
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   // Delete lives on the card now; the API was the only way to remove an idea
@@ -167,7 +163,7 @@ export default function IdeasPage() {
       invalidate()
       toast({ title: 'Idea deleted', tone: 'success' })
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   const evolve = useMutation({
@@ -191,7 +187,7 @@ export default function IdeasPage() {
         tone: 'success',
       })
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   const runCouncil = useMutation({
@@ -208,7 +204,7 @@ export default function IdeasPage() {
       setError(null)
       setCouncil(r.responses)
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   const runBrainwrite = useMutation({
@@ -230,7 +226,7 @@ export default function IdeasPage() {
       setError(null)
       setBrainwrite(r)
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   const patchIdea = useMutation({
@@ -247,7 +243,7 @@ export default function IdeasPage() {
       setError(null)
       invalidate()
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   // Core owns the decay math (incubatorScore) and the stale pick
@@ -335,9 +331,6 @@ export default function IdeasPage() {
         // screen forever with no message and no way back.
         <Callout tone="danger" title={tr('ideas.error.title')}>
           <p>{tr('ideas.error.detail')}</p>
-          {queryError instanceof Error && queryError.message && (
-            <p className="mt-1 text-xs text-tertiary">{queryError.message}</p>
-          )}
           <button type="button" className="btn-ghost mt-2 text-xs" onClick={() => void refetch()}>
             {tr('ideas.error.retry')}
           </button>
@@ -354,9 +347,9 @@ export default function IdeasPage() {
           Capture your first seed above — every project started as a messy thought.
         </EmptyState>
       ) : (
-        <div ref={boardRef} className="grid gap-3 md:grid-cols-4">
+        <div ref={boardRef} className="grid grid-cols-1 gap-3 md:grid-cols-4">
           {allTags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1 md:col-span-4">
               <span className="text-xs text-tertiary">Tags</span>
               {allTags.map((t) => (
                 <button
@@ -493,8 +486,8 @@ export default function IdeasPage() {
         tr={tr}
       />
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <section className="panel space-y-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <section className="panel min-w-0 space-y-3">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <RefreshCcw className="h-4 w-4" /> Incubator — most decayed
           </h2>
@@ -507,7 +500,9 @@ export default function IdeasPage() {
                   style={{ width: `${Math.round(score * 100)}%` }}
                 />
               </div>
-              <span className="flex-1 truncate">{idea.title}</span>
+              <span dir="auto" className="min-w-0 flex-1 truncate">
+                {idea.title}
+              </span>
               <button
                 className="btn-ghost text-xs"
                 onClick={() => patchIdea.mutate({ id: idea.id, patch: { resurface: true } })}

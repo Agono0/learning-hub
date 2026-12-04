@@ -40,9 +40,20 @@ const failure = (over: Partial<StepUpFailure> = {}): StepUpFailure => ({
 })
 
 describe('the list', () => {
-  it('holds six actions, in one constant', () => {
-    expect(STEP_UP_ACTIONS).toHaveLength(6)
-    expect(new Set(STEP_UP_ACTIONS).size).toBe(6)
+  it('holds the listed actions, in one constant, each once', () => {
+    expect([...STEP_UP_ACTIONS]).toEqual([
+      'sign-in.change',
+      'second-factor.change',
+      'workspace.delete',
+      'data.export',
+      'ownership.transfer',
+      'token.write',
+      'billing.settle',
+      'billing.reverse',
+      'billing.void',
+      'billing.correct',
+    ])
+    expect(new Set(STEP_UP_ACTIONS).size).toBe(STEP_UP_ACTIONS.length)
   })
 
   it('needs proof only for the listed actions', () => {

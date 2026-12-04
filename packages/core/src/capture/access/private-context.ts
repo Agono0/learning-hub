@@ -31,6 +31,16 @@ export function exportPrivateContext(includePrivate: boolean): boolean {
   return includePrivate
 }
 
+/** Rule 3 applied: the items an export carries. The switch defaults to false, so private items stay out. */
+export function exportableItems<T extends { privateContext?: boolean | null }>(
+  items: readonly T[],
+  includePrivate = false,
+): T[] {
+  return exportPrivateContext(includePrivate)
+    ? [...items]
+    : items.filter((item) => item.privateContext !== true)
+}
+
 /** Rule 5: a private url never reaches the site access list. */
 export function siteListEntry(context: { incognito: boolean; origin: string }): string | null {
   return context.incognito ? null : context.origin

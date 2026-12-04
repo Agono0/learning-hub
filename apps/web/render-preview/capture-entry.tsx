@@ -1,0 +1,194 @@
+/**
+ * Browser harness for the capture screens (CAP-36, #2065 section 4).
+ *
+ *   ?screen=share|settings|queue  &lang=en|ar  &state=...
+ *
+ * Each screen is mounted inside a stand-in for AppShell's content box (`mx-auto max-w-6xl px-4 py-4
+ * sm:px-6 sm:py-6`, docs/render-verification.md), so a spacing defect is the page's own. The app's
+ * language is set the way the app sets it (`language.locale` in localStorage, plus `lang`/`dir` on
+ * <html>). Network answers come from a fetch stub, the outbox from the real IndexedDB store, so the
+ * panels render what they render for a person, not a fixture-shaped copy.
+ *
+ * The pages' default exports are mounted as they are; nothing here is a copy of a screen.
+ */
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import CaptureSharePage from '../app/capture/share/page'
+import { CaptureSettingsPanel } from '../src/components/capture/CaptureSettingsPanel'
+import { CaptureQueuePanel } from '../src/components/capture/CaptureQueuePanel'
+import { ensureCatalog } from '@learning-hub/core/i18n/index'
+import { localOutboxStore } from '../src/lib/capture-outbox-store'
+
+const params = new URLSearchParams(window.location.search)
+const screen = params.get('screen') ?? 'share'
+const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
+const state = params.get('state') ?? 'loaded'
+
+document.documentElement.lang = lang
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+document.body.className =
+  'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+try {
+  window.localStorage.setItem('language.locale', JSON.stringify(lang))
+} catch {
+  // The page then renders English, and the shot's language probe says so.
+}
+
+const now = Date.now()
+const addr = (id: string, address: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  address,
+  label: 'Lecture notes',
+  tags: ['bio'],
+  destinationId: null,
+  main: true,
+  revokedAt: null,
+  createdAt: new Date(now - 864e5 * 3).toISOString(),
+  ...extra,
+})
+
+function mailSettings() {
+  const addresses =
+    state === 'no-address'
+      ? []
+      : state === 'rotated'
+        ? [
+            addr('a2', 'k7f2-notes@in.learning-hub.example'),
+            addr('a1', 'q9m1-notes@in.learning-hub.example', {
+              main: false,
+              expiresAt: new Date(now + 864e5 * 2).toISOString(),
+            }),
+          ]
+        : [addr('a1', 'q9m1-notes@in.learning-hub.example')]
+  const held =
+    state === 'held-mail'
+      ? [
+          {
+            id: 'h1',
+            sender: 'registrar@university.example',
+            subject: 'Your timetable for next term',
+            receivedAt: now - 36e5,
+            reason: { key: 'capture.mail.hold.sender-hourly', namesSender: true },
+            release: true,
+            delete: true,
+          },
+          {
+            id: 'h2',
+            sender: 'محاضرة@جامعة.example',
+            subject: 'ملخص المحاضرة الثالثة (3/12)',
+            receivedAt: now - 72e5,
+            reason: { key: 'capture.mail.hold.daily-messages', namesSender: false },
+            release: true,
+            delete: true,
+          },
+        ]
+      : []
+  return {
+    addresses,
+    rules: { allow: [], block: [] },
+    held,
+    heldCount: held.length,
+    heldNotice: null,
+    usage: { messages: { used: 12, limit: 200 }, megabytes: { used: 3, limit: 50 } },
+    abuse: { reported: false, count: 0 },
+    rotation: { hours: 48 },
+    aliasLimit: 5,
+    senderCount: 0,
+    mailLive: state !== 'no-address',
+  }
+}
+
+const serverRows =
+  state === 'server-rows'
+    ? [
+        {
+          id: 's1',
+          clientId: 'web-srv-1',
+          path: '/api/hud/capture',
+          attempts: 2,
+          state: 'failed',
+          parkedReason: null,
+          queuedAt: new Date(now - 36e5).toISOString(),
+        },
+      ]
+    : []
+
+const realFetch = window.fetch.bind(window)
+window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = String(input)
+  const json = (body: unknown) =>
+    new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  if (url.includes('/api/capture/mail/settings')) return json(mailSettings())
+  if (url.includes('/api/capture/queue')) return json({ queue: serverRows })
+  if (url.includes('/api/decks')) return json({ decks: [{ id: 1, name: 'Biology 101' }] })
+  if (url.includes('/api/capture/organize/folders')) return json({ root: [] })
+  if (url.startsWith('/api/') || url.includes('/api/')) return json({})
+  return realFetch(input, init)
+}) as typeof window.fetch
+
+async function seedOutbox() {
+  if (state !== 'outbox' && state !== 'failed') return
+  const rows = [
+    {
+      clientId: 'web-a1',
+      accountId: 'local',
+      path: '/api/hud/capture',
+      body: { text: 'Mitochondria make ATP through oxidative phosphorylation.' },
+      queuedAt: now - 6e5,
+      tries: 0,
+      state: 'waiting' as const,
+    },
+    {
+      clientId: 'web-a2',
+      accountId: 'local',
+      path: '/api/hud/capture',
+      body: { text: 'ما هي وظيفة الميتوكوندريا؟ What does the mitochondrion do?' },
+      queuedAt: now - 36e5,
+      tries: 3,
+      state: 'failed' as const,
+      lastReason: 'offline',
+    },
+    {
+      clientId: 'web-a3',
+      accountId: 'local',
+      path: '/api/hud/capture',
+      body: { text: 'x'.repeat(4000) },
+      queuedAt: now - 72e5,
+      tries: 5,
+      state: 'failed' as const,
+      lastReason: 'too-large',
+    },
+  ]
+  for (const row of rows) await localOutboxStore.put(row as never)
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      id="screen"
+      className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6"
+      data-screen={screen}
+      data-state={state}
+    >
+      {children}
+    </div>
+  )
+}
+
+const root = createRoot(document.getElementById('root')!)
+void Promise.all([seedOutbox(), ensureCatalog(lang)]).then(() => {
+  root.render(
+    <Shell>
+      {screen === 'settings' ? (
+        <CaptureSettingsPanel />
+      ) : screen === 'queue' ? (
+        <CaptureQueuePanel />
+      ) : (
+        <CaptureSharePage />
+      )}
+    </Shell>,
+  )
+})

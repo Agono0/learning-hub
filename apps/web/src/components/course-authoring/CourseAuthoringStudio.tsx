@@ -192,7 +192,7 @@ export function CourseAuthoringStudio() {
             aria-selected={state.tab === t.key}
             tabIndex={state.tab === t.key ? 0 : -1}
             onClick={() => update({ tab: t.key })}
-            className={`rounded-lg px-3 py-1.5 text-sm [@media(pointer:coarse)]:min-h-11 ${state.tab === t.key ? 'bg-(--hub-panel) font-semibold ring-1 ring-border-subtle' : 'opacity-80'}`}
+            className={`rounded-lg px-3 py-1.5 text-sm [@media(pointer:coarse)]:min-h-11 ${state.tab === t.key ? 'bg-white dark:bg-(--hub-panel) font-semibold ring-1 ring-border-subtle' : 'opacity-80'}`}
           >
             {t.label}
           </button>

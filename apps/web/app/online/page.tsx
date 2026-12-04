@@ -837,7 +837,10 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
                   <Swords className="h-3.5 w-3.5" /> Colossus Boss HP
                 </span>
                 <span>
-                  {activeRaid.bossHp} / {activeRaid.bossMaxHp} HP
+                  <bdi dir="ltr">
+                    {activeRaid.bossHp} / {activeRaid.bossMaxHp}
+                  </bdi>{' '}
+                  HP
                 </span>
               </div>
               <ProgressBar
@@ -852,7 +855,10 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
                   <Heart className="h-3.5 w-3.5" /> Party Shared Health
                 </span>
                 <span>
-                  {activeRaid.partyHp} / {activeRaid.partyMaxHp} HP
+                  <bdi dir="ltr">
+                    {activeRaid.partyHp} / {activeRaid.partyMaxHp}
+                  </bdi>{' '}
+                  HP
                 </span>
               </div>
               <ProgressBar
@@ -1023,7 +1029,7 @@ function CommunityLibrarySection() {
                       key={t}
                       className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel)"
                     >
-                      #{t}
+                      <bdi dir="auto">#{t}</bdi>
                     </span>
                   ))}
                 </div>
@@ -1317,7 +1323,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         </div>
 
         {showCreate && (
-          <div className="space-y-3 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+          <div className="space-y-3 rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
               Found a Study Clan
             </h3>
@@ -1375,7 +1381,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 className={`cursor-pointer rounded-xl border p-4 transition-colors ${
                   selectedGuildId === g.id
                     ? 'border-indigo-500 bg-indigo-500/10'
-                    : 'border-(--glass-border) bg-(--hub-panel-2) hover:border-indigo-400'
+                    : 'border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) hover:border-indigo-400'
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -1384,7 +1390,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                     <div>
                       <div className="flex items-center gap-1.5 text-sm font-semibold">
                         <span>{g.name}</span>
-                        <span className="rounded bg-(--hub-border) px-1.5 py-0.5 font-mono text-xs text-tertiary">
+                        <span className="rounded bg-neutral-200 dark:bg-(--hub-border) px-1.5 py-0.5 font-mono text-xs text-tertiary">
                           [{g.tag}]
                         </span>
                       </div>
@@ -1609,11 +1615,11 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
               {(guildDetailQuery.data.members ?? []).map((m) => (
                 <div
                   key={m.id}
-                  className="flex items-center justify-between rounded-lg border border-(--glass-border) bg-(--hub-panel-2) p-2.5 text-xs"
+                  className="flex items-center justify-between rounded-lg border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-2.5 text-xs"
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-strong">{m.alias}</span>
-                    <span className="rounded bg-(--hub-border) px-1.5 py-0.5 uppercase text-tertiary">
+                    <span className="rounded bg-neutral-200 dark:bg-(--hub-border) px-1.5 py-0.5 uppercase text-tertiary">
                       {m.role}
                     </span>
                   </div>

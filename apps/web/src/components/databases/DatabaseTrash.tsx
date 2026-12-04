@@ -6,6 +6,7 @@ import { databaseRequest } from '@/lib/databases-api'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 export function DatabaseTrash({
   database,
   revision,
@@ -32,7 +33,7 @@ export function DatabaseTrash({
         }
       })
       .catch((e) => {
-        if (alive) setError(e.message)
+        if (alive) setError(writeFailureText(e, 'that change'))
       })
     return () => {
       alive = false
@@ -51,7 +52,7 @@ export function DatabaseTrash({
         {t('database.bulk.refresh')}
       </button>
       {error && (
-        <p role="alert" className="break-words text-sm">
+        <p dir="auto" role="alert" className="break-words text-sm">
           {error}
         </p>
       )}

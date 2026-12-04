@@ -3,6 +3,7 @@
 import React from 'react'
 import { Activity, AlertTriangle, Compass, Layers, Sparkles, Zap } from 'lucide-react'
 import { cx } from './cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 
 export interface ConceptPrerequisiteItem {
@@ -66,9 +67,10 @@ export function ConceptInspectorHUD({
   onClose,
   className,
 }: ConceptInspectorProps) {
+  const { t } = useAppTranslator()
   const activeId = conceptId ?? node?.id ?? ''
   const activeTitle = title ?? node?.title ?? ''
-  const activeDomain = domain ?? node?.domain ?? 'General'
+  const activeDomain = domain ?? node?.domain ?? t('s54.concept-inspector.general')
   const activeMastery = mastery ?? node?.masteryProbability ?? node?.mastery ?? 0
   const activeRetention = retention ?? node?.retentionProbability ?? node?.retention ?? 0
   const activeStability = fsrsStabilityDays ?? node?.fsrsStabilityDays
@@ -87,20 +89,20 @@ export function ConceptInspectorHUD({
         badge: 'bg-emerald-500/10 text-status-success-text border-emerald-500/30',
         bar: 'bg-emerald-400',
         glow: 'shadow-emerald-500/20',
-        status: 'Mastered Concept',
+        status: 's54.concept-inspector.status-mastered',
       }
     : isWeak
       ? {
           badge: 'bg-rose-500/10 text-danger-text border-rose-500/30',
           bar: 'bg-rose-500',
           glow: 'shadow-rose-500/20',
-          status: 'Needs Consolidation',
+          status: 's54.concept-inspector.status-weak',
         }
       : {
           badge: 'bg-sky-500/10 text-status-info-text border-sky-500/30',
           bar: 'bg-sky-400',
           glow: 'shadow-sky-500/20',
-          status: 'Learning in Progress',
+          status: 's54.concept-inspector.status-progress',
         }
 
   const unmasteredPrereqs = prerequisites.filter((p) => !p.isMastered)
@@ -109,7 +111,7 @@ export function ConceptInspectorHUD({
     <MotionSurface
       id="hud.concept-inspector"
       className={cx(
-        'relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        'relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/90 dark:bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         tierStyles.glow,
         className,
       )}
@@ -124,21 +126,23 @@ export function ConceptInspectorHUD({
               )}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-              {tierStyles.status}
+              {t(tierStyles.status)}
             </span>
             <span className="inline-flex items-center gap-1 text-11 font-medium text-faint">
-              <Layers className="h-3 w-3 text-indigo-400" />
+              <Layers className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
               {activeDomain}
             </span>
           </div>
-          <h3 className="text-base font-bold text-white tracking-tight">{activeTitle}</h3>
+          <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
+            {activeTitle}
+          </h3>
         </div>
 
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="flex h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-faint hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] text-xs"
+            className="flex h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 items-center justify-center rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-900/5 dark:bg-white/5 text-faint hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] text-xs"
           >
             ✕
           </button>
@@ -150,10 +154,12 @@ export function ConceptInspectorHUD({
         <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs">
           <div className="flex items-center gap-1.5 font-semibold text-status-warning-text">
             <AlertTriangle className="h-3.5 w-3.5" />
-            <span>Curriculum Bottleneck</span>
+            <span>{t('s54.concept-inspector.bottleneck')}</span>
           </div>
           {bottleneckReason && (
-            <p className="mt-1 text-11 text-amber-200/90 leading-relaxed">{bottleneckReason}</p>
+            <p className="mt-1 text-11 text-status-warning-text leading-relaxed">
+              {bottleneckReason}
+            </p>
           )}
         </div>
       )}
@@ -163,11 +169,12 @@ export function ConceptInspectorHUD({
         <div className="panel-inset p-3">
           <div className="flex items-center justify-between text-xs text-faint mb-1.5">
             <span className="flex items-center gap-1">
-              <Sparkles className="h-3.5 w-3.5 text-status-warning-text" /> BKT Mastery
+              <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
+              {t('s54.concept-inspector.bkt')}
             </span>
-            <span className="font-bold text-white">{masteryPct}%</span>
+            <span className="font-bold text-neutral-900 dark:text-white">{masteryPct}%</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-slate-800">
             <div
               className={cx(
                 'h-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700',
@@ -181,11 +188,12 @@ export function ConceptInspectorHUD({
         <div className="panel-inset p-3">
           <div className="flex items-center justify-between text-xs text-faint mb-1.5">
             <span className="flex items-center gap-1">
-              <Activity className="h-3.5 w-3.5 text-status-info-text" /> FSRS Retention
+              <Activity className="h-3.5 w-3.5 text-status-info-text" />
+              {t('s54.concept-inspector.fsrs')}
             </span>
-            <span className="font-bold text-white">{retentionPct}%</span>
+            <span className="font-bold text-neutral-900 dark:text-white">{retentionPct}%</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-slate-800">
             <div
               className="h-full bg-sky-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700"
               style={{ width: `${retentionPct}%` }}
@@ -199,18 +207,18 @@ export function ConceptInspectorHUD({
         <div className="mb-4 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs">
           <div className="flex items-center gap-1.5 font-semibold text-danger-text mb-1">
             <AlertTriangle className="h-3.5 w-3.5" />
-            <span>{unmasteredPrereqs.length} Foundational Prerequisite(s) Unmastered</span>
+            <span>{t('s54.concept-inspector.prereqs', { n: unmasteredPrereqs.length })}</span>
           </div>
           <p className="text-11 text-secondary leading-relaxed mb-2">
-            Progress on this concept will be impeded until prerequisite foundations are reinforced.
+            {t('s54.concept-inspector.prereqs-desc')}
           </p>
           <div className="space-y-1">
             {unmasteredPrereqs.map((prereq) => (
               <div
                 key={prereq.id}
-                className="flex items-center justify-between rounded-lg bg-black/30 px-2 py-1 text-11"
+                className="flex items-center justify-between rounded-lg bg-neutral-100 dark:bg-black/30 px-2 py-1 text-11"
               >
-                <span className="text-slate-200">{prereq.title}</span>
+                <span className="text-neutral-800 dark:text-slate-200">{prereq.title}</span>
                 <span className="font-mono text-danger-text">
                   {Math.round(prereq.mastery * 100)}%
                 </span>
@@ -221,21 +229,32 @@ export function ConceptInspectorHUD({
       )}
 
       {/* Meta Specs */}
-      <div className="mb-4 flex items-center justify-between text-xs text-faint px-1">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-faint px-1">
         <span>
-          Lapses: <strong className="text-white">{lapses}</strong>
+          {t('s54.concept-inspector.lapses')}{' '}
+          <strong className="text-neutral-900 dark:text-white">{lapses}</strong>
         </span>
         {activeStability != null && (
           <>
-            <span>•</span>
+            <span aria-hidden="true" className="hidden sm:inline">
+              •
+            </span>
             <span>
-              Stability: <strong className="text-white font-mono">{activeStability}d</strong>
+              {t('s54.concept-inspector.stability')}{' '}
+              <strong className="text-neutral-900 dark:text-white font-mono">
+                {activeStability}d
+              </strong>
             </span>
           </>
         )}
-        <span>•</span>
+        <span aria-hidden="true" className="hidden sm:inline">
+          •
+        </span>
         <span>
-          Dependents: <strong className="text-white">{dependentsCount} concepts</strong>
+          {t('s54.concept-inspector.dependents')}{' '}
+          <strong className="text-neutral-900 dark:text-white">
+            {t('s54.concept-inspector.dependents-count', { n: dependentsCount })}
+          </strong>
         </span>
       </div>
 
@@ -245,10 +264,10 @@ export function ConceptInspectorHUD({
           <button
             type="button"
             onClick={() => pathHandler(activeId)}
-            className="flex w-full sm:flex-1 items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/20 px-3 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
+            className="flex w-full sm:flex-1 items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/20 px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
           >
             <Compass className="h-3.5 w-3.5" />
-            <span>Learning Trail</span>
+            <span>{t('s54.concept-inspector.trail')}</span>
           </button>
         )}
 
@@ -256,10 +275,10 @@ export function ConceptInspectorHUD({
           <button
             type="button"
             onClick={() => drillHandler(activeId)}
-            className="flex w-full sm:flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-600/20 px-3 py-2 text-xs font-semibold text-status-success-text hover:bg-emerald-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
+            className="flex w-full sm:flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-600/20 px-3 py-2 text-xs font-semibold text-status-success-text hover:bg-emerald-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
           >
             <Zap className="h-3.5 w-3.5" />
-            <span>Targeted Drill</span>
+            <span>{t('s54.concept-inspector.drill')}</span>
           </button>
         )}
       </div>

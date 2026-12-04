@@ -223,7 +223,9 @@ export function PublicSitePage() {
       )}
       {saveFailed && <Callout tone="warning">{t('l7.sites.save.failed')}</Callout>}
       <article ref={article} className="space-y-3">
-        <h1 className="text-2xl font-semibold">{site.page.title}</h1>
+        <h1 dir="auto" className="text-2xl font-semibold">
+          {site.page.title}
+        </h1>
         {site.wiki && (
           <p className="text-xs text-tertiary">
             {site.page.review.state === 'verified'

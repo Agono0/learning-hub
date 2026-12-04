@@ -14,7 +14,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, RotateCcw } from 'lucide-react'
 import type { ArchiveTier } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadFailureText } from '@/lib/load-failure'
 import { Badge, Button, EmptyState } from '@/ui'
+import { writeFailureText } from '@/lib/write-failure'
 
 /** One row of `GET /api/tasks/archive`: the task content the list needs, plus its tier. */
 export interface ArchivedTaskRow {
@@ -68,8 +70,7 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
   if (archiveQ.isError) {
     return (
       <p className="text-xs text-danger-text" role="alert">
-        The archive could not be read.{' '}
-        {archiveQ.error instanceof Error ? archiveQ.error.message : ''}
+        The archive could not be read. {loadFailureText(archiveQ.error, 'your archive')}
       </p>
     )
   }
@@ -89,7 +90,7 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
     <div className="space-y-4">
       {restore.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {restore.error instanceof Error ? restore.error.message : 'Could not restore that task.'}
+          {writeFailureText(restore.error, 'that change')}
         </p>
       )}
       {(['young', 'old'] as const).map((tier) => {
@@ -105,7 +106,9 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
               {members.map((row) => (
                 <li key={row.task.id} className="flex items-center justify-between gap-2 py-1.5">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{row.task.title}</span>
+                    <span dir="auto" className="block truncate">
+                      {row.task.title}
+                    </span>
                     <span className="block text-xs text-tertiary">
                       Archived {archivedDay(row.archivedAt)}
                     </span>

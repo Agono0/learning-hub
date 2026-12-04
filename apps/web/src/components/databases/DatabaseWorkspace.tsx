@@ -46,6 +46,7 @@ import {
 } from '@/lib/database-selection'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }
@@ -102,7 +103,7 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(e.message)
+        if (alive) setError(writeFailureText(e, 'that change'))
       })
     return () => {
       alive = false
@@ -127,7 +128,7 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(e.message)
+        if (alive) setError(writeFailureText(e, 'that change'))
       })
     return () => {
       alive = false
@@ -143,6 +144,9 @@ export function DatabaseWorkspace() {
     setLoading(true)
     databaseRequest<{ database: DatabaseState }>(`databases/${id}`, scope)
       .then(async ({ database: d }) => {
+        // A reply without a views list is a refused load, not a database to draw.
+        if (!d || !Array.isArray(d.views) || d.views.length === 0)
+          throw new Error('The collection did not load.')
         const selected = d.views.some((v) => v.id === viewId) ? viewId : d.defaultViewId
         const savedView = d.views.find((v) => v.id === selected)!
         const local = readViewDraft(
@@ -157,6 +161,7 @@ export function DatabaseWorkspace() {
           local?.config ?? savedView.config,
           { offset, limit: 100, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
         )
+        if (!rows || !Array.isArray(rows.rows)) throw new Error('The rows did not load.')
         if (alive && n === sequence.current) {
           setDatabase(d)
           setViewId(selected)
@@ -167,8 +172,7 @@ export function DatabaseWorkspace() {
       .catch((e: unknown) => {
         // A refused row query is a state of this surface, not a blank grid: name it, in the
         // reader's language, even when the rejection carries no message of its own.
-        const message =
-          e instanceof Error && e.message ? e.message : t('database.workspace.rowsFailed')
+        const message = writeFailureText(e, 'that change')
         if (alive && n === sequence.current) setError(message)
       })
       .finally(() => {
@@ -185,7 +189,7 @@ export function DatabaseWorkspace() {
       await fn()
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('database.workspace.requestFailed'))
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -208,7 +212,7 @@ export function DatabaseWorkspace() {
       setMergeGroups(null)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure))
+      setError(writeFailureText(failure, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -240,7 +244,7 @@ export function DatabaseWorkspace() {
         : body
     await databaseRequest(`databases/${id}/views`, scope, 'POST', payload)
   }
-  const view = database?.views.find((v) => v.id === viewId)
+  const view = database?.views?.find((v) => v.id === viewId)
   // Every stored view is read through the repair pass (DBS-278): a clause, sort or group that
   // names a property the database no longer has is dropped, and a config that cannot be read at all
   // comes back as the default grid with the raw value kept.
@@ -276,7 +280,7 @@ export function DatabaseWorkspace() {
       setOffset(0)
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('database.workspace.invalidView'))
+      setError(writeFailureText(e, 'that change'))
     }
   }
 
@@ -543,7 +547,7 @@ export function DatabaseWorkspace() {
             </label>
           </fieldset>
           <div className="mb-4 flex flex-wrap items-end gap-3">
-            <label className="grid min-w-0 flex-1 gap-1">
+            <label className="grid min-w-0 flex-1 basis-60 gap-1">
               {t('database.workspace.search')}
               <input
                 aria-label={t('database.workspace.search')}

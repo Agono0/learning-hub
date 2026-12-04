@@ -12,6 +12,7 @@ import {
   type PrepCourse,
   type PrepDeck,
 } from './types'
+import { writeFailureText } from '@/lib/write-failure'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const STEPS = ['Exam', 'Materials', 'Pace', 'Preview']
@@ -66,7 +67,7 @@ export function ExamPrepWizard({
       try {
         guidedPrepQuery({ ...input, deckIds: [1] })
       } catch (e) {
-        setError((e as Error).message)
+        setError(writeFailureText(e, 'that step'))
         return
       }
     }
@@ -90,7 +91,7 @@ export function ExamPrepWizard({
       setResult(response)
       setStep(3)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not build the preview. Try again.')
+      setError('Could not build the preview. Try again.')
     } finally {
       setBusy(false)
     }

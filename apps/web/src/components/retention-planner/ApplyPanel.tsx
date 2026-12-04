@@ -8,6 +8,7 @@ import { Button, Callout } from '@/ui'
 import { APPLIED_KEY, pct, type AppliedRecord } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './retention-planner-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface SettingsRes {
   settings: { desiredRetention: number }
@@ -101,7 +102,7 @@ export function ApplyPanel({
         text: `Global retention is now ${pct(candidate)}. You can restore the previous value.`,
       })
     } catch (e) {
-      setMessage({ tone: 'danger', text: e instanceof Error ? e.message : 'Could not apply.' })
+      setMessage({ tone: 'danger', text: writeFailureText(e, 'that change') })
     } finally {
       setBusy(false)
     }
@@ -126,7 +127,7 @@ export function ApplyPanel({
       setNow(record.previous)
       setMessage({ tone: 'accent', text: `Restored global retention to ${pct(record.previous)}.` })
     } catch (e) {
-      setMessage({ tone: 'danger', text: e instanceof Error ? e.message : 'Could not restore.' })
+      setMessage({ tone: 'danger', text: writeFailureText(e, 'that change') })
     } finally {
       setBusy(false)
     }

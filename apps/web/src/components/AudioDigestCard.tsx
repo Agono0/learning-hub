@@ -14,6 +14,7 @@ import { isSpeechAvailable } from '@/lib/speech'
 import { createCueSequencer } from '@/lib/cue-sequencer'
 import { apiGet } from '@/lib/transport'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface AudioDigestCardProps {
   className?: string
@@ -49,6 +50,7 @@ const PHASE_TONE: Record<DigestCue['phase'], string> = {
  * commute studio; when speech is unavailable the script still reads inline.
  */
 export function AudioDigestCard({ className }: AudioDigestCardProps) {
+  const { t } = useAppTranslator()
   const [playing, setPlaying] = useState(false)
   const [cursor, setCursor] = useState(0)
 
@@ -99,7 +101,7 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
           <BookOpenCheck className="h-4 w-4 text-ac-text" />
-          Hands-free digest
+          {t('s4n.commute.digest')}
         </h3>
         {q.data?.script && (
           <span className="inline-flex items-center gap-1 text-xs text-tertiary dark:text-faint">
@@ -113,12 +115,10 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
         <div className="h-16 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
       ) : q.isError ? (
         <p className="text-xs text-danger-text dark:text-danger-text">
-          Could not generate the digest.
+          {t('s4n.commute.digestErr')}
         </p>
       ) : cues.length === 0 ? (
-        <p className="text-xs text-tertiary dark:text-faint">
-          Nothing due to narrate — the digest fills from your due queue.
-        </p>
+        <p className="text-xs text-tertiary dark:text-faint">{t('s4n.commute.digestEmpty')}</p>
       ) : (
         <>
           <div className="flex items-center gap-2">
@@ -129,7 +129,7 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
                 disabled={!isSpeechAvailable()}
                 className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-500 disabled:opacity-50"
               >
-                <Play className="h-4 w-4" /> Play digest
+                <Play className="h-4 w-4" /> {t('s4n.commute.play')}
               </button>
             ) : (
               <button
@@ -137,14 +137,12 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
                 onClick={stop}
                 className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-500"
               >
-                <Square className="h-4 w-4" /> Stop
+                <Square className="h-4 w-4" /> {t('s4n.commute.stop')}
               </button>
             )}
           </div>
           {!isSpeechAvailable() && (
-            <p className="text-11 text-tertiary">
-              Speech is unavailable here — read the script below, or open the full commute studio.
-            </p>
+            <p className="text-11 text-tertiary">{t('s4n.commute.noSpeech')}</p>
           )}
           <ol className="scroll-x max-h-64 space-y-1.5 overflow-y-auto text-xs">
             {cues.map((cue, i) => (

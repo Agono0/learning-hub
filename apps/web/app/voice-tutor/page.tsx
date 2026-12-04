@@ -16,6 +16,7 @@ import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface DialogueTurn {
   role: 'user' | 'assistant'
@@ -108,7 +109,7 @@ function VoiceTutorContent() {
     } catch (err) {
       toast({
         title: 'Failed to start session',
-        description: err instanceof Error ? err.message : String(err),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     } finally {
@@ -170,7 +171,7 @@ function VoiceTutorContent() {
       hapticWarning()
       toast({
         title: 'Tutor connection error',
-        description: err instanceof Error ? err.message : String(err),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     } finally {
@@ -409,7 +410,7 @@ function VoiceTutorContent() {
                       className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-xs ${
                         t.role === 'user'
                           ? 'bg-indigo-600 text-white'
-                          : 'border border-(--glass-border) bg-(--hub-panel-2) text-body'
+                          : 'border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) text-body'
                       }`}
                     >
                       {t.role === 'user' ? (

@@ -145,7 +145,7 @@ export function LinkTypesView({
     <section className="mt-6 space-y-3" data-testid="link-types-panel">
       <h2 className="font-medium">{t('links.type.title')}</h2>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-rose-600">
           {error}
         </p>
       ) : null}

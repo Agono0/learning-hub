@@ -18,8 +18,10 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { DualCodingStudio } from '@/components/DualCodingStudio'
 import { apiSend } from '@/lib/transport'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function DualCodingPage() {
+  const { t } = useAppTranslator()
   // GSAP moment: the evidence section rises in on scroll (framer owns the
   // page container; reduced-motion skips GSAP entirely).
   const revealRef = useGsapReveal()
@@ -32,18 +34,18 @@ export default function DualCodingPage() {
     >
       {/* Page Header */}
       <PageHeader
-        title="Dual-Coding & Visuospatial Schematization Studio"
-        subtitle="Harness Paivio's Dual-Coding Theory (1971) and Mayer's Cognitive Theory of Multimedia Learning (2014): unite verbal logogens with visuospatial imagens to double retrieval accessibility and eliminate split-attention."
+        title={t('s4l.dual-coding.01')}
+        subtitle={t('s4l.dual-coding.02')}
         actions={
           <div className="flex items-center gap-2">
             <Badge tone="cyan" icon={<Type className="h-3.5 w-3.5" />}>
-              Paivio (1971)
+              {t('s4l.dual-coding.03')}
             </Badge>
             <Badge tone="warning" icon={<Zap className="h-3.5 w-3.5" />}>
-              Mayer CTML (2014)
+              {t('s4l.dual-coding.04')}
             </Badge>
             <Badge tone="success" icon={<Eye className="h-3.5 w-3.5" />}>
-              Contiguity
+              {t('s4l.dual-coding.05')}
             </Badge>
           </div>
         }
@@ -65,43 +67,20 @@ export default function DualCodingPage() {
       >
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-ac-text" />
-          <h3 className="text-sm font-bold text-strong">
-            Learning Science Foundations: Dual-Channel Cognition
-          </h3>
+          <h3 className="text-sm font-bold text-strong">{t('s4l.dual-coding.06')}</h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-tertiary leading-relaxed">
           <div className="space-y-1">
-            <span className="font-semibold text-strong">
-              Dual-Coding Theory (Paivio 1971, 1986)
-            </span>
-            <p>
-              Information is processed through two functionally and structurally independent
-              subsystems: verbal (logogens) and visual/spatial (imagens). Referential
-              inter-connections link words to pictures, enabling dual independent retrieval routes
-              that approximately double recall probability.
-            </p>
+            <span className="font-semibold text-strong">{t('s4l.dual-coding.07')}</span>
+            <p>{t('s4l.dual-coding.08')}</p>
           </div>
           <div className="space-y-1">
-            <span className="font-semibold text-strong">
-              Spatial Contiguity &amp; Split-Attention (Mayer 2014)
-            </span>
-            <p>
-              When corresponding words and pictures are separated across time or space, learners
-              must waste limited working memory searching for matches (extraneous cognitive load).
-              Integrating captions directly inside or adjacent to diagrams frees capacity for
-              germane schema construction.
-            </p>
+            <span className="font-semibold text-strong">{t('s4l.dual-coding.09')}</span>
+            <p>{t('s4l.dual-coding.10')}</p>
           </div>
           <div className="space-y-1">
-            <span className="font-semibold text-strong">
-              Segmenting &amp; Signaling (Mayer &amp; Moreno 2003)
-            </span>
-            <p>
-              Deconstructing continuous complex systems into user-paced chronological phases
-              (Segmenting) and using visual emphasis cues like halos or colors on essential
-              bottlenecks (Signaling) prevents cognitive overload and accelerates conceptual
-              mastery.
-            </p>
+            <span className="font-semibold text-strong">{t('s4l.dual-coding.11')}</span>
+            <p>{t('s4l.dual-coding.12')}</p>
           </div>
         </div>
       </div>

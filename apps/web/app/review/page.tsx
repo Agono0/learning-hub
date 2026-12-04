@@ -1683,7 +1683,9 @@ function ReviewPageInner() {
           actions={
             <div className="flex items-center gap-3 text-sm text-tertiary">
               <span>
-                {idx + 1} / {queue.length}
+                <bdi dir="ltr">
+                  {idx + 1} / {queue.length}
+                </bdi>
               </span>
               <EnergyBar energy={energy} />
             </div>

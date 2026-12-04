@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Gauge, RefreshCw } from 'lucide-react'
 import { Badge, Button, Callout, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface CapabilityItem {
   id: string
@@ -140,7 +141,7 @@ export function PlatformCapabilitiesPanel() {
       setData(result)
       setDue(String(result.input.dueCount))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The capability report could not be read.')
+      setError(loadFailureText(err, 'this'))
       setData(null)
     } finally {
       setBusy(false)
@@ -173,7 +174,9 @@ export function PlatformCapabilitiesPanel() {
   if (error) {
     return (
       <Callout tone="warning" title="The capability report is not available">
-        <p className="text-sm">{error}</p>
+        <p dir="auto" className="text-sm">
+          {error}
+        </p>
         <p className="mt-1 text-sm text-tertiary">
           This is the report the screen reads from the app server. Nothing else on the page depends
           on it, so the rest of Settings still works.

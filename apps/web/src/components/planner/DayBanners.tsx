@@ -62,7 +62,7 @@ export function ConflictBanner({
   if (calendarFailed) {
     return (
       <div
-        className="flex items-start gap-2 rounded-lg border border-(--hub-border) px-3 py-2 text-xs text-secondary"
+        className="flex items-start gap-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-xs text-secondary"
         role="status"
       >
         <CalendarX2 aria-hidden className="mt-0.5 h-4 w-4" />
@@ -75,7 +75,7 @@ export function ConflictBanner({
 
   return (
     <div
-      className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs"
+      className="space-y-1 rounded-lg border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-xs"
       role="status"
     >
       <p className="flex items-center gap-2 font-medium">
@@ -127,7 +127,7 @@ export function ExamWindowBanner({
 
   return (
     <div
-      className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs"
+      className="space-y-1 rounded-lg border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-xs"
       role="status"
     >
       <p className="flex flex-wrap items-center gap-2 font-medium">

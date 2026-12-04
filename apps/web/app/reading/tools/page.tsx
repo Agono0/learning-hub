@@ -25,9 +25,6 @@ import { libraryCounts, previewOf } from '@learning-hub/core/fragments/library'
 import { defaultTitle, saveFragment } from '@learning-hub/core/fragments/save'
 import { Button } from '@/ui/Button'
 import { EmptyState } from '@/ui/Feedback'
-import { useReadingTranslator } from '@/components/reading/reading-locale'
-import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
-
 import { PageHeader } from '@/ui/PageHeader'
 
 const PASSAGE =
@@ -147,19 +144,17 @@ export default function ReaderToolsPage() {
       }).filter((f): f is NonNullable<typeof f> => !!f),
     [],
   )
-  const { t } = useReadingTranslator()
   const counts = useMemo(() => libraryCounts(fragments), [fragments])
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <ReadingSubNav current="/reading/tools" />
       <PageHeader
-        title={t('l6.rtools.title')}
-        subtitle={t('s5rv5y.tools.subtitle')}
+        title="Reader tools"
+        subtitle="What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library."
         actions={
           <Link href="/reading">
             <Button variant="secondary">
-              {t('l6.rtools.back')}
+              Back to Reading
               <ArrowRight className="ms-2 size-4 rtl:-scale-x-100" aria-hidden />
             </Button>
           </Link>
@@ -168,39 +163,43 @@ export default function ReaderToolsPage() {
 
       <p className="mt-2 text-sm text-tertiary">
         <Link href="/reading/tools?state=empty" className="underline">
-          {t('l6.rtools.seeEmpty')}
+          See the empty state
         </Link>{' '}
         ·{' '}
         <Link href="/reading/tools" className="underline">
-          {t('l6.rtools.seeContent')}
+          See it with content
         </Link>
       </p>
 
       {/* Ink regions */}
-      <section className="mt-8 rounded-xl border border-neutral-200 bg-white/70 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
+      <section className="mt-8 rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
-          <Highlighter className="size-5" aria-hidden /> {t('l6.rtools.inkTitle')}
+          <Highlighter className="size-5" aria-hidden /> Ink regions, in reading order
         </h2>
-        <p className="mt-1 text-sm text-tertiary">{t('l6.rtools.inkCaption')}</p>
+        <p className="mt-1 text-sm text-tertiary">
+          Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic
+          pages start at the right edge, so the order is mirrored.
+        </p>
         {empty ? (
           <div className="mt-4">
-            <EmptyState title={t('l6.rtools.noInk')} description={t('l6.rtools.noInkHint')} />
+            <EmptyState
+              title="No ink on this page yet"
+              description="Draw or highlight in the reader and the regions appear here in reading order."
+            />
           </div>
         ) : (
           <ol className="mt-4 grid gap-3 sm:grid-cols-3">
             {regions.map((r) => (
               <li
                 key={r.index}
-                className="rounded-lg border border-neutral-200 bg-white/60 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel-2)/60"
+                className="rounded-lg border border-neutral-200 dark:border-hub-border bg-neutral-100 dark:bg-hub-panel-2 p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-strong">
-                    {t('s5rv5y.tools.region', { index: r.index })}
-                  </span>
-                  <span className="text-xs text-faint">{t('s5rv5y.tools.regionPage')}</span>
+                  <span className="text-sm font-medium text-strong">Region {r.index}</span>
+                  <span className="text-xs text-faint">p. 4</span>
                 </div>
                 <p className="mt-1 text-xs text-tertiary" dir="rtl" lang="ar">
-                  {t('s5rv5y.tools.region', { index: r.index })}
+                  المنطقة {r.index}
                 </p>
                 <p className="mt-1 text-xs text-faint">
                   x {Math.round(r.box.x0)}–{Math.round(r.box.x1)}, y {Math.round(r.box.y0)}–
@@ -214,52 +213,39 @@ export default function ReaderToolsPage() {
 
       {/* Footnotes and quotes */}
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-neutral-200 bg-white/70 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
-            <StickyNote className="size-5" aria-hidden /> {t('s5rv5y.tools.footnotes')}
+            <StickyNote className="size-5" aria-hidden /> Footnotes in the passage
           </h2>
-          {/* The passage is English source text, so it is isolated from the Arabic frame: without
-              this the sentence-final period jumps to the start of the line on an RTL page. */}
-          <p className="mt-3 text-sm leading-6 text-secondary" dir="ltr" lang="en">
-            {markdown}
-          </p>
+          <p className="mt-3 text-sm leading-6 text-secondary">{markdown}</p>
           <ul className="mt-3 space-y-1 text-xs text-tertiary">
             {notes.map((n) => (
-              <li key={n.label} className="flex gap-1.5">
-                {/* The number and its full stop are one LTR run and isolated from the line around
-                    them. As two runs in an Arabic line the bidi algorithm put the dot at the far end
-                    of the line, which read as ".1" at the wrong end of the note. `dir` on the span
-                    isolates it, so the note reads "1." then its words in both directions. */}
-                <span className="font-medium" dir="ltr">
-                  {n.label}.
-                </span>
-                {/* The note's own words are source text (English in this passage); `dir="auto"`
-                    keeps their full stops where they belong on an Arabic page. */}
-                <span dir="auto">{n.text}</span>
+              <li key={n.label}>
+                <span className="font-medium">{n.label}.</span> {n.text}
               </li>
             ))}
             {endnoteList.length > 0 && (
               <li className="pt-1 text-faint">
-                {t('s5rv5y.tools.endnotes', { count: endnoteList.length })}
+                {endnoteList.length} notes would move to the end of the document.
               </li>
             )}
           </ul>
         </div>
 
-        <div className="rounded-xl border border-neutral-200 bg-white/70 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
-            <QuoteIcon className="size-5" aria-hidden /> {t('s5rv5y.tools.quote')}
+            <QuoteIcon className="size-5" aria-hidden /> A quote taken from the passage
           </h2>
           {empty || quote.kind !== 'ok' ? (
             <div className="mt-4">
               <EmptyState
-                title={t('l6.rtools.noQuotes')}
-                description={t('s5rv5y.tools.noQuoteHint')}
+                title="No quotes from this document"
+                description="Select text in the reader and choose Quote to keep it with its source."
               />
             </div>
           ) : (
             <blockquote className="mt-3 border-s-4 border-hub-accent ps-3">
-              <p className="text-sm text-strong" dir="auto">
+              <p dir="auto" className="text-sm text-strong">
                 {quote.excerpt.text}
               </p>
               <footer className="mt-2 text-xs text-tertiary">
@@ -271,26 +257,23 @@ export default function ReaderToolsPage() {
       </section>
 
       {/* Fragment library */}
-      <section className="mt-6 rounded-xl border border-neutral-200 bg-white/70 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">
+      <section className="mt-6 rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
-          <BookOpen className="size-5" aria-hidden /> {t('s5rv5y.tools.library')}
+          <BookOpen className="size-5" aria-hidden /> Fragment library
         </h2>
         <p className="mt-1 text-sm text-tertiary">
           {empty
-            ? t('s5rv5y.tools.nothingSaved')
-            : t('s5rv5y.tools.libraryCounts', {
-                count: counts.all ?? 0,
-                breakdown: Object.entries(counts)
-                  .filter(([k]) => k !== 'all')
-                  .map(([k, v]) => t('s5rv5y.tools.fragmentKinds', { count: v, kind: k }))
-                  .join(' · '),
-              })}
+            ? 'Nothing saved yet.'
+            : `${counts.all ?? 0} fragments: ${Object.entries(counts)
+                .filter(([k]) => k !== 'all')
+                .map(([k, v]) => `${v} ${k}`)
+                .join(', ')}`}
         </p>
         {empty ? (
           <div className="mt-4">
             <EmptyState
-              title={t('l6.rtools.libraryEmpty')}
-              description={t('s5rv5y.tools.libraryEmptyHint')}
+              title="The library is empty"
+              description="Save a highlight, a diagram or an ink selection and it lands here with its tags."
             />
           </div>
         ) : (
@@ -298,7 +281,7 @@ export default function ReaderToolsPage() {
             {fragments.map((f) => (
               <li
                 key={f.id}
-                className="rounded-lg border border-neutral-200 bg-white/60 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel-2)/60"
+                className="rounded-lg border border-neutral-200 dark:border-hub-border bg-neutral-100 dark:bg-hub-panel-2 p-3"
               >
                 <p className="text-sm font-medium text-strong">{f.title || defaultTitle(f.text)}</p>
                 <p className="mt-1 text-xs text-tertiary">{previewOf(f)}</p>

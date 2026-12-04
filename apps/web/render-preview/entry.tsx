@@ -3,6 +3,7 @@ import path from 'node:path'
 import React, { type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ensureCatalog } from '@learning-hub/core/i18n'
 import { ToastProvider } from '@/ui'
 import { PlatformDigestPanel } from '@/components/PlatformDigestPanel'
 import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
@@ -53,9 +54,15 @@ const out = (name: string, node: ReactElement): void => {
 }
 
 void (async () => {
+  // Arabic is a chunk of its own, not part of the English bundle: a translator built before it lands
+  // resolves every key as English, which is exactly what the ar shell did.
+  await ensureCatalog(variant)
   client.setQueryData(PROBE_QUERY_KEY, await buildProbePayload())
-  out('diagnostics-platform-server', <PlatformServerDiagnosticsPage />)
-  out('diagnostics-panel', <PlatformServerPanel />)
-  out('inbox-digest', <PlatformDigestPanel />)
-  out('notifications', <PlatformDeliveryPanel />)
+  // The ar shell is the same screen read right to left, so every panel has to be told which
+  // language it is drawing: `language.locale` comes from device storage, which a static render does
+  // not have, and without the prop the ar shell rendered English sentences inside an RTL page.
+  out('diagnostics-platform-server', <PlatformServerDiagnosticsPage locale={variant} />)
+  out('diagnostics-panel', <PlatformServerPanel locale={variant} />)
+  out('inbox-digest', <PlatformDigestPanel locale={variant} />)
+  out('notifications', <PlatformDeliveryPanel locale={variant} />)
 })()

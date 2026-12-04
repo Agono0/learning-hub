@@ -2,79 +2,772 @@
  * UX-audit screenshot tool. This is an audit aid, not a test or build.
  * The dev server must be running (or starting) on localhost. Screenshots are
  * written outside the repository and are never committed.
- * Usage: node scripts/ux-shots.mjs [BASE_URL] [OUT_DIR]
+ * Routes come from the app tree (every page.tsx under apps/web/app), at widths 360 and 1280, dark and light.
+ *
+ * RV-2: the sweep also shoots the states a plain load cannot reach. STATES declares per-route
+ * states (a query string, a localStorage payload, a media-feature flag, a theme override) and
+ * FIXTURES declares the seed data for the eight dynamic routes, both applied through the same
+ * addInitScript path the theme seed uses. Shot file names carry the state
+ * (`light-settings-360-ar.png`, `e-ink-settings-360.png`), and the manifest records which states
+ * each route was shot in.
  */
-import { mkdir } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { mkdir, writeFile, readFile } from 'node:fs/promises'
+import { readdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { isAbsolute, resolve, join, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { chromium } from '@playwright/test'
 
 export const DEFAULT_BASE = 'http://localhost:3000'
 export const DEFAULT_OUT = resolve(tmpdir(), 'ux-shots')
-export const ROUTES = [
-  ['', 'dashboard'],
-  ['review', 'review'],
-  ['settings', 'settings'],
-  ['courses', 'courses'],
-  ['notes', 'notes'],
-  ['decks', 'decks'],
-  ['focus', 'focus'],
-  ['games', 'games'],
-  ['metacognition', 'studio'],
-  ['tasks', 'tasks'],
-  ['boards', 'boards'],
-  ['schedule', 'schedule'],
-  ['worklog', 'worklog'],
-  ['metrics', 'metrics'],
-  ['planner', 'planner'],
-  ['diagnostics', 'diagnostics'],
-  ['diagnostics/spec-honesty', 'diagnostics-spec'],
-  ['diagnostics/capacity', 'diagnostics-capacity'],
-  ['reading', 'reading'],
-  ['reading/studio', 'reading-studio'],
-  ['reading/lists', 'reading-lists'],
-  ['reading/split', 'reading-split'],
-  ['reading/tools', 'reading-tools'],
-  ['reading/highlights', 'reading-highlights'],
-  ['reading/book/[id]', 'reading-book'],
-  ['scene', 'scene'],
-  ['definitely-not-a-route', '404'],
+export const WIDTHS = [360, 1280]
+export const THEMES = ['dark', 'light']
+export const NOT_FOUND = ['definitely-not-a-route', '404']
+export const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../apps/web/app')
+export const MANIFEST_PATH = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  '../docs/render-shots.json',
+)
+const PAGE_FILES = ['page.tsx', 'page.jsx', 'page.js']
+const DYNAMIC_SAMPLE = 'sample'
+
+/**
+ * The states a plain load cannot reach (RV-2), keyed by route name. A state descriptor is:
+ *   state    required label; goes into the file name and the manifest, lowercase-kebab.
+ *   query    appended to the route URL (only states the route actually reads belong here).
+ *   storage  extra localStorage entries, values already serialized (useStoredSetting parses JSON).
+ *   fetch    fetch-stub rules [{ match, body, status? }] for this shot only; a URL whose path
+ *            contains `match` is answered with `body` as JSON. Stubbed payloads are invented:
+ *            keep them shaped by the component's own types and say so in the PR body.
+ *   media    'reduce' shoots the route in a context with reducedMotion: 'reduce'.
+ *   theme    'e-ink' overrides the theme axis: one shot per width under html.theme-e-ink, named
+ *            for it. The app's THEME_INIT_SCRIPT resolves lh-theme 'e-ink' the same way.
+ *   scroll   a fraction 0..1: stay scrolled to that share of the page height and shoot the
+ *            viewport only, so a scroll-triggered reveal is judged where it landed (RV-7).
+ *   locale   'ar' seeds language.locale as JSON and shoots dir=rtl. The served app registers the
+ *            Arabic catalog at boot (lib/api.ts: registerCatalog('ar', arabicCatalog)); without a
+ *            real server the page renders English with RTL layout, which is the harness trap
+ *            docs/render-verification.md names, not a translation bug.
+ *   path     replaces the route's URL path for this shot (a dynamic route's numeric sample).
+ *   pdf      true also writes `<shot name>.pdf` from the same page under print media, after the
+ *            PNG: the print layout as paper sees it, not the screen.
+ * A fetch body may carry "@now+MS" / "@now-MS" strings; they become ISO times at request time, so a
+ * timer fixture is mid-run whenever the shot is taken.
+ * States shoot at every width and both themes unless `theme` overrides the theme axis.
+ */
+
+// /exam-sim/sitting?attempt=1 with the attempt read stubbed: a running sitting, half the time left.
+// Shapes follow SittingResponse in ExamSittingStudio.tsx; the payload is invented. The integrity and
+// oral reads are not stubbed and fail open, which the component documents.
+const SITTING_STUB = [
+  {
+    match: '/api/exam-attempts?id=1',
+    body: {
+      attempt: {
+        id: 1,
+        profileId: 1,
+        profileVersion: 1,
+        status: 'running',
+        startedAt: '@now-1800000',
+        endsAt: '@now+1800000',
+        submittedAt: null,
+        score: null,
+        passed: null,
+        bandNameEn: null,
+        bandNameAr: null,
+        answers: [],
+      },
+      profile: { nameEn: 'Physics mock', nameAr: 'اختبار الفيزياء', language: 'en' },
+      sections: [{ id: 's1', nameEn: 'Mechanics', nameAr: 'الميكانيكا', lockOnLeave: false }],
+      paper: {
+        seed: 1,
+        order: ['s1'],
+        sections: [
+          {
+            id: 's1',
+            questions: [
+              {
+                cardId: 101,
+                sectionId: 's1',
+                type: 'mcq',
+                prompt: 'What does a net force change?',
+                options: ['Its motion', 'Its mass', 'Its colour'],
+              },
+              {
+                cardId: 102,
+                sectionId: 's1',
+                type: 'mcq',
+                prompt: 'A 2 kg cart is pushed with 6 N. What is its acceleration?',
+                options: ['3 m/s²', '12 m/s²', '0.3 m/s²'],
+              },
+            ],
+          },
+        ],
+        report: null,
+      },
+    },
+  },
 ]
-export const LIGHT_PAGES = new Set([
-  'dashboard',
-  'review',
-  'settings',
-  'decks',
-  'reading',
-  'reading-studio',
-  'reading-lists',
-  'reading-split',
-  'reading-tools',
-  'reading-highlights',
-  'reading-book',
-  'scene',
-])
 
-// A dynamic segment is written as `[id]` in ROUTES so the inventory check finds its page file.
-// The URL uses the one param the route exports from generateStaticParams; any id renders on web.
-export const DYNAMIC_PARAM_SAMPLE = '1'
+// /print with the card and deck reads stubbed (app/print/page.tsx reads { cards } and { decks }).
+const PRINT_STUB = [
+  {
+    match: '/api/cards',
+    body: {
+      cards: [
+        {
+          id: 1,
+          type: 'basic',
+          content: { front: 'What does a net force change?', back: "An object's motion." },
+        },
+        { id: 2, type: 'basic', content: { front: 'Unit of force?', back: 'The newton (N).' } },
+        { id: 3, type: 'basic', content: { front: 'ما هي وحدة القوة؟', back: 'النيوتن.' } },
+      ],
+    },
+  },
+  { match: '/api/decks', body: { decks: [{ id: 1, name: 'Physics 101' }] } },
+]
 
-export function routeInventoryErrors(routes, appRoot) {
+// S39: the populated answers for seven /settings/* routes. The payloads are invented and shaped by
+// each panel's own types (the same fixtures as apps/web/render-preview/settings-states.html). The
+// first rule whose `match` is in the URL answers, so the longer paths come first.
+const SETTINGS_POPULATED_FETCH = [
+  {
+    match: '/api/webhooks/inbound',
+    body: {
+      endpoints: [
+        {
+          id: 'i1',
+          workspaceId: 'ws-1',
+          label: 'GitHub releases',
+          scheme: 'signature',
+          enabled: true,
+          lastCalledAt: 1796380000000,
+          lastStatus: 'accepted',
+          createdAt: 1795000000000,
+        },
+      ],
+    },
+  },
+  {
+    match: '/api/webhooks',
+    body: {
+      endpoints: [
+        {
+          id: 'w1',
+          workspaceId: 'ws-1',
+          url: 'https://hooks.example.com/learning-hub',
+          events: ['page.published', 'deck.updated'],
+          enabled: true,
+          failureCount: 0,
+          failingSince: null,
+          disabledAt: null,
+          disabledReason: null,
+          lastDeliveryAt: 1796380000000,
+          lastFailureReason: null,
+          rotating: false,
+          secretPrevExpiresAt: null,
+          health: 'healthy',
+        },
+      ],
+    },
+  },
+  {
+    match: '/api/workspace/tokens',
+    body: {
+      tokens: [
+        {
+          id: 't1',
+          label: 'CI exporter',
+          capabilities: ['pages.read', 'pages.export'],
+          createdAt: '2026-11-10T09:00:00.000Z',
+          expiresAt: '2027-01-10T09:00:00.000Z',
+          revokedAt: null,
+          overlapEndsAt: null,
+          lastUsedAt: '2026-12-03T22:00:00.000Z',
+        },
+      ],
+      states: { t1: 'active' },
+      offerable: ['pages.read', 'pages.export', 'decks.read', 'decks.write'],
+    },
+  },
+  {
+    match: '/api/workspaces',
+    body: { workspaces: [{ id: 'ws-1', name: 'Aqsa Learning', guestSessionsEnabled: true }] },
+  },
+  {
+    match: '/api/admin/members',
+    body: {
+      selfMemberId: 'm-1',
+      members: [
+        { id: 'm-1', displayName: 'Ag Lok', role: 'owner' },
+        { id: 'm-2', displayName: 'Mona Adel', role: 'admin' },
+      ],
+    },
+  },
+  {
+    match: '/api/admin/settings',
+    body: {
+      registry: [],
+      values: [
+        {
+          key: 'security.twoFactor',
+          value: { required: true, graceDays: 14, graceEndsOn: '2026-12-20', setBy: 'm-1' },
+        },
+        {
+          key: 'security.ipAllowlist',
+          value: { entries: [{ cidr: '203.0.113.0/24', label: 'Cairo office' }] },
+        },
+        { key: 'billingSellerLegalName', value: 'Aqsa Learning LLC' },
+        { key: 'billingSellerAddress', value: '12 Nile Corniche, Cairo' },
+        { key: 'billingSellerRegistration', value: 'CR 118822' },
+        { key: 'billingSellerContact', value: 'billing@aqsa.example' },
+      ],
+    },
+  },
+  {
+    match: '/api/billing/settings',
+    body: {
+      workspaceId: 'ws-1',
+      currency: 'EGP',
+      timeZone: 'Africa/Cairo',
+      currencyEditable: true,
+      invoiceCount: 3,
+    },
+  },
+  { match: '/api/journal/privacy', body: { searchEnabled: true, noticeSeen: true } },
+  {
+    match: '/api/devices/pairing',
+    body: {
+      devices: [
+        {
+          deviceId: 'd1',
+          name: "Ag's Pixel 8",
+          platform: 'android',
+          appVersion: '0.9.4',
+          fingerprint: 'A1B2 C3D4 E5F6 0718',
+          pairedAt: '2026-11-02T08:00:00.000Z',
+          lastSeenAt: '2026-12-04T17:20:00.000Z',
+        },
+      ],
+    },
+  },
+  {
+    match: '/api/decks',
+    body: {
+      decks: [
+        { id: 1, name: 'Physics 101' },
+        { id: 2, name: 'Organic chemistry' },
+      ],
+    },
+  },
+]
+// The billing page reads the active workspace id from storage.
+const SETTINGS_POPULATED_STORAGE = { 'pages-active-workspace': 'ws-1' }
+
+const settingsStates = () => [
+  { state: 'populated', fetch: SETTINGS_POPULATED_FETCH, storage: SETTINGS_POPULATED_STORAGE },
+  {
+    state: 'populated-ar',
+    locale: 'ar',
+    fetch: SETTINGS_POPULATED_FETCH,
+    storage: SETTINGS_POPULATED_STORAGE,
+  },
+  {
+    state: 'populated-reduced-motion',
+    media: 'reduce',
+    fetch: SETTINGS_POPULATED_FETCH,
+    storage: SETTINGS_POPULATED_STORAGE,
+  },
+]
+
+export const STATES = {
+  // RV-5. The sitting mid-timer, and the same screen at reduced motion (a stray animation costs an
+  // exam-taker time). Neither was rendered when these entries were written.
+  'exam-sim-sitting': [
+    { state: 'mid-timer', query: 'attempt=1', fetch: SITTING_STUB },
+    { state: 'mid-timer-reduced-motion', query: 'attempt=1', fetch: SITTING_STUB, media: 'reduce' },
+  ],
+  // RV-5. /print as a sheet of paper: the screen shot plus a PDF under print media.
+  print: [{ state: 'sheet', query: 'deckId=1', fetch: PRINT_STUB, pdf: true }],
+  // RV-4. The book reader on a numeric id; the plain sweep route uses 'sample' and shows only the
+  // invalid-address alert (ReaderBookRoute.tsx). The fixture on this route answers /api/reading/.
+  'reading-book-sample': [{ state: 'numeric-id', path: 'reading/book/1' }],
+  settings: [
+    { state: 'e-ink', theme: 'e-ink' },
+    { state: 'reduced-motion', media: 'reduce' },
+    { state: 'ar', locale: 'ar' },
+  ],
+  'settings-capture': settingsStates(),
+  'settings-privacy': settingsStates(),
+  'settings-storage': settingsStates(),
+  'settings-devices': settingsStates(),
+  'settings-security': settingsStates(),
+  'settings-billing': settingsStates(),
+  'settings-developer': settingsStates(),
+  // RV-7: the scroll-reveal routes (useGsapReveal, gated on motionOK). reduced-motion must show the
+  // final composed layout, never an empty container; palace-3d adds the scrolled shot, because
+  // the reveal is scroll-triggered and the plain sweep scrolls back to the top before it shoots.
+  canvas: [{ state: 'reduced-motion', media: 'reduce' }],
+  'palace-3d': [
+    { state: 'reduced-motion', media: 'reduce' },
+    { state: 'scrolled', scroll: 0.5 },
+  ],
+  palace: [{ state: 'reduced-motion', media: 'reduce' }],
+  graph: [{ state: 'reduced-motion', media: 'reduce' }],
+  curriculum: [{ state: 'reduced-motion', media: 'reduce' }],
+  practice: [
+    // /practice without cardIds is the empty queue (app/practice/page.tsx: the ids.length === 0
+    // branch renders EmptyState). The default shot is this state; naming it keeps the verdict row
+    // honest about which state was judged.
+    { state: 'empty' },
+    // /practice?cardIds=101,102 with the queue stubbed: one real card, mid-run.
+    {
+      state: 'card',
+      query: 'cardIds=101,102',
+      fetch: [
+        {
+          match: '/api/review/practice',
+          body: {
+            ok: true,
+            card: { id: 101, front: 'What does a net force change?', back: "An object's motion." },
+            run: {
+              cardId: 101,
+              status: 'active',
+              statusLine: null,
+              chrome: 'pretend',
+              intervals: [
+                {
+                  grade: 'good',
+                  dueAt: '2027-01-02T00:00:00.000Z',
+                  scheduledDays: 1,
+                  label: '1d',
+                  pretend: true,
+                },
+                {
+                  grade: 'easy',
+                  dueAt: '2027-01-05T00:00:00.000Z',
+                  scheduledDays: 4,
+                  label: '4d',
+                  pretend: true,
+                },
+              ],
+              countsTowardStats: false,
+            },
+            realHref: '/review',
+          },
+        },
+      ],
+    },
+  ],
+}
+
+/**
+ * The eight dynamic routes cannot be shot without seed data (RV-2). Each fixture is seeded through
+ * the same addInitScript path as the theme: localStorage entries plus a window.fetch wrapper that
+ * answers the route's own API reads with a payload shaped by the component's types (sources:
+ * public-reader-entry.tsx for /api/public/pages, fixtures-reader.js for /api/reading/<id>/book,
+ * and the view interfaces next to each route's component for the rest). The payloads are invented;
+ * the shapes are not.
+ *
+ * reading/book/sample: the page refuses a non-numeric id before it fetches
+ * (app/reading/book/[id]/ReaderBookRoute.tsx), so the fixture is wired but the shot is the
+ * invalid-address alert until the sweep learns a numeric sample.
+ */
+export const FIXTURES = {
+  'p-sample': {
+    fetch: [
+      {
+        match: '/api/public/pages/',
+        body: {
+          page: {
+            title: 'Week 3 — Forces and motion',
+            icon: null,
+            coverUrl: null,
+            properties: [{ key: 'unit', label: 'Unit', value: 'Physics' }],
+            blocks: [
+              {
+                id: 'b1',
+                type: 'paragraph',
+                props: {},
+                spans: [
+                  {
+                    t: 'A body keeps moving unless a force acts on it. This page collects the worked examples from week 3.',
+                  },
+                ],
+                children: [],
+              },
+              {
+                id: 'b2',
+                type: 'heading',
+                props: { level: 2 },
+                spans: [{ t: 'Worked examples' }],
+                children: [],
+              },
+              {
+                id: 'b3',
+                type: 'paragraph',
+                props: {},
+                spans: [{ t: 'Example 1: a cart of 2 kg pushed with 6 N accelerates at 3 m/s².' }],
+                children: [],
+              },
+            ],
+            privateBlockCount: 0,
+            empty: false,
+          },
+          meta: {
+            title: 'Week 3 — Forces and motion',
+            description: 'Week 3 of the physics unit',
+            image: null,
+            robots: 'noindex',
+          },
+          children: [],
+          searchIndex: false,
+          updatedAt: 1_764_000_000_000,
+          guest: { allows: true },
+          member: false,
+        },
+      },
+    ],
+  },
+  'share-sample': {
+    fetch: [
+      {
+        match: '/api/share/',
+        body: {
+          title: 'Week 3 review sheet',
+          workspaceName: 'Physics 101',
+          text: [
+            'A body keeps moving unless a force acts on it.',
+            'Example 1: a cart of 2 kg pushed with 6 N accelerates at 3 m/s².',
+          ],
+          direction: 'ltr',
+          role: 'viewer',
+          capabilities: [],
+        },
+      },
+    ],
+  },
+  'invite-sample': {
+    fetch: [
+      {
+        match: '/api/invites/',
+        body: {
+          state: 'acceptable',
+          workspaceName: 'Physics 101',
+          role: 'editor',
+          inviterName: 'Mariam',
+          email: 'mariam@example.com',
+          expiresAt: '2027-01-01T00:00:00.000Z',
+        },
+      },
+    ],
+  },
+  'courses-shared-sample': {
+    fetch: [
+      {
+        match: '/api/courses/shared/',
+        body: {
+          preview: {
+            title: 'Physics 101',
+            subtitle: 'Mechanics',
+            description: 'The first semester of mechanics, from forces to energy.',
+            level: 'beginner',
+            language: 'en',
+            estHours: 12,
+            units: [
+              { title: 'Forces', lessonCount: 6 },
+              { title: 'Energy', lessonCount: 5 },
+            ],
+          },
+          access: { canReadPreview: true, canEnrol: false, needsInvite: false, needsAccount: true },
+        },
+      },
+    ],
+  },
+  'reading-sample': {
+    fetch: [
+      {
+        match: '/api/reading/',
+        body: {
+          source: {
+            id: 1,
+            title: 'Forces and motion',
+            kind: 'pdf',
+            content:
+              'A body keeps moving unless a force acts on it. Worked examples from week 3 follow.',
+          },
+          title: 'Forces and motion',
+        },
+      },
+    ],
+  },
+  'reading-book-sample': {
+    fetch: [
+      {
+        match: '/api/reading/',
+        body: {
+          sourceId: 1,
+          book: {
+            title: 'Forces and motion',
+            author: 'Physics 101',
+            direction: 'ltr',
+            detectedDirection: 'ltr',
+            directionPreference: 'auto',
+            chapters: [
+              {
+                id: 'ch-1',
+                title: 'Arrival',
+                markdown:
+                  '# Arrival\n\nA body keeps moving unless a force acts on it.\n\n## Worked examples\n\nExample 1: a cart of 2 kg pushed with 6 N accelerates at 3 m/s².',
+              },
+            ],
+          },
+        },
+      },
+    ],
+  },
+  'community-raid-sample': {
+    fetch: [
+      {
+        match: '/api/raids/',
+        body: {
+          id: 'sample',
+          status: 'active',
+          limit: 50,
+          joined: 12,
+          placesLeft: 38,
+          open: true,
+          target: 1000,
+          total: 420,
+          remaining: 580,
+          percent: 42,
+          endsAt: '2027-01-01T00:00:00.000Z',
+        },
+      },
+    ],
+  },
+  's-sample': {
+    fetch: [
+      {
+        match: '/api/s/',
+        body: {
+          page: {
+            site: {
+              publicId: 'sample',
+              title: 'Physics 101',
+              description: 'The public physics notebook.',
+              mode: 'view',
+              language: 'en',
+              wiki: false,
+              indexable: false,
+              nav: [],
+              embedDomains: [],
+              blockedEmbeds: [],
+              database: null,
+              page: {
+                slug: '',
+                title: 'Forces and motion',
+                markdown: '# Forces and motion\n\nA body keeps moving unless a force acts on it.',
+                depth: 0,
+                review: { state: 'verified', verifiedAt: null, verifiedBy: null },
+              },
+              maskedTitles: [],
+            },
+            search: { enabled: false },
+          },
+        },
+      },
+    ],
+  },
+}
+
+/** Turn app-directory segments into the URL segments a browser would request. */
+export function routeSegments(dirSegments) {
+  const out = []
+  for (const segment of dirSegments) {
+    if (/^\(.*\)$/.test(segment) || segment.startsWith('@')) continue // route group or slot
+    if (/^\[\[\.\.\..+\]\]$/.test(segment)) continue // optional catch-all: the bare route
+    if (/^\[.+\]$/.test(segment)) {
+      out.push(DYNAMIC_SAMPLE)
+      continue
+    }
+    out.push(segment)
+  }
+  return out
+}
+
+/** One [route, name, pageFile] row per page file in the app tree, sorted by route, plus the 404 probe. */
+export function discoverRoutes(appRoot = APP_ROOT) {
+  const found = new Map()
+  const walk = (dir, segments) => {
+    const entries = readdirSync(dir, { withFileTypes: true })
+    const page = PAGE_FILES.find((file) => entries.some((e) => e.isFile() && e.name === file))
+    if (page) {
+      const route = routeSegments(segments).join('/')
+      if (!found.has(route)) found.set(route, join(dir, page))
+    }
+    for (const entry of entries)
+      if (entry.isDirectory() && !entry.name.startsWith('_') && entry.name !== 'node_modules')
+        walk(join(dir, entry.name), [...segments, entry.name])
+  }
+  walk(appRoot, [])
+  const rows = [...found.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([route, file]) => [route, route === '' ? 'dashboard' : route.replaceAll('/', '-'), file])
+  rows.push([...NOT_FOUND, null])
+  return rows
+}
+
+export function totalShots(routes, widths = WIDTHS, themes = THEMES, statesTable = STATES) {
+  let total = routes.length * widths.length * themes.length
+  for (const [, name] of routes) {
+    for (const state of statesTable[name] ?? []) {
+      // A theme-overriding state (e-ink) shoots once per width, not once per theme.
+      total += widths.length * (state.theme ? 1 : themes.length)
+    }
+  }
+  return total
+}
+
+export function shotName(name, width, theme, state) {
+  // A state that replaces the theme (e-ink) is already named by the theme slot.
+  const suffix = state && state !== theme ? `-${state}` : ''
+  return `${theme}-${name}-${width}${suffix}`
+}
+
+export function summaryLine(routes, widths = WIDTHS, themes = THEMES, statesTable = STATES) {
+  return `${routes.length} routes, ${totalShots(routes, widths, themes, statesTable)} shots`
+}
+
+/** Pick a subset by comma-separated route names or a count taken evenly across the sorted inventory. */
+export function selectRoutes(routes, { only, limit } = {}) {
+  if (only?.length) {
+    const wanted = new Set(only)
+    const picked = routes.filter(([route, name]) => wanted.has(name) || wanted.has(route))
+    const missing = only.filter((w) => !picked.some(([route, name]) => name === w || route === w))
+    if (missing.length) throw new Error(`unknown routes: ${missing.join(', ')}`)
+    return picked
+  }
+  if (limit && limit < routes.length) {
+    const pages = routes.filter(([, name]) => name !== '404')
+    const step = pages.length / Math.max(1, limit - 1)
+    const picked = []
+    for (let i = 0; i < limit - 1; i++)
+      picked.push(pages[Math.min(pages.length - 1, Math.floor(i * step))])
+    picked.push(routes.find(([, name]) => name === '404'))
+    return [...new Set(picked)]
+  }
+  return routes
+}
+
+export function routeInventoryErrors(routes, appRoot = APP_ROOT) {
+  const live = new Set(discoverRoutes(appRoot).map(([route]) => route))
+  return routes
+    .filter(([, name]) => name !== '404')
+    .filter(([route]) => !live.has(route))
+    .map(([route, name]) => `${route || '/'} (${name}) has no app page file`)
+}
+
+/** The STATES and FIXTURES tables must name routes that exist and labels that fit a file name. */
+export function stateInventoryErrors(routes, statesTable = STATES, fixtures = FIXTURES) {
+  const names = new Set(routes.map(([, name]) => name))
   const errors = []
-  for (const [route, name] of routes) {
-    if (name === '404') continue
-    const normalized = route.split('/').filter(Boolean)
-    const candidates = [
-      join(appRoot, ...normalized, 'page.tsx'),
-      join(appRoot, ...normalized, 'page.jsx'),
-      join(appRoot, ...normalized, 'page.js'),
-    ]
-    if (!candidates.some((path) => existsSync(path)))
-      errors.push(`${route || '/'} (${name}) has no app page file`)
+  for (const [name, list] of Object.entries(statesTable)) {
+    if (!names.has(name)) {
+      errors.push(`STATES.${name} has no route in the inventory`)
+      continue
+    }
+    for (const state of list) {
+      if (!state || typeof state.state !== 'string' || !state.state) {
+        errors.push(`STATES.${name} has a state with no label`)
+      } else if (!/^[a-z0-9-]+$/.test(state.state)) {
+        errors.push(
+          `STATES.${name}.${state.state}: the label must be lowercase-kebab for file names`,
+        )
+      }
+    }
+  }
+  for (const name of Object.keys(fixtures)) {
+    if (!names.has(name)) errors.push(`FIXTURES.${name} has no route in the inventory`)
   }
   return errors
+}
+
+/** RV-1's manifest keeps scalar arrays on one line; keep that style so diffs stay reviewable. */
+export function stringifyManifest(value) {
+  return JSON.stringify(value, null, 2).replace(
+    /"(\w+)": \[\n((?:\s+[^\[{\]\n][^\[{\n]*,?\n)+?)\s+\]/g,
+    (whole, key, body) => {
+      const items = body
+        .trim()
+        .split(/,\n/)
+        .map((line) => line.trim().replace(/,$/, ''))
+      if (items.every((item) => !/^[\[{]/.test(item))) return `"${key}": [${items.join(', ')}]`
+      return whole
+    },
+  )
+}
+
+function gitOut(args, cwd) {
+  try {
+    return execFileSync('git', args, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * Build the manifest. A verdict is only ever carried over when the page file hash is unchanged, so an
+ * edited page falls back to "unrun" until someone looks at it again; the recorded states follow the
+ * same rule. The script itself writes "captured" or "failed", never "pass": a pass is a person
+ * reading the pixels.
+ */
+export function buildManifest(
+  routes,
+  {
+    previous,
+    results = {},
+    resultsStates = {},
+    commit = '',
+    appRoot = APP_ROOT,
+    widths = WIDTHS,
+    themes = THEMES,
+    statesTable = STATES,
+  } = {},
+) {
+  const old = new Map(
+    (previous?.routes ?? []).map((row) => [row.route === '/' ? '' : row.route, row]),
+  )
+  const rows = routes.map(([route, name, file]) => {
+    const sha = file ? gitOut(['hash-object', file], dirname(file)) : 'none'
+    const prior = old.get(route)
+    let verdict = 'unrun'
+    let states = []
+    // A row keeps the widths it was actually rendered at: a route seen only at 360 must not read as
+    // seen at 1280 because the generator's default list is wider.
+    let rowWidths = widths
+    if (prior && prior.sha === sha) {
+      if (prior.verdict) verdict = prior.verdict
+      if (verdict !== 'unrun' && Array.isArray(prior.widths) && prior.widths.length > 0)
+        rowWidths = prior.widths.filter((width) => widths.includes(width))
+      if (Array.isArray(prior.states)) states = prior.states
+    }
+    if (results[name]) verdict = results[name]
+    if (resultsStates[name]?.length)
+      states = [...new Set([...states, ...resultsStates[name]])].sort()
+    return { route: route || '/', name, sha, widths: rowWidths, themes, verdict, states }
+  })
+  return {
+    generated: 'scripts/ux-shots.mjs',
+    commit,
+    shots: totalShots(routes, widths, themes, statesTable),
+    routes: rows,
+  }
 }
 
 export function isLocalBaseUrl(value) {
@@ -128,7 +821,75 @@ export async function waitUp(
 
 function routeUrl(base, route) {
   const root = base.endsWith('/') ? base : `${base}/`
-  return new URL(route.replace(/\[[^\]]+\]/g, DYNAMIC_PARAM_SAMPLE), root).href
+  return new URL(route, root).href
+}
+
+/** The URL a state shot requests: the route plus the state's query string. */
+export function stateUrl(base, route, query) {
+  const url = routeUrl(base, route)
+  if (!query) return url
+  return `${url}${url.includes('?') ? '&' : '?'}${query}`
+}
+
+/**
+ * The seed for one state or fixture shot, as a single serializable addInitScript argument.
+ * Stored settings are JSON (useStoredSetting runs JSON.parse), so the locale is written with
+ * JSON.stringify: 'language.locale' = '"ar"', never 'ar'.
+ */
+export function seedArg(theme, { fixture, state } = {}) {
+  const eInk = state?.theme === 'e-ink'
+  const storage = { ...(fixture?.storage ?? {}), ...(state?.storage ?? {}) }
+  if (eInk) storage['lh-theme'] = 'e-ink'
+  if (state?.locale) storage['language.locale'] = JSON.stringify(state.locale)
+  return {
+    theme: eInk ? 'e-ink' : theme,
+    storage,
+    eInk,
+    dir: state?.dir ?? (state?.locale === 'ar' ? 'rtl' : undefined),
+    fetch: [...(fixture?.fetch ?? []), ...(state?.fetch ?? [])],
+  }
+}
+
+/**
+ * The init script for a state or fixture shot: seeds localStorage, paints the e-ink class the way
+ * THEME_INIT_SCRIPT does, sets the document direction, and installs the fetch stub. Runs before any
+ * page script, so the app boots inside the state instead of being edited into it afterwards.
+ */
+export function seedPage(arg) {
+  try {
+    localStorage.setItem('lh-theme', arg.theme)
+    localStorage.setItem('lh-onboarding-dismissed', '1')
+    for (const key of Object.keys(arg.storage || {})) localStorage.setItem(key, arg.storage[key])
+    // documentElement is null this early on some navigations; captureRoute re-applies the class
+    // and the direction after load, so a miss here costs nothing.
+    const el = document.documentElement
+    if (el && arg.eInk) {
+      el.classList.add('theme-e-ink')
+      el.style.colorScheme = 'light'
+    }
+    if (el && arg.dir) el.dir = arg.dir
+    const rules = arg.fetch || []
+    if (rules.length) {
+      const real = window.fetch ? window.fetch.bind(window) : null
+      window.fetch = async (input, init) => {
+        const url = typeof input === 'string' ? input : (input && input.url) || ''
+        for (const rule of rules) {
+          if (url.includes(rule.match)) {
+            const text = JSON.stringify(rule.body).replace(/"@now([+-]\d+)"/g, (_, ms) =>
+              JSON.stringify(new Date(Date.now() + Number(ms)).toISOString()),
+            )
+            return new Response(text, {
+              status: rule.status || 200,
+              headers: { 'content-type': 'application/json' },
+            })
+          }
+        }
+        return real ? real(input, init) : new Response('{}', { status: 404 })
+      }
+    }
+  } catch {
+    // A seed that fails must not blank the page; the shot is judged on what renders.
+  }
 }
 
 async function scrollPage(page) {
@@ -145,82 +906,235 @@ async function scrollPage(page) {
   })
 }
 
-async function captureRoute(page, base, out, route, name, theme, count) {
-  const response = await page.goto(routeUrl(base, route), { waitUntil: 'load', timeout: 60_000 })
-  if (!response || response.status >= 400)
-    throw new Error(`${route || '/'} returned HTTP ${response?.status ?? 'no response'}`)
+async function captureRoute(
+  page,
+  base,
+  out,
+  route,
+  name,
+  width,
+  theme,
+  count,
+  { query = '', state = '', dir, eInk = false, path, pdf = false, scroll } = {},
+) {
+  const response = await page.goto(stateUrl(base, path ?? route, query), {
+    waitUntil: 'load',
+    timeout: 60_000,
+  })
+  if (!response || response.status >= 400) {
+    if (!(name === '404' && response?.status === 404))
+      throw new Error(`${route || '/'} returned HTTP ${response?.status ?? 'no response'}`)
+  }
   if (name === '404' && response.status !== 404)
     throw new Error('the deliberate missing route did not return HTTP 404')
+  if (dir || eInk)
+    await page.evaluate(
+      ({ dir: direction, eInk: ink }) => {
+        if (ink) {
+          document.documentElement.classList.add('theme-e-ink')
+          document.documentElement.style.colorScheme = 'light'
+        }
+        if (direction) document.documentElement.dir = direction
+      },
+      { dir, eInk },
+    )
   await page.waitForTimeout(1800)
-  await scrollPage(page)
+  const scrolled = typeof scroll === 'number'
+  if (scrolled) {
+    await page.evaluate(async (fraction) => {
+      const max = Math.max(0, document.body.scrollHeight - window.innerHeight)
+      window.scrollTo(0, Math.round(max * fraction))
+      await new Promise((resolveScroll) => setTimeout(resolveScroll, 900))
+    }, scroll)
+  } else {
+    await scrollPage(page)
+  }
   await page.waitForTimeout(600)
-  const file = `${out}/${theme}-${name}.png`
-  await page.screenshot({ path: file, fullPage: true })
-  console.log(`ok ${theme}-${name} (#${count})`)
+  const file = `${out}/${shotName(name, width, theme, state)}.png`
+  await page.screenshot({ path: file, fullPage: !scrolled })
+  if (pdf) {
+    // The print layout, as paper sees it: print media, the sheet's own @page size.
+    await page.emulateMedia({ media: 'print' })
+    await page.pdf({
+      path: `${out}/${shotName(name, width, theme, state)}.pdf`,
+      printBackground: true,
+      preferCSSPageSize: true,
+    })
+    await page.emulateMedia({ media: 'screen' })
+  }
+  console.log(`ok ${shotName(name, width, theme, state)} (#${count})`)
+}
+
+/** One state shot: its own context, because the media feature is a context option. */
+async function captureStateShot(
+  browser,
+  { base, out, route, name, width, theme, state, fixture, count },
+) {
+  const effectiveTheme = state.theme ?? theme
+  const context = await browser.newContext({
+    viewport: { width, height: 900 },
+    ...(state.media === 'reduce' ? { reducedMotion: 'reduce' } : {}),
+  })
+  try {
+    const seed = seedArg(theme, { fixture, state })
+    await context.addInitScript(seedPage, seed)
+    const page = await context.newPage()
+    await captureRoute(page, base, out, route, name, width, effectiveTheme, count, {
+      query: state.query ?? '',
+      state: state.state,
+      dir: seed.dir,
+      eInk: seed.eInk,
+      path: state.path,
+      pdf: state.pdf === true,
+      scroll: state.scroll,
+    })
+  } finally {
+    await context.close()
+  }
 }
 
 export async function captureUxShots({
   base = DEFAULT_BASE,
   out = DEFAULT_OUT,
-  chromiumImpl = chromium,
-  routes = ROUTES,
+  chromiumImpl,
+  routes = discoverRoutes(),
+  widths = WIDTHS,
+  themes = THEMES,
+  statesTable = STATES,
+  fixtures = FIXTURES,
   waitForServer = waitUp,
-  appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../apps/web/app'),
   validateRoutes = true,
+  appRoot = APP_ROOT,
 } = {}) {
   const routeErrors = validateRoutes ? routeInventoryErrors(routes, appRoot) : []
-  if (routeErrors.length)
-    throw new Error(`UX shots route inventory is stale: ${routeErrors.join('; ')}`)
+  // The tables are checked against the full inventory, not the selected subset: --only settings
+  // must not fail because STATES also describes practice.
+  const stateErrors = validateRoutes
+    ? stateInventoryErrors(discoverRoutes(appRoot), statesTable, fixtures)
+    : []
+  const inventoryErrors = [...routeErrors, ...stateErrors]
+  if (inventoryErrors.length)
+    throw new Error(`UX shots route inventory is stale: ${inventoryErrors.join('; ')}`)
   if (!isAbsolute(out)) throw new Error(`output directory must be absolute: ${out}`)
   await waitForServer(base)
   await mkdir(out, { recursive: true })
-  const browser = await chromiumImpl.launch()
+  const launcher = chromiumImpl ?? (await import('@playwright/test')).chromium
+  // The repo's render convention: a system Chrome pointed at by BROWSER_RENDER_CHROME, so a box
+  // without a Playwright browser download can still shoot.
+  const executablePath = process.env.BROWSER_RENDER_CHROME || undefined
+  const browser = await launcher.launch({
+    ...(executablePath ? { executablePath } : {}),
+    args: ['--no-sandbox'],
+  })
+  const results = {}
+  const resultsStates = {}
   let count = 0
+  console.log(summaryLine(routes, widths, themes, statesTable))
   try {
-    for (const theme of ['dark', 'light']) {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-      try {
-        await context.addInitScript((value) => {
-          localStorage.setItem('lh-theme', value)
-          localStorage.setItem('lh-onboarding-dismissed', '1')
-        }, theme)
-        const page = await context.newPage()
-        for (const [route, name] of routes) {
-          if (theme === 'light' && !LIGHT_PAGES.has(name)) continue
-          count++
-          await captureRoute(page, base, out, route, name, theme, count)
+    for (const theme of themes) {
+      for (const width of widths) {
+        const context = await browser.newContext({ viewport: { width, height: 900 } })
+        try {
+          await context.addInitScript((value) => {
+            localStorage.setItem('lh-theme', value)
+            localStorage.setItem('lh-onboarding-dismissed', '1')
+          }, theme)
+          const page = await context.newPage()
+          for (const [route, name] of routes) {
+            count++
+            try {
+              await captureRoute(page, base, out, route, name, width, theme, count)
+              if (results[name] !== 'failed') results[name] = 'captured'
+            } catch (error) {
+              results[name] = 'failed'
+              console.error(`FAIL ${shotName(name, width, theme)}: ${error.message}`)
+            }
+          }
+        } finally {
+          await context.close()
         }
-      } finally {
-        await context.close()
       }
     }
-
-    const phone = await browser.newContext({ viewport: { width: 390, height: 844 } })
-    try {
-      await phone.addInitScript((theme) => {
-        localStorage.setItem('lh-theme', theme)
-        localStorage.setItem('lh-onboarding-dismissed', '1')
-      }, 'dark')
-      const page = await phone.newPage()
-      for (const [route, name] of routes) {
-        count++
-        await captureRoute(page, base, out, route, name, 'phone', count)
+    // State shots run after the plain sweep, each in the context its media feature needs. A state
+    // with a theme override (e-ink) shoots once per width, in the first theme's pass.
+    for (const theme of themes) {
+      for (const width of widths) {
+        for (const [route, name] of routes) {
+          for (const state of statesTable[name] ?? []) {
+            if (state.theme && theme !== themes[0]) continue
+            count++
+            try {
+              await captureStateShot(browser, {
+                base,
+                out,
+                route,
+                name,
+                width,
+                theme,
+                state,
+                fixture: fixtures[name],
+                count,
+              })
+              if (!resultsStates[name]) resultsStates[name] = []
+              if (!resultsStates[name].includes(state.state)) resultsStates[name].push(state.state)
+            } catch (error) {
+              results[name] = 'failed'
+              console.error(
+                `FAIL ${shotName(name, width, state.theme ?? theme, state.state)}: ${error.message}`,
+              )
+            }
+          }
+        }
       }
-    } finally {
-      await phone.close()
     }
     console.log(`DONE ${count} shots → ${out}`)
-    return count
+    return { count, results, resultsStates }
   } finally {
     await browser.close()
   }
 }
 
+function flag(argv, name) {
+  const i = argv.indexOf(name)
+  if (i < 0) return undefined
+  const [value] = argv.splice(i, 2).slice(1)
+  return value
+}
+
+/**
+ * Usage: node scripts/ux-shots.mjs [BASE_URL] [OUT_DIR] [--only a,b] [--limit N] [--manifest PATH]
+ *        node scripts/ux-shots.mjs --list      prints "N routes, M shots" and exits
+ *        node scripts/ux-shots.mjs --write-manifest   rewrites docs/render-shots.json, no browser
+ */
 export async function runCli(argv = process.argv.slice(2)) {
-  const base = argv[0] ?? DEFAULT_BASE
-  const out = argv[1] ?? DEFAULT_OUT
+  const args = [...argv]
+  const only = flag(args, '--only')?.split(',').filter(Boolean)
+  const limit = Number(flag(args, '--limit')) || undefined
+  const manifestPath = flag(args, '--manifest') ?? MANIFEST_PATH
+  const list = args.includes('--list')
+  const writeOnly = args.includes('--write-manifest')
+  const positional = args.filter((a) => !a.startsWith('--'))
+  const base = positional[0] ?? DEFAULT_BASE
+  const out = positional[1] ?? DEFAULT_OUT
   try {
-    return await captureUxShots({ base, out })
+    const all = discoverRoutes()
+    const routes = selectRoutes(all, { only, limit })
+    console.log(summaryLine(routes))
+    if (list) return null
+    const previous = await readFile(manifestPath, 'utf8').then(JSON.parse, () => undefined)
+    const commit = gitOut(['rev-parse', 'HEAD'], dirname(APP_ROOT))
+    const save = async (results, resultsStates = {}) => {
+      // A subset run only updates the rows it touched; the rest keep their last verdict.
+      const full = buildManifest(all, { previous, results, resultsStates, commit })
+      await writeFile(manifestPath, `${stringifyManifest(full)}\n`)
+    }
+    if (writeOnly) {
+      await save({})
+      return null
+    }
+    const { count, results, resultsStates } = await captureUxShots({ base, out, routes })
+    await save(results, resultsStates)
+    return count
   } catch (error) {
     console.error(error)
     process.exitCode = 1

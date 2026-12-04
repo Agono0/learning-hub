@@ -121,7 +121,9 @@ function SyllabusImport() {
               })}
             </p>
             {preview.parsed.title ? (
-              <p className="text-xs text-tertiary">{preview.parsed.title}</p>
+              <p dir="auto" className="text-xs text-tertiary">
+                {preview.parsed.title}
+              </p>
             ) : null}
           </section>
 

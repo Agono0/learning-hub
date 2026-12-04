@@ -229,7 +229,7 @@ export function ExamStatisticsView({
                           </span>
                         </td>
                         <td className="py-2 text-end tabular-nums">
-                          {delta === null ? '—' : signed(delta)}
+                          {delta === null ? '—' : <bdi dir="ltr">{signed(delta)}</bdi>}
                         </td>
                       </tr>
                     )

@@ -64,7 +64,9 @@ export function TabsPanel({
                   : 'border-neutral-200 dark:border-(--hub-border)'
               }`}
             >
-              <span className="truncate">{tab.title}</span>
+              <span dir="auto" className="truncate">
+                {tab.title}
+              </span>
               <div className="flex flex-wrap items-center gap-1">
                 <Button
                   size="sm"

@@ -11,12 +11,16 @@ interface SurfaceRow {
   tier: string
   reduced: string
   files: string[]
+  implementedIn: string | null
+  bucket: 'rendered' | 'declared' | 'unrendered'
 }
 
 interface Report {
   registered: number
-  used: number
-  unused: string[]
+  rendered: number
+  declared: number
+  unrendered: string[]
+  declaredIds: string[]
   unknownIds: string[]
   surfaces: SurfaceRow[]
 }
@@ -55,11 +59,28 @@ describe('motion report', () => {
     }
   })
 
-  it('counts rendered surfaces and the unused ones consistently', () => {
-    expect(report.used).toBe(report.registered - report.unused.length)
-    for (const id of report.unused) {
-      const row = report.surfaces.find((s) => s.id === id)
-      expect(row?.files).toHaveLength(0)
+  it('puts every surface in exactly one of rendered, declared, unrendered', () => {
+    const count = (bucket: SurfaceRow['bucket']) =>
+      report.surfaces.filter((s) => s.bucket === bucket).length
+    expect(report.rendered).toBe(count('rendered'))
+    expect(report.declared).toBe(count('declared'))
+    expect(report.unrendered).toHaveLength(count('unrendered'))
+    expect(report.rendered + report.declared + report.unrendered.length).toBe(report.registered)
+    expect(report.registered).toBe(266)
+  })
+
+  it('defines each bucket by its evidence', () => {
+    for (const row of report.surfaces) {
+      if (row.bucket === 'rendered') expect(row.files.length, row.id).toBeGreaterThan(0)
+      if (row.bucket === 'declared') {
+        expect(row.files, row.id).toHaveLength(0)
+        expect(row.implementedIn, row.id).toBeTruthy()
+        expect(report.declaredIds).toContain(row.id)
+      }
+      if (row.bucket === 'unrendered') {
+        expect(row.files, row.id).toHaveLength(0)
+        expect(report.unrendered).toContain(row.id)
+      }
     }
   })
 

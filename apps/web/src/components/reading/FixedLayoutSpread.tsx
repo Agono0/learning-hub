@@ -274,7 +274,9 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
       {props.showHeader !== false && (
         <header className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-bold text-strong">{props.title}</h1>
+            <h1 dir="auto" className="text-2xl font-bold text-strong">
+              {props.title}
+            </h1>
             {props.subtitle && <p className="mt-1 text-sm text-secondary">{props.subtitle}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm">

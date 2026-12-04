@@ -243,7 +243,7 @@ export function BulkReplaceDialog({
           ) : null}
           {undone ? <p className="text-sm text-secondary">{t.t('l11b.replace.undone')}</p> : null}
           {error ? (
-            <p role="alert" className="text-sm text-secondary">
+            <p dir="auto" role="alert" className="text-sm text-secondary">
               {error}
             </p>
           ) : null}

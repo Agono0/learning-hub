@@ -200,7 +200,12 @@ export function TemplateGalleryView({
     <section className="mt-6 space-y-3" data-testid="template-gallery">
       <h2 className="font-medium">{t('template.gallery.title')}</h2>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600" data-testid="template-gallery-error">
+        <p
+          dir="auto"
+          role="alert"
+          className="text-sm text-rose-600"
+          data-testid="template-gallery-error"
+        >
           {error}
         </p>
       ) : null}

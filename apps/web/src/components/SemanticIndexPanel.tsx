@@ -153,7 +153,9 @@ export function SemanticIndexPanel() {
               >
                 {t(`semantic.kind.${k.kind}`)}{' '}
                 <span dir="ltr">
-                  {k.indexed}/{k.total}
+                  <bdi dir="ltr">
+                    {k.indexed}/{k.total}
+                  </bdi>
                 </span>
               </span>
             ))}

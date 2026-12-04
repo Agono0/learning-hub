@@ -69,7 +69,7 @@ export function ReaderNotes({
               </button>
               {open === note.id && (
                 <div className="mt-1 text-sm text-secondary">
-                  <p>{note.text}</p>
+                  <p dir="auto">{note.text}</p>
                   {url && prompt && (
                     <button
                       type="button"

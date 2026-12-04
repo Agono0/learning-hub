@@ -33,6 +33,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface BookmarkRow {
   id: string
@@ -117,7 +118,7 @@ export function Bookmarks() {
       })
       .catch((err) => {
         if (!alive) return
-        setError(err instanceof Error ? err.message : String(err))
+        setError(writeFailureText(err, 'that change'))
         setLoading(false)
       })
     return () => {

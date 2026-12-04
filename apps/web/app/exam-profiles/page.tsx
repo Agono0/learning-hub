@@ -17,7 +17,7 @@ import React, { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, PageHeader, Panel, Skeleton } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 interface ExamProfileRow {
   id: number
@@ -97,7 +97,7 @@ export default function ExamProfilesPage() {
       // and the message, so a report arrives under `detail.violations`.
       const detail = (err as { detail?: { violations?: ImportViolation[] } }).detail
       setReport(detail?.violations ?? [])
-      setMessage((err as Error).message || 'That file was not imported.')
+      setMessage(writeFailureText(err, 'that change'))
     },
   })
 

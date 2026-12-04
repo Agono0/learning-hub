@@ -7,7 +7,8 @@ import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/src/habits'
 import { dayKey } from '@learning-hub/core/src/streaks'
 import { getHabitLink, offerSession } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { loadFailureText } from '@/lib/load-failure'
+import { Callout, EmptyState, IconButton, PageHeader, Skeleton, Bidi } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -29,7 +30,7 @@ import { loadSessionState } from '@/lib/focus-session-store'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { SimpleCounters } from '@/components/tasks/SimpleCounters'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import '../shell-lane-catalogs'
@@ -107,7 +108,7 @@ export default function HabitsPage() {
       void qc.invalidateQueries({ queryKey: ['habits'] })
     },
     onError: (e) => {
-      setFormError(e instanceof Error ? e.message : 'Could not create habit')
+      setFormError(writeFailureText(e, 'that change'))
     },
   })
 
@@ -199,7 +200,7 @@ export default function HabitsPage() {
           </div>
         ) : habitsQ.isError ? (
           <Callout tone="danger" title="Couldn't load habits">
-            {(habitsQ.error as Error | null)?.message ?? 'Please try again in a moment.'}
+            {loadFailureText(habitsQ.error, 'your habits')}
           </Callout>
         ) : habits.length === 0 ? (
           <EmptyState
@@ -274,14 +275,14 @@ export default function HabitsPage() {
             {habits.map((h) => (
               <div key={h.id} className="flex items-center gap-1">
                 <span className="w-28 shrink-0 truncate text-xs text-tertiary">{h.name}</span>
-                <div className="flex gap-px">
+                <div className="flex min-w-[22rem] flex-1 gap-px">
                   {days.map((d) => {
                     const done = h.logDates.includes(d)
                     return (
                       <span
                         key={d}
                         title={`${d}: ${done ? 'done' : '—'}`}
-                        className={`h-3 w-3 rounded-[2px] ${done ? 'bg-emerald-500' : 'bg-neutral-200 dark:bg-(--hub-panel-2)'}`}
+                        className={`h-3 min-w-[3px] max-w-3 flex-1 rounded-[2px] ${done ? 'bg-emerald-500' : 'bg-neutral-200 dark:bg-white/10'}`}
                       />
                     )
                   })}
@@ -389,7 +390,7 @@ export default function HabitsPage() {
         </div>
         {formError && (
           <Callout tone="danger" title="Couldn't create habit">
-            {formError}
+            <Bidi>{formError}</Bidi>
           </Callout>
         )}
         <button

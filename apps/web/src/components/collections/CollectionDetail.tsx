@@ -23,6 +23,7 @@ import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './collections-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface ItemRow {
   id: string
@@ -108,7 +109,7 @@ export function CollectionDetail({ id }: { id: string }) {
       })
       .catch((err) => {
         if (!alive) return
-        setError(err instanceof Error ? err.message : String(err))
+        setError(writeFailureText(err, 'that change'))
       })
     return () => {
       alive = false
@@ -252,7 +253,11 @@ export function CollectionDetail({ id }: { id: string }) {
             ))}
           </ul>
         ) : null}
-        {noteError ? <p className="mt-2 text-sm text-danger-text">{noteError}</p> : null}
+        {noteError ? (
+          <p dir="auto" className="mt-2 text-sm text-danger-text">
+            {noteError}
+          </p>
+        ) : null}
       </Panel>
 
       {data.items.length === 0 ? (

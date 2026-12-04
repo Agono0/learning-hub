@@ -15,11 +15,10 @@
  */
 export const APP_READING_LANES = [
   'l6-learning-capture',
+  'l6-reading-sq3r',
   'l6d-reading-studio',
   'l6m-multidoc',
   'l6u-reading-lists',
-  'l6-reading-literals',
-  'l6-reading-sq3r',
   's5-reading-pen',
   's5-reading-welcome',
   's5-rv5y-reading',

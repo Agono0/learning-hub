@@ -9,6 +9,7 @@ import {
 } from '@learning-hub/core/databases/index'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import './databases-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
 export function DatabaseCellEditor({
@@ -59,7 +60,7 @@ export function DatabaseCellEditor({
     try {
       await commit(next)
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('database.cell.saveFailed'))
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -80,7 +81,7 @@ export function DatabaseCellEditor({
           onChange={(e) => void save(e.target.checked)}
         />
         {error && (
-          <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+          <p dir="auto" role="alert" className="text-xs text-rose-700 dark:text-rose-300">
             {error}
           </p>
         )}
@@ -120,7 +121,11 @@ export function DatabaseCellEditor({
             </option>
           ))}
         </select>
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p dir="auto" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     )
   // A relation cell picks from the live rows of the database it points at, so a pick can never
@@ -157,7 +162,11 @@ export function DatabaseCellEditor({
             {t('database.relation.noTargets')}
           </p>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p dir="auto" role="alert">
+            {error}
+          </p>
+        )}
       </div>
     )
   }
@@ -244,7 +253,7 @@ export function DatabaseCellEditor({
         }}
       />
       {error && (
-        <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="text-xs text-rose-700 dark:text-rose-300">
           {error}
         </p>
       )}

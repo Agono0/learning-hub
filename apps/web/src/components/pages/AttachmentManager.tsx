@@ -19,6 +19,7 @@ import {
 } from '@/lib/vault-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 /** Human size: 1.5 KB, 3.2 MB. Plain math, no locale dependence in the unit. */
 export function formatBytes(n: number): string {
@@ -52,7 +53,7 @@ export function AttachmentManager({
       setFiles(r.files)
       setUsage(new Map(r.usage.map((u) => [u.fileId, u])))
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that attachment change'))
     }
   }, [workspaceId])
   useEffect(() => {
@@ -67,7 +68,7 @@ export function AttachmentManager({
       await reload()
       onChanged?.()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that attachment change'))
     } finally {
       setBusy(false)
     }
@@ -113,7 +114,11 @@ export function AttachmentManager({
     <div data-testid="attachment-manager">
       <h3 className="font-semibold">{t('vault.files.title')}</h3>
       {error && (
-        <p role="alert" className="mb-2 break-words rounded-lg border border-rose-400 p-2">
+        <p
+          dir="auto"
+          role="alert"
+          className="mb-2 break-words rounded-lg border border-rose-400 p-2"
+        >
           {error}
         </p>
       )}

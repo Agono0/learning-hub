@@ -897,7 +897,10 @@ export function SpatialCognitionStudio() {
                   {t('studios.spatial.session_progress')}
                 </span>
                 <Badge tone="accent">
-                  {currentCardIdx + 1} / {cards.length} ({deckCompletedCount} reviewed)
+                  <bdi dir="ltr">
+                    {currentCardIdx + 1} / {cards.length}
+                  </bdi>{' '}
+                  ({deckCompletedCount} reviewed)
                 </Badge>
               </div>
             </div>

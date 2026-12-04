@@ -458,7 +458,10 @@ function BossBattleSection() {
                   <Swords className="h-3.5 w-3.5" /> Boss Health
                 </span>
                 <span>
-                  {active.currentHp} / {active.maxHp} HP
+                  <bdi dir="ltr">
+                    {active.currentHp} / {active.maxHp}
+                  </bdi>{' '}
+                  HP
                 </span>
               </div>
               <ProgressBar
@@ -473,7 +476,10 @@ function BossBattleSection() {
                   <Heart className="h-3.5 w-3.5" /> Your Health
                 </span>
                 <span>
-                  {active.playerHp} / {active.playerMaxHp} HP
+                  <bdi dir="ltr">
+                    {active.playerHp} / {active.playerMaxHp}
+                  </bdi>{' '}
+                  HP
                 </span>
               </div>
               <ProgressBar
@@ -1022,7 +1028,7 @@ function DuelsArenaSection() {
               </div>
             </div>
 
-            <div className="space-y-3 rounded-lg border border-(--glass-border) bg-(--hub-panel-2) p-4">
+            <div className="space-y-3 rounded-lg border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
               <div className="text-base font-medium text-strong">{currentPrompt.q}</div>
 
               <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
@@ -1030,7 +1036,7 @@ function DuelsArenaSection() {
                   <button
                     key={opt}
                     onClick={() => handlePickOption(opt)}
-                    className="rounded-lg border border-(--glass-border) bg-(--hub-panel) p-3 text-start text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
+                    className="rounded-lg border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-3 text-start text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
                   >
                     {opt}
                   </button>
@@ -1092,7 +1098,7 @@ function DuelsArenaSection() {
                     <th className="pb-2 font-medium text-end">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-(--hub-border)">
+                <tbody className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
                   {recentDuels.map((d) => (
                     <tr key={d.id} className="py-2.5">
                       <td className="py-2.5 font-medium">

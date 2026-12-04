@@ -122,7 +122,7 @@ export function CardVersions({ cardId, onRestored }: { cardId: number; onRestore
           )}
           <p className="text-xs text-tertiary">{t.t('l11b.versions.restoreNote')}</p>
           {error ? (
-            <p role="alert" className="text-xs text-secondary">
+            <p dir="auto" role="alert" className="text-xs text-secondary">
               {error}
             </p>
           ) : null}

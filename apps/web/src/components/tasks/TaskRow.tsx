@@ -185,7 +185,9 @@ export function TaskRow({
         onClick={() => onOpen(task.id)}
         className="min-w-0 flex-1 rounded-lg px-1 py-2 text-start"
       >
-        <span className="block truncate text-sm font-medium text-strong">{task.title}</span>
+        <span dir="auto" className="block truncate text-sm font-medium text-strong">
+          {task.title}
+        </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-1">
           {task.tagIds.map((id) => (
             <Badge key={id} tone="neutral">
@@ -195,7 +197,9 @@ export function TaskRow({
           {subtaskProgress !== undefined && subtaskProgress.total > 0 && (
             <Badge tone={subtaskProgress.done === subtaskProgress.total ? 'success' : 'neutral'}>
               <ListChecks className="size-3" aria-hidden />
-              {subtaskProgress.done}/{subtaskProgress.total}
+              <bdi dir="ltr">
+                {subtaskProgress.done}/{subtaskProgress.total}
+              </bdi>
             </Badge>
           )}
           {task.due !== null && (

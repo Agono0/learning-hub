@@ -236,7 +236,11 @@ export function HabitRoutines({ locale }: { locale: string }) {
             {t('habits.routine.save')}
           </button>
         </div>
-        {error && <p className="text-sm text-tertiary">{error}</p>}
+        {error && (
+          <p dir="auto" className="text-sm text-tertiary">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   )

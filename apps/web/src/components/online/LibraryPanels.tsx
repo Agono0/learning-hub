@@ -17,6 +17,7 @@ import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
 import { SelectField, TextField } from '@/ui/Field'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeFailureText } from '@/lib/write-failure'
 
 const LICENSE_PLAIN: Readonly<Record<License, string>> = {
   CC0: 'CC0 — anyone may reuse it, no credit needed',
@@ -84,7 +85,7 @@ export function LibraryPublishPanel({ onPublished }: { onPublished: () => void }
     onError: (error) => {
       setNotice({
         tone: 'danger',
-        text: error instanceof Error && error.message ? error.message : 'The publish failed.',
+        text: writeFailureText(error, 'that change'),
       })
     },
   })
@@ -198,7 +199,7 @@ export function LibraryRating({
       void qc.invalidateQueries({ queryKey: ['library-rating', itemId] })
     },
     onError: (error) => {
-      setRefusal(error instanceof Error && error.message ? error.message : 'Rating not saved.')
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
 
@@ -289,7 +290,7 @@ export function InstalledThemesPanel() {
       void qc.invalidateQueries({ queryKey: ['online-themes'] })
     },
     onError: (error) => {
-      setNotice(error instanceof Error && error.message ? error.message : 'That did not work.')
+      setNotice(writeFailureText(error, 'that change'))
     },
   })
 
@@ -495,7 +496,7 @@ export function BundleImportPanel() {
       void qc.invalidateQueries({ queryKey: ['online-themes'] })
     },
     onError: (error) => {
-      setNotice(error instanceof Error && error.message ? error.message : 'That did not work.')
+      setNotice(writeFailureText(error, 'that change'))
     },
   })
 
@@ -600,11 +601,7 @@ export function GovernanceChecklistPanel() {
       void qc.invalidateQueries({ queryKey: ['online-governance'] })
     },
     onError: (error) => {
-      setNotice(
-        error instanceof Error && error.message
-          ? error.message
-          : 'Some rows are still open, so shared designs stay off.',
-      )
+      setNotice(writeFailureText(error, 'that change'))
     },
   })
 

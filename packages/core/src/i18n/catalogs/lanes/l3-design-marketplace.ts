@@ -131,6 +131,7 @@ export const en: Record<string, string> = {
   'marketplace.unpublish.body': 'It leaves the catalog. Copies already installed keep working.',
   'marketplace.unpublish.done': 'Unpublished',
   'design.title': 'Design editor',
+  'design.loadFailed': 'The saved designs could not be loaded. Check the connection and try again.',
   'design.subtitle': 'Pick colours, type and shape. Contrast is checked as you go.',
   'design.openMarketplace': 'Marketplace',
   'design.list.title': 'Designs',

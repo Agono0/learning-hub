@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Learning HUB — Self-Regulated Learning (SRL) & Metacognitive Matrix HUD
  *
@@ -12,6 +14,7 @@ import { type SRLCyclicalPhase, type SRLSessionMetrics } from '@learning-hub/cor
 import { Badge, Panel, ProgressBar } from '@/ui'
 import { CheckCircle2, Compass, Flame, Gauge, Shield, Target } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SelfRegulatedLearningHUDProps {
   readonly activePhase: SRLCyclicalPhase
@@ -25,18 +28,18 @@ const PHASE_CONFIG: Record<
   { label: string; desc: string; tone: 'accent' | 'warning' | 'violet' }
 > = {
   forethought: {
-    label: '1. Forethought & Task Analysis',
-    desc: 'Goal setting, strategic planning, and self-efficacy calibration',
+    label: 's57.srlhud.01',
+    desc: 's57.srlhud.02',
     tone: 'accent',
   },
   performance_control: {
-    label: '2. Performance & Volitional Control',
-    desc: 'Self-instruction, attention focusing, and strategy monitoring',
+    label: 's57.srlhud.03',
+    desc: 's57.srlhud.04',
     tone: 'warning',
   },
   self_reflection: {
-    label: '3. Self-Reflection & Attribution',
-    desc: 'Self-evaluation against standards and Weiner causal attribution',
+    label: 's57.srlhud.05',
+    desc: 's57.srlhud.06',
     tone: 'violet',
   },
 }
@@ -46,24 +49,24 @@ const TIER_CONFIG: Record<
   { label: string; tone: 'neutral' | 'accent' | 'warning' | 'success'; desc: string }
 > = {
   naive_regulator: {
-    label: 'Naive Regulator',
+    label: 's57.srlhud.07',
     tone: 'neutral',
-    desc: 'Passive or reactive study habits with low strategic forethought',
+    desc: 's57.srlhud.08',
   },
   emerging_regulator: {
-    label: 'Emerging Regulator',
+    label: 's57.srlhud.09',
     tone: 'accent',
-    desc: 'Sets proximal goals but susceptible to volitional distraction',
+    desc: 's57.srlhud.10',
   },
   strategic_regulator: {
-    label: 'Strategic Regulator',
+    label: 's57.srlhud.11',
     tone: 'warning',
-    desc: 'Active volitional control and adaptive internal attribution',
+    desc: 's57.srlhud.12',
   },
   autonomous_master: {
-    label: 'Autonomous Master',
+    label: 's57.srlhud.13',
     tone: 'success',
-    desc: 'Flawless closed-loop self-regulation with resilient causal framing',
+    desc: 's57.srlhud.14',
   },
 }
 
@@ -73,13 +76,14 @@ export function SelfRegulatedLearningHUD({
   challengeTitle,
   onPhaseSelect,
 }: SelfRegulatedLearningHUDProps) {
+  const { t } = useAppTranslator()
   const phaseInfo = PHASE_CONFIG[activePhase]
   const tierInfo = TIER_CONFIG[metrics.currentMaturityTier]
 
-  const maturityPercent = Math.min(100, Math.round(metrics.cyclicalMaturityIndex * 100))
-  const forethoughtPercent = Math.min(100, Math.round(metrics.forethoughtPlanningQuality * 100))
-  const volitionalPercent = Math.min(100, Math.round(metrics.volitionalControlEfficiency * 100))
-  const attributionPercent = Math.min(100, Math.round(metrics.attributionalResilienceScore * 100))
+  const maturityFraction = Math.min(1, Math.max(0, metrics.cyclicalMaturityIndex))
+  const forethoughtFraction = Math.min(1, Math.max(0, metrics.forethoughtPlanningQuality))
+  const volitionalFraction = Math.min(1, Math.max(0, metrics.volitionalControlEfficiency))
+  const attributionFraction = Math.min(1, Math.max(0, metrics.attributionalResilienceScore))
 
   return (
     <Panel className="p-5 shadow-sm space-y-5">
@@ -87,16 +91,20 @@ export function SelfRegulatedLearningHUD({
         {/* Top Header & Zimmerman Cycle Stepper */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold tracking-wider uppercase text-secondary">
-                Zimmerman &amp; Pintrich Self-Regulated Learning HUD
+                {t('s57.srlhud.15')}
               </span>
-              <Badge tone={phaseInfo.tone}>{phaseInfo.label}</Badge>
-              <Badge tone={tierInfo.tone}>{tierInfo.label}</Badge>
+              <Badge tone={phaseInfo.tone} className="shrink-0 whitespace-nowrap">
+                {t(phaseInfo.label)}
+              </Badge>
+              <Badge tone={tierInfo.tone} className="shrink-0 whitespace-nowrap">
+                {t(tierInfo.label)}
+              </Badge>
             </div>
             <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
               <Target className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-              Task: {challengeTitle}
+              {t('s57.srlhud.16', { title: challengeTitle })}
             </h3>
           </div>
 
@@ -111,10 +119,12 @@ export function SelfRegulatedLearningHUD({
                     : 'danger'
               }
             >
-              GAS Attainment:{' '}
-              {metrics.goalAttainmentScale > 0
-                ? `+${metrics.goalAttainmentScale}`
-                : metrics.goalAttainmentScale}
+              {t('s57.srlhud.17', {
+                value:
+                  metrics.goalAttainmentScale > 0
+                    ? `+${metrics.goalAttainmentScale}`
+                    : metrics.goalAttainmentScale,
+              })}
             </Badge>
           </div>
         </div>
@@ -151,11 +161,13 @@ export function SelfRegulatedLearningHUD({
                           {idx + 1}
                         </span>
                       )}
-                      {PHASE_CONFIG[phase].label}
+                      {t(PHASE_CONFIG[phase].label)}
                     </span>
-                    {isCurrent && <Badge tone="accent">Current</Badge>}
+                    {isCurrent && <Badge tone="accent">{t('s57.srlhud.18')}</Badge>}
                   </div>
-                  <p className="text-11 text-secondary line-clamp-1">{PHASE_CONFIG[phase].desc}</p>
+                  <p className="text-11 text-secondary line-clamp-2">
+                    {t(PHASE_CONFIG[phase].desc)}
+                  </p>
                 </button>
               )
             },
@@ -169,16 +181,14 @@ export function SelfRegulatedLearningHUD({
             <div className="flex items-center justify-between text-secondary">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Gauge className="h-3.5 w-3.5 text-ac-text" />
-                SRL Maturity Index
+                {t('s57.srlhud.19')}
               </span>
               <span className="font-mono text-strong">
                 {metrics.cyclicalMaturityIndex.toFixed(2)}
               </span>
             </div>
-            <ProgressBar value={maturityPercent} />
-            <p className="text-11 text-tertiary">
-              Zimmerman (2000) tripartite cyclical regulatory index.
-            </p>
+            <ProgressBar value={maturityFraction} />
+            <p className="text-11 text-tertiary">{t('s57.srlhud.20')}</p>
           </div>
 
           {/* Metric 2: Forethought Quality */}
@@ -186,16 +196,14 @@ export function SelfRegulatedLearningHUD({
             <div className="flex items-center justify-between text-secondary">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Compass className="h-3.5 w-3.5 text-status-info-text" />
-                Forethought Quality
+                {t('s57.srlhud.21')}
               </span>
               <span className="font-mono text-strong">
                 {Math.round(metrics.forethoughtPlanningQuality * 100)}%
               </span>
             </div>
-            <ProgressBar value={forethoughtPercent} />
-            <p className="text-11 text-tertiary">
-              Winne &amp; Hadwin COPES goal specificity and planning.
-            </p>
+            <ProgressBar value={forethoughtFraction} />
+            <p className="text-11 text-tertiary">{t('s57.srlhud.22')}</p>
           </div>
 
           {/* Metric 3: Volitional Control Efficiency */}
@@ -203,16 +211,14 @@ export function SelfRegulatedLearningHUD({
             <div className="flex items-center justify-between text-secondary">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Flame className="h-3.5 w-3.5 text-status-warning-text" />
-                Volitional Control
+                {t('s57.srlhud.23')}
               </span>
               <span className="font-mono text-strong">
                 {Math.round(metrics.volitionalControlEfficiency * 100)}%
               </span>
             </div>
-            <ProgressBar value={volitionalPercent} />
-            <p className="text-11 text-tertiary">
-              Corno (1993) strategy adherence against distraction.
-            </p>
+            <ProgressBar value={volitionalFraction} />
+            <p className="text-11 text-tertiary">{t('s57.srlhud.24')}</p>
           </div>
 
           {/* Metric 4: Attributional Resilience */}
@@ -220,16 +226,14 @@ export function SelfRegulatedLearningHUD({
             <div className="flex items-center justify-between text-secondary">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-status-success-text" />
-                Attribution Resilience
+                {t('s57.srlhud.25')}
               </span>
               <span className="font-mono text-strong">
                 {Math.round(metrics.attributionalResilienceScore * 100)}%
               </span>
             </div>
-            <ProgressBar value={attributionPercent} />
-            <p className="text-11 text-tertiary">
-              Weiner (1986) internal-controllable adaptive causal style.
-            </p>
+            <ProgressBar value={attributionFraction} />
+            <p className="text-11 text-tertiary">{t('s57.srlhud.26')}</p>
           </div>
         </div>
       </MotionSurface>

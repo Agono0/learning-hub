@@ -228,7 +228,7 @@ export function ImportUndoPanel() {
             </>
           )}
           {error && (
-            <p role="alert" className="text-rose-600">
+            <p dir="auto" role="alert" className="text-rose-600">
               {error}
             </p>
           )}

@@ -247,7 +247,9 @@ export function SyncDiagnosticsPanel() {
                   </Row>
                   {d.lastMerge.error && (
                     <Row label="Refused">
-                      <span className="text-danger">{d.lastMerge.error}</span>
+                      <span dir="auto" className="text-danger">
+                        {d.lastMerge.error}
+                      </span>
                     </Row>
                   )}
                   {d.lastMerge.details && d.lastMerge.details.length > 0 && (

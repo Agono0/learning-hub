@@ -19,6 +19,7 @@ import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { getTemplateChannelKey } from '@/lib/template-channel-key'
 import { publishTemplateRelease, readAuthorHandle } from '@/lib/template-publish'
 import './template-studio-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const SHOWN = 12
@@ -142,7 +143,7 @@ export function ReleasePanel({
       setPublishNotice({
         tone: 'danger',
         text: t('template.publish.failed', {
-          reason: err instanceof Error ? err.message : String(err),
+          reason: writeFailureText(err, 'that change'),
         }),
       })
     } finally {
@@ -265,7 +266,7 @@ export function ReleasePanel({
                     </Button>
                     {publishFor === key && (
                       <div
-                        className="w-full space-y-2 border-t border-(--hub-border) pt-2"
+                        className="w-full space-y-2 border-t border-neutral-200 dark:border-(--hub-border) pt-2"
                         data-testid="publish-form"
                       >
                         <TextField

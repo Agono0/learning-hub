@@ -148,6 +148,6 @@ describe('/capture/share - the handoff container drains on load', () => {
       [],
     )
     expect(await screen.findByText(/10 shares recovered/)).toBeTruthy()
-    expect(screen.getByText(/1 more was refused by the container limit/)).toBeTruthy()
+    expect(screen.getByText(/1 more share was refused by the container limit/)).toBeTruthy()
   })
 })

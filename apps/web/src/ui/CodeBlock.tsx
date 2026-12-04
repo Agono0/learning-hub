@@ -39,7 +39,7 @@ export function CodeBlock({
         type="button"
         onClick={copy}
         aria-label={copied ? 'Code copied' : 'Copy code'}
-        className="absolute end-2 top-2 rounded border border-neutral-200 bg-(--hub-panel) px-2 py-0.5 text-xs text-tertiary hover:text-ac-text dark:border-(--hub-border)"
+        className="absolute end-2 top-2 rounded border border-neutral-200 bg-white dark:bg-(--hub-panel) px-2 py-0.5 text-xs text-tertiary hover:text-ac-text dark:border-(--hub-border)"
       >
         {copied ? 'Copied' : 'Copy'}
       </button>

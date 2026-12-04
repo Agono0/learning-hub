@@ -20,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, Check, Link2, ListPlus, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, IconButton, SelectField, Sheet, Skeleton, TextArea, TextField } from '@/ui'
+import { writeFailureText } from '@/lib/write-failure'
 
 export interface TaskDetailTask {
   id: number
@@ -153,13 +154,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       setSaveError(null)
       invalidate()
     },
-    onError: (e) => setSaveError(e instanceof Error ? e.message : 'Could not save the task'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const tagM = useMutation({
     mutationFn: (tagIds: number[]) => apiSend(`/api/tasks/${taskId}/tags`, 'PUT', { tagIds }),
     onSuccess: invalidate,
-    onError: (e) => setSaveError(e instanceof Error ? e.message : 'Could not update the tags'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const subtaskM = useMutation({
@@ -168,25 +169,25 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       setSubtaskTitle('')
       invalidate()
     },
-    onError: (e) => setSaveError(e instanceof Error ? e.message : 'Could not add the subtask'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const subtaskDoneM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/complete`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setSaveError(e instanceof Error ? e.message : 'Could not complete the subtask'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const reminderM = useMutation({
     mutationFn: (body: Record<string, unknown>) => apiSend('/api/tasks-reminders', 'POST', body),
     onSuccess: invalidate,
-    onError: (e) => setSaveError(e instanceof Error ? e.message : 'Could not add the reminder'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const reminderDeleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-reminders/${id}`, 'DELETE'),
     onSuccess: invalidate,
-    onError: (e) => setSaveError(e instanceof Error ? e.message : 'Could not remove the reminder'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const attachmentM = useMutation({
@@ -196,14 +197,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       setAttachmentValue('')
       invalidate()
     },
-    onError: (e) => setSaveError(e instanceof Error ? e.message : 'Could not attach'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const attachmentDeleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-attachments/${id}`, 'DELETE'),
     onSuccess: invalidate,
-    onError: (e) =>
-      setSaveError(e instanceof Error ? e.message : 'Could not remove the attachment'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const duplicateM = useMutation({
@@ -212,7 +212,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       invalidate()
       onClose()
     },
-    onError: (e) => setSaveError(e instanceof Error ? e.message : 'Could not duplicate the task'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const deleteM = useMutation({
@@ -222,7 +222,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       onDeleted?.()
       onClose()
     },
-    onError: (e) => setSaveError(e instanceof Error ? e.message : 'Could not delete the task'),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   function save(): void {
@@ -285,7 +285,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       ) : (
         <div className="flex flex-col gap-5">
           {saveError !== null && (
-            <p role="alert" className="text-sm text-danger-text">
+            <p dir="auto" role="alert" className="text-sm text-danger-text">
               {saveError}
             </p>
           )}
@@ -430,7 +430,9 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   >
                     <Check className="size-4" aria-hidden />
                   </IconButton>
-                  <span className="min-w-0 flex-1 truncate">{sub.title}</span>
+                  <span dir="auto" className="min-w-0 flex-1 truncate">
+                    {sub.title}
+                  </span>
                 </li>
               ))}
               {(subtasksQ.data?.tasks.length ?? 0) === 0 && (

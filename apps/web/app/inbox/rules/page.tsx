@@ -278,7 +278,7 @@ export default function InboxRulesPage() {
           )}
         </div>
         {error && (
-          <p role="alert" className="text-xs text-rose-600">
+          <p dir="auto" role="alert" className="text-xs text-rose-600">
             {error}
           </p>
         )}

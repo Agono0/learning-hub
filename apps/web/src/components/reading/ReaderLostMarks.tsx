@@ -71,7 +71,9 @@ export function ReaderLostMarks({
           const result = found[mark.key]
           return (
             <li key={mark.key} className="text-sm text-secondary" data-lost-mark={mark.key}>
-              <p className="italic">{mark.quote}</p>
+              <p dir="auto" className="italic">
+                {mark.quote}
+              </p>
               {result === undefined && (
                 <button
                   type="button"

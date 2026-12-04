@@ -28,6 +28,7 @@ import { ar as ar_a16_conversion_fidelity } from './a16-conversion-fidelity.ar'
 import { ar as ar_a16_destructive } from './a16-destructive.ar'
 import { ar as ar_a16_discover } from './a16-discover.ar'
 import { ar as ar_a16_exam_a11y } from './a16-exam-a11y.ar'
+import { ar as ar_a16_extension_screens } from './a16-extension-screens.ar'
 import { ar as ar_a16_idea_inbox } from './a16-idea-inbox.ar'
 import { ar as ar_a16_keyfirst } from './a16-keyfirst.ar'
 import { ar as ar_a16_maint } from './a16-maint.ar'
@@ -86,6 +87,12 @@ import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_cap_consent } from './cap-consent.ar'
+import { ar as ar_cap_i18n } from './cap-i18n.ar'
+import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
+import { ar as ar_cap_provenance } from './cap-provenance.ar'
+import { ar as ar_cap_settings } from './cap-settings.ar'
+import { ar as ar_ext_render } from './ext-render.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -211,13 +218,28 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
+import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
+import { ar as ar_s4_ar_studios } from './s4-ar-studios.ar'
+import { ar as ar_s4_english_leftovers } from './s4-english-leftovers.ar'
+import { ar as ar_s4_page_titles } from './s4-page-titles.ar'
+import { ar as ar_s4_s50 } from './s4-s50.ar'
+import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
+import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
+import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
+import { ar as ar_s40_diagnostics_copy } from './s40-diagnostics-copy.ar'
 import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
 import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
 import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
 import { ar as ar_s5_rv5a_textsearch } from './s5-rv5a-textsearch.ar'
 import { ar as ar_s5_rv5x_importer } from './s5-rv5x-importer.ar'
 import { ar as ar_s5_rv5y_reading } from './s5-rv5y-reading.ar'
+import { ar as ar_s54_hud_keys } from './s54-hud-keys.ar'
+import { ar as ar_s56_tokens_removal } from './s56-tokens-removal.ar'
+import { ar as ar_s57_hud_keys } from './s57-hud-keys.ar'
+import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
+import { ar as ar_s60_metrics } from './s60-metrics.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
@@ -252,6 +274,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a16_destructive,
   ar_a16_discover,
   ar_a16_exam_a11y,
+  ar_a16_extension_screens,
   ar_a16_idea_inbox,
   ar_a16_keyfirst,
   ar_a16_maint,
@@ -310,6 +333,12 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_c4c_focus_wiring,
   ar_c6_platform_server,
   ar_cap_capture_organize,
+  ar_cap_consent,
+  ar_cap_i18n,
+  ar_cap_i18n_core,
+  ar_cap_provenance,
+  ar_cap_settings,
+  ar_ext_render,
   ar_foc_block_start,
   ar_foc_end,
   ar_foc_notes,
@@ -435,13 +464,28 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_quotes_library,
   ar_remedial_panel,
   ar_rfg_retrieval_page,
+  ar_s39_settings_states,
+  ar_s4_ar_leftovers,
+  ar_s4_ar_studios,
+  ar_s4_english_leftovers,
+  ar_s4_page_titles,
+  ar_s4_s50,
+  ar_s4_studio_labels,
+  ar_s4_system_leftovers,
+  ar_s40_billing_copy,
+  ar_s40_diagnostics_copy,
   ar_s5_reading_callers,
   ar_s5_reading_pen,
   ar_s5_reading_welcome,
   ar_s5_rv5a_textsearch,
   ar_s5_rv5x_importer,
   ar_s5_rv5y_reading,
+  ar_s54_hud_keys,
+  ar_s56_tokens_removal,
+  ar_s57_hud_keys,
+  ar_s58_hud_states,
   ar_s5ink_layers,
+  ar_s60_metrics,
   ar_t1_study_sync,
   ar_t4_reachability,
   ar_t5_platform_edges,

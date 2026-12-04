@@ -262,7 +262,7 @@ export function HighlightList() {
     <section aria-label={t('l6.hlist.title')} className="panel">
       <div className="label mb-2">{t('s5rv5y.hl.all')}</div>
       {error && (
-        <p role="alert" className="mb-2 text-sm text-rose-600">
+        <p dir="auto" role="alert" className="mb-2 text-sm text-rose-600">
           {error}
         </p>
       )}

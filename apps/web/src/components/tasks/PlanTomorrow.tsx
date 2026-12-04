@@ -18,7 +18,7 @@ import { parseShortSyntax, type TaskItem } from '@learning-hub/core'
 import { tomorrowsTasks } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 export interface PlanTomorrowProps {
   /** Client `today` day-key (null until mounted — SSR-safe). */
@@ -140,7 +140,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
       )}
       {add.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {add.error instanceof Error ? add.error.message : 'Could not plan the task — try again.'}
+          {writeFailureText(add.error, 'that change')}
         </p>
       )}
 

@@ -108,7 +108,8 @@ describe('settings home', () => {
       changes: [{ key: 'preview', from: 'off', to: 'on' }],
       scopedTo: 'section',
     })
-    expect(reachableFrom()).toEqual({ popup: 1, appSettings: true })
+    // CAP-30: the row the extension popup links to asks where it is reachable from.
+    expect(reachableFrom('popup')).toMatchObject({ popupClicks: 1, appSettings: true })
   })
 })
 

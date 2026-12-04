@@ -8,6 +8,7 @@ import {
 } from '@/lib/databases-api'
 import { whenLabel } from '@/lib/database-transfer-ui'
 import './databases-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -83,7 +84,7 @@ export function DatabaseMappingList({
       await clearRememberedMappings(databaseId, scope, signature)
       onCleared()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that change'))
     }
   }
   if (items.length === 0 && !error) return null
@@ -114,7 +115,7 @@ export function DatabaseMappingList({
           </button>
         )}
         {error && (
-          <p role="alert" className="break-words text-rose-800 dark:text-rose-200">
+          <p dir="auto" role="alert" className="break-words text-rose-800 dark:text-rose-200">
             {error}
           </p>
         )}

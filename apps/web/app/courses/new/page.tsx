@@ -228,7 +228,9 @@ function CheckedPreview({
           {checked.preview.emoji ?? '📘'}
         </span>
         <div className="min-w-0">
-          <div className="font-semibold">{checked.preview.title}</div>
+          <div dir="auto" className="font-semibold">
+            {checked.preview.title}
+          </div>
           {checked.preview.subtitle && (
             <div className="text-sm text-tertiary">{checked.preview.subtitle}</div>
           )}

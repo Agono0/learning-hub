@@ -257,7 +257,7 @@ export function TransportPanel({
                 {split && split.more > 0 && <div>{moreProblemsText(split.more, t)}</div>}
               </>
             ) : validate.data?.ok === false ? (
-              <div>{validate.data.error}</div>
+              <div dir="auto">{validate.data.error}</div>
             ) : null}
           </div>
 

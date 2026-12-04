@@ -130,7 +130,7 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
         </span>
       </div>
       <div className="mt-2">
-        <ProgressBar value={data.rank.progressPct} label="Progress to next practice rank" />
+        <ProgressBar percent={data.rank.progressPct} label="Progress to next practice rank" />
       </div>
 
       {data.bests && bestsLines(data.bests).length > 0 ? (

@@ -38,7 +38,7 @@ export function PerformanceSection() {
   }, [])
 
   return (
-    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-[var(--hub-panel)] p-4">
+    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white p-4 dark:bg-(--hub-panel)">
       <SectionHeader title="Slow requests" />
       <p className="mt-1 text-sm text-[var(--text-tertiary)]">
         Calls that took over a second, or failed. Kept for this session only.

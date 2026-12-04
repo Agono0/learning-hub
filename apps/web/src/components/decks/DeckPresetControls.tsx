@@ -157,7 +157,7 @@ export function DeckPresetControls({
       setSelected(String(saved.preset.id))
       setName(saved.preset.name)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('l11b.preset.saveFailed'))
+      setError(t('l11b.preset.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -187,7 +187,7 @@ export function DeckPresetControls({
       await apiSend(`/api/decks/${deckId}`, 'PATCH', { options, presetId: preset?.id ?? null })
       onChanged()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('l11b.preset.applyFailed'))
+      setError(t('l11b.preset.applyFailed'))
     } finally {
       setSaving(false)
     }
@@ -222,7 +222,7 @@ export function DeckPresetControls({
       setPreview(null)
       onChanged()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('l11b.preset.resetFailed'))
+      setError(t('l11b.preset.resetFailed'))
     } finally {
       setSaving(false)
     }

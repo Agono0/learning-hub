@@ -204,7 +204,7 @@ export function SkillsStudio() {
                 className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                   selectedCategory === c.id
                     ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'bg-white/5 text-tertiary hover:bg-white/10 hover:text-white'
+                    : 'bg-neutral-100 dark:bg-white/5 text-tertiary hover:bg-neutral-200 dark:hover:bg-white/10 hover:text-strong'
                 }`}
               >
                 {c.label}
@@ -232,17 +232,17 @@ export function SkillsStudio() {
                 className={`flex flex-col justify-between rounded-xl border p-3.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? 'border-indigo-500 bg-indigo-500/15 shadow-md shadow-indigo-500/10 ring-1 ring-indigo-500/30'
-                    : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
+                    : 'border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 hover:border-neutral-300 dark:hover:border-white/20 hover:bg-neutral-200 dark:hover:bg-white/10'
                 }`}
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-white flex items-center gap-1">
+                    <span className="font-mono text-xs font-bold text-strong flex items-center gap-1">
                       /{s.meta.name}
                     </span>
                     <Badge tone={isSelected ? 'accent' : 'neutral'}>{s.meta.category}</Badge>
                   </div>
-                  <h4 className="text-xs font-semibold text-neutral-200 line-clamp-1">
+                  <h4 className="text-xs font-semibold text-secondary line-clamp-1">
                     {s.meta.title}
                   </h4>
                   <p className="text-11 text-tertiary line-clamp-2 leading-relaxed">
@@ -250,7 +250,7 @@ export function SkillsStudio() {
                   </p>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-2 text-10 text-tertiary">
+                <div className="mt-3 flex items-center justify-between border-t border-neutral-200 dark:border-white/5 pt-2 text-10 text-tertiary">
                   <span>v{s.meta.version}</span>
                   <span className="flex items-center gap-1 font-semibold text-indigo-400">
                     {isSelected ? 'Active' : 'Run Skill'}{' '}
@@ -289,7 +289,7 @@ export function SkillsStudio() {
               <div className="space-y-1">
                 <label
                   htmlFor={topicInputId}
-                  className="text-xs font-semibold text-neutral-300 block"
+                  className="text-xs font-semibold text-secondary block"
                 >
                   Target Topic / Feature / Skill Name:
                 </label>
@@ -299,7 +299,7 @@ export function SkillsStudio() {
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g. Distributed Spaced Repetition Workload Balancer"
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+                  className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/30 px-3 py-2 text-xs text-strong placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   required
                 />
               </div>
@@ -309,7 +309,7 @@ export function SkillsStudio() {
                 <div className="space-y-1">
                   <label
                     htmlFor={filepathInputId}
-                    className="text-xs font-semibold text-neutral-300 block"
+                    className="text-xs font-semibold text-secondary block"
                   >
                     Target Filepath:
                   </label>
@@ -319,7 +319,7 @@ export function SkillsStudio() {
                     value={filepath}
                     onChange={(e) => setFilepath(e.target.value)}
                     placeholder="apps/web/src/server/handlers/workload/route.ts"
-                    className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+                    className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/30 px-3 py-2 text-xs text-strong placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   />
                 </div>
               )}
@@ -328,7 +328,7 @@ export function SkillsStudio() {
               <div className="space-y-1">
                 <label
                   htmlFor={contextInputId}
-                  className="text-xs font-semibold text-neutral-300 block"
+                  className="text-xs font-semibold text-secondary block"
                 >
                   {activeSkillId === 'code-review'
                     ? 'Code Snippet to Audit:'
@@ -342,7 +342,7 @@ export function SkillsStudio() {
                   value={context}
                   onChange={(e) => setContext(e.target.value)}
                   placeholder="Provide context, constraints, or code snippets..."
-                  className="w-full rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-white font-mono placeholder-neutral-500 focus:border-indigo-500 focus:outline-none resize-none leading-relaxed focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+                  className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/30 p-3 text-xs text-strong font-mono placeholder-neutral-500 focus:border-indigo-500 focus:outline-none resize-none leading-relaxed focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 />
               </div>
 
@@ -383,18 +383,18 @@ export function SkillsStudio() {
               </span>
             }
           >
-            <div className="space-y-2 text-xs text-neutral-300">
+            <div className="space-y-2 text-xs text-secondary">
               <p className="text-11 text-tertiary leading-relaxed">
                 Instructions provided to autonomous agents executing this skill:
               </p>
-              <pre className="max-h-48 overflow-y-auto rounded-lg bg-black/40 p-3 font-mono text-10 text-status-success-text/90 whitespace-pre-wrap leading-relaxed border border-white/5">
+              <pre className="max-h-48 overflow-y-auto rounded-lg bg-neutral-100 dark:bg-black/40 p-3 font-mono text-10 text-status-success-text/90 whitespace-pre-wrap leading-relaxed border border-neutral-200 dark:border-white/5">
                 {activeSkill.systemPrompt}
               </pre>
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={handleDownloadSkillMd}
-                  className="flex items-center gap-1.5 text-11 font-semibold text-indigo-400 hover:text-white"
+                  className="flex items-center gap-1.5 text-11 font-semibold text-indigo-400 hover:text-strong"
                 >
                   <Download className="h-3 w-3" />
                   Download SKILL.md
@@ -415,14 +415,14 @@ export function SkillsStudio() {
                 </div>
 
                 {/* Artifact View Tabs */}
-                <div className="flex rounded-lg border border-white/10 bg-black/30 p-0.5">
+                <div className="flex rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/30 p-0.5">
                   <button
                     type="button"
                     onClick={() => setActiveTab('output')}
                     className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                       activeTab === 'output'
                         ? 'bg-indigo-600 text-white'
-                        : 'text-tertiary hover:text-white'
+                        : 'text-tertiary hover:text-strong'
                     }`}
                   >
                     Report
@@ -434,7 +434,7 @@ export function SkillsStudio() {
                       className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                         activeTab === 'tickets'
                           ? 'bg-indigo-600 text-white'
-                          : 'text-tertiary hover:text-white'
+                          : 'text-tertiary hover:text-strong'
                       }`}
                     >
                       Tickets ({currentResult.tickets.length})
@@ -447,7 +447,7 @@ export function SkillsStudio() {
                       className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                         activeTab === 'audit'
                           ? 'bg-indigo-600 text-white'
-                          : 'text-tertiary hover:text-white'
+                          : 'text-tertiary hover:text-strong'
                       }`}
                     >
                       Audit
@@ -460,7 +460,7 @@ export function SkillsStudio() {
                       className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                         activeTab === 'cards'
                           ? 'bg-indigo-600 text-white'
-                          : 'text-tertiary hover:text-white'
+                          : 'text-tertiary hover:text-strong'
                       }`}
                     >
                       Cards ({currentResult.generatedCards.length})
@@ -472,7 +472,7 @@ export function SkillsStudio() {
                     className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                       activeTab === 'skillmd'
                         ? 'bg-indigo-600 text-white'
-                        : 'text-tertiary hover:text-white'
+                        : 'text-tertiary hover:text-strong'
                     }`}
                   >
                     SKILL.md
@@ -495,7 +495,7 @@ export function SkillsStudio() {
               {/* Tab 1: Rendered Markdown Output */}
               {activeTab === 'output' && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border border-white/5 bg-black/30 p-4 min-h-[300px]">
+                  <div className="rounded-xl border border-neutral-200 dark:border-white/5 bg-neutral-100 dark:bg-black/30 p-4 min-h-[300px]">
                     <Markdown>{currentResult.rawOutput}</Markdown>
                   </div>
 
@@ -523,26 +523,24 @@ export function SkillsStudio() {
                   {currentResult.tickets.map((ticket) => (
                     <div
                       key={ticket.id}
-                      className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-2.5"
+                      className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/30 p-4 space-y-2.5"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="rounded bg-indigo-500/20 px-2 py-0.5 font-mono text-xs font-bold text-indigo-300">
                             {ticket.id}
                           </span>
-                          <h4 className="text-xs font-bold text-white">{ticket.title}</h4>
+                          <h4 className="text-xs font-bold text-strong">{ticket.title}</h4>
                         </div>
                         <Badge tone={ticket.priority === 'P0' ? 'danger' : 'warning'}>
                           {ticket.priority}
                         </Badge>
                       </div>
 
-                      <p className="text-xs text-neutral-300 leading-relaxed">
-                        {ticket.description}
-                      </p>
+                      <p className="text-xs text-secondary leading-relaxed">{ticket.description}</p>
 
                       <div className="space-y-1 text-11 text-tertiary">
-                        <div className="font-semibold text-neutral-300">Files Affected:</div>
+                        <div className="font-semibold text-secondary">Files Affected:</div>
                         <ul className="list-disc ps-4 space-y-0.5 font-mono text-10 text-status-info-text">
                           {ticket.filesAffected.map((f) => (
                             <li key={f}>{f}</li>
@@ -550,14 +548,14 @@ export function SkillsStudio() {
                         </ul>
                       </div>
 
-                      <div className="rounded-lg bg-black/40 p-2 text-10 font-mono text-status-success-text border border-white/5 flex items-center justify-between">
+                      <div className="rounded-lg bg-neutral-100 dark:bg-black/40 p-2 text-10 font-mono text-status-success-text border border-neutral-200 dark:border-white/5 flex items-center justify-between">
                         <span>Test: {ticket.testRecipe}</span>
                         <IconButton
                           label="Copy test recipe"
                           size="sm"
                           variant="bare"
                           onClick={() => handleCopy(ticket.testRecipe)}
-                          className="hover:text-white"
+                          className="hover:text-strong"
                         >
                           <Copy className="h-3 w-3" />
                         </IconButton>
@@ -576,10 +574,10 @@ export function SkillsStudio() {
                     return violations.length === 0 ? (
                       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-2">
                         <ShieldCheck className="h-8 w-8 text-status-success-text mx-auto" />
-                        <h4 className="text-sm font-bold text-white">
+                        <h4 className="text-sm font-bold text-strong">
                           Clean Architectural Compliance
                         </h4>
-                        <p className="text-xs text-neutral-300 max-w-md mx-auto">
+                        <p className="text-xs text-secondary max-w-md mx-auto">
                           Zero violations detected. Code satisfies all 18 hard engineering rules of
                           AGENTS.md (no raw fetch, runtime neutrality, Rule 7 grading invariants,
                           and untrusted markdown sanitization).
@@ -602,8 +600,8 @@ export function SkillsStudio() {
                               </span>
                               <Badge tone="danger">Line {v.line ?? '?'}</Badge>
                             </div>
-                            <p className="text-neutral-200">{v.message}</p>
-                            <div className="rounded bg-black/40 p-2 text-11 font-mono text-status-success-text border border-white/5">
+                            <p className="text-secondary">{v.message}</p>
+                            <div className="rounded bg-neutral-100 dark:bg-black/40 p-2 text-11 font-mono text-status-success-text border border-neutral-200 dark:border-white/5">
                               <strong>Remedy:</strong> {v.remedy}
                             </div>
                           </div>
@@ -618,7 +616,7 @@ export function SkillsStudio() {
               {activeTab === 'cards' && currentResult.generatedCards && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between pb-1">
-                    <span className="text-xs text-neutral-300 font-semibold">
+                    <span className="text-xs text-secondary font-semibold">
                       {currentResult.generatedCards.length} Deliberate Practice Flashcards
                       Synthesized
                     </span>
@@ -635,15 +633,15 @@ export function SkillsStudio() {
                   {currentResult.generatedCards.map((card, i) => (
                     <div
                       key={i}
-                      className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-2"
+                      className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/30 p-4 space-y-2"
                     >
-                      <div className="text-xs font-semibold text-neutral-200">
+                      <div className="text-xs font-semibold text-secondary">
                         <span className="text-10 text-indigo-400 font-mono uppercase block">
                           Question (Front):
                         </span>
                         <MathText text={card.front} />
                       </div>
-                      <div className="text-xs text-neutral-300 border-t border-white/5 pt-2">
+                      <div className="text-xs text-secondary border-t border-neutral-200 dark:border-white/5 pt-2">
                         <span className="text-10 text-status-success-text font-mono uppercase block">
                           Answer (Back):
                         </span>
@@ -657,7 +655,7 @@ export function SkillsStudio() {
               {/* Tab 5: Raw SKILL.md Specification */}
               {activeTab === 'skillmd' && (
                 <div className="space-y-3">
-                  <pre className="max-h-[400px] overflow-y-auto rounded-xl bg-black/40 p-4 font-mono text-11 text-neutral-300 whitespace-pre-wrap leading-relaxed border border-white/5">
+                  <pre className="max-h-[400px] overflow-y-auto rounded-xl bg-neutral-100 dark:bg-black/40 p-4 font-mono text-11 text-secondary whitespace-pre-wrap leading-relaxed border border-neutral-200 dark:border-white/5">
                     {renderSkillMarkdown(activeSkill)}
                   </pre>
                   <div className="flex justify-end gap-2">

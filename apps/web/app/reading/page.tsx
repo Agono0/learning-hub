@@ -795,8 +795,12 @@ export default function ReadingPage() {
               </div>
               {(resurfaceData?.resurface ?? []).slice(0, 5).map((h) => (
                 <div key={h.id} className="mb-2 border-s-2 border-indigo-500/50 ps-2 text-xs">
-                  <div className="line-clamp-2 text-secondary">{h.text}</div>
-                  <div className="mt-0.5 text-xs text-tertiary">{h.sourceTitle}</div>
+                  <div dir="auto" className="line-clamp-2 text-secondary">
+                    {h.text}
+                  </div>
+                  <div dir="auto" className="mt-0.5 text-xs text-tertiary">
+                    {h.sourceTitle}
+                  </div>
                 </div>
               ))}
               {(resurfaceData?.resurface ?? []).length === 0 && (
@@ -852,7 +856,9 @@ export default function ReadingPage() {
 
                 {studyMode === 'incremental' ? (
                   <div className="panel">
-                    <h2 className="font-semibold">{source.title}</h2>
+                    <h2 dir="auto" className="font-semibold">
+                      {source.title}
+                    </h2>
                     <div className="mt-2 flex items-center gap-3">
                       <Slider
                         className="flex-1"
@@ -971,7 +977,9 @@ export default function ReadingPage() {
                   <div className="panel space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h2 className="font-semibold">{source.title}</h2>
+                        <h2 dir="auto" className="font-semibold">
+                          {source.title}
+                        </h2>
                         <p className="text-xs text-tertiary">{tIdle('l6rs.sq3r.tagline')}</p>
                       </div>
                       <span className="text-xs text-indigo-400">
@@ -1281,7 +1289,7 @@ export default function ReadingPage() {
                     </div>
 
                     {exposureQuery.data?.coverageAnalysis && (
-                      <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4 space-y-2">
+                      <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-body">
                             {tIdle('l6.rpage.lexicalCoverage')}
@@ -1290,7 +1298,7 @@ export default function ReadingPage() {
                             {exposureQuery.data.coverageAnalysis.coveragePercent}%
                           </span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-(--hub-border) overflow-hidden">
+                        <div className="h-2 w-full rounded-full bg-neutral-200 overflow-hidden dark:bg-(--hub-border)">
                           <div
                             style={{
                               width: `${Math.min(100, exposureQuery.data.coverageAnalysis.coveragePercent)}%`,
@@ -1329,11 +1337,11 @@ export default function ReadingPage() {
                           {tIdle('l6.rpage.noEncounters')}
                         </p>
                       ) : (
-                        <div className="divide-y divide-(--hub-border) rounded-xl border border-(--glass-border) bg-(--hub-sunken)">
+                        <div className="divide-y divide-neutral-200 rounded-xl border border-(--glass-border) bg-neutral-50 dark:divide-(--hub-border) dark:bg-(--hub-sunken)">
                           {(exposureQuery.data?.words ?? []).map((word) => (
                             <div
                               key={word.normalized}
-                              className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs transition-colors hover:bg-(--hub-panel-2)"
+                              className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                             >
                               <div>
                                 <div className="flex items-center gap-2">
@@ -1396,7 +1404,9 @@ export default function ReadingPage() {
                         key={h.id}
                         className="rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)"
                       >
-                        <p className="text-secondary">{h.text}</p>
+                        <p dir="auto" className="text-secondary">
+                          {h.text}
+                        </p>
                         <div className="mt-2 flex gap-2">
                           <Button
                             variant="primary"
@@ -1442,7 +1452,9 @@ export default function ReadingPage() {
                         <span
                           className={`h-2 w-2 rounded-full ${h.triaged === 1 ? 'bg-emerald-500' : h.triaged === 2 ? 'bg-rose-500' : 'bg-neutral-400'}`}
                         />
-                        <span className="flex-1 truncate text-secondary">{h.text}</span>
+                        <span dir="auto" className="flex-1 truncate text-secondary">
+                          {h.text}
+                        </span>
                         <Button
                           variant="ghost"
                           className="px-2 py-1 text-xs"

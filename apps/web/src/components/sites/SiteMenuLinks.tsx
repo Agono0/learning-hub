@@ -46,7 +46,9 @@ export function SiteMenuLinks({
                 {item.label}
               </a>
             ) : (
-              <span className="text-tertiary">{item.label}</span>
+              <span dir="auto" className="text-tertiary">
+                {item.label}
+              </span>
             )}
             {item.children.length > 0 && (
               <SiteMenuLinks

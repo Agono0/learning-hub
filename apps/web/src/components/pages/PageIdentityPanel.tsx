@@ -81,7 +81,7 @@ export function IdentityView({
     <section className="mt-6 space-y-3" data-testid="page-identity-panel">
       <h2 className="font-medium">{t('identity.title')}</h2>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-rose-600">
           {error}
         </p>
       ) : null}

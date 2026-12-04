@@ -311,7 +311,10 @@ export function RepresentationalFluencyStudio() {
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span dir="auto">{t('studios.repr.2_translation_crucible')}</span>
             <span dir="auto" className="text-10 text-ac-text dark:text-ac-text">
-              {correctChallengeIds.length}/{problem.translationChallenges.length} Solved
+              <bdi dir="ltr">
+                {correctChallengeIds.length}/{problem.translationChallenges.length}
+              </bdi>{' '}
+              Solved
             </span>
           </div>
           <p dir="auto" className="text-11 text-secondary">

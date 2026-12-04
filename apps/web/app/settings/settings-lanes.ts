@@ -25,5 +25,7 @@ export const APP_SETTINGS_LANES = [
   'l5-security-vault',
   'l8-platform-a11y',
   'l8d-platform',
+  's39-settings-states',
+  's56-tokens-removal',
   'vlt-epoch',
 ] as const

@@ -236,7 +236,11 @@ export function TagPane() {
           <Plus className="size-4" /> {t('tags.create.submit')}
         </Button>
       </form>
-      {error ? <p className="text-sm text-danger-text">{error}</p> : null}
+      {error ? (
+        <p dir="auto" className="text-sm text-danger-text">
+          {error}
+        </p>
+      ) : null}
       {notice ? <p className="text-sm text-status-info-text">{notice}</p> : null}
 
       <div className="rounded-lg border border-border">

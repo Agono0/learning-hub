@@ -21,6 +21,9 @@ import {
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { AlertTriangle, CheckCircle2, Grid3X3, Shuffle, Target, TrendingUp } from 'lucide-react'
+import { MetricText } from '@/ui/MetricText'
+import { isolateFigure } from '@/lib/studio-a11y'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface InterleavingHUDProps {
   telemetry: DiscriminationTelemetry
@@ -40,6 +43,7 @@ export function InterleavingHUD({
   practiceAccuracy,
   className = '',
 }: InterleavingHUDProps) {
+  const { t } = useAppTranslator()
   const accuracyPct = Math.round(telemetry.accuracy * 100)
   const biasPct = Math.round(telemetry.surfaceBiasScore * 100)
   const isInterleaved = sequenceMetrics.blockingFactor <= 0.25
@@ -62,9 +66,7 @@ export function InterleavingHUD({
             <Shuffle className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-strong">
-              Interleaving &amp; Discrimination HUD
-            </h3>
+            <h3 className="text-sm font-semibold text-strong">{t('s57.interleavinghud.01')}</h3>
             <p className="text-xs text-tertiary">
               Rohrer &amp; Taylor (2007) • Kornell &amp; Bjork (2008) • Gick &amp; Holyoak (1983)
             </p>
@@ -72,12 +74,21 @@ export function InterleavingHUD({
         </div>
         <div className="flex items-center gap-2">
           <Badge tone={isInterleaved ? 'success' : 'warning'}>
-            {isInterleaved ? 'Interleaved' : 'Blocked'}
+            {isInterleaved ? t('s57.interleavinghud.02') : t('s57.interleavinghud.03')}
           </Badge>
           <Badge tone={telemetry.accuracy >= 0.7 ? 'success' : 'cyan'}>
-            {accuracyPct}% Accuracy
+            {t('s57.interleavinghud.04', { value: isolateFigure(accuracyPct, '%') })}
           </Badge>
-          {biasPct >= 50 && <Badge tone="danger">Surface Bias {biasPct}%</Badge>}
+          {biasPct >= 50 && (
+            <Badge tone="danger">
+              <MetricText
+                label={t('s57.interleavinghud.05')}
+                value={biasPct}
+                unit="%"
+                separator=""
+              />
+            </Badge>
+          )}
         </div>
       </div>
 
@@ -85,46 +96,46 @@ export function InterleavingHUD({
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <HudStat
           icon={<Target className="h-4 w-4" />}
-          label="Discrimination Accuracy"
+          label={t('s57.interleavinghud.06')}
           value={`${accuracyPct}%`}
           bar={telemetry.accuracy}
-          hint={`${telemetry.totalAttempts} attempts`}
+          hint={t('s57.interleavinghud.10', { count: telemetry.totalAttempts })}
         />
         <HudStat
           icon={<Grid3X3 className="h-4 w-4" />}
-          label="Category Entropy"
+          label={t('s57.interleavinghud.07')}
           value={sequenceMetrics.categoryEntropy.toFixed(2)}
           bar={sequenceMetrics.categoryEntropy}
-          hint={`blocking ${sequenceMetrics.blockingFactor.toFixed(2)}`}
+          hint={t('s57.interleavinghud.11', { value: sequenceMetrics.blockingFactor.toFixed(2) })}
         />
         <HudStat
           icon={<TrendingUp className="h-4 w-4" />}
-          label="Mean Category Lag"
+          label={t('s57.interleavinghud.08')}
           value={sequenceMetrics.meanCategoryLag.toFixed(1)}
           bar={Math.min(1, sequenceMetrics.meanCategoryLag / Math.max(1, categories.length))}
-          hint={`${sequenceMetrics.transitionCount} transitions`}
+          hint={t('s57.interleavinghud.12', { count: sequenceMetrics.transitionCount })}
         />
         <HudStat
           icon={<AlertTriangle className="h-4 w-4" />}
-          label="Surface Bias"
+          label={t('s57.interleavinghud.09')}
           value={`${biasPct}%`}
           bar={telemetry.surfaceBiasScore}
           hint={
             telemetry.meanReactionMs !== null
-              ? `${(telemetry.meanReactionMs / 1000).toFixed(1)}s mean`
-              : 'no timing data'
+              ? t('s57.interleavinghud.13', { value: (telemetry.meanReactionMs / 1000).toFixed(1) })
+              : t('s57.interleavinghud.14')
           }
         />
       </div>
 
       {/* Kornell-Bjork illusion callout */}
       {telemetry.totalAttempts > 0 && practiceAccuracy < 0.8 && (
-        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-200">
+        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-900 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
           <span>
-            Practice feels hard at {Math.round(practiceAccuracy * 100)}% — that is the point.
-            Shuffled practice <strong>doubles</strong> delayed test scores despite harder sessions
-            (Rohrer &amp; Taylor 2007; Kornell &amp; Bjork 2008).
+            {t('s57.interleavinghud.15', { value: Math.round(practiceAccuracy * 100) })}
+            <strong>{t('s57.interleavinghud.16')}</strong>
+            {t('s57.interleavinghud.17')}
           </span>
         </div>
       )}
@@ -133,10 +144,10 @@ export function InterleavingHUD({
       <div className="mt-4">
         <div className="mb-2 flex items-center justify-between">
           <h4 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-            Category Confusion Matrix
+            {t('s57.interleavinghud.18')}
           </h4>
           {telemetry.totalAttempts === 0 && (
-            <span className="text-xs text-tertiary">awaiting attempts…</span>
+            <span className="text-xs text-tertiary">{t('s57.interleavinghud.19')}</span>
           )}
         </div>
         {telemetry.totalAttempts > 0 ? (
@@ -145,7 +156,7 @@ export function InterleavingHUD({
               <thead>
                 <tr>
                   <th className="px-1.5 py-1 text-start text-10 font-medium text-tertiary">
-                    true ↓ / chose →
+                    {t('s57.interleavinghud.20')}
                   </th>
                   {categories.map((c) => (
                     <th key={c.id} className="px-1.5 py-1 text-10 font-medium text-tertiary">
@@ -181,7 +192,11 @@ export function InterleavingHUD({
                               count > 0 ? 'font-semibold text-strong' : 'text-tertiary'
                             }`}
                             style={count > 0 ? { backgroundColor: bg } : undefined}
-                            title={`${rowCat.label} answered as ${colCat.label}: ${count}`}
+                            title={t('s57.interleavinghud.21', {
+                              from: rowCat.label,
+                              to: colCat.label,
+                              count,
+                            })}
                           >
                             {count || '·'}
                           </td>
@@ -198,7 +213,7 @@ export function InterleavingHUD({
           </div>
         ) : (
           <div className="rounded-lg border border-dashed border-neutral-200/60 dark:border-(--hub-border)/60 p-4 text-center text-xs text-tertiary">
-            Answer discrimination drills to populate the confusion matrix.
+            {t('s57.interleavinghud.22')}
           </div>
         )}
       </div>
@@ -208,7 +223,7 @@ export function InterleavingHUD({
         <div className="panel-inset p-3">
           <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-strong">
             <AlertTriangle className="h-3.5 w-3.5 text-danger-text" />
-            Top Confusions
+            {t('s57.interleavinghud.23')}
           </h4>
           {telemetry.topConfusions.length > 0 ? (
             <ul className="space-y-1 text-xs text-tertiary">
@@ -226,30 +241,37 @@ export function InterleavingHUD({
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-tertiary">No confusions recorded yet.</p>
+            <p className="text-xs text-tertiary">{t('s57.interleavinghud.24')}</p>
           )}
         </div>
         <div className="panel-inset p-3">
           <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-strong">
             <Shuffle className="h-3.5 w-3.5 text-ac-text" />
-            Sharpest Contrast Pair
+            {t('s57.interleavinghud.25')}
           </h4>
           {topContrast ? (
             <div className="space-y-1 text-xs text-tertiary">
               <p>
-                {labelFor(topContrast.categoryA)} vs {labelFor(topContrast.categoryB)}
+                {t('s57.interleavinghud.26', {
+                  a: labelFor(topContrast.categoryA),
+                  b: labelFor(topContrast.categoryB),
+                })}
               </p>
               <p className="text-10">
-                surface distance {topContrast.surfaceDistance.toFixed(2)} · structural distance{' '}
-                {topContrast.structuralDistance.toFixed(2)} · utility{' '}
+                {t('s57.interleavinghud.27', { value: topContrast.surfaceDistance.toFixed(2) })}{' '}
+                {t('s57.interleavinghud.28', { value: topContrast.structuralDistance.toFixed(2) })}{' '}
+                {t('s57.interleavinghud.29')}{' '}
                 <span className="font-semibold text-strong">
                   {topContrast.contrastUtility.toFixed(2)}
                 </span>
               </p>
-              <ProgressBar value={topContrast.contrastUtility} label="Contrast utility" />
+              <ProgressBar
+                value={topContrast.contrastUtility}
+                label={t('s57.interleavinghud.30')}
+              />
             </div>
           ) : (
-            <p className="text-xs text-tertiary">No contrast data.</p>
+            <p className="text-xs text-tertiary">{t('s57.interleavinghud.31')}</p>
           )}
         </div>
       </div>

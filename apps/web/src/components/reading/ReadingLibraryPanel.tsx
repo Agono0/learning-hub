@@ -147,7 +147,9 @@ export function ReadingLibraryPanel(props: Props) {
                   aria-pressed={props.activeId === source.id}
                   onClick={() => props.onSelect(source.id)}
                 >
-                  <span className="block break-words font-medium">{source.title}</span>
+                  <span dir="auto" className="block break-words font-medium">
+                    {source.title}
+                  </span>
                   <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
                     <div
                       className="h-full bg-indigo-500"

@@ -17,7 +17,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { secondsToDisplayMinutes } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 interface SessionRow {
   id: string
@@ -82,7 +82,7 @@ export function StudyLogPanel() {
       setEditingId(null)
       invalidate()
     },
-    onError: (e) => setError((e as Error).message),
+    onError: (e) => setError(writeFailureText(e, 'that change')),
   })
 
   const remove = useMutation({
@@ -112,7 +112,7 @@ export function StudyLogPanel() {
       setFRating(null)
       invalidate()
     },
-    onError: (e) => setError((e as Error).message),
+    onError: (e) => setError(writeFailureText(e, 'that change')),
   })
 
   const rows = sessionsQ.data?.sessions ?? []
@@ -190,7 +190,11 @@ export function StudyLogPanel() {
         </div>
       )}
 
-      {error && <p className="text-xs text-status-warning-text">{error}</p>}
+      {error && (
+        <p dir="auto" className="text-xs text-status-warning-text">
+          {error}
+        </p>
+      )}
 
       {sessionsQ.isLoading ? (
         <p className="text-sm text-tertiary">Loading…</p>
@@ -199,76 +203,81 @@ export function StudyLogPanel() {
           No focus sessions yet. Start one from a scene, or log one above.
         </p>
       ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-start text-xs text-tertiary">
-              <th className="py-1 font-medium">Date</th>
-              <th className="py-1 font-medium">Start</th>
-              <th className="py-1 font-medium">Focused</th>
-              <th className="py-1 font-medium">Planned</th>
-              <th className="py-1 font-medium">Task</th>
-              <th className="py-1 font-medium">Rating</th>
-              <th className="py-1 font-medium" aria-label="actions" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((s) => (
-              <tr key={s.id} className="border-t border-neutral-200/60 dark:border-(--hub-border)">
-                <td className="py-1.5">
-                  {s.localDate}
-                  {s.correctedAt && (
-                    <span
-                      className="ms-1 rounded bg-amber-500/10 px-1 text-10 text-status-warning-text"
-                      title="Edited after the 7-day window"
-                    >
-                      corrected
-                    </span>
-                  )}
-                </td>
-                <td className="py-1.5 tabular-nums">{startTime(s.startedAt)}</td>
-                <td className="py-1.5 font-medium">{formatFocused(s.focusedSeconds)}</td>
-                <td className="py-1.5 text-tertiary">{s.plannedMinutes} min</td>
-                <td className="max-w-32 truncate py-1.5">{s.taskLabel ?? '—'}</td>
-                <td className="py-1.5">
-                  {editingId === s.id ? (
-                    <span className="flex gap-0.5">
-                      {[1, 2, 3, 4, 5].map((r) => (
-                        <button
-                          key={r}
-                          type="button"
-                          className={`rounded px-1 text-xs ${s.rating === r ? 'bg-hub-accent/10 text-ac-text' : 'text-tertiary hover:bg-hub-accent/5'}`}
-                          onClick={() => edit.mutate({ id: s.id, rating: r })}
-                        >
-                          {r}
-                        </button>
-                      ))}
-                    </span>
-                  ) : (
-                    (s.rating ?? '—')
-                  )}
-                </td>
-                <td className="py-1.5 text-end">
-                  <button
-                    type="button"
-                    className="btn-ghost p-1"
-                    aria-label="edit rating"
-                    onClick={() => setEditingId(editingId === s.id ? null : s.id)}
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-ghost p-1 text-status-warning-text"
-                    aria-label="delete session"
-                    onClick={() => remove.mutate(s.id)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[34rem] text-start text-sm [&_td]:pe-3 [&_th]:pe-3 [&_th]:text-start">
+            <thead>
+              <tr className="text-start text-xs text-tertiary">
+                <th className="py-1 font-medium">Date</th>
+                <th className="py-1 font-medium">Start</th>
+                <th className="py-1 font-medium">Focused</th>
+                <th className="py-1 font-medium">Planned</th>
+                <th className="py-1 font-medium">Task</th>
+                <th className="py-1 font-medium">Rating</th>
+                <th className="py-1 font-medium" aria-label="actions" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((s) => (
+                <tr
+                  key={s.id}
+                  className="border-t border-neutral-200/60 dark:border-(--hub-border)"
+                >
+                  <td className="py-1.5">
+                    {s.localDate}
+                    {s.correctedAt && (
+                      <span
+                        className="ms-1 rounded bg-amber-500/10 px-1 text-10 text-status-warning-text"
+                        title="Edited after the 7-day window"
+                      >
+                        corrected
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-1.5 tabular-nums">{startTime(s.startedAt)}</td>
+                  <td className="py-1.5 font-medium">{formatFocused(s.focusedSeconds)}</td>
+                  <td className="py-1.5 text-tertiary">{s.plannedMinutes} min</td>
+                  <td className="max-w-32 truncate py-1.5">{s.taskLabel ?? '—'}</td>
+                  <td className="py-1.5">
+                    {editingId === s.id ? (
+                      <span className="flex gap-0.5">
+                        {[1, 2, 3, 4, 5].map((r) => (
+                          <button
+                            key={r}
+                            type="button"
+                            className={`rounded px-1 text-xs ${s.rating === r ? 'bg-hub-accent/10 text-ac-text' : 'text-tertiary hover:bg-hub-accent/5'}`}
+                            onClick={() => edit.mutate({ id: s.id, rating: r })}
+                          >
+                            {r}
+                          </button>
+                        ))}
+                      </span>
+                    ) : (
+                      (s.rating ?? '—')
+                    )}
+                  </td>
+                  <td className="py-1.5 text-end">
+                    <button
+                      type="button"
+                      className="btn-ghost p-1"
+                      aria-label="edit rating"
+                      onClick={() => setEditingId(editingId === s.id ? null : s.id)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-ghost p-1 text-status-warning-text"
+                      aria-label="delete session"
+                      onClick={() => remove.mutate(s.id)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )

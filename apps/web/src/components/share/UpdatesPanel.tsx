@@ -23,6 +23,7 @@ import type {
 } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './share-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * One pending version's line in the subscriber's log (UPN-001.2): the publisher's own words when
@@ -56,7 +57,7 @@ export function UpdatesPanel() {
       })
       setRows(res.subscriptions ?? [])
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     }
   }, [])
 
@@ -93,7 +94,7 @@ export function UpdatesPanel() {
         })
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     } finally {
       setBusy(null)
     }
@@ -122,7 +123,7 @@ export function UpdatesPanel() {
       await load()
       await loadRecords(row.channelId)
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     } finally {
       setBusy(null)
     }

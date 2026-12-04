@@ -49,7 +49,7 @@ export default function InteractivityPage() {
 
       {/* Scientific Foundation Overview Cards */}
       <div ref={revealRef} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-info-text uppercase tracking-wider">
             <Network className="h-4 w-4" />
             <span>Element Interactivity</span>
@@ -61,7 +61,7 @@ export default function InteractivityPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-ac-text uppercase tracking-wider">
             <Layers className="h-4 w-4" />
             <span>Isolated-Elements Effect</span>
@@ -73,7 +73,7 @@ export default function InteractivityPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-success-text uppercase tracking-wider">
             <ShieldCheck className="h-4 w-4" />
             <span>Paas Efficiency Metric</span>

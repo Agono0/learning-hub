@@ -6,12 +6,18 @@
  * import in place with a settings sentence instead of a dead end.
  */
 import React from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core'
 import { CameraScanPanel } from '../../src/components/capture/intake/CameraScanPanel'
 
 const en = createTranslator('en').t
+
+// CAP-23: the camera's consent answer is remembered per device, so each case here starts with no
+// answer. Without this, one Allow would make every later case skip the question.
+beforeEach(() => {
+  window.localStorage.removeItem('lh.capture.consent.v1')
+})
 
 afterEach(() => {
   cleanup()

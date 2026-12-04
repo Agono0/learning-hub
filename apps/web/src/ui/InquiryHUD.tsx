@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Learning HUB — Scientific Inquiry & Dual-Space Discovery HUD
  *
@@ -11,6 +13,7 @@
 
 import React from 'react'
 import type { InquiryMetrics } from '@learning-hub/core/inquiry'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
@@ -33,6 +36,7 @@ export interface InquiryHUDProps {
 }
 
 export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryHUDProps) {
+  const { t } = useAppTranslator()
   const bandMeta: Record<
     InquiryMetrics['inquiryMasteryBand'],
     {
@@ -42,24 +46,24 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
     }
   > = {
     'Master Empirical Scientist': {
-      label: 'Master Empirical Scientist (SDI ≥ 85)',
+      label: 's57.inquiryhud.01',
       tone: 'success',
-      desc: 'Rigorous VOTAT isolation, active Popperian falsification, and authentic schema restructuring',
+      desc: 's57.inquiryhud.02',
     },
     'Methodical Investigator': {
-      label: 'Methodical Investigator (70 ≤ SDI < 85)',
+      label: 's57.inquiryhud.03',
       tone: 'accent',
-      desc: 'Systematic parameter control with moderate confirmation bias sensitivity',
+      desc: 's57.inquiryhud.04',
     },
     'Emerging Experimenter': {
-      label: 'Emerging Experimenter (50 ≤ SDI < 70)',
+      label: 's57.inquiryhud.05',
       tone: 'neutral',
-      desc: 'Partial variable isolation; occasional confounding variables introduced',
+      desc: 's57.inquiryhud.06',
     },
     'Unsystematic Explorer': {
-      label: 'Unsystematic Explorer (SDI < 50)',
+      label: 's57.inquiryhud.07',
       tone: 'warning',
-      desc: 'High multi-variable confounding and persistent confirmation bias',
+      desc: 's57.inquiryhud.08',
     },
   }
 
@@ -78,14 +82,14 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
-                Inquiry &amp; Discovery Telemetry
+                {t('s57.inquiryhud.09')}
               </span>
               <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
-                Klahr-Dunbar SDDS Engine
+                {t('s57.inquiryhud.10')}
               </span>
             </div>
             <h3 className="text-sm font-bold text-strong">
-              {activeLabTitle || 'Empirical Laboratory Crucible'}
+              {activeLabTitle || t('s57.inquiryhud.11')}
             </h3>
           </div>
         </div>
@@ -93,7 +97,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={currentBand.tone} className="text-xs font-medium">
             <Award className="w-3.5 h-3.5 me-1" />
-            {currentBand.label}
+            {t(currentBand.label)}
           </Badge>
         </div>
       </div>
@@ -103,14 +107,14 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         {/* 1. VOTAT Rigor Index */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>VOTAT Rigor (VRI)</span>
+            <span>{t('s57.inquiryhud.12')}</span>
             <Target className="w-3.5 h-3.5 text-status-success-text" />
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-strong">
               {`${(metrics.votatRigorIndex * 100).toFixed(0)}%`}
             </span>
-            <span className="text-11 text-secondary">isolated</span>
+            <span className="text-11 text-secondary">{t('s57.inquiryhud.13')}</span>
           </div>
           <p className="text-10 text-tertiary line-clamp-2">Chen &amp; Klahr 1999</p>
         </div>
@@ -118,18 +122,18 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         {/* 2. Confirmation Bias Index */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Confirmation Bias</span>
+            <span className="min-w-0 break-words">{t('s57.inquiryhud.14')}</span>
             {metrics.confirmationBiasIndex > 0.75 ? (
-              <AlertTriangle className="w-3.5 h-3.5 text-status-warning-text" />
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 ms-1 text-status-warning-text" />
             ) : (
-              <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text" />
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 ms-1 text-status-success-text" />
             )}
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-strong">
               {`${(metrics.confirmationBiasIndex * 100).toFixed(0)}%`}
             </span>
-            <span className="text-11 text-secondary">positive tests</span>
+            <span className="text-11 text-secondary">{t('s57.inquiryhud.15')}</span>
           </div>
           <p className="text-10 text-tertiary line-clamp-2">Wason 1960 Ratio</p>
         </div>
@@ -137,14 +141,14 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         {/* 3. Anomalous Data Resolution */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Anomaly Resolution</span>
+            <span>{t('s57.inquiryhud.16')}</span>
             <RotateCcw className="w-3.5 h-3.5 text-ac-text" />
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-strong">
               {`${metrics.anomalousDataResolutionIndex}%`}
             </span>
-            <span className="text-11 text-secondary">epistemic</span>
+            <span className="text-11 text-secondary">{t('s57.inquiryhud.17')}</span>
           </div>
           <p className="text-10 text-tertiary line-clamp-2">Chinn &amp; Brewer 1993</p>
         </div>
@@ -152,7 +156,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         {/* 4. Scientific Discovery Index */}
         <div className="panel-inset p-3 space-y-1">
           <div className="flex items-center justify-between text-xs text-secondary">
-            <span>Discovery Index</span>
+            <span>{t('s57.inquiryhud.18')}</span>
             <FlaskConical className="w-3.5 h-3.5 text-status-success-text dark:text-status-success-text" />
           </div>
           <div className="flex items-baseline gap-1">
@@ -161,7 +165,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
             </span>
             <span className="text-11 text-secondary">/ 100 SDI</span>
           </div>
-          <p className="text-10 text-tertiary line-clamp-2">Composite score</p>
+          <p className="text-10 text-tertiary line-clamp-2">{t('s57.inquiryhud.19')}</p>
         </div>
       </div>
 
@@ -170,13 +174,13 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
         <div className="flex items-center justify-between text-xs">
           <span className="text-secondary font-medium flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-status-warning-text" />
-            SDDS Dual-Space Search Efficiency
+            {t('s57.inquiryhud.20')}
           </span>
           <div className="flex items-center gap-2">
             <span className="font-mono font-semibold text-strong">
               {`${(metrics.sddsSearchEfficiencyRatio * 100).toFixed(0)}%`}
             </span>
-            <span className="text-11 text-tertiary">(Hypothesis ↔ Experiment Space Coupling)</span>
+            <span className="text-11 text-tertiary">{t('s57.inquiryhud.21')}</span>
           </div>
         </div>
         <ProgressBar value={metrics.sddsSearchEfficiencyRatio} className="h-2" />
@@ -186,11 +190,11 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
       <div className="panel-inset p-3 text-xs space-y-1">
         <div className="flex items-center gap-1.5 font-semibold text-strong">
           <GraduationCap className="w-3.5 h-3.5 text-status-success-text" />
-          <span>Scientific Discovery Diagnostic</span>
+          <span>{t('s57.inquiryhud.22')}</span>
         </div>
         <p className="text-secondary leading-relaxed">{metrics.qualitativeDiagnostic}</p>
         <p className="text-tertiary text-11">
-          <strong className="text-secondary">Instructional Guidance: </strong>
+          <strong className="text-secondary">{t('s57.inquiryhud.23')}</strong>
           {metrics.pedagogicalAdvice}
         </p>
       </div>

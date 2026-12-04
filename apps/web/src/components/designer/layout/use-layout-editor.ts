@@ -10,6 +10,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LayoutDoc } from '@learning-hub/core/layout-engine'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 export interface LayoutRow {
   id: string
@@ -38,8 +40,7 @@ export function useLayoutEditor(layoutId: string | null) {
       const result = await apiGet<{ layouts: LayoutRow[] }>('/api/layouts?surface=page')
       if (mounted.current) setLayouts(result.layouts ?? [])
     } catch (cause) {
-      if (mounted.current)
-        setError(cause instanceof Error ? cause.message : 'Could not load layouts.')
+      if (mounted.current) setError(loadFailureText(cause, 'this'))
     }
   }, [])
 
@@ -65,7 +66,7 @@ export function useLayoutEditor(layoutId: string | null) {
       })
       .catch((cause: unknown) => {
         if (cancelled) return
-        setError(cause instanceof Error ? cause.message : 'Could not load this layout.')
+        setError(loadFailureText(cause, 'this'))
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -96,7 +97,7 @@ export function useLayoutEditor(layoutId: string | null) {
         setUpdatedAt(result.updatedAt)
       } catch (cause) {
         if (mounted.current) {
-          setError(cause instanceof Error ? cause.message : 'The layout was not saved.')
+          setError(writeFailureText(cause, 'that change'))
         }
       } finally {
         if (mounted.current) setSaving(false)
@@ -118,7 +119,7 @@ export function useLayoutEditor(layoutId: string | null) {
         return result.doc
       } catch (cause) {
         if (mounted.current) {
-          setError(cause instanceof Error ? cause.message : 'The layout was not created.')
+          setError(writeFailureText(cause, 'that change'))
         }
         return null
       }

@@ -18,6 +18,7 @@ import { shareAction } from './api'
 import { itemTitle, type ChannelManifestView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './share-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 type Stage = 'loading' | 'error' | 'closed' | 'ready' | 'joining' | 'joined'
 
@@ -83,7 +84,7 @@ export function JoinFlow({
       setStage('ready')
     } catch (err) {
       setStage('error')
-      setMessage(err instanceof Error ? err.message : String(err))
+      setMessage(writeFailureText(err, 'that change'))
     }
   }, [channelId, hostBaseUrl, inviteToken])
 
@@ -105,7 +106,7 @@ export function JoinFlow({
       })
       setStage('joined')
     } catch (err) {
-      const text = err instanceof Error ? err.message : String(err)
+      const text = writeFailureText(err, 'that change')
       if (text.toLowerCase().includes('already subscribed')) {
         setStage('joined')
         return
@@ -132,7 +133,7 @@ export function JoinFlow({
       }
       setImportedDeck(result.deckName ?? 'your decks')
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : String(err))
+      setMessage(writeFailureText(err, 'that change'))
     } finally {
       setImporting(false)
     }

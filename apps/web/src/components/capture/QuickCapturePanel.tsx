@@ -533,7 +533,9 @@ export function QuickCapturePanel({
         </p>
       )}
       {enrichState === 'done' && facts?.title && (
-        <p className="text-xs opacity-70">{facts.title}</p>
+        <p dir="auto" className="text-xs opacity-70">
+          {facts.title}
+        </p>
       )}
       {enrichState === 'failed' && (
         <Callout tone="warning">

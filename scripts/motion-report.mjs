@@ -3,15 +3,20 @@
  * Motion registry report — where each registered surface actually renders.
  *
  * The guard (`check-motion-adoption.mjs`) catches UI that bypasses the motion system. This
- * report answers the other half: for every id in `MOTION_SURFACES`, which files render it,
- * and which registered surfaces nothing renders yet. That list is the adoption worklist, and
- * it keeps the registry honest — a surface added "for later" shows up here as unused.
+ * report answers the other half. Every id in `MOTION_SURFACES` lands in exactly one bucket:
+ *
+ *   rendered    a `<MotionSurface id>` or `motionSurfaceSpec('id')` names it in app code
+ *   declared    nothing renders it through the registry, but its note's `implementedIn`
+ *               names an existing file where the motion lives (CSS, a hook, a kit primitive)
+ *   unrendered  neither: the adoption worklist, and what keeps a "for later" entry honest
+ *
+ * rendered + declared + unrendered is always the registered total.
  *
  *   node scripts/motion-report.mjs           # table
  *   node scripts/motion-report.mjs --json    # machine-readable
- *   node scripts/motion-report.mjs --strict  # exit 1 when a registered surface is unused
+ *   node scripts/motion-report.mjs --strict  # exit 1 when a registered surface is unrendered
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
@@ -30,11 +35,14 @@ function readRegistry() {
   const entries = []
   // `purpose` lives in surface-notes.ts (the half that does not ship to the browser).
   const purposes = new Map()
+  const declaredIn = new Map()
   const notesSource = readFileSync(NOTES, 'utf8')
   const notesRe = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n {2}\}/g
   let n
   while ((n = notesRe.exec(notesSource))) {
     purposes.set(n[1], n[2].match(/purpose:\s*'([^']+)'/)?.[1] ?? '?')
+    const where = n[2].match(/implementedIn:\s*'([^']+)'/)?.[1]
+    if (where) declaredIn.set(n[1], where.split(' (')[0])
   }
   const re = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n {2}\}/g
   let m
@@ -44,6 +52,7 @@ function readRegistry() {
       id: m[1],
       archetype: spec.match(/archetype:\s*'([^']+)'/)?.[1] ?? '?',
       purpose: purposes.get(m[1]) ?? '?',
+      implementedIn: declaredIn.get(m[1]) ?? null,
       tier: spec.match(/tier:\s*'([^']+)'/)?.[1] ?? 'all',
       reduced: spec.match(/reduced:\s*'([^']+)'/)?.[1] ?? 'instant',
     })
@@ -117,19 +126,27 @@ for (const file of files) {
   }
 }
 
-const report = registry.map((entry) => ({
-  ...entry,
-  files: [...(usage.get(entry.id) ?? [])].sort(),
-}))
-const unused = report.filter((entry) => entry.files.length === 0)
+const report = registry.map((entry) => {
+  const files = [...(usage.get(entry.id) ?? [])].sort()
+  const declaredFile =
+    entry.implementedIn && existsSync(join(WEB, entry.implementedIn)) ? entry.implementedIn : null
+  const bucket = files.length ? 'rendered' : declaredFile ? 'declared' : 'unrendered'
+  return { ...entry, files, bucket }
+})
+const inBucket = (name) => report.filter((entry) => entry.bucket === name)
+const rendered = inBucket('rendered')
+const declared = inBucket('declared')
+const unrendered = inBucket('unrendered')
 
 if (json) {
   console.log(
     JSON.stringify(
       {
         registered: report.length,
-        used: report.length - unused.length,
-        unused: unused.map((entry) => entry.id),
+        rendered: rendered.length,
+        declared: declared.length,
+        unrendered: unrendered.map((entry) => entry.id),
+        declaredIds: declared.map((entry) => entry.id),
         unknownIds: [...unknown.keys()].sort(),
         surfaces: report,
       },
@@ -140,24 +157,31 @@ if (json) {
 } else {
   const width = Math.max(...report.map((entry) => entry.id.length), 8)
   console.log(
-    `motion surfaces: ${report.length} registered, ${report.length - unused.length} rendered\n`,
+    `motion surfaces: ${report.length} registered = ${rendered.length} rendered + ${declared.length} declared + ${unrendered.length} unrendered\n`,
   )
-  for (const entry of report) {
-    const where = entry.files.length ? entry.files.join(', ') : '— not rendered yet'
-    console.log(`  ${entry.id.padEnd(width)}  ${entry.archetype.padEnd(13)}  ${where}`)
+  for (const [name, rows] of [
+    ['rendered', rendered],
+    ['declared (motion lives in implementedIn)', declared],
+    ['unrendered', unrendered],
+  ]) {
+    console.log(`${name}: ${rows.length}`)
+    for (const entry of rows) {
+      const where = entry.files.length
+        ? entry.files.join(', ')
+        : (entry.implementedIn ?? '— not rendered yet')
+      console.log(`  ${entry.id.padEnd(width)}  ${entry.archetype.padEnd(13)}  ${where}`)
+    }
+    console.log('')
   }
-  if (unknown.has('__never__')) console.log('')
   if (unknown.size) {
-    console.log(
-      '\nreferenced but not registered (a type error in app code, usually a doc example):',
-    )
+    console.log('referenced but not registered (a type error in app code, usually a doc example):')
     for (const [id, where] of unknown) console.log(`  ${id}: ${[...where].join(', ')}`)
   }
-  if (unused.length) {
+  if (unrendered.length) {
     console.log(
-      `\n${unused.length} registered surface(s) with no render site yet — the adoption worklist.`,
+      `${unrendered.length} registered surface(s) neither rendered nor declared — the adoption worklist.`,
     )
   }
 }
 
-if (strict && unused.length) process.exit(1)
+if (strict && unrendered.length) process.exit(1)

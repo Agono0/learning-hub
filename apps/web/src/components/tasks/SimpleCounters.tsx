@@ -23,7 +23,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './tasks-lane-catalogs'
 
@@ -205,7 +205,7 @@ export function SimpleCounters({ today }: SimpleCountersProps) {
       setName('')
       invalidate()
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not create the counter'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const counters = countersQ.data?.counters ?? []
@@ -304,7 +304,7 @@ export function SimpleCounters({ today }: SimpleCountersProps) {
       )}
 
       {pageError !== null && (
-        <p role="alert" className="mt-3 text-sm text-danger-text">
+        <p dir="auto" role="alert" className="mt-3 text-sm text-danger-text">
           {pageError}
         </p>
       )}

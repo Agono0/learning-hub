@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, Callout, Panel, TextArea, TextField } from '@/ui'
 import { shareAction } from './api'
 import type { ChannelManifestView, HostedChannelView } from './types'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface CollectionSummaryView {
   id: string
@@ -47,7 +48,7 @@ export function CollectionsPanel() {
       setCollections(list.collections ?? [])
       setHosted(host.channels ?? [])
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     }
   }, [])
 
@@ -106,7 +107,7 @@ export function CollectionsPanel() {
           await shareAction({ action: 'subscribe', manifest })
           joined += 1
         } catch (err) {
-          const text = err instanceof Error ? err.message : String(err)
+          const text = writeFailureText(err, 'that change')
           if (text.toLowerCase().includes('already subscribed')) continue
           throw err
         }
@@ -117,7 +118,7 @@ export function CollectionsPanel() {
       setImportJson('')
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     }
   }
 

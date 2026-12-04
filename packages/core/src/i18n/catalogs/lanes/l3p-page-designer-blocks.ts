@@ -38,4 +38,7 @@ export const en: Record<string, string> = {
   'designer.footnotes.title': 'Footnotes',
   'designer.print.button': 'Print this page',
   'vault.pickWorkspace': 'Pick a workspace first',
+  'designer.pick.title': 'Page designer',
+  'designer.pick.body':
+    'The designer draws one page of a workspace. Choose a workspace to open its pages.',
 }

@@ -161,7 +161,10 @@ function PracticeSection({
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-semibold">Practice</h2>
         <span className="text-xs text-tertiary">
-          {answered}/{exercises.length} answered · each one returns in your reviews
+          <bdi dir="ltr">
+            {answered}/{exercises.length}
+          </bdi>{' '}
+          answered · each one returns in your reviews
         </span>
       </div>
       {exercises.map((e, i) => (
@@ -233,7 +236,9 @@ function Lesson() {
           {course.emoji} {course.title}
         </Link>
         <span aria-hidden>/</span>
-        <span className="truncate">{module.title}</span>
+        <span dir="auto" className="truncate">
+          {module.title}
+        </span>
       </nav>
 
       {/* Lesson rhythm: header is the first beat, then the step sections rise in
@@ -242,7 +247,9 @@ function Lesson() {
           final state server-side and animates client-side only when motionOK(). */}
       <MotionSurface id="courses.lesson.page">
         <header className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">{lesson.title}</h1>
+          <h1 dir="auto" className="text-2xl font-bold tracking-tight">
+            {lesson.title}
+          </h1>
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone="accent">{lesson.type}</Badge>
             {lesson.estMinutes && <Badge>{lesson.estMinutes} min</Badge>}

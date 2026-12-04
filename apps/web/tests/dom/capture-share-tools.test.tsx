@@ -129,6 +129,10 @@ describe('/capture/share - the capture tools', () => {
     await act(async () => {
       fireEvent.click(within(voice).getByRole('button', { name: 'Record' }))
     })
+    // The first Record press asks once, in our own words (CAP-23); Allow then opens the device.
+    await act(async () => {
+      fireEvent.click(within(voice).getByRole('button', { name: 'Allow' }))
+    })
     await waitFor(() =>
       expect(voice.textContent).toContain(
         'This browser has no microphone access, so nothing was recorded.',

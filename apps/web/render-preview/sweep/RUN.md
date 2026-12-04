@@ -76,6 +76,9 @@ editing the file alongside another lane; two lanes editing one map lose one of t
 
 ## A page that only renders with a permissive stub
 
+`--fail` swaps in `stub-transport-failing.ts`: every read throws a 503, so a page's load-failure state can be
+photographed (`--pages=app/motivation/ --fail --shoot`). Sends still come from the full stub.
+
 `--lenient` swaps in `stub-transport-lenient.ts`, whose `apiGet` hands back a permissive proxy: every
 missing property reads as another proxy, so a page that dereferences a field it was never given still
 renders. Use it to judge layout, never to clear a page. Strict stays the default, and a page that

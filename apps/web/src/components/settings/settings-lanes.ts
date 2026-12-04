@@ -20,4 +20,5 @@ export const COMPONENT_SETTINGS_LANES = [
   'l3-designer-settings',
   'l5-owner-auth',
   'l7-forms-export',
+  's39-settings-states',
 ] as const

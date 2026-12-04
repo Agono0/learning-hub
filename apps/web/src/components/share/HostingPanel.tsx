@@ -18,6 +18,7 @@ import { InviteManager } from './InviteManager'
 import type { ChannelManifestView, DeckOptionView, HostedChannelView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './share-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface ProposalView {
   id: string
@@ -70,7 +71,7 @@ export function HostingPanel() {
       })
       setHosted(res.channels ?? [])
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     }
   }, [])
 
@@ -163,7 +164,7 @@ export function HostingPanel() {
       setMode(null)
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -228,7 +229,7 @@ export function HostingPanel() {
       setNote('')
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     } finally {
       setBusy(false)
     }

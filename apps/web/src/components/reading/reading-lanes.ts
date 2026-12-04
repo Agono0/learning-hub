@@ -23,18 +23,15 @@
  */
 export const READING_LANES = [
   'l6-learning-capture',
+  'l6-reading-literals',
   'l6b-reading-panels',
   'l6d-reading-studio',
   'l6m-multidoc',
   'l6u-reading-lists',
   'l6z-lookup',
-  'l6-source-trash',
   's5-reading-callers',
-  'l6-reading-literals',
   's5-reading-pen',
   's5-reading-welcome',
-  'l18-ocr-text-layer',
   's5-rv5a-textsearch',
-  's5-rv5x-importer',
   's5-rv5y-reading',
 ] as const

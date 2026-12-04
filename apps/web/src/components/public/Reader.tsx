@@ -662,7 +662,7 @@ export function PublicReader({
         <header className="mb-6">
           <h1 className="flex items-baseline gap-2 text-3xl font-semibold" dir="auto">
             {data.page.icon ? <span aria-hidden>{data.page.icon}</span> : null}
-            <span>{data.page.title}</span>
+            <span dir="auto">{data.page.title}</span>
           </h1>
           {data.page.properties.length > 0 ? (
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">

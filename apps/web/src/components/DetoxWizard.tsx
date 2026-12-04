@@ -126,7 +126,9 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
           )}
         >
           <span dir="ltr">
-            {progress.completed}/{progress.total || 10}
+            <bdi dir="ltr">
+              {progress.completed}/{progress.total || 10}
+            </bdi>
           </span>
         </span>
       </button>

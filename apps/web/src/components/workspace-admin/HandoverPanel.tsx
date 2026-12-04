@@ -22,8 +22,9 @@ import {
   type HandoverState,
 } from '@learning-hub/core/workspace/handover'
 import { Badge, Button, Callout, Panel, SelectField, Skeleton } from '@/ui'
-import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
+import { writeFailureText } from '@/lib/write-failure'
 import './workspace-admin-lane-catalogs'
 
 interface TokenRow {
@@ -48,7 +49,6 @@ const today = () => new Date().toISOString().slice(0, 10)
 
 export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelProps) {
   const [value, setValue] = useState<HandoverValue>({ leavingMemberId: null, resolved: {} })
-  const [tokens, setTokens] = useState<TokenRow[]>([])
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -65,13 +65,6 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
         leavingMemberId: stored?.leavingMemberId ?? null,
         resolved: stored?.resolved ?? {},
       })
-      if (selfMemberId) {
-        const list = await apiGet<{ tokens?: TokenRow[] }>('/api/workspace/tokens', {
-          workspaceId,
-          actorId: selfMemberId,
-        })
-        setTokens(list.tokens ?? [])
-      }
       setFailed(false)
     } catch {
       setFailed(true)
@@ -94,24 +87,17 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
       setValue(next)
       setRefusal(null)
     } catch (error) {
-      setRefusal(error instanceof HubApiError ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     }
   }
 
   const check = useMemo(() => {
     if (!leavingId) return null
     const leaving = members.find((member) => member.id === leavingId) ?? null
-    const apiKeys = tokens
-      .filter((token) => (token.creatorId ?? token.actorId ?? '') === leavingId)
-      .map((token) => ({
-        id: token.id ?? '',
-        name: token.label ?? token.name ?? 'API key',
-        lastUsedAt: token.lastUsedAt ?? null,
-      }))
     return handoverCheck({
       leavingMemberId: leavingId,
       automations: [],
-      apiKeys,
+      apiKeys: [],
       webhooks: [],
       billingContactId: null,
       pendingInvites: leaving?.pendingInvite
@@ -125,7 +111,7 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
         : [],
       todayIso: today(),
     })
-  }, [leavingId, members, tokens])
+  }, [leavingId, members])
 
   if (!loaded) return <Skeleton className="h-32 w-full" />
   if (failed) return <Callout tone="warning">{t('security.adminOnly')}</Callout>

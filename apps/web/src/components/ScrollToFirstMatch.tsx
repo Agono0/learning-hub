@@ -85,7 +85,7 @@ export function ScrollToFirstMatch() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 bottom-20 z-40 mx-auto w-fit rounded-lg border border-neutral-200 bg-(--hub-panel) px-3 py-2 text-xs text-tertiary shadow-lg dark:border-(--hub-border)"
+      className="fixed inset-x-0 bottom-20 z-40 mx-auto w-fit rounded-lg border border-neutral-200 bg-white dark:bg-(--hub-panel) px-3 py-2 text-xs text-tertiary shadow-lg dark:border-(--hub-border)"
     >
       {notice}
     </div>

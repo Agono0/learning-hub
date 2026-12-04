@@ -11,6 +11,8 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { abuseTotals, storageLine } from '@/lib/form-owner'
 import { Button, Callout } from '@/ui'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface AbuseData {
   counts: { kind: string; day: string; count: number }[]
@@ -38,7 +40,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setBursts(b.suggestions)
       setError('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The panel could not be loaded')
+      setError(loadFailureText(e, 'this'))
     }
   }, [formId])
   useEffect(() => {
@@ -63,7 +65,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setPreview({ sampleId, count: r.count })
       setMessage('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The preview failed')
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -83,7 +85,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setPreview(null)
       await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The archive failed')
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }

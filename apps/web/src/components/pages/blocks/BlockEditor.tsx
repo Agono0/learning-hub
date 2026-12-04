@@ -246,7 +246,7 @@ export function BlockEditor({
         if (live) setBlocks(next)
       })
       .catch((e: unknown) => {
-        if (live) setError(e instanceof Error ? e.message : t('blocks.loadFailed'))
+        if (live) setError(t('blocks.loadFailed'))
       })
       .finally(() => {
         if (live) setLoaded(true)
@@ -341,7 +341,7 @@ export function BlockEditor({
         await send(ops)
         if (focus) setFocusId(focus)
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : 'The change was refused')
+        setError('The change was refused')
       } finally {
         setBusy(false)
       }
@@ -362,7 +362,7 @@ export function BlockEditor({
         setHistory(settleStep(taken.rest, direction, reverse))
       } catch (e: unknown) {
         syncAll.current = false
-        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        setError(t('blocks.refused'))
       } finally {
         setBusy(false)
       }
@@ -383,7 +383,7 @@ export function BlockEditor({
         // caret does not jump and a keystroke that arrives after the response is not dropped.
         if (first) setDraftBlockId(first.id)
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        setError(t('blocks.refused'))
       } finally {
         setBusy(false)
       }
@@ -405,7 +405,7 @@ export function BlockEditor({
         const added = liveBlocks(next)[live.length]
         if (added) setFocusId(added.id)
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        setError(t('blocks.refused'))
         throw e
       } finally {
         setBusy(false)
@@ -499,7 +499,7 @@ export function BlockEditor({
             previousValue + (current.startsWith(joined) ? current.slice(joined.length) : '')
           setFocusId(block.id)
         }
-        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        setError(t('blocks.refused'))
       } finally {
         setBusy(false)
       }

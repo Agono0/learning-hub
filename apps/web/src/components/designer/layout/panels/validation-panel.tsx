@@ -184,7 +184,9 @@ export function ValidationPanel({
           ))}
         </ul>
         <p className="mt-2 text-11 text-tertiary">
-          {over.length} / {near.length}
+          <bdi dir="ltr">
+            {over.length} / {near.length}
+          </bdi>
         </p>
       </section>
 

@@ -71,7 +71,7 @@ export function AccessRequestPanelView({
         {t('access.panel.title')}
       </h2>
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+        <p dir="auto" role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
           {error}
         </p>
       ) : null}

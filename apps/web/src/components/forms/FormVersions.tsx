@@ -12,6 +12,8 @@ import { diffVersions, type FormField, type VersionDefinition } from '@learning-
 import { apiGet, apiSend } from '@/lib/transport'
 import { describeDiff } from '@/lib/form-owner'
 import { Button, Callout } from '@/ui'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface VersionRow {
   id: string
@@ -48,7 +50,7 @@ export function FormVersions({
       setCurrent(f.fields)
       setError('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The history could not be loaded')
+      setError(loadFailureText(e, 'this'))
     }
   }, [formId])
   useEffect(() => {
@@ -87,7 +89,7 @@ export function FormVersions({
       await load()
       changed()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The restore failed')
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }

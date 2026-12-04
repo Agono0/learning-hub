@@ -594,7 +594,9 @@ export function CourseLifecyclePanel({
               <h3 className="text-sm font-medium">{t.t('l9.life.ws.title')}</h3>
               <p className="text-xs text-faint">
                 {t.t('l9.life.ws.counts')}: {workspace.counts.draft ?? 0} /{' '}
-                {workspace.counts.active ?? 0} / {workspace.counts.retired ?? 0}
+                <bdi dir="ltr">
+                  {workspace.counts.active ?? 0} / {workspace.counts.retired ?? 0}
+                </bdi>
               </p>
               <p className="text-xs text-faint">
                 {t.t('l9.life.ws.refreshed')}{' '}

@@ -51,7 +51,9 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <dt className="text-tertiary">{t('admin.runtime.version')}</dt>
             <dd>
-              {query.data.schema.version} / {query.data.schema.registryVersion}
+              <bdi dir="ltr">
+                {query.data.schema.version} / {query.data.schema.registryVersion}
+              </bdi>
             </dd>
           </dl>
           <Callout tone={query.data.seed.allowed ? 'success' : 'warning'}>

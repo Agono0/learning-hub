@@ -33,15 +33,9 @@ Measure with `node scripts/module-callers.mjs packages/core/src/focus`. A module
 
 `break-boundary` rule 4 is wired end to end: `buildSessionRecord` splits break time at 40 percent of session time, `POST /api/sessions` takes `breakSeconds`, and migration 617 adds `focus_session_records.away_seconds` (617 because 616 went to the workspace vault epoch). Pinned by `apps/web/tests/session-away-seconds-api.test.ts`. Rules 1 and 3 already hold by construction (a break closes at the end time; a fixed length break never extends the session).
 
-<<<<<<< HEAD
 The plan strip is pinned by `apps/web/tests/focus-plan.test.ts` (the rules the screen asks) and `apps/web/tests/focus-plan-strip.test.ts` (the rendered copy in both languages, and that the page and the strip keep asking the modules instead of deciding for themselves). It is hidden while `focus.shared.enabled` is on, which is what that setting promises about the plan. The Arabic shot comes from `apps/web/render-preview/focus-plan.html` driven by `shoot-focus-plan.cjs`.
 
-Reachability is proved by DOM tests that render the real `/focus` tree, not by unit tests: `apps/web/tests/focus-wrap-up-and-break.test.ts`, `apps/web/tests/focus-start-summary.test.ts`. The core modules above are covered by the existing `packages/core/tests/focus-*` suites, which pass unchanged after the swap.
-=======
-
 Reachability is proved by DOM tests that render the real `/focus` tree, not by unit tests: `apps/web/tests/focus-wrap-up-and-break.test.ts`, `apps/web/tests/focus-start-summary.test.ts`, `apps/web/tests/focus-movement-and-interrupted.test.ts`. The core modules above are covered by the existing `packages/core/tests/focus-*` suites, which pass unchanged after the swap.
-
-> > > > > > > 4b8138a9c
 
 ## Deleted
 
@@ -76,17 +70,9 @@ Spec'd work, not dead code. Building these means building the screen they belong
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `partner/claims`, `partner/early-end`, `partner/membership`, `partner/pairing`, `partner/privacy`, `partner/shared-device`, `partner/timing`                                                   | A focus-partner surface. Spec 08 file 36 exists; nothing renders it.                                                                                          |
 | `plan-handoff/ambient-read`, `plan-handoff/plan-cap`, `plan-handoff/plan-changes`, `plan-handoff/plan-start`, `plan-handoff/suggestion`, `plan-handoff/weekly-view`, `plan-handoff/write-back` | The ambient screen (spec 08 file 18). The planner page exists and has blocks, but nothing there hands a block to a session and no component references focus. |
-| <<<<<<< HEAD                                                                                                                                                                                   |
 | `breaks/room-breaks`, `start/room-start`, `resume/room-presence`                                                                                                                               | A room in the focus flow.                                                                                                                                     |
 | `resume/device-move`                                                                                                                                                                           | AMB-2902, resuming on another device. Needs sync infrastructure that does not exist.                                                                          |
 | `notes/note-sync`, `notes/shared-device-notes`                                                                                                                                                 | AMB-2604 and AMB-2605. `session-notes.ts` says in its own header that both are unimplemented because they need sync infrastructure and a device mode.         |
-| `breaks/movement`                                                                                                                                                                              | Content: 20 prompts plus seated alternatives in both locales. Assigned separately.                                                                            |
-| =======                                                                                                                                                                                        |
-| `breaks/room-breaks`, `start/room-start`, `resume/room-presence`                                                                                                                               | A room in the focus flow.                                                                                                                                     |
-| `resume/device-move`                                                                                                                                                                           | AMB-2902, resuming on another device. Needs sync infrastructure that does not exist.                                                                          |
-| `notes/note-sync`, `notes/shared-device-notes`                                                                                                                                                 | AMB-2604 and AMB-2605. `session-notes.ts` says in its own header that both are unimplemented because they need sync infrastructure and a device mode.         |
-
-> > > > > > > 4b8138a9c
 
 ## Left in place, duplicate of a rule that is already wired
 

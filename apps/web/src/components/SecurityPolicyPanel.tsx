@@ -22,21 +22,17 @@ import {
   PASSWORD_POLICY_RULES,
   checkPassword,
   decidePasswordPolicy,
-  policyScreenNotes,
   type PasswordPolicy,
 } from '@learning-hub/core/workspace/password-policy'
 import {
-  allowListBoundary,
   addressInCidr,
   decideAddEntry,
   decideRequest,
-  travelLockoutPath,
   type AllowListEntry,
 } from '@learning-hub/core/workspace/ip-allow-list'
 import {
   TWO_FACTOR_GRACE_DAYS,
   decideTwoFactorOff,
-  lostFactorPath,
   requireTwoFactor,
   twoFactorStatus,
 } from '@learning-hub/core/workspace/two-factor-requirement'
@@ -45,6 +41,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface RegistryEntry {
   key: string
@@ -134,7 +131,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
     },
     onError: (error: unknown) => {
       setSaved(false)
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
 
@@ -202,8 +199,6 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
     'security.passwordPolicy',
     defaults('security.passwordPolicy', { minLength: 12, breachCheck: true, reuseHorizon: 5 }),
   )
-  const notes = policyScreenNotes()
-  const boundary = allowListBoundary()
   const status = twoFactorStatus({
     required: twoFactor.required,
     graceEndsOn: twoFactor.graceEndsOn ?? '',
@@ -353,11 +348,17 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
             <p className="text-sm">{t('c8.sec.statusNotRequired')}</p>
           ) : (
             <p className="text-sm">
-              <Badge tone={status.state === 'grace' ? 'warning' : 'danger'}>{status.state}</Badge>{' '}
-              {status.settingsRow.line}
+              <Badge tone={status.state === 'grace' ? 'warning' : 'danger'}>
+                {t(status.state === 'grace' ? 's39.sec.state.grace' : 's39.sec.state.enforcing')}
+              </Badge>{' '}
+              {t(status.state === 'grace' ? 's39.sec.graceLine' : 's39.sec.enforcingLine', {
+                count: status.settingsRow.membersWithoutFactor,
+                // An ISO date inside Arabic text is a Latin run: isolate it so the full stop stays after it.
+                date: `\u2066${status.settingsRow.graceEndsOn}\u2069`,
+              })}
             </p>
           )}
-          <p className="text-xs text-tertiary">{lostFactorPath().note}</p>
+          <p className="text-xs text-tertiary">{t('s39.sec.lostFactor')}</p>
         </div>,
       )}
 
@@ -399,8 +400,11 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
           ) : (
             <ul className="space-y-2">
               {entries.map((entry) => (
-                <li key={entry.cidr} className="flex items-center justify-between gap-3">
-                  <span className="text-sm">
+                <li
+                  key={entry.cidr}
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+                >
+                  <span className="min-w-0 text-sm">
                     <span dir="ltr" className="font-mono">
                       {entry.cidr}
                     </span>
@@ -435,10 +439,8 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
             />
             <Button onClick={addRange}>{t('security.ip.add')}</Button>
           </div>
-          <p className="text-xs text-tertiary">
-            {t('c8.sec.boundary')} {boundary.gates.join(', ')}; {boundary.doesNotGate.join(', ')}.
-          </p>
-          <p className="text-xs text-tertiary">{travelLockoutPath().note}</p>
+          <p className="text-xs text-tertiary">{t('c8.sec.boundary')}</p>
+          <p className="text-xs text-tertiary">{t('c8.sec.travel')}</p>
           <div className="flex flex-wrap items-end gap-2">
             <TextField
               label={t('c8.sec.checkAddress')}
@@ -483,7 +485,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
         <div className="space-y-3">
           <TextField
             label={t('security.password.minLength')}
-            hint={`${PASSWORD_POLICY_RULES['min-length'].reason} ${PASSWORD_POLICY_RULES['min-length'].min}–${PASSWORD_POLICY_RULES['min-length'].max}.`}
+            hint={`${t('s39.pw.reason.min-length')} ${PASSWORD_POLICY_RULES['min-length'].min}–${PASSWORD_POLICY_RULES['min-length'].max}.`}
             type="number"
             min={PASSWORD_POLICY_RULES['min-length'].min}
             max={PASSWORD_POLICY_RULES['min-length'].max}
@@ -493,12 +495,12 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
           <Toggle
             checked={password.breachCheck}
             label={t('security.password.breachCheck')}
-            description={PASSWORD_POLICY_RULES['breach-check'].reason}
+            description={t('s39.pw.reason.breach-check')}
             onChange={(breachCheck) => setPolicy({ ...password, breachCheck })}
           />
           <TextField
             label={t('security.password.reuse')}
-            hint={`${PASSWORD_POLICY_RULES['reuse-horizon'].reason} ${PASSWORD_POLICY_RULES['reuse-horizon'].min}–${PASSWORD_POLICY_RULES['reuse-horizon'].max}.`}
+            hint={`${t('s39.pw.reason.reuse-horizon')} ${PASSWORD_POLICY_RULES['reuse-horizon'].min}–${PASSWORD_POLICY_RULES['reuse-horizon'].max}.`}
             type="number"
             min={PASSWORD_POLICY_RULES['reuse-horizon'].min}
             max={PASSWORD_POLICY_RULES['reuse-horizon'].max}
@@ -507,9 +509,9 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
               setPolicy({ ...password, reuseHorizon: Number(event.target.value) })
             }
           />
-          {notes.honestLimits.map((line) => (
-            <p key={line} className="text-xs text-tertiary">
-              {line}
+          {['s39.sec.limit.phish', 's39.sec.limit.composition'].map((key) => (
+            <p key={key} className="text-xs text-tertiary">
+              {t(key)}
             </p>
           ))}
           <TextField
@@ -524,7 +526,12 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
           ) : (
             <ul className="space-y-1 text-sm">
               {passwordCheck.failures.map((failure) => (
-                <li key={failure.rule}>{failure.message}</li>
+                <li key={failure.rule}>
+                  {t(`s39.pw.fail.${failure.rule}`, {
+                    n:
+                      failure.rule === 'reuse-horizon' ? password.reuseHorizon : password.minLength,
+                  })}
+                </li>
               ))}
             </ul>
           )}

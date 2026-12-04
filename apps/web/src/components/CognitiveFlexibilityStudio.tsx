@@ -39,6 +39,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CognitiveFlexibilityStudioProps {
   initialSuites?: Record<string, CognitiveFlexibilitySuite>
@@ -71,6 +72,7 @@ export function CognitiveFlexibilityStudio({
   initialSuites = CALIBRATED_FLEXIBILITY_SUITES,
   onExportCards,
 }: CognitiveFlexibilityStudioProps) {
+  const { t } = useAppTranslator()
   const [suiteKey, setSuiteKey] = useState<string>('distributed_chaos_cascade')
   const [activeTab, setActiveTab] = useState<StudioTab>('landscape_criss_cross')
   const [activeHat, setActiveHat] = useState<ThinkingHatType>('white_hat')
@@ -202,15 +204,17 @@ export function CognitiveFlexibilityStudio({
   return (
     <MotionSurface id="studio.cognitive-flexibility" className="flex flex-col gap-6">
       {/* Domain Suite Selector Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-faint">
-              Ill-Structured Domain Suite:
+              {t('s4m.cognitiveflexibility.02')}
             </span>
             <Badge tone="cyan">{suite.domainFamily}</Badge>
           </div>
-          <span className="text-sm font-semibold text-slate-100">{suite.name}</span>
+          <span className="text-sm font-semibold text-neutral-900 dark:text-slate-100">
+            {suite.name}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -230,8 +234,8 @@ export function CognitiveFlexibilityStudio({
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
-                    ? 'border border-sky-500/40 bg-sky-500/20 text-status-info-text'
-                    : 'border border-slate-800 bg-slate-950/40 text-tertiary hover:text-slate-200'
+                    ? 'border border-sky-600/50 bg-sky-500/10 text-sky-800'
+                    : 'border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 text-tertiary hover:text-neutral-900 dark:hover:text-slate-200'
                 }`}
               >
                 {s.name.split('&')[0].trim()}
@@ -251,7 +255,7 @@ export function CognitiveFlexibilityStudio({
       />
 
       {/* Studio Navigation Tabs */}
-      <div className="flex border-b border-slate-800 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+      <div className="flex border-b border-neutral-200 dark:border-slate-800 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         <button
           type="button"
           onClick={() => {
@@ -261,13 +265,13 @@ export function CognitiveFlexibilityStudio({
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
             activeTab === 'landscape_criss_cross'
               ? 'border-sky-400 text-status-info-text'
-              : 'border-transparent text-faint hover:text-slate-200'
+              : 'border-transparent text-faint hover:text-neutral-900 dark:hover:text-slate-200'
           }`}
         >
           <Layers className="h-4 w-4" />
-          <span>1. Landscape Criss-Cross</span>
+          <span>{t('s4m.cognitiveflexibility.03')}</span>
           <Badge tone="neutral" className="text-10">
-            {primaryCase.thematicNodes.length} Themes
+            {t('s4q.cf.themes', { n: primaryCase.thematicNodes.length })}
           </Badge>
         </button>
 
@@ -279,12 +283,12 @@ export function CognitiveFlexibilityStudio({
           }}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
             activeTab === 'six_hats_crucible'
-              ? 'border-indigo-400 text-indigo-300'
-              : 'border-transparent text-faint hover:text-slate-200'
+              ? 'border-indigo-400 text-indigo-800 dark:text-indigo-300'
+              : 'border-transparent text-faint hover:text-neutral-900 dark:hover:text-slate-200'
           }`}
         >
           <Compass className="h-4 w-4" />
-          <span>2. Six Hats Crucible</span>
+          <span>{t('s4m.cognitiveflexibility.04')}</span>
           <Badge tone="neutral" className="text-10">
             {activeHat.replace('_', ' ')}
           </Badge>
@@ -299,13 +303,13 @@ export function CognitiveFlexibilityStudio({
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
             activeTab === 'reductive_bias_diagnostic'
               ? 'border-amber-400 text-status-warning-text'
-              : 'border-transparent text-faint hover:text-slate-200'
+              : 'border-transparent text-faint hover:text-neutral-900 dark:hover:text-slate-200'
           }`}
         >
           <ShieldAlert className="h-4 w-4" />
-          <span>3. Reductive Bias Traps</span>
+          <span>{t('s4m.cognitiveflexibility.05')}</span>
           <Badge tone="neutral" className="text-10">
-            {primaryCase.reductiveTraps.length} Traps
+            {t('s4q.cf.traps', { n: primaryCase.reductiveTraps.length })}
           </Badge>
         </button>
 
@@ -318,13 +322,13 @@ export function CognitiveFlexibilityStudio({
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
             activeTab === 'fsrs_deck'
               ? 'border-emerald-400 text-status-success-text'
-              : 'border-transparent text-faint hover:text-slate-200'
+              : 'border-transparent text-faint hover:text-neutral-900 dark:hover:text-slate-200'
           }`}
         >
           <Sparkles className="h-4 w-4" />
-          <span>4. FSRS Transfer Deck</span>
+          <span>{t('s4m.cognitiveflexibility.06')}</span>
           <Badge tone="neutral" className="text-10">
-            {exportedCards.length} Cards
+            {t('s4q.cards', { n: exportedCards.length })}
           </Badge>
         </button>
       </div>
@@ -333,18 +337,22 @@ export function CognitiveFlexibilityStudio({
       {activeTab === 'landscape_criss_cross' && (
         <div className="flex flex-col gap-6 animate-fade-in">
           {/* Primary Case Header Card */}
-          <Panel className="border-slate-800 bg-slate-900/60 p-5">
+          <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <Badge tone="cyan">{primaryCase.domain}</Badge>
                 <span className="text-xs text-tertiary">
-                  Criss-Cross Coverage: {Math.round(evaluation.crissCrossDensity * 100)}%
+                  {t('s4q.cf.crisscross', { n: Math.round(evaluation.crissCrossDensity * 100) })}
                 </span>
               </div>
-              <h3 className="text-lg font-bold text-slate-100">{primaryCase.title}</h3>
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-slate-100">
+                {primaryCase.title}
+              </h3>
               <p className="text-xs leading-relaxed text-secondary">{primaryCase.contextSummary}</p>
-              <div className="rounded-lg border border-amber-500/20 bg-amber-950/20 p-3 text-xs leading-relaxed text-amber-200">
-                <span className="font-bold text-status-warning-text">Core Dilemma: </span>
+              <div className="rounded-lg border border-amber-500/20 bg-amber-50 dark:bg-amber-950/20 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
+                <span className="font-bold text-status-warning-text">
+                  {t('s4m.cognitiveflexibility.07')}{' '}
+                </span>
                 {primaryCase.coreDilemma}
               </div>
             </div>
@@ -354,11 +362,9 @@ export function CognitiveFlexibilityStudio({
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                Spiro Thematic Nodes (Revisit across multiple case traversals)
+                {t('s4m.cognitiveflexibility.08')}
               </span>
-              <span className="text-xs text-faint">
-                Click nodes to mark as identified in current analysis
-              </span>
+              <span className="text-xs text-faint">{t('s4m.cognitiveflexibility.09')}</span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -371,12 +377,14 @@ export function CognitiveFlexibilityStudio({
                     onClick={() => handleToggleThematicNode(node.id)}
                     className={`flex flex-col gap-2 rounded-xl border p-4 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
-                        ? 'border-indigo-500/50 bg-indigo-950/30 ring-1 ring-indigo-400/40'
-                        : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'
+                        ? 'border-indigo-500/50 bg-indigo-50 dark:bg-indigo-950/30 ring-1 ring-indigo-400/40'
+                        : 'border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/50 hover:border-slate-700'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-200">{node.theme}</span>
+                      <span className="text-xs font-bold text-neutral-900 dark:text-slate-200">
+                        {node.theme}
+                      </span>
                       <Badge tone={isSelected ? 'success' : 'neutral'}>
                         {node.crossCuttingCategory}
                       </Badge>
@@ -386,7 +394,7 @@ export function CognitiveFlexibilityStudio({
                       <CheckCircle2
                         className={`h-3 w-3 ${isSelected ? 'text-status-success-text' : 'text-slate-600'}`}
                       />
-                      <span>{isSelected ? 'Node Criss-Crossed' : 'Click to Criss-Cross'}</span>
+                      <span>{isSelected ? t('s4q.cogni.009') : t('s4q.cogni.010')}</span>
                     </div>
                   </button>
                 )
@@ -398,12 +406,12 @@ export function CognitiveFlexibilityStudio({
           {suite.comparisonCases.length > 0 && (
             <div className="flex flex-col gap-3">
               <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                Cross-Domain Isomorphic Comparison Case
+                {t('s4m.cognitiveflexibility.10')}
               </span>
               {suite.comparisonCases.map((comp) => (
                 <div
                   key={comp.id}
-                  className="flex flex-col gap-2 rounded-xl border border-slate-800/80 bg-slate-950/40 p-4"
+                  className="flex flex-col gap-2 rounded-xl border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/40 p-4"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-status-info-text">{comp.title}</span>
@@ -411,7 +419,7 @@ export function CognitiveFlexibilityStudio({
                   </div>
                   <p className="text-xs leading-relaxed text-faint">{comp.contextSummary}</p>
                   <div className="text-11 text-status-warning-text/90">
-                    <strong>Dilemma:</strong> {comp.coreDilemma}
+                    <strong>{t('s4m.cognitiveflexibility.11')}</strong> {comp.coreDilemma}
                   </div>
                 </div>
               ))}
@@ -430,27 +438,29 @@ export function CognitiveFlexibilityStudio({
             return (
               <div className="flex flex-col gap-5">
                 {/* Active Hat Directive Card */}
-                <Panel className="border-slate-800 bg-slate-900/60 p-5">
+                <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                          Active Thinking Modality:
+                          {t('s4m.cognitiveflexibility.12')}
                         </span>
-                        <Badge tone="cyan">{activeHat.replace('_', ' ').toUpperCase()}</Badge>
-                        <Badge tone="neutral">Lens: {activeLens.replace('_', ' ')}</Badge>
+                        <Badge tone="cyan">{t(`s4q.hat.${activeHat}`)}</Badge>
+                        <Badge tone="neutral">
+                          {t('s4q.cf.lensBadge', { l: t(`s4q.lens.${activeLens}`) })}
+                        </Badge>
                       </div>
                       <span className="text-xs text-status-info-text font-mono">
-                        PDI Contribution: +{(1 / 6).toFixed(2)}
+                        {t('s4q.cf.pdi', { n: (1 / 6).toFixed(2) })}
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-slate-100">
+                    <h3 className="text-sm font-bold text-neutral-900 dark:text-slate-100">
                       {currentHatAnalysis.promptQuestion}
                     </h3>
 
                     {/* Active Lens Interpretation Context */}
-                    <div className="rounded-lg border border-sky-500/20 bg-sky-950/20 p-3 text-xs text-sky-200 leading-relaxed">
+                    <div className="rounded-lg border border-sky-500/20 bg-sky-50 dark:bg-sky-950/20 p-3 text-xs text-sky-800 dark:text-sky-200 leading-relaxed">
                       <strong className="text-status-info-text">
                         Systemic Lens Angle ({activeLens}):
                       </strong>{' '}
@@ -458,9 +468,9 @@ export function CognitiveFlexibilityStudio({
                     </div>
 
                     {/* Expert Key Observations */}
-                    <div className="flex flex-col gap-2 rounded-lg border border-slate-800 bg-slate-950/50 p-3">
+                    <div className="flex flex-col gap-2 rounded-lg border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/50 p-3">
                       <span className="text-11 font-bold uppercase tracking-wider text-faint">
-                        Expert Domain Observations for this Hat:
+                        {t('s4m.cognitiveflexibility.13')}
                       </span>
                       <ul className="flex flex-col gap-1 text-xs text-secondary">
                         {currentHatAnalysis.keyObservations.map((obs, i) => (
@@ -474,14 +484,14 @@ export function CognitiveFlexibilityStudio({
 
                     {/* Failure Warning / Generative Insight */}
                     {currentHatAnalysis.failureModeWarning && (
-                      <div className="rounded-lg border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-200">
-                        <strong>Critical Failure Warning:</strong>{' '}
+                      <div className="rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200">
+                        <strong>{t('s4m.cognitiveflexibility.14')}</strong>{' '}
                         {currentHatAnalysis.failureModeWarning}
                       </div>
                     )}
                     {currentHatAnalysis.generativeInsight && (
-                      <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-xs text-emerald-200">
-                        <strong>Generative Breakthrough:</strong>{' '}
+                      <div className="rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-200">
+                        <strong>{t('s4m.cognitiveflexibility.15')}</strong>{' '}
                         {currentHatAnalysis.generativeInsight}
                       </div>
                     )}
@@ -489,7 +499,7 @@ export function CognitiveFlexibilityStudio({
                 </Panel>
 
                 {/* Student Analysis Workbench Input */}
-                <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+                <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                     Your Cognitive Analysis ({activeHat.replace('_', ' ')} ×{' '}
                     {activeLens.replace('_', ' ')})
@@ -498,20 +508,19 @@ export function CognitiveFlexibilityStudio({
                     rows={4}
                     value={studentNotes}
                     onChange={(e) => setStudentNotes(e.target.value)}
-                    placeholder="Articulate your perspective shifting observations: What does this hat reveal that other modalities completely miss? What unintended systemic cascades must be anticipated?"
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs text-slate-200 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    placeholder={t('s4m.cognitiveflexibility.01')}
+                    className="w-full rounded-lg border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-3 text-xs text-neutral-900 dark:text-slate-200 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
                   />
                   <div className="flex items-center justify-between">
                     <span className="text-11 text-tertiary">
-                      Recording this attempt deepens entropy and unlocks context-free FSRS
-                      stability.
+                      {t('s4m.cognitiveflexibility.16')}
                     </span>
                     <Button
                       variant="primary"
                       onClick={handleCommitStepAttempt}
                       disabled={!studentNotes.trim()}
                     >
-                      Commit Modality Step
+                      {t('s4m.cognitiveflexibility.17')}
                     </Button>
                   </div>
                 </div>
@@ -524,18 +533,16 @@ export function CognitiveFlexibilityStudio({
       {/* TAB 3: REDUCTIVE BIAS DIAGNOSTIC */}
       {activeTab === 'reductive_bias_diagnostic' && (
         <div className="flex flex-col gap-6 animate-fade-in">
-          <Panel className="border-slate-800 bg-slate-900/60 p-5">
+          <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-status-warning-text" />
-                <h3 className="text-sm font-bold text-slate-100">
-                  Feltovich, Spiro & Coulson (1989) Reductive Oversimplification Traps
+                <h3 className="text-sm font-bold text-neutral-900 dark:text-slate-100">
+                  {t('s4m.cognitiveflexibility.18')}
                 </h3>
               </div>
               <p className="text-xs leading-relaxed text-secondary">
-                In complex non-linear domains, learners habitually reduce complex multidimensional
-                phenomena to single, intuitive, linear models. Diagnose and disprove each reductive
-                bias below to cultivate cognitive resilience.
+                {t('s4m.cognitiveflexibility.19')}
               </p>
             </div>
           </Panel>
@@ -549,8 +556,8 @@ export function CognitiveFlexibilityStudio({
                   key={trap.id}
                   className={`flex flex-col gap-3 rounded-xl border p-5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isDiagnosed
-                      ? 'border-emerald-500/40 bg-emerald-950/20'
-                      : 'border-slate-800 bg-slate-900/60'
+                      ? 'border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/20'
+                      : 'border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -562,25 +569,25 @@ export function CognitiveFlexibilityStudio({
                       className="text-xs px-2.5 py-1"
                       onClick={() => handleToggleTrap(trap.id)}
                     >
-                      {isDiagnosed ? 'Trap Disproven ✓' : 'Mark as Diagnosed'}
+                      {isDiagnosed ? t('s4q.cogni.011') : t('s4q.cogni.012')}
                     </Button>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1 rounded-lg border border-rose-500/20 bg-rose-950/20 p-3">
+                    <div className="flex flex-col gap-1 rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3">
                       <span className="text-11 font-bold text-danger-text uppercase tracking-wider">
-                        Superficial / Reductive Mental Model:
+                        {t('s4m.cognitiveflexibility.20')}
                       </span>
-                      <p className="text-xs text-rose-100/90 leading-relaxed">
+                      <p className="text-xs text-rose-800 dark:text-rose-100/90 leading-relaxed">
                         {trap.superficialModel}
                       </p>
                     </div>
 
-                    <div className="flex flex-col gap-1 rounded-lg border border-emerald-500/20 bg-emerald-950/20 p-3">
+                    <div className="flex flex-col gap-1 rounded-lg border border-emerald-500/20 bg-emerald-50 dark:bg-emerald-950/20 p-3">
                       <span className="text-11 font-bold text-status-success-text uppercase tracking-wider">
-                        Nuanced Multi-Perspective Reality:
+                        {t('s4m.cognitiveflexibility.21')}
                       </span>
-                      <p className="text-xs text-emerald-100/90 leading-relaxed">
+                      <p className="text-xs text-emerald-800 dark:text-emerald-100/90 leading-relaxed">
                         {trap.nuancedReality}
                       </p>
                     </div>
@@ -588,13 +595,14 @@ export function CognitiveFlexibilityStudio({
 
                   <div className="flex flex-col gap-1 text-xs text-secondary">
                     <span className="font-semibold text-status-warning-text">
-                      Catastrophic Failure Consequence:
+                      {t('s4m.cognitiveflexibility.22')}
                     </span>
                     <span>{trap.failureConsequence}</span>
                   </div>
 
                   <div className="text-11 text-status-info-text/90">
-                    <strong>Remedial Criss-Cross Step:</strong> {trap.remedialCrissCrossStep}
+                    <strong>{t('s4m.cognitiveflexibility.23')}</strong>{' '}
+                    {trap.remedialCrissCrossStep}
                   </div>
                 </div>
               )
@@ -606,33 +614,32 @@ export function CognitiveFlexibilityStudio({
       {/* TAB 4: FSRS GENERALIZATION DECK */}
       {activeTab === 'fsrs_deck' && (
         <div className="flex flex-col gap-6 animate-fade-in">
-          <Panel className="border-slate-800 bg-slate-900/60 p-5">
+          <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                  FSRS-6 Cross-Cutting Generalization Deck
+                  {t('s4m.cognitiveflexibility.24')}
                 </span>
                 <Badge tone="success">
-                  {Math.round((1.0 + 0.35 * evaluation.perspectiveDispersionIndex) * 100) / 100}x
-                  Stability Multiplier
+                  {t('s4q.stabMult', {
+                    n: Math.round((1.0 + 0.35 * evaluation.perspectiveDispersionIndex) * 100) / 100,
+                  })}
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-slate-100">
-                Cognitive Flexibility Spaced Retrieval Cards
+              <h3 className="text-base font-bold text-neutral-900 dark:text-slate-100">
+                {t('s4m.cognitiveflexibility.25')}
               </h3>
               <p className="text-xs leading-relaxed text-secondary">
-                These cards test your ability to re-represent ill-structured problems from opposing
-                perspectives under spaced conditions. By disentangling retrieval from local context
-                cues, each card gains up to a 1.35x FSRS initial stability multiplier.
+                {t('s4m.cognitiveflexibility.26')}
               </p>
               <div className="flex items-center gap-3">
                 <Button variant="primary" onClick={() => onExportCards?.(exportedCards)}>
                   <Download className="me-2 h-4 w-4" />
-                  <span>Export {exportedCards.length} Cards to Review System</span>
+                  <span>{t('s4q.exportCards', { n: exportedCards.length })}</span>
                 </Button>
                 <Button variant="ghost" onClick={handleResetSession}>
                   <RotateCcw className="me-2 h-4 w-4" />
-                  <span>Reset Studio Session</span>
+                  <span>{t('s4m.cognitiveflexibility.27')}</span>
                 </Button>
               </div>
             </div>
@@ -645,21 +652,21 @@ export function CognitiveFlexibilityStudio({
               return (
                 <div
                   key={card.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/60 p-5 shadow"
+                  className="flex flex-col justify-between rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5 shadow"
                 >
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <Badge tone="cyan">{card.hat.replace('_', ' ').toUpperCase()}</Badge>
                       <span className="text-10 font-mono text-status-success-text">
-                        {card.fsrsStabilityMultiplier}x Stability
+                        {t('s4q.stab', { n: card.fsrsStabilityMultiplier })}
                       </span>
                     </div>
 
-                    <div className="text-xs text-slate-200">
+                    <div className="text-xs text-neutral-900 dark:text-slate-200">
                       <Markdown>{card.promptFront}</Markdown>
                     </div>
 
-                    <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 text-xs text-slate-300">
+                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
                       <Markdown>{card.solutionBack}</Markdown>
                     </div>
 
@@ -675,7 +682,7 @@ export function CognitiveFlexibilityStudio({
                       onClick={() => handleCopyCard(card)}
                     >
                       <Copy className="me-1.5 h-3.5 w-3.5" />
-                      <span>{isCopied ? 'Copied!' : 'Copy Card'}</span>
+                      <span>{isCopied ? t('s4q.cogni.013') : t('s4q.cogni.014')}</span>
                     </Button>
                   </div>
                 </div>

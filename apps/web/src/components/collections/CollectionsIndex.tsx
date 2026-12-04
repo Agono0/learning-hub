@@ -19,6 +19,7 @@ import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './collections-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface CollectionRow {
   id: string
@@ -69,7 +70,7 @@ export function CollectionsIndex() {
       })
       .catch((err) => {
         if (!alive) return
-        setError(err instanceof Error ? err.message : String(err))
+        setError(writeFailureText(err, 'that change'))
       })
     return () => {
       alive = false

@@ -47,3 +47,19 @@ export async function apiSend<T>(path: string, method: string, body?: unknown): 
 export async function apiUpload<T>(path: string, body?: unknown): Promise<T> {
   return read<T>(await fetch(path, { method: 'POST', body: body as BodyInit }))
 }
+
+/**
+ * The real transport's download helper, which `BillingRecordsPanel` imports: fetch the bytes and hand
+ * back a blob URL, or null when the request fails (the shell's `window.fetch` stub answers the
+ * billing paths, so a harness shot shows the same panel a person sees).
+ */
+export async function apiDownload(path: string): Promise<string | null> {
+  const res = await fetch(path)
+  if (!res.ok) return null
+  return URL.createObjectURL(await res.blob())
+}
+
+/** The real transport's raw fetch, which `SupportPanel` imports; in browser mode it is plain fetch. */
+export async function hubFetch(path: string, init?: RequestInit): Promise<Response> {
+  return fetch(path, init)
+}

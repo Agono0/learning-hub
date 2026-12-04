@@ -24,6 +24,7 @@ import { Badge, Callout } from '@/ui/Feedback'
 import { SelectField, TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
 import { useToast } from '@/ui/Toast'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface Card {
   front: string
@@ -112,7 +113,7 @@ export function ScanToCards() {
       setCards([])
       setStatus('Saved to the deck.')
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : 'The cards could not be saved.')
+      setStatus(writeFailureText(e, 'that change'))
     } finally {
       setSaving(false)
     }

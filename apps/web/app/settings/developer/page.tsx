@@ -1,11 +1,16 @@
+'use client'
+
 import Link from 'next/link'
-import { DeveloperTokensStudio } from '@/components/DeveloperTokensStudio'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { InboundEndpointsPanel } from '@/components/settings/InboundEndpointsPanel'
 import { SyncDiagnosticsPanel } from '@/components/SyncDiagnosticsPanel'
 import { WebhookSubscriptionsPanel } from '@/components/settings/WebhookSubscriptionsPanel'
 import { LinkIndexDiagnosticsSection } from '@/components/pages/LinkIndexDiagnosticsSection'
 
 export default function DeveloperSettingsPage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   return (
     <div className="space-y-6">
       {/*
@@ -15,14 +20,17 @@ export default function DeveloperSettingsPage() {
       */}
       <Link
         href="/settings/performance"
-        className="block rounded-xl border border-hub-border bg-hub-panel p-4 text-sm hover:bg-hub-panel-2"
+        className="block rounded-xl border border-neutral-200 bg-white p-4 text-sm hover:bg-neutral-50 dark:border-hub-border dark:bg-hub-panel dark:hover:bg-hub-panel-2"
       >
-        <span className="font-medium">Performance</span>
-        <span className="ms-2 text-tertiary">
-          What this page downloaded, its budget, and what loads before you ask for it.
-        </span>
+        <span className="font-medium">{t('s39.dev.perf.title')}</span>
+        <span className="ms-2 text-tertiary">{t('s39.dev.perf.body')}</span>
       </Link>
-      <DeveloperTokensStudio />
+      <p className="text-sm text-secondary" data-testid="developer-keys-note">
+        {t('s56.dev.keys.note')}{' '}
+        <Link className="underline decoration-dotted underline-offset-2" href="/automations">
+          {t('s56.dev.keys.link')}
+        </Link>
+      </p>
       <InboundEndpointsPanel />
       <WebhookSubscriptionsPanel />
       <SyncDiagnosticsPanel />
