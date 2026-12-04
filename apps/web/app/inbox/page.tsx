@@ -27,6 +27,11 @@ import {
 } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
+import {
+  ConversionBadge,
+  ConversionReport,
+  type ItemConversion,
+} from '@/components/capture/ConversionReport'
 import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
 import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
 import { TriageKeys } from '@/components/capture/inbox/TriageKeys'
@@ -49,6 +54,8 @@ interface Item {
   state: State
   deferredUntil: string | null
   acceptedRef: string | null
+  /** CNV-001: what the page lost when it became this item's text, null for a capture typed by hand. */
+  conversion: ItemConversion | null
 }
 
 interface DeckOption {
@@ -147,12 +154,14 @@ function CaptureRow({
         <p dir="auto" className="min-w-0 flex-1 whitespace-pre-wrap break-words text-sm">
           {item.text}
         </p>
+        <ConversionBadge conversion={item.conversion} />
       </div>
       <p className="text-xs text-tertiary">
         {item.sourceTitle ?? item.sourceUrl ?? 'Quick capture'}
         {item.deferredUntil ? ` · back on ${item.deferredUntil}` : ''}
         {item.acceptedRef ? ` · ${item.acceptedRef.replace(':', ' #')}` : ''}
       </p>
+      <ConversionReport id={item.id} conversion={item.conversion} />
       {error && <Callout tone="warning">{error}</Callout>}
       {open && mode === 'none' && (
         <div className="flex flex-wrap gap-2">
