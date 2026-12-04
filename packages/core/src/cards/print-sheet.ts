@@ -409,7 +409,15 @@ export function sheetCss(geometry: SheetGeometry): string {
 }
 
 @media screen {
-  .lh-sheet { display: flex; flex-direction: column; align-items: center; }
+  /* A phone is narrower than the paper: the sheet scrolls inside itself instead of widening the page.
+     'safe center' keeps the paper's start edge reachable when it is wider than the screen. */
+  .lh-sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: safe center;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
   .lh-sheet-page {
     margin-block-end: 6mm;
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);

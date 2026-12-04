@@ -87,11 +87,12 @@ export function SnapshotRetentionPanel({ workspaceId }: { workspaceId?: string }
         onChange={(next) => setKeep.mutate(next)}
         label={t.t('s6l.snapshot.settingTitle')}
         description={t.t('s6l.snapshot.retentionLine')}
-        stateLabel={t.t(
-          view.setting.keepSource ? 's6l.snapshot.switchOn' : 's6l.snapshot.switchOff',
-        )}
         disabled={setKeep.isPending}
       />
+      {/* The sentence is too long for the switch's own state column, so it is announced, not drawn there. */}
+      <p className="sr-only" role="status" data-testid="snapshot-switch-state">
+        {t.t(view.setting.keepSource ? 's6l.snapshot.switchOn' : 's6l.snapshot.switchOff')}
+      </p>
 
       <p className="text-xs text-tertiary" data-testid="snapshot-count">
         {t.t('s6l.snapshot.count', { count: view.items.length })}

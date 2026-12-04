@@ -97,6 +97,16 @@ describe('the snapshot panel', () => {
     ).toBeTruthy()
   })
 
+  it("announces the long state sentence outside the switch's narrow state column (S6-AG render fix)", async () => {
+    apiGet.mockResolvedValue(withItems)
+    mount(<SnapshotRetentionPanel />)
+    await waitFor(() => expect(screen.getByTestId('snapshot-switch-state')).toBeTruthy())
+    const line = screen.getByTestId('snapshot-switch-state')
+    expect(line.textContent).toBe('On: the cleaned source is kept for thirty days.')
+    expect(line.className).toContain('sr-only')
+    expect(line.getAttribute('role')).toBe('status')
+  })
+
   it('turns the opt-in on through the route', async () => {
     apiGet.mockResolvedValue(empty)
     mount(<SnapshotRetentionPanel />)
