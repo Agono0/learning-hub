@@ -21,7 +21,6 @@ import {
   STUDIO_PHASE_ORDER,
   validateFadingLadder,
 } from '@learning-hub/core/embodied-learning'
-import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/embodied-learning — the scenario library plus studio phase order. */
 export const GET = withRoute(async (req: Request) => {

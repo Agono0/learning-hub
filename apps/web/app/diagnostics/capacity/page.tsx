@@ -19,7 +19,6 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { CapacityFeatureFlags } from '@/components/CapacityFeatureFlags'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { formatAppNumber } from '@/lib/format'
 
 interface Capacity {
   measuredAt: string
