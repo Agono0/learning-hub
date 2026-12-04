@@ -12,3 +12,4 @@ render-preview/focus-plan-bundle.js
 render-preview/panel-sweep.css
 render-preview/sweep/gen/
 render-preview/exam-a11y-bundle.js
+render-preview/*-bundle.js
