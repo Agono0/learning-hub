@@ -2343,3 +2343,11 @@ add('pages/[id]/aliases', pagesIdAliasesRoute)
 // KNW-351: the subject skill graph the editor draws.
 import * as skillGraphRoute from '../server/handlers/skill-graph/route'
 add('skill-graph', skillGraphRoute)
+
+// LMS-100 to LMS-103: lesson discussion, its moderator queue and its search.
+import * as curriculumDiscussion from '../server/handlers/curriculum/discussion/route'
+import * as curriculumDiscussionModerate from '../server/handlers/curriculum/discussion/moderate/route'
+import * as curriculumDiscussionSearch from '../server/handlers/curriculum/discussion/search/route'
+add('curriculum/discussion', curriculumDiscussion)
+add('curriculum/discussion/moderate', curriculumDiscussionModerate)
+add('curriculum/discussion/search', curriculumDiscussionSearch)

@@ -13373,7 +13373,10 @@ export const importBatches = table('import_batches', {
   /** 'tasks' — the only kind today. */
   kind: text('kind').notNull(),
   rowCount: integer('row_count').notNull(),
-  createdIdsJson: text('created_ids_json', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  createdIdsJson: text('created_ids_json', { mode: 'json' })
+    .$type<string[]>()
+    .notNull()
+    .default([]),
   filledIdsJson: text('filled_ids_json', { mode: 'json' }).$type<string[]>().notNull().default([]),
   createdAt: integer('created_at').notNull(),
   undoneAt: integer('undone_at'),
@@ -13453,3 +13456,153 @@ export const skillGraphEdges = table(
 )
 export type SkillGraphEdgeRow = typeof skillGraphEdges.$inferSelect
 // ==== end T713 ==================================================================================
+
+// ==== LMS: course discussion (spec 20.9, LMS-100 to LMS-103) ==================================
+/**
+ * A question on a lesson (LMS-100). The rules are `packages/core/src/discussion/questions.ts`; this
+ * table is what they decide. `lessonId` is required because a question is always shown with its
+ * lesson, and `blockId` is the optional place inside it. `anonymous` hides the author from other
+ * learners and never from the course's teachers, so the row always keeps `authorId`: the hiding is
+ * a read rule (`view()`), not a missing column. A removed question keeps its row with an empty body
+ * and `removedAt`, so the thread shows the line the author left and no text.
+ */
+export const courseQuestions = table(
+  'course_questions',
+  {
+    id: text('id').primaryKey(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    lessonId: integer('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
+    /** The block inside the lesson the question points at, when it points at one. */
+    blockId: text('block_id'),
+    authorId: text('author_id').notNull(),
+    body: text('body').notNull(),
+    anonymous: integer('anonymous', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at').notNull(),
+    editedAt: integer('edited_at'),
+    removedAt: integer('removed_at'),
+  },
+  (t) => [
+    index('course_questions_lesson_idx').on(t.lessonId, t.createdAt),
+    index('course_questions_course_idx').on(t.courseId, t.createdAt),
+    index('course_questions_author_idx').on(t.authorId),
+  ],
+)
+export type CourseQuestionRow = typeof courseQuestions.$inferSelect
+
+/**
+ * An answer to a question (LMS-101). `teacherAnswer` is written from the author's role at the course
+ * on the server and is never taken from a request, so the label cannot be claimed. Exactly one
+ * answer per question is accepted: that is a partial unique index rather than a column the code
+ * trusts, because two accepted answers is the state the rules say can never exist.
+ */
+export const courseAnswers = table(
+  'course_answers',
+  {
+    id: text('id').primaryKey(),
+    questionId: text('question_id')
+      .notNull()
+      .references(() => courseQuestions.id, { onDelete: 'cascade' }),
+    authorId: text('author_id').notNull(),
+    body: text('body').notNull(),
+    teacherAnswer: integer('teacher_answer', { mode: 'boolean' }).notNull().default(false),
+    accepted: integer('accepted', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at').notNull(),
+    editedAt: integer('edited_at'),
+    removedAt: integer('removed_at'),
+  },
+  (t) => [
+    index('course_answers_question_idx').on(t.questionId, t.createdAt),
+    // One accepted answer per question: accepting another moves the mark in the same transaction.
+    uniqueIndex('course_answers_one_accepted_uq')
+      .on(t.questionId)
+      .where(sql`"accepted" = 1`),
+  ],
+)
+export type CourseAnswerRow = typeof courseAnswers.$inferSelect
+
+/**
+ * One removal (LMS-103). It carries the actor, the item, the reason and the time and no content at
+ * all: a record that kept the body would leak what it was written to put away. One row per item,
+ * because a second removal of the same item is the same decision.
+ */
+export const discussionRemovals = table(
+  'discussion_removals',
+  {
+    id: text('id').primaryKey(),
+    itemId: text('item_id').notNull(),
+    itemKind: text('item_kind').$type<'question' | 'answer'>().notNull(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    reason: text('reason')
+      .$type<'off-topic' | 'harassment' | 'quiz-answers' | 'personal-data' | 'other'>()
+      .notNull(),
+    actorId: text('actor_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('discussion_removals_item_uq').on(t.itemId, t.itemKind),
+    index('discussion_removals_course_idx').on(t.courseId, t.createdAt),
+  ],
+)
+export type DiscussionRemovalRow = typeof discussionRemovals.$inferSelect
+
+/** One appeal against one removal (LMS-103 rule 4): the author asks the publisher once, in 14 days. */
+export const discussionAppeals = table(
+  'discussion_appeals',
+  {
+    id: text('id').primaryKey(),
+    removalId: text('removal_id')
+      .notNull()
+      .references(() => discussionRemovals.id, { onDelete: 'cascade' }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    appellantId: text('appellant_id').notNull(),
+    askedAt: integer('asked_at').notNull(),
+    state: text('state').$type<'asked' | 'answered'>().notNull().default('asked'),
+    decidedAt: integer('decided_at'),
+    decidedBy: text('decided_by'),
+  },
+  (t) => [
+    // One appeal per removal, enforced rather than counted: the rule is "once", not "once so far".
+    uniqueIndex('discussion_appeals_removal_uq').on(t.removalId),
+    index('discussion_appeals_course_idx').on(t.courseId, t.askedAt),
+  ],
+)
+export type DiscussionAppealRow = typeof discussionAppeals.$inferSelect
+
+/**
+ * A learner's report of an item (LMS-103 rule 8). It goes to the course's teachers, so the row
+ * carries the course and the reporter and nothing about the app's moderators. One reporter may
+ * report an item once; a second report of the same item by the same person adds nothing.
+ */
+export const discussionReports = table(
+  'discussion_reports',
+  {
+    id: text('id').primaryKey(),
+    itemId: text('item_id').notNull(),
+    itemKind: text('item_kind').$type<'question' | 'answer'>().notNull(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    reporterId: text('reporter_id').notNull(),
+    /** The reason code, when the reporter picked one; null means "no reason given". */
+    reason: text('reason').$type<
+      'off-topic' | 'harassment' | 'quiz-answers' | 'personal-data' | 'other'
+    >(),
+    createdAt: integer('created_at').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolvedBy: text('resolved_by'),
+  },
+  (t) => [
+    uniqueIndex('discussion_reports_reporter_uq').on(t.itemId, t.itemKind, t.reporterId),
+    index('discussion_reports_course_idx').on(t.courseId, t.resolvedAt),
+  ],
+)
+export type DiscussionReportRow = typeof discussionReports.$inferSelect
+// ==== end LMS =================================================================================
