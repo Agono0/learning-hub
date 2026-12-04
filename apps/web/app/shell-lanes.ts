@@ -13,4 +13,4 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const APP_SHELL_LANES = [ 'l3-designer-settings', 'l3-page-designer-layout', 's4-ar-leftovers', 's4-ar-studios', 's4-english-leftovers', 's4-page-titles', 's4-s50' ] as const
+export const APP_SHELL_LANES = [ 'a11-weakness-radar', 'l3-designer-settings', 'l3-page-designer-layout', 's4-ar-leftovers', 's4-ar-studios', 's4-english-leftovers', 's4-page-titles', 's4-s50' ] as const

@@ -10,6 +10,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'a11-calibration-panel': () => import('./a11-calibration-panel'),
   'a11-metacognition': () => import('./a11-metacognition'),
   'a11-weakness-history': () => import('./a11-weakness-history'),
+  'a11-weakness-radar': () => import('./a11-weakness-radar'),
   'a14-hand-marks': () => import('./a14-hand-marks'),
   'a15-announce': () => import('./a15-announce'),
   'a15-route-focus': () => import('./a15-route-focus'),

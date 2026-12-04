@@ -11,8 +11,11 @@
  */
 import { useEffect, useState } from 'react'
 import { Skull, Sparkles, Swords } from 'lucide-react'
+import type { Translator } from '@learning-hub/core/i18n'
 import { Badge, Button, EmptyState, Panel, ProgressBar, Skeleton } from '@/ui'
+import { createAppTranslator } from '@/lib/app-translator'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { CardTimeline } from './CardTimeline'
 
 type Tier = 'new' | 'shaky' | 'learning' | 'steady' | 'mastered'
@@ -53,16 +56,22 @@ const TIER_TONE: Record<Tier, 'neutral' | 'accent' | 'success' | 'warning' | 'da
 const TIER_ORDER: Tier[] = ['shaky', 'learning', 'steady', 'mastered', 'new']
 
 /** One plain-language reason line per nemesis — what actually drove its score. */
-export function nemesisReason(c: NemesisCard): string {
-  const parts: string[] = [`missed ${c.misses} of ${c.attempts}`]
+export function nemesisReason(
+  c: NemesisCard,
+  t: Translator = createAppTranslator('en', 'latn'),
+): string {
+  const parts: string[] = [
+    t.t('arena.nemesis.reasonMissed', { misses: c.misses, attempts: c.attempts }),
+  ]
   if (c.overconfidentMisses > 0) {
-    parts.push(
-      `${c.overconfidentMisses} confident ${c.overconfidentMisses === 1 ? 'miss' : 'misses'}`,
-    )
+    parts.push(t.t('arena.nemesis.reasonConfident', { count: c.overconfidentMisses }))
   }
-  if (c.worstMissStreak >= 2) parts.push(`${c.worstMissStreak} misses in a row at worst`)
-  if (c.recentDelta !== null && c.recentDelta <= -0.25) parts.push('getting worse lately')
-  if (c.recentDelta !== null && c.recentDelta >= 0.25) parts.push('improving lately')
+  if (c.worstMissStreak >= 2) {
+    parts.push(t.t('arena.nemesis.reasonRow', { count: c.worstMissStreak }))
+  }
+  if (c.recentDelta !== null && c.recentDelta <= -0.25) parts.push(t.t('arena.nemesis.reasonWorse'))
+  if (c.recentDelta !== null && c.recentDelta >= 0.25)
+    parts.push(t.t('arena.nemesis.reasonImproving'))
   return parts.join(' · ')
 }
 
@@ -74,6 +83,7 @@ export function NemesisPanel({
   /** Starts a server-built drill over the current nemeses. */
   onDrill?: () => void
 }): React.ReactElement {
+  const t = useAppTranslator()
   const [data, setData] = useState<NemesisPayload | null>(null)
   const [failed, setFailed] = useState(false)
   const [openCard, setOpenCard] = useState<number | null>(null)
@@ -100,30 +110,29 @@ export function NemesisPanel({
     <Panel data-testid="arena-nemesis">
       <div className="flex flex-wrap items-center gap-2">
         <Skull className="h-4 w-4 text-faint" aria-hidden="true" />
-        <h3 className="text-sm font-semibold">Nemesis cards</h3>
+        <h3 className="text-sm font-semibold">{t.t('arena.nemesis.title')}</h3>
         <span className="text-xs text-faint" data-testid="arena-nemesis-sample">
-          from {data.sampledRuns} settled {data.sampledRuns === 1 ? 'run' : 'runs'},{' '}
-          {data.cardsSeen} cards seen
+          {t.t('arena.nemesis.sample', { runs: data.sampledRuns, cards: data.cardsSeen })}
         </span>
       </div>
 
       {data.cardsSeen === 0 ? (
-        <EmptyState title="No arena history yet">
-          Finish a run and the cards that keep costing you will show up here.
+        <EmptyState title={t.t('arena.nemesis.emptyTitle')}>
+          {t.t('arena.nemesis.emptyBody')}
         </EmptyState>
       ) : (
         <>
           <div className="mt-2 flex flex-wrap gap-2" data-testid="arena-nemesis-tiers">
-            {TIER_ORDER.map((t) => (
-              <Badge key={t} tone={TIER_TONE[t]}>
-                {t} {data.tiers[t] ?? 0}
+            {TIER_ORDER.map((tier) => (
+              <Badge key={tier} tone={TIER_TONE[tier]}>
+                {t.t(`arena.nemesis.tier.${tier}`)} {data.tiers[tier] ?? 0}
               </Badge>
             ))}
           </div>
 
           {data.nemeses.length === 0 ? (
             <p className="mt-3 text-xs text-faint" data-testid="arena-nemesis-none">
-              No card is beating you repeatedly. Cards need at least two attempts to count.
+              {t.t('arena.nemesis.none')}
             </p>
           ) : (
             <ul className="mt-3 space-y-2" data-testid="arena-nemesis-list">
@@ -134,13 +143,18 @@ export function NemesisPanel({
                   data-testid={`arena-nemesis-row-${c.cardId}`}
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={TIER_TONE[c.tier]}>{c.tier}</Badge>
-                    <span className="text-sm font-medium">{c.front || '(empty card)'}</span>
+                    <Badge tone={TIER_TONE[c.tier]}>{t.t(`arena.nemesis.tier.${c.tier}`)}</Badge>
+                    <span dir="auto" className="text-sm font-medium">
+                      {c.front || t.t('arena.nemesis.emptyCard')}
+                    </span>
                     <span className="ms-auto text-xs text-faint">
-                      score {c.nemesisScore} · avg {(c.avgTimeMs / 1000).toFixed(1)}s
+                      {t.t('arena.nemesis.score', {
+                        score: c.nemesisScore,
+                        seconds: (c.avgTimeMs / 1000).toFixed(1),
+                      })}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-faint">{nemesisReason(c)}</p>
+                  <p className="mt-1 text-xs text-faint">{nemesisReason(c, t)}</p>
                   <button
                     type="button"
                     className="mt-1 text-xs font-medium text-ac-text hover:underline"
@@ -148,11 +162,18 @@ export function NemesisPanel({
                     data-testid={`arena-nemesis-history-${c.cardId}`}
                     onClick={() => setOpenCard(openCard === c.cardId ? null : c.cardId)}
                   >
-                    {openCard === c.cardId ? 'Hide history' : 'Show history'}
+                    {t.t(
+                      openCard === c.cardId
+                        ? 'arena.nemesis.hideHistory'
+                        : 'arena.nemesis.showHistory',
+                    )}
                   </button>
                   {openCard === c.cardId ? <CardTimeline cardId={c.cardId} /> : null}
                   <div className="mt-1">
-                    <ProgressBar value={c.accuracy} label={`Accuracy on card ${c.cardId}`} />
+                    <ProgressBar
+                      value={c.accuracy}
+                      label={t.t('arena.nemesis.accuracy', { id: c.cardId })}
+                    />
                   </div>
                 </li>
               ))}
@@ -163,12 +184,9 @@ export function NemesisPanel({
             <div className="mt-3">
               <Button variant="secondary" data-testid="arena-nemesis-drill" onClick={onDrill}>
                 <Swords className="me-2 h-4 w-4" aria-hidden="true" />
-                Drill my nemeses
+                {t.t('arena.nemesis.drill')}
               </Button>
-              <p className="mt-1 text-11 text-faint">
-                Deals these cards now, even if they are not due. Grades still go through the normal
-                review scheduler.
-              </p>
+              <p className="mt-1 text-11 text-faint">{t.t('arena.nemesis.drillNote')}</p>
             </div>
           ) : null}
 
@@ -176,13 +194,16 @@ export function NemesisPanel({
             <div className="mt-3" data-testid="arena-nemesis-redeemed">
               <div className="flex items-center gap-2 text-xs font-semibold">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Back on track
+                {t.t('arena.nemesis.redeemed')}
               </div>
               <ul className="mt-1 space-y-1">
                 {data.redeemed.map((c) => (
-                  <li key={c.cardId} className="text-xs text-faint">
-                    {c.front || '(empty card)'} · {c.correctStreak} correct in a row after{' '}
-                    {c.worstMissStreak} misses
+                  <li key={c.cardId} dir="auto" className="text-xs text-faint">
+                    {c.front || t.t('arena.nemesis.emptyCard')} ·{' '}
+                    {t.t('arena.nemesis.redeemedDetail', {
+                      correct: c.correctStreak,
+                      misses: c.worstMissStreak,
+                    })}
                   </li>
                 ))}
               </ul>
@@ -190,9 +211,7 @@ export function NemesisPanel({
           ) : null}
         </>
       )}
-      <p className="mt-3 text-11 text-faint">
-        Based on the grades you self-report in the arena. A practice aid, not a measured score.
-      </p>
+      <p className="mt-3 text-11 text-faint">{t.t('arena.nemesis.footnote')}</p>
     </Panel>
   )
 }

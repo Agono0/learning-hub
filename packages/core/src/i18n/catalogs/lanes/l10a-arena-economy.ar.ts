@@ -168,4 +168,79 @@ export const ar: Record<string, string> = {
   'arena.modifier.heavyAir.description': 'الردود تضرب أقوى بـ٢٥٪، وكل ضربة تبدأ أضعف بنقطة.',
   'arena.modifier.focusFlow.name': 'انسياب التركيز',
   'arena.modifier.focusFlow.description': 'السلاسل تنمو أسرع بـ٥٪، لكن نافذة الحسم تضيق قليلًا.',
+  'arena.progress.title': 'رتبة التدريب',
+  'arena.progress.captionTop': '{points} نقطة تدريب. أنت في قمة السلّم.',
+  'arena.progress.captionNext': '{points} نقطة تدريب. بقي {left} للوصول إلى {tier}.',
+  'arena.progress.progressLabel': 'التقدم إلى رتبة التدريب التالية',
+  'arena.progress.bestScore': 'أفضل نتيجة',
+  'arena.progress.bestCombo': 'أفضل تسلسل',
+  'arena.progress.bestAccuracy': 'أفضل دقة',
+  'arena.progress.fastestPace': 'أسرع وتيرة فوز',
+  'arena.progress.perCard': '{seconds} ثانية للبطاقة',
+  'arena.progress.winStreak': 'أطول سلسلة انتصارات',
+  'arena.progress.streak':
+    '{count, plural, zero {لا أيام متتالية} one {سلسلة يوم واحد} two {سلسلة يومين} few {سلسلة # أيام} many {سلسلة # يومًا} other {سلسلة # يوم}}',
+  'arena.progress.longest': 'الأطول {count}',
+  'arena.progress.activeDays':
+    '{count, plural, zero {لا أيام نشطة} one {يوم نشط واحد} two {يومان نشطان} few {# أيام نشطة} many {# يومًا نشطًا} other {# يوم نشط}} خلال آخر {window} يومًا',
+  'arena.progress.heatmapAria': 'نشاط الساحة خلال آخر {count} يومًا',
+  'arena.progress.cell':
+    '{date}: {count, plural, zero {لا جولات} one {جولة واحدة} two {جولتان} few {# جولات} many {# جولة} other {# جولة}}',
+  'arena.progress.footnote': 'سلّم تدريب شخصي من الإجابات الصحيحة. ليس ترتيبًا تنافسيًا.',
+  'arena.nemesis.title': 'بطاقات الخصم اللدود',
+  'arena.nemesis.sample':
+    'من {runs, plural, zero {لا جولات مسجّلة} one {جولة مسجّلة واحدة} two {جلوتين مسجّلتين} few {# جولات مسجّلة} many {# جولة مسجّلة} other {# جولة مسجّلة}}، و{cards} بطاقة ظهرت',
+  'arena.nemesis.emptyTitle': 'لا يوجد سجل للساحة بعد',
+  'arena.nemesis.emptyBody': 'أكمل جولة وستظهر هنا البطاقات التي تستمر في التغلب عليك.',
+  'arena.nemesis.tier.new': 'جديدة',
+  'arena.nemesis.tier.shaky': 'متزعزعة',
+  'arena.nemesis.tier.learning': 'قيد التعلم',
+  'arena.nemesis.tier.steady': 'ثابتة',
+  'arena.nemesis.tier.mastered': 'متقنة',
+  'arena.nemesis.none':
+    'لا توجد بطاقة تتغلب عليك بشكل متكرر. تحتاج البطاقة إلى محاولتين على الأقل لتُحتسب.',
+  'arena.nemesis.score': 'النتيجة {score} · المتوسط {seconds} ثانية',
+  'arena.nemesis.reasonMissed': 'أخطأت في {misses} من {attempts}',
+  'arena.nemesis.reasonConfident':
+    '{count, plural, zero {لا أخطاء بثقة} one {خطأ واحد بثقة} two {خطآن بثقة} few {# أخطاء بثقة} many {# خطأً بثقة} other {# خطأ بثقة}}',
+  'arena.nemesis.reasonRow':
+    '{count, plural, zero {لا أخطاء متتالية} one {خطأ واحد متتالٍ في أسوأ حال} two {خطآن متتاليان في أسوأ حال} few {# أخطاء متتالية في أسوأ حال} many {# خطأً متتاليًا في أسوأ حال} other {# خطأ متتالٍ في أسوأ حال}}',
+  'arena.nemesis.reasonWorse': 'يسوء مؤخرًا',
+  'arena.nemesis.reasonImproving': 'يتحسن مؤخرًا',
+  'arena.nemesis.showHistory': 'عرض السجل',
+  'arena.nemesis.hideHistory': 'إخفاء السجل',
+  'arena.nemesis.accuracy': 'الدقة في البطاقة {id}',
+  'arena.nemesis.drill': 'تدرّب على خصومك',
+  'arena.nemesis.drillNote':
+    'يعرض هذه البطاقات الآن حتى لو لم تكن مستحقة. تمر التقييمات عبر مجدول المراجعة المعتاد.',
+  'arena.nemesis.redeemed': 'عاد إلى المسار',
+  'arena.nemesis.redeemedDetail': '{correct} إجابة صحيحة متتالية بعد {misses} من الأخطاء',
+  'arena.nemesis.emptyCard': '(بطاقة فارغة)',
+  'arena.nemesis.footnote':
+    'مبني على التقييمات التي تسجلها بنفسك في الساحة. معين تدريبي وليس نتيجة مقيسة.',
+  'arena.coach.reopen': 'كيف تعمل الساحة',
+  'arena.coach.duel.title': 'قائمة مراجعتك في صورة مبارزة',
+  'arena.coach.duel.body':
+    'تعرض الساحة البطاقات المستحقة نفسها التي تعرضها جلسة مراجعتك المعتادة. كل تقييم تعطيه هنا مراجعة حقيقية: تتحدث الجدولة والسلاسل والإتقان كما هو معتاد تمامًا.',
+  'arena.coach.guardian.title': 'الحارس هو قائمتك',
+  'arena.coach.guardian.body':
+    'شريط صحته هو البطاقات المتبقية في هذه الجولة. أنهِ كل البطاقات لتفوز، فالحارس لا ينهي جلستك مبكرًا، وتراجع القائمة كاملة دائمًا.',
+  'arena.coach.crit.title': 'الضربات والضربات الحرجة',
+  'arena.coach.crit.body':
+    'الإجابة الصحيحة تسدد ضربة. والإجابة السريعة الواثقة الصحيحة تحقق ضربة حرجة بنقاط إضافية. النقاط تغذية راجعة فقط: العملات ونقاط الخبرة تأتي دائمًا من استرجاع أمين.',
+  'arena.coach.shield.title': 'الدروع والهجمات المضادة',
+  'arena.coach.shield.body':
+    'إجابتا «مجددًا» و«صعب» تتيحان للحارس الرد بهجوم مضاد. يمتص درعك الضربات الأولى، وتصلحه سلاسل الإجابات الصحيحة. إذا نفدت نقاط حياتك انتهت الجولة بهزيمة، لكن المراجعات تبقى محتسبة.',
+  'arena.coach.boss.title': 'الزعماء وتغيير اليوم',
+  'arena.coach.boss.body':
+    'الجولات التي تبلغ {min} تحديًا فأكثر تواجه زعيمًا يتصاعد عبر ثلاث مراحل مع هبوط نقاط حياته. ويغيّر معدّل يومي القواعد كل يوم، ويعرض شعار البوابة دائمًا التغيير النشط.',
+  'arena.coach.progress': '{step} من {total}',
+  'arena.coach.back': 'السابق',
+  'arena.coach.skip': 'تخطي',
+  'arena.coach.next': 'التالي',
+  'arena.export.failed': 'فشل التصدير',
+  'arena.export.failedBody': 'حاول مرة أخرى بعد قليل.',
+  'arena.export.busy': 'جارٍ التصدير…',
+  'arena.export.button': 'تصدير {format}',
+  'arena.export.note': 'سجل تدريب شخصي لتقييمات تسجلها بنفسك، وليس سجلًا موثقًا.',
 }

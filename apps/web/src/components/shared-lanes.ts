@@ -24,6 +24,7 @@ export const SHARED_COMPONENT_LANES = [
   'c1-capture-intake',
   'c6-platform-server',
   'insights-method',
+  'l10a-arena-economy',
   'l10b-inbox-insights',
   'l10c-studios',
   'l11-access-notice',

@@ -15,42 +15,32 @@ import { useEffect, useState } from 'react'
 import { Heart, Shield, Swords, Trophy, Zap } from 'lucide-react'
 import { Badge, Button, Panel } from '@/ui'
 import { writeDeviceStorage } from '@/lib/device-storage'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const DISMISSED_KEY = 'lh-arena-coach-dismissed'
 
 interface CoachStep {
-  title: string
-  body: string
+  /** Message key of the step title, and of its body: the copy lives in the arena lane. */
+  titleKey: string
+  bodyKey: string
   icon: 'duel' | 'guardian' | 'crit' | 'shield' | 'boss'
 }
 
+/** The five steps, as keys: `{min}` in the boss step is the run length that meets a boss. */
 const STEPS: CoachStep[] = [
+  { titleKey: 'arena.coach.duel.title', bodyKey: 'arena.coach.duel.body', icon: 'duel' },
   {
-    title: 'Your review queue, as a duel',
-    body: 'The arena deals the same due cards your normal review session would. Every grade you give here is a real review: scheduling, streaks and mastery update exactly as usual.',
-    icon: 'duel',
-  },
-  {
-    title: 'The guardian is your queue',
-    body: 'Its health bar is the cards left in this run. Clear every card and you win — the guardian never ends your session early, and you always review the whole queue.',
+    titleKey: 'arena.coach.guardian.title',
+    bodyKey: 'arena.coach.guardian.body',
     icon: 'guardian',
   },
-  {
-    title: 'Strikes and criticals',
-    body: 'A correct answer strikes. Fast, confident and correct lands a critical for bonus score. Score is only feedback: coins and XP always come from honest retrieval.',
-    icon: 'crit',
-  },
-  {
-    title: 'Shields and counters',
-    body: 'Again and Hard answers let the guardian counter. Your shield soaks the first hits, and correct-answer combos repair it. If your HP runs out the run ends in defeat — the reviews still count.',
-    icon: 'shield',
-  },
-  {
-    title: 'Bosses and the daily twist',
-    body: 'Runs of 15+ challenges face a boss that escalates through three phases as its HP falls. A daily modifier reshapes the rules every day — the gate banner always shows the active twist.',
-    icon: 'boss',
-  },
+  { titleKey: 'arena.coach.crit.title', bodyKey: 'arena.coach.crit.body', icon: 'crit' },
+  { titleKey: 'arena.coach.shield.title', bodyKey: 'arena.coach.shield.body', icon: 'shield' },
+  { titleKey: 'arena.coach.boss.title', bodyKey: 'arena.coach.boss.body', icon: 'boss' },
 ]
+
+/** A run of this many challenges, or more, faces a boss. */
+const BOSS_RUN_MIN = 15
 
 function StepIcon({ icon }: { icon: CoachStep['icon'] }) {
   const cls = 'h-5 w-5'
@@ -83,9 +73,10 @@ function useCoachDismissed(): [boolean | null, () => void] {
 
 /** Reopenable trigger for the setup gate. */
 export function ArenaCoachReopenButton({ onOpen }: { onOpen: () => void }) {
+  const t = useAppTranslator()
   return (
     <Button variant="ghost" onClick={onOpen} data-testid="arena-coach-reopen">
-      How the arena works
+      {t.t('arena.coach.reopen')}
     </Button>
   )
 }
@@ -98,6 +89,7 @@ export function ArenaCoachMarks({
   forceOpen?: boolean
   onClose?: () => void
 }) {
+  const t = useAppTranslator()
   const [dismissed, dismiss] = useCoachDismissed()
   const [step, setStep] = useState(0)
 
@@ -120,23 +112,21 @@ export function ArenaCoachMarks({
         <div className="flex items-center gap-2">
           <StepIcon icon={current.icon} />
           <p className="text-sm font-semibold" data-testid="arena-coach-step-title">
-            {current.title}
+            {t.t(current.titleKey)}
           </p>
         </div>
         <Badge tone="neutral" data-testid="arena-coach-progress">
-          <bdi dir="ltr">
-            {step + 1} of {STEPS.length}
-          </bdi>
+          {t.t('arena.coach.progress', { step: step + 1, total: STEPS.length })}
         </Badge>
       </div>
       <p className="mt-2 text-sm text-secondary" data-testid="arena-coach-step-body">
-        {current.body}
+        {t.t(current.bodyKey, { min: BOSS_RUN_MIN })}
       </p>
       <div className="mt-3 flex items-center gap-2">
         <div className="flex gap-1" aria-hidden="true">
           {STEPS.map((s, i) => (
             <span
-              key={s.title}
+              key={s.titleKey}
               className={`h-1.5 w-4 rounded-full ${
                 i === step ? 'bg-indigo-500' : 'bg-neutral-200 dark:bg-(--hub-border)'
               }`}
@@ -146,20 +136,20 @@ export function ArenaCoachMarks({
         <div className="ms-auto flex gap-2">
           {step > 0 ? (
             <Button variant="ghost" onClick={() => setStep(step - 1)}>
-              Back
+              {t.t('arena.coach.back')}
             </Button>
           ) : null}
           {last ? (
             <Button onClick={close} data-testid="arena-coach-finish">
-              Enter the arena
+              {t.t('arena.setup.enter')}
             </Button>
           ) : (
             <>
               <Button variant="ghost" onClick={close} data-testid="arena-coach-skip">
-                Skip
+                {t.t('arena.coach.skip')}
               </Button>
               <Button onClick={() => setStep(step + 1)} data-testid="arena-coach-next">
-                Next
+                {t.t('arena.coach.next')}
               </Button>
             </>
           )}
