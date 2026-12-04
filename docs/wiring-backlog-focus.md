@@ -25,8 +25,13 @@ Measure with `node scripts/module-callers.mjs packages/core/src/focus`. A module
 | `resume/break-away` | `focus/interruption.ts` imports `STALE_BREAK_MINUTES` from it |
 | `habit-link/routine`, `habit-link/review` | `habits/scene-link.ts` takes `ROUTINE_MAX_STEPS` (3), `ROUTINE_STALE_HOURS` (6) and `HABIT_TIME_WINDOW_DAYS` (30) from them, so the habits screen and routines read one definition |
 | `resume/interruption-record` | `focus/interruption.ts` imports `addInterruption`, `emptyRecord` and the diagnostics retention from it; `InterruptionTracker` accumulates through `addInterruption` instead of its own counters |
+| `plan-handoff/ambient-read`, `plan-handoff/plan-cap` | `apps/web/src/lib/focus-plan.ts` (`focusPlan`) reads today's `planned_blocks` for `/focus`: which block is running, which is next, the three the screen shows and how many the cap leaves out; `components/focus/FocusPlanStrip.tsx` draws it |
+| `plan-handoff/plan-start` (`prefill`) | `focus-plan.ts` `startFromBlock` turns a block into the start screen's task and length, and the five minute floor and its note come from the module |
+| `plan-handoff/plan-changes` | `focus-plan.ts` `planRefreshIntervalMs` sets the plan query's refresh, `titleAfterRefresh` follows a block renamed in another tab, and `planChangedNote` decides whether the strip carries the line after a session |
 
 `break-boundary` rule 4 is wired end to end: `buildSessionRecord` splits break time at 40 percent of session time, `POST /api/sessions` takes `breakSeconds`, and migration 616 adds `focus_session_records.away_seconds`. Pinned by `apps/web/tests/session-away-seconds-api.test.ts`. Rules 1 and 3 already hold by construction (a break closes at the end time; a fixed length break never extends the session).
+
+The plan strip is pinned by `apps/web/tests/focus-plan.test.ts` (the rules the screen asks) and `apps/web/tests/focus-plan-strip.test.ts` (the rendered copy in both languages, and that the page and the strip keep asking the modules instead of deciding for themselves). It is hidden while `focus.shared.enabled` is on, which is what that setting promises about the plan. The Arabic shot comes from `apps/web/render-preview/focus-plan.html` driven by `shoot-focus-plan.cjs`.
 
 Reachability is proved by DOM tests that render the real `/focus` tree, not by unit tests: `apps/web/tests/focus-wrap-up-and-break.test.ts`, `apps/web/tests/focus-start-summary.test.ts`. The core modules above are covered by the existing `packages/core/tests/focus-*` suites, which pass unchanged after the swap.
 
@@ -46,6 +51,14 @@ Each had one unit test and no other reader. The test was deleted with the module
 | `habit-link/missed`, `habit-link/not-linking` | Copy checklists and `false`-returning constants. The habit link copy test over both catalogs enforces the same wording rules. |
 | `breaks/break-settings` | The defaults (45 min, 5 min) equal the session machine's; `nudgeForm` belongs to the deleted nudge. Per-mode settings are the session presets. |
 | `audit/edit-audit` | The history view is read-only on purpose ("Nothing here edits a record"), so there is nothing to audit. |
+
+## Left in place, waiting on storage
+
+| module | what it needs |
+| --- | --- |
+| `plan-handoff/write-back`, `plan-start` rules 2, 3 and 7 (`blockStatusAfterEnd`, `partialTime`, `secondSessionOnBlock`) | `planned_blocks` has no status and no partial-seconds field, and `focus_sessions` has no block id, so a session's outcome has nowhere to land. Reading these rules without writing them would be a claim the storage cannot keep; one migration (a block id on the session, a status and partial seconds on the block) unblocks all of them. |
+| `plan-handoff/suggestion` | Needs the history read it asks for (`MIN_PAST_SESSIONS` five past sessions) and a per-user switch that turns itself off after two ignores; the focus screen has neither yet. |
+| `plan-handoff/weekly-view` | Needs a weekly surface that shows planned against done. `/weekly` shows focus minutes only, and the day ledger carries no planned figure to put beside them. |
 
 ## Left in place, waiting on a surface
 
