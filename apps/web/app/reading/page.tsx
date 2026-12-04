@@ -762,7 +762,7 @@ export default function ReadingPage() {
                     }
                     disabled={markSeen.isPending}
                   >
-                    Mark seen
+                    {tIdle('l6.rpage.markSeen')}
                   </button>
                 )}
               </div>
@@ -980,8 +980,7 @@ export default function ReadingPage() {
                     {sq3rStep === 'survey' && (
                       <div className="space-y-3">
                         <p className="text-xs text-faint">
-                          Scan the structural outline first so your brain builds hooks before diving
-                          into prose. Click any heading to turn it into a guiding question.
+                          {tIdle('l6.rpage.surveyHint')}
                         </p>
                         <div className="space-y-1.5">
                           {surveyHeadings.map((h, idx) => (
@@ -1060,7 +1059,7 @@ export default function ReadingPage() {
                           {questions.length === 0 && (
                             <p className="text-xs text-tertiary">
                               No guiding questions yet — add one above or click “+ Question” on a
-                              Survey heading.
+                              {tIdle('l6.rpage.surveyHeading')}
                             </p>
                           )}
                         </div>
@@ -1097,7 +1096,7 @@ export default function ReadingPage() {
                         {questions.length > 0 && (
                           <div className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-(--hub-panel)">
                             <div className="text-xs font-semibold text-faint">
-                              Answer your guiding questions as you read:
+                              {tIdle('l6.rpage.answerQuestions')}
                             </div>
                             {questions.map((q) => (
                               <div key={q.id} className="space-y-1">
@@ -1188,8 +1187,7 @@ export default function ReadingPage() {
                     {sq3rStep === 'review' && (
                       <div className="space-y-3">
                         <p className="text-xs text-faint">
-                          Lock in long-term retention: convert your answered SQ3R questions directly
-                          into FSRS-6 flashcards in one click.
+                          {tIdle('l6.rpage.reciteHint')}
                         </p>
                         <div className="space-y-2">
                           {questions.map((q) => (
@@ -1225,7 +1223,7 @@ export default function ReadingPage() {
                               className="text-xs"
                               onClick={() => setMineText(reciteNotes)}
                             >
-                              Mine cards from Recite summary
+                              {tIdle('l6.rpage.mineCards')}
                             </Button>
                           )}
                           <Button
@@ -1269,7 +1267,7 @@ export default function ReadingPage() {
                       <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4 space-y-2">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-body">
-                            Current Reading Text Lexical Coverage
+                            {tIdle('l6.rpage.lexicalCoverage')}
                           </span>
                           <span className="font-bold text-strong">
                             {exposureQuery.data.coverageAnalysis.coveragePercent}%
@@ -1311,8 +1309,7 @@ export default function ReadingPage() {
 
                       {(exposureQuery.data?.words ?? []).length === 0 ? (
                         <p className="py-6 text-center text-xs text-tertiary">
-                          No vocabulary encounters recorded yet. Start reading to build your ambient
-                          exposure ledger!
+                          {tIdle('l6.rpage.noEncounters')}
                         </p>
                       ) : (
                         <div className="divide-y divide-(--hub-border) rounded-xl border border-(--glass-border) bg-(--hub-sunken)">
@@ -1341,7 +1338,7 @@ export default function ReadingPage() {
 
                               {word.isAlreadyCard ? (
                                 <span className="text-xs text-status-success-text">
-                                  Already a card
+                                  {tIdle('l6.rpage.alreadyCard')}
                                 </span>
                               ) : (
                                 <Button
@@ -1356,7 +1353,7 @@ export default function ReadingPage() {
                                   className="text-xs flex items-center gap-1 border border-(--glass-border) hover:border-indigo-500/60"
                                 >
                                   <Plus className="h-3.5 w-3.5 text-indigo-400" />
-                                  Turn into Card
+                                  {tIdle('l6.rpage.turnIntoCard')}
                                 </Button>
                               )}
                             </div>
@@ -1415,7 +1412,7 @@ export default function ReadingPage() {
                 <div className="panel">
                   <div className="label mb-2">Highlights of this source</div>
                   <Link href="/reading/highlights" className="mb-2 inline-block text-xs underline">
-                    All highlights
+                    {tIdle('l6.rpage.allHighlights')}
                   </Link>
                   {(detail?.highlights ?? []).map((h) => (
                     <div key={h.id}>
@@ -1460,7 +1457,7 @@ export default function ReadingPage() {
             ) : (
               <div className="panel text-sm text-tertiary">
                 Pick a source on the left, or click <strong>Add source</strong> to import a PDF,
-                EPUB, Web article, YouTube transcript, or Markdown note.
+                {tIdle('l6.rpage.epubOr')}
               </div>
             )}
           </section>
@@ -1559,7 +1556,7 @@ export default function ReadingPage() {
                 onChange={(e) => setUrlInput(e.target.value)}
               />
               <span className="block text-xs text-tertiary">
-                Strips navigation, ads, and scripts into clean Markdown headings & paragraphs.
+                {tIdle('l6.rpage.webHint')}
               </span>
             </label>
           )}
@@ -1574,7 +1571,7 @@ export default function ReadingPage() {
                 onChange={(e) => setUrlInput(e.target.value)}
               />
               <span className="block text-xs text-tertiary">
-                Imports caption tracks grouped into timestamped 1-minute sections ready for SQ3R.
+                {tIdle('l6.rpage.youtubeHint')}
               </span>
             </label>
           )}

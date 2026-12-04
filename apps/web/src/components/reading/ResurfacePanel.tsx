@@ -74,8 +74,7 @@ export function ResurfaceCards({
       >
         <h2 className="text-sm font-medium">Worth another look</h2>
         <p className="mt-1 text-xs text-tertiary">
-          A few highlights from your reading, strongest first. Keep the ones that still say
-          something; let the rest go.
+          {t('l6.resurface.intro')}
         </p>
         {error ? (
           <p className="mt-2 text-xs text-danger-text" role="alert">
@@ -109,14 +108,14 @@ export function ResurfaceCards({
                     className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
                     onClick={() => onSeen(item.id)}
                   >
-                    Still worth it
+                    {t('l6.resurface.keep')}
                   </button>
                   <button
                     type="button"
                     className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
                     onClick={() => onDiscard(item.id)}
                   >
-                    Let it go
+                    {t('l6.resurface.drop')}
                   </button>
                 </div>
               </li>

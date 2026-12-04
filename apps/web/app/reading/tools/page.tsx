@@ -159,7 +159,7 @@ export default function ReaderToolsPage() {
         actions={
           <Link href="/reading">
             <Button variant="secondary">
-              Back to Reading
+              {t('l6.rtools.back')}
               <ArrowRight className="ms-2 size-4 rtl:-scale-x-100" aria-hidden />
             </Button>
           </Link>
@@ -168,11 +168,11 @@ export default function ReaderToolsPage() {
 
       <p className="mt-2 text-sm text-tertiary">
         <Link href="/reading/tools?state=empty" className="underline">
-          See the empty state
+          {t('l6.rtools.seeEmpty')}
         </Link>{' '}
         ·{' '}
         <Link href="/reading/tools" className="underline">
-          See it with content
+          {t('l6.rtools.seeContent')}
         </Link>
       </p>
 

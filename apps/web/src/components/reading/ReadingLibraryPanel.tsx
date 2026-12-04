@@ -34,7 +34,7 @@ export function ReadingLibraryPanel(props: Props) {
     <div className="space-y-3">
       <div className="label px-1">Reading library, by priority</div>
       <label className="block text-xs">
-        Search titles only
+        {t('l6.rlib.searchTitles')}
         <input
           className="input mt-1 w-full"
           type="search"
@@ -45,7 +45,7 @@ export function ReadingLibraryPanel(props: Props) {
       </label>
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs">
-          Source kind
+          {t('l6.rlib.sourceKindLabel')}
           <select
             className="input mt-1 w-full"
             aria-label={t('l6.rlib.sourceKind')}
@@ -60,7 +60,7 @@ export function ReadingLibraryPanel(props: Props) {
           </select>
         </label>
         <label className="text-xs">
-          Reading status
+          {t('l6.rlib.statusLabel')}
           <select
             className="input mt-1 w-full"
             aria-label={t('l6.rlib.status')}
@@ -78,7 +78,7 @@ export function ReadingLibraryPanel(props: Props) {
       <div className="flex flex-wrap gap-2">
         {filters && (
           <button className="btn-ghost text-xs" onClick={clear}>
-            Clear filters
+            {t('l6.rlib.clearFilters')}
           </button>
         )}
         <button
@@ -86,19 +86,18 @@ export function ReadingLibraryPanel(props: Props) {
           onClick={props.onRefresh}
           disabled={props.pending || props.fetchingMore}
         >
-          Refresh from start
+          {t('l6.rlib.refreshFromStart')}
         </button>
       </div>
       <p className="text-xs text-secondary">
-        Title search only. Pages can shift when sources or priorities change. Refresh restarts the
-        list.
+        {t('l6.rlib.searchOnlyNote')}
       </p>
       {selectedOutsideLibrary(props.activeId, sources) && (
         <p className="text-xs" role="note">
-          Selected source is outside the loaded results. Your reading selection has not changed.
+          {t('l6.rlib.outsideNote')}
           {filters && (
             <button className="underline" onClick={clear}>
-              Clear filters
+              {t('l6.rlib.clearFilters')}
             </button>
           )}
         </p>
@@ -109,7 +108,7 @@ export function ReadingLibraryPanel(props: Props) {
         <div role="alert">
           Could not load the library.{' '}
           <button className="underline" onClick={props.onRetry}>
-            Retry library
+            {t('l6.rlib.retry')}
           </button>
         </div>
       ) : (
@@ -150,7 +149,7 @@ export function ReadingLibraryPanel(props: Props) {
                     className="mt-1 inline-block text-xs underline"
                     href={`/reading/book/${source.id}`}
                   >
-                    Open as book
+                    {t('l6.rlib.openAsBook')}
                   </Link>
                 )}
               </div>
