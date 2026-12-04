@@ -225,7 +225,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Mail to a retired address bounces after the grace period.
 - **Test plan:** handler test with a signed fixture, manual send from three mail clients, rotation test.
 - **Sources:** our design; mail-in capture appears in `../research/evernote-inventory-01-notes.md` (docs only) as an idea.
-- **Baseline:** `[x]` the random token with no account id, rotation with the 24 hour grace and its notice, held mail listed with a release action, the allow and block lists with the block list winning, the bounce after the grace period and the masked display with a copy action are in `packages/core/src/capture/mail-address.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the mail receiving domain and the settings screen are `[ ]`.
+- **Baseline:** `[x]` the random token with no account id, rotation with the 24 hour grace and its notice, held mail listed with a release action, the allow and block lists with the block list winning, the bounce after the grace period and the masked display with a copy action are in `packages/core/src/capture/mail-address.ts`, covered by `packages/core/tests/templates-email-in.test.ts`. The receiver is now `POST /api/capture/mail/inbound` (`apps/web/src/server/handlers/capture/mail/inbound/route.ts`), off unless `CAPTURE_MAIL_INBOUND` is on and authenticated by the per-address token plus the provider shared secret: `inboundRefusal` gates the address, `afterGrace` refuses a rotated one past its grace, the block list is stored in `capture_mail_rules` and `blockedSender` bounces, and held mail is listed from `capture_mail_held` (test `apps/web/tests/capture-mail-inbound-api.test.ts`). The mail receiving domain and the settings screen are `[ ]`.
 - **Arabic and RTL:** the address is Latin and stays LTR; the settings copy is translated.
 
 ### EML-002 Subject, body and attachment mapping
@@ -301,7 +301,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Reset happens at local midnight.
 - **Test plan:** unit with a fake clock, handler test, manual.
 - **Sources:** our design; numbers are proposals.
-- **Baseline:** `[x]` the 200 messages and 200 MB a day and 20 an hour per sender, the hold instead of a bounce, the usage line, the allow-listed sender notified once a day, the local midnight reset and the held count are in `packages/core/src/capture/mail-limits.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the counter store is `[ ]`.
+- **Baseline:** `[x]` the 200 messages and 200 MB a day and 20 an hour per sender, the hold instead of a bounce, the usage line, the allow-listed sender notified once a day, the local midnight reset and the held count are in `packages/core/src/capture/mail-limits.ts`, covered by `packages/core/tests/templates-email-in.test.ts`; the counters are `capture_mail_messages` read by `usageFor` in `packages/db/src/repos/capture-mail.ts`, and the receiver applies `mailLimit` to them (test `apps/web/tests/capture-mail-inbound-api.test.ts`). `usageLine`, the allow-list notice and the held count are the settings panel, `[ ]`.
 - **Arabic and RTL:** usage numbers use locale numerals and the bars mirror.
 
 ### EML-005 Mail content is untrusted and never triggers automation alone

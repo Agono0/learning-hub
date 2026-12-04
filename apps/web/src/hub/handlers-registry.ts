@@ -247,6 +247,7 @@ import * as captureOrganizeMergeRoute from '../server/handlers/capture/organize/
 import * as captureOrganizeMergePreviewRoute from '../server/handlers/capture/organize/merge/preview/route'
 import * as captureOrganizeMergesRoute from '../server/handlers/capture/organize/merges/route'
 import * as captureMergeLogUndoRoute from '../server/handlers/capture/merge-log/undo/route'
+import * as captureMailInboundRoute from '../server/handlers/capture/mail/inbound/route'
 import * as captureOrganizeSplitRoute from '../server/handlers/capture/organize/split/route'
 import * as captureOrganizeSplitPreviewRoute from '../server/handlers/capture/organize/split/preview/route'
 import * as captureOrganizeTagsRoute from '../server/handlers/capture/organize/tags/route'
@@ -939,6 +940,9 @@ add('capture/organize/merge', captureOrganizeMergeRoute)
 add('capture/organize/merge/preview', captureOrganizeMergePreviewRoute)
 add('capture/organize/merges', captureOrganizeMergesRoute)
 add('capture/merge-log/undo', captureMergeLogUndoRoute)
+// The mail provider's delivery to a capture address (17.04 EML-001, 17.12 WFD-007): public, so
+// it authenticates with the address token and the provider secret, and off unless the flag is on.
+add('capture/mail/inbound', captureMailInboundRoute)
 add('capture/organize/split', captureOrganizeSplitRoute)
 add('capture/organize/split/preview', captureOrganizeSplitPreviewRoute)
 add('capture/organize/tags', captureOrganizeTagsRoute)
