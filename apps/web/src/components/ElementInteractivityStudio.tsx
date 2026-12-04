@@ -266,7 +266,7 @@ export function ElementInteractivityStudio() {
         <div>
           <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
             <CpuIcon className="h-6 w-6 text-ac-text" />
-            Cognitive Load & Element Interactivity Studio
+            Suite and phase workbench
           </h2>
           <p className="text-xs text-tertiary mt-0.5">
             John Sweller (1988, 2011) CLT • Pollock et al. (2002) Isolated-Elements Scaffolding •
@@ -484,9 +484,12 @@ export function ElementInteractivityStudio() {
                         x={pos.cx}
                         y={pos.cy + 32}
                         textAnchor="middle"
-                        className="text-8 font-medium fill-tertiary pointer-events-none max-w-[80px]"
+                        className="text-8 font-medium fill-tertiary pointer-events-none stroke-white dark:stroke-(--hub-panel)"
+                        strokeWidth={3}
+                        strokeLinejoin="round"
+                        paintOrder="stroke"
                       >
-                        {el.label.slice(0, 16)}…
+                        {el.label.length > 16 ? `${el.label.slice(0, 15)}…` : el.label}
                       </text>
                     </g>
                   )
