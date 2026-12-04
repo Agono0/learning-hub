@@ -28,6 +28,8 @@ const SHOTS = [
   { name: 'habits', route: '/habits' },
   { name: 'ideas', route: '/ideas' },
   { name: 'quotes', route: '/quotes' },
+  { name: 'focus-goal', route: '/focus/goals' },
+  { name: 'focus-goal-met', route: '/focus/goals', search: '?state=met' },
   { name: 'retention-planner', route: '/retention-planner' },
   { name: 'retention-planner-run', route: '/retention-planner', click: ['Model my cards'] },
 ]
@@ -75,4 +77,11 @@ await browser.close()
 fs.writeFileSync(path.join(out, 's44-report.json'), JSON.stringify(report, null, 1))
 for (const r of report)
   if (r.file.includes('-1280-light') || r.sideways || r.errors.length)
-    console.log(r.file, r.sideways ? 'SIDEWAYS' : '', JSON.stringify(r.errors), r.head.slice(0, 60), '\n   misses:', r.misses.join(' | '))
+    console.log(
+      r.file,
+      r.sideways ? 'SIDEWAYS' : '',
+      JSON.stringify(r.errors),
+      r.head.slice(0, 60),
+      '\n   misses:',
+      r.misses.join(' | '),
+    )

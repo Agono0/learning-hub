@@ -13,6 +13,7 @@ import Habits from '../app/habits/page'
 import Ideas from '../app/ideas/page'
 import Quotes from '../app/quotes/page'
 import Retention from '../app/retention-planner/page'
+import FocusGoals from '../app/focus/goals/page'
 import { answer } from './fixtures-s44'
 
 const PAGES: Record<string, React.ComponentType<any>> = {
@@ -22,6 +23,7 @@ const PAGES: Record<string, React.ComponentType<any>> = {
   '/ideas': Ideas,
   '/quotes': Quotes,
   '/retention-planner': Retention,
+  '/focus/goals': FocusGoals,
 }
 ;(window as any).__misses = [] as string[]
 document.body.className =

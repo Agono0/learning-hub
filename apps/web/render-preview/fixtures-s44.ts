@@ -1,3 +1,4 @@
+import { dayGoalProgress, weekGoalProgress } from '@learning-hub/core/focus-goal'
 /** Fixtures for the S4-S44 harness. Illustrative data only; every shape follows the route's own types. */
 const NOW = Date.UTC(2026, 11, 4, 9, 0, 0)
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -38,7 +39,11 @@ const props = [
     name: 'Topics',
     type: 'multi_select',
     config: {
-      options: [opt('t-mem', 'Memory', 'purple'), opt('t-lang', 'Language', 'orange'), opt('t-math', 'Math', 'red')],
+      options: [
+        opt('t-mem', 'Memory', 'purple'),
+        opt('t-lang', 'Language', 'orange'),
+        opt('t-math', 'Math', 'red'),
+      ],
     },
     position: 'a4',
     deletedAt: null,
@@ -48,7 +53,15 @@ const props = [
 ] as const
 const rowsData = [
   ['Make It Stick', 'o-done', -12, 313, ['t-mem'], true, 'https://example.org/make-it-stick'],
-  ['Ultralearning', 'o-doing', 3, 304, ['t-mem', 't-lang'], false, 'https://example.org/ultralearning'],
+  [
+    'Ultralearning',
+    'o-doing',
+    3,
+    304,
+    ['t-mem', 't-lang'],
+    false,
+    'https://example.org/ultralearning',
+  ],
   ['A Mind for Numbers', 'o-todo', 10, 336, ['t-math'], false, ''],
   ['Fluent Forever', 'o-doing', 6, 352, ['t-lang'], false, 'https://example.org/fluent-forever'],
   ['How We Learn', 'o-todo', 21, 288, ['t-mem'], false, ''],
@@ -103,8 +116,20 @@ const database = {
 
 // ---- journal ---------------------------------------------------------------------------------
 const entries = [
-  [0, 4, 'Finished the cell-biology deck. Explained spacing to a friend.', 'My quiet desk and morning light.', 'Worried the exam covers chapter 9.'],
-  [-1, 3, 'Held a 25 minute focus block without my phone.', 'Mum called to ask how revision is going.', ''],
+  [
+    0,
+    4,
+    'Finished the cell-biology deck. Explained spacing to a friend.',
+    'My quiet desk and morning light.',
+    'Worried the exam covers chapter 9.',
+  ],
+  [
+    -1,
+    3,
+    'Held a 25 minute focus block without my phone.',
+    'Mum called to ask how revision is going.',
+    '',
+  ],
   [-2, 5, 'Cleared 40 reviews before breakfast.', 'A friend shared their notes.', ''],
   [-4, 2, 'Only a few reviews, but I showed up.', 'Tea.', 'Behind on the maths problem set.'],
   [-5, 3, 'Re-wrote the weak cards in my own words.', '', ''],
@@ -166,9 +191,42 @@ const sessions = [
 const logs = (n: number, skip: number[] = []) =>
   Array.from({ length: n }, (_, i) => day(-i)).filter((_, i) => !skip.includes(i))
 const habits = [
-  ['Morning review block', 'After coffee', 'time', 'Want to feel on top of the day', 'Open the app and clear due cards', 'Streak flame and a clear queue', 'Make coffee', 70, [], 'automatic'],
-  ['Read 10 pages', 'Sit on the sofa', 'location', 'Curiosity about the next chapter', 'Read ten pages of the current book', 'A tick on the tracker', null, 24, [2, 9], 'solidifying'],
-  ['Evening journal', 'Brush teeth', 'action', null, 'Write one small win', null, 'Brush teeth', 5, [1], 'forming'],
+  [
+    'Morning review block',
+    'After coffee',
+    'time',
+    'Want to feel on top of the day',
+    'Open the app and clear due cards',
+    'Streak flame and a clear queue',
+    'Make coffee',
+    70,
+    [],
+    'automatic',
+  ],
+  [
+    'Read 10 pages',
+    'Sit on the sofa',
+    'location',
+    'Curiosity about the next chapter',
+    'Read ten pages of the current book',
+    'A tick on the tracker',
+    null,
+    24,
+    [2, 9],
+    'solidifying',
+  ],
+  [
+    'Evening journal',
+    'Brush teeth',
+    'action',
+    null,
+    'Write one small win',
+    null,
+    'Brush teeth',
+    5,
+    [1],
+    'forming',
+  ],
 ].map((h, i) => {
   const days = h[7] as number
   return {
@@ -194,7 +252,15 @@ const habits = [
 })
 
 // ---- ideas / quotes --------------------------------------------------------------------------
-const idea = (id: number, title: string, content: string, stage: string, tags: string[], decay: number, projectId: number | null = null) => ({
+const idea = (
+  id: number,
+  title: string,
+  content: string,
+  stage: string,
+  tags: string[],
+  decay: number,
+  projectId: number | null = null,
+) => ({
   id,
   title,
   content,
@@ -207,19 +273,90 @@ const idea = (id: number, title: string, content: string, stage: string, tags: s
   createdAt: day(-20 - id),
 })
 const ideas = [
-  idea(1, 'Teach-back sessions for every deck', 'Record a 2 minute explanation after each deck and re-listen a week later.', 'seed', ['learning', 'audio'], 0.2),
-  idea(2, 'Interleave maths with language reviews', 'Mix topics on purpose to build discrimination.', 'seed', ['learning'], 0.6),
-  idea(3, 'Weekly retrieval quiz from journal wins', 'Turn small wins into questions on Sunday.', 'growing', ['journal'], 0.35),
-  idea(4, 'Shared deck leagues', 'Friendly weekly leagues with handles, not names.', 'validated', ['community'], 0.1),
-  idea(5, 'Study sprint planner', 'Plan sprints against the exam date.', 'project', ['planning'], 0.05, 1),
+  idea(
+    1,
+    'Teach-back sessions for every deck',
+    'Record a 2 minute explanation after each deck and re-listen a week later.',
+    'seed',
+    ['learning', 'audio'],
+    0.2,
+  ),
+  idea(
+    2,
+    'Interleave maths with language reviews',
+    'Mix topics on purpose to build discrimination.',
+    'seed',
+    ['learning'],
+    0.6,
+  ),
+  idea(
+    3,
+    'Weekly retrieval quiz from journal wins',
+    'Turn small wins into questions on Sunday.',
+    'growing',
+    ['journal'],
+    0.35,
+  ),
+  idea(
+    4,
+    'Shared deck leagues',
+    'Friendly weekly leagues with handles, not names.',
+    'validated',
+    ['community'],
+    0.1,
+  ),
+  idea(
+    5,
+    'Study sprint planner',
+    'Plan sprints against the exam date.',
+    'project',
+    ['planning'],
+    0.05,
+    1,
+  ),
 ]
 const quotes = [
-  [1, 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', 'Will Durant', 'Summing up Aristotle, in The Story of Philosophy.', ['habits'], true, false, 'en'],
+  [
+    1,
+    'We are what we repeatedly do. Excellence, then, is not an act, but a habit.',
+    'Will Durant',
+    'Summing up Aristotle, in The Story of Philosophy.',
+    ['habits'],
+    true,
+    false,
+    'en',
+  ],
   [2, 'العلم في الصغر كالنقش على الحجر', 'حكمة عربية', null, ['learning'], false, false, 'ar'],
-  [3, 'It does not matter how slowly you go as long as you do not stop.', 'Confucius', null, ['persistence'], false, false, 'en'],
-  [4, 'Tell me and I forget. Teach me and I remember. Involve me and I learn.', 'Attributed to Benjamin Franklin', 'Often misattributed to Xunzi.', ['learning', 'teaching'], false, true, 'en'],
+  [
+    3,
+    'It does not matter how slowly you go as long as you do not stop.',
+    'Confucius',
+    null,
+    ['persistence'],
+    false,
+    false,
+    'en',
+  ],
+  [
+    4,
+    'Tell me and I forget. Teach me and I remember. Involve me and I learn.',
+    'Attributed to Benjamin Franklin',
+    'Often misattributed to Xunzi.',
+    ['learning', 'teaching'],
+    false,
+    true,
+    'en',
+  ],
 ].map((q) => ({
-  id: q[0], text: q[1], author: q[2], context: q[3], tags: q[4], favorite: q[5], isUserAdded: q[0] === 4, hidden: q[6], language: q[7],
+  id: q[0],
+  text: q[1],
+  author: q[2],
+  context: q[3],
+  tags: q[4],
+  favorite: q[5],
+  isUserAdded: q[0] === 4,
+  hidden: q[6],
+  language: q[7],
 }))
 
 // ---- retention planner -----------------------------------------------------------------------
@@ -247,14 +384,46 @@ const planner = {
     seed: 20260101,
     scope: 'all-decks',
     fingerprint: 'fp-4f2a91',
-    coverage: { total: 2860, eligible: 2310, simulated: 1500, scaleUp: 1.54, excludedNew: 310, excludedLearning: 120, excludedRelearning: 40, excludedSuspended: 80, excludedOwnSettings: 0, selection: 'every-kth-by-id', stride: 2 },
-    timing: { source: 'per-rating-median', secondsByRating: [14, 9, 6, 4], secondsOverall: 7, usable: 1800, considered: 2000, coverage: 0.9, note: 'Medians from your last 2,000 timed reviews.' },
+    coverage: {
+      total: 2860,
+      eligible: 2310,
+      simulated: 1500,
+      scaleUp: 1.54,
+      excludedNew: 310,
+      excludedLearning: 120,
+      excludedRelearning: 40,
+      excludedSuspended: 80,
+      excludedOwnSettings: 0,
+      selection: 'every-kth-by-id',
+      stride: 2,
+    },
+    timing: {
+      source: 'per-rating-median',
+      secondsByRating: [14, 9, 6, 4],
+      secondsOverall: 7,
+      usable: 1800,
+      considered: 2000,
+      coverage: 0.9,
+      note: 'Medians from your last 2,000 timed reviews.',
+    },
     passMix: { hard: 0.12, good: 0.72, easy: 0.16, n: 5400, source: 'history' },
     grid,
     schedulerCalls: 210000,
     maxCalls: 400000,
-    recommendation: { retention: 0.93, basis: 'It is the highest tested value whose mean daily time stays at or under your budget.' },
-    calibration: { heldOutReviews: 800, scored: 790, activeLogLoss: 0.31, activeRmse: 0.07, defaultLogLoss: 0.33, defaultRmse: 0.08, usingCustomWeights: false, note: 'Default weights predict held-out reviews about as well as custom ones would.' },
+    recommendation: {
+      retention: 0.93,
+      basis: 'It is the highest tested value whose mean daily time stays at or under your budget.',
+    },
+    calibration: {
+      heldOutReviews: 800,
+      scored: 790,
+      activeLogLoss: 0.31,
+      activeRmse: 0.07,
+      defaultLogLoss: 0.33,
+      defaultRmse: 0.08,
+      usingCustomWeights: false,
+      note: 'Default weights predict held-out reviews about as well as custom ones would.',
+    },
   },
 }
 
@@ -267,23 +436,76 @@ export function answer(url: URL, method: string, body?: any): unknown {
     return json({ ok: true })
   }
   if (p === '/api/workspaces') return { workspaces: [{ id: 'w1', name: 'Personal' }] }
-  if (p === '/api/databases') return { databases: [{ id: 'db1', title: 'Reading list', pageId: 'pgdb' }] }
+  if (p === '/api/databases')
+    return { databases: [{ id: 'db1', title: 'Reading list', pageId: 'pgdb' }] }
   if (p === '/api/databases/db1') return { database }
   if (p === '/api/ai/transport') return { configured: false, providers: [] }
   if (p === '/api/settings') return { settings: { desiredRetention: 0.9 } }
   if (p === '/api/journal') return { entries }
   if (p === '/api/journal/weekly') return weekly
-  if (p === '/api/journal/reflections') return { weekStart: weekly.weekStart, prompts: weekly.prompts, reflections: [{ id: 1, weekStart: weekly.weekStart, promptIndex: 0, promptText: weekly.prompts[0], answer: 'Spacing beats cramming, and I can explain why in two sentences.', updatedAt: day(0) }] }
+  if (p === '/api/journal/reflections')
+    return {
+      weekStart: weekly.weekStart,
+      prompts: weekly.prompts,
+      reflections: [
+        {
+          id: 1,
+          weekStart: weekly.weekStart,
+          promptIndex: 0,
+          promptText: weekly.prompts[0],
+          answer: 'Spacing beats cramming, and I can explain why in two sentences.',
+          updatedAt: day(0),
+        },
+      ],
+    }
   if (p === '/api/sessions') return { sessions }
-  if (p === '/api/habits') return { habits, today: day(0), stageThresholds: { solidifying: 21, automatic: 66 } }
-  if (p === '/api/tasks-counters') return { counters: [{ id: 1, label: 'Glasses of water', color: 'teal', archived: false }, { id: 2, label: 'Pages read', color: 'indigo', archived: false }] }
-  if (p.startsWith('/api/tasks-counters/')) return { counter: { id: 1, label: 'Glasses of water', color: 'teal', archived: false }, logs: [{ day: day(0), count: 3 }, { day: day(-1), count: 5 }, { day: day(-2), count: 4 }] }
+  if (p === '/api/habits')
+    return { habits, today: day(0), stageThresholds: { solidifying: 21, automatic: 66 } }
+  if (p === '/api/tasks-counters')
+    return {
+      counters: [
+        { id: 1, label: 'Glasses of water', color: 'teal', archived: false },
+        { id: 2, label: 'Pages read', color: 'indigo', archived: false },
+      ],
+    }
+  if (p.startsWith('/api/tasks-counters/'))
+    return {
+      counter: { id: 1, label: 'Glasses of water', color: 'teal', archived: false },
+      logs: [
+        { day: day(0), count: 3 },
+        { day: day(-1), count: 5 },
+        { day: day(-2), count: 4 },
+      ],
+    }
   if (/^\/api\/habits\/\d+\/insights$/.test(p)) return habitInsights()
   if (/^\/api\/habits\/\d+\/plan$/.test(p)) return { plan: null }
   if (p === '/api/habits/session-time') return { totals: [{ habitId: 1, seconds: 5400 }] }
-  if (p === '/api/ideas') return { ideas, links: [{ id: 1, fromIdeaId: 1, toIdeaId: 3, type: 'supports', context: null }], total: ideas.length, hasMore: false }
-  if (p === '/api/ideas/projects') return { projects: [{ project: { id: 1, title: 'Study sprint planner', description: 'Plan sprints against the exam date.', status: 'active' }, idea: { id: 5, title: 'Study sprint planner' } }] }
-  if (p === '/api/quotes') return url.searchParams.get('mode') === 'daily' ? { quote: quotes[0], date: day(0) } : { quotes }
+  if (p === '/api/focus/goal') return focusGoal(url)
+  if (p === '/api/ideas')
+    return {
+      ideas,
+      links: [{ id: 1, fromIdeaId: 1, toIdeaId: 3, type: 'supports', context: null }],
+      total: ideas.length,
+      hasMore: false,
+    }
+  if (p === '/api/ideas/projects')
+    return {
+      projects: [
+        {
+          project: {
+            id: 1,
+            title: 'Study sprint planner',
+            description: 'Plan sprints against the exam date.',
+            status: 'active',
+          },
+          idea: { id: 5, title: 'Study sprint planner' },
+        },
+      ],
+    }
+  if (p === '/api/quotes')
+    return url.searchParams.get('mode') === 'daily'
+      ? { quote: quotes[0], date: day(0) }
+      : { quotes }
   return undefined
 }
 function queryResult(viewId?: string) {
@@ -299,12 +521,52 @@ function queryResult(viewId?: string) {
 }
 
 function habitInsights() {
-  const win = (windowDays: number, completed: number) => ({ windowDays, completed, repaired: 1, skipped: 1, pausedDays: 0, percent: Math.round((completed / windowDays) * 100), notEnoughData: false })
+  const win = (windowDays: number, completed: number) => ({
+    windowDays,
+    completed,
+    repaired: 1,
+    skipped: 1,
+    pausedDays: 0,
+    percent: Math.round((completed / windowDays) * 100),
+    notEnoughData: false,
+  })
   return {
     today: day(0),
-    stats: { windows: [win(7, 6), win(30, 24), win(90, 70)], trend: { difference: 8, direction: 'up', withinNoise: false }, currentStreak: 12, longestStreak: 31 },
-    days: Array.from({ length: 28 }, (_, i) => ({ date: day(-27 + i), state: i % 9 === 4 ? 'skipped' : i % 11 === 6 ? null : 'done', paused: false })),
+    stats: {
+      windows: [win(7, 6), win(30, 24), win(90, 70)],
+      trend: { difference: 8, direction: 'up', withinNoise: false },
+      currentStreak: 12,
+      longestStreak: 31,
+    },
+    days: Array.from({ length: 28 }, (_, i) => ({
+      date: day(-27 + i),
+      state: i % 9 === 4 ? 'skipped' : i % 11 === 6 ? null : 'done',
+      paused: false,
+    })),
     canSkip: true,
     repair: { available: true, days: [day(-9)] },
+  }
+}
+
+function focusGoal(url: URL) {
+  const settings = {
+    dailyMinutes: Number(url.searchParams.get('dailyMinutes') ?? 90),
+    blockMinutes: Number(url.searchParams.get('blockMinutes') ?? 25),
+    restDays: (url.searchParams.get('restDays') ?? '').split(',').filter(Boolean).map(Number),
+  }
+  const met = new URLSearchParams(location.search).get('state') === 'met'
+  const records = [
+    [0, met ? 6300 : 2700],
+    [-1, 5400],
+    [-2, 3000],
+    [-3, 6000],
+    [-4, 1200],
+  ].map(([o, s]) => ({ localDate: day(o), focusedSeconds: s }))
+  const todayKey = day(0)
+  return {
+    todayKey,
+    settings,
+    today: dayGoalProgress({ records, todayKey, settings }),
+    week: weekGoalProgress({ records, todayKey, settings, firstDayOfWeek: 1 }),
   }
 }
