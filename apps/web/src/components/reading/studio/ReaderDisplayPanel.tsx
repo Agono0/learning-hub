@@ -105,7 +105,7 @@ export function ReaderDisplayPanel({
   }
 
   return (
-    <Panel className={className} title={t('l6d.display.themes')} data-testid="display-panel">
+    <Panel className={className} title={t('l6d.display.options')} data-testid="display-panel">
       <section aria-label={t('l6d.display.themes')} className="space-y-2">
         <h3 className="text-sm font-medium">{t('l6d.display.themes')}</h3>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('l6d.display.themes')}>
@@ -195,7 +195,7 @@ export function ReaderDisplayPanel({
       {surface.still ? <p className="text-xs text-tertiary">{t('l6d.display.still')}</p> : null}
 
       <section aria-label={t('l6d.display.options')} className="space-y-2">
-        <h3 className="text-sm font-medium">{t('l6d.display.options')}</h3>
+        <h3 className="text-sm font-medium">{t('l6d.display.textSection')}</h3>
         <SelectField
           label={t('l6d.display.layoutKind')}
           value={layout}

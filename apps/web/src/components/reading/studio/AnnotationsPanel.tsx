@@ -231,7 +231,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
 
   return (
     <Panel className={className} title={t('l6d.ann.title')} data-testid="annotations-panel">
-      <p className="text-xs text-tertiary">{t('l6d.ann.note')}</p>
+      <p className="text-xs text-tertiary">{t('l6d.ann.intro')}</p>
 
       <SelectField
         label={t('l6d.ann.document')}
@@ -412,13 +412,17 @@ export function AnnotationsPanel({ className }: { className?: string }) {
       <section aria-label={t('l6.report.title')} className="space-y-2" data-testid="a11y-report">
         <h3 className="text-sm font-medium">{t('l6.report.title')}</h3>
         <p className="text-xs text-tertiary">{t('l6d.ann.reportNote')}</p>
-        <TextField
+        <SelectField
           label={t('l6d.ann.reportLanguage')}
           value={reportLanguage}
           onChange={(event) => setReportLanguage(event.target.value)}
           className="w-40"
           hint={t('l6d.ann.reportLanguageHint')}
-        />
+        >
+          <option value="">{t('l6d.ann.reportLanguageAny')}</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+        </SelectField>
         <ul className="space-y-1">
           {sources.slice(0, 12).map((source) => {
             const fact = facts[source.id] ?? {}
@@ -433,14 +437,14 @@ export function AnnotationsPanel({ className }: { className?: string }) {
             return (
               <li
                 key={source.id}
-                className="flex flex-wrap items-center gap-2 rounded-lg border border-(--hub-border) px-2 py-1 text-xs"
+                className="grid justify-items-start gap-1 rounded-lg border border-(--hub-border) px-2 py-1 text-xs sm:flex sm:flex-wrap sm:items-center sm:gap-2"
               >
                 <span className="min-w-0 flex-1 truncate">{source.title}</span>
                 <Badge tone={issues.length === 0 ? 'success' : 'warning'}>
                   {issues.length === 0 ? t('l6.report.ok') : t('l6.report.needsWork')}
                 </Badge>
                 {kindOf(source) === 'pdf' ? (
-                  <label className="flex items-center gap-1">
+                  <label className="flex min-w-0 items-center gap-1">
                     <input
                       type="checkbox"
                       checked={fact.taggedPdf === true}
@@ -450,7 +454,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
                   </label>
                 ) : null}
                 {kindOf(source) === 'video' ? (
-                  <label className="flex items-center gap-1">
+                  <label className="flex min-w-0 items-center gap-1">
                     <input
                       type="checkbox"
                       checked={fact.captions === true}
@@ -460,7 +464,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
                   </label>
                 ) : null}
                 {kindOf(source) === 'article' || kindOf(source) === 'epub' ? (
-                  <label className="flex items-center gap-1">
+                  <label className="flex min-w-0 items-center gap-1">
                     <input
                       type="checkbox"
                       checked={fact.altText === true}
@@ -469,10 +473,10 @@ export function AnnotationsPanel({ className }: { className?: string }) {
                     {t(ACCESSIBILITY_ISSUE_KEYS.altText)}
                   </label>
                 ) : null}
-                <label className="flex items-center gap-1">
+                <label className="flex min-w-0 flex-wrap items-center gap-1">
                   {t(ACCESSIBILITY_ISSUE_KEYS.language)}
                   <input
-                    className="input w-20"
+                    className="input w-full sm:w-20"
                     value={fact.language ?? reportLanguage}
                     onChange={(event) => saveFact(source, { language: event.target.value })}
                     dir="ltr"

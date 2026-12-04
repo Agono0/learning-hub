@@ -398,7 +398,11 @@ export function ShelfPanel({ className }: { className?: string }) {
         />
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t('l6d.shelf.stateFilter')}>
+      <div
+        className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:gap-2"
+        role="group"
+        aria-label={t('l6d.shelf.stateFilter')}
+      >
         {FILTER_STATES.map((state) => {
           const on = filter.states.includes(state)
           return (
@@ -544,11 +548,13 @@ export function ShelfPanel({ className }: { className?: string }) {
             return (
               <li
                 key={doc.id}
-                className={`flex flex-wrap items-center gap-2 rounded-lg border px-2 py-1 text-sm ${
+                className={`grid justify-items-start gap-1 rounded-lg border px-2 py-1 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-2 ${
                   selected === doc.id ? 'border-(--hub-accent)' : 'border-(--hub-border)'
                 }`}
               >
-                <span className="min-w-0 flex-1 truncate">{source.title}</span>
+                <span className="min-w-0 truncate sm:flex-1" title={source.title}>
+                  {source.title}
+                </span>
                 <Badge>{source.kind}</Badge>
                 <span className="text-xs text-tertiary" title={t(chip.wordKey)}>
                   {chip.shape === 'check'
@@ -584,21 +590,23 @@ export function ShelfPanel({ className }: { className?: string }) {
                     </span>
                   )
                 })}
-                <Button variant="ghost" onClick={() => setSelected(doc.id)}>
-                  {t('l6d.shelf.details')}
-                </Button>
-                <Button variant="ghost" onClick={() => void finish(source)}>
-                  {t('l6b.progress.markFinished')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  aria-pressed={stateRec.state === 'paused'}
-                  onClick={() =>
-                    void moveState(source, stateRec.state === 'paused' ? 'reading' : 'paused')
-                  }
-                >
-                  {stateRec.state === 'paused' ? t('l6d.shelf.resume') : t('l6d.shelf.pause')}
-                </Button>
+                <span className="flex flex-wrap items-center gap-1 sm:w-auto">
+                  <Button variant="ghost" onClick={() => setSelected(doc.id)}>
+                    {t('l6d.shelf.details')}
+                  </Button>
+                  <Button variant="ghost" onClick={() => void finish(source)}>
+                    {t('l6b.progress.markFinished')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    aria-pressed={stateRec.state === 'paused'}
+                    onClick={() =>
+                      void moveState(source, stateRec.state === 'paused' ? 'reading' : 'paused')
+                    }
+                  >
+                    {stateRec.state === 'paused' ? t('l6d.shelf.resume') : t('l6d.shelf.pause')}
+                  </Button>
+                </span>
               </li>
             )
           })}

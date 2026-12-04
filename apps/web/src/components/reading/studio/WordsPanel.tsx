@@ -373,23 +373,29 @@ export function WordsPanel({
             save(LOOKUP_KEY, value)
           }}
         />
-        <p className="text-xs text-tertiary">
-          {online.kind === 'blocked'
-            ? t(online.key)
-            : online.kind === 'needsConsent'
-              ? t(online.noticeKey)
-              : t('l6d.words.onlineAllowed')}
-        </p>
-        {online.kind === 'needsConsent' ? (
-          <Button size="sm" variant="secondary" onClick={() => setConsent(true)}>
-            {t('l6d.words.consent')}
-          </Button>
-        ) : null}
-        <p className="text-xs text-tertiary">
-          {t(disclosure.key)} ·{' '}
-          {disclosure.onlineCall ? t('l6d.words.sendsRequest') : t('l6d.words.offlineOnly')}
-          {disclosure.sendsHistory ? '' : ` · ${t('l6d.words.noHistory')}`}
-        </p>
+        {prefs.onlineEnabled ? (
+          <>
+            <p className="text-xs text-tertiary">
+              {online.kind === 'needsConsent'
+                ? t(online.noticeKey)
+                : online.kind === 'allowed'
+                  ? t('l6d.words.onlineAllowed')
+                  : t(online.key)}
+            </p>
+            {online.kind === 'needsConsent' ? (
+              <Button size="sm" variant="secondary" onClick={() => setConsent(true)}>
+                {t('l6d.words.consent')}
+              </Button>
+            ) : null}
+            <p className="text-xs text-tertiary">
+              {t(disclosure.key)} ·{' '}
+              {disclosure.onlineCall ? t('l6d.words.sendsRequest') : t('l6d.words.offlineOnly')}
+              {disclosure.sendsHistory ? '' : ` · ${t('l6d.words.noHistory')}`}
+            </p>
+          </>
+        ) : (
+          <p className="text-xs text-tertiary">{t('l6d.words.offlineOnly')}</p>
+        )}
       </section>
 
       <section aria-label={t('l6d.words.vocab')} className="space-y-1">

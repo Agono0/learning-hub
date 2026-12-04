@@ -261,11 +261,9 @@ export function ReadAloudPanel({ className }: { className?: string }) {
 
       <p className="text-xs text-tertiary">
         {controlLabel('voice')}: {language}
-        {hasVoice ? '' : ` — ${t('l6z.speak.noVoice')}`}
+        {hasVoice ? '' : ` — ${t('l6z.speak.noVoice', { lang: language })}`}
       </p>
-      <p className="text-xs text-tertiary">
-        {t('l6.reader.tts.annotations')}: {t('l6d.speak.annotationsSkipped')}
-      </p>
+      <p className="text-xs text-tertiary">{t('l6d.speak.annotationsSkipped')}</p>
 
       {source.length === 0 ? (
         <>
