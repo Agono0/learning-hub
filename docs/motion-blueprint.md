@@ -464,6 +464,7 @@ in batch B.
 | `/reading/book/[id]`           | reading                   | _proposed_: `entrance` (batch B)                                                                                                         |
 | `/reading/highlights`          | reading                   | `decks.list` (list-stagger), `highlight.palette` (static), `reading.resurface` (static)                                                  |
 | `/reading/lists`               | reading                   | static: list management surface, no entrance                                                                                             |
+| `/reading/split`               | reading                   | static: reading surface, no entrance                                                                                                     |
 | `/reading/studio`              | reading                   | static: reading and rule-editing surface, no entrance                                                                                    |
 | `/reading/tools`               | reading                   | static: operational                                                                                                                      |
 | `/reciprocal-teaching`         | reciprocal-teaching       | `studio.reciprocal-teaching` (static)                                                                                                    |
