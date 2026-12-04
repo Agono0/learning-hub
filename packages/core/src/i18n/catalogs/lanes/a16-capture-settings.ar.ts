@@ -64,7 +64,7 @@ export const ar: Record<string, string> = {
   'capture.mail.addRule': 'أضف',
   'capture.mail.remove': 'أزل',
   'capture.mail.unblock': 'أزل الحجب',
-  'capture.mail.heldTitle': 'بريد محتفظ به',
+  'capture.mail.heldTitle': 'بريد محتجَز',
   'capture.mail.heldEmpty': 'لا شيء محتفظ به. ما يتجاوز حدّك اليومي ينتظر هنا ولا يُرَدّ.',
   'capture.mail.release': 'احتفظ به',
   'capture.mail.delete': 'احذف',

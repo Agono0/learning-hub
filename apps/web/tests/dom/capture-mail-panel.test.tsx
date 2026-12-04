@@ -153,6 +153,17 @@ describe('settings → capture → the address', () => {
     expect(reads.calls).toBe(2)
   })
 
+  it('says the held heading and the day in Arabic, with no raw key left in the page', async () => {
+    window.localStorage.setItem('language.locale', JSON.stringify('ar'))
+    try {
+      render(<CaptureMailPanel />)
+      await screen.findByText('بريد محتجَز (1)')
+      expect(document.body.textContent).not.toMatch(/capture\.(mail|console)\./)
+    } finally {
+      window.localStorage.removeItem('language.locale')
+    }
+  })
+
   it('reports repeated refusals once the receiver has counted them', async () => {
     render(<CaptureMailPanel />)
     await screen.findByText('4 messages refused in the last day.')
