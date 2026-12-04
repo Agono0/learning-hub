@@ -60,6 +60,14 @@ const base = (over: Partial<RecordsInput> = {}): RecordsInput => ({
   today: '2026-12-04',
   now: '2026-12-04T10:00:00.000Z',
   records: [invoice()],
+  // A complete seller block: the invoice prints the seller's own identity, and an incomplete one
+  // refuses the document (SEL-001). Every case below starts from a workspace that has one.
+  seller: {
+    legalName: 'Agono Ltd',
+    address: '12 Nile Street, Cairo',
+    registration: 'CR-4411',
+    contact: 'billing@agono.example',
+  },
   buyerReference: null,
   invoiceLanguage: null,
   mailLanguage: null,
@@ -332,5 +340,32 @@ describe('what the screen states', () => {
     expect(screen.padWidth).toBe(6)
     expect(screen.archivePresets.length).toBeGreaterThan(0)
     expect(screen.year.allowed).toBe(true)
+  })
+})
+
+describe('the seller block', () => {
+  it('refuses to number a document while the seller identity is incomplete', () => {
+    const decision = decideIssue(base({ seller: {} }), issueRequest())
+    expect(decision.ok).toBe(false)
+    if (decision.ok) return
+    expect(decision.refusals[0]).toContain('seller block is missing')
+    expect(decision.refusals[0]).toContain('legalName')
+    expect(decision.refusals[0]).toContain('registration')
+  })
+
+  it('numbers the document once every required seller field is configured', () => {
+    const decision = decideIssue(base(), issueRequest())
+    expect(decision.ok).toBe(true)
+    if (!decision.ok) return
+    expect(decision.plan.number).toBe('INV-2026-000002')
+  })
+
+  it('says which fields are missing instead of printing a blank seller', () => {
+    const view = identityView(base({ seller: { legalName: 'Agono Ltd' } }))
+    expect(view.seller.ok).toBe(false)
+    expect(view.seller.missing).toEqual(['address', 'registration', 'contact'])
+    const complete = identityView(base())
+    expect(complete.seller.ok).toBe(true)
+    expect(complete.seller.line).toBe('Agono Ltd')
   })
 })

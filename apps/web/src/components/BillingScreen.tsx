@@ -21,6 +21,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { BillingTaxPanel } from '@/components/BillingTaxPanel'
+import { BillingRecordsPanel } from '@/components/billing/BillingRecordsPanel'
 import { BillingSettlePanel } from '@/components/BillingSettlePanel'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
@@ -467,6 +468,8 @@ export function BillingScreen() {
       ) : null}
 
       <BillingTaxPanel />
+
+      {workspaceId ? <BillingRecordsPanel workspaceId={workspaceId} /> : null}
     </div>
   )
 }

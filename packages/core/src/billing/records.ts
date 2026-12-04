@@ -35,6 +35,7 @@ import { exemptionTaxLine, type ExemptionState } from './tax-exemption'
 import { creditApplication } from './credit-application'
 import { INVOICE_LANGUAGES, invoiceCopy, resolveInvoiceLanguage } from './invoice-language'
 import { checkTaxId, invoiceRecipients, whoIsBilledLine, type BillingContacts } from './contacts'
+import { sellerBlock, type SellerIdentity } from './seller-identity'
 import { mailLanguageNote, resolveMailLanguage } from './mail-language'
 import { recipientsForInvoice, type ExtraRecipient } from './recipients'
 import { answererView, billingFooter, queueOwnership } from './replies'
@@ -93,6 +94,8 @@ export interface RecordsInput {
   buyerReference: string | null
   invoiceLanguage: string | null
   mailLanguage: string | null
+  /** The seller block from configuration; an empty field refuses an issue (SEL-001). */
+  seller: Partial<SellerIdentity>
   /** The seller jurisdiction whose retention period applies, e.g. "EG". */
   jurisdiction: string
   plan: 'free' | 'paid'
@@ -199,6 +202,9 @@ export type IssueDecision = { ok: true; plan: IssuePlan } | { ok: false; refusal
  */
 export function decideIssue(input: RecordsInput, request: IssueRequest): IssueDecision {
   const refusals: string[] = []
+
+  const seller = sellerBlock({ configured: input.seller })
+  if (!seller.ok) refusals.push(seller.reason)
 
   const reference = normalizeReference({ raw: request.buyerReference })
   if (!reference.ok) refusals.push(reference.reason)
@@ -347,17 +353,22 @@ export function correctionView(
 
 /** The seller block and the buyer block, or the reason an invoice cannot be generated. */
 export function identityView(input: RecordsInput): {
+  seller: { ok: boolean; line: string | null; missing: readonly string[] }
   buyer: string
   /** Every billing address the mail path may write to, the billing contact first. */
   billedContacts: readonly string[]
   recipients: { to: string; cc: readonly string[]; unconfirmedSkipped: readonly string[] }
 } {
+  const seller = sellerBlock({ configured: input.seller })
   const billed = invoiceRecipients(input.contacts)
   const recipients = recipientsForInvoice({
     billingContact: billed[0] ?? input.contacts.primary.email,
     extras: input.extras,
   })
   return {
+    seller: seller.ok
+      ? { ok: true, line: seller.block.legalName, missing: [] }
+      : { ok: false, line: null, missing: seller.missing },
     buyer: whoIsBilledLine(input.contacts),
     billedContacts: billed,
     recipients: {

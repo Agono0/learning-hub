@@ -27,6 +27,7 @@
 import { z } from 'zod'
 import {
   decideIssue,
+  recordPayState,
   recordsScreen,
   voidView,
   correctionView,
@@ -181,6 +182,12 @@ function recordsInput(workspaceId: string, role: 'owner' | 'admin' | 'member'): 
     today,
     now,
     records: storedRecords(workspaceId),
+    seller: {
+      legalName: String(settingValue(settings, 'billingSellerLegalName') ?? ''),
+      address: String(settingValue(settings, 'billingSellerAddress') ?? ''),
+      registration: String(settingValue(settings, 'billingSellerRegistration') ?? ''),
+      contact: String(settingValue(settings, 'billingSellerContact') ?? ''),
+    },
     buyerReference: null,
     invoiceLanguage: null,
     mailLanguage: null,
@@ -214,6 +221,15 @@ export const GET = withRoute(async (req: Request) => {
   return Response.json(
     {
       ...recordsScreen(input, year),
+      records: input.records.map((record) => ({
+        id: record.id,
+        number: record.number,
+        kind: record.kind,
+        state: recordPayState(record),
+        totalMinor: record.totalMinor,
+        currency: record.currency,
+        issuedOn: record.issuedAt.slice(0, 10),
+      })),
       canWrite: role === 'owner',
       exemptionStates: EXEMPTION_STATES,
       correctionReasons: CORRECTION_REASONS,
