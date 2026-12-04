@@ -1,6 +1,6 @@
 export const ar: Record<string, string> = {
   'l6.lists.progress': '{finished} من {counted} مكتمل',
-  'l6.lists.overdue': 'تجاوزت موعدها: {count} قراءات، أقدمها من {dayKey}.',
+  'l6.lists.overdue': 'تجاوزت موعدها: {count, plural, zero {لا قراءات} one {قراءة واحدة} two {قراءتان} few {# قراءات} many {# قراءة} other {# قراءة}}، أقدمها من {dayKey}.',
   'l6.lists.reminder': 'قراءة مستحقة في {dayKey}',
   'l6.lists.reasonPinned': 'ثبّتها بنفسك',
   'l6.lists.reasonDue': 'مستحقة في {dayKey}',

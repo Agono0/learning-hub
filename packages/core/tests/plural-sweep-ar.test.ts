@@ -4,9 +4,35 @@ import { formatMessage, hasPlural, validateMessage } from '../src/i18n/plural'
 
 /**
  * Arabic count messages that were frozen in one grammatical form and now select on the count
- * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes; batch 3: l7 forms and site-nav). Each batch adds its keys here.
+ * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes; batch 3: l7 forms and site-nav; batch 4: l6 learning capture and reading lists). Each batch adds its keys here.
  */
 const SWEPT = [
+  'l6.chunks.overdue',
+  'l6.epub.preflight.chapters',
+  'l6.epub.preflight.scripts',
+  'l6.footnotes.missing',
+  'l6.importPreview.willSkipModels',
+  'l6.importRejections.more',
+  'l6.importUndo.confirm',
+  'l6.ink.selected',
+  'l6.lists.overdue',
+  'l6.outline.notes',
+  'l6.outline.searchCount',
+  'l6.pace.estimated',
+  'l6.pace.inDays',
+  'l6.pace.past',
+  'l6.rcopy.srcFieldCount',
+  'l6.reader.chapterCount',
+  'l6.reader.selected',
+  'l6.rpage.glossTruncated',
+  'l6.rules.previewHit',
+  'l6.rules.undoDone',
+  'l6.searchSession.count',
+  'l6.searchSession.excluded.count',
+  'l6.studyTimer.corrected',
+  'l6.studyTimer.intervals',
+  'l6.studyTimer.minutes',
+  'l6.studyTimer.total',
   'l7.backfill.confirm',
   'l7.backfill.count',
   'l7.backfill.quota',
@@ -129,6 +155,13 @@ describe('swept Arabic count messages', () => {
     expect(say('l9.shared.lessons', 100)).toBe('100 درس')
     expect(say('l7.forms.paste.added', 11)).toBe('أُضيف 11 حقلًا.')
     expect(say('l7.forms.paste.added', 100)).toBe('أُضيف 100 حقل.')
+  })
+
+  it('agrees the noun in the l6 lanes', () => {
+    expect(say('l6.pace.inDays', 2)).toBe('الامتحان بعد يومين')
+    expect(say('l6.pace.inDays', 11)).toBe('الامتحان بعد 11 يومًا')
+    expect(say('l6.studyTimer.total', 1)).toBe('درست دقيقة واحدة اليوم.')
+    expect(say('l6.outline.notes', 100)).toBe('100 ملاحظة')
   })
 
   it('agrees the noun in the l9 lanes at 1, 2, 3 and 11', () => {
