@@ -5,6 +5,7 @@ import {
   countPhysicalDirection,
   logicalToken,
   rewriteClassList,
+  rewriteSource,
   countFindingsByKind,
 } from '../src/i18n/rtl-audit'
 
@@ -116,6 +117,58 @@ describe('auditSource', () => {
     expect(s.total).toBe(5)
     expect(s.spacing).toBe(4)
     expect(s['text-align']).toBe(1)
+  })
+})
+
+describe('auditSource on a class list written across lines', () => {
+  const source = [
+    '<div className="ml-2 mr-4 pl-3 pr-1 text-left border-l border-r',
+    '  rounded-l-lg rounded-r-sm float-left clear-right',
+    '  left-0 right-0 inset-x-0">',
+    "  <p>don't break on this apostrophe</p>",
+    '</div>',
+  ].join('\n')
+
+  it('finds every physical class on every line of the attribute', () => {
+    const found = auditSource(source)
+    expect(found.map((f) => [f.token, f.line])).toEqual([
+      ['ml-2', 1],
+      ['mr-4', 1],
+      ['pl-3', 1],
+      ['pr-1', 1],
+      ['text-left', 1],
+      ['border-l', 1],
+      ['border-r', 1],
+      ['rounded-l-lg', 2],
+      ['rounded-r-sm', 2],
+      ['float-left', 2],
+      ['clear-right', 2],
+      ['left-0', 3],
+      ['right-0', 3],
+    ])
+  })
+
+  it('reads a pasted quoted list that runs over several lines', () => {
+    const pasted = '"ml-2 pl-3 text-left\n  rounded-l-lg float-left\n  left-0 right-0"'
+    expect(auditSource(pasted).map((f) => [f.token, f.line])).toEqual([
+      ['ml-2', 1],
+      ['pl-3', 1],
+      ['text-left', 1],
+      ['rounded-l-lg', 2],
+      ['float-left', 2],
+      ['left-0', 3],
+      ['right-0', 3],
+    ])
+  })
+
+  it('rewrites every line, not only the first', () => {
+    const out = rewriteSource(source).source
+    for (const t of ['float-left', 'clear-right', 'left-0', 'right-0', 'rounded-l-lg', 'ml-2'])
+      expect(out).not.toContain(t)
+    expect(out).toContain('float-start')
+    expect(out).toContain('clear-end')
+    expect(out).toContain('start-0')
+    expect(out).toContain("don't break on this apostrophe")
   })
 })
 
