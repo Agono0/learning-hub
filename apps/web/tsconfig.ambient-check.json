@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"], "incremental": false, "noEmit": true },
+  "include": [
+    "next-env.d.ts",
+    "app/scene/page.tsx",
+    "src/components/ambient/ScenePreferencesSheet.tsx",
+    "src/components/ambient/SceneQualityNotice.tsx"
+  ]
+}
