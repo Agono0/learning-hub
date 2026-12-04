@@ -1370,6 +1370,31 @@ barrel getting its own category in the report, is not written yet, and it needs 
 script still prints something, because that script has already lost its output once to a shadowed
 flag.
 
+## Billing prerequisites, three buckets (2026-12-04)
+
+B5 of #2065's section 1. The fifteen modules below are the ones in `packages/core/src/billing` with no production reader: `node scripts/module-callers.mjs --dir packages/core/src/billing --json`, entries with an empty `readerPath`, run on `0c293ee1a`. The table higher up ("Billing, left unwired (15)") names the prerequisite each one is missing; this section turns that into the decision the task asked for, so a reader can tell "later" from "never".
+
+| Module(s)                                                    | Bucket | What has to exist before it can be wired                                                                                                                                                          |
+| ------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `billing/cancellation.ts`, `cancellation-reason.ts`          | (a)    | A `workspace_subscriptions` row with `period_start`, `period_end`, `state`, `cancelled_at`, `pause_until`.                                                                                          |
+| `billing/pause.ts`, `pause-subscription.ts`                  | (a)    | The same row. The two files duplicate `decidePause` and `decideResume`; delete one in the change that wires either, never before.                                                                   |
+| `billing/trial-reminders.ts`, `renewal-reminder.ts`          | (a)    | The same row's `period_start` as the trial end and `period_end` as the renewal date.                                                                                                                |
+| `billing/promo-code.ts`, `standing-discount.ts`              | (a)    | A discount store: codes, their kind and window, and the per-workspace redemptions.                                                                                                                  |
+| `billing/spending-cap.ts`                                    | (a)    | A figure for what a workspace has been charged in a period. It may be a view over the settlement rows rather than a new table; that choice belongs with its first reader.                          |
+| `billing/refund-request.ts`                                  | (b)    | The provider's refund object and its state changes. There is no charge in this tree to refund.                                                                                                      |
+| `billing/payment-links.ts`                                   | (b)    | A checkout session hosted by the provider. No provider.                                                                                                                                            |
+| `billing/dispute.ts`                                         | (b)    | The provider's dispute notice. A dispute only opens from it.                                                                                                                                        |
+| `billing/billing-period.ts`                                  | (c)    | A price book (monthly and annual prices) and the provider's proration figure. Prices are deliberately absent (PLN-005).                                                                              |
+| `billing/price-change.ts`, `quotes.ts`                       | (c)    | A price book, same reason. If prices ever exist, that is the owner's decision and not a lane's.                                                                                                      |
+
+(a) is buildable the day its row exists. (b) waits for a payment provider and names the event it waits for. (c) is not planned, and the reason is not a missing row.
+
+**The subscription row, decided (2026-12-04, #2065 section 1, B5).** `workspace_subscriptions` is approved as the place where "we will charge you again" is stored, because the six (a) modules above need somewhere to read a period end from and no other row in the tree can answer it. It is not created on its own: it lands with its first reader, so the first code that reads a period end brings the table with it. A row with three columns and nothing reading it is clutter wearing a decision's clothes. Until that reader exists the six modules stay unwired, and this section is where that is written down rather than remembered.
+
+Three constraints on that row when it lands: it is never written by a background job, it never sends mail (there is no sender in this tree, see B2), and it never lets `/billing` claim a next charge the app cannot take.
+
+**What this does not decide.** No payment provider, no price book and no discount store is approved here. (c) stays not planned until the owner says prices exist; (b) stays blocked until a provider is chosen. The number to quote after any of this moves is the same one that produced the list: `node scripts/module-callers.mjs --dir packages/core/src/billing --json`, 15 modules with no reader at `0c293ee1a`.
+
 ## Capture wiring dispositions (Dec 4, 2026)
 
 Counts use `node scripts/module-callers.mjs --json --dir packages/core/src/capture`, modules with no reader path. 54 before the capture work, 47 after the write path (#1950), 43 after the popup (#1953).
