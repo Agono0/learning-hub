@@ -9977,6 +9977,26 @@ export const vaultShredLog = table(
 export type VaultShredLogRow = typeof vaultShredLog.$inferSelect
 
 /**
+ * The at-rest conversion log (migration 685, spec 27 ENC-062): one row per enable/disable rewrite
+ * run. The job cursor itself lives on the vault_security_settings singleton (migration 314); this
+ * log is the durable record of what ran and how it ended, so a finished or failed conversion can be
+ * told apart from one that never happened.
+ */
+export const vaultAtRestLog = table(
+  'vault_at_rest_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    kind: text('kind').notNull(),
+    startedAt: text('started_at').notNull(),
+    finishedAt: text('finished_at'),
+    total: integer('total').notNull().default(0),
+    result: text('result').notNull().default('running'),
+  },
+  (t) => [index('vault_at_rest_log_started_idx').on(t.startedAt)],
+)
+export type VaultAtRestLogRow = typeof vaultAtRestLog.$inferSelect
+
+/**
  * The workspace vault epoch (migration 616, spec 27 ENC-294): one row per bump, and the highest row is
  * the epoch in force. A member removal writes a row inside the removal transaction, so the epoch and
  * the removal cannot disagree. Content written under an epoch cannot be opened by a wrap from an

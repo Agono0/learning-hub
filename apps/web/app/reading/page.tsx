@@ -49,6 +49,8 @@ import { IdleClassifyDialog } from '@/components/tasks/IdleClassifyDialog'
 import { useReaderActivity } from '@/lib/reading-activity'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
+import { loadCachedRead, type CachedReadState } from '@/lib/offline-reads'
+import { StaleDataNotice } from '@/components/ui/stale-data-notice'
 import { Badge, Button, PageHeader, Sheet, Slider, Tabs } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { queryKeys } from '@/lib/query-keys'
@@ -223,11 +225,21 @@ export default function ReadingPage() {
     normalizedScope.kind,
     normalizedScope.status,
   ]
+  // The source list reads through the offline-aware cache (ODN-008): a failed call shows the last
+  // good first page with its age above the list, instead of an empty screen or a silent old list.
+  const [libraryRead, setLibraryRead] = useState<CachedReadState<LibraryPage<Source>> | null>(null)
   const library = useInfiniteQuery<LibraryPage<Source>>({
     queryKey: libraryKey,
     initialPageParam: 0,
-    queryFn: ({ pageParam }) =>
-      apiGet<LibraryPage<Source>>(libraryRequestUrl(normalizedScope, pageParam as number)),
+    queryFn: async ({ pageParam }) => {
+      const read = await loadCachedRead<LibraryPage<Source>>(
+        libraryRequestUrl(normalizedScope, pageParam as number),
+      )
+      if (read.status === 'failed') throw read.error
+      if (!('data' in read)) throw new Error('loadCachedRead resolved without data')
+      if ((pageParam as number) === 0) setLibraryRead(read)
+      return read.data
+    },
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextOffset : undefined),
   })
   const librarySources = mergeLibraryPages(library.data?.pages ?? [])
@@ -711,6 +723,7 @@ export default function ReadingPage() {
               the framer <MotionSurface id="reading.page" when="view"> wrapper but is not itself animated by it
               (one animation owner per element). */}
           <aside ref={queueRevealRef} className="space-y-2">
+            <StaleDataNotice state={libraryRead ?? { status: 'loading' }} />
             <ReadingLibraryPanel
               scope={{ ...libraryScope, query: titleQuery }}
               onScope={(scope) => {

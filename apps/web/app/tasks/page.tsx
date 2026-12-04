@@ -19,6 +19,8 @@ import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListChecks } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadCachedRead, type CachedReadState } from '@/lib/offline-reads'
+import { StaleDataNotice } from '@/components/ui/stale-data-notice'
 import { Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
 import { Button, TextField } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
@@ -82,9 +84,18 @@ export default function TasksPage() {
     setToday(new Date().toISOString().slice(0, 10))
   }, [])
 
+  // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
+  // answer with its age above the list, instead of an empty screen or a silent old list.
+  const [tasksRead, setTasksRead] = useState<CachedReadState<TasksResponse> | null>(null)
   const tasksQ = useQuery({
     queryKey: ['tasks', 'today'],
-    queryFn: () => apiGet<TasksResponse>('/api/tasks?parentId=top'),
+    queryFn: async () => {
+      const read = await loadCachedRead<TasksResponse>('/api/tasks', { parentId: 'top' })
+      if (read.status === 'failed') throw read.error
+      if (!('data' in read)) throw new Error('loadCachedRead resolved without data')
+      setTasksRead(read)
+      return read.data
+    },
   })
   const tagsQ = useQuery({
     queryKey: ['tasks-tags'],
@@ -436,6 +447,7 @@ export default function TasksPage() {
         />
       </Panel>
 
+      <StaleDataNotice state={tasksRead ?? { status: 'loading' }} />
       {loading ? (
         <ul className="flex flex-col gap-2" aria-hidden>
           {Array.from({ length: 4 }, (_, i) => (

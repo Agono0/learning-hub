@@ -66,6 +66,36 @@ export function storedLinkGraph(
   return buildLinkGraph(pages, linkRows(db, pages), workspaceId)
 }
 
+/**
+ * The link graph with the node facts the graph controls filter and group on (KNW-360/KNW-361):
+ * kind, the stored times as ISO strings and the page properties join id, title and degree. Pages
+ * carry no tags row, so `tags` is empty rather than invented.
+ */
+export function storedLinkGraphWithFacts(
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+  /** When given, only these pages are nodes and only links between them are edges. */
+  only?: ReadonlySet<string>,
+) {
+  const pages = livePages(db, workspaceId).filter((p) => only === undefined || only.has(p.id))
+  const graph = buildLinkGraph(pages, linkRows(db, pages), workspaceId)
+  const byId = new Map(pages.map((p) => [p.id, p]))
+  return {
+    ...graph,
+    nodes: graph.nodes.map((n) => {
+      const p = byId.get(n.id)
+      return {
+        ...n,
+        kind: p?.kind ?? null,
+        createdAt: p ? new Date(p.createdAt).toISOString() : null,
+        updatedAt: p ? new Date(p.updatedAt).toISOString() : null,
+        tags: [] as string[],
+        properties: p?.properties ?? {},
+      }
+    }),
+  }
+}
+
 /** The neighbourhood of one page, depth 1 to 5, links followed both ways. */
 export function storedLocalGraph(
   pageId: string,

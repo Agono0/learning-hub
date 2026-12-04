@@ -267,6 +267,7 @@ export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 export * from './access-grants'
 export * as vaultKeysRepo from './vault-keys'
+export * as vaultAtRestRepo from './vault-at-rest'
 export * as workspaceVaultRepo from './workspace-vault-epochs'
 export * from './invoices'
 export * from './invoice-settlements'

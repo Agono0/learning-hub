@@ -10,24 +10,59 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { GRAPH_VIEW_LIMIT, layoutForceGraph } from '@learning-hub/core/pages/index'
+import {
+  applyFilter,
+  assignGroups,
+  filterEdges,
+  type GraphFilter,
+  type GraphGroup,
+  type GraphNodeFacts,
+} from '@learning-hub/core/knowledge-graph/filter'
+import { FilterPanel } from '@/components/graph/FilterPanel'
+import { Groups } from '@/components/graph/Groups'
+import {
+  DEFAULT_DISPLAY,
+  Display,
+  displayForReducedMotion,
+  nodeSizePx,
+  type DisplayOptions,
+} from '@/components/graph/Display'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LocalGraph } from '@/components/knowledge/LocalGraph'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { MathText } from '@/ui/MathText'
 import { AlternateRoutesPanel } from '@/components/knowledge/AlternateRoutesPanel'
 
 interface GraphNode {
   id: string
   title: string
   degree: number
+  kind?: string | null
+  createdAt?: string | null
+  updatedAt?: string | null
+  tags?: string[]
+  properties?: Record<string, unknown>
 }
 interface GraphEdge {
   from: string
   to: string
   weight: number
+}
+
+/** The ten group color names mapped to concrete hues for the SVG fills (KNW-361 rule 6 keeps the letter code). */
+const GROUP_HUES: Record<string, string> = {
+  red: '#ef4444',
+  orange: '#f97316',
+  yellow: '#eab308',
+  green: '#22c55e',
+  teal: '#14b8a6',
+  blue: '#3b82f6',
+  purple: '#a855f7',
+  pink: '#ec4899',
+  brown: '#a16207',
+  gray: '#9ca3af',
 }
 
 const WORKSPACE_KEY = 'pages-active-workspace'
@@ -49,6 +84,14 @@ export function NoteGraphView() {
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState('')
   const [orphans, setOrphans] = useState(true)
+  // The graph controls cluster (KNW-360/361/365): filter, groups and display options.
+  const [graphFilter, setGraphFilter] = useState<GraphFilter>({ combine: 'all', conditions: [] })
+  const [edgesToHidden, setEdgesToHidden] = useState(false)
+  const [graphGroups, setGraphGroups] = useState<GraphGroup[]>([])
+  const [displayOpts, setDisplayOpts] = useState<DisplayOptions>(() =>
+    displayForReducedMotion(DEFAULT_DISPLAY),
+  )
+  const [listView, setListView] = useState(false)
 
   // A `?page=` deep link picks the local graph's focus page (read once on
   // mount so the component stays a plain client component).
@@ -101,6 +144,41 @@ export function NoteGraphView() {
   }, [graph, orphans])
 
   const positions = useMemo(() => layoutForceGraph(shown.nodes, shown.edges), [shown])
+
+  // The controls read the nodes as filter facts; the payload carries kind, times and properties.
+  const facts: GraphNodeFacts[] = useMemo(
+    () =>
+      shown.nodes.map((n) => ({
+        id: n.id,
+        title: n.title,
+        degree: n.degree,
+        tags: n.tags ?? [],
+        createdAt: n.createdAt ?? null,
+        updatedAt: n.updatedAt ?? null,
+        kind: n.kind ?? null,
+        properties: n.properties ?? {},
+      })),
+    [shown],
+  )
+  const matched = useMemo(() => applyFilter(facts, graphFilter, Date.now()), [facts, graphFilter])
+  const visibleEdges = useMemo(
+    () => filterEdges(shown.edges, matched, edgesToHidden),
+    [shown, matched, edgesToHidden],
+  )
+  const grouping = useMemo(() => assignGroups(facts, graphGroups, Date.now()), [facts, graphGroups])
+  const hueByNode = useMemo(() => {
+    const colorOf = new Map(graphGroups.map((g) => [g.name, g.color]))
+    const out = new Map<string, string>()
+    for (const [id, name] of grouping.groupByNode) {
+      const color = colorOf.get(name)
+      if (color) out.set(id, GROUP_HUES[color] ?? color)
+    }
+    return out
+  }, [grouping, graphGroups])
+  const drawnNodes = useMemo(() => shown.nodes.filter((n) => matched.has(n.id)), [shown, matched])
+  const maxDegree = useMemo(() => Math.max(1, ...drawnNodes.map((n) => n.degree)), [drawnNodes])
+  const showLabels =
+    displayOpts.labels === 'always' || (displayOpts.labels === 'zoom' && drawnNodes.length <= 24)
   const needle = query.trim().toLocaleLowerCase()
   const matches = (n: GraphNode) => !needle || n.title.toLocaleLowerCase().includes(needle)
   const at = (id: string) => {
@@ -161,6 +239,33 @@ export function NoteGraphView() {
       {graph && graph.nodes.length === 0 && (
         <p className="mt-4 text-sm opacity-70">No pages yet. Create one to start the graph.</p>
       )}
+
+      {/* The controls cluster: filter, groups and display (KNW-360/361/365). */}
+      {mode === 'workspace' && graph && graph.nodes.length > 0 && (
+        <details className="mt-3 rounded border border-gray-300 p-3 text-sm dark:border-gray-700">
+          <summary className="cursor-pointer font-medium">{t('graph.filter.title')}</summary>
+          <div className="mt-3 flex flex-col gap-4">
+            <FilterPanel
+              t={t}
+              filter={graphFilter}
+              showEdgesToHidden={edgesToHidden}
+              onChange={(next, show) => {
+                setGraphFilter(next)
+                setEdgesToHidden(show)
+              }}
+              matchedNothing={graphFilter.conditions.length > 0 && matched.size === 0}
+            />
+            <Groups t={t} groups={graphGroups} onChange={setGraphGroups} legend={grouping.legend} />
+            <Display
+              t={t}
+              options={displayOpts}
+              onChange={setDisplayOpts}
+              listView={listView}
+              onToggleListView={setListView}
+            />
+          </div>
+        </details>
+      )}
       {mode === 'local' && workspaceId && localFocus && (
         <div className="mt-2">
           {graph && graph.nodes.length > 1 && (
@@ -187,14 +292,59 @@ export function NoteGraphView() {
           />
         </div>
       )}
-      {mode === 'workspace' && shown.nodes.length > 0 && (
+      {mode === 'workspace' && drawnNodes.length > 0 && listView && (
+        <ul className="mt-4 space-y-1 text-sm" data-testid="note-graph-list">
+          {drawnNodes.map((n) => (
+            <li key={n.id}>
+              <Link href={pageLink(n.id)} className="underline">
+                {n.title || 'Untitled'}
+              </Link>{' '}
+              <span className="opacity-70">{t('graph.local.degree', { count: n.degree })}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {mode === 'workspace' && drawnNodes.length > 0 && !listView && (
         <svg
           role="group"
           aria-label="Pages and the links between them"
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           className="mt-4 w-full rounded-xl border"
         >
-          {shown.edges.map((e) => {
+          {displayOpts.arrows && (
+            <defs>
+              <marker
+                id="note-graph-arrow"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" opacity={0.5} />
+              </marker>
+            </defs>
+          )}
+          {visibleEdges.stubs.map((e) => {
+            const a = at(e.from)
+            const b = at(e.to)
+            if (!a || !b) return null
+            return (
+              <line
+                key={`stub-${e.from}-${e.to}`}
+                x1={a.x}
+                y1={a.y}
+                x2={b.x}
+                y2={b.y}
+                stroke="currentColor"
+                opacity={0.15}
+                strokeDasharray="4 4"
+                strokeWidth={displayOpts.thickness}
+              />
+            )
+          })}
+          {visibleEdges.edges.map((e) => {
             const a = at(e.from)
             const b = at(e.to)
             if (!a || !b) return null
@@ -207,15 +357,18 @@ export function NoteGraphView() {
                 y2={b.y}
                 stroke="currentColor"
                 opacity={needle ? 0.1 : 0.3}
-                strokeWidth={Math.min(3, e.weight)}
+                strokeWidth={displayOpts.thickness}
+                markerEnd={displayOpts.arrows ? 'url(#note-graph-arrow)' : undefined}
               />
             )
           })}
-          {shown.nodes.map((n) => {
+          {drawnNodes.map((n) => {
             const p = at(n.id)
             if (!p) return null
             const hit = matches(n)
             const open = () => router.push(pageLink(n.id))
+            const radius = nodeSizePx(n.degree, maxDegree, displayOpts)
+            const hue = hueByNode.get(n.id)
             return (
               <g
                 key={n.id}
@@ -235,23 +388,25 @@ export function NoteGraphView() {
                 <circle
                   cx={p.x}
                   cy={p.y}
-                  r={Math.min(16, 6 + n.degree * 1.5)}
-                  fill="currentColor"
-                  stroke="currentColor"
+                  r={radius}
+                  fill={hue ?? 'currentColor'}
+                  stroke={hue ?? 'currentColor'}
                   opacity={n.degree === 0 ? 0.5 : 0.8}
                 />
-                <text
-                  x={p.x}
-                  y={p.y + Math.min(16, 6 + n.degree * 1.5) + 11}
-                  fontSize="10"
-                  textAnchor="middle"
-                  fill="currentColor"
-                  unicodeBidi="plaintext"
-                >
-                  {(n.title || 'Untitled').length > 18
-                    ? `${(n.title || 'Untitled').slice(0, 17)}…`
-                    : n.title || 'Untitled'}
-                </text>
+                {showLabels && (
+                  <text
+                    x={p.x}
+                    y={p.y + radius + 11}
+                    fontSize="10"
+                    textAnchor="middle"
+                    fill="currentColor"
+                    unicodeBidi="plaintext"
+                  >
+                    {(n.title || 'Untitled').length > 18
+                      ? `${(n.title || 'Untitled').slice(0, 17)}…`
+                      : n.title || 'Untitled'}
+                  </text>
+                )}
               </g>
             )
           })}

@@ -95,6 +95,9 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'vault_key_records',
   'vault_security_settings',
   'vault_shred_log',
+  // The at-rest conversion log (migration 685): a record of this device's rewrites, device-local
+  // like the shred log.
+  'vault_at_rest_log',
   // Pairs, discovery and publish-to-web tokens: trust decisions, opaque key_refs and share tokens
   // for THIS device. A backup must not carry them and a restore must not overwrite them.
   'trusted_peers',

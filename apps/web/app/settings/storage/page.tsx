@@ -29,12 +29,15 @@ import {
   type Scene,
 } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
+import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { importPackUnpacked, importPackZip } from '@/lib/pack-import'
 import { createPackImportAdapters, readInstalledPacks, writeInstalledPacks } from '@/lib/pack-store'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { VaultAtRestPanel } from '@/components/VaultAtRestPanel'
+import { disableAtRest, enableAtRest, readAtRestState, resumeAtRest } from '@/lib/vault-at-rest'
 
 interface SceneRow {
   id: string
@@ -66,6 +69,22 @@ export default function StorageSettingsPage() {
   const zipInput = useRef<HTMLInputElement | null>(null)
   const manifestInput = useRef<HTMLInputElement | null>(null)
   const filesInput = useRef<HTMLInputElement | null>(null)
+
+  // The at-rest switch (ENC-055): the panel is controlled, the route owns the setting and the
+  // conversion cursor; a failed run resumes where it stopped (ENC-062).
+  const atRest = useQuery({ queryKey: ['vault-at-rest'], queryFn: readAtRestState })
+  const [atRestBusy, setAtRestBusy] = useState(false)
+  const runAtRest = async (work: () => Promise<unknown>) => {
+    setAtRestBusy(true)
+    try {
+      await work()
+    } catch (err) {
+      reportWriteFailure(err, 'your storage change')
+    } finally {
+      setAtRestBusy(false)
+      void atRest.refetch()
+    }
+  }
 
   /** Shared tail for both import forms: report + refresh the list. */
   const finishReport = (next: PackImportReport) => {
@@ -162,6 +181,27 @@ export default function StorageSettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 p-6">
+      {atRest.data && (
+        <VaultAtRestPanel
+          mode={atRest.data.mode}
+          job={atRest.data.job}
+          locale={locale}
+          busy={atRestBusy}
+          onEnable={(passphrase) => void runAtRest(() => enableAtRest(passphrase))}
+          onDisable={(passphrase) =>
+            void runAtRest(() =>
+              atRest.data?.params
+                ? disableAtRest(passphrase, atRest.data.params)
+                : Promise.resolve(),
+            )
+          }
+        />
+      )}
+      {atRest.data?.job.state === 'failed' && (
+        <Button variant="ghost" onClick={() => void runAtRest(resumeAtRest)} disabled={atRestBusy}>
+          {t('vaultkeys.atrest.resume')}
+        </Button>
+      )}
       <SectionHeader title={t('settings.packs.title')} />
       <p className="text-sm text-tertiary">
         {t('settings.packs.totalUsed')}: {formatBytes(summary.totalBytes, locale)}

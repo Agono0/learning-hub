@@ -144,7 +144,17 @@ export function isShowingStaleData<T>(
   return state.status === 'stale'
 }
 
-/** The sentence a screen shows above old data. Never says "up to date". */
-export function staleNotice(state: Extract<CachedReadState<unknown>, { status: 'stale' }>): string {
-  return `Showing what we had from ${state.ageLabel}. The server could not be reached.`
+export type CacheAgeUnit = 'moments' | 'minutes' | 'hours' | 'days'
+
+/** The age split into a unit and a count, so the notice sentence can be a plural catalog key. */
+export function cacheAgeParts(ageMs: number): { unit: CacheAgeUnit; n: number } {
+  const minutes = Math.floor(ageMs / 60_000)
+  if (minutes < 1) return { unit: 'moments', n: 0 }
+  if (minutes < 60) return { unit: 'minutes', n: minutes }
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return { unit: 'hours', n: hours }
+  return { unit: 'days', n: Math.floor(hours / 24) }
 }
+
+/** The sentence a screen shows above old data lives in the catalog (`stale.notice` + `stale.age.*`),
+ * rendered by components/ui/stale-data-notice. Never says "up to date". */

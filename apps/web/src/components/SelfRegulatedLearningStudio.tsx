@@ -35,6 +35,14 @@ import {
 import { Badge, Button, Panel, SelfRegulatedLearningHUD } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { buildSrlRegulatoryCards, copySrlDeck } from '@/lib/srl-regulatory-cards'
+import {
+  buildSrlSessionComplete,
+  buildSrlSessionStart,
+  isSrlSessionSavable,
+} from '@/lib/srl-session-input'
+import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   ArrowRight,
@@ -45,6 +53,7 @@ import {
   Flame,
   Layers,
   RotateCcw,
+  Save,
   Shield,
   Sparkles,
   Target,
@@ -74,6 +83,9 @@ export function SelfRegulatedLearningStudio() {
     'In the next cycle, construct adversarial partition scenarios before running model checks.',
   )
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const uiLocale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(uiLocale)
 
   const challenge: SRLChallengeScenario =
     CALIBRATED_SRL_CHALLENGES[selectedChallengeId] ??
@@ -218,6 +230,40 @@ export function SelfRegulatedLearningStudio() {
     triggerToast('Self-regulated learning session reset.')
   }
 
+  // Save the finished cycle (MTC-107): the plan goes with `start`, the three phase scores with
+  // `complete`; the maturity index and the tier are derived on the server, never here.
+  const handleSaveCycle = async () => {
+    if (saving || !isSrlSessionSavable(metrics)) return
+    hapticMedium()
+    setSaving(true)
+    try {
+      const opened = await apiSend<{ session: { id: string } }>(
+        '/api/srl/sessions',
+        'POST',
+        buildSrlSessionStart({
+          metrics,
+          challengeId: selectedChallengeId,
+          goalOrientation,
+          goalStatement,
+          checkpointIds: [...completedCheckpointIds],
+          attributionId: selectedAttributionId,
+          selfEvaluationScore: selfEvalScore,
+          adaptivePlan,
+        }),
+      )
+      await apiSend(
+        '/api/srl/sessions',
+        'POST',
+        buildSrlSessionComplete(opened.session.id, metrics),
+      )
+      triggerToast(t('srl.save.saved'))
+    } catch {
+      triggerToast(t('srl.save.failed'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
   // FSRS Flashcard export — built by the tested helper, not inline (MTC-106).
   const exportedCards: readonly FSRSRegulatoryCard[] = useMemo(
     () => buildSrlRegulatoryCards(challenge, goalStatement, metrics.cyclicalMaturityIndex),
@@ -284,6 +330,18 @@ export function SelfRegulatedLearningStudio() {
               </option>
             ))}
           </select>
+
+          <Button
+            variant="ghost"
+            onClick={handleSaveCycle}
+            disabled={saving || !isSrlSessionSavable(metrics)}
+            title={t('srl.save.button')}
+          >
+            <Save className="h-4 w-4" />
+            <span className="ms-1.5 text-xs">
+              {saving ? t('srl.save.saving') : t('srl.save.button')}
+            </span>
+          </Button>
 
           <Button variant="ghost" onClick={handleReset} title="Reset session">
             <RotateCcw className="h-4 w-4" />

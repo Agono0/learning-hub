@@ -10,8 +10,10 @@
  * /api/capture/sources.
  */
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useCachedRead } from '@/lib/offline-reads'
+import { StaleDataNotice } from '@/components/ui/stale-data-notice'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
@@ -70,7 +72,6 @@ export default function SourcesPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
-  const qc = useQueryClient()
 
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<'author' | 'year' | 'title'>('title')
@@ -83,20 +84,21 @@ export default function SourcesPage() {
   const [bibliography, setBibliography] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const sourcesQuery = useQuery({
-    queryKey: ['capture-sources', q, sort],
-    queryFn: () =>
-      apiGet<{ sources: Source[]; duplicates?: DuplicateGroup[] }>('/api/capture/sources', {
-        sort,
-        dupes: '1',
-        ...(q.trim() ? { q: q.trim() } : {}),
-      }),
-  })
-  const sources = sourcesQuery.data?.sources ?? []
-  const duplicates = sourcesQuery.data?.duplicates ?? []
+  // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
+  // answer with its age above the list, instead of an empty screen or a silent old list.
+  const sourcesRead = useCachedRead<{ sources: Source[]; duplicates?: DuplicateGroup[] }>(
+    '/api/capture/sources',
+    {
+      sort,
+      dupes: '1',
+      ...(q.trim() ? { q: q.trim() } : {}),
+    },
+  )
+  const sources = 'data' in sourcesRead ? sourcesRead.data.sources : []
+  const duplicates = 'data' in sourcesRead ? (sourcesRead.data.duplicates ?? []) : []
   const dupeIds = new Set(duplicates.flatMap((g) => g.ids))
 
-  const refresh = () => void qc.invalidateQueries({ queryKey: ['capture-sources'] })
+  const refresh = () => sourcesRead.reload()
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : t('capsrc.error'))
 
   const payload = () => ({
@@ -328,14 +330,15 @@ export default function SourcesPage() {
         </form>
       )}
 
-      {sourcesQuery.isLoading ? (
+      <StaleDataNotice state={sourcesRead} />
+      {sourcesRead.status === 'loading' ? (
         <p role="status" className="text-sm text-tertiary">
           {t('capsrc.loading')}
         </p>
-      ) : sourcesQuery.isError ? (
+      ) : sourcesRead.status === 'failed' ? (
         <Callout tone="danger">
           <span>{t('capsrc.loadError')}</span>{' '}
-          <Button variant="ghost" type="button" onClick={() => void sourcesQuery.refetch()}>
+          <Button variant="ghost" type="button" onClick={() => sourcesRead.reload()}>
             {t('capsrc.retry')}
           </Button>
         </Callout>
