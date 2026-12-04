@@ -47,6 +47,7 @@ import {
   type StoredBlock,
   type VersionDiff,
 } from '@learning-hub/core/history/index'
+import { countsForVersion, type StoredChangeCounts } from '@learning-hub/core/pages/change-digest'
 import { eventBus } from '@learning-hub/core/events'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -118,6 +119,8 @@ function writeRow(
     hash: string
     reason: SnapshotReason
     now: number
+    /** The change digest this version stores, when the caller could count one. */
+    counts?: StoredChangeCounts | null
   },
 ) {
   const blocksJson = JSON.stringify(input.payload.blocks)
@@ -134,6 +137,7 @@ function writeRow(
     bytes: blocksJson.length + removedIdsJson.length + propsJson.length,
     reason: input.reason,
     createdAt: input.now,
+    changeCountsJson: input.counts ? JSON.stringify(input.counts) : null,
   }
   if (input.id) {
     handle.update(pageSnapshots).set(values).where(eq(pageSnapshots.id, input.id)).run()
@@ -345,6 +349,17 @@ export function recordPageBodySnapshot(
   const replace = decision === 'replace' && input.collapse !== false
   const baseIndex = replace ? rows.length - 2 : rows.length - 1
   const version = replace ? latest.version : latest.version + 1
+  // The counts this version stores (PGS-505): the edits it made against its parent, counted once
+  // here so no reader has to recompute them from the text.
+  const parentRow = baseIndex >= 0 ? rows[baseIndex] : undefined
+  const parentProps = parentRow ? (JSON.parse(parentRow.propsJson) as SnapshotPageProps) : null
+  const counts = countsForVersion({
+    previous: asBlocks(states[baseIndex]) ?? [],
+    next: input.blocks,
+    propsBefore: parentProps?.properties ?? {},
+    propsAfter: input.props.properties ?? {},
+    at: input.now,
+  })
   writeRow(handle, {
     id: replace ? latest.id : undefined,
     pageId: input.pageId,
@@ -355,6 +370,7 @@ export function recordPageBodySnapshot(
     hash,
     reason: 'save',
     now: input.now,
+    counts,
   })
   applyRetention(handle, input.pageId, input.now)
   diffCache.dropPage(input.pageId)

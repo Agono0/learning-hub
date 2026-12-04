@@ -4323,11 +4323,34 @@ export const pageSnapshots = table(
     pinned: integer('pinned').notNull().default(0),
     name: text('name'),
     createdAt: integer('created_at').notNull(),
+    /**
+     * The change digest this version stores (spec 04.39 PGS-505, migration 661): what it added,
+     * removed, edited and changed in properties, counted once when the version was written. Null on
+     * a version written before the column, so a reader treats those numbers as a floor.
+     */
+    changeCountsJson: text('change_counts_json'),
   },
   (t) => [
     uniqueIndex('page_snapshots_page_version_idx').on(t.pageId, t.version),
     index('page_snapshots_page_created_idx').on(t.pageId, t.createdAt),
   ],
+)
+/**
+ * One row per person and page whose "since you last viewed" banner they dismissed (migration 661).
+ * The dismissal is per person, never per page, and it only lasts until the next change: the banner
+ * compares the newest change time with `dismissed_at` rather than storing a flag.
+ */
+export const pageChangeDismissals = table(
+  'page_change_dismissals',
+  {
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    principalId: text('principal_id').notNull(),
+    dismissedAt: integer('dismissed_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.principalId] })],
 )
 /** One row per restore from page history: which version was written back and what it replaced. */
 export const historyRestores = table('history_restores', {

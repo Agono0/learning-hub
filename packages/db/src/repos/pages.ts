@@ -624,3 +624,82 @@ export function archiveStoredPage(
     return page
   }, db)
 }
+
+export interface BulkTreeOutcome {
+  /** The pages the action actually changed, in the order they were asked for. */
+  done: string[]
+  /** The pages it refused, with the page error's code, so the bar can say why. */
+  skipped: { id: string; reason: string }[]
+  /** Set when a move named a parent that no longer exists; those pages went to the workspace root. */
+  missingParentId: string | null
+}
+
+/**
+ * One bulk tree action over many pages in ONE transaction (spec 04.31 PGS-421 to PGS-423).
+ *
+ * The caller has already planned the action with `planBulkMove` / `planBulkState`, so this is the
+ * write half: every page that can move does, every page the store refuses is reported instead of
+ * failing the batch, and the search index and the link graph are rebuilt once at the end rather than
+ * once per page. A refusal is a skip, not a rollback: the person is told which pages were left alone.
+ */
+export function bulkChangeStoredPageTree(
+  workspaceId: string,
+  ids: readonly string[],
+  action:
+    | { kind: 'move'; parentId: string | null; index?: number }
+    | { kind: 'trash' }
+    | { kind: 'restore' }
+    | { kind: 'archive'; archived: boolean },
+  db: LearningHubDB = getDb(),
+): BulkTreeOutcome {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const pages = pageMap(handle, workspaceId)
+    const done: string[] = []
+    const skipped: { id: string; reason: string }[] = []
+    const changed = new Map<string, Page>()
+    let missingParentId: string | null = null
+    for (const id of ids) {
+      try {
+        if (action.kind === 'archive') {
+          const archived = setPageArchived(pages, id, workspaceId, action.archived)
+          save(handle, { pages: new Map([[archived.id, archived]]), changed: [archived] })
+          pages.set(archived.id, archived)
+          changed.set(archived.id, archived)
+          done.push(id)
+          continue
+        }
+        const change =
+          action.kind === 'move'
+            ? movePage(pages, id, workspaceId, action.parentId, action.index)
+            : action.kind === 'trash'
+              ? trashPage(pages, id, workspaceId)
+              : restorePage(pages, id, workspaceId)
+        save(handle, change)
+        for (const page of change.changed) {
+          pages.set(page.id, page)
+          changed.set(page.id, page)
+        }
+        if ('missingParentId' in change && change.missingParentId) {
+          missingParentId = change.missingParentId
+        }
+        done.push(id)
+      } catch (error) {
+        if (error instanceof PageError) {
+          skipped.push({ id, reason: error.code })
+          continue
+        }
+        throw error
+      }
+    }
+    // The search index carries the trash flag, so it moves with the pages in the same transaction.
+    for (const page of changed.values())
+      handle
+        .update(pageSearchIndex)
+        .set({ trashed: page.deletedAt !== null })
+        .where(eq(pageSearchIndex.pageId, page.id))
+        .run()
+    rebuildWorkspacePageLinks(handle, workspaceId)
+    return { done, skipped, missingParentId }
+  }, db)
+}
