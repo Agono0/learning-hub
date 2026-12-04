@@ -231,6 +231,7 @@ import { groupLinkPreviewsMigration } from './563-group-link-previews'
 import { courseShareLinksMigration } from './564-course-share-links'
 import { themeCollectionsMigration } from './565-theme-collections'
 import { reminderCatchupAcksMigration } from './566-reminder-catchup'
+import { marketplaceMajorVersionMigration } from './612-marketplace-major-version'
 import { communityItemTitleVersionMigration } from './611-community-item-title-version'
 import { pageWorkspaceGuestSessionsMigration } from './606-page-workspace-guest-sessions'
 import { termsMigration } from './554-terms'
@@ -740,7 +741,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // UPN-001 publisher update note (spec 10.112), number 488, free on main.
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
   // Reserved number 501 (docs/migrations/reserved.md).
-  cardReportsMigration,  // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
+  cardReportsMigration, // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   lessonProgressLearnerMigration,
   marketplaceModeratorsMigration,
   searchIndexMigration,
@@ -804,6 +805,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // A community item's title and version (SOC-701), number 611: the marketplace governance screen needs
   // both to show a listing. Additive and nullable; the read side states a fallback for older rows.
   communityItemTitleVersionMigration,
+  // A listing's own major version (07/MKT-903 rule 3): a major update never applies on its own. Without
+  // this entry an existing database never gets marketplace_listings.major or marketplace_installs.major,
+  // while a fresh one gets both from schema.ts and looks fine.
+  marketplaceMajorVersionMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
