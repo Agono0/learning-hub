@@ -38,4 +38,20 @@ export const en: Record<string, string> = {
   'l7.robots.off': 'Indexing is off: robots.txt disallows everything and no sitemap is served.',
   'l7.robots.on':
     'Indexing is on: the sitemap is listed in robots.txt, and search and API paths are disallowed.',
+  'l7.siteReview.title': 'Pages needing a check',
+  'l7.siteReview.hint':
+    'A page you checked stays checked until its review interval passes. Editing it asks for another check.',
+  'l7.siteReview.count': '{count} pages are waiting',
+  'l7.siteReview.edits':
+    'A check covers the page as it was. Changing the words, a block, the title, the icon or the cover asks for another one.',
+  'l7.siteReview.empty': 'Every published page has been checked and none is past its review date.',
+  'l7.siteReview.state.unverified': 'Never checked',
+  'l7.siteReview.state.needs_review': 'Changed since its check',
+  'l7.siteReview.state.stale': 'Past its review date',
+  'l7.siteReview.state.verified': 'Checked',
+  'l7.siteReview.age': 'checked {days} days ago',
+  'l7.siteReview.never': 'no check yet',
+  'l7.siteReview.verify': 'Mark as checked',
+  'l7.siteReview.interval': 'Check every (days)',
+  'l7.siteReview.intervalSave': 'Save days',
 }

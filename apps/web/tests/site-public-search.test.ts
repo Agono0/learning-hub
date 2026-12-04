@@ -31,6 +31,7 @@ type Handlers = {
   publish: typeof import('@/server/handlers/sites/[id]/publish/route')
   unpublish: typeof import('@/server/handlers/sites/[id]/unpublish/route')
   search: typeof import('@/server/handlers/s/[publicId]/search/route')
+  publicPage: typeof import('@/server/handlers/s/[publicId]/route')
 }
 
 let store: Store
@@ -47,6 +48,7 @@ beforeAll(async () => {
     publish: await import('@/server/handlers/sites/[id]/publish/route'),
     unpublish: await import('@/server/handlers/sites/[id]/unpublish/route'),
     search: await import('@/server/handlers/s/[publicId]/search/route'),
+    publicPage: await import('@/server/handlers/s/[publicId]/route'),
   }
   const workspace = store.createPageWorkspace('Site search')
   const root = store.createStoredPage({
@@ -137,6 +139,64 @@ describe('a visitor search that answers', () => {
   it('refuses a one-letter query the same way', async () => {
     const res = await search('i')
     expect(res.status).toBe(400)
+  })
+})
+
+describe('the search box follows the index it reads (NAV-002 rules 8 and 9)', () => {
+  it('drops the box when a page leaves the site without a second publish', async () => {
+    const workspace = store.createPageWorkspace('Shrinking site')
+    const rootPage = store.createStoredPage({
+      workspaceId: workspace.id,
+      title: 'Shrinking root',
+      markdown: 'Shrinking root body.',
+    })
+    const eight = [rootPage.id]
+    for (let i = 1; i < 8; i += 1) {
+      eight.push(
+        store.createStoredPage({
+          workspaceId: workspace.id,
+          title: `Shrink leaf ${i}`,
+          markdown: `Shrink leaf body ${i}.`,
+          parentId: rootPage.id,
+        }).id,
+      )
+    }
+    const created = await H.sites.POST(
+      owner('/api/sites', {
+        method: 'POST',
+        ...json({ workspaceId: workspace.id, rootPageId: rootPage.id, title: 'Shrinking site' }),
+      }),
+    )
+    const smallId = ((await created.json()) as { site: { id: string } }).site.id
+    const tick = (pages: string[]) =>
+      H.pages.POST(
+        owner(`/api/sites/${smallId}/pages`, {
+          method: 'POST',
+          ...json({
+            pages: pages.map((pageId, position) => ({ pageId, position, includeChildren: false })),
+          }),
+        }),
+      )
+    await tick(eight)
+    const published = await H.publish.POST(
+      owner(`/api/sites/${smallId}/publish`, { method: 'POST' }),
+    )
+    const smallPublic = ((await published.json()) as { site: { publicId: string } }).site.publicId
+
+    const boxOffered = async () => {
+      const res = await H.publicPage.GET(new Request(url(`/api/s/${smallPublic}`)))
+      return ((await res.json()) as { search: { enabled: boolean } }).search.enabled
+    }
+
+    // Eight published pages: the site is big enough, so the box is offered (rule 9).
+    expect(await boxOffered()).toBe(true)
+
+    // One page leaves the site's include list, with no second publish. The index the page route
+    // reads is refreshed before the decision, so the box goes with it rather than staying until
+    // some later request happens to search.
+    await tick(eight.slice(0, 7))
+
+    expect(await boxOffered()).toBe(false)
   })
 })
 

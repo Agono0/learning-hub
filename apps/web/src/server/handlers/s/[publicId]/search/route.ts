@@ -1,18 +1,24 @@
 /**
- * GET /api/s/:publicId/search?q= — the published site's own search, for a visitor (spec 14.11
+ * GET /api/s/:publicId/search?q=&kind= — the published site's own search, for a visitor (spec 14.11
  * NAV-002). Public: the address is the capability, exactly as it is for the page itself.
  *
  * The answer states its scope, because a reader should know the search covers this site and
  * nothing else. Three refusals keep it honest:
  * - an address that never existed, or a site that was unpublished, answers the one not-found
  *   body, so a probe learns nothing from the difference;
- * - a site too small to offer search answers the same not-found, because there is no surface;
+ * - a site too small to offer search answers the same not-found, because there is no surface; the
+ *   size is the page count, so a small site with many handouts still has no search box;
  * - a query shorter than the stated minimum is a 400 with the minimum in the message, never a
  *   200 with an empty list, because an empty list is what a broken index also looks like.
+ *
+ * The index carries the text of the files attached to published pages. Every document, page or
+ * file, is filtered through the rule it was indexed with, and a visitor satisfies none of them, so
+ * a file behind a rule never reaches an anonymous reader.
  */
 import { siteNavRepo, sitesRepo } from '@learning-hub/db'
-import { searchEnabled, searchSite } from '@learning-hub/core/sites'
+import { pageDocCount, searchEnabled, searchSite } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
+import { siteDocKinds } from '@/lib/site-search-params'
 import { guardSiteError, notFound, publicSiteIdParam } from '@/server/handlers/sites/guard'
 
 function publicHeaders(indexable: boolean): Record<string, string> {
@@ -29,14 +35,21 @@ export const GET = withRoute(async (req: Request) => {
   // address that never existed.
   const row = sitesRepo.siteByPublicId(publicId)
   if (!row) return notFound()
+  // Rule 8: a page edited after it was published is searched as it reads now, not as it read at
+  // the last publish. An unchanged site pays a comparison, not a write.
+  siteNavRepo.ensureSearchIndexFresh(row.id, Date.now())
   const docs = siteNavRepo.listSearchDocs(row.id)
+  const pageCount = pageDocCount(docs)
   // Rule 9: a five-page site does not ship a search box, so there is no search surface to answer.
-  if (!searchEnabled(docs.length)) return notFound()
-  const q = new URL(req.url).searchParams.get('q') ?? ''
+  if (!searchEnabled(pageCount)) return notFound()
+  const url = new URL(req.url)
+  const q = url.searchParams.get('q') ?? ''
+  const kinds = siteDocKinds(url.searchParams)
   return guardSiteError(() => {
     // Rule 2: a page behind an access rule is never in a visitor's results, whatever the index
-    // holds, because an anonymous reader satisfies no rule.
-    const result = searchSite(docs, q, { canAccess: () => false })
-    return Response.json(result, { headers: publicHeaders(row.indexable) })
+    // holds, because an anonymous reader satisfies no rule. A file carries its page's rule, so the
+    // same filter keeps a handout behind that rule out of the answer.
+    const result = searchSite(docs, q, { canAccess: () => false, kinds })
+    return Response.json({ pageCount, ...result }, { headers: publicHeaders(row.indexable) })
   })
 })

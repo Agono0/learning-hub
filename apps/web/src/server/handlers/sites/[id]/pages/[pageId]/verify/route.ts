@@ -4,8 +4,9 @@
  * later resets the marker to needs_review.
  */
 import { sitesRepo } from '@learning-hub/db'
-import { reviewStateOf } from '@learning-hub/core/sites'
-import { withRoute } from '@/lib/api'
+import { reviewStateOf, setReviewInterval } from '@learning-hub/core/sites'
+import { z } from 'zod'
+import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, sitePageParams } from '../../../../guard'
 
@@ -37,5 +38,43 @@ export const POST = withRoute(async (req: Request) => {
         state: reviewStateOf(mark, now),
       },
     })
+  })
+})
+
+const intervalSchema = z.object({ intervalDays: z.number().int() }).strict()
+
+/**
+ * PATCH /api/sites/:id/pages/:pageId/verify — the interval this page's checks are judged against
+ * (SIT-008). The same route as the check itself because the interval only means anything next to
+ * the marker it ages: one place decides what "stale" is for this page.
+ */
+export const PATCH = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const { id, pageId } = sitePageParams(req)
+  const site = sitesRepo.getSite(id)
+  if (!site) return notFound()
+  assertSiteWorkspace(principal, site.workspaceId)
+  const body = await readJson(req, intervalSchema)
+  return guardSiteError(() => {
+    if (!sitesRepo.isSiteEditor(id, principal.actorId))
+      return Response.json(
+        { error: 'Only an editor of this site can set a review interval' },
+        { status: 403 },
+      )
+    const mark = sitesRepo.siteReviewMarks(id).find((row) => row.pageId === pageId)
+    if (!mark) return notFound()
+    // The bounds are core's, not a second copy here: the same rule that says what is stale says
+    // what an interval may be, and it refuses anything that is not a real number of days.
+    const next = setReviewInterval(
+      {
+        state: mark.state,
+        verifiedAt: mark.verifiedAt,
+        verifiedBy: mark.verifiedBy,
+        intervalDays: mark.intervalDays,
+      },
+      body.intervalDays,
+    )
+    sitesRepo.setReviewInterval(id, pageId, next.intervalDays)
+    return Response.json({ page: { pageId, intervalDays: next.intervalDays } })
   })
 })

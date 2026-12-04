@@ -34,4 +34,20 @@ export const ar: Record<string, string> = {
   'l7.robots.off': 'الفهرسة متوقفة: يمنع robots.txt كل شيء ولا تُقدَّم خريطة موقع.',
   'l7.robots.on':
     'الفهرسة مفعّلة: خريطة الموقع مذكورة في robots.txt، ومسارات البحث وواجهة البرمجة ممنوعة.',
+  'l7.siteReview.title': 'صفحات تحتاج إلى مراجعة',
+  'l7.siteReview.hint':
+    'الصفحة التي راجعتها تبقى مُراجَعة حتى تنقضي مدة مراجعتها. وتعديلها يطلب مراجعة أخرى.',
+  'l7.siteReview.count': '{count} صفحة في الانتظار',
+  'l7.siteReview.edits':
+    'المراجعة تغطي الصفحة كما كانت. تغيير الكلمات أو فقرة أو العنوان أو الأيقونة أو الغلاف يطلب مراجعة أخرى.',
+  'l7.siteReview.empty': 'كل صفحة منشورة مُراجَعة ولم تتجاوز مدة مراجعتها.',
+  'l7.siteReview.state.unverified': 'لم تُراجَع بعد',
+  'l7.siteReview.state.needs_review': 'تغيّرت بعد مراجعتها',
+  'l7.siteReview.state.stale': 'تجاوزت موعد مراجعتها',
+  'l7.siteReview.state.verified': 'مُراجَعة',
+  'l7.siteReview.age': 'رُوجعت قبل {days} يومًا',
+  'l7.siteReview.never': 'لا مراجعة بعد',
+  'l7.siteReview.verify': 'تعليم كمُراجَع',
+  'l7.siteReview.interval': 'راجع كل (أيام)',
+  'l7.siteReview.intervalSave': 'احفظ المدة',
 }
