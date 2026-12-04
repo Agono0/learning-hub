@@ -233,6 +233,7 @@ import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6ak_operator_areas } from './s6ak-operator-areas'
 import { en as en_s6al_pause_notes } from './s6al-pause-notes'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
+import { en as en_s6an_placement } from './s6an-placement'
 import { en as en_s6b_search_library } from './s6b-search-library'
 import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
@@ -476,6 +477,7 @@ import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
 import { ar as ar_s6ak_operator_areas } from './s6ak-operator-areas.ar'
 import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
 import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
+import { ar as ar_s6an_placement } from './s6an-placement.ar'
 import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
 import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
 import { ar as ar_s6e_workspace_rules } from './s6e-workspace-rules.ar'
@@ -730,6 +732,7 @@ export const LANE_FILES: Record<
   's6ak-operator-areas': { en: en_s6ak_operator_areas, ar: ar_s6ak_operator_areas },
   's6al-pause-notes': { en: en_s6al_pause_notes, ar: ar_s6al_pause_notes },
   's6am-surgery-prefs': { en: en_s6am_surgery_prefs, ar: ar_s6am_surgery_prefs },
+  's6an-placement': { en: en_s6an_placement, ar: ar_s6an_placement },
   's6b-search-library': { en: en_s6b_search_library, ar: ar_s6b_search_library },
   's6d-page-shell': { en: en_s6d_page_shell, ar: ar_s6d_page_shell },
   's6e-workspace-rules': { en: en_s6e_workspace_rules, ar: ar_s6e_workspace_rules },

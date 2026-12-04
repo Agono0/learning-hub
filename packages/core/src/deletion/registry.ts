@@ -67,6 +67,11 @@ export const DELETION_REGISTRY: readonly RegistryEntry[] = [
     action: 'keep_for_retention',
     reason: 'Kept for its own retention window, because a certificate is a record issued to you.',
   },
+  {
+    table: 'placement_results',
+    action: 'delete',
+    reason: 'Your placement results are removed.',
+  },
 ]
 
 export interface DeletionPlanLine {

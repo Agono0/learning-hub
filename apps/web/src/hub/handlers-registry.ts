@@ -2231,12 +2231,16 @@ import * as s6SharePlanInviteRoute from '../server/handlers/share/plan/invite/ro
 import * as s6SharePlanInviteAcceptRoute from '../server/handlers/share/plan/invite/accept/route'
 import * as s6SharePlanViewRoute from '../server/handlers/share/plan/view/route'
 import * as s6WorkspaceWelcomeRoute from '../server/handlers/workspace-welcome/route'
+import * as s6OnboardingPlacementRoute from '../server/handlers/onboarding/placement/route'
+import * as s6OnboardingPlacementResultRoute from '../server/handlers/onboarding/placement/result/route'
 import * as s6OnboardingTipsRoute from '../server/handlers/onboarding/tips/route'
 import * as s6AdminLimitWarningsRoute from '../server/handlers/admin/limit-warnings/route'
 import * as s6AdminInviteMailRoute from '../server/handlers/admin/invite-mail/route'
 import * as s6AdminInviteMailEventsRoute from '../server/handlers/admin/invite-mail/events/route'
 import * as s6OperatorActionsRoute from '../server/handlers/operator/actions/route'
+import * as s6OperatorAreasRoute from '../server/handlers/operator/areas/route'
 import * as s6OperatorAuditRoute from '../server/handlers/operator/audit/route'
+import * as s6OperatorGrantsRoute from '../server/handlers/operator/grants/route'
 import * as s6BillingSubscriptionRoute from '../server/handlers/billing/subscription/route'
 import * as s6SnapshotsRoute from '../server/handlers/snapshots/route'
 import * as s6InkRegionsRoute from '../server/handlers/ink/[ownerType]/[ownerId]/regions/route'
@@ -2264,12 +2268,16 @@ add('share/plan/invite', s6SharePlanInviteRoute)
 add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)
 add('share/plan/view', s6SharePlanViewRoute)
 add('workspace-welcome', s6WorkspaceWelcomeRoute)
+add('onboarding/placement', s6OnboardingPlacementRoute)
+add('onboarding/placement/result', s6OnboardingPlacementResultRoute)
 add('onboarding/tips', s6OnboardingTipsRoute)
 add('admin/limit-warnings', s6AdminLimitWarningsRoute)
 add('admin/invite-mail', s6AdminInviteMailRoute)
 add('admin/invite-mail/events', s6AdminInviteMailEventsRoute)
 add('operator/actions', s6OperatorActionsRoute)
+add('operator/areas', s6OperatorAreasRoute)
 add('operator/audit', s6OperatorAuditRoute)
+add('operator/grants', s6OperatorGrantsRoute)
 add('billing/subscription', s6BillingSubscriptionRoute)
 add('snapshots', s6SnapshotsRoute)
 add('ink/[ownerType]/[ownerId]/regions', s6InkRegionsRoute)

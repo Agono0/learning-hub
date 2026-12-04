@@ -85,7 +85,8 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 677-679 | section 6 slice S6-T | reserved for ZNE-004 and ZNE-005, unused numbers are returned, allocated 04 Dec |
 | 680-682 | section 6 slice S6-U | reserved for SET-3 readers and bulk share, unused numbers are returned, allocated 04 Dec |
 | 684 | section 6 slice S6-AC | `audio-pack-marketplace`, AUDIO-1 sound pack listings and versions, allocated 04 Dec (685 returned unused) |
-| 686 | section 6 slice S6-AD | `plan-copies`, LIB-1 copy into account, allocated 04 Dec (687 and 688 returned unused) |
+| 686 | section 6 slice S6-AD | `plan-copies`, LIB-1 copy into account, allocated 04 Dec (688 returned unused; 687 taken by S6-AN) |
+| 687 | section 6 slice S6-AN | `placement-results`, ONB-1 learner placement (LMS-081), allocated 04 Dec |
 | 689 | section 6 slice S6-X | `history-cap`, VRS-007 note_system_settings.history_cap_bytes, allocated 04 Dec |
 | 690 | section 6 slice S6-X | `relation-edges`, KNW-531 page_relation_edges with a backfill from page_relations, allocated 04 Dec |
 | 696 | section 6 slice S6-AM | `settings_sync_writes`, SET-2 sync log, allocated 04 Dec |

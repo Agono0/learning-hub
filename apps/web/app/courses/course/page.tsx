@@ -289,6 +289,12 @@ function Course() {
           >
             <Shuffle className="h-4 w-4" /> Mixed practice
           </Link>
+          <Link
+            href={`/courses/placement?id=${course.id}`}
+            className="btn-ghost mt-2 w-full justify-center"
+          >
+            {t.t('placement.start')}
+          </Link>
         </Panel>
       </MotionSurface>
 
