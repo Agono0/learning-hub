@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 310,
+  "unreachable": 304,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -72,12 +72,6 @@
     "packages/core/src/display/dynamic-type.ts",
     "packages/core/src/display/refresh.ts",
     "packages/core/src/display/safe-area.ts",
-    "packages/core/src/editor/index.ts",
-    "packages/core/src/editor/message-direction.ts",
-    "packages/core/src/editor/numerals.ts",
-    "packages/core/src/editor/remote-cursor.ts",
-    "packages/core/src/editor/selection-bidi.ts",
-    "packages/core/src/editor/shaping.ts",
     "packages/core/src/embeds/cycle.ts",
     "packages/core/src/focus.ts",
     "packages/core/src/focus/breaks/room-breaks.ts",

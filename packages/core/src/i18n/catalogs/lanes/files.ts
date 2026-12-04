@@ -91,6 +91,7 @@ import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
@@ -179,6 +180,7 @@ import { en as en_l5s_billing_settle } from './l5s-billing-settle'
 import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
+import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
@@ -321,6 +323,7 @@ import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
+import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
@@ -409,6 +412,7 @@ import { ar as ar_l5s_billing_settle } from './l5s-billing-settle.ar'
 import { ar as ar_l5v_billing_tax } from './l5v-billing-tax.ar'
 import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
+import { ar as ar_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W.ar'
 import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
 import { ar as ar_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
@@ -562,6 +566,7 @@ export const LANE_FILES: Record<
   'c6-platform-server': { en: en_c6_platform_server, ar: ar_c6_platform_server },
   'cap-capture-organize': { en: en_cap_capture_organize, ar: ar_cap_capture_organize },
   'cognitive-prefs-S6-U': { en: en_cognitive_prefs_S6_U, ar: ar_cognitive_prefs_S6_U },
+  'editor-mixed-S6-V': { en: en_editor_mixed_S6_V, ar: ar_editor_mixed_S6_V },
   'editor-prefs-S6-C': { en: en_editor_prefs_S6_C, ar: ar_editor_prefs_S6_C },
   'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },
   'foc-end': { en: en_foc_end, ar: ar_foc_end },
@@ -650,6 +655,7 @@ export const LANE_FILES: Record<
   'l5v-billing-tax': { en: en_l5v_billing_tax, ar: ar_l5v_billing_tax },
   'l5v-vault-erase': { en: en_l5v_vault_erase, ar: ar_l5v_vault_erase },
   'l6-ink-S6-H': { en: en_l6_ink_S6_H, ar: ar_l6_ink_S6_H },
+  'l6-ink-pen-S6-W': { en: en_l6_ink_pen_S6_W, ar: ar_l6_ink_pen_S6_W },
   'l6-ink-zones-S6-Q': { en: en_l6_ink_zones_S6_Q, ar: ar_l6_ink_zones_S6_Q },
   'l6-ink-zones-S6-T': { en: en_l6_ink_zones_S6_T, ar: ar_l6_ink_zones_S6_T },
   'l6-learning-capture': { en: en_l6_learning_capture, ar: ar_l6_learning_capture },

@@ -90,6 +90,7 @@ import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
@@ -178,6 +179,7 @@ import { en as en_l5s_billing_settle } from './l5s-billing-settle'
 import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
+import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
@@ -322,6 +324,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_c6_platform_server,
   en_cap_capture_organize,
   en_cognitive_prefs_S6_U,
+  en_editor_mixed_S6_V,
   en_editor_prefs_S6_C,
   en_foc_block_start,
   en_foc_end,
@@ -410,6 +413,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l5v_billing_tax,
   en_l5v_vault_erase,
   en_l6_ink_S6_H,
+  en_l6_ink_pen_S6_W,
   en_l6_ink_zones_S6_Q,
   en_l6_ink_zones_S6_T,
   en_l6_learning_capture,

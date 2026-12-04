@@ -355,3 +355,4 @@ Product areas no other section covers. Built end to end (core rule, storage, rou
 Held: S6-N (AUDIO-1, MOTION-1, DEF-3) until sections 4 and 5 merge. Migration 675 is unused.
 
 - INK zones follow-up (S6-T, no migration): ZNE-004 PNG per region and ZNE-005 note links are wired on /ink. ZNE-007 (pen handles, grid snap, palm rejection) is still open, and the notes page has no panel for the two way link.
+- Follow-up slices (S6-R to S6-W): the render sweep is DOM-only; ZNE-007 pen handles, grid snap and palm rejection, the note-side region panel, the mixed-direction editor modules, the calm-screens, forgiving-input, remember-recent and step-hint settings, and bulk page share are built. Not browser-rendered.
