@@ -132,13 +132,8 @@ export function ReflectiveEquilibriumHUD({
         <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
-<<<<<<< HEAD
-              <Sparkles className="h-3.5 w-3.5 text-status-success-text" />
-              {t('s4h.reflectiveequilibriumhud.04')}
-=======
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-status-success-text" />
-              Epistemic Score
->>>>>>> fix(web): wrap and space HUD headers and labels in second-half HUD sweep
+              {t('s4h.reflectiveequilibriumhud.04')}
             </span>
             <span className="font-mono shrink-0 whitespace-nowrap text-status-success-text">
               {evaluation.compositeEpistemicScore}/100
@@ -183,13 +178,8 @@ export function ReflectiveEquilibriumHUD({
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
             {t('s4h.reflectiveequilibriumhud.07')}
           </span>
-<<<<<<< HEAD
-          <Badge tone="neutral" className="text-10">
-            {t('s4h.reflectiveequilibriumhud.08')}
-=======
           <Badge tone="neutral" className="text-10 shrink-0 whitespace-nowrap">
-            Active Epistemic Tier
->>>>>>> fix(web): wrap and space HUD headers and labels in second-half HUD sweep
+            {t('s4h.reflectiveequilibriumhud.08')}
           </Badge>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
