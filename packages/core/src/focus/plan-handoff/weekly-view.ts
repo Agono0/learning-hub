@@ -47,3 +47,60 @@ export function totalIsHonest(numbers: DayNumbers): boolean {
 export function weekStart(chosen: number, localeDefault: number): number {
   return chosen >= 0 && chosen <= 6 ? chosen : localeDefault
 }
+
+/** A planned block as the week view reads it; the state columns are null until a session writes them. */
+export interface WeekViewBlock {
+  date: string
+  minutes: number
+  status?: string | null
+  partialSeconds?: number | null
+  actualSeconds?: number | null
+}
+
+/** A session record as the week view reads it. */
+export interface WeekViewSession {
+  localDate: string
+  focusedSeconds: number
+  blockId?: string | null
+}
+
+function addDays(key: string, days: number): string {
+  const d = new Date(`${key}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * Rules 1 to 5: seven rows from the week's first day, three numbers each. A day with no plan and no
+ * session is all zeros, never missing. Focus minutes are summed from stored seconds and rounded
+ * once per day, as the stats do, so a day's number matches `/metrics` for that date. Unplanned
+ * minutes are the part of the focus total that ran on no block, and they stay inside it.
+ */
+export function weekView(input: {
+  /** Local date key of the week's first day (use `weekStartFor` with the user's first day). */
+  firstDay: string
+  blocks: readonly WeekViewBlock[]
+  sessions: readonly WeekViewSession[]
+}): DayNumbers[] {
+  const rows: DayNumbers[] = []
+  for (let offset = 0; offset < 7; offset++) {
+    const day = addDays(input.firstDay, offset)
+    const blocks = input.blocks.filter((block) => block.date === day)
+    const sessions = input.sessions.filter((session) => session.localDate === day)
+    const numbers = dayNumbers({
+      day,
+      plannedMinutes: blocks.reduce((sum, block) => sum + block.minutes, 0),
+      completedBlocks: blocks.filter((block) => block.status === 'done').length,
+      sessions: sessions.map((session) => ({
+        minutes: session.focusedSeconds / 60,
+        blockId: session.blockId ?? null,
+      })),
+    })
+    rows.push({
+      ...numbers,
+      focusedMinutes: Math.round(numbers.focusedMinutes),
+      unplannedMinutes: Math.round(numbers.unplannedMinutes),
+    })
+  }
+  return rows
+}
