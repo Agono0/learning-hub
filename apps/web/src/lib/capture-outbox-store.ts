@@ -393,6 +393,15 @@ export const CAPTURE_SIGNOUT_KEYS: readonly string[] = [
   'lh.clip.saved.v1',
 ]
 
+/**
+ * The scan history key for one account (CAP-15). The format has to match `scanHistoryKey` in
+ * `scan-history.ts`; it is written here because that module imports this one, so importing it back
+ * would be a cycle.
+ */
+function scanHistoryKeyFor(accountId: string): string {
+  return `lh.capture.scan-history.v1:${accountId}`
+}
+
 /** What a sign-out removed from the capture stores, named so the screen can say it. */
 export interface CaptureSignOutRemoval {
   /** The localStorage keys removed, one name each. */
@@ -419,7 +428,7 @@ export async function removeAccountCaptures(
 ): Promise<CaptureSignOutRemoval> {
   const keys: string[] = []
   if (typeof window !== 'undefined') {
-    for (const key of CAPTURE_SIGNOUT_KEYS) {
+    for (const key of [...CAPTURE_SIGNOUT_KEYS, scanHistoryKeyFor(accountId)]) {
       try {
         if (window.localStorage.getItem(key) !== null) {
           window.localStorage.removeItem(key)

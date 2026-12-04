@@ -23,6 +23,7 @@ import {
   type ScanResult,
 } from '@learning-hub/core/capture'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
+import { recordScan } from '@/lib/scan-history'
 import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
@@ -151,6 +152,15 @@ export function CodeScanPanel() {
   }
 
   const code = scanned.trim() ? scanned : input
+  // CAP-15: a code the camera reads goes into the scan history once, not on every render. A typed
+  // code is not a scan and is not recorded; a blocked one is refused by `recordScan` itself.
+  const recorded = useRef('')
+  useEffect(() => {
+    const read = scanned.trim()
+    if (!read || read === recorded.current) return
+    recorded.current = read
+    recordScan(classifyScan(read))
+  }, [scanned])
   const scan: ScanResult | null = code.trim() ? classifyScan(code) : null
   const decoded = code.trim() ? decodeQr(code) : null
   const payloadType =
