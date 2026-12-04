@@ -58,4 +58,48 @@ export const en: Record<string, string> = {
   's6e.invite.terms.agree': 'I have read and accept these terms.',
   's6e.invite.terms.decline':
     'Not accepting means not joining. Nothing is kept from a join that did not happen.',
+
+  's6e.limits.title': 'Plan limits',
+  's6e.limits.body': 'The same numbers the refusal uses, so a warning never disagrees with it.',
+  's6e.limits.none': 'No limit is near.',
+  's6e.limits.at': 'This limit is reached. New work of this kind is refused until it comes down.',
+  's6e.limits.approaching': 'This limit is nearly reached. Nothing is blocked yet.',
+  's6e.limits.uncapped': 'no limit',
+  's6e.limits.ai': 'Hosted AI requests this month',
+  's6e.limits.storage': 'Hosted storage',
+  's6e.limits.pages': 'Published pages',
+  's6e.limits.automation': 'Automation runs this month',
+  's6e.limits.seats': 'Seats',
+  's6e.limits.way.upgrade': 'Move to a larger plan',
+  's6e.limits.way.reduce': 'Remove what you no longer need',
+  's6e.limits.way.wait': 'Wait for the next period',
+  's6e.limits.dismiss': 'Dismiss this notice',
+  's6e.limits.threshold':
+    'A limit warns once it reaches 90% and once more at the limit. Nothing is slowed before the limit.',
+
+  's6e.mail.title': 'Invitation mail',
+  's6e.mail.body':
+    'What the mail system reported for each invitation, and only the actions that state allows.',
+  's6e.mail.none': 'No invitation is waiting on mail.',
+  's6e.mail.sends': 'sends: {count}',
+  's6e.mail.state.sending': 'Sending',
+  's6e.mail.state.sent': 'Sent; their server has not confirmed it yet',
+  's6e.mail.state.delivered': 'Delivered to their mail server',
+  's6e.mail.state.bounced': 'Bounced',
+  's6e.mail.state.complained': 'Marked as junk by the recipient',
+  's6e.mail.deliveredNote':
+    'Delivered means their mail server accepted it. It is not proof anyone read it.',
+  's6e.mail.bounce.address_rejected':
+    'Their mail server rejected the address: there is no such mailbox.',
+  's6e.mail.bounce.mailbox_full': 'The mailbox is full, so the mail was not accepted.',
+  's6e.mail.bounce.server_refused':
+    'Their mail server refused the message. That is usually temporary.',
+  's6e.mail.complaintNote': 'The recipient marked this mail as junk.',
+  's6e.mail.action.fix_address': 'Correct the address and invite again',
+  's6e.mail.action.resend': 'Send it again to the same address',
+  's6e.mail.action.revoke': 'Revoke the invitation',
+  's6e.mail.resend': 'Send it again',
+  's6e.mail.resendLater': 'A resend is possible from {at}.',
+  's6e.mail.resendFailed': 'The resend did not go out.',
+  's6e.mail.expiry': 'The mail state never extends or shortens the invitation expiry.',
 }

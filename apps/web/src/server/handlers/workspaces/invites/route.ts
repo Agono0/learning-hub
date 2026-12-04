@@ -14,8 +14,8 @@
 import { z } from 'zod'
 import { createInvite, listWorkspaceInvites } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -32,7 +32,7 @@ export const POST = withRoute(async (req: Request) => {
   // main's claim check first: the caller must be the member they say they are in
   // that workspace, which is what makes the actorId in the body trustworthy.
   assertMemberClaim(principal, body.workspaceId, body.actorId)
-  // A suspended workspace sends no new invitations (SUS-001 rule 2).
+  // A suspended workspace accepts no new hosted work (SUS-001 rule 2); the invite is new work.
   assertHostedWorkAllowed(body.workspaceId)
   const { seatLimit, ...input } = body
   return Response.json(createInvite(input, { seatLimit: seatLimit ?? null }), { status: 201 })

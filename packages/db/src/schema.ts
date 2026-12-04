@@ -4915,6 +4915,102 @@ export const workspaceTermsAcceptances = table(
 )
 
 /**
+ * Workspace rules (WS-1, migration 662): a suspension, a legal hold, the owner's terms and who
+ * accepted them. One current suspension and one hold per workspace; terms are versioned and the
+ * newest version is the current one. The rules themselves live in `core/workspace/*`.
+ */
+export const workspaceSuspensions = table('workspace_suspensions', {
+  workspaceId: text('workspace_id')
+    .primaryKey()
+    .references(() => workspaces.id),
+  reason: text('reason').notNull(),
+  sinceMs: integer('since_ms').notNull(),
+  endsAtMs: integer('ends_at_ms'),
+  setBy: text('set_by').notNull(),
+})
+
+export const workspaceLegalHolds = table('workspace_legal_holds', {
+  workspaceId: text('workspace_id')
+    .primaryKey()
+    .references(() => workspaces.id),
+  authorityRef: text('authority_ref').notNull(),
+  endsAtMs: integer('ends_at_ms'),
+  openEnded: integer('open_ended', { mode: 'boolean' }).notNull().default(false),
+  sinceMs: integer('since_ms').notNull(),
+  setBy: text('set_by').notNull(),
+})
+
+export const workspaceTerms = table(
+  'workspace_terms',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    version: integer('version').notNull(),
+    text: text('text').notNull(),
+    setBy: text('set_by').notNull(),
+    setAt: text('set_at').notNull(),
+  },
+  (t) => [uniqueIndex('workspace_terms_ws_version_idx').on(t.workspaceId, t.version)],
+)
+
+export const workspaceTermsAcceptances = table(
+  'workspace_terms_acceptances',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    memberId: text('member_id').notNull(),
+    version: integer('version').notNull(),
+    acceptedAt: text('accepted_at').notNull(),
+    timezone: text('timezone').notNull(),
+    invitationId: text('invitation_id').notNull(),
+  },
+  (t) => [uniqueIndex('workspace_terms_acc_member_idx').on(t.workspaceId, t.memberId, t.version)],
+)
+
+/**
+ * What the owner was last told about each limit (WS-2, migration 663, ALW-002 rule 1 and ALW-003
+ * rule 4): one row per workspace and limit, so a warning is told once per continuous approach and a
+ * dismissal lasts until the state clears. The decision is `core/admin/limit-warnings.ts`.
+ */
+export const limitWarningLedger = table(
+  'limit_warning_ledger',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    limitKey: text('limit_key').notNull(),
+    lastNotifiedState: text('last_notified_state').notNull(),
+    dismissedForApproach: integer('dismissed_for_approach', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+  },
+  (t) => [uniqueIndex('limit_warning_ledger_ws_key_idx').on(t.workspaceId, t.limitKey)],
+)
+
+/** Invitation mail delivery events (WS-2, MLG-001 to MLG-003, migration 664). Append-only: each row
+ * is one mail system event or one owner resend, and the latest row is the invitation's mail state. */
+export const inviteMailEvents = table(
+  'invite_mail_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    inviteId: text('invite_id').notNull(),
+    address: text('address').notNull(),
+    state: text('state').notNull(),
+    bounceKind: text('bounce_kind'),
+    actorId: text('actor_id'),
+    source: text('source').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('invite_mail_events_ws_invite_idx').on(t.workspaceId, t.inviteId)],
+)
+
+/**
  * The workspace audit record (ADX-001 rule 10). Append-only: corrections are
  * new entries, never edits. The spec pointed at PRM-040's audit table; none
  * exists for admin actions, so this slice adds a workspace-scoped one the
