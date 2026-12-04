@@ -20,20 +20,15 @@
  */
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
-import {
-  OPEN_PALETTE_EVENT,
-  OPEN_SWITCHER_EVENT,
-  requestPalette,
-} from '@/lib/on-demand-dialogs'
+import { OPEN_PALETTE_EVENT, OPEN_SWITCHER_EVENT, requestPalette } from '@/lib/on-demand-dialogs'
 
 const CommandPalette = dynamic(() => import('./CommandPalette').then((m) => m.CommandPalette), {
   ssr: false,
 })
 
-const QuickSwitcher = dynamic(
-  () => import('./notes/QuickSwitcher').then((m) => m.QuickSwitcher),
-  { ssr: false },
-)
+const QuickSwitcher = dynamic(() => import('./notes/QuickSwitcher').then((m) => m.QuickSwitcher), {
+  ssr: false,
+})
 
 export function OnDemandDialogs() {
   const [paletteMounted, setPaletteMounted] = useState(false)

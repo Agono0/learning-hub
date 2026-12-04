@@ -161,7 +161,8 @@ export function ComplexProblemSolvingStudio() {
                 key={sc.id}
                 type="button"
                 onClick={() => handleSelectScenario(sc.id)}
-                className={`p-3 rounded-lg border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                  isSelected
+                className={`p-3 rounded-lg border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                  isSelected
                     ? 'border-cyan-500 bg-cyan-500/10 text-strong shadow-sm'
                     : 'border-[var(--hub-border)] bg-[var(--hub-panel)] hover:bg-[var(--hub-sunken)] text-secondary'
                 }`}

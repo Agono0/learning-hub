@@ -172,7 +172,17 @@ export * from './support-bundle'
 // this lane's versions stay reachable from './offline-state', './waiting-actions',
 // './ceremony', './support-bundle' and './key-state'.
 export { OFFLINE_LIMITS } from './offline'
-export { WAITING_LIST_CAP, type CachedKeyState, type CeremonyMarker, OFFLINE_BACKOFF_AFTER_MS, HEALTH_CACHE_MS, SPINNER_MAX_MS, firstUnlockNeedsService, remoteOnlyRow, shortCode } from './outage'
+export {
+  WAITING_LIST_CAP,
+  type CachedKeyState,
+  type CeremonyMarker,
+  OFFLINE_BACKOFF_AFTER_MS,
+  HEALTH_CACHE_MS,
+  SPINNER_MAX_MS,
+  firstUnlockNeedsService,
+  remoteOnlyRow,
+  shortCode,
+} from './outage'
 export { type NextStep } from './limits'
 export { type SupportBundle } from './chain'
 

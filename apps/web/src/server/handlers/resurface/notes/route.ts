@@ -43,13 +43,18 @@ const putBody = z
 function stored(actorId: string): { state: ResurfaceNotesState; revision: number } {
   const row = getStudyState(actorId, SURFACE)
   return {
-    state: row.state === null ? EMPTY_RESURFACE_NOTES : (parseResurfaceNotes(row.state) ?? EMPTY_RESURFACE_NOTES),
+    state:
+      row.state === null
+        ? EMPTY_RESURFACE_NOTES
+        : (parseResurfaceNotes(row.state) ?? EMPTY_RESURFACE_NOTES),
     revision: row.revision,
   }
 }
 
 function excludedNotes(state: ResurfaceNotesState, now: number): string[] {
-  return Object.keys(state.answers).filter((pageId) => resurfaceNoteExcluded(state.answers, pageId, now))
+  return Object.keys(state.answers).filter((pageId) =>
+    resurfaceNoteExcluded(state.answers, pageId, now),
+  )
 }
 
 export const GET = withRoute(async (req: Request) => {

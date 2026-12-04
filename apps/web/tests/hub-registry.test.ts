@@ -91,7 +91,10 @@ describe('hub handler registry', () => {
     expect(findProblems(tree)).toEqual([])
     const unregistered = tree.handlers
       .filter((h): h is NonNullable<typeof h> => h !== null)
-      .filter((h) => !tree.nonApiRouted.has(h.rel) && !tree.registry.includes(`/server/handlers/${h.rel}`))
+      .filter(
+        (h) =>
+          !tree.nonApiRouted.has(h.rel) && !tree.registry.includes(`/server/handlers/${h.rel}`),
+      )
     expect(unregistered.map((h) => h.rel)).toEqual([])
   })
 

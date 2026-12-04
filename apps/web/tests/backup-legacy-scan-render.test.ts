@@ -3,7 +3,10 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { LegacyScanPanel, type LegacyScanPanelProps } from '../src/components/backup/LegacyScanPanel'
+import {
+  LegacyScanPanel,
+  type LegacyScanPanelProps,
+} from '../src/components/backup/LegacyScanPanel'
 import { LEGACY_SCAN_STRINGS } from '../src/components/backup/legacy-scan-strings'
 
 const html = (locale: 'en' | 'ar', over: Partial<LegacyScanPanelProps> = {}) =>
@@ -19,31 +22,45 @@ const html = (locale: 'en' | 'ar', over: Partial<LegacyScanPanelProps> = {}) =>
 
 describe('legacy scan panel', () => {
   it('has the same keys in English and Arabic', () => {
-    expect(Object.keys(LEGACY_SCAN_STRINGS.ar).sort()).toEqual(Object.keys(LEGACY_SCAN_STRINGS.en).sort())
+    expect(Object.keys(LEGACY_SCAN_STRINGS.ar).sort()).toEqual(
+      Object.keys(LEGACY_SCAN_STRINGS.en).sort(),
+    )
   })
-  it.each(['en', 'ar'] as const)('renders the flagged file and the cloud state in %s, no raw key', (locale) => {
-    const out = html(locale)
-    expect(out).toContain(`dir="${locale === 'ar' ? 'rtl' : 'ltr'}"`)
-    expect(out).toContain(LEGACY_SCAN_STRINGS[locale].treat_as_exposed)
-    expect(out).toMatch(/data-status="flagged"/)
-    expect(out).not.toMatch(/\{(n|tables|rows|when)\}/)
-    // the counts are filled in
-    expect(out).toContain('2')
-    expect(out).toContain('3')
-  })
+  it.each(['en', 'ar'] as const)(
+    'renders the flagged file and the cloud state in %s, no raw key',
+    (locale) => {
+      const out = html(locale)
+      expect(out).toContain(`dir="${locale === 'ar' ? 'rtl' : 'ltr'}"`)
+      expect(out).toContain(LEGACY_SCAN_STRINGS[locale].treat_as_exposed)
+      expect(out).toMatch(/data-status="flagged"/)
+      expect(out).not.toMatch(/\{(n|tables|rows|when)\}/)
+      // the counts are filled in
+      expect(out).toContain('2')
+      expect(out).toContain('3')
+    },
+  )
   it('shows one message per file status and per cloud state', () => {
     for (const status of ['clean', 'encrypted', 'unreadable'] as const) {
       expect(html('en', { file: { status, flaggedTables: 0, flaggedRows: 0 } })).toContain(
         LEGACY_SCAN_STRINGS.en[status]!,
       )
     }
-    for (const state of ['not_configured', 'never_synced', 'protected', 'treat_as_exposed'] as const) {
-      expect(html('ar', { cloud: { state, lastSyncedAt: null } })).toContain(LEGACY_SCAN_STRINGS.ar[state]!)
+    for (const state of [
+      'not_configured',
+      'never_synced',
+      'protected',
+      'treat_as_exposed',
+    ] as const) {
+      expect(html('ar', { cloud: { state, lastSyncedAt: null } })).toContain(
+        LEGACY_SCAN_STRINGS.ar[state]!,
+      )
     }
   })
   it('shows loading, errors and the busy label', () => {
     expect(html('en', { cloud: null, file: null })).toContain(LEGACY_SCAN_STRINGS.en.cloudLoading)
-    expect(html('en', { cloud: null, cloudError: true })).toContain(LEGACY_SCAN_STRINGS.en.cloudFailed)
+    expect(html('en', { cloud: null, cloudError: true })).toContain(
+      LEGACY_SCAN_STRINGS.en.cloudFailed,
+    )
     expect(html('ar', { fileError: true, file: null })).toContain(LEGACY_SCAN_STRINGS.ar.fileFailed)
     expect(html('en', { busy: true })).toContain(LEGACY_SCAN_STRINGS.en.checking)
   })
@@ -55,6 +72,7 @@ describe('legacy scan panel', () => {
     const dir = process.env.SCAN_HTML_OUT
     if (!dir) return
     mkdirSync(dir, { recursive: true })
-    for (const locale of ['en', 'ar'] as const) writeFileSync(join(dir, `${locale}.html`), html(locale))
+    for (const locale of ['en', 'ar'] as const)
+      writeFileSync(join(dir, `${locale}.html`), html(locale))
   })
 })

@@ -32,7 +32,13 @@ const table: RouteLike[] = [
 describe('which route answers this path', () => {
   it('names the literal route and its position for an exact path', () => {
     const answer = probeRoute(table, 'GET', '/api/cards')
-    expect(answer).toEqual({ kind: 'match', index: 0, method: 'GET', path: '/api/cards', pattern: false })
+    expect(answer).toEqual({
+      kind: 'match',
+      index: 0,
+      method: 'GET',
+      path: '/api/cards',
+      pattern: false,
+    })
   })
 
   it('falls to the pattern route for a path with an id, and says it matched by pattern', () => {

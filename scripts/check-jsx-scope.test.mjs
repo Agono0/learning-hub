@@ -5,7 +5,7 @@ import { scopeProblems } from './check-jsx-scope.mjs'
 const names = (source) => scopeProblems(source).map((p) => `${p.kind}:${p.name}`)
 
 test('a component used as a tag with no import is reported', () => {
-  assert.deepEqual(names("export function P() {\n  return <InstalledThemesPanel />\n}\n"), [
+  assert.deepEqual(names('export function P() {\n  return <InstalledThemesPanel />\n}\n'), [
     'jsx:InstalledThemesPanel',
   ])
 })
@@ -44,9 +44,14 @@ test('a hook imported from another module is not reported', () => {
 })
 
 test('a component declared in the same file is not reported', () => {
-  const source = ['function Row() {', '  return <tr />', '}', 'export function P() {', '  return <Row />', '}'].join(
-    '\n',
-  )
+  const source = [
+    'function Row() {',
+    '  return <tr />',
+    '}',
+    'export function P() {',
+    '  return <Row />',
+    '}',
+  ].join('\n')
   assert.deepEqual(names(source), [])
 })
 

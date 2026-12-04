@@ -66,10 +66,17 @@ beforeAll(async () => {
     ask: await import('@/server/handlers/ai/ask/route'),
     copy: await import('@/server/handlers/pages/[id]/copy/route'),
   }
-  W = (await (await H.workspaces.POST(jsonReq('owner', 'workspaces', { action: 'create', name: 'W1' }))).json())
-    .workspace.id
+  W = (
+    await (
+      await H.workspaces.POST(jsonReq('owner', 'workspaces', { action: 'create', name: 'W1' }))
+    ).json()
+  ).workspace.id
   const mk = async (title: string, markdown: string) =>
-    (await (await H.pages.POST(jsonReq('owner', `pages?workspaceId=${W}`, { title, markdown }))).json()).page.id as string
+    (
+      await (
+        await H.pages.POST(jsonReq('owner', `pages?workspaceId=${W}`, { title, markdown }))
+      ).json()
+    ).page.id as string
   openId = await mk('Open page', `visible ${OPEN}`)
   deniedId = await mk('Hidden page', `secret ${SECRET}`)
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-denied', role: 'editor' })
@@ -99,10 +106,9 @@ describe('ai/ask', () => {
 
 describe('copy (the other caller of the old resolver)', () => {
   const copy = (who: string, id: string) =>
-    H.copy.POST(
-      jsonReq(who, `pages/${id}/copy?workspaceId=${W}`, { scope: 'page' }),
-      { params: Promise.resolve({ id }) } as never,
-    )
+    H.copy.POST(jsonReq(who, `pages/${id}/copy?workspaceId=${W}`, { scope: 'page' }), {
+      params: Promise.resolve({ id }),
+    } as never)
   it('refuses a denied member and gives no body', async () => {
     const res = await copy('actor-denied', deniedId)
     expect(res.status).toBeGreaterThanOrEqual(400)

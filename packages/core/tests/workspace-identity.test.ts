@@ -16,25 +16,40 @@ import {
 
 const current: WorkspaceIdentity = { name: 'Atlas', slug: 'atlas-study', iconUrl: null }
 
-
 describe('display name (WIC-001)', () => {
   it('accepts any script and trims and collapses spaces', () => {
-    expect(captureIdentity.captureCheckDisplayName('  مساحة   العمل ')).toEqual({ ok: true, name: 'مساحة العمل' })
-    expect(captureIdentity.captureCheckDisplayName('研究チーム')).toEqual({ ok: true, name: '研究チーム' })
+    expect(captureIdentity.captureCheckDisplayName('  مساحة   العمل ')).toEqual({
+      ok: true,
+      name: 'مساحة العمل',
+    })
+    expect(captureIdentity.captureCheckDisplayName('研究チーム')).toEqual({
+      ok: true,
+      name: '研究チーム',
+    })
   })
   it('refuses empty, control, forced-direction and over-long names', () => {
     expect(captureIdentity.captureCheckDisplayName('   ').ok).toBe(false)
     expect(captureIdentity.captureCheckDisplayName('a\u0000b').ok).toBe(false)
     expect(captureIdentity.captureCheckDisplayName('ab\u202Ecd').ok).toBe(false)
-    expect(captureIdentity.captureCheckDisplayName('x'.repeat(captureIdentity.CAPTURE_DISPLAY_NAME_MAX)).ok).toBe(true)
-    expect(captureIdentity.captureCheckDisplayName('x'.repeat(captureIdentity.CAPTURE_DISPLAY_NAME_MAX + 1)).ok).toBe(false)
+    expect(
+      captureIdentity.captureCheckDisplayName('x'.repeat(captureIdentity.CAPTURE_DISPLAY_NAME_MAX))
+        .ok,
+    ).toBe(true)
+    expect(
+      captureIdentity.captureCheckDisplayName(
+        'x'.repeat(captureIdentity.CAPTURE_DISPLAY_NAME_MAX + 1),
+      ).ok,
+    ).toBe(false)
     expect(captureIdentity.captureCheckDisplayName(42).ok).toBe(false)
   })
 })
 
 describe('generated mark (WIC-001 rule 4)', () => {
   it('uses the first letters of the first two words, upper-cased', () => {
-    expect(captureIdentity.captureGeneratedMark('acme learning lab')).toEqual({ text: 'AL', dir: 'ltr' })
+    expect(captureIdentity.captureGeneratedMark('acme learning lab')).toEqual({
+      text: 'AL',
+      dir: 'ltr',
+    })
     expect(captureIdentity.captureGeneratedMark('Acme')).toEqual({ text: 'A', dir: 'ltr' })
   })
   it('follows the name script and direction', () => {

@@ -42,7 +42,12 @@ const measure = () => {
     if (nav && rect.width > 0) {
       const navRect = nav.getBoundingClientRect()
       if (rect.left < navRect.left - 1 || rect.right > navRect.right + 1) {
-        report.offside.push({ text, left: Math.round(rect.left), right: Math.round(rect.right), nav: [Math.round(navRect.left), Math.round(navRect.right)] })
+        report.offside.push({
+          text,
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          nav: [Math.round(navRect.left), Math.round(navRect.right)],
+        })
       }
     }
   }
@@ -57,11 +62,19 @@ const measure = () => {
   const browser = await chromium.launch()
   for (const [name, width, height] of cases) {
     for (const theme of ['light', 'dark']) {
-      const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: theme })
+      const page = await browser.newPage({
+        viewport: { width, height },
+        deviceScaleFactor: 2,
+        colorScheme: theme,
+      })
       await page.goto(`file://${path.join(__dirname, `${name}.html`)}`, { waitUntil: 'load' })
-      if (theme === 'dark') await page.evaluate(() => document.documentElement.classList.add('dark'))
+      if (theme === 'dark')
+        await page.evaluate(() => document.documentElement.classList.add('dark'))
       const report = await page.evaluate(measure)
-      await page.screenshot({ path: `/downloads/nav-${name.replace('nav-', '')}-${width}-${theme}.png`, fullPage: false })
+      await page.screenshot({
+        path: `/downloads/nav-${name.replace('nav-', '')}-${width}-${theme}.png`,
+        fullPage: false,
+      })
       console.log(`\n== ${name} ${width} ${theme}`)
       console.log(JSON.stringify(report))
       await page.close()

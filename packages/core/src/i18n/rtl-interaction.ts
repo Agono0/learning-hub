@@ -25,12 +25,7 @@ export function arrowStep(key: string, direction: TextDirection): HorizontalStep
 }
 
 /** Moves an index by a step, optionally wrapping. Empty collections keep -1. */
-export function stepIndex(
-  index: number,
-  count: number,
-  step: HorizontalStep,
-  loop = true,
-): number {
+export function stepIndex(index: number, count: number, step: HorizontalStep, loop = true): number {
   if (count <= 0) return -1
   const delta = step === 'forward' ? 1 : -1
   if (index < 0) return step === 'forward' ? 0 : count - 1

@@ -38,14 +38,17 @@ beforeAll(async () => {
 })
 
 function profile(name: string) {
-  return db.examProfilesRepo.createExamProfile({
-    nameEn: name,
-    nameAr: name,
-    regionTag: 'any',
-    language: 'en',
-    sourceNote: '',
-    config: baseConfig,
-  }, { workspaceId: 'local' })
+  return db.examProfilesRepo.createExamProfile(
+    {
+      nameEn: name,
+      nameAr: name,
+      regionTag: 'any',
+      language: 'en',
+      sourceNote: '',
+      config: baseConfig,
+    },
+    { workspaceId: 'local' },
+  )
 }
 
 function sitting(profileId: number, profileVersion: number) {

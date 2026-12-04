@@ -10,7 +10,11 @@ import { describe, expect, it } from 'vitest'
 import { advancedRoutes } from '../src/routes/advanced'
 import { feedbackRoutes } from '../src/routes/feedback'
 
-function call(routes: { method: string; path: string; handler: (...a: never[]) => unknown }[], path: string, body: unknown) {
+function call(
+  routes: { method: string; path: string; handler: (...a: never[]) => unknown }[],
+  path: string,
+  body: unknown,
+) {
   const route = routes.find((r) => r.method === 'POST' && r.path === path)!
   const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), {
     headers: { 'content-type': 'application/json' },
@@ -27,9 +31,9 @@ function call(routes: { method: string; path: string; handler: (...a: never[]) =
       out.body = chunk ? JSON.parse(chunk) : null
     },
   } as unknown as ServerResponse
-  return Promise.resolve((route.handler as (a: IncomingMessage, b: ServerResponse) => unknown)(req, res)).then(
-    () => out,
-  )
+  return Promise.resolve(
+    (route.handler as (a: IncomingMessage, b: ServerResponse) => unknown)(req, res),
+  ).then(() => out)
 }
 
 describe('inquiry routes', () => {
@@ -58,7 +62,9 @@ describe('inquiry routes', () => {
       variableSettings: { length: 1.5 },
     })
     expect(res.status).toBe(200)
-    expect((res.body as { trial: { observedOutputs: { period: number } } }).trial.observedOutputs.period).toBeGreaterThan(0)
+    expect(
+      (res.body as { trial: { observedOutputs: { period: number } } }).trial.observedOutputs.period,
+    ).toBeGreaterThan(0)
   })
 })
 
@@ -94,7 +100,10 @@ describe('feedback routes', () => {
       call(feedbackRoutes, '/cognitive/feedback/grade', { scenarioId: 'nope', optionId: 'a' }),
     ).rejects.toMatchObject({ status: 404 })
     await expect(
-      call(feedbackRoutes, '/cognitive/feedback/grade', { scenarioId: 'fb-math-fraction-addition', optionId: 'nope' }),
+      call(feedbackRoutes, '/cognitive/feedback/grade', {
+        scenarioId: 'fb-math-fraction-addition',
+        optionId: 'nope',
+      }),
     ).rejects.toMatchObject({ status: 400 })
   })
 })

@@ -20,7 +20,11 @@ const BUNDLE_ANSWER = {
   ok: true,
   appVersion: '0.1.0',
   platform: 'linux x64',
-  preview: { showsEverySection: true, everySectionCanBeUnchecked: true, showsWhatTitlesReveal: true },
+  preview: {
+    showsEverySection: true,
+    everySectionCanBeUnchecked: true,
+    showsWhatTitlesReveal: true,
+  },
   shape: { sections: ['appVersion'], titlesIncluded: false, excluded: ['itemTitles', 'itemIds'] },
   file: { files: ['bundle.json', 'summary.txt'], savedLocally: true, uploadedAutomatically: false },
   bundle: { appVersion: '0.1.0' },
@@ -34,7 +38,11 @@ const CRASH_ANSWER = {
   ok: true,
   report: { carriesASnapshot: false, carriesTheWorkspaceId: false },
   capBytes: 262144,
-  truncated: { lines: ['version: 0.1.0', 'at: item=[redacted:id]'], droppedFromTheMiddle: 0, sizeBytes: 40 },
+  truncated: {
+    lines: ['version: 0.1.0', 'at: item=[redacted:id]'],
+    droppedFromTheMiddle: 0,
+    sizeBytes: 40,
+  },
   text: 'version: 0.1.0\nat: item=[redacted:id]',
   consent: { sentOnlyAfterReview: true },
 }
@@ -43,7 +51,11 @@ function stubFetch() {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input)
     const body = url.includes('crash-report') ? CRASH_ANSWER : BUNDLE_ANSWER
-    return { ok: true, json: async () => body, text: async () => 'version: 0.1.0' } as unknown as Response
+    return {
+      ok: true,
+      json: async () => body,
+      text: async () => 'version: 0.1.0',
+    } as unknown as Response
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -101,7 +113,9 @@ describe('SupportPanel', () => {
     fireEvent.change(screen.getByLabelText(en('support.crash.modeLabel')), {
       target: { value: 'off' },
     })
-    expect(JSON.parse(window.localStorage.getItem('privacy.crash-reports.mode') ?? 'null')).toBe('off')
+    expect(JSON.parse(window.localStorage.getItem('privacy.crash-reports.mode') ?? 'null')).toBe(
+      'off',
+    )
     expect(screen.getByText(en('support.crash.notSent'))).toBeTruthy()
   })
 

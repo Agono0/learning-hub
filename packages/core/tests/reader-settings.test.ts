@@ -25,14 +25,20 @@ describe('parseReaderSettings', () => {
   })
 
   it('falls back per field instead of resetting the panel', () => {
-    const parsed = parseReaderSettings({ fontId: 'amiri', sizeLevel: 'huge', direction: 'sideways' })
+    const parsed = parseReaderSettings({
+      fontId: 'amiri',
+      sizeLevel: 'huge',
+      direction: 'sideways',
+    })
     expect(parsed.fontId).toBe('amiri')
     expect(parsed.sizeLevel).toBe(DEFAULT_READER_SETTINGS.sizeLevel)
     expect(parsed.direction).toBe('auto')
   })
 
   it('refuses a font that no longer exists', () => {
-    expect(parseReaderSettings({ fontId: 'comic-sans' }).fontId).toBe(DEFAULT_READER_SETTINGS.fontId)
+    expect(parseReaderSettings({ fontId: 'comic-sans' }).fontId).toBe(
+      DEFAULT_READER_SETTINGS.fontId,
+    )
   })
 
   it('keeps the size level inside the scale', () => {

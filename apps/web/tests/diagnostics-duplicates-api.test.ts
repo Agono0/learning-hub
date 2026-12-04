@@ -37,6 +37,8 @@ describe('GET /api/diagnostics/duplicates', () => {
     expect(unchecked).toBeDefined()
     expect(unchecked!.reason.length).toBeGreaterThan(20)
     // The real index behind each set is reported beside the spec's own constraint name.
-    expect(data.liveConstraints.map((entry) => entry.index)).toContain('certificates_course_user_idx')
+    expect(data.liveConstraints.map((entry) => entry.index)).toContain(
+      'certificates_course_user_idx',
+    )
   })
 })

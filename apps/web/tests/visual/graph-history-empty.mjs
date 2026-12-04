@@ -187,7 +187,9 @@ async function main() {
         await pageObj.goto(pathToFileURL(file).href)
         const report = await pageObj.evaluate(() => {
           const clipped = []
-          for (const el of document.querySelectorAll('[data-testid="graph-history"], [data-testid="graph-history"] *')) {
+          for (const el of document.querySelectorAll(
+            '[data-testid="graph-history"], [data-testid="graph-history"] *',
+          )) {
             const cs = getComputedStyle(el)
             if (cs.display === 'none' || cs.visibility === 'hidden') continue
             const box = el.getBoundingClientRect()
@@ -209,7 +211,8 @@ async function main() {
             docScrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
             panelWidth: Math.round(
-              document.querySelector('[data-testid="graph-history"]')?.getBoundingClientRect().width ?? 0,
+              document.querySelector('[data-testid="graph-history"]')?.getBoundingClientRect()
+                .width ?? 0,
             ),
             direction: getComputedStyle(document.body).direction,
             clipped,

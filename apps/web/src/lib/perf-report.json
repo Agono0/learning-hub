@@ -233,15 +233,10 @@
         "apps/web/src/components/pages/editor/renderers/MathBlock.tsx"
       ],
       "importedBy": "apps/web/src/components/pages/editor/renderers/MathBlock.tsx",
-      "importers": [
-        "apps/web/src/components/pages/editor/renderers/MathBlock.tsx"
-      ],
+      "importers": ["apps/web/src/components/pages/editor/renderers/MathBlock.tsx"],
       "publishedUnpackedKb": 3950,
       "routeCount": 2,
-      "routes": [
-        "/p",
-        "/pages/print"
-      ]
+      "routes": ["/p", "/pages/print"]
     },
     {
       "pkg": "react-markdown",
@@ -252,18 +247,10 @@
         "apps/web/src/ui/Markdown.tsx"
       ],
       "importedBy": "apps/web/src/ui/Markdown.tsx",
-      "importers": [
-        "apps/web/src/ui/Markdown.tsx"
-      ],
+      "importers": ["apps/web/src/ui/Markdown.tsx"],
       "publishedUnpackedKb": 51,
       "routeCount": 197,
-      "routes": [
-        "(layout)",
-        "/",
-        "/analogy",
-        "/analytics",
-        "/anchored"
-      ]
+      "routes": ["(layout)", "/", "/analogy", "/analytics", "/anchored"]
     }
   ],
   "counts": {

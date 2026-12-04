@@ -25,7 +25,10 @@ export function captureCheckDisplayName(raw: unknown): CaptureDisplayNameCheck {
     return { ok: false, reason: 'the display name cannot force a text direction' }
   }
   if ([...name].length > CAPTURE_DISPLAY_NAME_MAX) {
-    return { ok: false, reason: `the display name is at most ${CAPTURE_DISPLAY_NAME_MAX} characters` }
+    return {
+      ok: false,
+      reason: `the display name is at most ${CAPTURE_DISPLAY_NAME_MAX} characters`,
+    }
   }
   return { ok: true, name }
 }

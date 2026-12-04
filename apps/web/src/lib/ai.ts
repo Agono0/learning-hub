@@ -10,7 +10,12 @@
  * mode instead (see docs/ai-providers.md).
  */
 import '@learning-hub/ai-adapters'
-import { getActiveAIClientFromDb, getAISettingsFromDb, setAISettingsStore, type AIClient } from '@learning-hub/core/ai'
+import {
+  getActiveAIClientFromDb,
+  getAISettingsFromDb,
+  setAISettingsStore,
+  type AIClient,
+} from '@learning-hub/core/ai'
 import { createDbAISettingsStore } from '@learning-hub/core/node/ai-settings'
 import { meteredAIClient } from '@/server/ai-metering'
 

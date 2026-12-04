@@ -86,7 +86,13 @@ describe('collectMissedPractice', () => {
   it('counts a card asked twice once, where it was first asked', () => {
     const missed = collectMissedPractice({
       sections: [
-        { id: 'a', total: 1, answered: 0, correct: 0, lines: [line(7, { answered: false, given: null })] },
+        {
+          id: 'a',
+          total: 1,
+          answered: 0,
+          correct: 0,
+          lines: [line(7, { answered: false, given: null })],
+        },
         { id: 'b', total: 1, answered: 1, correct: 0, lines: [line(7, { sectionId: 'b' })] },
       ],
       total: 2,
@@ -153,9 +159,30 @@ describe('collectMissedPractice', () => {
         {
           id: 'a',
           questions: [
-            { cardId: 11, sectionId: 'a', type: 'mcq', prompt: 'Q11', options: ['x', 'y'], answerIndex: 1 },
-            { cardId: 12, sectionId: 'a', type: 'mcq', prompt: 'Q12', options: ['x', 'y'], answerIndex: 0 },
-            { cardId: 13, sectionId: 'a', type: 'mcq', prompt: 'Q13', options: ['x', 'y'], answerIndex: 0 },
+            {
+              cardId: 11,
+              sectionId: 'a',
+              type: 'mcq',
+              prompt: 'Q11',
+              options: ['x', 'y'],
+              answerIndex: 1,
+            },
+            {
+              cardId: 12,
+              sectionId: 'a',
+              type: 'mcq',
+              prompt: 'Q12',
+              options: ['x', 'y'],
+              answerIndex: 0,
+            },
+            {
+              cardId: 13,
+              sectionId: 'a',
+              type: 'mcq',
+              prompt: 'Q13',
+              options: ['x', 'y'],
+              answerIndex: 0,
+            },
           ],
         },
       ],

@@ -229,7 +229,8 @@ export function SkillsStudio() {
                   setActiveSkillId(s.meta.name)
                   executeMutation.mutate({ skillId: s.meta.name, topic, context, filepath })
                 }}
-                className={`flex flex-col justify-between rounded-xl border p-3.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                  isSelected
+                className={`flex flex-col justify-between rounded-xl border p-3.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                  isSelected
                     ? 'border-indigo-500 bg-indigo-500/15 shadow-md shadow-indigo-500/10 ring-1 ring-indigo-500/30'
                     : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
                 }`}

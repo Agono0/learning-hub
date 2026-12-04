@@ -59,7 +59,10 @@ const flows = (process.env.FLOWS || 'scroll,paged').split(',')
             .map((el) => el.getAttribute('dir') + ':' + el.textContent.slice(0, 12)),
         }
       })
-      await page.screenshot({ path: `/downloads/reader-${flow}-${label}-light.png`, fullPage: true })
+      await page.screenshot({
+        path: `/downloads/reader-${flow}-${label}-light.png`,
+        fullPage: true,
+      })
       console.log(flow, label, JSON.stringify(probe))
       if (errors.length) console.log('  errors:', JSON.stringify(errors.slice(0, 4)))
       await context.close()

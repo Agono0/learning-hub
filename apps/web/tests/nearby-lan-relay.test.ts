@@ -108,8 +108,17 @@ vi.mock('@tauri-apps/api/core', () => ({
         const s = socks.get(args.id as number)
         if (!s) throw new Error('no such connection')
         const body = Buffer.from(args.body as number[])
-        const headers = { ...(args.headers as Record<string, string>), 'content-length': String(body.length), connection: 'close' }
-        const lines = [`HTTP/1.1 ${args.status as number} X`, ...Object.entries(headers).map(([k, v]) => `${k}: ${v}`), '', '']
+        const headers = {
+          ...(args.headers as Record<string, string>),
+          'content-length': String(body.length),
+          connection: 'close',
+        }
+        const lines = [
+          `HTTP/1.1 ${args.status as number} X`,
+          ...Object.entries(headers).map(([k, v]) => `${k}: ${v}`),
+          '',
+          '',
+        ]
         s.socket.write(Buffer.concat([Buffer.from(lines.join('\r\n')), body]))
         s.socket.end()
         return null
@@ -160,24 +169,30 @@ async function freshDb(name: string): Promise<Raw> {
 function seedNote(client: Raw, title: string, content: string, id: number): void {
   const now = new Date().toISOString()
   client
-    .prepare('INSERT INTO notes (id, title, content, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .prepare(
+      'INSERT INTO notes (id, title, content, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+    )
     .run(id, title, content, 'inbox', now, now)
 }
 function notes(client: Raw): { title: string; len: number }[] {
-  return (client.prepare('SELECT title, length(content) AS len FROM notes ORDER BY title').all() as {
-    title: string
-    len: number
-  }[]).map((r) => ({ title: r.title, len: r.len }))
+  return (
+    client.prepare('SELECT title, length(content) AS len FROM notes ORDER BY title').all() as {
+      title: string
+      len: number
+    }[]
+  ).map((r) => ({ title: r.title, len: r.len }))
 }
 
 /** The worker↔main wiring: frames the relay posts go to lan-host, replies come back to the relay. */
 function wire() {
   const frames: string[] = []
-  const relay: import('../src/hub/lan-relay').LanRelay = relayMod.createLanRelay((message, transfer) => {
-    frames.push(message.type)
-    hostMod.handleLanMessage(message, (reply) => relay.handle(reply))
-    void transfer
-  })
+  const relay: import('../src/hub/lan-relay').LanRelay = relayMod.createLanRelay(
+    (message, transfer) => {
+      frames.push(message.type)
+      hostMod.handleLanMessage(message, (reply) => relay.handle(reply))
+      void transfer
+    },
+  )
   return { relay, frames }
 }
 
@@ -234,8 +249,14 @@ describe('hosted session through the LAN relay', () => {
     const hostResult = await host.finished
     expect(hostResult.ok).toBe(true)
 
-    expect(notes(guestDb)).toEqual([{ title: 'Guest note', len: 300_000 }, { title: 'Host note', len: 5 }])
-    expect(notes(hostDb)).toEqual([{ title: 'Guest note', len: 300_000 }, { title: 'Host note', len: 5 }])
+    expect(notes(guestDb)).toEqual([
+      { title: 'Guest note', len: 300_000 },
+      { title: 'Host note', len: 5 },
+    ])
+    expect(notes(hostDb)).toEqual([
+      { title: 'Guest note', len: 300_000 },
+      { title: 'Host note', len: 5 },
+    ])
     // The host appends a history event for what it merged (it used to drop them).
     expect(merged.length).toBeGreaterThan(0)
     expect(frames).toContain('lan-listen')
@@ -255,7 +276,11 @@ describe('hosted session through the LAN relay', () => {
     const guestDb = await freshDb('relay-guest-b')
     const sessionId = 'sess-relay-b'
     const hostSession = new core.SyncSession({
-      id: sessionId, peerId: 'p', transport: 'lan', role: 'host', recorder: { record: () => {} },
+      id: sessionId,
+      peerId: 'p',
+      transport: 'lan',
+      role: 'host',
+      recorder: { record: () => {} },
     })
     const host = runner.createHostSession({
       session: hostSession,
@@ -267,12 +292,19 @@ describe('hosted session through the LAN relay', () => {
     const bridge = relay.createBridge((c) => held.server!.handleConnection(c))
     const port = await bridge.listen()
     const server = new core.LanSessionServer({
-      sessionId, sessionToken: TOKEN, handlers: host.handlers, binder: bridge.binder,
+      sessionId,
+      sessionToken: TOKEN,
+      handlers: host.handlers,
+      binder: bridge.binder,
     })
     held.server = server
     server.start()
     const guestSession = new core.SyncSession({
-      id: sessionId, peerId: 'g', transport: 'lan', role: 'guest', recorder: { record: () => {} },
+      id: sessionId,
+      peerId: 'g',
+      transport: 'lan',
+      role: 'guest',
+      recorder: { record: () => {} },
     })
     const result = await runner.runGuestSession({
       session: guestSession,

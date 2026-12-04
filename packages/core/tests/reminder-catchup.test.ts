@@ -64,7 +64,11 @@ describe('buildCatchup (RMD-005 rule 1)', () => {
 
   it('three missed reminders yield one group, oldest first', () => {
     const plan = buildCatchup(
-      [task(3, 'third', hoursAgo(1)), task(1, 'first', hoursAgo(5)), task(2, 'second', hoursAgo(3))],
+      [
+        task(3, 'third', hoursAgo(1)),
+        task(1, 'first', hoursAgo(5)),
+        task(2, 'second', hoursAgo(3)),
+      ],
       NOW,
     )
     expect(plan.individual).toEqual([])

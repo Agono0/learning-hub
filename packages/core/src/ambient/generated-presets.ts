@@ -12,11 +12,7 @@
  */
 
 export type GeneratedPresetId =
-  | 'drifting-gradient'
-  | 'aurora'
-  | 'star-field'
-  | 'soft-grid'
-  | 'paper-grain'
+  'drifting-gradient' | 'aurora' | 'star-field' | 'soft-grid' | 'paper-grain'
 
 /** The three parameters a preset may expose, all normalised 0..1 except the hue shift. */
 export type PresetParamKey = 'speed' | 'intensity' | 'hueShift'
@@ -103,7 +99,9 @@ export const GENERATED_PRESETS: readonly GeneratedPreset[] = [
   },
 ]
 
-export const GENERATED_PRESET_IDS: readonly GeneratedPresetId[] = GENERATED_PRESETS.map((preset) => preset.id)
+export const GENERATED_PRESET_IDS: readonly GeneratedPresetId[] = GENERATED_PRESETS.map(
+  (preset) => preset.id,
+)
 
 export function presetById(id: string): GeneratedPreset | null {
   return GENERATED_PRESETS.find((preset) => preset.id === id) ?? null
@@ -122,9 +120,10 @@ export function resolvePresetParams(
   if (!preset) return resolved
   for (const spec of preset.params) {
     const value = stored?.[spec.key]
-    resolved[spec.key] = typeof value === 'number' && Number.isFinite(value)
-      ? Math.min(spec.max, Math.max(spec.min, value))
-      : spec.default
+    resolved[spec.key] =
+      typeof value === 'number' && Number.isFinite(value)
+        ? Math.min(spec.max, Math.max(spec.min, value))
+        : spec.default
   }
   return resolved
 }

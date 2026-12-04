@@ -52,7 +52,9 @@ const shots = [
           overflow: wide,
           tables,
           rawKeys: (document.body.innerText.match(/\bbilling\.[a-zA-Z0-9_.]+/g) || []).slice(0, 6),
-          emptyish: /No quotes|No invoices|No claims|not configured|Loading/i.test(document.body.innerText),
+          emptyish: /No quotes|No invoices|No claims|not configured|Loading/i.test(
+            document.body.innerText,
+          ),
         }
       })
       await page.screenshot({ path: `/downloads/billing-${label}-${theme}.png`, fullPage: true })

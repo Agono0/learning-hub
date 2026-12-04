@@ -37,7 +37,10 @@ export function LegacyScanPanel(props: LegacyScanPanelProps) {
       </header>
       <div className="rounded-md border p-3 space-y-2" data-testid="legacy-scan-file">
         <h2 className="text-base font-medium">{s.fileTitle}</h2>
-        <label className="inline-block rounded-md border px-3 py-1.5 text-sm" htmlFor="legacy-scan-input">
+        <label
+          className="inline-block rounded-md border px-3 py-1.5 text-sm"
+          htmlFor="legacy-scan-input"
+        >
           {props.busy ? s.checking : s.pick}
         </label>
         <input
@@ -77,8 +80,7 @@ export function LegacyScanPanel(props: LegacyScanPanelProps) {
             </p>
             {props.cloud.lastSyncedAt ? (
               <p className="text-xs text-secondary">
-                {s.lastSynced}{' '}
-                <bdi dir="ltr">{props.cloud.lastSyncedAt}</bdi>
+                {s.lastSynced} <bdi dir="ltr">{props.cloud.lastSyncedAt}</bdi>
               </p>
             ) : null}
           </>

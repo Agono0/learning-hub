@@ -13,7 +13,15 @@ import { join } from 'node:path'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { getDb, listPageAccessGrants, pageAccessFor, removeMember, setAccessGrant, setPageGrant, workspaceMembers } from '@learning-hub/db'
+import {
+  getDb,
+  listPageAccessGrants,
+  pageAccessFor,
+  removeMember,
+  setAccessGrant,
+  setPageGrant,
+  workspaceMembers,
+} from '@learning-hub/db'
 import { ownerActorId, ownerHeaders, seatOwnerIn } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-grants-')), 'db.sqlite')
@@ -23,7 +31,9 @@ const MEMBER = 'mem-grants-removed-1'
 
 describe('the removed surface', () => {
   it('has no handler, no app shim, and no hub registration', () => {
-    expect(existsSync(join(ROOT, 'apps/web/src/server/handlers/access/grants/route.ts'))).toBe(false)
+    expect(existsSync(join(ROOT, 'apps/web/src/server/handlers/access/grants/route.ts'))).toBe(
+      false,
+    )
     expect(existsSync(join(ROOT, 'apps/web/app/api/access/grants/route.ts'))).toBe(false)
     const registry = readFileSync(join(ROOT, 'apps/web/src/hub/handlers-registry.ts'), 'utf8')
     expect(registry).not.toContain("'access/grants'")
@@ -80,10 +90,15 @@ describe('what still works', () => {
     const req = (path: string, method = 'GET', body?: unknown) =>
       new Request(`http://localhost/api/${path}`, {
         method,
-        headers: { ...ownerHeaders(), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+        headers: {
+          ...ownerHeaders(),
+          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        },
         body: body === undefined ? undefined : JSON.stringify(body),
       })
-    const created = await (await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Grants' }))).json()
+    const created = await (
+      await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Grants' }))
+    ).json()
     workspaceId = created.workspace.id as string
     await seatOwnerIn(workspaceId)
     const actor = ownerActorId()
@@ -114,7 +129,9 @@ describe('what still works', () => {
         actorId: 'actor-grants-member-1',
       })
       .run()
-    const page = await (await H.pages.POST(req(`pages?workspaceId=${workspaceId}`, 'POST', { title: 'Granted' }))).json()
+    const page = await (
+      await H.pages.POST(req(`pages?workspaceId=${workspaceId}`, 'POST', { title: 'Granted' }))
+    ).json()
     pageId = page.page.id as string
   })
 
@@ -135,7 +152,9 @@ describe('what still works', () => {
       denied: false,
     })
     setPageGrant({ pageId, principalId: MEMBER, level: 'edit' })
-    expect(pageAccessFor({ pageId, workspaceId, principalId: MEMBER })).toMatchObject({ role: 'editor' })
+    expect(pageAccessFor({ pageId, workspaceId, principalId: MEMBER })).toMatchObject({
+      role: 'editor',
+    })
   })
 
   it('member removal still deletes the accessGrants rows in the same transaction', () => {

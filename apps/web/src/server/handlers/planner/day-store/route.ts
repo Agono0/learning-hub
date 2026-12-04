@@ -36,5 +36,8 @@ export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const stored = plannerDayStoreRepo.setPlannerDayValue(body.key, JSON.stringify(body.value))
-  return Response.json({ ok: true, entry: { key: stored.key, value: body.value, updatedAt: stored.updatedAt } })
+  return Response.json({
+    ok: true,
+    entry: { key: stored.key, value: body.value, updatedAt: stored.updatedAt },
+  })
 })

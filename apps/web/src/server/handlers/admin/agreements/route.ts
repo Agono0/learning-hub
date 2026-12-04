@@ -8,7 +8,12 @@
  * validates the record and audits old and new values.
  */
 import { z } from 'zod'
-import { getWorkspaceSettings, listMembers, memberIdForActor, setWorkspaceSetting } from '@learning-hub/db'
+import {
+  getWorkspaceSettings,
+  listMembers,
+  memberIdForActor,
+  setWorkspaceSetting,
+} from '@learning-hub/db'
 import {
   AGREEMENT_LATEST_VERSION,
   AGREEMENT_VERSIONS,
@@ -103,5 +108,9 @@ export const POST = withRoute(async (req: Request) => {
       acceptedByName: decision.acceptance.memberName,
     },
   })
-  return Response.json({ row: agreementRow(decision.acceptance), acceptance: decision.acceptance, written })
+  return Response.json({
+    row: agreementRow(decision.acceptance),
+    acceptance: decision.acceptance,
+    written,
+  })
 })

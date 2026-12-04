@@ -89,6 +89,10 @@ describe('reading a document in parts', () => {
     const late = overdue(goals, '2026-12-10')
     expect(late.map((g) => g.id).sort()).toEqual(['a', 'b', 'c'])
     const moved = setTarget(goals, 'a', '2026-12-10')
-    expect(overdue(moved, '2026-12-10').map((g) => g.id).sort()).toEqual(['b', 'c'])
+    expect(
+      overdue(moved, '2026-12-10')
+        .map((g) => g.id)
+        .sort(),
+    ).toEqual(['b', 'c'])
   })
 })

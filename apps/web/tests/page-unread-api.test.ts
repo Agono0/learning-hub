@@ -107,7 +107,11 @@ describe('unread markers', () => {
     const seenAt = Date.now()
     store.markPageSeen({ pageId: target.id, principalId: ownerActorId() }, { now: seenAt })
     store.recordBlockEdits(
-      { pageId: target.id, blockIds: [target.first.id, target.second.id], principalId: ownerActorId() },
+      {
+        pageId: target.id,
+        blockIds: [target.first.id, target.second.id],
+        principalId: ownerActorId(),
+      },
       { now: seenAt + 1000 },
     )
     const view = await (

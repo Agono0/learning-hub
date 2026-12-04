@@ -27,7 +27,10 @@ describe('the recovery slot', () => {
     const byPassphrase = await unlockVaultKey(created.wrapped, PASSPHRASE)
     const sealed = await sealItem(byPassphrase, VAULT, 'item-1', 'the thing worth recovering')
 
-    const byRecovery = await unlockVaultKeyWithRecovery(created.recoveryWrapped, created.recoveryDisplay)
+    const byRecovery = await unlockVaultKeyWithRecovery(
+      created.recoveryWrapped,
+      created.recoveryDisplay,
+    )
     await expect(openItem(byRecovery, VAULT, 'item-1', sealed)).resolves.toBe(
       'the thing worth recovering',
     )

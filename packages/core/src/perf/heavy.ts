@@ -47,13 +47,16 @@ export function parseHeavyTable(raw: unknown): HeavyTable {
     throw new Error('perf: heavy table has no packages')
   const seen = new Set<string>()
   for (const entry of value.packages) {
-    if (!entry || typeof entry.pkg !== 'string') throw new Error('perf: heavy entry without a package')
-    if (seen.has(entry.pkg)) throw new Error(`perf: "${entry.pkg}" appears twice in the heavy table`)
+    if (!entry || typeof entry.pkg !== 'string')
+      throw new Error('perf: heavy entry without a package')
+    if (seen.has(entry.pkg))
+      throw new Error(`perf: "${entry.pkg}" appears twice in the heavy table`)
     seen.add(entry.pkg)
     if (!Number.isFinite(entry.publishedUnpackedKb) || entry.publishedUnpackedKb <= 0)
       throw new Error(`perf: "${entry.pkg}" has no published weight`)
     for (const prefix of entry.eagerOn ?? []) {
-      if (!prefix.startsWith('/')) throw new Error(`perf: "${entry.pkg}" eagerOn "${prefix}" has no slash`)
+      if (!prefix.startsWith('/'))
+        throw new Error(`perf: "${entry.pkg}" eagerOn "${prefix}" has no slash`)
     }
   }
   for (const exempt of value.alwaysEagerAllowed ?? []) {
@@ -105,9 +108,7 @@ export function isEagerAllowedOn(
   if (exempt) return true
   const entry = table.packages.find((candidate) => candidate.pkg === pkg)
   if (!entry) return true // not a heavy package: nothing to allow
-  return entry.eagerOn.some(
-    (prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`),
-  )
+  return entry.eagerOn.some((prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`))
 }
 
 /** The table as the screen shows it: ranked by weight, heaviest first. */

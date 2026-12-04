@@ -386,8 +386,7 @@ function fixtureFor(path: string): unknown {
  */
 export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
   const injected = (globalThis as { __sweepFixtures?: Record<string, unknown> }).__sweepFixtures
-  const fixture =
-    injected?.[path.split('?')[0] ?? path] ?? fixtureFor(path.split('?')[0] ?? path)
+  const fixture = injected?.[path.split('?')[0] ?? path] ?? fixtureFor(path.split('?')[0] ?? path)
   return (fixture ?? {}) as T
 }
 

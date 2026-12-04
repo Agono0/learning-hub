@@ -12,9 +12,7 @@
       "pkg": "three",
       "publishedUnpackedKb": 20538,
       "why": "A WebGL engine. Only a 3D route needs it, and only once that route is opened. /palace-3d is the single stated exception: that page builds its scene directly, so the engine is its content and the route carries the scene budget instead of the studio one.",
-      "eagerOn": [
-        "/palace-3d"
-      ]
+      "eagerOn": ["/palace-3d"]
     },
     {
       "pkg": "react-force-graph-2d",

@@ -86,14 +86,20 @@ export function previewRebalance(input: RebalanceInput): RebalancePreview {
   }
   const work = input.items
     .filter((i) => !i.done && !i.dropped)
-    .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .sort((a, b) =>
+      a.day < b.day ? -1 : a.day > b.day ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+    )
 
   const hardCap = Math.min(input.ceilingItems, PREP_DEFAULTS.maxPerDay)
   const cap = Math.max(0, hardCap)
   const spread = days.length === 0 ? 0 : Math.ceil(work.length / days.length)
   const dayLimit = Math.min(cap, Math.max(spread, 0))
   const limitSetBy: RebalancePreview['limitSetBy'] =
-    spread > cap ? (input.ceilingItems <= PREP_DEFAULTS.maxPerDay ? 'ceiling' : 'model-cap') : 'even-spread'
+    spread > cap
+      ? input.ceilingItems <= PREP_DEFAULTS.maxPerDay
+        ? 'ceiling'
+        : 'model-cap'
+      : 'even-spread'
 
   const before = new Map<string, number>()
   for (const w of work) before.set(w.day, (before.get(w.day) ?? 0) + 1)

@@ -50,11 +50,19 @@ describe('TXM-001 term list', () => {
 
   it('adds the same spelling twice as one term and never overwrites the definition', () => {
     const first = addWorkspaceTerm(
-      { workspaceId: ws, now, term: { term: 'Mitosis', definition: 'Cell division.', documentId: 'd' } },
+      {
+        workspaceId: ws,
+        now,
+        term: { term: 'Mitosis', definition: 'Cell division.', documentId: 'd' },
+      },
       db,
     )
     const second = addWorkspaceTerm(
-      { workspaceId: ws, now, term: { term: 'mitosis', definition: 'Something else.', documentId: 'd' } },
+      {
+        workspaceId: ws,
+        now,
+        term: { term: 'mitosis', definition: 'Something else.', documentId: 'd' },
+      },
       db,
     )
     expect(second.added).toBe(false)
@@ -70,8 +78,14 @@ describe('TXM-001 term list', () => {
   })
 
   it('edits one term only and leaves its neighbour alone', () => {
-    const a = addWorkspaceTerm({ workspaceId: ws, now, term: { term: 'Alpha', documentId: 'd' } }, db)
-    const b = addWorkspaceTerm({ workspaceId: ws, now, term: { term: 'Beta', documentId: 'd' } }, db)
+    const a = addWorkspaceTerm(
+      { workspaceId: ws, now, term: { term: 'Alpha', documentId: 'd' } },
+      db,
+    )
+    const b = addWorkspaceTerm(
+      { workspaceId: ws, now, term: { term: 'Beta', documentId: 'd' } },
+      db,
+    )
     editWorkspaceTerm(
       { workspaceId: ws, id: a.term.id, patch: { definition: 'The first letter.' }, now },
       db,
@@ -81,8 +95,14 @@ describe('TXM-001 term list', () => {
   })
 
   it('drops the links that pointed at a deleted term', () => {
-    const a = addWorkspaceTerm({ workspaceId: ws, now, term: { term: 'Gamma', documentId: 'd' } }, db)
-    const b = addWorkspaceTerm({ workspaceId: ws, now, term: { term: 'Delta', documentId: 'd' } }, db)
+    const a = addWorkspaceTerm(
+      { workspaceId: ws, now, term: { term: 'Gamma', documentId: 'd' } },
+      db,
+    )
+    const b = addWorkspaceTerm(
+      { workspaceId: ws, now, term: { term: 'Delta', documentId: 'd' } },
+      db,
+    )
     linkWorkspaceTerms({ workspaceId: ws, aId: a.term.id, bId: b.term.id }, db)
     expect(getTerm(ws, a.term.id, db)?.links).toEqual([b.term.id])
 

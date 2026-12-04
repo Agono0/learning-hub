@@ -46,7 +46,10 @@ it('refuses the sixth publish on the free plan and stores nothing', async () => 
         await pages.POST(req(`pages?${scope}`, 'POST', { title, markdown: `# ${title}\n` }))
       ).json()
     ).page
-    await linkAccess.POST(req(`pages/${doc.id}/link-access?${scope}`, 'POST', { state: 'anyone' }), ctx(doc.id))
+    await linkAccess.POST(
+      req(`pages/${doc.id}/link-access?${scope}`, 'POST', { state: 'anyone' }),
+      ctx(doc.id),
+    )
     return doc.id as string
   }
 
@@ -78,7 +81,10 @@ it('refuses the sixth publish on the free plan and stores nothing', async () => 
   expect(db.getPublishedPage(sixth)).toBeNull()
 
   // Re-publishing a page that is already live does not consume quota, so it still works at the cap.
-  const again = await publish.POST(req(`pages/${live[0]}/publish?${scope}`, 'POST', {}), ctx(live[0]))
+  const again = await publish.POST(
+    req(`pages/${live[0]}/publish?${scope}`, 'POST', {}),
+    ctx(live[0]),
+  )
   expect(again.status).toBe(200)
 
   // The meter is written after the writes, and it matches the live rows the usage screen reads.

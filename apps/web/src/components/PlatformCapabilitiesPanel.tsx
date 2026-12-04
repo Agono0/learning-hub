@@ -134,7 +134,9 @@ export function PlatformCapabilitiesPanel() {
         permission: browserPermission(),
         badges: badgeSupport() ? '1' : '0',
       })
-      const result = await apiGet<CapabilityEnvelope>(`/api/platform/capabilities?${params.toString()}`)
+      const result = await apiGet<CapabilityEnvelope>(
+        `/api/platform/capabilities?${params.toString()}`,
+      )
       setData(result)
       setDue(String(result.input.dueCount))
     } catch (err) {
@@ -151,7 +153,11 @@ export function PlatformCapabilitiesPanel() {
 
   const ask = useCallback(async (key: string, body: Record<string, unknown>) => {
     try {
-      const result = await apiSend<Record<string, unknown>>('/api/platform/capabilities', 'POST', body)
+      const result = await apiSend<Record<string, unknown>>(
+        '/api/platform/capabilities',
+        'POST',
+        body,
+      )
       const value = result[key]
       setAnswers((prev) => ({ ...prev, [key]: JSON.stringify(value) }))
     } catch (err) {
@@ -169,8 +175,8 @@ export function PlatformCapabilitiesPanel() {
       <Callout tone="warning" title="The capability report is not available">
         <p className="text-sm">{error}</p>
         <p className="mt-1 text-sm text-tertiary">
-          This is the report the screen reads from the app server. Nothing else on the page depends on
-          it, so the rest of Settings still works.
+          This is the report the screen reads from the app server. Nothing else on the page depends
+          on it, so the rest of Settings still works.
         </p>
         <Button size="sm" variant="secondary" className="mt-2" onClick={() => void load()}>
           Try again
@@ -201,8 +207,9 @@ export function PlatformCapabilitiesPanel() {
             What this device does
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-tertiary">
-            Every line below is the answer of the rule the app runs on this device: {data.input.formFactor}{' '}
-            on {data.input.os}, notifications {data.input.permission}, {data.input.dueCount} cards due.
+            Every line below is the answer of the rule the app runs on this device:{' '}
+            {data.input.formFactor} on {data.input.os}, notifications {data.input.permission},{' '}
+            {data.input.dueCount} cards due.
           </p>
         </div>
         <Button size="sm" variant="secondary" onClick={() => void load()}>
@@ -244,9 +251,28 @@ export function PlatformCapabilitiesPanel() {
               }
               result={answers.lock ?? null}
             >
-              <Field label="Idle minutes" value={idleMinutes} onChange={setIdleMinutes} type="number" min={1} max={60} />
-              <Field label="Idle for (min)" value={idleFor} onChange={setIdleFor} type="number" min={0} />
-              <Field label="Failed unlocks" value={failures} onChange={setFailures} type="number" min={0} />
+              <Field
+                label="Idle minutes"
+                value={idleMinutes}
+                onChange={setIdleMinutes}
+                type="number"
+                min={1}
+                max={60}
+              />
+              <Field
+                label="Idle for (min)"
+                value={idleFor}
+                onChange={setIdleFor}
+                type="number"
+                min={0}
+              />
+              <Field
+                label="Failed unlocks"
+                value={failures}
+                onChange={setFailures}
+                type="number"
+                min={0}
+              />
             </Bench>
           ) : null}
 
@@ -310,8 +336,22 @@ export function PlatformCapabilitiesPanel() {
                 }
                 result={answers.date ?? null}
               >
-                <Field label="First" value={dateFirst} onChange={setDateFirst} type="number" min={1} max={31} />
-                <Field label="Second" value={dateSecond} onChange={setDateSecond} type="number" min={1} max={31} />
+                <Field
+                  label="First"
+                  value={dateFirst}
+                  onChange={setDateFirst}
+                  type="number"
+                  min={1}
+                  max={31}
+                />
+                <Field
+                  label="Second"
+                  value={dateSecond}
+                  onChange={setDateSecond}
+                  type="number"
+                  min={1}
+                  max={31}
+                />
               </Bench>
             </>
           ) : null}
@@ -339,7 +379,13 @@ export function PlatformCapabilitiesPanel() {
                 }
                 result={answers.delivery ?? null}
               >
-                <Field label="Posted this hour" value={posts} onChange={setPosts} type="number" min={0} />
+                <Field
+                  label="Posted this hour"
+                  value={posts}
+                  onChange={setPosts}
+                  type="number"
+                  min={0}
+                />
               </Bench>
               <Bench
                 label="Badge for a due count"

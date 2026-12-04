@@ -214,7 +214,8 @@ export function DynamicAssessmentStudio() {
                   setSelectedScenarioId(sc.id)
                   handleResetWorkbench()
                 }}
-                className={`flex flex-col items-start p-3 rounded-lg border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${                  isSelected
+                className={`flex flex-col items-start p-3 rounded-lg border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${
+                  isSelected
                     ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/20 text-strong ring-1 ring-indigo-500'
                     : 'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2) text-secondary'
                 }`}
@@ -413,7 +414,8 @@ export function DynamicAssessmentStudio() {
                       aria-checked={isSelected}
                       disabled={preTestSubmitted}
                       onClick={() => setPreTestAnswer(idx)}
-                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}                    >
+                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}
+                    >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                         {optionLetter(idx)}
                       </span>
@@ -610,7 +612,8 @@ export function DynamicAssessmentStudio() {
                         aria-checked={isSelected}
                         disabled={mediatedSubmitted}
                         onClick={() => setMediatedAnswer(idx)}
-                        className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}                      >
+                        className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}
+                      >
                         <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                           {optionLetter(idx)}
                         </span>
@@ -742,7 +745,8 @@ export function DynamicAssessmentStudio() {
                       aria-checked={isSelected}
                       disabled={postTestSubmitted}
                       onClick={() => setPostTestAnswer(idx)}
-                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}                    >
+                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}
+                    >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                         {optionLetter(idx)}
                       </span>
@@ -1197,7 +1201,8 @@ export function DynamicAssessmentStudio() {
                             onClick={() =>
                               setTransferAnswers((prev) => ({ ...prev, [probe.id]: optIdx }))
                             }
-                            className={`w-full flex items-start gap-3 p-3 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optStyle}`}                          >
+                            className={`w-full flex items-start gap-3 p-3 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optStyle}`}
+                          >
                             <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
                               {optionLetter(optIdx)}
                             </span>

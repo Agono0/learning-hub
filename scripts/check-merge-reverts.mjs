@@ -63,7 +63,8 @@ function removedLines(from, to, file) {
 
 const short = (sha) => (sha ? sha.slice(0, 9) : '?')
 const subject = (sha) => git('log', '-1', '--format=%s', sha).trim().slice(0, 80)
-const isFullRevert = (add, squash, file) => git('diff', '--stat', `${add}^`, squash, '--', file).trim() === ''
+const isFullRevert = (add, squash, file) =>
+  git('diff', '--stat', `${add}^`, squash, '--', file).trim() === ''
 
 const findings = []
 
@@ -89,7 +90,15 @@ function branchMode() {
   // Files the base gained after this branch was cut: a stale branch tree loses them at merge.
   for (const file of lines(git('diff', '--diff-filter=A', '--name-only', mb, BASE))) {
     if (exists('HEAD', file)) continue
-    const add = git('log', '-1', '--diff-filter=A', '--format=%H', `${mb}..${BASE}`, '--', file).trim()
+    const add = git(
+      'log',
+      '-1',
+      '--diff-filter=A',
+      '--format=%H',
+      `${mb}..${BASE}`,
+      '--',
+      file,
+    ).trim()
     report({ kind: 'deleted', squash: 'this branch, at merge', file, add, lostLines: 0 })
   }
   // Lines the branch drops that the base added since the branch point.
@@ -126,11 +135,16 @@ function rangeMode() {
       } else if (status.startsWith('M') || status.startsWith('A')) {
         const removed = removedLines(P, S, file)
         if (!removed.size) continue
-        const windowStart = git('rev-parse', `${P}~12`).trim() || git('rev-list', '--max-parents=0', 'HEAD').trim().split('\n').pop() || P
+        const windowStart =
+          git('rev-parse', `${P}~12`).trim() ||
+          git('rev-list', '--max-parents=0', 'HEAD').trim().split('\n').pop() ||
+          P
         const recentAdded = addedLines(windowStart, P, file)
         const lost = [...removed].filter((l) => l.length > MIN_LINE && recentAdded.has(l))
         if (lost.length < MIN_LINES) continue
-        const add = git('log', '-1', '--format=%H', `${windowStart}..${P}`, '--', file).trim().split('\n')[0]
+        const add = git('log', '-1', '--format=%H', `${windowStart}..${P}`, '--', file)
+          .trim()
+          .split('\n')[0]
         report({ kind: 'lines', squash: S, file, add, lostLines: lost.length })
       }
     }

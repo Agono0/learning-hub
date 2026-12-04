@@ -79,11 +79,7 @@ const post = (body: unknown) =>
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
   const client = db.getDb()
-  deckId = client
-    .insert(db.decks)
-    .values({ name: 'Insights probe' })
-    .returning()
-    .all()[0]!.id
+  deckId = client.insert(db.decks).values({ name: 'Insights probe' }).returning().all()[0]!.id
   const addCard = (front: string): number =>
     client
       .insert(db.cards)
@@ -97,14 +93,17 @@ beforeAll(async () => {
       .all()[0]!.id
   cardIds = [addCard('Q1'), addCard('Q2')]
 
-  const profile = db.examProfilesRepo.createExamProfile({
-    nameEn: 'Insights',
-    nameAr: 'التحليلات',
-    regionTag: 'any',
-    language: 'en',
-    sourceNote: '',
-    config: config as never,
-  }, { workspaceId: 'local' })
+  const profile = db.examProfilesRepo.createExamProfile(
+    {
+      nameEn: 'Insights',
+      nameAr: 'التحليلات',
+      regionTag: 'any',
+      language: 'en',
+      sourceNote: '',
+      config: config as never,
+    },
+    { workspaceId: 'local' },
+  )
 
   const paperOf = () => ({
     seed: 3,
@@ -135,9 +134,7 @@ beforeAll(async () => {
         startedAt: start,
         endsAt: new Date(Date.parse(start) + 1_800_000).toISOString(),
         submittedAt:
-          input.status === 'running'
-            ? null
-            : new Date(Date.parse(start) + 900_000).toISOString(),
+          input.status === 'running' ? null : new Date(Date.parse(start) + 900_000).toISOString(),
         score:
           input.fraction === null
             ? null
@@ -158,8 +155,20 @@ beforeAll(async () => {
     fraction: 0.5,
     startedAt: new Date(base - 86_400_000).toISOString(),
     answers: [
-      { cardId: cardIds[0]!, value: 0, savedAtMs: base - 86_400_000 + 30_000, firstSeenAtMs: base - 86_400_000, changes: 0 },
-      { cardId: cardIds[1]!, value: 1, savedAtMs: base - 86_400_000 + 120_000, firstSeenAtMs: base - 86_400_000 + 40_000, changes: 1 },
+      {
+        cardId: cardIds[0]!,
+        value: 0,
+        savedAtMs: base - 86_400_000 + 30_000,
+        firstSeenAtMs: base - 86_400_000,
+        changes: 0,
+      },
+      {
+        cardId: cardIds[1]!,
+        value: 1,
+        savedAtMs: base - 86_400_000 + 120_000,
+        firstSeenAtMs: base - 86_400_000 + 40_000,
+        changes: 1,
+      },
     ],
   })
   // Second closed sitting: both right, one timed.
@@ -323,7 +332,9 @@ describe('the drill built from a closed sitting', () => {
   it('asks for the decks when the sitting recorded none, and lists them', async () => {
     const db = await import('@learning-hub/db')
     const client = db.getDb()
-    const profileId = db.examProfilesRepo.getExamAttempt(secondId, { workspaceId: 'local' })!.profileId
+    const profileId = db.examProfilesRepo.getExamAttempt(secondId, {
+      workspaceId: 'local',
+    })!.profileId
     const paper = {
       seed: 1,
       order: ['grammar'],

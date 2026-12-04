@@ -109,7 +109,10 @@ describe('private items', () => {
 
 describe('storage', () => {
   it('round trips', () => {
-    const a = pinRecent(recordOpen(recordOpen(EMPTY_RECENT, item(1, { private: true })), item(2)), 'course:2')
+    const a = pinRecent(
+      recordOpen(recordOpen(EMPTY_RECENT, item(1, { private: true })), item(2)),
+      'course:2',
+    )
     if (!a.ok) throw new Error('expected ok')
     expect(parseRecent(serializeRecent(a.state))).toEqual(a.state)
   })

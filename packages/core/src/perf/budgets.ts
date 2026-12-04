@@ -24,14 +24,7 @@ import table from './budgets.json'
 
 /** The kinds of place the app has, as the budget table names them. */
 export type SurfaceId =
-  | 'study'
-  | 'reader'
-  | 'studio'
-  | 'scene'
-  | 'settings'
-  | 'admin'
-  | 'auth'
-  | 'other'
+  'study' | 'reader' | 'studio' | 'scene' | 'settings' | 'admin' | 'auth' | 'other'
 
 export const SURFACE_IDS: readonly SurfaceId[] = [
   'study',
@@ -92,11 +85,13 @@ export function parseBudgetTable(raw: unknown): BudgetTable {
     for (const prefix of entry.prefixes ?? []) {
       if (!prefix.startsWith('/')) throw new Error(`perf: prefix "${prefix}" does not start with /`)
       const owner = prefixes.get(prefix)
-      if (owner) throw new Error(`perf: prefix "${prefix}" is claimed by "${owner}" and "${entry.id}"`)
+      if (owner)
+        throw new Error(`perf: prefix "${prefix}" is claimed by "${owner}" and "${entry.id}"`)
       prefixes.set(prefix, entry.id as SurfaceId)
     }
   }
-  if (!ids.has(defaultClass)) throw new Error(`perf: default class "${defaultClass}" is not in the table`)
+  if (!ids.has(defaultClass))
+    throw new Error(`perf: default class "${defaultClass}" is not in the table`)
   return value as BudgetTable
 }
 
@@ -213,12 +208,19 @@ export function evaluate(
     headroomKb: headroom,
     ratio,
     stale,
-    detail: stale ? `${detail} Measured ${measurement.measuredAt}, past the ${MEASUREMENT_MAX_AGE_DAYS}-day mark.` : detail,
+    detail: stale
+      ? `${detail} Measured ${measurement.measuredAt}, past the ${MEASUREMENT_MAX_AGE_DAYS}-day mark.`
+      : detail,
   }
 }
 
 /** Every surface with its budget and the routes that inherit it, for the screen's table. */
-export function budgetRows(): Array<{ surface: SurfaceId; budgetKb: number; why: string; routes: number }> {
+export function budgetRows(): Array<{
+  surface: SurfaceId
+  budgetKb: number
+  why: string
+  routes: number
+}> {
   return BUDGET_TABLE.classes.map((entry) => ({
     surface: entry.id,
     budgetKb: entry.initialJsKb,

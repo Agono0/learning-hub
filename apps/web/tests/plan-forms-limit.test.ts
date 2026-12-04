@@ -26,7 +26,9 @@ const json = (body: unknown) => ({
 })
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
-const properties = [{ id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null }]
+const properties = [
+  { id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null },
+]
 
 let store: typeof import('@learning-hub/db')
 let H: {
@@ -58,14 +60,25 @@ async function publishPage(workspaceId: string, title: string): Promise<void> {
   const scope = `workspaceId=${workspaceId}`
   const doc = (
     await (
-      await H.pages.POST(owner(`/api/pages?${scope}`, { method: 'POST', ...json({ title, markdown: `# ${title}\n` }) }))
+      await H.pages.POST(
+        owner(`/api/pages?${scope}`, {
+          method: 'POST',
+          ...json({ title, markdown: `# ${title}\n` }),
+        }),
+      )
     ).json()
   ).page
   await H.linkAccess.POST(
-    owner(`/api/pages/${doc.id}/link-access?${scope}`, { method: 'POST', ...json({ state: 'anyone' }) }),
+    owner(`/api/pages/${doc.id}/link-access?${scope}`, {
+      method: 'POST',
+      ...json({ state: 'anyone' }),
+    }),
     ctx(doc.id),
   )
-  const res = await H.pagePublish.POST(owner(`/api/pages/${doc.id}/publish?${scope}`, { method: 'POST', ...json({}) }), ctx(doc.id))
+  const res = await H.pagePublish.POST(
+    owner(`/api/pages/${doc.id}/publish?${scope}`, { method: 'POST', ...json({}) }),
+    ctx(doc.id),
+  )
   expect(res.status).toBe(200)
 }
 
@@ -96,7 +109,10 @@ async function makeForm(workspaceId: string): Promise<string> {
 }
 
 const publishForm = (formId: string) =>
-  H.publish.POST(owner(`/api/forms/${formId}/publish`, { method: 'POST', ...json({ actorId: ownerActorId() }) }), ctx(formId))
+  H.publish.POST(
+    owner(`/api/forms/${formId}/publish`, { method: 'POST', ...json({ actorId: ownerActorId() }) }),
+    ctx(formId),
+  )
 
 it('refuses the sixth hosted thing and leaves the form a draft', async () => {
   const workspace = store.createPageWorkspace('Limits forms full')

@@ -23,7 +23,12 @@ const core = (): Promise<TauriCore> => import('@tauri-apps/api/core') as Promise
 const events = (): Promise<TauriEvent> => import('@tauri-apps/api/event') as Promise<TauriEvent>
 
 function fail(post: Post, rid: number, err: unknown): void {
-  post({ type: 'lan-result', rid, ok: false, message: err instanceof Error ? err.message : String(err) })
+  post({
+    type: 'lan-result',
+    rid,
+    ok: false,
+    message: err instanceof Error ? err.message : String(err),
+  })
 }
 
 /** The shell reports a read that ran out of time with this text; the worker maps it to 'deadline'. */
@@ -97,10 +102,14 @@ export function handleLanMessage(message: { type?: string }, post: Post): boolea
       void write(msg, post)
       return true
     case 'lan-close':
-      void core().then(({ invoke }) => invoke('lan_close', { id: msg.id })).catch(() => {})
+      void core()
+        .then(({ invoke }) => invoke('lan_close', { id: msg.id }))
+        .catch(() => {})
       return true
     case 'lan-stop':
-      void core().then(({ invoke }) => invoke('lan_listen_stop')).catch(() => {})
+      void core()
+        .then(({ invoke }) => invoke('lan_listen_stop'))
+        .catch(() => {})
       return true
     default:
       return false

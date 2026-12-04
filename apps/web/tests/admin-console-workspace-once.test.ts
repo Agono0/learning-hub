@@ -41,7 +41,9 @@ describe('the admin console and its workspace list', () => {
 
   it('keeps one query key for that fact', () => {
     const source = read('src/lib/console-workspace.ts')
-    expect(source).toContain("export const WORKSPACES_KEY = ['admin-console', 'workspaces'] as const")
+    expect(source).toContain(
+      "export const WORKSPACES_KEY = ['admin-console', 'workspaces'] as const",
+    )
     // The second key that caused the double read is gone from the policy panel.
     expect(read('src/components/SecurityPolicyPanel.tsx')).not.toContain("'security', 'workspace'")
   })

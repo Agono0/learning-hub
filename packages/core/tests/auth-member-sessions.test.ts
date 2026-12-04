@@ -77,9 +77,9 @@ describe('member sessions (DVC-001 to DVC-003)', () => {
       'sign out this session',
       'change your password',
     ])
-    expect(UNFAMILIAR_SESSION_ACTIONS.find((a) => a.action === 'change your password')?.why).toContain(
-      'does not change a password',
-    )
+    expect(
+      UNFAMILIAR_SESSION_ACTIONS.find((a) => a.action === 'change your password')?.why,
+    ).toContain('does not change a password')
   })
 
   it('refuses to end a session that belongs to another member', () => {

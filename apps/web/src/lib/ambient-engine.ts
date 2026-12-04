@@ -28,7 +28,12 @@ import {
   volumeToGain,
   type MixerState,
 } from '@learning-hub/core'
-import { getSharedAudioContext, getMasterGain, installAudioRecoveryListeners, registerAudioSource } from './audio-graph'
+import {
+  getSharedAudioContext,
+  getMasterGain,
+  installAudioRecoveryListeners,
+  registerAudioSource,
+} from './audio-graph'
 
 /**
  * Loop length in seconds for rendered textures. Long enough that noise and

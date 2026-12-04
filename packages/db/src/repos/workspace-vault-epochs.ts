@@ -12,7 +12,11 @@
  * cannot read one, and nothing here touches content.
  */
 import { and, desc, eq } from 'drizzle-orm'
-import { FIRST_EPOCH, nextEpoch, type EpochBumpReason } from '@learning-hub/core/private-vault/vault-epoch'
+import {
+  FIRST_EPOCH,
+  nextEpoch,
+  type EpochBumpReason,
+} from '@learning-hub/core/private-vault/vault-epoch'
 import { getDb, type LearningHubDB } from '../index'
 import {
   workspaceKeyWraps,
@@ -98,8 +102,11 @@ export function listWrapsForCustodian(
 
 export function countWraps(workspaceId: string, opts: Opts = {}): number {
   const db = opts.db ?? getDb()
-  return db.select().from(workspaceKeyWraps).where(eq(workspaceKeyWraps.workspaceId, workspaceId)).all()
-    .length
+  return db
+    .select()
+    .from(workspaceKeyWraps)
+    .where(eq(workspaceKeyWraps.workspaceId, workspaceId))
+    .all().length
 }
 
 /**

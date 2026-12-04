@@ -10,7 +10,12 @@
  * (DSG-300). This file resolves the slots and hands it one item per widget.
  */
 import React, { useEffect, useState } from 'react'
-import { BREAKPOINT_MIN, layoutFor, type Breakpoint, type LayoutDoc } from '@learning-hub/core/layout-engine'
+import {
+  BREAKPOINT_MIN,
+  layoutFor,
+  type Breakpoint,
+  type LayoutDoc,
+} from '@learning-hub/core/layout-engine'
 import type { SurfaceDirection } from '@learning-hub/core/a11y/focus-order'
 import { FocusManager, type FocusManagerItem } from '@/components/designer/FocusManager'
 

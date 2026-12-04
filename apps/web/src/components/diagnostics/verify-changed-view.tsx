@@ -95,7 +95,10 @@ function Row({ row, labels }: { row: VerifyRow; labels: VerifyLabels }) {
       <td className="py-1.5 pe-3 font-mono text-xs text-ac-text [overflow-wrap:anywhere]" dir="ltr">
         {row.file}
       </td>
-      <td className="py-1.5 pe-3 font-mono text-xs text-ac-muted [overflow-wrap:anywhere]" dir="ltr">
+      <td
+        className="py-1.5 pe-3 font-mono text-xs text-ac-muted [overflow-wrap:anywhere]"
+        dir="ltr"
+      >
         {row.partition}
       </td>
       <td className="py-1.5 pe-3 text-end font-mono text-xs text-ac-text">{row.exit ?? '-'}</td>
@@ -104,7 +107,11 @@ function Row({ row, labels }: { row: VerifyRow; labels: VerifyLabels }) {
       </td>
       <td className="py-1.5 text-xs">
         <span
-          className={pass ? 'rounded bg-ac-success/10 px-1.5 py-0.5 text-ac-success' : 'rounded bg-ac-warning/15 px-1.5 py-0.5 text-ac-warning'}
+          className={
+            pass
+              ? 'rounded bg-ac-success/10 px-1.5 py-0.5 text-ac-success'
+              : 'rounded bg-ac-warning/15 px-1.5 py-0.5 text-ac-warning'
+          }
         >
           {verdictLabel(row.verdict, labels)}
         </span>
@@ -175,7 +182,10 @@ export function VerifyChangedView({
       </div>
 
       {verified ? null : (
-        <p data-testid="not-verified" className="rounded border border-ac-warning/40 bg-ac-warning/5 p-3 text-sm text-ac-text">
+        <p
+          data-testid="not-verified"
+          className="rounded border border-ac-warning/40 bg-ac-warning/5 p-3 text-sm text-ac-text"
+        >
           {labels.notVerifiedHint}
         </p>
       )}

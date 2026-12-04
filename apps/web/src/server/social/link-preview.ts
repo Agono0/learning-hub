@@ -130,18 +130,15 @@ export function makePreviewFetcher(options: PreviewFetchOptions = {}): PreviewFe
         headers: request.headers,
         lookup: connectLookup,
       }
-      const req = send(
-        reqOptions,
-        (response) => {
-          const status = response.statusCode ?? 0
-          const location = (response.headers.location as string | undefined) ?? null
-          if (status < 200 || status >= 300) {
-            response.resume()
-            return settle({ status, location })
-          }
-          void readCapped(response, (body) => settle({ status, location, body }))
-        },
-      )
+      const req = send(reqOptions, (response) => {
+        const status = response.statusCode ?? 0
+        const location = (response.headers.location as string | undefined) ?? null
+        if (status < 200 || status >= 300) {
+          response.resume()
+          return settle({ status, location })
+        }
+        void readCapped(response, (body) => settle({ status, location, body }))
+      })
       req.setTimeout(TIMEOUT_MS, () => {
         req.destroy()
         settle({ status: 0 })

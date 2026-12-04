@@ -17,7 +17,7 @@ describe('the preset picker shows the Arabic note in an Arabic UI', () => {
   })
 
   it('does not fall back to the English note in an Arabic UI', () => {
-    expect(studio).not.toContain("arabicUi ? preset.sourceNote : preset.sourceNote")
+    expect(studio).not.toContain('arabicUi ? preset.sourceNote : preset.sourceNote')
     expect(studio).not.toContain('preset.sourceNote ||')
   })
 

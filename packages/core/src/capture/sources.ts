@@ -136,7 +136,10 @@ export function sortSources(
 }
 
 /** Case-insensitive search over title, authors, publisher, container and URL. */
-export function searchSources(sources: CaptureSourceRecord[], query: string): CaptureSourceRecord[] {
+export function searchSources(
+  sources: CaptureSourceRecord[],
+  query: string,
+): CaptureSourceRecord[] {
   const q = fold(query)
   if (!q) return sources
   const words = q.split(' ')

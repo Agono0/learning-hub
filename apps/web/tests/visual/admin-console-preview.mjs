@@ -25,10 +25,7 @@ const UA =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
 
 function catalog(locale, lane = 'l15b-admin-console') {
-  const src = readFileSync(
-    join(REPO, `packages/core/src/i18n/catalogs/lanes/${lane}.ts`),
-    'utf8',
-  )
+  const src = readFileSync(join(REPO, `packages/core/src/i18n/catalogs/lanes/${lane}.ts`), 'utf8')
   const start = src.indexOf(`export const ${locale}`)
   const stop = locale === 'en' ? src.indexOf('export const ar', start) : src.length
   const block = src.slice(start, stop > start ? stop : src.length)
@@ -152,7 +149,11 @@ function panel(cat, locale, sec) {
          <p>${t(cat, 'admin.health.members.seats', { count: DETAILS.members.seats }, locale)}, ${t(cat, 'admin.health.members.invited', { count: DETAILS.members.invited }, locale)}</p>
        </div>
        <p class="hint">${t(cat, 'admin.health.computedAt', null, locale)} ${MOMENT[locale]}</p>
-       <div class="callout">${t(cat, 'admin.health.unread', null, locale)} ${['retention', 'webhooks', 'backup']
+       <div class="callout">${t(cat, 'admin.health.unread', null, locale)} ${[
+         'retention',
+         'webhooks',
+         'backup',
+       ]
          .map((key) => t(cat, `admin.health.row.${key}`, null, locale))
          .join(locale === 'ar' ? '، ' : ', ')}</div>`,
     )}
@@ -276,7 +277,8 @@ async function main() {
         for (const el of document.querySelectorAll(
           '.hint, .lbl, .state, .ctl, .mono, h1, h2, .callout, .btn, .btn-ghost, td, th, .lines p, li',
         )) {
-          if (el.scrollWidth > el.clientWidth + 1) overflows.push(el.textContent.trim().slice(0, 40))
+          if (el.scrollWidth > el.clientWidth + 1)
+            overflows.push(el.textContent.trim().slice(0, 40))
         }
         const body = getComputedStyle(document.body)
         return {

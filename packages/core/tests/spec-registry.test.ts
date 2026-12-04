@@ -39,7 +39,11 @@ const ADR_INDEX = `# Architecture Decision Records
 | [0001](0001-one-codebase.md)            | One      | Accepted |
 `
 
-function adr(number: number, status = 'Accepted', sections = ['Context', 'Decision', 'Consequences']): RegistryDoc {
+function adr(
+  number: number,
+  status = 'Accepted',
+  sections = ['Context', 'Decision', 'Consequences'],
+): RegistryDoc {
   return {
     path: `adr/${String(number).padStart(4, '0')}-record.md`,
     text: [
@@ -142,7 +146,10 @@ describe('entry parsing', () => {
   })
 
   it('reads dependencies as ids, and treats "none" as naming nothing', () => {
-    expect(depsIn('Priority: P0 Effort: L Depends on: BLK-001, BLK-005')).toEqual(['BLK-001', 'BLK-005'])
+    expect(depsIn('Priority: P0 Effort: L Depends on: BLK-001, BLK-005')).toEqual([
+      'BLK-001',
+      'BLK-005',
+    ])
     expect(depsIn('Depends on: none')).toEqual([])
     expect(depsIn('Depends on: —')).toEqual([])
   })
@@ -156,9 +163,7 @@ describe('entry parsing', () => {
 
 describe('the registry rules', () => {
   it('blocks an id defined twice', () => {
-    const analysis = analyseRegistry(
-      tree(`${template('BLK-001')}\n\n${template('BLK-001')}`),
-    )
+    const analysis = analyseRegistry(tree(`${template('BLK-001')}\n\n${template('BLK-001')}`))
     expect(analysis.problems.map((problem) => problem.kind)).toContain('duplicate-id')
     expect(analysis.counts.entries).toBe(2)
   })
@@ -171,7 +176,9 @@ describe('the registry rules', () => {
   })
 
   it('blocks an entry filed in a folder its area does not own', () => {
-    const analysis = analyseRegistry(tree(template('DBS-001'), '02-editor-blocks/01-block-model.md'))
+    const analysis = analyseRegistry(
+      tree(template('DBS-001'), '02-editor-blocks/01-block-model.md'),
+    )
     const problem = analysis.problems.find((entry) => entry.kind === 'wrong-folder')
     expect(problem?.detail).toContain('03-databases')
   })
@@ -194,7 +201,9 @@ describe('the registry rules', () => {
     const analysis = analyseRegistry(
       tree(`${template('BLK-001', 'x')}\n\n${template('BLK-001.1', 'x')}`),
     )
-    expect(analysis.problems.map((problem) => problem.kind)).not.toContain('parent-ticked-child-open')
+    expect(analysis.problems.map((problem) => problem.kind)).not.toContain(
+      'parent-ticked-child-open',
+    )
   })
 
   it('blocks a dependency on an id that is not defined', () => {
@@ -232,9 +241,7 @@ describe('the registry rules', () => {
   })
 
   it('warns on a field the entry shape asks for and the entry does not carry', () => {
-    const analysis = analyseRegistry(
-      tree(template('BLK-001').replace('Existing code: none\n', '')),
-    )
+    const analysis = analyseRegistry(tree(template('BLK-001').replace('Existing code: none\n', '')))
     const problem = analysis.problems.find((entry) => entry.kind === 'missing-field')
     expect(problem?.detail).toContain('existing code')
   })
@@ -345,9 +352,9 @@ describe('the docs index', () => {
       docsPaths: new Set(['README.md']),
     })
     expect(analysis.counts.docsIndexBroken).toBe(1)
-    expect(analysis.problems.find((problem) => problem.kind === 'docs-index-broken-link')?.severity).toBe(
-      'block',
-    )
+    expect(
+      analysis.problems.find((problem) => problem.kind === 'docs-index-broken-link')?.severity,
+    ).toBe('block')
   })
 })
 
@@ -380,7 +387,9 @@ describe('the ratchet', () => {
 
   it('reports a count that grew past the baseline, with both numbers', () => {
     const analysis = analysisOf(template('TSK-001'))
-    expect(registryGrowthSinceCounts(analysis, counts())).toEqual([{ key: 'unknownPrefix', was: 0, now: 1 }])
+    expect(registryGrowthSinceCounts(analysis, counts())).toEqual([
+      { key: 'unknownPrefix', was: 0, now: 1 },
+    ])
   })
 
   it('stays quiet when a count is at or below the baseline', () => {
@@ -390,7 +399,10 @@ describe('the ratchet', () => {
 
   it('carries the counts and the lists into the artifact the panel reads', () => {
     const analysis = analysisOf(template('BLK-001'))
-    const artifact = buildRegistryArtifact(analysis, { measuredAt: '2026-12-02T00:00:00.000Z', commit: 'abc1234' })
+    const artifact = buildRegistryArtifact(analysis, {
+      measuredAt: '2026-12-02T00:00:00.000Z',
+      commit: 'abc1234',
+    })
     expect(artifact.commit).toBe('abc1234')
     expect(artifact.counts).toEqual(analysis.counts)
     expect(artifact.problems).toEqual(analysis.problems)

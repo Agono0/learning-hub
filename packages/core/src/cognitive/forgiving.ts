@@ -79,11 +79,7 @@ export interface TagFix {
  * Ranked through `fuzzyMatch`, so a transposed letter still matches, and an
  * exact match is left out — there is nothing to fix.
  */
-export function suggestTagFix(
-  input: string,
-  existing: readonly string[],
-  limit = 3,
-): TagFix[] {
+export function suggestTagFix(input: string, existing: readonly string[], limit = 3): TagFix[] {
   const cleaned = cleanTagInput(input)
   if (!cleaned) return []
   const fixes: TagFix[] = []
@@ -162,8 +158,6 @@ export function preserveDraft<T>(value: T, now: number): DraftSnapshot<T> {
 }
 
 /** Returns the kept draft, or null when there is nothing kept. */
-export function restoreDraft<T>(
-  snapshot: DraftSnapshot<T> | null | undefined,
-): T | null {
+export function restoreDraft<T>(snapshot: DraftSnapshot<T> | null | undefined): T | null {
   return snapshot ? snapshot.value : null
 }

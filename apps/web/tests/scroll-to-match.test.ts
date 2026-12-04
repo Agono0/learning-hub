@@ -34,7 +34,11 @@ describe('marking the match on the opened page', () => {
 
   it('puts the text back together unchanged', () => {
     const text = 'Alpha beta ALPHA gamma'
-    expect(splitOnTerms(text, ['alpha']).map((p) => p.text).join('')).toBe(text)
+    expect(
+      splitOnTerms(text, ['alpha'])
+        .map((p) => p.text)
+        .join(''),
+    ).toBe(text)
     expect(splitOnTerms(text, ['alpha']).filter((p) => p.hit)).toHaveLength(2)
   })
 

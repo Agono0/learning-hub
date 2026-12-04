@@ -87,7 +87,8 @@ export function headingAnchor(heading: string): string {
 /** Every anchor a document defines, from its headings, ignoring headings inside code. */
 export function documentAnchors(text: string): Set<string> {
   const anchors = new Set<string>()
-  for (const match of withoutFences(text).matchAll(HEADING)) anchors.add(headingAnchor(match[2] ?? ''))
+  for (const match of withoutFences(text).matchAll(HEADING))
+    anchors.add(headingAnchor(match[2] ?? ''))
   return anchors
 }
 
@@ -133,7 +134,13 @@ export function checkDocsLinks(input: DocsLinkInput): DocsLinkAnalysis {
       if (target.startsWith('#')) {
         anchorLinks += 1
         if (!anchors.get(doc.path)?.has(target.slice(1).toLowerCase())) {
-          problems.push({ kind: 'unresolved-anchor', severity: 'warn', path: doc.path, line, target })
+          problems.push({
+            kind: 'unresolved-anchor',
+            severity: 'warn',
+            path: doc.path,
+            line,
+            target,
+          })
         }
         continue
       }
@@ -144,7 +151,13 @@ export function checkDocsLinks(input: DocsLinkInput): DocsLinkAnalysis {
 
       relativeLinks += 1
       if (!input.exists(resolved)) {
-        problems.push({ kind: 'broken-relative-link', severity: 'block', path: doc.path, line, target })
+        problems.push({
+          kind: 'broken-relative-link',
+          severity: 'block',
+          path: doc.path,
+          line,
+          target,
+        })
         continue
       }
 
@@ -163,7 +176,8 @@ export function checkDocsLinks(input: DocsLinkInput): DocsLinkAnalysis {
     docs: input.docs.length,
     relativeLinks,
     anchorLinks,
-    brokenRelativeLinks: problems.filter((problem) => problem.kind === 'broken-relative-link').length,
+    brokenRelativeLinks: problems.filter((problem) => problem.kind === 'broken-relative-link')
+      .length,
     unresolvedAnchors: problems.filter((problem) => problem.kind === 'unresolved-anchor').length,
   }
   return { counts, problems }

@@ -2,7 +2,12 @@
 window.__BILLING__ = {
   workspaces: { workspaces: [{ id: 'ws-1', name: 'Aqsa Learning' }] },
   plans: {
-    plan: { plan: 'team', source: 'subscription', resolvedAt: '2026-11-28T09:00:00.000Z', warnings: [] },
+    plan: {
+      plan: 'team',
+      source: 'subscription',
+      resolvedAt: '2026-11-28T09:00:00.000Z',
+      warnings: [],
+    },
     meters: [
       {
         limitKey: 'seats',
@@ -103,13 +108,38 @@ window.__BILLING__ = {
   },
   invoices: {
     invoices: [
-      { id: 'inv-1', number: 'INV-2026-0112', status: 'issued', totalMinor: 12900, currency: 'USD', issuedAt: '2026-11-01T00:00:00.000Z' },
-      { id: 'inv-2', number: 'INV-2026-0104', status: 'issued', totalMinor: 12900, currency: 'USD', issuedAt: '2026-10-01T00:00:00.000Z' },
-      { id: 'inv-3', number: 'INV-2026-0098', status: 'void', totalMinor: 25800, currency: 'USD', issuedAt: '2026-09-01T00:00:00.000Z' },
+      {
+        id: 'inv-1',
+        number: 'INV-2026-0112',
+        status: 'issued',
+        totalMinor: 12900,
+        currency: 'USD',
+        issuedAt: '2026-11-01T00:00:00.000Z',
+      },
+      {
+        id: 'inv-2',
+        number: 'INV-2026-0104',
+        status: 'issued',
+        totalMinor: 12900,
+        currency: 'USD',
+        issuedAt: '2026-10-01T00:00:00.000Z',
+      },
+      {
+        id: 'inv-3',
+        number: 'INV-2026-0098',
+        status: 'void',
+        totalMinor: 25800,
+        currency: 'USD',
+        issuedAt: '2026-09-01T00:00:00.000Z',
+      },
     ],
   },
   exemptions: {
-    current: { state: 'none', kind: null, taxLine: 'Tax is charged on every invoice for this workspace.' },
+    current: {
+      state: 'none',
+      kind: null,
+      taxLine: 'Tax is charged on every invoice for this workspace.',
+    },
     claims: [
       {
         id: 'ex-1',

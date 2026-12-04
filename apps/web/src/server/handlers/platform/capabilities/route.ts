@@ -73,7 +73,13 @@ function deviceFromUserAgent(userAgent: string): { formFactor: FormFactor; os: O
   // A browser on a desktop OS is the web form factor; the installed desktop shell reports itself
   // with the app's own product token, which the shell sets (see platform/shell).
   const desktopShell = ua.includes('learninghubdesktop')
-  const formFactor: FormFactor = desktopShell ? 'desktop' : mobile ? (android ? 'android' : 'ios') : 'web'
+  const formFactor: FormFactor = desktopShell
+    ? 'desktop'
+    : mobile
+      ? android
+        ? 'android'
+        : 'ios'
+      : 'web'
   return { formFactor, os }
 }
 
@@ -134,7 +140,10 @@ export const GET = withRoute(async (req: Request) => {
     printerAvailable: url.searchParams.get('printer') === '1',
   }
 
-  return Response.json({ ok: true, report: buildCapabilityReport(input), input }, { headers: noStore })
+  return Response.json(
+    { ok: true, report: buildCapabilityReport(input), input },
+    { headers: noStore },
+  )
 })
 
 function numberParam(raw: string | null): number | null {
@@ -205,7 +214,9 @@ export const POST = withRoute(async (req: Request) => {
         date: previewManualDate({ year: num('year'), month: num('month'), day: num('day') }),
       })
     case 'relative':
-      return json({ label: previewRelativeLabel({ instantMs: num('instantMs'), nowMs: Date.now() }) })
+      return json({
+        label: previewRelativeLabel({ instantMs: num('instantMs'), nowMs: Date.now() }),
+      })
     case 'redact':
       return json({ redaction: previewRedaction({ text: text('text', 8192) }) })
     case 'navigation':
@@ -214,7 +225,9 @@ export const POST = withRoute(async (req: Request) => {
           url: text('url', 2048),
           appOrigin: text('appOrigin', 512) || new URL(req.url).origin,
           whitelist: Array.isArray(body.whitelist)
-            ? (body.whitelist as unknown[]).filter((v): v is string => typeof v === 'string').slice(0, 32)
+            ? (body.whitelist as unknown[])
+                .filter((v): v is string => typeof v === 'string')
+                .slice(0, 32)
             : [],
         }),
       })
@@ -333,11 +346,18 @@ export const POST = withRoute(async (req: Request) => {
       const source = clientKey(req)
       if (!linkGate.allow(Date.now(), source)) {
         return Response.json(
-          { ok: false, error: 'too many link checks; try again in a second', dropped: linkGate.dropped() },
+          {
+            ok: false,
+            error: 'too many link checks; try again in a second',
+            dropped: linkGate.dropped(),
+          },
           { status: 429, headers: noStore },
         )
       }
-      return json({ link: inspectDeepLink(text('link', 8192)), limitPerSecond: linkGate.limitPerSecond })
+      return json({
+        link: inspectDeepLink(text('link', 8192)),
+        limitPerSecond: linkGate.limitPerSecond,
+      })
     }
     case 'share-incoming':
       return json({
@@ -358,7 +378,8 @@ export const POST = withRoute(async (req: Request) => {
         share: inspectOutgoingShare({
           sizeBytes: num('sizeBytes'),
           clipboard: body.clipboard === true,
-          targetLimitBytes: typeof body.targetLimitBytes === 'number' ? body.targetLimitBytes : null,
+          targetLimitBytes:
+            typeof body.targetLimitBytes === 'number' ? body.targetLimitBytes : null,
         }),
       })
     default:

@@ -82,8 +82,7 @@ const invitesFor = (workspaceId: string) =>
 
 const storedAgreement = (workspaceId: string) =>
   getWorkspaceSettings(workspaceId).find((row) => row.key === 'admin.agreement')?.value as
-    | { version: number; acceptedAt: string | null; acceptedBy: string | null }
-    | undefined
+    { version: number; acceptedAt: string | null; acceptedBy: string | null } | undefined
 
 describe('admin console health', () => {
   it('refuses an anonymous caller', async () => {

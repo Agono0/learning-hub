@@ -4,7 +4,13 @@
  * may go out. A field that is not named cannot leak, whatever the snapshot holds.
  */
 import { inviteGrant, type PlanInvite } from './plan-invite'
-import { describeScope, hashShareToken, type PlanShare, type PlanShareMode, type ScopeField } from './plan-share'
+import {
+  describeScope,
+  hashShareToken,
+  type PlanShare,
+  type PlanShareMode,
+  type ScopeField,
+} from './plan-share'
 
 /** The owner's last publish. Live edits are not here, so a viewer never sees them (PLN-230 rule 4). */
 export interface PlanSnapshot {
@@ -31,7 +37,9 @@ export interface SharedPlanPayload {
   daysRemaining?: number
   blocks?: { title: string; dailyTarget?: number }[]
   completion?: { done: number; total: number }
-  coverage?: { percent: number; covered: number; total: number } | { percent: null; reason: 'no-coverage-data' }
+  coverage?:
+    | { percent: number; covered: number; total: number }
+    | { percent: null; reason: 'no-coverage-data' }
   /** True when the plan is one block with no target, so the page says so (PLN-232 rule 7). */
   minimal?: boolean
   copyAllowed: boolean
@@ -120,9 +128,7 @@ export const PAYLOAD_KEYS: readonly (keyof SharedPlanPayload)[] = [
   'excluded',
 ]
 
-export type ShareLookup =
-  | { found: true; share: PlanShare; mode: PlanShareMode }
-  | { found: false }
+export type ShareLookup = { found: true; share: PlanShare; mode: PlanShareMode } | { found: false }
 
 export interface ShareRequest {
   token: string
@@ -173,7 +179,8 @@ export interface CopiedPlan {
   examDate: string | null
 }
 
-export type CopyResult = { ok: true; plan: CopiedPlan } | { ok: false; refusal: 'copy-off' | 'countdown-has-no-plan' }
+export type CopyResult =
+  { ok: true; plan: CopiedPlan } | { ok: false; refusal: 'copy-off' | 'countdown-has-no-plan' }
 
 /**
  * Copy a shared plan into the viewer's account (PLN-232 rules 4 and 5). Off unless the owner

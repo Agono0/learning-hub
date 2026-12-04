@@ -206,7 +206,13 @@ export const GET = withRoute(async (req: Request) => {
   // A subscriber that asks only for critical events, against a routine one. Without this the plan
   // can only ever skip on event type, so the screen would explain a reason that never happens.
   const filterDemo = planDelivery(
-    [{ id: 'a subscriber that wants only critical events', eventType: '*', accepts: acceptsField('severity', 'critical') }],
+    [
+      {
+        id: 'a subscriber that wants only critical events',
+        eventType: '*',
+        accepts: acceptsField('severity', 'critical'),
+      },
+    ],
     { type: 'weekly-digest', payload: { severity: 'routine' } },
   )
   const now = new Date()
@@ -338,7 +344,12 @@ export const GET = withRoute(async (req: Request) => {
       routeTable: table
         ? { files: table.files, entries: table.routes.length, dynamic: table.dynamic }
         : null,
-      asked: { path: probePath, method: probeMethod, status: probeStatus, origin: probeOriginValue },
+      asked: {
+        path: probePath,
+        method: probeMethod,
+        status: probeStatus,
+        origin: probeOriginValue,
+      },
       liveness: probeLiveness([
         { method: 'GET', url: '/healthz' },
         { method: 'GET', url: '/healthz?probe=1' },

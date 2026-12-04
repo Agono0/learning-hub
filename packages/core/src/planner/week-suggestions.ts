@@ -44,7 +44,9 @@ const nn = (n: number) => (Number.isFinite(n) && n > 0 ? Math.round(n) : 0)
 export function weekSuggestionCandidates(days: readonly WeekDayFigures[]): WeekSuggestion[] {
   const out: WeekSuggestion[] = []
 
-  const over = days.filter((d) => d.availableMinutes !== null && nn(d.plannedMinutes) > nn(d.availableMinutes))
+  const over = days.filter(
+    (d) => d.availableMinutes !== null && nn(d.plannedMinutes) > nn(d.availableMinutes),
+  )
   if (over.length >= CAPACITY_MIN_DAYS) {
     const overBy = over.reduce((n, d) => n + nn(d.plannedMinutes) - nn(d.availableMinutes ?? 0), 0)
     const avail = over.reduce((n, d) => n + nn(d.availableMinutes ?? 0), 0)
@@ -58,8 +60,15 @@ export function weekSuggestionCandidates(days: readonly WeekDayFigures[]): WeekS
 
   const plannedDays = days.filter((d) => nn(d.plannedMinutes) > 0)
   const planned = plannedDays.reduce((n, d) => n + nn(d.plannedMinutes), 0)
-  const done = plannedDays.reduce((n, d) => n + Math.min(nn(d.doneMinutes), nn(d.plannedMinutes)), 0)
-  if (plannedDays.length >= SHORTER_MIN_PLANNED_DAYS && planned > 0 && done < SHORTER_SHARE * planned) {
+  const done = plannedDays.reduce(
+    (n, d) => n + Math.min(nn(d.doneMinutes), nn(d.plannedMinutes)),
+    0,
+  )
+  if (
+    plannedDays.length >= SHORTER_MIN_PLANNED_DAYS &&
+    planned > 0 &&
+    done < SHORTER_SHARE * planned
+  ) {
     out.push({
       rule: 'shorter',
       figure: { plannedMinutes: planned, doneMinutes: done },

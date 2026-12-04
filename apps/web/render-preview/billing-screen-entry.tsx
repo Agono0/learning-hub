@@ -47,7 +47,13 @@ const summaryPopulated = {
     ok: true,
     year: 2026,
     subtotals: [
-      { currency: 'EGP', net: '1250.00 EGP', tax: '175.00 EGP', gross: '1425.00 EGP', invoiceCount: 3 },
+      {
+        currency: 'EGP',
+        net: '1250.00 EGP',
+        tax: '175.00 EGP',
+        gross: '1425.00 EGP',
+        invoiceCount: 3,
+      },
     ],
     splitByCurrency: false,
     emptyLine: null,
@@ -115,8 +121,10 @@ const settingsLocked = {
 const settingsEditable = { ...settingsLocked, currencyEditable: true, invoiceCount: 0 }
 
 function payload(url: string): unknown {
-  if (url.includes('/api/billing/settings')) return state === 'editable' ? settingsEditable : settingsLocked
-  if (url.includes('/api/billing/invoices')) return state === 'populated' ? listPopulated : listEmpty
+  if (url.includes('/api/billing/settings'))
+    return state === 'editable' ? settingsEditable : settingsLocked
+  if (url.includes('/api/billing/invoices'))
+    return state === 'populated' ? listPopulated : listEmpty
   if (state === 'refused') return summaryRefused
   if (state === 'populated') return summaryPopulated
   return summaryEmpty
@@ -139,7 +147,8 @@ document.documentElement.dir = 'ltr'
 // text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100 }`), not on a wrapper. Doing
 // it here instead of on a div is what makes the light shot a light shot: `bg-hub-bg` would paint the
 // dark palette surface even with no `.dark` class on the page.
-document.body.className = 'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+document.body.className =
+  'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 
 // The page shell the app layout gives these routes: the component itself owns no outer padding.
 createRoot(document.getElementById('root') as HTMLElement).render(

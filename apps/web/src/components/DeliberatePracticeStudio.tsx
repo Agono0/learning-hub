@@ -364,499 +364,508 @@ export function DeliberatePracticeStudio() {
   return (
     <div className="space-y-6">
       <MotionSurface id="studio.deliberate-practice" className="space-y-6">
-      {/* Toast alert */}
-      {toastMessage && (
-        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2.5 text-xs text-white dark:text-neutral-900 shadow-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]">
-          {toastMessage}
-        </div>
-      )}
-
-      {/* Header & Suite Selector */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
-            <Target className="h-6 w-6 text-ac-text dark:text-indigo-400" />
-            Deliberate Practice &amp; Progressive Error Recovery Studio
-          </h2>
-          <p className="text-xs text-secondary mt-0.5">
-            Anders Ericsson (1993, 2016) • Kurt VanLehn (1990) Impasse Schema Repair • Keith &amp;
-            Frese (2008) EMT
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 max-w-full">
-          <label htmlFor="suite-select" className="text-xs font-medium text-secondary">
-            Practice Suite:
-          </label>
-          <select
-            id="suite-select"
-            value={selectedSuiteId}
-            onChange={(e) => {
-              setSelectedSuiteId(e.target.value)
-              handleReset()
-            }}
-            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-600"
-          >
-            {Object.values(suites).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-              </option>
-            ))}
-          </select>
-
-          <Button variant="ghost" onClick={handleReset} title="Reset session">
-            <RotateCcw className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-
-      {/* Top HUD: ZPD Frontier & Ericsson Deliberate Effort */}
-      <DeliberatePracticeHUD
-        zpdFrontier={zpdFrontier}
-        errorTaxonomy={errorTaxonomy}
-        deliberateEffort={deliberateEffort}
-        onTierSelect={(t) => setCurrentTier(t)}
-      />
-
-      {/* Navigation Tabs */}
-      <div className="flex border-b border-neutral-200 dark:border-(--hub-border) text-sm font-medium overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
-        <button
-          type="button"
-          onClick={() => setActiveTab('drills')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
-            activeTab === 'drills'
-              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
-              : 'border-transparent text-secondary hover:text-strong'
-          }`}
-        >
-          <Crosshair className="h-4 w-4" />
-          Micro-Skill Drills ({activeDrills.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('impasse')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
-            activeTab === 'impasse'
-              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
-              : 'border-transparent text-secondary hover:text-strong'
-          }`}
-        >
-          <Wrench className="h-4 w-4" />
-          VanLehn Impasse Crucible{' '}
-          {activeImpasseId && <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('taxonomy')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
-            activeTab === 'taxonomy'
-              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
-              : 'border-transparent text-secondary hover:text-strong'
-          }`}
-        >
-          <ShieldAlert className="h-4 w-4" />
-          Error Taxonomy &amp; EMT Audit
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('deck')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
-            activeTab === 'deck'
-              ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
-              : 'border-transparent text-secondary hover:text-strong'
-          }`}
-        >
-          <Brain className="h-4 w-4" />
-          FSRS Micro-Repair Deck ({exportedCards.length})
-        </button>
-      </div>
-
-      {/* TAB 1: Micro-Skill Repetition Drills */}
-      {activeTab === 'drills' && (
-        <div className="space-y-6">
-          <div className="panel p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-semibold text-strong">
-                  Targeted Micro-Skill Deficit Drills
-                </h3>
-                <p className="text-xs text-secondary">
-                  Immediate informative feedback with deliberate deficit targeting. Current Tier:{' '}
-                  <span className="font-semibold text-strong capitalize">
-                    {currentTier.replace('_', ' ')}
-                  </span>
-                </p>
-              </div>
-              <Badge tone="cyan">Target: {suite.targetMasteryGoal.slice(0, 32)}…</Badge>
-            </div>
-
-            <div className="space-y-4">
-              {activeDrills.map((drill) => {
-                const answer = drillAnswers[drill.id]
-                const isAnswered = answer !== undefined
-
-                return (
-                  <div key={drill.id} className="panel-inset p-5 space-y-3.5 text-xs">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-strong text-sm">{drill.title}</span>
-                        <Badge tone="accent">Deficit: {drill.targetedDeficit}</Badge>
-                      </div>
-                      {isAnswered && (
-                        <Badge tone={answer.isCorrect ? 'success' : 'danger'}>
-                          {answer.isCorrect
-                            ? 'Mastered'
-                            : `Impasse: ${answer.bugClass?.replace('_', ' ')}`}
-                        </Badge>
-                      )}
-                    </div>
-
-                    <p className="text-strong text-xs leading-relaxed">{drill.prompt}</p>
-
-                    {/* Options */}
-                    <div className="space-y-2 pt-1">
-                      {drill.options.map((opt) => {
-                        const isSelected = answer?.optionId === opt.id
-
-                        let optionStyle =
-                          'bg-neutral-50 dark:bg-(--hub-sunken) border-neutral-200 dark:border-(--hub-border) text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
-                        if (isAnswered) {
-                          if (opt.isCorrect) {
-                            optionStyle =
-                              'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
-                          } else if (isSelected && !opt.isCorrect) {
-                            optionStyle =
-                              'bg-rose-500/15 border-rose-500/40 text-danger-text dark:text-danger-text'
-                          }
-                        }
-
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => handleAnswerSelect(drill.id, opt.id)}
-                            className={`w-full text-start rounded-md px-3.5 py-2.5 text-xs transition-colors border ${optionStyle}`}
-                          >
-                            {opt.text}
-                          </button>
-                        )
-                      })}
-                    </div>
-
-                    {/* Diagnostic Feedback upon answering */}
-                    {isAnswered && (
-                      <div
-                        className={`rounded-md p-3 text-xs border ${
-                          answer.isCorrect
-                            ? 'bg-emerald-500/10 border-emerald-500/20 text-status-success-text dark:text-status-success-text'
-                            : 'bg-rose-500/10 border-rose-500/20 text-danger-text dark:text-danger-text'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between font-semibold pb-1">
-                          <span>
-                            {answer.isCorrect
-                              ? 'Informative Validation:'
-                              : 'Diagnostic Schema Analysis:'}
-                          </span>
-                          {!answer.isCorrect && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const matched = suite.impasseCheckpoints.find(
-                                  (c) => c.bugClass === answer.bugClass,
-                                )
-                                if (matched) setActiveImpasseId(matched.id)
-                                setActiveTab('impasse')
-                              }}
-                              className="underline hover:text-strong text-11"
-                            >
-                              Resolve in Impasse Crucible →
-                            </button>
-                          )}
-                        </div>
-                        <p className="text-11 leading-relaxed">
-                          {drill.options.find((o) => o.id === answer.optionId)?.diagnosticFeedback}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
+        {/* Toast alert */}
+        {toastMessage && (
+          <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2.5 text-xs text-white dark:text-neutral-900 shadow-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]">
+            {toastMessage}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* TAB 2: VanLehn Impasse & Schema Repair Crucible */}
-      {activeTab === 'impasse' && (
-        <div className="space-y-6">
-          <Panel className="p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-semibold text-strong">
-                  VanLehn Impasse-Driven Schema Repair Crucible
-                </h3>
-                <p className="text-xs text-secondary">
-                  When current mental procedures fail, sub-goal repair is executed to eliminate
-                  mal-rules.
-                </p>
-              </div>
-              <Badge tone="warning">Checkpoints: {suite.impasseCheckpoints.length}</Badge>
-            </div>
-
-            <div className="space-y-5">
-              {suite.impasseCheckpoints.map((checkpoint) => {
-                const isRepaired = repairedImpasses.has(checkpoint.id)
-
-                return (
-                  <div
-                    key={checkpoint.id}
-                    className={`rounded-xl border p-5 space-y-4 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
-                      isRepaired
-                        ? 'border-emerald-500/40 bg-emerald-500/5'
-                        : activeImpasseId === checkpoint.id
-                          ? 'border-rose-500/50 bg-rose-500/5 shadow-md'
-                          : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <AlertTriangle className="h-4 w-4 text-status-warning-text" />
-                        <span className="font-bold text-strong text-sm">{checkpoint.title}</span>
-                        <Badge tone="danger">{checkpoint.bugClass.replace('_', ' ')}</Badge>
-                      </div>
-                      <Badge tone={isRepaired ? 'success' : 'neutral'}>
-                        {isRepaired ? 'Repaired' : 'Impasse Active'}
-                      </Badge>
-                    </div>
-
-                    <div className="panel-inset p-3.5 space-y-2">
-                      <span className="font-semibold text-strong block">Context Scenario:</span>
-                      <p className="text-secondary leading-relaxed">{checkpoint.contextScenario}</p>
-
-                      <span className="font-semibold text-danger-text block pt-1">
-                        Failure Trigger:
-                      </span>
-                      <p className="text-danger-text leading-relaxed">
-                        {checkpoint.failureTrigger}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="rounded-lg bg-rose-500/10 p-3.5 border border-rose-500/20 space-y-1">
-                        <span className="font-semibold text-danger-text block">
-                          Erroneous Reasoning:
-                        </span>
-                        <p className="text-secondary leading-relaxed">
-                          {checkpoint.erroneousReasoning}
-                        </p>
-                      </div>
-
-                      <div className="rounded-lg bg-emerald-500/10 p-3.5 border border-emerald-500/20 space-y-1">
-                        <span className="font-semibold text-status-success-text block">
-                          Correct Invariant Repair:
-                        </span>
-                        <p className="text-secondary leading-relaxed">
-                          {checkpoint.correctInvariantRepair}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="rounded-lg bg-cyan-500/10 p-3.5 border border-cyan-500/20 text-status-info-text dark:text-status-info-text space-y-1">
-                      <span className="font-semibold block">Keith &amp; Frese EMT Reframing:</span>
-                      <p className="leading-relaxed">{checkpoint.conceptualReframingEMT}</p>
-                    </div>
-
-                    {/* Metacognitive Reflection Questions */}
-                    <div className="space-y-2 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                      <span className="font-semibold text-strong block">
-                        Metacognitive Invariant Prompts:
-                      </span>
-                      <ul className="list-disc ps-4 space-y-1 text-secondary">
-                        {checkpoint.reflectionQuestions.map((q, qIdx) => (
-                          <li key={qIdx}>{q}</li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="flex justify-end pt-2">
-                      <Button
-                        variant={isRepaired ? 'ghost' : 'primary'}
-                        onClick={() => handleRepairImpasse(checkpoint.id)}
-                        disabled={isRepaired}
-                      >
-                        {isRepaired ? (
-                          <>
-                            <CheckCircle2 className="h-4 w-4 me-1.5 text-status-success-text" />
-                            Impasse Consolidated
-                          </>
-                        ) : (
-                          <>
-                            <Wrench className="h-4 w-4 me-1.5" />
-                            Consolidate Schema Repair
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </Panel>
-        </div>
-      )}
-
-      {/* TAB 3: Error Taxonomy & EMT Metacognitive Audit */}
-      {activeTab === 'taxonomy' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Panel className="p-5 space-y-4">
-            <h3 className="text-base font-semibold text-strong">Kurt VanLehn Error Bug Audit</h3>
-            <p className="text-xs text-secondary">
-              Total accumulated errors categorized into VanLehn’s 4 core failure modes.
+        {/* Header & Suite Selector */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
+              <Target className="h-6 w-6 text-ac-text dark:text-indigo-400" />
+              Deliberate Practice &amp; Progressive Error Recovery Studio
+            </h2>
+            <p className="text-xs text-secondary mt-0.5">
+              Anders Ericsson (1993, 2016) • Kurt VanLehn (1990) Impasse Schema Repair • Keith &amp;
+              Frese (2008) EMT
             </p>
+          </div>
 
-            <div className="space-y-3 pt-2">
-              <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-rose-500/10 border border-rose-500/20">
-                <span className="font-semibold text-danger-text">Misconceptions (Severity 4):</span>
-                <span className="font-bold text-strong">
-                  {errorTaxonomy.misconceptionCount} errors
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                <span className="font-semibold text-status-warning-text">
-                  Procedural Lapses (Severity 3):
-                </span>
-                <span className="font-bold text-strong">
-                  {errorTaxonomy.proceduralLapseCount} errors
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-violet-500/10 border border-violet-500/20">
-                <span className="font-semibold text-ac-text">
-                  Boundary Oversights (Severity 2):
-                </span>
-                <span className="font-bold text-strong">
-                  {errorTaxonomy.boundaryOversightCount} errors
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
-                <span className="font-semibold text-status-info-text">
-                  Attentional Slips (Severity 1):
-                </span>
-                <span className="font-bold text-strong">
-                  {errorTaxonomy.attentionalSlipCount} errors
-                </span>
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center gap-3 max-w-full">
+            <label htmlFor="suite-select" className="text-xs font-medium text-secondary">
+              Practice Suite:
+            </label>
+            <select
+              id="suite-select"
+              value={selectedSuiteId}
+              onChange={(e) => {
+                setSelectedSuiteId(e.target.value)
+                handleReset()
+              }}
+              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-600"
+            >
+              {Object.values(suites).map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title}
+                </option>
+              ))}
+            </select>
 
-            <div className="border-t border-neutral-200 dark:border-(--hub-border) pt-3 text-xs text-secondary flex justify-between">
-              <span>Predominant Failure Mode:</span>
-              <span className="font-bold text-strong capitalize">
-                {errorTaxonomy.predominantBugClass.replace('_', ' ')}
-              </span>
-            </div>
-          </Panel>
-
-          <Panel className="p-5 space-y-4">
-            <h3 className="text-base font-semibold text-strong flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-              Keith &amp; Frese Error Management Audit
-            </h3>
-            <p className="text-xs text-secondary">
-              Cognitive and emotional regulation strategies that transform failure into adaptive
-              transfer.
-            </p>
-
-            <div className="panel-inset p-4 space-y-3 text-xs">
-              <div className="space-y-1">
-                <span className="font-semibold text-strong block">1. Cognitive Decoupling:</span>
-                <p className="text-secondary">
-                  Separate your personal self-worth from tactical step errors. Errors in lock-free
-                  concurrency or numerical computing are structural properties of complex systems,
-                  not defects of mind.
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="font-semibold text-strong block">2. Invariant Tracking:</span>
-                <p className="text-secondary">
-                  Identify the exact invariant that broke (e.g. ABA pointer reuse, exponent
-                  overflow) and write a mental contract preventing it.
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="font-semibold text-strong block">3. Transfer Resilience:</span>
-                <p className="text-secondary">
-                  Learners trained with Error Management consistently outperform error-avoidant
-                  learners on novel, unpredictable edge-case scenarios.
-                </p>
-              </div>
-            </div>
-          </Panel>
-        </div>
-      )}
-
-      {/* TAB 4: FSRS Micro-Repair Deck */}
-      {activeTab === 'deck' && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="text-base font-semibold text-strong">
-                FSRS-6 Deliberate Micro-Repair Deck ({exportedCards.length} Cards)
-              </h3>
-              <p className="text-xs text-secondary">
-                Cards isolating the exact point of cognitive impasse with bug-severity calibrated
-                stability S₀.
-              </p>
-            </div>
-
-            <Button variant="ghost" onClick={handleCopyDeck}>
-              <Copy className="h-4 w-4 me-1.5" />
-              Copy Deck JSON
+            <Button variant="ghost" onClick={handleReset} title="Reset session">
+              <RotateCcw className="h-4 w-4" />
             </Button>
           </div>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {exportedCards.map((card) => (
-              <div
-                key={card.id}
-                className="panel-inset p-4 space-y-3 text-xs flex flex-col justify-between"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Badge
-                      tone={
-                        card.bugClass === 'misconception'
-                          ? 'danger'
-                          : card.bugClass === 'procedural_lapse'
-                            ? 'warning'
-                            : 'accent'
-                      }
-                    >
-                      {card.bugClass.replace('_', ' ')}
-                    </Badge>
-                    <span className="font-bold text-strong">
-                      S₀ ×{card.recommendedStabilityMultiplier.toFixed(2)}
+        {/* Top HUD: ZPD Frontier & Ericsson Deliberate Effort */}
+        <DeliberatePracticeHUD
+          zpdFrontier={zpdFrontier}
+          errorTaxonomy={errorTaxonomy}
+          deliberateEffort={deliberateEffort}
+          onTierSelect={(t) => setCurrentTier(t)}
+        />
+
+        {/* Navigation Tabs */}
+        <div className="flex border-b border-neutral-200 dark:border-(--hub-border) text-sm font-medium overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+          <button
+            type="button"
+            onClick={() => setActiveTab('drills')}
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+              activeTab === 'drills'
+                ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
+                : 'border-transparent text-secondary hover:text-strong'
+            }`}
+          >
+            <Crosshair className="h-4 w-4" />
+            Micro-Skill Drills ({activeDrills.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('impasse')}
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+              activeTab === 'impasse'
+                ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
+                : 'border-transparent text-secondary hover:text-strong'
+            }`}
+          >
+            <Wrench className="h-4 w-4" />
+            VanLehn Impasse Crucible{' '}
+            {activeImpasseId && <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('taxonomy')}
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+              activeTab === 'taxonomy'
+                ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
+                : 'border-transparent text-secondary hover:text-strong'
+            }`}
+          >
+            <ShieldAlert className="h-4 w-4" />
+            Error Taxonomy &amp; EMT Audit
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('deck')}
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+              activeTab === 'deck'
+                ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
+                : 'border-transparent text-secondary hover:text-strong'
+            }`}
+          >
+            <Brain className="h-4 w-4" />
+            FSRS Micro-Repair Deck ({exportedCards.length})
+          </button>
+        </div>
+
+        {/* TAB 1: Micro-Skill Repetition Drills */}
+        {activeTab === 'drills' && (
+          <div className="space-y-6">
+            <div className="panel p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-semibold text-strong">
+                    Targeted Micro-Skill Deficit Drills
+                  </h3>
+                  <p className="text-xs text-secondary">
+                    Immediate informative feedback with deliberate deficit targeting. Current Tier:{' '}
+                    <span className="font-semibold text-strong capitalize">
+                      {currentTier.replace('_', ' ')}
                     </span>
-                  </div>
-
-                  <p className="font-medium text-strong whitespace-pre-line">{card.prompt}</p>
+                  </p>
                 </div>
+                <Badge tone="cyan">Target: {suite.targetMasteryGoal.slice(0, 32)}…</Badge>
+              </div>
 
-                <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) space-y-1.5 text-secondary">
-                  <div className="rounded bg-rose-500/10 p-2 text-danger-text text-11">
-                    {card.erroneousImpasse}
-                  </div>
-                  <div className="rounded bg-emerald-500/10 p-2 text-status-success-text dark:text-status-success-text text-11">
-                    <span className="font-semibold block">Repair Invariant:</span>
-                    {card.schemaRepairSolution}
-                  </div>
+              <div className="space-y-4">
+                {activeDrills.map((drill) => {
+                  const answer = drillAnswers[drill.id]
+                  const isAnswered = answer !== undefined
+
+                  return (
+                    <div key={drill.id} className="panel-inset p-5 space-y-3.5 text-xs">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-strong text-sm">{drill.title}</span>
+                          <Badge tone="accent">Deficit: {drill.targetedDeficit}</Badge>
+                        </div>
+                        {isAnswered && (
+                          <Badge tone={answer.isCorrect ? 'success' : 'danger'}>
+                            {answer.isCorrect
+                              ? 'Mastered'
+                              : `Impasse: ${answer.bugClass?.replace('_', ' ')}`}
+                          </Badge>
+                        )}
+                      </div>
+
+                      <p className="text-strong text-xs leading-relaxed">{drill.prompt}</p>
+
+                      {/* Options */}
+                      <div className="space-y-2 pt-1">
+                        {drill.options.map((opt) => {
+                          const isSelected = answer?.optionId === opt.id
+
+                          let optionStyle =
+                            'bg-neutral-50 dark:bg-(--hub-sunken) border-neutral-200 dark:border-(--hub-border) text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
+                          if (isAnswered) {
+                            if (opt.isCorrect) {
+                              optionStyle =
+                                'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
+                            } else if (isSelected && !opt.isCorrect) {
+                              optionStyle =
+                                'bg-rose-500/15 border-rose-500/40 text-danger-text dark:text-danger-text'
+                            }
+                          }
+
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleAnswerSelect(drill.id, opt.id)}
+                              className={`w-full text-start rounded-md px-3.5 py-2.5 text-xs transition-colors border ${optionStyle}`}
+                            >
+                              {opt.text}
+                            </button>
+                          )
+                        })}
+                      </div>
+
+                      {/* Diagnostic Feedback upon answering */}
+                      {isAnswered && (
+                        <div
+                          className={`rounded-md p-3 text-xs border ${
+                            answer.isCorrect
+                              ? 'bg-emerald-500/10 border-emerald-500/20 text-status-success-text dark:text-status-success-text'
+                              : 'bg-rose-500/10 border-rose-500/20 text-danger-text dark:text-danger-text'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between font-semibold pb-1">
+                            <span>
+                              {answer.isCorrect
+                                ? 'Informative Validation:'
+                                : 'Diagnostic Schema Analysis:'}
+                            </span>
+                            {!answer.isCorrect && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const matched = suite.impasseCheckpoints.find(
+                                    (c) => c.bugClass === answer.bugClass,
+                                  )
+                                  if (matched) setActiveImpasseId(matched.id)
+                                  setActiveTab('impasse')
+                                }}
+                                className="underline hover:text-strong text-11"
+                              >
+                                Resolve in Impasse Crucible →
+                              </button>
+                            )}
+                          </div>
+                          <p className="text-11 leading-relaxed">
+                            {
+                              drill.options.find((o) => o.id === answer.optionId)
+                                ?.diagnosticFeedback
+                            }
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: VanLehn Impasse & Schema Repair Crucible */}
+        {activeTab === 'impasse' && (
+          <div className="space-y-6">
+            <Panel className="p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-semibold text-strong">
+                    VanLehn Impasse-Driven Schema Repair Crucible
+                  </h3>
+                  <p className="text-xs text-secondary">
+                    When current mental procedures fail, sub-goal repair is executed to eliminate
+                    mal-rules.
+                  </p>
+                </div>
+                <Badge tone="warning">Checkpoints: {suite.impasseCheckpoints.length}</Badge>
+              </div>
+
+              <div className="space-y-5">
+                {suite.impasseCheckpoints.map((checkpoint) => {
+                  const isRepaired = repairedImpasses.has(checkpoint.id)
+
+                  return (
+                    <div
+                      key={checkpoint.id}
+                      className={`rounded-xl border p-5 space-y-4 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                        isRepaired
+                          ? 'border-emerald-500/40 bg-emerald-500/5'
+                          : activeImpasseId === checkpoint.id
+                            ? 'border-rose-500/50 bg-rose-500/5 shadow-md'
+                            : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <AlertTriangle className="h-4 w-4 text-status-warning-text" />
+                          <span className="font-bold text-strong text-sm">{checkpoint.title}</span>
+                          <Badge tone="danger">{checkpoint.bugClass.replace('_', ' ')}</Badge>
+                        </div>
+                        <Badge tone={isRepaired ? 'success' : 'neutral'}>
+                          {isRepaired ? 'Repaired' : 'Impasse Active'}
+                        </Badge>
+                      </div>
+
+                      <div className="panel-inset p-3.5 space-y-2">
+                        <span className="font-semibold text-strong block">Context Scenario:</span>
+                        <p className="text-secondary leading-relaxed">
+                          {checkpoint.contextScenario}
+                        </p>
+
+                        <span className="font-semibold text-danger-text block pt-1">
+                          Failure Trigger:
+                        </span>
+                        <p className="text-danger-text leading-relaxed">
+                          {checkpoint.failureTrigger}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="rounded-lg bg-rose-500/10 p-3.5 border border-rose-500/20 space-y-1">
+                          <span className="font-semibold text-danger-text block">
+                            Erroneous Reasoning:
+                          </span>
+                          <p className="text-secondary leading-relaxed">
+                            {checkpoint.erroneousReasoning}
+                          </p>
+                        </div>
+
+                        <div className="rounded-lg bg-emerald-500/10 p-3.5 border border-emerald-500/20 space-y-1">
+                          <span className="font-semibold text-status-success-text block">
+                            Correct Invariant Repair:
+                          </span>
+                          <p className="text-secondary leading-relaxed">
+                            {checkpoint.correctInvariantRepair}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="rounded-lg bg-cyan-500/10 p-3.5 border border-cyan-500/20 text-status-info-text dark:text-status-info-text space-y-1">
+                        <span className="font-semibold block">
+                          Keith &amp; Frese EMT Reframing:
+                        </span>
+                        <p className="leading-relaxed">{checkpoint.conceptualReframingEMT}</p>
+                      </div>
+
+                      {/* Metacognitive Reflection Questions */}
+                      <div className="space-y-2 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
+                        <span className="font-semibold text-strong block">
+                          Metacognitive Invariant Prompts:
+                        </span>
+                        <ul className="list-disc ps-4 space-y-1 text-secondary">
+                          {checkpoint.reflectionQuestions.map((q, qIdx) => (
+                            <li key={qIdx}>{q}</li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="flex justify-end pt-2">
+                        <Button
+                          variant={isRepaired ? 'ghost' : 'primary'}
+                          onClick={() => handleRepairImpasse(checkpoint.id)}
+                          disabled={isRepaired}
+                        >
+                          {isRepaired ? (
+                            <>
+                              <CheckCircle2 className="h-4 w-4 me-1.5 text-status-success-text" />
+                              Impasse Consolidated
+                            </>
+                          ) : (
+                            <>
+                              <Wrench className="h-4 w-4 me-1.5" />
+                              Consolidate Schema Repair
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </Panel>
+          </div>
+        )}
+
+        {/* TAB 3: Error Taxonomy & EMT Metacognitive Audit */}
+        {activeTab === 'taxonomy' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Panel className="p-5 space-y-4">
+              <h3 className="text-base font-semibold text-strong">Kurt VanLehn Error Bug Audit</h3>
+              <p className="text-xs text-secondary">
+                Total accumulated errors categorized into VanLehn’s 4 core failure modes.
+              </p>
+
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-rose-500/10 border border-rose-500/20">
+                  <span className="font-semibold text-danger-text">
+                    Misconceptions (Severity 4):
+                  </span>
+                  <span className="font-bold text-strong">
+                    {errorTaxonomy.misconceptionCount} errors
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                  <span className="font-semibold text-status-warning-text">
+                    Procedural Lapses (Severity 3):
+                  </span>
+                  <span className="font-bold text-strong">
+                    {errorTaxonomy.proceduralLapseCount} errors
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-violet-500/10 border border-violet-500/20">
+                  <span className="font-semibold text-ac-text">
+                    Boundary Oversights (Severity 2):
+                  </span>
+                  <span className="font-bold text-strong">
+                    {errorTaxonomy.boundaryOversightCount} errors
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
+                  <span className="font-semibold text-status-info-text">
+                    Attentional Slips (Severity 1):
+                  </span>
+                  <span className="font-bold text-strong">
+                    {errorTaxonomy.attentionalSlipCount} errors
+                  </span>
                 </div>
               </div>
-            ))}
+
+              <div className="border-t border-neutral-200 dark:border-(--hub-border) pt-3 text-xs text-secondary flex justify-between">
+                <span>Predominant Failure Mode:</span>
+                <span className="font-bold text-strong capitalize">
+                  {errorTaxonomy.predominantBugClass.replace('_', ' ')}
+                </span>
+              </div>
+            </Panel>
+
+            <Panel className="p-5 space-y-4">
+              <h3 className="text-base font-semibold text-strong flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-ac-text dark:text-indigo-400" />
+                Keith &amp; Frese Error Management Audit
+              </h3>
+              <p className="text-xs text-secondary">
+                Cognitive and emotional regulation strategies that transform failure into adaptive
+                transfer.
+              </p>
+
+              <div className="panel-inset p-4 space-y-3 text-xs">
+                <div className="space-y-1">
+                  <span className="font-semibold text-strong block">1. Cognitive Decoupling:</span>
+                  <p className="text-secondary">
+                    Separate your personal self-worth from tactical step errors. Errors in lock-free
+                    concurrency or numerical computing are structural properties of complex systems,
+                    not defects of mind.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="font-semibold text-strong block">2. Invariant Tracking:</span>
+                  <p className="text-secondary">
+                    Identify the exact invariant that broke (e.g. ABA pointer reuse, exponent
+                    overflow) and write a mental contract preventing it.
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="font-semibold text-strong block">3. Transfer Resilience:</span>
+                  <p className="text-secondary">
+                    Learners trained with Error Management consistently outperform error-avoidant
+                    learners on novel, unpredictable edge-case scenarios.
+                  </p>
+                </div>
+              </div>
+            </Panel>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* TAB 4: FSRS Micro-Repair Deck */}
+        {activeTab === 'deck' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-semibold text-strong">
+                  FSRS-6 Deliberate Micro-Repair Deck ({exportedCards.length} Cards)
+                </h3>
+                <p className="text-xs text-secondary">
+                  Cards isolating the exact point of cognitive impasse with bug-severity calibrated
+                  stability S₀.
+                </p>
+              </div>
+
+              <Button variant="ghost" onClick={handleCopyDeck}>
+                <Copy className="h-4 w-4 me-1.5" />
+                Copy Deck JSON
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {exportedCards.map((card) => (
+                <div
+                  key={card.id}
+                  className="panel-inset p-4 space-y-3 text-xs flex flex-col justify-between"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Badge
+                        tone={
+                          card.bugClass === 'misconception'
+                            ? 'danger'
+                            : card.bugClass === 'procedural_lapse'
+                              ? 'warning'
+                              : 'accent'
+                        }
+                      >
+                        {card.bugClass.replace('_', ' ')}
+                      </Badge>
+                      <span className="font-bold text-strong">
+                        S₀ ×{card.recommendedStabilityMultiplier.toFixed(2)}
+                      </span>
+                    </div>
+
+                    <p className="font-medium text-strong whitespace-pre-line">{card.prompt}</p>
+                  </div>
+
+                  <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) space-y-1.5 text-secondary">
+                    <div className="rounded bg-rose-500/10 p-2 text-danger-text text-11">
+                      {card.erroneousImpasse}
+                    </div>
+                    <div className="rounded bg-emerald-500/10 p-2 text-status-success-text dark:text-status-success-text text-11">
+                      <span className="font-semibold block">Repair Invariant:</span>
+                      {card.schemaRepairSolution}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </MotionSurface>
     </div>
   )

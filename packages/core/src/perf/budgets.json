@@ -163,34 +163,19 @@
       "id": "admin",
       "initialJsKb": 260,
       "why": "Owner and workspace surfaces are used on a desktop by an administrator, so the budget is looser than a learner's, and still stated.",
-      "prefixes": [
-        "/workspace-roles",
-        "/workspace-audit",
-        "/ingest",
-        "/file-quarantine",
-        "/admin"
-      ]
+      "prefixes": ["/workspace-roles", "/workspace-audit", "/ingest", "/file-quarantine", "/admin"]
     },
     {
       "id": "scene",
       "initialJsKb": 700,
       "why": "A 3D scene route paints a WebGL canvas as its content: the engine is the page, not a feature of it, so this is the one surface whose budget states that cost instead of hiding it. Every other 3D route (/world, /arena-3d, /scene) loads its engine on demand and is budgeted as a studio.",
-      "prefixes": [
-        "/palace-3d"
-      ]
+      "prefixes": ["/palace-3d"]
     },
     {
       "id": "auth",
       "initialJsKb": 150,
       "why": "A sign-in, step-up or public share page is the first thing a person sees and is often opened from a link on a slow connection. It carries the smallest budget in the product.",
-      "prefixes": [
-        "/step-up",
-        "/p",
-        "/f",
-        "/s",
-        "/shared/join",
-        "/online"
-      ]
+      "prefixes": ["/step-up", "/p", "/f", "/s", "/shared/join", "/online"]
     },
     {
       "id": "other",

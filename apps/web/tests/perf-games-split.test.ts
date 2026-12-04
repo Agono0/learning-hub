@@ -10,7 +10,10 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const page = readFileSync(new URL('../app/games/page.tsx', import.meta.url), 'utf8')
-const board = readFileSync(new URL('../src/components/games/MatchingBoard.tsx', import.meta.url), 'utf8')
+const board = readFileSync(
+  new URL('../src/components/games/MatchingBoard.tsx', import.meta.url),
+  'utf8',
+)
 
 describe('the games page', () => {
   it('does not import the drag-and-drop engine', () => {

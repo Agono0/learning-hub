@@ -15,7 +15,10 @@ beforeAll(async () => {
   ownerHeaders()
 })
 const post = (body: unknown) =>
-  new Request('http://localhost/api/backup/legacy-scan', { method: 'POST', body: JSON.stringify(body) })
+  new Request('http://localhost/api/backup/legacy-scan', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
 const get = () => new Request('http://localhost/api/backup/legacy-scan')
 
 describe('POST /api/backup/legacy-scan', () => {
@@ -32,14 +35,18 @@ describe('POST /api/backup/legacy-scan', () => {
     expect(r.status).toBe(200)
     expect(r.headers.get('cache-control')).toBe('no-store')
     const text = await r.text()
-    expect(JSON.parse(text)).toEqual({ scan: { status: 'flagged', flaggedTables: 2, flaggedRows: 3 } })
+    expect(JSON.parse(text)).toEqual({
+      scan: { status: 'flagged', flaggedTables: 2, flaggedRows: 3 },
+    })
     expect(text).not.toContain('TOPSECRETVALUE')
     expect(text).not.toContain('ANOTHERSECRET')
     expect(text).not.toContain('user_sessions')
   })
 
   it('says clean for a file made after the fix (those tables empty)', async () => {
-    const r = await scan.POST(post({ version: 1, tables: { user_sessions: [], api_keys: [], decks: [{ id: 1 }] } }))
+    const r = await scan.POST(
+      post({ version: 1, tables: { user_sessions: [], api_keys: [], decks: [{ id: 1 }] } }),
+    )
     expect((await r.json()).scan).toEqual({ status: 'clean', flaggedTables: 0, flaggedRows: 0 })
   })
 
@@ -49,7 +56,7 @@ describe('POST /api/backup/legacy-scan', () => {
     expect((await r.json()).scan.status).toBe('clean')
   })
 
-  it('flags the unfiltered dump, which still carries this install\'s own sessions', async () => {
+  it("flags the unfiltered dump, which still carries this install's own sessions", async () => {
     const r = await scan.POST(post(db.backupAll()))
     const body = (await r.json()).scan
     expect(body.status).toBe('flagged')
@@ -57,7 +64,9 @@ describe('POST /api/backup/legacy-scan', () => {
   })
 
   it('does not call an encrypted file clean, and does not need its passphrase', async () => {
-    const env = await encryptSyncPayload('{"tables":{}}', 'a long enough passphrase', { iterations: 10_000 })
+    const env = await encryptSyncPayload('{"tables":{}}', 'a long enough passphrase', {
+      iterations: 10_000,
+    })
     const r = await scan.POST(post(env))
     expect((await r.json()).scan.status).toBe('encrypted')
   })
@@ -69,12 +78,15 @@ describe('POST /api/backup/legacy-scan', () => {
   })
 
   it('answers 400 for a body that is not JSON', async () => {
-    const r = await scan.POST(new Request('http://localhost/api/backup/legacy-scan', { method: 'POST', body: '{nope' }))
+    const r = await scan.POST(
+      new Request('http://localhost/api/backup/legacy-scan', { method: 'POST', body: '{nope' }),
+    )
     expect(r.status).toBe(400)
   })
 
   it('changes nothing: no rows, no files', async () => {
-    const count = () => (db.getRawDb().prepare('SELECT count(*) AS n FROM user_sessions').get() as { n: number }).n
+    const count = () =>
+      (db.getRawDb().prepare('SELECT count(*) AS n FROM user_sessions').get() as { n: number }).n
     const before = count()
     const files = readdirSync(dirname(dbPath)).sort()
     await scan.POST(post({ tables: { user_sessions: [{ id: 'x' }] } }))
@@ -84,7 +96,10 @@ describe('POST /api/backup/legacy-scan', () => {
 
   it('refuses a caller with no session', async () => {
     const r = await scan.POST(
-      new globalThis.Request('http://localhost/api/backup/legacy-scan', { method: 'POST', body: '{}' }),
+      new globalThis.Request('http://localhost/api/backup/legacy-scan', {
+        method: 'POST',
+        body: '{}',
+      }),
     )
     expect(r.status).toBe(401)
   })
@@ -100,13 +115,18 @@ describe('GET /api/backup/legacy-scan (cloud copy)', () => {
     const r = await scan.GET(get())
     expect(r.headers.get('cache-control')).toBe('no-store')
     const body = await r.json()
-    expect(body.cloud).toEqual({ state: 'treat_as_exposed', lastSyncedAt: '2026-11-01T00:00:00.000Z' })
+    expect(body.cloud).toEqual({
+      state: 'treat_as_exposed',
+      lastSyncedAt: '2026-11-01T00:00:00.000Z',
+    })
     db.saveSyncConfig({ encryptionEnabled: true, passphrase: 'a long enough passphrase' })
     expect(await state()).toBe('protected')
   })
 
   it('never returns provider settings or the passphrase', async () => {
-    db.saveSyncConfig({ config: { url: 'https://example.invalid/dav', password: 'PROVIDERPASSWORD' } })
+    db.saveSyncConfig({
+      config: { url: 'https://example.invalid/dav', password: 'PROVIDERPASSWORD' },
+    })
     const text = await (await scan.GET(get())).text()
     expect(text).not.toContain('PROVIDERPASSWORD')
     expect(text).not.toContain('a long enough passphrase')

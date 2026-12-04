@@ -33,8 +33,7 @@ export function resolveBillingWorkspace(
   const chosen = namedWorkspaceId
     ? seats.find((seat) => seat.workspaceId === namedWorkspaceId)
     : seats[0]
-  if (!chosen)
-    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  if (!chosen) throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   requireWorkspaceMember(principal, chosen.workspaceId)
   const row = memberRowForActor(chosen.workspaceId, principal.actorId)
   if (!row) throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')

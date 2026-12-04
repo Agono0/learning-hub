@@ -12,7 +12,10 @@ import {
 
 describe('conflictMarks', () => {
   it('marks a moved block with where it came from and where it went', () => {
-    const marks = conflictMarks([{ id: 'b1', fromStartMinute: 600, toStartMinute: 720, overlapMinutes: 30 }], [])
+    const marks = conflictMarks(
+      [{ id: 'b1', fromStartMinute: 600, toStartMinute: 720, overlapMinutes: 30 }],
+      [],
+    )
     expect(marks.b1).toEqual({
       blockId: 'b1',
       kind: 'moved',
@@ -30,14 +33,16 @@ describe('conflictMarks', () => {
   })
 
   it('keeps a move when the same block is also listed as unresolved', () => {
-    const marks = conflictMarks([{ id: 'b1', fromStartMinute: 600, toStartMinute: 660, overlapMinutes: 15 }], ['b1'])
+    const marks = conflictMarks(
+      [{ id: 'b1', fromStartMinute: 600, toStartMinute: 660, overlapMinutes: 15 }],
+      ['b1'],
+    )
     expect(marks.b1?.kind).toBe('moved')
   })
 
   it('returns no marks for a day with nothing to report', () => {
     expect(conflictMarks([], [])).toEqual({})
   })
-
 })
 
 describe('blocksInTimeOrder', () => {

@@ -11,7 +11,9 @@ const req = (xff?: string) =>
 
 describe('clientHashOf', () => {
   it('uses the rightmost entry, so a prepended address changes nothing', () => {
-    expect(clientHashOf(req('9.9.9.9, 203.0.113.7'))).toBe(clientHashOf(req('1.1.1.1, 203.0.113.7')))
+    expect(clientHashOf(req('9.9.9.9, 203.0.113.7'))).toBe(
+      clientHashOf(req('1.1.1.1, 203.0.113.7')),
+    )
     expect(clientHashOf(req('9.9.9.9, 203.0.113.7'))).not.toBe(clientHashOf(req('203.0.113.8')))
   })
   it('has no address without a header', () => {

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { ignoredFilters, matchesCaptureItem, parseSearchQuery } from '../src/capture/filter-syntax'
-import { INBOX_MERGE_UNDO_MS, TOAST_MS, TRASH_DAYS, toastLine, undoPlan } from '../src/capture/inbox-undo'
+import {
+  INBOX_MERGE_UNDO_MS,
+  TOAST_MS,
+  TRASH_DAYS,
+  toastLine,
+  undoPlan,
+} from '../src/capture/inbox-undo'
 
 const item = {
   text: 'Cell respiration notes',

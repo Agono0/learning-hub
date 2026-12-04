@@ -78,9 +78,11 @@ const cssSource = readFileSync(resolve(webDir, 'app/globals.css'), 'utf8').repla
   "@import 'katex/dist/katex.min.css';\n",
   '',
 )
-const css = (await postcss([tailwind()]).process(cssSource, {
-  from: resolve(webDir, 'app/globals.css'),
-})).css
+const css = (
+  await postcss([tailwind()]).process(cssSource, {
+    from: resolve(webDir, 'app/globals.css'),
+  })
+).css
 
 const shots = [
   { locale: 'en', width: 420, height: 900, name: 'missed-reminders-group-phone-en' },

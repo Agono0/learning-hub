@@ -26,9 +26,12 @@ const files = list
   .split('\n')
   .map((f) => f.trim())
   .filter((f) => /\.(ts|tsx|mts|cts)$/.test(f))
-  .filter((f) => !f.startsWith('node_modules/') && !/(^|\/)\.next\//.test(f) && !/(^|\/)dist\//.test(f))
+  .filter(
+    (f) => !f.startsWith('node_modules/') && !/(^|\/)\.next\//.test(f) && !/(^|\/)dist\//.test(f),
+  )
 
-const loaderFor = (f) => (f.endsWith('.tsx') ? 'tsx' : f.endsWith('.mts') ? 'ts' : f.endsWith('.cts') ? 'ts' : 'ts')
+const loaderFor = (f) =>
+  f.endsWith('.tsx') ? 'tsx' : f.endsWith('.mts') ? 'ts' : f.endsWith('.cts') ? 'ts' : 'ts'
 
 const problems = []
 const CONCURRENCY = 32
@@ -56,6 +59,7 @@ for (let i = 0; i < files.length; i += CONCURRENCY) {
   )
 }
 
-for (const p of problems.slice(0, 15)) console.log(`CANNOT BUILD ${p.file}${p.where ? `:${p.where}` : ''}  ${p.text}`)
+for (const p of problems.slice(0, 15))
+  console.log(`CANNOT BUILD ${p.file}${p.where ? `:${p.where}` : ''}  ${p.text}`)
 console.log(`parses: files=${files.length} unbuildable=${problems.length}`)
 process.exit(problems.length === 0 ? 0 : 1)

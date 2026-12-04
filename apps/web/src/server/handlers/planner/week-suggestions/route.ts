@@ -8,7 +8,13 @@
  * as `dismissed` keys (`<weekStart>:<rule>`).
  */
 import { z } from 'zod'
-import { planDayAdd, planDayRange, planWeekStart, weekSuggestions, type WeekDayFigures } from '@learning-hub/core'
+import {
+  planDayAdd,
+  planDayRange,
+  planWeekStart,
+  weekSuggestions,
+  type WeekDayFigures,
+} from '@learning-hub/core'
 import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
@@ -31,11 +37,19 @@ export const GET = withRoute(async (req: Request) => {
   const days: WeekDayFigures[] = planDayRange(start, end).map((date) => ({
     date,
     plannedMinutes: blocks.filter((b) => b.date === date).reduce((n, b) => n + b.minutes, 0),
-    doneMinutes: Math.round(logs.filter((l) => l.day === date).reduce((n, l) => n + l.sessionMs, 0) / 60_000),
+    doneMinutes: Math.round(
+      logs.filter((l) => l.day === date).reduce((n, l) => n + l.sessionMs, 0) / 60_000,
+    ),
     availableMinutes: q.availableMinutes ?? null,
   }))
   const dismissed = new Set((q.dismissed ?? '').split(',').filter(Boolean))
-  return Response.json({ ok: true, weekStart: start, weekEnd: end, days, suggestions: weekSuggestions(start, days, dismissed) })
+  return Response.json({
+    ok: true,
+    weekStart: start,
+    weekEnd: end,
+    days,
+    suggestions: weekSuggestions(start, days, dismissed),
+  })
 })
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */

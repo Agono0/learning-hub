@@ -41,8 +41,13 @@ export function routeInventoryErrors(routes, appRoot) {
   for (const [route, name] of routes) {
     if (name === '404') continue
     const normalized = route.split('/').filter(Boolean)
-    const candidates = [join(appRoot, ...normalized, 'page.tsx'), join(appRoot, ...normalized, 'page.jsx'), join(appRoot, ...normalized, 'page.js')]
-    if (!candidates.some((path) => existsSync(path))) errors.push(`${route || '/'} (${name}) has no app page file`)
+    const candidates = [
+      join(appRoot, ...normalized, 'page.tsx'),
+      join(appRoot, ...normalized, 'page.jsx'),
+      join(appRoot, ...normalized, 'page.js'),
+    ]
+    if (!candidates.some((path) => existsSync(path)))
+      errors.push(`${route || '/'} (${name}) has no app page file`)
   }
   return errors
 }
@@ -50,7 +55,10 @@ export function routeInventoryErrors(routes, appRoot) {
 export function isLocalBaseUrl(value) {
   try {
     const url = new URL(value)
-    return ['http:', 'https:'].includes(url.protocol) && ['localhost', '127.0.0.1', '[::1]', '::1'].includes(url.hostname)
+    return (
+      ['http:', 'https:'].includes(url.protocol) &&
+      ['localhost', '127.0.0.1', '[::1]', '::1'].includes(url.hostname)
+    )
   } catch {
     return false
   }
@@ -65,17 +73,24 @@ export function isReadyResponse(response, requestedUrl) {
   }
 }
 
-export async function waitUp(base, {
-  fetchImpl = fetch,
-  now = Date.now,
-  sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms)),
-  timeoutMs = 180_000,
-} = {}) {
-  if (!isLocalBaseUrl(base)) throw new Error(`UX shots require a localhost base URL; received ${base}`)
+export async function waitUp(
+  base,
+  {
+    fetchImpl = fetch,
+    now = Date.now,
+    sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms)),
+    timeoutMs = 180_000,
+  } = {},
+) {
+  if (!isLocalBaseUrl(base))
+    throw new Error(`UX shots require a localhost base URL; received ${base}`)
   const deadline = now() + timeoutMs
   while (now() < deadline) {
     try {
-      const response = await fetchImpl(base, { signal: AbortSignal.timeout(2500), redirect: 'manual' })
+      const response = await fetchImpl(base, {
+        signal: AbortSignal.timeout(2500),
+        redirect: 'manual',
+      })
       if (isReadyResponse(response, base)) return response
     } catch {
       // The server may still be compiling or starting.
@@ -107,8 +122,10 @@ async function scrollPage(page) {
 
 async function captureRoute(page, base, out, route, name, theme, count) {
   const response = await page.goto(routeUrl(base, route), { waitUntil: 'load', timeout: 60_000 })
-  if (!response || response.status >= 400) throw new Error(`${route || '/'} returned HTTP ${response?.status ?? 'no response'}`)
-  if (name === '404' && response.status !== 404) throw new Error('the deliberate missing route did not return HTTP 404')
+  if (!response || response.status >= 400)
+    throw new Error(`${route || '/'} returned HTTP ${response?.status ?? 'no response'}`)
+  if (name === '404' && response.status !== 404)
+    throw new Error('the deliberate missing route did not return HTTP 404')
   await page.waitForTimeout(1800)
   await scrollPage(page)
   await page.waitForTimeout(600)
@@ -127,7 +144,8 @@ export async function captureUxShots({
   validateRoutes = true,
 } = {}) {
   const routeErrors = validateRoutes ? routeInventoryErrors(routes, appRoot) : []
-  if (routeErrors.length) throw new Error(`UX shots route inventory is stale: ${routeErrors.join('; ')}`)
+  if (routeErrors.length)
+    throw new Error(`UX shots route inventory is stale: ${routeErrors.join('; ')}`)
   if (!isAbsolute(out)) throw new Error(`output directory must be absolute: ${out}`)
   await waitForServer(base)
   await mkdir(out, { recursive: true })

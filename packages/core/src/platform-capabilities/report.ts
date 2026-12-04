@@ -118,7 +118,11 @@ function lockTimingLabel(ms: number): string {
 
 /** The report the settings screen renders. Deterministic in its input. */
 export function buildCapabilityReport(input: CapabilityInput): CapabilityReport {
-  const language = resolveLanguage(input.deviceLanguage, input.languageOverride, input.shippedLanguages)
+  const language = resolveLanguage(
+    input.deviceLanguage,
+    input.languageOverride,
+    input.shippedLanguages,
+  )
   const idleMinutes = normalizeIdleTimeout(input.idleTimeoutMinutes)
   const backgroundMs = normalizeLockTiming(input.lockAfterBackgroundMs)
   const policyLevel = devicePolicyLevel(input.deviceIntegrity)
@@ -131,7 +135,8 @@ export function buildCapabilityReport(input: CapabilityInput): CapabilityReport 
   const pairingInput = inputTypeFor('pairing-code')
   const localeUses12Hour =
     new Intl.DateTimeFormat(language, { hour: 'numeric' }).resolvedOptions().hour12 !== false
-  const permissionPlatform = input.formFactor === 'android' ? 'android' : input.formFactor === 'ios' ? 'ios' : 'web'
+  const permissionPlatform =
+    input.formFactor === 'android' ? 'android' : input.formFactor === 'ios' ? 'ios' : 'web'
 
   return {
     sections: [
@@ -282,7 +287,8 @@ export function buildCapabilityReport(input: CapabilityInput): CapabilityReport 
       {
         id: 'input',
         title: 'Keyboard and input',
-        summary: 'The keyboard never covers the field being typed into, and a dialog keeps focus inside it until it closes.',
+        summary:
+          'The keyboard never covers the field being typed into, and a dialog keeps focus inside it until it closes.',
         items: [
           {
             id: 'modal-focus',
@@ -324,10 +330,13 @@ export function buildCapabilityReport(input: CapabilityInput): CapabilityReport 
           {
             id: 'badge',
             title: 'Badge',
-            statement: badge.display === null
-              ? 'Nothing is due, so the launcher shows no badge.'
-              : `The launcher shows ${badge.display} for ${badge.count} due card${badge.count === 1 ? '' : 's'}.`,
-            detail: input.launcherSupportsBadges ? undefined : 'This launcher does not draw a badge.',
+            statement:
+              badge.display === null
+                ? 'Nothing is due, so the launcher shows no badge.'
+                : `The launcher shows ${badge.display} for ${badge.count} due card${badge.count === 1 ? '' : 's'}.`,
+            detail: input.launcherSupportsBadges
+              ? undefined
+              : 'This launcher does not draw a badge.',
           },
           {
             id: 'channels',
@@ -341,7 +350,9 @@ export function buildCapabilityReport(input: CapabilityInput): CapabilityReport 
 }
 
 function weekDayName(day: number): string {
-  return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][day] ?? 'Monday'
+  return (
+    ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][day] ?? 'Monday'
+  )
 }
 
 function dateOrderLabel(order: 'mdy' | 'dmy' | 'ymd'): string {

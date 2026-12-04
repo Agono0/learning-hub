@@ -163,11 +163,7 @@ export function TermsGlossary() {
       <PageHeader
         title={t('terms.title')}
         subtitle={t('terms.subtitle')}
-        actions={
-          <Badge>
-            {count === 1 ? t('terms.count.one') : t('terms.count', { count })}
-          </Badge>
-        }
+        actions={<Badge>{count === 1 ? t('terms.count.one') : t('terms.count', { count })}</Badge>}
       />
 
       {notice ? <Callout tone="success">{notice}</Callout> : null}

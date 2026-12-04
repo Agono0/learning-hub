@@ -90,9 +90,13 @@ function main(): void {
 
   if (check) {
     if (currentText !== nextText) {
-      console.error(`route baseline is stale: the committed fixture is not what the route tree generates (${summary})`)
+      console.error(
+        `route baseline is stale: the committed fixture is not what the route tree generates (${summary})`,
+      )
       for (const line of describeDrift(current, baseline)) console.error(`  ${line}`)
-      console.error('Regenerate it, do not hand-edit it: npx tsx scripts/generate-undeclared-routes.ts')
+      console.error(
+        'Regenerate it, do not hand-edit it: npx tsx scripts/generate-undeclared-routes.ts',
+      )
       process.exit(1)
     }
     console.log(`route baseline is fresh: ${summary}`)

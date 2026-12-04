@@ -44,8 +44,12 @@ function statement(input: CapabilityInput, sectionId: string, itemId: string): s
 
 describe('capability report', () => {
   it('states the lock rules from the lock module', () => {
-    expect(statement({ ...BASE, idleTimeoutMinutes: 999 }, 'lock', 'idle-timeout')).toContain('60 minutes')
-    expect(statement({ ...BASE, lockAfterBackgroundMs: 0 }, 'lock', 'background-lock')).toContain('locks it at once')
+    expect(statement({ ...BASE, idleTimeoutMinutes: 999 }, 'lock', 'idle-timeout')).toContain(
+      '60 minutes',
+    )
+    expect(statement({ ...BASE, lockAfterBackgroundMs: 0 }, 'lock', 'background-lock')).toContain(
+      'locks it at once',
+    )
   })
 
   it('reports the device policy and the sync classes it pauses', () => {
@@ -55,7 +59,9 @@ describe('capability report', () => {
   })
 
   it('blocks a rooted device only under an enterprise policy', () => {
-    expect(statement({ ...BASE, enterpriseMandatesBlock: true }, 'lock', 'rooted-policy')).toContain('blocks')
+    expect(
+      statement({ ...BASE, enterpriseMandatesBlock: true }, 'lock', 'rooted-policy'),
+    ).toContain('blocks')
     expect(statement(BASE, 'lock', 'rooted-policy')).toContain('warning')
   })
 
@@ -65,20 +71,32 @@ describe('capability report', () => {
   })
 
   it('resolves the language and falls back to a shipped one', () => {
-    const sections = buildCapabilityReport({ ...BASE, deviceLanguage: 'fr-FR', shippedLanguages: ['en'] })
+    const sections = buildCapabilityReport({
+      ...BASE,
+      deviceLanguage: 'fr-FR',
+      shippedLanguages: ['en'],
+    })
     expect(sections.sections.find((s) => s.id === 'locale')?.summary).toContain('en')
   })
 
   it('states the print path per form factor and the PDF pass plan', () => {
-    expect(statement({ ...BASE, formFactor: 'desktop' }, 'print', 'print-path')).toContain('system-dialog')
-    expect(statement({ ...BASE, formFactor: 'android' }, 'print', 'print-path')).toContain('platform-sheet')
+    expect(statement({ ...BASE, formFactor: 'desktop' }, 'print', 'print-path')).toContain(
+      'system-dialog',
+    )
+    expect(statement({ ...BASE, formFactor: 'android' }, 'print', 'print-path')).toContain(
+      'platform-sheet',
+    )
     expect(statement(BASE, 'print', 'pdf-passes')).toContain('3 passes')
   })
 
   it('reports the badge and what the lock screen may show', () => {
     expect(statement({ ...BASE, dueCount: 150 }, 'notifications', 'badge')).toContain('99+')
     expect(
-      statement({ ...BASE, lockScreenSetting: 'full', appLockEnabled: true }, 'notifications', 'lock-screen'),
+      statement(
+        { ...BASE, lockScreenSetting: 'full', appLockEnabled: true },
+        'notifications',
+        'lock-screen',
+      ),
     ).toContain('generic-count')
   })
 })
@@ -94,12 +112,20 @@ describe('what-if previews', () => {
   })
 
   it('refuses a time it cannot read instead of guessing', () => {
-    expect(previewTimeEntry({ text: 'quarter past', localeUses12Hour: false, override: 'h23' }).ok).toBe(false)
+    expect(
+      previewTimeEntry({ text: 'quarter past', localeUses12Hour: false, override: 'h23' }).ok,
+    ).toBe(false)
   })
 
   it('reads an ambiguous date by the region order', () => {
-    expect(previewDateEntry({ first: 3, second: 4, region: 'US' }).resolved).toEqual({ month: 3, day: 4 })
-    expect(previewDateEntry({ first: 3, second: 4, region: 'EG' }).resolved).toEqual({ month: 4, day: 3 })
+    expect(previewDateEntry({ first: 3, second: 4, region: 'US' }).resolved).toEqual({
+      month: 3,
+      day: 4,
+    })
+    expect(previewDateEntry({ first: 3, second: 4, region: 'EG' }).resolved).toEqual({
+      month: 4,
+      day: 3,
+    })
   })
 
   it('clamps an impossible manual date and says it corrected', () => {
@@ -118,21 +144,28 @@ describe('what-if previews', () => {
 
   it('decides where a link opens', () => {
     const appOrigin = 'https://app.example'
-    expect(previewNavigation({ url: 'https://app.example/lesson', appOrigin, whitelist: [] }).decision).toBe(
-      'navigate-in-app',
-    )
-    expect(previewNavigation({ url: 'https://docs.example/x', appOrigin, whitelist: ['example'] }).decision).toBe(
-      'open-system-browser',
-    )
-    expect(previewNavigation({ url: 'https://elsewhere.test/x', appOrigin, whitelist: ['example'] }).decision).toBe(
-      'block',
-    )
+    expect(
+      previewNavigation({ url: 'https://app.example/lesson', appOrigin, whitelist: [] }).decision,
+    ).toBe('navigate-in-app')
+    expect(
+      previewNavigation({ url: 'https://docs.example/x', appOrigin, whitelist: ['example'] })
+        .decision,
+    ).toBe('open-system-browser')
+    expect(
+      previewNavigation({ url: 'https://elsewhere.test/x', appOrigin, whitelist: ['example'] })
+        .decision,
+    ).toBe('block')
   })
 })
 
 describe('print, delivery, badge, paste, drop and lock previews', () => {
   it('plans a long PDF in passes and explains the degradation', () => {
-    const preview = previewPrint({ formFactor: 'ios', pageCount: 120, printerAvailable: false, localContent: true })
+    const preview = previewPrint({
+      formFactor: 'ios',
+      pageCount: 120,
+      printerAvailable: false,
+      localContent: true,
+    })
     expect(preview.passes).toEqual([
       { from: 1, to: 50 },
       { from: 51, to: 100 },
@@ -142,7 +175,12 @@ describe('print, delivery, badge, paste, drop and lock previews', () => {
     expect(preview.destination).toBe('save-as-pdf')
     expect(preview.offline).toBe('print')
     expect(
-      previewPrint({ formFactor: 'web', pageCount: 10, printerAvailable: true, localContent: false }).offline,
+      previewPrint({
+        formFactor: 'web',
+        pageCount: 10,
+        printerAvailable: true,
+        localContent: false,
+      }).offline,
     ).toBe('explain-cloud-only')
   })
 
@@ -158,12 +196,22 @@ describe('print, delivery, badge, paste, drop and lock previews', () => {
     expect(burst.collapse).toBe(true)
     expect(burst.groupKey).toBe('lh.sharing')
     expect(
-      previewDelivery({ cls: 'sync', postsInLastHour: 0, lastSyncPostAt: 900_000, now: 1_000_000, sameClassInWindow: 0 })
-        .decision,
+      previewDelivery({
+        cls: 'sync',
+        postsInLastHour: 0,
+        lastSyncPostAt: 900_000,
+        now: 1_000_000,
+        sameClassInWindow: 0,
+      }).decision,
     ).toBe('throttle')
     expect(
-      previewDelivery({ cls: 'security', postsInLastHour: 99, lastSyncPostAt: null, now: 0, sameClassInWindow: 0 })
-        .decision,
+      previewDelivery({
+        cls: 'security',
+        postsInLastHour: 99,
+        lastSyncPostAt: null,
+        now: 0,
+        sameClassInWindow: 0,
+      }).decision,
     ).toBe('post')
   })
 
@@ -220,11 +268,17 @@ describe('print, delivery, badge, paste, drop and lock previews', () => {
   })
 
   it('keeps a sync notification to a generic count whatever the setting', () => {
-    expect(previewLockScreen({ cls: 'sync', sensitive: false, setting: 'full', appLockEnabled: false }).content).toBe(
-      'generic-count',
-    )
     expect(
-      previewLockScreen({ cls: 'reminder', sensitive: false, setting: 'full', appLockEnabled: false }).content,
+      previewLockScreen({ cls: 'sync', sensitive: false, setting: 'full', appLockEnabled: false })
+        .content,
+    ).toBe('generic-count')
+    expect(
+      previewLockScreen({
+        cls: 'reminder',
+        sensitive: false,
+        setting: 'full',
+        appLockEnabled: false,
+      }).content,
     ).toBe('content')
   })
 })

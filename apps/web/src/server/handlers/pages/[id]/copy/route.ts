@@ -19,13 +19,7 @@ import { createAppTranslator } from '@/lib/app-translator'
 import { copySearchResult } from '@learning-hub/core/search/copy'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import {
-  pageAction,
-  pageScope,
-  routeId,
-  scopedPage,
-  type IdContext,
-} from '../../_collab'
+import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 

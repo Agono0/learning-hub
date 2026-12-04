@@ -49,12 +49,12 @@ describe('edit window and history', () => {
 
   it('refuses someone else and a hidden or deleted comment', () => {
     expect(checkCommentEdit({ comment: comment(), actorId: 'other', now: 2_000 }).ok).toBe(false)
-    expect(checkCommentEdit({ comment: comment({ hiddenAt: 1 }), actorId: 'me', now: 2_000 }).ok).toBe(
-      false,
-    )
-    expect(checkCommentEdit({ comment: comment({ deletedAt: 1 }), actorId: 'me', now: 2_000 }).ok).toBe(
-      false,
-    )
+    expect(
+      checkCommentEdit({ comment: comment({ hiddenAt: 1 }), actorId: 'me', now: 2_000 }).ok,
+    ).toBe(false)
+    expect(
+      checkCommentEdit({ comment: comment({ deletedAt: 1 }), actorId: 'me', now: 2_000 }).ok,
+    ).toBe(false)
   })
 
   it('keeps at most five previous bodies, newest last', () => {
@@ -83,9 +83,9 @@ describe('hide and report', () => {
   })
 
   it('reports other people’s live comments with a reason, never your own', () => {
-    expect(
-      canReportComment({ comment: comment(), reporterId: 'other', reason: 'abuse' }),
-    ).toEqual({ ok: true })
+    expect(canReportComment({ comment: comment(), reporterId: 'other', reason: 'abuse' })).toEqual({
+      ok: true,
+    })
     expect(canReportComment({ comment: comment(), reporterId: 'me', reason: 'abuse' })).toEqual({
       ok: false,
       key: 'comments.report.self',
@@ -170,7 +170,10 @@ describe('reactions', () => {
   })
 
   it('merges three-device copies without duplicating a reaction', () => {
-    const merged = mergeReactions([row('a', '👍'), row('b', '👍')], [row('a', '👍'), row('c', '❤️')])
+    const merged = mergeReactions(
+      [row('a', '👍'), row('b', '👍')],
+      [row('a', '👍'), row('c', '❤️')],
+    )
     expect(merged).toHaveLength(3)
   })
 })

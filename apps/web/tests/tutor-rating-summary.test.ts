@@ -7,8 +7,7 @@ import { RatingSummary } from '../src/components/TutorRatingSummary'
 
 // The numbers in the sentence are bidi-isolated in Arabic (LAN-003); the marks are invisible, so
 // the sentence is read through stripIsolates, as tests/dashboard-ar-i18n.test.ts does.
-const html = (el: React.ReactElement) =>
-  stripIsolates(renderToString(el).replace(/<!-- -->/g, ''))
+const html = (el: React.ReactElement) => stripIsolates(renderToString(el).replace(/<!-- -->/g, ''))
 
 describe('RatingSummary', () => {
   it('draws nothing at all when there is no aggregate', () => {

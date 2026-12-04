@@ -23,7 +23,12 @@ const workspace = (id: string) => ({
   createdWith: {},
 })
 
-const member = (id: string, workspaceId: string, actorId: string, over: Record<string, unknown> = {}) => ({
+const member = (
+  id: string,
+  workspaceId: string,
+  actorId: string,
+  over: Record<string, unknown> = {},
+) => ({
   id,
   workspaceId,
   email: `${id}@example.test`,
@@ -52,7 +57,9 @@ const session = (id: string, actorId: string, over: Record<string, unknown> = {}
 beforeEach(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'mss-')), 'db.sqlite') })
   setDb(db)
-  db.insert(workspaces).values([workspace('w1'), workspace('w2')]).run()
+  db.insert(workspaces)
+    .values([workspace('w1'), workspace('w2')])
+    .run()
   db.insert(workspaceMembers)
     .values([
       member('m1', 'w1', 'actor-1'),

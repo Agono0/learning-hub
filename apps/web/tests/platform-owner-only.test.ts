@@ -71,7 +71,10 @@ describe('the platform surfaces refuse a member session', () => {
     const token = issueMemberSession({ workspaceId: workspace.id, principalId: MEMBER }).token
 
     const calls: Array<[string, () => Promise<Response>]> = [
-      ['GET /api/platform/deliveries', () => H.deliveries.GET(memberReq(token, 'platform/deliveries'))],
+      [
+        'GET /api/platform/deliveries',
+        () => H.deliveries.GET(memberReq(token, 'platform/deliveries')),
+      ],
       ['GET /api/platform/digest', () => H.digest.GET(memberReq(token, 'platform/digest'))],
       [
         'POST /api/platform/digest',

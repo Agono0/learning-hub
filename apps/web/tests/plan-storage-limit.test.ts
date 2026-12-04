@@ -26,7 +26,9 @@ const json = (body: unknown) => ({
 })
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
-const properties = [{ id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null }]
+const properties = [
+  { id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null },
+]
 
 let store: typeof import('@learning-hub/db')
 let H: {
@@ -58,7 +60,9 @@ function png(size: number, filler = 7): string {
 }
 
 /** A published form that accepts files, in a workspace whose storage cap is `capBytes`. */
-async function publishedFormWithCap(capBytes: number): Promise<{ workspaceId: string; publicId: string }> {
+async function publishedFormWithCap(
+  capBytes: number,
+): Promise<{ workspaceId: string; publicId: string }> {
   const workspace = store.createPageWorkspace(`Storage ${capBytes}`)
   store.saveEntitlementInputs({
     workspaceId: workspace.id,
@@ -103,7 +107,10 @@ async function publishedFormWithCap(capBytes: number): Promise<{ workspaceId: st
   )
   expect(optedIn.status).toBe(200)
   const published = await H.publish.POST(
-    owner(`/api/forms/${form.id}/publish`, { method: 'POST', ...json({ actorId: ownerActorId() }) }),
+    owner(`/api/forms/${form.id}/publish`, {
+      method: 'POST',
+      ...json({ actorId: ownerActorId() }),
+    }),
     ctx(form.id),
   )
   expect(published.status).toBe(200)
@@ -122,7 +129,8 @@ const upload = (publicId: string, base64: string, filename = 'shot.png') =>
 
 function storageMeter(workspaceId: string): number | undefined {
   const cycle = H.readings.currentCycleByLimit('UTC', new Date().toISOString()).hosted_storage_bytes
-  return store.readMeter({ workspaceId, limitKey: 'hosted_storage_bytes', windowStart: cycle })?.value
+  return store.readMeter({ workspaceId, limitKey: 'hosted_storage_bytes', windowStart: cycle })
+    ?.value
 }
 
 it('refuses a file that would pass the storage cap and leaves nothing behind', async () => {
@@ -135,7 +143,8 @@ it('refuses a file that would pass the storage cap and leaves nothing behind', a
   // The responder gets a catalog key and a sentence, never the owner's plan or its numbers.
   expect(body.messageId).toBe('l7.upload.plan.unavailable')
   expect(typeof body.error).toBe('string')
-  for (const leaked of ['detail', 'limit', 'usage', 'limitKey']) expect(body[leaked]).toBeUndefined()
+  for (const leaked of ['detail', 'limit', 'usage', 'limitKey'])
+    expect(body[leaked]).toBeUndefined()
 
   // Nothing was stored: no bytes, no metadata, no level.
   const db = store.getDb()

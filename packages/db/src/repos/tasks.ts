@@ -695,9 +695,7 @@ export function deleteTaskItem(id: number, database?: DbOrTx): boolean {
       .all()
       .map((r) => r.id)
     const doomed = [id, ...subIds]
-    const commits = doomed.map((taskId) =>
-      pendingTombstone('task_items', taskId, database),
-    )
+    const commits = doomed.map((taskId) => pendingTombstone('task_items', taskId, database))
     for (const taskId of doomed) {
       conn.delete(taskItemTags).where(eq(taskItemTags.itemId, taskId)).run()
       conn.delete(taskReminders).where(eq(taskReminders.taskId, taskId)).run()
@@ -2108,11 +2106,7 @@ export function restoreTrashedTask(entry: TrashEntry, database?: DbOrTx): boolea
         .values(attachment as never)
         .run()
     for (const tagId of raw.tagIds) {
-      conn
-        .insert(taskItemTags)
-        .values({ itemId: entry.taskId, tagId })
-        .onConflictDoNothing()
-        .run()
+      conn.insert(taskItemTags).values({ itemId: entry.taskId, tagId }).onConflictDoNothing().run()
     }
     return true
   }, database)

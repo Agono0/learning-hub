@@ -491,7 +491,8 @@ export function DualProcessStudio() {
             setStage('stage_1_system1')
             setActiveMindSystem('autonomous_mind')
           }}
-          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            stage === 'stage_1_system1'
+          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+            stage === 'stage_1_system1'
               ? 'border-amber-500 bg-amber-50/40 dark:bg-amber-950/20 ring-1 ring-amber-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
           }`}
@@ -509,7 +510,8 @@ export function DualProcessStudio() {
             setStage('stage_2_forcing')
             setActiveMindSystem('algorithmic_mind')
           }}
-          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            stage === 'stage_2_forcing'
+          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+            stage === 'stage_2_forcing'
               ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
           }`}
@@ -529,7 +531,8 @@ export function DualProcessStudio() {
             setStage('stage_3_reflective')
             setActiveMindSystem('reflective_mind')
           }}
-          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            stage === 'stage_3_reflective'
+          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+            stage === 'stage_3_reflective'
               ? 'border-violet-500 bg-violet-50/40 dark:bg-violet-950/20 ring-1 ring-violet-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
           }`}
@@ -544,7 +547,8 @@ export function DualProcessStudio() {
         <button
           type="button"
           onClick={() => setStage('stage_4_deck')}
-          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            stage === 'stage_4_deck'
+          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+            stage === 'stage_4_deck'
               ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
           }`}
@@ -616,7 +620,8 @@ export function DualProcessStudio() {
                     key={hyp.id}
                     type="button"
                     onClick={() => handleSystem1Submit(hyp.id)}
-                    className={`p-4 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                      isSelected
+                    className={`p-4 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                      isSelected
                         ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-950/30 ring-1 ring-amber-500/40'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-panel-2) hover:border-neutral-300 dark:hover:border-neutral-700'
                     }`}
@@ -826,7 +831,8 @@ export function DualProcessStudio() {
                     key={idx}
                     type="button"
                     onClick={() => handleToggleAnomaly(anom)}
-                    className={`w-full p-3.5 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-start gap-3 ${                      isDiscovered
+                    className={`w-full p-3.5 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-start gap-3 ${
+                      isDiscovered
                         ? 'border-indigo-400/60 bg-indigo-50/30 dark:bg-indigo-950/20 text-strong'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:border-neutral-300 dark:hover:border-neutral-700'
                     }`}
@@ -902,7 +908,8 @@ export function DualProcessStudio() {
                     key={hyp.id}
                     type="button"
                     onClick={() => handleSelectSystem2Choice(hyp.id)}
-                    className={`p-4 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                      isSelected
+                    className={`p-4 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                      isSelected
                         ? hyp.isTargetOptimalSolution
                           ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
                           : 'border-rose-500 bg-rose-50/40 dark:bg-rose-950/20 ring-1 ring-rose-500/40'

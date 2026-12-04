@@ -139,7 +139,10 @@ async function main() {
     executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome',
     args: ['--no-sandbox'],
   })
-  const ctx = await browser.newContext({ viewport: { width: 940, height: 800 }, deviceScaleFactor: 2 })
+  const ctx = await browser.newContext({
+    viewport: { width: 940, height: 800 },
+    deviceScaleFactor: 2,
+  })
   const p = await ctx.newPage()
   await p.goto(`file://${htmlPath}`, { waitUntil: 'load' })
   await p.evaluate(() => document.fonts.ready)
@@ -150,7 +153,9 @@ async function main() {
     for (const col of document.querySelectorAll('.col')) {
       const locale = col.getAttribute('lang')
       const overflows = []
-      for (const el of col.querySelectorAll('.next, .window, .held, .hint, .note, .label, button, span')) {
+      for (const el of col.querySelectorAll(
+        '.next, .window, .held, .hint, .note, .label, button, span',
+      )) {
         if (el.scrollWidth > el.clientWidth + 1) overflows.push(el.className || el.tagName)
       }
       out[locale] = {

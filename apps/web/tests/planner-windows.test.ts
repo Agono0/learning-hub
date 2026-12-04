@@ -47,14 +47,18 @@ describe('a typed window', () => {
     expect(validateWindowInput({ name: '  ', from: '2026-06-01', to: '2026-06-10' })).toBe('name')
     expect(validateWindowInput({ name: 'Finals', from: 'June', to: '2026-06-10' })).toBe('from')
     expect(validateWindowInput({ name: 'Finals', from: '2026-06-01', to: '10/06/2026' })).toBe('to')
-    expect(validateWindowInput({ name: 'Finals', from: '2026-06-10', to: '2026-06-01' })).toBe('order')
+    expect(validateWindowInput({ name: 'Finals', from: '2026-06-10', to: '2026-06-01' })).toBe(
+      'order',
+    )
     expect(validateWindowInput({ name: 'Finals', from: '2026-06-01', to: '2026-06-10' })).toBeNull()
   })
 
   it('saves with a trimmed name and an id its own dates and name give it', () => {
     const window = windowFromInput({ name: '  Finals  ', from: '2026-06-01', to: '2026-06-10' })
     expect(window.name).toBe('Finals')
-    expect(window.id).toBe(windowFromInput({ name: 'Finals', from: '2026-06-01', to: '2026-06-10' }).id)
+    expect(window.id).toBe(
+      windowFromInput({ name: 'Finals', from: '2026-06-01', to: '2026-06-10' }).id,
+    )
   })
 })
 
@@ -78,7 +82,15 @@ describe('saving and removing', () => {
 })
 
 describe('which blocks serve the exam today', () => {
-  const windows = [{ id: 'exam-7-2026-06-10', name: 'Linear algebra', from: '2026-06-01', to: '2026-06-10', examId: '7' }]
+  const windows = [
+    {
+      id: 'exam-7-2026-06-10',
+      name: 'Linear algebra',
+      from: '2026-06-01',
+      to: '2026-06-10',
+      examId: '7',
+    },
+  ]
 
   it('takes the course from the window when it names one', () => {
     expect([...examCourseIds(windows, '2026-06-05', [pace])]).toEqual([7])

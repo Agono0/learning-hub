@@ -13,7 +13,10 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { BUILTIN_DESIGNS, duplicateDesignSystem } from '@learning-hub/core/design-systems'
 import { createTranslator } from '@learning-hub/core/i18n'
-import { PublishPreviewPanel, type PublishPreviewFacts } from '@/components/marketplace/PublishPreviewPanel'
+import {
+  PublishPreviewPanel,
+  type PublishPreviewFacts,
+} from '@/components/marketplace/PublishPreviewPanel'
 import { ownerHeaders } from './helpers/principal'
 const en = createTranslator('en').t
 
@@ -168,7 +171,10 @@ describe('the publish preview panel', () => {
   })
 
   it('blocks publish when the content check fails, and names the reason', () => {
-    const html = render({ gate: { allowed: false, blocked: ['unsafe_text', 'not_confirmed'] } }, true)
+    const html = render(
+      { gate: { allowed: false, blocked: ['unsafe_text', 'not_confirmed'] } },
+      true,
+    )
     expect(html).toContain('Content check failed')
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Publish now<\/button>/)
   })

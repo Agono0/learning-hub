@@ -50,10 +50,9 @@ describe('screen budget', () => {
 
 describe('focus mode', () => {
   it('hides everything and says why, keeping badges out too', () => {
-    const plan = planSurfaces(
-      [banner('a'), toast('b'), { id: 'c', kind: 'badge', count: 2 }],
-      { focusMode: true },
-    )
+    const plan = planSurfaces([banner('a'), toast('b'), { id: 'c', kind: 'badge', count: 2 }], {
+      focusMode: true,
+    })
     expect(isCalmScreen(plan)).toBe(true)
     expect(plan.suppressed).toEqual([
       { id: 'a', reason: 'focus-mode' },

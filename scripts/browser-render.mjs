@@ -42,7 +42,10 @@ const repoRoot = path.resolve(import.meta.dirname, '..')
 const args = process.argv.slice(2)
 const specs = args.filter((a) => !a.startsWith('--'))
 const outFlag = args.indexOf('--out')
-const outRoot = outFlag >= 0 ? path.resolve(args[outFlag + 1]) : path.join(repoRoot, '.artifacts', 'browser-render')
+const outRoot =
+  outFlag >= 0
+    ? path.resolve(args[outFlag + 1])
+    : path.join(repoRoot, '.artifacts', 'browser-render')
 const headed = args.includes('--headed')
 
 if (specs.length === 0) {
@@ -50,7 +53,12 @@ if (specs.length === 0) {
   process.exit(2)
 }
 
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' }
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+}
 
 /** Bundles the spec's entry and serves it, so the page is a real origin and modules load. */
 async function serve(entry) {
@@ -66,7 +74,8 @@ async function serve(entry) {
     logLevel: 'warning',
   })
   // The entry renders into #root; this page is the smallest thing that can host it.
-  const html = '<!doctype html><html><head><meta charset="utf-8"><title>browser-render</title></head>' +
+  const html =
+    '<!doctype html><html><head><meta charset="utf-8"><title>browser-render</title></head>' +
     '<body style="margin:0"><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>'
   const server = createServer((req, res) => {
     const name = (req.url ?? '/').split('?')[0]
@@ -92,10 +101,21 @@ async function serve(entry) {
   })
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const port = server.address().port
-  return { url: `http://127.0.0.1:${port}/`, close: () => { server.close(); rmSync(dir, { recursive: true, force: true }) } }
+  return {
+    url: `http://127.0.0.1:${port}/`,
+    close: () => {
+      server.close()
+      rmSync(dir, { recursive: true, force: true })
+    },
+  }
 }
 
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60)
 let failures = 0
 
 // BROWSER_RENDER_CHROME: path to a Chromium/Chrome binary. Unset, Playwright uses its own download
@@ -111,7 +131,9 @@ try {
     const site = await serve(spec.entry)
     const page = await browser.newPage({ viewport: spec.viewport ?? { width: 1000, height: 900 } })
     const consoleErrors = []
-    page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()) })
+    page.on('console', (m) => {
+      if (m.type() === 'error') consoleErrors.push(m.text())
+    })
     page.on('pageerror', (e) => consoleErrors.push(String(e)))
 
     console.log(`\n${name}  (${spec.entry})`)
@@ -120,7 +142,9 @@ try {
 
     for (const step of spec.steps) {
       const problems = []
-      const check = (condition, message) => { if (!condition) problems.push(message) }
+      const check = (condition, message) => {
+        if (!condition) problems.push(message)
+      }
       try {
         await step.run({ page, check, outDir })
       } catch (error) {

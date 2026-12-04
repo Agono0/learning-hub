@@ -52,7 +52,14 @@ describe('reachesCoarseTarget', () => {
     expect(reachesCoarseTarget(['h-8', 'w-8'])).toBe(false)
   })
   it('passes when both fixed axes grow to 44px', () => {
-    expect(reachesCoarseTarget(['h-8', 'w-8', '[@media(pointer:coarse)]:h-11', '[@media(pointer:coarse)]:w-11'])).toBe(true)
+    expect(
+      reachesCoarseTarget([
+        'h-8',
+        'w-8',
+        '[@media(pointer:coarse)]:h-11',
+        '[@media(pointer:coarse)]:w-11',
+      ]),
+    ).toBe(true)
   })
   it('fails when only one of two fixed axes grows', () => {
     expect(reachesCoarseTarget(['h-8', 'w-8', '[@media(pointer:coarse)]:h-11'])).toBe(false)
@@ -79,7 +86,8 @@ describe('findSmallTouchTargets', () => {
     expect(f.px).toBe(16)
   })
   it('reads classes inside cn() and template literals, with braces in other props', () => {
-    const src = "<button onClick={() => { go({ a: 1 }) }} className={cn('inline-flex', open && `h-7 w-7`)}>x</button>"
+    const src =
+      "<button onClick={() => { go({ a: 1 }) }} className={cn('inline-flex', open && `h-7 w-7`)}>x</button>"
     expect(findSmallTouchTargets(src)).toHaveLength(1)
   })
   it('passes a control that grows on a coarse pointer', () => {
@@ -87,10 +95,14 @@ describe('findSmallTouchTargets', () => {
     expect(findSmallTouchTargets(src)).toEqual([])
   })
   it('skips an anchor with no href and ignores non-controls', () => {
-    expect(findSmallTouchTargets(`<a className="h-4 w-4">x</a><div className="h-4 w-4" />`)).toEqual([])
+    expect(
+      findSmallTouchTargets(`<a className="h-4 w-4">x</a><div className="h-4 w-4" />`),
+    ).toEqual([])
   })
   it('does not match tags that merely start with a control name', () => {
-    expect(findSmallTouchTargets(`<Anchor className="h-4 w-4" /><abbr className="h-4" />`)).toEqual([])
+    expect(findSmallTouchTargets(`<Anchor className="h-4 w-4" /><abbr className="h-4" />`)).toEqual(
+      [],
+    )
   })
   it('finds several controls in one file', () => {
     const src = `<button className="h-6">a</button>\n<Link href="/x" className="size-5">b</Link>`

@@ -33,7 +33,10 @@ export function clampStop(book: Book, stop: PositionStop): PositionStop {
   if (book.chapters.length === 0) return { ordinal: 0, charOffset: 0 }
   const ordinal = Math.max(0, Math.min(book.chapters.length - 1, Math.trunc(stop.ordinal) || 0))
   const chapter = book.chapters[ordinal]!
-  const charOffset = Math.max(0, Math.min(chapter.markdown.length, Math.trunc(stop.charOffset) || 0))
+  const charOffset = Math.max(
+    0,
+    Math.min(chapter.markdown.length, Math.trunc(stop.charOffset) || 0),
+  )
   return { ordinal, charOffset }
 }
 

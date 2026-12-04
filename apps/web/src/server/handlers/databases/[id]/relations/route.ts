@@ -23,7 +23,8 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   const q = new URL(req.url).searchParams
   const propertyId = q.get('propertyId')
   const targetRowId = q.get('targetRowId')
-  if (!propertyId || !targetRowId) throw new ApiError(400, 'propertyId and targetRowId are required')
+  if (!propertyId || !targetRowId)
+    throw new ApiError(400, 'propertyId and targetRowId are required')
   return databaseAction(() =>
     Response.json({
       sources: relationSourcesFor({

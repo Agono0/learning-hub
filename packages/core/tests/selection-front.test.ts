@@ -3,7 +3,12 @@
  * keeps its columns, and the plain-text path keeps its 1000 character cap.
  */
 import { describe, expect, it } from 'vitest'
-import { MAX_CARD_FRONT, MAX_STRUCTURE_FRONT, selectionFront, selectionHasStructure } from '../src/capture/selection'
+import {
+  MAX_CARD_FRONT,
+  MAX_STRUCTURE_FRONT,
+  selectionFront,
+  selectionHasStructure,
+} from '../src/capture/selection'
 
 const codeHtml = '<pre><code>def f():\n    if x:\n        return 1\n    pass</code></pre>'
 const tableHtml =

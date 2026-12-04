@@ -42,7 +42,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   // spends a retake (ARE-033 rule 1, ARE-316).
   const verdict = checkRetake(
     profile.config.retake,
-    examProfilesRepo.listExamAttempts({ workspaceId }, id).filter((a) => drillMark(a.configSnapshot) === null),
+    examProfilesRepo
+      .listExamAttempts({ workspaceId }, id)
+      .filter((a) => drillMark(a.configSnapshot) === null),
     Date.now(),
   )
   if (!verdict.allowed) {

@@ -38,7 +38,9 @@ export function ReaderLostMarks({
   labels: { title: string; find: string; found: string; missing: string; jump: string }
 }) {
   const lost = React.useMemo(() => marks.filter((mark) => LOST.includes(mark.status)), [marks])
-  const [found, setFound] = React.useState<Record<string, { chapterId: string; title: string; ordinal: number } | 'missing'>>({})
+  const [found, setFound] = React.useState<
+    Record<string, { chapterId: string; title: string; ordinal: number } | 'missing'>
+  >({})
 
   if (lost.length === 0) return null
 
@@ -61,7 +63,9 @@ export function ReaderLostMarks({
 
   return (
     <section className="mx-auto mt-6 max-w-[68ch]" data-reader-lost-marks>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">{labels.title}</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">
+        {labels.title}
+      </h3>
       <ul className="mt-2 space-y-2">
         {lost.map((mark) => {
           const result = found[mark.key]
@@ -69,7 +73,11 @@ export function ReaderLostMarks({
             <li key={mark.key} className="text-sm text-secondary" data-lost-mark={mark.key}>
               <p className="italic">{mark.quote}</p>
               {result === undefined && (
-                <button type="button" className="mt-1 text-xs underline" onClick={() => search(mark)}>
+                <button
+                  type="button"
+                  className="mt-1 text-xs underline"
+                  onClick={() => search(mark)}
+                >
                   {labels.find}
                 </button>
               )}
@@ -77,7 +85,11 @@ export function ReaderLostMarks({
               {result !== undefined && result !== 'missing' && (
                 <p className="mt-1 text-xs">
                   {labels.found} {result.title}{' '}
-                  <button type="button" className="underline" onClick={() => onJump(result.ordinal)}>
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => onJump(result.ordinal)}
+                  >
                     {labels.jump}
                   </button>
                 </p>

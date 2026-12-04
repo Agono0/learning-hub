@@ -91,7 +91,10 @@ export function shouldShowReflection(state: {
   alreadyShown: boolean
   reflectionsEnabled: boolean
 }): boolean {
-  return shouldShow({ enabled: state.reflectionsEnabled, alreadyShownThisSession: state.alreadyShown })
+  return shouldShow({
+    enabled: state.reflectionsEnabled,
+    alreadyShownThisSession: state.alreadyShown,
+  })
 }
 
 /**

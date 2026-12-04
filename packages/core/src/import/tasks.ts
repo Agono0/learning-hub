@@ -105,7 +105,10 @@ function parseMinutes(cell: string): number | null {
  * fills an empty minutes field and never touches a title or date (rules 2 and 5). A second copy of
  * the same title and date inside the file is skipped, so the file cannot create it twice.
  */
-export function previewTaskImport(csvText: string, existing: readonly ExistingTask[]): PreviewResult {
+export function previewTaskImport(
+  csvText: string,
+  existing: readonly ExistingTask[],
+): PreviewResult {
   const parsed = parseCsv(csvText, { maxRows: TASK_IMPORT_ROW_CAP + 1 })
   if (parsed.header.length === 0) return { ok: false, reason: 'empty-file' }
   if (parsed.rows.length > TASK_IMPORT_ROW_CAP) {
@@ -140,14 +143,22 @@ export function previewTaskImport(csvText: string, existing: readonly ExistingTa
     }
     const minCell = iMin >= 0 ? (cells[iMin] ?? '').trim() : ''
     const minutes = minCell === '' ? null : parseMinutes(minCell)
-    const course = iCourse >= 0 && (cells[iCourse] ?? '').trim() !== '' ? cells[iCourse]!.trim() : null
+    const course =
+      iCourse >= 0 && (cells[iCourse] ?? '').trim() !== '' ? cells[iCourse]!.trim() : null
     const key = `${normalizeTitle(title)}\u0000${dueDate}`
     if (seen.has(key)) {
       rows.push({ row, action: 'skip', reason: 'duplicate-in-file', title, dueDate })
       return
     }
     seen.add(key)
-    const base = { row, title, dueDate, minutes, course, ...(minCell !== '' && minutes === null ? { minutesIgnored: true } : {}) }
+    const base = {
+      row,
+      title,
+      dueDate,
+      minutes,
+      course,
+      ...(minCell !== '' && minutes === null ? { minutesIgnored: true } : {}),
+    }
     const hit = byKey.get(key)
     if (hit) {
       rows.push({
@@ -169,7 +180,9 @@ export function previewTaskImport(csvText: string, existing: readonly ExistingTa
     ok: true,
     rows,
     counts,
-    skipped: rows.filter((r) => r.action === 'skip').map((r) => ({ row: r.row, reason: r.reason! })),
+    skipped: rows
+      .filter((r) => r.action === 'skip')
+      .map((r) => ({ row: r.row, reason: r.reason! })),
   }
 }
 
@@ -185,8 +198,7 @@ export interface ImportBatch {
 }
 
 export type ImportOp =
-  | { op: 'create'; task: ExistingTask }
-  | { op: 'fill-minutes'; taskId: string; minutes: number }
+  { op: 'create'; task: ExistingTask } | { op: 'fill-minutes'; taskId: string; minutes: number }
 
 export type CommitResult =
   | { ok: true; batch: ImportBatch; ops: ImportOp[] }
@@ -205,7 +217,11 @@ export function commitTaskImport(
   now: number,
 ): CommitResult {
   const c = preview.counts
-  if (c.create !== confirmedCounts.create || c.merge !== confirmedCounts.merge || c.skip !== confirmedCounts.skip) {
+  if (
+    c.create !== confirmedCounts.create ||
+    c.merge !== confirmedCounts.merge ||
+    c.skip !== confirmedCounts.skip
+  ) {
     return { ok: false, refusal: 'counts-not-confirmed' }
   }
   const ops: ImportOp[] = []
@@ -236,8 +252,12 @@ export function commitTaskImport(
       rowCount: c.create + c.merge,
       createdAt: now,
       undoneAt: null,
-      createdIds: ops.filter((o) => o.op === 'create').map((o) => (o as { task: ExistingTask }).task.id),
-      filledIds: ops.filter((o) => o.op === 'fill-minutes').map((o) => (o as { taskId: string }).taskId),
+      createdIds: ops
+        .filter((o) => o.op === 'create')
+        .map((o) => (o as { task: ExistingTask }).task.id),
+      filledIds: ops
+        .filter((o) => o.op === 'fill-minutes')
+        .map((o) => (o as { taskId: string }).taskId),
     },
   }
 }
@@ -251,11 +271,15 @@ export type ApplyResult =
  * there, a fill for a task that is gone, or a create with a taken id fails the whole batch, and
  * the original rows come back untouched.
  */
-export function applyImportOps(tasks: readonly ExistingTask[], ops: readonly ImportOp[]): ApplyResult {
+export function applyImportOps(
+  tasks: readonly ExistingTask[],
+  ops: readonly ImportOp[],
+): ApplyResult {
   const next = tasks.map((t) => ({ ...t }))
   for (const o of ops) {
     if (o.op === 'create') {
-      if (next.some((t) => t.id === o.task.id)) return { ok: false, refusal: 'id-taken', tasks: [...tasks] }
+      if (next.some((t) => t.id === o.task.id))
+        return { ok: false, refusal: 'id-taken', tasks: [...tasks] }
       next.push({ ...o.task })
     } else {
       const t = next.find((x) => x.id === o.taskId)

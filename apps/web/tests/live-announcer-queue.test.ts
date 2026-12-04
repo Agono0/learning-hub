@@ -4,7 +4,11 @@
  * is capped. These are the numbers the specs name, not defaults chosen here.
  */
 import { describe, expect, it } from 'vitest'
-import { newAnnouncerQueue, queueAnnouncement, takeNextAnnouncement } from '@/ui/live-announcer-queue'
+import {
+  newAnnouncerQueue,
+  queueAnnouncement,
+  takeNextAnnouncement,
+} from '@/ui/live-announcer-queue'
 
 describe('live announcer queue', () => {
   it('speaks a repeat inside the 1500 ms window once and again after it', () => {
@@ -42,7 +46,8 @@ describe('live announcer queue', () => {
 
   it('holds at most 20 and keeps the first 20 sent', () => {
     let q = newAnnouncerQueue()
-    for (let i = 0; i < 25; i++) q = queueAnnouncement(q, `Notice ${i}`, 'polite', 1000 + i * 2000).state
+    for (let i = 0; i < 25; i++)
+      q = queueAnnouncement(q, `Notice ${i}`, 'polite', 1000 + i * 2000).state
     expect(q.queue).toHaveLength(20)
     expect(q.queue[0]?.message).toBe('Notice 0')
     expect(q.queue[19]?.message).toBe('Notice 19')

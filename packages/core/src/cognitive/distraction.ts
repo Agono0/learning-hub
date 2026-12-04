@@ -23,10 +23,7 @@ export const MAX_TOASTS_QUEUED = 3
 export type SurfaceKind = 'banner' | 'toast' | 'badge'
 
 export type SuppressReason =
-  | 'focus-mode'
-  | 'banner-limit'
-  | 'toast-queue-full'
-  | 'badge-without-count'
+  'focus-mode' | 'banner-limit' | 'toast-queue-full' | 'badge-without-count'
 
 export interface SurfaceRequest {
   /** Stable id, used to report what was suppressed. */

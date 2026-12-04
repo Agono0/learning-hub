@@ -11,7 +11,9 @@ describe('the collection form draft', () => {
   })
 
   it('sends the shape the create route takes', () => {
-    expect(buildCollectionBody({ title: ' Evening ', ownerKind: 'team', themeIds: 'a\nb' })).toEqual({
+    expect(
+      buildCollectionBody({ title: ' Evening ', ownerKind: 'team', themeIds: 'a\nb' }),
+    ).toEqual({
       title: 'Evening',
       ownerKind: 'team',
       items: [{ themeId: 'a' }, { themeId: 'b' }],
@@ -20,6 +22,8 @@ describe('the collection form draft', () => {
 
   it('has nothing to send without a title or without a theme', () => {
     expect(buildCollectionBody({ title: '   ', ownerKind: 'user', themeIds: 'a' })).toBeNull()
-    expect(buildCollectionBody({ title: 'Evening', ownerKind: 'user', themeIds: '\n\n' })).toBeNull()
+    expect(
+      buildCollectionBody({ title: 'Evening', ownerKind: 'user', themeIds: '\n\n' }),
+    ).toBeNull()
   })
 })

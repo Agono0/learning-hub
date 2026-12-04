@@ -11,13 +11,7 @@
  * asks the browser for.
  */
 
-import {
-  chooseFont,
-  fontSize,
-  lineHeight,
-  type ArabicFont,
-  type Script,
-} from './arabic-fonts'
+import { chooseFont, fontSize, lineHeight, type ArabicFont, type Script } from './arabic-fonts'
 import type { ReaderSettings } from './reader-settings'
 
 /** CSS stacks per font id. Every Arabic id names an Arabic face before any Latin fallback. */

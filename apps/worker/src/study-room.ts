@@ -305,157 +305,157 @@ export class StudyRoom {
   /** One parsed frame, dispatched by type. A throw here is caught by `webSocketMessage`. */
   private async dispatch(ws: WebSocket, data: Record<string, unknown>): Promise<void> {
     switch (data.type) {
-        case 'join': {
-          const attach = (ws.deserializeAttachment() as WsSessionAttachment | null) ?? {}
-          // A socket joins once. It cannot switch to another identity afterwards.
-          if (attach.participantId) break
-          const who = await this.resolveJoinIdentity(ws, attach, data)
-          if (!who.ok) {
-            this.reject(ws, who.code)
+      case 'join': {
+        const attach = (ws.deserializeAttachment() as WsSessionAttachment | null) ?? {}
+        // A socket joins once. It cannot switch to another identity afterwards.
+        if (attach.participantId) break
+        const who = await this.resolveJoinIdentity(ws, attach, data)
+        if (!who.ok) {
+          this.reject(ws, who.code)
+          break
+        }
+        // Identity comes from the verified assertion or the server; the rest is validated.
+        const input = (data.participant ?? {}) as Record<string, unknown>
+        const v = parseJoinParticipant({
+          ...input,
+          id: who.id,
+          alias: who.alias ?? input.alias,
+        })
+        if (!v.ok) break
+        if (this.room.participants.length >= ROOM_MAX_PARTICIPANTS) {
+          this.reject(ws, 'room_full')
+          break
+        }
+        // The room's own rules decide this join: a locked room refuses, a full one puts the
+        // person in the queue with a position, and a removed one is refused with that reason.
+        const decision = decideRoomJoin(this.snapshot(), who.id, this.nowMs())
+        if (decision.result === 'refused') {
+          this.reject(ws, decision.reason === 'locked' ? 'room_locked' : 'removed_by_host')
+          break
+        }
+        if (decision.result === 'queued') {
+          await this.waitForSeat(ws, attach, who.id, v.value.alias, who.verified)
+          break
+        }
+        // A locked room admits only with a live admission, and that admission is spent once.
+        if (this.room.locked) {
+          const used = useAdmission(this.admissions, who.id, this.nowMs())
+          if (!used.ok) {
+            this.reject(ws, 'room_locked')
             break
           }
-          // Identity comes from the verified assertion or the server; the rest is validated.
-          const input = (data.participant ?? {}) as Record<string, unknown>
-          const v = parseJoinParticipant({
-            ...input,
-            id: who.id,
-            alias: who.alias ?? input.alias,
+          this.admissions = used.admissions
+          await this.state.storage.put('admissions', this.admissions)
+        }
+        await this.seat(ws, attach, v.value, who.verified)
+        break
+      }
+
+      case 'queue_accept': {
+        await this.acceptSeat(ws, data)
+        break
+      }
+
+      case 'queue_leave': {
+        const attach = (ws.deserializeAttachment() as WsSessionAttachment | null) ?? {}
+        if (attach.participantId || !attach.queuedId) break
+        this.commitSnapshot(leaveQueue(this.snapshot(), attach.queuedId))
+        this.sendTo(ws, { type: 'queue_left' })
+        await this.persistAndBroadcast()
+        break
+      }
+
+      case 'host_action': {
+        const parsed = parseHostAction(data)
+        const actor = this.actorOf(ws)
+        if (!parsed.ok) {
+          this.sendTo(ws, { type: 'host_refused', code: 'invalid_action', detail: parsed.error })
+          break
+        }
+        if (!actor) {
+          this.sendTo(ws, { type: 'host_refused', code: 'not_allowed' })
+          break
+        }
+        await this.applyHostAction(ws, actor, parsed.value)
+        break
+      }
+
+      case 'timer_start': {
+        await this.startTimer(ws, data.isBreak === true)
+        break
+      }
+
+      case 'timer_pause': {
+        await this.pauseTimer(ws)
+        break
+      }
+
+      case 'timer_resume': {
+        await this.resumeTimer(ws)
+        break
+      }
+
+      case 'timer_toggle': {
+        // Legacy frame from clients that predate the enforced timer. It keeps its old meaning
+        // (flip work/break and start the new block) but goes through the same permission,
+        // duration and alarm rules, so it cannot be used to bypass them.
+        await this.startTimer(ws, !this.room.isBreak)
+        break
+      }
+
+      case 'review_bump': {
+        const attach = ws.deserializeAttachment() as WsSessionAttachment | null
+        if (attach?.participantId) {
+          const p = this.room.participants.find((x) => x.id === attach.participantId)
+          if (p) {
+            p.cardsReviewed += 1
+            await this.persistAndBroadcast()
+          }
+        }
+        break
+      }
+
+      case 'chat': {
+        const attach = ws.deserializeAttachment() as WsSessionAttachment | null
+        const p = this.room.participants.find((x) => x.id === attach?.participantId)
+        // A muted participant keeps their seat and hears everyone; only their own messages stop.
+        if (p && this.room.mutedIds.includes(p.id)) {
+          this.sendTo(ws, { type: 'chat_refused', code: 'muted' })
+          break
+        }
+        if (p && typeof data.content === 'string') {
+          const { clean } = filterContentSafety(data.content.slice(0, 500))
+          const chatPayload = JSON.stringify({
+            type: 'chat',
+            message: {
+              id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              roomCode: this.room.code,
+              senderId: p.id,
+              senderAlias: p.alias,
+              senderVerified: p.verified === true,
+              content: clean,
+              sentAt: new Date().toISOString(),
+            },
           })
-          if (!v.ok) break
-          if (this.room.participants.length >= ROOM_MAX_PARTICIPANTS) {
-            this.reject(ws, 'room_full')
-            break
-          }
-          // The room's own rules decide this join: a locked room refuses, a full one puts the
-          // person in the queue with a position, and a removed one is refused with that reason.
-          const decision = decideRoomJoin(this.snapshot(), who.id, this.nowMs())
-          if (decision.result === 'refused') {
-            this.reject(ws, decision.reason === 'locked' ? 'room_locked' : 'removed_by_host')
-            break
-          }
-          if (decision.result === 'queued') {
-            await this.waitForSeat(ws, attach, who.id, v.value.alias, who.verified)
-            break
-          }
-          // A locked room admits only with a live admission, and that admission is spent once.
-          if (this.room.locked) {
-            const used = useAdmission(this.admissions, who.id, this.nowMs())
-            if (!used.ok) {
-              this.reject(ws, 'room_locked')
-              break
-            }
-            this.admissions = used.admissions
-            await this.state.storage.put('admissions', this.admissions)
-          }
-          await this.seat(ws, attach, v.value, who.verified)
-          break
+          this.broadcastRaw(chatPayload)
         }
+        break
+      }
 
-        case 'queue_accept': {
-          await this.acceptSeat(ws, data)
-          break
-        }
-
-        case 'queue_leave': {
-          const attach = (ws.deserializeAttachment() as WsSessionAttachment | null) ?? {}
-          if (attach.participantId || !attach.queuedId) break
-          this.commitSnapshot(leaveQueue(this.snapshot(), attach.queuedId))
-          this.sendTo(ws, { type: 'queue_left' })
-          await this.persistAndBroadcast()
-          break
-        }
-
-        case 'host_action': {
-          const parsed = parseHostAction(data)
-          const actor = this.actorOf(ws)
-          if (!parsed.ok) {
-            this.sendTo(ws, { type: 'host_refused', code: 'invalid_action', detail: parsed.error })
-            break
+      case 'ping': {
+        const actor = this.actorOf(ws)
+        if (actor) {
+          this.lastSeen.set(actor, this.nowMs())
+          // A host away past the window hands the room to the earliest co-host, so a room
+          // whose host closed the tab is not stuck without controls.
+          if (await this.settleHostAway()) {
+            await this.persistAndBroadcast()
+            await this.scheduleAlarm()
           }
-          if (!actor) {
-            this.sendTo(ws, { type: 'host_refused', code: 'not_allowed' })
-            break
-          }
-          await this.applyHostAction(ws, actor, parsed.value)
-          break
         }
-
-        case 'timer_start': {
-          await this.startTimer(ws, data.isBreak === true)
-          break
-        }
-
-        case 'timer_pause': {
-          await this.pauseTimer(ws)
-          break
-        }
-
-        case 'timer_resume': {
-          await this.resumeTimer(ws)
-          break
-        }
-
-        case 'timer_toggle': {
-          // Legacy frame from clients that predate the enforced timer. It keeps its old meaning
-          // (flip work/break and start the new block) but goes through the same permission,
-          // duration and alarm rules, so it cannot be used to bypass them.
-          await this.startTimer(ws, !this.room.isBreak)
-          break
-        }
-
-        case 'review_bump': {
-          const attach = ws.deserializeAttachment() as WsSessionAttachment | null
-          if (attach?.participantId) {
-            const p = this.room.participants.find((x) => x.id === attach.participantId)
-            if (p) {
-              p.cardsReviewed += 1
-              await this.persistAndBroadcast()
-            }
-          }
-          break
-        }
-
-        case 'chat': {
-          const attach = ws.deserializeAttachment() as WsSessionAttachment | null
-          const p = this.room.participants.find((x) => x.id === attach?.participantId)
-          // A muted participant keeps their seat and hears everyone; only their own messages stop.
-          if (p && this.room.mutedIds.includes(p.id)) {
-            this.sendTo(ws, { type: 'chat_refused', code: 'muted' })
-            break
-          }
-          if (p && typeof data.content === 'string') {
-            const { clean } = filterContentSafety(data.content.slice(0, 500))
-            const chatPayload = JSON.stringify({
-              type: 'chat',
-              message: {
-                id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                roomCode: this.room.code,
-                senderId: p.id,
-                senderAlias: p.alias,
-                senderVerified: p.verified === true,
-                content: clean,
-                sentAt: new Date().toISOString(),
-              },
-            })
-            this.broadcastRaw(chatPayload)
-          }
-          break
-        }
-
-        case 'ping': {
-          const actor = this.actorOf(ws)
-          if (actor) {
-            this.lastSeen.set(actor, this.nowMs())
-            // A host away past the window hands the room to the earliest co-host, so a room
-            // whose host closed the tab is not stuck without controls.
-            if (await this.settleHostAway()) {
-              await this.persistAndBroadcast()
-              await this.scheduleAlarm()
-            }
-          }
-          this.sendTo(ws, { type: 'pong' })
-          break
-        }
+        this.sendTo(ws, { type: 'pong' })
+        break
+      }
     }
   }
 
@@ -512,9 +512,7 @@ export class StudyRoom {
     this.room.capacity = snap.capacity
     this.room.locked = snap.locked
     this.room.mutedIds = snap.participants.filter((p) => p.muted).map((p) => p.userId)
-    this.room.coHostIds = snap.participants
-      .filter((p) => p.role === 'co_host')
-      .map((p) => p.userId)
+    this.room.coHostIds = snap.participants.filter((p) => p.role === 'co_host').map((p) => p.userId)
     this.room.hostId = snap.participants.find((p) => p.role === 'host')?.userId ?? null
     const waiting = new Map(this.room.queue.map((q) => [q.id, q]))
     this.room.queue = snap.queue.map((q) => {
@@ -625,11 +623,7 @@ export class StudyRoom {
   }
 
   /** Applies one host action through the rules and tells the actor when it was refused. */
-  private async applyHostAction(
-    ws: WebSocket,
-    actor: string,
-    action: HostAction,
-  ): Promise<void> {
+  private async applyHostAction(ws: WebSocket, actor: string, action: HostAction): Promise<void> {
     if (action.action === 'admit') {
       // A waiting person is offered the seat itself, not a token they would have to spend by
       // joining again: their own socket is told, and they take it like any other offer.
@@ -795,7 +789,9 @@ export class StudyRoom {
     // The host role passes to the longest-present participant. With nobody left it is unset,
     // so a later joiner becomes host instead of inheriting control of an empty room.
     if (this.room.hostId === attach.participantId) {
-      const next = [...this.room.participants].sort((a, b) => a.joinedAt.localeCompare(b.joinedAt))[0]
+      const next = [...this.room.participants].sort((a, b) =>
+        a.joinedAt.localeCompare(b.joinedAt),
+      )[0]
       this.room.hostId = next ? next.id : null
     }
     // A seat just came free: the first person waiting is offered it.

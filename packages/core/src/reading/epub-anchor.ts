@@ -82,7 +82,10 @@ export function recoverInBook(
   const wanted = quote.trim()
   if (wanted === '') return null
   for (const chapter of chapters) {
-    const resolved = resolveAnchor({ chapterId: chapter.id, quote: wanted, start: 0, end: 0 }, chapter.text)
+    const resolved = resolveAnchor(
+      { chapterId: chapter.id, quote: wanted, start: 0, end: 0 },
+      chapter.text,
+    )
     if (resolved.status === 'quote') {
       return { chapterId: chapter.id, start: resolved.start, end: resolved.end }
     }

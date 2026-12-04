@@ -13,8 +13,7 @@ export const en: Record<string, string> = {
   'support.title': 'Help and support',
   'support.intro':
     'Check the app yourself, put together a file for support, and read what support will and will not ask you for. Everything here runs on this device.',
-  'support.localOnly':
-    'Nothing on this page is sent anywhere. Files are saved where you choose.',
+  'support.localOnly': 'Nothing on this page is sent anywhere. Files are saved where you choose.',
 
   'support.selfCheck.title': 'Check before you write',
   'support.selfCheck.intro':
@@ -47,8 +46,7 @@ export const en: Record<string, string> = {
   'support.bundle.titles': 'Include item titles',
   'support.bundle.titlesWarn':
     'Titles say what your notes are about, so they need their own checkbox and nothing else turns them on.',
-  'support.bundle.excluded':
-    'Left out unless you tick titles: {items}.',
+  'support.bundle.excluded': 'Left out unless you tick titles: {items}.',
   'support.bundle.build': 'Build the bundle',
   'support.bundle.size': '{lines} lines, {kb} KB',
   'support.bundle.files': 'Files in the bundle: {files}',
@@ -66,7 +64,8 @@ export const en: Record<string, string> = {
     'The app version, the platform, the event codes that led to the crash, and a stack trace filtered the same way as every other crash path.',
   'support.crash.never':
     'Never a memory snapshot, a heap dump, a thread dump, or the workspace id, not even hashed.',
-  'support.crash.cap': 'Capped at 256 KB and shortened from the middle, so the last events survive.',
+  'support.crash.cap':
+    'Capped at 256 KB and shortened from the middle, so the last events survive.',
   'support.crash.preview': 'Preview a report',
   'support.crash.notSent':
     'This build has no crash endpoint, so your choice is saved and nothing is sent.',
@@ -114,8 +113,7 @@ export const en: Record<string, string> = {
   'support.script.locked': 'This is not a fault. The app is waiting for the next unlock attempt.',
   'support.script.wrongKey':
     'The key did not match. Try the recovery key, then a second device with an approved join.',
-  'support.script.corrupt':
-    'A write was interrupted. Restore from the last good copy, or reset.',
+  'support.script.corrupt': 'A write was interrupted. Restore from the last good copy, or reset.',
   'support.script.unsupportedVersion':
     'This version is too old for the vault. Update the app first, and do not reset.',
   'support.script.missingDeviceKey':
@@ -145,8 +143,7 @@ export const en: Record<string, string> = {
   'support.triage.restore_or_interrupted_write_then_reset':
     'Restore the last good copy, or reset if there is none.',
   'support.triage.update_the_app': 'Update the app. Do not reset.',
-  'support.triage.join_or_recovery':
-    'Join again from an approved device, or use the recovery key.',
+  'support.triage.join_or_recovery': 'Join again from an approved device, or use the recovery key.',
   'support.triage.storage_settings': 'Free storage in the app settings, then try again.',
   'support.triage.unknown_code':
     'No script for this code yet. Send the bundle so the code can be matched.',

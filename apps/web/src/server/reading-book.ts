@@ -54,7 +54,12 @@ export function refuseOversizedPagePlan(extracted: {
 }): void {
   if (extracted.layout !== 'fixed' || extracted.pages.ok) return
   const code = extracted.pages.reasonKey
-  throw new ApiError(400, `This is a fixed-layout book and ${code}.`, { code, href: extracted.pages.href }, code)
+  throw new ApiError(
+    400,
+    `This is a fixed-layout book and ${code}.`,
+    { code, href: extracted.pages.href },
+    code,
+  )
 }
 
 /**
@@ -102,7 +107,11 @@ export function persistImportedFixedBook(
     .filter((chapter) => chapter.content.length > 0)
   const direction = layers.length
     ? detectBookDirection(
-        buildBook({ title: source.title || extracted.title, author: extracted.author, chapters: layers }),
+        buildBook({
+          title: source.title || extracted.title,
+          author: extracted.author,
+          chapters: layers,
+        }),
       )
     : (extracted.progression ?? 'rtl')
 

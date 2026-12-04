@@ -97,7 +97,9 @@ test.describe('missed reminders catch-up (RMD-005)', () => {
     await page.goto('/notifications', { waitUntil: 'domcontentloaded' })
     await applyLook(page, look)
 
-    await expect(page.getByRole('heading', { name: TEXT.en.title })).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('heading', { name: TEXT.en.title })).toBeVisible({
+      timeout: 30_000,
+    })
     await page.getByRole('button', { name: TEXT.en.gotIt }).click()
     await expect(page.getByRole('heading', { name: TEXT.en.title })).toBeHidden({ timeout: 15_000 })
     await page.reload({ waitUntil: 'domcontentloaded' })

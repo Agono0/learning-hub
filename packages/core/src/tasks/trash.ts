@@ -26,7 +26,6 @@ import {
  */
 export const TRASH_TTL_DAYS = TRASH_RETENTION_DAYS
 
-
 /**
  * One trash entry: the task snapshot as it was at deletion, plus when it
  * was deleted (TTL anchor) and from where.

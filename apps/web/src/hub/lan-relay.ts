@@ -7,7 +7,12 @@
  * and the rules are `LanSessionServer`. A connection that arrives while no hosted session is
  * listening is closed at once.
  */
-import type { LanConnection, LanPortBinder, LanReadResult, LanResponse } from '@learning-hub/core/local-sync/lan-server'
+import type {
+  LanConnection,
+  LanPortBinder,
+  LanReadResult,
+  LanResponse,
+} from '@learning-hub/core/local-sync/lan-server'
 import type { HubLanFromWorker, HubLanToWorker } from './protocol'
 
 type Post = (message: HubLanFromWorker, transfer?: Transferable[]) => void
@@ -30,7 +35,10 @@ export interface LanRelay {
 
 export function createLanRelay(post: Post): LanRelay {
   let nextRid = 1
-  const pending = new Map<number, { resolve: (m: Extract<HubLanToWorker, { type: 'lan-result' }>) => void }>()
+  const pending = new Map<
+    number,
+    { resolve: (m: Extract<HubLanToWorker, { type: 'lan-result' }>) => void }
+  >()
   let active: ((connection: LanConnection) => Promise<unknown>) | null = null
   let accepted = 0
 
@@ -46,7 +54,11 @@ export function createLanRelay(post: Post): LanRelay {
   }
 
   /** One native read. The shell may answer with less than asked, or with nothing. */
-  async function nativeRead(id: number, limitBytes: number, deadlineMs: number): Promise<Uint8Array | 'deadline' | 'closed'> {
+  async function nativeRead(
+    id: number,
+    limitBytes: number,
+    deadlineMs: number,
+  ): Promise<Uint8Array | 'deadline' | 'closed'> {
     const started = Date.now()
     const result = await request((rid) => ({ type: 'lan-read', rid, id, limitBytes, deadlineMs }))
     if (!result.ok) return result.message === 'deadline' ? 'deadline' : 'closed'

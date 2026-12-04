@@ -70,12 +70,19 @@ const themes = ['light', 'dark']
           }
           // The currency field is the three-letter value the settings section shows; its explanation
           // is the next block under it. The gap is what says the two belong together.
-          const input = [...document.querySelectorAll('input')].find((el) => /^[A-Z]{3}$/.test(el.value))
+          const input = [...document.querySelectorAll('input')].find((el) =>
+            /^[A-Z]{3}$/.test(el.value),
+          )
           const callout = input?.closest('div')?.nextElementSibling ?? null
-          const gap = input && callout
-            ? Math.round(callout.getBoundingClientRect().top - input.getBoundingClientRect().bottom)
+          const gap =
+            input && callout
+              ? Math.round(
+                  callout.getBoundingClientRect().top - input.getBoundingClientRect().bottom,
+                )
+              : null
+          const explanation = callout
+            ? (callout.textContent || '').replace(/\s+/g, ' ').slice(0, 90)
             : null
-          const explanation = callout ? (callout.textContent || '').replace(/\s+/g, ' ').slice(0, 90) : null
           return {
             overflow: doc.scrollWidth - doc.clientWidth,
             // What the palette actually resolved to; an empty string means the token is undefined,
@@ -94,7 +101,13 @@ const themes = ['light', 'dark']
         await page.screenshot({ path: path.join(outDir, name), fullPage: true })
         const sideways = probe.overflow > 1
         if (sideways) problems += 1
-        if (screen === 'billing' && state === 'populated' && width === 360 && probe.tableScrolls !== true) problems += 1
+        if (
+          screen === 'billing' &&
+          state === 'populated' &&
+          width === 360 &&
+          probe.tableScrolls !== true
+        )
+          problems += 1
         console.log(
           `${screen}/${state} ${width}px ${theme}: overflow=${probe.overflow}px table=${probe.tableWidth}px ` +
             `tableScrolls=${probe.tableScrolls} (${probe.scrollerOverflowX}) currencyGap=${probe.currencyGap}px ` +

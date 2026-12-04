@@ -247,7 +247,12 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     icon: 'calendar',
     keywords: ['date', 'day', 'calendar', 'when'],
     // A stored day has to be a day this app can draw: the module that draws it decides.
-    propsSchema: z.object({ day: z.string().refine((day) => parseDay(day) !== null).nullable() }),
+    propsSchema: z.object({
+      day: z
+        .string()
+        .refine((day) => parseDay(day) !== null)
+        .nullable(),
+    }),
     defaultProps: { day: null },
     holdsText: false,
     allowsChildren: false,
@@ -261,9 +266,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     icon: 'list-ordered',
     keywords: ['steps', 'how to', 'instructions', 'numbered', 'procedure'],
     propsSchema: z.object({
-      steps: z
-        .array(z.object({ text: z.string().max(500), done: z.boolean() }))
-        .max(200),
+      steps: z.array(z.object({ text: z.string().max(500), done: z.boolean() })).max(200),
     }),
     defaultProps: { steps: [{ text: '', done: false }] },
     holdsText: false,
@@ -271,7 +274,10 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     markdown: { carrierOnly: true },
     toPlainText: (b) =>
       Array.isArray(b.props.steps)
-        ? (b.props.steps as { text?: string }[]).map((step) => step.text ?? '').join(' ').trim()
+        ? (b.props.steps as { text?: string }[])
+            .map((step) => step.text ?? '')
+            .join(' ')
+            .trim()
         : '',
   },
   {

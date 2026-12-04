@@ -60,17 +60,19 @@ describe('DBS-016 url and email property types', () => {
     })
   })
 
-  it.each(['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,<b>x</b>', 'file:///etc/passwd'])(
-    'a typed %j is saved as text, never becomes a link, and carries a warning',
-    (raw) => {
-      let s = seeded()
-      s = setCell(s, id(10), id(6), raw, NOW)
-      expect(cellText(s.rows[0], prop(s, 6))).toBe(raw)
-      const link = cellLink(s.rows[0], prop(s, 6))
-      expect(link.href).toBeNull()
-      expect(link.warning).not.toBeNull()
-    },
-  )
+  it.each([
+    'javascript:alert(1)',
+    ' JavaScript:alert(1)',
+    'data:text/html,<b>x</b>',
+    'file:///etc/passwd',
+  ])('a typed %j is saved as text, never becomes a link, and carries a warning', (raw) => {
+    let s = seeded()
+    s = setCell(s, id(10), id(6), raw, NOW)
+    expect(cellText(s.rows[0], prop(s, 6))).toBe(raw)
+    const link = cellLink(s.rows[0], prop(s, 6))
+    expect(link.href).toBeNull()
+    expect(link.warning).not.toBeNull()
+  })
 
   it('a malformed email is kept as text with a warning', () => {
     let s = seeded()

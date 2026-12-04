@@ -28,10 +28,12 @@ import { examRequest } from './_shared'
 export const GET = withRoute(async (req: Request) => {
   const { workspaceId } = await examRequest(req)
   const archived = new URL(req.url).searchParams.get('archived') === '1'
-  const profiles = examProfilesRepo.listExamProfiles({ workspaceId, archivedOnly: archived }).map((profile) => {
-    const references = examProfilesRepo.examProfileReferenceCounts(profile.id)
-    return { ...profile, references, deletable: canHardDelete(references) }
-  })
+  const profiles = examProfilesRepo
+    .listExamProfiles({ workspaceId, archivedOnly: archived })
+    .map((profile) => {
+      const references = examProfilesRepo.examProfileReferenceCounts(profile.id)
+      return { ...profile, references, deletable: canHardDelete(references) }
+    })
   return Response.json({
     profiles,
     presets: EXAM_PROFILE_PRESETS,

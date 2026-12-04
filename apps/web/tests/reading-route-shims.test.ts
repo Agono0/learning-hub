@@ -26,16 +26,26 @@ const HANDLERS: Record<string, Record<string, unknown>> = {}
 
 beforeAll(async () => {
   HANDLERS['@/server/handlers/reading/route'] = await import('@/server/handlers/reading/route')
-  HANDLERS['@/server/handlers/reading/[id]/route'] = await import('@/server/handlers/reading/[id]/route')
-  HANDLERS['@/server/handlers/reading/book/route'] = await import('@/server/handlers/reading/book/route')
-  HANDLERS['@/server/handlers/reading/exposure/route'] = await import('@/server/handlers/reading/exposure/route')
-  HANDLERS['@/server/handlers/reading/highlights/route'] = await import('@/server/handlers/reading/highlights/route')
-  HANDLERS['@/server/handlers/reading/ingest/route'] = await import('@/server/handlers/reading/ingest/route')
-  HANDLERS['@/server/handlers/reading/page/route'] = await import('@/server/handlers/reading/page/route')
-  HANDLERS['@/server/handlers/reading/position/route'] = await import('@/server/handlers/reading/position/route')
-  HANDLERS['@/server/handlers/reading/prefs/route'] = await import('@/server/handlers/reading/prefs/route')
-  HANDLERS['@/server/handlers/reading/search/route'] = await import('@/server/handlers/reading/search/route')
-  HANDLERS['@/server/handlers/reading/sq3r/route'] = await import('@/server/handlers/reading/sq3r/route')
+  HANDLERS['@/server/handlers/reading/[id]/route'] =
+    await import('@/server/handlers/reading/[id]/route')
+  HANDLERS['@/server/handlers/reading/book/route'] =
+    await import('@/server/handlers/reading/book/route')
+  HANDLERS['@/server/handlers/reading/exposure/route'] =
+    await import('@/server/handlers/reading/exposure/route')
+  HANDLERS['@/server/handlers/reading/highlights/route'] =
+    await import('@/server/handlers/reading/highlights/route')
+  HANDLERS['@/server/handlers/reading/ingest/route'] =
+    await import('@/server/handlers/reading/ingest/route')
+  HANDLERS['@/server/handlers/reading/page/route'] =
+    await import('@/server/handlers/reading/page/route')
+  HANDLERS['@/server/handlers/reading/position/route'] =
+    await import('@/server/handlers/reading/position/route')
+  HANDLERS['@/server/handlers/reading/prefs/route'] =
+    await import('@/server/handlers/reading/prefs/route')
+  HANDLERS['@/server/handlers/reading/search/route'] =
+    await import('@/server/handlers/reading/search/route')
+  HANDLERS['@/server/handlers/reading/sq3r/route'] =
+    await import('@/server/handlers/reading/sq3r/route')
 })
 
 function routeFiles(dir: string): string[] {
@@ -64,7 +74,12 @@ const reExports = (source: string): { names: string[]; from: string }[] => {
     found.push({
       names: match[1]
         .split(',')
-        .map((name) => name.trim().split(/\s+as\s+/)[0].trim())
+        .map((name) =>
+          name
+            .trim()
+            .split(/\s+as\s+/)[0]
+            .trim(),
+        )
         .filter(Boolean),
       from: match[2],
     })
@@ -98,8 +113,20 @@ describe('the reading routes', () => {
 
   it('answers the two routes the reader screen calls, with the methods the reader uses', () => {
     const bookShim = shims.find((shim) => shim.path.endsWith('api/reading/[id]/book/route.ts'))
-    const positionShim = shims.find((shim) => shim.path.endsWith('api/reading/[id]/position/route.ts'))
-    expect(bookShim && reExports(bookShim.source).flatMap((entry) => entry.names).sort()).toEqual(['GET', 'PATCH'])
-    expect(positionShim && reExports(positionShim.source).flatMap((entry) => entry.names).sort()).toEqual(['PUT'])
+    const positionShim = shims.find((shim) =>
+      shim.path.endsWith('api/reading/[id]/position/route.ts'),
+    )
+    expect(
+      bookShim &&
+        reExports(bookShim.source)
+          .flatMap((entry) => entry.names)
+          .sort(),
+    ).toEqual(['GET', 'PATCH'])
+    expect(
+      positionShim &&
+        reExports(positionShim.source)
+          .flatMap((entry) => entry.names)
+          .sort(),
+    ).toEqual(['PUT'])
   })
 })

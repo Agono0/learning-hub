@@ -199,7 +199,8 @@ export function collectMissedPractice(review: AttemptReview): MissedPractice {
       // while `given` still holds what was written: `given` is what tells the
       // two apart.
       const wrote = line.given !== null && String(line.given).trim() !== ''
-      const reason: MissedReason = line.excluded && wrote ? 'late' : !line.answered ? 'blank' : 'wrong'
+      const reason: MissedReason =
+        line.excluded && wrote ? 'late' : !line.answered ? 'blank' : 'wrong'
       if (seen.has(line.cardId)) continue
       seen.add(line.cardId)
       counts[reason]++

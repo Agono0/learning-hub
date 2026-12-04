@@ -30,11 +30,7 @@ beforeAll(async () => {
   owner = await makeTestOwner()
   route = await import('../app/api/curriculum/exam/simulator/route')
   const db = await import('@learning-hub/db')
-  const deckId = db.db
-    .insert(db.decks)
-    .values({ name: 'Sim practice' })
-    .returning()
-    .all()[0]!.id
+  const deckId = db.db.insert(db.decks).values({ name: 'Sim practice' }).returning().all()[0]!.id
   const addCard = (
     front: string,
     back: string,

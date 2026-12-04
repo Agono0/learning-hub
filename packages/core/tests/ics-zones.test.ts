@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { parseCalendarFeed } from '../src/ics'
-import { buildFeedImportReport, describeImportReport, scanUnsupportedFeatures } from '../src/time-prefs/feeds'
+import {
+  buildFeedImportReport,
+  describeImportReport,
+  scanUnsupportedFeatures,
+} from '../src/time-prefs/feeds'
 
 function feed(dtstart: string, extra = ''): string {
   return [
@@ -60,7 +64,9 @@ describe('ICL-001 zone keeping', () => {
     expect(event.tzid).toBe('Mars/Olympus')
     expect(event.startUtc ?? null).toBeNull()
     // The parser stays total: an unknown zone costs the instant, never the event.
-    expect(parseCalendarFeed(feed('DTSTART;TZID=Mars/Olympus:20261201T090000')).events).toHaveLength(1)
+    expect(
+      parseCalendarFeed(feed('DTSTART;TZID=Mars/Olympus:20261201T090000')).events,
+    ).toHaveLength(1)
   })
 
   it('leaves a floating time floating and an all-day event zoneless', () => {
@@ -109,9 +115,9 @@ describe('ICL-001 zone keeping', () => {
       'ATTENDEE:mailto:a@example.com\r\nATTENDEE:mailto:b@example.com',
     )
     expect(scanUnsupportedFeatures(text)).toContainEqual({ feature: 'attendee', count: 2 })
-    expect(buildFeedImportReport(text, parseCalendarFeed(text)).unsupported.map((u) => u.feature)).toContain(
-      'attendee',
-    )
+    expect(
+      buildFeedImportReport(text, parseCalendarFeed(text)).unsupported.map((u) => u.feature),
+    ).toContain('attendee')
   })
 
   it('states the import in one sentence, naming repeats and attendees', () => {
@@ -124,7 +130,13 @@ describe('ICL-001 zone keeping', () => {
       'Imported 1 event, 0 todos. Not supported: attendees (2), repeats (1).',
     )
     expect(
-      describeImportReport({ events: 14, todos: 2, cancelled: 1, unsupported: [], truncated: false }),
+      describeImportReport({
+        events: 14,
+        todos: 2,
+        cancelled: 1,
+        unsupported: [],
+        truncated: false,
+      }),
     ).toBe('Imported 14 events, 2 todos. Skipped 1 cancelled.')
   })
 })

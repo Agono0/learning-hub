@@ -75,8 +75,6 @@ beforeAll(async () => {
   publicId = ((await pub.json()) as { publicId: string }).publicId
 })
 
-
-
 const ctx = () => ({ params: Promise.resolve({ publicId }) }) as never
 const upload = () =>
   new Request(url(`/api/f/${publicId}/upload`), {

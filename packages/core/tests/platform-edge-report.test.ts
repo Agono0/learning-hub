@@ -46,7 +46,9 @@ describe('install floor and pairing socket', () => {
   })
 
   it('carries the build age, because an internal build expires', () => {
-    expect(valueOf(buildDeviceReport(snapshot({ buildAgeDays: 12 })), 'floor.build-age')).toBe('12d')
+    expect(valueOf(buildDeviceReport(snapshot({ buildAgeDays: 12 })), 'floor.build-age')).toBe(
+      '12d',
+    )
   })
 
   it('gives every row of the one report a unique id', () => {

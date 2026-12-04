@@ -38,7 +38,10 @@ describe('offset', () => {
     expect(clampOffset({ x: 999, y: -999 }, 2, page, view)).toEqual({ x: 200, y: -300 })
   })
   it('centres an axis where the page is smaller than the viewport', () => {
-    expect(clampOffset({ x: 40, y: 40 }, 1.5, { width: 100, height: 600 }, view)).toEqual({ x: 0, y: 40 })
+    expect(clampOffset({ x: 40, y: 40 }, 1.5, { width: 100, height: 600 }, view)).toEqual({
+      x: 0,
+      y: 40,
+    })
   })
 })
 

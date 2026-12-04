@@ -285,267 +285,272 @@ export function BreathingCoherenceStudio({
         className,
       )}
     >
-      <MotionSurface id="studio.breathing-coherence" className="flex flex-1 flex-col justify-between">
-      {/* Top Header / Protocol Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400 shadow-inner">
-            <Wind className="h-5 w-5" />
+      <MotionSurface
+        id="studio.breathing-coherence"
+        className="flex flex-1 flex-col justify-between"
+      >
+        {/* Top Header / Protocol Bar */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400 shadow-inner">
+              <Wind className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
+                Autonomic Resonance & Cardiac Coherence Studio
+                <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-10 font-semibold text-status-success-text">
+                  0.1 Hz Neurovisceral
+                </span>
+              </h2>
+              <p className="text-xs text-faint">
+                Synchronize baroreflex oscillations and vagal tone before cognitive work.
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-              Autonomic Resonance & Cardiac Coherence Studio
-              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-10 font-semibold text-status-success-text">
-                0.1 Hz Neurovisceral
-              </span>
-            </h2>
-            <p className="text-xs text-faint">
-              Synchronize baroreflex oscillations and vagal tone before cognitive work.
-            </p>
+
+          {/* Action Controls */}
+          <div className="flex items-center gap-2">
+            <IconButton
+              label={soundEnabled ? 'Mute Chimes' : 'Enable Chimes'}
+              onClick={() => setSoundEnabled((v) => !v)}
+              className="rounded-lg border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
+            >
+              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </IconButton>
+            <IconButton
+              label={isFullScreen ? 'Exit Full Screen' : 'Full Screen Focus'}
+              onClick={toggleFullScreen}
+              className="rounded-lg border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
+            >
+              {isFullScreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </IconButton>
           </div>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex items-center gap-2">
-          <IconButton
-            label={soundEnabled ? 'Mute Chimes' : 'Enable Chimes'}
-            onClick={() => setSoundEnabled((v) => !v)}
-            className="rounded-lg border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
-          >
-            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </IconButton>
-          <IconButton
-            label={isFullScreen ? 'Exit Full Screen' : 'Full Screen Focus'}
-            onClick={toggleFullScreen}
-            className="rounded-lg border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
-          >
-            {isFullScreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-          </IconButton>
+        {/* Protocol Selection Tabs */}
+        <div className="relative z-10 my-4 flex flex-wrap gap-2">
+          {(Object.keys(BREATHING_PROTOCOLS) as BreathingProtocol[]).map((key) => {
+            const p = BREATHING_PROTOCOLS[key]
+            const isSelected = protocol === key
+            return (
+              <button
+                key={key}
+                type="button"
+                disabled={isRunning}
+                onClick={() => {
+                  setProtocol(key)
+                  setElapsedMs(0)
+                }}
+                className={cx(
+                  'flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  isSelected
+                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+                    : 'bg-white/5 text-faint hover:bg-white/10 hover:text-slate-200 disabled:opacity-50',
+                )}
+              >
+                <span>{p.name}</span>
+                <span className="text-10 opacity-75">({p.breathsPerMinute} bpm)</span>
+              </button>
+            )
+          })}
         </div>
-      </div>
 
-      {/* Protocol Selection Tabs */}
-      <div className="relative z-10 my-4 flex flex-wrap gap-2">
-        {(Object.keys(BREATHING_PROTOCOLS) as BreathingProtocol[]).map((key) => {
-          const p = BREATHING_PROTOCOLS[key]
-          const isSelected = protocol === key
-          return (
-            <button
-              key={key}
-              type="button"
-              disabled={isRunning}
-              onClick={() => {
-                setProtocol(key)
-                setElapsedMs(0)
-              }}
+        {/* Center Breathing Orb Canvas */}
+        <div className="relative z-10 my-auto flex flex-col items-center justify-center py-8">
+          {/* Luminous Pulsing Glow Rings */}
+          <div className="relative flex h-72 w-72 items-center justify-center">
+            <div
               className={cx(
-                'flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
-                isSelected
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
-                  : 'bg-white/5 text-faint hover:bg-white/10 hover:text-slate-200 disabled:opacity-50',
+                'absolute inset-0 rounded-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out',
+                phaseColors.orbBg,
+                'opacity-20 blur-2xl',
+                phaseColors.glow,
+              )}
+              style={{
+                transform: `scale(${cycleState.orbScale * 1.3})`,
+              }}
+            />
+
+            <div
+              className={cx(
+                'absolute rounded-full border border-white/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ease-out',
+                phaseColors.gradient,
+              )}
+              style={{
+                width: `${cycleState.orbScale * 180}px`,
+                height: `${cycleState.orbScale * 180}px`,
+              }}
+            />
+
+            {/* Central Orb Core */}
+            <div
+              className={cx(
+                'relative flex flex-col items-center justify-center rounded-full shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ease-out',
+                phaseColors.orbBg,
+              )}
+              style={{
+                width: `${cycleState.orbScale * 120}px`,
+                height: `${cycleState.orbScale * 120}px`,
+              }}
+            >
+              <span className="text-xl font-black uppercase tracking-wider text-white drop-shadow-md">
+                {cycleState.phase}
+              </span>
+              <span className="text-xs font-bold text-white/90">
+                {Math.ceil(cycleState.phaseTimeRemainingMs / 1000)}s
+              </span>
+            </div>
+          </div>
+
+          {/* Guidance Prompt */}
+          <p
+            className={cx(
+              'mt-6 text-center text-sm font-semibold tracking-wide transition-colors',
+              phaseColors.text,
+            )}
+          >
+            {cycleState.guidanceText}
+          </p>
+        </div>
+
+        {/* Live Coherence & Autonomic Status Dock */}
+        <div className="panel relative z-10 grid gap-4 p-4 sm:grid-cols-4">
+          <div className="space-y-1">
+            <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+              <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate
+            </span>
+            <p className="text-lg font-bold text-white">
+              {metrics.heartRateBpm} <span className="text-xs font-normal text-faint">BPM</span>
+            </p>
+            <p className="text-10 text-faint">IBI: {metrics.meanIbiMs} ms</p>
+          </div>
+
+          <div className="space-y-1">
+            <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+              <Activity className="h-3.5 w-3.5 text-status-info-text" /> Vagal RMSSD
+            </span>
+            <p className="text-lg font-bold text-status-info-text">
+              {metrics.rmssd} <span className="text-xs font-normal text-faint">ms</span>
+            </p>
+            <p className="text-10 text-faint">SDNN: {metrics.sdnn} ms</p>
+          </div>
+
+          <div className="space-y-1">
+            <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+              <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Coherence Ratio
+            </span>
+            <p className="text-lg font-bold text-status-success-text">
+              {Math.round(metrics.coherenceRatio * 100)}%
+            </p>
+            <span className="inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text-9 font-semibold text-status-success-text uppercase">
+              {metrics.coherenceTier}
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+              <Zap className="h-3.5 w-3.5 text-indigo-400" /> Cognitive Readiness
+            </span>
+            <p className="text-lg font-bold text-indigo-300">
+              {metrics.cognitiveReadinessScore}/100
+            </p>
+            <button
+              type="button"
+              onClick={handlePulseTap}
+              className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-10 font-medium text-slate-200 hover:bg-white/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+            >
+              <span>Tap Pulse</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Completion Modal / Banner */}
+        {isCompleted && (
+          <div className="relative z-20 mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-950/80 p-5 shadow-2xl backdrop-blur-md animate-fade-in-up">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="h-8 w-8 text-status-success-text shrink-0" />
+                <div>
+                  <h3 className="text-sm font-bold text-white">
+                    Pre-Study Resonance Priming Complete!
+                  </h3>
+                  <p className="text-xs text-emerald-200/90 leading-relaxed">
+                    Your vagal tone is activated and cardiac coherence is at{' '}
+                    {Math.round(metrics.coherenceRatio * 100)}%. Your prefrontal working memory
+                    bandwidth is primed.
+                  </p>
+                </div>
+              </div>
+
+              {onNavigateToReview && (
+                <button
+                  type="button"
+                  onClick={onNavigateToReview}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg shadow-emerald-500/20"
+                >
+                  <span>Launch Review</span>
+                  <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Bottom Session Progress & Primary CTA */}
+        <div className="relative z-10 mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-white/10 pt-4">
+          {/* Progress Bar & Countdown */}
+          <div className="space-y-1.5 sm:w-1/2">
+            <div className="flex justify-between text-xs text-faint">
+              <span>Session Progress</span>
+              <span className="font-semibold text-white">
+                {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')}{' '}
+                remaining
+              </span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div
+                className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ease-out"
+                style={{ width: `${totalProgress * 100}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Buttons */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={resetSession}
+              title="Reset Session"
+              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleRun}
+              className={cx(
+                'flex items-center gap-2 rounded-xl px-6 py-2.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg',
+                isRunning
+                  ? 'bg-amber-600 text-white shadow-amber-600/30 hover:bg-amber-500'
+                  : 'bg-indigo-600 text-white shadow-indigo-600/30 hover:bg-indigo-500',
               )}
             >
-              <span>{p.name}</span>
-              <span className="text-10 opacity-75">({p.breathsPerMinute} bpm)</span>
+              {isRunning ? (
+                <>
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>{isCompleted ? 'Repeat Priming' : 'Begin Resonance'}</span>
+                </>
+              )}
             </button>
-          )
-        })}
-      </div>
-
-      {/* Center Breathing Orb Canvas */}
-      <div className="relative z-10 my-auto flex flex-col items-center justify-center py-8">
-        {/* Luminous Pulsing Glow Rings */}
-        <div className="relative flex h-72 w-72 items-center justify-center">
-          <div
-            className={cx(
-              'absolute inset-0 rounded-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out',
-              phaseColors.orbBg,
-              'opacity-20 blur-2xl',
-              phaseColors.glow,
-            )}
-            style={{
-              transform: `scale(${cycleState.orbScale * 1.3})`,
-            }}
-          />
-
-          <div
-            className={cx(
-              'absolute rounded-full border border-white/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ease-out',
-              phaseColors.gradient,
-            )}
-            style={{
-              width: `${cycleState.orbScale * 180}px`,
-              height: `${cycleState.orbScale * 180}px`,
-            }}
-          />
-
-          {/* Central Orb Core */}
-          <div
-            className={cx(
-              'relative flex flex-col items-center justify-center rounded-full shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ease-out',
-              phaseColors.orbBg,
-            )}
-            style={{
-              width: `${cycleState.orbScale * 120}px`,
-              height: `${cycleState.orbScale * 120}px`,
-            }}
-          >
-            <span className="text-xl font-black uppercase tracking-wider text-white drop-shadow-md">
-              {cycleState.phase}
-            </span>
-            <span className="text-xs font-bold text-white/90">
-              {Math.ceil(cycleState.phaseTimeRemainingMs / 1000)}s
-            </span>
           </div>
         </div>
-
-        {/* Guidance Prompt */}
-        <p
-          className={cx(
-            'mt-6 text-center text-sm font-semibold tracking-wide transition-colors',
-            phaseColors.text,
-          )}
-        >
-          {cycleState.guidanceText}
-        </p>
-      </div>
-
-      {/* Live Coherence & Autonomic Status Dock */}
-      <div className="panel relative z-10 grid gap-4 p-4 sm:grid-cols-4">
-        <div className="space-y-1">
-          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-            <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate
-          </span>
-          <p className="text-lg font-bold text-white">
-            {metrics.heartRateBpm} <span className="text-xs font-normal text-faint">BPM</span>
-          </p>
-          <p className="text-10 text-faint">IBI: {metrics.meanIbiMs} ms</p>
-        </div>
-
-        <div className="space-y-1">
-          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-            <Activity className="h-3.5 w-3.5 text-status-info-text" /> Vagal RMSSD
-          </span>
-          <p className="text-lg font-bold text-status-info-text">
-            {metrics.rmssd} <span className="text-xs font-normal text-faint">ms</span>
-          </p>
-          <p className="text-10 text-faint">SDNN: {metrics.sdnn} ms</p>
-        </div>
-
-        <div className="space-y-1">
-          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Coherence Ratio
-          </span>
-          <p className="text-lg font-bold text-status-success-text">
-            {Math.round(metrics.coherenceRatio * 100)}%
-          </p>
-          <span className="inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text-9 font-semibold text-status-success-text uppercase">
-            {metrics.coherenceTier}
-          </span>
-        </div>
-
-        <div className="space-y-1">
-          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-            <Zap className="h-3.5 w-3.5 text-indigo-400" /> Cognitive Readiness
-          </span>
-          <p className="text-lg font-bold text-indigo-300">{metrics.cognitiveReadinessScore}/100</p>
-          <button
-            type="button"
-            onClick={handlePulseTap}
-            className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-10 font-medium text-slate-200 hover:bg-white/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
-          >
-            <span>Tap Pulse</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Completion Modal / Banner */}
-      {isCompleted && (
-        <div className="relative z-20 mt-4 rounded-2xl border border-emerald-500/30 bg-emerald-950/80 p-5 shadow-2xl backdrop-blur-md animate-fade-in-up">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="h-8 w-8 text-status-success-text shrink-0" />
-              <div>
-                <h3 className="text-sm font-bold text-white">
-                  Pre-Study Resonance Priming Complete!
-                </h3>
-                <p className="text-xs text-emerald-200/90 leading-relaxed">
-                  Your vagal tone is activated and cardiac coherence is at{' '}
-                  {Math.round(metrics.coherenceRatio * 100)}%. Your prefrontal working memory
-                  bandwidth is primed.
-                </p>
-              </div>
-            </div>
-
-            {onNavigateToReview && (
-              <button
-                type="button"
-                onClick={onNavigateToReview}
-                className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg shadow-emerald-500/20"
-              >
-                <span>Launch Review</span>
-                <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Bottom Session Progress & Primary CTA */}
-      <div className="relative z-10 mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-white/10 pt-4">
-        {/* Progress Bar & Countdown */}
-        <div className="space-y-1.5 sm:w-1/2">
-          <div className="flex justify-between text-xs text-faint">
-            <span>Session Progress</span>
-            <span className="font-semibold text-white">
-              {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')}{' '}
-              remaining
-            </span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-            <div
-              className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ease-out"
-              style={{ width: `${totalProgress * 100}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Buttons */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={resetSession}
-            title="Reset Session"
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleRun}
-            className={cx(
-              'flex items-center gap-2 rounded-xl px-6 py-2.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg',
-              isRunning
-                ? 'bg-amber-600 text-white shadow-amber-600/30 hover:bg-amber-500'
-                : 'bg-indigo-600 text-white shadow-indigo-600/30 hover:bg-indigo-500',
-            )}
-          >
-            {isRunning ? (
-              <>
-                <Square className="h-3.5 w-3.5 fill-current" />
-                <span>Pause</span>
-              </>
-            ) : (
-              <>
-                <Play className="h-3.5 w-3.5 fill-current" />
-                <span>{isCompleted ? 'Repeat Priming' : 'Begin Resonance'}</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
       </MotionSurface>
     </div>
   )

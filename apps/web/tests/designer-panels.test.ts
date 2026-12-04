@@ -11,7 +11,11 @@ import { checkLayoutA11y, a11yBlocksPublish } from '@learning-hub/core/designer/
 import { lintLayout, repairAll } from '@learning-hub/core/designer/lint'
 import { checkLayoutLimits, limitViolations } from '@learning-hub/core/designer/limits'
 import { paginate, printPlan } from '@learning-hub/core/designer/print-layout'
-import { PREVIEW_LIMITATIONS, previewA11yNodes, previewPlan } from '@learning-hub/core/designer/print-preview'
+import {
+  PREVIEW_LIMITATIONS,
+  previewA11yNodes,
+  previewPlan,
+} from '@learning-hub/core/designer/print-preview'
 import { nextWidgetState } from '@learning-hub/core/designer/widget-state'
 import { resolveDensity } from '@learning-hub/core/designer/density'
 import { repairOptions, safeModeRequested } from '@learning-hub/core/designer/safe-mode'
@@ -111,7 +115,10 @@ describe('catalog panel', () => {
 
   it('offers the quick-add widgets the usage counts produce, and the empty state on an empty layout', () => {
     const usage = { counts: { stats: 4, agenda: 2 }, recent: ['agenda', 'stats'] }
-    const header = catalogHeader(usage, WIDGET_CATALOG.map((entry) => entry.id))
+    const header = catalogHeader(
+      usage,
+      WIDGET_CATALOG.map((entry) => entry.id),
+    )
     const html = render(
       React.createElement(CatalogPanel, {
         catalog: WIDGET_CATALOG,
@@ -226,7 +233,9 @@ describe('accessibility panel', () => {
       React.createElement(A11yPanel, { items: unknown, titles: TITLES, revision: 3 }),
     )
     expect(html).toContain('disabled=""')
-    expect(html).toContain(`${report.blocking} blocking accessibility problems must be fixed first.`)
+    expect(html).toContain(
+      `${report.blocking} blocking accessibility problems must be fixed first.`,
+    )
     // And the finding itself, with the fix sentence the check wrote.
     for (const issue of report.issues) expect(html).toContain(issue.fix)
   })
@@ -236,9 +245,7 @@ describe('accessibility panel', () => {
     const report = checkLayoutA11y({ revision: 3, widgets: inputs })
     expect(report.blocking).toBe(0)
 
-    const html = render(
-      React.createElement(A11yPanel, { items, titles: TITLES, revision: 3 }),
-    )
+    const html = render(React.createElement(A11yPanel, { items, titles: TITLES, revision: 3 }))
     expect(html).not.toContain('disabled=""')
     expect(html).not.toContain('must be fixed first')
   })
@@ -363,7 +370,9 @@ describe('preview panel', () => {
         marks: [{ surface: 'designer', widgetId: 'p1', renderMs: 42, at: 1 }],
       }),
     )
-    expect(html).toContain(en('designerPanels.preview.budgetOver', { metric: 'interactive 900ms · fps 21' }))
+    expect(html).toContain(
+      en('designerPanels.preview.budgetOver', { metric: 'interactive 900ms · fps 21' }),
+    )
     expect(html).toContain('p1 42ms')
   })
 })

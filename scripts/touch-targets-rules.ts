@@ -10,10 +10,7 @@
  * they are rules this app's own controls have to meet; the parsing that applies them is a lint rule
  * and lives here, beside its only caller.
  */
-import {
-  COARSE_TARGET_PX,
-  WCAG_MIN_TARGET_PX,
-} from '../packages/core/src/touch-targets/index'
+import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../packages/core/src/touch-targets/index'
 
 const CONTROL_TAGS = ['button', 'a', 'Link', 'summary', 'IconButton']
 
@@ -88,7 +85,8 @@ export function classTargetSize(classes: string[]): {
   // A fine-pointer min-h lifts a smaller fixed h.
   for (const a of ['h', 'w'] as const) {
     const lift = minFine[a]
-    if (lift !== undefined && fine[a] && fine[a]!.px < lift) fine[a] = { px: lift, token: fine[a]!.token }
+    if (lift !== undefined && fine[a] && fine[a]!.px < lift)
+      fine[a] = { px: lift, token: fine[a]!.token }
   }
   return { fine, coarse }
 }
@@ -144,7 +142,9 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
     const tag = source.slice(m.index, end + 1)
     // Elements that are not interactive on their own (no href, no onClick) are skipped for <a>.
     if (m[1] === 'a' && !/\bhref\b/.test(tag)) continue
-    const classes = stringLiterals(tag).flatMap((s) => s.split(/\s+/)).filter(Boolean)
+    const classes = stringLiterals(tag)
+      .flatMap((s) => s.split(/\s+/))
+      .filter(Boolean)
     const { fine } = classTargetSize(classes)
     const dims = [fine.h, fine.w].filter((d): d is Dim => !!d)
     if (dims.length === 0) continue
@@ -152,9 +152,21 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
     const smallest = dims.reduce((a, b) => (b.px < a.px ? b : a))
     const line = source.slice(0, m.index).split('\n').length
     if (smallest.px < WCAG_MIN_TARGET_PX) {
-      findings.push({ line, tag: m[1], kind: 'below-wcag-minimum', px: smallest.px, token: smallest.token })
+      findings.push({
+        line,
+        tag: m[1],
+        kind: 'below-wcag-minimum',
+        px: smallest.px,
+        token: smallest.token,
+      })
     } else if (!reachesCoarseTarget(classes)) {
-      findings.push({ line, tag: m[1], kind: 'below-coarse-target', px: smallest.px, token: smallest.token })
+      findings.push({
+        line,
+        tag: m[1],
+        kind: 'below-coarse-target',
+        px: smallest.px,
+        token: smallest.token,
+      })
     }
   }
   return findings

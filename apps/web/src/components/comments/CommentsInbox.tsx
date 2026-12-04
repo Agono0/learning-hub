@@ -72,7 +72,9 @@ export function CommentsInbox() {
     async (ws: string, nextFilter: InboxFilter, offset: number, append: boolean) => {
       setFailed(false)
       try {
-        const r = await apiGet<InboxResponse>(`/api/comments/inbox?${inboxQuery(ws, nextFilter, offset)}`)
+        const r = await apiGet<InboxResponse>(
+          `/api/comments/inbox?${inboxQuery(ws, nextFilter, offset)}`,
+        )
         setRows((prev) => (append ? [...prev, ...r.entries] : r.entries))
         setCounts(r.counts)
         setUnread(r.unread)

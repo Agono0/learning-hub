@@ -38,7 +38,8 @@ export function useLayoutEditor(layoutId: string | null) {
       const result = await apiGet<{ layouts: LayoutRow[] }>('/api/layouts?surface=page')
       if (mounted.current) setLayouts(result.layouts ?? [])
     } catch (cause) {
-      if (mounted.current) setError(cause instanceof Error ? cause.message : 'Could not load layouts.')
+      if (mounted.current)
+        setError(cause instanceof Error ? cause.message : 'Could not load layouts.')
     }
   }, [])
 
@@ -80,12 +81,16 @@ export function useLayoutEditor(layoutId: string | null) {
       setSaving(true)
       setError(null)
       try {
-        const result = await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', {
-          action: 'save',
-          id: layoutId,
-          doc: next,
-          expectedUpdatedAt: updatedAt ?? undefined,
-        })
+        const result = await apiSend<{ doc: LayoutDoc; updatedAt: string }>(
+          '/api/layouts',
+          'POST',
+          {
+            action: 'save',
+            id: layoutId,
+            doc: next,
+            expectedUpdatedAt: updatedAt ?? undefined,
+          },
+        )
         if (!mounted.current) return
         setDoc(result.doc)
         setUpdatedAt(result.updatedAt)

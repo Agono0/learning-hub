@@ -29,7 +29,9 @@ function device() {
 }
 
 const presetRows = (d: ReturnType<typeof device>) =>
-  d.sqlite.prepare(`SELECT id, preset_key, name, is_default FROM deck_presets ORDER BY id`).all() as {
+  d.sqlite
+    .prepare(`SELECT id, preset_key, name, is_default FROM deck_presets ORDER BY id`)
+    .all() as {
     id: number
     preset_key: string | null
     name: string
@@ -57,7 +59,9 @@ describe('migration 533, preset identity', () => {
     const ctx = createMigrationContext(sqlite as unknown as RawSqliteHandle)
     deckPresetsMigration.up(ctx)
     // The real decks table is not needed for this rule, only the column the pointer lives in.
-    sqlite.exec(`CREATE TABLE decks (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, preset_id INTEGER)`)
+    sqlite.exec(
+      `CREATE TABLE decks (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, preset_id INTEGER)`,
+    )
     // Two copies of one named preset, as an earlier merge left them, plus a deck on the later copy.
     sqlite
       .prepare(
@@ -83,19 +87,25 @@ describe('migration 533, preset identity', () => {
 
     deckPresetIdentityMigration.up(ctx)
 
-    const study = sqlite.prepare(`SELECT id, preset_key FROM deck_presets WHERE name = 'Study'`).all() as {
+    const study = sqlite
+      .prepare(`SELECT id, preset_key FROM deck_presets WHERE name = 'Study'`)
+      .all() as {
       id: number
       preset_key: string
     }[]
     expect(study).toEqual([{ id: keeper, preset_key: 'name:study' }])
-    const deck = sqlite.prepare(`SELECT preset_id FROM decks WHERE name = 'Arabic verbs'`).get() as {
+    const deck = sqlite
+      .prepare(`SELECT preset_id FROM decks WHERE name = 'Arabic verbs'`)
+      .get() as {
       preset_id: number
     }
     expect(deck.preset_id).toBe(keeper)
 
     // Running it again changes nothing and does not throw on the unique index.
     deckPresetIdentityMigration.up(ctx)
-    expect(presetRows({ sqlite, raw: sqlite as unknown as RawSqliteHandle, db: null as never })).toHaveLength(2)
+    expect(
+      presetRows({ sqlite, raw: sqlite as unknown as RawSqliteHandle, db: null as never }),
+    ).toHaveLength(2)
   })
 })
 
@@ -137,7 +147,9 @@ describe('merging presets between two devices', () => {
     const result = await applyRemoteChangeSet(createMergeBackupExecutor(b.raw), backupAll(a.raw))
     expect(result.ok).toBe(true)
 
-    const deck = b.sqlite.prepare(`SELECT id, preset_id FROM decks WHERE name = 'Arabic verbs'`).get() as {
+    const deck = b.sqlite
+      .prepare(`SELECT id, preset_id FROM decks WHERE name = 'Arabic verbs'`)
+      .get() as {
       id: number
       preset_id: number
     }

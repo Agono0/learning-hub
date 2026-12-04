@@ -89,7 +89,9 @@ describe('PATCH /api/reading/[id]/book', () => {
   it('records the reader override, and auto clears it', async () => {
     const set = await bookRoute.PATCH(json({ direction: 'ltr' }), params(bookId))
     expect(set.status).toBe(200)
-    let body = await (await bookRoute.GET(new Request('http://localhost/api'), params(bookId))).json()
+    let body = await (
+      await bookRoute.GET(new Request('http://localhost/api'), params(bookId))
+    ).json()
     expect(body.book.direction).toBe('ltr')
     expect(body.book.directionPreference).toBe('ltr')
 
@@ -116,7 +118,9 @@ describe('PUT /api/reading/[id]/position', () => {
     expect(body.position.ordinal).toBe(1)
     expect(body.position.percent).toBeGreaterThan(50)
 
-    const book = await (await bookRoute.GET(new Request('http://localhost/api'), params(bookId))).json()
+    const book = await (
+      await bookRoute.GET(new Request('http://localhost/api'), params(bookId))
+    ).json()
     expect(book.position).toMatchObject({ ordinal: 1, charOffset: 0, device: 'phone' })
   })
 
@@ -141,13 +145,24 @@ describe('PUT /api/reading/[id]/position', () => {
 
 describe('GET and PUT /api/reading/prefs', () => {
   it('round-trips the reader settings and answers with what was stored', async () => {
-    const before = await (await prefsRoute.GET(new Request('http://localhost/api/reading/prefs'))).json()
+    const before = await (
+      await prefsRoute.GET(new Request('http://localhost/api/reading/prefs'))
+    ).json()
     expect(before.settings.fontId).toBe('noto-naskh-arabic')
 
-    const put = await prefsRoute.PUT(json({ fontId: 'amiri', sizeLevel: 4, direction: 'rtl' }, 'PUT'))
+    const put = await prefsRoute.PUT(
+      json({ fontId: 'amiri', sizeLevel: 4, direction: 'rtl' }, 'PUT'),
+    )
     expect(put.status).toBe(200)
-    const after = await (await prefsRoute.GET(new Request('http://localhost/api/reading/prefs'))).json()
-    expect(after.settings).toEqual({ fontId: 'amiri', sizeLevel: 4, lineHeight: 1.7, direction: 'rtl' })
+    const after = await (
+      await prefsRoute.GET(new Request('http://localhost/api/reading/prefs'))
+    ).json()
+    expect(after.settings).toEqual({
+      fontId: 'amiri',
+      sizeLevel: 4,
+      lineHeight: 1.7,
+      direction: 'rtl',
+    })
   })
 
   it('refuses a size level outside the scale', async () => {
@@ -166,11 +181,15 @@ describe('EPUB import stores the book', () => {
       detectedDirection: 'rtl',
       chapters: [{ id: 'c1', title: 'الأول', markdown: ARABIC }],
     })
-    const response = await readingRoute.GET(new Request(`http://localhost/api/reading?kind=epub&limit=5`))
+    const response = await readingRoute.GET(
+      new Request(`http://localhost/api/reading?kind=epub&limit=5`),
+    )
     expect(response.status).toBe(200)
     const body = await response.json()
     expect(body.sources.some((s: { id: number }) => s.id === source.id)).toBe(true)
-    const book = await (await bookRoute.GET(new Request('http://localhost/api'), params(source.id))).json()
+    const book = await (
+      await bookRoute.GET(new Request('http://localhost/api'), params(source.id))
+    ).json()
     expect(book.book.chapters).toHaveLength(1)
   })
 })

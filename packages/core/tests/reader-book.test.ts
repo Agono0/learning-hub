@@ -40,7 +40,10 @@ describe('buildBook', () => {
   })
 
   it('counts the words it kept', () => {
-    const book = buildBook({ title: 'Book', chapters: [{ id: 'a', title: 'A', content: 'one two three' }] })
+    const book = buildBook({
+      title: 'Book',
+      chapters: [{ id: 'a', title: 'A', content: 'one two three' }],
+    })
     expect(book.words).toBe(3)
   })
 

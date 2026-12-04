@@ -51,20 +51,47 @@ beforeAll(async () => {
 async function publishPage(workspaceId: string, title: string): Promise<string> {
   const scope = `workspaceId=${workspaceId}`
   const doc = (
-    await (await H.pages.POST(owner(`/api/pages?${scope}`, { method: 'POST', ...json({ title, markdown: `# ${title}\n` }) }))).json()
+    await (
+      await H.pages.POST(
+        owner(`/api/pages?${scope}`, {
+          method: 'POST',
+          ...json({ title, markdown: `# ${title}\n` }),
+        }),
+      )
+    ).json()
   ).page
-  await H.linkAccess.POST(owner(`/api/pages/${doc.id}/link-access?${scope}`, { method: 'POST', ...json({ state: 'anyone' }) }), ctx(doc.id))
-  const res = await H.pagePublish.POST(owner(`/api/pages/${doc.id}/publish?${scope}`, { method: 'POST', ...json({}) }), ctx(doc.id))
+  await H.linkAccess.POST(
+    owner(`/api/pages/${doc.id}/link-access?${scope}`, {
+      method: 'POST',
+      ...json({ state: 'anyone' }),
+    }),
+    ctx(doc.id),
+  )
+  const res = await H.pagePublish.POST(
+    owner(`/api/pages/${doc.id}/publish?${scope}`, { method: 'POST', ...json({}) }),
+    ctx(doc.id),
+  )
   expect(res.status).toBe(200)
   return doc.id as string
 }
 
 async function makeSite(workspaceId: string, rootPageId: string): Promise<string> {
   const created = await (
-    await H.sites.POST(owner('/api/sites', { method: 'POST', ...json({ workspaceId, rootPageId, title: 'Handbook' }) }))
+    await H.sites.POST(
+      owner('/api/sites', {
+        method: 'POST',
+        ...json({ workspaceId, rootPageId, title: 'Handbook' }),
+      }),
+    )
   ).json()
   const siteId: string = created.site.id
-  await H.sitePages.POST(owner(`/api/sites/${siteId}/pages`, { method: 'POST', ...json({ pages: [{ pageId: rootPageId }] }) }), ctx(siteId))
+  await H.sitePages.POST(
+    owner(`/api/sites/${siteId}/pages`, {
+      method: 'POST',
+      ...json({ pages: [{ pageId: rootPageId }] }),
+    }),
+    ctx(siteId),
+  )
   return siteId
 }
 
@@ -73,12 +100,22 @@ it('counts a published site against the same five pages, and refuses the sixth t
   // Five published pages fill the free plan exactly.
   for (let i = 1; i <= 5; i += 1) await publishPage(workspace.id, `Page ${i}`)
 
-  const root = store.createStoredPage({ workspaceId: workspace.id, title: 'Handbook', markdown: 'Welcome.' })
+  const root = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Handbook',
+    markdown: 'Welcome.',
+  })
   const siteId = await makeSite(workspace.id, root.id)
 
-  const refused = await H.sitePublish.POST(owner(`/api/sites/${siteId}/publish`, { method: 'POST' }), ctx(siteId))
+  const refused = await H.sitePublish.POST(
+    owner(`/api/sites/${siteId}/publish`, { method: 'POST' }),
+    ctx(siteId),
+  )
   expect(refused.status).toBe(403)
-  const body = (await refused.json()) as { code: string; detail: { limitKey: string; usage: number; limit: number } }
+  const body = (await refused.json()) as {
+    code: string
+    detail: { limitKey: string; usage: number; limit: number }
+  }
   expect(body.code).toBe('plan.limit.exceeded')
   expect(body.detail.limitKey).toBe('published_pages')
   expect(body.detail.usage).toBe(5)
@@ -89,15 +126,26 @@ it('counts a published site against the same five pages, and refuses the sixth t
 
 it('publishes a site under the cap and counts it in the meter', async () => {
   const workspace = store.createPageWorkspace('Limits site only')
-  const root = store.createStoredPage({ workspaceId: workspace.id, title: 'Handbook', markdown: 'Welcome.' })
+  const root = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Handbook',
+    markdown: 'Welcome.',
+  })
   const siteId = await makeSite(workspace.id, root.id)
 
-  const published = await H.sitePublish.POST(owner(`/api/sites/${siteId}/publish`, { method: 'POST' }), ctx(siteId))
+  const published = await H.sitePublish.POST(
+    owner(`/api/sites/${siteId}/publish`, { method: 'POST' }),
+    ctx(siteId),
+  )
   expect(published.status).toBe(200)
 
   const now = new Date().toISOString()
   const cycle = H.readings.currentCycleByLimit('UTC', now).published_pages
-  const meter = store.readMeter({ workspaceId: workspace.id, limitKey: 'published_pages', windowStart: cycle })
+  const meter = store.readMeter({
+    workspaceId: workspace.id,
+    limitKey: 'published_pages',
+    windowStart: cycle,
+  })
   expect(meter?.value).toBe(1)
 })
 
@@ -110,7 +158,11 @@ function meterFor(workspaceId: string): number | undefined {
 
 it('counts a live site as its live page count', async () => {
   const workspace = store.createPageWorkspace('Limits site pages')
-  const root = store.createStoredPage({ workspaceId: workspace.id, title: 'Root', markdown: 'Root.' })
+  const root = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Root',
+    markdown: 'Root.',
+  })
   const leaves = [1, 2].map(
     (i) =>
       store.createStoredPage({
@@ -122,21 +174,40 @@ it('counts a live site as its live page count', async () => {
   )
   const siteId = await makeSite(workspace.id, root.id)
   const ids = [root.id, ...leaves]
-  const set = await H.sitePages.POST(owner(`/api/sites/${siteId}/pages`, { method: 'POST', ...json({ pages: ids.map((pageId) => ({ pageId })) }) }), ctx(siteId))
+  const set = await H.sitePages.POST(
+    owner(`/api/sites/${siteId}/pages`, {
+      method: 'POST',
+      ...json({ pages: ids.map((pageId) => ({ pageId })) }),
+    }),
+    ctx(siteId),
+  )
   expect(set.status).toBe(200)
 
-  const published = await H.sitePublish.POST(owner(`/api/sites/${siteId}/publish`, { method: 'POST' }), ctx(siteId))
+  const published = await H.sitePublish.POST(
+    owner(`/api/sites/${siteId}/publish`, { method: 'POST' }),
+    ctx(siteId),
+  )
   expect(published.status).toBe(200)
   expect(meterFor(workspace.id)).toBe(3)
 })
 
 it('counts a live site with no pages as one hosted page', async () => {
   const workspace = store.createPageWorkspace('Limits empty site')
-  const root = store.createStoredPage({ workspaceId: workspace.id, title: 'Root', markdown: 'Root.' })
+  const root = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Root',
+    markdown: 'Root.',
+  })
   const siteId = await makeSite(workspace.id, root.id)
-  await H.sitePages.POST(owner(`/api/sites/${siteId}/pages`, { method: 'POST', ...json({ pages: [] }) }), ctx(siteId))
+  await H.sitePages.POST(
+    owner(`/api/sites/${siteId}/pages`, { method: 'POST', ...json({ pages: [] }) }),
+    ctx(siteId),
+  )
 
-  const published = await H.sitePublish.POST(owner(`/api/sites/${siteId}/publish`, { method: 'POST' }), ctx(siteId))
+  const published = await H.sitePublish.POST(
+    owner(`/api/sites/${siteId}/publish`, { method: 'POST' }),
+    ctx(siteId),
+  )
   expect(published.status).toBe(200)
   expect(meterFor(workspace.id)).toBe(1)
 })
@@ -147,7 +218,10 @@ it('counts a page once when it is published alone and inside a live site', async
   expect(meterFor(workspace.id)).toBe(1)
 
   const siteId = await makeSite(workspace.id, pageId)
-  const published = await H.sitePublish.POST(owner(`/api/sites/${siteId}/publish`, { method: 'POST' }), ctx(siteId))
+  const published = await H.sitePublish.POST(
+    owner(`/api/sites/${siteId}/publish`, { method: 'POST' }),
+    ctx(siteId),
+  )
   expect(published.status).toBe(200)
   expect(meterFor(workspace.id)).toBe(1)
 })

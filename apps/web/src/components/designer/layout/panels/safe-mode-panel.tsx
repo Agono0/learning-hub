@@ -101,8 +101,7 @@ export function SafeModePanel({
           ))}
         </ul>
         <p className="mt-2 text-11 text-tertiary">
-          {REPAIR_ACTIONS.length} actions ·{' '}
-          {repairSummary(REPAIR_ACTIONS[0], layoutName).changed}
+          {REPAIR_ACTIONS.length} actions · {repairSummary(REPAIR_ACTIONS[0], layoutName).changed}
         </p>
       </section>
 

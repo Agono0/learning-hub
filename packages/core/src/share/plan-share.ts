@@ -105,7 +105,8 @@ export function describeScope(scope: PlanShareScope): {
   const left: string[] = [...ALWAYS_EXCLUDED]
   if (!scope.includeExamDate) left.push('examDate')
   if (scope.mode === 'plan' && !scope.includeTargets) left.push('dayTargets')
-  if (scope.mode === 'countdown') left.push('title', 'blockTitles', 'dayTargets', 'completionTotals')
+  if (scope.mode === 'countdown')
+    left.push('title', 'blockTitles', 'dayTargets', 'completionTotals')
   return { included, excluded: left }
 }
 
@@ -120,15 +121,10 @@ export function hashShareToken(token: string): string {
 }
 
 export type CreateShareRefusal =
-  | 'not-owner'
-  | 'not-group-member'
-  | 'token-reserved'
-  | 'duplicate-id'
-  | 'bad-token'
+  'not-owner' | 'not-group-member' | 'token-reserved' | 'duplicate-id' | 'bad-token'
 
 export type CreateShareResult =
-  | { ok: true; share: PlanShare; shares: PlanShare[] }
-  | { ok: false; refusal: CreateShareRefusal }
+  { ok: true; share: PlanShare; shares: PlanShare[] } | { ok: false; refusal: CreateShareRefusal }
 
 export interface CreateShareInput {
   id: string
@@ -151,7 +147,10 @@ export interface CreateShareInput {
  * A group share needs current membership (PLN-233 rule 1). A token hash that any row, active or
  * withdrawn, already holds is refused (PLN-234 rule 1).
  */
-export function createShare(shares: readonly PlanShare[], input: CreateShareInput): CreateShareResult {
+export function createShare(
+  shares: readonly PlanShare[],
+  input: CreateShareInput,
+): CreateShareResult {
   if (input.actorId !== input.planOwnerId) return { ok: false, refusal: 'not-owner' }
   if (input.token.length < 32) return { ok: false, refusal: 'bad-token' }
   const groupId = input.groupId ?? null
@@ -210,7 +209,8 @@ export function withdrawShare(
   const found = shares.find((s) => s.id === shareId)
   if (!found) return { ok: false, refusal: 'not-found' }
   if (found.ownerId !== actorId) return { ok: false, refusal: 'not-owner' }
-  if (found.revokedAt !== null) return { ok: true, shares: [...shares], share: found, changed: false }
+  if (found.revokedAt !== null)
+    return { ok: true, shares: [...shares], share: found, changed: false }
   const out = revokeWhere(shares, (s) => s.id === shareId, now, 'owner')
   return { ok: true, shares: out.shares, share: out.revoked[0]!, changed: true }
 }
@@ -273,7 +273,9 @@ export function deletionSummary(
   invites: readonly { shareId: string; state: string }[],
   ownerId: string,
 ): { activeShares: number; pendingOrAcceptedInvites: number } {
-  const mine = new Set(shares.filter((s) => s.ownerId === ownerId && s.revokedAt === null).map((s) => s.id))
+  const mine = new Set(
+    shares.filter((s) => s.ownerId === ownerId && s.revokedAt === null).map((s) => s.id),
+  )
   return {
     activeShares: mine.size,
     pendingOrAcceptedInvites: invites.filter(
@@ -317,7 +319,12 @@ export interface OwnerShareFacts {
  */
 export function ownerFacts(
   share: PlanShare,
-  invites: readonly { shareId: string; state: string; recipientHandle: string; acceptedAt: number | null }[],
+  invites: readonly {
+    shareId: string
+    state: string
+    recipientHandle: string
+    acceptedAt: number | null
+  }[],
   counts: readonly ShareCopyCount[],
 ): OwnerShareFacts {
   const accepted = invites
@@ -343,5 +350,8 @@ export function ownerFacts(
 export function listSharesForPlan(shares: readonly PlanShare[], planId: string): PlanShare[] {
   return shares
     .filter((s) => s.planId === planId)
-    .sort((a, b) => Number(a.revokedAt !== null) - Number(b.revokedAt !== null) || b.createdAt - a.createdAt)
+    .sort(
+      (a, b) =>
+        Number(a.revokedAt !== null) - Number(b.revokedAt !== null) || b.createdAt - a.createdAt,
+    )
 }

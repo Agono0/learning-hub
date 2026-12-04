@@ -13,10 +13,14 @@ const render = (text: string, ranges?: { start: number; end: number }[]) =>
 
 describe('Marked', () => {
   it('wraps exactly the ranges it was given', () => {
-    expect(render('the plan and the plan', [
-      { start: 4, end: 8 },
-      { start: 17, end: 21 },
-    ])).toBe('the <mark class="search-mark">plan</mark> and the <mark class="search-mark">plan</mark>')
+    expect(
+      render('the plan and the plan', [
+        { start: 4, end: 8 },
+        { start: 17, end: 21 },
+      ]),
+    ).toBe(
+      'the <mark class="search-mark">plan</mark> and the <mark class="search-mark">plan</mark>',
+    )
   })
 
   it('marks nothing when the engine sent no ranges', () => {
@@ -32,7 +36,9 @@ describe('Marked', () => {
   it('keeps Arabic text and its direction marks in place', () => {
     const text = '\u062E\u0637\u0629 \u0627\u0644\u0631\u0628\u0639'
     const html = render(text, [{ start: 4, end: 9 }])
-    expect(html).toBe('\u062E\u0637\u0629 <mark class="search-mark">\u0627\u0644\u0631\u0628\u0639</mark>')
+    expect(html).toBe(
+      '\u062E\u0637\u0629 <mark class="search-mark">\u0627\u0644\u0631\u0628\u0639</mark>',
+    )
   })
 })
 

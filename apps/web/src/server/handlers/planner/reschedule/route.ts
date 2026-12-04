@@ -29,7 +29,9 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 const minute = z.number().int().min(0).max(1440)
-const interval = z.object({ startMinute: minute, endMinute: minute }).refine((v) => v.endMinute > v.startMinute, 'end must be after start')
+const interval = z
+  .object({ startMinute: minute, endMinute: minute })
+  .refine((v) => v.endMinute > v.startMinute, 'end must be after start')
 
 const windowSchema = z.object({
   startMinute: minute,
@@ -40,7 +42,11 @@ const windowSchema = z.object({
 })
 
 const settingsSchema = z
-  .object({ onConflict: z.boolean().optional(), onEarlyFinish: z.boolean().optional(), skipOnce: z.boolean().optional() })
+  .object({
+    onConflict: z.boolean().optional(),
+    onEarlyFinish: z.boolean().optional(),
+    skipOnce: z.boolean().optional(),
+  })
   .optional()
 
 const date = z.string().regex(DAY_KEY, 'date must be a day key (YYYY-MM-DD)')
@@ -97,8 +103,10 @@ function dayBlocks(day: string): PlanStoredBlock[] {
   }))
 }
 
-const same = (a: { startMinute: number; endMinute: number }, b: { startMinute: number; endMinute: number }) =>
-  a.startMinute === b.startMinute && a.endMinute === b.endMinute
+const same = (
+  a: { startMinute: number; endMinute: number },
+  b: { startMinute: number; endMinute: number },
+) => a.startMinute === b.startMinute && a.endMinute === b.endMinute
 
 function store(day: string, blocks: PlanStoredBlock[]) {
   return replacePlannedBlocks(blocks, { from: day, to: day })
@@ -131,7 +139,13 @@ export const POST = withRoute(async (req: Request) => {
         throw new ApiError(409, 'Undo would overlap another block of the day; nothing was changed')
       }
     }
-    return Response.json({ ok: true, action: 'undo', date: body.date, stored: store(body.date, blocks), blocks })
+    return Response.json({
+      ok: true,
+      action: 'undo',
+      date: body.date,
+      stored: store(body.date, blocks),
+      blocks,
+    })
   }
 
   const pins = new Set<string>()
@@ -147,11 +161,20 @@ export const POST = withRoute(async (req: Request) => {
     if (body.changed.endMinute - body.changed.startMinute !== from.endMinute - from.startMinute) {
       throw new ApiError(400, 'A move keeps the length of the block')
     }
-    const moved: PlanStoredBlock = { ...from, startMinute: body.changed.startMinute, endMinute: body.changed.endMinute }
+    const moved: PlanStoredBlock = {
+      ...from,
+      startMinute: body.changed.startMinute,
+      endMinute: body.changed.endMinute,
+    }
     const others = stored.filter((b) => b !== from)
     const { rows, meta } = storedToRows([moved, ...others], pins, new Map([[moved, 'changed']]))
     metaOut = meta
-    result = rescheduleOnConflict(rows, 'changed', { date: body.date, ...body.window }, body.settings)
+    result = rescheduleOnConflict(
+      rows,
+      'changed',
+      { date: body.date, ...body.window },
+      body.settings,
+    )
   } else {
     const finished = stored.find((b) => same(b, body.finished))
     if (!finished) throw new ApiError(404, 'No planned block sits where the finished task was')
@@ -167,7 +190,8 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   const { blocks, orphans } = rowsToStored(result.blocks, metaOut)
-  if (orphans.length > 0) throw new ApiError(409, 'The day changed while it was being read; try again')
+  if (orphans.length > 0)
+    throw new ApiError(409, 'The day changed while it was being read; try again')
 
   const changed = result.skippedReason === null
   if (changed && !body.dryRun) store(body.date, blocks)

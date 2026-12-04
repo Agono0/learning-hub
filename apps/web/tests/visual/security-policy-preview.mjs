@@ -266,8 +266,11 @@ async function main() {
       await p.waitForTimeout(250)
       const measured = await p.evaluate(() => {
         const overflows = []
-        for (const el of document.querySelectorAll('.hint, .lbl, .state, .ctl, .mono, h1, h2, .callout, .btn, .btn-ghost')) {
-          if (el.scrollWidth > el.clientWidth + 1) overflows.push(el.textContent.trim().slice(0, 40))
+        for (const el of document.querySelectorAll(
+          '.hint, .lbl, .state, .ctl, .mono, h1, h2, .callout, .btn, .btn-ghost',
+        )) {
+          if (el.scrollWidth > el.clientWidth + 1)
+            overflows.push(el.textContent.trim().slice(0, 40))
         }
         const body = getComputedStyle(document.body)
         return {
@@ -292,7 +295,9 @@ async function main() {
       process.exit(1)
     }
   }
-  const bad = results.filter((r) => r.overflows.length || (r.locale === 'ar' && r.direction !== 'rtl'))
+  const bad = results.filter(
+    (r) => r.overflows.length || (r.locale === 'ar' && r.direction !== 'rtl'),
+  )
   if (bad.length) {
     console.error('FAILED:', bad.map((r) => `${r.locale}-${r.theme}`).join(', '))
     process.exit(1)

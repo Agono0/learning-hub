@@ -47,7 +47,9 @@ export function isValidSchedule(schedule: unknown): schedule is DarkSchedule {
 
 /** A schedule the resolver can use: the stored one when valid, the default otherwise. */
 export function normalizeSchedule(schedule: unknown): DarkSchedule {
-  return isValidSchedule(schedule) ? { start: schedule.start, end: schedule.end } : { ...DEFAULT_DARK_SCHEDULE }
+  return isValidSchedule(schedule)
+    ? { start: schedule.start, end: schedule.end }
+    : { ...DEFAULT_DARK_SCHEDULE }
 }
 
 const FORMATTERS = new Map<string, Intl.DateTimeFormat>()

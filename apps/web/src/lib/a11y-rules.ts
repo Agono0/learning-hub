@@ -94,7 +94,9 @@ export const A11Y_RULES: readonly A11yRule[] = [
           if (end < 0) return false
           const body = s.slice(b.index + b.text.length, end)
           if (!/<svg\b|<[A-Z][A-Za-z0-9]*\b/.test(body)) return false
-          const withoutIcons = body.replace(/<[A-Z][A-Za-z0-9.]*\b[^>]*\/>/g, '').replace(/<[^>]+>/g, '')
+          const withoutIcons = body
+            .replace(/<[A-Z][A-Za-z0-9.]*\b[^>]*\/>/g, '')
+            .replace(/<[^>]+>/g, '')
           return withoutIcons.trim() === ''
         })
         .map((b) => lineOf(s, b.index)),
@@ -112,7 +114,9 @@ export const A11Y_RULES: readonly A11yRule[] = [
           const after = s.slice(b.index + b.text.length, b.index + b.text.length + 160)
           if (!/\{[^}]*(error|err\b|message|fail)/i.test(after)) return false
           // Already inside a live region opened shortly above.
-          return !/role=["'](alert|status)["']|aria-live/.test(s.slice(Math.max(0, b.index - 260), b.index))
+          return !/role=["'](alert|status)["']|aria-live/.test(
+            s.slice(Math.max(0, b.index - 260), b.index),
+          )
         })
         .map((b) => lineOf(s, b.index)),
   },
@@ -160,7 +164,10 @@ export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>
   'app/sleep-tmr/page.tsx': { 'error-text-needs-alert': 1 },
   'app/triage/page.tsx': { 'error-text-needs-alert': 1 },
   'src/components/AdaptiveExamStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/AnchoredInstructionStudio.tsx': { 'click-needs-keyboard': 1, 'error-text-needs-alert': 1 },
+  'src/components/AnchoredInstructionStudio.tsx': {
+    'click-needs-keyboard': 1,
+    'error-text-needs-alert': 1,
+  },
   'src/components/ArgumentationStudio.tsx': { 'click-needs-keyboard': 3 },
   'src/components/Bookmarks.tsx': { 'error-text-needs-alert': 1 },
   'src/components/CollaborativeScriptsStudio.tsx': { 'click-needs-keyboard': 1 },

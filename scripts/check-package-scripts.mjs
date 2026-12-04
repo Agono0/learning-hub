@@ -332,7 +332,10 @@ export function rewriteMcpCount(text, count) {
     .split('\n')
     .map((line) =>
       /MCP/.test(line)
-        ? line.replace(/(^|[^\w])(\d+)(\s+tools?\b)/gi, (_m, pre, _digits, tail) => `${pre}${n}${tail}`)
+        ? line.replace(
+            /(^|[^\w])(\d+)(\s+tools?\b)/gi,
+            (_m, pre, _digits, tail) => `${pre}${n}${tail}`,
+          )
         : line,
     )
     .join('\n')

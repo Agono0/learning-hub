@@ -17,7 +17,10 @@ import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const bodySchema = z
-  .object({ memberId: z.string().trim().min(1).max(200), reason: z.string().trim().min(1).max(300) })
+  .object({
+    memberId: z.string().trim().min(1).max(200),
+    reason: z.string().trim().min(1).max(300),
+  })
   .strict()
 
 export const POST = withRoute(async (req: Request) => {

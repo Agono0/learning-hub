@@ -120,9 +120,9 @@ const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'
  */
 function exportsHttpMethod(source) {
   return HTTP_METHODS.some((method) =>
-    new RegExp(`export\\s+(?:const|async\\s+function|function)\\s+${method}\\b|export\\s*\\{[^}]*\\b${method}\\b`).test(
-      source,
-    ),
+    new RegExp(
+      `export\\s+(?:const|async\\s+function|function)\\s+${method}\\b|export\\s*\\{[^}]*\\b${method}\\b`,
+    ).test(source),
   )
 }
 
@@ -164,9 +164,10 @@ export function loadTree(root) {
       if (!exportsHttpMethod(source)) return null
       const parts = relative(handlerRoot, file).split(sep)
       // route.ts is the handler for its folder; any other filename is part of the handler's name.
-      const rel = parts[parts.length - 1] === 'route.ts'
-        ? parts.slice(0, -1).join('/')
-        : parts.join('/').replace(/\.ts$/, '')
+      const rel =
+        parts[parts.length - 1] === 'route.ts'
+          ? parts.slice(0, -1).join('/')
+          : parts.join('/').replace(/\.ts$/, '')
       return { rel, source }
     })
     .filter(Boolean)
@@ -190,9 +191,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     process.exit(1)
   }
   const registered = tree.handlers.filter((h) =>
-    new RegExp(`from '\\.\\./server/handlers/${h.rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(/route)?'`).test(
-      tree.registry,
-    ),
+    new RegExp(
+      `from '\\.\\./server/handlers/${h.rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(/route)?'`,
+    ).test(tree.registry),
   ).length
   const nonApi = tree.handlers.filter((h) => tree.nonApiRouted.has(h.rel)).length
   console.log(

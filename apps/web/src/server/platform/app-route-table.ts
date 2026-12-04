@@ -30,7 +30,8 @@ const METHODS: readonly RouteMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'
  * that is routed. A false 404 and a true one look identical on screen, which is the one thing a
  * route probe must never do.
  */
-const INLINE_METHOD = /export\s+(?:const|async\s+function|function)\s+(GET|POST|PUT|PATCH|DELETE)\b/g
+const INLINE_METHOD =
+  /export\s+(?:const|async\s+function|function)\s+(GET|POST|PUT|PATCH|DELETE)\b/g
 
 /**
  * A method re-exported from its handler: `export { GET } from '@/server/handlers/…'`.
@@ -55,7 +56,10 @@ let cached: AppRouteTable | null = null
 async function walk(
   dir: string,
   found: string[],
-  readdir: (path: string, options: { withFileTypes: true }) => Promise<Array<{ name: string; isDirectory(): boolean; isFile(): boolean }>>,
+  readdir: (
+    path: string,
+    options: { withFileTypes: true },
+  ) => Promise<Array<{ name: string; isDirectory(): boolean; isFile(): boolean }>>,
 ): Promise<void> {
   let entries
   try {
@@ -81,7 +85,9 @@ function segmentMatcher(path: string): (url: URL) => boolean {
   const source = path
     .split('/')
     .map((segment) =>
-      segment.startsWith('[') && segment.endsWith(']') ? '[^/]+' : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      segment.startsWith('[') && segment.endsWith(']')
+        ? '[^/]+'
+        : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
     )
     .join('/')
   const pattern = new RegExp(`^${source}$`)
@@ -99,7 +105,11 @@ function exportedMethods(source: string): RouteMethod[] {
   for (const match of source.matchAll(INLINE_METHOD)) found.add(match[1] as RouteMethod)
   for (const match of source.matchAll(RE_EXPORT)) {
     for (const specifier of (match[1] ?? '').split(',')) {
-      const exported = specifier.trim().split(/\s+as\s+/).pop()?.trim()
+      const exported = specifier
+        .trim()
+        .split(/\s+as\s+/)
+        .pop()
+        ?.trim()
       if (exported && (METHODS as readonly string[]).includes(exported)) {
         found.add(exported as RouteMethod)
       }

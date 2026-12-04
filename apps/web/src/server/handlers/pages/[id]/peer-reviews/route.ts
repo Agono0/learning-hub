@@ -49,13 +49,7 @@ import {
 } from '@learning-hub/core/reviews/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import {
-  pageAction,
-  pageScope,
-  routeId,
-  scopedPage,
-  type IdContext,
-} from '../../_collab'
+import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
@@ -234,7 +228,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         const request = getPeerReviewRound(input.requestId)
         if (!request || request.pageId !== page.id)
           throw new ApiError(404, 'Review request not found')
-        const submitted = listPeerReviews(request.id).some((review) => review.status === 'submitted')
+        const submitted = listPeerReviews(request.id).some(
+          (review) => review.status === 'submitted',
+        )
         if (!rubricEditable(submitted ? 1 : null))
           throw new ApiError(409, 'The rubric is fixed', undefined, 'rubric.fixed')
         const problem = rubricProblem(input.rubric)
@@ -268,7 +264,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         const request = getPeerReviewRound(input.requestId)
         if (!request || request.pageId !== page.id)
           throw new ApiError(404, 'Review request not found')
-        const draft = listPeerReviews(request.id).find((review) => review.reviewerId === principal.actorId)
+        const draft = listPeerReviews(request.id).find(
+          (review) => review.reviewerId === principal.actorId,
+        )
         if (!draft) throw new ApiError(404, 'Review not found')
         if (!rubricComplete(request.rubric, draft.scores))
           throw new ApiError(422, 'Score every criterion', undefined, 'rubric.incomplete')

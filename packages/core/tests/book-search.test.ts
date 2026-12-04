@@ -11,7 +11,11 @@ import {
   type BookSearchUnit,
 } from '../src/reading/book-search'
 
-const unit = (ordinal: number, text: string, title = `Chapter ${ordinal + 1}`): BookSearchUnit => ({ ordinal, title, text })
+const unit = (ordinal: number, text: string, title = `Chapter ${ordinal + 1}`): BookSearchUnit => ({
+  ordinal,
+  title,
+  text,
+})
 
 describe('matching', () => {
   it('finds every non-overlapping match, in order', () => {
@@ -47,7 +51,11 @@ describe('query cleaning', () => {
 
 describe('searching a book', () => {
   it('groups hits by chapter with a snippet and exact offsets', () => {
-    const units = [unit(0, 'Intro text without it.'), unit(1, 'Fractions are parts of a whole. A fraction has a numerator.'), unit(2, 'No match here.')]
+    const units = [
+      unit(0, 'Intro text without it.'),
+      unit(1, 'Fractions are parts of a whole. A fraction has a numerator.'),
+      unit(2, 'No match here.'),
+    ]
     const result = searchBook(units, 'fraction')
     expect(result.total).toBe(2)
     expect(result.groups.map((g) => g.ordinal)).toEqual([1])
@@ -74,14 +82,24 @@ describe('searching a book', () => {
     const units = Array.from({ length: 30 }, (_, i) => unit(i, 'ab '.repeat(15)))
     const result = searchBook(units, 'ab')
     expect(result.total).toBe(450)
-    expect(result.groups.reduce((n, g) => n + g.hits.length, 0)).toBeLessThanOrEqual(BOOK_SEARCH_MAX_LISTED)
+    expect(result.groups.reduce((n, g) => n + g.hits.length, 0)).toBeLessThanOrEqual(
+      BOOK_SEARCH_MAX_LISTED,
+    )
     expect(result.truncated).toBe(true)
   })
   it('returns nothing for a blank query', () => {
-    expect(searchBook([unit(0, 'text')], '   ')).toEqual({ query: '', total: 0, groups: [], truncated: false })
+    expect(searchBook([unit(0, 'text')], '   ')).toEqual({
+      query: '',
+      total: 0,
+      groups: [],
+      truncated: false,
+    })
   })
   it('searches Arabic page text of a fixed book by page ordinal', () => {
-    const result = searchBook([unit(0, 'الوحدة الأولى: الكُسُور العشرية', 'صفحة 1'), unit(1, 'تدريب')], 'الكسور')
+    const result = searchBook(
+      [unit(0, 'الوحدة الأولى: الكُسُور العشرية', 'صفحة 1'), unit(1, 'تدريب')],
+      'الكسور',
+    )
     expect(result.groups).toHaveLength(1)
     expect(result.groups[0]!.ordinal).toBe(0)
     const hit = result.groups[0]!.hits[0]!
@@ -91,19 +109,23 @@ describe('searching a book', () => {
 
 describe('placing a hit among the drawn lines', () => {
   const markdown = '# عنوان الفصل\n\n- أول سطر فيه المعلم\nسطر آخر فيه المعلم أيضا'
-  const lines = chapterPlainText(markdown).split('\n').map((text) => ({ text }))
+  const lines = chapterPlainText(markdown)
+    .split('\n')
+    .map((text) => ({ text }))
   const text = chapterPlainText(markdown)
 
   it('searches the drawn text, so markdown syntax never shifts or appears in a hit', () => {
     const result = searchBook([unit(0, text)], 'المعلم')
     expect(result.total).toBe(2)
-    for (const group of result.groups) for (const hit of group.hits) expect(hit.snippet).not.toMatch(/^#|^-/)
+    for (const group of result.groups)
+      for (const hit of group.hits) expect(hit.snippet).not.toMatch(/^#|^-/)
   })
   it('maps every hit to its line and the offsets inside that line', () => {
     const hits = searchBook([unit(0, text)], 'المعلم').groups[0]!.hits
     const places = hits.map((hit) => locateInLines(lines, hit.start, hit.end)!)
     expect(places.map((p) => p.line)).toEqual([2, 3])
-    for (const place of places) expect(lines[place.line]!.text.slice(place.start, place.end)).toBe('المعلم')
+    for (const place of places)
+      expect(lines[place.line]!.text.slice(place.start, place.end)).toBe('المعلم')
   })
   it('returns null for a range outside every line or spanning a break', () => {
     expect(locateInLines(lines, 9999, 10000)).toBeNull()

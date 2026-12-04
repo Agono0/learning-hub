@@ -103,7 +103,14 @@ export const POST = withRoute(async (req: Request) => {
         : body.action === 'holder'
           ? setHolderName(body.courseId, body.name, who, Date.now(), undefined, learner)
           : body.action === 'revoke'
-            ? revoke(body.courseId, { reason: body.reason, note: body.note }, who, Date.now(), undefined, learner)
+            ? revoke(
+                body.courseId,
+                { reason: body.reason, note: body.note },
+                who,
+                Date.now(),
+                undefined,
+                learner,
+              )
             : setValidity(body.courseId, body.months, who)
   if (res.ok) return Response.json({ ok: true, result: res.value })
   return Response.json(

@@ -1,18 +1,35 @@
 import { describe, expect, it } from 'vitest'
-import { canStartTracking, dayWorkload, findParallelTracking, weekTotals } from '../src/planner/workload'
+import {
+  canStartTracking,
+  dayWorkload,
+  findParallelTracking,
+  weekTotals,
+} from '../src/planner/workload'
 
 describe('PLN-113 workload', () => {
   it('warns when planned exceeds available and does not block', () => {
-    const w = dayWorkload('2026-12-02', [
-      { id: 1, estimateMinutes: 120, trackedMinutes: 30 },
-      { id: 2, estimateMinutes: 90, trackedMinutes: 100 },
-    ], 180)
-    expect(w).toMatchObject({ plannedMinutes: 210, actualMinutes: 130, overByMinutes: 30, overcommitted: true })
+    const w = dayWorkload(
+      '2026-12-02',
+      [
+        { id: 1, estimateMinutes: 120, trackedMinutes: 30 },
+        { id: 2, estimateMinutes: 90, trackedMinutes: 100 },
+      ],
+      180,
+    )
+    expect(w).toMatchObject({
+      plannedMinutes: 210,
+      actualMinutes: 130,
+      overByMinutes: 30,
+      overcommitted: true,
+    })
     expect(w.chips[1]).toMatchObject({ overrun: true })
   })
 
   it('does not warn at exactly the available time', () => {
-    expect(dayWorkload('2026-12-02', [{ id: 1, estimateMinutes: 60, trackedMinutes: 0 }], 60).overcommitted).toBe(false)
+    expect(
+      dayWorkload('2026-12-02', [{ id: 1, estimateMinutes: 60, trackedMinutes: 0 }], 60)
+        .overcommitted,
+    ).toBe(false)
   })
 
   it('counts tasks without an estimate and calls the planned figure a floor', () => {

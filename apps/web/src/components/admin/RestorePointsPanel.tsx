@@ -155,9 +155,7 @@ export function RestorePointsPanel({
         )}
         <p className="text-xs text-tertiary">{row.cadence}</p>
         <p className="text-xs text-tertiary">{t('c8.rp.cadence')}</p>
-        <p className="text-xs text-tertiary">
-          {t('c8.rp.keep', { count: row.keepCount })}
-        </p>
+        <p className="text-xs text-tertiary">{t('c8.rp.keep', { count: row.keepCount })}</p>
         <p className="text-xs text-tertiary">
           {t('c8.rp.captures')}: {data.captures.join(', ')}
         </p>

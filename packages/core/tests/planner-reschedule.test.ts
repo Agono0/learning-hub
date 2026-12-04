@@ -9,9 +9,26 @@ import {
 } from '../src/planner/reschedule'
 
 const date = '2026-12-02'
-const win = (over: Partial<DayWindow> = {}): DayWindow => ({ date, startMinute: 9 * 60, endMinute: 17 * 60, busy: [], ...over })
-const blk = (id: string, s: number, e: number, pinned = false, taskId = Number(id.replace(/\D/g, '')) || 1): PlanBlockRow => ({
-  id, taskId, date, startMinute: s, endMinute: e, pinned,
+const win = (over: Partial<DayWindow> = {}): DayWindow => ({
+  date,
+  startMinute: 9 * 60,
+  endMinute: 17 * 60,
+  busy: [],
+  ...over,
+})
+const blk = (
+  id: string,
+  s: number,
+  e: number,
+  pinned = false,
+  taskId = Number(id.replace(/\D/g, '')) || 1,
+): PlanBlockRow => ({
+  id,
+  taskId,
+  date,
+  startMinute: s,
+  endMinute: e,
+  pinned,
 })
 const noOverlap = (bs: PlanBlockRow[]) => {
   const s = [...bs].sort((a, b) => a.startMinute - b.startMinute)
@@ -75,19 +92,31 @@ describe('PLN-112 conflict', () => {
   })
 
   it('keeps unaffected blocks where they are', () => {
-    const r = rescheduleOnConflict([blk('a1', 600, 660), blk('b2', 600, 660), blk('c3', 800, 860)], 'a1', win())
+    const r = rescheduleOnConflict(
+      [blk('a1', 600, 660), blk('b2', 600, 660), blk('c3', 800, 860)],
+      'a1',
+      win(),
+    )
     expect(r.blocks.find((b) => b.id === 'c3')).toMatchObject({ startMinute: 800 })
   })
 
   it('respects the settings, the modifier key and past days', () => {
     const blocks = [blk('a1', 600, 660), blk('b2', 600, 660)]
-    expect(rescheduleOnConflict(blocks, 'a1', win(), { onConflict: false }).skippedReason).toMatch(/off/)
-    expect(rescheduleOnConflict(blocks, 'a1', win(), { skipOnce: true }).skippedReason).toMatch(/once/)
+    expect(rescheduleOnConflict(blocks, 'a1', win(), { onConflict: false }).skippedReason).toMatch(
+      /off/,
+    )
+    expect(rescheduleOnConflict(blocks, 'a1', win(), { skipOnce: true }).skippedReason).toMatch(
+      /once/,
+    )
     expect(rescheduleOnConflict(blocks, 'a1', win({ past: true })).skippedReason).toMatch(/Past/)
   })
 
   it('does not place before the current time today', () => {
-    const r = rescheduleOnConflict([blk('a1', 600, 660), blk('b2', 600, 660)], 'a1', win({ notBeforeMinute: 800 }))
+    const r = rescheduleOnConflict(
+      [blk('a1', 600, 660), blk('b2', 600, 660)],
+      'a1',
+      win({ notBeforeMinute: 800 }),
+    )
     expect(r.blocks.find((b) => b.id === 'b2')!.startMinute).toBeGreaterThanOrEqual(800)
   })
 
@@ -113,7 +142,12 @@ describe('PLN-112 conflict', () => {
 
 describe('PLN-112 early finish', () => {
   it('pulls back-to-back blocks forward and stops at a 30 minute gap', () => {
-    const blocks = [blk('a1', 540, 600), blk('b2', 600, 660), blk('c3', 660, 720), blk('d4', 760, 820)]
+    const blocks = [
+      blk('a1', 540, 600),
+      blk('b2', 600, 660),
+      blk('c3', 660, 720),
+      blk('d4', 760, 820),
+    ]
     const r = rescheduleOnEarlyFinish(blocks, 'a1', 570, win())
     expect(r.blocks.find((b) => b.id === 'b2')).toMatchObject({ startMinute: 570 })
     expect(r.blocks.find((b) => b.id === 'c3')).toMatchObject({ startMinute: 630 })
@@ -122,7 +156,12 @@ describe('PLN-112 early finish', () => {
   })
 
   it('stops at a pinned block and at a meeting', () => {
-    const r1 = rescheduleOnEarlyFinish([blk('a1', 540, 600), blk('b2', 600, 660, true)], 'a1', 570, win())
+    const r1 = rescheduleOnEarlyFinish(
+      [blk('a1', 540, 600), blk('b2', 600, 660, true)],
+      'a1',
+      570,
+      win(),
+    )
     expect(r1.moved).toEqual([])
     const r2 = rescheduleOnEarlyFinish(
       [blk('a1', 540, 600), blk('b2', 600, 660)],
@@ -142,7 +181,13 @@ describe('PLN-112 early finish', () => {
   })
 
   it('does nothing when the setting is off', () => {
-    const r = rescheduleOnEarlyFinish([blk('a1', 540, 600), blk('b2', 600, 660)], 'a1', 570, win(), { onEarlyFinish: false })
+    const r = rescheduleOnEarlyFinish(
+      [blk('a1', 540, 600), blk('b2', 600, 660)],
+      'a1',
+      570,
+      win(),
+      { onEarlyFinish: false },
+    )
     expect(r.moved).toEqual([])
   })
 })

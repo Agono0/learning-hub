@@ -97,7 +97,10 @@ export interface PaletteCompliance {
 }
 
 /** The threshold a pair has to reach at a level, read from the verified table. */
-export function requiredRatio(level: ContrastLevel, pair: Pick<ContrastPair, 'large' | 'ui'>): number {
+export function requiredRatio(
+  level: ContrastLevel,
+  pair: Pick<ContrastPair, 'large' | 'ui'>,
+): number {
   if (pair.ui) return 3
   if (pair.large) return level === 'AAA' ? 4.5 : 3
   return level === 'AAA' ? 7 : 4.5
