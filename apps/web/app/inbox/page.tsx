@@ -27,6 +27,7 @@ import {
 } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
+import { SnapshotRetentionPanel } from '@/components/conversion/SnapshotRetentionPanel'
 import {
   ConversionBadge,
   ConversionReport,
@@ -382,6 +383,8 @@ export default function InboxPage() {
         icon={<InboxIcon className="h-5 w-5" />}
       />
       <QuickCapturePanel entry={entry} lockScreenSupported onSaved={refresh} />
+      {/* SNAP-1: the cleaned source a conversion may keep, its countdown and its delete-now action. */}
+      <SnapshotRetentionPanel />
       {!showsExisting ? null : (
         <>
           <Tabs<State>

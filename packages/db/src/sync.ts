@@ -109,11 +109,19 @@ export const SKIP_TABLES = new Set([
   // The server capture queue (migration 629): server-owned state, ordered per account by the
   // server's own clock. A peer device's copy would re-order another account's drain.
   'capture_queue',
+  // The workspace subscription row (SUB-1, migration 672): hosted billing state mirrored per device,
+  // like workspace_entitlements - a peer's stale copy must not restore a cancelled renewal.
+  'workspace_subscriptions',
   // Scanned-page images (migration 632): keyed to one device's capture ids, and the bytes are the
   // device's own copy of a page it already scanned.
   'capture_attachments',
   // Capture merge audit (migration 523): note ids are remapped per device, so a merge's undo is device-local.
   'capture_merges',
+  // The kept cleaned source and its opt-in (SNAP-1, migration 676): the page a person captured stays
+  // on the device that captured it, and a deleted snapshot must not come back from a peer's copy.
+  'capture_source_snapshots',
+  'capture_snapshot_settings',
+  'capture_snapshot_purges',
   // Study sessions and their correction audit (lane L6, migrations 325 and 326): per-device sittings, like the practice studio.
   'study_sessions',
   'study_session_edits',

@@ -95,6 +95,8 @@ export const CHANNEL_DEEP_LINK: Readonly<Record<NotificationChannelId, string>> 
   form_responses: '/forms',
   // A capture waiting to send, or a share that failed, opens the inbox with the item selected.
   capture_waiting: '/inbox',
+  // A subscription date opens the billing screen, which is where the period end and the renewal live.
+  billing_renewal: '/billing',
   // Collaboration channels (spec 09 COL-021) all open the comment inbox, which groups them.
   collab_mention: '/comments',
   collab_reply: '/comments',

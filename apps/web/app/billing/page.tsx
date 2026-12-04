@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { BillingScreen } from '@/components/BillingScreen'
 import { BillingUsageSection } from '@/components/billing/BillingUsageSection'
+import { SubscriptionSection } from '@/components/billing/SubscriptionSection'
 
 export const metadata: Metadata = { title: 'Billing' }
 
@@ -13,6 +14,8 @@ export default function BillingPage() {
   return (
     <div className="space-y-4">
       <BillingScreen />
+      {/* SUB-1: the period end and the renewal date, and the three changes that move them. */}
+      <SubscriptionSection />
       <BillingUsageSection />
     </div>
   )

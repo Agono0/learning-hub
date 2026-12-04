@@ -21,6 +21,9 @@ export const STEP_UP_ACTIONS = [
   'billing.reverse',
   'billing.void',
   'billing.correct',
+  // SUB-1: cancelling, pausing, uncancelling or resuming the subscription moves when the next
+  // charge lands, so it is a money write with its own proof key like the other four.
+  'billing.subscription',
 ] as const
 
 export type StepUpAction = (typeof STEP_UP_ACTIONS)[number]

@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * CNV-001 and CNV-007 on the inbox row (spec 17.09).
+ * CNV-001 and CNV-007 on the inbox row, and CNV-008's stored source (spec 17.09).
  *
  * A capture that came from a page keeps what the conversion dropped: the badge says how much, and
  * the report lists each kind with its count, most lost first, in plain words. The badge is text and
@@ -10,15 +10,21 @@
  * capture the converter marked degraded says parts of the page were not kept, even when it recorded
  * no per-kind loss, because "converted fully" would be false for exactly the pages that matter most.
  *
- * Dismissing hides the report for that item on this device and changes nothing stored (rule 7). The
- * open-source action is offered only when a snapshot was kept; none is kept yet, so the report says
- * so rather than showing a button that cannot work (CNV-008).
+ * Dismissing hides the report for that item on this device and changes nothing stored (rule 7).
+ *
+ * The stored source (SNAP-1): the report used to say "no snapshot was kept" for every item because
+ * no column existed. Now it asks the server, once, when the report is opened - so a person who never
+ * opens a report never pays for the read - and shows the cleaned source as plain text, with the days
+ * left before it is deleted and a delete-now action. The source is untrusted content and is rendered
+ * in a text block, never as HTML (rule 11).
  */
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { conversionReport } from '@learning-hub/core/convert/report'
 import type { ConversionState, LossList } from '@learning-hub/core/convert/loss'
-import { Badge } from '@/ui'
+import { snapshotReportKey } from '@learning-hub/core/convert/snapshot-retention'
+import { apiGet, apiSend } from '@/lib/transport'
+import { Badge, Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ItemConversion {
@@ -29,6 +35,12 @@ export interface ItemConversion {
 }
 
 const DISMISSED_KEY = 'lh.capture.report.dismissed.v1'
+
+type SnapshotState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'none' }
+  | { status: 'kept'; daysLeft: number; bytes: number }
 
 function readDismissed(): number[] {
   try {
@@ -50,14 +62,13 @@ function rememberDismissed(id: number): void {
   }
 }
 
-function reportOf(conversion: ItemConversion, dismissed: boolean) {
+function reportOf(conversion: ItemConversion, dismissed: boolean, hasSnapshot: boolean) {
   return conversionReport({
     state: conversion.state as ConversionState,
     losses: conversion.losses as LossList,
     sourceChars: conversion.sourceChars,
     textChars: conversion.textChars,
-    // CNV-008: no snapshot column exists yet, so no source was kept for any item.
-    hasSnapshot: false,
+    hasSnapshot,
     dismissed,
   })
 }
@@ -66,7 +77,7 @@ function reportOf(conversion: ItemConversion, dismissed: boolean) {
 export function ConversionBadge({ conversion }: { conversion: ItemConversion | null }) {
   const { t } = useAppTranslator()
   if (conversion === null) return null
-  const report = reportOf(conversion, false)
+  const report = reportOf(conversion, false, false)
   // Rule 3 hides the badge for a clean capture, and the state is the test rather than the count: a
   // degraded capture can carry no per-kind entry and still have lost most of its text, where a count
   // of zero would read as a clean one.
@@ -90,13 +101,60 @@ export function ConversionReport({
 }) {
   const { t } = useAppTranslator()
   const [dismissed, setDismissed] = useState(false)
+  const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'idle' })
+  const [source, setSource] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     setDismissed(readDismissed().includes(id))
   }, [id])
 
+  /**
+   * One read per item, when the report is first opened: the days left, and nothing else. A capture
+   * whose conversion kept no source answers 404, which is the honest "nothing is kept" answer.
+   */
+  const loadSnapshot = useCallback(async () => {
+    if (snapshot.status !== 'idle') return
+    setSnapshot({ status: 'loading' })
+    try {
+      const kept = await apiGet<{ daysLeft: number; bytes: number }>('/api/snapshots', {
+        captureId: id,
+      })
+      setSnapshot({ status: 'kept', daysLeft: kept.daysLeft, bytes: kept.bytes })
+    } catch {
+      setSnapshot({ status: 'none' })
+    }
+  }, [id, snapshot.status])
+
+  const openSource = useCallback(async () => {
+    setBusy(true)
+    try {
+      const kept = await apiGet<{ source: string; daysLeft: number }>('/api/snapshots', {
+        captureId: id,
+      })
+      setSource(kept.source)
+      setSnapshot({ status: 'kept', daysLeft: kept.daysLeft, bytes: kept.source.length })
+    } catch {
+      setSnapshot({ status: 'none' })
+    } finally {
+      setBusy(false)
+    }
+  }, [id])
+
+  const deleteNow = useCallback(async () => {
+    setBusy(true)
+    try {
+      await apiSend('/api/snapshots', 'POST', { action: 'delete', captureId: id })
+      setSnapshot({ status: 'none' })
+      setSource(null)
+    } finally {
+      setBusy(false)
+    }
+  }, [id])
+
   if (conversion === null) return null
-  const report = reportOf(conversion, dismissed)
+  const hasSnapshot = snapshot.status === 'kept'
+  const report = reportOf(conversion, dismissed, hasSnapshot)
   if (!report.show) return null
 
   // One sentence instead of a list, and rule 4's counts under it in both of its shapes: the clean
@@ -127,6 +185,9 @@ export function ConversionReport({
     <details
       open={openByDefault}
       className="rounded-md border border-neutral-200 p-2 text-xs dark:border-neutral-700"
+      onToggle={(event) => {
+        if (event.currentTarget.open) void loadSnapshot()
+      }}
     >
       <summary className="cursor-pointer select-none">
         {t('capture.conversion.reportLabel')}
@@ -145,7 +206,39 @@ export function ConversionReport({
           text: report.counts.textChars,
         })}
       </p>
-      <p className="mt-1 text-tertiary">{t(report.openSourceTemplate)}</p>
+      <p className="mt-1 text-tertiary" data-testid="snapshot-line">
+        {t(
+          snapshotReportKey({
+            hasSnapshot,
+            daysLeft: snapshot.status === 'kept' ? snapshot.daysLeft : null,
+            state: conversion.state as ConversionState,
+            settingEnabled: true,
+          }),
+          { count: snapshot.status === 'kept' ? snapshot.daysLeft : 0 },
+        )}
+      </p>
+
+      {hasSnapshot ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button variant="ghost" disabled={busy} onClick={() => void openSource()}>
+            {t('s6l.snapshot.openSource')}
+          </Button>
+          <Button variant="ghost" disabled={busy} onClick={() => void deleteNow()}>
+            {t('s6l.snapshot.deleteNow')}
+          </Button>
+        </div>
+      ) : null}
+
+      {source !== null ? (
+        <pre
+          dir="auto"
+          className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-neutral-100 p-2 text-[11px] text-secondary dark:bg-(--hub-panel-2)"
+          data-testid="snapshot-source"
+        >
+          {source}
+        </pre>
+      ) : null}
+
       <button
         type="button"
         className="mt-2 underline underline-offset-2 hover:no-underline"
