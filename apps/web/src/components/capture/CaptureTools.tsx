@@ -2,7 +2,7 @@
 
 /**
  * The capture tools on `/capture/share`, one tab each: the quick box, the clipper, a selection,
- * templates, the structure behind a template, voice and the offline queue. Each panel owns its own rules; this file
+ * templates, the structure behind a template, voice, a code scan and the offline queue. Each panel owns its own rules; this file
  * only decides which one is on screen, so a person meets one job at a time.
  */
 import { useState } from 'react'
@@ -14,8 +14,9 @@ import { TemplateStructurePanel } from './TemplateStructurePanel'
 import { VoiceCapturePanel } from './VoiceCapturePanel'
 import { CaptureQueuePanel } from './CaptureQueuePanel'
 import { QuickCaptureBox } from './QuickCaptureBox'
+import { CodeScanPanel } from './CodeScanPanel'
 
-type Tool = 'quick' | 'clip' | 'selection' | 'templates' | 'structure' | 'voice' | 'queue'
+type Tool = 'quick' | 'clip' | 'selection' | 'templates' | 'structure' | 'voice' | 'scan' | 'queue'
 
 export function CaptureTools() {
   const [tool, setTool] = useState<Tool>('quick')
@@ -32,6 +33,7 @@ export function CaptureTools() {
           { key: 'templates', label: 'Templates' },
           { key: 'structure', label: 'Template structure' },
           { key: 'voice', label: 'Voice' },
+          { key: 'scan', label: 'Scan a code' },
           { key: 'queue', label: 'Queue' },
         ]}
       />
@@ -41,6 +43,7 @@ export function CaptureTools() {
       {tool === 'templates' && <CaptureTemplatesPanel />}
       {tool === 'structure' && <TemplateStructurePanel />}
       {tool === 'voice' && <VoiceCapturePanel />}
+      {tool === 'scan' && <CodeScanPanel />}
       {tool === 'queue' && <CaptureQueuePanel />}
     </div>
   )
