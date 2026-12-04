@@ -77,3 +77,41 @@ export function movedReference(entry: HandoffEntry, storageRoot: string): string
   if (name === undefined || name.length === 0) return null
   return `${storageRoot.replace(/\/+$/, '')}/shared/${name}`
 }
+
+/** Bytes the container holds in place: a by-reference entry is a path, so it adds nothing (rule 3). */
+export function heldBytes(queue: HandoffQueue): number {
+  return queue.entries.reduce((total, item) => total + (item.byReference ? 0 : item.byteSize), 0)
+}
+
+export type HandoffRefusal = 'items' | 'bytes'
+
+/**
+ * Admit an entry only when both caps still hold. Unlike `pushHandoff` this never drops an older
+ * share to make room: the new one is refused and counted, so what was already kept is not lost
+ * (CAP-10). `storedBytes` is the sum of the sizes actually stored, which the caller reads from the
+ * container itself rather than trusting the pointer list.
+ */
+export function admitHandoff(
+  queue: HandoffQueue,
+  entry: HandoffEntry,
+  storedBytes: number = heldBytes(queue),
+): { queue: HandoffQueue; accepted: boolean; refusal: HandoffRefusal | null } {
+  const refusal: HandoffRefusal | null =
+    queue.entries.length >= HANDOFF_MAX_ITEMS
+      ? 'items'
+      : !entry.byReference && storedBytes + entry.byteSize > HANDOFF_MAX_BYTES
+        ? 'bytes'
+        : null
+  if (refusal !== null) {
+    return {
+      queue: { entries: [...queue.entries], dropped: queue.dropped + 1 },
+      accepted: false,
+      refusal,
+    }
+  }
+  return {
+    queue: { entries: [...queue.entries, entry], dropped: queue.dropped },
+    accepted: true,
+    refusal: null,
+  }
+}

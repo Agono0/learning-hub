@@ -48,6 +48,17 @@ export function usageLine(usage: MailUsage): {
   }
 }
 
+/** The sender is on the list as an address or through its domain (compared without case). */
+function onAllowList(sender: string, allow: string[]): boolean {
+  const from = sender.trim().toLowerCase()
+  const at = from.lastIndexOf('@')
+  const domain = at < 0 ? '' : from.slice(at + 1)
+  return allow.some((entry) => {
+    const rule = entry.trim().toLowerCase().replace(/^@/, '')
+    return rule === from || (domain !== '' && !rule.includes('@') && rule === domain)
+  })
+}
+
 /** A limit hit by an allow-listed sender notifies the person once a day (rule 4). */
 export function allowListNotice(
   sender: string,
@@ -55,7 +66,7 @@ export function allowListNotice(
   lastNotifiedAt: number | null,
   now: number,
 ): { notify: boolean; reason: string | null } {
-  if (!allow.includes(sender)) return { notify: false, reason: null }
+  if (!onAllowList(sender, allow)) return { notify: false, reason: null }
   const DAY = 24 * 60 * 60 * 1000
   if (lastNotifiedAt !== null && now - lastNotifiedAt < DAY) return { notify: false, reason: null }
   return { notify: true, reason: 'capture.mail.allowListLimit' }

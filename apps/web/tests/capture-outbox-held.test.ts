@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { OutboxItem } from '@learning-hub/core/capture'
-import { createOutboxStore } from '@/lib/capture-outbox-store'
+import { createOutboxStore, type StorageEnv } from '@/lib/capture-outbox-store'
 
 /**
  * CRL-005 (spec 17.08): a capture the device cannot store is held, not silently dropped.
@@ -57,5 +57,130 @@ describe('capture outbox: a refused write is held, not lost', () => {
     await store.put(item())
     expect(store.isHeld('c1')).toBe(false)
     expect(await store.list()).toHaveLength(1)
+  })
+})
+
+/** A device whose free space and cache the test controls. */
+function device(free: number | null, cache = 0) {
+  const state = { free, cache, cleared: 0 }
+  const env: StorageEnv = {
+    freeBytes: async () => state.free,
+    cacheBytes: async () => state.cache,
+    clearCaches: async () => {
+      const gone = state.cache
+      state.cache = 0
+      state.free = state.free === null ? null : state.free + gone
+      state.cleared += gone
+      return gone
+    },
+  }
+  return { state, env }
+}
+
+function backend(accepts: () => boolean) {
+  let stored: OutboxItem[] = []
+  return {
+    read: () => stored,
+    write: (items: OutboxItem[]) => {
+      if (!accepts()) return false
+      stored = items
+      return true
+    },
+  }
+}
+
+describe('capture outbox: the storage guard (CRL-005)', () => {
+  const needed = JSON.stringify(item()).length
+
+  it('writes at once when the device has room and clears nothing', async () => {
+    const d = device(needed * 10, 5000)
+    const store = createOutboxStore(
+      backend(() => true),
+      d.env,
+    )
+    await store.put(item())
+    expect(store.isHeld('c1')).toBe(false)
+    expect(d.state.cleared).toBe(0)
+  })
+
+  it('holds a refused capture with both numbers and what clearing gave back', async () => {
+    const d = device(10, 40)
+    const store = createOutboxStore(
+      backend(() => true),
+      d.env,
+    )
+    await store.put(item())
+    expect(await store.list()).toEqual([])
+    expect(store.held()[0]).toMatchObject({
+      state: 'blocked_storage',
+      textKept: true,
+      neededBytes: needed,
+      availableBytes: 50,
+      freedBytes: 40,
+    })
+  })
+
+  it('clears the cache, then writes, and reports the freed bytes when that is enough', async () => {
+    const d = device(needed - 30, 500)
+    const store = createOutboxStore(
+      backend(() => true),
+      d.env,
+    )
+    await store.put(item())
+    expect(store.isHeld('c1')).toBe(false)
+    expect(await store.list()).toHaveLength(1)
+    expect(store.freedFor('c1')).toBe(500)
+  })
+
+  it('treats an unknown estimate as room and just writes', async () => {
+    const d = device(null)
+    const store = createOutboxStore(
+      backend(() => true),
+      d.env,
+    )
+    await store.put(item())
+    expect(store.isHeld('c1')).toBe(false)
+  })
+
+  it('does not retry below the free-space floor, and retries by itself above it', async () => {
+    const d = device(100)
+    const store = createOutboxStore(
+      backend(() => true),
+      d.env,
+    )
+    await store.put(item())
+    expect(store.isHeld('c1')).toBe(true)
+    expect(await store.retryAllHeld()).toBe(0)
+    expect(store.isHeld('c1')).toBe(true)
+    d.state.free = 300 * 1024 * 1024
+    expect(await store.retryAllHeld()).toBe(1)
+    expect(store.isHeld('c1')).toBe(false)
+    expect(await store.list()).toHaveLength(1)
+  })
+
+  it('lets a person retry below the floor once the capture fits', async () => {
+    const d = device(100)
+    const store = createOutboxStore(
+      backend(() => true),
+      d.env,
+    )
+    await store.put(item())
+    expect(await store.retryHeld('c1', { manual: true })).toBe(false)
+    d.state.free = needed + 10
+    expect(await store.retryHeld('c1', { manual: true })).toBe(true)
+  })
+
+  it('retryHeld succeeds once the backend accepts the write', async () => {
+    let open = false
+    const d = device(300 * 1024 * 1024)
+    const store = createOutboxStore(
+      backend(() => open),
+      d.env,
+    )
+    await store.put(item())
+    expect(store.isHeld('c1')).toBe(true)
+    open = true
+    expect(await store.retryHeld('c1')).toBe(true)
+    expect(store.held()).toEqual([])
   })
 })

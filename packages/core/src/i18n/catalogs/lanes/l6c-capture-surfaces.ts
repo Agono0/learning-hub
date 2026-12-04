@@ -16,8 +16,6 @@ export const en: Record<string, string> = {
   'l6c.share.blocked': 'This link type is not allowed, so nothing was saved.',
   'l6c.share.saved': 'Saved. It is in your inbox.',
   'l6c.share.queued': 'Saved on this device. It will be sent when you are online.',
-  'l6c.share.full':
-    'The offline queue is full (200 items). Nothing was lost; send or delete items first.',
   'l6c.share.held':
     'Not saved: this device refused the write, most likely because its storage is full. The text stays on this screen only, so copy it before you leave.',
   'l6c.scan.title': 'Check a scanned code',

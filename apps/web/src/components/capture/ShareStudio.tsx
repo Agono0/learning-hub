@@ -23,7 +23,16 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { enqueueCapture, type OutboxItem } from '@learning-hub/core/capture'
-import { shareToItem, type ShareItem } from '@learning-hub/core/capture/share-payload'
+import {
+  SHARE_MAX_BYTES,
+  buildSharePayload,
+  formatShareBytes,
+  isHandoffId,
+  oversizeMessage,
+  shareToItem,
+  type ShareHandoffMeta,
+  type ShareItem,
+} from '@learning-hub/core/capture/share-payload'
 import {
   previewLine,
   rememberedChip,
@@ -49,13 +58,10 @@ import {
   type DestinationChip,
 } from '@learning-hub/core/capture/share-destination'
 import {
-  EMPTY_HANDOFF,
+  HANDOFF_MAX_BYTES,
   blocksOnMainApp,
-  drainHandoff,
   movedReference,
-  pushHandoff,
   storeByReference,
-  type HandoffQueue,
 } from '@learning-hub/core/capture/share-handoff'
 import {
   failedNotification,
@@ -78,8 +84,16 @@ import {
   slowOpen,
   withinTarget,
 } from '@learning-hub/core/capture/share-performance'
+import { shareHandoffStore } from '@/lib/share-handoff-idb'
+import { createShareRetryScheduler, type ShareRetryScheduler } from '@/lib/share-retry-schedule'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
-import { apiGet } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import {
+  captureNotification,
+  queueSharedFile,
+  showCaptureNotification,
+} from '@/lib/share-attachment'
 import { Badge, Callout } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
@@ -88,16 +102,25 @@ import { TextArea } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
 
 const CAPTURE_PATH = '/api/hud/capture'
-/** The share target refuses a payload over 25 MB rather than holding it (SHR-010 rule 5). */
-const SHARE_MAX_BYTES = 25 * 1024 * 1024
-const HANDOFF_KEY = 'lh.share.handoff.v1'
-const HANDOFF_PAYLOADS_KEY = 'lh.share.handoff.payloads.v1'
+const HANDOFF_PATH = '/capture/share-target'
 const HISTORY_KEY = 'lh.share.destinations.v1'
 const STORAGE_ROOT = 'app-storage'
 
 interface DestinationHistoryEntry {
   sourceApp: string
   targetId: string
+}
+
+function formatContainerSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+/** What a refused share says: which limit, and how many have been refused so far. */
+function refusalLine(refusal: 'items' | 'bytes' | null, dropped: number): string {
+  const limit = refusal === 'items' ? 'ten shares' : '20 MB'
+  return `The handoff container is full (${limit}), so this share was refused. ${dropped} refused so far.`
 }
 
 function newClientId(): string {
@@ -124,25 +147,43 @@ function writeJson(key: string, value: unknown): boolean {
   }
 }
 
-/** The payload that arrived with the share, read once from the address. */
-function readShareFromAddress(): {
+interface Arrived {
   item: ShareItem | null
   refusal: string | null
   sourceApp: string | null
-} {
-  if (typeof window === 'undefined') return { item: null, refusal: null, sourceApp: null }
-  const q = new URLSearchParams(window.location.search)
-  const bytes = q.get('bytes')
-  const result = shareToItem({
-    text: q.get('text'),
-    url: q.get('url'),
-    title: q.get('title'),
-    mimeType: q.get('mime'),
-    fileName: q.get('file'),
-    byteSize: bytes === null ? null : Number(bytes),
-    sourceApp: q.get('app'),
-  })
+  /** The POST path's handoff id, when the address carries one. */
+  handoffId: string | null
+}
+
+/**
+ * The payload that arrived with the share. The GET path reads the address; the POST path reads the
+ * handoff meta the route kept. Both go through `buildSharePayload` and then `shareToItem`.
+ */
+function arrivedFrom(q: URLSearchParams, handoff: ShareHandoffMeta | null): Arrived {
+  const refused = q.get('refused')
+  const handoffId = q.get('handoff')
+  if (refused === 'too-large') {
+    return { item: null, refusal: oversizeMessage(), sourceApp: null, handoffId: null }
+  }
+  if (refused === 'unsupported-mime') {
+    return {
+      item: null,
+      refusal: 'This app shared a file type the capture target cannot take.',
+      sourceApp: null,
+      handoffId: null,
+    }
+  }
+  if (refused === 'empty') {
+    return {
+      item: null,
+      refusal: 'The share carried nothing to save.',
+      sourceApp: null,
+      handoffId: null,
+    }
+  }
+  const result = shareToItem(buildSharePayload(q, handoff))
   const sourceApp = (q.get('app') ?? '').trim() || null
+  const id = isHandoffId(handoffId) ? handoffId : null
   if (result.kind === 'refuse') {
     return {
       item: null,
@@ -151,19 +192,33 @@ function readShareFromAddress(): {
           ? 'This app shared a file type the capture target cannot take.'
           : 'The share carried nothing to save.',
       sourceApp,
+      handoffId: id,
     }
   }
-  return { item: result.item, refusal: null, sourceApp }
+  return { item: result.item, refusal: null, sourceApp, handoffId: id }
+}
+
+function readShareFromAddress(): Arrived {
+  if (typeof window === 'undefined') {
+    return { item: null, refusal: null, sourceApp: null, handoffId: null }
+  }
+  const q = new URLSearchParams(window.location.search)
+  // With a handoff id the item arrives after the meta is fetched; until then the sheet is empty.
+  if (isHandoffId(q.get('handoff'))) {
+    return { item: null, refusal: null, sourceApp: null, handoffId: q.get('handoff') }
+  }
+  return arrivedFrom(q, null)
 }
 
 export function ShareStudio() {
   const { toast } = useToast()
+  const { t } = useAppTranslator()
   const startedAt = useRef<number>(typeof performance === 'undefined' ? 0 : performance.now())
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const saveRef = useRef<HTMLDivElement | null>(null)
 
-  const arrived = useMemo(readShareFromAddress, [])
-  const [item] = useState<ShareItem | null>(arrived.item)
+  const [arrived, setArrived] = useState<Arrived>(readShareFromAddress)
+  const item = arrived.item
   const [text, setText] = useState(() =>
     arrived.item !== null && arrived.item.kind !== 'link'
       ? normaliseSharedText(arrived.item.body)
@@ -180,6 +235,8 @@ export function ShareStudio() {
   const [buttonBottom, setButtonBottom] = useState(0)
   const [sheetHeight, setSheetHeight] = useState(0)
   const [recovered, setRecovered] = useState<{ delivered: number; dropped: number } | null>(null)
+  /** Bytes the handoff container holds, shown beside its limits. */
+  const [containerBytes, setContainerBytes] = useState(0)
 
   const decks = useQueryDecks()
   // CST-002: the person's pins, labels and forgotten decks decide which three chips show.
@@ -196,25 +253,53 @@ export function ShareStudio() {
     )
   }, [decks, destinationPrefs])
 
+  // CAP-12: one scheduler per open page; it fires the 2, 8 and 30 s attempts and keeps the budget
+  // under its own key so a reopened page continues it.
+  const [retryTick, setRetryTick] = useState(0)
+  const [droppedNotice, setDroppedNotice] = useState(0)
+  const schedulerRef = useRef<ShareRetryScheduler | null>(null)
+  if (schedulerRef.current === null && typeof window !== 'undefined') {
+    schedulerRef.current = createShareRetryScheduler({
+      now: () => Date.now(),
+      storage: window.localStorage,
+      setTimer: (fn, ms) => window.setTimeout(fn, ms),
+      clearTimer: (h) => window.clearTimeout(h as number),
+      list: () => localOutboxStore.list(),
+      remove: (id) => localOutboxStore.remove(id),
+      drain: () => drainLocalOutbox(),
+      onChange: () => setRetryTick((n) => n + 1),
+    })
+  }
+  useEffect(() => {
+    const scheduler = schedulerRef.current
+    return () => scheduler?.stop()
+  }, [])
+
+  useEffect(() => {
+    if (retryTick > 0) void localOutboxStore.list().then(setOutbox)
+  }, [retryTick])
+
   const refresh = useCallback(async () => {
-    setOutbox(await localOutboxStore.list())
+    const rows = await localOutboxStore.list()
+    setOutbox(rows)
+    await schedulerRef.current?.sync()
+    const dropped = schedulerRef.current?.takeDroppedNotice() ?? 0
+    if (dropped > 0) setDroppedNotice((n) => n + dropped)
+    setContainerBytes(await shareHandoffStore.sizeBytes())
   }, [])
 
   /** Read the handoff container a previous launch left behind (SHR-003 rules 1 and 2). */
   const recoverHandoff = useCallback(async () => {
-    const queue = readJson<HandoffQueue>(HANDOFF_KEY, EMPTY_HANDOFF)
-    if (queue.entries.length === 0) {
+    // The sheet's own POST share (the id in the address) is shown to the person, not drained.
+    const shown = readShareFromAddress().handoffId
+    const { items, dropped } = await shareHandoffStore.peek()
+    const waiting = items.filter((item) => item.entry.id !== shown)
+    if (waiting.length === 0 && dropped === 0) {
       await refresh()
       return
     }
-    const payloads = readJson<Record<string, { text: string; url: string; title: string }>>(
-      HANDOFF_PAYLOADS_KEY,
-      {},
-    )
-    const drained = drainHandoff(queue)
     let delivered = 0
-    for (const entry of drained.deliver) {
-      const payload = payloads[entry.id]
+    for (const { entry, payload } of waiting) {
       // A by-reference entry is a path into app storage; anything else carries its own bytes.
       const ref = movedReference(entry, STORAGE_ROOT)
       const body = {
@@ -231,16 +316,65 @@ export function ShareStudio() {
       })
       if (result.ok) delivered += 1
     }
-    writeJson(HANDOFF_KEY, EMPTY_HANDOFF)
-    writeJson(HANDOFF_PAYLOADS_KEY, {})
+    // One step clears the container: a POST handoff and an in-app one were drained in the same order.
+    if (shown === null) await shareHandoffStore.clearAll()
+    else for (const { entry } of waiting) await shareHandoffStore.remove(entry.id)
     if (delivered > 0) await drainLocalOutbox()
-    setRecovered({ delivered, dropped: drained.dropped })
+    setRecovered({ delivered, dropped })
     await refresh()
   }, [refresh])
 
   useEffect(() => {
     void recoverHandoff()
   }, [recoverHandoff])
+
+  // The POST share target kept the file in the handoff container: read its meta once and build the
+  // item through the same payload builder the address path uses (CAP-9).
+  useEffect(() => {
+    const id = arrived.handoffId
+    if (id === null || arrived.item !== null) return
+    let live = true
+    void (async () => {
+      try {
+        const meta = await apiGet<ShareHandoffMeta>(HANDOFF_PATH, { handoff: id })
+        if (!live) return
+        const next = arrivedFrom(new URLSearchParams(window.location.search), meta)
+        setArrived(next)
+        if (next.item !== null && next.item.kind !== 'link') {
+          setText(normaliseSharedText(next.item.body))
+        }
+        setStatus(next.refusal)
+        // The route's temp copy is only transit: the share is registered in the one container, and
+        // the temp file is deleted unless it is the by-reference copy of an oversize payload.
+        if (next.item !== null) {
+          const bytes =
+            meta.byteSize ?? new TextEncoder().encode(`${meta.text ?? ''}${meta.url ?? ''}`).length
+          const byReference = storeByReference(bytes)
+          const admitted = await shareHandoffStore.admit(
+            {
+              id,
+              byteSize: bytes,
+              byReference,
+              tempFileRef: byReference && meta.fileName !== null ? `${id}.bin` : null,
+              savedAt: Date.now(),
+            },
+            { text: meta.text ?? '', url: meta.url ?? '', title: meta.title ?? '' },
+          )
+          if (admitted.accepted && !byReference) {
+            void apiSend(`${HANDOFF_PATH}?handoff=${id}`, 'DELETE').catch(() => undefined)
+          } else if (!admitted.accepted) {
+            setStatus(refusalLine(admitted.refusal, admitted.dropped))
+          }
+          setContainerBytes(await shareHandoffStore.sizeBytes())
+        }
+      } catch {
+        if (live) setStatus('The shared file is no longer here. Share it again from the other app.')
+      }
+    })()
+    return () => {
+      live = false
+    }
+  }, [arrived.handoffId, arrived.item])
 
   // SHR-008: the sheet is measured, not asserted. The number is the time until the save button is
   // laid out and clickable, which is what a person waits for.
@@ -278,9 +412,7 @@ export function ShareStudio() {
       return
     }
     if (item.byteSize !== null && tooLarge(item.byteSize, SHARE_MAX_BYTES)) {
-      setStatus(
-        `The share is larger than ${Math.round(SHARE_MAX_BYTES / (1024 * 1024))} MB. It was refused, and a retry will not make it smaller.`,
-      )
+      setStatus(oversizeMessage())
       return
     }
     const kind = destination?.kind ?? 'inbox'
@@ -295,6 +427,10 @@ export function ShareStudio() {
       sourceUrl: item.kind === 'link' ? (cleanedUrl ?? item.body) : '',
       sourceTitle: requestTitle(item.title) ?? undefined,
       tags: [] as string[],
+      kind: item.kind,
+      surface: 'share' as const,
+      ...(item.mimeType !== null ? { mimeType: item.mimeType } : {}),
+      ...(item.byteSize !== null ? { byteSize: item.byteSize } : {}),
     }
     const clientId = newClientId()
     const result = await enqueueCapture(localOutboxStore, {
@@ -307,32 +443,46 @@ export function ShareStudio() {
     if (!result.ok) {
       // SHR-003 rule 5: the outbox is full, so the payload waits in the handoff container for the
       // next launch instead of being dropped.
-      const queue = readJson<HandoffQueue>(HANDOFF_KEY, EMPTY_HANDOFF)
-      const payloads = readJson<Record<string, { text: string; url: string; title: string }>>(
-        HANDOFF_PAYLOADS_KEY,
-        {},
-      )
-      payloads[clientId] = {
-        text: body.text,
-        url: body.sourceUrl,
-        title: body.sourceTitle ?? '',
-      }
-      writeJson(
-        HANDOFF_KEY,
-        pushHandoff(queue, {
+      const admitted = await shareHandoffStore.admit(
+        {
           id: clientId,
-          byteSize: item.byteSize ?? 0,
+          byteSize: Math.max(
+            item.byteSize ?? 0,
+            new TextEncoder().encode(`${body.text}${body.sourceUrl}${body.sourceTitle ?? ''}`)
+              .length,
+          ),
           byReference: storeByReference(item.byteSize ?? 0),
           tempFileRef: null,
           savedAt: Date.now(),
-        }),
+        },
+        { text: body.text, url: body.sourceUrl, title: body.sourceTitle ?? '' },
       )
-      writeJson(HANDOFF_PAYLOADS_KEY, payloads)
+      setContainerBytes(await shareHandoffStore.sizeBytes())
+      if (!admitted.accepted) {
+        setStatus(refusalLine(admitted.refusal, admitted.dropped))
+        return
+      }
       setStatus('The outbox is full, so this share waits for the next launch.')
       return
     }
+    // CAP-11: the shared photo follows its capture on the outbox, so the bytes are not lost.
+    const fileQueued = await queueSharedFile(localOutboxStore, {
+      handoffId: arrived.handoffId,
+      mimeType: item.mimeType,
+      captureClientId: clientId,
+      now: Date.now() + 1,
+    })
     await drainLocalOutbox()
     await refresh()
+    if (arrived.handoffId !== null) {
+      await shareHandoffStore.remove(arrived.handoffId)
+      // The item is in the outbox, so the kept file is no longer needed (SHR-003 rule 2). When the
+      // bytes could not be read the temp copy stays, so the file is not thrown away unsent.
+      if (fileQueued !== 'unavailable')
+        void apiSend(`${HANDOFF_PATH}?handoff=${arrived.handoffId}`, 'DELETE').catch(
+          () => undefined,
+        )
+    }
     const tap: SheetTap = 'save'
     const action = sheetAction(tap)
     if (action.dismisses) setDismissed(true)
@@ -377,11 +527,44 @@ export function ShareStudio() {
   const pending = outbox.filter((entry) => entry.state !== 'failed')
   const waiting = waitingNotification(pending.length)
   const firstFailure = failed[0]
-  const failure = firstFailure === undefined ? null : failedNotification('delivery failed')
+  const failure =
+    firstFailure === undefined ? null : failedNotification(t('capture.a11y.notify.reasonFailed'))
+  // CAP-11: one notice through the worker, only when permission is already granted. The count line
+  // for waiting captures, the reason alone for a failure; the capture text never reaches it.
+  const noticeItemId = (firstFailure ?? pending[0])?.clientId ?? null
+  const noticeFailed = failure === null ? null : failure.reason
+  const noticeWaiting = waiting.count
+  useEffect(() => {
+    void showCaptureNotification(
+      captureNotification(
+        {
+          waiting: noticeWaiting,
+          failedReason: noticeFailed,
+          itemId: noticeItemId,
+        },
+        t,
+      ),
+    )
+  }, [noticeWaiting, noticeFailed, noticeItemId, t])
   const retryDecision = shareManualRetry(false)
-  const nextAttempt = firstFailure === undefined ? null : nextRetry(firstFailure.tries)
+  const retryEntry =
+    firstFailure === undefined ? null : (schedulerRef.current?.entry(firstFailure.clientId) ?? null)
+  void retryTick
+  const nextAttempt =
+    firstFailure === undefined
+      ? null
+      : retryEntry === null
+        ? nextRetry(firstFailure.tries)
+        : retryEntry.nextAttemptAt === null
+          ? ({ kind: 'stop' } as const)
+          : ({
+              kind: 'retry',
+              delayMs: Math.max(0, retryEntry.nextAttemptAt - Date.now()),
+            } as const)
   const payloadLife =
-    firstFailure === undefined ? null : keepPayload(firstFailure.queuedAt, Date.now())
+    firstFailure === undefined
+      ? null
+      : keepPayload(retryEntry?.lastAttemptAt ?? firstFailure.queuedAt, Date.now())
   const slow = openMs === null ? null : slowOpen(openMs)
   const rememberedTargetId =
     readJson<DestinationHistoryEntry[]>(HISTORY_KEY, [])
@@ -429,6 +612,9 @@ export function ShareStudio() {
               <span className="break-all text-sm" dir="auto">
                 {summary?.detail ?? item.body}
               </span>
+              {item.byteSize !== null && item.fileName !== null && (
+                <span className="text-xs text-tertiary">{formatShareBytes(item.byteSize)}</span>
+              )}
             </div>
             {item.kind !== 'link' && (
               <TextArea
@@ -568,6 +754,7 @@ export function ShareStudio() {
               variant="secondary"
               disabled={!retryDecision.allowed}
               onClick={() => {
+                schedulerRef.current?.reset(firstFailure.clientId)
                 void localOutboxStore
                   .put({ ...firstFailure, tries: 0, state: 'waiting' })
                   .then(() => drainLocalOutbox())
@@ -583,6 +770,11 @@ export function ShareStudio() {
               Open it in the inbox
             </a>
           </div>
+        )}
+        {droppedNotice > 0 && (
+          <p className="text-tertiary" role="status">
+            A failed share was removed after {SHARE_FAILED_KEEP_DAYS} days.
+          </p>
         )}
         {sizeRefusalRetried() === false && (
           <p className="text-xs text-tertiary">
@@ -601,15 +793,16 @@ export function ShareStudio() {
           {recovered.delivered} share{recovered.delivered === 1 ? '' : 's'} recovered from the last
           launch
           {recovered.dropped > 0
-            ? `, and ${recovered.dropped} older one${recovered.dropped === 1 ? '' : 's'} dropped by the container limit`
+            ? `, and ${recovered.dropped} more ${recovered.dropped === 1 ? 'was' : 'were'} refused by the container limit`
             : ''}
           .
         </Callout>
       )}
       {blocksOnMainApp() === false && (
         <p className="text-xs text-tertiary">
-          The handoff never waits for the main app: the container holds ten shares and 20 MB, oldest
-          dropped first with the count shown here.
+          The handoff never waits for the main app: the container holds ten shares and 20 MB, and a
+          share past either limit is refused with the count shown here. Container now:{' '}
+          {formatContainerSize(containerBytes)} of {formatContainerSize(HANDOFF_MAX_BYTES)}.
         </p>
       )}
     </Panel>

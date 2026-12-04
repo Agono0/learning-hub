@@ -20,6 +20,8 @@ import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm'
 import { resetAtLocalMidnight, type MailUsage } from '@learning-hub/core/capture/mail-limits'
 import { getDb, type LearningHubDB } from '../index'
 import {
+  decks,
+  quickCaptures,
   captureMailAddresses,
   captureMailEvents,
   captureMailHeld,
@@ -96,6 +98,28 @@ export function setExpiry(id: string, expiresAt: number, opts: Opts = {}): void 
   db.update(captureMailAddresses)
     .set({ expiresAt: iso(expiresAt) })
     .where(eq(captureMailAddresses.id, id))
+    .run()
+}
+
+/** When the person was last told about held mail on this address; null when never (CAP-21). */
+export function lastNotifiedAt(addressId: string, opts: Opts = {}): number | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ at: captureMailAddresses.lastNotifiedAt })
+    .from(captureMailAddresses)
+    .where(eq(captureMailAddresses.id, addressId))
+    .limit(1)
+    .all()
+  const at = row[0]?.at
+  return at === null || at === undefined ? null : Date.parse(at)
+}
+
+/** Record that the person was told about held mail on this address at `at`. */
+export function recordNotified(addressId: string, at: number, opts: Opts = {}): void {
+  const db = opts.db ?? getDb()
+  db.update(captureMailAddresses)
+    .set({ lastNotifiedAt: iso(at) })
+    .where(eq(captureMailAddresses.id, addressId))
     .run()
 }
 
@@ -331,4 +355,42 @@ export function eventsSince(
     .orderBy(desc(captureMailEvents.at))
     .all()
   return rows.map((row) => ({ at: Date.parse(row.at), kind: row.kind }))
+}
+
+/** The name of a deck, or null when no deck has that id (a destination that no longer exists). */
+export function deckName(id: string, opts: Opts = {}): string | null {
+  const numeric = Number(id)
+  if (!Number.isInteger(numeric)) return null
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ name: decks.name })
+    .from(decks)
+    .where(eq(decks.id, numeric))
+    .limit(1)
+    .all()
+  return row[0]?.name ?? null
+}
+
+/** Every deck id as the destination picker spells it, for validating an alias destination. */
+export function deckIds(opts: Opts = {}): string[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select({ id: decks.id })
+    .from(decks)
+    .all()
+    .map((row) => String(row.id))
+}
+
+/**
+ * Files a capture under a path (the capture's own `folder`, the one filing field a quick capture
+ * carries). Only a capture that is still unfiled is touched, so a retry never moves it again.
+ */
+export function fileCaptureUnder(captureId: number, folder: string, opts: Opts = {}): boolean {
+  const db = opts.db ?? getDb()
+  const result = db
+    .update(quickCaptures)
+    .set({ folder })
+    .where(and(eq(quickCaptures.id, captureId), isNull(quickCaptures.folder)))
+    .run()
+  return result.changes > 0
 }

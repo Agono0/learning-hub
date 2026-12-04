@@ -19,6 +19,13 @@ import {
   onSignOut,
   type Session,
 } from '@learning-hub/core/reading/guest'
+import {
+  CAPTURE_SIGNOUT_KEYS,
+  currentOutboxAccount,
+  localOutboxStore,
+  removeAccountCaptures,
+  type OutboxSignOutStore,
+} from '@/lib/capture-outbox-store'
 
 const FLAG = 'reading.guest'
 
@@ -51,10 +58,15 @@ export interface SignOutReport {
 }
 
 /**
- * Signing out: every key the reader wrote, then the cached images. A guest never had positions,
- * statistics, annotations or cards to clear, because they were refused while the session was on.
+ * Signing out: every key the reader wrote, then the capture artifacts the session leaves behind
+ * (the four capture keys, the account's queued outbox rows and every guest-marked row, CAP-007),
+ * then the cached images. A guest never had positions, statistics, annotations or cards to clear,
+ * because they were refused while the session was on. Everything removed is named in `cleared`,
+ * so the sign-out line says it rather than claims it.
  */
-export async function signOutGuest(): Promise<SignOutReport> {
+export async function signOutGuest(
+  opts: { outbox?: OutboxSignOutStore; accountId?: string } = {},
+): Promise<SignOutReport> {
   const report = onSignOut(currentSession())
   const cleared: string[] = []
   if (typeof window === 'undefined') return { ...report, cleared }
@@ -75,6 +87,20 @@ export async function signOutGuest(): Promise<SignOutReport> {
     // Storage refused mid-way: what was cleared is what is reported.
   }
 
+  const captures = await removeAccountCaptures(
+    opts.outbox ?? localOutboxStore,
+    opts.accountId ?? currentOutboxAccount(),
+  )
+  cleared.push(...captures.keys)
+  for (const row of captures.rows) {
+    // A guest's queued capture is named as one, so the line says it left with the session.
+    cleared.push(
+      row.sessionMark === 'guest'
+        ? `capture.outbox.guest.${row.clientId}`
+        : `capture.outbox.row.${row.clientId}`,
+    )
+  }
+
   if (typeof caches !== 'undefined') {
     try {
       const names = await caches.keys()
@@ -89,7 +115,14 @@ export async function signOutGuest(): Promise<SignOutReport> {
   return { ...report, cleared }
 }
 
+/** The capture artifacts a sign-out removes with the reading ones (spec 17.06 CAP-007). */
+export const CAPTURE_ARTIFACTS: readonly string[] = [
+  ...CAPTURE_SIGNOUT_KEYS,
+  'captureOutboxRows',
+  'guestCaptures',
+]
+
 /** The names the sign-out line is allowed to promise, so the copy and the code agree. */
 export function guestArtifacts(): readonly string[] {
-  return GUEST_ARTIFACTS
+  return [...GUEST_ARTIFACTS, ...CAPTURE_ARTIFACTS]
 }

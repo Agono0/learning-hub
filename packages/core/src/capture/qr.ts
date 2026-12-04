@@ -19,7 +19,12 @@ export function decodeQr(raw: string): {
   if (/^https?:\/\//i.test(value)) {
     return { payload: { kind: 'url', url: value }, previewShown: true, opensAutomatically: false }
   }
-  const payloadType = value.includes('@') ? 'email' : /^[+\d\s-]+$/.test(value) ? 'phone' : 'text'
+  const payloadType =
+    /^mailto:/i.test(value) || value.includes('@')
+      ? 'email'
+      : /^tel:/i.test(value) || /^[+\d\s-]+$/.test(value)
+        ? 'phone'
+        : 'text'
   return {
     payload: { kind: 'text', text: value, payloadType },
     previewShown: true,
@@ -47,3 +52,6 @@ export function unpreviewableQr(
 export function opensAutomatically(): false {
   return false
 }
+
+/** QR creation lives in its own file and is reached through this one (CAP-15, QRS-003). */
+export * from './qr-encode'

@@ -7,7 +7,7 @@
  * A shared item is written to the device outbox first and then sent, so going offline or a crash
  * never loses it. Scanned text is only classified here: nothing is opened, followed or looked up.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Share2 } from 'lucide-react'
 import {
   classifyScan,
@@ -15,17 +15,29 @@ import {
   failedBadge,
   retryFailed,
   scanToCapture,
+  OUTBOX_MAX_ITEMS,
   type OutboxItem,
   type ScanResult,
+  destinationFallback,
+  isLongGap,
+  queuedFromOutbox,
+  reconcile,
+  reconcileLine,
+  summarizeDrain,
+  arrivingCountAnnouncement,
+  shareTargetAnnouncement,
+  sheetControlLabel,
 } from '@learning-hub/core/capture'
 import { ShareStudio } from '@/components/capture/ShareStudio'
 import { CaptureTools } from '@/components/capture/CaptureTools'
+import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   OUTBOX_ACCOUNT,
   clearOfflineCaches,
   drainLocalOutbox,
   localOutboxStore,
+  type HeldCapture,
 } from '@/lib/capture-outbox-store'
 import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
@@ -37,23 +49,111 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 const CAPTURE_PATH = '/api/hud/capture'
 const DRAIN_MS = 30_000
 
+/** "8 KB" or "1.4 MB" in the reader's digits. Under 1 MB it says KB, and never "0 KB" for a real size. */
+function sizeLabel(bytes: number, locale: string): string {
+  const ar = locale.startsWith('ar')
+  const nf = new Intl.NumberFormat(ar ? 'ar-EG' : 'en')
+  if (bytes >= 1024 * 1024) {
+    const mb = bytes / (1024 * 1024)
+    return `${nf.format(mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10)} ${ar ? 'م.ب' : 'MB'}`
+  }
+  return `${nf.format(Math.max(bytes > 0 ? 1 : 0, Math.round(bytes / 1024)))} ${ar ? 'ك.ب' : 'KB'}`
+}
+
+function heldText(h: HeldCapture): string {
+  const text = (h.item.body as { text?: unknown } | null)?.text
+  return typeof text === 'string' ? text : JSON.stringify(h.item.body)
+}
+
+/** Folder paths that still exist, or null when they cannot be read (then no destination is judged gone). */
+async function liveDestinations(): Promise<Set<string> | null> {
+  try {
+    const tree = await apiGet<{ root: FolderNodeLike[] }>('/api/capture/organize/folders')
+    const out = new Set<string>()
+    const walk = (nodes: FolderNodeLike[]) =>
+      nodes.forEach((n) => {
+        out.add(n.path)
+        walk(n.children ?? [])
+      })
+    walk(tree.root ?? [])
+    return out
+  } catch {
+    return null
+  }
+}
+interface FolderNodeLike {
+  path: string
+  children?: FolderNodeLike[]
+}
+
 function newClientId(): string {
   return `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
 export default function CaptureSharePage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useAppTranslator(locale)
+  const { t, dir, locale: activeLocale } = useAppTranslator(locale)
 
   const [status, setStatus] = useState<string | null>(null)
   const [outbox, setOutbox] = useState<OutboxItem[]>([])
+  const [held, setHeld] = useState<HeldCapture[]>([])
+  const [copiedHeld, setCopiedHeld] = useState<string | null>(null)
 
-  const refresh = useCallback(async () => setOutbox(await localOutboxStore.list()), [])
+  const refresh = useCallback(async () => {
+    setOutbox(await localOutboxStore.list())
+    setHeld(localOutboxStore.held?.() ?? [])
+  }, [])
 
+  const [summary, setSummary] = useState<string | null>(null)
+  const [movedNote, setMovedNote] = useState<string | null>(null)
+  const reconciling = useRef(false)
+
+  // CAP-6: a drain after a gap of more than an hour reconciles. Rows whose destination is gone go to
+  // the inbox first (with a note), then the drain runs and one line reports the four counts.
   const drain = useCallback(async () => {
-    await drainLocalOutbox()
+    const mine = (await localOutboxStore.list()).filter(
+      (i) => i.accountId === OUTBOX_ACCOUNT && i.state !== 'failed',
+    )
+    const oldest = mine.length > 0 ? Math.min(...mine.map((i) => i.queuedAt)) : null
+    if (reconciling.current || !isLongGap(oldest, Date.now())) {
+      await drainLocalOutbox()
+      await refresh()
+      return
+    }
+    reconciling.current = true
+    try {
+      const live = await liveDestinations()
+      const plan = reconcile(queuedFromOutbox(mine, (id) => live === null || live.has(id)))
+      const gone = new Set(plan.skipped.map((s) => s.split(':')[0]))
+      for (const item of mine) {
+        if (!gone.has(item.clientId)) continue
+        const fb = destinationFallback({
+          id: item.clientId,
+          destinationId: String((item.body as { destinationId?: unknown }).destinationId ?? ''),
+          destinationExists: false,
+          hasAccess: true,
+          duplicateOf: null,
+          queuedAt: item.queuedAt,
+        })
+        await localOutboxStore.put({
+          ...item,
+          body: { ...(item.body as object), destinationId: fb.destinationId, movedFrom: fb.from },
+        })
+      }
+      const res = await drainLocalOutbox()
+      const ids = new Set(mine.map((i) => i.clientId))
+      const reason =
+        (await localOutboxStore.list())
+          .filter((i) => ids.has(i.clientId) && i.state === 'failed')
+          .map((i) => (i as { lastReason?: string }).lastReason)
+          .find((r): r is string => typeof r === 'string') ?? null
+      setSummary(reconcileLine(summarizeDrain(res, plan, reason), t))
+      setMovedNote(gone.size > 0 ? t('capture.reliability.destinationGone') : null)
+    } finally {
+      reconciling.current = false
+    }
     await refresh()
-  }, [refresh])
+  }, [refresh, t, activeLocale])
 
   // Drain on load, on focus, when the network returns and every 30 seconds while open.
   useEffect(() => {
@@ -80,18 +180,26 @@ export default function CaptureSharePage() {
         now: Date.now(),
       })
       if (!r.ok) {
-        setStatus(t('l6c.share.full'))
+        setStatus(t('capture.reliability.queueFull', { max: OUTBOX_MAX_ITEMS }))
         return
       }
       // The device can refuse the write (full, or storage blocked). Saying "saved" then is a lie
-      // about a capture that will not survive a reload, so the surface says held instead.
+      // about a capture that will not survive a reload, so the outbox panel shows a held row with
+      // both numbers, the text, Copy and Retry instead.
       if (localOutboxStore.isHeld(clientId)) {
-        setStatus(t('l6c.share.held'))
+        setStatus(null)
+        await refresh()
         return
       }
+      const cleared = localOutboxStore.freedFor?.(clientId) ?? 0
       const res = await drainLocalOutbox()
       await refresh()
-      setStatus(res.sent > 0 ? t('l6c.share.saved') : t('l6c.share.queued'))
+      const base = res.sent > 0 ? t('l6c.share.saved') : t('l6c.share.queued')
+      setStatus(
+        cleared > 0
+          ? `${base} ${t('capture.reliability.cacheFreed', { freed: sizeLabel(cleared, activeLocale) })}`
+          : base,
+      )
     },
     [refresh, t],
   )
@@ -132,9 +240,47 @@ export default function CaptureSharePage() {
   const [offlineMsg, setOfflineMsg] = useState<string | null>(null)
   const clearOffline = async () => {
     setOfflineMsg(
-      (await clearOfflineCaches()) ? t('l6c.offline.cleared') : t('l6c.offline.unavailable'),
+      (await clearOfflineCaches()) === null
+        ? t('l6c.offline.unavailable')
+        : t('l6c.offline.cleared'),
     )
   }
+
+  const copyHeld = async (h: HeldCapture) => {
+    try {
+      await navigator.clipboard.writeText(heldText(h))
+      setCopiedHeld(h.item.clientId)
+    } catch {
+      setCopiedHeld(null)
+    }
+  }
+  const retryHeld = async (h: HeldCapture) => {
+    await localOutboxStore.retryHeld(h.item.clientId, { manual: true })
+    await drain()
+  }
+  const heldNumbers = (h: HeldCapture) =>
+    h.freedBytes > 0
+      ? t('capture.reliability.held.numbers', {
+          needed: sizeLabel(h.neededBytes, activeLocale),
+          available: sizeLabel(h.availableBytes, activeLocale),
+          freed: sizeLabel(h.freedBytes, activeLocale),
+        })
+      : t('capture.reliability.held.numbersNoCache', {
+          needed: sizeLabel(h.neededBytes, activeLocale),
+          available: sizeLabel(h.availableBytes, activeLocale),
+        })
+
+  // The count of items that arrived with this share, read from the address after load.
+  const [shared, setShared] = useState(0)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    setShared(['text', 'url', 'file'].some((k) => (q.get(k) ?? '').trim() !== '') ? 1 : 0)
+  }, [])
+  const arriving =
+    shared > 0
+      ? shareTargetAnnouncement(t('l6c.title'), shared)
+      : arrivingCountAnnouncement(outbox.length)
+  const label = (c: Parameters<typeof sheetControlLabel>[0]) => t(sheetControlLabel(c).template)
 
   return (
     <div dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
@@ -143,6 +289,10 @@ export default function CaptureSharePage() {
         subtitle={t('l6c.subtitle')}
         icon={<Share2 className="h-6 w-6 text-indigo-400" />}
       />
+
+      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {t(arriving.template, arriving.params)}
+      </p>
 
       <ShareStudio />
       {status !== null && <Callout tone="success">{status}</Callout>}
@@ -192,8 +342,14 @@ export default function CaptureSharePage() {
                   onChange={(e) => setScanTitle(e.target.value)}
                 />
                 <div className="flex flex-wrap gap-2">
-                  <Button onClick={saveScan}>{t('l6c.share.save')}</Button>
-                  <Button variant="secondary" onClick={() => void copyScan()}>
+                  <Button onClick={saveScan} aria-label={label('saveScan')}>
+                    {t('l6c.share.save')}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => void copyScan()}
+                    aria-label={label('copyScan')}
+                  >
                     {copied ? t('l6c.scan.copied') : t('l6c.scan.copy')}
                   </Button>
                   {scan.kind === 'url' && (
@@ -202,6 +358,7 @@ export default function CaptureSharePage() {
                       href={scan.raw}
                       target="_blank"
                       rel="noopener noreferrer nofollow"
+                      aria-label={label('openLink')}
                     >
                       {t('l6c.scan.open')}
                     </a>
@@ -221,6 +378,38 @@ export default function CaptureSharePage() {
           outbox.length > 0 ? <Badge tone="neutral">{failedBadge(outbox.length)}</Badge> : undefined
         }
       >
+        {summary !== null && (
+          <p className="text-sm" data-testid="reconcile-summary">
+            {summary}
+            {movedNote !== null && <span className="text-tertiary"> {movedNote}</span>}
+          </p>
+        )}
+        {held.length > 0 && (
+          <ul className="space-y-2" aria-label={t('l6c.outbox.title')}>
+            {held.map((h) => (
+              <li
+                key={h.item.clientId}
+                className="space-y-2 rounded-[16px] border border-red-400/40 p-3 text-sm"
+                data-testid="held-capture"
+              >
+                <p className="truncate font-medium">{heldText(h).slice(0, 200)}</p>
+                <p role="alert">{heldNumbers(h)}</p>
+                <p className="text-tertiary">{t('l6c.share.held')}</p>
+                <p className="text-xs text-tertiary">{t('capture.reliability.held.retryHint')}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => void copyHeld(h)}>
+                    {copiedHeld === h.item.clientId
+                      ? t('capture.reliability.held.copied')
+                      : t('capture.reliability.held.copy')}
+                  </Button>
+                  <Button variant="secondary" onClick={() => void retryHeld(h)}>
+                    {t('capture.reliability.held.retry')}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
         {outbox.length === 0 ? (
           <p className="text-sm text-tertiary">{t('l6c.outbox.empty')}</p>
         ) : (
@@ -234,6 +423,7 @@ export default function CaptureSharePage() {
                   <span className="text-tertiary">{stateText(i.state)}</span>
                   <Button
                     variant="ghost"
+                    aria-label={label('deleteItem')}
                     onClick={() => void localOutboxStore.remove(i.clientId).then(refresh)}
                   >
                     {t('l6c.outbox.delete')}
@@ -243,6 +433,7 @@ export default function CaptureSharePage() {
             </ul>
             <Button
               variant="secondary"
+              aria-label={label('retryAll')}
               onClick={() => void retryFailed(localOutboxStore, OUTBOX_ACCOUNT).then(drain)}
             >
               {t('l6c.outbox.retryAll')}
@@ -253,7 +444,11 @@ export default function CaptureSharePage() {
 
       <Panel title={t('l6c.offline.title')}>
         <p className="text-sm">{t('l6c.offline.body')}</p>
-        <Button variant="secondary" onClick={() => void clearOffline()}>
+        <Button
+          variant="secondary"
+          onClick={() => void clearOffline()}
+          aria-label={label('clearOffline')}
+        >
           {t('l6c.offline.clear')}
         </Button>
         {offlineMsg && <Callout>{offlineMsg}</Callout>}

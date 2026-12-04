@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The MIME list is minimal.
 - **Test plan:** device test from 4 source apps, handler test with fixtures, manifest assertion.
 - **Sources:** our design; share target behavior per platform is `[unverified]`.
-- **Baseline:** `[x]` the four payload kinds and the field each keeps, the title cut at 300 characters, the source app name, the minimal MIME list and the empty payload refusal are in `packages/core/src/capture/share-payload.ts`, covered by `packages/core/tests/share-extension.test.ts`; the native share target and the `POST /api/capture/share` route are `[ ]`, and no manifest or permission changes in this PR.
+- **Baseline:** `[x]` the four payload kinds and the field each keeps, the title cut at 300 characters, the source app name, the minimal MIME list and the empty payload refusal are in `packages/core/src/capture/share-payload.ts`, covered by `packages/core/tests/share-extension.test.ts`; the web POST share target is built (`apps/web/app/capture/share-target/route.ts`, multipart with a file, 303 to `/capture/share?handoff=<id>`, 25 MB refusal named; the manifest points at it) and the native share target is `[ ]` because the tauri static target drops `route.ts`.
 - **Arabic and RTL:** shared Arabic text is stored as typed and rendered with its direction; the source app name follows the device language.
 
 ### SHR-002 One tap save with an optional destination

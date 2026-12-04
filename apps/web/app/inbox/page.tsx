@@ -36,6 +36,7 @@ import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/Qui
 import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
 import { TriageKeys } from '@/components/capture/inbox/TriageKeys'
 import { UndoBar } from '@/components/capture/inbox/UndoBar'
+import { CaptureAttachments } from '@/components/capture/inbox/CaptureAttachments'
 import { captureMode, type CaptureEntry } from '@learning-hub/core/capture/lock-capture'
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
@@ -164,6 +165,7 @@ function CaptureRow({
         {item.deferredUntil ? ` · back on ${item.deferredUntil}` : ''}
         {item.acceptedRef ? ` · ${item.acceptedRef.replace(':', ' #')}` : ''}
       </p>
+      <CaptureAttachments captureId={item.id} />
       <ConversionReport id={item.id} conversion={item.conversion} />
       {error && <Callout tone="warning">{error}</Callout>}
       {open && mode === 'none' && (

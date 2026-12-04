@@ -5,7 +5,7 @@
  * off, a sender added to either list or unblocked, and held mail kept or deleted. Every answer comes
  * from the rows the receiver writes, so the panel and the receiver cannot disagree.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { OwnerRequest as Request } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -72,6 +72,29 @@ describe('aliases', () => {
     expect(after.addresses.some((entry: { label: string }) => entry.label === 'Newsletters')).toBe(
       true,
     )
+  })
+
+  it('stores the destination and tags, and refuses a deck that does not exist', async () => {
+    const raw = db.getRawDb()
+    raw
+      .prepare(
+        "INSERT INTO decks (id, name, created_at) VALUES (4242, 'Deck A', '2026-12-01T00:00:00.000Z')",
+      )
+      .run()
+    const bad = await post({ action: 'add-alias', label: 'Nowhere', destinationId: '999999' })
+    expect(bad.status).toBe(400)
+    expect((await bad.json()).code).toBe('unknown_destination')
+    const ok = await post({
+      action: 'add-alias',
+      label: 'Recipes',
+      destinationId: '4242',
+      tags: ['food', ' food '],
+    })
+    expect(ok.status).toBe(200)
+    const after = await (await get()).json()
+    const row = after.addresses.find((entry: { label: string }) => entry.label === 'Recipes')
+    expect(row.destinationId).toBe('4242')
+    expect(row.tags).toEqual(['food'])
   })
 
   it('refuses an eleventh alias', async () => {
@@ -147,8 +170,28 @@ describe('sender lists', () => {
   })
 })
 
+describe('mailLive', () => {
+  afterEach(() => {
+    delete process.env.CAPTURE_MAIL_INBOUND
+    delete process.env.CAPTURE_MAIL_INBOUND_SECRET
+  })
+
+  it('reports mail-in as off unless the flag is on and the secret is set', async () => {
+    delete process.env.CAPTURE_MAIL_INBOUND
+    delete process.env.CAPTURE_MAIL_INBOUND_SECRET
+    expect((await (await get()).json()).mailLive).toBe(false)
+    // The flag without the secret is a half-configured deployment: still not live.
+    process.env.CAPTURE_MAIL_INBOUND = 'on'
+    expect((await (await get()).json()).mailLive).toBe(false)
+    process.env.CAPTURE_MAIL_INBOUND_SECRET = 'a-provider-secret'
+    expect((await (await get()).json()).mailLive).toBe(true)
+    process.env.CAPTURE_MAIL_INBOUND = 'off'
+    expect((await (await get()).json()).mailLive).toBe(false)
+  })
+})
+
 describe('held mail', () => {
-  it('lists a held message and takes it out of the count when it is kept', async () => {
+  it('keeps a held message as one capture, and a second keep is idempotent', async () => {
     const id = db.captureMailRepo.hold({
       addressId: 'addr-main',
       messageId: '<held-1@example.com>',
@@ -167,9 +210,49 @@ describe('held mail', () => {
     expect(row.reason).toEqual({ key: 'capture.mail.hold.daily-messages', namesSender: false })
     const released = await post({ action: 'release-held', id })
     expect(released.status).toBe(200)
+    const releaseId = (await released.json()).captureId
+    expect(releaseId).toEqual(expect.any(Number))
+    // Keep it means kept: one capture with the held body, the subject as its title, and the row
+    // marked released.
+    const kept = db
+      .listQuickCaptures(500, true)
+      .filter((item) => item.clientId === `mail-release:${id}`)
+    expect(kept).toHaveLength(1)
+    expect(kept[0]?.id).toBe(releaseId)
+    expect(kept[0]?.text).toBe('The body that was held.')
+    expect(kept[0]?.sourceTitle).toBe('Over the limit')
+    expect(db.captureMailRepo.heldItem(id)?.releasedAt).not.toBeNull()
     const after = await (await get()).json()
     expect(after.heldCount).toBe(0)
     expect(after.held).toHaveLength(0)
+    // Pressing twice creates one item: the second answer names the same capture and stores nothing.
+    const again = await post({ action: 'release-held', id })
+    expect(again.status).toBe(200)
+    expect((await again.json()).captureId).toBe(releaseId)
+    expect(
+      db.listQuickCaptures(500, true).filter((item) => item.clientId === `mail-release:${id}`),
+    ).toHaveLength(1)
+  })
+
+  it('refuses to keep a held message whose body is gone, and leaves the row in place', async () => {
+    const id = db.captureMailRepo.hold({
+      addressId: 'addr-main',
+      messageId: '<held-no-body@example.com>',
+      sender: 'old@example.com',
+      subject: 'An old row',
+      body: '',
+      byteSize: 512,
+      reason: 'daily-bytes',
+      receivedAt: Date.now(),
+    })
+    const before = db.listQuickCaptures(500, true).length
+    const res = await post({ action: 'release-held', id })
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({ ok: false, code: 'body_missing' })
+    // The row is not marked resolved and still counts as held, and nothing was captured.
+    expect(db.captureMailRepo.heldItem(id)?.releasedAt).toBeNull()
+    expect((await (await get()).json()).heldCount).toBe(1)
+    expect(db.listQuickCaptures(500, true)).toHaveLength(before)
   })
 
   it('deletes a held message and drops its body', async () => {

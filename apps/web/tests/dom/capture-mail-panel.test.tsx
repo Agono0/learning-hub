@@ -12,7 +12,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const { sends, reads } = vi.hoisted(() => ({
   sends: [] as { body: Record<string, unknown> }[],
-  reads: { failNext: false, calls: 0 },
+  reads: { failNext: false, calls: 0, settings: null as Record<string, unknown> | null },
 }))
 
 const SETTINGS = {
@@ -54,19 +54,27 @@ const SETTINGS = {
   rotation: { hours: 24 },
   aliasLimit: 10,
   senderCount: 5,
+  mailLive: true,
 }
 
 vi.mock('@/lib/transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/transport')>()
   return {
     ...actual,
-    apiGet: () => {
+    apiGet: (path: string) => {
+      if (path === '/api/decks')
+        return Promise.resolve({
+          decks: [
+            { id: 1, name: 'Deck A' },
+            { id: 2, name: 'Deck B' },
+          ],
+        })
       reads.calls += 1
       if (reads.failNext) {
         reads.failNext = false
         return Promise.reject(new Error('not signed in'))
       }
-      return Promise.resolve(SETTINGS)
+      return Promise.resolve(reads.settings ?? SETTINGS)
     },
     apiSend: (_path: string, _method: string, body: Record<string, unknown>) => {
       sends.push({ body })
@@ -78,12 +86,14 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 ;(globalThis as unknown as { React: typeof React }).React = React
 
 import { CaptureMailPanel } from '@/components/capture/CaptureMailPanel'
+import { addressDisplay } from '@learning-hub/core/capture/addresses'
 
 describe('settings → capture → the address', () => {
   beforeEach(() => {
     sends.length = 0
     reads.failNext = false
     reads.calls = 0
+    reads.settings = null
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText: vi.fn(() => Promise.resolve()) },
@@ -111,6 +121,40 @@ describe('settings → capture → the address', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add an alias' }))
     await waitFor(() => expect(sends).toHaveLength(1))
     expect(sends[0].body).toEqual({ action: 'add-alias', label: 'Receipts' })
+  })
+
+  it('sends the destination and tags with the alias, and shows them on the row', async () => {
+    reads.settings = {
+      ...SETTINGS,
+      addresses: [
+        ...SETTINGS.addresses,
+        {
+          id: 'addr-recipes',
+          address: 'recipeslocalpartvalue@in.learninghub.app',
+          label: 'Recipes',
+          tags: ['food'],
+          destinationId: '1',
+          main: false,
+          revokedAt: null,
+          createdAt: '2026-12-03T00:00:00.000Z',
+        },
+      ],
+    }
+    render(<CaptureMailPanel />)
+    await screen.findByText('Files into Deck A')
+    expect(screen.getByText('Tags: food')).toBeTruthy()
+    await screen.findByRole('option', { name: 'Deck B' })
+    fireEvent.change(screen.getByLabelText('Name this alias'), { target: { value: 'Recipes 2' } })
+    fireEvent.change(screen.getByLabelText('Files into'), { target: { value: '2' } })
+    fireEvent.change(screen.getByLabelText('Tags'), { target: { value: 'food, food, soup' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add an alias' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({
+      action: 'add-alias',
+      label: 'Recipes 2',
+      destinationId: '2',
+      tags: ['food', 'soup'],
+    })
   })
 
   it('unblocks a sender from its own row, with the item count beside it', async () => {
@@ -173,5 +217,109 @@ describe('settings → capture → the address', () => {
   it('reports repeated refusals once the receiver has counted them', async () => {
     render(<CaptureMailPanel />)
     await screen.findByText('4 messages refused in the last day.')
+  })
+
+  it('says mail-in is off and offers no address to copy when the deployment is not receiving', async () => {
+    reads.settings = { ...SETTINGS, mailLive: false }
+    render(<CaptureMailPanel />)
+    await screen.findByText(/not switched on for this deployment/)
+    // A masked address that looks ready is how mail gets lost: nothing to copy, no copy button.
+    expect(screen.queryByTestId('capture-mail-address')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Copy address' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Create address' })).toBeNull()
+  })
+  it('says under the address that anyone with it can add items', async () => {
+    render(<CaptureMailPanel />)
+    const warning = await screen.findByTestId('capture-mail-warning')
+    expect(warning.textContent).toBe(addressDisplay('x', 'in.learninghub.app').warning)
+    expect(screen.queryByTestId('capture-mail-previous')).toBeNull()
+  })
+
+  it('lists the previous address with its expiry while the grace period runs, and drops it after', async () => {
+    const now = Date.parse('2026-12-04T10:00:00.000Z')
+    const expiresAt = '2026-12-05T04:12:00.000Z'
+    reads.settings = {
+      ...SETTINGS,
+      addresses: [
+        ...SETTINGS.addresses,
+        {
+          id: 'addr-old',
+          address: 'oldlocalpartvalue@in.learninghub.app',
+          label: 'Main',
+          tags: [],
+          main: false,
+          revokedAt: null,
+          createdAt: '2026-12-02T00:00:00.000Z',
+          expiresAt,
+        },
+      ],
+    }
+    const view = render(<CaptureMailPanel now={() => now} />)
+    const line = await screen.findByTestId('capture-mail-previous')
+    expect(line.textContent).toContain(
+      'Old address old••••••ue@in.learninghub.app stops accepting mail at',
+    )
+    expect(line.textContent).toContain('December 5, 2026')
+    // The rotated-away address is not also listed as an alias.
+    expect(screen.queryByText('oldlocalpartvalue@in.learninghub.app')).toBeNull()
+    view.unmount()
+    render(<CaptureMailPanel now={() => Date.parse(expiresAt) + 1} />)
+    await screen.findByTestId('capture-mail-address')
+    expect(screen.queryByTestId('capture-mail-previous')).toBeNull()
+  })
+
+  it('expands a domain rule count into the senders it covers', async () => {
+    reads.settings = {
+      ...SETTINGS,
+      rules: {
+        allow: [],
+        block: [
+          {
+            rule: 'spam.example',
+            items: 2,
+            senders: ['a@spam.example', 'b@spam.example'],
+          },
+        ],
+      },
+    }
+    render(<CaptureMailPanel />)
+    const count = await screen.findByRole('button', { name: 'covers 2 senders' })
+    expect(screen.queryByTestId('capture-mail-rule-senders')).toBeNull()
+    fireEvent.click(count)
+    const list = await screen.findByTestId('capture-mail-rule-senders')
+    expect(list.textContent).toBe('a@spam.exampleb@spam.example')
+  })
+
+  it('shows the held notice once with the count and reason, and not when notifications are off', async () => {
+    const at = Date.parse('2026-12-04T09:00:00.000Z')
+    reads.settings = { ...SETTINGS, heldNotice: { at, reason: 'sender-hourly' } }
+    const shown: { count: number; title: string }[] = []
+    const now = () => Date.parse('2026-12-04T10:00:00.000Z')
+    window.localStorage.removeItem('capture.mail.heldNoticeShownAt')
+    const first = render(<CaptureMailPanel now={now} onHeldNotice={(p) => shown.push(p)} />)
+    await screen.findByTestId('capture-mail-address')
+    expect(shown).toEqual([
+      {
+        count: 1,
+        reasonKey: 'capture.mail.holdShort.sender-hourly',
+        title: '1 message held (hourly limit)',
+      },
+    ])
+    first.unmount()
+    // A reload the same day shows nothing more, and the panel still counts the held mail.
+    render(<CaptureMailPanel now={now} onHeldNotice={(p) => shown.push(p)} />)
+    await screen.findByText('Held mail (1)')
+    expect(shown).toHaveLength(1)
+    cleanup()
+    window.localStorage.removeItem('capture.mail.heldNoticeShownAt')
+    render(
+      <CaptureMailPanel
+        now={now}
+        notificationsEnabled={false}
+        onHeldNotice={(p) => shown.push(p)}
+      />,
+    )
+    await screen.findByText('Held mail (1)')
+    expect(shown).toHaveLength(1)
   })
 })

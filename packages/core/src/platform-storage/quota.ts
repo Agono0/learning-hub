@@ -47,6 +47,50 @@ export function assessQuota(
   return { level, ratio, usageBytes: usage, effectiveQuotaBytes: effective }
 }
 
+export interface QuotaShare {
+  /** Usage over the browser's own quota, 0..1+, or null when unknown. No safety margin. */
+  share: number | null
+  /** True from `QUOTA_SHED_RATIO` of the quota: the warning the capture settings row shows (OFL-002). */
+  warn: boolean
+  usageBytes: number | null
+  quotaBytes: number | null
+}
+
+/**
+ * Usage as a share of the quota the browser reports, for the person-facing "80% of quota" warning.
+ * `assessQuota` divides by the margin-adjusted quota because it decides when to shed caches; a
+ * person reads "1.2 GB of 1.5 GB used", so the warning is measured against the quota as shown. Same
+ * threshold constant, no second one.
+ */
+export function quotaShare(
+  estimate: { usage?: number; quota?: number } | null | undefined,
+): QuotaShare {
+  const assessed = assessQuota(estimate)
+  if (assessed.usageBytes === null || assessed.effectiveQuotaBytes === null) {
+    return { share: null, warn: false, usageBytes: null, quotaBytes: null }
+  }
+  const quotaBytes = assessed.effectiveQuotaBytes / QUOTA_SAFETY_MARGIN
+  const share = assessed.usageBytes / quotaBytes
+  return { share, warn: share >= QUOTA_SHED_RATIO, usageBytes: assessed.usageBytes, quotaBytes }
+}
+
+export type ByteUnit = 'B' | 'KB' | 'MB' | 'GB' | 'TB'
+
+/** A byte count as a number and a unit, one decimal at most; the caller writes the digits. */
+export function splitBytes(bytes: number): { value: number; unit: ByteUnit } {
+  const units: ByteUnit[] = ['B', 'KB', 'MB', 'GB', 'TB']
+  let value = Number.isFinite(bytes) ? Math.max(0, bytes) : 0
+  let index = 0
+  while (value >= 1024 && index < units.length - 1) {
+    value /= 1024
+    index += 1
+  }
+  return {
+    value: index === 0 ? Math.round(value) : Math.round(value * 10) / 10,
+    unit: units[index]!,
+  }
+}
+
 /** Show the user a storage notice only when shedding cannot keep up (PLAT-790 rule 2). */
 export function shouldShowQuotaNotice(
   assessment: QuotaAssessment,

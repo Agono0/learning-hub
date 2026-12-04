@@ -69,3 +69,22 @@ export function reportText(attempts: Attempt[]): { text: string; uploaded: false
   })
   return { text: lines.join('\n'), uploaded: false }
 }
+
+/** Bytes the outbox attempts hold in total: the sizes already in the list, never their content. */
+export function outboxBytes(attempts: Attempt[]): number {
+  return attempts.reduce((total, attempt) => total + Math.max(0, attempt.byteSize), 0)
+}
+
+/**
+ * The sizes shown beside the attempt list: the outbox and the share handoff container. A size that
+ * could not be read is null and is not shown as zero.
+ */
+export function storageLines(
+  attempts: Attempt[],
+  handoffBytes: number | null,
+): { outboxBytes: number; handoffBytes: number | null } {
+  return {
+    outboxBytes: outboxBytes(attempts),
+    handoffBytes: handoffBytes !== null && Number.isFinite(handoffBytes) ? handoffBytes : null,
+  }
+}

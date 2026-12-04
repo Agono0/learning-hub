@@ -25,6 +25,7 @@ import {
 import { getDb, type LearningHubDB } from '../index'
 import { captureInputs, captureMergeLog, quickCaptures } from '../schema'
 import { withTransaction } from '../transaction'
+import { createQuickCaptureOnce } from './power-tools'
 
 type Opts = { db?: LearningHubDB; now?: number }
 
@@ -234,5 +235,57 @@ export function undoAutoMerge(data: { itemId: number }, opts: Opts = {}): UndoAu
       .where(eq(captureMergeLog.id, row.id))
       .run()
     return { ok: true, restoredItemId: created.id, mergeId: row.id }
+  }, opts.db)
+}
+
+export interface InputRecordData {
+  inputId: string
+  contentHash: string
+  clientVersion?: string | null
+  expiresAt: number
+}
+
+/**
+ * CRL-002 rule 1: the item, its conversion loss columns and its idempotency record commit together
+ * or not at all. A throw on any write rolls all of them back, so a failed capture leaves zero rows
+ * and a retry under the same id makes one item rather than a second.
+ */
+export function createCaptureWithRecord(
+  data: Parameters<typeof createQuickCaptureOnce>[0],
+  record: InputRecordData | null,
+  opts: Opts = {},
+): ReturnType<typeof createQuickCaptureOnce> {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const result = createQuickCaptureOnce(data, { db: handle })
+    if (record !== null)
+      recordInput({ ...record, itemId: result.capture.id }, { ...opts, db: handle })
+    return result
+  }, opts.db)
+}
+
+/** The merge path of the same rule: the merged body, the merge log row and the record commit together. */
+export function mergeCaptureWithRecord(
+  data: {
+    itemId: number
+    text: string
+    tags: string[]
+    mergedInputId: string
+    original: CaptureVersion
+  },
+  record: InputRecordData | null,
+  opts: Opts = {},
+): void {
+  withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    mergeIntoItem(
+      { itemId: data.itemId, text: data.text, tags: data.tags },
+      { ...opts, db: handle },
+    )
+    recordAutoMerge(
+      { keptItemId: data.itemId, mergedInputId: data.mergedInputId, original: data.original },
+      { ...opts, db: handle },
+    )
+    if (record !== null) recordInput({ ...record, itemId: data.itemId }, { ...opts, db: handle })
   }, opts.db)
 }

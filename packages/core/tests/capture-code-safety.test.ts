@@ -65,3 +65,19 @@ describe('classifyScan', () => {
     })
   })
 })
+
+describe('scan payload fixtures (CAP-14)', () => {
+  it('blocks script schemes and saves nothing', () => {
+    for (const raw of ['javascript:alert(1)', ' JavaScript:void(0)', 'data:text/html,x']) {
+      const scan = classifyScan(raw)
+      expect(scan.kind).toBe('blocked')
+      expect(scanToCapture(scan)).toBeNull()
+    }
+  })
+  it('keeps the network name of a wifi payload and drops the password', () => {
+    const scan = classifyScan('WIFI:T:WPA;S:Cafe;P:secret123;;')
+    expect(scan.kind).toBe('wifi')
+    expect(scanToCapture(scan)?.text).toBe('Wi-Fi network: Cafe')
+    expect(JSON.stringify(scanToCapture(scan))).not.toContain('secret123')
+  })
+})

@@ -41,4 +41,15 @@ export const en: Record<string, string> = {
   'capture.reliability.action.rate_limit': 'Wait a minute.',
   'capture.reliability.failure.server': 'The server had a problem. Your capture is kept.',
   'capture.reliability.action.server': 'Try again in a moment.',
+  'capture.reliability.held.numbers':
+    'Not saved. This capture needs {needed} and the device has {available} free, even after clearing {freed} of offline cache.',
+  'capture.reliability.held.numbersNoCache':
+    'Not saved. This capture needs {needed} and the device has {available} free.',
+  'capture.reliability.held.copy': 'Copy text',
+  'capture.reliability.held.copied': 'Copied',
+  'capture.reliability.held.retry': 'Retry now',
+  'capture.reliability.held.retryHint': 'It retries by itself once the device has room again.',
+  'capture.reliability.queueFull':
+    'The offline queue is full ({max} items). Nothing was lost; send or delete items first.',
+  'capture.reliability.cacheFreed': 'Cleared {freed} of offline cache to make room.',
 }

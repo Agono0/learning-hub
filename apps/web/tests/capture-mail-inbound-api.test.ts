@@ -216,6 +216,56 @@ describe('what the receiver refuses', () => {
   })
 })
 
+describe('an alias with a destination', () => {
+  it('files the item under its deck with its tags, and the message row names the alias', async () => {
+    db.getRawDb()
+      .prepare(
+        "INSERT INTO decks (id, name, created_at) VALUES (5151, 'Deck A', '2026-12-01T00:00:00.000Z')",
+      )
+      .run()
+    const local = 'recipesaliaslocalpartvalue'
+    db.captureMailRepo.insertAddress({
+      id: 'addr-recipes',
+      localPart: local,
+      label: 'Recipes',
+      destinationId: '5151',
+      tags: ['food'],
+      createdAt: Date.now(),
+    })
+    const headers = {
+      'content-type': 'application/json',
+      'x-capture-mail-token': local,
+      'x-capture-mail-secret': SECRET,
+    }
+    const res = await post(message({ to: `${local}@in.learninghub.app`, subject: 'Soup' }), headers)
+    expect(res.status).toBe(200)
+    const stored = db.listQuickCaptures(200, true).find((c) => c.sourceTitle === 'Soup')
+    expect(stored?.tags).toEqual(['food'])
+    expect((stored as { folder?: string | null } | undefined)?.folder).toBe('Deck A')
+  })
+
+  it('falls back to the inbox when the deck no longer exists', async () => {
+    const local = 'gonedecklocalpartvalue1'
+    db.captureMailRepo.insertAddress({
+      id: 'addr-gonedeck',
+      localPart: local,
+      label: 'Gone',
+      destinationId: '987654',
+      tags: ['x'],
+      createdAt: Date.now(),
+    })
+    const res = await post(message({ to: `${local}@in.learninghub.app`, subject: 'Lost' }), {
+      'content-type': 'application/json',
+      'x-capture-mail-token': local,
+      'x-capture-mail-secret': SECRET,
+    })
+    expect(res.status).toBe(200)
+    const stored = db.listQuickCaptures(200, true).find((c) => c.sourceTitle === 'Lost')
+    expect(stored?.tags).toEqual(['x'])
+    expect((stored as { folder?: string | null } | undefined)?.folder ?? null).toBeNull()
+  })
+})
+
 describe('over a limit', () => {
   it('holds the message instead of bouncing it, and never counts it as a capture', async () => {
     // A busy day: the daily message limit is already spent for this address.
@@ -238,5 +288,28 @@ describe('over a limit', () => {
     expect(captures()).toHaveLength(before)
     const held = db.captureMailRepo.heldItems()
     expect(held.some((item) => item.subject === 'Held, not lost')).toBe(true)
+  })
+})
+
+describe('the held-mail notice time (CAP-21)', () => {
+  // The daily limit was spent by the test above, so every message here is held.
+  it('records the time once for an allow-listed sender and leaves it alone the same day', async () => {
+    expect(db.captureMailRepo.lastNotifiedAt(ADDRESS_ID)).toBeNull()
+
+    // A sender who is not on the allow list is held with no notice.
+    expect((await post(message({ from: 'stranger@example.com' }))).status).toBe(200)
+    expect(db.captureMailRepo.lastNotifiedAt(ADDRESS_ID)).toBeNull()
+
+    db.captureMailRepo.addRule('allow', 'vip@example.com', Date.now())
+    const before = Date.now()
+    const first = await post(message({ from: 'vip@example.com' }))
+    expect(await first.json()).toMatchObject({ held: true })
+    const recorded = db.captureMailRepo.lastNotifiedAt(ADDRESS_ID)
+    expect(recorded).not.toBeNull()
+    expect(recorded as number).toBeGreaterThanOrEqual(before)
+
+    // A second held message that day does not move it: one notice, not two.
+    await post(message({ from: 'vip@example.com' }))
+    expect(db.captureMailRepo.lastNotifiedAt(ADDRESS_ID)).toBe(recorded)
   })
 })

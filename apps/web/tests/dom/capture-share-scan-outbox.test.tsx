@@ -67,7 +67,7 @@ describe('/capture/share - scanned code and the device outbox', () => {
         'This code starts with a scheme that can run code or read files. It is not saved or opened.',
       ),
     ).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Save to inbox' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Save the scanned code to your inbox' })).toBeNull()
     expect(apiSend).not.toHaveBeenCalled()
   })
 
@@ -81,7 +81,7 @@ describe('/capture/share - scanned code and the device outbox', () => {
     expect(screen.getByText('Shortened link: the real destination is hidden.')).toBeTruthy()
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save to inbox' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Save the scanned code to your inbox' }))
     })
 
     await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1))
@@ -112,7 +112,7 @@ describe('/capture/share - scanned code and the device outbox', () => {
     ).toBeTruthy()
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save to inbox' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Save the scanned code to your inbox' }))
     })
 
     await waitFor(() =>
@@ -146,12 +146,12 @@ describe('/capture/share - scanned code and the device outbox', () => {
     expect(screen.getByText('Book code (ISBN)')).toBeTruthy()
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save to inbox' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Save the scanned code to your inbox' }))
     })
     await waitFor(() => expect(queued()).toHaveLength(1))
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete this waiting item' }))
     })
     await waitFor(() => expect(queued()).toHaveLength(0))
     await waitFor(() =>
@@ -162,7 +162,7 @@ describe('/capture/share - scanned code and the device outbox', () => {
   it('says offline storage is not active instead of pretending it cleared something', async () => {
     render(<CaptureSharePage />)
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Clear offline data' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Clear offline data from this device' }))
     })
     await waitFor(() =>
       expect(screen.getByText('Offline storage is not active in this browser.')).toBeTruthy(),

@@ -1,341 +1,379 @@
 'use client'
 
 /**
- * The offline clip queue and the capture upload status list (spec 17.01 CLP-010, 17.68 RTY-001).
+ * The queue and failure console (spec 17.07 CST-007, 17.65 OFL-008).
  *
- * Two rule modules meet here. `queue` holds clips made with no connection: fifty items, ten megabytes,
- * four states, one failed item retried or deleted on its own, and a full queue that still accepts the
- * new clip and names what it dropped. `retry` decides when the next attempt happens: five attempts,
- * 800 ms doubling to a 15 s cap with jitter, a `Retry-After` header that wins, and a pause while the
- * page has been hidden for more than a minute.
+ * Every capture still on this device is one row: kind, size, capture time, attempts and the last
+ * send outcome in plain words, never the content. The rows are the real outbox
+ * (`localOutboxStore`) that the quick box, selection, voice and share surfaces write; the demo
+ * "Clip address" form that used to invent rows here is gone, because a console over a queue no
+ * capture ever enters consoles nobody. Each outbox row maps through `outboxConsoleItem` and
+ * renders as `consoleRow`. A selection retries up to fifty rows and says how many were refused
+ * (`retrySelection`), discard removes the row and says nothing was saved (`discard`), and a row
+ * parked at five attempts says why a retry will not help (`parkedReason`). The counts row is
+ * `outboxCounts`, the same numbers settings shows, so the two screens cannot disagree.
  *
- * Both are driven from the screen rather than described by it: the queue is real localStorage, the
- * send is a real request, and the row actions come from the item's own error code.
+ * Below the local rows sits the server section (CAP-8): the rows the account's server queue holds,
+ * from any device, labelled as server-held. A capture the server saw fail is handed there and
+ * leaves the local list. Its Retry is the existing `POST /api/capture/queue/retry`, which moves the
+ * row to the front of the line; on the device that still has the body it also sends it now. Open goes
+ * to `/inbox?target=<clientId>`. A person's Retry on a local row is exempt from the share retry wait.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ListChecks } from 'lucide-react'
 import {
-  QUEUE_MAX_BYTES,
-  QUEUE_MAX_ITEMS,
-  deleteItem,
-  duplicatesOnSend,
-  enqueue,
-  markState,
-  nextToSend,
-  restore,
-  retryItem,
-  type QueuedClip,
-} from '@learning-hub/core/capture/queue'
+  CONSOLE_SELECTION_MAX,
+  consoleRow,
+  discard,
+  outboxConsoleItem,
+  parkedReason,
+  retrySelection,
+} from '@learning-hub/core/capture/queue-console'
+import { outboxCounts } from '@learning-hub/core/capture/queue-durability'
+import { formatMoment } from '@/lib/app-locale'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
-  captureRetryDelayMs,
-  manualRetry,
-  newCaptureItem,
-  recordAttemptFailure,
-  recordUploaded,
-  retryPausedWhileHidden,
-  rowAction,
-  type CaptureUploadItem,
-} from '@learning-hub/core/capture/retry'
-import type { AppError } from '@learning-hub/core/errors/index'
-import { apiSend } from '@/lib/transport'
+  drainLocalOutbox,
+  localOutboxStore,
+  type HandedOffItem,
+  type HeldCapture,
+} from '@/lib/capture-outbox-store'
+import { apiGet, apiSend } from '@/lib/transport'
+import type { StoredOutboxItem } from '@/lib/capture-outbox-idb'
 import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
-import { TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
 
-const QUEUE_KEY = 'lh.clip.queue.v1'
-const UPLOADS_KEY = 'lh.clip.uploads.v1'
-const SAVED_KEY = 'lh.clip.saved.v1'
-const CAPTURE_PATH = '/api/hud/capture'
-
-function readQueue(): QueuedClip[] {
-  try {
-    const raw = window.localStorage.getItem(QUEUE_KEY)
-    return raw === null ? [] : (JSON.parse(raw) as QueuedClip[])
-  } catch {
-    return []
+/** "8 KB" or "1.4 MB" in the reader's digits. Under 1 MB it says KB, and never "0 KB" for a real size. */
+function sizeLabel(bytes: number, locale: string): string {
+  const ar = locale.startsWith('ar')
+  const nf = new Intl.NumberFormat(ar ? 'ar-EG' : 'en')
+  if (bytes >= 1024 * 1024) {
+    const mb = bytes / (1024 * 1024)
+    return `${nf.format(mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10)} ${ar ? 'م.ب' : 'MB'}`
   }
+  return `${nf.format(Math.max(bytes > 0 ? 1 : 0, Math.round(bytes / 1024)))} ${ar ? 'ك.ب' : 'KB'}`
 }
 
-function writeQueue(queue: readonly QueuedClip[]): void {
-  try {
-    window.localStorage.setItem(QUEUE_KEY, JSON.stringify(queue))
-  } catch {
-    // A queue that cannot be written stays in memory for this session.
-  }
-}
-
-function readUploads(): Record<string, CaptureUploadItem> {
-  try {
-    const raw = window.localStorage.getItem(UPLOADS_KEY)
-    return raw === null ? {} : (JSON.parse(raw) as Record<string, CaptureUploadItem>)
-  } catch {
-    return {}
-  }
-}
-
-function readSaved(): string[] {
-  try {
-    const raw = window.localStorage.getItem(SAVED_KEY)
-    return raw === null ? [] : (JSON.parse(raw) as string[])
-  } catch {
-    return []
-  }
-}
-
-/** One failed request, as the retry rules want it. A 5xx can retry; a 4xx cannot. */
-function errorFor(status: number): AppError {
-  if (status >= 500) {
-    return {
-      code: 'server',
-      title: 'The server did not take the clip',
-      recovery: 'Try again in a moment.',
-      canRetry: true,
-    }
-  }
-  if (status === 413) {
-    return {
-      code: 'too_large',
-      title: 'The clip is too large',
-      recovery: 'Clip a smaller page.',
-      canRetry: false,
-    }
-  }
-  if (status === 422) {
-    return {
-      code: 'validation',
-      title: 'The clip was refused',
-      recovery: 'Edit the clip and save it again.',
-      canRetry: false,
-    }
-  }
-  return {
-    code: 'offline',
-    title: 'No connection',
-    recovery: 'The clip waits until the connection returns.',
-    canRetry: true,
-  }
+/** A row of the account's server queue, as `GET /api/capture/queue` answers it. */
+interface ServerRow {
+  id: string
+  clientId: string
+  path: string
+  attempts: number
+  state: string
+  parkedReason: string | null
+  queuedAt: string
 }
 
 export function CaptureQueuePanel() {
-  const [queue, setQueue] = useState<QueuedClip[]>([])
-  const [uploads, setUploads] = useState<Record<string, CaptureUploadItem>>({})
-  const [url, setUrl] = useState('')
-  const [mode, setMode] = useState('reader')
-  const [status, setStatus] = useState<string | null>(null)
-  const [recovered, setRecovered] = useState(0)
-  const [hiddenSince, setHiddenSince] = useState<number | null>(null)
+  const { t, locale } = useAppTranslator()
+  const [items, setItems] = useState<StoredOutboxItem[] | null>(null)
+  const [held, setHeld] = useState<HeldCapture[]>([])
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const [note, setNote] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [serverRows, setServerRows] = useState<ServerRow[]>([])
+
+  const refresh = useCallback(async () => {
+    const all = (await localOutboxStore.list()) as StoredOutboxItem[]
+    // A row the server holds is shown in the server section, not twice.
+    const list = all.filter((i) => (i as HandedOffItem).serverQueued !== true)
+    try {
+      const answer = await apiGet<{ queue?: ServerRow[] }>('/api/capture/queue')
+      setServerRows(Array.isArray(answer?.queue) ? answer.queue : [])
+    } catch {
+      // Offline or no session: the device rows still show, the server section keeps what it had.
+    }
+    setItems(list)
+    setHeld(localOutboxStore.held())
+    setSelected((prev) => new Set([...prev].filter((id) => list.some((i) => i.clientId === id))))
+  }, [])
 
   useEffect(() => {
-    const stored = readQueue()
-    const restored = restore(stored)
-    setQueue([...restored.queue])
-    setRecovered(restored.recovered)
-    setUploads(readUploads())
-    const onVisibility = () => setHiddenSince(document.hidden ? Date.now() : null)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
+    void refresh()
+  }, [refresh])
+
+  /**
+   * Retries a per-item or selected set through `retrySelection`, so the fifty cap and its refused
+   * count are the rule module's, not the screen's. A retried row goes back to waiting with a fresh
+   * count and the drain sends everything ready, selected or not.
+   */
+  const retryIds = useCallback(
+    async (ids: string[]) => {
+      const { retry, refused } = retrySelection(ids)
+      if (retry.length === 0) return
+      setBusy(true)
+      try {
+        const current = await localOutboxStore.list()
+        for (const id of retry) {
+          const item = current.find((i) => i.clientId === id)
+          if (item !== undefined) {
+            await localOutboxStore.put({ ...item, state: 'waiting', tries: 0 })
+          }
+        }
+        const result = await drainLocalOutbox(undefined, { force: new Set(retry) })
+        const waiting = (await localOutboxStore.list()).filter(
+          (i) => (i as HandedOffItem).serverQueued !== true,
+        ).length
+        await refresh()
+        const lines = [t('capture.console.retryResult', { sent: result.sent, waiting })]
+        if (refused > 0) {
+          lines.push(t('capture.console.selectionCapped', { max: CONSOLE_SELECTION_MAX, refused }))
+        }
+        setNote(lines.join(' '))
+      } finally {
+        setBusy(false)
+      }
+    },
+    [refresh, t],
+  )
+
+  const discardOne = useCallback(
+    async (id: string) => {
+      const result = discard(id)
+      await localOutboxStore.remove(result.removed)
+      setNote(t(result.template))
+      await refresh()
+    },
+    [refresh, t],
+  )
+
+  const retryHeldOne = useCallback(
+    async (clientId: string) => {
+      setBusy(true)
+      try {
+        await localOutboxStore.retryHeld(clientId, { manual: true })
+        await drainLocalOutbox()
+        await refresh()
+      } finally {
+        setBusy(false)
+      }
+    },
+    [refresh],
+  )
+
+  /**
+   * Retry on a server row: the existing retry route moves it to the front. When this device still
+   * holds the body, the local copy is released from its server-held mark and sent now.
+   */
+  const retryServerOne = useCallback(
+    async (row: ServerRow) => {
+      setBusy(true)
+      try {
+        await apiSend('/api/capture/queue/retry', 'POST', { id: row.id })
+        const local = (await localOutboxStore.list()).find((i) => i.clientId === row.clientId)
+        if (local !== undefined) {
+          const { serverQueued: _held, ...rest } = local as HandedOffItem
+          await localOutboxStore.put({ ...rest, state: 'waiting', tries: 0 })
+          await drainLocalOutbox(undefined, { force: new Set([row.clientId]) })
+        }
+        setNote(t('capture.console.server.retried'))
+        await refresh()
+      } catch {
+        setNote(t('capture.console.server.retryFailed'))
+      } finally {
+        setBusy(false)
+      }
+    },
+    [refresh, t],
+  )
+
+  const toggle = useCallback((id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   }, [])
 
-  const persist = useCallback((next: readonly QueuedClip[]) => {
-    setQueue([...next])
-    writeQueue(next)
-  }, [])
-
-  const add = () => {
-    const trimmed = url.trim()
-    if (trimmed === '') return
-    const clip: QueuedClip = {
-      id: `clip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      url: trimmed,
-      mode,
-      bytes: Math.max(1, new TextEncoder().encode(trimmed).length),
-      queuedAt: Date.now(),
-      state: 'pending',
-      reason: null,
-    }
-    const result = enqueue(queue, clip)
-    persist(result.queue)
-    setUrl('')
-    setStatus(
-      result.reported === null
-        ? 'Queued. It sends when the connection allows.'
-        : `Queued, and the oldest item (${result.reported.url}) had to go to make room.`,
-    )
-  }
-
-  const send = async (clip: QueuedClip) => {
-    if (retryPausedWhileHidden(hiddenSince, Date.now())) {
-      setStatus('Retries are paused while the page has been hidden for more than a minute.')
-      return
-    }
-    persist(markState(queue, clip.id, 'sending'))
-    const item = uploads[clip.id] ?? newCaptureItem(clip.id, clip.id, clip.queuedAt)
-    try {
-      await apiSend(CAPTURE_PATH, 'POST', {
-        text: clip.url,
-        sourceUrl: clip.url,
-        clientId: clip.id,
-      })
-      const uploaded = recordUploaded(item)
-      setUploads((prev) => {
-        const next = { ...prev, [clip.id]: uploaded }
-        window.localStorage.setItem(UPLOADS_KEY, JSON.stringify(next))
-        return next
-      })
-      persist(markState(queue, clip.id, 'sent'))
-      const saved = [...readSaved(), clip.url].slice(-100)
-      window.localStorage.setItem(SAVED_KEY, JSON.stringify(saved))
-      setStatus('Sent.')
-    } catch (e) {
-      const code =
-        e instanceof Error && 'status' in e ? Number((e as { status?: number }).status ?? 0) : 0
-      const failure = recordAttemptFailure(item, errorFor(code), Date.now(), {
-        random: Math.random(),
-      })
-      setUploads((prev) => {
-        const next = { ...prev, [clip.id]: failure }
-        window.localStorage.setItem(UPLOADS_KEY, JSON.stringify(next))
-        return next
-      })
-      persist(markState(queue, clip.id, 'failed', code >= 500 ? 'server' : 'offline'))
-      setStatus(
-        failure.state === 'retrying' && failure.nextAt !== null
-          ? `Attempt ${failure.attempts} failed; the next one is in ${Math.round((failure.nextAt - Date.now()) / 1000)} s.`
-          : `Attempt ${failure.attempts} failed and the retries are spent; the clip stays here.`,
-      )
-    }
-  }
-
-  const duplicates = duplicatesOnSend(queue, readSaved())
-  const totalBytes = queue.reduce((sum, clip) => sum + clip.bytes, 0)
-  const next = nextToSend(queue)
+  const counts = useMemo(() => outboxCounts(items ?? []), [items])
+  const rows = useMemo(
+    () =>
+      (items ?? []).map((item) => {
+        const consoleItem = outboxConsoleItem(item)
+        return { consoleItem, row: consoleRow(consoleItem), parked: parkedReason(consoleItem) }
+      }),
+    [items],
+  )
 
   return (
     <Panel
-      title="Clip queue"
+      title={t('capture.console.title')}
       actions={
         <>
-          <Badge tone={queue.length === 0 ? 'neutral' : 'warning'}>{queue.length} held</Badge>
+          <Badge tone={rows.length === 0 ? 'neutral' : 'warning'}>
+            {t('capture.console.badge', { count: rows.length })}
+          </Badge>
           <ListChecks className="h-4 w-4 text-indigo-400" />
         </>
       }
     >
       <div className="space-y-3">
-        <p className="text-sm text-tertiary">
-          At most {QUEUE_MAX_ITEMS} clips and {Math.round(QUEUE_MAX_BYTES / (1024 * 1024))} MB are
-          held ({totalBytes} bytes now). A full queue still accepts a new clip and names what it
-          dropped.
+        <p className="text-sm text-tertiary">{t('capture.console.consequence')}</p>
+        <p className="text-xs text-tertiary" data-testid="capture-console-counts">
+          {t('capture.console.counts', counts)}
         </p>
-        <div className="flex flex-wrap items-end gap-2">
-          <TextField
-            label="Clip address"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://example.com/article"
-          />
-          <TextField
-            label="Mode"
-            value={mode}
-            onChange={(e) => setMode(e.target.value)}
-            hint="reader saves the page, bookmark saves the link only."
-          />
-          <Button onClick={add}>Add to queue</Button>
-        </div>
-        {recovered > 0 && (
-          <Callout tone="neutral">
-            {recovered} clip{recovered === 1 ? '' : 's'} were left mid-send by a crash and went back
-            to pending.
-          </Callout>
-        )}
-        {status !== null && <Callout tone="neutral">{status}</Callout>}
-        {queue.length === 0 ? (
-          <p className="text-sm text-tertiary">The queue is empty.</p>
-        ) : (
-          <ul className="space-y-2">
-            {queue.map((clip) => {
-              const upload = uploads[clip.id]
-              const action = upload === undefined ? 'none' : rowAction(upload)
-              return (
+        {note !== null && <Callout tone="neutral">{note}</Callout>}
+        {held.length > 0 && (
+          <Callout tone="warning" title={t('capture.console.held')}>
+            <ul className="mt-1 space-y-1">
+              {held.map((h) => (
                 <li
-                  key={clip.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-white/10 p-2 text-sm"
+                  key={h.item.clientId}
+                  className="flex flex-wrap items-center justify-between gap-2"
                 >
-                  <span className="min-w-0 flex-1 truncate" dir="ltr">
-                    {clip.url}
+                  <span>
+                    {t('capture.console.heldNeeds', {
+                      needed: sizeLabel(h.neededBytes, locale),
+                      available: sizeLabel(h.availableBytes, locale),
+                    })}
                   </span>
-                  <Badge
-                    tone={
-                      clip.state === 'failed'
-                        ? 'danger'
-                        : clip.state === 'sent'
-                          ? 'success'
-                          : 'neutral'
-                    }
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void retryHeldOne(h.item.clientId)}
                   >
-                    {clip.state}
-                    {clip.reason !== null ? ` · ${clip.reason}` : ''}
-                  </Badge>
-                  {upload !== undefined &&
-                    upload.state === 'retrying' &&
-                    upload.nextAt !== null && (
-                      <span className="text-xs text-tertiary">
-                        next attempt in{' '}
-                        {Math.max(0, Math.round((upload.nextAt - Date.now()) / 1000))} s
-                      </span>
-                    )}
-                  <div className="flex gap-2">
-                    {clip.state !== 'sent' && (
-                      <Button variant="secondary" onClick={() => void send(clip)}>
-                        {clip.state === 'failed' ? 'Retry' : 'Send now'}
-                      </Button>
-                    )}
-                    {action === 'edit' && (
-                      <span className="text-xs text-tertiary">
-                        edit the clip, a retry will not fix it
-                      </span>
-                    )}
-                    <Button variant="ghost" onClick={() => persist(retryItem(queue, clip.id))}>
-                      Requeue
-                    </Button>
-                    <Button variant="ghost" onClick={() => persist(deleteItem(queue, clip.id))}>
-                      Delete
-                    </Button>
-                  </div>
+                    {t('capture.console.retry')}
+                  </Button>
                 </li>
-              )
-            })}
-          </ul>
-        )}
-        {next !== null && (
-          <p className="text-xs text-tertiary">
-            The next item to send is the oldest pending one: {next.url}. The first retry waits{' '}
-            {captureRetryDelayMs(1, 0.5)} ms and the delay doubles to a 15 s cap.
-          </p>
-        )}
-        {duplicates.length > 0 && (
-          <Callout tone="warning">
-            {duplicates.length} queued clip{duplicates.length === 1 ? '' : 's'} point at a page that
-            already saved, so they go the duplicate path instead of saving twice.
+              ))}
+            </ul>
           </Callout>
         )}
-        {uploads !== undefined &&
-          Object.values(uploads).some((item) => item.state === 'failed') && (
+        {items !== null && items.length > 0 && (
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="secondary"
-              onClick={() => {
-                const nextUploads = { ...uploads }
-                for (const [id, item] of Object.entries(nextUploads)) {
-                  if (item.state === 'failed') nextUploads[id] = manualRetry(item)
-                }
-                setUploads(nextUploads)
-                window.localStorage.setItem(UPLOADS_KEY, JSON.stringify(nextUploads))
-                setStatus('A manual retry starts a fresh count for every failed clip.')
-              }}
+              size="sm"
+              loading={busy}
+              onClick={() => void retryIds(items.map((i) => i.clientId))}
             >
-              Retry all failed
+              {t('capture.console.retryAll')}
             </Button>
-          )}
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={selected.size === 0 || busy}
+              onClick={() => void retryIds([...selected])}
+            >
+              {t('capture.console.retrySelected', { count: selected.size })}
+            </Button>
+          </div>
+        )}
+        {serverRows.length > 0 && (
+          <Callout tone="neutral" title={t('capture.console.server.title')}>
+            <p className="text-xs" data-testid="capture-console-server-counts">
+              {t('capture.console.server.counts', {
+                waiting: serverRows.filter((r) => r.state !== 'parked').length,
+                parked: serverRows.filter((r) => r.state === 'parked').length,
+              })}
+            </p>
+            <ul className="mt-1 space-y-1">
+              {serverRows.map((r) => (
+                <li
+                  key={r.id}
+                  className="flex flex-wrap items-center justify-between gap-2"
+                  data-testid="capture-console-server-row"
+                >
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Badge tone={r.state === 'parked' ? 'warning' : 'neutral'}>
+                      {t('capture.console.server.badge')}
+                    </Badge>
+                    <span className="text-xs text-tertiary">
+                      {t('capture.console.attempts', { count: r.attempts })}
+                    </span>
+                    <span className="text-xs text-tertiary">
+                      {formatMoment(Date.parse(r.queuedAt), locale)}
+                    </span>
+                  </span>
+                  <span className="flex gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void retryServerOne(r)}
+                    >
+                      {t('capture.console.retry')}
+                    </Button>
+                    <a
+                      className="inline-flex items-center text-sm underline"
+                      href={`/inbox?target=${encodeURIComponent(r.clientId)}`}
+                    >
+                      {t('capture.console.server.open')}
+                    </a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Callout>
+        )}
+        {items === null ? null : rows.length === 0 ? (
+          <p className="text-sm text-tertiary">{t('capture.console.empty')}</p>
+        ) : (
+          <ul className="space-y-2">
+            {rows.map(({ consoleItem, row, parked }) => (
+              <li
+                key={row.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-white/10 p-2 text-sm"
+                data-testid="capture-console-row"
+              >
+                <input
+                  type="checkbox"
+                  aria-label={t('capture.console.select')}
+                  checked={selected.has(row.id)}
+                  onChange={() => toggle(row.id)}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge
+                      tone={
+                        consoleItem.state === 'parked'
+                          ? 'warning'
+                          : consoleItem.state === 'failed'
+                            ? 'danger'
+                            : 'neutral'
+                      }
+                    >
+                      {row.kind}
+                    </Badge>
+                    <span className="text-xs text-tertiary">{sizeLabel(row.byteSize, locale)}</span>
+                    <span className="text-xs text-tertiary">
+                      {formatMoment(row.capturedAt, locale)}
+                    </span>
+                    <span className="text-xs text-tertiary">
+                      {t('capture.console.attempts', { count: row.attempts })}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm">{t(row.words)}</p>
+                  {parked.parked && parked.reason !== null && (
+                    <p className="text-xs text-tertiary">{t(parked.reason)}</p>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void retryIds([row.id])}
+                  >
+                    {t('capture.console.retry')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void discardOne(row.id)}
+                  >
+                    {t('capture.console.discard')}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </Panel>
   )
