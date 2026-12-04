@@ -91,6 +91,21 @@ export const ar: Record<string, string> = {
   'billing.records.refusal.void-reason': 'الإلغاء يحتاج سببًا مسجّلًا.',
   'billing.records.refusal.correction-reason': 'التصحيح يحتاج سببًا مذكورًا: {reasons}.',
   'billing.records.refusal.correction-position': 'اذكر موضع التصحيح بالكلمات كما بالأرقام.',
+  'billing.records.refusal.currency-owner': 'المالك وحده يغيّر عملة الفوترة.',
+  'billing.records.refusal.currency-same': 'هذه هي عملة الفوترة بالفعل.',
+  'billing.records.refusal.currency-unsupported': 'المزوّد لا يفوتر هذه الخطة بعملة {currency}.',
+  'billing.records.refusal.currency-no-price':
+    'لا يوجد في دفتر الأسعار سعر لهذه الخطة بتلك العملة.',
+  'billing.records.refusal.currency-window':
+    'تغيير العملة مسموح مرة كل {months} شهرًا؛ الموعد التالي {from}.',
+  'billing.records.refusal.plan-owner-already':
+    'المالك يغيّر الخطة بنفسه؛ الطلب لمن لا يستطيع من الأعضاء.',
+  'billing.records.refusal.plan-limit': 'يذكر الطلب الحد الذي أوقفك.',
+  'billing.records.refusal.plan-why': 'أضف سطرًا واحدًا عن سبب حاجتك إليه.',
+  'billing.records.refusal.plan-target': 'اذكر الخطة التي ترفع الحد.',
+  'billing.records.refusal.plan-price': 'يذكر الطلب فرق السعر من دفتر الأسعار الحالي.',
+  'billing.records.refusal.plan-approve-owner': 'المالك وحده يوافق على تغيير الخطة.',
+  'billing.records.refusal.ledger-role': 'سجل الرسوم يحتاج دور الفوترة؛ لا يستطيع العضو تصديره.',
   'billing.records.refusal.seller':
     'بيانات البائع تنقصها: {fields}. تُرفض الفاتورة بدل طبع مستند غير صحيح.',
   'billing.records.refusal.reference-too-long': 'أقصى طول للمرجع {max} حرفًا.',

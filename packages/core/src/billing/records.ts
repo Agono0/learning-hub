@@ -470,7 +470,7 @@ export function ledgerView(
   window: { from: string; to: string },
 ): {
   allowed: boolean
-  reason: string | null
+  reason: Message | null
   csv: string | null
   columns: readonly string[]
   note: string | null

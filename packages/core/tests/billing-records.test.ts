@@ -253,7 +253,7 @@ describe('what the screen states', () => {
     expect(owner.csv).toContain('INV-2026-000001')
     const member = ledgerView(base({ role: 'member' }), { from: '2026-01-01', to: '2026-12-31' })
     expect(member.allowed).toBe(false)
-    expect(member.reason).toContain('billing role')
+    expect(member.reason).toEqual({ key: 'billing.records.refusal.ledger-role' })
   })
 
   it('summarizes the year from the stored rows', () => {
@@ -306,7 +306,7 @@ describe('what the screen states', () => {
   it('refuses a currency change with no price book entry, in the rule own words', () => {
     const view = currencyView(base(), { nextCurrency: 'EUR', lastChangeOn: null })
     expect(view.allowed).toBe(false)
-    expect(view.reason).toContain('price book')
+    expect(view.reason).toEqual({ key: 'billing.records.refusal.currency-no-price' })
     expect(view.note).toContain('once every 12 months')
   })
 
@@ -317,7 +317,7 @@ describe('what the screen states', () => {
       targetPlan: 'pro',
     })
     expect(view.allowed).toBe(false)
-    expect(view.reason).toContain('owner already changes the plan')
+    expect(view.reason).toEqual({ key: 'billing.records.refusal.plan-owner-already' })
     expect(view.copy.toMember.length).toBeGreaterThan(0)
   })
 

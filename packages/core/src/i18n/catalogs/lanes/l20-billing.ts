@@ -101,6 +101,24 @@ export const en: Record<string, string> = {
   'billing.records.refusal.correction-reason': 'A correction needs a stated reason: {reasons}.',
   'billing.records.refusal.correction-position':
     'State the corrected position in words as well as figures.',
+  'billing.records.refusal.currency-owner': 'Only the owner changes the billing currency.',
+  'billing.records.refusal.currency-same': 'That is already the billing currency.',
+  'billing.records.refusal.currency-unsupported':
+    'The provider does not bill this plan in {currency}.',
+  'billing.records.refusal.currency-no-price':
+    'The price book has no price for this plan in that currency.',
+  'billing.records.refusal.currency-window':
+    'A currency change is allowed once every {months} months; the next is available on {from}.',
+  'billing.records.refusal.plan-owner-already':
+    'The owner already changes the plan; the ask is for members who cannot.',
+  'billing.records.refusal.plan-limit': 'The ask names the limit that blocked you.',
+  'billing.records.refusal.plan-why': 'Add one line on why you need it.',
+  'billing.records.refusal.plan-target': 'Name the plan that would lift the limit.',
+  'billing.records.refusal.plan-price':
+    'The ask states the price difference from the current price book.',
+  'billing.records.refusal.plan-approve-owner': 'Only the owner approves a plan change.',
+  'billing.records.refusal.ledger-role':
+    'The charges ledger needs the billing role; a member cannot export it.',
   'billing.records.refusal.seller':
     'The seller block is missing {fields}. The invoice refuses rather than printing an invalid document.',
   'billing.records.refusal.reference-too-long': 'A reference is at most {max} characters.',
