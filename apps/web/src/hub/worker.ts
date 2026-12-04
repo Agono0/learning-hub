@@ -1,8 +1,11 @@
 /**
  * Hub worker — the whole backend, running inside a dedicated webview worker:
  * sqlite-wasm (OPFS-persisted) + the runtime-neutral handlers, speaking the
- * {@link ./protocol} message contract. Spawned from the main thread via
- * `new Worker(new URL('./worker.ts', import.meta.url))` (see lib/transport.ts).
+ * {@link ./protocol} message contract. Spawned from the main thread as a bundled
+ * static asset (`new Worker('/hub/worker.js', { type: 'module' })`, see lib/transport.ts):
+ * scripts/build-hub-worker.mjs bundles this file with esbuild, because a worker chunk
+ * inside the Next graph cannot be given a browser alias for the Node built-ins this
+ * graph resolves.
  *
  * ── DB recipe (Tauri webview) ───────────────────────────────────────────────
  * `packages/db`'s initDb cannot opt into a VFS: `SqliteWasmOpenOptions.vfs`

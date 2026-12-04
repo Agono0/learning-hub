@@ -149,3 +149,9 @@ apps/web/.render-preview/
 # ── Render harness scratch (scripts/render-print-sheets.mjs) ────────────────
 .render-print-sheets*/
 artifacts/
+
+# ── Generated hub worker bundle (scripts/build-hub-worker.mjs) ──────────────
+# The native target's backend worker, bundled by esbuild before every build and
+# dev start. Generated, never committed: it is 21 MB of machine output and it
+# must not drift from apps/web/src/hub/worker.ts.
+apps/web/public/hub/worker.js

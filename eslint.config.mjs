@@ -3,6 +3,9 @@
 // `no-explicit-any` as a warning — style is Prettier's job (see .prettierrc).
 import tseslint from 'typescript-eslint'
 
+const NODE_ONLY_MESSAGE =
+  'Node-only module — not available in the native webview (see docs/native.md).'
+
 export default tseslint.config(
   {
     // Generated / vendored / private directories — never lint these.
@@ -114,22 +117,24 @@ export default tseslint.config(
                 'Runs in the native webview — use a dynamic import() behind a runtime check (see docs/native.md).',
             },
             {
-              group: ['fs', 'fs/*', 'path', 'os', 'child_process', 'better-sqlite3'],
+              group: ['fs/*'],
               message:
                 'Node-only module — not available in the native webview (see docs/native.md).',
             },
           ],
+          // Exact module names, matched as names. As patterns they matched a path SEGMENT, so
+          // `../server/handlers/pages/graph/path/route` was reported as the module `path` and the
+          // handler registry was exempted for a year's worth of nothing (#2072).
+          paths: [
+            { name: 'fs', message: NODE_ONLY_MESSAGE },
+            { name: 'path', message: NODE_ONLY_MESSAGE },
+            { name: 'os', message: NODE_ONLY_MESSAGE },
+            { name: 'child_process', message: NODE_ONLY_MESSAGE },
+            { name: 'better-sqlite3', message: NODE_ONLY_MESSAGE },
+          ],
         },
       ],
     },
-  },
-  // The handler registry is a server-side routing table: every handler it names touches the
-  // database, and no client module reaches it (scripts/check-registry-server-only.mjs walks every
-  // `use client` module and fails if one ever does). The Node-only rule above covers
-  // `apps/web/src/hub/**` because hub code may run in the native webview; this file may not.
-  {
-    files: ['apps/web/src/hub/handlers-registry.ts'],
-    rules: { 'no-restricted-imports': 'off' },
   },
   // AGENTS.md rule 1: No raw fetch in UI code.
   // Raw fetch silently breaks native apps — use apiGet/apiSend/apiUpload/apiStream/apiDownload from @/lib/transport.

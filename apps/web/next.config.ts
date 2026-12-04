@@ -29,28 +29,22 @@ function appVersion(): string {
 const isTauri = process.env.LEARNING_HUB_TARGET === 'tauri'
 
 /**
- * Browser-side aliases (BOTH targets): the hub worker is part of the client
- * bundle in web mode too (transport.ts constructs it lazily; Turbopack still
- * bundles it), and its import graph reaches Node-only branches that must
- * RESOLVE in the browser even though they never execute there. See
- * src/platform/shims/*.
+ * Browser-side aliases for the two packages that must not reach the browser graph at all: the
+ * native SQLite driver (the webview runs sqlite-wasm) and the wasm package itself.
+ *
+ * The Node built-ins are deliberately NOT aliased here any more. They used to be, because the hub
+ * worker was a `new Worker(new URL('../hub/worker.ts', import.meta.url))` inside lib/transport.ts
+ * and Turbopack bundled its whole graph — including the Node-only branches — into the client. That
+ * cannot be made to work with an alias: Turbopack does not apply `resolveAlias` conditions to a
+ * worker chunk (its chunking context is "unknown"), so `node:fs` stayed external and the build died
+ * with "the chunking context does not support external modules". The worker is now bundled by
+ * esbuild into apps/web/public/hub/worker.js (scripts/build-hub-worker.mjs, generated and
+ * gitignored), and this graph contains no Node surface at all. The shim those branches resolve to
+ * lives in src/platform/shims/node-builtins.ts and is owned by that bundle.
  */
-const NODE_BUILTINS = [
-  'node:fs',
-  'node:fs/promises',
-  'node:path',
-  'node:module',
-  'node:url',
-  // The hub worker is in the web client bundle too, and its handler registry reaches the mDNS
-  // packet transport, so node:dgram must resolve for the browser even though it never runs there.
-  'node:dgram',
-]
 const browserAliases: Record<string, { browser: string }> = {
   'better-sqlite3': { browser: './src/platform/shims/better-sqlite3.ts' },
   '@sqlite.org/sqlite-wasm': { browser: './src/platform/shims/sqlite-wasm.ts' },
-  ...Object.fromEntries(
-    NODE_BUILTINS.map((m) => [m, { browser: './src/platform/shims/node-builtins.ts' }]),
-  ),
 }
 
 /**
@@ -76,6 +70,16 @@ const nextConfig: NextConfig = {
   // Transpile the workspace TS packages (no build step needed)
   transpilePackages: ['@learning-hub/core', '@learning-hub/db'],
   devIndicators: false,
+  /**
+   * The build does not type-check, and that is deliberate.
+   *
+   * `next build` runs one unpartitioned `tsc` over the whole app. On this tree that does not fit:
+   * measured on 2026-12-04 it died at 6128 MB with `Ineffective mark-compacts near heap limit` after
+   * compiling fine, and the gate's own heap is 6144 MB. The type gate lives in CI's Typecheck job,
+   * which #2076 split into six bounded partitions for exactly this reason, and in
+   * `npm run typecheck`. Duplicating it inside the build only turns a green build into an OOM.
+   */
+  typescript: { ignoreBuildErrors: true },
   env: {
     NEXT_PUBLIC_LEARNING_HUB_TARGET: isTauri ? 'tauri' : 'web',
     // Build-time update flavor (O1-12): CI sets LH_UPDATE_CHANNEL=play for

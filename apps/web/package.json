@@ -14,7 +14,9 @@
     "url": "git+https://github.com/Agono0/learning-hub.git"
   },
   "scripts": {
+    "predev": "node ../../scripts/build-hub-worker.mjs",
     "dev": "next dev",
+    "prebuild": "node ../../scripts/build-hub-worker.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
