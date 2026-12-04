@@ -125,16 +125,12 @@ export function DesirableDifficultyHUD({
               </span>
             </div>
 
+            {/* Axis labels sit outside the plot so they never collide with the quadrant labels */}
+            <div className="mb-1 text-9 uppercase font-bold text-faint tracking-wider">
+              Storage Strength (SS) ↑
+            </div>
             {/* 2D Plot Container */}
             <div className="relative aspect-square w-full rounded-md border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/50 dark:bg-(--hub-panel)/50 p-2 overflow-hidden">
-              {/* Axis Labels */}
-              <div className="absolute top-1 start-2 text-9 uppercase font-bold text-faint tracking-wider">
-                Storage Strength (SS) ↑
-              </div>
-              <div className="absolute bottom-1 end-2 text-9 uppercase font-bold text-faint tracking-wider">
-                Retrieval Strength (RS) →
-              </div>
-
               {/* Quadrant Dividers */}
               <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
               <div className="absolute inset-y-0 start-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
@@ -176,6 +172,9 @@ export function DesirableDifficultyHUD({
               </div>
             </div>
 
+            <div className="mt-1 text-end text-9 uppercase font-bold text-faint tracking-wider">
+              Retrieval Strength (RS) →
+            </div>
             <p className="mt-2 text-11 text-tertiary leading-tight">{quadMeta.description}</p>
           </div>
 

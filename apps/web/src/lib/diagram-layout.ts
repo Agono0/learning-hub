@@ -18,17 +18,26 @@ export interface LayoutNodeOutput {
   width: number
 }
 
+export interface LayoutOptions {
+  /** Measured rendered heights by node id, in px; falls back to `nodeH`. */
+  heights?: Readonly<Record<string, number>>
+  /** Narrowest a node may be, in px, so a short label is never squeezed into a clipped sliver. */
+  minWidthPx?: number
+}
+
 export function layoutNodes(
   nodes: readonly LayoutNodeInput[],
   containerW: number,
   containerH: number,
   nodeH: number,
   gap = 8,
+  opts: LayoutOptions = {},
 ): LayoutNodeOutput[] {
   if (containerW <= 0 || containerH <= 0) return nodes.map((n) => ({ ...n }))
   const boxes = nodes.map((n) => {
-    const w = Math.min(Math.max((n.width / 100) * containerW, 40), containerW)
-    return { id: n.id, w, h: nodeH, cx: (n.x / 100) * containerW, cy: (n.y / 100) * containerH }
+    const w = Math.min(Math.max((n.width / 100) * containerW, opts.minWidthPx ?? 40, 40), containerW)
+    const h = Math.min(Math.max(opts.heights?.[n.id] ?? nodeH, nodeH), Math.max(containerH, nodeH))
+    return { id: n.id, w, h, cx: (n.x / 100) * containerW, cy: (n.y / 100) * containerH }
   })
   const clamp = () => {
     for (const b of boxes) {
@@ -65,7 +74,7 @@ export function layoutNodes(
     id: b.id,
     x: (b.cx / containerW) * 100,
     y: (b.cy / containerH) * 100,
-    width: nodes[i]!.width,
+    width: (b.w / containerW) * 100,
   }))
 }
 

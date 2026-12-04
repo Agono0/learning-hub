@@ -119,10 +119,31 @@ export function DualCodingStudio({
     ro.observe(el)
     return () => ro.disconnect()
   }, [activeTab])
+  // Rendered node heights (labels wrap, so they differ from node to node); the layout packs by these.
+  const nodeEls = useRef(new Map<string, HTMLElement>())
+  const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({})
   const placed = useMemo(() => {
-    const out = layoutNodes(currentSchema?.imagens ?? [], diagramSize.w, diagramSize.h, 64)
-    return new Map(out.map((n) => [n.id, { x: n.x, y: n.y }]))
-  }, [currentSchema, diagramSize])
+    const out = layoutNodes(
+      currentSchema?.imagens ?? [],
+      diagramSize.w,
+      diagramSize.h,
+      64,
+      12,
+      { heights: nodeHeights, minWidthPx: 132 },
+    )
+    return new Map(out.map((n) => [n.id, { x: n.x, y: n.y, width: n.width }]))
+  }, [currentSchema, diagramSize, nodeHeights])
+  useEffect(() => {
+    const next: Record<string, number> = {}
+    for (const [id, el] of nodeEls.current) next[id] = Math.ceil(el.offsetHeight * 1.05)
+    setNodeHeights((prev) => {
+      const keys = Object.keys(next)
+      return keys.length === Object.keys(prev).length &&
+        keys.every((k) => Math.abs((prev[k] ?? 0) - next[k]!) < 2)
+        ? prev
+        : next
+    })
+  }, [placed, activeTab, currentSchema])
 
   // Compute metrics and audit
   const metrics = useMemo(() => {
@@ -533,6 +554,10 @@ export function DualCodingStudio({
                           handleSelectImagen(imagen.id)
                         }
                       }}
+                      ref={(el) => {
+                        if (el) nodeEls.current.set(imagen.id, el)
+                        else nodeEls.current.delete(imagen.id)
+                      }}
                       onClick={() => handleSelectImagen(imagen.id)}
                       onMouseEnter={() => setHoveredNodeId(imagen.id)}
                       onMouseLeave={() => setHoveredNodeId(null)}
@@ -541,7 +566,7 @@ export function DualCodingStudio({
                         {
                           '--node-x': `${imagen.x}%`,
                           '--node-y': `${imagen.y}%`,
-                          '--node-width': `${imagen.width}%`,
+                          '--node-width': `${placed.get(imagen.id)?.width ?? imagen.width}%`,
                         } as React.CSSProperties
                       }
                     >
@@ -571,7 +596,7 @@ export function DualCodingStudio({
                         <div className="text-10 font-bold uppercase tracking-wider text-tertiary truncate">
                           {imagen.shape.replace('_', ' ')}
                         </div>
-                        <div className="mt-0.5 text-xs font-bold text-strong break-words line-clamp-2">
+                        <div className="mt-0.5 text-xs font-bold text-strong break-words">
                           {imagen.label}
                         </div>
 
