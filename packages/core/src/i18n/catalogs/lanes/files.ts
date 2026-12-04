@@ -283,6 +283,7 @@ import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_vlt_epoch } from './vlt-epoch'
+import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
 import { en as en_wiring_S6_AE } from './wiring-S6-AE'
 import { ar as ar_a11_calibration_panel } from './a11-calibration-panel.ar'
 import { ar as ar_a11_metacognition } from './a11-metacognition.ar'
@@ -562,6 +563,7 @@ import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
+import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
 import { ar as ar_wiring_S6_AE } from './wiring-S6-AE.ar'
 
 export const LANE_FILES: Record<
@@ -852,5 +854,6 @@ export const LANE_FILES: Record<
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },
+  'w2-diagnostics-space': { en: en_w2_diagnostics_space, ar: ar_w2_diagnostics_space },
   'wiring-S6-AE': { en: en_wiring_S6_AE, ar: ar_wiring_S6_AE },
 }
