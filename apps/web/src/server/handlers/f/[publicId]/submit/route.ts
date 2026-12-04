@@ -28,6 +28,7 @@ import {
   recordResponseIdentity,
   recordSubmission,
   updateForm,
+  workspaceRunQuota,
 } from '@learning-hub/db'
 import {
   attemptState,
@@ -334,7 +335,7 @@ export const POST = withRoute(async (req: Request) => {
             partial: Boolean(body.partialOnly),
           },
         },
-        { executor: createStoredExecutor() },
+        { executor: createStoredExecutor(), runQuota: workspaceRunQuota },
       )
     } catch {
       // The dispatch is best effort; the submission is already safe.

@@ -21,6 +21,7 @@ import { fetchSender } from './delivery-sender'
 import { CATALOG_EVENTS, type ActionExecutor } from '@learning-hub/core/automations'
 import {
   createStoredExecutor,
+  workspaceRunQuota,
   dispatchEvent,
   exportBundlesRepo,
   publishEvent,
@@ -31,7 +32,12 @@ import {
   type Sender,
 } from '@learning-hub/db'
 
-/** The workspace id the single-user server stores local data under. */
+/**
+ * The workspace id the single-user server stores local data under. Bus events carry no workspace,
+ * so this is a precondition, not a default: every bus event belongs to it, and the dispatch below
+ * passes `singleWorkspace` so an enabled event rule in any other workspace fails loudly (logged
+ * here) instead of silently never firing. Request-path dispatches carry their real workspace.
+ */
 const LOCAL_WORKSPACE = 'local'
 
 /**
@@ -70,7 +76,7 @@ export function setupAutomations(
         )
         void dispatchEvent(
           { type, workspaceId: LOCAL_WORKSPACE, sourceId, payload: data },
-          { executor },
+          { executor, runQuota: workspaceRunQuota, singleWorkspace: LOCAL_WORKSPACE },
         ).catch((e) =>
           console.error('[automations] dispatch failed:', e instanceof Error ? e.message : e),
         )
@@ -80,10 +86,10 @@ export function setupAutomations(
   }
 
   const sweep = setInterval(() => {
-    void tickSchedules({ executor }).catch((e) =>
+    void tickSchedules({ executor, runQuota: workspaceRunQuota }).catch((e) =>
       console.error('[automations] schedule tick failed:', e),
     )
-    void tickDateWatchers({ executor }).catch((e) =>
+    void tickDateWatchers({ executor, runQuota: workspaceRunQuota }).catch((e) =>
       console.error('[automations] date watcher tick failed:', e),
     )
     // Scheduled owner exports (SCX-003): due slots build a bundle, failures pause the schedule.
@@ -92,7 +98,7 @@ export function setupAutomations(
     } catch (e) {
       console.error('[automations] export schedule tick failed:', e)
     }
-    void retryDueRuns({ executor }).catch((e) =>
+    void retryDueRuns({ executor, runQuota: workspaceRunQuota }).catch((e) =>
       console.error('[automations] run retry failed:', e),
     )
     void retryDeliveries({ send }).catch((e) =>
