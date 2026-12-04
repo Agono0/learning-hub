@@ -508,6 +508,7 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/settings/shortcuts`          | settings                  | `settings.shortcuts` (static)                                                                                                            |
 | `/settings/storage`            | settings                  | static: form                                                                                                                             |
 | `/settings/sub-processors`     | settings                  | static: dense table                                                                                                                      |
+| `/settings/support`          | settings                  | static: form                                                                                                                             |
 | `/settings/telemetry`          | settings                  | static: operational                                                                                                                      |
 | `/settings/updates`            | settings                  | static: form                                                                                                                             |
 | `/settings/vault-erasure`      | settings                  | `settings.form` (static)                                                                                                                 |

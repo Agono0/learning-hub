@@ -39,6 +39,7 @@ import { en as en_a16_private_vault_offline } from './a16-private-vault-offline'
 import { en as en_a16_settings_state } from './a16-settings-state'
 import { en as en_a16_shared_device } from './a16-shared-device'
 import { en as en_a16_site_access } from './a16-site-access'
+import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
@@ -229,6 +230,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_settings_state,
   en_a16_shared_device,
   en_a16_site_access,
+  en_a16_support_surface,
   en_a16_time_limits,
   en_a16_watched_folders,
   en_a16b_cognitive_forms,

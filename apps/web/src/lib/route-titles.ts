@@ -181,6 +181,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/settings/admin': 'admin.title',
   '/settings/residency': 'route.title.settings.residency',
   '/settings/storage': 'route.title.settings.storage',
+  '/settings/support': 'support.title',
   '/settings/telemetry': 'route.title.settings.telemetry',
   '/settings/vault-erasure': 'shell.nav.vault-erasure',
   '/settings/vault-metadata': 'route.title.settings.vault-metadata',
