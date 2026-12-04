@@ -184,10 +184,21 @@ describe('the invite round trip (INV-001/002)', () => {
       role: 'editor',
       outcome: 'joined-existing-account',
     })
-    const second = await H.accept.POST(
+    // PRM-021 rule 5: a second accept by the SAME address (two browsers) is idempotent and returns
+    // the same grant, so it is not a refusal and it adds no seat.
+    const again = await H.accept.POST(
       Req(
         url('/api/invites/accept'),
         post({ token, signedInEmail: 'new@x.com', acceptedBy: 'new@x.com' }),
+      ),
+    )
+    expect(again.status).toBe(201)
+    expect(await readJson(again)).toMatchObject({ role: 'editor', outcome: 'already-accepted' })
+    // Anyone else holding the link is refused, and told the invite is used (INV-001 rule 2).
+    const second = await H.accept.POST(
+      Req(
+        url('/api/invites/accept'),
+        post({ token, signedInEmail: 'other@x.com', acceptedBy: 'other@x.com' }),
       ),
     )
     expect(second.status).toBe(400)

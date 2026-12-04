@@ -22,12 +22,8 @@
  */
 
 import { useEffect, useState } from 'react'
-import {
-  checkPalette,
-  normalizeContrastLevel,
-  type ContrastLevel,
-  type PaletteCompliance,
-} from '@learning-hub/core'
+import { checkPalette, type PaletteCompliance } from '@learning-hub/core'
+import { useContrastLevel } from '@/lib/contrast-level'
 import { PALETTES, type PaletteId } from '@/lib/palettes'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -106,9 +102,7 @@ export function summarizeMarks(marks: readonly PaletteCompliance[]): MarksSummar
 export function PaletteContrastMarks() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  const level = normalizeContrastLevel(
-    useStoredSetting<string>('appearance.contrast-level'),
-  ) as ContrastLevel
+  const level = useContrastLevel()
   const [marks, setMarks] = useState<PaletteCompliance[]>([])
 
   useEffect(() => {
