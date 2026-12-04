@@ -183,3 +183,19 @@ exists.
 - The `admin` shot renders an empty page: `AdminConsoleSettingsPage` throws
   (`Cannot read properties of undefined (reading 'find')`) against the shell's fixtures, so the probe
   reports `rootEmpty: true`. The fixture, not the runner, is what needs the fix.
+
+## S4-S64: SkillsHUD and ToulminArgumentHUD
+
+```bash
+node render-preview/build.mjs s64
+node render-preview/shoot-s64.mjs /tmp/s64 skills-hud toulmin   # 16 shots, each machine-checked
+node render-preview/shoot-s64.mjs /tmp/s64 skills-studio        # the whole SkillsStudio page, 8 more
+```
+
+`s64-entry.tsx` wraps its views in a `QueryClientProvider` built from the app's own `QUERY_DEFAULTS`
+(what `components/Providers.tsx` creates), so `SkillsStudio`'s `useQuery`/`useMutation` mount; the
+shooter answers `/api/*` with 404. Views: `skills-hud`, `skills-studio`, `toulmin`; `?lang=ar` for RTL.
+`fixtures-s64.ts` holds a complete Toulmin graph (claim, two grounds, warrant, backing, qualifier,
+rebuttal) parsed through the engine's own schema. The shooter checks page errors, raw keys, overflow,
+targets under 44px, contrast under 4.5:1 (alpha composited, animation off) and Latin words on the
+Arabic page.
