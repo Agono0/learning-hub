@@ -4,6 +4,12 @@ Analysis only. Nothing in the source tree, the baseline or CI was changed. Sourc
 
 ## How to read this
 
+**Section order.** The dated sections at the end sort by cluster name, not by when they were
+written: Barrel exports, Capture dispositions, Deleted, Focus cluster, Motion legacy. A new section
+is inserted where its name sorts, not appended. On Dec 4 two lanes added a section at the same
+point on the same night and the second one to merge had to rebase and resolve by hand; a fixed
+order moves that cost to nobody. If you add a section, insert it in order and say so in the PR.
+
 - "What it does" is the first sentence of each module's own header comment (579 of 607 have one). The 28 without are barrels or type files and say so.
 - "Tests": counted from test files that import the module or at least two of its exported names (593 of 607 have one; the 14 without are listed in the exceptions). A test proves the rule works. It does not prove anything calls it.
 - "Reader": where the code shows an existing live file that is the natural caller, it is named by path. Where I could not find one, it says so rather than guessing.
@@ -1347,6 +1353,23 @@ Every file here opens "Pure, no I/O" and states a rule from spec 25 (PLAT-xxx). 
 - "Same rule id also cited by" is a text match on spec ids such as `AMB-2701` in non-test source. It says a live file mentions the rule. It does not say the live file enforces all of it. Check before deleting.
 - Delete/keep calls are left to the group notes; no module here was removed or edited.
 
+## Barrel exports make a module look reachable (Dec 4, 2026)
+
+`packages/core/src/capture/index.ts` re-exports its neighbours with `export *`, so every reader of the
+barrel, and every reader of a file that imports the barrel, sees `provenance`, `queue-durability`
+and `audio-retention` as part of the public surface. Nothing outside `packages/core/src/capture`
+names any of their exports. Checked name by name on Dec 4: `provenanceWritableAt`, `mailProvenance`,
+`shownIn`, `recordDurableFailure`, `retentionDue`, `audioUsage` and `deleteAudio` have zero files
+outside that directory. `sourceApp` and `nextItem` match names in other packages, not imports of
+these modules.
+
+The lesson is about reading, not about the tool: `scripts/module-callers.mjs` is right that these
+have no reader, and a person scanning imports concludes the opposite. When a count and an import
+disagree, the count is the one to check first. The tooling fix, a module whose only importer is a
+barrel getting its own category in the report, is not written yet, and it needs a test that the
+script still prints something, because that script has already lost its output once to a shadowed
+flag.
+
 ## Capture wiring dispositions (Dec 4, 2026)
 
 Counts use `node scripts/module-callers.mjs --json --dir packages/core/src/capture`, modules with no reader path. 54 before the capture work, 47 after the write path (#1950), 43 after the popup (#1953).
@@ -1393,6 +1416,13 @@ Counts use `node scripts/module-callers.mjs --json --dir packages/core/src/captu
 
 Bug fixed alongside: before this, `drainClipQueue` stopped at the first clip that failed for any reason, so one clip the server refused blocked every clip behind it forever.
 
+## Deleted (2026-12-04)
+
+Two reading modules in this file are gone rather than wired, because what they implement is not a reading behaviour the app is missing:
+
+- `core/reading/evidence.ts` - it parsed this spec tree into an evidence table. That parse now lives in `scripts/check-spec-honesty.mjs` (`placementRows`, plus a report of done entries whose named placement is not in the tree: 1,702 entries name one, 515 of those files are not here), so there is no second copy in `packages/core` to drift from it.
+- `core/reading/reading-order.ts` - the page-order correction logic for extracted PDF blocks. The reader's page model (`PageRecord`: page, text, state, confidence) carries no block geometry, so there is nothing for it to order, and `packages/db/src/repos/pdf-reading-order` has no consumer either. An editor over data the reader does not have would be a surface with nothing behind it.
+
 ## Focus cluster, first pass (2026-12-04)
 
 The `packages/core/src/focus` group is the largest no-reader cluster (27 modules). Its triage splits into rules already live, rules whose live surface exists but does not call them, and rules for features that do not exist (paired sessions, rooms, planner handoff). This pass removed only what a live implementation and a live test already cover, so nothing had to move.
@@ -1403,30 +1433,6 @@ The `packages/core/src/focus` group is the largest no-reader cluster (27 modules
 | `focus/end/interrupted-end.ts` | `MIN_RECORDED_SECONDS` (60) and `recordedInterrupted` | `focus/session-record.ts` `MIN_SESSION_SECONDS` and `shouldDiscardSession`, tested in `tests/focus-session-record.test.ts` (59 discarded, 60 kept) |
 
 What is left in that module is not a duplicate: the interrupted/complete wording, the continue offer with the remaining minutes, the one neutral note after three interruptions in a day, the focus-minutes-versus-completed-sessions split, and the no-streak-message rule are represented nowhere, and they need the wrap-up surface plus a day-scoped interruption count. They go with the ports, not with a delete.
-
-## Barrel exports make a module look reachable (Dec 4, 2026)
-
-`packages/core/src/capture/index.ts` re-exports its neighbours with `export *`, so every reader of the
-barrel, and every reader of a file that imports the barrel, sees `provenance`, `queue-durability`
-and `audio-retention` as part of the public surface. Nothing outside `packages/core/src/capture`
-names any of their exports. Checked name by name on Dec 4: `provenanceWritableAt`, `mailProvenance`,
-`shownIn`, `recordDurableFailure`, `retentionDue`, `audioUsage` and `deleteAudio` have zero files
-outside that directory. `sourceApp` and `nextItem` match names in other packages, not imports of
-these modules.
-
-The lesson is about reading, not about the tool: `scripts/module-callers.mjs` is right that these
-have no reader, and a person scanning imports concludes the opposite. When a count and an import
-disagree, the count is the one to check first. The tooling fix, a module whose only importer is a
-barrel getting its own category in the report, is not written yet, and it needs a test that the
-script still prints something, because that script has already lost its output once to a shadowed
-flag.
-
-## Deleted (2026-12-04)
-
-Two reading modules in this file are gone rather than wired, because what they implement is not a reading behaviour the app is missing:
-
-- `core/reading/evidence.ts` - it parsed this spec tree into an evidence table. That parse now lives in `scripts/check-spec-honesty.mjs` (`placementRows`, plus a report of done entries whose named placement is not in the tree: 1,702 entries name one, 515 of those files are not here), so there is no second copy in `packages/core` to drift from it.
-- `core/reading/reading-order.ts` - the page-order correction logic for extracted PDF blocks. The reader's page model (`PageRecord`: page, text, state, confidence) carries no block geometry, so there is nothing for it to order, and `packages/db/src/repos/pdf-reading-order` has no consumer either. An editor over data the reader does not have would be a surface with nothing behind it.
 
 ## Motion legacy removal (2026-12-04)
 
