@@ -55,11 +55,25 @@
       "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
     }
   ],
+  "packages/core/src/billing/annual-summary.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "reads the year as a number out of the billing zone; the value is a number, never text on a screen"
+    }
+  ],
   "packages/core/src/billing/invoice-numbering.ts": [
     {
       "rule": "hardcoded-format-locale",
       "max": 1,
       "reason": "builds a YYYY-MM-DD date key for grouping, comparison or a file name"
+    }
+  ],
+  "packages/core/src/billing/invoice-state.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "builds a YYYY-MM-DD day key for comparison, not text on a screen"
     }
   ],
   "packages/core/src/billing/year-summary.ts": [
@@ -125,6 +139,13 @@
       "reason": "one canonical shape for an exported file, so two exports of the same data agree"
     }
   ],
+  "packages/core/src/knowledge/resurface.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "builds a YYYY-MM-DD day key so 'fixed for the day' follows the person's midnight"
+    }
+  ],
   "packages/core/src/note-system/templates.ts": [
     {
       "rule": "hardcoded-format-locale",
@@ -153,11 +174,25 @@
       "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
     }
   ],
+  "packages/core/src/planner/timezone.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 2,
+      "reason": "reads the GMT offset out of the formatted name with formatToParts; the value read is a number"
+    }
+  ],
   "packages/core/src/planning-zones/index.ts": [
     {
       "rule": "hardcoded-format-locale",
       "max": 2,
       "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
+    }
+  ],
+  "packages/core/src/reading/annotation-filters.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "builds a YYYY-MM-DD day key for a filter, not text on a screen"
     }
   ],
   "packages/core/src/reading/progress-export.ts": [
@@ -172,6 +207,20 @@
       "rule": "hardcoded-tolocale-locale",
       "max": 4,
       "reason": "core builds this sentence in English where no locale is in scope; the separator follows the sentence's own language"
+    }
+  ],
+  "packages/core/src/settings/theme-schedule.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "parses numeric parts for a wall-clock comparison; nothing is displayed"
+    }
+  ],
+  "packages/core/src/shelf/sort.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 2,
+      "reason": "collation, not formatting: Arabic titles sort under Arabic collation and Latin under English"
     }
   ],
   "packages/core/src/study-plan-rules/reminders.ts": [
@@ -219,8 +268,8 @@
   "packages/core/src/workspace/settings.ts": [
     {
       "rule": "hardcoded-format-locale",
-      "max": 1,
-      "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
+      "max": 2,
+      "reason": "validates that a zone name and a currency code parse; nothing is formatted for display"
     }
   ],
   "packages/core/src/workspace/timezone.ts": [
