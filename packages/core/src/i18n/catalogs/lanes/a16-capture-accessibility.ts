@@ -29,6 +29,14 @@ export const en: Record<string, string> = {
     'The camera is used only for the photo you take now. Nothing is recorded in the background.',
   'capture.a11y.sheet.voice.started': 'Recording started.',
   'capture.a11y.sheet.voice.stopped': 'Recording stopped, {seconds} seconds.',
+  'capture.a11y.sheet.arriving': 'Items waiting to send: {count}.',
+  'capture.a11y.sheet.arrivingNone': 'No items waiting to send.',
+  'capture.a11y.sheet.control.saveScan': 'Save the scanned code to your inbox',
+  'capture.a11y.sheet.control.copyScan': 'Copy the scanned text',
+  'capture.a11y.sheet.control.openLink': 'Open the scanned link in a new tab',
+  'capture.a11y.sheet.control.deleteItem': 'Delete this waiting item',
+  'capture.a11y.sheet.control.retryAll': 'Retry all failed items',
+  'capture.a11y.sheet.control.clearOffline': 'Clear offline data from this device',
   'capture.a11y.error.bad_url':
     'This page type cannot be saved. Nothing was saved. Open a normal web page and try again.',
   'capture.a11y.error.blank_selection':

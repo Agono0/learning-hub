@@ -17,6 +17,9 @@ import {
   scanToCapture,
   type OutboxItem,
   type ScanResult,
+  arrivingCountAnnouncement,
+  shareTargetAnnouncement,
+  sheetControlLabel,
 } from '@learning-hub/core/capture'
 import { ShareStudio } from '@/components/capture/ShareStudio'
 import { CaptureTools } from '@/components/capture/CaptureTools'
@@ -136,6 +139,18 @@ export default function CaptureSharePage() {
     )
   }
 
+  // The count of items that arrived with this share, read from the address after load.
+  const [shared, setShared] = useState(0)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    setShared(['text', 'url', 'file'].some((k) => (q.get(k) ?? '').trim() !== '') ? 1 : 0)
+  }, [])
+  const arriving =
+    shared > 0
+      ? shareTargetAnnouncement(t('l6c.title'), shared)
+      : arrivingCountAnnouncement(outbox.length)
+  const label = (c: Parameters<typeof sheetControlLabel>[0]) => t(sheetControlLabel(c).template)
+
   return (
     <div dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
       <PageHeader
@@ -143,6 +158,10 @@ export default function CaptureSharePage() {
         subtitle={t('l6c.subtitle')}
         icon={<Share2 className="h-6 w-6 text-indigo-400" />}
       />
+
+      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {t(arriving.template, arriving.params)}
+      </p>
 
       <ShareStudio />
       {status !== null && <Callout tone="success">{status}</Callout>}
@@ -192,8 +211,14 @@ export default function CaptureSharePage() {
                   onChange={(e) => setScanTitle(e.target.value)}
                 />
                 <div className="flex flex-wrap gap-2">
-                  <Button onClick={saveScan}>{t('l6c.share.save')}</Button>
-                  <Button variant="secondary" onClick={() => void copyScan()}>
+                  <Button onClick={saveScan} aria-label={label('saveScan')}>
+                    {t('l6c.share.save')}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => void copyScan()}
+                    aria-label={label('copyScan')}
+                  >
                     {copied ? t('l6c.scan.copied') : t('l6c.scan.copy')}
                   </Button>
                   {scan.kind === 'url' && (
@@ -202,6 +227,7 @@ export default function CaptureSharePage() {
                       href={scan.raw}
                       target="_blank"
                       rel="noopener noreferrer nofollow"
+                      aria-label={label('openLink')}
                     >
                       {t('l6c.scan.open')}
                     </a>
@@ -234,6 +260,7 @@ export default function CaptureSharePage() {
                   <span className="text-tertiary">{stateText(i.state)}</span>
                   <Button
                     variant="ghost"
+                    aria-label={label('deleteItem')}
                     onClick={() => void localOutboxStore.remove(i.clientId).then(refresh)}
                   >
                     {t('l6c.outbox.delete')}
@@ -243,6 +270,7 @@ export default function CaptureSharePage() {
             </ul>
             <Button
               variant="secondary"
+              aria-label={label('retryAll')}
               onClick={() => void retryFailed(localOutboxStore, OUTBOX_ACCOUNT).then(drain)}
             >
               {t('l6c.outbox.retryAll')}
@@ -253,7 +281,11 @@ export default function CaptureSharePage() {
 
       <Panel title={t('l6c.offline.title')}>
         <p className="text-sm">{t('l6c.offline.body')}</p>
-        <Button variant="secondary" onClick={() => void clearOffline()}>
+        <Button
+          variant="secondary"
+          onClick={() => void clearOffline()}
+          aria-label={label('clearOffline')}
+        >
           {t('l6c.offline.clear')}
         </Button>
         {offlineMsg && <Callout>{offlineMsg}</Callout>}

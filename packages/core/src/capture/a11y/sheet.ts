@@ -77,3 +77,31 @@ export function saveAnnouncement(ok: boolean): {
 export function cancelReturns(): { to: 'source-app'; restoresFocus: true } {
   return { to: 'source-app', restoresFocus: true }
 }
+
+/** The share page controls that need a name, each as an action from the module's strings. */
+export const SHEET_CONTROLS = [
+  'saveScan',
+  'copyScan',
+  'openLink',
+  'deleteItem',
+  'retryAll',
+  'clearOffline',
+] as const
+export type SheetControl = (typeof SHEET_CONTROLS)[number]
+
+export function sheetControlLabel(control: SheetControl): { template: string } {
+  return { template: `capture.a11y.sheet.control.${control}` }
+}
+
+/** Rule 1: the polite live region says how many items are arriving, and nothing about them. */
+export function arrivingCountAnnouncement(count: number): {
+  template: string
+  params: { count: number }
+  polite: true
+} {
+  return {
+    template: count > 0 ? 'capture.a11y.sheet.arriving' : 'capture.a11y.sheet.arrivingNone',
+    params: { count },
+    polite: true,
+  }
+}
