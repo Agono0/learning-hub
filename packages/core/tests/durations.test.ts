@@ -9,7 +9,7 @@ import {
   suiteReport,
   type SlowTest,
   type SuiteRun,
-} from '../src/tests/durations'
+} from '../src/test-support/durations'
 
 const JOBS = ['static', 'unit', 'e2e', 'ui', 'prod', 'gate']
 

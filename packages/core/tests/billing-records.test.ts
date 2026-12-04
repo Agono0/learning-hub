@@ -165,7 +165,7 @@ describe('issuing a record', () => {
     )
     expect(blank.ok).toBe(false)
     if (blank.ok) return
-    expect(blank.refusals.join(' ')).toContain('description')
+    expect(blank.refusals).toContainEqual({ key: 'billing.records.refusal.line-description' })
 
     const zero = decideIssue(
       base(),
@@ -178,7 +178,10 @@ describe('issuing a record', () => {
     const decision = decideIssue(base(), issueRequest({ buyerReference: 'R'.repeat(61) }))
     expect(decision.ok).toBe(false)
     if (decision.ok) return
-    expect(decision.refusals.join(' ')).toContain('at most 60 characters')
+    expect(decision.refusals).toContainEqual({
+      key: 'billing.records.refusal.reference-too-long',
+      params: { max: 60 },
+    })
   })
 
   it('writes the document in the chosen language and falls back to the display language', () => {
@@ -215,7 +218,7 @@ describe('the record states', () => {
       attemptInFlight: false,
     })
     expect(refused.allowed).toBe(false)
-    expect(refused.reason).toContain('refund')
+    expect(refused.reason).toEqual({ key: 'billing.records.refusal.void-paid' })
   })
 
   it('records a correction as its own document that names the invoice', () => {
@@ -250,7 +253,7 @@ describe('what the screen states', () => {
     expect(owner.csv).toContain('INV-2026-000001')
     const member = ledgerView(base({ role: 'member' }), { from: '2026-01-01', to: '2026-12-31' })
     expect(member.allowed).toBe(false)
-    expect(member.reason).toContain('billing role')
+    expect(member.reason).toEqual({ key: 'billing.records.refusal.ledger-role' })
   })
 
   it('summarizes the year from the stored rows', () => {
@@ -272,7 +275,7 @@ describe('what the screen states', () => {
   it('keeps every record and says no product action deletes one', () => {
     const view = retentionView(base())
     expect(view.billingRecordsExcluded).toBe(true)
-    expect(view.line).toContain('retention engine')
+    expect(view.line).toEqual({ key: 'billing.records.retention.no-jurisdiction' })
     expect(view.kept).toEqual([])
   })
 
@@ -285,7 +288,7 @@ describe('what the screen states', () => {
   it('states that no payment method is on file rather than hiding the row', () => {
     const view = methodView(base())
     expect(view.present).toBe(false)
-    expect(view.line).toBe('No payment method on file.')
+    expect(view.line).toEqual({ key: 'billing.records.method.none' })
     expect(view.neverShows).toContain('cvc')
   })
 
@@ -293,15 +296,21 @@ describe('what the screen states', () => {
     const view = mailView(base())
     expect(view.replyTo).toContain('billing@')
     expect(view.footer?.expectationLine.length).toBeGreaterThan(0)
-    expect(view.languageNote).toContain('invoice language')
+    expect(view.languageNote).toEqual({
+      key: 'billing.records.mail.follows',
+      params: { language: 'en' },
+    })
     expect(view.answererNever).toContain('card numbers')
   })
 
   it('refuses a currency change with no price book entry, in the rule own words', () => {
     const view = currencyView(base(), { nextCurrency: 'EUR', lastChangeOn: null })
     expect(view.allowed).toBe(false)
-    expect(view.reason).toContain('price book')
-    expect(view.note).toContain('once every 12 months')
+    expect(view.reason).toEqual({ key: 'billing.records.refusal.currency-no-price' })
+    expect(view.note).toEqual({
+      key: 'billing.records.currency.window',
+      params: { months: 12 },
+    })
   })
 
   it('refuses a plan ask from the owner, who changes the plan directly', () => {
@@ -311,8 +320,8 @@ describe('what the screen states', () => {
       targetPlan: 'pro',
     })
     expect(view.allowed).toBe(false)
-    expect(view.reason).toContain('owner already changes the plan')
-    expect(view.copy.toMember.length).toBeGreaterThan(0)
+    expect(view.reason).toEqual({ key: 'billing.records.refusal.plan-owner-already' })
+    expect(view.copy.toMember).toEqual({ key: 'billing.records.planask.member' })
   })
 
   it('prints the buyer reference in one stated position and offers both languages', () => {
@@ -324,7 +333,10 @@ describe('what the screen states', () => {
 
   it('names the buyer and every address the invoice mail may write to', () => {
     const view = identityView(base())
-    expect(view.buyer).toContain('owner@example.test')
+    expect(view.buyer).toEqual({
+      key: 'billing.records.buyer.one',
+      params: { primary: 'owner@example.test' },
+    })
     expect(view.billedContacts).toContain('owner@example.test')
     expect(view.recipients.to).toBe('owner@example.test')
   })
@@ -348,9 +360,10 @@ describe('the seller block', () => {
     const decision = decideIssue(base({ seller: {} }), issueRequest())
     expect(decision.ok).toBe(false)
     if (decision.ok) return
-    expect(decision.refusals[0]).toContain('seller block is missing')
-    expect(decision.refusals[0]).toContain('legalName')
-    expect(decision.refusals[0]).toContain('registration')
+    expect(decision.refusals[0]).toEqual({
+      key: 'billing.records.refusal.seller',
+      params: { fields: 'legalName, address, registration, contact' },
+    })
   })
 
   it('numbers the document once every required seller field is configured', () => {

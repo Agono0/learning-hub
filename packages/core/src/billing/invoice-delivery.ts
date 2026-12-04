@@ -21,6 +21,7 @@
  * - The download always works, which is why a resend is a convenience and never
  *   a crisis (INR-003).
  */
+import { message, type Message } from '../i18n/message'
 
 /** The closed state set shared with every workspace mail. */
 export const INVOICE_MAIL_STATES = [
@@ -43,19 +44,14 @@ export interface DeliveryRow {
   invoiceNumber: string
   latest: InvoiceSend | null
   sendCount: number
-  /** Rule 2: a bounced mail is a stated problem, in plain words. */
-  problem: string | null
+  /** Rule 2: a bounced mail is a stated problem, in plain words the catalog owns. */
+  problem: Message | null
+  /** Which bounce word the sentence needs, when the mail bounced. */
+  bounceKind?: 'mailbox-full' | 'address-not-found' | 'blocked' | 'unknown'
   /** Rule 3. */
   resendAllowed: boolean
   /** INR-003: the document is always downloadable whatever the mail did. */
   downloadAlwaysWorks: true
-}
-
-const BOUNCE_WORDS: Record<NonNullable<InvoiceSend['bounceKind']>, string> = {
-  'mailbox-full': 'the mailbox is full',
-  'address-not-found': 'the address does not exist',
-  blocked: 'the receiving server blocked the message',
-  unknown: 'the message bounced for an unknown reason',
 }
 
 /** Build the row the invoice list shows (rules 1 to 4). */
@@ -70,7 +66,7 @@ export function deliveryRow(input: {
       invoiceNumber: input.invoiceNumber,
       latest: null,
       sendCount: 0,
-      problem: 'the invoice has not been sent yet',
+      problem: message('billing.records.delivery.not-sent'),
       resendAllowed: true,
       downloadAlwaysWorks: true,
     }
@@ -81,7 +77,8 @@ export function deliveryRow(input: {
       invoiceNumber: input.invoiceNumber,
       latest,
       sendCount: sends.length,
-      problem: `the invoice could not be delivered: ${BOUNCE_WORDS[kind]}`,
+      problem: message('billing.records.delivery.bounced'),
+      bounceKind: kind,
       resendAllowed: true,
       downloadAlwaysWorks: true,
     }
@@ -91,8 +88,7 @@ export function deliveryRow(input: {
       invoiceNumber: input.invoiceNumber,
       latest,
       sendCount: sends.length,
-      problem:
-        'the recipient marked this mail as spam; no further mail goes to that address until the billing contact changes',
+      problem: message('billing.records.delivery.complained'),
       resendAllowed: false,
       downloadAlwaysWorks: true,
     }
@@ -116,7 +112,7 @@ export type ResendDecision =
       state: 'sending'
       to: string
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** Resend an invoice. Refused after a complaint to that same address (rule 3). */
 export function decideResend(input: {
@@ -129,12 +125,11 @@ export function decideResend(input: {
   if (last?.state === 'complained' && last.to === input.to) {
     return {
       ok: false,
-      reason:
-        'the recipient marked this mail as spam; change the billing contact instead of resending',
+      reason: message('billing.records.delivery.complained-resend'),
     }
   }
   if (input.to !== input.billingContact) {
-    return { ok: false, reason: 'an invoice is sent to the billing contact' }
+    return { ok: false, reason: message('billing.records.delivery.only-billing-contact') }
   }
   return {
     ok: true,

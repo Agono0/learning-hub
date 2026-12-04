@@ -18,6 +18,7 @@
  * - The customer's own words - workspace name, line descriptions, tax details -
  *   render as given and are never machine-translated (rule 4).
  */
+import { message, type Message } from '../i18n/message'
 
 /** The languages the app ships. An invoice may only use one of these (rule 1). */
 export const INVOICE_LANGUAGES = ['en', 'ar'] as const
@@ -67,7 +68,7 @@ export type LanguageDecision =
       source: 'chosen' | 'display-language-default'
       appliesToFutureInvoicesOnly: true
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** The workspace's invoice language, defaulted from its display language (rule 1). */
 export function resolveInvoiceLanguage(input: {
@@ -76,7 +77,7 @@ export function resolveInvoiceLanguage(input: {
 }): LanguageDecision {
   if (input.chosen !== null) {
     if (!isInvoiceLanguage(input.chosen)) {
-      return { ok: false, reason: 'an invoice language must be one the app ships' }
+      return { ok: false, reason: message('billing.records.refusal.language-shipped') }
     }
     return { ok: true, language: input.chosen, source: 'chosen', appliesToFutureInvoicesOnly: true }
   }
@@ -97,7 +98,7 @@ export type LanguageChangeDecision =
       audit: { action: 'workspace.invoice_language.changed'; to: InvoiceLanguage; actorId: string }
       appliesToFutureInvoicesOnly: true
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** Change the invoice language. Owner only; already-issued invoices keep theirs. */
 export function decideLanguageChange(input: {
@@ -106,7 +107,7 @@ export function decideLanguageChange(input: {
   next: string
 }): LanguageChangeDecision {
   if (!input.actorIsOwner) {
-    return { ok: false, reason: 'only the owner picks the invoice language' }
+    return { ok: false, reason: message('billing.records.refusal.language-owner') }
   }
   if (!isInvoiceLanguage(input.next)) {
     return { ok: false, reason: 'an invoice language must be one the app ships' }

@@ -10,60 +10,61 @@ Ask the integration lead for a number and get it in writing. Then write your own
 
 This replaces the single-writer rule that used to stand here ("lanes read this file and never write it"). That rule made the file correct and the process wrong: one writer for a file every lane needs becomes a queue, and a queue nobody honours at 04:00 produces exactly what it produced tonight, five numbers taken twice in one evening and two lanes reading a stale row from their own branch. Central allocation keeps the number unique without the queue, because the only thing that has to be serial is the allocation, not the row. The row is written by the lane that owns it, in the same commit as the migration, so a number cannot be claimed without a file and a file cannot land without a row.
 
-| number | owner                                         | state                                                 |
-| ------ | --------------------------------------------- | ----------------------------------------------------- |
-| 495    | slice 8                                       | access-revision migration, pushed                     |
-| 496    | #697 `feat/l26-sync-settings`                 | `peer-sync-mode` moved off 423                        |
-| 497    | chain B `batch/learning-hub-share-lifecycle`  | `closed_at` moved off 490, pushed                     |
-| 498    | slice 5                                       | `vault_id` and `vault_name` on the erase log, pushed  |
-| 499    | chain B                                       | `source_deck_id` on `share_channel_manifests`, pushed |
-| 500    | chain B                                       | audience/reach table, renumbering off 498             |
-| 501    | lane 11                                       | `card_reports`                                        |
-| 502    | chain B                                       | `deck_change_log` for 10.52                           |
-| 503    | main (#1360)                                  | `lesson-progress-learner`, merged `4c042394c`         |
-| 504    | main                                          | `share-channel-invite-expiry`, written, patch waiting |
-| 505    | chain B                                       | `share-channel-subscription-unsubscribe`, USB-001 r4  |
-| 506    | main (#1194)                                  | COL-122 search index, merged `acf7a1fd6`              |
-| 507    | slice 4                                       | `saved-searches`, COL-125, renumbered off 504         |
-| 508    | #1378 `feat/l2-saved-search-scope`            | `pages-no-copy`, in play on a pushed head             |
-| 509    | #1387 `batch/vault-surfaces`                  | `vault-shred-log-vault`, keeps 509                    |
-| 510    | #1393 `feat/search-shared-scope` (slice 4)    | `search-index-scope`, re-cut off 509 at `a35b665b8`   |
-| 511    | #1072 `feat/l6-learning-capture-12`           | `annotation-log`                                      |
-| 512    | #1072 `feat/l6-learning-capture-12`           | `highlight-trash`                                     |
-| 513    | #1072 `feat/l6-learning-capture-12`           | `highlight-shown-snooze`                              |
-| 514    | #1072 `feat/l6-learning-capture-12`           | `source-position-word`                                |
-| 515    | #1400 `batch/l5-permissions`                  | `page-grants-and-members`                             |
-| 516    | #1426 `batch/rel-diagnostics-privacy` (draft) | `planned-block-zone`                                  |
-| 525    | #1465 `feat/planner-day-fit`                  | `planner-day-store`, claimed in #1456                 |
-| 528    | #1466 `feat/exam-recovery-history`             | `exam-attempt-diacritics-policy`, renumbered 526 -> 528 at merge: 526 is digest runs |
-| 517    | #1058 `feat/L5g`                              | anonymous share-link reads, allocated 03 Dec          |
-| 518    | #1238 `feat/rebuild-deck-export-policy`       | deck export permission, allocated 03 Dec              |
-| 519    | #1197 `feat/l7c-site-nav-embeds`              | `site-nav-redirects`, allocated 03 Dec (renumbered off 458) |
-| 566    | #1509 `feat/rmd-005-missed-catchup`           | `reminder-catchup-acks`, renumbered 528 -> 566 at merge (528 is main's exam attempt diacritics policy) |
-| 520    | #1197 `feat/l7c-site-nav-embeds`              | `site-search-notfound`, allocated 03 Dec (renumbered off 459) |
-| 553    | #1463 `plan/spec-19-scheduling-slippage` (draft) | `plan-history`, renumbered 527 -> 553 at merge: main's 527 is review approvals |
-| 554    | main (#1873)                                  | `terms`, merged `8b09a8f0c`                           |
-| 555    | main (#1879)                                  | `invoices` and `invoice_lines`, records only        |
+| number | owner                                            | state                                                                                                  |
+| ------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| 495    | slice 8                                          | access-revision migration, pushed                                                                      |
+| 496    | #697 `feat/l26-sync-settings`                    | `peer-sync-mode` moved off 423                                                                         |
+| 497    | chain B `batch/learning-hub-share-lifecycle`     | `closed_at` moved off 490, pushed                                                                      |
+| 498    | slice 5                                          | `vault_id` and `vault_name` on the erase log, pushed                                                   |
+| 499    | chain B                                          | `source_deck_id` on `share_channel_manifests`, pushed                                                  |
+| 500    | chain B                                          | audience/reach table, renumbering off 498                                                              |
+| 501    | lane 11                                          | `card_reports`                                                                                         |
+| 502    | chain B                                          | `deck_change_log` for 10.52                                                                            |
+| 503    | main (#1360)                                     | `lesson-progress-learner`, merged `4c042394c`                                                          |
+| 504    | main                                             | `share-channel-invite-expiry`, written, patch waiting                                                  |
+| 505    | chain B                                          | `share-channel-subscription-unsubscribe`, USB-001 r4                                                   |
+| 506    | main (#1194)                                     | COL-122 search index, merged `acf7a1fd6`                                                               |
+| 507    | slice 4                                          | `saved-searches`, COL-125, renumbered off 504                                                          |
+| 508    | #1378 `feat/l2-saved-search-scope`               | `pages-no-copy`, in play on a pushed head                                                              |
+| 509    | #1387 `batch/vault-surfaces`                     | `vault-shred-log-vault`, keeps 509                                                                     |
+| 510    | #1393 `feat/search-shared-scope` (slice 4)       | `search-index-scope`, re-cut off 509 at `a35b665b8`                                                    |
+| 511    | #1072 `feat/l6-learning-capture-12`              | `annotation-log`                                                                                       |
+| 512    | #1072 `feat/l6-learning-capture-12`              | `highlight-trash`                                                                                      |
+| 513    | #1072 `feat/l6-learning-capture-12`              | `highlight-shown-snooze`                                                                               |
+| 514    | #1072 `feat/l6-learning-capture-12`              | `source-position-word`                                                                                 |
+| 515    | #1400 `batch/l5-permissions`                     | `page-grants-and-members`                                                                              |
+| 516    | #1426 `batch/rel-diagnostics-privacy` (draft)    | `planned-block-zone`                                                                                   |
+| 525    | #1465 `feat/planner-day-fit`                     | `planner-day-store`, claimed in #1456                                                                  |
+| 528    | #1466 `feat/exam-recovery-history`               | `exam-attempt-diacritics-policy`, renumbered 526 -> 528 at merge: 526 is digest runs                   |
+| 517    | #1058 `feat/L5g`                                 | anonymous share-link reads, allocated 03 Dec                                                           |
+| 518    | #1238 `feat/rebuild-deck-export-policy`          | deck export permission, allocated 03 Dec                                                               |
+| 519    | #1197 `feat/l7c-site-nav-embeds`                 | `site-nav-redirects`, allocated 03 Dec (renumbered off 458)                                            |
+| 566    | #1509 `feat/rmd-005-missed-catchup`              | `reminder-catchup-acks`, renumbered 528 -> 566 at merge (528 is main's exam attempt diacritics policy) |
+| 520    | #1197 `feat/l7c-site-nav-embeds`                 | `site-search-notfound`, allocated 03 Dec (renumbered off 459)                                          |
+| 553    | #1463 `plan/spec-19-scheduling-slippage` (draft) | `plan-history`, renumbered 527 -> 553 at merge: main's 527 is review approvals                         |
+| 554    | main (#1873)                                     | `terms`, merged `8b09a8f0c`                                                                            |
+| 555    | main (#1879)                                     | `invoices` and `invoice_lines`, records only                                                           |
 
-| 543    | #1352 `feat/l9d-tutor-notes`                  | `session-notes-followups`, renumbered off 456 at merge: 456 is deck-presets; 543 allocated 03 Dec |
+| 543 | #1352 `feat/l9d-tutor-notes` | `session-notes-followups`, renumbered off 456 at merge: 456 is deck-presets; 543 allocated 03 Dec |
 
-| 544    | #1651 `feat/fpf-forms-prefill`                | `form-prefill`, renumbered off 530 at merge: 530 is document positions; 544 allocated 03 Dec |
+| 544 | #1651 `feat/fpf-forms-prefill` | `form-prefill`, renumbered off 530 at merge: 530 is document positions; 544 allocated 03 Dec |
 
-| 545    | #1767 `a4/c8-workspace-admin`                | `member-end-date`, renumbered off 536 at merge: 536 is certificate-learner-key; 545 allocated 03 Dec |
-| 547    | #1646 `feat/lwd-001-weekly-pattern`            | `deck-weekly-pattern`, renumbered off 530 (main took 530), from the 547-560 block |
-| 548    | #1365 `feat/share-channel-hosting`           | `channel-close`, renumbered into the 547-560 block |
-| 549    | #1365 `feat/share-channel-hosting`           | `channel-source-deck`, renumbered into the 547-560 block |
-| 550    | #1365 `feat/share-channel-hosting`           | `channel-audience`, renumbered into the 547-560 block |
-| 551    | #1365 `feat/share-channel-hosting`           | `deck-change-log`, renumbered into the 547-560 block |
-| 552    | #1365 `feat/share-channel-hosting`           | `subscription-end`, renumbered into the 547-560 block |
-| 561    | #1438 `batch/community-catalogue`             | `party-raids`, SOC-1404, renumbered 518 -> 561 at merge: 518 is deck export |
-| 562    | #1438 `batch/community-catalogue`             | `event-results`, SOC-1406, renumbered 519 -> 562 |
-| 563    | #1438 `batch/community-catalogue`             | `group-link-previews`, SOC-1707, renumbered 520 -> 563 |
-| 564    | #1438 `batch/community-catalogue`             | `course-share-links`, LMS-147, renumbered 521 -> 564 |
-| 565    | #1438 `batch/community-catalogue`             | `theme-collections`, MKT-1400, renumbered 522 -> 565 |
-| 608    | #1791 `feat/exam-workspace-scope`             | `exam-workspace-scope`, renumbered 543 -> 608 (543 is session-notes-followups, 607 learner-study-state) |
-| 609    | `feat/billing-hand-settlements`               | `invoice-settlements`, MKP-001, renumbered 607 -> 609 at merge: 607 is `learner-study-state`, 608 is `exam-workspace-scope` |
-| 610    | `feat/unit-c7` (#1789)                       | `online-themes`, MKT-701, renumbered 537 -> 610 at merge: main passed 537 long ago |
+| 545 | #1767 `a4/c8-workspace-admin` | `member-end-date`, renumbered off 536 at merge: 536 is certificate-learner-key; 545 allocated 03 Dec |
+| 547 | #1646 `feat/lwd-001-weekly-pattern` | `deck-weekly-pattern`, renumbered off 530 (main took 530), from the 547-560 block |
+| 548 | #1365 `feat/share-channel-hosting` | `channel-close`, renumbered into the 547-560 block |
+| 549 | #1365 `feat/share-channel-hosting` | `channel-source-deck`, renumbered into the 547-560 block |
+| 550 | #1365 `feat/share-channel-hosting` | `channel-audience`, renumbered into the 547-560 block |
+| 551 | #1365 `feat/share-channel-hosting` | `deck-change-log`, renumbered into the 547-560 block |
+| 552 | #1365 `feat/share-channel-hosting` | `subscription-end`, renumbered into the 547-560 block |
+| 561 | #1438 `batch/community-catalogue` | `party-raids`, SOC-1404, renumbered 518 -> 561 at merge: 518 is deck export |
+| 562 | #1438 `batch/community-catalogue` | `event-results`, SOC-1406, renumbered 519 -> 562 |
+| 563 | #1438 `batch/community-catalogue` | `group-link-previews`, SOC-1707, renumbered 520 -> 563 |
+| 564 | #1438 `batch/community-catalogue` | `course-share-links`, LMS-147, renumbered 521 -> 564 |
+| 565 | #1438 `batch/community-catalogue` | `theme-collections`, MKT-1400, renumbered 522 -> 565 |
+| 608 | #1791 `feat/exam-workspace-scope` | `exam-workspace-scope`, renumbered 543 -> 608 (543 is session-notes-followups, 607 learner-study-state) |
+| 609 | `feat/billing-hand-settlements` | `invoice-settlements`, MKP-001, renumbered 607 -> 609 at merge: 607 is `learner-study-state`, 608 is `exam-workspace-scope` |
+| 610 | `feat/unit-c7` (#1789) | `online-themes`, MKT-701, renumbered 537 -> 610 at merge: main passed 537 long ago |
+| 620 | #2025 `feat/capture-conversion` | `capture-conversion`, CNV-001/CNV-007, renumbered 619 -> 620 at merge: lane 19's `619-capture-mail.ts` merged at `035ed139` first |
 
 517 and 518 were allocated on 03 Dec to #1058 and #1238. 519 to 522 were allocated to #1318 the same night and released again before it merged: #1318 turned out to duplicate #1072's four tables, so #1072 keeps 511 to 514 and #1318 rebases with no migrations of its own, and 460 to 463 retire with the move it no longer needs. #1438 had claimed 518 to 522 on its head; 518 is #1238's, 519 and 520 are #1197's and the ceiling is 547, so its five took 561 to 565 from the 561-575 block and it renumbered before merging. The ceiling on main is 506, the allocated ceiling is 518, and the next number to hand out is 519. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. 554 is main's own too, merged as #1873. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 

@@ -70,6 +70,19 @@ const captureSchema = z.object({
   byteSize: z.number().int().nonnegative().optional(),
   /** CRL-003: the client's own version, when it sends one in the body rather than a header. */
   clientVersion: z.string().max(20).optional(),
+  /**
+   * CNV-001: what the page lost when the client converted it (`/api/capture/link` answers with this
+   * shape). A capture typed by hand has none. The kinds are open: the converter owns the list, and a
+   * kind this route has not heard of is a count to keep, not a reason to refuse the capture.
+   */
+  conversion: z
+    .object({
+      state: z.enum(['clean', 'lossy', 'degraded']),
+      losses: z.record(z.string(), z.number().int().nonnegative()),
+      sourceChars: z.number().int().nonnegative(),
+      textChars: z.number().int().nonnegative(),
+    })
+    .optional(),
 })
 
 const updateCaptureSchema = z.object({
@@ -285,6 +298,7 @@ export const POST = withRoute(async (req: Request) => {
         sourceTitle: body.sourceTitle || null,
         tags: body.tags || [],
         clientId,
+        conversion: body.conversion ?? null,
       })
       if (idempotencyKey !== null)
         captureIntakeRepo.recordInput({
@@ -308,6 +322,7 @@ export const POST = withRoute(async (req: Request) => {
     sourceTitle: body.sourceTitle || null,
     tags: body.tags || [],
     clientId,
+    conversion: body.conversion ?? null,
   })
   if (idempotencyKey !== null)
     captureIntakeRepo.recordInput({

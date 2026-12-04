@@ -61,7 +61,10 @@ describe('who is billed to (BCT-001)', () => {
   })
 
   it('states who holds it in one line, and keeps it when the owner leaves', () => {
-    expect(whoIsBilledLine(contacts)).toBe('Billing goes to ap@x.test.')
+    expect(whoIsBilledLine(contacts)).toEqual({
+      key: 'billing.records.buyer.one',
+      params: { primary: 'ap@x.test' },
+    })
     const after = afterOwnerLeaves(contacts)
     expect(after.contacts).toEqual(contacts)
     expect(after.noOwnerFlag).toBe(true)
@@ -84,7 +87,10 @@ describe('tax details are recorded, not invented (BCT-002)', () => {
     const bad = checkTaxId({ country: 'EG', taxId: '12345' })
     expect(bad).toMatchObject({ ok: false, reason: 'bad-format' })
     if (bad.ok) return
-    expect(bad.message).toContain('nine digits')
+    expect(bad.message).toEqual({
+      key: 'billing.records.refusal.tax-id-shape',
+      params: { country: 'EG', shape: 'nine digits' },
+    })
   })
 
   it('accepts an unvalidated country as given and marks it', () => {

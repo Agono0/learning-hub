@@ -19,6 +19,7 @@
  *   past invoices change only through the correction path.
  * - The invoice's tax line names the exemption when one applies (rule 5).
  */
+import { message, type Message } from '../i18n/message'
 
 export const EXEMPTION_STATES = ['none', 'pending', 'verified', 'rejected'] as const
 export type ExemptionState = (typeof EXEMPTION_STATES)[number]
@@ -40,7 +41,7 @@ export type ClaimDecision =
       screenSaysAppliesAfterVerification: true
       audit: { action: 'billing.exemption.claimed'; actorId: string }
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** File a claim. Owner only, with evidence; it starts pending, never verified. */
 export function fileExemptionClaim(input: {
@@ -49,14 +50,15 @@ export function fileExemptionClaim(input: {
   claim: ExemptionClaim
 }): ClaimDecision {
   if (!input.actorIsOwner)
-    return { ok: false, reason: 'only the owner files a tax-exemption claim' }
-  if (input.claim.kind.trim() === '') return { ok: false, reason: 'state the exemption kind' }
+    return { ok: false, reason: message('billing.records.refusal.exemption-owner') }
+  if (input.claim.kind.trim() === '')
+    return { ok: false, reason: message('billing.records.refusal.exemption-kind') }
   if (input.claim.authorityId.trim() === '')
-    return { ok: false, reason: "state the issuing authority's identifier" }
+    return { ok: false, reason: message('billing.records.refusal.exemption-authority') }
   if (input.claim.evidenceRef.trim() === '') {
     return {
       ok: false,
-      reason: 'attach the evidence reference; a claim without evidence cannot be verified',
+      reason: message('billing.records.refusal.exemption-evidence'),
     }
   }
   return {
@@ -85,7 +87,7 @@ export type VerificationDecision =
       appliesRetroactively: false
       audit: { action: 'billing.exemption.verified' | 'billing.exemption.rejected' }
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** Record a verification outcome. Only a verified claim changes what is charged. */
 export function recordVerification(input: {
@@ -94,7 +96,7 @@ export function recordVerification(input: {
   decidedBy: 'provider' | 'manual-review'
 }): VerificationDecision {
   if (input.current !== 'pending') {
-    return { ok: false, reason: 'only a pending claim can be verified or rejected' }
+    return { ok: false, reason: message('billing.records.refusal.exemption-pending') }
   }
   return {
     ok: true,

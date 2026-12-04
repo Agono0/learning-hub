@@ -16,6 +16,7 @@
  * - The change takes effect at the next renewal, never mid-period (rule 4).
  * - The billing timezone does not change with the currency (rule 5).
  */
+import { message, type Message } from '../i18n/message'
 
 /** One change per this many months, per workspace (rule 2). */
 export const CURRENCY_CHANGE_WINDOW_MONTHS = 12
@@ -44,7 +45,7 @@ export type CurrencyChangeDecision =
       billingTimezoneUnchanged: true
       nextChangeAllowedOn: string
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /**
  * Decide a currency change. `supportedCurrencies` and `priceInNewCurrencyMinor`
@@ -61,22 +62,30 @@ export function decideCurrencyChange(input: {
   nextRenewalOn: string
 }): CurrencyChangeDecision {
   if (!input.actorIsOwner)
-    return { ok: false, reason: 'only the owner changes the billing currency' }
+    return { ok: false, reason: message('billing.records.refusal.currency-owner') }
   if (input.nextCurrency === input.currentCurrency) {
-    return { ok: false, reason: 'that is already the billing currency' }
+    return { ok: false, reason: message('billing.records.refusal.currency-same') }
   }
   if (!input.supportedCurrencies.includes(input.nextCurrency)) {
-    return { ok: false, reason: `the provider does not bill this plan in ${input.nextCurrency}` }
+    return {
+      ok: false,
+      reason: message('billing.records.refusal.currency-unsupported', {
+        currency: input.nextCurrency,
+      }),
+    }
   }
   if (input.priceInNewCurrencyMinor === null || input.priceInNewCurrencyMinor <= 0) {
-    return { ok: false, reason: 'the price book has no price for this plan in that currency' }
+    return { ok: false, reason: message('billing.records.refusal.currency-no-price') }
   }
   if (input.lastChangeOn !== null) {
     const allowedFrom = addMonths(input.lastChangeOn, CURRENCY_CHANGE_WINDOW_MONTHS)
     if (input.today < allowedFrom) {
       return {
         ok: false,
-        reason: `a currency change is allowed once every ${CURRENCY_CHANGE_WINDOW_MONTHS} months; the next is available on ${allowedFrom}`,
+        reason: message('billing.records.refusal.currency-window', {
+          months: CURRENCY_CHANGE_WINDOW_MONTHS,
+          from: allowedFrom,
+        }),
       }
     }
   }
@@ -93,15 +102,15 @@ export function decideCurrencyChange(input: {
   }
 }
 
-/** Rule 2: the screen's own line about the window. */
-export function currencyWindowNote(input: { lastChangeOn: string | null }): string {
+/** Rule 2: the screen's own line about the window, as a catalog key. */
+export function currencyWindowNote(input: { lastChangeOn: string | null }): Message {
   if (input.lastChangeOn === null) {
-    return `The billing currency can be changed once every ${CURRENCY_CHANGE_WINDOW_MONTHS} months.`
+    return message('billing.records.currency.window', { months: CURRENCY_CHANGE_WINDOW_MONTHS })
   }
-  return `The billing currency was last changed on ${input.lastChangeOn}; the next change is available on ${addMonths(
-    input.lastChangeOn,
-    CURRENCY_CHANGE_WINDOW_MONTHS,
-  )}.`
+  return message('billing.records.currency.window-next', {
+    on: input.lastChangeOn,
+    from: addMonths(input.lastChangeOn, CURRENCY_CHANGE_WINDOW_MONTHS),
+  })
 }
 
 /** Rules 4 and 5: what a currency change does not touch. */

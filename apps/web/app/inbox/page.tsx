@@ -27,6 +27,11 @@ import {
 } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
+import {
+  ConversionBadge,
+  ConversionReport,
+  type ItemConversion,
+} from '@/components/capture/ConversionReport'
 import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
 import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
 import { TriageKeys } from '@/components/capture/inbox/TriageKeys'
@@ -49,6 +54,8 @@ interface Item {
   state: State
   deferredUntil: string | null
   acceptedRef: string | null
+  /** CNV-001: what the page lost when it became this item's text, null for a capture typed by hand. */
+  conversion: ItemConversion | null
 }
 
 interface DeckOption {
@@ -133,7 +140,7 @@ function CaptureRow({
   const open = item.state === 'new' || item.state === 'deferred'
 
   return (
-    <li className="card space-y-3 p-4">
+    <li className="card space-y-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
       <div className="flex items-start gap-2">
         {selectable && (
           <input
@@ -144,15 +151,20 @@ function CaptureRow({
             className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-400"
           />
         )}
-        <p dir="auto" className="min-w-0 flex-1 whitespace-pre-wrap break-words text-sm">
-          {item.text}
-        </p>
+        {/* The badge sits with the title it describes, wrapping under it when the line is full. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1">
+          <p dir="auto" className="min-w-0 whitespace-pre-wrap break-words text-sm">
+            {item.text}
+          </p>
+          <ConversionBadge conversion={item.conversion} />
+        </div>
       </div>
       <p className="text-xs text-tertiary">
         {item.sourceTitle ?? item.sourceUrl ?? 'Quick capture'}
         {item.deferredUntil ? ` · back on ${item.deferredUntil}` : ''}
         {item.acceptedRef ? ` · ${item.acceptedRef.replace(':', ' #')}` : ''}
       </p>
+      <ConversionReport id={item.id} conversion={item.conversion} />
       {error && <Callout tone="warning">{error}</Callout>}
       {open && mode === 'none' && (
         <div className="flex flex-wrap gap-2">
@@ -347,7 +359,7 @@ export default function InboxPage() {
   })
 
   return (
-    <MotionSurface id="inbox.page" as="div" className="space-y-5 pb-8">
+    <MotionSurface id="inbox.page" as="div" className="mx-auto max-w-4xl space-y-5 pb-8">
       <PageHeader
         title="Inbox"
         subtitle="Captures waiting for a decision: make a note or a card, bring them back later, or let them go."
