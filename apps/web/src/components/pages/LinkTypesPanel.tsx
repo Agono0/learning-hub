@@ -14,6 +14,7 @@ import {
   type LinkType,
 } from '@learning-hub/core/pages/index'
 import type { Translate } from './SuggestionPanel'
+import { RelationsPanel } from './RelationsPanel'
 
 const FALLBACK: Record<string, string> = {
   'links.type.title': 'Link types',
@@ -272,6 +273,8 @@ export function LinkTypesPanel({
   const [failed, setFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
+  // Bumped on every saved type so the relations panel below reads the other side again.
+  const [typeSaves, setTypeSaves] = useState(0)
 
   const load = useCallback(async () => {
     if (!workspaceId || !pageId) return
@@ -316,6 +319,7 @@ export function LinkTypesPanel({
         body.annotation,
       ])
       setSaved(patch.type === undefined ? translate('links.context.saved') : null)
+      if (patch.type !== undefined) setTypeSaves((n) => n + 1)
     } catch {
       setError(
         patch.type === undefined
@@ -332,15 +336,23 @@ export function LinkTypesPanel({
       </p>
     )
   return (
-    <LinkTypesView
-      rows={mergeLinkRows(links, annotations)}
-      filter={filter}
-      onFilterChange={setFilter}
-      onSetType={(row, type) => void save(row, { type })}
-      onSaveContext={(row, context) => void save(row, { context })}
-      saved={saved}
-      error={error}
-      t={translate}
-    />
+    <>
+      <LinkTypesView
+        rows={mergeLinkRows(links, annotations)}
+        filter={filter}
+        onFilterChange={setFilter}
+        onSetType={(row, type) => void save(row, { type })}
+        onSaveContext={(row, context) => void save(row, { context })}
+        saved={saved}
+        error={error}
+        t={translate}
+      />
+      <RelationsPanel
+        workspaceId={workspaceId}
+        pageId={pageId}
+        refreshKey={typeSaves}
+        t={translate}
+      />
+    </>
   )
 }

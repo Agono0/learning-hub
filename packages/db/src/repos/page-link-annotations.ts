@@ -5,7 +5,7 @@
  * line cannot live on the index row: it is stored against the link's position in the source page and
  * merged back in when the index is read.
  */
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
 import {
   DEFAULT_LINK_TYPE,
   normalizeLinkContext,
@@ -13,7 +13,7 @@ import {
   type LinkType,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
-import { pageLinkAnnotations } from '../schema'
+import { pageLinkAnnotations, workspacePages } from '../schema'
 
 export interface LinkAnnotation {
   id: string
@@ -137,4 +137,51 @@ export function clearLinkAnnotation(
       ),
     )
     .run()
+}
+
+/**
+ * Every typed link between two pages of one workspace, from the side that wrote it (KNW-182). The
+ * relations panel reads the other side's links from here, so a type chosen on page A shows on page
+ * B as its inverse. A link with no target page (a dangling one) is not a relation and is left out.
+ */
+export function listWorkspaceTypedRelations(
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): { from: string; to: string; type: LinkType }[] {
+  return db
+    .select()
+    .from(pageLinkAnnotations)
+    .where(
+      and(
+        eq(pageLinkAnnotations.workspaceId, workspaceId),
+        isNotNull(pageLinkAnnotations.targetPageId),
+      ),
+    )
+    .all()
+    .flatMap((row) =>
+      row.targetPageId === null
+        ? []
+        : [
+            {
+              from: row.pageId,
+              to: row.targetPageId,
+              type: parseLinkType(row.type) ?? DEFAULT_LINK_TYPE,
+            },
+          ],
+    )
+}
+
+/** Titles of the pages named, for the relations panel. A page that is gone is simply absent. */
+export function pageTitlesIn(
+  workspaceId: string,
+  ids: readonly string[],
+  db: LearningHubDB = getDb(),
+): Map<string, string> {
+  if (ids.length === 0) return new Map()
+  const rows = db
+    .select({ id: workspacePages.id, title: workspacePages.title })
+    .from(workspacePages)
+    .where(and(eq(workspacePages.workspaceId, workspaceId), inArray(workspacePages.id, [...ids])))
+    .all()
+  return new Map(rows.map((row) => [row.id, row.title]))
 }
