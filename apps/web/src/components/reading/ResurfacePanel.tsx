@@ -85,10 +85,10 @@ export function ResurfaceCards({
         {items.length === 0 ? (
           <p className="mt-2 text-xs text-tertiary">
             {quietUntil
-              ? `Quiet hours until ${quietUntil}. Nothing comes back before then.`
+              ? t('l6.rcopy.resQuiet', { time: quietUntil })
               : deferredForLoad
-                ? `You already have ${deferredForLoad} reviews due. Highlights stay out of the way today.`
-                : 'Nothing to revisit today. Highlights come back as they fade.'}
+                ? t('l6.rcopy.resBusy', { count: deferredForLoad })
+                : t('l6.rcopy.resNone')}
           </p>
         ) : (
           <ul className="mt-3 space-y-3">

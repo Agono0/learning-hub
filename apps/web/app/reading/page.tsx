@@ -839,7 +839,7 @@ export default function ReadingPage() {
                     </div>
                     {exposureQuery.data?.coverageAnalysis && (
                       <div className="mt-2.5 flex items-center gap-2 text-xs">
-                        <span className="text-faint">Lexical Coverage:</span>
+                        <span className="text-faint">{tIdle('l6.rpage.coverageLabel')}</span>
                         <span
                           className={`font-semibold px-2 py-0.5 rounded text-xs ${
                             exposureQuery.data.coverageAnalysis.zone === 'optimal'
@@ -849,13 +849,15 @@ export default function ReadingPage() {
                                 : 'bg-indigo-500/15 text-ac-text dark:text-indigo-300 border border-indigo-500/40'
                           }`}
                         >
-                          {exposureQuery.data.coverageAnalysis.coveragePercent}% (
-                          {exposureQuery.data.coverageAnalysis.zone === 'optimal'
-                            ? 'Optimal Krashen i+1 (95–98%)'
-                            : exposureQuery.data.coverageAnalysis.zone === 'frustration'
-                              ? 'Frustration (<95% - gloss recommended)'
-                              : 'Effortless (>98%)'}
-                          )
+                          {tIdle('l6.rpage.coverageBand', {
+                            percent: exposureQuery.data.coverageAnalysis.coveragePercent,
+                            band:
+                              exposureQuery.data.coverageAnalysis.zone === 'optimal'
+                                ? tIdle('l6.rpage.coverageOptimal')
+                                : exposureQuery.data.coverageAnalysis.zone === 'frustration'
+                                  ? tIdle('l6.rpage.coverageFrustration')
+                                  : tIdle('l6.rpage.coverageEffortless'),
+                          })}
                         </span>
                       </div>
                     )}
@@ -1286,10 +1288,10 @@ export default function ReadingPage() {
                         </div>
                         <p className="text-xs text-faint">
                           {exposureQuery.data.coverageAnalysis.zone === 'optimal'
-                            ? 'Optimal Krashen i+1 band (95–98% known): reading flows smoothly while unfamiliar words are inferred from context.'
+                            ? tIdle('l6.rpage.zoneOptimalNote')
                             : exposureQuery.data.coverageAnalysis.zone === 'frustration'
-                              ? 'Frustration band (<95% known): density of novel terms may hinder comprehension. Consider checking gloss definitions.'
-                              : 'Fluency band (>98% known): effortless extensive reading for consolidation.'}
+                              ? tIdle('l6.rpage.zoneFrustrationNote')
+                              : tIdle('l6.rpage.zoneEffortlessNote')}
                         </p>
                       </div>
                     )}
@@ -1297,7 +1299,9 @@ export default function ReadingPage() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs font-semibold text-secondary">
                         <span>
-                          Words You Keep Meeting ({exposureQuery.data?.words?.length ?? 0})
+                          {tIdle('l6.rpage.wordsYouKeepMeeting', {
+                            count: exposureQuery.data?.words?.length ?? 0,
+                          })}
                         </span>
                         <span className="text-xs text-tertiary">
                           {tIdle('l6.rpage.threshold')}

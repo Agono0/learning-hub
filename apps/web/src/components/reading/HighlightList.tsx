@@ -77,7 +77,7 @@ export function HighlightList() {
     const at = new Date(iso)
     if (Number.isNaN(at.getTime())) return ''
     const label = formatNoteDate(at, { calendar, timeZone })
-    return isMonthEnd(at, timeZone) ? `${label} (last day of the month)` : label
+    return isMonthEnd(at, timeZone) ? t('l6.rcopy.hlMonthEnd', { date: label }) : label
   }
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -114,7 +114,7 @@ export function HighlightList() {
       setError('')
     } catch (e) {
       if (mine === seq.current)
-        setError(e instanceof Error ? e.message : 'Could not load highlights')
+        setError(e instanceof Error ? e.message : t('l6.rcopy.hlLoadFail'))
     }
   }, [query])
   useEffect(() => {
@@ -123,13 +123,13 @@ export function HighlightList() {
 
   useEffect(() => {
     if (!q.trim()) return setHits(null)
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       apiGet<{ hits: AnnotationHit[] }>('/api/highlights/search', { q })
         .then((r) => setHits(r.hits))
-        .catch((e) => setError(e instanceof Error ? e.message : 'Search failed'))
+        .catch((e) => setError(e instanceof Error ? e.message : t('l6.rcopy.hlSearchFail')))
     }, 250)
-    return () => clearTimeout(t)
-  }, [q])
+    return () => clearTimeout(timer)
+  }, [q, t])
 
   const rows = data?.highlights ?? []
   const toggleState = (s: AnnotationState) =>
@@ -155,7 +155,7 @@ export function HighlightList() {
       )
       await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Bulk action failed')
+      setError(e instanceof Error ? e.message : t('l6.rcopy.hlBulkFail'))
     }
   }
   async function undoLast() {
@@ -170,7 +170,7 @@ export function HighlightList() {
       setUndo(null)
       await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Undo failed')
+      setError(e instanceof Error ? e.message : t('l6.rcopy.hlUndoFail'))
     }
   }
   async function makeDrafts() {
@@ -180,7 +180,7 @@ export function HighlightList() {
         await apiSend('/api/highlights/bulk', 'POST', { action: 'cards', ids: [...selected] }),
       )
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not build the draft list')
+      setError(e instanceof Error ? e.message : t('l6.rcopy.hlDraftFail'))
     }
   }
   async function openDrafts() {
@@ -189,7 +189,7 @@ export function HighlightList() {
       try {
         setDecks((await apiGet<{ decks: Array<{ id: number; name: string }> }>('/api/decks')).decks)
       } catch {
-        setError('Could not load decks')
+        setError(t('l6.rcopy.hlDecksFail'))
       }
     }
   }
@@ -198,7 +198,7 @@ export function HighlightList() {
     const items = drafts.drafts
       .filter((d) => (fronts[d.highlightId] ?? '').trim())
       .map((d) => ({ highlightId: d.highlightId, front: fronts[d.highlightId]!.trim() }))
-    if (!items.length) return setError('Write a front for at least one draft.')
+    if (!items.length) return setError(t('l6.rcopy.hlNeedFront'))
     try {
       const r = await apiSend<{ created: unknown[]; skippedLinked: number[] }>(
         '/api/highlights/cards',
@@ -211,7 +211,7 @@ export function HighlightList() {
       setSelected(new Set())
       await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not create cards')
+      setError(e instanceof Error ? e.message : t('l6.rcopy.hlCardsFail'))
     }
   }
   async function copySelected() {
@@ -221,9 +221,9 @@ export function HighlightList() {
       .join('\n\n')
     try {
       await navigator.clipboard.writeText(text)
-      setNotice(`Copied ${selected.size}.`)
+      setNotice(t('l6.rcopy.hlCopied', { count: selected.size }))
     } catch {
-      setError('Copy is blocked in this browser.')
+      setError(t('l6.rcopy.hlCopyBlocked'))
     }
   }
 
@@ -451,11 +451,11 @@ export function HighlightList() {
                 ))}
               </ul>
               <p className="mt-1 text-xs text-tertiary">
-                {drafts.skippedLinked ? `${drafts.skippedLinked} already have a card. ` : ''}
+                {drafts.skippedLinked ? `${t('l6.rcopy.hlSkippedLinked', { count: drafts.skippedLinked })} ` : ''}
                 {drafts.skippedOverCap
-                  ? `${drafts.skippedOverCap} left out: at most 50 drafts per action. `
+                  ? `${t('l6.rcopy.hlSkippedCap', { count: drafts.skippedOverCap })} `
                   : ''}
-                The quote becomes the back. Choose a deck and write a front for each card you want.
+                {t('l6.rcopy.hlDraftNote')}
               </p>
               <label className="mt-2 block">
                 Deck{' '}

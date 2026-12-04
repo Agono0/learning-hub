@@ -188,7 +188,7 @@ export default function ReaderToolsPage() {
           <div className="mt-4">
             <EmptyState
               title={t('l6.rtools.noInk')}
-              description="Draw or highlight in the reader and the regions appear here in reading order."
+              description={t('l6.rtools.noInkHint')}
             />
           </div>
         ) : (

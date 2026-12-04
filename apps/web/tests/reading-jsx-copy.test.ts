@@ -99,3 +99,53 @@ describe('the reading body copy', () => {
     }
   })
 })
+
+describe('the reading copy that used to be built inside expressions (RV-5b)', () => {
+  const keys = Object.keys(en).filter((k) => k.startsWith('l6.rcopy.'))
+  const fill = (s: string, values: Record<string, string | number>) =>
+    s.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]))
+  const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+
+  it('has every key in both locales with the same placeholders', () => {
+    expect(keys.length).toBeGreaterThan(0)
+    for (const key of keys) {
+      expect(ar[key], `${key} missing in Arabic`).toBeTruthy()
+      expect(holes(ar[key]!), key).toEqual(holes(en[key]!))
+      expect(/[\u0600-\u06FF]/.test(ar[key]!), `${key} has no Arabic letters`).toBe(true)
+    }
+  })
+
+  it('renders the count-bearing strings in both locales, with the number in the sentence', () => {
+    for (const [key, values] of [
+      ['l6.rpage.wordsYouKeepMeeting', { count: 7 }],
+      ['l6.rcopy.libLoaded', { count: 7 }],
+      ['l6.rcopy.hlCopied', { count: 7 }],
+      ['l6.rcopy.resBusy', { count: 7 }],
+    ] as const) {
+      const english = fill(en[key]!, values)
+      const arabic = fill(ar[key]!, values)
+      expect(english).toContain('7')
+      expect(arabic).toContain('7')
+      expect(arabic).not.toBe(english)
+      expect(arabic).not.toMatch(/\{\w+\}/)
+    }
+  })
+
+  it('is no longer typed into the reading components', () => {
+    const files = [
+      'src/components/reading/HighlightLinks.tsx',
+      'src/components/reading/HighlightList.tsx',
+      'src/components/reading/ReadingLibraryPanel.tsx',
+      'src/components/reading/ReadingSourceTools.tsx',
+      'src/components/reading/ResurfacePanel.tsx',
+    ]
+    for (const file of files) {
+      const source = read(file)
+      for (const key of keys) {
+        const english = en[key]!.replace(/\{\w+\}/g, '')
+        if (english.trim().length < 8) continue
+        expect(source, `${file} still types "${english}"`).not.toContain(english)
+      }
+    }
+  })
+})

@@ -23,6 +23,7 @@ import React, { useMemo, useState } from 'react'
 import { Eraser, HardDrive, Trash2 } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { foldForSearch } from '@learning-hub/core/reading/diacritics'
 import {
   cleanupPlan,
@@ -126,6 +127,7 @@ export function ReadingSourceTools({
   onChanged: () => void
   onDeleted: () => void
 }) {
+  const { t } = useReadingTranslator()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   const [confirmCleanup, setConfirmCleanup] = useState(false)
@@ -172,7 +174,7 @@ export function ReadingSourceTools({
       setConfirmCleanup(false)
       onChanged()
     } catch (error) {
-      setNote(error instanceof Error ? error.message : 'The cleanup could not finish.')
+      setNote(error instanceof Error ? error.message : t('l6.rcopy.srcCleanFail'))
     } finally {
       setBusy(false)
     }
@@ -192,13 +194,13 @@ export function ReadingSourceTools({
       sessionMemory = rememberChoice(sessionMemory, deletePlan, remember)
       setNote(
         deletePlan.detachCards
-          ? `${source.title} deleted. The cards you kept are still yours, without a source link.`
-          : `${source.title} deleted.`,
+          ? t('l6.rcopy.srcDeletedDetach', { title: source.title })
+          : t('l6.rcopy.srcDeleted', { title: source.title }),
       )
       setConfirmDelete(false)
       onDeleted()
     } catch (error) {
-      setNote(error instanceof Error ? error.message : 'The item could not be deleted.')
+      setNote(error instanceof Error ? error.message : t('l6.rcopy.srcDeleteFail'))
     } finally {
       setBusy(false)
     }
@@ -223,7 +225,7 @@ export function ReadingSourceTools({
                 </span>
               </span>
               <span className="text-tertiary">
-                {row.deletable ? 'removable' : 'part of the item'}
+                {row.deletable ? t('l6.rcopy.srcRemovable') : t('l6.rcopy.srcPart')}
               </span>
             </li>
           ))}
@@ -255,7 +257,7 @@ export function ReadingSourceTools({
               disabled={busy}
               onClick={() => (confirmCleanup ? void clean() : setConfirmCleanup(true))}
             >
-              {confirmCleanup ? 'Remove them' : 'Review and remove'}
+              {confirmCleanup ? t('l6.rcopy.srcRemoveThem') : t('l6.rcopy.srcReview')}
             </Button>
             <span className="text-xs text-tertiary">
               Marks that feed review are never in the list.

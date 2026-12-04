@@ -54,7 +54,7 @@ export function ReadingLibraryPanel(props: Props) {
           >
             {SOURCE_KINDS.map((kind) => (
               <option key={kind} value={kind}>
-                {kind === 'all' ? 'All kinds' : kind}
+                {kind === 'all' ? t('l6.rcopy.libAllKinds') : kind}
               </option>
             ))}
           </select>
@@ -69,7 +69,7 @@ export function ReadingLibraryPanel(props: Props) {
           >
             {SOURCE_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {status === 'all' ? 'All statuses' : status}
+                {status === 'all' ? t('l6.rcopy.libAllStatuses') : status}
               </option>
             ))}
           </select>
@@ -114,13 +114,15 @@ export function ReadingLibraryPanel(props: Props) {
       ) : (
         <>
           <p role="status" className="text-xs">
-            {sources.length} sources loaded{props.hasMore ? ', more available' : ''}
+            {props.hasMore
+              ? t('l6.rcopy.libMoreAvailable', { count: sources.length })
+              : t('l6.rcopy.libLoaded', { count: sources.length })}
           </p>
           {!sources.length && (
             <p>
               {filters
-                ? 'No matching source titles or filters.'
-                : 'Your Reading library is empty. Add a source to begin.'}
+                ? t('l6.rcopy.libNoMatch')
+                : t('l6.rcopy.libEmpty')}
             </p>
           )}
           <div className="space-y-2">
@@ -161,10 +163,10 @@ export function ReadingLibraryPanel(props: Props) {
           {props.hasMore && (
             <button className="btn w-full" disabled={props.fetchingMore} onClick={props.onMore}>
               {props.fetchingMore
-                ? 'Loading more…'
+                ? t('l6.rcopy.libLoadingMore')
                 : props.moreError
-                  ? 'Retry next page'
-                  : 'Load more sources'}
+                  ? t('l6.rcopy.libRetryNext')
+                  : t('l6.rcopy.libLoadMore')}
             </button>
           )}
           {!!sources.length && !props.hasMore && (

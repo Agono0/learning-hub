@@ -31,7 +31,7 @@ export function HighlightLinkRow({
       await apiSend('/api/reading/highlights', 'PATCH', { id: h.id, ...patch })
       onChanged()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save')
+      setError(e instanceof Error ? e.message : t('l6.rcopy.hlSaveFail'))
     }
   }
   const parsed = /^\d+$/.test(cardId.trim()) ? Number(cardId) : null
@@ -111,7 +111,7 @@ export function ManualHighlightForm({
       setCardId('')
       onAdded()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not add the highlight')
+      setError(e instanceof Error ? e.message : t('l6.rcopy.hlAddFail'))
     }
   }
   return (
