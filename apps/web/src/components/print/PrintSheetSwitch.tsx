@@ -34,13 +34,36 @@ const link =
   'inline-flex min-h-11 items-center rounded-lg border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-600'
 const linkOn = 'border-neutral-900 font-semibold dark:border-neutral-100'
 
+/**
+ * The way out of a sheet that has no app frame: the page the reader came from when it is one of this
+ * app's own, otherwise the home page. Read in an effect because a server render has no referrer.
+ */
+function useBackHref(): string {
+  const [href, setHref] = React.useState('/')
+  React.useEffect(() => {
+    try {
+      const from = new URL(document.referrer)
+      if (from.origin === window.location.origin && !from.pathname.startsWith('/print')) {
+        setHref(`${from.pathname}${from.search}`)
+      }
+    } catch {
+      // No referrer, or one that is not a URL: the home page is the exit.
+    }
+  }, [])
+  return href
+}
+
 export function PrintSheetSwitch({ request }: { request: PrintRouteRequest }) {
   const { t } = useAppTranslator()
+  const backHref = useBackHref()
   return (
     <div
       className="mx-auto flex max-w-[240mm] flex-wrap items-center gap-2 px-4 pt-4 print:hidden"
       data-testid="print-sheet-switch"
     >
+      <a href={backHref} className={link} data-testid="print-back">
+        {t('l11b.print.back')}
+      </a>
       {PRINT_SHEET_KINDS.map((kind) => {
         const current = request.kind === kind
         return (

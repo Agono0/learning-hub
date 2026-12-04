@@ -14,6 +14,7 @@ export const en: Record<string, string> = {
   'l11b.print.empty': 'Nothing matches this selection, so there is nothing to print.',
   'l11b.print.err': 'The cards could not be read, so nothing was laid out for printing.',
   'l11b.print.menu': 'Print cards',
+  'l11b.print.back': 'Back',
   'l11b.print.page': 'page {page} of {total}',
   'l11b.print.side.fronts': 'fronts · page {page} of {total}',
   'l11b.print.side.backs': 'backs · page {page} of {total}',
