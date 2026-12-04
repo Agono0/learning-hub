@@ -23,6 +23,34 @@ export interface QuickCaptureBasics {
   clientId?: string | null
 }
 
+export interface CaptureConversion {
+  state: string
+  losses: Record<string, number>
+  sourceChars: number
+  textChars: number
+}
+
+/**
+ * The four conversion columns, or four nulls when there is nothing to report (CNV-001). A capture
+ * typed by hand has no conversion, and null is what the report reads as "nothing was converted".
+ */
+function conversionColumns(conversion: CaptureConversion | null): {
+  conversionLoss: Record<string, number> | null
+  conversionState: string | null
+  sourceChars: number | null
+  textChars: number | null
+} {
+  if (conversion === null) {
+    return { conversionLoss: null, conversionState: null, sourceChars: null, textChars: null }
+  }
+  return {
+    conversionLoss: conversion.losses,
+    conversionState: conversion.state,
+    sourceChars: conversion.sourceChars,
+    textChars: conversion.textChars,
+  }
+}
+
 /**
  * Stores one quick capture. With a `clientId` (offline outbox retry, spec 17.65 SWK-002) a capture
  * already stored under that id is returned as is and nothing new is written, so a retry after a
@@ -34,6 +62,7 @@ export function createQuickCaptureOnce(data: {
   sourceTitle?: string | null
   tags?: string[]
   clientId?: string | null
+  conversion?: CaptureConversion | null
 }): { capture: QuickCaptureBasics; duplicate: boolean } {
   const db = getDb()
   if (data.clientId) {
@@ -54,6 +83,7 @@ export function createQuickCaptureOnce(data: {
       tags: data.tags ?? [],
       processed: false,
       clientId: data.clientId ?? null,
+      ...conversionColumns(data.conversion ?? null),
     })
     .returning()
     .all()
@@ -65,6 +95,7 @@ export function createQuickCapture(data: {
   sourceUrl?: string | null
   sourceTitle?: string | null
   tags?: string[]
+  conversion?: CaptureConversion | null
 }): QuickCaptureBasics {
   const db = getDb()
   const [created] = db
@@ -75,6 +106,7 @@ export function createQuickCapture(data: {
       sourceTitle: data.sourceTitle ?? null,
       tags: data.tags ?? [],
       processed: false,
+      ...conversionColumns(data.conversion ?? null),
     })
     .returning()
     .all()

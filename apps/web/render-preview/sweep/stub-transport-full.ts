@@ -73,6 +73,55 @@ export interface RequestOptions {
  * editing alongside another lane, or one of the two edits is lost. See `render-preview/sweep/RUN.md`.
  */
 const FIXTURES: Record<string, unknown> = {
+  // CNV-001/CNV-007 (spec 17.09): a page that lost things on the way to text, a page that lost
+  // nothing, and a capture typed by hand. The sweep needs a converted item in view, not an empty
+  // inbox: an empty state is not a passed render.
+  '/api/capture/items': {
+    items: [
+      {
+        id: 901,
+        text: 'Spaced repetition: the schedule that survives a busy week',
+        sourceUrl: 'https://example.com/spaced-repetition',
+        sourceTitle: 'Spaced repetition',
+        tags: ['reading'],
+        createdAt: '2026-12-04T06:10:00.000Z',
+        state: 'new',
+        deferredUntil: null,
+        acceptedRef: null,
+        conversion: {
+          state: 'lossy',
+          losses: { link: 3, table: 1, image: 2 },
+          sourceChars: 18420,
+          textChars: 12960,
+        },
+      },
+      {
+        id: 902,
+        text: 'A short note with no page behind it',
+        sourceUrl: null,
+        sourceTitle: null,
+        tags: [],
+        createdAt: '2026-12-04T06:05:00.000Z',
+        state: 'new',
+        deferredUntil: null,
+        acceptedRef: null,
+        conversion: null,
+      },
+      {
+        id: 903,
+        text: 'A page that converted fully',
+        sourceUrl: 'https://example.com/clean',
+        sourceTitle: 'Clean page',
+        tags: [],
+        createdAt: '2026-12-04T06:00:00.000Z',
+        state: 'new',
+        deferredUntil: null,
+        acceptedRef: null,
+        conversion: { state: 'clean', losses: {}, sourceChars: 2400, textChars: 2380 },
+      },
+    ],
+    counts: { new: 3, deferred: 0, accepted: 0, discarded: 0, clearedToday: 0 },
+  },
   '/api/reading': {
     sources: [
       {

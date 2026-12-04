@@ -50,6 +50,17 @@ export interface InboxItem {
   acceptedAt: string | null
   acceptedRef: string | null
   discardedAt: string | null
+  /**
+   * What the page lost when it became this item's text (CNV-001, CNV-007). Null for a capture typed
+   * by hand and for every row stored before migration 619: nothing was converted, so nothing is
+   * reported. `losses` is per kind, never one global number.
+   */
+  conversion: {
+    state: string
+    losses: Record<string, number>
+    sourceChars: number
+    textChars: number
+  } | null
 }
 
 export type InboxResult =
@@ -96,6 +107,15 @@ function toItem(row: CaptureRow, today: string): InboxItem {
     acceptedAt: row.acceptedAt,
     acceptedRef: row.acceptedRef,
     discardedAt: row.discardedAt,
+    conversion:
+      row.conversionState === null || row.conversionState === undefined
+        ? null
+        : {
+            state: row.conversionState,
+            losses: row.conversionLoss ?? {},
+            sourceChars: row.sourceChars ?? 0,
+            textChars: row.textChars ?? 0,
+          },
   }
 }
 

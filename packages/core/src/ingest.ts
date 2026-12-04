@@ -24,6 +24,7 @@ import {
   replaceTags,
 } from './html-scan'
 import { ArchiveLimitError, EPUB_LIMITS, openBoundedZip } from './archive-limits'
+import { convertFragment, type ConvertResult } from './convert/fidelity'
 import { htmlPreText, parseHtmlTable, preToFence, tableToMarkdown } from './capture/tables'
 import {
   MAX_IMAGE_BYTES,
@@ -59,7 +60,11 @@ export interface EpubPageImage {
 /** A page plan that was refused says which bound it hit and which page hit it. Nothing is kept when it is refused. */
 export type EpubPages =
   | { ok: true; images: EpubPageImage[]; noticeKey: string | null }
-  | { ok: false; reasonKey: 'l6.epub.pagesOverLimit' | 'l6.epub.imageTooBig' | 'l6.epub.totalTooBig'; href: string | null }
+  | {
+      ok: false
+      reasonKey: 'l6.epub.pagesOverLimit' | 'l6.epub.imageTooBig' | 'l6.epub.totalTooBig'
+      href: string | null
+    }
 
 export interface EpubExtractResult {
   title: string
@@ -238,7 +243,10 @@ export function htmlFragmentToMarkdown(html: string): string {
   // backtick pair) and then lost its indentation to the collapse below.
   const held: string[] = []
   const hold = (markdown: string): string => `\u0001${held.push(markdown) - 1}\u0001`
-  s = s.replace(/<table\b[\s\S]*?<\/table>/gi, (block) => `\n\n${hold(tableToMarkdown(parseHtmlTable(block)))}\n\n`)
+  s = s.replace(
+    /<table\b[\s\S]*?<\/table>/gi,
+    (block) => `\n\n${hold(tableToMarkdown(parseHtmlTable(block)))}\n\n`,
+  )
   s = s.replace(/<pre\b[\s\S]*?<\/pre>/gi, (block) => {
     const { text, language } = htmlPreText(block)
     return `\n\n${hold(preToFence(text, language))}\n\n`
@@ -271,7 +279,10 @@ export function htmlFragmentToMarkdown(html: string): string {
 
   // Put the held tables and code blocks back exactly as they were built.
   return normalized
-    .replace(/\u0001(\d+)\u0001/g, (_match, index: string) => `\n\n${held[Number(index)] ?? ''}\n\n`)
+    .replace(
+      /\u0001(\d+)\u0001/g,
+      (_match, index: string) => `\n\n${held[Number(index)] ?? ''}\n\n`,
+    )
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
@@ -313,7 +324,8 @@ function imageMediaType(path: string): string {
 
 /** The OPF says `pre-paginated` in a `<meta property="rendition:layout">` element when the book is pages. */
 function opfRenditionLayout(opfXml: string): string | null {
-  const match = /<meta\b[^>]*\bproperty\s*=\s*["']rendition:layout["'][^>]*>([\s\S]*?)<\/meta>/i.exec(opfXml)
+  const match =
+    /<meta\b[^>]*\bproperty\s*=\s*["']rendition:layout["'][^>]*>([\s\S]*?)<\/meta>/i.exec(opfXml)
   if (!match) return null
   const value = replaceTags(match[1], '').trim()
   return value === '' ? null : value
@@ -495,7 +507,8 @@ export function extractEpubBytes(
   // checked afterwards is not a limit. The three constants are the ones planPages enforces, so there is one set of
   // numbers, and the test pins both paths to the same answer.
   const planPages = (): EpubPages => {
-    if (orderedItems.length > maxPages) return { ok: false, reasonKey: 'l6.epub.pagesOverLimit', href: null }
+    if (orderedItems.length > maxPages)
+      return { ok: false, reasonKey: 'l6.epub.pagesOverLimit', href: null }
     const images: EpubPageImage[] = []
     let total = 0
     for (const { item } of orderedItems) {
@@ -536,13 +549,25 @@ export function extractEpubBytes(
       if (total > maxTotalBytes) {
         return { ok: false, reasonKey: 'l6.epub.totalTooBig', href: imagePath }
       }
-      images.push({ href: imagePath, mediaType, bytes: pageBytes, byteLength: pageBytes.byteLength, alt, textLayer })
+      images.push({
+        href: imagePath,
+        mediaType,
+        bytes: pageBytes,
+        byteLength: pageBytes.byteLength,
+        alt,
+        textLayer,
+      })
     }
     // A book of pictures with no text anywhere says so, instead of opening as if reading would find something.
-    return { ok: true, images, noticeKey: imageOnlyNotice(images.some((image) => image.textLayer !== null)) }
+    return {
+      ok: true,
+      images,
+      noticeKey: imageOnlyNotice(images.some((image) => image.textLayer !== null)),
+    }
   }
 
-  const pages: EpubPages = layout === 'fixed' ? planPages() : { ok: true, images: [], noticeKey: null }
+  const pages: EpubPages =
+    layout === 'fixed' ? planPages() : { ok: true, images: [], noticeKey: null }
 
   const chapters: EpubChapter[] = []
   let skippedSections = 0
@@ -602,13 +627,21 @@ export function extractEpubBytes(
   }
 }
 
+export interface ArticleRegion {
+  title: string
+  /** The chosen region's HTML, before any conversion. */
+  region: string
+}
+
 /**
- * Extract the main readable article title and Markdown body from a web page's HTML.
+ * The region an article's body is taken from, and its title (CNV-001, spec 17.09).
+ *
+ * Kept separate from the conversion so the same region can be turned into text by either
+ * converter: the legacy `htmlFragmentToMarkdown` (`extractArticleFromHtml`, still what the reading
+ * ingest route stores) or the fidelity converter (`extractArticleFragment`), which also returns the
+ * loss list the capture row keeps. Choosing the region is the same decision either way.
  */
-export function extractArticleFromHtml(
-  html: string,
-  fallbackUrl?: string,
-): { title: string; content: string } {
+export function selectArticleRegion(html: string, fallbackUrl?: string): ArticleRegion {
   assertHtmlWithinLimit(html, 'article')
   const cleaned = stripNonContentBlocks(html)
 
@@ -639,14 +672,19 @@ export function extractArticleFromHtml(
   const bodyMatch = firstElement(chromeFree, ['body'])
 
   let candidateMd = ''
+  let candidateRegion = ''
   for (const region of [articleMatch?.inner, mainMatch?.inner, bodyMatch?.inner, chromeFree]) {
     if (!region) continue
     const md = htmlFragmentToMarkdown(region)
     if (md.length >= 200) {
       candidateMd = md
+      candidateRegion = region
       break
     }
-    if (md.length > candidateMd.length) candidateMd = md
+    if (md.length > candidateMd.length) {
+      candidateMd = md
+      candidateRegion = region
+    }
   }
 
   if (!title) {
@@ -661,10 +699,32 @@ export function extractArticleFromHtml(
     }
   }
 
-  return {
-    title: title || 'Web Article',
-    content: candidateMd.trim(),
-  }
+  return { title: title || 'Web Article', region: candidateRegion }
+}
+
+/**
+ * Extract the main readable article title and Markdown body from a web page's HTML, through the
+ * legacy converter. Unchanged in behaviour: the fidelity converter and its loss list are
+ * `extractArticleFragment` below.
+ */
+export function extractArticleFromHtml(
+  html: string,
+  fallbackUrl?: string,
+): { title: string; content: string } {
+  const { title, region } = selectArticleRegion(html, fallbackUrl)
+  return { title, content: htmlFragmentToMarkdown(region).trim() }
+}
+
+/**
+ * CNV-001: the same article, converted by the fidelity converter, so a capture keeps the loss list
+ * and the state beside its text instead of losing them at the tag strip.
+ */
+export function extractArticleFragment(
+  html: string,
+  fallbackUrl?: string,
+): { title: string; conversion: ConvertResult } {
+  const { title, region } = selectArticleRegion(html, fallbackUrl)
+  return { title, conversion: convertFragment(region, { base: fallbackUrl ?? null }) }
 }
 
 /** Parse a YouTube URL or 11-character ID into its canonical video ID. */
