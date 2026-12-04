@@ -199,3 +199,12 @@ shooter answers `/api/*` with 404. Views: `skills-hud`, `skills-studio`, `toulmi
 rebuttal) parsed through the engine's own schema. The shooter checks page errors, raw keys, overflow,
 targets under 44px, contrast under 4.5:1 (alpha composited, animation off) and Latin words on the
 Arabic page.
+
+## Arabic face
+
+`build-css.mjs` fetches IBM Plex Sans Arabic (400 to 700) into the git-ignored `fonts/` and declares it in
+`panel.css` together with `--font-arabic` and `--font-body`, so every shell shoots Arabic in the app's real
+face. No font file is committed; the app gets the face from `next/font` at its own build. Offline it warns
+and Arabic falls back to a system face, which under-reports overflow. Check a shot with
+`document.fonts` (the four `IBM Plex Sans Arabic` weights should read `loaded`). Same mechanism as
+section 6 (`87e025b6`).

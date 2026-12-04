@@ -27,5 +27,44 @@ const sources = [
   .join('\n')
 
 const result = await postcss([tailwind()]).process(`${source}\n${sources}\n`, { from })
-fs.writeFileSync(path.join(import.meta.dirname, 'panel.css'), result.css)
-console.log('css bytes', result.css.length)
+
+// IBM Plex Sans Arabic. The app self-hosts it through next/font in app/layout.tsx, which fetches at
+// Next build time, so the repo holds no copy (and none may be committed). Every shell here links
+// panel.css, so the weights are fetched once into the git-ignored fonts/ and declared in panel.css,
+// the same way the section 6 harness does it (87e025b6). Without the real face Arabic renders in a
+// narrower system font and "no overflow in ar" under-reports; offline, say so instead of staying quiet.
+const fontsDir = path.join(import.meta.dirname, 'fonts')
+fs.mkdirSync(fontsDir, { recursive: true })
+const weights = [400, 500, 600, 700]
+const missing = weights.filter(
+  (w) => !fs.existsSync(path.join(fontsDir, `ibm-plex-sans-arabic-${w}.woff2`)),
+)
+try {
+  for (const w of missing) {
+    const res = await fetch(
+      `https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/files/ibm-plex-sans-arabic-arabic-${w}-normal.woff2`,
+    )
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    fs.writeFileSync(
+      path.join(fontsDir, `ibm-plex-sans-arabic-${w}.woff2`),
+      Buffer.from(await res.arrayBuffer()),
+    )
+  }
+} catch (err) {
+  console.warn(
+    `warn: IBM Plex Sans Arabic could not be fetched (${err.message}); Arabic shots use the system face and under-report overflow`,
+  )
+}
+const fontCss = weights
+  .filter((w) => fs.existsSync(path.join(fontsDir, `ibm-plex-sans-arabic-${w}.woff2`)))
+  .map(
+    (w) =>
+      `@font-face { font-family: 'IBM Plex Sans Arabic'; src: url('fonts/ibm-plex-sans-arabic-${w}.woff2') format('woff2'); font-weight: ${w}; }`,
+  )
+  .join('\n')
+// next/font defines both variables in the app. An undefined --font-body invalidates the whole
+// :lang(ar) font-family declaration, so the harness defines them too.
+const fontVars = `:root { --font-arabic: 'IBM Plex Sans Arabic', sans-serif; --font-body: ui-sans-serif, system-ui, sans-serif; }`
+const css = `${result.css}\n${fontCss}\n${fontVars}\n`
+fs.writeFileSync(path.join(import.meta.dirname, 'panel.css'), css)
+console.log('css bytes', css.length, `plex weights ${weights.length - missing.length}/${weights.length} cached`)
