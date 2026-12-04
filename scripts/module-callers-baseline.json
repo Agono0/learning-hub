@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 458,
+  "unreachable": 457,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -73,7 +73,6 @@
     "packages/core/src/capture/queue-console.ts",
     "packages/core/src/capture/scan-defaults.ts",
     "packages/core/src/capture/settings-transfer.ts",
-    "packages/core/src/capture/shared-device.ts",
     "packages/core/src/capture/surface-defaults.ts",
     "packages/core/src/cognitive/budget.ts",
     "packages/core/src/cognitive/defaults.ts",

@@ -261,10 +261,18 @@ export function heldCaptures(): HeldCapture[] {
   return localOutboxStore.held()
 }
 
+/**
+ * Why a row's last send failed, keyed by client id, so the row can say it in plain words: `too_large`
+ * when the server refused the size, `rejected` for any other 4xx the retry cannot fix. Cleared as
+ * soon as a send gets past that point.
+ */
+const failureReasons = new Map<string, string>()
+
 /** Sends one queued capture. A 4xx the retry cannot fix is `failed`; offline and 5xx retry. */
 async function sendOne(item: OutboxItem): Promise<SendOutcome> {
   try {
     await apiSend(item.path, 'POST', { ...(item.body as object), clientId: item.clientId })
+    failureReasons.delete(item.clientId)
     return 'sent'
   } catch (e) {
     if (
@@ -274,8 +282,10 @@ async function sendOne(item: OutboxItem): Promise<SendOutcome> {
       e.status !== 408 &&
       e.status !== 429
     ) {
+      failureReasons.set(item.clientId, e.status === 413 ? 'too_large' : 'rejected')
       return 'failed'
     }
+    failureReasons.delete(item.clientId)
     return 'retry'
   }
 }
@@ -313,7 +323,7 @@ export async function drainOutboxDurably(
         ...item,
         state: 'failed',
         tries: item.tries + 1,
-        lastReason: 'rejected',
+        lastReason: failureReasons.get(item.clientId) ?? 'rejected',
       } as OutboxItem)
       result.failed += 1
     } else {
