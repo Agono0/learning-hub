@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { normalizeRuns, spliceRuns, toPlainText, type Run } from '@learning-hub/core/blocks/index'
-import { ar, en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'empty-block-')), 'db.sqlite')
 

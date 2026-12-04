@@ -8,7 +8,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import React from 'react'
 import { VaultExportOptions } from '../src/components/pages/VaultExportOptions'
-import { en, ar } from '../../../packages/core/src/i18n/catalogs/lanes/l5-security-vault'
+import { en } from '../../../packages/core/src/i18n/catalogs/lanes/l5-security-vault'
+import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/l5-security-vault.ar'
 
 const locale = vi.hoisted(() => ({ current: 'en' }))
 vi.mock('../src/lib/settings-store', () => ({ useStoredSetting: () => locale.current }))

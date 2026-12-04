@@ -8,7 +8,8 @@ import {
   formatNumber,
 } from '../src/i18n/index'
 import { normalizeForSearch } from '../src/i18n/normalize'
-import { LANE_AR, LANE_EN } from '../src/i18n/catalogs/lanes'
+import { LANE_EN } from '../src/i18n/catalogs/lanes'
+import { LANE_AR } from '../src/i18n/catalogs/lanes/ar'
 import { LEGACY_EN } from '../src/i18n/catalogs/en'
 import { buildSettingsSearchIndex, searchSettings } from '../src/i18n/settings-search'
 import { SETTINGS_REGISTRY } from '../src/settings/registry'

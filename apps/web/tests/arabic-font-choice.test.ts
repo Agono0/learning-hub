@@ -31,7 +31,7 @@ import {
   NO_OS_PREFERENCES,
 } from '@learning-hub/core'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
-import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 
 const WEB = pathResolve(dirname(fileURLToPath(import.meta.url)), '..')
 const web = (p: string) => readFileSync(join(WEB, p), 'utf8')
@@ -79,7 +79,9 @@ describe('THM-004 the choice reaches the page', () => {
   it('carries leading from the face metrics, and naskh leads looser than plex (rule 3)', () => {
     const plex = resolveRootState({ arabicFace: 'plex' }, NO_OS_PREFERENCES).properties
     const naskh = resolveRootState({ arabicFace: 'naskh' }, NO_OS_PREFERENCES).properties
-    expect(Number(naskh['--lh-arabic-leading'])).toBeGreaterThan(Number(plex['--lh-arabic-leading']))
+    expect(Number(naskh['--lh-arabic-leading'])).toBeGreaterThan(
+      Number(plex['--lh-arabic-leading']),
+    )
     expect(Number(naskh['--lh-arabic-heading'])).toBeGreaterThan(
       Number(plex['--lh-arabic-heading']),
     )
@@ -205,9 +207,7 @@ describe('FNT-001 bundled font policy', () => {
     expect(partial.measured).toEqual(['IBM Plex Sans Arabic'])
     expect(partial.unmeasured).toContain('Noto Naskh Arabic')
 
-    const full = fontStorageLine(
-      Object.fromEntries(BUNDLED_FONTS.map((f) => [f.family, 1_000])),
-    )
+    const full = fontStorageLine(Object.fromEntries(BUNDLED_FONTS.map((f) => [f.family, 1_000])))
     expect(full.bytes).toBe(BUNDLED_FONTS.length * 1_000)
     expect(full.unmeasured).toEqual([])
   })

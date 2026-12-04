@@ -2,7 +2,8 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { LANE_AR, LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes'
+import { LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes'
+import { LANE_AR } from '@learning-hub/core/i18n/catalogs/lanes/ar'
 import { STATEMENT_KEYS, TutorStatements } from '../src/components/TutorStatementsNote'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 const en = createTranslator('en').t

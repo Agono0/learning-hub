@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator, validateMessage } from '../src/i18n'
 import { stripIsolates } from '../src/i18n/isolate'
-import { ar, en } from '../src/i18n/catalogs/lanes/l8d-platform'
+import { en } from '../src/i18n/catalogs/lanes/l8d-platform'
+import { ar } from '../src/i18n/catalogs/lanes/l8d-platform.ar'
 
 describe('L8d platform catalog (intake counts)', () => {
   it('has the same keys in both locales and no key falls back to itself', () => {

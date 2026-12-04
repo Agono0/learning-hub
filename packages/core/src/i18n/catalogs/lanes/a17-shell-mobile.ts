@@ -6,7 +6,3 @@
 export const en: Record<string, string> = {
   'shell.back': 'Back',
 }
-
-export const ar: Record<string, string> = {
-  'shell.back': 'رجوع',
-}

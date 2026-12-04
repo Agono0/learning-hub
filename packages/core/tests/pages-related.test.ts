@@ -9,7 +9,8 @@ import {
   relatedSectionHasMore,
   type RelatedCandidate,
 } from '../src/pages/related'
-import { ar, en } from '../src/i18n/catalogs/lanes/l2-pages-graph'
+import { en } from '../src/i18n/catalogs/lanes/l2-pages-graph'
+import { ar } from '../src/i18n/catalogs/lanes/l2-pages-graph.ar'
 
 const cand = (
   pageId: string,

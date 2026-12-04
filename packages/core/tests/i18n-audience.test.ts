@@ -1,7 +1,8 @@
 /** PRM-020 rule 5: every audience kind has catalog wording in both locales. */
 import { describe, expect, it } from 'vitest'
 import { AUDIENCE_KINDS } from '../src/workspace'
-import { en, ar } from '../src/i18n/catalogs/lanes/l5d-invites'
+import { en } from '../src/i18n/catalogs/lanes/l5d-invites'
+import { ar } from '../src/i18n/catalogs/lanes/l5d-invites.ar'
 
 describe('audience wording catalog (PRM-020)', () => {
   it('has an en and an ar string for every audience kind', () => {

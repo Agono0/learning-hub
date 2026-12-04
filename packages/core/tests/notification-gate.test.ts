@@ -159,7 +159,8 @@ describe('snooze, feed, links', () => {
   })
 })
 
-import { en as laneEn, ar as laneAr } from '../src/i18n/catalogs/lanes/l3-designer-settings'
+import { en as laneEn } from '../src/i18n/catalogs/lanes/l3-designer-settings'
+import { ar as laneAr } from '../src/i18n/catalogs/lanes/l3-designer-settings.ar'
 describe('transparency rows', () => {
   it('every channel has description, frequency and off consequence in both locales', () => {
     for (const id of NOTIFICATION_CHANNEL_IDS) {

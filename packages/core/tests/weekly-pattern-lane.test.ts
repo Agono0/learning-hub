@@ -3,7 +3,8 @@
  * the Arabic count strings have the plural forms Arabic needs.
  */
 import { describe, expect, it } from 'vitest'
-import { ar, en } from '../src/i18n/catalogs/lanes/l11b-weekly-pattern'
+import { en } from '../src/i18n/catalogs/lanes/l11b-weekly-pattern'
+import { ar } from '../src/i18n/catalogs/lanes/l11b-weekly-pattern.ar'
 
 describe('the weekly pattern strings', () => {
   it('has the same keys in English and Arabic', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LANE_FILES } from '../src/i18n/catalogs/lanes'
+import { LANE_FILES } from '../src/i18n/catalogs/lanes/files'
 import { LEGACY_EN, en } from '../src/i18n/catalogs/en'
 import { ar } from '../src/i18n/catalogs/ar'
 

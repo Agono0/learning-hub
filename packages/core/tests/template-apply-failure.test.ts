@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyFailureKey } from '../src/pages/template-apply'
-import { en, ar } from '../src/i18n/catalogs/lanes/a3-pages-workspace'
+import { en } from '../src/i18n/catalogs/lanes/a3-pages-workspace'
+import { ar } from '../src/i18n/catalogs/lanes/a3-pages-workspace.ar'
 
 describe('applyFailureKey (spec 04 PGS-262)', () => {
   it('names the lock, the non-blank page, a missing template and missing values', () => {

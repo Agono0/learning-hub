@@ -6,7 +6,3 @@
 export const en: Record<string, string> = {
   'shell.skipNav': 'Skip to navigation',
 }
-
-export const ar: Record<string, string> = {
-  'shell.skipNav': 'تخطَّ إلى التنقل',
-}
