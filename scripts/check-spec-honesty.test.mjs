@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkSpec, fixCounts, parseEntries } from './check-spec-honesty.mjs'
+import { checkSpec, fixCounts, parseEntries, placementRows } from './check-spec-honesty.mjs'
 
 const entry = (id, { marker = '[ ]', baseline = true } = {}) =>
   [
@@ -108,5 +108,52 @@ describe('checkSpec', () => {
       /1 files, 2 distinct entries/,
     )
     assert.deepEqual(checkSpec(root).violations, [])
+  })
+})
+
+describe('placementRows', () => {
+  it('reads the placement a done entry names, and whether that file is here', () => {
+    const root = tree({
+      'packages/core/src/here.ts': 'export const here = 1\n',
+      'docs/product-spec/18-reading/01-thing.md': [
+        '### THG-001 [x] A thing that exists',
+        '',
+        '- **Baseline:** `[x]` it is in the tree.',
+        '- **Repo placement:** `packages/core/src/here.ts` (new)',
+        '',
+        '### THG-002 [x] A thing that is not',
+        '',
+        '- **Baseline:** `[x]` it is not.',
+        '- **Repo placement:** `packages/core/src/missing.ts` (new)',
+        '',
+        '### THG-003 [ ] Nothing yet',
+        '',
+        '- **Baseline:** `[ ]` nothing.',
+        '',
+      ].join('\n'),
+    })
+    const text = readFileSync(join(root, 'docs/product-spec/18-reading/01-thing.md'), 'utf8')
+    const rows = placementRows(root, text)
+    assert.deepEqual(rows, [
+      { id: 'THG-001', state: 'verified', file: 'packages/core/src/here.ts' },
+      { id: 'THG-002', state: 'unverified', file: 'packages/core/src/missing.ts' },
+      { id: 'THG-003', state: 'open', file: null },
+    ])
+  })
+
+  it('reports a done entry whose placement is missing, without failing the check', () => {
+    const root = tree({
+      'docs/product-spec/18-reading/01-thing.md': [
+        '### THG-002 [x] A thing that is not',
+        '',
+        '- **Baseline:** `[x]` it is not.',
+        '- **Repo placement:** `packages/core/src/missing.ts` (new)',
+        '',
+      ].join('\n'),
+    })
+    const { violations, unplaced } = checkSpec(root)
+    assert.equal(unplaced.length, 1)
+    assert.match(unplaced[0].reason, /packages\/core\/src\/missing\.ts/)
+    assert.deepEqual(violations, [])
   })
 })

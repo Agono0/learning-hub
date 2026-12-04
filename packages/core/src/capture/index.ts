@@ -81,7 +81,6 @@ export * from './audio-retention'
 export * from './audio-share'
 export * from './dictation'
 
-export * from './pipeline'
 export * from './normalize-input'
 export * from './dedupe'
 export * from './queue-durability'
@@ -165,4 +164,3 @@ export * from './storage-guard'
 export * from './failure-taxonomy'
 export * from './queue-order'
 export * from './reconcile'
-
