@@ -138,7 +138,7 @@ export function InstalledPanel({
                 )}
                 {preview && preview.ok && release && (
                   <div
-                    className="space-y-2 border-t border-(--hub-border) pt-2 text-sm"
+                    className="space-y-2 border-t border-neutral-200 dark:border-(--hub-border) pt-2 text-sm"
                     data-testid="update-preview"
                   >
                     <div className="flex items-center gap-2">

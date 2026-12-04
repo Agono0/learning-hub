@@ -264,7 +264,7 @@ export function ReleasePanel({
                     </Button>
                     {publishFor === key && (
                       <div
-                        className="w-full space-y-2 border-t border-(--hub-border) pt-2"
+                        className="w-full space-y-2 border-t border-neutral-200 dark:border-(--hub-border) pt-2"
                         data-testid="publish-form"
                       >
                         <TextField
