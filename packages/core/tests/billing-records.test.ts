@@ -272,7 +272,7 @@ describe('what the screen states', () => {
   it('keeps every record and says no product action deletes one', () => {
     const view = retentionView(base())
     expect(view.billingRecordsExcluded).toBe(true)
-    expect(view.line).toContain('retention engine')
+    expect(view.line).toEqual({ key: 'billing.records.retention.no-jurisdiction' })
     expect(view.kept).toEqual([])
   })
 
@@ -285,7 +285,7 @@ describe('what the screen states', () => {
   it('states that no payment method is on file rather than hiding the row', () => {
     const view = methodView(base())
     expect(view.present).toBe(false)
-    expect(view.line).toBe('No payment method on file.')
+    expect(view.line).toEqual({ key: 'billing.records.method.none' })
     expect(view.neverShows).toContain('cvc')
   })
 
@@ -293,7 +293,10 @@ describe('what the screen states', () => {
     const view = mailView(base())
     expect(view.replyTo).toContain('billing@')
     expect(view.footer?.expectationLine.length).toBeGreaterThan(0)
-    expect(view.languageNote).toContain('invoice language')
+    expect(view.languageNote).toEqual({
+      key: 'billing.records.mail.follows',
+      params: { language: 'en' },
+    })
     expect(view.answererNever).toContain('card numbers')
   })
 

@@ -94,6 +94,14 @@ export const ar: Record<string, string> = {
   'billing.records.issue.submit': 'سجّلها',
   'billing.records.list.title': 'الفواتير المسجّلة',
   'billing.records.list.empty': 'لا توجد فاتورة مسجّلة بعد.',
+  'billing.records.method.none': 'لا توجد وسيلة دفع محفوظة.',
+  'billing.records.method.stored': '{brand} تنتهي بـ {last4}، وتنقضي في {expiry}',
+  'billing.records.mail.follows': 'يتبع بريد الفواتير لغة الفاتورة ({language}).',
+  'billing.records.mail.override': 'يُكتب بريد الفواتير بـ{mail}، وتبقى الفواتير بـ{invoice}.',
+  'billing.records.retention.no-jurisdiction':
+    'لا توجد ولاية قضائية للبائع مضبوطة لهذه المساحة، لذا لا يمكن حساب تاريخ انتهاء الحفظ. سجلات الفواتير خارج محرك الاحتفاظ على أي حال: لا شيء في هذا الشجرة يحذف فاتورة.',
+  'billing.records.retention.legal':
+    'الفواتير وإشعارات الدائن والرسوم تبقى بعد انتهاء المساحة. محرك الاحتفاظ لا يختارها أبدًا: المدة القانونية وحدها هي التي تنهي سجل الفاتورة.',
   'billing.records.delivery': 'البريد: {state}',
   'billing.records.archive.presets': 'إعدادات الأرشيف: {presets}',
 }

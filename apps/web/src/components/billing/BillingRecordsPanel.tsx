@@ -18,6 +18,12 @@ import { Badge, Button, Callout, EmptyState, Panel, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
+/** The shape a core rule returns instead of a sentence: a catalog key and its values. */
+interface MessageShape {
+  key: string
+  params?: Record<string, string | number>
+}
+
 interface RecordRow {
   id: string
   number: string
@@ -36,8 +42,8 @@ interface Snapshot {
     seller: { ok: boolean; line: string | null; missing: readonly string[] }
     buyer: string
   }
-  retention: { line: string; kept: readonly { number: string; keepUntil: string }[] }
-  method: { present: boolean; line: string }
+  retention: { line: MessageShape; kept: readonly { number: string; keepUntil: string }[] }
+  method: { present: boolean; line: MessageShape }
   mail: { replyTo: string | null; replyProblem: string | null; languageNote: string }
   delivery: { rows: readonly { number: string; state: string; problem: string | null }[] }
   year: {
@@ -180,12 +186,16 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
           </Badge>
         </div>
 
-        <p className="text-sm text-neutral-600 dark:text-secondary">{snapshot.method.line}</p>
-        <p className="text-sm text-neutral-600 dark:text-secondary">{snapshot.retention.line}</p>
+        <p className="text-sm text-neutral-600 dark:text-secondary">
+          {t(snapshot.method.line.key, snapshot.method.line.params)}
+        </p>
+        <p className="text-sm text-neutral-600 dark:text-secondary">
+          {t(snapshot.retention.line.key, snapshot.retention.line.params)}
+        </p>
         {snapshot.mail.replyTo ? (
           <p className="text-sm text-neutral-600 dark:text-secondary">
             {t('billing.records.mail', { address: snapshot.mail.replyTo })}{' '}
-            {snapshot.mail.languageNote}
+            {t(snapshot.mail.languageNote.key, snapshot.mail.languageNote.params)}
           </p>
         ) : null}
 

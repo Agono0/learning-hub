@@ -35,7 +35,7 @@ import { exemptionTaxLine, type ExemptionState } from './tax-exemption'
 import { creditApplication } from './credit-application'
 import { INVOICE_LANGUAGES, invoiceCopy, resolveInvoiceLanguage } from './invoice-language'
 import { checkTaxId, invoiceRecipients, whoIsBilledLine, type BillingContacts } from './contacts'
-import type { Message } from '../i18n/message'
+import { message, type Message } from '../i18n/message'
 import { sellerBlock, type SellerIdentity } from './seller-identity'
 import { mailLanguageNote, resolveMailLanguage } from './mail-language'
 import { recipientsForInvoice, type ExtraRecipient } from './recipients'
@@ -399,7 +399,7 @@ export function taxIdentityView(input: RecordsInput): {
 /** The mail the records screen would send, and the reply address it comes from. */
 export function mailView(input: RecordsInput): {
   language: string
-  languageNote: string
+  languageNote: Message
   replyTo: string | null
   replyProblem: string | null
   footer: { replyAddress: string; expectationLine: string; responseWindow: string } | null
@@ -534,7 +534,7 @@ export function retentionView(input: RecordsInput): {
   kept: readonly { number: string; keepUntil: string; pass: string }[]
   billingRecordsExcluded: boolean
   voidedKept: boolean
-  line: string
+  line: Message
 } {
   if (input.jurisdiction.trim() === '') {
     return {
@@ -542,7 +542,7 @@ export function retentionView(input: RecordsInput): {
       kept: [],
       billingRecordsExcluded: !retentionMaySelect('invoice'),
       voidedKept: true,
-      line: 'No seller jurisdiction is configured for this workspace, so no keep-until date can be computed. Billing records are still outside the retention engine: nothing in this tree deletes one.',
+      line: message('billing.records.retention.no-jurisdiction'),
     }
   }
   const kept = input.records.map((record) => {
@@ -563,7 +563,7 @@ export function retentionView(input: RecordsInput): {
     kept,
     billingRecordsExcluded: !retentionMaySelect('invoice'),
     voidedKept: true,
-    line: 'Invoices, credit notes and charges outlive the workspace. The retention engine never selects them: only the legal period ends a billing record.',
+    line: message('billing.records.retention.legal'),
   }
 }
 
@@ -662,7 +662,7 @@ export function deliveryView(input: RecordsInput): {
 /** The stored payment method, or the plain statement that there is none (PMT-001). */
 export function methodView(input: RecordsInput): {
   present: boolean
-  line: string
+  line: Message
   note: string
   neverShows: readonly string[]
 } {

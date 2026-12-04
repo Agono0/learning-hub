@@ -102,6 +102,15 @@ export const en: Record<string, string> = {
   'billing.records.issue.submit': 'Record it',
   'billing.records.list.title': 'Recorded invoices',
   'billing.records.list.empty': 'No invoice is recorded yet.',
+  'billing.records.method.none': 'No payment method on file.',
+  'billing.records.method.stored': '{brand} ending {last4}, expires {expiry}',
+  'billing.records.mail.follows': 'Billing mail follows the invoice language ({language}).',
+  'billing.records.mail.override':
+    'Billing mail is written in {mail}, while invoices stay in {invoice}.',
+  'billing.records.retention.no-jurisdiction':
+    'No seller jurisdiction is configured for this workspace, so no keep-until date can be computed. Billing records are still outside the retention engine: nothing in this tree deletes one.',
+  'billing.records.retention.legal':
+    'Invoices, credit notes and charges outlive the workspace. The retention engine never selects them: only the legal period ends a billing record.',
   'billing.records.delivery': 'Mail: {state}',
   'billing.records.archive.presets': 'Archive presets: {presets}',
 }
