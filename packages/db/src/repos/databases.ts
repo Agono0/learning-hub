@@ -6,6 +6,7 @@ import {
   databaseId,
   databaseName,
   dbAssert,
+  DatabaseError,
   addProperty,
   renameProperty,
   reorderProperties,
@@ -18,6 +19,14 @@ import {
   type PropertyConfig,
 } from '@learning-hub/core/databases/index'
 import { patchPage } from '@learning-hub/core/pages/index'
+import {
+  checkRowEdit,
+  checkStructureChange,
+  lockMessage,
+  type DatabaseLock,
+  type DatabaseLockLevel,
+  type RowEdit,
+} from '@learning-hub/core/databases/structure-lock'
 import { getDb, type LearningHubDB } from '../index'
 import {
   databases,
@@ -117,6 +126,45 @@ export function getStoredDatabase(
 }
 
 /** Calendar and other layouts share page-tree locks; no layout grants write permission. */
+/** The lock level an owner chose for this database; a database with no row reads as open. */
+export function databaseLockLevel(databaseId: string, db: LearningHubDB = getDb()): DatabaseLockLevel {
+  const row = db
+    .select({ level: databases.lockLevel })
+    .from(databases)
+    .where(eq(databases.id, databaseId))
+    .get()
+  return row?.level ?? 'open'
+}
+
+/** Sets the level, after checking the database belongs to the workspace the caller named. */
+export function setDatabaseLock(
+  input: { databaseId: string; workspaceId: string; level: DatabaseLockLevel },
+  db: LearningHubDB = getDb(),
+): DatabaseLock {
+  getStoredDatabase(input.databaseId, input.workspaceId, db)
+  db.update(databases).set({ lockLevel: input.level }).where(eq(databases.id, input.databaseId)).run()
+  return { level: input.level }
+}
+
+function refuseLock(code: 'structure_locked' | 'database_locked'): never {
+  throw new DatabaseError('locked', lockMessage(code, 'en'))
+}
+
+/**
+ * Refuses a shape change the lock refuses (DBS-090 rule 1). Every property and view action is a
+ * structure change, so one check stands for all of them; the rule reads only the level.
+ */
+export function assertStructureOpen(databaseId: string, db: LearningHubDB = getDb()): void {
+  const decision = checkStructureChange({ level: databaseLockLevel(databaseId, db) }, 'add_property')
+  if (!decision.allowed) refuseLock(decision.code)
+}
+
+/** Refuses a row edit the lock refuses: a full lock refuses these too (DBS-090 rule 3). */
+export function assertRowEditAllowed(databaseId: string, edit: RowEdit, db: LearningHubDB = getDb()): void {
+  const decision = checkRowEdit({ level: databaseLockLevel(databaseId, db) }, edit)
+  if (!decision.allowed) refuseLock(decision.code)
+}
+
 export function assertDatabaseEditable(state: DatabaseState, db: LearningHubDB) {
   patchPage(
     new Map(listStoredPages(state.workspaceId, true, db).map((p) => [p.id, p])),
@@ -235,6 +283,8 @@ export function changeStoredProperty(
   input: StoredPropertyAction,
   db: LearningHubDB = getDb(),
 ) {
+  // A locked structure refuses the change before anything is read into a new state.
+  assertStructureOpen(id, db)
   return mutateStoredDatabase(
     id,
     workspaceId,

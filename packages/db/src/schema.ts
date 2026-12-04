@@ -4511,6 +4511,11 @@ export const databases = table('databases', {
     .unique()
     .references(() => workspacePages.id),
   defaultViewId: text('default_view_id').notNull(),
+  /** `open`, `structure` or `full`; the rules are core/databases/structure-lock (DBS-090). */
+  lockLevel: text('lock_level')
+    .$type<import('@learning-hub/core/databases/index').DatabaseLockLevel>()
+    .notNull()
+    .default('open'),
 })
 export const databaseProperties = table(
   'db_properties',

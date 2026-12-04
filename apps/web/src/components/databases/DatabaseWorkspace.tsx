@@ -38,6 +38,7 @@ import { DatabaseImportNew } from './DatabaseImportNew'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
 import { DatabaseTrash } from './DatabaseTrash'
 import { DatabaseMergePanel } from './DatabaseMergePanel'
+import { DatabaseLockControl } from './DatabaseLockControl'
 import {
   toggleRowSelection,
   selectVisibleRows,
@@ -598,6 +599,7 @@ export function DatabaseWorkspace() {
               }
             />
           )}
+          {scope && id && <DatabaseLockControl scope={scope} id={id} />}
           {effectiveConfig && (
             <DatabaseViewSettings
               state={database}

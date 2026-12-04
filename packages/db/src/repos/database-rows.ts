@@ -17,7 +17,7 @@ import { getDb, type LearningHubDB } from '../index'
 import { databaseRows, databaseValues, dbAutoCounters } from '../schema'
 import { withTransaction } from '../transaction'
 import { createStoredPage, updateStoredPage, changeStoredPageTree } from './pages'
-import { getStoredDatabase, assertDatabaseEditable } from './databases'
+import { getStoredDatabase, assertDatabaseEditable, assertRowEditAllowed } from './databases'
 
 export function queryStoredDatabase(
   id: string,
@@ -67,6 +67,7 @@ export function createStoredDatabaseRow(
     const handle = tx as unknown as LearningHubDB
     const state = getStoredDatabase(id, workspaceId, handle)
     assertDatabaseEditable(state, handle)
+    assertRowEditAllowed(id, 'add_row', handle)
     const page = createStoredPage(
       {
         workspaceId,
@@ -129,6 +130,7 @@ export function updateStoredDatabaseCell(
     const handle = tx as unknown as LearningHubDB
     const state = getStoredDatabase(id, workspaceId, handle)
     assertDatabaseEditable(state, handle)
+    assertRowEditAllowed(id, 'edit_cell', handle)
     const after = setCell(state, rowId, propertyId, value, Date.now())
     const row = after.rows.find((r) => r.id === rowId)!
     // The page layer checks both row and ancestor locks before any value write.
@@ -170,6 +172,7 @@ export function deleteStoredDatabaseRow(
     const handle = tx as unknown as LearningHubDB
     const state = getStoredDatabase(id, workspaceId, handle)
     assertDatabaseEditable(state, handle)
+    assertRowEditAllowed(id, deleted ? 'delete_row' : 'restore_row', handle)
     const after = setRowDeleted(state, rowId, deleted, Date.now())
     const row = after.rows.find((r) => r.id === rowId)!
     // Page tree operations preserve the operation-scoped trash/restore semantics.
