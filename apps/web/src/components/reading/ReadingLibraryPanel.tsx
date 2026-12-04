@@ -8,6 +8,7 @@ import {
   type LibraryScope,
   type LibrarySource,
 } from '@/lib/reading-library-state'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 interface Props {
   scope: LibraryScope
@@ -25,6 +26,7 @@ interface Props {
   onRefresh: () => void
 }
 export function ReadingLibraryPanel(props: Props) {
+  const { t } = useReadingTranslator()
   const { scope, sources } = props
   const filters = !!scope.query || scope.kind !== 'all' || scope.status !== 'all'
   const clear = () => props.onScope({ query: '', kind: 'all', status: 'all' })
@@ -46,7 +48,7 @@ export function ReadingLibraryPanel(props: Props) {
           Source kind
           <select
             className="input mt-1 w-full"
-            aria-label="Source kind"
+            aria-label={t('l6.rlib.sourceKind')}
             value={scope.kind}
             onChange={(event) => props.onScope({ ...scope, kind: event.target.value })}
           >
@@ -61,7 +63,7 @@ export function ReadingLibraryPanel(props: Props) {
           Reading status
           <select
             className="input mt-1 w-full"
-            aria-label="Reading status"
+            aria-label={t('l6.rlib.status')}
             value={scope.status}
             onChange={(event) => props.onScope({ ...scope, status: event.target.value })}
           >

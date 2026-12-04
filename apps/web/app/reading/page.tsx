@@ -30,9 +30,13 @@ import {
   Trash2,
   Upload,
   Video,
+  Wrench,
   X,
 } from 'lucide-react'
 import { readingGlossList } from '@/lib/reading-gloss'
+import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+import { ReadingDeviceData } from '@/components/reading/ReadingDeviceData'
+
 import {
   noteReaderActivity,
   readingSessionSummary,
@@ -638,12 +642,19 @@ export default function ReadingPage() {
           (sliding pill) and the Sheet flows are untouched. SSR-safe — ClayIn /
           Reveal render the final state server-side and animate client-side only
           when motionOK() allows. */}
+      <ReadingSubNav current="/reading" />
       <MotionSurface id="reading.page">
         <PageHeader
-          title="Reading Studio"
-          subtitle="PDF, EPUB, Web Articles, YouTube transcripts & Markdown — incremental reading or guided SQ3R."
+          title={tIdle('l6.rpage.title')}
+          subtitle={tIdle('l6.rpage.subtitle')}
           actions={
             <div className="flex items-center gap-2">
+              <Link
+                href="/reading/studio"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden /> {tIdle('l6.nav.studio')}
+              </Link>
               {/* Lists are local to the device (spec 18/50), so the shelf's way in is a route of
                   its own rather than a panel that would need a list table behind it. */}
               <Link
@@ -657,6 +668,12 @@ export default function ReadingPage() {
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary"
               >
                 <Columns2 className="h-4 w-4" aria-hidden /> {tIdle('l6m.split.pageTitle')}
+              </Link>
+              <Link
+                href="/reading/tools"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary"
+              >
+                <Wrench className="h-4 w-4" aria-hidden /> {tIdle('l6.nav.tools')}
               </Link>
               <Button
                 variant="primary"
@@ -672,6 +689,7 @@ export default function ReadingPage() {
         />
       </MotionSurface>
 
+      <ReadingDeviceData />
       {idleSummary && (idleSummary.countedMin > 0 || idleSummary.removedMin > 0) && (
         <p className="text-xs text-tertiary">
           {readingSession?.autoEnded ? `${tIdle('l6.idle.autoEnded')} ` : ''}
@@ -695,7 +713,7 @@ export default function ReadingPage() {
           <span>{feedback.text}</span>
           <button
             type="button"
-            aria-label="Dismiss"
+            aria-label={tIdle('l6.rpage.dismiss')}
             className="rounded-lg p-1.5 opacity-70 hover:opacity-100 [@media(pointer:coarse)]:min-h-11"
             onClick={() => setFeedback(null)}
           >
@@ -767,7 +785,7 @@ export default function ReadingPage() {
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Tabs<StudyMode>
-                    label="Reading workflow mode"
+                    label={tIdle('l6.rpage.workflowMode')}
                     value={studyMode}
                     onChange={setStudyMode}
                     items={[
@@ -793,7 +811,7 @@ export default function ReadingPage() {
                     <Button
                       variant="ghost"
                       className="text-xs text-danger-text"
-                      title="Delete source"
+                      title={tIdle('l6.rpage.deleteSource')}
                       onClick={async () => {
                         await apiSend(`/api/reading/${source.id}`, 'DELETE')
                         setActiveId(null)
@@ -811,7 +829,7 @@ export default function ReadingPage() {
                     <div className="mt-2 flex items-center gap-3">
                       <Slider
                         className="flex-1"
-                        label="Reading position"
+                        label={tIdle('l6.rpage.position')}
                         min={0}
                         max={100}
                         value={Math.round(source.position)}
@@ -935,7 +953,7 @@ export default function ReadingPage() {
                     </div>
 
                     <Tabs<Sq3rStep>
-                      label="SQ3R stages"
+                      label={tIdle('l6.rpage.sq3rStages')}
                       value={sq3rStep}
                       onChange={setSq3rStep}
                       items={(
@@ -1027,7 +1045,7 @@ export default function ReadingPage() {
                               <span className="text-body">{q.question}</span>
                               <button
                                 type="button"
-                                aria-label="Delete question"
+                                aria-label={tIdle('l6.rpage.deleteQuestion')}
                                 className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11"
                                 onClick={() => {
                                   const next = questions.filter((x) => x.id !== q.id)
@@ -1065,7 +1083,7 @@ export default function ReadingPage() {
                         <div className="flex items-center gap-3">
                           <Slider
                             className="flex-1"
-                            label="Reading position"
+                            label={tIdle('l6.rpage.position')}
                             min={0}
                             max={100}
                             value={Math.round(source.position)}
@@ -1087,7 +1105,7 @@ export default function ReadingPage() {
                                 <textarea
                                   rows={2}
                                   className="input w-full text-xs"
-                                  placeholder="Capture the concise answer in your own words…"
+                                  placeholder={tIdle('l6.rpage.answerPlaceholder')}
                                   value={q.answer}
                                   onChange={(e) => updateQuestionAnswer(q.id, e.target.value)}
                                   onBlur={() => saveSq3r.mutate({ questions })}
@@ -1192,7 +1210,7 @@ export default function ReadingPage() {
                               <textarea
                                 rows={2}
                                 className="input w-full text-xs"
-                                placeholder="Write or refine the answer before minting card…"
+                                placeholder={tIdle('l6.rpage.mintPlaceholder')}
                                 value={q.answer}
                                 onChange={(e) => updateQuestionAnswer(q.id, e.target.value)}
                                 onBlur={() => saveSq3r.mutate({ questions })}
@@ -1458,7 +1476,7 @@ export default function ReadingPage() {
       <Sheet
         open={ingestOpen}
         onClose={() => setIngestOpen(false)}
-        title="Add Reading Source"
+        title={tIdle('l6.rpage.addSource')}
         footer={
           ingestTab !== 'file' ? (
             <>
@@ -1481,7 +1499,7 @@ export default function ReadingPage() {
       >
         <div className="space-y-4">
           <Tabs<IngestTab>
-            label="Import format"
+            label={tIdle('l6.rpage.importFormat')}
             value={ingestTab}
             onChange={setIngestTab}
             items={[
@@ -1505,7 +1523,7 @@ export default function ReadingPage() {
               <span className="text-faint">Custom title (optional)</span>
               <input
                 className="input w-full"
-                placeholder="Auto-detected when left blank"
+                placeholder={tIdle('l6.rpage.autoDetect')}
                 value={titleInput}
                 onChange={(e) => setTitleInput(e.target.value)}
               />

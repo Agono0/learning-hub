@@ -18,8 +18,14 @@ import {
   shareNeedsConfirm,
   sharePreview,
 } from '@learning-hub/core/lists/export'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
-import { useLists } from './use-lists'
+import {
+  buildReadingStateFile,
+  parseReadingStateFile,
+  type ReadingStateFile,
+} from '@/components/reading/reading-state-file'
+import { useLists, type ListsApi } from './use-lists'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import '../reading-lane-catalogs'
 
@@ -73,6 +79,8 @@ export function ListExportPanel({ className }: { className?: string }) {
   return (
     <Panel className={className} title={t('l6u.export.title')} data-testid="list-export-panel">
       <p className="text-xs text-tertiary">{t('l6u.export.intro')}</p>
+
+      <ListStateFileSection lists={lists} />
 
       {lists.state.lists.length === 0 ? (
         <p className="text-sm text-tertiary">{t('l6u.export.empty')}</p>
@@ -155,5 +163,114 @@ export function ListExportPanel({ className }: { className?: string }) {
         </>
       )}
     </Panel>
+  )
+}
+
+const TABS_KEY = 'reading.multidoc.tabs.v1'
+const PAIRS_KEY = 'reading.multidoc.pairs.v1'
+
+function countTabs(raw: unknown): number {
+  if (typeof raw !== 'object' || raw === null) return 0
+  const tabs = (raw as { tabs?: unknown }).tabs
+  return Array.isArray(tabs) ? tabs.length : 0
+}
+
+/**
+ * The whole device state as one file, and the way back in (slice S15, READ-5).
+ *
+ * The Markdown above is a list a person reads; it cannot be read back, because an order, a due day and
+ * a saved view are not words in a document. This section carries the state itself - every list, its
+ * items, the due days, the views, the pins and the skips, plus the split view's open tabs and kept
+ * pairs - so a reader can move to another device without rebuilding any of it. Nothing is overwritten
+ * until the file has parsed and the reader has said yes to what it holds.
+ */
+export function ListStateFileSection({ lists }: { lists: ListsApi }) {
+  const { t } = useReadingTranslator()
+  const [ready, setReady] = useState<ReadingStateFile | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [imported, setImported] = useState(false)
+
+  const download = () => {
+    const text = buildReadingStateFile({
+      lists: lists.state,
+      tabs: readDeviceStorage(TABS_KEY),
+      pairs: readDeviceStorage(PAIRS_KEY),
+    })
+    if (typeof document === 'undefined') return
+    const blob = new Blob([text], { type: 'application/json;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = 'reading-state.json'
+    anchor.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const pick = async (file: File | undefined) => {
+    setImported(false)
+    setReady(null)
+    setFailed(false)
+    if (file === undefined) return
+    const result = parseReadingStateFile(await file.text())
+    if (!result.ok) {
+      setFailed(true)
+      return
+    }
+    setReady(result.file)
+  }
+
+  const replace = () => {
+    if (ready === null) return
+    lists.replaceAll(ready.lists)
+    if (ready.tabs !== null) writeDeviceStorage(TABS_KEY, JSON.stringify(ready.tabs))
+    if (ready.pairs !== null) writeDeviceStorage(PAIRS_KEY, JSON.stringify(ready.pairs))
+    setReady(null)
+    setImported(true)
+  }
+
+  return (
+    <section className="mt-3 space-y-2 border-t border-(--hub-border) pt-3" data-testid="list-state-file">
+      <p className="text-sm font-medium">{t('l6u.state.title')}</p>
+      <p className="text-xs text-tertiary">{t('l6u.state.intro')}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" onClick={download}>
+          {t('l6u.state.download')}
+        </Button>
+        <input
+          type="file"
+          accept="application/json,.json"
+          aria-label={t('l6u.state.import')}
+          className="min-h-11 text-xs"
+          onChange={(event) => void pick(event.target.files?.[0])}
+        />
+      </div>
+      {failed ? (
+        <p role="alert" className="text-xs text-danger-text">
+          {t('l6u.state.failed')}
+        </p>
+      ) : null}
+      {ready !== null ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="status" className="text-xs text-status-warning-text">
+            {t('l6u.state.ready', {
+              lists: ready.lists.lists.length,
+              views: ready.lists.views.length,
+              tabs: countTabs(ready.tabs),
+            })}
+          </p>
+          <Button size="sm" onClick={replace}>
+            {t('l6u.state.confirmAction')}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setReady(null)}>
+            {t('l6u.state.cancel')}
+          </Button>
+        </div>
+      ) : null}
+      {imported ? (
+        <p role="status" className="text-xs text-tertiary">
+          {t('l6u.state.done')}
+        </p>
+      ) : null}
+    </section>
   )
 }

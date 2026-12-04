@@ -33,6 +33,9 @@ export function HighlightPalette({
 }: HighlightPaletteProps) {
   return (
     <MotionSurface id="highlight.palette" className={className}>
+      {/* The one string this component owns stays in English (slice S15, READ-2): it is
+          presentational by design and takes no translator - its visible names arrive in `names`,
+          translated by the caller. A hook here would make the legend client-only for one word. */}
       <section
         className="rounded-2xl border border-neutral-200 bg-white/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
         aria-label="Highlight colours"

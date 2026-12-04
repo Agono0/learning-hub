@@ -86,6 +86,8 @@ export interface ListsApi {
   skip(docId: string, on: boolean): void
   /** Merge a list that arrived from somewhere else: the later one wins whole. */
   adopt(incoming: ReadingList): void
+  /** Put a whole state in place, which is what importing a state file does. */
+  replaceAll(next: ListsState): void
 }
 
 export function useLists(): ListsApi {
@@ -183,6 +185,7 @@ export function useLists(): ListsApi {
             ? [...new Set([...state.skipped, docId])]
             : state.skipped.filter((id) => id !== docId),
         }),
+      replaceAll: (next) => commit(next),
       adopt: (incoming) =>
         commit({
           ...state,

@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { apiSend } from '@/lib/transport'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 export interface LinkableHighlight {
   id: number
@@ -20,6 +21,7 @@ export function HighlightLinkRow({
   h: LinkableHighlight
   onChanged: () => void
 }) {
+  const { t } = useReadingTranslator()
   const [cardId, setCardId] = useState(h.cardId ? String(h.cardId) : '')
   const [note, setNote] = useState(h.note ?? '')
   const [error, setError] = useState('')
@@ -37,19 +39,19 @@ export function HighlightLinkRow({
     <div className="mb-3 ms-4 flex flex-wrap items-center gap-2 text-xs">
       <input
         dir="auto"
-        aria-label="Highlight note"
+        aria-label={t('l6.hlinks.note')}
         className={`${field} flex-1`}
         value={note}
-        placeholder="Note"
+        placeholder={t('l6.hlinks.notePlaceholder')}
         onChange={(e) => setNote(e.target.value)}
         onBlur={() => note !== (h.note ?? '') && void save({ note: note.trim() || null })}
       />
       <input
         inputMode="numeric"
-        aria-label="Linked card number"
+        aria-label={t('l6.hlinks.cardNumber')}
         className={`${field} w-28`}
         value={cardId}
-        placeholder="Card #"
+        placeholder={t('l6.hlinks.cardPlaceholder')}
         onChange={(e) => setCardId(e.target.value)}
       />
       <button
@@ -87,6 +89,7 @@ export function ManualHighlightForm({
   sourceId: number
   onAdded: () => void
 }) {
+  const { t } = useReadingTranslator()
   const [text, setText] = useState('')
   const [note, setNote] = useState('')
   const [cardId, setCardId] = useState('')
@@ -116,7 +119,7 @@ export function ManualHighlightForm({
       <div className="label mb-2">Add a highlight by hand</div>
       <textarea
         dir="auto"
-        aria-label="Highlight text"
+        aria-label={t('l6.hlinks.text')}
         rows={2}
         className={`${field} w-full`}
         value={text}
@@ -125,18 +128,18 @@ export function ManualHighlightForm({
       <div className="my-2 flex flex-wrap gap-2">
         <input
           dir="auto"
-          aria-label="New highlight note"
+          aria-label={t('l6.hlinks.newNote')}
           className={`${field} flex-1`}
           value={note}
-          placeholder="Note (optional)"
+          placeholder={t('l6.hlinks.noteOptional')}
           onChange={(e) => setNote(e.target.value)}
         />
         <input
           inputMode="numeric"
-          aria-label="New highlight card number"
+          aria-label={t('l6.hlinks.newCardNumber')}
           className={`${field} w-28`}
           value={cardId}
-          placeholder="Card # (optional)"
+          placeholder={t('l6.hlinks.cardOptional')}
           onChange={(e) => setCardId(e.target.value)}
         />
         <button className={field} disabled={!text.trim() || !cardOk} onClick={() => void add()}>

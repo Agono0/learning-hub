@@ -22,6 +22,8 @@ import { SplitPanel } from '@/components/reading/multidoc/SplitPanel'
 import { TabsPanel } from '@/components/reading/multidoc/TabsPanel'
 import { ComparePanel } from '@/components/reading/multidoc/ComparePanel'
 import { CopyPanel } from '@/components/reading/multidoc/CopyPanel'
+import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+
 import '../reading-lane-catalogs'
 
 export default function ReadingSplitPage() {
@@ -38,6 +40,7 @@ export default function ReadingSplitPage() {
         <ArrowLeft aria-hidden className="h-4 w-4" />
         {t('l6m.split.back')}
       </Link>
+      <ReadingSubNav current="/reading/split" />
       <PageHeader title={t('l6m.split.pageTitle')} subtitle={t('l6m.split.pageSubtitle')} />
       <SplitPanel doc={doc} sources={sources} />
       <div className="grid gap-3 lg:grid-cols-2">

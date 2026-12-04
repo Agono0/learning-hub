@@ -15,5 +15,14 @@
   "discovery.stealth": "The setting is the intent and the consumer is missing: the discovery panel drives the controller it is handed and never reads this stored value, so the value is written and nothing acts on it. Stays until the shell hands the controller in and reads the stored state to start it.",
   "discovery.instance-name": "The setting is the intent and the consumer is missing: the advertised name comes from the service the shell builds, not from this stored value. Stays until the shell reads it to name the service.",
   "sync.session-budget-bytes": "The setting is the intent and the consumer is missing: no session reads the budget yet, so the value is stored and unused. Stays until the session applies it.",
-  "sync.attachments-on-demand": "The setting is the intent and the consumer is missing: the session does not decide attachment transfer from it yet. Stays until it does."
+  "sync.attachments-on-demand": "The setting is the intent and the consumer is missing: the session does not decide attachment transfer from it yet. Stays until it does.",
+  "reading.lists.v1": "The lists, their order, due days and saved views that the lists screen writes. Stays until lists have a table behind them.",
+  "reading.lists.pinned": "The document ids a reader pinned in the lists queue. Stays until pinning moves to the account.",
+  "reading.lists.skipped": "The document ids a reader skipped in the lists queue. Stays until skipping moves to the account.",
+  "reading.multidoc.window.v1": "The last split-view window: two documents and where each was scrolled. Stays until a split session has a record of its own.",
+  "reading.multidoc.tabs.v1": "The tabs a reader keeps open in the split view. Stays until tabs are stored per account.",
+  "reading.multidoc.pairs.v1": "The document pairs a reader kept for side-by-side reading. Stays until pairs are stored per account.",
+  "reading.multidoc.percent": "The scroll offset the split view links its two panes by. Stays until the link preference is stored with the pair.",
+  "reading.multidoc.device": "The device the split view last wrote its state on. Stays until the split view syncs instead of writing locally.",
+  "reading.studio.device": "The studio device id its per-screen preferences are keyed by. Stays until studio preferences are stored per account."
 }

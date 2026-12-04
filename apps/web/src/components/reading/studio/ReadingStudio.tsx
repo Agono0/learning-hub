@@ -13,6 +13,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
+import { getDeviceIdentity } from '@/lib/device'
 import { ShelfPanel } from './ShelfPanel'
 import { ProgressPanel } from './ProgressPanel'
 import { AnnotationsPanel } from './AnnotationsPanel'
@@ -31,7 +32,10 @@ const DEVICE_KEY = 'reading.studio.device'
 function deviceId(): string {
   const stored = readDeviceStorage(DEVICE_KEY)
   if (stored !== null && stored !== '') return stored
-  const made = `d-${Math.random().toString(36).slice(2, 10)}`
+  // The app already has one device identity (`lib/device.ts`, the id sync sends with a request), so
+  // the studio keys its own preference by that id rather than minting a second scheme beside it.
+  const made = getDeviceIdentity().deviceId
+  if (made === '') return 'd-anon'
   writeDeviceStorage(DEVICE_KEY, made)
   return made
 }

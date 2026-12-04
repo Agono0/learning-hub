@@ -12,6 +12,8 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { PageHeader } from '@/ui/PageHeader'
 import { ReadingStudio } from '@/components/reading/studio/ReadingStudio'
+import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import '../reading-lane-catalogs'
 
@@ -26,6 +28,7 @@ export default function ReadingStudioPage() {
         <ArrowLeft aria-hidden className="h-4 w-4" />
         {t('l6d.studio.back')}
       </Link>
+      <ReadingSubNav current="/reading/studio" />
       <PageHeader title={t('l6d.studio.title')} subtitle={t('l6d.studio.description')} />
       <ReadingStudio />
     </main>

@@ -25,6 +25,9 @@ import { libraryCounts, previewOf } from '@learning-hub/core/fragments/library'
 import { defaultTitle, saveFragment } from '@learning-hub/core/fragments/save'
 import { Button } from '@/ui/Button'
 import { EmptyState } from '@/ui/Feedback'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
+import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+
 import { PageHeader } from '@/ui/PageHeader'
 
 const PASSAGE =
@@ -144,12 +147,14 @@ export default function ReaderToolsPage() {
       }).filter((f): f is NonNullable<typeof f> => !!f),
     [],
   )
+  const { t } = useReadingTranslator()
   const counts = useMemo(() => libraryCounts(fragments), [fragments])
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <ReadingSubNav current="/reading/tools" />
       <PageHeader
-        title="Reader tools"
+        title={t('l6.rtools.title')}
         subtitle="What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library."
         actions={
           <Link href="/reading">
@@ -183,7 +188,7 @@ export default function ReaderToolsPage() {
         {empty ? (
           <div className="mt-4">
             <EmptyState
-              title="No ink on this page yet"
+              title={t('l6.rtools.noInk')}
               description="Draw or highlight in the reader and the regions appear here in reading order."
             />
           </div>
@@ -236,7 +241,7 @@ export default function ReaderToolsPage() {
           {empty || quote.kind !== 'ok' ? (
             <div className="mt-4">
               <EmptyState
-                title="No quotes from this document"
+                title={t('l6.rtools.noQuotes')}
                 description="Select text in the reader and choose Quote to keep it with its source."
               />
             </div>
@@ -267,7 +272,7 @@ export default function ReaderToolsPage() {
         {empty ? (
           <div className="mt-4">
             <EmptyState
-              title="The library is empty"
+              title={t('l6.rtools.libraryEmpty')}
               description="Save a highlight, a diagram or an ink selection and it lands here with its tags."
             />
           </div>

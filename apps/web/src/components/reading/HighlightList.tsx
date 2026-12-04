@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatNoteDate, isMonthEnd, type CalendarChoice } from '@learning-hub/core/reading/hijri'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 /** Rows above this count are windowed: only the visible slice is in the DOM (ANN-005 rule 5). */
 export const VIRTUALIZE_ABOVE = 200
@@ -60,6 +61,7 @@ function readCalendar(): CalendarChoice {
 
 /** Highlight list with filters, selection, bulk actions, export and search (bundle 8c). */
 export function HighlightList() {
+  const { t } = useReadingTranslator()
   const [states, setStates] = useState<AnnotationState[]>([])
   const [card, setCard] = useState<'' | 'linked' | 'unlinked'>('')
   const [from, setFrom] = useState('')
@@ -236,7 +238,7 @@ export function HighlightList() {
   const counts = data?.counts
 
   return (
-    <section aria-label="Highlight list" className="panel">
+    <section aria-label={t('l6.hlist.title')} className="panel">
       <div className="label mb-2">All highlights</div>
       {error && (
         <p role="alert" className="mb-2 text-sm text-rose-600">
@@ -256,14 +258,14 @@ export function HighlightList() {
       <input
         type="search"
         dir="auto"
-        aria-label="Search highlights"
+        aria-label={t('l6.hlist.search')}
         className={`${field} mb-3 w-full`}
-        placeholder="Search quotes, notes and titles"
+        placeholder={t('l6.hlist.searchPlaceholder')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
       {hits ? (
-        <ul className="mb-3 space-y-2" aria-label="Search results">
+        <ul className="mb-3 space-y-2" aria-label={t('l6.hlist.searchResults')}>
           {hits.length === 0 && <li className="text-sm text-tertiary">No matches.</li>}
           {hits.map((h) => (
             <li key={h.annotation.id} className="text-sm">
@@ -278,7 +280,7 @@ export function HighlightList() {
         </ul>
       ) : (
         <>
-          <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label="State filter">
+          <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={t('l6.hlist.stateFilter')}>
             {(['new', 'kept', 'discarded'] as const).map((s) => (
               <button
                 key={s}
@@ -439,7 +441,7 @@ export function HighlightList() {
                       dir="auto"
                       aria-label={`Front for highlight ${d.highlightId}`}
                       className={`${field} w-full`}
-                      placeholder="Front (question)"
+                      placeholder={t('l6.hlist.front')}
                       value={fronts[d.highlightId] ?? ''}
                       onChange={(e) =>
                         setFronts((f) => ({ ...f, [d.highlightId]: e.target.value }))
@@ -459,7 +461,7 @@ export function HighlightList() {
                 Deck{' '}
                 <select
                   className={field}
-                  aria-label="Deck for new cards"
+                  aria-label={t('l6.hlist.deck')}
                   value={deckId}
                   onChange={(e) => setDeckId(e.target.value)}
                 >

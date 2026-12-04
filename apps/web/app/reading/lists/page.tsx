@@ -14,6 +14,8 @@ import { ListsPanel } from '@/components/reading/lists/ListsPanel'
 import { NextUpPanel } from '@/components/reading/lists/NextUpPanel'
 import { ListViewsPanel } from '@/components/reading/lists/ListViewsPanel'
 import { ListExportPanel } from '@/components/reading/lists/ListExportPanel'
+import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import '../reading-lane-catalogs'
 
@@ -28,6 +30,7 @@ export default function ReadingListsPage() {
         <ArrowLeft aria-hidden className="h-4 w-4" />
         {t('l6u.lists.back')}
       </Link>
+      <ReadingSubNav current="/reading/lists" />
       <PageHeader title={t('l6u.lists.pageTitle')} subtitle={t('l6u.lists.pageSubtitle')} />
       <div className="grid gap-3 lg:grid-cols-2">
         <ListsPanel />

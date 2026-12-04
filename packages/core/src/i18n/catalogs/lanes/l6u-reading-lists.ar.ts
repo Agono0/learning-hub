@@ -72,4 +72,15 @@ export const ar: Record<string, string> = {
   'l6u.export.cancel': 'إلغاء',
   'l6u.export.share': 'صدّر هذه القائمة',
   'l6u.export.done': 'نُسخت ونُزّلت.',
+
+  // The whole device state as a file (slice S15, READ-5).
+  'l6u.state.title': 'قوائمك وألسنتك في ملف',
+  'l6u.state.intro': 'يحمل الملف كل قائمة بترتيبها وأيام استحقاقها وعروضها المحفوظة وتثبيتها وتجاوزاتها، مع الألسنة والأزواج المفتوحة.',
+  'l6u.state.download': 'نزّل الملف',
+  'l6u.state.import': 'اختر ملفًا',
+  'l6u.state.ready': 'جاهز لاستيراد {lists} قائمة و{views} عرضًا و{tabs} لسانًا. هذا يستبدل ما على هذا الجهاز.',
+  'l6u.state.confirmAction': 'استبدل',
+  'l6u.state.cancel': 'إلغاء',
+  'l6u.state.failed': 'هذا الملف ليس ملف حالة قراءة. لم يتغيّر شيء.',
+  'l6u.state.done': 'تم الاستيراد.',
 }

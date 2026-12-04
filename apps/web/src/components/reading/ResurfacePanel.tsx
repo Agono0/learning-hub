@@ -22,6 +22,7 @@ import {
   type ResurfaceCandidate,
 } from '@learning-hub/core/reading/resurface-plan'
 import { extractTimeHHMM } from '@learning-hub/core/reminders'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 /** One row as the resurface endpoint returns it: the highlight, its weight inputs, and its source title. */
 export interface ResurfaceRow extends ResurfaceCandidate {
@@ -64,11 +65,12 @@ export function ResurfaceCards({
   deferredForLoad,
   className,
 }: ResurfaceCardsProps) {
+  const { t } = useReadingTranslator()
   return (
     <MotionSurface id="reading.resurface" className={className}>
       <section
         className="rounded-2xl border border-neutral-200 bg-white/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
-        aria-label="Highlights to revisit today"
+        aria-label={t('l6.resurface.title')}
       >
         <h2 className="text-sm font-medium">Worth another look</h2>
         <p className="mt-1 text-xs text-tertiary">
@@ -147,6 +149,7 @@ const toItem = (row: ResurfaceRow, now: Date): ResurfaceItem => ({
 
 /** Fetch today's resurface queue and render it. */
 export function ResurfacePanel({ className }: { className?: string }) {
+  const { t } = useReadingTranslator()
   const [rows, setRows] = useState<ResurfaceRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)

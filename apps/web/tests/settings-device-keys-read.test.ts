@@ -100,7 +100,14 @@ describe('settings device-local keys', () => {
     ) as Record<string, string>
     const orphans = [...keys.keys()].filter((k) => readersOf(k).length === 0)
     expect(orphans.filter((k) => !(k in baseline))).toEqual([])
-    expect(Object.keys(baseline).filter((k) => !orphans.includes(k))).toEqual([])
+    // The list also inventories device keys the settings surface never writes: the reading
+    // surface's nine (slice S15, READ-5) are written and read by the surface itself, and are listed
+    // here so they are named, exportable and resettable, not because nothing consumes them. An entry
+    // for a key nothing reads and nothing writes would be a dead key this file must not hide, and an
+    // entry for a settings key that does have a reader is the entry the shrink-only rule wants gone.
+    const notOrphans = Object.keys(baseline).filter((k) => !orphans.includes(k))
+    expect(notOrphans.filter((k) => readersOf(k).length === 0)).toEqual([])
+    expect(notOrphans.filter((k) => keys.has(k))).toEqual([])
   })
 
   it('gives every baseline entry a reason', () => {
