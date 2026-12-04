@@ -63,13 +63,13 @@ export default function DeletionLogPage() {
 
       <Panel className="space-y-4">
         <form
-          className="flex items-end gap-2"
+          className="flex flex-col gap-2 sm:flex-row sm:items-end"
           onSubmit={(e) => {
             e.preventDefault()
             setSearch(query.trim())
           }}
         >
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <TextField
               label={t('deletions.search.label')}
               value={query}
@@ -77,17 +77,19 @@ export default function DeletionLogPage() {
               placeholder={t('deletions.search.placeholder')}
             />
           </div>
-          <Button variant="ghost" type="submit" aria-label={t('deletions.search.action')}>
-            <Search className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              window.location.assign(exportHref)
-            }}
-          >
-            <Download className="h-4 w-4" /> {t('deletions.export')}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" type="submit" aria-label={t('deletions.search.action')}>
+              <Search className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                window.location.assign(exportHref)
+              }}
+            >
+              <Download className="h-4 w-4" /> {t('deletions.export')}
+            </Button>
+          </div>
         </form>
 
         {deletionsQuery.isPending ? (
