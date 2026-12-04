@@ -18,9 +18,15 @@ import {
   type ShellPlatform,
   type ShortcutGroup,
 } from '@learning-hub/core/platform-shortcuts'
+import {
+  shown as shellFeatureShown,
+  wordingCheck as unavailableWordingCheck,
+} from '@learning-hub/core/shells/unavailable'
+import type { Shell } from '@learning-hub/core/shells/shells'
 import { MotionSurface } from '@/motion'
 import { Badge, Callout, PageHeader, Toggle } from '@/ui'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { detectShell } from '@/lib/platform-surface-facts'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 const GROUPS: ShortcutGroup[] = ['navigation', 'editing', 'capture']
@@ -40,10 +46,17 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
   const { t, dir } = useAppTranslator(locale)
 
   const [platform, setPlatform] = useState<ShellPlatform>('web')
+  const [shell, setShell] = useState<Shell>('tab')
   const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
     setPlatform(shellPlatformOf(typeof navigator === 'undefined' ? null : navigator.userAgent))
+    setShell(
+      detectShell(
+        typeof navigator === 'undefined' ? null : navigator.userAgent,
+        typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window,
+      ),
+    )
     setEnabled(Boolean(readStoredSetting(GLOBAL_CAPTURE_SETTING)))
   }, [])
 
@@ -51,6 +64,15 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
   const conflicts = findConflicts(APP_SHORTCUTS, platform)
   const state = globalHotkeyState({ enabled, fullscreenExclusive: false, osOwnsCombo: false })
   const captureCombo = rows.find((row) => row.action === globalCaptureShortcut().action)?.combo
+  // A global hotkey needs the native shell: on a tab or a phone the switch is disabled and the
+  // copy names the shell that has it, never "coming soon" (AMB-3605 rules 1 and 2).
+  const captureAvailability = shellFeatureShown('global-capture', shell)
+  // The disabled-state copy is checked against the prohibited wording before it renders
+  // (AMB-3605 rule 2): a help line that ever said "coming soon" would not show.
+  const captureNote =
+    captureAvailability.help && unavailableWordingCheck(captureAvailability.help).clean
+      ? captureAvailability.help
+      : null
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
@@ -89,6 +111,7 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
         <section className="rounded-2xl border border-neutral-200 bg-surface p-5 dark:border-(--hub-border)">
           <Toggle
             checked={enabled}
+            disabled={captureAvailability.state !== 'enabled'}
             onChange={(next) => {
               setEnabled(next)
               writeStoredSetting(GLOBAL_CAPTURE_SETTING, next)
@@ -99,6 +122,11 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
               enabled ? 'platform.shortcuts.state.active' : 'platform.shortcuts.state.off',
             )}
           />
+          {captureNote ? (
+            <p className="mt-2 text-sm text-secondary" data-testid="global-capture-shell-note">
+              {captureNote}
+            </p>
+          ) : null}
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <kbd
               className="rounded border border-neutral-200 bg-surface-elevated px-2 py-0.5 font-mono text-xs text-strong dark:border-(--hub-border)"

@@ -22,6 +22,7 @@
 import { useConfirm } from '@/components/ui/use-confirm'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Coffee, Trash2 } from 'lucide-react'
+import { elapsed as backgroundTabElapsed } from '@learning-hub/core/shells/background-tab'
 import {
   FocusSession,
   InterruptionTracker,
@@ -647,7 +648,12 @@ export function FocusLifecycle({
       if (controller.machine.phase === 'break') {
         const base = breakBaseRef.current
         if (base !== null) {
-          const elapsed = Math.round((Date.now() - breakStartedAtRef.current) / 1000)
+          // AMB-3601 rule 1: the visible break timer is recomputed from timestamps, so a
+          // throttled interval in a background tab cannot shift it.
+          const elapsed = backgroundTabElapsed({
+            startedAtMs: breakStartedAtRef.current,
+            nowMs: Date.now(),
+          }).seconds
           setBreakState({
             ...base,
             breakSeconds: elapsed,

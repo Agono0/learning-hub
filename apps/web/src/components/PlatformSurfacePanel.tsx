@@ -14,6 +14,7 @@ import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import {
+  SHELL_PARITY_STATEMENT,
   defaultSurfaceCase,
   standingSurfaceRules,
   surfaceFacts,
@@ -29,6 +30,7 @@ const GROUPS: Array<{ id: SurfaceGroup; title: string }> = [
   { id: 'desktop', title: 'On the desktop build' },
   { id: 'mobile', title: 'On the mobile builds' },
   { id: 'webview', title: 'Inside the shell' },
+  { id: 'shells', title: 'Across the three shells' },
 ]
 
 const PLATFORMS: Array<{ id: SurfaceCase['platform']; label: string }> = [
@@ -203,6 +205,11 @@ export function PlatformSurfacePanel() {
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
             {group.title}
           </h3>
+          {group.id === 'shells' ? (
+            <p className="text-sm text-secondary" data-testid="shell-parity-statement">
+              {SHELL_PARITY_STATEMENT}
+            </p>
+          ) : null}
           <FactList facts={facts.filter((fact) => fact.group === group.id)} />
         </div>
       ))}

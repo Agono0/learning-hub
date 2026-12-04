@@ -10,8 +10,16 @@ import {
 } from '@learning-hub/core/pages/shortcut-help'
 import type { CommandContext } from '@learning-hub/core/commands/registry'
 import type { HotkeyPlatform } from '@learning-hub/core'
+import { SHELLS, type Shell } from '@learning-hub/core/shells/shells'
+import {
+  forShell,
+  mapIsConsistent,
+  phoneHelp,
+  type Shortcut,
+} from '@learning-hub/core/shells/shortcuts'
 import type { Translate } from './SuggestionPanel'
 import { detectPlatform } from '@/lib/platform'
+import { detectShell } from '@/lib/platform-surface-facts'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { chordWords } from '@learning-hub/core/pages/index'
@@ -46,6 +54,50 @@ export function shortcutSheetText(overlay: HelpOverlay, t: Translate = t0): stri
   return helpPrintText(overlay, (key) => t(key))
 }
 
+/**
+ * The sheet's shortcut map with its shell column (AMB-3602 rule 1). A bound chord can only be
+ * received where a keyboard is, so the phone shell is not in its shells; an unbound action stays
+ * reachable from the menu in every shell.
+ */
+export function shellShortcutMap(entries: readonly HelpEntry[]): Shortcut[] {
+  return entries.map((entry) => ({
+    action: entry.id,
+    keys: entry.chord ?? '',
+    shells: entry.bound ? (['tab', 'desktop'] as Shell[]) : [...SHELLS],
+    alternative: null,
+  }))
+}
+
+/**
+ * The actions this shell can receive a chord for (AMB-3602 rules 2 and 7): nothing is shown in a
+ * shell that cannot receive it. A map that fails its own consistency check receives nothing.
+ */
+export function chordActionsForShell(entries: readonly HelpEntry[], shell: Shell): Set<string> {
+  const map = shellShortcutMap(entries)
+  const consistency = mapIsConsistent(map)
+  return new Set(forShell(consistency.ok ? map : [], shell).map((entry) => entry.action))
+}
+
+/**
+ * The overlay as the printed sheet shows it (AMB-3602 rule 6): a shell that cannot receive a
+ * chord prints the menu path instead, so the saved sheet and the on-screen sheet cannot disagree.
+ */
+export function sheetOverlayFor(
+  overlay: HelpOverlay,
+  shell: Shell,
+  t: Translate = t0,
+): HelpOverlay {
+  const chordActions = chordActionsForShell(overlay.entries, shell)
+  return {
+    ...overlay,
+    entries: overlay.entries.map((entry) =>
+      entry.bound && !chordActions.has(entry.id)
+        ? { ...entry, display: entry.menuPath ?? phoneHelp(t(entry.titleKey)).text }
+        : entry,
+    ),
+  }
+}
+
 /** Hand the sheet to the person as a text file. Returns the file name it used. */
 export function downloadShortcutSheet(text: string): string {
   const name = 'shortcuts.txt'
@@ -73,6 +125,7 @@ export function ShortcutHelpOverlayView({
   onClose,
   onSaveSheet,
   platform = 'other',
+  shell = 'desktop',
   t = t0,
 }: {
   overlay: HelpOverlay
@@ -82,12 +135,16 @@ export function ShortcutHelpOverlayView({
   onSaveSheet?: () => void
   /** The platform the chords are spoken for, so a screen reader hears Command or Control. */
   platform?: HotkeyPlatform
+  /** The shell the sheet is open in; a shell that cannot receive a chord shows the menu path. */
+  shell?: Shell
   t?: Translate
 }) {
   const panel = useRef<HTMLDivElement | null>(null)
   useEffect(() => {
     panel.current?.focus()
   }, [])
+
+  const chordActions = useMemo(() => chordActionsForShell(overlay.entries, shell), [overlay, shell])
 
   const grouped = useMemo(() => {
     const byScope = new Map<HelpScope, HelpEntry[]>()
@@ -173,10 +230,12 @@ export function ShortcutHelpOverlayView({
                     <dd
                       className="flex shrink-0 items-center gap-1"
                       aria-label={
-                        entry.bound && entry.chord ? chordWords(entry.chord, platform) : undefined
+                        entry.bound && entry.chord && chordActions.has(entry.id)
+                          ? chordWords(entry.chord, platform)
+                          : undefined
                       }
                     >
-                      {entry.bound ? (
+                      {entry.bound && chordActions.has(entry.id) ? (
                         entry.keycaps.map((step, index) => (
                           <span key={index} className="flex items-center gap-1">
                             {index > 0 ? (
@@ -192,6 +251,13 @@ export function ShortcutHelpOverlayView({
                             ))}
                           </span>
                         ))
+                      ) : entry.bound ? (
+                        <span
+                          className="text-xs text-neutral-500 dark:text-neutral-400"
+                          data-testid={`help-menu-path-${entry.id}`}
+                        >
+                          {entry.menuPath ?? phoneHelp(t(entry.titleKey)).text}
+                        </span>
                       ) : (
                         <span className="text-xs text-neutral-400">
                           {t('help.overlay.unbound')}
@@ -228,8 +294,16 @@ export function ShortcutHelpOverlay({
   const [query, setQuery] = useState('')
   // SSR has no navigator, so the first render is 'other' and the mount reads the real platform.
   const [platform, setPlatform] = useState<HotkeyPlatform>('other')
+  // Same for the shell: a server render is the tab shell, the mount reads the real one.
+  const [shell, setShell] = useState<Shell>('tab')
   useEffect(() => {
     setPlatform(detectPlatform())
+    setShell(
+      detectShell(
+        typeof navigator === 'undefined' ? null : navigator.userAgent,
+        typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window,
+      ),
+    )
   }, [])
 
   useEffect(() => {
@@ -255,8 +329,13 @@ export function ShortcutHelpOverlay({
       query={query}
       onQueryChange={setQuery}
       onClose={onClose}
-      onSaveSheet={() => downloadShortcutSheet(shortcutSheetText(overlay, translate))}
+      onSaveSheet={() =>
+        downloadShortcutSheet(
+          shortcutSheetText(sheetOverlayFor(overlay, shell, translate), translate),
+        )
+      }
       platform={platform}
+      shell={shell}
       t={translate}
     />
   )
