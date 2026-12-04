@@ -11,7 +11,8 @@ import { pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { cardEmbeddings, cards, quickCaptures, embeddings } from '../schema'
 
-export interface QuickCaptureRow {
+/** The columns the quick capture reads and writes return; the full table row is `QuickCaptureRow` in schema.ts. */
+export interface QuickCaptureBasics {
   id: number
   text: string
   sourceUrl: string | null
@@ -33,7 +34,7 @@ export function createQuickCaptureOnce(data: {
   sourceTitle?: string | null
   tags?: string[]
   clientId?: string | null
-}): { capture: QuickCaptureRow; duplicate: boolean } {
+}): { capture: QuickCaptureBasics; duplicate: boolean } {
   const db = getDb()
   if (data.clientId) {
     const existing = db
@@ -42,7 +43,7 @@ export function createQuickCaptureOnce(data: {
       .where(eq(quickCaptures.clientId, data.clientId))
       .limit(1)
       .all()
-    if (existing[0]) return { capture: existing[0] as QuickCaptureRow, duplicate: true }
+    if (existing[0]) return { capture: existing[0] as QuickCaptureBasics, duplicate: true }
   }
   const [created] = db
     .insert(quickCaptures)
@@ -56,7 +57,7 @@ export function createQuickCaptureOnce(data: {
     })
     .returning()
     .all()
-  return { capture: created as QuickCaptureRow, duplicate: false }
+  return { capture: created as QuickCaptureBasics, duplicate: false }
 }
 
 export function createQuickCapture(data: {
@@ -64,7 +65,7 @@ export function createQuickCapture(data: {
   sourceUrl?: string | null
   sourceTitle?: string | null
   tags?: string[]
-}): QuickCaptureRow {
+}): QuickCaptureBasics {
   const db = getDb()
   const [created] = db
     .insert(quickCaptures)
@@ -78,10 +79,10 @@ export function createQuickCapture(data: {
     .returning()
     .all()
 
-  return created as QuickCaptureRow
+  return created as QuickCaptureBasics
 }
 
-export function listQuickCaptures(limit = 50, includeProcessed = false): QuickCaptureRow[] {
+export function listQuickCaptures(limit = 50, includeProcessed = false): QuickCaptureBasics[] {
   const db = getDb()
   if (includeProcessed) {
     return db
@@ -89,7 +90,7 @@ export function listQuickCaptures(limit = 50, includeProcessed = false): QuickCa
       .from(quickCaptures)
       .orderBy(desc(quickCaptures.createdAt))
       .limit(rowLimit(limit))
-      .all() as QuickCaptureRow[]
+      .all() as QuickCaptureBasics[]
   }
   return db
     .select()
@@ -97,7 +98,7 @@ export function listQuickCaptures(limit = 50, includeProcessed = false): QuickCa
     .where(eq(quickCaptures.processed, false))
     .orderBy(desc(quickCaptures.createdAt))
     .limit(rowLimit(limit))
-    .all() as QuickCaptureRow[]
+    .all() as QuickCaptureBasics[]
 }
 
 export function markQuickCaptureProcessed(id: number, processed = true): boolean {
