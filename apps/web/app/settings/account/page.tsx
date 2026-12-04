@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHeader } from '@/ui'
 import { AccountPrincipalSection } from '@/components/AccountPrincipalSection'
 
 export const metadata: Metadata = { title: 'Account' }
@@ -10,7 +11,8 @@ export const metadata: Metadata = { title: 'Account' }
  */
 export default function AccountSettingsPage() {
   return (
-    <div style={{ maxWidth: 720, margin: '0 auto', padding: '32px 20px 64px' }}>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pb-16 pt-8">
+      <PageHeader title="Account" />
       <AccountPrincipalSection />
     </div>
   )

@@ -172,7 +172,7 @@ export default function ReaderToolsPage() {
       </p>
 
       {/* Ink regions */}
-      <section className="mt-8 rounded-xl border border-hub-border bg-hub-panel p-5">
+      <section className="mt-8 rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
           <Highlighter className="size-5" aria-hidden /> Ink regions, in reading order
         </h2>
@@ -190,7 +190,10 @@ export default function ReaderToolsPage() {
         ) : (
           <ol className="mt-4 grid gap-3 sm:grid-cols-3">
             {regions.map((r) => (
-              <li key={r.index} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
+              <li
+                key={r.index}
+                className="rounded-lg border border-neutral-200 dark:border-hub-border bg-neutral-100 dark:bg-hub-panel-2 p-3"
+              >
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-strong">Region {r.index}</span>
                   <span className="text-xs text-faint">p. 4</span>
@@ -210,7 +213,7 @@ export default function ReaderToolsPage() {
 
       {/* Footnotes and quotes */}
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-hub-border bg-hub-panel p-5">
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
             <StickyNote className="size-5" aria-hidden /> Footnotes in the passage
           </h2>
@@ -229,7 +232,7 @@ export default function ReaderToolsPage() {
           </ul>
         </div>
 
-        <div className="rounded-xl border border-hub-border bg-hub-panel p-5">
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
             <QuoteIcon className="size-5" aria-hidden /> A quote taken from the passage
           </h2>
@@ -252,7 +255,7 @@ export default function ReaderToolsPage() {
       </section>
 
       {/* Fragment library */}
-      <section className="mt-6 rounded-xl border border-hub-border bg-hub-panel p-5">
+      <section className="mt-6 rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
           <BookOpen className="size-5" aria-hidden /> Fragment library
         </h2>
@@ -274,7 +277,10 @@ export default function ReaderToolsPage() {
         ) : (
           <ul className="mt-4 space-y-2">
             {fragments.map((f) => (
-              <li key={f.id} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
+              <li
+                key={f.id}
+                className="rounded-lg border border-neutral-200 dark:border-hub-border bg-neutral-100 dark:bg-hub-panel-2 p-3"
+              >
                 <p className="text-sm font-medium text-strong">{f.title || defaultTitle(f.text)}</p>
                 <p className="mt-1 text-xs text-tertiary">{previewOf(f)}</p>
                 <p className="mt-1 text-xs text-faint">{f.tags.join(' · ')}</p>

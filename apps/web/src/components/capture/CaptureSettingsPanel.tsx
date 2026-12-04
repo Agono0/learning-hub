@@ -35,13 +35,7 @@ import {
 } from '@learning-hub/core/capture/destination-settings'
 import { notificationsOff } from '@learning-hub/core/capture/capture-notifications'
 import { CAPTURE_SURFACES } from '@learning-hub/core/capture/surface-defaults'
-import {
-  applyWhen,
-  reachableFrom,
-  resetPlan,
-  row,
-  withPermission,
-} from '@learning-hub/core/capture/settings-home'
+import { applyWhen, resetPlan, row, withPermission } from '@learning-hub/core/capture/settings-home'
 import {
   LANGUAGE_PACKS,
   SCAN_LANGUAGES,
@@ -325,7 +319,6 @@ export function CaptureSettingsPanel() {
   const audioHeld = audio.perItem.length
   const sending = attempts.find((attempt) => attempt.code === null)
   const timing = applyWhen(Date.now(), sending === undefined ? 0 : Date.now() - 1)
-  const extension = reachableFrom('popup')
 
   const rows: PanelRow[] = [
     {
@@ -358,7 +351,7 @@ export function CaptureSettingsPanel() {
         t('capture.settings.consequence.extension'),
       ),
       state: 'ok',
-      actionHref: extension.href,
+      actionHref: null,
     },
     {
       ...withPermission(
@@ -445,14 +438,6 @@ export function CaptureSettingsPanel() {
                   )}
                 </Button>
               </div>
-            ) : entry.key === 'extension' && entry.actionHref !== null ? (
-              <Link
-                href={entry.actionHref}
-                dir="ltr"
-                className="mt-1 inline-block text-sm underline"
-              >
-                {t('capture.settings.extension.href')}
-              </Link>
             ) : entry.key === 'storage' && entry.state === 'warning' ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <Button variant="secondary" onClick={() => void clearCache()}>
