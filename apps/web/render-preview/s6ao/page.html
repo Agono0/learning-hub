@@ -1,22 +1,25 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="atelier">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>S6-AO harness</title>
+    <title>S6-AO harness: the page workspace with a page open</title>
     <link rel="stylesheet" href="panel.css" />
     <script>
-      // Before the bundle, the way app/layout.tsx's boot script does it: locale, dark class,
-      // the atelier palette and color-scheme (native checkboxes and scrollbars read it).
+      // Runs before the bundle so the settings store reads the locale at module load, as the app's boot script does.
       var q = new URLSearchParams(location.search)
       var lang = q.get('lang') === 'ar' ? 'ar' : 'en'
-      var dark = q.get('theme') === 'dark'
       localStorage.setItem('language.locale', JSON.stringify(lang))
       document.documentElement.lang = lang
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
-      document.documentElement.classList.toggle('dark', dark)
-      document.documentElement.dataset.theme = 'atelier'
-      document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      document.documentElement.classList.toggle('dark', q.get('theme') === 'dark')
+      // The workspace screen reads its page from the address bar, as /p?pageId= does.
+      if (!q.get('pageId')) {
+        var u = new URL(location.href)
+        u.searchParams.set('pageId', 'pge_demo0000000000000001')
+        u.searchParams.set('workspaceId', 'ws_demo000000000000001')
+        history.replaceState(null, '', u.toString())
+      }
     </script>
   </head>
   <body>

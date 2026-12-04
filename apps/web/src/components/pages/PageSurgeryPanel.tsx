@@ -171,7 +171,11 @@ export function PageSurgeryPanel({
 
   if (!open)
     return (
-      <button type="button" className="text-xs underline" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="inline-flex min-h-11 items-center text-xs underline"
+        onClick={() => setOpen(true)}
+      >
         {t('s6d.surgery.open')}
       </button>
     )
@@ -183,7 +187,11 @@ export function PageSurgeryPanel({
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="font-medium">{t('s6d.merge.title')}</h3>
-        <button type="button" className="text-xs underline" onClick={() => setOpen(false)}>
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center text-xs underline"
+          onClick={() => setOpen(false)}
+        >
           {t('s6d.surgery.close')}
         </button>
       </div>

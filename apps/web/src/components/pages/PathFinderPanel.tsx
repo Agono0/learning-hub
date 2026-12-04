@@ -97,10 +97,10 @@ export function PathFinderView({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <label className="block text-sm">
+        <label className="block min-w-0 text-sm">
           <span>{t('graph.path.from')}</span>
           <select
-            className="mt-1 min-h-11 rounded border px-3"
+            className="mt-1 min-h-11 w-full min-w-0 rounded border px-3"
             value={from}
             onChange={(event) => onFromChange?.(event.target.value)}
           >
@@ -112,10 +112,10 @@ export function PathFinderView({
             ))}
           </select>
         </label>
-        <label className="block text-sm">
+        <label className="block min-w-0 text-sm">
           <span>{t('graph.path.to')}</span>
           <select
-            className="mt-1 min-h-11 rounded border px-3"
+            className="mt-1 min-h-11 w-full min-w-0 rounded border px-3"
             value={to}
             onChange={(event) => onToChange?.(event.target.value)}
           >

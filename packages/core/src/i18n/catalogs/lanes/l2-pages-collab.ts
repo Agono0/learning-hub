@@ -523,6 +523,10 @@ export const en: Record<string, string> = {
   'pages.new.start.close': 'Close',
   'pages.new.start.category': 'Category',
   'threads.filter.label': 'Which threads to show',
+  'threads.filter.open': 'Open',
+  'threads.filter.resolved': 'Resolved',
+  'threads.filter.mine': 'Mine',
+  'threads.filter.mentions': 'Mentions',
   'threads.panel.deleted': 'This comment was deleted.',
   'sync.unreadable':
     'Your queued changes could not be read. They are kept aside, not discarded, and nothing has been sent.',
