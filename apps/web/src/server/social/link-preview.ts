@@ -21,7 +21,7 @@
  */
 import { lookup } from 'node:dns/promises'
 import { request as httpRequest } from 'node:http'
-import { request as httpsRequest } from 'node:https'
+import { request as httpsRequest, type RequestOptions } from 'node:https'
 import {
   classifyIp,
   type PreviewFetcher,
@@ -33,11 +33,7 @@ const MAX_BODY_BYTES = 200_000
 const TIMEOUT_MS = 4000
 
 /** The shape node's own `lookup` option takes, so this can be handed straight to the socket. */
-export type ConnectLookup = (
-  hostname: string,
-  options: { family?: number; all?: boolean },
-  callback: (error: NodeJS.ErrnoException | null, address: string, family?: number) => void,
-) => void
+export type ConnectLookup = NonNullable<RequestOptions['lookup']>
 
 /** Resolves a host to every address it answers with, so the guard can refuse a non-public answer. */
 export const resolveHostAddresses: PreviewHostResolver = async (hostname) => {
@@ -54,7 +50,7 @@ export function previewLookup(resolve: PreviewHostResolver = resolveHostAddresse
     const refuse = (reason: string) => {
       const error = new Error(`preview host refused: ${reason}`) as NodeJS.ErrnoException
       error.code = 'EHOSTREFUSED'
-      callback(error, '', undefined)
+      callback(error, '', 4)
     }
     resolve(hostname).then(
       (addresses) => {
@@ -123,18 +119,19 @@ export function makePreviewFetcher(options: PreviewFetchOptions = {}): PreviewFe
         return settle({ status: 0 })
       }
       const send = url.protocol === 'https:' ? httpsRequest : httpRequest
+      // No redirect following: node's request never follows one, and the rules walk the hops and
+      // check each host themselves.
+      const reqOptions: RequestOptions = {
+        protocol: url.protocol,
+        hostname: url.hostname,
+        port: url.port || undefined,
+        path: `${url.pathname}${url.search}`,
+        method: 'GET',
+        headers: request.headers,
+        lookup: connectLookup,
+      }
       const req = send(
-        {
-          protocol: url.protocol,
-          hostname: url.hostname,
-          port: url.port || undefined,
-          path: `${url.pathname}${url.search}`,
-          method: 'GET',
-          headers: request.headers,
-          lookup: connectLookup,
-          // No redirect following: the rules walk the hops and check each host.
-          maxRedirects: 0,
-        } as Parameters<typeof send>[0],
+        reqOptions,
         (response) => {
           const status = response.statusCode ?? 0
           const location = (response.headers.location as string | undefined) ?? null

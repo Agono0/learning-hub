@@ -10,7 +10,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { loadConfig } from '../../../apps/server/src/config'
-import { checkRequest, type GuardConfig } from '../../../apps/server/src/guard'
+import { checkRequest } from '../../../packages/core/src/platform-server/verdict'
+import type { GuardConfig } from '../../../apps/server/src/guard'
 import { routes } from '../../../apps/server/src/routes'
 
 const srcDir = path.resolve(__dirname, '../../../apps/server/src')

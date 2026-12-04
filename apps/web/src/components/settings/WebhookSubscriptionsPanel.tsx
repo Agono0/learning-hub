@@ -10,7 +10,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import type { Translator } from '@learning-hub/core/i18n/index'
 import { ROTATION_OVERLAP_MS } from '@learning-hub/core/webhooks/endpoints'
 import { DELIVERY_BODY_RETENTION_DAYS } from '@learning-hub/core/webhooks/manage'
 import { MotionItem, MotionSurface } from '@/motion'
@@ -29,7 +29,8 @@ import {
 } from '@/lib/webhooks-manage-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
-type Translator = ReturnType<typeof createTranslator>
+/** The translate function: what a child panel gets, while the translator object stays here. */
+type Translate = Translator['t']
 type Confirm = 'rotate' | 'disable' | 'delete' | null
 
 const HEALTH_TONE = { healthy: 'success', failing: 'warning', 'dead-lettered': 'danger' } as const
@@ -39,7 +40,7 @@ const HEALTH_KEY = {
   'dead-lettered': 'l7.wmg.health.dead',
 } as const
 
-function SecretCallout({ t, secret }: { t: Translator; secret: string }) {
+function SecretCallout({ t, secret }: { t: Translate; secret: string }) {
   return (
     <Callout tone="accent">
       <p className="text-sm">{t('l7.wmg.secret.once')}</p>
@@ -58,7 +59,7 @@ function DeliveryLog({
   workspaceId,
   endpoint,
 }: {
-  t: Translator
+  t: Translate
   workspaceId: string
   endpoint: ManagedEndpoint
 }) {

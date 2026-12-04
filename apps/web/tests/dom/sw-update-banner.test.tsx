@@ -9,19 +9,19 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { UpdateReadyBanner } from '../../src/ui/UpdateReadyBanner'
-import type { SwRegistrationLike } from '../../src/lib/sw-update-client'
+import type { SwRegistrationLike, SwWorkerLike } from '../../src/lib/sw-update-client'
 
 afterEach(() => {
   cleanup()
 })
 
-interface FakeWorker {
+interface FakeWorker extends SwWorkerLike {
   state: string
-  postMessage: ReturnType<typeof vi.fn>
+  postMessage(message: unknown): void
 }
 
 function worker(): FakeWorker {
-  return { state: 'installed', postMessage: vi.fn() }
+  return { state: 'installed', postMessage: vi.fn((_message: unknown) => undefined) }
 }
 
 interface FakeRegistration extends SwRegistrationLike {

@@ -14,7 +14,7 @@ import { codePointLength } from './anchor'
 /** A run of typing in one group ends after this pause. */
 export const SUGGESTION_GROUP_PAUSE_MS = 3000
 
-export type SuggestionKind = 'insert' | 'delete'
+export type SuggestionKind = 'insert' | 'delete' | 'replace'
 
 export type SuggestionState = 'open' | 'accepted' | 'rejected' | 'stale'
 

@@ -15,7 +15,7 @@ import { UpdateOverEditsActions } from '../src/components/marketplace/Marketplac
  * doing nothing leaves the update waiting instead of turning into a second copy.
  */
 const render = (locale: string | null) => {
-  const { t } = createTranslator(locale)
+  const { t } = createTranslator(locale ?? 'en')
   return renderToStaticMarkup(
     createElement(UpdateOverEditsActions, {
       t,

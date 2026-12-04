@@ -18,7 +18,7 @@ let deckId = ''
 
 async function seedItem(id: string, state: 'listed' | 'unshared', licence: string | null) {
   const { getDb } = await import('@learning-hub/db')
-  const { communityItems, decks } = await import('@learning-hub/db/schema')
+  const { communityItems, decks } = await import('@learning-hub/db')
   const db = getDb()
   db.insert(communityItems)
     .values({

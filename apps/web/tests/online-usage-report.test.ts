@@ -29,7 +29,7 @@ interface Answer {
 
 async function seed(id: string, copiers: string[]) {
   const { getDb } = await import('@learning-hub/db')
-  const { communityItems, communityCopies, decks } = await import('@learning-hub/db/schema')
+  const { communityItems, communityCopies, decks } = await import('@learning-hub/db')
   const db = getDb()
   db.insert(communityItems)
     .values({

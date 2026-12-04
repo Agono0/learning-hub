@@ -46,7 +46,7 @@ function Harness() {
     setRunning(true)
     try {
       setReport(
-        await apiSend<HarnessReportView>('/api/themes/harness/run', {
+        await apiSend<HarnessReportView>('/api/themes/harness/run', 'POST', {
           theme: parsed,
           offline: true,
         }),

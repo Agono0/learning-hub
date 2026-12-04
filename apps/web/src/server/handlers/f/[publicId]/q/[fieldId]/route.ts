@@ -74,7 +74,13 @@ export const GET = withRoute(async (req: Request) => {
     )
 
   const question = plainQuestionsOf(form).find((candidate) => candidate.id === fieldId) ?? null
-  const decision = singleQuestionDecision({ field: question, hasFileUpload })
+  const decision = singleQuestionDecision({
+    field:
+      question === null
+        ? null
+        : { propertyType: question.propertyType, conditional: question.conditional === true },
+    hasFileUpload,
+  })
   if (!decision.embeddable)
     return new Response(
       statedPageHtml({

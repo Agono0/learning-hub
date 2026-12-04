@@ -95,7 +95,7 @@ export default function ReaderToolsPage() {
     // Reading order: top to bottom, and for an Arabic page the right edge first.
     return boxes
       .slice()
-      .sort((a, b) => a.y - b.y)
+      .sort((a, b) => a.y0 - b.y0)
       .map((box, i) => ({ index: i + 1, box }))
   }, [])
 
@@ -150,7 +150,7 @@ export default function ReaderToolsPage() {
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
       <PageHeader
         title="Reader tools"
-        description="What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library."
+        subtitle="What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library."
         actions={
           <Link href="/reading">
             <Button variant="secondary">

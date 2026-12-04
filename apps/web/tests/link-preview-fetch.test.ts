@@ -44,7 +44,11 @@ describe('previewLookup', () => {
   const lookupWith = (answers: string[]) => {
     const lookupFn = previewLookup(async () => answers)
     return (hostname: string) =>
-      new Promise<{ error: NodeJS.ErrnoException | null; address?: string; family?: number }>(
+      new Promise<{
+        error: NodeJS.ErrnoException | null
+        address?: string | { address: string; family: number }[]
+        family?: number
+      }>(
         (resolve) =>
           lookupFn(hostname, {}, (error, address, family) => resolve({ error, address, family })),
       )

@@ -58,7 +58,14 @@ beforeAll(async () => {
   // published pages, so its workspace is given the paid set once here. The plan limit itself is
   // proved at the route in plan-forms-limit.test.ts.
   const db = await import('@learning-hub/db')
-  db.saveEntitlementInputs({ workspaceId: 'ws-api', planId: 'paid', grants: [], restrictions: [], source: 'local-default' })
+  db.saveEntitlementInputs({
+    workspaceId: 'ws-api',
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: null,
+    source: 'local-default',
+  })
   H = {
     forms: await import('@/server/handlers/forms/route'),
     formId: await import('@/server/handlers/forms/[id]/route'),

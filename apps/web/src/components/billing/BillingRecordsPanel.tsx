@@ -92,22 +92,6 @@ const money = (minor: number, currency: string): string =>
     maximumFractionDigits: 2,
   })}`
 
-/**
- * Isolates the values a translated sentence carries when they are addresses, codes or numbers: in an
- * Arabic sentence a bare Latin run takes the paragraph's direction, which put the full stop on the
- * wrong side of the address. FSI/PDI around the value keeps it in one piece and in its own order.
- */
-function isolated(
-  params?: Record<string, string | number>,
-): Record<string, string | number> | undefined {
-  if (!params) return undefined
-  const out: Record<string, string | number> = {}
-  for (const [key, value] of Object.entries(params)) {
-    out[key] = typeof value === 'string' ? isolate(value) : value
-  }
-  return out
-}
-
 export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -219,7 +203,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
   const deliveryByNumber = new Map(snapshot.delivery.rows.map((row) => [row.number, row]))
 
   return (
-    <Panel title={t('billing.records.title')} subtitle={t('billing.records.subtitle')}>
+    <Panel title={t('billing.records.title')} description={t('billing.records.subtitle')}>
       <div className="space-y-4">
         <div className="flex flex-wrap gap-2">
           <Badge tone={snapshot.identity.seller.ok ? 'success' : 'warning'}>
@@ -232,9 +216,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                 })}
           </Badge>
           <Badge tone="neutral">{t('billing.records.next', { number: isolate(nextNumber) })}</Badge>
-          <Badge tone="neutral">
-            {t(snapshot.identity.buyer.key, isolated(snapshot.identity.buyer.params))}
-          </Badge>
+          <Badge tone="neutral">{snapshot.identity.buyer}</Badge>
         </div>
 
         <p className="text-sm text-neutral-600 dark:text-secondary">
@@ -254,7 +236,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                 {snapshot.mail.replyTo}
               </bdi>
             </p>
-            <p>{t(snapshot.mail.languageNote.key, isolated(snapshot.mail.languageNote.params))}</p>
+            <p>{snapshot.mail.languageNote}</p>
           </div>
         ) : null}
 

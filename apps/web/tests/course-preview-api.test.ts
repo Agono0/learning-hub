@@ -114,7 +114,7 @@ describe('the preview', () => {
 
   it('returns not-found for a slug that does not exist', async () => {
     const res = await R.GET(new Request('http://x/api/courses/nope/preview'), {
-      params: Promise.resolve({ slug: 'nope' }),
+      params: Promise.resolve({ id: 'nope' }),
     })
     expect(res.status).toBe(404)
   })

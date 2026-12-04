@@ -26,22 +26,22 @@ describe('offline banner strings', () => {
   })
 
   it('shows Arabic text and a right to left row for Arabic', () => {
-    const ar = offlineBannerTexts('ar', 'latn')
+    const ar = offlineBannerTexts('ar', 'offline', 'latn')
     expect(ar.dir).toBe('rtl')
     for (const [key, value] of Object.entries(ar)) {
       if (key === 'dir') continue
       expect(ARABIC.test(value as string), key).toBe(true)
     }
-    expect(ar.title).not.toBe(offlineBannerTexts('en', 'latn').title)
-    expect(ar.dismiss).not.toBe(offlineBannerTexts('en', 'latn').dismiss)
+    expect(ar.title).not.toBe(offlineBannerTexts('en', 'offline', 'latn').title)
+    expect(ar.dismiss).not.toBe(offlineBannerTexts('en', 'offline', 'latn').dismiss)
   })
 
   it('keeps English, and falls back to it for a locale without a catalog', () => {
-    const en = offlineBannerTexts('en', 'latn')
+    const en = offlineBannerTexts('en', 'offline', 'latn')
     expect(en.dir).toBe('ltr')
     expect(en.title).toBe(offlineBannerEn['offlineBanner.title'])
     expect(ARABIC.test(en.body)).toBe(false)
-    const unknown = offlineBannerTexts('fr-FR', 'latn')
+    const unknown = offlineBannerTexts('fr-FR', 'offline', 'latn')
     expect(unknown.title).toBe(en.title)
     expect(unknown.dir).toBe('ltr')
   })
@@ -59,7 +59,7 @@ describe('offline banner strings', () => {
   })
 
   it('resolves a regional Arabic tag to Arabic, not English', () => {
-    const eg = offlineBannerTexts('ar-EG', 'latn')
+    const eg = offlineBannerTexts('ar-EG', 'offline', 'latn')
     expect(eg.dir).toBe('rtl')
     expect(ARABIC.test(eg.body)).toBe(true)
   })

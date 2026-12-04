@@ -80,11 +80,12 @@ describe('Sheet background inertness', () => {
   function renderSheet(open: boolean) {
     return act(async () => {
       root.render(
-        createElement(
-          Sheet,
-          { open, onClose: () => {}, title: 'Deck options' },
-          createElement('p', null, 'Shuffle, rename, delete.'),
-        ),
+        createElement(Sheet, {
+          open,
+          onClose: () => {},
+          title: 'Deck options',
+          children: createElement('p', null, 'Shuffle, rename, delete.'),
+        }),
       )
     })
   }

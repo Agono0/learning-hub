@@ -319,15 +319,17 @@ describe('the CSV round trip: export, import the same file, export again', () =>
   }
 
   /** Rows of a notes CSV, by title, with the `id` column dropped. */
-  function rowsByTitle(csv: string): Map<string, string[]> {
+  function rowsByTitle(csv: string): Map<string, string[][]> {
     const parsed = parseCsv(csv)
     const titleIndex = parsed.header.indexOf('title')
     const idIndex = parsed.header.indexOf('id')
-    const rows = new Map<string, string[]>()
+    const rows = new Map<string, string[][]>()
     for (const row of parsed.rows) {
       const key = `${row[titleIndex] ?? ''}`
       const kept = row.filter((_, index) => index !== idIndex)
-      rows.set(key, [...(rows.get(key) ?? []), kept])
+      const prior = rows.get(key)
+      if (prior) prior.push(kept)
+      else rows.set(key, [kept])
     }
     return rows
   }

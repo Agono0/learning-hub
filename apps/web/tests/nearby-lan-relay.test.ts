@@ -89,7 +89,7 @@ vi.mock('@tauri-apps/api/core', () => ({
           const s: Sock = { socket, buf: Buffer.alloc(0), ended: false, wake: [] }
           socks.set(id, s)
           socket.on('data', (d) => {
-            s.buf = Buffer.concat([s.buf, d])
+            s.buf = Buffer.concat([s.buf, Buffer.from(d)])
             s.wake.splice(0).forEach((f) => f())
           })
           socket.on('end', () => {

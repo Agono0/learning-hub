@@ -45,7 +45,7 @@ const apiGet = vi.fn((url: string) => {
   }
   return Promise.resolve({})
 })
-const apiSend = vi.fn(() => Promise.resolve({}))
+const apiSend = vi.fn((_path: string, _method: string, _body?: unknown) => Promise.resolve({}))
 
 vi.mock('../../src/lib/transport', () => ({
   apiGet: (...args: unknown[]) => apiGet(...(args as [string])),

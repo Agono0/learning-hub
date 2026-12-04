@@ -44,8 +44,15 @@ export default function DeletionLogPage() {
 
   const exportHref = `/api/recovery/deletions?format=csv${search ? `&q=${encodeURIComponent(search)}` : ''}`
 
-  // HIS-004: newest first, and every restorable row states the days it has left.
-  const rows = sortByDeletedDesc(deletionsQuery.data?.deletions ?? [])
+  // HIS-004: newest first, and every restorable row states the days it has left. The log stores the
+  // deletion as milliseconds; the retention rules read the ISO stamp HIS-001 stores, so each row
+  // carries that form and everything below it reads one shape.
+  const rows = sortByDeletedDesc(
+    (deletionsQuery.data?.deletions ?? []).map((row) => ({
+      ...row,
+      deletedAt: new Date(row.deletedAt).toISOString(),
+    })),
+  )
   const now = new Date().toISOString()
 
   return (
@@ -123,7 +130,7 @@ export default function DeletionLogPage() {
                       <Badge tone="success">{t('deletions.restorable')}</Badge>
                       <Badge tone="neutral">
                         {t('deletions.daysLeft', {
-                          n: daysLeft(new Date(row.deletedAt).toISOString(), now),
+                          n: daysLeft(row.deletedAt, now),
                         })}
                       </Badge>
                     </>

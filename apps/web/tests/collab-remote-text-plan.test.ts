@@ -17,7 +17,7 @@ const block = (id: string, text: string, over: Partial<Block> = {}): Block => ({
   parentId: null,
   type: 'paragraph',
   props: {},
-  text: [{ text }],
+  text: [{ t: text }],
   position: 'a0',
   createdAt: 1,
   updatedAt: 1,
