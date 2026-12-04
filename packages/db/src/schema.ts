@@ -4426,6 +4426,12 @@ export const workspacePageAliases = table(
       .notNull()
       .references(() => pageWorkspaces.id),
     alias: text('alias').notNull(),
+    /**
+     * The alias under the resolver's own rule (KNW-282, migration 711): case, spacing, Arabic letter
+     * variants and diacritics collapse, so a clash is decided on what a typed link will match.
+     * Null only on a row written by a path that has not filled it yet.
+     */
+    normalized: text('normalized'),
     pageId: text('page_id')
       .notNull()
       .references(() => workspacePages.id),
@@ -4434,6 +4440,8 @@ export const workspacePageAliases = table(
   (t) => [
     primaryKey({ columns: [t.workspaceId, t.alias] }),
     uniqueIndex('workspace_page_legacy_note_idx').on(t.legacyNoteId),
+    index('workspace_page_aliases_page_idx').on(t.workspaceId, t.pageId),
+    index('workspace_page_aliases_normalized_idx').on(t.workspaceId, t.normalized),
   ],
 )
 export const workspacePageLinks = table(

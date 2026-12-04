@@ -64,6 +64,8 @@ export const ar: Record<string, string> = {
   'capture.scan.extras.historyEmpty': 'لا عمليات مسح بعد على هذا الجهاز.',
   'capture.scan.extras.historyClear': 'امسح سجل المسح',
   'capture.scan.extras.historyCleared': 'مُسح سجل المسح.',
+  'capture.scan.extras.historyRemove': 'احذف',
+  'capture.scan.extras.historyRemoved': 'حُذفت عملية المسح من السجل.',
   'capture.scan.qr.title': 'أنشئ رمز QR',
   'capture.scan.qr.hint':
     'أنشئ رمزًا لرابط ليمسحه شخص آخر. يُصنع على هذا الجهاز ولا يُرسل إلى أي مكان.',

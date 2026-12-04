@@ -23,6 +23,7 @@ import {
   clearScanHistory,
   readScanHistory,
   recordScan,
+  removeScan,
   type ScanHistoryRow,
 } from '@/lib/scan-history'
 import { Button } from '@/ui/Button'
@@ -149,7 +150,16 @@ export function ScanExtrasPanel() {
                 <li key={`${row.at}-${row.kind}-${row.preview}`} className="break-all">
                   <span className="font-medium">{t(`l6c.scan.kind.${row.kind}`)}</span>
                   {row.preview !== '' && <span>{`: ${row.preview}`}</span>}
-                  <span className="text-tertiary">{` (${formatAppDateTime(new Date(row.at))})`}</span>
+                  <span className="text-tertiary">{` (${formatAppDateTime(new Date(row.at))})`}</span>{' '}
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setHistory(removeScan(row))
+                      setStatus(t('capture.scan.extras.historyRemoved'))
+                    }}
+                  >
+                    {t('capture.scan.extras.historyRemove')}
+                  </Button>
                 </li>
               ))}
             </ul>

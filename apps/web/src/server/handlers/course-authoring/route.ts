@@ -21,6 +21,12 @@
  *      itemReport.accept  the owner accepts it, recording a correction for new attempts
  *      itemReport.decline the owner declines it
  *      itemReport.seen    the learner has been told the outcome, so they hear it once
+ *      publish.check      the publish checklist on a lesson draft the caller sends (spec 20.06)
+ *      link.check         every external link in a lesson, fetched and reported (spec 20.07)
+ *
+ * The two checks store nothing: they run over what the request carries and over the network, so
+ * they need a signed-in principal and no workspace. Everything else here reads and writes the
+ * workspace the query names.
  *
  * Every rule is `@learning-hub/core/courses`; this file reads the workspace, checks who may act and
  * stores what the rules returned. A learner's note moves no mark and a report moves no mark by
@@ -71,8 +77,20 @@ import {
   checkReleaseNote,
 } from '@learning-hub/core/courses/release-note'
 import { outcomeMessage } from '@learning-hub/core/courses/item-report'
+import {
+  canPublish,
+  runChecklist,
+  type LessonDraft,
+} from '@learning-hub/core/authoring/publish-check'
+import {
+  EXTERNAL_CHECK_CAP,
+  MAX_REDIRECT_HOPS,
+  checkLesson,
+  type ExternalResult,
+} from '@learning-hub/core/authoring/link-check'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
 
 const WORKSPACE_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
 
@@ -107,6 +125,26 @@ const querySchema = z
     view: z.enum(['author', 'learner']).optional(),
     courseId: z.string().max(64).optional(),
     edition: z.string().max(64).optional(),
+  })
+  .strict()
+
+const exerciseDraftSchema = z
+  .object({
+    id: z.string().min(1).max(120),
+    kind: z.enum(['choice', 'free-text', 'ordering', 'match']),
+    correctAnswers: z.array(z.string().max(2000)).max(60),
+  })
+  .strict()
+
+/** The lesson the checklist reads, as the editor has it: no ids, no storage, no course tree. */
+const lessonDraftSchema = z
+  .object({
+    title: z.string().max(200),
+    objectives: z.array(z.string().max(500)).max(20),
+    exercises: z.array(exerciseDraftSchema).max(60),
+    durationMinutes: z.number().int().nullable(),
+    language: z.string().max(20).nullable(),
+    texts: z.array(z.string().max(20_000)).max(200),
   })
   .strict()
 
@@ -208,6 +246,14 @@ const bodySchema = z.discriminatedUnion('action', [
     .strict(),
   z.object({ action: z.literal('itemReport.decline'), id: z.string().min(1).max(80) }).strict(),
   z.object({ action: z.literal('itemReport.seen'), id: z.string().min(1).max(80) }).strict(),
+  z.object({ action: z.literal('publish.check'), lesson: lessonDraftSchema }).strict(),
+  z
+    .object({
+      action: z.literal('link.check'),
+      lessonTitle: z.string().min(1).max(200),
+      urls: z.array(z.string().url().max(2048)).max(EXTERNAL_CHECK_CAP),
+    })
+    .strict(),
 ])
 
 function requestScope(req: Request): { workspaceId: string; actorId: string; isOwner: boolean } {
@@ -251,6 +297,58 @@ const toChange = (change: z.infer<typeof changeSchema>): Change => ({
   ...(change.after === undefined ? {} : { after: change.after }),
   ...(change.detail === undefined ? {} : { detail: change.detail }),
 })
+
+/**
+ * How many links are in flight at once, and how long the whole check may take. A lesson can name
+ * 200 links and each one can take the fetch timeout, so the run is bounded: whatever it did not
+ * reach comes back as not-checked, which the report counts instead of calling it broken.
+ */
+const LINK_CHECK_CONCURRENCY = 6
+const LINK_CHECK_BUDGET_MS = 20_000
+const LINK_CHECK_TIMEOUT_MS = 5_000
+const LINK_CHECK_MAX_BYTES = 64 * 1024
+
+/**
+ * One link, fetched with the server's bounded fetch (https only, private addresses refused, a byte
+ * cap and a deadline). A host that is slow, blocked or unreachable is not a verdict on the link, so
+ * it returns null and the report counts it as not checked.
+ */
+async function checkOneLink(target: string): Promise<ExternalResult | null> {
+  try {
+    const res = await boundedFetchText(target, {
+      maxBytes: LINK_CHECK_MAX_BYTES,
+      timeoutMs: LINK_CHECK_TIMEOUT_MS,
+      maxRedirects: MAX_REDIRECT_HOPS,
+      headers: { 'user-agent': 'learning-hub-link-check' },
+      requirePinned: true,
+    })
+    return { target, outcome: res.ok ? 'ok' : 'broken' }
+  } catch (err) {
+    if (err instanceof BoundedFetchError) {
+      if (err.code === 'too-many-redirects') return { target, outcome: 'too-many-hops' }
+      if (err.code === 'timeout') return { target, outcome: 'timeout' }
+      return null
+    }
+    // AbortSignal.timeout aborts with a DOMException named TimeoutError.
+    if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      return { target, outcome: 'timeout' }
+    }
+    return null
+  }
+}
+
+async function checkExternalLinks(urls: readonly string[]): Promise<ExternalResult[]> {
+  const results: ExternalResult[] = []
+  const deadline = Date.now() + LINK_CHECK_BUDGET_MS
+  for (let i = 0; i < urls.length; i += LINK_CHECK_CONCURRENCY) {
+    if (Date.now() >= deadline) break
+    const batch = urls.slice(i, i + LINK_CHECK_CONCURRENCY)
+    for (const result of await Promise.all(batch.map(checkOneLink))) {
+      if (result) results.push(result)
+    }
+  }
+  return results
+}
 
 /** The issue a merge or a close names, rebuilt from the request so an id is never guessed. */
 function issueFrom(input: {
@@ -321,8 +419,33 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId, actorId, isOwner } = requestScope(req)
   const input = await readJson(req, bodySchema)
+
+  // The two publish checks read nothing in a workspace and write nothing, so they are answered
+  // before the scope is resolved: a signed-in person may check a lesson file they have not
+  // published yet, and there is no workspace id to name.
+  if (input.action === 'publish.check') {
+    requirePrincipal(req)
+    const lesson: LessonDraft = input.lesson
+    const results = runChecklist(lesson)
+    const gate = canPublish(lesson)
+    return Response.json({ allowed: gate.allowed, results, failures: gate.failures })
+  }
+  if (input.action === 'link.check') {
+    requirePrincipal(req)
+    const external = await checkExternalLinks(input.urls)
+    const report = checkLesson({
+      lessonId: input.lessonTitle,
+      lessonTitle: input.lessonTitle,
+      references: input.urls.map((target) => ({ kind: 'external' as const, target })),
+      courseNodeIds: [],
+      courseMediaIds: [],
+      external,
+    })
+    return Response.json({ report, external })
+  }
+
+  const { workspaceId, actorId, isOwner } = requestScope(req)
   const now = Date.now()
 
   switch (input.action) {

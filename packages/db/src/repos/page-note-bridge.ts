@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm'
+import { normalizePageTarget } from '@learning-hub/core/pages/links'
 import { getDb, type LearningHubDB } from '../index'
 import { notes, workspacePageAliases, workspacePageBodies } from '../schema'
 import { withTransaction } from '../transaction'
@@ -24,7 +25,13 @@ export function projectLegacyNotes(db: LearningHubDB = getDb()) {
         handle,
       )
       tx.insert(workspacePageAliases)
-        .values({ workspaceId, alias: `note:${note.id}`, pageId: page.id, legacyNoteId: note.id })
+        .values({
+          workspaceId,
+          alias: `note:${note.id}`,
+          normalized: normalizePageTarget(`note:${note.id}`),
+          pageId: page.id,
+          legacyNoteId: note.id,
+        })
         .run()
       tx.update(workspacePageBodies)
         .set({ legacyContent: note.content })

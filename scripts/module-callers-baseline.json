@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 249,
+  "unreachable": 245,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/ambient/fallbacks.ts",
@@ -27,7 +27,6 @@
     "packages/core/src/blueprint/directory.ts",
     "packages/core/src/blueprint/plugin.ts",
     "packages/core/src/calendar-week-numbers.ts",
-    "packages/core/src/capture/a11y/alt-text.ts",
     "packages/core/src/capture/access/audit.ts",
     "packages/core/src/capture/access/index.ts",
     "packages/core/src/content/rules.ts",
@@ -47,7 +46,6 @@
     "packages/core/src/display/dynamic-type.ts",
     "packages/core/src/display/refresh.ts",
     "packages/core/src/display/safe-area.ts",
-    "packages/core/src/embeds/cycle.ts",
     "packages/core/src/focus.ts",
     "packages/core/src/focus/breaks/room-breaks.ts",
     "packages/core/src/focus/partner/claims.ts",
@@ -73,8 +71,6 @@
     "packages/core/src/fragments/sync.ts",
     "packages/core/src/fragments/usage.ts",
     "packages/core/src/history/undo.ts",
-    "packages/core/src/i18n/catalogs/lanes/files.ts",
-    "packages/core/src/i18n/rtl-audit.ts",
     "packages/core/src/keyfirst/flows.ts",
     "packages/core/src/keyfirst/focus-return.ts",
     "packages/core/src/keyfirst/lists.ts",

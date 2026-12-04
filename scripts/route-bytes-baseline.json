@@ -270,15 +270,5 @@
     "/settings/direction": 118802,
     "/settings/platform-runtime": 4170
   },
-  "accepted": {
-    "/courses/course/progress": {
-      "bytes": 3621236,
-      "reason": "Catalog tail, not this route's own code. apps/web/app/courses/course/progress/page.tsx imports createTranslator from @learning-hub/core/i18n/index, which statically imports catalogs/en and catalogs/ar, and those merge every lane catalog into themselves, so the page carries every lane's strings. Measured +95,449 bytes (+93 KB) on this route between main 487a2c1cf and main d8be4f25f, of which the lane catalogs are all but ~1.4 KB: new l15b-admin-console +20,955 (#1655), l34-card-browser-bulk +12,572 (#1605), l11b-deck-reset +2,617 (#1688), plus growth in l3-designer-settings +25,538, l7-forms-export +7,322, a16-capture-quick +6,224 and others. Removal condition: the i18n split - ship the active locale only, then merge lane catalogs lazily. Delete this entry when that lands; the route should then measure under its recorded bytes and any remainder is its own code. Re-measured with the locale split (#1765): the Arabic catalog left the static graph (about 172 KB per translating route), but the lane catalogs, English and Arabic together in one module per lane, are still there and grew on main since the entry was written, so the route is still over its old figure (2483565 -> 3621236 bytes). The remaining fix is the lazy lane merge, then each lane's Arabic map in its own file."
-    },
-    "/notes/graph/history": {
-      "bytes": 5512259,
-      "reason": "Catalog tail, not this route's own code. apps/web/app/notes/graph/history/page.tsx imports createTranslator, which reaches @learning-hub/core/i18n/index, which statically imports catalogs/en and catalogs/ar, and those merge every lane catalog into themselves. That is 4.3 MB of @learning-hub/core on this route: l3-designer-settings 362 KB, l9-courses-social 300 KB, ar.ts 165 KB, l7-forms-export 164 KB, l5-security-vault 130 KB, l6-learning-capture 121 KB, then the rest of the lanes. The route translated nothing when its 550,308-byte baseline was recorded at 5abef4695; 8694cb9f8 and 6b4b93dc8 gave it a translator, so it now sits at the branch median of 5,841,964 bytes rather than above it. What this PR itself saved: EmptyState imported from @/ui/Feedback instead of the @/ui barrel, 755 KB, measured 5705 KB to 4950 KB. Barrels are not the lever for the rest - narrowing the page's createTranslator, notes-actions' localDateKey, GraphHistory's layoutForceGraph and settings-store's SETTINGS_REGISTRY each moved the number by zero. Re-measured with the locale split (#1765): the Arabic catalog left the static graph (about 172 KB per translating route), but the lane catalogs, English and Arabic together in one module per lane, are still there and grew on main since the entry was written, so the route is still over its old figure (5068684 -> 5512259 bytes). The remaining fix is the lazy lane merge, then each lane's Arabic map in its own file.",
-      "removal": "the i18n split - ship the active locale only, then merge the lane catalogs lazily. Delete this entry when that lands; the route should then measure near its old figure plus its own code."
-    }
-  }
+  "accepted": {}
 }

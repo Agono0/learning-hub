@@ -128,6 +128,7 @@ import { capturePrivateContextMigration } from './640-capture-private-context'
 import { captureProvenanceMigration } from './641-capture-provenance'
 import { dropApiTokensMigration } from './642-drop-api-tokens'
 import { importBatchesMigration } from './705-import-batches'
+import { pageAliasesMigration } from './711-page-aliases'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -987,6 +988,9 @@ export const MIGRATIONS: readonly Migration[] = [
   readingChapterDepthMigration,
   // One row per task import (spec 19.08). Number 705.
   importBatchesMigration,
+  // Page aliases a person writes (KNW-282, spec 05.15). Number 711: the normalized form of every
+  // alias, so a clash is decided on the rule the link resolver matches on. Additive, backfilled.
+  pageAliasesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

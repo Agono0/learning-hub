@@ -239,7 +239,12 @@ function positionOf(source: string, index: number): { line: number; column: numb
 /** Every physical-direction utility in a source file, with line and column. */
 export function auditSource(source: string): DirectionFinding[] {
   const findings: DirectionFinding[] = []
-  for (const span of stringSpans(source)) {
+  const spans = stringSpans(source)
+  // A pasted class list has no string literal to find, so the text is audited as
+  // it stands: the direction page's whole input is a class list.
+  if (!spans.length && source.trim() !== '')
+    spans.push({ start: 0, end: source.length, text: source })
+  for (const span of spans) {
     const re = /\S+/g
     let m: RegExpExecArray | null
     while ((m = re.exec(span.text))) {

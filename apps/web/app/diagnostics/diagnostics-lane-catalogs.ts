@@ -20,8 +20,10 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a16_shared_device } from '@learning-hub/core/i18n/catalogs/lanes/a16-shared-device'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_w2_diagnostics_space } from '@learning-hub/core/i18n/catalogs/lanes/w2-diagnostics-space'
 
 registerLaneCatalogs({
   'a16-shared-device': en_a16_shared_device,
   'l3-designer-settings': en_l3_designer_settings,
+  'w2-diagnostics-space': en_w2_diagnostics_space,
 })

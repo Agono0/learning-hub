@@ -72,6 +72,8 @@ export const en: Record<string, string> = {
   'capture.scan.extras.historyEmpty': 'No scans yet on this device.',
   'capture.scan.extras.historyClear': 'Clear scan history',
   'capture.scan.extras.historyCleared': 'Scan history cleared.',
+  'capture.scan.extras.historyRemove': 'Remove',
+  'capture.scan.extras.historyRemoved': 'Scan removed from the history.',
   'capture.scan.qr.title': 'Create a QR code',
   'capture.scan.qr.hint':
     'Make a code for a link so someone can scan it. It is made on this device and nothing is sent anywhere.',

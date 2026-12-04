@@ -87,6 +87,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import './decks-lane-catalogs'
 
 interface DeckInfo {
@@ -1988,6 +1990,8 @@ function AiGenerateModal({
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [needsSetup, setNeedsSetup] = useState(false)
+  // A refused AI request (plan limit) is its own named state, not "network error".
+  const [limitError, setLimitError] = useState<unknown>(null)
   const [created, setCreated] = useState<number | null>(null)
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
@@ -2030,6 +2034,7 @@ function AiGenerateModal({
         },
       ),
     onSuccess: (data) => {
+      setLimitError(null)
       if (data.ok && data.cards) {
         setCreated(data.cards.length)
         setError(null)
@@ -2039,7 +2044,15 @@ function AiGenerateModal({
         setNeedsSetup(Boolean(data.needsSetup))
       }
     },
-    onError: () => setError('network error'),
+    onError: (e) => {
+      if (planLimitRefusal(e)) {
+        setLimitError(e)
+        setError(null)
+      } else {
+        setLimitError(null)
+        setError('network error')
+      }
+    },
   })
 
   return (
@@ -2086,6 +2099,7 @@ function AiGenerateModal({
           </>
         ) : (
           <>
+            {limitError !== null && <PlanLimitNotice error={limitError} />}
             {error && (
               <div
                 dir="auto"

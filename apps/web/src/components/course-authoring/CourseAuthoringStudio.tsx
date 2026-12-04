@@ -15,6 +15,7 @@ import { DuplicateDismissals } from './DuplicateDismissals'
 import { DanglingFixes } from './DanglingFixes'
 import { EXAMPLE_COURSE } from './example-course'
 import { ExportView, DiffList, MergeView, RefactorForm, SourceBox } from './ActionPanels'
+import { PublishCheckPanel } from './PublishCheckPanel'
 import {
   AlignmentTable,
   Disclaimer,
@@ -235,6 +236,7 @@ export function CourseAuthoringStudio() {
                 text={course ? reviewMarkdown(course, state.ignored) : ''}
                 filename={course ? `${course.slug}-review.md` : 'review.md'}
               />
+              {course !== null && <PublishCheckPanel course={course} />}
             </div>
           ) : (
             <p className="text-sm opacity-80">Load a valid course to see the review.</p>

@@ -5,9 +5,11 @@
  * path, which collapses every whitespace run into one space.
  *
  * The plain-text path keeps its 1000 character cap (a card front, not a document). A structured
- * front may run to 4000, since three lines of Python are worth more than one line of it.
+ * front may run to 4000, since three lines of Python are worth more than one line of it. Both caps
+ * use the share sheet's cut, which stops before a surrogate pair instead of splitting a character.
  */
 import { htmlFragmentToMarkdown } from '../ingest'
+import { cutSafely } from './share-refusal'
 
 /** Characters of a plain-text selection that become the card front. */
 export const MAX_CARD_FRONT = 1000
@@ -36,8 +38,10 @@ export function selectionFront(
 ): SelectionFront {
   if (selectionHasStructure(html)) {
     const markdown = htmlFragmentToMarkdown(html as string).trim()
-    if (markdown) return { front: markdown.slice(0, MAX_STRUCTURE_FRONT), hasStructure: true }
+    if (markdown) {
+      return { front: cutSafely(markdown, MAX_STRUCTURE_FRONT).text, hasStructure: true }
+    }
   }
-  const plain = (selection ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_CARD_FRONT)
+  const plain = cutSafely((selection ?? '').replace(/\s+/g, ' ').trim(), MAX_CARD_FRONT).text
   return { front: plain, hasStructure: false }
 }

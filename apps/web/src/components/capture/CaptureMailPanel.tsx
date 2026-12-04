@@ -321,7 +321,8 @@ export function CaptureMailPanel({
               {t.t('capture.mail.previousAddress', {
                 address: maskAddress(entry.address).shown,
                 time: formatMoment(entry.expiresAt, t.locale, 'date-time') ?? '',
-              })}
+              })}{' '}
+              {t.t('capture.mail.afterGrace')}
             </p>
           ))}
           {!rotating ? (

@@ -12,6 +12,7 @@ import {
   type BlockMap,
   type Runs,
 } from '@learning-hub/core/blocks/index'
+import { UNDO_MEMORY_BYTES } from '@learning-hub/core/history-rules/undo'
 import type { BlockOp } from '@/lib/blocks-api'
 
 /**
@@ -27,6 +28,24 @@ export interface History {
 }
 
 export const HISTORY_LIMIT = 100
+
+/**
+ * The count limit alone lets a few huge steps (a pasted table, a long page restore) hold the
+ * browser's memory for a hundred undos. The history rules (HIS-016) also cap the stack's size, so
+ * the oldest steps go first once the stack outgrows `UNDO_MEMORY_BYTES`. The newest step is always
+ * kept, so the action just taken can always be undone.
+ */
+export function capSteps(steps: BlockOp[][]): BlockOp[][] {
+  const kept = steps.slice(-HISTORY_LIMIT)
+  let bytes = 0
+  let from = kept.length
+  for (let i = kept.length - 1; i >= 0; i--) {
+    bytes += JSON.stringify(kept[i]).length
+    if (from < kept.length && bytes > UNDO_MEMORY_BYTES) break
+    from = i
+  }
+  return kept.slice(from)
+}
 
 export function emptyHistory(): History {
   return { undo: [], redo: [] }
@@ -131,7 +150,7 @@ export function invertOps(before: readonly Block[], ops: readonly BlockOp[]): Bl
 /** Record a finished user action: its undo step goes on the stack and redo is forgotten. */
 export function recordStep(history: History, step: BlockOp[]): History {
   if (step.length === 0) return history
-  return { undo: [...history.undo, step].slice(-HISTORY_LIMIT), redo: [] }
+  return { undo: capSteps([...history.undo, step]), redo: [] }
 }
 
 /**
@@ -159,6 +178,6 @@ export function settleStep(
 ): History {
   if (reverse.length === 0) return history
   return direction === 'undo'
-    ? { ...history, redo: [...history.redo, reverse].slice(-HISTORY_LIMIT) }
-    : { ...history, undo: [...history.undo, reverse].slice(-HISTORY_LIMIT) }
+    ? { ...history, redo: capSteps([...history.redo, reverse]) }
+    : { ...history, undo: capSteps([...history.undo, reverse]) }
 }

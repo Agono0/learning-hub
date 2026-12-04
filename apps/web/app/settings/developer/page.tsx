@@ -7,6 +7,7 @@ import { InboundEndpointsPanel } from '@/components/settings/InboundEndpointsPan
 import { SyncDiagnosticsPanel } from '@/components/SyncDiagnosticsPanel'
 import { WebhookSubscriptionsPanel } from '@/components/settings/WebhookSubscriptionsPanel'
 import { LinkIndexDiagnosticsSection } from '@/components/pages/LinkIndexDiagnosticsSection'
+import { DeveloperToolLinks } from '@/components/diagnostics/DeveloperToolLinks'
 
 export default function DeveloperSettingsPage() {
   const locale = useStoredSetting<string>('language.locale')
@@ -31,6 +32,7 @@ export default function DeveloperSettingsPage() {
           {t('s56.dev.keys.link')}
         </Link>
       </p>
+      <DeveloperToolLinks />
       <InboundEndpointsPanel />
       <WebhookSubscriptionsPanel />
       <SyncDiagnosticsPanel />

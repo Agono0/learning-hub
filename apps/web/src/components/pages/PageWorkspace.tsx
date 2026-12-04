@@ -50,12 +50,14 @@ import { StoragePressurePanel } from './StoragePressurePanel'
 import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
 import { DeadEndsPanel } from './DeadEndsPanel'
+import { EmbedTreePanel } from './EmbedTreePanel'
 import { ExternalLinksPanel } from './ExternalLinksPanel'
 import { HeadingAnchorsPanel } from './HeadingAnchorsPanel'
 import { HumanIdPanel } from './HumanIdPanel'
 import { HomeCustomizePanel } from './HomeCustomizePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
+import { PageAliasesSection } from './PageAliasesSection'
 import { TemplateGalleryPanel } from './TemplateGallery'
 import { NewPageStarterPicker } from './NewPageStarterPicker'
 import { NewPageSettingsPanel } from './NewPageSettingsPanel'
@@ -1670,6 +1672,7 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <EmbedTreePanel workspaceId={workspaceId} pageId={detail.page.id} />
                   <HeadingAnchorsPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -1718,6 +1721,11 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageAliasesSection
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    canEdit={!readOnly}
                   />
                   <NewPageSettingsPanel
                     workspaceId={workspaceId}
