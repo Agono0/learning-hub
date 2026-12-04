@@ -1,0 +1,158 @@
+name: Release CI
+
+# The complete pipeline, run for a release and never for a pull request or a push to main (owner's
+# rule, 2026-12-05: no CI on PRs at all; main gets the partial typecheck/lint/fast-suite workflow in
+# ci.yml; the build and the full suites live here). Runs on a version tag, the same trigger as
+# native.yml, or by hand.
+#
+# Why the build and a real page render are in it: while ci.yml was paused to typecheck-only, nothing
+# built the app or opened a page, and main showed the error boundary on every route with CI green
+# (#2080, #2082). This workflow does not read LH_CI_TYPE_CHECK_ONLY and does not change it.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  static:
+    name: Typecheck, lint, format, repo checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - name: Lint
+        run: npm run lint
+      - name: Prettier format check
+        run: npm run format:check
+      - name: Repo checks
+        run: |
+          npm run check:members
+          node scripts/check-render-manifest.mjs
+          npm run check:anonymous-refusal
+          npm run check:honest-refusal
+
+  unit:
+    name: Unit tests (every workspace, every test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Create database schema
+        run: npm run db:push
+      - name: Unit tests
+        run: npm test
+
+  dom:
+    name: DOM tests (apps/web, happy-dom)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: DOM tests
+        run: npm run test:dom
+
+  e2e:
+    name: E2E tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Create database schema + seed
+        run: |
+          npm run db:push
+          npm run db:seed
+      - name: E2E tests
+        run: npx vitest run --config vitest.e2e.config.mjs
+
+  build-render:
+    name: Production build renders its pages
+    # ubuntu-latest has about 7 GB; `next build` of apps/web does not fit in the 2 GB boxes agents use,
+    # so this is the only place the build is expected to finish.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Build (next build, the production target)
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+
+      - name: Create database schema + seed
+        run: |
+          npm run db:push
+          npm run db:seed
+
+      - name: Install Playwright browsers
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+
+      # `next start` of the build above (LH_PROD=1 makes playwright.config.ts serve it). The spec fails
+      # on any route that does not draw a level-1 heading, which the error boundary never does, and on
+      # horizontal overflow. studios-rtl-layout fails when the boundary text is on the page.
+      - name: Render the routes against the production build
+        run: npx playwright test visual-redesign.spec.ts studios-rtl-layout.spec.ts
+        working-directory: apps/web
+        env:
+          UI_SMOKE_PORT: 3101
+          LH_PROD: '1'
+          VISUAL_OUT: visual-out-prod
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-render-screenshots
+          path: |
+            apps/web/visual-out-prod/
+            apps/web/ui-screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
