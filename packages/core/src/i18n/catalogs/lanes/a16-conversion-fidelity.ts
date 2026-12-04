@@ -28,10 +28,8 @@ export const en: Record<string, string> = {
   'capture.conversion.editedRefused':
     'You edited this item, so it is not converted again. Your text stays as you wrote it.',
   'capture.conversion.reconverted': 'Converted again with the newer converter.',
-  'capture.conversion.reportLabel': 'What conversion kept · {count} lost',
-  'capture.conversion.reportLabelClean': 'Conversion report',
+  'capture.conversion.reportLabel': 'What conversion kept',
   'capture.conversion.badge': '{count} lost',
-  'capture.conversion.badgeHint': 'Conversion dropped {count}: open the report',
   'capture.conversion.counts': '{source} characters in, {text} stored',
   'capture.conversion.dismiss': 'Hide this report',
 }

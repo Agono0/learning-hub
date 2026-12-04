@@ -39,7 +39,7 @@ describe('the conversion badge', () => {
 describe('the conversion report', () => {
   it('lists each kind with its count, most lost first, with the two character counts', () => {
     render(<ConversionReport id={901} conversion={LOSSY} />)
-    expect(screen.getByText('What conversion kept · 6 lost')).toBeTruthy()
+    expect(screen.getByText('What conversion kept')).toBeTruthy()
     const items = screen.getAllByRole('listitem').map((li) => li.textContent ?? '')
     expect(items[0]).toContain('3')
     expect(items[0]).toContain('links kept as text only')
@@ -71,10 +71,10 @@ describe('the conversion report', () => {
     expect(first.container.textContent).toBe('')
     cleanup()
     render(<ConversionReport id={901} conversion={LOSSY} />)
-    expect(screen.queryByText('What conversion kept · 6 lost')).toBeNull()
+    expect(screen.queryByText('What conversion kept')).toBeNull()
     cleanup()
     render(<ConversionReport id={904} conversion={LOSSY} />)
-    expect(screen.getByText('What conversion kept · 6 lost')).toBeTruthy()
+    expect(screen.getByText('What conversion kept')).toBeTruthy()
   })
 })
 

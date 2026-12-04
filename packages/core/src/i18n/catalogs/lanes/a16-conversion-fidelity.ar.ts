@@ -22,10 +22,8 @@ export const ar: Record<string, string> = {
     'المصدر المحفوظ لم يعد موجودًا، فلا يمكن تحويل هذا العنصر مرة أخرى.',
   'capture.conversion.editedRefused': 'حرّرت هذا العنصر، فلا يُحوّل مرة أخرى. نصّك يبقى كما كتبته.',
   'capture.conversion.reconverted': 'حُوّل مرة أخرى بالمحوّل الأحدث.',
-  'capture.conversion.reportLabel': 'ما احتُفظ به عند التحويل · فُقد {count}',
-  'capture.conversion.reportLabelClean': 'تقرير التحويل',
+  'capture.conversion.reportLabel': 'ما احتُفظ به عند التحويل',
   'capture.conversion.badge': 'فُقد {count}',
-  'capture.conversion.badgeHint': 'التحويل أسقط {count}: افتح التقرير',
   'capture.conversion.counts': '{source} حرفًا في المصدر، {text} محفوظًا',
   'capture.conversion.dismiss': 'إخفاء هذا التقرير',
 }

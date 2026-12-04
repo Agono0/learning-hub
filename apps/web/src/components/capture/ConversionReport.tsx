@@ -108,7 +108,7 @@ export function ConversionReport({
       className="rounded-md border border-neutral-200 p-2 text-xs dark:border-neutral-700"
     >
       <summary className="cursor-pointer select-none">
-        {t('capture.conversion.reportLabel', { count: report.count })}
+        {t('capture.conversion.reportLabel')}
       </summary>
       <ul className="mt-2 space-y-1">
         {report.lines.map((line) => (
