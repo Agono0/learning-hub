@@ -74,6 +74,12 @@ export const MOTION_SURFACES = {
   'review.session-complete': {
     archetype: 'entrance',
   },
+  'review.panel': {
+    archetype: 'entrance',
+  },
+  'review.grades': {
+    archetype: 'list-stagger',
+  },
   'chunks.reader': {
     archetype: 'entrance',
   },
