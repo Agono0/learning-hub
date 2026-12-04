@@ -443,6 +443,19 @@
      the readable ones, so dark maps the utilities straight back to them. */
   --n-400-ink: var(--n-400);
   --n-500-ink: var(--n-500);
+  /* The dark end of the ramp is a dark-mode SURFACE, and light mode uses the same two steps as ink
+     (--text-strong is --n-900 there), so the correction is scoped to this block. At 36.59% the tint
+     kept 37-50% of its own chroma, which on a warm palette is the olive chip (#221c06 on a #1f1e1b
+     card) that reads as a different colour rather than a darker one. 24% holds a faint cast
+     (#0e0b02 on atelier, #06061d on calm) while reading as near black; 950 halves to 12% so it
+     stays the darker step. */
+  --n-900: color-mix(in oklab, var(--tint) 24%, black 76%);
+  --n-950: color-mix(in oklab, var(--tint) 12%, black 88%);
+  /* 800 is the raised chip and the hairline border in dark, so it cannot go darker without turning
+     into a well; the tint share is what has to drop. Re-based on the palette's own raised surface:
+     14% tint over --hub-panel-2 keeps the lightness (L .30-.33) and the cast becomes a hint instead
+     of the surface's identity (#3b3310 -> #322e24 on atelier). */
+  --n-800: color-mix(in oklab, var(--tint) 14%, var(--hub-panel-2) 86%);
   --border: var(--hub-border-strong);
   --border-subtle: var(--hub-border);
   --bg-subtle: var(--hub-sunken);
