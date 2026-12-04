@@ -11,7 +11,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { addPageWorkspaceMember, issueMemberSession } from '@learning-hub/db'
 import { ownerHeaders } from './helpers/principal'
 

@@ -80,8 +80,8 @@ beforeAll(async () => {
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-edit', role: 'editor' })
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-view', role: 'viewer' })
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-ok', role: 'editor' })
-  addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner-denied', role: 'owner' })
-  addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner-ok', role: 'owner' })
+  addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner-denied', role: 'admin' })
+  addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner-ok', role: 'admin' })
   for (const who of ['actor-edit', 'actor-view', 'actor-ok', 'actor-owner-denied', 'actor-owner-ok'])
     tokens[who] = issueMemberSession({ workspaceId: W, principalId: who }).token
   setPageGrant({ pageId: denied, principalId: 'actor-edit', level: 'view', effect: 'deny' })

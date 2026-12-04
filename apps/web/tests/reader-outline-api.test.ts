@@ -7,11 +7,11 @@ import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ol-')), 'api.db')
 
-type Outline = typeof import('@/server/handlers/reader/documents/[documentId]/outline/route')
+type Outline = typeof import('@/server/handlers/reader/documents/[id]/outline/route')
 let O: Outline
 
 beforeAll(async () => {
-  O = await import('@/server/handlers/reader/documents/[documentId]/outline/route')
+  O = await import('@/server/handlers/reader/documents/[id]/outline/route')
 })
 
 const ctx = (documentId: string) => ({ params: Promise.resolve({ documentId }) })

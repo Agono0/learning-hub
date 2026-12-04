@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { LHCF_VERSION, lhcfCourseSchema } from '@learning-hub/core/curriculum/lhcf/schema'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-share-api-')), 'r.db')
 
@@ -59,7 +60,20 @@ beforeAll(async () => {
       level: 'beginner',
       language: 'en',
       estHours: 4,
-      spec: { modules: [{ title: 'Halves', lessons: [{ title: 'One half' }] }] },
+      spec: lhcfCourseSchema.parse({
+        lhcf: LHCF_VERSION,
+        slug: 'fractions-slowly',
+        title: 'Fractions, slowly',
+        modules: [
+          {
+            slug: 'halves',
+            title: 'Halves',
+            lessons: [
+              { slug: 'one-half', title: 'One half', objective: 'Name one half of a whole.' },
+            ],
+          },
+        ],
+      }),
       createdAt: new Date().toISOString(),
     })
     .returning({ id: db.courses.id })

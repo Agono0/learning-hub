@@ -15,13 +15,13 @@ afterEach(() => {
   cleanup()
 })
 
-interface FakeWorker {
+interface FakeWorker extends SwWorkerLike {
   state: string
-  postMessage: ReturnType<typeof vi.fn>
+  postMessage(message: unknown): void
 }
 
 function worker(): FakeWorker {
-  return { state: 'installed', postMessage: vi.fn() }
+  return { state: 'installed', postMessage: vi.fn((_message: unknown) => undefined) }
 }
 
 interface FakeRegistration extends SwRegistrationLike {

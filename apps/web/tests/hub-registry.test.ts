@@ -89,9 +89,9 @@ describe('hub handler registry', () => {
     const tree = loadTree(resolve(__dirname, '../../..'))
     expect(tree.handlers.length).toBeGreaterThan(0)
     expect(findProblems(tree)).toEqual([])
-    const unregistered = tree.handlers.filter(
-      (h) => !tree.nonApiRouted.has(h.rel) && !tree.registry.includes(`/server/handlers/${h.rel}`),
-    )
+    const unregistered = tree.handlers
+      .filter((h): h is NonNullable<typeof h> => h !== null)
+      .filter((h) => !tree.nonApiRouted.has(h.rel) && !tree.registry.includes(`/server/handlers/${h.rel}`))
     expect(unregistered.map((h) => h.rel)).toEqual([])
   })
 

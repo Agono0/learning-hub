@@ -77,6 +77,7 @@ it('refuses at the cap before the model is called', async () => {
     restrictions: [
       { key: LIMIT, value: 1, reason: 'test cap', author: 'test' },
     ],
+    resolvedAt: null,
     source: 'local-default',
   })
 

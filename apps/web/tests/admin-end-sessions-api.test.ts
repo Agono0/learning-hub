@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorkspace, getDb, workspaceMembers } from '@learning-hub/db'
 import { eq } from 'drizzle-orm'
-import { userSessions } from '@learning-hub/db/schema'
+import { userSessions } from '@learning-hub/db'
 import { makeTestOwner } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-end-sessions-')), 'end.db')

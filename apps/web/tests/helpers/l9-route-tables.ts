@@ -6,7 +6,12 @@
  * Each entry names the path as a reader would say it, how to load the handler module, and a body or
  * query that gets past schema validation. Nothing here touches a database.
  */
-export type RouteModule = Record<string, (req: Request) => Promise<Response>>
+export interface RouteModule {
+  GET?: (req: Request) => Promise<Response>
+  POST?: (req: Request) => Promise<Response>
+  /** Handlers also export helpers (a nudge builder, a schema); they are not routes. */
+  [name: string]: unknown
+}
 
 /** A body each route accepts far enough to reach its identity check. */
 export const POSTS: [string, () => Promise<RouteModule>, unknown][] = [
