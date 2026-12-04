@@ -25,10 +25,10 @@ function Parts() {
   const { t } = useReadingTranslator()
   const { colors, setMeaning } = useHighlightPalette()
   const names = {
-    yellow: t('s5ra.palette.name.yellow'),
-    green: t('s5ra.palette.name.green'),
-    blue: t('s5ra.palette.name.blue'),
-    pink: t('s5ra.palette.name.pink'),
+    yellow: t('s5rv5y.palette.slotYellow'),
+    green: t('s5rv5y.palette.slotGreen'),
+    blue: t('s5rv5y.palette.slotBlue'),
+    pink: t('s5rv5y.palette.slotPink'),
   }
   return (
     <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
@@ -37,9 +37,6 @@ function Parts() {
       <HighlightPalette
         colors={colors}
         names={names}
-        sectionLabel={t('s5ra.palette.section')}
-        description={t('s5ra.palette.description')}
-        meaningHint={t('s5ra.palette.meaningHint')}
         onMeaning={setMeaning}
       />
     </main>
