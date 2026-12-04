@@ -27,6 +27,7 @@ import {
   REPORT_WINDOW_MS,
   reporterKey,
 } from '@learning-hub/core/pages/public-render'
+import { recordExpiredPageLevels } from '@/server/plan-guard'
 import { allowReport, clientAddress, clientKey } from '@/server/public-limits'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -73,10 +74,19 @@ export const POST = withRoute(async (req: Request, ctx: TokenContext) => {
   // endpoint would be a free oracle for guessing addresses.
   if (!allowReport(key, now))
     throw new ApiError(429, 'Too many reports', undefined, 'report_rate_limited')
-  expirePublishedPages(now)
+  const expired = expirePublishedPages(now)
+  if (expired.length > 0) recordExpiredPageLevels(expired, now)
 
   const record = isValidPublishToken(token) ? getPublishedPageByToken(token) : null
-  if (!record || !isPublishedLive(record, now)) return gone()
+  if (!record || !isPublishedLive(record, now)) {
+      if (record && record.revokedAt === null && record.expiresAt !== null && record.expiresAt <= now) {
+    // The sweep above is throttled, so a page past its date can still be in the table. The level is
+    // computed from the rows and already leaves this page out, so it is rewritten here rather than
+    // waiting for the next sweep to make the usage screen agree.
+    recordExpiredPageLevels([record], now)
+  }
+  return gone()
+  }
 
   const since = now - REPORT_WINDOW_MS
   const reportKey = reporterKey(publicReportKey(), key)

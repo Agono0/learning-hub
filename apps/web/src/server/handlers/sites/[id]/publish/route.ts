@@ -12,6 +12,7 @@ import { hashText } from '@learning-hub/core/history/snapshots'
 import { indexRebuiltPayload, newPublicId } from '@learning-hub/core/sites'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { guardHostedWrite, publishedPageLevel, recordPublishedPageLevel } from '@/server/plan-guard'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
 
@@ -48,9 +49,19 @@ export const POST = withRoute(async (req: Request) => {
       messageId: 'approvals.publish.blocked',
       pages: blocked,
     })
+  // A site is a hosted page that exists (USE-001 rule 8), so it costs one of the plan's published
+  // pages, checked before the address is minted so a refusal leaves the site unpublished.
+  guardHostedWrite({
+    workspaceId: site.workspaceId,
+    limitKey: 'published_pages',
+    usage: publishedPageLevel(site.workspaceId, Date.now()),
+    pending: 1,
+    now: new Date().toISOString(),
+  })
   return guardSiteError(() => {
     const bytes = globalThis.crypto.getRandomValues(new Uint8Array(10))
     const published = sitesRepo.publishSite(id, newPublicId(bytes))
+    recordPublishedPageLevel(site.workspaceId, Date.now())
     // NAV-002 rules 1 and 8: the index is built at publish, so a page that left the site is gone
     // from results then, not on a later sweep.
     const indexedPages = siteNavRepo.rebuildSearchIndex(id, Date.now())

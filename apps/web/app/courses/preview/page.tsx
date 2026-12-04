@@ -74,7 +74,7 @@ function Preview() {
                 level: preview.level ?? t.t('l9.preview.level.none'),
                 language: preview.language ?? t.t('l9.preview.language.none'),
                 hours:
-                  preview.estHours === null
+                  preview.estHours == null
                     ? t.t('l9.preview.hours.none')
                     : String(preview.estHours),
               })}

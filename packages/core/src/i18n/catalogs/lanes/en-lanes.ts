@@ -39,6 +39,7 @@ import { en as en_a16_private_vault_offline } from './a16-private-vault-offline'
 import { en as en_a16_settings_state } from './a16-settings-state'
 import { en as en_a16_shared_device } from './a16-shared-device'
 import { en as en_a16_site_access } from './a16-site-access'
+import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
@@ -155,7 +156,9 @@ import { en as en_l6b_reading_panels } from './l6b-reading-panels'
 import { en as en_l6c_capture_surfaces } from './l6c-capture-surfaces'
 import { en as en_l6c_card_schedule } from './l6c-card-schedule'
 import { en as en_l6d_reading_studio } from './l6d-reading-studio'
+import { en as en_l6m_multidoc } from './l6m-multidoc'
 import { en as en_l6u_reading_lists } from './l6u-reading-lists'
+import { en as en_l6v_ambient_prefs } from './l6v-ambient-prefs'
 import { en as en_l6x_excerpts } from './l6x-excerpts'
 import { en as en_l6x_review_ahead } from './l6x-review-ahead'
 import { en as en_l6y_shelf } from './l6y-shelf'
@@ -228,6 +231,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_settings_state,
   en_a16_shared_device,
   en_a16_site_access,
+  en_a16_support_surface,
   en_a16_time_limits,
   en_a16_watched_folders,
   en_a16b_cognitive_forms,
@@ -344,7 +348,9 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l6c_capture_surfaces,
   en_l6c_card_schedule,
   en_l6d_reading_studio,
+  en_l6m_multidoc,
   en_l6u_reading_lists,
+  en_l6v_ambient_prefs,
   en_l6x_excerpts,
   en_l6x_review_ahead,
   en_l6y_shelf,

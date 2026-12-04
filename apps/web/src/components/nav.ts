@@ -3,6 +3,7 @@
  * tablet rail, phone tab bar + "More" sheet) renders from this list, so a new
  * page shows up everywhere — Windows, Android, browser — by adding one entry.
  */
+<<<<<<< HEAD
 import {
   Activity,
   LayoutTemplate,
@@ -93,6 +94,9 @@ import {
   ShieldOff,
   Building2,
 } from 'lucide-react'
+=======
+import { Activity, Anchor, BarChart3, BellRing, BookOpen, Bot, Box, Boxes, Brain, Building2, CalendarCheck, CalendarClock, CalendarRange, Columns3, Compass, Cpu, DatabaseBackup, Dumbbell, Eye, FileCheck, FileDown, FileWarning, Flame, FlaskConical, FolderKanban, Gauge, GitBranch, GitCompare, GitFork, GitGraph, GitMerge, Globe, Globe2, GraduationCap, Headphones, HeartPulse, Images, Import, Inbox, KeyRound, Layers, LayoutDashboard, LayoutTemplate, LifeBuoy, Lightbulb, ListFilter, ListOrdered, ListTodo, LockKeyhole, Map, MapPin, MessageCircleQuestion, MessageSquare, Mic, MonitorSmartphone, Moon, Network, NotebookPen, PenTool, Quote, Radar, Radio, Repeat, Repeat2, Route, Scale, ScrollText, Search as SearchIcon, ServerCog, Settings, Shapes, Share2, ShieldCheck, ShieldOff, Shuffle, SlidersHorizontal, Sparkles, Split, Swords, Tags as TagsIcon, Target, Telescope, Timer, Trophy, UserCog, Users, Workflow, Zap } from 'lucide-react'
+>>>>>>> origin/main
 import type { LucideIcon } from 'lucide-react'
 
 export interface NavItem {
@@ -587,8 +591,10 @@ export const NAV: NavGroup[] = [
       { href: '/settings/sub-processors', label: 'Sub-processors', icon: ServerCog },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
+      { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
       { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
+      { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
       {
         href: '/templates',

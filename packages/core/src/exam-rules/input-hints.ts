@@ -44,3 +44,30 @@ export function parseDismissals(raw: unknown): ReadonlySet<string> {
   if (!Array.isArray(raw)) return new Set()
   return new Set(raw.filter((x): x is string => typeof x === 'string' && x.length > 0))
 }
+
+export type ArabicInputMode = 'arabic-keyboard' | 'transliteration' | 'on-screen'
+
+/**
+ * The on-screen Arabic keyboard is offered, never forced (ARE-062). A touch
+ * device gets it without asking because there is no other keyboard; on a
+ * desktop the learner turns it on. `autoOpened` is always false: a keyboard
+ * that opens itself covers the question the learner was reading.
+ */
+export function onScreenKeyboard(
+  enabled: boolean,
+  device: 'touch' | 'desktop',
+): { show: boolean; autoOpened: false } {
+  return { show: enabled || device === 'touch', autoOpened: false }
+}
+
+/**
+ * Switching input mode keeps what was typed (ARE-062). The text is the
+ * learner's answer, not a property of the mode, so a toggle never costs them
+ * what they have written.
+ */
+export function switchInputMode(
+  current: string,
+  to: ArabicInputMode,
+): { text: string; mode: ArabicInputMode } {
+  return { text: current, mode: to }
+}

@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
-  CLOCK_LIMITS,
   GRACE_WINDOW_HOURS,
   OFFLINE_WINDOW_DAYS,
   SILENT_OFFSET_MINUTES,
   backwardsClock,
   clockAhead,
   clockBehind,
-  clockLimits,
   clockOffset,
   noClock,
   offlineWindow,
@@ -15,6 +13,8 @@ import {
   timeZoneChange,
   twoDisagreeingClocks,
 } from '../src/private-vault'
+// The barrel names these from another module that shares the name; this file tests this module's.
+import { CLOCK_LIMITS, clockLimits } from '../src/private-vault/clock-window'
 
 describe('clock limits', () => {
   it('states the six things a correct clock cannot promise', () => {

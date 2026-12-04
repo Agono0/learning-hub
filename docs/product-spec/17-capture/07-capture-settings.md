@@ -24,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Reset lists its changes.
 - **Test plan:** e2e change each setting and capture, manual, visual check.
 - **Sources:** our design.
-- **Baseline:** `[~]` no settings home page; the row model (value, consequence, permission state), next-capture timing, scoped reset and reachability data are in `packages/core/src/capture/settings-home.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the web page and the popup link are `[ ]`.
+- **Baseline:** `[~]` the settings home is `/settings/capture` (`apps/web/src/components/capture/CaptureSettingsPanel.tsx`): rows with a value and one line of consequence, and a section reset that lists what it changes first. Permission rows, apply-when and the popup entry point are `[ ]`; the row model is `packages/core/src/capture/settings-home.ts`.
 - **Arabic and RTL:** rows mirror and each consequence line is translated.
 
 ### CST-002 Destination management and ordering
@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Order is per device and pins are per account.
 - **Test plan:** unit on ordering, e2e picker check, manual.
 - **Sources:** our design.
-- **Baseline:** `[~]` no destination management; ordering (pins first, device order), search over forgotten entries, label-only rename and the ask-before-forgetting remove plan are in `packages/core/src/capture/destination-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the picker UI is `[ ]`.
+- **Baseline:** `[x]` destinations on `/settings/capture`: pin, rename the label only, forget with one confirmation that deletes nothing, find a forgotten one by search, reset. The share sheet picks its chips through the same preferences (`apps/web/src/lib/capture-destination-store.ts`, used by `ShareStudio.tsx`), covered by `apps/web/tests/dom/capture-settings-panel.test.tsx`. Preferences are kept on this device until account settings sync lands.
 - **Arabic and RTL:** the label follows the interface language and the list mirrors.
 
 ### CST-003 Tag management for capture
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] A large tag needs a typed confirmation.
 - **Test plan:** handler tests, e2e merge, manual.
 - **Sources:** our design.
-- **Baseline:** `[~]` no tag management; rename with item count, merge into a target tag, delete that untags without deleting, the typed confirmation over 100 items and the once-a-minute count refresh are in `packages/core/src/capture/tag-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the tag UI is `[ ]`.
+- **Baseline:** `[~]` tag management is the organize page (`apps/web/app/inbox/organize/page.tsx`, MSC-004, with undo). CST-003's confirmation rules are on it: rename and remove show how many captures they touch before anything is sent, a tag on more than a hundred captures needs its name typed, and the counts refresh at most once a minute (`packages/core/src/capture/tag-settings.ts`), covered by `apps/web/tests/dom/organize-tag-confirm.test.tsx`. Delete never deletes a capture. A merge control is `[ ]`: the route takes it, the page has no button.
 - **Arabic and RTL:** Arabic tags sort by the locale collation and the table mirrors.
 
 ### CST-004 Default mode and preview per surface

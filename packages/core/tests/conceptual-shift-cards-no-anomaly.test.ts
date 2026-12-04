@@ -26,7 +26,14 @@ describe('conceptual shift cards without a refutation', () => {
     expect(cards.length).toBeGreaterThan(0)
     for (const card of cards) {
       expect(card.answer).not.toContain('undefined')
-      expect(card.answer).not.toContain('Refutation of Direct Model')
+      // #1064 (RSN-103) settled this: the section is never silently missing, it says plainly that
+      // no anomaly is recorded, and it quotes none of the real scenario's anomalies.
+      expect(card.answer).toContain(
+        'Refutation of Direct Model:\nNo refutational anomaly is recorded',
+      )
+      for (const anomaly of CALIBRATED_MISCONCEPTION_SCENARIOS[0]!.refutationalAnomalies) {
+        expect(card.answer).not.toContain(anomaly)
+      }
     }
   })
 

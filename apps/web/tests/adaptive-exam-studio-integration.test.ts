@@ -66,5 +66,18 @@ describe('Computerized Adaptive Testing (CAT) & IRT Integration Surfaces', () =>
       expect(html).toContain('Begin Adaptive Examination')
       expect(html).toContain('Toggle Audio Cues')
     })
+
+    it('scopes the dark token ramp to the studio root', () => {
+      // Intentional dark surface (ux-audit D1). Without the `dark` scope, light mode measured
+      // 1.2-1.6:1 on the studio's token text (AA floor 4.5:1); with it, /exam-sim measures 0
+      // failing text leaves in both themes.
+      const html = renderToString(
+        React.createElement(AdaptiveExamStudio, {
+          initialDomain: 'neuroscience_memory',
+        }),
+      )
+
+      expect(html).toContain('class="dark relative flex flex-col')
+    })
   })
 })

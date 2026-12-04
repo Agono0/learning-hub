@@ -16,7 +16,7 @@ import {
   leftWorkspaceExport,
   partialExport,
   vaultExportLimits,
-} from '../src/private-vault'
+} from '../src/private-vault/vault-export'
 
 describe('vault export limits', () => {
   it('states the six things a vault export cannot promise', () => {

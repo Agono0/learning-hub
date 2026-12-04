@@ -9,11 +9,11 @@ import { AROUSAL_UNRATED_ADVICE } from '@learning-hub/core/src/physio'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
 import { CardiacCoherenceHUD, PageHeader, LoadFailure } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MotionSurface } from '@/motion'
 
 interface PhysioLog {
   id: number
@@ -140,7 +140,7 @@ export default function PhysiologyPage() {
   const switcherRef = useGsapReveal<HTMLDivElement>()
 
   return (
-    <ClayIn as="div" className="min-w-0 space-y-5">
+    <MotionSurface id="physiology.page" as="div" className="min-w-0 space-y-5">
       <PageHeader
         icon={<Activity className="h-6 w-6 text-indigo-400" />}
         title="Physiology & Autonomic Resonance"
@@ -438,6 +438,6 @@ export default function PhysiologyPage() {
         </>
       )}
       {confirmDialog}
-    </ClayIn>
+    </MotionSurface>
   )
 }

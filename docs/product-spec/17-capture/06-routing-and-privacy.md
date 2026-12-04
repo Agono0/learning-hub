@@ -230,7 +230,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Block list entries can be removed.
 - **Test plan:** handler tests for 401 and 429, manual block list, unit on counters.
 - **Sources:** our design.
-- **Baseline:** `[x]` the blocked sender bounced with nothing stored, the unauthenticated share answered 401 with no detail, the burst answered with a retry time, the repeated abuse report and the block entry the person can remove are in `packages/core/src/capture/abuse.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the server side that enforces them is `[ ]`.
+- **Baseline:** `[x]` rule 2 is `requirePrincipal` (401 with no detail) on the capture route; rule 3 is the QCP-010 `captureLimit` enforced in `apps/web/src/server/handlers/hud/capture/route.ts`: 30 captures a minute answers 429 with `Retry-After` and stores nothing, covered by `apps/web/tests/capture-limits-api.test.ts`. The blocked sender bounce, the repeated abuse report and the removable block entry are in `packages/core/src/capture/abuse.ts`; they need the inbound mail path and the settings block list, which are `[ ]`.
 - **Arabic and RTL:** the block list renders sender addresses LTR inside a mirrored list.
 
 ### CAP-010 Capture diagnostics and a self test
@@ -255,7 +255,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The report is copyable text.
 - **Test plan:** unit on the log writer, manual self test, review of the report format.
 - **Sources:** our design.
-- **Baseline:** `[x]` the twenty attempt history with kind, size, timing and code and no content, the self test in a hidden destination that cleans up, the failure line naming stage and code, and the copyable report that is never uploaded are in `packages/core/src/capture/diagnostics.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the diagnostics page is `[ ]`.
+- **Baseline:** `[~]` the diagnostics section on `/settings/capture` lists the share outbox as attempts (kind, size, result, never content) and copies the report as text that nothing uploads, using `diagnosticRow`, `recentAttempts` and `reportText` from `packages/core/src/capture/diagnostics.ts`, covered by `apps/web/tests/dom/capture-settings-panel.test.tsx`. Stage timings come with the first writer that records them, and the self test (`selfTestPlan`) needs a hidden test destination on the server; both are `[ ]`.
 - **Arabic and RTL:** error codes stay Latin and the labels are translated.
 
 ### CAP-011 Capture from a QR code or a printed page

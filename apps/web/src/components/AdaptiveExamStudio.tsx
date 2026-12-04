@@ -294,8 +294,11 @@ export function AdaptiveExamStudio({
   return (
     <MotionSurface
       id="studio.adaptive-exam"
+      // Intentional dark surface (ux-audit D1): the root already paints opaque bg-slate-950;
+      // `dark` scopes the dark token ramp so token text stops resolving to dark inks on it.
+      // Measured 1.2-1.6:1 on /exam-sim light (AA floor 4.5:1). Dark mode unchanged.
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        'dark relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
       )}
     >

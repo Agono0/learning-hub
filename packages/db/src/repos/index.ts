@@ -256,6 +256,7 @@ export * as vaultKeysRepo from './vault-keys'
 export * as workspaceVaultRepo from './workspace-vault-epochs'
 export * from './invoices'
 export * from './invoice-settlements'
+export * from './tax-exemption-claims'
 // ==== lane A9 / spec 15 additions ================================================
 export * as memberUsageRepo from './member-usage'
 // ==== end lane A9 / spec 15 additions ===========================================
@@ -360,6 +361,7 @@ export * from './learner-study-state'
 export * from './resurface-notes'
 export * as captureOrganizeRepo from './capture-organize'
 export * as captureIntakeRepo from './capture-intake'
+export * as captureMailRepo from './capture-mail'
 export * as savedSearchScopeRepo from './saved-search-scope'
 export * as pageNoCopyRepo from './page-no-copy'
 // ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================
