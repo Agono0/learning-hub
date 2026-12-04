@@ -23,7 +23,14 @@ test('the route inventory is unique and has a deliberate missing route', () => {
   const names = ROUTES.map(([, name]) => name)
   assert.equal(new Set(names).size, names.length)
   assert.ok(ROUTES.some(([route, name]) => route === 'definitely-not-a-route' && name === '404'))
-  assert.deepEqual([...LIGHT_PAGES], ['dashboard', 'review', 'settings', 'decks'])
+  assert.deepEqual([...LIGHT_PAGES], [
+    'dashboard',
+    'review',
+    'settings',
+    'decks',
+    'plan-share',
+    'task-import',
+  ])
 })
 
 

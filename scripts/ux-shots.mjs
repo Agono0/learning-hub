@@ -32,9 +32,20 @@ export const ROUTES = [
   ['diagnostics', 'diagnostics'],
   ['diagnostics/spec-honesty', 'diagnostics-spec'],
   ['diagnostics/capacity', 'diagnostics-capacity'],
+  ['study-plan/share', 'plan-share'],
+  ['tasks/import', 'task-import'],
   ['definitely-not-a-route', '404'],
 ]
-export const LIGHT_PAGES = new Set(['dashboard', 'review', 'settings', 'decks'])
+export const LIGHT_PAGES = new Set([
+  'dashboard',
+  'review',
+  'settings',
+  'decks',
+  // New surfaces are shot in both themes by default: a layout that only holds in one is the defect
+  // this set used to hide.
+  'plan-share',
+  'task-import',
+])
 
 export function routeInventoryErrors(routes, appRoot) {
   const errors = []
