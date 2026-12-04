@@ -27,6 +27,8 @@ export interface InstallRecord {
   /** The local design id the listing was installed as. */
   designId: string
   version: number
+  /** The major the listing was at when this device installed it (MKT-903 rule 3); absent reads as 1. */
+  major?: number
   /** Fingerprint of the document as installed, to detect later edits. */
   fingerprint: string
 }

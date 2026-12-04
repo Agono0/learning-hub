@@ -232,6 +232,8 @@ import { groupLinkPreviewsMigration } from './563-group-link-previews'
 import { courseShareLinksMigration } from './564-course-share-links'
 import { themeCollectionsMigration } from './565-theme-collections'
 import { reminderCatchupAcksMigration } from './566-reminder-catchup'
+import { marketplaceMajorVersionMigration } from './612-marketplace-major-version'
+import { communityItemTitleVersionMigration } from './611-community-item-title-version'
 import { pageWorkspaceGuestSessionsMigration } from './606-page-workspace-guest-sessions'
 import { termsMigration } from './554-terms'
 import { invoicesMigration } from './555-invoices'
@@ -801,6 +803,13 @@ export const MIGRATIONS: readonly Migration[] = [
   invoiceSettlementsMigration,
   // Installed community themes (spec 07.03 MKT-701), number 610 (renumbered from 537 at merge; 609 was main's highest).
   onlineThemesMigration,
+  // A community item's title and version (SOC-701), number 611: the marketplace governance screen needs
+  // both to show a listing. Additive and nullable; the read side states a fallback for older rows.
+  communityItemTitleVersionMigration,
+  // A listing's own major version (07/MKT-903 rule 3): a major update never applies on its own. Without
+  // this entry an existing database never gets marketplace_listings.major or marketplace_installs.major,
+  // while a fresh one gets both from schema.ts and looks fine.
+  marketplaceMajorVersionMigration,
   // Who wrote a collaboration op (spec 09 COL-010 rule 5): the activity entry needs a person and the
   // replica id is a browser. Nullable, so old rows read as unknown rather than guessed. Number 613
   // (written as 540 on the co-editing branch; 611 and 612 went to #1945 while this was in review).

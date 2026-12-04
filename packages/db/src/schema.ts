@@ -7346,6 +7346,10 @@ export const communityItems = table(
     author: text('author').notNull(),
     language: text('language').notNull(),
     licenceLine: text('licence_line'),
+    /** What the person publishing called it (migration 611). Null on rows written before it. */
+    title: text('title'),
+    /** The item's own version when it was shared (migration 611). Null on older rows. */
+    version: integer('version'),
     snapshot: text('snapshot').notNull(),
     copyCount: integer('copy_count').notNull().default(0),
     state: text('state')
@@ -8432,6 +8436,11 @@ export const marketplaceListings = table(
     id: integer('id').primaryKey({ autoIncrement: true }),
     listingId: text('listing_id').notNull(),
     version: integer('version').notNull().default(1),
+    /**
+     * The publisher's own major for the current version (MKT-903 rule 3). The counter above never
+     * carries one, so this is the only thing a major decision can be read from.
+     */
+    major: integer('major').notNull().default(1),
     /** 'own' (published here) or 'imported' (a listing pack from someone else). */
     source: text('source').$type<'own' | 'imported'>().notNull().default('own'),
     doc: text('doc', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
@@ -8455,6 +8464,8 @@ export const marketplaceInstalls = table(
     listingId: text('listing_id').notNull(),
     designId: text('design_id').notNull(),
     version: integer('version').notNull(),
+    /** The major this device installed; the queue compares it with the listing's (MKT-903 rule 3). */
+    major: integer('major').notNull().default(1),
     fingerprint: text('fingerprint').notNull(),
     /** Total installs of this listing on this device, kept across removals. */
     installs: integer('installs').notNull().default(1),

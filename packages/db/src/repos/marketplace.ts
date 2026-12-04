@@ -75,6 +75,7 @@ function toListing(
     ...buildListing({
       doc,
       version: row.version,
+      major: row.major ?? 1,
       source: row.source,
       now: row.updatedAt,
       publishedAt: row.publishedAt,
@@ -137,11 +138,30 @@ function gate(doc: DesignSystem): void {
  * Publish one of the learner's designs, or an imported listing pack document, to the local catalog. The
  * version rises by one only when the content changed, so re-publishing is harmless.
  */
+export const LISTING_MAJOR_MIN = 1
+export const LISTING_MAJOR_MAX = 999
+
+/**
+ * The publisher's major, checked (MKT-903 rule 3). It is a whole number from 1 to 999; anything else
+ * is a mistake in the caller and throws here rather than reaching a row where the queue would read it.
+ */
+function checkedMajor(major: number | undefined): number {
+  if (major === undefined) return 1
+  if (!Number.isInteger(major) || major < LISTING_MAJOR_MIN || major > LISTING_MAJOR_MAX) {
+    throw new MarketplaceStateError(
+      `A listing major is a whole number from ${LISTING_MAJOR_MIN} to ${LISTING_MAJOR_MAX}.`,
+      400,
+    )
+  }
+  return major
+}
+
 export function publishListing(
-  input: { doc: unknown; source?: 'own' | 'imported'; version?: number },
+  input: { doc: unknown; source?: 'own' | 'imported'; version?: number; major?: number },
   db: Db = getDb(),
 ): { listing: Listing; created: boolean; versionBumped: boolean } {
   const doc = coerceDocument(input.doc)
+  const major = checkedMajor(input.major)
   if (isBuiltinDesignId(doc.id)) {
     throw new DesignConflictError(`"${doc.id}" is a built-in design and is always in the catalog.`)
   }
@@ -160,6 +180,7 @@ export function publishListing(
         .values({
           listingId: doc.id,
           version: Math.max(1, input.version ?? 1),
+          major,
           source,
           doc: payload,
           publishedAt: now,
@@ -174,11 +195,14 @@ export function publishListing(
       )
     }
     const before = coerceDocument(existing.doc)
+    /** A publish that says nothing about the major keeps the one already on the row. */
+    const nextMajor = input.major === undefined ? existing.major : major
     const changed = docFingerprint(before) !== docFingerprint(doc)
     const version = changed ? Math.max(existing.version + 1, input.version ?? 0) : existing.version
     tx.update(marketplaceListings)
       .set({
         version,
+        major: nextMajor,
         doc: payload,
         updatedAt: changed ? now : existing.updatedAt,
         withdrawnAt: null,
@@ -214,6 +238,7 @@ function toRecord(row: typeof marketplaceInstalls.$inferSelect): InstallRecord {
     listingId: row.listingId,
     designId: row.designId,
     version: row.version,
+    major: row.major ?? 1,
     fingerprint: row.fingerprint,
   }
 }
@@ -241,6 +266,19 @@ export function listInstalls(db: Db = getDb()): InstallRecord[] {
     .orderBy(asc(marketplaceInstalls.listingId))
     .all()
     .map(toRecord)
+}
+
+/**
+ * The fingerprint of a design as it reads back from the store, not as it was written.
+ *
+ * `getDesign` returns the document with derived fields filled in (the print set and its version), which
+ * the document handed to `createDesign` does not carry. A fingerprint taken before the write therefore
+ * never equals the one `isEditedLocally` takes after it, and every install looked edited from the first
+ * second: "Save the update as a new design" for a copy nobody touched. Falls back to the written
+ * document when the row cannot be read back.
+ */
+function installedFingerprint(tx: Transaction, designId: string, written: DesignSystem): string {
+  return docFingerprint(getDesign(designId, tx) ?? written)
 }
 
 /** Does the installed design differ from what was installed? Drives "save as new" (MKT-302 rule 6). */
@@ -313,7 +351,7 @@ export function installListing(
     const doc = coerceDocument({ ...listing.doc, id: designId })
     createDesign({ doc, activate: false }, tx)
     const now = new Date().toISOString()
-    const fingerprint = docFingerprint(doc)
+    const fingerprint = installedFingerprint(tx, designId, doc)
     const prior = tx
       .select()
       .from(marketplaceInstalls)
@@ -324,6 +362,7 @@ export function installListing(
         .set({
           designId,
           version: listing.version,
+          major: listing.major ?? 1,
           fingerprint,
           installs: prior.installs + 1,
           removedAt: null,
@@ -338,6 +377,7 @@ export function installListing(
           listingId: listing.id,
           designId,
           version: listing.version,
+          major: listing.major ?? 1,
           fingerprint,
           installs: 1,
           installedAt: now,
@@ -389,7 +429,12 @@ export function updateInstall(
     updateDesign(record.designId, { doc }, tx)
     snapshot(tx, record.designId, listing.version, doc)
     tx.update(marketplaceInstalls)
-      .set({ version: listing.version, fingerprint: docFingerprint(doc), updatedAt: now })
+      .set({
+        version: listing.version,
+        major: listing.major ?? 1,
+        fingerprint: installedFingerprint(tx, record.designId, doc),
+        updatedAt: now,
+      })
       .where(eq(marketplaceInstalls.listingId, listing.id))
       .run()
     return { design: doc, record: getInstall(listing.id, tx)!, savedAsNew: false }
@@ -414,7 +459,11 @@ export function rollbackInstall(
     const doc = coerceDocument({ ...row.doc, id: record.designId })
     updateDesign(record.designId, { doc }, tx)
     tx.update(marketplaceInstalls)
-      .set({ version, fingerprint: docFingerprint(doc), updatedAt: new Date().toISOString() })
+      .set({
+        version,
+        fingerprint: installedFingerprint(tx, record.designId, doc),
+        updatedAt: new Date().toISOString(),
+      })
       .where(eq(marketplaceInstalls.listingId, record.listingId))
       .run()
     return { design: doc, record: getInstall(record.listingId, tx)! }
