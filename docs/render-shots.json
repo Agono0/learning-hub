@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "3d7d2b0286b0b41de1a70efd36d73bd1399ed7ca",
+  "commit": "f85be11d31685cfdffda2b64e458f937436a36d8",
   "shots": 1078,
   "routes": [
     {
@@ -1032,7 +1032,7 @@
     {
       "route": "inbox",
       "name": "inbox",
-      "sha": "cb06f6dac51b2e06bbafebd77e08614ecfc9c4dd",
+      "sha": "015f1c16525f84f74b3d258649f437eff91c5575",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",

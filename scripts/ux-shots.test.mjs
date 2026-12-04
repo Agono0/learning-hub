@@ -99,7 +99,9 @@ test('manifest rows carry sha, widths, themes and verdict; verdicts reset when t
 test('manifest records the states a route was shot in, merged with carried-over ones', () => {
   const rows = [['settings', 'settings', null]]
   const merged = buildManifest(rows, {
-    previous: { routes: [{ route: 'settings', sha: 'none', verdict: 'captured', states: ['e-ink'] }] },
+    previous: {
+      routes: [{ route: 'settings', sha: 'none', verdict: 'captured', states: ['e-ink'] }],
+    },
     resultsStates: { settings: ['ar', 'reduced-motion'] },
   })
   assert.deepEqual(merged.routes[0].states, ['ar', 'e-ink', 'reduced-motion'])

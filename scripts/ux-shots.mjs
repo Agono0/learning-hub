@@ -306,8 +306,7 @@ export const FIXTURES = {
               page: {
                 slug: '',
                 title: 'Forces and motion',
-                markdown:
-                  '# Forces and motion\n\nA body keeps moving unless a force acts on it.',
+                markdown: '# Forces and motion\n\nA body keeps moving unless a force acts on it.',
                 depth: 0,
                 review: { state: 'verified', verifiedAt: null, verifiedBy: null },
               },
@@ -421,7 +420,9 @@ export function stateInventoryErrors(routes, statesTable = STATES, fixtures = FI
       if (!state || typeof state.state !== 'string' || !state.state) {
         errors.push(`STATES.${name} has a state with no label`)
       } else if (!/^[a-z0-9-]+$/.test(state.state)) {
-        errors.push(`STATES.${name}.${state.state}: the label must be lowercase-kebab for file names`)
+        errors.push(
+          `STATES.${name}.${state.state}: the label must be lowercase-kebab for file names`,
+        )
       }
     }
   }
