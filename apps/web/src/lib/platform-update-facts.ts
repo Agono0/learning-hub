@@ -190,7 +190,9 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
     input.enterpriseDisablesDeferral,
   )
   const nightly = input.channel === 'nightly'
-  const coreChannel = nightly ? 'beta' : input.channel
+  // Nightly ships from the beta channel. Narrowed on the channel itself rather than on `nightly`,
+  // so the value stays 'stable' | 'beta' for the helpers below that take that union.
+  const coreChannel: 'stable' | 'beta' = input.channel === 'nightly' ? 'beta' : input.channel
   const kindName = ar
     ? { regular: 'عادي', security: 'أمني', 'critical-security': 'أمني حرج' }[input.updateKind]
     : input.updateKind
