@@ -17,8 +17,14 @@
  * metering outage must not stop the product.
  */
 import { LIMIT_REFUSAL_CODE, checkHostedWrite } from '@learning-hub/core/plans'
-import { resolveWorkspaceEntitlements } from '@learning-hub/db'
+import {
+  listLivePublishedPages,
+  resolveWorkspaceEntitlements,
+  setLevelMeter,
+  sitesRepo,
+} from '@learning-hub/db'
 import { ApiError } from '@/lib/api'
+import { currentCycleByLimit } from '@/server/usage-readings'
 
 export interface HostedWriteCheck {
   limitKey: string
@@ -64,4 +70,36 @@ export function guardHostedWrite(input: HostedWriteCheck): void {
   }
   // The logged line travels with the decision, so a caller cannot keep one and drop the other.
   if ('meterOutage' in check && check.meterOutage) console.warn(`[plan-guard] ${check.meterOutage}`)
+}
+
+/**
+ * The published-pages level (USE-001 rule 8): hosted pages that exist, not publish actions. A live
+ * site counts once, as its own hosted address; its pages are not counted a second time, so a page
+ * that is both published alone and inside a site cannot be counted twice.
+ *
+ * Everything this counts is guarded by a route, and everything guarded is counted here, so the
+ * number the usage screen shows and the number a refusal is measured against are the same number.
+ * Forms join this count when their publish route is guarded.
+ */
+export function publishedPageLevel(workspaceId: string, now: number): number {
+  const pages = listLivePublishedPages(workspaceId, now).length
+  const sites = sitesRepo.listSites(workspaceId).filter(
+    (site) => site.publishedAt !== null && site.unpublishedAt === null,
+  ).length
+  return pages + sites
+}
+
+/**
+ * Write the level meter after a publish succeeded, so the usage screen agrees with the rows. Never
+ * read this back for a check: the check computes the level from the rows (see the header).
+ */
+export function recordPublishedPageLevel(workspaceId: string, now: number): void {
+  setLevelMeter({
+    workspaceId,
+    limitKey: 'published_pages',
+    windowStart: currentCycleByLimit('UTC', new Date(now).toISOString()).published_pages,
+    windowEnd: null,
+    unit: 'count',
+    value: publishedPageLevel(workspaceId, now),
+  })
 }
