@@ -512,7 +512,7 @@ function JournalPageInner() {
             }}
           />
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               className="btn-ghost text-xs"
               onClick={() => aiCoach.mutate()}
@@ -521,7 +521,7 @@ function JournalPageInner() {
               <Bot className="h-4 w-4" />{' '}
               {manual ? 'Weekly reflection (offline)' : 'AI coach reflection'}
             </button>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {canDeleteDay(entryForFormDate) && deleteStage === 'idle' && (
                 <button
                   type="button"

@@ -347,9 +347,9 @@ export default function IdeasPage() {
           Capture your first seed above — every project started as a messy thought.
         </EmptyState>
       ) : (
-        <div ref={boardRef} className="grid gap-3 md:grid-cols-4">
+        <div ref={boardRef} className="grid grid-cols-1 gap-3 md:grid-cols-4">
           {allTags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1 md:col-span-4">
               <span className="text-xs text-tertiary">Tags</span>
               {allTags.map((t) => (
                 <button
@@ -486,8 +486,8 @@ export default function IdeasPage() {
         tr={tr}
       />
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <section className="panel space-y-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <section className="panel min-w-0 space-y-3">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <RefreshCcw className="h-4 w-4" /> Incubator — most decayed
           </h2>
@@ -500,7 +500,7 @@ export default function IdeasPage() {
                   style={{ width: `${Math.round(score * 100)}%` }}
                 />
               </div>
-              <span className="flex-1 truncate">{idea.title}</span>
+              <span className="min-w-0 flex-1 truncate">{idea.title}</span>
               <button
                 className="btn-ghost text-xs"
                 onClick={() => patchIdea.mutate({ id: idea.id, patch: { resurface: true } })}

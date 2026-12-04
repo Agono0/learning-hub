@@ -11,6 +11,14 @@ const sources = [
   path.join(web, 'src/ui'),
   path.join(web, 'src/components'),
   path.join(web, 'app/diagnostics'),
+  path.join(web, 'app/databases'),
+  path.join(web, 'app/journal'),
+  path.join(web, 'app/habits'),
+  path.join(web, 'app/ideas'),
+  path.join(web, 'app/quotes'),
+  path.join(web, 'app/retention-planner'),
+  path.join(web, 'app/today'),
+  path.join(web, 'render-preview/s44-entry.tsx'),
 ]
   .map((p) => `@source ${JSON.stringify(p)};`)
   .join('\n')

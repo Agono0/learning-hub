@@ -17,12 +17,12 @@ export function RetentionCurve({ points, budget }: { points: GridPoint[]; budget
     .map((p) => `${pct(p.retention)}: ${formatMinutes(p.meanDailyMinutes)}`)
     .join(', ')
   return (
-    <figure className="m-0 mx-auto max-w-lg">
+    <figure className="m-0 mx-auto max-w-lg overflow-x-auto">
       <svg
         viewBox={`0 0 ${w} ${h}`}
         role="img"
         aria-label={`Modeled mean daily review minutes by retention. ${summary}. Budget ${budget} minutes.`}
-        className="h-auto w-full"
+        className="h-auto w-full min-w-80"
         data-testid="retention-curve"
       >
         <line
@@ -34,7 +34,7 @@ export function RetentionCurve({ points, budget }: { points: GridPoint[]; budget
           strokeDasharray="4 3"
           opacity={0.6}
         />
-        <text x={w - pad.r} y={y(budget) - 4} textAnchor="end" fontSize="10" fill="currentColor">
+        <text x={w - pad.r} y={y(budget) - 4} textAnchor="end" fontSize="11" fill="currentColor">
           budget {budget} min
         </text>
         <path d={line} fill="none" stroke="currentColor" strokeWidth={2} />
@@ -47,15 +47,15 @@ export function RetentionCurve({ points, budget }: { points: GridPoint[]; budget
               fill="currentColor"
               opacity={p.fitsBudget ? 1 : 0.45}
             />
-            <text x={x(i)} y={h - 8} textAnchor="middle" fontSize="10" fill="currentColor">
+            <text x={x(i)} y={h - 8} textAnchor="middle" fontSize="11" fill="currentColor">
               {Math.round(p.retention * 100)}
             </text>
           </g>
         ))}
-        <text x={pad.l - 4} y={pad.t + 6} textAnchor="end" fontSize="10" fill="currentColor">
+        <text x={pad.l - 4} y={pad.t + 6} textAnchor="end" fontSize="11" fill="currentColor">
           {Math.round(max)}
         </text>
-        <text x={pad.l - 4} y={h - pad.b} textAnchor="end" fontSize="10" fill="currentColor">
+        <text x={pad.l - 4} y={h - pad.b} textAnchor="end" fontSize="11" fill="currentColor">
           0
         </text>
       </svg>

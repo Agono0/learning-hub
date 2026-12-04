@@ -274,14 +274,14 @@ export default function HabitsPage() {
             {habits.map((h) => (
               <div key={h.id} className="flex items-center gap-1">
                 <span className="w-28 shrink-0 truncate text-xs text-tertiary">{h.name}</span>
-                <div className="flex gap-px">
+                <div className="flex min-w-[22rem] flex-1 gap-px">
                   {days.map((d) => {
                     const done = h.logDates.includes(d)
                     return (
                       <span
                         key={d}
                         title={`${d}: ${done ? 'done' : '—'}`}
-                        className={`h-3 w-3 rounded-[2px] ${done ? 'bg-emerald-500' : 'bg-neutral-200 dark:bg-(--hub-panel-2)'}`}
+                        className={`h-3 min-w-[3px] max-w-3 flex-1 rounded-[2px] ${done ? 'bg-emerald-500' : 'bg-neutral-200 dark:bg-white/10'}`}
                       />
                     )
                   })}

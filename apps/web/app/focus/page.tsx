@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { loadFailureText } from '@/lib/load-failure'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCircle2,

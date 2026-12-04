@@ -143,6 +143,9 @@ export function DatabaseWorkspace() {
     setLoading(true)
     databaseRequest<{ database: DatabaseState }>(`databases/${id}`, scope)
       .then(async ({ database: d }) => {
+        // A reply without a views list is a refused load, not a database to draw.
+        if (!d || !Array.isArray(d.views) || d.views.length === 0)
+          throw new Error('The collection did not load.')
         const selected = d.views.some((v) => v.id === viewId) ? viewId : d.defaultViewId
         const savedView = d.views.find((v) => v.id === selected)!
         const local = readViewDraft(
@@ -157,6 +160,7 @@ export function DatabaseWorkspace() {
           local?.config ?? savedView.config,
           { offset, limit: 100, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
         )
+        if (!rows || !Array.isArray(rows.rows)) throw new Error('The rows did not load.')
         if (alive && n === sequence.current) {
           setDatabase(d)
           setViewId(selected)
@@ -239,7 +243,7 @@ export function DatabaseWorkspace() {
         : body
     await databaseRequest(`databases/${id}/views`, scope, 'POST', payload)
   }
-  const view = database?.views.find((v) => v.id === viewId)
+  const view = database?.views?.find((v) => v.id === viewId)
   // Every stored view is read through the repair pass (DBS-278): a clause, sort or group that
   // names a property the database no longer has is dropped, and a config that cannot be read at all
   // comes back as the default grid with the raw value kept.
@@ -542,7 +546,7 @@ export function DatabaseWorkspace() {
             </label>
           </fieldset>
           <div className="mb-4 flex flex-wrap items-end gap-3">
-            <label className="grid min-w-0 flex-1 gap-1">
+            <label className="grid min-w-0 flex-1 basis-60 gap-1">
               {t('database.workspace.search')}
               <input
                 aria-label={t('database.workspace.search')}

@@ -3,6 +3,17 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { pct } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
+/** The catalog strings mark emphasis with **double stars**; render it, never print the stars. */
+function Emphasis({ text }: { text: string }) {
+  return (
+    <>
+      {text
+        .split(/\*\*(.+?)\*\*/g)
+        .map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part))}
+    </>
+  )
+}
+
 export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated: boolean }) {
   const { t } = useAppTranslator()
   const c = r.coverage
@@ -31,19 +42,21 @@ export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated
           recall probability, not from your past grades. One scenario, no confidence interval.
         </li>
         <li>
-          {t('l6.retention.assume.cards', {
-            simulated: c.simulated,
-            eligible: c.eligible,
-            selection:
-              c.selection === 'all-eligible'
-                ? 'all of them'
-                : `one in every ${c.stride} by id, scaled up x${c.scaleUp.toFixed(2)}`,
-            excludedNew: c.excludedNew,
-            excludedLearning: c.excludedLearning,
-            excludedRelearning: c.excludedRelearning,
-            excludedSuspended: c.excludedSuspended,
-            excludedOwnSettings: c.excludedOwnSettings,
-          })}
+          <Emphasis
+            text={t('l6.retention.assume.cards', {
+              simulated: c.simulated,
+              eligible: c.eligible,
+              selection:
+                c.selection === 'all-eligible'
+                  ? 'all of them'
+                  : `one in every ${c.stride} by id, scaled up x${c.scaleUp.toFixed(2)}`,
+              excludedNew: c.excludedNew,
+              excludedLearning: c.excludedLearning,
+              excludedRelearning: c.excludedRelearning,
+              excludedSuspended: c.excludedSuspended,
+              excludedOwnSettings: c.excludedOwnSettings,
+            })}
+          />
           {truncated
             ? ' The collection is larger than the read limit: only the first 50,000 cards by id were read.'
             : ''}
@@ -87,10 +100,12 @@ export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated
           ) : null}
         </li>
         <li>
-          {t('l6.retention.assume.calls', {
-            schedulerCalls: r.schedulerCalls,
-            maxCalls: r.maxCalls,
-          })}
+          <Emphasis
+            text={t('l6.retention.assume.calls', {
+              schedulerCalls: r.schedulerCalls,
+              maxCalls: r.maxCalls,
+            })}
+          />
         </li>
       </ul>
     </section>
