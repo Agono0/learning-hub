@@ -426,3 +426,30 @@ it('a block batch counts as an edit of the page (S1)', async () => {
   const after = store.getStoredPage(id, workspaceId).page.updatedAt
   expect(after).toBeGreaterThan(before)
 })
+
+it('an insert or an update carries the block direction, and a bad direction is refused (COL-1210)', async () => {
+  const { scope, id } = await setup('Blocks direction ops')
+  const body = (await tree(id, scope))[0]
+  const patch = (ops: unknown[]) =>
+    H.blocks.PATCH(req(`pages/${id}/blocks?${scope}`, 'PATCH', { ops }), ctx(id))
+  const inserted = await (
+    await patch([
+      {
+        kind: 'insert',
+        id: 'arabic-1',
+        type: 'paragraph',
+        text: [{ t: 'مرحبا hello' }],
+        dir: 'rtl',
+      },
+      { kind: 'update', id: body.id, dir: 'ltr' },
+    ])
+  ).json()
+  const byId = new Map(
+    (inserted.blocks as { id: string; dir?: string }[]).map((b) => [b.id, b.dir]),
+  )
+  expect(byId.get('arabic-1')).toBe('rtl')
+  expect(byId.get(body.id)).toBe('ltr')
+  const reloaded = (await tree(id, scope)) as unknown as { id: string; dir?: string }[]
+  expect(reloaded.find((b) => b.id === 'arabic-1')?.dir).toBe('rtl')
+  expect((await patch([{ kind: 'update', id: body.id, dir: 'sideways' }])).status).toBe(400)
+})
