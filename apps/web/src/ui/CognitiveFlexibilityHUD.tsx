@@ -35,6 +35,7 @@ import {
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CognitiveFlexibilityHUDProps {
   evaluation: CognitiveFlexibilityEvaluation
@@ -125,6 +126,7 @@ export function CognitiveFlexibilityHUD({
   onSelectHat,
   onSelectLens,
 }: CognitiveFlexibilityHUDProps) {
+  const { t } = useAppTranslator()
   const pdiPercentage = Math.round(evaluation.perspectiveDispersionIndex * 100)
   const crissCrossPercentage = Math.round(evaluation.crissCrossDensity * 100)
 
@@ -140,7 +142,7 @@ export function CognitiveFlexibilityHUD({
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Brain className="h-3.5 w-3.5 text-status-info-text" />
-              Entropy (PDI)
+              {t('s4h.cognitiveflexibilityhud.01')}
             </span>
             <span className="font-mono text-status-info-text">{pdiPercentage}%</span>
           </div>
@@ -155,14 +157,14 @@ export function CognitiveFlexibilityHUD({
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Layers className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
-              Criss-Cross
+              {t('s4h.cognitiveflexibilityhud.02')}
             </span>
             <span className="font-mono text-indigo-800 dark:text-indigo-300">
               {crissCrossPercentage}%
             </span>
           </div>
           <ProgressBar value={evaluation.crissCrossDensity} />
-          <span className="text-10 text-tertiary">Thematic node coverage across cases</span>
+          <span className="text-10 text-tertiary">{t('s4h.cognitiveflexibilityhud.03')}</span>
         </div>
 
         {/* Metric 3: Reductive Bias Immunity */}
@@ -170,14 +172,14 @@ export function CognitiveFlexibilityHUD({
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <ShieldAlert className="h-3.5 w-3.5 text-status-warning-text" />
-              Trap Immunity
+              {t('s4h.cognitiveflexibilityhud.04')}
             </span>
             <span className="font-mono text-status-warning-text">
               {evaluation.reductiveBiasMastery}%
             </span>
           </div>
           <ProgressBar value={evaluation.reductiveBiasMastery / 100} />
-          <span className="text-10 text-tertiary">Oversimplification traps disproven</span>
+          <span className="text-10 text-tertiary">{t('s4h.cognitiveflexibilityhud.05')}</span>
         </div>
 
         {/* Metric 4: Composite Flexibility Score */}
@@ -185,7 +187,7 @@ export function CognitiveFlexibilityHUD({
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-status-success-text" />
-              CFT Score
+              {t('s4h.cognitiveflexibilityhud.06')}
             </span>
             <span className="font-mono text-status-success-text">
               {evaluation.cognitiveFlexibilityScore}/100
@@ -204,7 +206,7 @@ export function CognitiveFlexibilityHUD({
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-danger-text">
-              Cognitive Rigidity Warning:
+              {t('s4h.cognitiveflexibilityhud.07')}
             </span>{' '}
             You are analyzing this ill-structured problem primarily through a single mode. Activate
             opposing hats (Yellow/Green or Black/Red) to break out of this cognitive rut.
@@ -216,10 +218,10 @@ export function CognitiveFlexibilityHUD({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-            De Bono Parallel Thinking Modalities (Six Hats)
+            {t('s4h.cognitiveflexibilityhud.08')}
           </span>
           <Badge tone="neutral" className="text-10">
-            Active Hat Mode
+            {t('s4h.cognitiveflexibilityhud.09')}
           </Badge>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
@@ -255,10 +257,10 @@ export function CognitiveFlexibilityHUD({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-            Spiro CFT Interpretive Lenses
+            {t('s4h.cognitiveflexibilityhud.10')}
           </span>
           <Badge tone="neutral" className="text-10">
-            Re-Representation Lenses
+            {t('s4h.cognitiveflexibilityhud.11')}
           </Badge>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

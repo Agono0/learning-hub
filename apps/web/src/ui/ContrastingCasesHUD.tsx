@@ -83,9 +83,7 @@ export function ContrastingCasesHUD({
             <GitCompare className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-strong">
-              Contrasting Differentiation Telemetry
-            </h3>
+            <h3 className="text-sm font-semibold text-strong">{t('s4h.contrastingcaseshud.01')}</h3>
             {activeSetTitle && (
               <p className="text-xs text-secondary truncate max-w-md">Case Set: {activeSetTitle}</p>
             )}
@@ -107,14 +105,12 @@ export function ContrastingCasesHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
-              Differentiation &amp; Transfer (CDTS)
+              {t('s4h.contrastingcaseshud.02')}
             </span>
             <span className="font-semibold text-strong">{evaluation.cdts}/100</span>
           </div>
           <ProgressBar value={evaluation.cdts} className="h-2" />
-          <p className="text-11 text-secondary leading-tight">
-            Composite index of perceptual differentiation, invariance, and lecture readiness.
-          </p>
+          <p className="text-11 text-secondary leading-tight">{t('s4h.contrastingcaseshud.03')}</p>
         </div>
 
         {/* 2. FDRS Score */}
@@ -122,7 +118,7 @@ export function ContrastingCasesHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Eye className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
-              Feature Discrimination (FDRS)
+              {t('s4h.contrastingcaseshud.04')}
             </span>
             <span className="font-semibold text-strong">{evaluation.fdrs}/100</span>
           </div>
@@ -130,9 +126,7 @@ export function ContrastingCasesHUD({
             value={evaluation.fdrs}
             className={`h-2 ${evaluation.fdrs < 50 ? 'accent-rose-500' : ''}`}
           />
-          <p className="text-11 text-secondary leading-tight">
-            Discrimination of deep structural dimensions vs superficial distractors (PFL).
-          </p>
+          <p className="text-11 text-secondary leading-tight">{t('s4h.contrastingcaseshud.05')}</p>
         </div>
 
         {/* 3. IMI Score */}
@@ -140,14 +134,12 @@ export function ContrastingCasesHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Sliders className="h-3.5 w-3.5 text-(--hub-warning,#f59e0b)" />
-              Metric Invariance (IMI)
+              {t('s4h.contrastingcaseshud.06')}
             </span>
             <span className="font-semibold text-strong">{evaluation.imi}/100</span>
           </div>
           <ProgressBar value={evaluation.imi} className="h-2" />
-          <p className="text-11 text-secondary leading-tight">
-            Mathematical ranking consistency of invented rule across all case variants.
-          </p>
+          <p className="text-11 text-secondary leading-tight">{t('s4h.contrastingcaseshud.07')}</p>
         </div>
 
         {/* 4. PFRI Score */}
@@ -155,14 +147,12 @@ export function ContrastingCasesHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Target className="h-3.5 w-3.5 text-ac-text" />
-              Future Readiness (PFRI)
+              {t('s4h.contrastingcaseshud.08')}
             </span>
             <span className="font-semibold text-strong">{evaluation.pfri}/100</span>
           </div>
           <ProgressBar value={evaluation.pfri} className="h-2" />
-          <p className="text-11 text-secondary leading-tight">
-            Curiosity tension and impasse depth prior to expert canonical explanation reveal.
-          </p>
+          <p className="text-11 text-secondary leading-tight">{t('s4h.contrastingcaseshud.09')}</p>
         </div>
       </div>
 
@@ -174,7 +164,7 @@ export function ContrastingCasesHUD({
             Discriminated Deep Invariants ({evaluation.identifiedDeepDimensions.length})
           </h4>
           {evaluation.identifiedDeepDimensions.length === 0 ? (
-            <p className="text-xs text-secondary italic">No deep invariants identified yet.</p>
+            <p className="text-xs text-secondary italic">{t('s4h.contrastingcaseshud.10')}</p>
           ) : (
             <ul className="text-xs text-secondary space-y-1 list-disc list-inside">
               {evaluation.identifiedDeepDimensions.map((id) => (
@@ -192,9 +182,7 @@ export function ContrastingCasesHUD({
             Superficial Distractors Flagged ({evaluation.superficialDistractorsChosen.length})
           </h4>
           {evaluation.superficialDistractorsChosen.length === 0 ? (
-            <p className="text-xs text-secondary italic">
-              Clean discrimination: zero superficial distractors chosen!
-            </p>
+            <p className="text-xs text-secondary italic">{t('s4h.contrastingcaseshud.11')}</p>
           ) : (
             <ul className="text-xs text-secondary space-y-1 list-disc list-inside">
               {evaluation.superficialDistractorsChosen.map((name, i) => (
@@ -214,7 +202,7 @@ export function ContrastingCasesHUD({
             <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5">
               <h4 className="text-xs font-semibold text-status-success-text dark:text-status-success-text flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Differentiated Strengths
+                {t('s4h.contrastingcaseshud.12')}
               </h4>
               <ul className="text-xs text-secondary space-y-1 list-disc list-inside">
                 {evaluation.strengths.map((str, i) => (
@@ -230,7 +218,7 @@ export function ContrastingCasesHUD({
             <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5">
               <h4 className="text-xs font-semibold text-status-warning-text dark:text-status-warning-text flex items-center gap-1">
                 <AlertTriangle className="h-3.5 w-3.5" />
-                Perceptual Vulnerabilities
+                {t('s4h.contrastingcaseshud.13')}
               </h4>
               <ul className="text-xs text-secondary space-y-1 list-disc list-inside">
                 {evaluation.vulnerabilities.map((v, i) => (
@@ -248,7 +236,7 @@ export function ContrastingCasesHUD({
       {evaluation.pedagogicalFeedback.length > 0 && (
         <div className="rounded-lg border border-indigo-200 dark:border-indigo-900/40 bg-indigo-50/50 dark:bg-indigo-950/20 p-3 text-xs text-secondary leading-relaxed">
           <span className="font-semibold text-indigo-900 dark:text-indigo-200 block mb-1">
-            Preparation for Future Learning (PFL) Synthesis:
+            {t('s4h.contrastingcaseshud.14')}
           </span>
           {evaluation.pedagogicalFeedback.join(' ')}
         </div>

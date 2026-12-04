@@ -29,6 +29,7 @@ import {
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ReflectiveEquilibriumHUDProps {
   evaluation: ReflectiveEquilibriumEvaluation
@@ -65,6 +66,7 @@ export function ReflectiveEquilibriumHUD({
   activeTier,
   onSelectTier,
 }: ReflectiveEquilibriumHUDProps) {
+  const { t } = useAppTranslator()
   const brierPercent = Math.round(evaluation.brierMetrics.brierCalibrationIndex * 100)
   const isOverconfident = evaluation.brierMetrics.overconfidenceGap > 0.12
 
@@ -80,7 +82,7 @@ export function ReflectiveEquilibriumHUD({
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Network className="h-3.5 w-3.5 text-status-info-text" />
-              Coherence (H)
+              {t('s4h.reflectiveequilibriumhud.01')}
             </span>
             <span className="font-mono text-status-info-text">{evaluation.coherenceIndex}%</span>
           </div>
@@ -95,7 +97,7 @@ export function ReflectiveEquilibriumHUD({
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Target className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
-              Brier Index (BCI)
+              {t('s4h.reflectiveequilibriumhud.02')}
             </span>
             <span className="font-mono text-indigo-800 dark:text-indigo-300">{brierPercent}%</span>
           </div>
@@ -110,7 +112,7 @@ export function ReflectiveEquilibriumHUD({
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <ShieldAlert className="h-3.5 w-3.5 text-status-warning-text" />
-              Confidence Gap
+              {t('s4h.reflectiveequilibriumhud.03')}
             </span>
             <span
               className={`font-mono ${isOverconfident ? 'text-danger-text' : 'text-status-success-text'}`}
@@ -131,7 +133,7 @@ export function ReflectiveEquilibriumHUD({
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-status-success-text" />
-              Epistemic Score
+              {t('s4h.reflectiveequilibriumhud.04')}
             </span>
             <span className="font-mono text-status-success-text">
               {evaluation.compositeEpistemicScore}/100
@@ -152,7 +154,7 @@ export function ReflectiveEquilibriumHUD({
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-success-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-status-success-text">
-              Wide Reflective Equilibrium Attained:
+              {t('s4h.reflectiveequilibriumhud.05')}
             </span>{' '}
             Your considered judgments, general principles, and background theories mutually
             reinforce each other without active structural contradictions.
@@ -163,7 +165,7 @@ export function ReflectiveEquilibriumHUD({
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-status-warning-text">
-              Active Triad Conflict:
+              {t('s4h.reflectiveequilibriumhud.06')}
             </span>{' '}
             {evaluation.feedbackSummary}
           </div>
@@ -174,10 +176,10 @@ export function ReflectiveEquilibriumHUD({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-            Rawls Epistemic Tiers (Wide Reflective Equilibrium)
+            {t('s4h.reflectiveequilibriumhud.07')}
           </span>
           <Badge tone="neutral" className="text-10">
-            Active Epistemic Tier
+            {t('s4h.reflectiveequilibriumhud.08')}
           </Badge>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

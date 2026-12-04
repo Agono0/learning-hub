@@ -5,6 +5,7 @@ import { Badge } from './Feedback'
 import { StatCard } from './StatCard'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface GenerationMatrixHUDProps {
   ladder: GenerationLadder
@@ -21,6 +22,7 @@ export function GenerationMatrixHUD({
   onAdvanceTier,
   className,
 }: GenerationMatrixHUDProps) {
+  const { t } = useAppTranslator()
   const [attempt, setAttempt] = useState('')
   const [selectedTokens, setSelectedTokens] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
@@ -78,9 +80,7 @@ export function GenerationMatrixHUD({
               Generation Effect Matrix: {ladder.concept}
             </h3>
           </div>
-          <p className="text-xs text-tertiary dark:text-faint">
-            Slamecka & Graf (1978) Active Semantic Generation Ladder
-          </p>
+          <p className="text-xs text-tertiary dark:text-faint">{t('s4h.generationmatrixhud.06')}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ export function GenerationMatrixHUD({
       {/* Metric Tiles */}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Generation Tier"
+          label={t('s4h.generationmatrixhud.01')}
           value={`Tier ${ladder.tierLevel} of 4`}
           hint={ladder.hint}
           accent="indigo"
@@ -105,7 +105,7 @@ export function GenerationMatrixHUD({
         />
 
         <StatCard
-          label="Retention Multiplier"
+          label={t('s4h.generationmatrixhud.02')}
           value={`${ladder.generationMultiplier}x`}
           hint="Vs passive review"
           accent="emerald"
@@ -118,7 +118,7 @@ export function GenerationMatrixHUD({
         />
 
         <StatCard
-          label="Desirable Difficulty"
+          label={t('s4h.generationmatrixhud.03')}
           value={
             ladder.tierLevel === 1
               ? 'Mild'
@@ -139,7 +139,7 @@ export function GenerationMatrixHUD({
         />
 
         <StatCard
-          label="Match Similarity"
+          label={t('s4h.generationmatrixhud.04')}
           value={
             evaluationResult ? `${Math.round(evaluationResult.similarityScore * 100)}%` : 'Pending'
           }
@@ -159,7 +159,7 @@ export function GenerationMatrixHUD({
       {/* Challenge Box */}
       <div className="panel-inset mt-5 p-4">
         <div className="text-xs font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-          Generation Challenge
+          {t('s4h.generationmatrixhud.07')}
         </div>
         <p className="mt-1 text-sm font-medium text-neutral-800 dark:text-neutral-200">
           {ladder.challengeText}
@@ -176,7 +176,7 @@ export function GenerationMatrixHUD({
         {ladder.scrambledTokens && ladder.scrambledTokens.length > 0 && (
           <div className="mt-3 space-y-2">
             <div className="flex items-center justify-between text-xs text-tertiary">
-              <span>Click tokens in correct sequence:</span>
+              <span>{t('s4h.generationmatrixhud.08')}</span>
               {selectedTokens.length > 0 && (
                 <button
                   type="button"
@@ -184,7 +184,7 @@ export function GenerationMatrixHUD({
                   className="flex items-center gap-1 text-tertiary hover:text-ac-text dark:hover:text-indigo-400"
                 >
                   <RotateCcw className="h-3 w-3" />
-                  <span>Reset</span>
+                  <span>{t('s4h.generationmatrixhud.09')}</span>
                 </button>
               )}
             </div>
@@ -221,7 +221,7 @@ export function GenerationMatrixHUD({
             className="input min-h-20 w-full text-sm"
             value={attempt}
             onChange={(e) => setAttempt(e.target.value)}
-            placeholder="Type or assemble your generated answer here..."
+            placeholder={t('s4h.generationmatrixhud.05')}
             disabled={submitting || Boolean(evaluationResult?.isCorrect)}
           />
 
@@ -241,7 +241,7 @@ export function GenerationMatrixHUD({
                 onClick={onAdvanceTier}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700"
               >
-                <span>Advance to Next Tier</span>
+                <span>{t('s4h.generationmatrixhud.10')}</span>
                 <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
               </button>
             )}

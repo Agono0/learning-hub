@@ -21,6 +21,7 @@ import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { Activity, Award, Flame, Layers, Sparkles, Zap } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DesirableDifficultyHUDProps {
   memoryState: BjorkMemoryState
@@ -72,6 +73,7 @@ export function DesirableDifficultyHUD({
   activeTier,
   className = '',
 }: DesirableDifficultyHUDProps) {
+  const { t } = useAppTranslator()
   const {
     storageStrength,
     retrievalStrength,
@@ -98,17 +100,17 @@ export function DesirableDifficultyHUD({
               <Layers className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-strong">Desirable Difficulty Matrix</h3>
-              <p className="text-xs text-tertiary">
-                Bjork & Bjork (2011) Disuse Theory • Slamecka (1978) Generative Ladder
-              </p>
+              <h3 className="text-sm font-semibold text-strong">
+                {t('s4h.desirabledifficultyhud.01')}
+              </h3>
+              <p className="text-xs text-tertiary">{t('s4h.desirabledifficultyhud.02')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <Badge tone={quadMeta.tone}>{quadMeta.label}</Badge>
             {isSweetSpot && (
               <span className="flex items-center gap-1 text-xs font-semibold text-status-success-text animate-pulse">
-                <Sparkles className="h-3.5 w-3.5" /> Optimal Potentiation Zone
+                <Sparkles className="h-3.5 w-3.5" /> {t('s4h.desirabledifficultyhud.03')}
               </span>
             )}
           </div>
@@ -119,7 +121,7 @@ export function DesirableDifficultyHUD({
           {/* Left Column: 2D Bjork Matrix (5 cols) */}
           <div className="panel-inset lg:col-span-5 flex flex-col justify-between p-3">
             <div className="flex items-center justify-between text-xs text-tertiary font-medium mb-1">
-              <span>Bjork 2D Memory Phase Space</span>
+              <span>{t('s4h.desirabledifficultyhud.04')}</span>
               <span className="font-mono text-10">
                 SS: {Math.round(storageStrength)} | RS: {(retrievalStrength * 100).toFixed(0)}%
               </span>
@@ -127,7 +129,7 @@ export function DesirableDifficultyHUD({
 
             {/* Axis labels sit outside the plot so they never collide with the quadrant labels */}
             <div className="mb-1 text-9 uppercase font-bold text-faint tracking-wider">
-              Storage Strength (SS) ↑
+              {t('s4h.desirabledifficultyhud.05')}
             </div>
             {/* 2D Plot Container */}
             <div className="relative aspect-square w-full rounded-md border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/50 dark:bg-(--hub-panel)/50 p-2 overflow-hidden">
@@ -137,22 +139,22 @@ export function DesirableDifficultyHUD({
 
               {/* Quadrant Labels */}
               <div className="absolute top-2 start-2 text-8 font-semibold text-status-success-text/80 dark:text-status-success-text/80">
-                DESIRABLE TARGET
+                {t('s4h.desirabledifficultyhud.06')}
                 <br />
                 (High SS / Low RS)
               </div>
               <div className="absolute top-2 end-2 text-end text-8 font-semibold text-status-info-text/80 dark:text-status-info-text/80">
-                FLUENT MASTERY
+                {t('s4h.desirabledifficultyhud.07')}
                 <br />
                 (High SS / High RS)
               </div>
               <div className="absolute bottom-3 start-2 text-8 font-semibold text-faint">
-                EXTINCT TRACE
+                {t('s4h.desirabledifficultyhud.08')}
                 <br />
                 (Low SS / Low RS)
               </div>
               <div className="absolute bottom-3 end-2 text-end text-8 font-semibold text-status-warning-text/80 dark:text-status-warning-text/80">
-                FLUENCY ILLUSION
+                {t('s4h.desirabledifficultyhud.09')}
                 <br />
                 (Low SS / High RS)
               </div>
@@ -173,7 +175,7 @@ export function DesirableDifficultyHUD({
             </div>
 
             <div className="mt-1 text-end text-9 uppercase font-bold text-faint tracking-wider">
-              Retrieval Strength (RS) →
+              {t('s4h.desirabledifficultyhud.10')}
             </div>
             <p className="mt-2 text-11 text-tertiary leading-tight">{quadMeta.description}</p>
           </div>
@@ -186,7 +188,8 @@ export function DesirableDifficultyHUD({
               <div className="panel-inset p-3">
                 <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                   <span className="flex items-center gap-1 font-medium">
-                    <Award className="h-3.5 w-3.5 text-ac-text" /> Storage Strength
+                    <Award className="h-3.5 w-3.5 text-ac-text" />{' '}
+                    {t('s4h.desirabledifficultyhud.11')}
                   </span>
                   <span className="font-mono font-semibold text-strong">
                     {Math.round(storageStrength)} / 100
@@ -195,7 +198,9 @@ export function DesirableDifficultyHUD({
                 <ProgressBar value={storageStrength / 100} />
                 <div className="mt-1 flex items-center justify-between text-10 text-tertiary">
                   <span>Half-life: {estimatedHalfLifeHours} hrs</span>
-                  <span className="text-status-success-text font-medium">Durable Trace</span>
+                  <span className="text-status-success-text font-medium">
+                    {t('s4h.desirabledifficultyhud.12')}
+                  </span>
                 </div>
               </div>
 
@@ -203,7 +208,8 @@ export function DesirableDifficultyHUD({
               <div className="panel-inset p-3">
                 <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                   <span className="flex items-center gap-1 font-medium">
-                    <Activity className="h-3.5 w-3.5 text-status-info-text" /> Retrieval Strength
+                    <Activity className="h-3.5 w-3.5 text-status-info-text" />{' '}
+                    {t('s4h.desirabledifficultyhud.13')}
                   </span>
                   <span className="font-mono font-semibold text-strong">
                     {Math.round(retrievalStrength * 100)}%
@@ -223,15 +229,15 @@ export function DesirableDifficultyHUD({
               <div className="panel-inset p-3">
                 <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                   <span className="flex items-center gap-1 font-medium">
-                    <Flame className="h-3.5 w-3.5 text-status-warning-text" /> Cognitive Effort
-                    Index
+                    <Flame className="h-3.5 w-3.5 text-status-warning-text" />{' '}
+                    {t('s4h.desirabledifficultyhud.14')}
                   </span>
                   <span className="font-mono font-semibold text-strong">{effortIndex} / 100</span>
                 </div>
                 <ProgressBar value={effortIndex / 100} />
                 <div className="mt-1 flex items-center justify-between text-10 text-tertiary">
                   <span>Friction: {effortIndex >= 70 ? 'High Generative' : 'Moderate'}</span>
-                  <span>Active Synthesis</span>
+                  <span>{t('s4h.desirabledifficultyhud.15')}</span>
                 </div>
               </div>
 
@@ -239,14 +245,15 @@ export function DesirableDifficultyHUD({
               <div className="panel-inset p-3">
                 <div className="flex items-center justify-between text-xs text-tertiary mb-1">
                   <span className="flex items-center gap-1 font-medium">
-                    <Zap className="h-3.5 w-3.5 text-status-success-text" /> Storage Gain (ΔSS)
+                    <Zap className="h-3.5 w-3.5 text-status-success-text" />{' '}
+                    {t('s4h.desirabledifficultyhud.16')}
                   </span>
                   <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
                     +{projectedStorageDelta} SS
                   </span>
                 </div>
                 <div className="mt-1 text-11 text-tertiary">
-                  Inverse accessibility: Lower RS multiplies long-term storage consolidation.
+                  {t('s4h.desirabledifficultyhud.17')}
                 </div>
               </div>
             </div>
@@ -254,7 +261,7 @@ export function DesirableDifficultyHUD({
             {/* Generative Ladder Progression Row */}
             <div className="panel-inset p-2.5">
               <div className="text-11 font-medium text-tertiary mb-2 flex items-center justify-between">
-                <span>Slamecka (1978) Generative Ladder</span>
+                <span>{t('s4h.desirabledifficultyhud.18')}</span>
                 <span className="text-10 text-ac-text">
                   Active: Tier {TIERS.find((t) => t.id === activeTier)?.level}
                 </span>
