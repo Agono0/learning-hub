@@ -1200,6 +1200,8 @@ export async function mergeBackup(
           : null
 
       for (const rawInc of incomingRows) {
+        // CAP-27: a clip made in a private window never syncs in from another device.
+        if (table === 'quick_captures' && Number(rawInc['private_context']) === 1) continue
         // 1. Remap foreign keys using parent idMaps
         const remapped: Record<string, unknown> = { ...rawInc }
         for (const [col, value] of columnDefaults) {
