@@ -219,6 +219,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   's5-reading-pen': () => import('./s5-reading-pen'),
   's5-reading-welcome': () => import('./s5-reading-welcome'),
   's5-rv5x-importer': () => import('./s5-rv5x-importer'),
+  's5-rv5y-reading': () => import('./s5-rv5y-reading'),
   's5ink-layers': () => import('./s5ink-layers'),
   't1-study-sync': () => import('./t1-study-sync'),
   't4-reachability': () => import('./t4-reachability'),

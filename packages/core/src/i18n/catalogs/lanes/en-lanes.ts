@@ -216,6 +216,7 @@ import { en as en_s5_reading_callers } from './s5-reading-callers'
 import { en as en_s5_reading_pen } from './s5-reading-pen'
 import { en as en_s5_reading_welcome } from './s5-reading-welcome'
 import { en as en_s5_rv5x_importer } from './s5-rv5x-importer'
+import { en as en_s5_rv5y_reading } from './s5-rv5y-reading'
 import { en as en_s5ink_layers } from './s5ink-layers'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -438,6 +439,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s5_reading_pen,
   en_s5_reading_welcome,
   en_s5_rv5x_importer,
+  en_s5_rv5y_reading,
   en_s5ink_layers,
   en_t1_study_sync,
   en_t4_reachability,

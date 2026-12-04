@@ -217,6 +217,7 @@ import { en as en_s5_reading_callers } from './s5-reading-callers'
 import { en as en_s5_reading_pen } from './s5-reading-pen'
 import { en as en_s5_reading_welcome } from './s5-reading-welcome'
 import { en as en_s5_rv5x_importer } from './s5-rv5x-importer'
+import { en as en_s5_rv5y_reading } from './s5-rv5y-reading'
 import { en as en_s5ink_layers } from './s5ink-layers'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -437,6 +438,7 @@ import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
 import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
 import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
 import { ar as ar_s5_rv5x_importer } from './s5-rv5x-importer.ar'
+import { ar as ar_s5_rv5y_reading } from './s5-rv5y-reading.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
@@ -668,6 +670,7 @@ export const LANE_FILES: Record<
   's5-reading-pen': { en: en_s5_reading_pen, ar: ar_s5_reading_pen },
   's5-reading-welcome': { en: en_s5_reading_welcome, ar: ar_s5_reading_welcome },
   's5-rv5x-importer': { en: en_s5_rv5x_importer, ar: ar_s5_rv5x_importer },
+  's5-rv5y-reading': { en: en_s5_rv5y_reading, ar: ar_s5_rv5y_reading },
   's5ink-layers': { en: en_s5ink_layers, ar: ar_s5ink_layers },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
