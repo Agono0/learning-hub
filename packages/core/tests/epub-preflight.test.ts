@@ -5,6 +5,7 @@ import {
   chaptersFromNcx,
   preflightEpub,
 } from '../src/reading/epub-preflight'
+import { en as en_l6b_reading_panels } from '@learning-hub/core/i18n/catalogs/lanes/l6b-reading-panels'
 
 function archive(files: Record<string, string>): Uint8Array {
   const entries: Record<string, Uint8Array> = {}
@@ -175,6 +176,6 @@ describe('the parsers on their own', () => {
     const chapters = chaptersFromNcx(
       '<navMap><navPoint><navLabel><text>One</text></navLabel><content src="1.xhtml"/></navPoint></navMap>',
     )
-    expect(chapters).toEqual([{ title: 'One', href: '1.xhtml' }])
+    expect(chapters).toEqual([{ title: en_l6b_reading_panels['l6b.tools.columns.one'], href: '1.xhtml' }])
   })
 })

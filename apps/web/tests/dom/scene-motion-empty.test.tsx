@@ -14,6 +14,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { readMotionCapability, prefersStillness } from '@/motion/capability'
+import { ar as ar_l6v_ambient_prefs } from '@learning-hub/core/i18n/catalogs/lanes/l6v-ambient-prefs.ar'
+import { ar as ar_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
+import { en as en_l6v_ambient_prefs } from '@learning-hub/core/i18n/catalogs/lanes/l6v-ambient-prefs'
+import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: () => {}, replace: () => {}, back: () => {} }),
@@ -89,10 +93,10 @@ describe('/scene empty state', () => {
     stubMatchMedia(() => false)
     window.localStorage.setItem('language.locale', JSON.stringify('ar'))
     await renderRoute()
-    expect(await screen.findByRole('heading', { name: 'اختر مشهدًا' })).toBeTruthy()
-    expect(await screen.findByText('لا مشاهد مثبتة بعد.')).toBeTruthy()
-    expect(screen.queryByText('Choose a scene')).toBeNull()
-    const action = screen.getByRole('button', { name: 'عرض المشاهد المثبتة' })
+    expect(await screen.findByRole('heading', { name: ar_l6v_ambient_prefs['ambient.prefs.sceneChoose'] })).toBeTruthy()
+    expect(await screen.findByText(ar_l3_designer_settings['ambient.scenes.empty'])).toBeTruthy()
+    expect(screen.queryByText(en_l6v_ambient_prefs['ambient.prefs.sceneChoose'])).toBeNull()
+    const action = screen.getByRole('button', { name: ar_l6v_ambient_prefs['ambient.prefs.sceneOpenList'] })
     expect(screen.queryByRole('listbox')).toBeNull()
     fireEvent.click(action)
     expect(await screen.findByRole('listbox')).toBeTruthy()
@@ -101,7 +105,7 @@ describe('/scene empty state', () => {
   it('in English the same state reads in English', async () => {
     stubMatchMedia(() => false)
     await renderRoute()
-    expect(await screen.findByRole('heading', { name: 'Choose a scene' })).toBeTruthy()
-    expect(await screen.findByText('No scenes installed yet.')).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: en_l6v_ambient_prefs['ambient.prefs.sceneChoose'] })).toBeTruthy()
+    expect(await screen.findByText(en_l3_designer_settings['ambient.scenes.empty'])).toBeTruthy()
   })
 })

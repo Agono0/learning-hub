@@ -7,6 +7,11 @@ import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
+import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_t7_ambient_resurface } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
+import { en as en_l6v_ambient_prefs } from '@learning-hub/core/i18n/catalogs/lanes/l6v-ambient-prefs'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: () => {}, replace: () => {}, back: () => {} }),
@@ -18,8 +23,8 @@ const net = { scenesFail: false, scenesCalls: 0, sends: 0 }
 
 vi.mock('@/lib/transport', async () => {
   const { createDefaultScene } = await import('@learning-hub/core/ambient/scene')
-  const one = createDefaultScene('library', 'Library')
-  const two = createDefaultScene('study', 'Study')
+  const one = createDefaultScene('library', en_p1_designer_panels['designerPanels.option.library'])
+  const two = createDefaultScene('study', en_legacy['settings.section.study'])
   return {
     apiGet: (url: string) => {
       if (url === '/api/scenes') {
@@ -27,8 +32,8 @@ vi.mock('@/lib/transport', async () => {
         if (net.scenesFail) return Promise.reject(new Error('down'))
         return Promise.resolve({
           scenes: [
-            { id: 'library', name: 'Library', document: one, builtIn: true },
-            { id: 'study', name: 'Study', document: two, builtIn: true },
+            { id: 'library', name: en_p1_designer_panels['designerPanels.option.library'], document: one, builtIn: true },
+            { id: 'study', name: en_legacy['settings.section.study'], document: two, builtIn: true },
           ],
         })
       }
@@ -111,11 +116,11 @@ describe('a scene list that cannot load (AMB-7200, AMB-7203, AMB-8100, AMB-8101)
     renderRoute()
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
-      'Scenes could not be loaded.',
+      en_l3_designer_settings['ambient.scenes.error'],
     )
-    expect(screen.getAllByRole('button', { name: 'Try again' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: en_t7_ambient_resurface['t7.room.retryNow'] })).toHaveLength(1)
     // Nothing else is offered next to the retry.
-    expect(screen.queryByRole('button', { name: 'Show installed scenes' })).toBeNull()
+    expect(screen.queryByRole('button', { name: en_l6v_ambient_prefs['ambient.prefs.sceneOpenList'] })).toBeNull()
     const calls = net.scenesCalls
     await new Promise((r) => setTimeout(r, 300))
     expect(net.scenesCalls).toBe(calls)
@@ -126,13 +131,13 @@ describe('a scene list that cannot load (AMB-7200, AMB-7203, AMB-8100, AMB-8101)
     net.scenesFail = true
     renderRoute()
     const retry = async () =>
-      fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
-    await screen.findByRole('button', { name: 'Try again' })
+      fireEvent.click(await screen.findByRole('button', { name: en_t7_ambient_resurface['t7.room.retryNow'] }))
+    await screen.findByRole('button', { name: en_t7_ambient_resurface['t7.room.retryNow'] })
     await retry()
     await waitFor(() => expect(net.scenesCalls).toBe(2))
     await retry()
     await waitFor(() => expect(net.scenesCalls).toBe(3))
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('button', { name: en_t7_ambient_resurface['t7.room.retryNow'] })).toBeNull())
     expect((await screen.findByRole('alert')).textContent).toContain('starts a new try')
     expect(net.scenesCalls).toBe(3)
   })
@@ -140,7 +145,7 @@ describe('a scene list that cannot load (AMB-7200, AMB-7203, AMB-8100, AMB-8101)
   it('a retry that works opens the scene and writes nothing', async () => {
     net.scenesFail = true
     renderRoute()
-    const again = await screen.findByRole('button', { name: 'Try again' })
+    const again = await screen.findByRole('button', { name: en_t7_ambient_resurface['t7.room.retryNow'] })
     net.scenesFail = false
     fireEvent.click(again)
     expect(await screen.findByRole('dialog', { name: /Library/ })).toBeTruthy()
@@ -155,7 +160,7 @@ describe('a saved scene that is not installed (AMB-7201 rule 3, AMB-5802 rule 5)
     renderRoute()
     expect(await screen.findByText(/not installed any more/)).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Show installed scenes' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: en_l6v_ambient_prefs['ambient.prefs.sceneOpenList'] })).toBeTruthy()
   })
 
   it('still opens the first scene when nothing was ever saved', async () => {
@@ -169,9 +174,9 @@ describe('a list that fails while a session runs (AMB-8102)', () => {
     renderRoute()
     await screen.findByRole('dialog', { name: /Library/ })
     net.scenesFail = true
-    fireEvent.click(screen.getByRole('button', { name: 'Scenes' }))
+    fireEvent.click(screen.getByRole('button', { name: en_l3_designer_settings['ambient.scenes.label'] }))
     expect(screen.getByRole('dialog', { name: /Library/ })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+    expect(screen.queryByRole('button', { name: en_t7_ambient_resurface['t7.room.retryNow'] })).toBeNull()
   })
 })
 
@@ -190,7 +195,7 @@ describe('the low battery line (AMB-7700, AMB-7702, AMB-7703, AMB-7704)', () => 
       expect(el).not.toBeNull()
       return el as HTMLElement
     })
-    expect(line.textContent).toBe('The battery is low and this session may end.')
+    expect(line.textContent).toBe(en_l6v_ambient_prefs['ambient.state.lowBattery'])
     expect(line.textContent).not.toMatch(/\d|charge|save power/i)
     // The session keeps running and nothing was written or refused.
     expect(screen.getByRole('dialog', { name: /Library/ })).toBeTruthy()
@@ -225,7 +230,7 @@ describe('the low battery line (AMB-7700, AMB-7702, AMB-7703, AMB-7704)', () => 
 
 describe('the timer across a clock change (AMB-5300, AMB-5303)', () => {
   it('a wall clock jump does not move it, and a hidden tab does not lose time', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance', 'Date'] })
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance', en_legacy['notes.props.type.date']] })
     renderRoute()
     await vi.waitFor(() => expect(screen.getByRole('dialog', { name: /Library/ })).toBeTruthy())
     const timer = () => document.querySelector('p.tabular-nums')!.textContent
@@ -251,18 +256,18 @@ describe('the watch-sized window (AMB-6401, AMB-6403)', () => {
     renderRoute()
     await screen.findByRole('dialog', { name: /Library/ })
     await waitFor(() => expect(document.querySelector('[data-layout="essentials"]')).not.toBeNull())
-    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: en_l6v_ambient_prefs['ambient.control.pause'] })).toBeTruthy()
     expect(screen.getByText(/Library/i)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Share or import' })).toBeNull()
+    expect(screen.queryByRole('button', { name: en_l3_designer_settings['ambient.share.open'] })).toBeNull()
   })
 
   it('shows minutes only at 200 by 250 and says the seconds are hidden', async () => {
     setSize(200, 250)
     renderRoute()
     await screen.findByRole('dialog', { name: /Library/ })
-    expect(await screen.findByText('Seconds hidden')).toBeTruthy()
+    expect(await screen.findByText(en_l6v_ambient_prefs['ambient.screen.secondsHidden'])).toBeTruthy()
     expect(document.querySelector('[data-layout="minutes-only"] p')!.textContent).toBe('25')
     // The session is running at this size and sound is not refused.
-    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: en_l6v_ambient_prefs['ambient.control.pause'] })).toBeTruthy()
   })
 })

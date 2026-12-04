@@ -25,6 +25,9 @@ import { PlatformShortcutsPanel } from '../src/components/PlatformShortcutsPanel
 import { PlatformSurfacePanel } from '../src/components/PlatformSurfacePanel'
 import { PARITY_STATEMENT } from '@learning-hub/core/shells/parity-statement'
 import type { HelpEntry, HelpOverlay } from '@learning-hub/core/pages/shortcut-help'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
+import { en as en_l8d_platform } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 
 const base: SurfaceCase = defaultSurfaceCase()
 
@@ -124,7 +127,7 @@ describe('shortcut sheet per shell (AMB-3602)', () => {
     titleKey: 'command.page.save',
     scope: 'global',
     chord: 'mod+s',
-    keycaps: [['Cmd', 'S']],
+    keycaps: [['Cmd', en_legacy['habits.insights.markSkipped']]],
     display: 'Cmd+S',
     bound: true,
     disabled: false,
@@ -144,9 +147,9 @@ describe('shortcut sheet per shell (AMB-3602)', () => {
 
   const labels: Record<string, string> = {
     'command.page.save': 'Save the page',
-    'help.overlay.title': 'Keyboard shortcuts',
-    'help.overlay.close': 'Close',
-    'help.overlay.unbound': 'Not set',
+    'help.overlay.title': en_l8d_platform['platform.shortcuts.title'],
+    'help.overlay.close': en_legacy['focus.wrapup.close'],
+    'help.overlay.unbound': en_l7_forms_export['l7.sites.lang.page.none'],
   }
   const t = (key: string) => labels[key] ?? key
 

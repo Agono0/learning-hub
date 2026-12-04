@@ -6,6 +6,7 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { ReadingSourceTools } from '../../src/components/reading/ReadingSourceTools'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
 
 afterEach(() => {
   cleanup()
@@ -51,7 +52,7 @@ describe('remembered delete answers', () => {
     expect(pressed('cards')).toBe('keep')
     fireEvent.click(buttons('cards').find((b) => b.textContent === 'delete')!)
     fireEvent.click(document.querySelector('[data-delete-remember]') as HTMLElement)
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: en_legacy['vault.files.delete'] }))
     await waitFor(() => expect(document.querySelector('[data-source-tools-note]')).toBeTruthy())
     cleanup()
 

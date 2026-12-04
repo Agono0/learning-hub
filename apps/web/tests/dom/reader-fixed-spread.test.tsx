@@ -11,6 +11,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { FixedLayoutSpread } from '../../src/components/reading/FixedLayoutSpread'
 import { ReaderSettingsSheet } from '../../src/components/reading/ReaderChrome'
 import { DEFAULT_READER_SETTINGS } from '@learning-hub/core'
+import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
+import { ar as ar_l11_template_builder } from '@learning-hub/core/i18n/catalogs/lanes/l11-template-builder.ar'
+import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
+import { en as en_l6d_reading_studio } from '@learning-hub/core/i18n/catalogs/lanes/l6d-reading-studio'
 
 afterEach(cleanup)
 
@@ -21,28 +26,28 @@ const pages = [
 ]
 
 const labels = {
-  next: 'Next page',
-  previous: 'Previous page',
-  contents: 'Contents',
-  settings: 'Reader settings',
-  direction: 'Right to left',
-  spreadSingle: 'One page',
-  spreadDouble: 'Two-page spread',
-  pageFirst: 'First page of the spread',
-  pageSecond: 'Second page',
-  pageAlone: 'Shown on its own',
+  next: en_l6_learning_capture['l6.reader.next'],
+  previous: en_l6_learning_capture['l6.reader.previous'],
+  contents: en_l6_learning_capture['l6.reader.pane.contents'],
+  settings: en_l6_learning_capture['l6.reader.settings'],
+  direction: en_legacy['settings.language.direction.rtl'],
+  spreadSingle: en_l6_learning_capture['l6.reader.flow.page'],
+  spreadDouble: en_l6d_reading_studio['l6d.layout.spread'],
+  pageFirst: en_l6_learning_capture['l6.reader.page.first'],
+  pageSecond: en_l6_learning_capture['l6.reader.page.second'],
+  pageAlone: en_l6_learning_capture['l6.reader.page.alone'],
   pageAlt: (number: number) => `Page ${number}`,
-  zoomReset: 'Fit page',
+  zoomReset: en_l6_learning_capture['l6.reader.zoom.reset'],
   zoomLevel: (percent: number) => `Zoom ${percent}%`,
-  zoomIn: 'Zoom in',
-  zoomOut: 'Zoom out',
+  zoomIn: en_legacy['vault.canvas.zoomIn'],
+  zoomOut: en_legacy['vault.canvas.zoomOut'],
 }
 
 describe('a fixed-layout spread', () => {
   it('draws the page and its neighbour, right page first in a right-to-left book', () => {
     const { container } = render(
       <FixedLayoutSpread
-        title="كتاب"
+        title={ar_l11_template_builder['template.prop.icon.book']}
         pages={pages}
         index={0}
         direction="rtl"
@@ -69,7 +74,7 @@ describe('a fixed-layout spread', () => {
     const onTurn = vi.fn()
     render(
       <FixedLayoutSpread
-        title="كتاب"
+        title={ar_l11_template_builder['template.prop.icon.book']}
         pages={pages}
         index={0}
         direction="ltr"
@@ -79,7 +84,7 @@ describe('a fixed-layout spread', () => {
         showHeader={false}
       />,
     )
-    fireEvent.click(screen.getByLabelText('Next page'))
+    fireEvent.click(screen.getByLabelText(en_l6_learning_capture['l6.reader.next']))
     expect(onTurn).toHaveBeenCalledWith('next')
   })
 })
@@ -91,18 +96,18 @@ describe("a fixed book's settings sheet", () => {
     direction: 'rtl' as const,
     settings: DEFAULT_READER_SETTINGS,
     directionPreference: 'auto' as const,
-    fonts: [{ id: 'amiri', label: 'Amiri' }],
+    fonts: [{ id: 'amiri', label: en_l6_learning_capture['l6.arabicFonts.amiri'] }],
     onFont: () => {},
     onSize: () => {},
     onLineHeight: () => {},
     onDirection: () => {},
     labels: {
-      title: 'Reader settings',
-      font: 'Font',
-      size: 'Text size',
+      title: en_l6_learning_capture['l6.reader.settings'],
+      font: en_l6_learning_capture['l6.reader.font'],
+      size: en_s5_reading_welcome['wlc.a11y.size'],
       lineHeight: (value: string) => `Line spacing ${value}`,
-      direction: 'Reading direction',
-      directionChoices: { auto: 'Follow the book', rtl: 'Right to left', ltr: 'Left to right' },
+      direction: en_l6_learning_capture['l6.reader.direction'],
+      directionChoices: { auto: en_l6_learning_capture['l6.reader.directionChoice.auto'], rtl: en_legacy['settings.language.direction.rtl'], ltr: en_legacy['settings.language.direction.ltr'] },
       directionNote: 'Follow the book uses the language the book is written in.',
       savedEverywhere: 'Your font, size, spacing and place are saved.',
     },
@@ -118,16 +123,16 @@ describe("a fixed book's settings sheet", () => {
       />,
     )
     expect(screen.getByRole('note').textContent).toContain('This book is made of finished pages.')
-    expect(screen.queryByText('Font')).toBeNull()
-    expect(screen.queryByText('Text size')).toBeNull()
-    expect(screen.getByText('Right to left')).toBeTruthy()
+    expect(screen.queryByText(en_l6_learning_capture['l6.reader.font'])).toBeNull()
+    expect(screen.queryByText(en_s5_reading_welcome['wlc.a11y.size'])).toBeNull()
+    expect(screen.getByText(en_legacy['settings.language.direction.rtl'])).toBeTruthy()
     expect(screen.getByText('Your direction and your place are saved.')).toBeTruthy()
   })
 
   it('keeps the text controls for a reflowed book', () => {
     render(<ReaderSettingsSheet {...base} />)
-    expect(screen.getByText('Font')).toBeTruthy()
-    expect(screen.getByText('Text size')).toBeTruthy()
+    expect(screen.getByText(en_l6_learning_capture['l6.reader.font'])).toBeTruthy()
+    expect(screen.getByText(en_s5_reading_welcome['wlc.a11y.size'])).toBeTruthy()
     expect(screen.getByText('Your font, size, spacing and place are saved.')).toBeTruthy()
   })
 })

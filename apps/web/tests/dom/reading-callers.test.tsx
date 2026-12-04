@@ -19,6 +19,13 @@ import { EpubImportCheck } from '../../src/components/reading/EpubImportCheck'
 import { DEFAULT_READER_SETTINGS } from '@learning-hub/core'
 import { INITIAL_COCKPIT } from '@learning-hub/core/reading/cockpit'
 import type { CockpitState } from '@learning-hub/core/reading/cockpit'
+import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
+import { en as en_l6d_reading_studio } from '@learning-hub/core/i18n/catalogs/lanes/l6d-reading-studio'
+import { ar as ar_l11_template_builder } from '@learning-hub/core/i18n/catalogs/lanes/l11-template-builder.ar'
+import { en as en_l6m_multidoc } from '@learning-hub/core/i18n/catalogs/lanes/l6m-multidoc'
+import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
+import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
 
 afterEach(cleanup)
 
@@ -29,21 +36,21 @@ const pages = [
 ]
 
 const spreadLabels = {
-  next: 'Next page',
-  previous: 'Previous page',
-  contents: 'Contents',
-  settings: 'Reader settings',
-  direction: 'Right to left',
-  spreadSingle: 'One page',
-  spreadDouble: 'Two-page spread',
-  pageFirst: 'First page of the spread',
-  pageSecond: 'Second page',
-  pageAlone: 'Shown on its own',
+  next: en_l6_learning_capture['l6.reader.next'],
+  previous: en_l6_learning_capture['l6.reader.previous'],
+  contents: en_l6_learning_capture['l6.reader.pane.contents'],
+  settings: en_l6_learning_capture['l6.reader.settings'],
+  direction: en_legacy['settings.language.direction.rtl'],
+  spreadSingle: en_l6_learning_capture['l6.reader.flow.page'],
+  spreadDouble: en_l6d_reading_studio['l6d.layout.spread'],
+  pageFirst: en_l6_learning_capture['l6.reader.page.first'],
+  pageSecond: en_l6_learning_capture['l6.reader.page.second'],
+  pageAlone: en_l6_learning_capture['l6.reader.page.alone'],
   pageAlt: (number: number) => `Page ${number}`,
-  zoomReset: 'Fit page',
+  zoomReset: en_l6_learning_capture['l6.reader.zoom.reset'],
   zoomLevel: (percent: number) => `Zoom ${percent}%`,
-  zoomIn: 'Zoom in',
-  zoomOut: 'Zoom out',
+  zoomIn: en_legacy['vault.canvas.zoomIn'],
+  zoomOut: en_legacy['vault.canvas.zoomOut'],
 }
 
 /** happy-dom lays nothing out, so the stage is given the box a phone would give it. */
@@ -58,7 +65,7 @@ describe('a fixed-layout page and its zoom rule', () => {
   const draw = () =>
     render(
       <FixedLayoutSpread
-        title="كتاب"
+        title={ar_l11_template_builder['template.prop.icon.book']}
         pages={pages}
         index={0}
         direction="rtl"
@@ -104,7 +111,7 @@ describe('a fixed-layout page and its zoom rule', () => {
     const onTurn = vi.fn()
     const { container } = render(
       <FixedLayoutSpread
-        title="كتاب"
+        title={ar_l11_template_builder['template.prop.icon.book']}
         pages={pages}
         index={0}
         direction="rtl"
@@ -123,24 +130,24 @@ describe('a fixed-layout page and its zoom rule', () => {
 
 describe('the cockpit and its way out', () => {
   const labels = {
-    toolbar: 'Reading controls',
+    toolbar: en_l6_learning_capture['l6.reader.cockpit.toolbar'],
     flow: 'How the book moves',
     flowChoices: [
       { id: 'scroll' as const, name: 'Scroll', hint: 'One long page' },
-      { id: 'page' as const, name: 'Page', hint: 'One page at a time' },
-      { id: 'paged' as const, name: 'Two pages', hint: 'Side by side' },
+      { id: 'page' as const, name: en_legacy['switcher.kind.page'], hint: 'One page at a time' },
+      { id: 'paged' as const, name: en_l6d_reading_studio['l6.spread.double'], hint: en_l6m_multidoc['l6m.split.pageTitle'] },
     ],
     flowNote: 'This book is made of finished pages.',
-    autoScroll: 'Auto scroll',
+    autoScroll: en_l6_learning_capture['l6.reader.autoScroll.title'],
     autoScrollLine: 'Auto scroll is off',
     speedLabels: ['Slow', 'Steady', 'Fast'],
     autoScrollRefused: 'Only in a scrolling book',
     keepAwake: 'Keep the screen on',
     keepAwakeLine: 'The screen stays on',
     keepAwakeNote: 'Off on a low battery',
-    focus: 'Focus',
+    focus: en_p1_designer_panels['designer.group.focus'],
     focusNote: 'Focus is on. The controls come back when you leave.',
-    fullscreen: 'Full screen',
+    fullscreen: en_l6_learning_capture['l6.reader.fullscreen.enter'],
     exit: 'Leave',
   }
 
@@ -193,12 +200,12 @@ describe('the cockpit and its way out', () => {
 
 describe('the settings sheet and the Arabic font rules', () => {
   const labels = {
-    title: 'Reader settings',
-    font: 'Font',
-    size: 'Text size',
+    title: en_l6_learning_capture['l6.reader.settings'],
+    font: en_l6_learning_capture['l6.reader.font'],
+    size: en_s5_reading_welcome['wlc.a11y.size'],
     lineHeight: (value: string) => `Line spacing ${value}`,
-    direction: 'Reading direction',
-    directionChoices: { auto: 'Follow the book', rtl: 'Right to left', ltr: 'Left to right' },
+    direction: en_l6_learning_capture['l6.reader.direction'],
+    directionChoices: { auto: en_l6_learning_capture['l6.reader.directionChoice.auto'], rtl: en_legacy['settings.language.direction.rtl'], ltr: en_legacy['settings.language.direction.ltr'] },
     directionNote: 'Follow the book uses the language the book is written in.',
     savedEverywhere: 'Your font, size, spacing and place are saved.',
   }
@@ -209,8 +216,8 @@ describe('the settings sheet and the Arabic font rules', () => {
     settings: DEFAULT_READER_SETTINGS,
     directionPreference: 'auto' as const,
     fonts: [
-      { id: 'noto-naskh-arabic', label: 'Noto Naskh Arabic', usable: true },
-      { id: 'serif-latin', label: 'System serif', usable: false },
+      { id: 'noto-naskh-arabic', label: en_l6_learning_capture['l6.arabicFonts.notoNaskh'], usable: true },
+      { id: 'serif-latin', label: en_l6_learning_capture['l6.arabicFonts.serif'], usable: false },
     ],
     onFont: () => undefined,
     onSize: () => undefined,

@@ -32,6 +32,8 @@ vi.mock('@/lib/transport', () => ({ apiUpload: upload, apiSend: send, apiGet: ge
 import { ReadingWelcome } from '../../src/components/reading/ReadingWelcome'
 import { ReadingEmptyState } from '../../src/components/reading/ReadingEmptyState'
 import { FIRST_READ_KEY, parseFirstRead } from '@learning-hub/core/firstread/state'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
+import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
 
 function page() {
   const qc = new QueryClient()
@@ -69,29 +71,29 @@ describe('welcome page', () => {
     page()
     expect(screen.getByTestId('hint-select')).toBeTruthy()
     fireEvent.click(
-      within(screen.getByTestId('hint-select')).getByRole('button', { name: 'Got it' }),
+      within(screen.getByTestId('hint-select')).getByRole('button', { name: en_legacy['focus.interrupt.ok'] }),
     )
     expect(screen.queryByTestId('hint-select')).toBeNull()
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).hints.dismissed).toEqual([
       'select',
     ])
     fireEvent.click(
-      within(screen.getByTestId('hint-note')).getByRole('button', { name: 'Never show hints' }),
+      within(screen.getByTestId('hint-note')).getByRole('button', { name: en_s5_reading_welcome['wlc.hint.never'] }),
     )
     expect(screen.queryByTestId('hint-note')).toBeNull()
     expect(screen.queryByTestId('hint-ink')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Show hints again' }))
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.hint.reset'] }))
     expect(screen.getByTestId('hint-select')).toBeTruthy()
   })
 
   it('has three ways in, explains a wrong file and sends a right one', async () => {
     page()
     const open = screen.getByTestId('welcome-open')
-    expect(within(open).getByRole('button', { name: 'Choose a file' })).toBeTruthy()
-    expect(within(open).getByRole('link', { name: 'Share to the app' }).getAttribute('href')).toBe(
+    expect(within(open).getByRole('button', { name: en_s5_reading_welcome['wlc.open.picker'] })).toBeTruthy()
+    expect(within(open).getByRole('link', { name: en_s5_reading_welcome['wlc.open.share'] }).getAttribute('href')).toBe(
       '/capture/share',
     )
-    expect(within(open).getByRole('button', { name: 'Paste a link' })).toBeTruthy()
+    expect(within(open).getByRole('button', { name: en_s5_reading_welcome['wlc.open.capture'] })).toBeTruthy()
     const input = open.querySelector('input[type="file"]') as HTMLInputElement
     fireEvent.change(input, { target: { files: [new File(['x'], 'clip.mp4')] } })
     expect((await screen.findByRole('alert')).textContent).toContain('does not work here')
@@ -103,27 +105,27 @@ describe('welcome page', () => {
 
   it('adds a link, and refuses text that is not a web address', async () => {
     page()
-    fireEvent.click(screen.getByRole('button', { name: 'Paste a link' }))
-    const box = screen.getByLabelText('Web address')
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.capture'] }))
+    const box = screen.getByLabelText(en_s5_reading_welcome['wlc.open.linkLabel'])
     fireEvent.change(box, { target: { value: 'javascript:x' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add the link' }))
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.linkAdd'] }))
     expect((await screen.findByRole('alert')).textContent).toContain('not a web address')
     fireEvent.change(box, { target: { value: 'https://example.org/a' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Add the link' }))
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.linkAdd'] }))
     await waitFor(() => expect(send).toHaveBeenCalledTimes(1))
   })
 
   it('stores an accessibility choice, and skip keeps the defaults', () => {
     page()
     const a11y = screen.getByTestId('welcome-a11y')
-    fireEvent.click(within(a11y).getByRole('button', { name: 'High' }))
+    fireEvent.click(within(a11y).getByRole('button', { name: en_legacy['settings.audio.recordingQuality.high'] }))
     fireEvent.click(within(a11y).getByRole('button', { name: '130%' }))
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).a11y).toMatchObject({
       contrast: 'high',
       textScale: 1.3,
       seen: true,
     })
-    fireEvent.click(within(a11y).getByRole('button', { name: 'Skip this step' }))
+    fireEvent.click(within(a11y).getByRole('button', { name: en_s5_reading_welcome['wlc.a11y.skip'] }))
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).a11y).toMatchObject({
       contrast: 'normal',
       textScale: 1,
@@ -133,7 +135,7 @@ describe('welcome page', () => {
 
   it('runs the tour with the keyboard, skips it, and replays it', () => {
     page()
-    fireEvent.click(screen.getByRole('button', { name: 'Start the tour' }))
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.tour.start'] }))
     const tour = screen.getByTestId('reading-tour')
     expect(tour.textContent).toContain('Step 1 of 6')
     fireEvent.keyDown(tour, { key: 'ArrowRight' })
@@ -141,7 +143,7 @@ describe('welcome page', () => {
     fireEvent.keyDown(screen.getByTestId('reading-tour'), { key: 'Escape' })
     expect(screen.queryByTestId('reading-tour')).toBeNull()
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).tourFinished).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: 'Replay the tour' }))
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.tour.replay'] }))
     expect(screen.getByTestId('reading-tour').textContent).toContain('Step 1 of 6')
     // Replay did not touch anything else that was stored.
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).tourFinished).toBe(true)

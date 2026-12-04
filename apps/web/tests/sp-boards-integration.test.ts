@@ -31,6 +31,9 @@ import {
 import { taskItemSchema, type TaskItem } from '@learning-hub/core'
 import BoardsPage from '../app/boards/page'
 import { loadBoardViews, putBoardView, removeBoardView } from '../src/lib/board-views'
+import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
+import { en as en_l8d_platform } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
 
 /** Never-resolving fetch: queries stay pending, render stays deterministic. */
 function stubPendingFetch() {
@@ -102,10 +105,10 @@ describe('BoardsPage (SSR-safe)', () => {
   it('renders the shell + tabs + builder in server context', () => {
     stubPendingFetch()
     const html = renderPage()
-    expect(html).toContain('Boards')
+    expect(html).toContain(en_l3_designer_settings['shell.navShort.boards'])
     expect(html).toContain('Kanban')
     expect(html).toContain('Eisenhower')
-    expect(html).toContain('Custom')
+    expect(html).toContain(en_legacy['hotkeys.preset.custom'])
     // The rule-chip contract is visible in the header subtitle (S3-42:
     // load-bearing text — the full sentence, so a regression that swaps the
     // copy cannot pass silently). The apostrophe renders as &#x27;, so the
@@ -183,10 +186,10 @@ describe('device-local custom views (@/lib/board-views)', () => {
       columns: [
         {
           id: 'custom-1-c0',
-          label: 'High',
+          label: en_legacy['settings.audio.recordingQuality.high'],
           chip: {
             id: 'preset:high',
-            label: 'High',
+            label: en_legacy['settings.audio.recordingQuality.high'],
             filter: { priority: ['high'] },
             apply: { priority: 'high' },
           },
@@ -217,10 +220,10 @@ describe('device-local custom views (@/lib/board-views)', () => {
       columns: [
         {
           id: 'custom-1-c0',
-          label: 'High',
+          label: en_legacy['settings.audio.recordingQuality.high'],
           chip: {
             id: 'preset:high',
-            label: 'High',
+            label: en_legacy['settings.audio.recordingQuality.high'],
             filter: { priority: ['high'] },
             apply: { priority: 'high' },
           },
@@ -231,19 +234,19 @@ describe('device-local custom views (@/lib/board-views)', () => {
       ...sound,
       id: 'custom-2',
       columns: [
-        { id: 'c0', label: 'High', chip: { id: 'c', label: 'c', filter: { priority: 'high' } } },
+        { id: 'c0', label: en_legacy['settings.audio.recordingQuality.high'], chip: { id: 'c', label: 'c', filter: { priority: 'high' } } },
       ],
     }
     const builtinKind = { ...sound, id: 'custom-3', kind: 'kanban' }
     const noColumns = { ...sound, id: 'custom-4', columns: [] }
-    const noChip = { ...sound, id: 'custom-5', columns: [{ id: 'c0', label: 'High' }] }
+    const noChip = { ...sound, id: 'custom-5', columns: [{ id: 'c0', label: en_legacy['settings.audio.recordingQuality.high'] }] }
     const impossibleApply = {
       ...sound,
       id: 'custom-6',
       columns: [
         {
           id: 'c0',
-          label: 'High',
+          label: en_legacy['settings.audio.recordingQuality.high'],
           chip: { id: 'c', label: 'c', filter: {}, apply: { clearDue: true, due: '2026-12-01' } },
         },
       ],
@@ -257,7 +260,7 @@ describe('device-local custom views (@/lib/board-views)', () => {
 
   it('a view that is not a usable board is not stored, and does not throw', () => {
     stubWindowStorage()
-    expect(() => putBoardView({ id: 'custom-9', name: 'Empty', columns: [] })).not.toThrow()
+    expect(() => putBoardView({ id: 'custom-9', name: en_l8d_platform['platform.intake.reason.empty'], columns: [] })).not.toThrow()
     expect(loadBoardViews()).toEqual([])
   })
 })

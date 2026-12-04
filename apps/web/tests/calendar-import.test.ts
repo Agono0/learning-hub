@@ -31,6 +31,9 @@ import {
 import { CalendarSubscriptions } from '../src/components/CalendarSubscriptions'
 import PlannerPage from '../app/planner/page'
 import { ownerInit } from './helpers/principal'
+import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
+import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
+import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
 
 /** Invoke the handler exactly like the App Router would (async-params shape). */
 function postImport(body: unknown): Promise<Response> {
@@ -171,7 +174,7 @@ describe('device-local subscriptions (@/lib/calendar-feeds)', () => {
   it('empty by default; add/remove/update roundtrips', () => {
     stubWindowStorage()
     expect(loadSubscriptions()).toEqual([])
-    const subs = addSubscription({ name: 'Course', url: 'https://cal.example/basic.ics' })
+    const subs = addSubscription({ name: en_l9_courses_social['l9.cert.check.course'], url: 'https://cal.example/basic.ics' })
     expect(subs).toHaveLength(1)
     expect(subs[0].visible).toBe(true)
     expect(subs[0].kind).toBe('ical')
@@ -211,7 +214,7 @@ describe('device-local subscriptions (@/lib/calendar-feeds)', () => {
     const store = stubWindowStorage()
     const sound = {
       id: 'sub-1',
-      name: 'Course',
+      name: en_l9_courses_social['l9.cert.check.course'],
       url: 'https://cal.example/basic.ics',
       kind: 'ical',
       color: 'indigo',
@@ -235,7 +238,7 @@ describe('device-local subscriptions (@/lib/calendar-feeds)', () => {
     stubWindowStorage()
     expect(() => addSubscription({ name: 'Bad', url: 'not a url' })).not.toThrow()
     expect(loadSubscriptions()).toEqual([])
-    const subs = addSubscription({ name: 'Good', url: 'https://cal.example/basic.ics' })
+    const subs = addSubscription({ name: en_l7_review_flow['l7.review.grade.good'], url: 'https://cal.example/basic.ics' })
     expect(subs).toHaveLength(1)
     expect(addSubscription({ name: 'Bad', url: 'javascript:alert(1)' })).toEqual(subs)
   })
@@ -321,6 +324,6 @@ describe('CalendarSubscriptions (SSR-safe)', () => {
     expect(html).toContain('Calendar subscriptions')
     expect(html).toContain('No calendars yet')
     // Storage reads are effect-only: no subscription markup on the server.
-    expect(html).not.toContain('Refresh')
+    expect(html).not.toContain(en_p1_designer_panels['designerPanels.field.refresh'])
   })
 })

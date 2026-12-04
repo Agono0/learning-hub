@@ -17,6 +17,9 @@ import {
 } from '../src/lib/task-view-settings'
 import { TaskViewCustomizer } from '../src/components/tasks/TaskViewCustomizer'
 import { SaveViewBar } from '../src/components/tasks/SaveViewBar'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
+import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
+import { en as en_l6u_reading_lists } from '@learning-hub/core/i18n/catalogs/lanes/l6u-reading-lists'
 
 const clean = (html: string): string => html.replace(/<!-- -->/g, '')
 
@@ -86,7 +89,7 @@ describe('TaskViewCustomizer rendering', () => {
     const html = clean(
       renderToString(
         React.createElement(TaskViewCustomizer, {
-          viewName: 'Today',
+          viewName: en_legacy['notes.props.today'],
           settings,
           onSettingsChange: () => {},
           onSaveView: () => {},
@@ -97,8 +100,8 @@ describe('TaskViewCustomizer rendering', () => {
     expect(html).toContain('View options — Today')
     expect(html).toContain('Show estimate vs spent')
     expect(html).toContain('Show project')
-    expect(html).toContain('Sort by')
-    expect(html).toContain('Group by')
+    expect(html).toContain(en_p1_designer_panels['designerPanels.field.sortBy'])
+    expect(html).toContain(en_legacy['database.chart.group'])
     expect(html).toContain('Save as view')
   })
 
@@ -106,7 +109,7 @@ describe('TaskViewCustomizer rendering', () => {
     const html = clean(
       renderToString(
         React.createElement(TaskViewCustomizer, {
-          viewName: 'Today',
+          viewName: en_legacy['notes.props.today'],
           settings,
           onSettingsChange: () => {},
           onSaveView: () => {},
@@ -114,7 +117,7 @@ describe('TaskViewCustomizer rendering', () => {
         }),
       ),
     )
-    expect(html).not.toContain('View name')
+    expect(html).not.toContain(en_l6u_reading_lists['l6u.views.name'])
     expect(html).toContain('Save as view')
   })
 })
@@ -133,6 +136,6 @@ describe('SaveViewBar rendering (S3-85)', () => {
 
   it('renders the capture affordance before opening', () => {
     expect(clean(renderToString(bar()))).toContain('Save as view')
-    expect(clean(renderToString(bar()))).not.toContain('View name')
+    expect(clean(renderToString(bar()))).not.toContain(en_l6u_reading_lists['l6u.views.name'])
   })
 })

@@ -8,6 +8,7 @@ import {
   popPosition,
   pushPosition,
 } from '../src/reading/epub-links'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
 
 const noteref =
   '<p>The cell divides.<a epub:type="noteref" href="#n1"><sup>1</sup></a> Then it grows.</p>' +
@@ -68,7 +69,7 @@ describe('EPUB footnotes and links (EPB-003)', () => {
     expect(footnoteKeyAction('Enter')).toBe('open')
     expect(footnoteKeyAction(' ')).toBe('open')
     expect(footnoteKeyAction('Escape')).toBe('close')
-    expect(footnoteKeyAction('Tab')).toBe('none')
+    expect(footnoteKeyAction(en_legacy['database.transfer.tab'])).toBe('none')
     // The definition is written by the conversion itself, not by a second function beside it.
     expect(convertChapter(noteref).markdown).toContain('[^n1]: See chapter 3.')
   })
