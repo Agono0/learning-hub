@@ -39,6 +39,22 @@ function rule(over: Partial<AutomationRule> = {}): AutomationRule {
 }
 
 describe('rule validation', () => {
+  it('refuses a rule that reads mail unless the person made it (EML-005 rule 2)', () => {
+    const mailRuleDraft = { ...draft, trigger: { type: 'event', event: 'capture.mail.received' } }
+    // A template is not the person: refused, and the code names the rule it broke.
+    expect(() => validateRule(mailRuleDraft, { source: 'template' })).toThrow(AutomationError)
+    try {
+      validateRule(mailRuleDraft, { source: 'imported' })
+      throw new Error('expected a refusal')
+    } catch (err) {
+      expect((err as InstanceType<typeof AutomationError>).code).toBe('rule_mail_needs_person')
+      expect((err as Error).message).toMatch(/only you/i)
+    }
+    // The person may make it, which is what the warning on save is for; the event catalog is a
+    // separate gate and has no mail event, so nothing else about this draft passes.
+    expect(validateRule(mailRuleDraft).name).toBe('Notify')
+  })
+
   it('accepts a good rule and refuses two triggers', () => {
     expect(validateRule(draft).name).toBe('Notify')
     expect(() => validateRule({ ...draft, triggers: [1, 2], trigger: undefined })).toThrow(
