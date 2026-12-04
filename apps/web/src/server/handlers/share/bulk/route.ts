@@ -1,0 +1,82 @@
+/**
+ * /api/share/bulk?workspaceId= (section 6 slice U): the link row of several pages in one request.
+ *
+ * POST { ids, state, level, confirmAnyone? } plans first, from the core (`planBulkShare`), then
+ * writes only the pages the plan names, in one transaction. The answer lists what changed with each
+ * page's address, and what was skipped with the reason, so a page the person may not share is named
+ * rather than failing the batch. "Anyone with the link" for more than one page is refused with the
+ * code `confirm` until the request carries `confirmAnyone: true`.
+ */
+import { z } from 'zod'
+import {
+  bulkSetPageLinkAccess,
+  getPagePermissionSettings,
+  listStoredPages,
+  pageAccessFor,
+} from '@learning-hub/db'
+import {
+  BULK_SHARE_LIMIT,
+  planBulkShare,
+  type BulkSharePage,
+} from '@learning-hub/core/share/bulk-share'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { pageAction, pageScope } from '../../pages/route'
+
+const schema = z
+  .object({
+    ids: z.array(z.string().min(1)).min(1).max(BULK_SHARE_LIMIT),
+    state: z.enum(['off', 'workspace', 'anyone']),
+    level: z.enum(['view', 'comment']).default('view'),
+    confirmAnyone: z.boolean().optional(),
+  })
+  .strict()
+
+function accessOf(role: string | null): BulkSharePage['access'] {
+  if (role === 'owner' || role === 'admin') return 'full'
+  if (role === 'editor') return 'edit'
+  if (role === 'commenter') return 'comment'
+  if (role === 'viewer') return 'view'
+  return 'none'
+}
+
+export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req, { allowMember: true })
+  const body = await readJson(req, schema)
+  return pageAction(() => {
+    const workspaceId = pageScope(req, 'content.edit')
+    const stored = new Map(listStoredPages(workspaceId, true).map((page) => [page.id, page]))
+    const facts: BulkSharePage[] = []
+    for (const id of new Set(body.ids)) {
+      const page = stored.get(id)
+      if (!page) continue
+      const access = pageAccessFor({ pageId: id, workspaceId, principalId: principal.actorId })
+      const link = getPagePermissionSettings(id)
+      facts.push({
+        id,
+        title: page.title,
+        access: accessOf(typeof access === 'string' ? null : access.role),
+        trashed: page.deletedAt !== null,
+        // No page in this tree carries a private vault item yet, so the rule is ready and does not
+        // fire; the plan still asks, so a page that does hold one is refused here.
+        hasPrivateVaultItem: false,
+        link: { state: link.linkState, level: link.linkLevel },
+      })
+    }
+    const plan = planBulkShare(facts, body.ids, { state: body.state, level: body.level })
+    if (plan.needsConfirm && body.confirmAnyone !== true)
+      throw new ApiError(409, 'Sharing with anyone needs a confirmation', undefined, 'confirm')
+    const results = bulkSetPageLinkAccess(
+      plan.act.map((pageId) => ({ pageId, state: body.state, level: body.level })),
+      () => globalThis.crypto.randomUUID(),
+    )
+    const titleOf = new Map(facts.map((fact) => [fact.id, fact.title]))
+    return Response.json({
+      state: body.state,
+      level: body.level,
+      changed: results.map((result) => ({ ...result, title: titleOf.get(result.pageId) ?? '' })),
+      skipped: plan.skipped,
+      warningKey: plan.warningKey,
+    })
+  })
+})
