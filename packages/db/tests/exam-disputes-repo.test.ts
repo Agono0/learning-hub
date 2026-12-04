@@ -74,7 +74,7 @@ async function setup(status: 'running' | 'submitted' = 'submitted') {
       sourceNote: '',
       config,
     },
-    { db },
+    { db, workspaceId: 'local' },
   )
   const { examAttempts } = await import('../src/schema')
   const attempt = db

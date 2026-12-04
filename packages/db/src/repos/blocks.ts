@@ -10,6 +10,7 @@ import { copyBlockTree } from '@learning-hub/core/blocks/copy'
  * next read copies again. The JSON array is never modified by this module.
  */
 import { eq, sql } from 'drizzle-orm'
+import { currentEpoch } from './workspace-vault-epochs'
 import {
   BlockOpError,
   appendChecklistItem,
@@ -71,7 +72,21 @@ export class BlockLimitError extends Error {
 
 type Row = typeof workspaceBlocks.$inferSelect
 
-function blockToRow(block: Block): Row {
+/**
+ * The epoch the page's workspace is sealed at. Content rows carry it so a device that is behind the
+ * epoch cannot open what a later epoch sealed (D1/D2); the column defaults to 1 for a workspace
+ * that has never bumped.
+ */
+function epochForPage(db: LearningHubDB, pageId: string): number {
+  const page = db
+    .select({ workspaceId: workspacePages.workspaceId })
+    .from(workspacePages)
+    .where(eq(workspacePages.id, pageId))
+    .get()
+  return page ? currentEpoch(page.workspaceId, { db }) : 1
+}
+
+function blockToRow(block: Block, vaultEpoch: number): Row {
   const raw = serializeBlock(block)
   return {
     id: block.id,
@@ -84,6 +99,7 @@ function blockToRow(block: Block): Row {
     dir: block.dir ?? null,
     createdAt: block.createdAt,
     updatedAt: block.updatedAt,
+    vaultEpoch,
     deletedAt: block.deletedAt,
   }
 }
@@ -121,6 +137,7 @@ function migrateLocked(db: LearningHubDB, pageId: string): { written: number; sk
   // Rows from an interrupted copy cannot exist (one transaction), but a stale set would be wrong.
   db.delete(workspaceBlocks).where(eq(workspaceBlocks.pageId, pageId)).run()
   const seen = new Set<string>()
+  const epoch = epochForPage(db, pageId)
   const rows: Row[] = []
   let skipped = 0
   for (const raw of Array.isArray(body.blocks) ? body.blocks : []) {
@@ -131,7 +148,7 @@ function migrateLocked(db: LearningHubDB, pageId: string): { written: number; sk
     }
     seen.add(block.id)
     // The row always belongs to the page it is stored for, as the JSON read in pages.ts already assumes.
-    rows.push(blockToRow({ ...block, pageId }))
+    rows.push(blockToRow({ ...block, pageId }, epoch))
   }
   for (let i = 0; i < rows.length; i += 200)
     db.insert(workspaceBlocks)
@@ -231,8 +248,9 @@ function applyOp(
     const before = loadMap(handle, pageId)
     const result = op(before)
     for (const b of result.changed) assertBlockLimits(b)
+    const epoch = currentEpoch(page.workspaceId, { db: handle })
     for (const b of result.changed) {
-      const row = blockToRow(b)
+      const row = blockToRow(b, epoch)
       handle
         .insert(workspaceBlocks)
         .values(row)

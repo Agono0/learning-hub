@@ -31,6 +31,7 @@ import {
   automationRuns,
   type AutomationRuleRow,
   type AutomationRunRow,
+  AutomationRunDropRow,
 } from '../schema'
 
 const newId = (p: string) => `${p}_${randomUUID().replace(/-/g, '').slice(0, 20)}`

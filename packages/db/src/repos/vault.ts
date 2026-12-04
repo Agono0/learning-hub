@@ -53,6 +53,7 @@ import {
   type VaultPlan,
 } from '@learning-hub/core/vault/index'
 import { getDb, type LearningHubDB } from '../index'
+import { currentEpoch } from './workspace-vault-epochs'
 import {
   vaultImportRuns,
   workspaceCanvases,
@@ -130,6 +131,8 @@ function insertFile(
     hash,
     createdAt: now,
     deletedAt: null,
+    // The workspace's current epoch: a device behind it cannot open this file (D1/D2).
+    vaultEpoch: currentEpoch(workspaceId, { db: handle }),
   }
   handle.insert(workspaceFiles).values(row).run()
   return toStoredFile(row)
