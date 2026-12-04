@@ -12,9 +12,13 @@
  * - site asset blobs, through the workspace's sites
  * - workspace file blobs, through the workspace's files, deleted files excluded
  * - page snapshots, which are the version history PLN-006 names explicitly
+ * - export bundles whose bytes are still stored
  *
- * Not counted: a stored export bundle. It is a temporary download, and counting it would make the
- * owner's own export fail their storage limit (ENT-005 rule 7 has the same shape for a hosted export).
+ * An export bundle has a real expiry and a sweep: `expireBundles` clears `bytesB64` once the bundle
+ * is past `BUNDLE_TTL_MS` and keeps the record, and every create and list for a workspace runs it.
+ * It counts anyway while its bytes exist, because nothing caps how many bundles an owner can mint
+ * inside the TTL, so leaving them out would let a burst of exports store bytes the meter never sees.
+ * Counting them is self-correcting: a swept bundle has no bytes and stops counting by itself.
  */
 import { sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
@@ -44,6 +48,10 @@ export function workspaceStorageBytes(workspaceId: string, db: LearningHubDB = g
         from page_snapshots p
         join workspace_pages wp on wp.id = p.page_id
        where wp.workspace_id = ${workspaceId}
+      union all
+      select e.size_bytes as size
+        from export_bundles e
+       where e.workspace_id = ${workspaceId} and e.bytes_b64 is not null
     )
   `)
   return Number(row?.bytes ?? 0)

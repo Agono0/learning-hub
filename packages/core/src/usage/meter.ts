@@ -48,7 +48,7 @@ export const METERS: readonly MeterSpec[] = [
     unit: 'bytes',
     window: 'level',
     countingRule:
-      'bytes of hosted content, attachments and version history included; counted on write and on delete (PLN-006); a level with no reset (USE-002 rule 7)',
+      'bytes of hosted content, attachments, version history and stored export bundles included; counted on write and on delete (PLN-006); a level with no reset (USE-002 rule 7)',
     perMember: false,
   },
   {
