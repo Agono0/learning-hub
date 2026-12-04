@@ -62,7 +62,7 @@ export function OrphanReviewPanel({
               </Link>
               <span className="text-xs text-tertiary">text removed by an edit</span>
             </div>
-            <blockquote className="border-l-2 border-amber-400 pl-3 text-sm italic text-secondary">
+            <blockquote className="border-s-2 border-amber-400 ps-3 text-sm italic text-secondary">
               {orphan.view.quote}
             </blockquote>
             {orphan.candidates.length === 0 ? (
@@ -86,7 +86,7 @@ export function OrphanReviewPanel({
                       type="button"
                       role="radio"
                       aria-checked={picked}
-                      className={`rounded-md border px-3 py-2 text-left text-sm ${
+                      className={`rounded-md border px-3 py-2 text-start text-sm ${
                         picked ? 'border-ac-text bg-hub-accent-soft' : 'border-border'
                       }`}
                       onClick={() => onPick(orphan.threadId, candidate)}
