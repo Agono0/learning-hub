@@ -20,6 +20,8 @@ export interface AliasesPanelProps {
   aliases: readonly AliasRow[]
   limit: number
   busy?: boolean
+  /** True when a PageHeader above already prints the title and subtitle (the standalone route). */
+  hideHeader?: boolean
   notice?: string | null
   problem?: string | null
   onAdd: (alias: string) => void
@@ -32,13 +34,20 @@ export function AliasesPanel(props: AliasesPanelProps) {
   const [draft, setDraft] = useState('')
   const full = props.aliases.length >= props.limit
   return (
-    <section dir={dir} aria-labelledby="aliases-title" className="space-y-4">
-      <header className="space-y-1">
-        <h2 id="aliases-title" className="text-lg font-semibold">
-          {s.title}
-        </h2>
-        <p className="text-sm text-secondary break-words">{s.subtitle}</p>
-      </header>
+    <section
+      dir={dir}
+      aria-labelledby={props.hideHeader ? undefined : 'aliases-title'}
+      aria-label={props.hideHeader ? s.title : undefined}
+      className="space-y-4"
+    >
+      {props.hideHeader ? null : (
+        <header className="space-y-1">
+          <h2 id="aliases-title" className="text-lg font-semibold">
+            {s.title}
+          </h2>
+          <p className="text-sm text-secondary break-words">{s.subtitle}</p>
+        </header>
+      )}
       {props.notice ? (
         <p role="status" className="rounded-md border p-3 text-sm break-words">
           {props.notice}

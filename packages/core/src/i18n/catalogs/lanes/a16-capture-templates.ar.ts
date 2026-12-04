@@ -6,7 +6,7 @@ export const ar: Record<string, string> = {
   'capture.template.blockSnapshot': 'حُفظ كما ظهر في هذا التاريخ.',
   'capture.template.paidDependency': 'هذا القالب يحتاج خطة مدفوعة.',
   'capture.template.unknownVariable': 'يستخدم هذا القالب متغيرًا لا يعرفه Learning Hub.',
-  'capture.template.previewCut': 'تُعرض أول {count} حرف.',
+  'capture.template.previewCut': '{count, plural, zero {لا يُعرض أي حرف.} one {يُعرض أول حرف.} two {يُعرض أول حرفين.} few {تُعرض أول # أحرف.} many {يُعرض أول # حرفًا.} other {يُعرض أول # حرف.}}',
   'capture.template.schemaBroken': 'يشير هذا القالب إلى خاصية لم تعد موجودة.',
   'capture.mail.rotated': 'يبقى العنوان القديم يعمل {hours} ساعة.',
   'capture.mail.attachmentsDropped': 'بعض المرفقات كانت أكبر من أن تُحفظ.',
@@ -16,7 +16,7 @@ export const ar: Record<string, string> = {
   'capture.mail.usage':
     '{used} من {limit} رسالة وصلت اليوم. المساحة المستخدمة: {mb} من {mbLimit} ميغابايت.',
   'capture.mail.allowListLimit': 'بلغ مرسل مسموح به الحد اليومي.',
-  'capture.mail.held': '{count} رسائل محتجزة.',
+  'capture.mail.held': '{count, plural, zero {لا رسائل محتجزة.} one {رسالة واحدة محتجزة.} two {رسالتان محتجزتان.} few {# رسائل محتجزة.} many {# رسالة محتجزة.} other {# رسالة محتجزة.}}',
   'capture.mail.ruleNeedsPerson': 'أنت وحدك من ينشئ قاعدة تقرأ البريد.',
   'capture.mail.ruleWarning': 'تعمل هذه القاعدة على بريد تستقبله. راجعها قبل الحفظ.',
 }

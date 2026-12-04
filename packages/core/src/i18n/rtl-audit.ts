@@ -177,11 +177,18 @@ function stringSpans(source: string, base = 0): Span[] {
     }
     if (ch === "'" || ch === '"') {
       const quote = ch
+      // A JSX attribute value (`className="a b\n c"`) may legally span lines, and a long class
+      // list usually does. So may a quoted list someone pastes on its own, or after `(`, `,`, `:`
+      // or `[`. A quote that follows a word is prose (an apostrophe), where a newline still ends
+      // it, so a stray apostrophe cannot swallow the lines after it.
+      let before = i - 1
+      while (before >= 0 && /[ \t\r\n]/.test(source[before] as string)) before--
+      const multiline = before < 0 || '=(,:['.includes(source[before] as string)
       let j = i + 1
       while (j < source.length) {
         if (source[j] === '\\') j += 2
         else if (source[j] === quote) break
-        else if (source[j] === '\n') break
+        else if (source[j] === '\n' && !multiline) break
         else j++
       }
       push(i + 1, j)

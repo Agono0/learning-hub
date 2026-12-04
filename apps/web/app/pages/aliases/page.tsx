@@ -220,6 +220,7 @@ export default function PageAliasesScreen() {
           aliases={aliases}
           limit={limit}
           busy={busy}
+          hideHeader
           notice={notice}
           problem={problem}
           onAdd={(alias) => void add(alias)}

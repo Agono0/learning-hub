@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest'
+import { LANE_FILES } from '../src/i18n/catalogs/lanes/files'
+import { formatMessage, hasPlural, validateMessage } from '../src/i18n/plural'
+
+/**
+ * Arabic count messages that were frozen in one grammatical form and now select on the count
+ * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes; batch 3: l7 forms and site-nav; batch 4: l6 learning capture and reading lists). Each batch adds its keys here.
+ */
+const SWEPT = [
+  'l6.chunks.overdue',
+  'l6.epub.preflight.chapters',
+  'l6.epub.preflight.scripts',
+  'l6.footnotes.missing',
+  'l6.importPreview.willSkipModels',
+  'l6.importRejections.more',
+  'l6.importUndo.confirm',
+  'l6.ink.selected',
+  'l6.lists.overdue',
+  'l6.outline.notes',
+  'l6.outline.searchCount',
+  'l6.pace.estimated',
+  'l6.pace.inDays',
+  'l6.pace.past',
+  'l6.rcopy.srcFieldCount',
+  'l6.reader.chapterCount',
+  'l6.reader.selected',
+  'l6.rpage.glossTruncated',
+  'l6.rules.previewHit',
+  'l6.rules.undoDone',
+  'l6.searchSession.count',
+  'l6.searchSession.excluded.count',
+  'l6.studyTimer.corrected',
+  'l6.studyTimer.intervals',
+  'l6.studyTimer.minutes',
+  'l6.studyTimer.total',
+  'l7.backfill.confirm',
+  'l7.backfill.count',
+  'l7.backfill.quota',
+  'l7.fileField.more',
+  'l7.forms.list.responses.one',
+  'l7.forms.list.responses.other',
+  'l7.forms.opening.toGo.days',
+  'l7.forms.opening.toGo.hours',
+  'l7.forms.opening.toGo.minutes',
+  'l7.forms.paste.added',
+  'l7.forms.paste.confirm',
+  'l7.forms.paste.preview',
+  'l7.forms.rating.summary.line',
+  'l7.noscript.site.search.partial',
+  'l7.ov.missed',
+  'l7.ov.notice.failing',
+  'l7.ov.streak',
+  'l7.siteReview.count',
+  'l7.sites.lang.gaps.count',
+  'l9.ask.err.paused',
+  'l9.catalogue.count',
+  'l9.collections.count',
+  'l9.community.cards',
+  'l9.community.reportCount',
+  'l9.counter.mine',
+  'l9.counter.minutesValue',
+  'l9.counter.theirs',
+  'l9.decks.cards',
+  'l9.decks.skipped',
+  'l9.exam.limit.some',
+  'l9.leaving.closedNotice',
+  'l9.lifecycle.stopped',
+  'l9.messages.thread',
+  'l9.outline.import.diff.added',
+  'l9.outline.import.diff.moved',
+  'l9.outline.import.diff.recounted',
+  'l9.outline.import.diff.removed',
+  'l9.outline.import.diff.renamed',
+  'l9.outline.progress.summary',
+  'l9.outline.search.matches',
+  'l9.pm.change',
+  'l9.pm.saved',
+  'l9.presence.count',
+  'l9.presence.rest',
+  'l9.preview.unit.count',
+  'l9.raid.resultMembers',
+  'l9.ratings.summary',
+  'l9.recert.batches',
+  'l9.recert.intro',
+  'l9.recert.skipped',
+  'l9.shared.hours',
+  'l9.shared.lessons',
+  'l9.sheet.hours',
+  'l9.sheet.lessons',
+  'l9.statement.paused',
+  'l9.tutor.find.others',
+  'l9.waitlist.admitted',
+  'l9.waitlist.count',
+  'l9.waitlist.noLimit',
+  'capdg.matches',
+  'capdg.total',
+  'caporg.ageDays',
+  'caporg.archiveDone',
+  'caporg.bulkDone',
+  'caporg.folderDone',
+  'caporg.linksAdd',
+  'caporg.linksAdded',
+  'caporg.linksSkipped',
+  'caporg.mergeCount',
+  'caporg.mergeDaysLeft',
+  'caporg.mergeDone',
+  'caporg.restored',
+  'caporg.selected',
+  'caporg.splitDone',
+  'caporg.tagCount',
+  'caporg.tagDone',
+  'capsrc.captureCount',
+  'capsrc.dupes',
+  'capture.a11y.sheet.shareTarget',
+  'capture.audio.retentionSummary',
+  'capture.digest.sentence',
+  'capture.drop.queued',
+  'capture.files.done',
+  'capture.files.preview',
+  'capture.files.skipped',
+  'capture.mail.held',
+  'capture.share.handoff.dropped',
+  'capture.share.waiting',
+  'capture.template.previewCut',
+]
+
+const arabic = (key: string): string => {
+  for (const lane of Object.values(LANE_FILES))
+    if (lane.ar[key] !== undefined) return lane.ar[key] as string
+  throw new Error(`no Arabic for ${key}`)
+}
+const say = (key: string, n: number, extra: Record<string, string | number> = {}) => {
+  const template = arabic(key)
+  const params: Record<string, string | number> = { n, count: n, total: n, ...extra }
+  // Every other placeholder (a date, a version, a second count) gets a stand-in so none is left raw.
+  for (const m of template.matchAll(/\{(\w+)/g)) if (m[1] && !(m[1] in params)) params[m[1]] = 7
+  return formatMessage(template, params, 'ar').replace(/[\u2066-\u2069]/g, '')
+}
+
+describe('swept Arabic count messages', () => {
+  it.each(SWEPT)('%s selects on its count and renders cleanly at every category', (key) => {
+    const template = arabic(key)
+    expect(hasPlural(template)).toBe(true)
+    expect(validateMessage('ar', template)).toEqual([])
+    for (const n of [0, 1, 2, 3, 10, 11, 100]) {
+      const out = say(key, n, { name: 'x', size: '1MB', oldestDays: 5 })
+      expect(out, `${key} at ${n}`).not.toMatch(/[{}#]/)
+      expect(out.trim(), `${key} at ${n}`).not.toBe('')
+    }
+  })
+
+  it('uses the singular without tanwin from 100 up and the accusative for 11 to 99', () => {
+    expect(say('l9.shared.lessons', 11)).toBe('11 درسًا')
+    expect(say('l9.shared.lessons', 99)).toBe('99 درسًا')
+    expect(say('l9.shared.lessons', 100)).toBe('100 درس')
+    expect(say('l7.forms.paste.added', 11)).toBe('أُضيف 11 حقلًا.')
+    expect(say('l7.forms.paste.added', 100)).toBe('أُضيف 100 حقل.')
+  })
+
+  it('agrees the noun in the l6 lanes', () => {
+    expect(say('l6.pace.inDays', 2)).toBe('الامتحان بعد يومين')
+    expect(say('l6.pace.inDays', 11)).toBe('الامتحان بعد 11 يومًا')
+    expect(say('l6.studyTimer.total', 1)).toBe('درست دقيقة واحدة اليوم.')
+    expect(say('l6.outline.notes', 100)).toBe('100 ملاحظة')
+  })
+
+  it('agrees the noun in the l9 lanes at 1, 2, 3 and 11', () => {
+    expect(say('l9.catalogue.count', 2)).toBe('دورتان')
+    expect(say('l9.catalogue.count', 11)).toBe('11 دورة')
+    expect(say('l9.counter.minutesValue', 2)).toBe('دقيقتان')
+    expect(say('l9.counter.minutesValue', 5)).toBe('5 دقائق')
+    expect(say('l9.messages.thread', 1)).toBe('السلسلة · رد واحد')
+  })
+
+  it('agrees the noun with the number at the edges a reader notices', () => {
+    expect(say('capdg.total', 1)).toBe('لقطة واحدة')
+    expect(say('capdg.total', 2)).toBe('لقطتان')
+    expect(say('capdg.total', 3)).toBe('3 لقطات')
+    expect(say('capdg.total', 10)).toBe('10 لقطات')
+    expect(say('capdg.total', 11)).toBe('11 لقطة')
+    expect(say('caporg.archiveDone', 2)).toBe('تمت أرشفة لقطتين. لم يُحذف شيء.')
+    expect(say('capture.mail.held', 2)).toBe('رسالتان محتجزتان.')
+    expect(say('capture.files.skipped', 11)).toBe('تم تخطي 11 ملفًا.')
+  })
+})

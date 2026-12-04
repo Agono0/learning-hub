@@ -33,7 +33,18 @@ import {
   validateRolloutPlan,
   type ReleaseChannel,
 } from '@learning-hub/core/release/index'
-import { RELEASE_COPY, type ReleaseCopyKey } from './release-readiness-copy'
+import { RELEASE_COPY, STORE_ITEM_IDS, type ReleaseCopyKey } from './release-readiness-copy'
+
+/** A checklist item's own words, or core's English when the item has no key here yet. */
+function storeWords(lang: 'en' | 'ar', item: { id: string; requirement: string }) {
+  const known = (STORE_ITEM_IDS as readonly string[]).includes(item.id)
+  return {
+    title: known ? RELEASE_COPY[lang][`store.${item.id}.title` as ReleaseCopyKey] : item.id,
+    requirement: known
+      ? RELEASE_COPY[lang][`store.${item.id}.requirement` as ReleaseCopyKey]
+      : item.requirement,
+  }
+}
 
 const FIELD = 'rounded border px-2 py-1'
 
@@ -235,7 +246,7 @@ export function ReleaseReadinessPanel() {
         {STORE_CHECKLIST.map((item) => (
           <label key={item.id} className="flex flex-col gap-1">
             <span>
-              {item.requirement}{' '}
+              {storeWords(lang, item).requirement}{' '}
               <span className="text-xs text-tertiary">
                 ({item.blocking ? t('blocking') : t('advisory')})
               </span>
@@ -255,12 +266,18 @@ export function ReleaseReadinessPanel() {
           <Callout tone="success">{t('storeReady')}</Callout>
         ) : (
           <Callout tone="warning">
-            {t('storeBlocked')}: {submission.missing.map((item) => item.id).join(', ')}
+            {t('storeBlocked')}:{' '}
+            {submission.missing
+              .map((item) => storeWords(lang, item).title)
+              .join(lang === 'ar' ? '، ' : ', ')}
           </Callout>
         )}
         {submission.warnings.length > 0 ? (
           <p className="text-xs text-tertiary">
-            {t('storeWarnings')}: {submission.warnings.map((item) => item.id).join(', ')}
+            {t('storeWarnings')}:{' '}
+            {submission.warnings
+              .map((item) => storeWords(lang, item).title)
+              .join(lang === 'ar' ? '، ' : ', ')}
           </p>
         ) : null}
       </div>
