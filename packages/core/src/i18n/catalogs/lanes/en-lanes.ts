@@ -21,6 +21,7 @@ import { en as en_a16_capture_reliability } from './a16-capture-reliability'
 import { en as en_a16_capture_routing } from './a16-capture-routing'
 import { en as en_a16_capture_settings } from './a16-capture-settings'
 import { en as en_a16_capture_share } from './a16-capture-share'
+import { en as en_a16_capture_storage } from './a16-capture-storage'
 import { en as en_a16_capture_templates } from './a16-capture-templates'
 import { en as en_a16_cognitive } from './a16-cognitive'
 import { en as en_a16_conversion_fidelity } from './a16-conversion-fidelity'
@@ -223,6 +224,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_capture_routing,
   en_a16_capture_settings,
   en_a16_capture_share,
+  en_a16_capture_storage,
   en_a16_capture_templates,
   en_a16_cognitive,
   en_a16_conversion_fidelity,

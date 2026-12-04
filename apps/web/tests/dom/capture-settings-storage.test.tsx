@@ -26,7 +26,8 @@ const GB = 1024 ** 3
 const QUOTA = 1.5 * GB
 
 const { cache } = vi.hoisted(() => ({
-  cache: { usage: 0, afterClear: 0, cleared: true, clears: 0 },
+  // clearOfflineCaches returns the bytes the worker dropped, or null when there is no cache to clear.
+  cache: { usage: 0, afterClear: 0, cleared: (783.4 * 1024 * 1024) as number | null, clears: 0 },
 }))
 
 vi.mock('@/lib/transport', async (importOriginal) => {
@@ -104,7 +105,7 @@ describe('settings → capture → storage', () => {
 
   it('says so when there is no offline cache to clear, and does not claim freed space', async () => {
     stubEstimate(0.81)
-    cache.cleared = false
+    cache.cleared = null
     render(<CaptureSettingsPanel />)
     fireEvent.click(await screen.findByText('Clear offline cache'))
     expect(

@@ -134,12 +134,15 @@ export function CaptureSettingsPanel() {
 
   const clearCache = async () => {
     const before = estimate?.usage ?? 0
+    // The worker answers with the bytes it actually dropped; the estimate is the fallback for a browser
+    // that has not caught up yet (CAP-1).
     const cleared = await clearOfflineCaches()
     const after = await readEstimate()
     setEstimate(after)
-    const freed = Math.max(0, before - (after?.usage ?? before))
+    const freed =
+      typeof cleared === 'number' ? cleared : Math.max(0, before - (after?.usage ?? before))
     setClearNote(
-      !cleared
+      cleared === null
         ? t('capture.storage.clearUnavailable')
         : freed > 0
           ? t('capture.storage.freed', { size: size(freed) })
