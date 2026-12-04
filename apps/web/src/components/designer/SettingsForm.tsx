@@ -11,7 +11,7 @@
  */
 import React, { useMemo, useRef, useState } from 'react'
 import { ChevronDown, RotateCcw } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { type createTranslator } from '@learning-hub/core/i18n/index'
 import {
   isChangedFromDefault,
   resetValue,

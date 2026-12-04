@@ -9,7 +9,6 @@
  * property is gone or retyped is flagged, never made to look healthy.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   canPrefill,
   proposeFieldsFromPaste,

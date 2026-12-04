@@ -26,7 +26,6 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   EXAM_PROFILE_PRESETS,
   PRESET_DISCLAIMER_KEY,

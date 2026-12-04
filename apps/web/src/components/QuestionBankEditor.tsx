@@ -10,7 +10,7 @@
  * edit changes an answer. Saving an answer change is refused once a course has graded an attempt.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { type createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { bankErrorCode, bankErrorKey, type MyBankRow } from './CourseBankPinPanel'

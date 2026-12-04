@@ -16,7 +16,6 @@
  * are handled identically. This file only turns that decision into words and a surface.
  */
 import React, { useEffect, useMemo, useRef } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { decideAccessChange, type AccessSnapshot } from '@learning-hub/core/permissions/downgrade'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, useToast } from '@/ui'

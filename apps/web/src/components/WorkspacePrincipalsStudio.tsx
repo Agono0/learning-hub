@@ -23,7 +23,6 @@
  * off instead of leaving them there to be refused one click at a time.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { grantableRoles } from '@learning-hub/core/access'
 import { type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'

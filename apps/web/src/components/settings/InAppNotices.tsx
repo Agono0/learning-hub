@@ -16,7 +16,7 @@
 
 import React from 'react'
 import { BellRing } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { TextField, Toggle } from '@/ui'
 import { minutesToTime, timeToMinutes } from '@/lib/notice-policy'

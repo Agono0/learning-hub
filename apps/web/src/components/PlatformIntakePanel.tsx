@@ -6,7 +6,7 @@
  * and no file name is ever shown or stored in the log.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core'
 import { Link2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'

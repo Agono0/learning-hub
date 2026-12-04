@@ -16,7 +16,7 @@
 import React from 'react'
 import {
   SETTINGS_REGISTRY,
-  createTranslator,
+  type createTranslator,
   formatNumber,
   type SettingDef,
 } from '@learning-hub/core'

@@ -14,7 +14,7 @@
  */
 
 import React from 'react'
-import { SETTINGS_REGISTRY, createTranslator, type SettingDef } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type createTranslator, type SettingDef } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { AudienceNoteView } from '@/components/settings/AudienceNote'

@@ -6,8 +6,10 @@
  * builds every translator through apps/web/src/lib/app-translator.ts (createAppTranslator) or its
  * hook (useAppTranslator in use-app-translator.ts). The target is zero, not a ratchet:
  *
- *  1. No call to `createTranslator` anywhere in apps/web outside app-translator.ts. A type
- *     reference (`ReturnType<typeof createTranslator>`) is not a call and is fine.
+ *  1. No call to `createTranslator` anywhere in apps/web outside app-translator.ts, and no value
+ *     import of it either: an import nothing calls is dead weight on the file's import list. A type
+ *     reference (`ReturnType<typeof createTranslator>`) is not a call, and `import type` or an
+ *     `import { type createTranslator }` specifier is a type position, so both are fine.
  *  2. No call to `localeNumberingSystem` in apps/web: a call site never picks its own digits.
  *  3. Server code (apps/web/src/server) has no source for the preference, so it passes the string
  *     literal 'latn' as createAppTranslator's second argument, never a variable, and never uses
@@ -61,6 +63,19 @@ export function scan(rootDir = root) {
       const server = rel.startsWith('apps/web/src/server/')
       const at = (n) => `${rel}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`
       const visit = (n) => {
+        if (
+          ts.isImportDeclaration(n) &&
+          rel !== FACTORY &&
+          n.importClause &&
+          !n.importClause.isTypeOnly &&
+          n.importClause.namedBindings &&
+          ts.isNamedImports(n.importClause.namedBindings)
+        ) {
+          for (const el of n.importClause.namedBindings.elements) {
+            if (!el.isTypeOnly && (el.propertyName ?? el.name).text === 'createTranslator')
+              findings.push({ rule: 'import-of-createTranslator', at: at(el) })
+          }
+        }
         if (ts.isCallExpression(n)) {
           const name = calleeName(n)
           if (name === 'createTranslator' && rel !== FACTORY)

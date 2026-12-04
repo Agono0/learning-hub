@@ -6,7 +6,7 @@
  * Small samples are labelled; correlation is never causation.
  */
 import React from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { type createTranslator } from '@learning-hub/core/i18n/index'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDownRight, ArrowUpRight, Minus, Telescope } from 'lucide-react'
 import { apiGet } from '@/lib/transport'

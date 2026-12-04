@@ -13,7 +13,7 @@
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core'
 import Link from 'next/link'
 import {
   ArrowRight,

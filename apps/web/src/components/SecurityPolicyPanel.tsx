@@ -16,7 +16,6 @@
  */
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { SSO_PROTOCOLS } from '@learning-hub/core/admin/sso'
 import { TIMEOUT_OPTIONS_HOURS } from '@learning-hub/core/admin/session-policy'
 import {
