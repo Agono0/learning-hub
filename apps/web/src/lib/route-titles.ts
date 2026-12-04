@@ -179,6 +179,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/settings/telemetry': 'route.title.settings.telemetry',
   '/settings/vault-erasure': 'shell.nav.vault-erasure',
   '/settings/vault-metadata': 'route.title.settings.vault-metadata',
+  '/settings/capture': 'route.title.settings.capture',
   '/shared': 'shell.nav.shared',
   '/shared/detail': 'route.title.shared.detail',
   '/shared/join': 'route.title.shared.join',

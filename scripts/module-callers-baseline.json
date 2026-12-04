@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 551,
+  "unreachable": 548,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -79,8 +79,6 @@
     "packages/core/src/capture/audio-retention.ts",
     "packages/core/src/capture/capture-consent.ts",
     "packages/core/src/capture/capture-notifications.ts",
-    "packages/core/src/capture/destination-settings.ts",
-    "packages/core/src/capture/diagnostics.ts",
     "packages/core/src/capture/email-rules.ts",
     "packages/core/src/capture/extension-settings.ts",
     "packages/core/src/capture/mail-address.ts",
@@ -91,7 +89,6 @@
     "packages/core/src/capture/queue-console.ts",
     "packages/core/src/capture/queue-durability.ts",
     "packages/core/src/capture/scan-defaults.ts",
-    "packages/core/src/capture/settings-home.ts",
     "packages/core/src/capture/settings-transfer.ts",
     "packages/core/src/capture/shared-device.ts",
     "packages/core/src/capture/storage-guard.ts",
