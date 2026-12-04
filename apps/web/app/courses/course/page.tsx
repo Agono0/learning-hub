@@ -63,10 +63,11 @@ import {
   TextArea,
 } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
-import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
 
@@ -199,7 +200,7 @@ function Course() {
   })
   // GSAP moment: the syllabus module cards rise in with a capped stagger when
   // the section scrolls into view. The section itself is owned by the framer
-  // <Reveal> above it — one animation owner per element.
+  // <MotionSurface id="courses.course.page" when="view"> above it — one animation owner per element.
   const syllabusRevealRef = useGsapReveal<HTMLElement>()
 
   if (id === null)
@@ -235,7 +236,7 @@ function Course() {
       {/* Entrance beats: header first, progress panel second. SSR-safe — ClayIn
           renders the final state server-side and animates client-side only when
           motionOK() allows (reduced-motion / e-ink users never see it). */}
-      <ClayIn>
+      <MotionSurface id="courses.course.page">
         <PageHeader
           icon={
             <span className="text-2xl" aria-hidden>
@@ -245,9 +246,9 @@ function Course() {
           title={course.title}
           subtitle={course.subtitle ?? undefined}
         />
-      </ClayIn>
+      </MotionSurface>
 
-      <ClayIn delayS={staggerDelay(1)}>
+      <MotionSurface id="courses.course.page" delayS={staggerDelay(1)}>
         <Panel>
           <div className="flex items-center gap-4">
             <ProgressRing
@@ -289,26 +290,26 @@ function Course() {
             <Shuffle className="h-4 w-4" /> Mixed practice
           </Link>
         </Panel>
-      </ClayIn>
+      </MotionSurface>
 
       {/* Below the fold the sections reveal on scroll (once) instead of
           animating on mount — long-page choreography per the motion formula. */}
       {/* Who teaches it now, and whether anybody is left (LMS-205). A learner reads this before the
           syllabus; a departed teacher is never listed as current. */}
-      <Reveal>
+      <MotionSurface id="courses.course.page" when="view">
         <CourseTeachingLine courseId={course.id} locale={locale} />
-      </Reveal>
+      </MotionSurface>
 
       {course.description && (
-        <Reveal>
+        <MotionSurface id="courses.course.page" when="view">
           <Panel title="About this course">
             <Markdown>{course.description}</Markdown>
           </Panel>
-        </Reveal>
+        </MotionSurface>
       )}
 
       {(course.outcomes.length > 0 || course.prerequisites.length > 0) && (
-        <Reveal>
+        <MotionSurface id="courses.course.page" when="view">
           <div className="grid gap-3 md:grid-cols-2">
             {course.outcomes.length > 0 && (
               <Panel title="What you’ll be able to do">
@@ -332,16 +333,16 @@ function Course() {
               </Panel>
             )}
           </div>
-        </Reveal>
+        </MotionSurface>
       )}
 
       {id !== null && (
-        <Reveal>
+        <MotionSurface id="courses.course.page" when="view">
           <CoveragePaceCard courseId={id} />
-        </Reveal>
+        </MotionSurface>
       )}
 
-      <Reveal>
+      <MotionSurface id="courses.course.page" when="view">
         <section ref={syllabusRevealRef} className="space-y-3" aria-label="Syllabus">
           <h2 className="text-lg font-semibold">Syllabus</h2>
           {modules.map((m, i) => {
@@ -375,10 +376,10 @@ function Course() {
             )
           })}
         </section>
-      </Reveal>
+      </MotionSurface>
 
       {projects.length > 0 && (
-        <Reveal>
+        <MotionSurface id="courses.course.page" when="view">
           <section className="space-y-3" aria-label="Projects">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Hammer className="h-5 w-5" /> Projects
@@ -429,10 +430,10 @@ function Course() {
               </Panel>
             ))}
           </section>
-        </Reveal>
+        </MotionSurface>
       )}
 
-      <Reveal>
+      <MotionSurface id="courses.course.page" when="view">
         <div className="grid gap-3 md:grid-cols-2">
           {exam && (
             <Panel
@@ -481,18 +482,18 @@ function Course() {
             )}
           </Panel>
         </div>
-      </Reveal>
+      </MotionSurface>
 
       {/* What this course never keeps (LMS-206): stated on the page, in one short section. */}
-      <Reveal>
+      <MotionSurface id="courses.course.page" when="view">
         <CourseKeepsSection locale={locale} />
-      </Reveal>
+      </MotionSurface>
 
       <GlossaryPanel courseId={course.id} />
 
       <CourseMindMap courseId={course.id} />
 
-      <Reveal>
+      <MotionSurface id="courses.course.page" when="view">
         <Panel title="Manage">
           <div className="flex flex-wrap gap-2">
             {course.lhcf && (
@@ -555,7 +556,7 @@ function Course() {
             </Link>
           </div>
         </Panel>
-      </Reveal>
+      </MotionSurface>
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
@@ -593,7 +594,7 @@ function GlossaryPanel({ courseId }: { courseId: number }) {
   const entries = data?.entries ?? []
   if (entries.length === 0) return null
   return (
-    <Reveal>
+    <MotionSurface id="courses.course.page" when="view">
       <Panel title={`Glossary — ${entries.length} key term${entries.length === 1 ? '' : 's'}`}>
         <dl className="space-y-2">
           {entries.map((e) => (
@@ -621,7 +622,7 @@ function GlossaryPanel({ courseId }: { courseId: number }) {
           ))}
         </dl>
       </Panel>
-    </Reveal>
+    </MotionSurface>
   )
 }
 
@@ -676,7 +677,7 @@ function CourseMindMap({ courseId }: { courseId: number }) {
   })
 
   return (
-    <Reveal>
+    <MotionSurface id="courses.course.page" when="view">
       <Panel
         title="Mind map"
         actions={
@@ -697,7 +698,7 @@ function CourseMindMap({ courseId }: { courseId: number }) {
           </p>
         )}
       </Panel>
-    </Reveal>
+    </MotionSurface>
   )
 }
 

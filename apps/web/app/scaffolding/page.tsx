@@ -21,16 +21,20 @@ import React from 'react'
 
 import { Brain, Layers, Sparkles } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { WorkedExampleStudio } from '@/components/WorkedExampleStudio'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MotionSurface } from '@/motion'
 
 export default function ScaffoldingPage() {
   // GSAP moment: the evidence card rises in on scroll (framer owns the page
   // container; reduced-motion skips GSAP entirely).
   const revealRef = useGsapReveal()
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="scaffolding.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header with Cognitive Context */}
       <PageHeader
         title="Worked-Example Fading Studio"
@@ -96,6 +100,6 @@ export default function ScaffoldingPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

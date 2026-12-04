@@ -35,9 +35,10 @@ import {
   Skeleton,
   SleepConsolidationHUD,
 } from '@/ui'
-import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 interface TmrCueItem {
   cardId: number
@@ -256,19 +257,19 @@ export default function SleepTmrPage() {
           deliberately untouched (OLED-black sleep screen, wake-locked). SSR-safe
           — ClayIn/Reveal render the final state server-side and animate
           client-side only when motionOK() allows. */}
-      <ClayIn>
+      <MotionSurface id="sleep-tmr.page">
         <PageHeader
           title="Sleep Replay (TMR)"
           subtitle="Soft audio cues paired with today's cards, replayed during sleep to support overnight consolidation."
           icon={<Moon className="h-5 w-5" />}
         />
-      </ClayIn>
+      </MotionSurface>
 
-      <ClayIn delayS={staggerDelay(1)}>
+      <MotionSurface id="sleep-tmr.page" delayS={staggerDelay(1)}>
         <TonightConsolidationPanel className="mt-2" onCeilingChange={setAcousticCeilingDba} />
-      </ClayIn>
+      </MotionSurface>
 
-      <ClayIn delayS={staggerDelay(2)}>
+      <MotionSurface id="sleep-tmr.page" delayS={staggerDelay(2)}>
         <SleepConsolidationStudio
           cues={cues.map((c) => ({
             cardId: c.cardId,
@@ -286,9 +287,9 @@ export default function SleepTmrPage() {
             }).catch(() => undefined)
           }}
         />
-      </ClayIn>
+      </MotionSurface>
 
-      <ClayIn delayS={staggerDelay(3)}>
+      <MotionSurface id="sleep-tmr.page" delayS={staggerDelay(3)}>
         <SleepConsolidationHUD
           activeCuesCount={cues.length}
           playedCuesCount={playedCount}
@@ -298,9 +299,9 @@ export default function SleepTmrPage() {
           onMintQueue={() => mintRecent.mutate()}
           isMinting={mintRecent.isPending}
         />
-      </ClayIn>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="sleep-tmr.page" when="view">
         <Callout tone="accent" title="Set a safe volume first">
           <span className="inline-flex items-start gap-2">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
@@ -310,9 +311,9 @@ export default function SleepTmrPage() {
             for review.
           </span>
         </Callout>
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="sleep-tmr.page" when="view">
         <Panel
           title="Tonight's queue"
           actions={
@@ -384,7 +385,7 @@ export default function SleepTmrPage() {
             </>
           )}
         </Panel>
-      </Reveal>
+      </MotionSurface>
     </div>
   )
 }

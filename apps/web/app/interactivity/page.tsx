@@ -13,9 +13,9 @@
 import React from 'react'
 import { Activity, Cpu, Layers, Network, ShieldCheck } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ElementInteractivityStudio } from '@/components/ElementInteractivityStudio'
+import { MotionSurface } from '@/motion'
 
 export default function InteractivityPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -23,7 +23,11 @@ export default function InteractivityPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="interactivity.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header */}
       <PageHeader
         title="Cognitive Load & Element Interactivity Studio"
@@ -84,6 +88,6 @@ export default function InteractivityPage() {
 
       {/* Main Studio Interactive Crucible */}
       <ElementInteractivityStudio />
-    </ClayIn>
+    </MotionSurface>
   )
 }

@@ -13,16 +13,20 @@
 import React from 'react'
 import { Brain, Crosshair, ShieldAlert, Target } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { DeliberatePracticeStudio } from '@/components/DeliberatePracticeStudio'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MotionSurface } from '@/motion'
 
 export default function DeliberatePracticePage() {
   // GSAP moment: the evidence cards rise in as they scroll into view
   // (framer's ClayIn owns the page container; reduced-motion skips GSAP).
   const evidenceRef = useGsapReveal()
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="deliberate.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header */}
       <PageHeader
         title="Deliberate Practice & Progressive Error Recovery Studio"
@@ -83,6 +87,6 @@ export default function DeliberatePracticePage() {
           </p>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

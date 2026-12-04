@@ -7,13 +7,13 @@
 'use client'
 
 import React from 'react'
-import { ClayIn } from '@/lib/motion'
 import { DualProcessStudio } from '@/components/DualProcessStudio'
+import { MotionSurface } from '@/motion'
 
 export default function DualProcessPage() {
   return (
-    <ClayIn as="div" className="min-h-screen">
+    <MotionSurface id="dual-process.page" as="div" className="min-h-screen">
       <DualProcessStudio />
-    </ClayIn>
+    </MotionSurface>
   )
 }

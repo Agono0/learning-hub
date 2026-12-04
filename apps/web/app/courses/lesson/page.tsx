@@ -31,9 +31,10 @@ import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { ExercisePractice } from '@/ui/exercises'
 import { ContentBlock, ContentText } from '@/components/ContentText'
-import { ClayIn, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 type Content = NonNullable<LessonView['lesson']['content']>
 
@@ -62,7 +63,7 @@ function WorkedExample({
   // server-side, hidden state applied imperatively client-side only when
   // motionOK() allows.
   return (
-    <ClayIn delayS={staggerDelay(1 + index)}>
+    <MotionSurface id="courses.lesson.page" delayS={staggerDelay(1 + index)}>
       <Panel title={example.title ?? `Worked example ${index + 1}`}>
         <Markdown>{example.problem}</Markdown>
         <ol className="space-y-2">
@@ -97,7 +98,7 @@ function WorkedExample({
           )
         )}
       </Panel>
-    </ClayIn>
+    </MotionSurface>
   )
 }
 
@@ -107,7 +108,7 @@ function KeyTerms({ terms }: { terms: NonNullable<Content['keyTerms']> }) {
   // it. SSR-safe: final state server-side, imperative hide client-side only
   // when motionOK() allows.
   return (
-    <ClayIn delayS={staggerDelay(1)}>
+    <MotionSurface id="courses.lesson.page" delayS={staggerDelay(1)}>
       <Panel
         title={
           <span className="flex items-center gap-2">
@@ -136,7 +137,7 @@ function KeyTerms({ terms }: { terms: NonNullable<Content['keyTerms']> }) {
           ))}
         </dl>
       </Panel>
-    </ClayIn>
+    </MotionSurface>
   )
 }
 
@@ -239,7 +240,7 @@ function Lesson() {
           sequence. The pretest and practice areas stay instant (they hold the
           interactive ExercisePractice components). SSR-safe: ClayIn renders the
           final state server-side and animates client-side only when motionOK(). */}
-      <ClayIn>
+      <MotionSurface id="courses.lesson.page">
         <header className="space-y-2">
           <h1 className="text-2xl font-bold tracking-tight">{lesson.title}</h1>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -257,7 +258,7 @@ function Lesson() {
             </p>
           )}
         </header>
-      </ClayIn>
+      </MotionSurface>
 
       {data.locked && !done && (
         <Callout
@@ -273,11 +274,11 @@ function Lesson() {
       )}
 
       {content.summary && (
-        <ClayIn delayS={staggerDelay(1)}>
+        <MotionSurface id="courses.lesson.page" delayS={staggerDelay(1)}>
           <Callout tone="accent" title="In a nutshell">
             <Markdown>{content.summary}</Markdown>
           </Callout>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {exercises.length > 0 && !done && (
@@ -341,7 +342,13 @@ function Lesson() {
           stagger under the motion law's 300ms budget). ClayIn as="section" keeps
           the original semantic tag and classes. */}
       {(content.theory ?? []).map((section, i) => (
-        <ClayIn key={i} as="section" className="space-y-2" delayS={staggerDelay(1 + i)}>
+        <MotionSurface
+          id="courses.lesson.page"
+          key={i}
+          as="section"
+          className="space-y-2"
+          delayS={staggerDelay(1 + i)}
+        >
           {section.heading && (
             <h2 className="text-lg font-semibold">
               <ContentText
@@ -354,7 +361,7 @@ function Lesson() {
           <ContentBlock text={section.body} courseLanguage={course.language} testId="theory-body">
             <Markdown>{section.body}</Markdown>
           </ContentBlock>
-        </ClayIn>
+        </MotionSurface>
       ))}
 
       {(content.workedExamples ?? []).map((ex, i) => (
@@ -372,7 +379,7 @@ function Lesson() {
       )}
 
       {content.reflection && content.reflection.length > 0 && (
-        <ClayIn delayS={staggerDelay(1)}>
+        <MotionSurface id="courses.lesson.page" delayS={staggerDelay(1)}>
           <Panel title="Reflect">
             <p className="text-xs text-tertiary">
               Explaining in your own words is one of the strongest ways to understand
@@ -395,11 +402,11 @@ function Lesson() {
               </label>
             ))}
           </Panel>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {content.resources && content.resources.length > 0 && (
-        <ClayIn delayS={staggerDelay(2)}>
+        <MotionSurface id="courses.lesson.page" delayS={staggerDelay(2)}>
           <Panel title="Go deeper">
             <ul className="space-y-1 text-sm">
               {content.resources.map((r, i) => (
@@ -417,7 +424,7 @@ function Lesson() {
               ))}
             </ul>
           </Panel>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       <Panel>

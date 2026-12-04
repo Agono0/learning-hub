@@ -21,12 +21,13 @@ import type { ManualModeInfo } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiStream } from '@/lib/transport'
 import { IconButton, PageHeader } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
-import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 import { useStoredSetting } from '@/lib/settings-store'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -298,7 +299,7 @@ export default function TutorPage() {
           messages must not animate on mount (chat UX). SSR-safe — the motion
           components render the final state server-side and animate
           client-side only when motionOK() allows. */}
-      <ClayIn>
+      <MotionSurface id="tutor.page">
         <PageHeader
           title={t('tutorChat.title')}
           subtitle={manual ? t('tutorChat.subtitle.manual') : t('tutorChat.subtitle.ai')}
@@ -350,11 +351,11 @@ export default function TutorPage() {
             )
           }
         />
-      </ClayIn>
+      </MotionSurface>
 
       {manual ? (
         <>
-          <ClayIn delayS={staggerDelay(1)}>
+          <MotionSurface id="tutor.page" delayS={staggerDelay(1)}>
             <div className="panel space-y-3">
               <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
                 <Lightbulb className="h-3.5 w-3.5" />{' '}
@@ -379,7 +380,7 @@ export default function TutorPage() {
                 {t('tutorChat.manual.note', { logStep: 10, logWord: 'LOG', revealStep: 9 })}
               </p>
             </div>
-          </ClayIn>
+          </MotionSurface>
           <TransportPanel
             feature="tutor-grade"
             params={{ topic: input || undefined, attempt: scratchpad.slice(0, 500) || undefined }}
@@ -387,7 +388,7 @@ export default function TutorPage() {
           />
         </>
       ) : (
-        <Reveal>
+        <MotionSurface id="tutor.page" when="view">
           <div className="panel flex h-[55vh] flex-col">
             {/* GSAP moment: existing messages rise in with a capped stagger on
                 scroll into view; new messages append un-animated (chat UX). The
@@ -446,14 +447,14 @@ export default function TutorPage() {
               </IconButton>
             </form>
           </div>
-        </Reveal>
+        </MotionSurface>
       )}
 
       {sessionId != null && messages.length >= 2 && (
         // Provider-none users get this too: the summary POST has an explicit
         // manual mode (raw transcript structured for self-review) and the
         // guided steps render beneath it (rule 9, F-09).
-        <ClayIn>
+        <MotionSurface id="tutor.page">
           <div className="panel space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
@@ -560,11 +561,11 @@ export default function TutorPage() {
               </div>
             )}
           </div>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {!manual && (
-        <Reveal>
+        <MotionSurface id="tutor.page" when="view">
           <div className="panel">
             <button
               type="button"
@@ -603,11 +604,11 @@ export default function TutorPage() {
               </ul>
             )}
           </div>
-        </Reveal>
+        </MotionSurface>
       )}
 
       {!manual && (
-        <Reveal>
+        <MotionSurface id="tutor.page" when="view">
           <div className="panel">
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
               <Lightbulb className="h-3.5 w-3.5" /> {t('tutorChat.hints.heading')}
@@ -634,7 +635,7 @@ export default function TutorPage() {
               })}
             </div>
           </div>
-        </Reveal>
+        </MotionSurface>
       )}
     </div>
   )

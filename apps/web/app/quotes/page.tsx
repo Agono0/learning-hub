@@ -14,13 +14,13 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
-import { ClayIn, Stagger, StaggerItem } from '@/lib/motion'
 import { ChipPicker, type ChipPickerItem } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { ExcerptsPanel } from '@/components/ExcerptsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface, MotionItem } from '@/motion'
 
 interface QuoteRow {
   id: number
@@ -193,7 +193,7 @@ export default function QuotesPage() {
     editQuote.isPending || editForm.text.trim().length < 3 || editForm.author.trim().length < 2
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="quotes.page" as="div" className="space-y-5">
       <div dir={dir} className="space-y-5">
         <PageHeader
           icon={<Quote className="h-6 w-6 text-indigo-400" />}
@@ -368,9 +368,9 @@ export default function QuotesPage() {
             {(all.error as Error | null)?.message ?? t('quotes.error.fallback')}
           </Callout>
         ) : (
-          <Stagger className="grid gap-3 sm:grid-cols-2">
+          <MotionSurface id="quotes.page.list" className="grid gap-3 sm:grid-cols-2">
             {filtered.map((q) => (
-              <StaggerItem
+              <MotionItem
                 key={q.id}
                 className={`panel flex flex-col justify-between gap-2 ${
                   q.hidden ? 'opacity-60' : ''
@@ -500,7 +500,7 @@ export default function QuotesPage() {
                     </div>
                   </>
                 )}
-              </StaggerItem>
+              </MotionItem>
             ))}
             {all.data && filtered.length === 0 && (
               <div className="sm:col-span-2">
@@ -512,11 +512,11 @@ export default function QuotesPage() {
                 </EmptyState>
               </div>
             )}
-          </Stagger>
+          </MotionSurface>
         )}
         {confirmDialog}
         <ExcerptsPanel />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

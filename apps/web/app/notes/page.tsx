@@ -28,12 +28,12 @@ import {
 } from '@/components/ui/alert-dialog'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import { queryKeys } from '@/lib/query-keys'
-import { ClayIn, Reveal, Stagger, StaggerItem } from '@/lib/motion'
 import { useNoteEditorSession } from '@/lib/use-note-editor-session'
 import { UnsavedNoteDialog } from '@/components/notes/UnsavedNoteDialog'
 import type { NoteDestination } from '@/lib/note-editor-session'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface, MotionItem } from '@/motion'
 
 interface Note {
   id: number
@@ -203,10 +203,10 @@ export default function NotesPage() {
           the notes list staggers its rows (40ms steps, capped by the
           foundation). SSR-safe — the motion components render the final state
           server-side and animate client-side only when motionOK() allows. */}
-      <ClayIn>
+      <MotionSurface id="notes.page">
         <PageHeader title={t('editor.notes.title')} subtitle={t('editor.notes.subtitle')} />
-      </ClayIn>
-      <Reveal>
+      </MotionSurface>
+      <MotionSurface id="notes.page" when="view">
         <div className="grid gap-4 lg:grid-cols-[240px_1fr_220px]">
           <aside className="space-y-2">
             <button
@@ -236,9 +236,9 @@ export default function NotesPage() {
                 {t('editor.notes.emptyBody')}
               </EmptyState>
             ) : (
-              <Stagger className="space-y-1">
+              <MotionSurface id="notes.page.list" className="space-y-1">
                 {(list?.notes ?? []).map((n, i) => (
-                  <StaggerItem key={n.id} index={i}>
+                  <MotionItem key={n.id} index={i}>
                     <button
                       className={`w-full rounded-lg px-2 py-1.5 text-start text-sm [@media(pointer:coarse)]:min-h-11 ${activeId === n.id ? 'bg-indigo-600/10 font-medium text-ac-text dark:text-indigo-300' : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
                       disabled={createNote.isPending}
@@ -246,9 +246,9 @@ export default function NotesPage() {
                     >
                       {n.title}
                     </button>
-                  </StaggerItem>
+                  </MotionItem>
                 ))}
-              </Stagger>
+              </MotionSurface>
             )}
           </aside>
 
@@ -467,7 +467,7 @@ export default function NotesPage() {
             onClose={() => setMineText(null)}
           />
         </div>
-      </Reveal>
+      </MotionSurface>
       {createNote.isError && <p role="alert">{t('editor.notes.createFailed')}</p>}
       <UnsavedNoteDialog
         open={editor.state.pending !== null}
