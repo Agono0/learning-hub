@@ -4693,6 +4693,12 @@ export const workspaceMembers = table(
     deactivatedAt: text('deactivated_at'),
     lastActivityDate: text('last_activity_date'),
     joinedAt: text('joined_at'),
+    /**
+     * COL-151 rule 9: when this member's first entry into this workspace was shown, so a second
+     * device does not replay onboarding. Null means "never entered", which is different from
+     * "entered and dismissed"; the rules are in `core/src/workspace-onboarding`.
+     */
+    onboardedAt: text('onboarded_at'),
     invitedBy: text('invited_by'),
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
@@ -12707,3 +12713,29 @@ export const planShareInvites = table(
   (t) => [index('plan_share_invites_share_idx').on(t.shareId)],
 )
 export type PlanShareInviteRow = typeof planShareInvites.$inferSelect
+
+/**
+ * One row per account per onboarding tip (spec 13.1328 replay, 13.1339 reset; COL-151 rule 10).
+ *
+ * A tip is shown, can be silenced for good, can be replayed on request and can be reset in one
+ * action. Those four facts need to outlive a reload, so they live here rather than in the browser:
+ * a silenced tip that comes back after a restart is the defect the rule exists to prevent. The row
+ * is keyed by the account and not by the workspace, because a person who joins twenty workspaces
+ * sees the welcome checklist once.
+ *
+ * The rules are in `packages/core/src/onboarding-tips/tips.ts`; this table only remembers.
+ */
+export const onboardingTips = table(
+  'onboarding_tips',
+  {
+    ownerId: text('owner_id').notNull(),
+    tipId: text('tip_id').notNull(),
+    seenCount: integer('seen_count').notNull().default(0),
+    lastSeenAt: text('last_seen_at'),
+    /** Set while the tip is silenced; cleared by a replay or a reset. */
+    silencedAt: text('silenced_at'),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ownerId, t.tipId] })],
+)
+export type OnboardingTipRow = typeof onboardingTips.$inferSelect

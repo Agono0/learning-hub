@@ -121,6 +121,7 @@ export const ar: Record<string, string> = {
   'workspaceWelcome.loadFailed': 'تعذّرت قراءة مساحة العمل هذه.',
 
   // ── تلميحات البدء (ONB-1) ──────────────────────────────────────────────────────────────────
+  'onboardingTips.title': 'تلميحات',
   'onboardingTips.replay': 'اعرض التلميح مرة أخرى',
   'onboardingTips.reset': 'أعد ضبط كل التلميحات',
   'onboardingTips.resetBody': 'تعود كل التلميحات التي أخفيتها. لا يتغير شيء آخر.',

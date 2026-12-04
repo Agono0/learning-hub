@@ -38,6 +38,7 @@ import {
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { OnboardingTipsPanel } from '@/components/onboarding/OnboardingTipsPanel'
 
 const DISMISSED_KEY = 'lh-onboarding-dismissed'
 
@@ -871,6 +872,14 @@ export function OnboardingWizard() {
         {step === 5 && (
           <div className="space-y-4">
             <SpFirstRunStep todayIso={todayIso} />
+          </div>
+        )}
+
+        {/* Tips (ONB-1, spec 13.1328 and 13.1339): the last step is where a person can hide a tip
+            for good, bring one back, or reset them all. */}
+        {step === 5 && (
+          <div className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
+            <OnboardingTipsPanel />
           </div>
         )}
       </div>

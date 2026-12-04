@@ -416,3 +416,6 @@ export * as inkSearchRepo from './ink-search'
 export * from './library-search'
 
 export * from './plan-shares'
+
+export * from './onboarding-tips'
+export * from './workspace-welcome'

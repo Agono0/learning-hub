@@ -132,6 +132,7 @@ export const en: Record<string, string> = {
   'workspaceWelcome.loadFailed': 'This workspace could not be read.',
 
   // ── Onboarding tips (ONB-1) ──────────────────────────────────────────────────────────────────
+  'onboardingTips.title': 'Tips',
   'onboardingTips.replay': 'Show the tip again',
   'onboardingTips.reset': 'Reset every tip',
   'onboardingTips.resetBody': 'Every tip you hid comes back. Nothing else changes.',
