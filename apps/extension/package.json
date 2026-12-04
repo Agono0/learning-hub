@@ -4,10 +4,10 @@
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
-  "description": "Learning HUB \u2014 Companion browser extension for Max Focus Mode",
+  "description": "Learning HUB — Companion browser extension for Max Focus Mode",
   "scripts": {
     "build": "node build.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../scripts/tsc-native.mjs --noEmit",
     "test": "vitest run",
     "shots": "node render/shoot-extension.mjs"
   },
@@ -17,7 +17,7 @@
   "devDependencies": {
     "@types/chrome": "^0.3.7",
     "esbuild": "^0.28.2",
-    "typescript": "^7.0.2",
+    "typescript": "npm:typescript@^7.0.2",
     "vitest": "^5.1.0"
   }
 }
