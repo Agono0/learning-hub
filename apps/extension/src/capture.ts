@@ -85,6 +85,16 @@ export function pickDeckId(payload: unknown): number | null {
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>
 
 /**
+ * The header that names this extension's version on every request (spec 17.8 CRL-003 rule 1).
+ *
+ * The server accepts the previous two minor versions and answers 426 with the minimum for anything
+ * older, so the version has to travel with the request rather than be guessed from the payload.
+ */
+export function versionHeaders(version: string): Record<string, string> {
+  return { 'x-extension-version': version }
+}
+
+/**
  * Tries each base URL until one answers 2xx. Returns the base that succeeded
  * (so follow-up calls hit the same backend) or null if none did.
  */
@@ -92,12 +102,13 @@ export async function sendToFirst(
   fetchFn: FetchLike,
   bases: string[],
   req: CaptureRequest,
+  headers: Record<string, string> = {},
 ): Promise<{ base: string; res: Response } | null> {
   for (const base of bases) {
     try {
       const res = await fetchFn(`${base}${req.path}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify(req.body),
       })
       if (res.ok) return { base, res }
@@ -185,11 +196,12 @@ export async function drainClipQueue(
   fetchFn: FetchLike,
   bases: string[],
   queue: QueuedClip[],
+  headers: Record<string, string> = {},
 ): Promise<QueuedClip[]> {
   const left = [...queue]
   while (left.length > 0) {
     const first = left[0] as QueuedClip
-    const sent = await sendToFirst(fetchFn, bases, first.req)
+    const sent = await sendToFirst(fetchFn, bases, first.req, headers)
     if (!sent) break
     left.shift()
   }

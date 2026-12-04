@@ -27,14 +27,31 @@ export function normalizeLink(raw: string, appRoot: boolean): string {
   return trimmed
 }
 
-/** The hash of the bytes, so the same image twice is one image (rule 3). */
-export function imageHash(bytes: number[]): string {
+/** FNV-1a over the bytes, shared by the two hashes below so a text and an image hash agree. */
+function fnv1a(bytes: Iterable<number>): string {
   let hash = 2166136261
   for (const byte of bytes) {
     hash ^= byte & 0xff
     hash = Math.imul(hash, 16777619) >>> 0
   }
-  return `img-${hash.toString(16)}`
+  return hash.toString(16)
+}
+
+/** The hash of the bytes, so the same image twice is one image (rule 3). */
+export function imageHash(bytes: number[]): string {
+  return `img-${fnv1a(bytes)}`
+}
+
+/**
+ * The stable hash of a normalized text, and the key dedupe and the idempotency record compare on
+ * (CAP-003 rule 1, CRL-001 rule 1).
+ *
+ * It is the same text on every device, so two surfaces can recognise a repeat without either of them
+ * storing the other's text, and the `txt-` prefix keeps a text hash from ever being mistaken for an
+ * image hash. Nothing here is a security hash: it decides "the same capture", not "an untampered one".
+ */
+export function contentHash(raw: string): string {
+  return `txt-${fnv1a(new TextEncoder().encode(raw))}`
 }
 
 /** Keep the extension and drop path characters (rule 4). */

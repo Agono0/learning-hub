@@ -24,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A retry after a timeout reuses the id.
 - **Test plan:** handler test with a duplicated request, unit on expiry, manual retry.
 - **Sources:** our design; the existing sync model uses natural keys, which this entry follows.
-- **Baseline:** `[~]` no idempotency record in the database; the id shape, the repeat, conflict and expiry rules and the retry id rule are in `packages/core/src/capture/idempotency.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the unique index, the expiry column and the migration are `[ ]`.
+- **Baseline:** `[x]` the record lives in `capture_inputs` (migration 614, `packages/db/src/repos/capture-intake.ts`), `POST /api/hud/capture` accepts `inputId` and reads an older client's `clientId` as the same key, a repeat returns the stored item with 200, different content under that id is 409, and a record expires at 30 days and is pruned on the next write. Tests: `apps/web/tests/capture-reliability-api.test.ts`, `packages/db/tests/capture-intake.test.ts`. Still `[ ]`: the `capture.repeated` diagnostics event, and a client that generates the 26 character id itself (the extension and the outbox still send `clientId`).
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CRL-002 No partial writes when a stage fails
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A held item stays queued until update.
 - **Test plan:** handler tests with three version headers, manual with an old build.
 - **Sources:** our design.
-- **Baseline:** `[~]` no version handling on the server; parsing, the two minor window, the 426 with its minimum, the defaulted field record and the held queue line are in `packages/core/src/capture/version.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the extension version header and the update banner are `[ ]`.
+- **Baseline:** `[~]` the server gate is live: `POST /api/hud/capture` reads `x-extension-version` (or a body `clientVersion`), accepts the previous two minor versions and answers 426 with the minimum, and every extension request now carries that header (`versionHeaders` in `apps/extension/src/capture.ts`). The rules stay in `packages/core/src/capture/version.ts`; tests in `apps/web/tests/capture-reliability-api.test.ts` and `packages/core/tests/capture-reliability.test.ts`. Still `[ ]`: the popup's update banner, the defaulted-field record on the item, and the held queue line in the UI.
 - **Arabic and RTL:** the update message is translated.
 
 ### CRL-004 Conflict between two devices capturing the same page
@@ -99,7 +99,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Merge is reversible for 24 hours.
 - **Test plan:** two device simulation, unit on the merge rule, manual.
 - **Sources:** our design.
-- **Baseline:** `[~]` no merge across devices; the ten minute window, the tag union, the kept first body with the second quoted, the note as a comment and the 24 hour undo are in `packages/core/src/capture/merge.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the merge log table and the two device sync are `[ ]`.
+- **Baseline:** `[x]` the write path merges: `POST /api/hud/capture` normalizes the URL, asks `dedupe` (CAP-003) whether it is new, a merge or a question, confirms the ten minute window against the server clock with `canMerge`, and merges with `mergeCaptures` - the kept first body with the second appended as a quoted block, the tag union, and the quiet `capture.reliability.mergedFromOtherDevice` notice instead of a second row. The merge is logged in `capture_merge_log` (migration 614) and undone for 24 hours through `POST /api/capture/merge-log/undo`. Tests: `apps/web/tests/capture-reliability-api.test.ts`, `packages/db/tests/capture-intake.test.ts`. Still `[ ]`: the second device's note as a comment (captures have no comment store yet) and the item-menu entry that calls the undo route.
 - **Arabic and RTL:** both bodies keep their own direction when appended.
 
 ### CRL-005 Storage full during a capture
@@ -149,7 +149,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No two codes share a sentence.
 - **Test plan:** unit over the table, manual per code with injected failures.
 - **Sources:** our design.
-- **Baseline:** `[~]` no error taxonomy; the nine codes with a sentence key, an action key and a retryable flag, the missing sentence check and the duplicate sentence check are in `packages/core/src/capture/failure-taxonomy.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; mapping the existing `AppErrorCode` responses onto these nine is `[ ]`.
+- **Baseline:** `[~]` the capture write path answers in the taxonomy: `POST /api/hud/capture` returns `code`, `sentence`, `action` and `retryable` for a size (413), type (415), version (426), parse/conflict (400/409) and server (500) refusal, built from `packages/core/src/capture/failure-taxonomy.ts`, with tests in `apps/web/tests/capture-reliability-api.test.ts`. Still `[ ]`: the other capture routes (organize, sources, usage) still answer in their own shapes, and nothing maps an `AppErrorCode` onto these nine automatically.
 - **Arabic and RTL:** sentences are translated with correct Arabic plural forms.
 
 ### CRL-007 Queue ordering under retry and priority
