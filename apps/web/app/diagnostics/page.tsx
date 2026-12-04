@@ -30,6 +30,7 @@ import { apiGet } from '@/lib/transport'
 import { PageHeader } from '@/ui'
 import { PlatformServerPanel } from '@/components/PlatformServerPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatBytes } from '@learning-hub/core/integrity'
 
 interface IntegritySummaryResponse {
   summary: {

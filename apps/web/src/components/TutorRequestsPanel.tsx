@@ -12,6 +12,7 @@ import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 
 export interface RequestView {
   id: string

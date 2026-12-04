@@ -15,7 +15,7 @@ import {
   type ExamHeatmap,
   type ExamTimelineMonth,
 } from '@learning-hub/core/exam-profiles'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
