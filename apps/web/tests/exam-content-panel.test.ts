@@ -65,6 +65,15 @@ describe('ExamContentView', () => {
     expect(out).toContain('data-testid="exam-templates"')
     expect(out).not.toContain('data-testid="exam-import-preview"')
   })
+  it("offers a styled file target instead of the browser's own file button", () => {
+    const out = html(React.createElement(ExamContentView, { profiles, t, arabic: false }))
+    expect(out).toContain('data-testid="exam-import-file"')
+    expect(out).toContain('No file chosen yet')
+    expect(out).toContain('Choose a file')
+    // The input is hidden: an unstyled input type=file is the one control the theme cannot reach.
+    expect(out).toMatch(/type="file"[^>]*class="sr-only"/)
+  })
+
   it('renders in Arabic without the English names', () => {
     const out = html(React.createElement(ExamContentView, { profiles, t, arabic: true }))
     expect(out).toContain('ورقة')

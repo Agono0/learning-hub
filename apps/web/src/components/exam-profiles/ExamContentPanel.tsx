@@ -291,16 +291,37 @@ export function ExamContentView({
             },
             t('exam.content.import.target'),
           )}
-        <label className="block text-sm">
-          <span className="mb-1 block text-secondary">{t('exam.content.import.file')}</span>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".json,.txt,text/plain,application/json"
-            className="block w-full text-sm"
-            onChange={(e) => void readFile(e.target.files?.[0])}
-          />
-        </label>
+        <div className="space-y-1">
+          <span className="label" id="exam-import-file-label">
+            {t('exam.content.import.file')}
+          </span>
+          {/* The native file control is a system button with its own type scale and no theme tokens,
+              so it is hidden and this label is the control: the whole target opens the picker, the
+              chosen file name is the state, and the chip says what the click does. */}
+          <label
+            className="input flex cursor-pointer items-center justify-between gap-3"
+            aria-describedby="exam-import-file-label"
+            data-testid="exam-import-file"
+          >
+            <span
+              className={`min-w-0 truncate ${fileName ? 'text-primary' : 'text-tertiary'}`}
+              dir="auto"
+              data-testid="exam-import-file-name"
+            >
+              {fileName || t('exam.content.import.noFile')}
+            </span>
+            <span className="shrink-0 rounded-lg border border-subtle px-2.5 py-1 text-xs font-semibold">
+              {fileName ? t('exam.content.import.replace') : t('exam.content.import.choose')}
+            </span>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".json,.txt,text/plain,application/json"
+              className="sr-only"
+              onChange={(e) => void readFile(e.target.files?.[0])}
+            />
+          </label>
+        </div>
         <p className="text-xs text-tertiary">{t('exam.content.import.previewNote')}</p>
         <div className="flex flex-wrap gap-2">
           <Button
