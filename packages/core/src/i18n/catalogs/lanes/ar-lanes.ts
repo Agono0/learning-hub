@@ -6,6 +6,7 @@
 import { ar as ar_a11_calibration_panel } from './a11-calibration-panel.ar'
 import { ar as ar_a11_metacognition } from './a11-metacognition.ar'
 import { ar as ar_a11_weakness_history } from './a11-weakness-history.ar'
+import { ar as ar_a11_weakness_radar } from './a11-weakness-radar.ar'
 import { ar as ar_a14_hand_marks } from './a14-hand-marks.ar'
 import { ar as ar_a15_announce } from './a15-announce.ar'
 import { ar as ar_a15_route_focus } from './a15-route-focus.ar'
@@ -252,6 +253,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a11_calibration_panel,
   ar_a11_metacognition,
   ar_a11_weakness_history,
+  ar_a11_weakness_radar,
   ar_a14_hand_marks,
   ar_a15_announce,
   ar_a15_route_focus,

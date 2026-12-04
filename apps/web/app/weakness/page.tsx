@@ -31,6 +31,7 @@ import { GenerationPracticeModal } from '@/components/GenerationPracticeModal'
 import { DualCodingCanvasStudio } from '@/components/DualCodingCanvasStudio'
 import { WeaknessHistoryPanel } from '@/components/WeaknessHistoryPanel'
 import { staggerDelay } from '@/lib/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface, MotionItem } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
@@ -48,13 +49,15 @@ interface WeaknessV2Data {
 function ReplacementCard({ cand }: { cand: LeechDecomposition['candidates'][number] }) {
   return (
     <div className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-2.5 text-xs dark:border-indigo-950/60 dark:bg-indigo-950/20">
-      <div className="font-semibold text-ac-text dark:text-indigo-300" dir="auto">
+      <div dir="auto" className="font-semibold text-ac-text dark:text-indigo-300">
         {cand.front}
       </div>
-      <div className="mt-1 text-secondary" dir="auto">
+      <div dir="auto" className="mt-1 text-secondary">
         {cand.back}
       </div>
-      <div className="mt-1.5 text-xs italic text-faint">{cand.rationale}</div>
+      <div dir="auto" className="mt-1.5 text-xs italic text-faint">
+        {cand.rationale}
+      </div>
     </div>
   )
 }
@@ -77,6 +80,7 @@ function ReplacementGrid({ candidates }: { candidates: LeechDecomposition['candi
 }
 
 export default function WeaknessRadarPage() {
+  const tr = useAppTranslator().t
   const { toast } = useToast()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<'pairs' | 'forecast' | 'leeches'>('pairs')
@@ -110,15 +114,17 @@ export default function WeaknessRadarPage() {
     onSuccess: (_, variables) => {
       setAppliedCards((prev) => new Set([...prev, variables.cardId]))
       toast({
-        title: 'Leech decomposed',
-        description: `Created ${variables.candidates.length} atomic flashcards in your deck.`,
+        title: tr('a11.weakness.toast.decomposedTitle'),
+        description: tr('a11.weakness.toast.decomposedBody', {
+          count: variables.candidates.length,
+        }),
         tone: 'success',
       })
       void queryClient.invalidateQueries({ queryKey: ['curriculum', 'skills', 'weakness-v2'] })
     },
     onError: (err) => {
       toast({
-        title: 'Failed to decompose card',
+        title: tr('a11.weakness.toast.decomposeFailed'),
         description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
@@ -128,10 +134,7 @@ export default function WeaknessRadarPage() {
   if (isLoading) {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
-        <PageHeader
-          title="Weakness Radar v2"
-          subtitle="Semantic interference, forward topic decay forecasts, and atomic leech decomposition."
-        />
+        <PageHeader title={tr('a11.weakness.title')} subtitle={tr('a11.weakness.subtitle.brief')} />
         <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     )
@@ -140,14 +143,11 @@ export default function WeaknessRadarPage() {
   if (isError || !data) {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
-        <PageHeader
-          title="Weakness Radar v2"
-          subtitle="Semantic interference, forward topic decay forecasts, and atomic leech decomposition."
-        />
-        <Callout tone="danger" title="Failed to load weakness data">
+        <PageHeader title={tr('a11.weakness.title')} subtitle={tr('a11.weakness.subtitle.brief')} />
+        <Callout tone="danger" title={tr('a11.weakness.loadFailedTitle')}>
           <div className="mt-1 flex items-center gap-3">
-            <span>Could not connect to the memory analytics engine.</span>
-            <Button onClick={() => void refetch()}>Retry</Button>
+            <span>{tr('a11.weakness.loadFailedBody')}</span>
+            <Button onClick={() => void refetch()}>{tr('a11.weakness.retry')}</Button>
           </div>
         </Callout>
       </div>
@@ -165,10 +165,7 @@ export default function WeaknessRadarPage() {
     // animated.
     <div className="mx-auto max-w-4xl space-y-6">
       <MotionSurface id="weakness.page">
-        <PageHeader
-          title="Weakness Radar v2"
-          subtitle="Semantic interference matrix, forward retention decay forecasting, and 1-click leech atomic decomposition."
-        />
+        <PageHeader title={tr('a11.weakness.title')} subtitle={tr('a11.weakness.subtitle')} />
       </MotionSurface>
 
       {/* Top metric overview — the four stat panels cascade in (40ms steps,
@@ -179,46 +176,46 @@ export default function WeaknessRadarPage() {
             <div className="text-2xl font-bold text-status-warning-text">
               {confusionPairs.length}
             </div>
-            <div className="text-xs text-tertiary">Confusion Pairs</div>
+            <div className="text-xs text-tertiary">{tr('a11.weakness.stat.pairs')}</div>
           </Panel>
         </MotionItem>
         <MotionItem index={1}>
           <Panel className="p-4 text-center">
             <div className="text-2xl font-bold text-danger-text">{data.leechCount}</div>
-            <div className="text-xs text-tertiary">Active Leeches</div>
+            <div className="text-xs text-tertiary">{tr('a11.weakness.stat.leeches')}</div>
           </Panel>
         </MotionItem>
         <MotionItem index={2}>
           <Panel className="p-4 text-center">
             <div className="text-2xl font-bold text-ac-text">{topicForecasts.length}</div>
-            <div className="text-xs text-tertiary">Tracked Topics</div>
+            <div className="text-xs text-tertiary">{tr('a11.weakness.stat.topics')}</div>
           </Panel>
         </MotionItem>
         <MotionItem index={3}>
           <Panel className="p-4 text-center">
             <div className="text-2xl font-bold text-status-success-text">{data.totalCards}</div>
-            <div className="text-xs text-tertiary">Total Cards</div>
+            <div className="text-xs text-tertiary">{tr('a11.weakness.stat.cards')}</div>
           </Panel>
         </MotionItem>
       </MotionSurface>
 
       <MotionSurface id="weakness.page" delayS={staggerDelay(2)}>
         <Tabs
-          label="Weakness Radar Sections"
+          label={tr('a11.weakness.tabs.label')}
           value={activeTab}
           onChange={(val) => setActiveTab(val)}
           items={[
             {
               key: 'pairs',
-              label: `Confusion Pairs (${confusionPairs.length})`,
+              label: tr('a11.weakness.tab.pairs', { count: confusionPairs.length }),
             },
             {
               key: 'forecast',
-              label: `Retention Forecasts (${topicForecasts.length})`,
+              label: tr('a11.weakness.tab.forecast', { count: topicForecasts.length }),
             },
             {
               key: 'leeches',
-              label: `Leech Decomposer (${leechDecompositions.length})`,
+              label: tr('a11.weakness.tab.leeches', { count: leechDecompositions.length }),
             },
           ]}
         />
@@ -227,16 +224,13 @@ export default function WeaknessRadarPage() {
       {/* TAB 1: CONFUSION PAIRS */}
       {activeTab === 'pairs' && (
         <div className="space-y-4">
-          <Callout tone="accent" title="Semantic Interference (Underwood 1957)">
-            When two similar concepts are reviewed in close temporal proximity, the memory traces
-            interfere. The radar detects card pairs where failing Card A significantly correlates
-            with failing Card B.
+          <Callout tone="accent" title={tr('a11.weakness.pairs.calloutTitle')}>
+            {tr('a11.weakness.pairs.calloutBody')}
           </Callout>
 
           {confusionPairs.length === 0 ? (
-            <EmptyState title="No confusion pairs detected">
-              Keep reviewing cards! When sequential failures cluster around related cards, the radar
-              will highlight interference pairs here.
+            <EmptyState title={tr('a11.weakness.pairs.emptyTitle')}>
+              {tr('a11.weakness.pairs.emptyBody')}
             </EmptyState>
           ) : (
             /* Interference pair panels cascade in (40ms steps, capped <300ms);
@@ -250,28 +244,30 @@ export default function WeaknessRadarPage() {
                       <div className="flex items-center gap-2">
                         <AlertTriangle className="h-4 w-4 text-status-warning-text" />
                         <span className="text-xs font-semibold uppercase tracking-wider text-tertiary">
-                          {pair.failCoOccurrenceCount} Co-Occurring Lapses
+                          {tr('a11.weakness.pairs.lapses', { count: pair.failCoOccurrenceCount })}
                         </span>
                       </div>
                       <span className="text-xs font-medium text-status-warning-text dark:text-status-warning-text">
-                        Interference Probability: {Math.round(pair.interferenceProbability * 100)}%
+                        {tr('a11.weakness.pairs.probability', {
+                          percent: Math.round(pair.interferenceProbability * 100),
+                        })}
                       </span>
                     </div>
 
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="rounded-lg bg-neutral-50 p-3 dark:bg-neutral-900/50">
                         <div className="text-xs font-medium text-faint">
-                          Card A (#{pair.cardIdA})
+                          {tr('a11.weakness.pairs.cardA', { id: pair.cardIdA })}
                         </div>
-                        <div className="mt-1 text-sm font-medium" dir="auto">
+                        <div dir="auto" className="mt-1 text-sm font-medium">
                           {pair.previewA}
                         </div>
                       </div>
                       <div className="rounded-lg bg-neutral-50 p-3 dark:bg-neutral-900/50">
                         <div className="text-xs font-medium text-faint">
-                          Card B (#{pair.cardIdB})
+                          {tr('a11.weakness.pairs.cardB', { id: pair.cardIdB })}
                         </div>
-                        <div className="mt-1 text-sm font-medium" dir="auto">
+                        <div dir="auto" className="mt-1 text-sm font-medium">
                           {pair.previewB}
                         </div>
                       </div>
@@ -280,7 +276,7 @@ export default function WeaknessRadarPage() {
                     <div className="rounded-lg bg-indigo-50/70 p-3 text-xs text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
                       <div className="flex items-center gap-1.5 font-semibold mb-1">
                         <Sparkles className="h-3.5 w-3.5 text-ac-text" />
-                        Contrast Drill Cue:
+                        {tr('a11.weakness.pairs.contrastCue')}
                       </div>
                       <div dir="auto">{pair.contrastPrompt}</div>
                     </div>
@@ -295,15 +291,13 @@ export default function WeaknessRadarPage() {
       {/* TAB 2: RETENTION FORECAST */}
       {activeTab === 'forecast' && (
         <div className="space-y-4">
-          <Callout tone="accent" title="FSRS Retrievability Decay Trajectory">
-            Projects forward memory retrievability R(t) = (1 + factor * t / S)^(-0.5) over 7, 14,
-            and 30 days if no reviews take place. Use this to prioritize decks before retention
-            drops below 80%.
+          <Callout tone="accent" title={tr('a11.weakness.forecast.calloutTitle')}>
+            {tr('a11.weakness.forecast.calloutBody', { d7: 7, d14: 14, d30: 30 })}
           </Callout>
 
           {topicForecasts.length === 0 ? (
-            <EmptyState title="No topics available">
-              Create decks or import courses to view topic retention trajectories.
+            <EmptyState title={tr('a11.weakness.forecast.emptyTitle')}>
+              {tr('a11.weakness.forecast.emptyBody')}
             </EmptyState>
           ) : (
             /* Forecast panels cascade in (40ms steps, capped <300ms). */
@@ -320,20 +314,22 @@ export default function WeaknessRadarPage() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Layers className="h-4 w-4 text-ac-text" />
-                          <span className="font-semibold" dir="auto">
+                          <span dir="auto" className="font-semibold">
                             {topic.deckName}
                           </span>
                         </div>
                         {topic.urgentCardsCount > 0 && (
                           <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-danger-text dark:bg-rose-950/60 dark:text-danger-text">
-                            {topic.urgentCardsCount} due now
+                            {tr('a11.weakness.forecast.dueNow', { count: topic.urgentCardsCount })}
                           </span>
                         )}
                       </div>
 
                       <div className="space-y-2 pt-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-tertiary">Current Retention:</span>
+                          <span className="text-tertiary">
+                            {tr('a11.weakness.forecast.currentRetention')}
+                          </span>
                           <span
                             className={`font-semibold ${cur >= 85 ? 'text-status-success-text' : cur >= 70 ? 'text-status-warning-text' : 'text-danger-text'}`}
                           >
@@ -344,7 +340,9 @@ export default function WeaknessRadarPage() {
 
                         <div className="grid grid-cols-3 gap-2 pt-2 text-center text-xs">
                           <div className="rounded bg-neutral-50 p-2 dark:bg-neutral-900/50">
-                            <div className="text-xs text-faint">In 7 Days</div>
+                            <div className="text-xs text-faint">
+                              {tr('a11.weakness.forecast.inDays', { days: 7 })}
+                            </div>
                             <div
                               className={`font-semibold ${d7 >= 80 ? 'text-status-success-text' : 'text-status-warning-text'}`}
                             >
@@ -352,7 +350,9 @@ export default function WeaknessRadarPage() {
                             </div>
                           </div>
                           <div className="rounded bg-neutral-50 p-2 dark:bg-neutral-900/50">
-                            <div className="text-xs text-faint">In 14 Days</div>
+                            <div className="text-xs text-faint">
+                              {tr('a11.weakness.forecast.inDays', { days: 14 })}
+                            </div>
                             <div
                               className={`font-semibold ${d14 >= 75 ? 'text-status-success-text' : 'text-status-warning-text'}`}
                             >
@@ -360,7 +360,9 @@ export default function WeaknessRadarPage() {
                             </div>
                           </div>
                           <div className="rounded bg-neutral-50 p-2 dark:bg-neutral-900/50">
-                            <div className="text-xs text-faint">In 30 Days</div>
+                            <div className="text-xs text-faint">
+                              {tr('a11.weakness.forecast.inDays', { days: 30 })}
+                            </div>
                             <div
                               className={`font-semibold ${d30 >= 70 ? 'text-status-warning-text' : 'text-danger-text'}`}
                             >
@@ -375,7 +377,8 @@ export default function WeaknessRadarPage() {
                           href={`/review?deckId=${topic.deckId}`}
                           className="inline-flex items-center gap-1.5 text-xs font-medium text-ac-text hover:underline dark:text-indigo-400"
                         >
-                          Review Deck <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                          {tr('a11.weakness.forecast.reviewDeck')}{' '}
+                          <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                         </Link>
                       </div>
                     </Panel>
@@ -390,15 +393,13 @@ export default function WeaknessRadarPage() {
       {/* TAB 3: LEECH ATOMIC DECOMPOSER */}
       {activeTab === 'leeches' && (
         <div className="space-y-4">
-          <Callout tone="accent" title="Wozniak's Rule 1: Minimum Information Principle">
-            Leeches occur when cards encode multiple facts simultaneously or lack clear retrieval
-            cues. The decomposer breaks complex cards into single-fact atomic cards to eliminate
-            cognitive bottlenecks.
+          <Callout tone="accent" title={tr('a11.weakness.leeches.calloutTitle')}>
+            {tr('a11.weakness.leeches.calloutBody')}
           </Callout>
 
           {leechDecompositions.length === 0 ? (
-            <EmptyState title="No leeches found">
-              None of your cards have reached 5 lapses. Great retention!
+            <EmptyState title={tr('a11.weakness.leeches.emptyTitle')}>
+              {tr('a11.weakness.leeches.emptyBody', { lapses: 5 })}
             </EmptyState>
           ) : (
             /* Leech panels cascade in (40ms steps, capped <300ms). */
@@ -412,7 +413,10 @@ export default function WeaknessRadarPage() {
                         <div className="flex items-center gap-2">
                           <Split className="h-4 w-4 text-danger-text" />
                           <span className="text-xs font-semibold text-danger-text dark:text-danger-text">
-                            Leech Card #{leech.cardId} · {leech.lapses} Lapses
+                            {tr('a11.weakness.leeches.card', {
+                              id: leech.cardId,
+                              lapses: leech.lapses,
+                            })}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -426,10 +430,10 @@ export default function WeaknessRadarPage() {
                               })
                             }
                             className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
-                            title="Generate 4-tier ladder"
+                            title={tr('a11.weakness.leeches.ladderTitle')}
                           >
                             <Sparkles className="h-3 w-3 inline me-1" />
-                            Ladder
+                            {tr('a11.weakness.leeches.ladder')}
                           </button>
                           <button
                             type="button"
@@ -441,14 +445,15 @@ export default function WeaknessRadarPage() {
                               })
                             }
                             className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
-                            title="Create visual anchor sketch"
+                            title={tr('a11.weakness.leeches.dualCodeTitle')}
                           >
                             <Layers className="h-3 w-3 inline me-1" />
-                            Dual-Code
+                            {tr('a11.weakness.leeches.dualCode')}
                           </button>
                           {isDone ? (
                             <span className="flex items-center gap-1 text-xs text-status-success-text dark:text-status-success-text font-medium">
-                              <CheckCircle2 className="h-3.5 w-3.5" /> Decomposed
+                              <CheckCircle2 className="h-3.5 w-3.5" />{' '}
+                              {tr('a11.weakness.leeches.decomposed')}
                             </span>
                           ) : (
                             <Button
@@ -461,20 +466,24 @@ export default function WeaknessRadarPage() {
                               disabled={applyDecompMutation.isPending}
                             >
                               <GitFork className="h-3.5 w-3.5 me-1" />
-                              Apply Split ({leech.candidates.length} Cards)
+                              {tr('a11.weakness.leeches.applySplit', {
+                                count: leech.candidates.length,
+                              })}
                             </Button>
                           )}
                         </div>
                       </div>
 
                       <div className="rounded-lg bg-neutral-50 p-3 text-xs dark:bg-neutral-900/50">
-                        <div className="font-semibold text-faint mb-1">Overloaded Leech:</div>
-                        <div className="text-sm font-medium text-body" dir="auto">
+                        <div className="font-semibold text-faint mb-1">
+                          {tr('a11.weakness.leeches.overloaded')}
+                        </div>
+                        <div dir="auto" className="text-sm font-medium text-body">
                           {leech.originalFront}
                         </div>
                         <div
-                          className="mt-1 border-t border-(--glass-border) pt-1 text-tertiary"
                           dir="auto"
+                          className="mt-1 border-t border-(--glass-border) pt-1 text-tertiary"
                         >
                           {leech.originalBack}
                         </div>
@@ -482,7 +491,7 @@ export default function WeaknessRadarPage() {
 
                       <div className="space-y-2">
                         <div className="text-xs font-semibold uppercase tracking-wider text-tertiary">
-                          Proposed Atomic Replacements:
+                          {tr('a11.weakness.leeches.proposed')}
                         </div>
                         <ReplacementGrid candidates={leech.candidates} />
                       </div>

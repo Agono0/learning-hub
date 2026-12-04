@@ -7,6 +7,7 @@
 import { en as en_a11_calibration_panel } from './a11-calibration-panel'
 import { en as en_a11_metacognition } from './a11-metacognition'
 import { en as en_a11_weakness_history } from './a11-weakness-history'
+import { en as en_a11_weakness_radar } from './a11-weakness-radar'
 import { en as en_a14_hand_marks } from './a14-hand-marks'
 import { en as en_a15_announce } from './a15-announce'
 import { en as en_a15_route_focus } from './a15-route-focus'
@@ -253,6 +254,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a11_calibration_panel,
   en_a11_metacognition,
   en_a11_weakness_history,
+  en_a11_weakness_radar,
   en_a14_hand_marks,
   en_a15_announce,
   en_a15_route_focus,

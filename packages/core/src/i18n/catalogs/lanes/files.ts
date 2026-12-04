@@ -8,6 +8,7 @@
 import { en as en_a11_calibration_panel } from './a11-calibration-panel'
 import { en as en_a11_metacognition } from './a11-metacognition'
 import { en as en_a11_weakness_history } from './a11-weakness-history'
+import { en as en_a11_weakness_radar } from './a11-weakness-radar'
 import { en as en_a14_hand_marks } from './a14-hand-marks'
 import { en as en_a15_announce } from './a15-announce'
 import { en as en_a15_route_focus } from './a15-route-focus'
@@ -252,6 +253,7 @@ import { en as en_vlt_epoch } from './vlt-epoch'
 import { ar as ar_a11_calibration_panel } from './a11-calibration-panel.ar'
 import { ar as ar_a11_metacognition } from './a11-metacognition.ar'
 import { ar as ar_a11_weakness_history } from './a11-weakness-history.ar'
+import { ar as ar_a11_weakness_radar } from './a11-weakness-radar.ar'
 import { ar as ar_a14_hand_marks } from './a14-hand-marks.ar'
 import { ar as ar_a15_announce } from './a15-announce.ar'
 import { ar as ar_a15_route_focus } from './a15-route-focus.ar'
@@ -501,6 +503,7 @@ export const LANE_FILES: Record<
   'a11-calibration-panel': { en: en_a11_calibration_panel, ar: ar_a11_calibration_panel },
   'a11-metacognition': { en: en_a11_metacognition, ar: ar_a11_metacognition },
   'a11-weakness-history': { en: en_a11_weakness_history, ar: ar_a11_weakness_history },
+  'a11-weakness-radar': { en: en_a11_weakness_radar, ar: ar_a11_weakness_radar },
   'a14-hand-marks': { en: en_a14_hand_marks, ar: ar_a14_hand_marks },
   'a15-announce': { en: en_a15_announce, ar: ar_a15_announce },
   'a15-route-focus': { en: en_a15_route_focus, ar: ar_a15_route_focus },

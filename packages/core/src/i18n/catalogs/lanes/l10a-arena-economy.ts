@@ -178,4 +178,78 @@ export const en: Record<string, string> = {
   'arena.modifier.focusFlow.name': 'Focus Flow',
   'arena.modifier.focusFlow.description':
     'Combos grow 5% faster, but the crit window tightens slightly.',
+  'arena.progress.title': 'Practice rank',
+  'arena.progress.captionTop': '{points} practice points. Top of the ladder.',
+  'arena.progress.captionNext': '{points} practice points. {left} more to {tier}.',
+  'arena.progress.progressLabel': 'Progress to next practice rank',
+  'arena.progress.bestScore': 'Best score',
+  'arena.progress.bestCombo': 'Best combo',
+  'arena.progress.bestAccuracy': 'Best accuracy',
+  'arena.progress.fastestPace': 'Fastest win pace',
+  'arena.progress.perCard': '{seconds}s per card',
+  'arena.progress.winStreak': 'Longest win streak',
+  'arena.progress.streak': '{count, plural, one {Streak # day} other {Streak # days}}',
+  'arena.progress.longest': 'Longest {count}',
+  'arena.progress.activeDays':
+    '{count, plural, one {# active day} other {# active days}} in the last {window}',
+  'arena.progress.heatmapAria': 'Arena activity over the last {count} days',
+  'arena.progress.cell': '{date}: {count, plural, one {# run} other {# runs}}',
+  'arena.progress.footnote':
+    'A personal practice ladder from correct answers. Not a competitive ranking.',
+  'arena.nemesis.title': 'Nemesis cards',
+  'arena.nemesis.sample':
+    'from {runs, plural, one {# settled run} other {# settled runs}}, {cards} cards seen',
+  'arena.nemesis.emptyTitle': 'No arena history yet',
+  'arena.nemesis.emptyBody': 'Finish a run and the cards that keep costing you will show up here.',
+  'arena.nemesis.tier.new': 'new',
+  'arena.nemesis.tier.shaky': 'shaky',
+  'arena.nemesis.tier.learning': 'learning',
+  'arena.nemesis.tier.steady': 'steady',
+  'arena.nemesis.tier.mastered': 'mastered',
+  'arena.nemesis.none':
+    'No card is beating you repeatedly. Cards need at least two attempts to count.',
+  'arena.nemesis.score': 'score {score} · avg {seconds}s',
+  'arena.nemesis.reasonMissed': 'missed {misses} of {attempts}',
+  'arena.nemesis.reasonConfident':
+    '{count, plural, one {# confident miss} other {# confident misses}}',
+  'arena.nemesis.reasonRow':
+    '{count, plural, one {# miss in a row at worst} other {# misses in a row at worst}}',
+  'arena.nemesis.reasonWorse': 'getting worse lately',
+  'arena.nemesis.reasonImproving': 'improving lately',
+  'arena.nemesis.showHistory': 'Show history',
+  'arena.nemesis.hideHistory': 'Hide history',
+  'arena.nemesis.accuracy': 'Accuracy on card {id}',
+  'arena.nemesis.drill': 'Drill my nemeses',
+  'arena.nemesis.drillNote':
+    'Deals these cards now, even if they are not due. Grades still go through the normal review scheduler.',
+  'arena.nemesis.redeemed': 'Back on track',
+  'arena.nemesis.redeemedDetail': '{correct} correct in a row after {misses} misses',
+  'arena.nemesis.emptyCard': '(empty card)',
+  'arena.nemesis.footnote':
+    'Based on the grades you self-report in the arena. A practice aid, not a measured score.',
+  'arena.coach.reopen': 'How the arena works',
+  'arena.coach.duel.title': 'Your review queue, as a duel',
+  'arena.coach.duel.body':
+    'The arena deals the same due cards your normal review session would. Every grade you give here is a real review: scheduling, streaks and mastery update exactly as usual.',
+  'arena.coach.guardian.title': 'The guardian is your queue',
+  'arena.coach.guardian.body':
+    'Its health bar is the cards left in this run. Clear every card and you win — the guardian never ends your session early, and you always review the whole queue.',
+  'arena.coach.crit.title': 'Strikes and criticals',
+  'arena.coach.crit.body':
+    'A correct answer strikes. Fast, confident and correct lands a critical for bonus score. Score is only feedback: coins and XP always come from honest retrieval.',
+  'arena.coach.shield.title': 'Shields and counters',
+  'arena.coach.shield.body':
+    'Again and Hard answers let the guardian counter. Your shield soaks the first hits, and correct-answer combos repair it. If your HP runs out the run ends in defeat — the reviews still count.',
+  'arena.coach.boss.title': 'Bosses and the daily twist',
+  'arena.coach.boss.body':
+    'Runs of {min}+ challenges face a boss that escalates through three phases as its HP falls. A daily modifier reshapes the rules every day — the gate banner always shows the active twist.',
+  'arena.coach.progress': '{step} of {total}',
+  'arena.coach.back': 'Back',
+  'arena.coach.skip': 'Skip',
+  'arena.coach.next': 'Next',
+  'arena.export.failed': 'Export failed',
+  'arena.export.failedBody': 'Try again in a moment.',
+  'arena.export.busy': 'Exporting…',
+  'arena.export.button': 'Export {format}',
+  'arena.export.note': 'A personal practice log of self-reported grades, not a verified record.',
 }
