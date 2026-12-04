@@ -101,7 +101,7 @@ interface ReportWithProbes {
  */
 function Body({ text }: { text: string }) {
   return (
-    <pre className="mt-1 overflow-x-auto rounded-lg bg-neutral-100/70 p-2 font-mono text-[11px] leading-4 text-strong dark:bg-(--hub-panel)/70">
+    <pre className="mt-1 overflow-x-auto rounded-lg bg-neutral-100/70 p-2 font-mono text-11 leading-4 text-strong dark:bg-(--hub-panel)/70">
       {text}
     </pre>
   )

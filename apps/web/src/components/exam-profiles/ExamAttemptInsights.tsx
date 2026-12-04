@@ -267,7 +267,7 @@ function TrendSectionRow({ section, name, t }: { section: SectionTrend; name: st
       <td className="py-1 pe-3">
         <bdi>{name}</bdi>
         {section.weakest && (
-          <span className="ms-2 rounded-full border border-subtle px-1.5 py-0.5 text-[11px] font-normal text-tertiary">
+          <span className="ms-2 rounded-full border border-subtle px-1.5 py-0.5 text-11 font-normal text-tertiary">
             {t('exam.insights.weakest')}
           </span>
         )}

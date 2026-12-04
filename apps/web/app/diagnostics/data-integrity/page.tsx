@@ -259,7 +259,7 @@ export default function DataIntegrityPage() {
               <ul className="flex flex-col gap-1 rounded-2xl border border-neutral-200 p-2 text-xs dark:border-(--hub-border)">
                 {done.outcomes.map((outcome) => (
                   <li key={outcome.check} className="flex flex-wrap items-baseline gap-2">
-                    <span className="font-mono text-[11px] text-strong">{outcome.check}</span>
+                    <span className="font-mono text-11 text-strong">{outcome.check}</span>
                     <span className="text-secondary">
                       {outcome.refused === 'report-only'
                         ? t('diagnostics.integrity.outcome.reportOnly')
