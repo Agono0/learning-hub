@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 614, the tables behind plan sharing (19.14, PLN-230 to PLN-237).
+ * 619, the tables behind plan sharing (19.14, PLN-230 to PLN-237).
  *
  * `packages/core/src/share/plan-share.ts` and `plan-invite.ts` have taken these rows as input since
  * they were written, and `plan-view.ts` builds the viewer's payload from them, but no table existed,
@@ -21,10 +21,13 @@ import type { Migration } from './runner'
  * one (PLN-237 rules 2 and 5). `plan_id` is not a foreign key: the study plan store is a single row
  * that a rebuild replaces, and a share must not be deleted by a store that does not know about it.
  *
+ * Number: written as 614 when main was at 613; the focus lane took 617 and 615 went to the shred
+ * proof chain while this was in review, so the pair takes 619 and 620.
+ *
  * Additive: no existing table changes. An install with no shares reads as "nothing shared".
  */
 export const planSharesMigration: Migration = {
-  id: 614,
+  id: 619,
   name: 'plan-shares',
   up(ctx) {
     ctx.raw.exec(`
