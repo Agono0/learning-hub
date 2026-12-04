@@ -127,6 +127,8 @@ import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
+import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
+import { ar as ar_l4c_collab_status } from './l4c-collab-status.ar'
 import { ar as ar_l4c_page_find } from './l4c-page-find.ar'
 import { ar as ar_l4c_saved_search } from './l4c-saved-search.ar'
 import { ar as ar_l4c_search_ask } from './l4c-search-ask.ar'
@@ -311,6 +313,8 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l3p_page_designer_blocks,
   ar_l4_sync_collab,
   ar_l4c_collab,
+  ar_l4c_collab_editing,
+  ar_l4c_collab_status,
   ar_l4c_page_find,
   ar_l4c_saved_search,
   ar_l4c_search_ask,

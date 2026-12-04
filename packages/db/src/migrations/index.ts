@@ -108,6 +108,7 @@ import { pageWidthMigration } from './109-page-width'
 import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
 import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 import { onlineThemesMigration } from './610-online-themes'
+import { collabOpsActorMigration } from './613-collab-ops-actor'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -809,6 +810,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // this entry an existing database never gets marketplace_listings.major or marketplace_installs.major,
   // while a fresh one gets both from schema.ts and looks fine.
   marketplaceMajorVersionMigration,
+  // Who wrote a collaboration op (spec 09 COL-010 rule 5): the activity entry needs a person and the
+  // replica id is a browser. Nullable, so old rows read as unknown rather than guessed. Number 613
+  // (written as 540 on the co-editing branch; 611 and 612 went to #1945 while this was in review).
+  collabOpsActorMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

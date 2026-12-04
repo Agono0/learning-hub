@@ -33,6 +33,9 @@ import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
 import { PagePresencePanel } from '../collab/PresencePanel'
 import { LiveEditingSwitch } from '../collab/LiveEditingSwitch'
+import { PageCollabStatus } from '../collab/PageCollabStatus'
+import { CollabReviewPanel } from '../collab/CollabReviewPanel'
+import { useCollabReview } from '../collab/collab-review-store'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
@@ -241,6 +244,8 @@ export function PageWorkspace() {
   // (template insert, properties); a handler that returns false tells the palette "not here".
   const hasPageRef = useRef(false)
   hasPageRef.current = Boolean(detail && !detail.legacyNoteId)
+  // The review facts the page's own session published. Reading them opens nothing.
+  const collabReview = useCollabReview(workspaceId, detail?.page.id ?? '')
   // Link commands: the backlinks list can be folded away, and link/embed insert write at the caret.
   const [backlinksHidden, setBacklinksHidden] = useState(false)
   const bodyRef = useRef({ markdown: '', caret: 0, readOnly: true })
@@ -615,6 +620,11 @@ export function PageWorkspace() {
     await refresh(workspaceId)
   }
   const readOnly = Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt)
+  /**
+   * A restore from history replaces the whole body, so co-editing is held off for its duration and the
+   * page says why (COL-010 rule 8). The switch itself is the workspace's; this is the page-level hold.
+   */
+  const [restoringHistory, setRestoringHistory] = useState(false)
   // The block surface replaces the Markdown body for live pages; a locked page, a trashed page and a
   // legacy note keep the read-only Markdown view they had.
   const blocksOn = blocksEditorEnabled() && !readOnly
@@ -630,6 +640,11 @@ export function PageWorkspace() {
         </p>
         <h1 className="mt-2 text-3xl font-semibold">{tr('pagesWs.title')}</h1>
         <p className="mt-2 max-w-2xl text-sm opacity-70">{tr('pagesWs.intro')}</p>
+        {restoringHistory && (
+          <p role="status" data-testid="collab-paused-for-restore" className="mt-3 text-sm">
+            {tr('collab.live.pausedForRestore')}
+          </p>
+        )}
       </header>
       {error && (
         <p role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
@@ -900,9 +915,14 @@ export function PageWorkspace() {
                   if (await mayLeave()) openPage(id)
                 }}
                 onRestore={async (id) => {
-                  await pagesRequest(`pages/${encodeURIComponent(id)}/archive`, workspaceId, 'POST', {
-                    archived: false,
-                  })
+                  await pagesRequest(
+                    `pages/${encodeURIComponent(id)}/archive`,
+                    workspaceId,
+                    'POST',
+                    {
+                      archived: false,
+                    },
+                  )
                   await refresh(workspaceId)
                   setNotice(tr('pagesWs.unarchived'))
                 }}
@@ -1139,7 +1159,10 @@ export function PageWorkspace() {
                   </div>
                   {trashed && (
                     <div className="mt-3">
-                      <DeletePageUndo onUndo={() => void undoTrash()} onExpire={() => setTrashed(null)} />
+                      <DeletePageUndo
+                        onUndo={() => void undoTrash()}
+                        onExpire={() => setTrashed(null)}
+                      />
                     </div>
                   )}
                   {readOnly && (
@@ -1214,6 +1237,8 @@ export function PageWorkspace() {
                       pageId={detail.page.id}
                       workspaceId={workspaceId}
                       revision={bodyRevision}
+                      readOnly={readOnly}
+                      collabPaused={restoringHistory}
                     />
                   ) : (
                     <>
@@ -1388,6 +1413,7 @@ export function PageWorkspace() {
                       refreshKey={detail.page.updatedAt}
                       restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
                       hasUnsavedChanges={dirty}
+                      onRestoringChange={setRestoringHistory}
                       onRestored={() => reloadAfterRestore(detail.page.id)}
                       t={tr}
                     />
@@ -1587,6 +1613,15 @@ export function PageWorkspace() {
                   <LiveEditingSwitch
                     workspaceId={workspaceId}
                     canChange={!readOnly}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageCollabStatus
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <CollabReviewPanel
+                    facts={collabReview}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <AccessRequestPanel
