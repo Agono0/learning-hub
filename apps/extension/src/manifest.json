@@ -17,6 +17,12 @@
   "background": {
     "service_worker": "service-worker.js"
   },
+  "commands": {
+    "save-page": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Save this page to the Learning HUB reader"
+    }
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "Learning HUB Focus"

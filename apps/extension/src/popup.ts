@@ -6,7 +6,13 @@ import {
 import { popupFirstFocus } from '@learning-hub/core/capture/a11y/focus'
 import { PORT_MAX, PORT_MIN, validatePairing } from '@learning-hub/core/capture/a11y/preview-limits'
 import { portExplanation } from '@learning-hub/core/capture/a11y/capture-errors'
-import { STATE_KEYS, isLockActive, normalizeAppOrigin, parseStoredState } from './state'
+import {
+  DISCONNECT_KEYS,
+  STATE_KEYS,
+  isLockActive,
+  normalizeAppOrigin,
+  parseStoredState,
+} from './state'
 import { formatEnd, pickLocale } from './blocked-view'
 import { checkConnection } from './sync'
 
@@ -58,7 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // CAX-003: the popup picks its own first field and never touches page focus.
   const first = popupFirstFocus({ hasToken: state.pairingToken !== '' })
   if (first.target === 'token') tokenInput.focus()
-  else form.querySelector('button[type="submit"]')?.focus()
+  else form.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus()
 
   const lock = state.lastKnownLock
   if (lock && isLockActive(lock, Date.now())) {
@@ -90,6 +96,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       savedMsg.style.display = 'none'
     }, ms)
   }
+
+  // The way to unpair: validation refuses an empty token, so removing it is its own control.
+  document.getElementById('disconnect')?.addEventListener('click', async () => {
+    await chrome.storage.local.remove([...DISCONNECT_KEYS])
+    tokenInput.value = ''
+    tokenInput.removeAttribute('aria-invalid')
+    tokenError.textContent = ''
+    statusBadge.textContent = 'Idle'
+    statusBadge.className = 'status-badge status-idle'
+    activeInfo.style.display = 'none'
+    say('Disconnected. The pairing token was removed from this browser.', false)
+    tokenInput.focus()
+  })
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault()

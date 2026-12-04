@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_PORT,
+  DISCONNECT_KEYS,
   appOriginOf,
   isLockActive,
   normalizeAppOrigin,
@@ -100,5 +101,22 @@ describe('extension stored state', () => {
     const bad = parseStoredState({ appOrigin: 'http://app.example.org' })
     expect('appOrigin' in bad).toBe(false)
     expect(appOriginOf(bad)).toBe('http://localhost:3000')
+  })
+})
+
+describe('disconnect', () => {
+  it('removes the token and the lock it vouched for, and keeps port and address', () => {
+    expect([...DISCONNECT_KEYS]).toEqual(['pairingToken', 'lastKnownLock'])
+    const stored: Record<string, unknown> = {
+      pairingToken: 't',
+      loopbackPort: 5000,
+      appOrigin: 'https://a.example',
+      lastKnownLock: { active: true },
+    }
+    for (const key of DISCONNECT_KEYS) delete stored[key]
+    const state = parseStoredState(stored)
+    expect(state.pairingToken).toBeUndefined()
+    expect(state.loopbackPort).toBe(5000)
+    expect(state.appOrigin).toBe('https://a.example')
   })
 })
