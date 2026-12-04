@@ -5,8 +5,9 @@
  *   snapshotted first (reason "undo"), so an undo can itself be undone.
  * No file path is ever accepted: `id` must match the snapshot name pattern.
  */
+import { z } from 'zod'
 import { isSnapshotId, undoConfirmed } from '@learning-hub/core/backup-safety/index'
-import { ApiError, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { restoreKeepingAuth } from '../keep-auth'
 import { SafetyRefusal, listSafety, readSafety, takeSafety } from '../safety-store'
@@ -20,13 +21,14 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'backup.restore' })
-  let body: unknown
-  try {
-    body = await req.json()
-  } catch {
-    throw new ApiError(400, 'expected a JSON body')
+  // readJson, not a bare body read: the cap (DEFAULT_JSON_BODY_BYTES) is applied before the JSON is
+  // parsed, so an unbounded body cannot be held in memory here. The shape is judged below, where
+  // the refusals name what an undo needs.
+  const body = await readJson(req, z.unknown())
+  const { id, confirm } = (typeof body === 'object' && body !== null ? body : {}) as {
+    id?: unknown
+    confirm?: unknown
   }
-  const { id, confirm } = (body ?? {}) as { id?: unknown; confirm?: unknown }
   if (!isSnapshotId(id)) throw new ApiError(400, 'unknown safety copy')
   if (typeof confirm !== 'string' || !undoConfirmed(confirm)) {
     throw new ApiError(400, 'type UNDO to put this copy back')
