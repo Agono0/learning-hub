@@ -147,11 +147,10 @@ export default tseslint.config(
     },
   },
   // The disk half of the pre-restore safety copies. It is in the hub worker's graph (the backup
-  // routes are in the registry), and every fs call in it sits inside the try/catch whose failure
-  // is the refusal a person sees ("could not write a safety copy; nothing was changed") — on a
-  // webview with no disk the shim throws into that catch, which is the designed answer, not a
-  // device crash. A dynamic import cannot replace the static one: the helpers are synchronous and
-  // so are their callers, and `listSafety` answers [] through the same catch.
+  // routes are in the registry). The node:fs / node:path imports are the server's store only; in the
+  // webview the same module picks an OPFS-backed store when navigator.storage.getDirectory exists, and
+  // never calls these. They stay static: a dynamic import would make the store's setup async for no
+  // gain, and the webview shim only throws if a node call is made, which that branch never does.
   {
     files: ['apps/web/src/server/handlers/backup/safety-store.ts'],
     rules: { 'no-restricted-imports': 'off' },
