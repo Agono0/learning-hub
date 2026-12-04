@@ -34,6 +34,8 @@ const labels = {
   pageAlt: (number: number) => `Page ${number}`,
   zoomReset: 'Fit page',
   zoomLevel: (percent: number) => `Zoom ${percent}%`,
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
 }
 
 describe('a fixed-layout spread', () => {

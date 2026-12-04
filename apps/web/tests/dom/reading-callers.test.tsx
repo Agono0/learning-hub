@@ -296,7 +296,7 @@ describe('the import summary and the conversion it promises', () => {
   it('says what the conversion keeps and loses before the book is uploaded', async () => {
     const { container } = render(<EpubImportCheck busy={false} onAccepted={() => undefined} />)
     const input = container.querySelector('input[type="file"]') as HTMLInputElement
-    const file = new File([book], 'book.epub', { type: 'application/epub+zip' })
+    const file = new File([new Uint8Array(book)], 'book.epub', { type: 'application/epub+zip' })
     fireEvent.change(input, { target: { files: [file] } })
 
     await waitFor(() => {
