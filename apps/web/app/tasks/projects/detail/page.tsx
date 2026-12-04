@@ -175,7 +175,9 @@ function ProjectDetailPageInner() {
   const openCount = tasks.filter((t) => !t.isDone && !t.wonthado).length
 
   const loading = projectQ.isLoading
-  const missing = !projectQ.isLoading && projectQ.data === undefined && projectQ.error !== null
+  const missing =
+    projectId <= 0 ||
+    (!projectQ.isLoading && projectQ.data === undefined && projectQ.error !== null)
 
   if (missing) {
     return (

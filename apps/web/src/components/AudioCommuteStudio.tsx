@@ -253,13 +253,13 @@ export function AudioCommuteStudio({
     return (
       <div
         className={cx(
-          'flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-slate-950 p-12 text-center text-white',
+          'flex flex-col items-center justify-center rounded-3xl border border-neutral-200 bg-white p-12 text-center text-neutral-900 dark:border-white/10 dark:bg-slate-950 dark:text-white',
           className,
         )}
       >
         <Headphones className="h-12 w-12 text-indigo-400 mb-4 animate-bounce" />
         <h3 className="text-base font-bold">Commute Audio Session Complete!</h3>
-        <p className="text-xs text-white/60 mt-1 max-w-sm">
+        <p className="text-xs text-neutral-600 dark:text-white/60 mt-1 max-w-sm">
           You completed all queued audio commute cards hands-free. Graded {gradedCardsCount} cards
           with voice and earcon recall.
         </p>

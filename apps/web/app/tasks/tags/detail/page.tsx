@@ -129,7 +129,7 @@ function TagDetailPageInner() {
   const todayMs = totals.perTag.get(tagId) ?? 0
 
   const loading = tagQ.isLoading
-  const missing = !tagQ.isLoading && tagQ.error !== null
+  const missing = tagId <= 0 || (!tagQ.isLoading && tagQ.error !== null)
 
   if (missing) {
     return (
