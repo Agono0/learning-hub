@@ -18,6 +18,8 @@ import { SceneShareSheet } from '@/components/ambient/SceneShareSheet'
 import { BackgroundPicker } from '@/components/ambient/BackgroundPicker'
 import { AmbientFace } from '@/components/ambient/AmbientFace'
 import { RoomScenePanel } from '@/components/ambient/RoomScenePanel'
+import { ScenePreferencesSheet } from '@/components/ambient/ScenePreferencesSheet'
+import { SceneQualityNotice } from '@/components/ambient/SceneQualityNotice'
 import { useStoredSetting } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -37,6 +39,7 @@ export default function ScenePage() {
   const [switching, setSwitching] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [pickingBackground, setPickingBackground] = useState(false)
+  const [preferencesOpen, setPreferencesOpen] = useState(false)
   // Privacy gate (AMB-046): network backgrounds only load when the user
   // has explicitly enabled online scenes in settings.
   const onlineScenesEnabled = useStoredSetting<boolean>('ambient.online-scenes')
@@ -104,6 +107,17 @@ export default function ScenePage() {
       >
         {t('ambient.preset.title')}
       </button>
+      {/* The settings the spec calls one surface for: motion, flashing, brightness, volume,
+          announcements, the shortcut list and the credits. */}
+      <button
+        type="button"
+        onClick={() => setPreferencesOpen((open) => !open)}
+        className="fixed end-64 top-4 z-[60] min-h-11 rounded-full bg-black/50 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur transition-colors hover:bg-black/70"
+      >
+        {t('ambient.prefs.open')}
+      </button>
+      <ScenePreferencesSheet open={preferencesOpen} onClose={() => setPreferencesOpen(false)} />
+      <SceneQualityNotice />
       <BackgroundPicker
         scene={current}
         open={pickingBackground}
