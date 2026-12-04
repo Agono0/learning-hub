@@ -14,13 +14,17 @@ import {
   trailingUrlStays,
 } from '../src/capture/share-text'
 import {
+  UNSUPPORTED_LOG_MAX,
   cardFront,
   cutSafely,
   isShareableUrl,
+  logUnsupported,
   requestTitle,
   splitsSurrogate,
   tooLarge,
   trimThenRefuse,
+  unsupportedMessage,
+  type UnsupportedLogEntry,
 } from '../src/capture/share-refusal'
 import {
   chipTap,
@@ -168,6 +172,27 @@ describe('one refusal path for every capture (SHR-004)', () => {
     expect(sizeRefusalRetried()).toBe(false)
     expect(requestTitle('   ')).toBeNull()
     expect(requestTitle('x'.repeat(400))?.length).toBe(300)
+  })
+})
+
+describe('a share the app cannot take still says what it takes (SHR-004)', () => {
+  it('names the kind and offers the text when there is some', () => {
+    const image = unsupportedMessage('image', 'a caption')
+    expect(image.receivedKind).toBe('image')
+    expect(image.supported).toEqual(['text', 'a web address', 'a note'])
+    expect(image.saveAsText).toBe(true)
+    expect(unsupportedMessage('image', '   ').saveAsText).toBe(false)
+    expect(unsupportedMessage('contact', undefined).saveAsText).toBe(false)
+  })
+
+  it('logs the kind, the app and a time, never the payload, and at most 50', () => {
+    let log: UnsupportedLogEntry[] = []
+    for (let at = 0; at < 60; at += 1) {
+      log = logUnsupported(log, { kind: 'file', appId: 'app.x', at })
+    }
+    expect(log).toHaveLength(UNSUPPORTED_LOG_MAX)
+    expect(log[0]).toEqual({ kind: 'file', appId: 'app.x', at: 10 })
+    expect(Object.keys(log[0]!)).toEqual(['kind', 'appId', 'at'])
   })
 })
 

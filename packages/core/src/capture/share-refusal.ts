@@ -88,3 +88,50 @@ export function requestTitle(raw: string | null | undefined): string | null {
 export function tooLarge(byteSize: number, limitBytes: number): boolean {
   return byteSize > limitBytes
 }
+
+/** The kinds a share sheet can hand over; anything else arrives as 'unknown'. */
+export type SharedKind =
+  'text' | 'url' | 'note' | 'image' | 'file' | 'contact' | 'audio' | 'unknown'
+
+/** The local unsupported-share log keeps at most this many entries (SHR-004). */
+export const UNSUPPORTED_LOG_MAX = 50
+
+export interface UnsupportedMessage {
+  receivedKind: SharedKind
+  /** What the app takes, in the words the person is shown. */
+  supported: ['text', 'a web address', 'a note']
+  /** Shown only when text exists to save. */
+  saveAsText: boolean
+}
+
+/**
+ * What an unsupported share says: which kind arrived, what the app takes, and whether there is
+ * text to keep as a note instead of nothing (SHR-004).
+ */
+export function unsupportedMessage(kind: SharedKind, text: string | undefined): UnsupportedMessage {
+  return {
+    receivedKind: kind,
+    supported: ['text', 'a web address', 'a note'],
+    saveAsText: !!text && text.trim() !== '',
+  }
+}
+
+export interface UnsupportedLogEntry {
+  kind: SharedKind
+  appId: string
+  at: number
+}
+
+/**
+ * The local log of unsupported shares keeps the kind, the app and a time, never the payload, and
+ * at most UNSUPPORTED_LOG_MAX entries, so a share the app could not take still leaves a count
+ * without keeping what the person shared (SHR-004).
+ */
+export function logUnsupported(
+  log: readonly UnsupportedLogEntry[],
+  entry: UnsupportedLogEntry,
+): UnsupportedLogEntry[] {
+  return [...log, { kind: entry.kind, appId: entry.appId, at: entry.at }].slice(
+    -UNSUPPORTED_LOG_MAX,
+  )
+}
