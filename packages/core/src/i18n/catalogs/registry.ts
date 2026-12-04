@@ -17,9 +17,8 @@
  * throws and never shows an empty string.
  *
  * English is loadable per lane in the same shape: {@link ensureLanes} imports a lane's English map
- * and merges it into `CATALOGS.en` in place. `CATALOGS.en` is still the whole catalog today, so
- * the call is a no-op until a surface passes its lane manifest and the registry starts from
- * `EN_CORE` (the legacy keys plus {@link EAGER_LANE_TAGS}, the lanes the shell paints with).
+ * and merges it into `CATALOGS.en` in place. `CATALOGS.en` starts as `EN_CORE` (the legacy keys
+ * plus {@link EAGER_LANE_TAGS}, the lanes the shell paints with); every other lane arrives here.
  *
  * Server code and tests need every catalog synchronously, because an Arabic API response must not
  * come back English. They register the rest themselves, at the one place each of them already goes
@@ -30,12 +29,12 @@
  * of its own because a module whose only job is that side effect reads as unreachable to the caller
  * gate, which counts name-level imports.
  */
-import { en } from './en'
+import { EN_CORE } from './en-core'
 
 export type Catalog = Record<string, string>
 
 /** Catalogs available to `createTranslator`, live and filled in place. */
-export const CATALOGS: Record<string, Catalog> = { en, ar: {} }
+export const CATALOGS: Record<string, Catalog> = { en: { ...EN_CORE }, ar: {} }
 
 /** Locales whose catalog is in memory. English is always here; the rest are not until loaded. */
 const loaded = new Set<string>(['en'])
@@ -154,18 +153,15 @@ export function createLaneLoader(
 }
 
 /**
- * Where the registry's own loader finds a lane. `CATALOGS.en` still holds every lane, so every lane
- * is already here and this table loads nothing. Part (c) of the split swaps this one constant for
- * `async () => (await import('./lanes/lane-loaders')).LANE_LOADERS` when `en` becomes `EN_CORE`.
- * It cannot be that today: a reachable `import()` of the generated table makes esbuild cut all 210
- * lane modules into chunks of their own while `en` still imports them statically, which measured
- * +19,568 bytes on every route and nothing saved. Manifest tags are checked against the lane files
- * by `scripts/check-surface-lanes.mjs`, so a typo in a manifest still fails.
+ * Where the registry's own loader finds a lane: the generated table of one `import()` per English
+ * lane. It is itself loaded on demand, so a route that never asks for a lane never fetches the
+ * table, and the lane modules are chunks of their own. Nothing static imports the lanes any more
+ * (`CATALOGS.en` starts from `EN_CORE`), which is what lets the bundler cut them. Manifest tags are
+ * checked against the lane files by `scripts/check-surface-lanes.mjs`.
  */
-const WHOLE_ENGLISH: LaneLoaders = async () =>
-  new Proxy({}, { get: (_, key) => (key === 'then' ? undefined : async () => ({ en: {} })) })
+const LANE_TABLE: LaneLoaders = async () => (await import('./lanes/lane-loaders')).LANE_LOADERS
 
-const lanes = createLaneLoader(CATALOGS.en!, WHOLE_ENGLISH)
+const lanes = createLaneLoader(CATALOGS.en!, LANE_TABLE)
 
 /**
  * Loads the English lanes a surface renders, merging them into `CATALOGS.en` in place. A translator
@@ -177,3 +173,20 @@ export const ensureLanes = lanes.ensureLanes
 
 /** True when the lane's English map is in `CATALOGS.en`. Eager lanes always are. */
 export const isLaneLoaded = lanes.isLaneLoaded
+
+/**
+ * Loads every English lane. For a caller that has no lane manifest of its own: it keeps the old
+ * behaviour (every key resolves) without putting the lanes in the route's static graph.
+ */
+export async function ensureAllLanes(): Promise<void> {
+  await ensureLanes(Object.keys(await LANE_TABLE()))
+}
+
+/**
+ * Fills `CATALOGS.en` in place from a whole English catalog. For server code, tests and scripts,
+ * which need every key synchronously and never ship in a route (see the header). `registerCatalog`
+ * is not used because it replaces the object the lane loader and the live views hold.
+ */
+export function registerWholeEnglish(whole: Catalog): void {
+  Object.assign(CATALOGS.en!, whole)
+}

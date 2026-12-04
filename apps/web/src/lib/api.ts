@@ -17,7 +17,8 @@ import { z, ZodError } from 'zod'
 // catalog here is the one place that covers all of them, and it stays out of the browser graph
 // because nothing a page imports reaches this file (i18n/catalogs/registry.ts explains the split).
 import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
-import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
+import { en as wholeEnglish } from '@learning-hub/core/i18n/catalogs/en'
+import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   CardNotFoundError,
@@ -36,6 +37,8 @@ import {
 } from '@learning-hub/core/platform-server/http'
 
 registerCatalog('ar', arabicCatalog)
+// English lanes load per surface in the browser, but a handler has no surface: it needs every key now.
+registerWholeEnglish(wholeEnglish)
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends

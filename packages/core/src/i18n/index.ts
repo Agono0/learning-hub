@@ -15,11 +15,13 @@
 import {
   CATALOGS,
   ensureCatalog,
+  ensureAllLanes,
   ensureLanes,
   isCatalogLoaded,
   isLaneLoaded,
   layerCatalogs,
   registerCatalog,
+  registerWholeEnglish,
 } from './catalogs/registry'
 import {
   formatNumber,
@@ -56,12 +58,14 @@ export const DEFAULT_LOCALE: SupportedLocale = 'en'
  */
 export {
   CATALOGS,
+  ensureAllLanes,
   ensureCatalog,
   ensureLanes,
   isCatalogLoaded,
   isLaneLoaded,
   layerCatalogs,
   registerCatalog,
+  registerWholeEnglish,
 }
 
 /** True when the locale's catalog exists. */

@@ -22,7 +22,7 @@
 import { useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core'
 import { ensureLanes, layerCatalogs } from '@learning-hub/core/i18n'
-import { useAppTranslator } from '@/lib/use-app-translator'
+import { announceLanesLoaded, useAppTranslator } from '@/lib/use-app-translator'
 import { READING_LANES } from './reading-lanes'
 
 /** One view per module, so the translator memo sees the same object on every render. */
@@ -37,12 +37,14 @@ export function useReadingTranslator(): Translator {
   // The surface's English lanes, loaded once for the page rather than per panel. `ensureLanes`
   // dedupes an in-flight lane and treats an eager one as already here, so a second caller is free.
   useEffect(() => {
-    void ensureLanes(READING_LANES).catch(() => {
-      // A lane that will not load leaves its keys showing as keys, which is the catalog's documented
-      // fallback, so there is nothing to recover and nothing to retry here. The manifest itself is
-      // gate-checked (`check:surface-lanes`, reading-surface-lanes.test.ts), so this is a chunk that
-      // failed, not a name that is wrong.
-    })
+    void ensureLanes(READING_LANES)
+      .then(announceLanesLoaded)
+      .catch(() => {
+        // A lane that will not load leaves its keys showing as keys, which is the catalog's documented
+        // fallback, so there is nothing to recover and nothing to retry here. The manifest itself is
+        // gate-checked (`check:surface-lanes`, reading-surface-lanes.test.ts), so this is a chunk that
+        // failed, not a name that is wrong.
+      })
   }, [])
   return useAppTranslator(locale, READING_CATALOGS)
 }

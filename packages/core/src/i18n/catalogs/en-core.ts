@@ -3,7 +3,7 @@
  * module of its own so that nothing a route reaches imports it before the split lands; the registry
  * switches to it in part (c), and until then only the tests and the lane gate read it.
  */
-import { LEGACY_EN } from './en'
+import { LEGACY_EN } from './legacy-en'
 import { en as navEn } from './lanes/a16-nav'
 import { en as routeTitlesEn } from './lanes/a15-route-titles'
 import { en as announceEn } from './lanes/a15-announce'
