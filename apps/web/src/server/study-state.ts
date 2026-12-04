@@ -11,6 +11,7 @@
 import { z } from 'zod'
 import { getStudyState, putStudyState, type StudySurface } from '@learning-hub/db'
 import { hasCapability } from '@learning-hub/core/auth/principal'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -39,7 +40,7 @@ export interface StudyStateBody<T> {
  */
 export function requireLearner(req: Request) {
   const principal = requirePrincipal(req, { allowMember: true })
-  if (principal.via === 'api_key' && !hasCapability(principal, 'study.state')) {
+  if (principal.via === 'api_key' && !hasCapability(principal, ROUTE_CAPABILITIES.studyState)) {
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }
   return principal

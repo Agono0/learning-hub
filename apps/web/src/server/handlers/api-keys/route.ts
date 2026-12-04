@@ -3,13 +3,15 @@
  * value or hash), POST creates one and returns the value ONCE (PAPI-002).
  *
  * This route is the "interactive session" surface: it has no key authentication path at
- * all, so a key cannot mint another key (rule 8).
+ * all, so a key cannot mint another key (rule 8). `requireSessionPrincipal` is what makes that
+ * true; `requirePrincipal` alone accepted a bearer key.
  */
 import { z } from 'zod'
 import { apiKeysRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertClaim } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
+import { requireSessionPrincipal } from './_session'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({
@@ -23,13 +25,13 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireSessionPrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   return Response.json({ keys: apiKeysRepo.listApiKeys(workspaceId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requireSessionPrincipal(req)
   const b = await readJson(req, postSchema)
   assertClaim(principal, b.actorId)
   const actorId = principal.actorId

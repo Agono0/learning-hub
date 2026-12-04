@@ -6,8 +6,9 @@
 import { z } from 'zod'
 import { apiKeysRepo } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertClaim } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
+import { requireSessionPrincipal } from '../_session'
 
 type Ctx = { params: Promise<{ id: string }> }
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
@@ -23,7 +24,7 @@ const rotateSchema = z.object({
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requireSessionPrincipal(req)
   const { id } = await ctx.params
   const b = await readJson(req, patchSchema)
   const key = l7Guard(() =>
@@ -35,7 +36,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 
 /** Rotation: one action that makes the replacement and revokes the old key (rule 9). */
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req)
+  const principal = requireSessionPrincipal(req)
   const { id } = await ctx.params
   const b = await readJson(req, rotateSchema)
   assertClaim(principal, b.actorId)
@@ -46,7 +47,7 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requireSessionPrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   if (!apiKeysRepo.revokeApiKey(id, workspaceId)) throw new ApiError(404, 'Key not found')

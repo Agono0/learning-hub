@@ -20,6 +20,8 @@ import {
 import { renderBuiltInTemplate } from '@learning-hub/core/templates/builtins/index'
 import { createAppTranslator } from '@/lib/app-translator'
 import { roleCan } from '@learning-hub/core/workspace/capabilities'
+import { hasCapability } from '@learning-hub/core/auth/index'
+import { scopesGranting } from '@learning-hub/core/publicapi'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/index'
@@ -79,7 +81,7 @@ export function pageScope(req: Request, need: PageNeed = 'content.read'): string
   if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))
     throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, id)
-  requirePageAccess(principal.actorId, id, pageIdFromPath(url.pathname), need)
+  requirePageAccess(principal, id, pageIdFromPath(url.pathname), need)
   return id
 }
 
@@ -118,14 +120,18 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
  * Refuse a page the principal cannot open, in the shape a missing page already uses.
  *
  * `need` is the capability the request itself requires: a read, a comment, or a write. A role the
- * resolver returns is only a seat; whether that seat may do this is `roleCan`'s answer.
+ * resolver returns is only a seat; whether that seat may do this is `roleCan`'s answer. For a key,
+ * the seat is its owner's and the reach is the key's own scopes, which
+ * {@link requireKeyCapability} settles before the page is looked up.
  */
 export function requirePageAccess(
-  actorId: string,
+  principal: Principal,
   workspaceId: string,
   pageId: string | null,
   need: PageNeed = 'content.read',
 ): void {
+  requireKeyCapability(principal, need)
+  const actorId = principal.actorId
   // A collection route (`/api/pages`) names no page, so there is no page role to read: the
   // workspace role is the seat that decides, and a viewer still may not create.
   if (pageId === null) {
@@ -143,6 +149,36 @@ export function requirePageAccess(
 }
 
 /**
+ * A key is bounded by the scopes it was minted with, not by its owner's role.
+ *
+ * `pageAccessFor` answers the role its OWNER holds in the workspace, and the install owner holds
+ * every capability, so before this a key minted with `page:read` could write a page: the role check
+ * passed for the owner and nothing ever read the key's scopes. A session is untouched here, because
+ * an owner session holds `*` and a member's reach comes from their seat on the page, which is what
+ * `pageAccessFor` already answers.
+ *
+ * The refusal names the capability and the scopes that grant it, so a refusal is actionable rather
+ * than a bare "not allowed".
+ *
+ * This is the second line today, not the first: a key pinned to a page workspace is already refused
+ * by `authenticateKey`'s seat lookup (PRM-004: only a session authenticates against
+ * `page_workspace_members`), so a `page:read` key cannot reach a page route at all yet. The bound is
+ * here so that the day a key may act in a page workspace, its scopes decide what it may do rather
+ * than its owner's role, which is what the routes asked before.
+ */
+function requireKeyCapability(principal: Principal, need: PageNeed): void {
+  if (principal.via !== 'api_key') return
+  if (hasCapability(principal, need)) return
+  const scopes = scopesGranting(need)
+  throw new ApiError(
+    403,
+    `This key cannot ${need}; it needs one of: ${scopes.join(', ')}`,
+    { capability: need, scopes },
+    'capability_missing',
+  )
+}
+
+/**
  * The workspace write seat, refused as 403 rather than as the page 404.
  *
  * A collection route that names its page in the body (`/api/collab/ops`) has no page in its path, so
@@ -153,6 +189,7 @@ export function requirePageAccess(
  * instead of stopping the writer.
  */
 export function requireWorkspaceWriteSeat(principal: Principal, workspaceId: string): void {
+  requireKeyCapability(principal, 'content.edit')
   const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
   if (role === null) throw new ApiError(403, 'Not allowed', undefined, 'not_a_member')
   if (!roleCan({ baseRole: role }, 'content.edit'))

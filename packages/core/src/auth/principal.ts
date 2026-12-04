@@ -19,6 +19,7 @@
  * the database and the same code serves the web server, the headless server and the hub worker.
  */
 import { constantTimeEqual, sha256Hex, toBase64Url } from '../crypto-sync'
+import { capabilitiesForScopes } from '../publicapi/scopes'
 import { requestDecision, type AuthSession } from './session'
 
 /** The one capability that stands for everything the owner may do. */
@@ -208,14 +209,17 @@ export function resolvePrincipal(
     if (!lookup.actorOwnsOrBelongs(key.actorId, key.workspaceId)) {
       return { ok: false, refusal: 'key_refused', detail: 'principal_removed' }
     }
-    // A key can only narrow what its owner could do, never widen it.
+    // A key can only narrow what its owner could do, never widen it. What it holds is not its
+    // scope strings: a route asks for a workspace capability (`content.edit`), so the scopes are
+    // translated through `SCOPE_CAPABILITIES` first. Without that translation a key answered "no"
+    // to every capability a route named, and no route could be gated by a scope at all.
     const ownerCaps: readonly string[] = owner !== null && key.actorId === owner ? [CAP_ALL] : []
     return {
       ok: true,
       principal: {
         actorId: key.actorId,
         workspaceId: key.workspaceId,
-        capabilities: intersectCapabilities(key.scopes, ownerCaps),
+        capabilities: intersectCapabilities(capabilitiesForScopes(key.scopes), ownerCaps),
         isOwner: owner !== null && constantTimeEqual(key.actorId, owner),
         via: 'api_key',
         keyId: key.keyId,
