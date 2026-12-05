@@ -338,4 +338,8 @@ export const ar: Record<string, string> = {
   'l7.study.sort.recall': 'أقل تذكر متوقع الأول',
   'l7.study.sort.lapses': 'الأكثر غلطات الأول',
   'l7.study.sort.newest': 'الأحدث الأول',
+  'l7.decks.error.upload': 'الرفع فشل. اتأكد من الملف ومن النت وجرب تاني.',
+  'l7.decks.error.network': 'مقدرناش نوصل للسيرفر. اتأكد من النت وجرب تاني.',
+  'l7.decks.error.generate': 'مقدرناش نطلع كروت من النص ده. جرب تاني.',
+  'l7.decks.error.save': 'الكارت ما اتحفظش. جرب تاني.',
 }
