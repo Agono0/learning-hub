@@ -17,8 +17,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { formatMoment } from '@/lib/app-locale'
-import { useStoredSetting } from '@/lib/settings-store'
 import type { PanelProps } from './WorkspaceAdminConsole'
 import {
   daysLeft,
@@ -51,13 +49,9 @@ interface DeleteStateResponse {
 
 export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {
   const self = members.find((m) => m.id === selfMemberId) ?? null
-  const locale = useStoredSetting<string>('language.locale') ?? 'en'
   const [state, setState] = useState<DeleteStateResponse | null>(null)
   const [pages, setPages] = useState<PageWorkspace[] | null>(null)
   const [typed, setTyped] = useState('')
-  // Executing a pending deletion early is as irreversible as scheduling it, and the typed name was
-  // only asked for when the deletion was scheduled.
-  const [confirmTyped, setConfirmTyped] = useState('')
   const [newName, setNewName] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -201,7 +195,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                         setNotice(
                           body?.recoverUntil
                             ? t('l7.admin.danger.pages.deletedUntil', {
-                                date: formatMoment(body.recoverUntil, locale, 'date') ?? '',
+                                date: new Date(body.recoverUntil).toISOString().slice(0, 10),
                               })
                             : t('l7.admin.danger.pages.deleted'),
                         )
@@ -248,20 +242,10 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
             <>
               <Callout tone="warning">
                 {t('l7.admin.danger.delete.pending', {
-                  // The day the deletion falls on in the reader's own zone. Slicing the stored
-                  // instant printed the UTC day, a day early for a deletion just after midnight
-                  // east of UTC.
-                  date: formatMoment(pending.scheduledFor, locale, 'date') ?? pending.scheduledFor,
+                  date: pending.scheduledFor.slice(0, 10),
                   days: daysLeft(pending.scheduledFor, new Date().toISOString()),
                 })}
               </Callout>
-              <TextField
-                label={t('l7.admin.danger.delete.typed')}
-                value={confirmTyped}
-                onChange={(e) => setConfirmTyped(e.target.value)}
-                hint={t('l7.admin.danger.delete.typedHint', { name: workspace?.name ?? '' })}
-                data-testid="admin-delete-now-name"
-              />
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="secondary"
@@ -281,18 +265,15 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                 </Button>
                 <Button
                   variant="danger"
-                  data-testid="admin-delete-now"
-                  disabled={busy !== null || confirmTyped.trim() !== (workspace?.name ?? '')}
+                  disabled={busy !== null}
                   onClick={() =>
                     void run('confirm', async () => {
                       if (!self) return
                       await apiSend('/api/admin/workspace/delete/confirm', 'POST', {
                         workspaceId,
                         actorId: self.id,
-                        typedName: confirmTyped.trim(),
                         freshConfirmation: true,
                       })
-                      setConfirmTyped('')
                       setNotice(t('l7.admin.danger.delete.confirmed'))
                     })
                   }
