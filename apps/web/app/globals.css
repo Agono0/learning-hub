@@ -1563,6 +1563,33 @@ html.theme-e-ink .panel-elevated {
   transform: translateY(-2px);
 }
 
+/* ── Touch devices: the glass budget ──────────────────────────────────────
+   A `backdrop-filter` is the most expensive thing a scrolling page can put on screen. A pane's
+   backdrop IS the page moving under it, so every frame the browser copies that region and re-runs
+   the filter chain (blur is a downsample/blur/upsample pass, `saturate` another pass over the
+   same pixels). One frosted pane costs little; a dashboard of them does not. Counted in the
+   source for the Today route: five panes in the bento block, about a dozen more in the widget
+   rows, plus the two shell bars. Up to seven of those surfaces fall inside one phone viewport,
+   each one a full-width blur at 16px sigma plus a saturate pass, re-run on every scroll frame.
+
+   On a touch device the panes stop blurring their backdrop. Everything that carries the look
+   stays: the same `--glass-bg` tint, the tinted hairline, the lit top edge, the shadow, the
+   decorative shapes and the fixed ambient wash they sit on. What the blur was doing behind a
+   card is softening the pane's own shape (the wash behind it is already blurred, and no other
+   content moves under a pane), so the shape now reads crisp through the tint instead of frosted
+   inside the pane box. The two shell bars keep their blur: content really does slide under them,
+   and they are two thin bands rather than a screenful. A mouse-driven desktop keeps the full
+   glass. */
+@media (pointer: coarse), (max-width: 767px) {
+  .panel,
+  .panel-elevated,
+  .panel:has(> .card-aura)::after,
+  .panel-elevated:has(> .card-aura)::after {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* ── Bento layout ──────────────────────────────────────────────────────────
    A 12-column grid whose tiles span by size. Tiles reflow by the CONTAINER width (not the
    viewport), so the same grid works in the 360px phone shell, the tablet sheet and the wide

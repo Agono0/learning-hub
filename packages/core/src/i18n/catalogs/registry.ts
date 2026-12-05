@@ -33,11 +33,49 @@ import { EN_CORE } from './en-core'
 
 export type Catalog = Record<string, string>
 
+/**
+ * The registry's state, held once per PROCESS rather than once per module instance.
+ *
+ * A Next build does not have one copy of this module. Server components run in the "react-server"
+ * graph and a client component's server render (the HTML a prerendered page ships) runs in a
+ * separate "ssr" graph, each with its own instance of every module they share, inside one process.
+ * A module-level object is therefore two objects, and a registration made in one is invisible to
+ * the other: `app/layout.tsx` imports `src/server/register-catalogs.ts`, so the whole English
+ * catalog landed in the react-server copy while the client components rendering the HTML read the
+ * ssr copy and printed their keys (`scripts/check-prerender-raw-keys.mjs`: 152 occurrences across
+ * 150 keys in 292 pages, unmoved by that import).
+ *
+ * Keeping the state on `globalThis` under a `Symbol.for` key is the same seam `pinned-fetch` and
+ * `route-handler` use, and it is what makes one registration visible to every graph in the process.
+ * A browser has one instance, so nothing changes there.
+ *
+ * Lifetime: this state is process-wide and is never reset, which is correct only because a catalog is
+ * static once registered. Every writer here adds keys (`registerWholeEnglish`, `registerLaneCatalogs`)
+ * or swaps one locale's map for another fixed one (`registerCatalog`), nothing removes a key, and no
+ * reader's answer depends on who is asking. Nothing that varies per request may be added to this
+ * seam: a tenant's overrides, a reader's own locale, or a loaded-lane set that should be released
+ * would leak between requests and between graphs, and a long-running server would serve one
+ * request's words to another. Per-request state belongs in a request-scoped container; this object
+ * holds the immutable catalogs only.
+ */
+const REGISTRY_KEY = Symbol.for('learning-hub.i18n.catalogs')
+
+interface RegistryState {
+  /** Catalogs available to `createTranslator`, live and filled in place. */
+  catalogs: Record<string, Catalog>
+  /** Locales whose catalog is in memory. English is always here; the rest are not until loaded. */
+  loaded: Set<string>
+}
+
+const registry: RegistryState = ((
+  globalThis as unknown as Record<symbol, RegistryState | undefined>
+)[REGISTRY_KEY] ??= { catalogs: { en: { ...EN_CORE }, ar: {} }, loaded: new Set(['en']) })
+
 /** Catalogs available to `createTranslator`, live and filled in place. */
-export const CATALOGS: Record<string, Catalog> = { en: { ...EN_CORE }, ar: {} }
+export const CATALOGS: Record<string, Catalog> = registry.catalogs
 
 /** Locales whose catalog is in memory. English is always here; the rest are not until loaded. */
-const loaded = new Set<string>(['en'])
+const loaded = registry.loaded
 
 /** Base language subtag, lowercased: "ar-EG" becomes "ar". */
 function base(locale: string): string {

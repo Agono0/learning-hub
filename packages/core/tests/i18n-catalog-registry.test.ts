@@ -6,7 +6,7 @@
  * to have registered: a locale can be filled in place, a translator built before the fill sees the
  * words afterwards, and a locale that ships no catalog says so instead of throwing.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   CATALOGS,
   createTranslator,
@@ -64,5 +64,21 @@ describe('catalog registry', () => {
     expect(before.t('splitlayer-shared')).toBe('shared words')
     // The surface's own key wins over the shared one.
     expect(before.t('splitlayer-own')).toBe('own words')
+  })
+
+  it('is one object across module instances, the way a Next build loads this module twice', async () => {
+    // A Next build does not share a module instance between the react-server graph (where
+    // `app/layout.tsx` imports `register-catalogs.ts`) and the ssr graph that renders the client
+    // components' HTML. Two instances, one process: a registration made in the first has to be
+    // visible to the second, or every prerendered page ships raw keys. `vi.resetModules()` is how a
+    // test gets the second instance.
+    const first = await import('../src/i18n/catalogs/registry')
+    vi.resetModules()
+    const second = await import('../src/i18n/catalogs/registry')
+
+    expect(second.CATALOGS).toBe(first.CATALOGS)
+
+    first.registerWholeEnglish({ 'splitprobe-second-instance': 'words from the other graph' })
+    expect(second.CATALOGS.en?.['splitprobe-second-instance']).toBe('words from the other graph')
   })
 })
