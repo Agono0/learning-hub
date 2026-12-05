@@ -34,11 +34,15 @@ const T = {
 // No beforeEach that touches the stub: with one in place, the failed-read test below fails with the
 // stubbed HubApiError as an unhandled error, although the same test passes without it. Every test
 // sets its own stub value instead.
+// The reason is server-supplied data the page prints as given (not catalog copy), so the fixture is
+// an opaque token, defined once and asserted by name.
+const UNCHECKED_REASON = 'reason-token-1'
+
 const base = {
   checkedAt: '2026-12-05T10:00:00.000Z',
   limit: 100,
   findings: [] as unknown[],
-  unchecked: [{ key: 'some-set', reason: 'the table is not in this build' }],
+  unchecked: [{ key: 'some-set', reason: UNCHECKED_REASON }],
   uncheckedIndexes: ['idx_missing_one'],
   liveConstraints: [{ key: 'owner-per-guild', index: 'guild_owner_unique' }],
   reachedLimit: false,
@@ -64,7 +68,7 @@ describe('/diagnostics/duplicates', () => {
     const unchecked = await screen.findByTestId('duplicates-unchecked')
     expect(stub.get).toHaveBeenCalledWith('/api/diagnostics/duplicates')
     expect(within(unchecked).getByText('some-set')).toBeTruthy()
-    expect(unchecked.textContent).toContain('the table is not in this build')
+    expect(unchecked.textContent).toContain(UNCHECKED_REASON)
     expect(unchecked.textContent).toContain('idx_missing_one')
     // clean: no finding rows
     expect(document.querySelectorAll('[data-testid^="duplicate-"]').length).toBe(0)
