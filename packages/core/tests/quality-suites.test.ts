@@ -152,7 +152,9 @@ describe('localisation coverage (REL-705)', () => {
 
   it('counts an argument that a plural branch carries, and no branch word', () => {
     const en = { c: '{count} cards, version {version}' }
-    const ar = { c: '{count, plural, one {بطاقة، الإصدار {version}} other {# بطاقة، الإصدار {version}}}' }
+    const ar = {
+      c: '{count, plural, one {بطاقة، الإصدار {version}} other {# بطاقة، الإصدار {version}}}',
+    }
     expect(coverageReport('ar', en, ar).placeholderMismatches).toEqual([])
     const dropped = { c: '{count, plural, one {بطاقة} other {# بطاقة}}' }
     expect(coverageReport('ar', en, dropped).placeholderMismatches).toEqual(['c'])
