@@ -18,10 +18,12 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_a16_exam_a11y } from '@learning-hub/core/i18n/catalogs/lanes/a16-exam-a11y'
 import { en as en_are_board } from '@learning-hub/core/i18n/catalogs/lanes/are-board'
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
 
 registerLaneCatalogs({
+  'a16-exam-a11y': en_a16_exam_a11y,
   'are-board': en_are_board,
   'l8-platform-a11y': en_l8_platform_a11y,
 })

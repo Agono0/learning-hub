@@ -158,7 +158,7 @@ export default function ExamSimulatorPage() {
       if (data.questions.length < questionCount) {
         // Say so plainly instead of quietly giving a shorter paper (ARE-021).
         toast({
-          title: t('examsim.toast.short', { have: data.questions.length, want: questionCount }),
+          title: t('examsim.toast.short', { have: data.questions.length, asked: questionCount }),
           description: t('examsim.toast.shortBody'),
           tone: 'warning',
         })
@@ -398,7 +398,9 @@ export default function ExamSimulatorPage() {
                   onClick={() => setViewMode((m) => (m === 'studio' ? 'classic' : 'studio'))}
                 >
                   <Sparkles className="h-4 w-4 me-1 text-indigo-400" />
-                  {viewMode === 'studio' ? t('examsim.setup.toClassic') : t('examsim.setup.toStudio')}
+                  {viewMode === 'studio'
+                    ? t('examsim.setup.toClassic')
+                    : t('examsim.setup.toStudio')}
                 </Button>
               </div>
             }
@@ -525,7 +527,9 @@ export default function ExamSimulatorPage() {
           <Panel className="p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold uppercase text-faint">{t('examsim.sitting.mode')}</span>
+                <span className="text-xs font-semibold uppercase text-faint">
+                  {t('examsim.sitting.mode')}
+                </span>
                 <span className="text-xs font-medium text-secondary">
                   {t('exam.sitting.question', {
                     index: currentIndex + 1,
@@ -567,7 +571,11 @@ export default function ExamSimulatorPage() {
             </div>
 
             {/* Question Palette Buttons */}
-            <div role="tablist" aria-label={t('examsim.palette.label')} className="flex flex-wrap gap-1.5 pt-1">
+            <div
+              role="tablist"
+              aria-label={t('examsim.palette.label')}
+              className="flex flex-wrap gap-1.5 pt-1"
+            >
               {examData.questions.map((q, idx) => {
                 const hasAns = !!answers[q.cardId]?.trim()
                 const isFlg = flagged.has(q.cardId)
@@ -587,7 +595,9 @@ export default function ExamSimulatorPage() {
                               total: examData.totalQuestions,
                             }),
                             state: t(
-                              hasAns ? 'exam.a11y.question.answered' : 'exam.a11y.question.unanswered',
+                              hasAns
+                                ? 'exam.a11y.question.answered'
+                                : 'exam.a11y.question.unanswered',
                             ),
                             flagged: t('exam.a11y.question.flagged'),
                           })
@@ -597,7 +607,9 @@ export default function ExamSimulatorPage() {
                               total: examData.totalQuestions,
                             }),
                             state: t(
-                              hasAns ? 'exam.a11y.question.answered' : 'exam.a11y.question.unanswered',
+                              hasAns
+                                ? 'exam.a11y.question.answered'
+                                : 'exam.a11y.question.unanswered',
                             ),
                           })
                     }
@@ -747,7 +759,7 @@ export default function ExamSimulatorPage() {
               <span className="text-xs text-faint">
                 {t('examsim.answeredOf', {
                   answered: answeredCount,
-                  total: examData.totalQuestions,
+                  outOf: examData.totalQuestions,
                 })}
               </span>
               <Button
@@ -778,10 +790,7 @@ export default function ExamSimulatorPage() {
       // output. The error/loading branches above stay instant.
       <div className="container max-w-3xl space-y-6 py-6">
         <MotionSurface id="exam-sim.page">
-          <PageHeader
-            title={t('examsim.score.title')}
-            subtitle={t('examsim.score.subtitle')}
-          />
+          <PageHeader title={t('examsim.score.title')} subtitle={t('examsim.score.subtitle')} />
         </MotionSurface>
 
         {/* Score Banner — pop-in (ClayPop: client-only view, gated by
@@ -793,7 +802,9 @@ export default function ExamSimulatorPage() {
               // the banner shows the absence rather than 0%, and the pass
               // styling below is never reached.
               <div>
-                <div className="text-xl font-bold text-tertiary">{t('examsim.score.notGraded')}</div>
+                <div className="text-xl font-bold text-tertiary">
+                  {t('examsim.score.notGraded')}
+                </div>
                 <div className="text-sm font-medium text-tertiary">
                   {t('examsim.score.notGradedBody')}
                 </div>
@@ -918,9 +929,7 @@ export default function ExamSimulatorPage() {
             </Button>
           }
         >
-          <p className="text-sm text-secondary">
-            {t('examsim.deck.body')}
-          </p>
+          <p className="text-sm text-secondary">{t('examsim.deck.body')}</p>
           <ul className="mt-3 space-y-2">
             {(deckChoices ?? []).map((deck) => (
               <li key={deck.id}>
@@ -952,7 +961,7 @@ export default function ExamSimulatorPage() {
                 <Panel className="p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-faint">
-                      {t('examsim.review.q', { n: idx + 1 })} · {bloomLabel(res.bloomLevel)}
+                      {t('examsim.review.q', { index: idx + 1 })} · {bloomLabel(res.bloomLevel)}
                     </span>
                     {res.correct ? (
                       <span className="flex items-center gap-1 text-xs font-semibold text-status-success-text dark:text-status-success-text">
@@ -969,7 +978,9 @@ export default function ExamSimulatorPage() {
 
                   <div className="grid gap-2 text-xs pt-1 sm:grid-cols-2">
                     <div className="rounded bg-neutral-50 p-2 dark:bg-neutral-900/50">
-                      <span className="font-semibold text-faint block mb-0.5">{t('exam.review.yourAnswer')}</span>
+                      <span className="font-semibold text-faint block mb-0.5">
+                        {t('exam.review.yourAnswer')}
+                      </span>
                       <span
                         className={
                           res.correct
@@ -981,7 +992,9 @@ export default function ExamSimulatorPage() {
                       </span>
                     </div>
                     <div className="rounded bg-neutral-50 p-2 dark:bg-neutral-900/50">
-                      <span className="font-semibold text-faint block mb-0.5">{t('exam.review.correctAnswer')}</span>
+                      <span className="font-semibold text-faint block mb-0.5">
+                        {t('exam.review.correctAnswer')}
+                      </span>
                       <span className="font-medium text-secondary">
                         {res.correctAnswer || t('examsim.review.seeReference')}
                       </span>
