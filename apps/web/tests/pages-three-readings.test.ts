@@ -260,3 +260,32 @@ describe('one page, three readings', () => {
     }
   })
 })
+
+describe('a numbered list counts up', () => {
+  // Every numbered item is its own block, and each block used to be drawn as its own <ul>. The
+  // browser restarted its counter on each one, so a three step list published as 1, 1, 1. A run of
+  // consecutive numbered items is one <ol>.
+  it('draws a run of numbered items as one list', () => {
+    const blocks = build([
+      { type: 'numbered_list_item', text: 'Warm the cups', shows: 'Warm the cups' },
+      { type: 'numbered_list_item', text: 'Rinse the pot', shows: 'Rinse the pot' },
+      { type: 'numbered_list_item', text: 'Grind the beans', shows: 'Grind the beans' },
+    ])
+    const html = visitor(blocks)
+    expect(html.match(/<ol/g) ?? []).toHaveLength(1)
+    expect(html.match(/<li/g) ?? []).toHaveLength(3)
+    expect(html).toContain('Warm the cups')
+    expect(html).toContain('Grind the beans')
+  })
+
+  it('keeps a bulleted item out of the numbered list', () => {
+    const blocks = build([
+      { type: 'bulleted_list_item', text: 'Rinse the pot', shows: 'Rinse the pot' },
+      { type: 'numbered_list_item', text: 'Warm the cups', shows: 'Warm the cups' },
+      { type: 'bulleted_list_item', text: 'Grind the beans', shows: 'Grind the beans' },
+    ])
+    const html = visitor(blocks)
+    expect(html.match(/<ol/g) ?? []).toHaveLength(1)
+    expect(html.match(/<ul/g) ?? []).toHaveLength(2)
+  })
+})
