@@ -169,7 +169,7 @@ export function AuditIntegrityPanel(props: {
                 </button>
                 <button
                   type="button"
-                  className="p-2 text-faint hover:text-body inline-flex items-center justify-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[7px]"
+                  className="p-2 text-faint hover:text-body"
                   aria-label={t('auditTrail.filters.delete', { name: f.name })}
                   onClick={() => void remove(f.id)}
                 >

@@ -1,5 +1,11 @@
 {
+  "apps/web/app/reading/page.tsx": 2,
+  "apps/web/src/components/AuditIntegrityPanel.tsx": 1,
   "apps/web/src/components/ComplexProblemSolvingStudio.tsx": 1,
+  "apps/web/src/components/ink/InkRegionNotes.tsx": 1,
+  "apps/web/src/components/ink/NoteRegionsPanel.tsx": 1,
+  "apps/web/src/components/online/LibraryPanels.tsx": 1,
+  "apps/web/src/components/quotes/GoalQuotePins.tsx": 1,
   "apps/web/src/ui/EpubReader.tsx": 5,
   "apps/web/src/ui/PdfReader.tsx": 6
 }

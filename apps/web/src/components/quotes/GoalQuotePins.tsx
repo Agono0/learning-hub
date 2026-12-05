@@ -68,7 +68,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
           <button
             type="button"
             aria-label={`Unpin quote by ${q.author}`}
-            className="shrink-0 text-faint hover:text-body [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 inline-flex items-center justify-center min-w-6 min-h-6 -my-[5px] [@media(pointer:coarse)]:my-0"
+            className="shrink-0 text-faint hover:text-body [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             disabled={unpin.isPending}
             onClick={() => unpin.mutate(q.id)}
           >
