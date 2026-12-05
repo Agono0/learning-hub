@@ -128,7 +128,7 @@ export function Bookmarks() {
   }, [reload])
 
   const api = useCallback(
-    async <T,>(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown) => {
+    async <T,>(path: string, method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: unknown) => {
       if (!workspaceId) return null
       const joiner = path.includes('?') ? '&' : '?'
       const result = await apiSend<T>(
