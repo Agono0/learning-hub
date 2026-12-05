@@ -1,5 +1,7 @@
 # 18.43 Reading session tools
 
+**Status:** reachable - `packages/core/src/reading.ts` exists and the import graph reaches it; `packages/core/tests/reading-extractor.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover timers, goals, session summaries and focus aids in the reader. Core reading is 18.4.
 
 ### FCL-001 Reading session timer

@@ -1,5 +1,7 @@
 # Platform Spec Entries - DB Repositories B
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Platform-specific entries for the platform-specific lane. Batch 146, file 3 of 3: packages/db repositories (canvas, cards, circadian, cognitive-telemetry, cognitive-trials). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

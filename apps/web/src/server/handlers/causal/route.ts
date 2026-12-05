@@ -57,7 +57,7 @@ function requireVariables(model: { variables: Record<string, unknown> }, ids: re
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const model = createStandardEducationSCM()
   const problems = getStandardDiagnosticProblems()
 
@@ -69,7 +69,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const body = await readJson(req, CausalActionSchema)
   const model = createStandardEducationSCM()
 

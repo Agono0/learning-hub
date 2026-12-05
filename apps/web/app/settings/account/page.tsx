@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { PageHeader } from '@/ui'
 import { AccountPrincipalSection } from '@/components/AccountPrincipalSection'
+import { AccountSettingsHeader } from '@/components/AccountSettingsHeader'
 
 export const metadata: Metadata = { title: 'Account' }
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Account' }
 export default function AccountSettingsPage() {
   return (
     <div className="flex w-full flex-col gap-6">
-      <PageHeader title="Account" />
+      <AccountSettingsHeader />
       <AccountPrincipalSection />
     </div>
   )

@@ -1,5 +1,7 @@
 # 15.45 Tax exemption status
 
+**Status:** reachable - `packages/core/src/billing/tax-exemption.ts` exists and the import graph reaches it; `packages/db/tests/tax-exemption-claims.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the organization that does not owe the tax on the invoice: recording an exemption, proving it, and what the invoice does about it. Tax details on invoices are `16-billing-contact-and-tax-details.md` (BCT-002); invoice content is BIL-001; corrections are `20-invoice-corrections.md`. No price or rate is ever written here (PLN-005's rule).
 
 Read in the tree before writing:

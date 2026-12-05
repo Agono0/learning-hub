@@ -83,7 +83,7 @@ export function CopyrightPanel({
   guildId,
   alias,
   canModerate,
-  locale = 'en',
+  locale,
 }: {
   guildId: number | null
   alias: string

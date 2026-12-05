@@ -108,13 +108,7 @@ const EMPTY: ItemForm = {
   rest: JSON.stringify({ type: 'mcq', options: ['', ''], answer: 0 }, null, 2),
 }
 
-export function QuestionBankEditor({
-  bankId,
-  locale = 'en',
-}: {
-  bankId: number | null
-  locale?: string
-}) {
+export function QuestionBankEditor({ bankId, locale }: { bankId: number | null; locale?: string }) {
   const t = useAppTranslator(locale)
   const [bank, setBank] = useState<BankDetail | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')

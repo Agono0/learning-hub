@@ -1,5 +1,7 @@
 # 06.342 Page designer: a page the user colours in their own list
 
+**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose own style the user takes from another page is DSG-28200, a page the user takes back from readers is DSG-29900, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-34200 A page the user colours in their own list

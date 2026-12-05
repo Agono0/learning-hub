@@ -1,5 +1,7 @@
 # 15.47 The sub-processor list
 
+**Status:** reachable - `packages/core/src/compliance/sub-processors.ts` exists and the import graph reaches it; `packages/core/tests/compliance-sub-processors.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns a compliance document that must be true at all times: the list of third parties that process the workspace's data, where an owner can read it, and how changes are announced. The DPA is `27-data-processing-agreement.md` (DPA-001); data residency is `25-data-residency.md`; support access is `13-support-actions-catalogue.md` (SUP-001).
 
 Read in the tree before writing:

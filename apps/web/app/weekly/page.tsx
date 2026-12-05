@@ -155,7 +155,7 @@ export default function WeeklyPage() {
     error?: string
   } | null>(null)
   const validate = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your weekly review'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.weeklyReview'),
     mutationFn: async (result: string) =>
       apiSend<{
         ok: boolean
@@ -164,7 +164,11 @@ export default function WeeklyPage() {
       }>('/api/ai/transport', 'POST', { feature: 'coach', result }),
     onSuccess: (r) =>
       setTransport(
-        r.ok ? { ok: true, suggestions: r.data?.suggestions } : { ok: false, error: r.error },
+        r.ok
+          ? // Three outcomes, not two: a reply that listed no suggestions is not the same as a
+            // reply that carried no suggestions list at all, and the second used to crash the map.
+            { ok: true, suggestions: r.data ? (r.data.suggestions ?? []) : undefined }
+          : { ok: false, error: r.error },
       ),
   })
 
@@ -392,7 +396,7 @@ export default function WeeklyPage() {
           </p>
         )}
         {q.isLoading && <p className="text-sm text-tertiary">{t('s4l.weekly.27')}</p>}
-        {(transport?.ok ? transport.suggestions! : (s?.suggestions ?? [])).map((sug, i) => (
+        {(transport?.ok ? (transport.suggestions ?? []) : (s?.suggestions ?? [])).map((sug, i) => (
           <div
             key={i}
             className={`rounded-lg border p-3 text-sm ${transport?.ok ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-neutral-200 dark:border-(--hub-border)'}`}
@@ -407,6 +411,18 @@ export default function WeeklyPage() {
             {transport.error}
           </p>
         )}
+        {transport?.ok && transport.suggestions === undefined ? (
+          <p dir="auto" className="text-xs text-status-warning-text">
+            {t('s4l.weekly.transportMissing')}
+          </p>
+        ) : null}
+        {transport?.ok &&
+        transport.suggestions !== undefined &&
+        transport.suggestions.length === 0 ? (
+          <p dir="auto" className="text-xs text-tertiary">
+            {t('s4l.weekly.transportEmpty')}
+          </p>
+        ) : null}
 
         {/* prompt transport: only shown in manual mode — copy envelope, paste the reply back */}
         {s?.mode === 'manual' && s.envelope && (

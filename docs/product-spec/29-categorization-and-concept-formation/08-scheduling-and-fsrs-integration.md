@@ -1,5 +1,7 @@
 # 29.08 Scheduling and review integration
 
+**Status:** reachable - `packages/core/src/categorization/categorization-fsrs.ts` exists and the import graph reaches it; `packages/core/tests/categorization-fsrs.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/prototype-exemplar/study-plan.ts`, the engine's deck synthesis and `packages/core/src/categorization/categorization-fsrs.ts`.
 
 ### CAT-801 Mastery needs two sessions and a recent score of eighty

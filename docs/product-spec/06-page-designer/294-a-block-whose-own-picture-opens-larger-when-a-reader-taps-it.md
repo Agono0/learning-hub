@@ -1,5 +1,7 @@
 # 06.294 Page designer: a block whose own picture opens larger when a reader taps it
 
+**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An image wider than its block is DSG-11700, a block's crop and focal point is DSG-6400, and image data lives in `packages/db/src/repos/images.ts`.
 
 ### DSG-29400 A block whose own picture opens larger when a reader taps it

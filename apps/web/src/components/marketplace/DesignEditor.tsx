@@ -41,6 +41,8 @@ interface Summary {
   author: string
   isActive?: boolean
   builtin?: boolean
+  /** The row's save stamp; the editor sends it back so a second device's save is a conflict, not a silent overwrite. */
+  updatedAt?: string
 }
 interface ListResponse {
   builtins: Summary[]
@@ -82,6 +84,7 @@ export function DesignEditor({ t }: { t: T }) {
   const [list, setList] = useState<ListResponse | null>(null)
   const [doc, setDoc] = useState<DesignSystem | null>(null)
   const [saved, setSaved] = useState<string | null>(null) // id of a saved row, null for an unsaved copy
+  const [stamp, setStamp] = useState<string | null>(null) // the row's updatedAt when this copy was loaded
   const [verdict, setVerdict] = useState<PreviewResponse | null>(null)
   const [busy, setBusy] = useState(false)
   const [importText, setImportText] = useState('')
@@ -154,6 +157,7 @@ export function DesignEditor({ t }: { t: T }) {
       const copyId = freshId(taken, `${src.name} copy`)
       dirty.current = true
       setSaved(null)
+      setStamp(null)
       setDoc(duplicateDesignSystem(src, copyId, t('design.copyName', { name: src.name })))
       return
     }
@@ -169,6 +173,7 @@ export function DesignEditor({ t }: { t: T }) {
     }
     dirty.current = false
     setSaved(id)
+    setStamp(list?.designs.find((d) => d.id === id)?.updatedAt ?? null)
     setDoc(res.document)
     setShareText('')
   }
@@ -178,6 +183,7 @@ export function DesignEditor({ t }: { t: T }) {
     const name = t('design.newName')
     dirty.current = true
     setSaved(null)
+    setStamp(null)
     setDoc(duplicateDesignSystem(base, freshId(taken, name), name))
   }
 
@@ -186,11 +192,22 @@ export function DesignEditor({ t }: { t: T }) {
     setBusy(true)
     try {
       if (saved) {
-        await apiSend('/api/designs', 'POST', { action: 'update', id: saved, doc })
+        const res = await apiSend<{ summary: { updatedAt: string } }>('/api/designs', 'POST', {
+          action: 'update',
+          id: saved,
+          doc,
+          expectedUpdatedAt: stamp ?? undefined,
+        })
+        setStamp(res.summary.updatedAt)
         if (activate) await apiSend('/api/designs', 'POST', { action: 'activate', id: saved })
       } else {
-        await apiSend('/api/designs', 'POST', { action: 'create', doc, activate })
+        const res = await apiSend<{ summary: { updatedAt: string } }>('/api/designs', 'POST', {
+          action: 'create',
+          doc,
+          activate,
+        })
         setSaved(doc.id)
+        setStamp(res.summary.updatedAt)
       }
       dirty.current = false
       toast({ tone: 'success', title: activate ? t('design.savedActive') : t('design.saved') })

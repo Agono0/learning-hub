@@ -108,7 +108,7 @@ export function SoundControlsView({ values, locale, t, onChange }: SoundControls
             }}
           />
           <output className="w-12 text-end text-sm tabular-nums">
-            {t('settings.sounds.volumeValue', { percent: formatNumber(percent, locale) })}
+            {t('settings.sounds.volumeValue', { percent })}
           </output>
         </span>
         <span className="mt-1 block text-xs text-tertiary">{t(volumeDef.descriptionKey)}</span>
