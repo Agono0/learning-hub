@@ -52,3 +52,16 @@ describe('the not-checked section', () => {
     expect(section.textContent).toContain('owner-per-guild')
   })
 })
+
+describe('a failed check', () => {
+  it('offers a retry that runs the check again', async () => {
+    get.mockRejectedValueOnce({})
+    page()
+    const failed = await screen.findByTestId('duplicates-failed')
+    get.mockResolvedValueOnce(report())
+    fireEvent.click(failed.querySelector('button') as HTMLButtonElement)
+    expect(await screen.findByTestId('duplicates-recheck')).toBeTruthy()
+    expect(screen.queryByTestId('duplicates-failed')).toBeNull()
+    expect(get).toHaveBeenCalledTimes(2)
+  })
+})
