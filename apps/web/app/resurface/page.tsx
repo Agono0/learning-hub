@@ -364,7 +364,12 @@ export default function ResurfacePage() {
                 <p className="mt-1 text-11 text-tertiary">
                   {t('resurface.suggest.ticked', { count: selected(suggestionList).length })}
                 </p>
-                <Button variant="secondary" className="mt-1" onClick={saveSuggestions}>
+                <Button
+                  variant="secondary"
+                  className="mt-1"
+                  onClick={saveSuggestions}
+                  disabled={selected(suggestionList).length === 0}
+                >
                   {t('resurface.suggest.save')}
                 </Button>
               </div>
