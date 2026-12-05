@@ -14,7 +14,8 @@ export const ar: Record<string, string> = {
   'l7.review.setup.criterion': 'معيار الاسترجاع',
   'l7.review.setup.criterion.hint': '(استدعاءات صحيحة بعد الغلطة)',
   'l7.review.setup.criterion.one': 'استدعاء تحقّق واحد',
-  'l7.review.setup.criterion.many': '{count, plural, zero {لا استدعاءات صحيحة متباعدة} one {استدعاء صحيح متباعد واحد} two {استدعاءان صحيحان متباعدان} few {# استدعاءات صحيحة متباعدة} many {# استدعاءً صحيحًا متباعدًا} other {# استدعاء صحيح متباعد}}',
+  'l7.review.setup.criterion.many':
+    '{count, plural, zero {لا استدعاءات صحيحة متباعدة} one {استدعاء صحيح متباعد واحد} two {استدعاءان صحيحان متباعدان} few {# استدعاءات صحيحة متباعدة} many {# استدعاءً صحيحًا متباعدًا} other {# استدعاء صحيح متباعد}}',
   'l7.review.setup.successive':
     'التعلّم المتتابع: الكارت اللي بتغلط فيه بيرجع تاني بفواصل لحد ما تستدعيه صح بالعدد ده (Rawson و Dunlosky 2011).',
   'l7.review.speedDrill.body':
