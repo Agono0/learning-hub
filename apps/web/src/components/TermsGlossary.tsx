@@ -69,8 +69,6 @@ interface ImportResponse {
   errors: { row: number; reason: string }[]
 }
 
-const WORKSPACE_KEY = 'pages-active-workspace'
-
 /** A stored term as the pure highlight rule wants it: the rule reads the id and the spelling. */
 const asTerm = (row: TermRow) => ({
   id: row.id,
@@ -110,9 +108,23 @@ export function TermsGlossary() {
 
   const [workspaceChecked, setWorkspaceChecked] = useState(false)
 
+  // The workspace is the one the session is pinned to, read from the server. Reading it from
+  // localStorage let a switch in another tab leave this screen on the previous workspace (#2430).
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
-    setWorkspaceChecked(true)
+    let alive = true
+    void apiGet<{ workspaceId: string | null }>('/api/me')
+      .then((me) => {
+        if (alive) setWorkspaceId(me.workspaceId)
+      })
+      .catch(() => {
+        if (alive) setWorkspaceId(null)
+      })
+      .finally(() => {
+        if (alive) setWorkspaceChecked(true)
+      })
+    return () => {
+      alive = false
+    }
   }, [])
 
   const filtered = Boolean(text || documentId || courseId || tag)

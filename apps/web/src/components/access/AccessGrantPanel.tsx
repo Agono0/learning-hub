@@ -14,8 +14,6 @@ import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
-const WORKSPACE_KEY = 'pages-active-workspace'
-
 export interface GrantRowView {
   pageId: string
   pageTitle: string
@@ -125,8 +123,20 @@ export function AccessGrantPanel() {
   const [workspaceId, setWorkspaceId] = useState<string | null | undefined>(undefined)
   const [confirming, setConfirming] = useState<string | null>(null)
 
+  // The session's own workspace, not a value the browser holds: a switch in another tab used to
+  // leave this panel showing the previous workspace's grants (#2444).
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    let alive = true
+    void apiGet<{ workspaceId: string | null }>('/api/me')
+      .then((me) => {
+        if (alive) setWorkspaceId(me.workspaceId)
+      })
+      .catch(() => {
+        if (alive) setWorkspaceId(null)
+      })
+    return () => {
+      alive = false
+    }
   }, [])
 
   const grants = useQuery<GrantsResponse>({
