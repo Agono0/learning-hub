@@ -174,6 +174,9 @@ export const en: Record<string, string> = {
   's4l.audio-commute.beat.alpha_10hz': '10 Hz alpha (calm)',
   's4l.weekly.range': '{start} to {end} · your last 7 local days',
   's4l.weekly.rangeShort': 'Your last 7 local days',
+  's4l.weekly.transportEmpty': 'The reply was read and it listed no suggestions.',
+  's4l.weekly.transportMissing':
+    'The reply came back without a suggestions list, so nothing was added. Paste it again.',
   's4l.weekly.loading': 'Loading your week…',
   's4l.weekly.passed': '{n} passed',
   's4l.weekly.mature': '{n} mature reviews · target 90%',

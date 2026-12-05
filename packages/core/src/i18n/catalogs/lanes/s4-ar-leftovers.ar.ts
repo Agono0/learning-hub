@@ -174,6 +174,8 @@ export const ar: Record<string, string> = {
   's4l.audio-commute.beat.alpha_10hz': 'ألفا 10 هرتز (هدوء)',
   's4l.weekly.range': 'من {start} إلى {end} · آخر 7 أيام محلية',
   's4l.weekly.rangeShort': 'آخر 7 أيام محلية',
+  's4l.weekly.transportEmpty': 'قُرئ الرد ولم يذكر أي اقتراح.',
+  's4l.weekly.transportMissing': 'وصل الرد بدون قائمة اقتراحات، فلم يُضف شيء. الصقه مرة أخرى.',
   's4l.weekly.loading': 'جارٍ تحميل أسبوعك…',
   's4l.weekly.passed': '{n} صحيحة',
   's4l.weekly.mature': '{n} مراجعة لبطاقات راسخة · الهدف 90٪',
