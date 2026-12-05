@@ -272,6 +272,7 @@ function DeviceOwnerPanel() {
  * extension read. One primary action (add); remove is quiet.
  */
 function DistractionAppsPanel() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [newName, setNewName] = useState('')
   const list = useQuery({
@@ -298,10 +299,8 @@ function DistractionAppsPanel() {
   const rows = list.data?.distractions ?? []
   return (
     <div className="panel space-y-3">
-      <p className="label">Distraction apps</p>
-      <p className="text-xs text-tertiary">
-        These are logged when a focus session catches you switching to them.
-      </p>
+      <p className="label">{t('focus.distraction.title')}</p>
+      <p className="text-xs text-tertiary">{t('focus.distraction.hint')}</p>
       <div className="flex gap-2">
         <input
           className="input h-9 flex-1 text-sm"
@@ -323,7 +322,7 @@ function DistractionAppsPanel() {
         </Button>
       </div>
       {rows.length === 0 ? (
-        <p className="text-xs text-tertiary">Nothing logged yet.</p>
+        <p className="text-xs text-tertiary">{t('focus.distraction.empty')}</p>
       ) : (
         <ul className="space-y-1">
           {rows.map((r) => (

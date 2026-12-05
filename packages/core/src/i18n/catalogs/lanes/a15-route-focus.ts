@@ -10,4 +10,7 @@ export const en: Record<string, string> = {
   'focus.history.empty': 'No sessions yet',
   'focus.history.emptyBody':
     'Start your first protected block above - completed blocks and honest leak counts land here.',
+  'focus.distraction.title': 'Distraction apps',
+  'focus.distraction.hint': 'These are logged when a focus session catches you switching to them.',
+  'focus.distraction.empty': 'Nothing logged yet.',
 }
