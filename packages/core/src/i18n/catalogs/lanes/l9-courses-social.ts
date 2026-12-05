@@ -1458,7 +1458,7 @@ export const en: Record<string, string> = {
   'l9.rec.noFeedback': 'No feedback has been released yet.',
   'l9.rec.correction': 'Mark corrected from {from} to {to}. Reason: {reason}',
   'l9.rec.warning':
-    'Your record in this course will be deleted soon. Download or note what you need before the date above.',
+    'Your record in this course will be deleted soon. Download or note what you need before the date below.',
   'l9.rec.warningOk': 'I have read this',
   'l9.pm.title': 'Pass mark',
   'l9.pm.loading': 'Loading the pass mark',
