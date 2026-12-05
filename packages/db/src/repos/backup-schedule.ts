@@ -4,7 +4,7 @@
  * destination, the next run, what the last run wrote, and when the banner was dismissed or the
  * workspace restored. The rules live in `core/pages/backup-plan.ts`; this only stores the answer.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { backupSchedules } from '../schema'
 
@@ -71,6 +71,32 @@ export function getBackupSchedule(
     .where(eq(backupSchedules.workspaceId, workspaceId))
     .get()
   return row ? toSchedule(row) : DEFAULT_SCHEDULE(workspaceId)
+}
+
+/** Every stored schedule. A workspace that never set one has no row and no next run to honour. */
+export function listBackupSchedules(db: LearningHubDB = getDb()): BackupSchedule[] {
+  return db.select().from(backupSchedules).all().map(toSchedule)
+}
+
+/**
+ * Take a due slot. The update only lands when the stored `nextRunAt` is still the one the caller
+ * read, so of two runners that see the same slot exactly one gets `true` and the other skips it.
+ * A run that dies after the claim leaves `lastRunAt` alone, which the health line reads as stale.
+ */
+export function claimBackupSlot(
+  workspaceId: string,
+  dueAt: number,
+  nextRunAt: number,
+  opts: { db?: LearningHubDB; now?: number } = {},
+): boolean {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? Date.now()
+  const result = db
+    .update(backupSchedules)
+    .set({ nextRunAt, updatedAt: now })
+    .where(and(eq(backupSchedules.workspaceId, workspaceId), eq(backupSchedules.nextRunAt, dueAt)))
+    .run() as { changes?: number }
+  return (result.changes ?? 0) > 0
 }
 
 /** Save the schedule. A field left out keeps its stored value, so a toggle cannot reset the hour. */

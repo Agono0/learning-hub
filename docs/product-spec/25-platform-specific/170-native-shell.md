@@ -1,5 +1,7 @@
 # Platform contracts: native Tauri shell
 
+**Status:** reachable - `packages/core/src/tasks/idle.ts` exists and the import graph reaches it; `packages/core/tests/tasks-idle.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/native/src-tauri/src/{main.rs,lib.rs,focus.rs,idle.rs,lock_watchdog.rs,lock_win.rs}` (read this session).
 
 ### PLAT-1254 Native thin-shell contract

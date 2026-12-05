@@ -1,6 +1,10 @@
 /**
  * Share links (PRM-007 to PRM-011, PRM-107): the token, its hash at rest, resolution, expiry and
  * revocation, over the real handler with the owner's credentials.
+ *
+ * The handler acts as the signed-in person's own member row, so every workspace here gives the
+ * session's actor id a seat. A request that names a different member is a claim the handler does
+ * not read, and the last case checks that naming one lends the caller nothing.
  */
 import { type Body } from './helpers/json'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -32,7 +36,7 @@ beforeAll(async () => {
 })
 
 let seq = 0
-function makeWorkspace() {
+function makeWorkspace(opts: { selfRole?: string } = {}) {
   seq += 1
   const ws = schema.createWorkspace({
     name: `Access ${seq}`,
@@ -46,6 +50,20 @@ function makeWorkspace() {
     .from(schema.workspaceMembers)
     .all()
     .find((m) => m.workspaceId === ws)!.id
+  // The signed-in person's own seat. The handler reads the acting member from the principal, so
+  // the session's actor id has to carry a row here for a share link to be made.
+  const self = `self-${ws}`
+  db.insert(schema.workspaceMembers)
+    .values({
+      id: self,
+      workspaceId: ws,
+      actorId: schema.getOwnerActorId({ db })!,
+      email: 'self@access.com',
+      displayName: 'self',
+      role: opts.selfRole ?? 'admin',
+      state: 'active',
+    })
+    .run()
   const add = (handle: string, role: string) => {
     const id = `${handle}-${ws}`
     db.insert(schema.workspaceMembers)
@@ -60,7 +78,7 @@ function makeWorkspace() {
       .run()
     return id
   }
-  return { ws, ownerId, add }
+  return { ws, ownerId, self, add }
 }
 
 describe('credentials', () => {
@@ -78,12 +96,13 @@ describe('credentials', () => {
 
 describe('share links', () => {
   it('returns the token once, stores only its hash, resolves it, and revokes it', async () => {
-    const { ws, add } = makeWorkspace()
+    const { ws, add, self } = makeWorkspace()
     const admin = add('adm5', 'admin')
     const made = await json(
       await L.POST(
         send('/api/access/links', 'POST', {
           workspaceId: ws,
+          // A member the caller is not. The handler ignores it and acts as the signed-in person.
           viewerMemberId: admin,
           pageId: 'p1',
           role: 'commenter',
@@ -94,6 +113,7 @@ describe('share links', () => {
     )
     expect(made.token.length).toBeGreaterThanOrEqual(43)
     expect(made.link.role).toBe('commenter')
+    expect(made.link.createdBy).toBe(self)
     const rows = db
       .select()
       .from(schema.accessLinks)
@@ -111,7 +131,9 @@ describe('share links', () => {
       await schema.resolveAccessLinkToken(made.token, { nowMs: Date.now() + 2 * 86_400_000 }),
     ).toEqual({ active: false })
     const list = await json(
-      await L.GET(Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=p1`)),
+      await L.GET(
+        Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=p1`),
+      ),
     )
     expect(list.links).toHaveLength(1)
     expect(JSON.stringify(list)).not.toContain(made.token)
@@ -136,24 +158,23 @@ describe('share links', () => {
   })
 
   it('never carries editor, and needs the sharing capability', async () => {
-    const { ws, add } = makeWorkspace()
+    const { ws, add } = makeWorkspace({ selfRole: 'viewer' })
     const admin = add('adm6', 'admin')
-    const viewer = add('vw2', 'viewer')
     const bad = await L.POST(
       send('/api/access/links', 'POST', {
         workspaceId: ws,
-        viewerMemberId: admin,
         pageId: 'p1',
         role: 'editor',
       }),
     )
     expect(bad.status).toBeGreaterThanOrEqual(400)
+    // Naming a member who does hold the capability does not lend it to the caller.
     const no = await L.POST(
-      send('/api/access/links', 'POST', { workspaceId: ws, viewerMemberId: viewer, pageId: 'p1' }),
+      send('/api/access/links', 'POST', { workspaceId: ws, viewerMemberId: admin, pageId: 'p1' }),
     )
     expect(no.status).toBe(403)
     const empty = await json(
-      await L.GET(Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${viewer}&pageId=p1`)),
+      await L.GET(Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=p1`)),
     )
     expect(empty.links).toEqual([])
   })

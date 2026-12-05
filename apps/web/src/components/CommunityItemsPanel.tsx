@@ -212,7 +212,7 @@ export function CommunityItemsPanel({
   guildId,
   alias,
   canModerate,
-  locale = 'en',
+  locale,
 }: {
   guildId: number | null
   alias: string

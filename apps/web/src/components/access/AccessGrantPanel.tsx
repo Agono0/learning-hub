@@ -12,14 +12,41 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 
-const WORKSPACE_KEY = 'pages-active-workspace'
+/**
+ * The lanes this page paints, registered in the page's own module graph: the prerender renders the
+ * client graph, and a lane the server registered alone never reaches it, so without this the served
+ * HTML carries the keys as text. `registerLaneCatalogs` marks each lane loaded, so a later
+ * `ensureLanes` for the same lane resolves without fetching a chunk this graph already carries.
+ */
+registerLaneCatalogs({
+  's6ad-library-copy': en_s6ad_library_copy,
+})
+
+/** An end date the reader can read: an ISO slice shows Latin digits to an Arabic reader. */
+function formatEndDate(ms: number, locale?: string | null): string {
+  try {
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', { dateStyle: 'medium' }).format(
+      new Date(ms),
+    )
+  } catch {
+    return new Date(ms).toISOString().slice(0, 10)
+  }
+}
 
 export interface GrantRowView {
   pageId: string
   pageTitle: string
   principalId: string
+  /** 'user' or 'group': a group must not read as a person. */
+  principalKind?: 'user' | 'group'
+  /** The member's name when the server could resolve it; null means the id is all there is. */
+  principalName?: string | null
   level: 'full' | 'edit' | 'comment' | 'view'
   scope: 'page' | 'tree'
   effect: 'allow' | 'deny'
@@ -68,10 +95,13 @@ export function AccessGrantList({
                 {g.pageTitle || t('grantPanel.untitled')}
               </p>
               <p dir="auto" className="text-secondary">
-                {g.principalId}
+                {g.principalName ?? g.principalId}
               </p>
               <p className="flex flex-wrap gap-1">
                 <Badge tone="neutral">{t(`grantPanel.level.${g.level}`)}</Badge>
+                {g.principalKind === 'group' ? (
+                  <Badge tone="neutral">{t('grantPanel.group')}</Badge>
+                ) : null}
                 {g.effect === 'deny' ? <Badge tone="neutral">{t('grantPanel.deny')}</Badge> : null}
                 {g.scope === 'tree' ? <Badge tone="neutral">{t('grantPanel.tree')}</Badge> : null}
                 <Badge tone="neutral">
@@ -80,7 +110,7 @@ export function AccessGrantList({
                     : g.state === 'expired'
                       ? t('grantPanel.ended')
                       : t('grantPanel.endsOn', {
-                          date: new Date(g.expiresAt ?? 0).toISOString().slice(0, 10),
+                          date: formatEndDate(g.expiresAt ?? 0, locale),
                         })}
                 </Badge>
               </p>
@@ -120,13 +150,29 @@ interface GrantsResponse {
 }
 
 export function AccessGrantPanel() {
-  const { t, dir } = useAppTranslator()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, dir } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [workspaceId, setWorkspaceId] = useState<string | null | undefined>(undefined)
   const [confirming, setConfirming] = useState<string | null>(null)
 
+  // The workspace comes from the house resolver (`lib/active-workspace.ts`), the same one the sites
+  // and automations screens use: the remembered workspace when the account can still see it, else
+  // the first visible one. Reading `pages-active-workspace` alone dead-ended the panel, because
+  // nothing in the app writes that key, so an owner with a workspace was told there is none
+  // (#2444).
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    let alive = true
+    void loadActiveWorkspaceId()
+      .then((id) => {
+        if (alive) setWorkspaceId(id || null)
+      })
+      .catch(() => {
+        if (alive) setWorkspaceId(null)
+      })
+    return () => {
+      alive = false
+    }
   }, [])
 
   const grants = useQuery<GrantsResponse>({
@@ -179,6 +225,7 @@ export function AccessGrantPanel() {
           {revoke.isError ? <Callout tone="danger">{t('grantPanel.revokeFailed')}</Callout> : null}
           <AccessGrantList
             grants={grants.data.grants}
+            locale={locale}
             confirming={confirming}
             busyKey={
               revoke.isPending && revoke.variables

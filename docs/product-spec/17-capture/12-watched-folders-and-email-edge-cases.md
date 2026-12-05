@@ -1,5 +1,7 @@
 # 17.12 Watched folders, and email-in edge cases
 
+**Status:** reachable - `packages/core/src/capture/addresses.ts` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover two automatic intake paths: a folder on the user's machine that we read, and the address we give the user for email capture. The basic email-in rules live in 17.4 (EML-001 to EML-005); this file covers the operational edge cases that decide whether automatic intake can be trusted. Verified anchor: `apps/native/src-tauri/capabilities/default.json` grants `dialog:default` and `fs:allow-write-file` only, with no folder read permission, so a watched folder needs a new, narrow grant. Research: `research/obsidian-inventory-18-uri-cli.md` (verified), `research/gap5-templates-clipping-capture-v2.md` (verified).
 
 ### WFD-001 A watched folder, chosen by the user

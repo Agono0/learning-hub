@@ -1,5 +1,7 @@
 # 20.5 Authoring and publishing workflow
 
+**Status:** reachable - `packages/core/src/authoring/publish-check.ts` exists and the import graph reaches it; `packages/core/tests/courses-lesson-revisions.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-020..057. The course tree exists in the schema: `courses` (`packages/db/src/schema.ts` line 355), `units` (383), `lessons` (about 400) and `courseProjectStages` (526). The entries below add the states a lesson moves through before a learner sees it. Where a state has no code today the baseline says so.
 
 ### LMS-060 Draft, review and published states for a lesson

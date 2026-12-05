@@ -1,5 +1,7 @@
 # 12.14 Retention in one place
 
+**Status:** reachable - `packages/core/src/retention/schedule.ts` exists and the import graph reaches it; `packages/core/tests/retention-schedule.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (no retention columns anywhere), `packages/core/src/tasks/trash.ts` and the entries in this folder that each state a window (HIS-004, HIS-022, HIS-147, HIS-155, HIS-182, HIS-185). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Retention windows are stated in several entries, which is right for each surface and wrong as a whole: nothing catches two windows that contradict each other or a window that silently outlives the storage it depends on. These entries put the windows in one table with a test that keeps it honest.
