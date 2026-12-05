@@ -24,7 +24,8 @@ const body = {
   summary: { total: 0, live: 0, expired: 0 },
 }
 
-const grantsRead = () => get.mock.calls.filter((call) => String(call[0]).includes('workspace-grants'))
+const grantsRead = () =>
+  get.mock.calls.filter((call) => String(call[0]).includes('workspace-grants'))
 
 function panel() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
