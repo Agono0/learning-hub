@@ -134,6 +134,14 @@ export function plan(files, opts = {}) {
   // the change that breaks it. #1384 added a route at 03:37 and main stayed red until a batch
   // happened to touch apps/web.
   const unitAll = workspaces.filter((w) => w.hasTest && w.vitest).map((w) => w.name)
+  // One leg per workspace, so no runner ever reports for another one. `mode` says how that leg runs:
+  // a push to main runs the suite whole, a pull request runs the selection. The legs are the single
+  // source of `unit`, so a plan cannot say there are tests to run and then produce no leg to run
+  // them in - an empty matrix runs no job at all, and a job that never runs reads as a pass.
+  const unitLegs = [
+    ...unitFull.map((workspace) => ({ workspace, mode: 'all' })),
+    ...unitChanged.map((workspace) => ({ workspace, mode: 'changed' })),
+  ]
 
   // e2e (vitest, API/CLI/MCP tiers).
   let e2eMode = 'none'
@@ -219,7 +227,8 @@ export function plan(files, opts = {}) {
     unit_full: JSON.stringify(unitFull),
     unit_changed: JSON.stringify(unitChanged),
     unit_all: JSON.stringify(unitAll),
-    unit: String(unitFull.length + unitChanged.length > 0),
+    unit_legs: JSON.stringify(unitLegs),
+    unit: String(unitLegs.length > 0),
     e2e_mode: e2eMode,
     check_api: String(full || webAffected),
     build: String(build),
