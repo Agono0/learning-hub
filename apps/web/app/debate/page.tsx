@@ -172,6 +172,13 @@ export default function DebateArenaPage() {
     },
   })
 
+  // The balance the studio shows, read from the one place the app keeps it: GET /api/dashboard's
+  // xpTotal. The studio used to start its own counter at 120 and add invented deltas to it.
+  const xp = useQuery<{ xpTotal: number }>({
+    queryKey: ['dashboard-xp'],
+    queryFn: () => apiGet<{ xpTotal: number }>('/api/dashboard'),
+  })
+
   // A ruling written in the studio belongs to the case the studio is judging, not to whichever
   // debate happens to be open (DBA-101 rule 3). A debate row carries no case slug, so the case is
   // matched on the topic the two share, and a case with no stored debate is opened first with
@@ -311,6 +318,7 @@ export default function DebateArenaPage() {
       {viewMode === 'studio' ? (
         <SocraticDialecticStudio
           initialCaseSlug={caseSlug || 'ai-alignment-orthogonality'}
+          xpBalance={xp.data?.xpTotal ?? null}
           onSaveVerdict={(slug, verdictText) => {
             setVerdict(verdictText)
             studioVerdict.mutate({ slug, text: verdictText })

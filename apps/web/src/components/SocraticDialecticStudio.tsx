@@ -45,6 +45,13 @@ import { MotionSurface } from '@/motion'
 
 export interface SocraticDialecticStudioProps {
   initialCaseSlug?: string
+  /**
+   * The learner's XP balance from the app's own record (GET /api/dashboard's xpTotal). The studio
+   * has no record of its own: it used to start a counter at 120 and add invented deltas, so the
+   * number on screen and the number in the record were unrelated. When the balance is unknown the
+   * pill is not rendered rather than guessed.
+   */
+  xpBalance?: number | null
   onSaveVerdict?: (caseSlug: string, verdict: string, score: number, xp: number) => void
   onExportToDeck?: (cards: GeneratedToulminFlashcard[]) => void
   className?: string
@@ -52,6 +59,7 @@ export interface SocraticDialecticStudioProps {
 
 export function SocraticDialecticStudio({
   initialCaseSlug = 'ai-alignment-orthogonality',
+  xpBalance = null,
   onSaveVerdict,
   onExportToDeck,
   className,
@@ -136,7 +144,6 @@ export function SocraticDialecticStudio({
     explanation: string
     awardedXp: number
   } | null>(null)
-  const [userXp, setUserXp] = useState(120)
 
   const activeTurn =
     activeCase.plantedFallacies[selectedTurnIndex] || activeCase.plantedFallacies[0]!
@@ -148,7 +155,6 @@ export function SocraticDialecticStudio({
 
     if (isCorrect) {
       const xp = 35
-      setUserXp((x) => x + xp)
       setFallacyFlagFeedback({
         correct: true,
         explanation: `Bullseye! You identified ${meta.label}: ${meta.description}`,
@@ -158,7 +164,6 @@ export function SocraticDialecticStudio({
       hapticMedium()
     } else {
       const xp = 5
-      setUserXp((x) => x + xp)
       setFallacyFlagFeedback({
         correct: false,
         explanation: `Not quite. ${meta.label} involves: ${meta.description}. Re-examine the speaker's warrant.`,
@@ -230,7 +235,6 @@ export function SocraticDialecticStudio({
       lakatosRefinement,
     )
     setLakatosFeedback(res)
-    setUserXp((x) => x + res.awardedXp)
     if (res.valid) {
       playDialecticEarcon('correct')
       hapticMedium()
@@ -254,7 +258,6 @@ export function SocraticDialecticStudio({
     const res = respondAsProtege(protegeText, activeCase.title, activeCase.coreConcepts)
     setProtegeReply(res)
     if (res.understood) {
-      setUserXp((x) => x + 40)
       playDialecticEarcon('correct')
     } else {
       playDialecticEarcon('counter')
@@ -277,7 +280,6 @@ export function SocraticDialecticStudio({
     const res = assessDebateVerdict(learnerVerdict, activeCase.coreConcepts)
     setVerdictResult(res)
     const xp = Math.round(res.score * 0.5)
-    setUserXp((x) => x + xp)
     if (onSaveVerdict) {
       onSaveVerdict(activeCase.slug, learnerVerdict, res.score, xp)
     }
@@ -341,11 +343,13 @@ export function SocraticDialecticStudio({
             ))}
           </select>
 
-          {/* XP Pill */}
-          <div className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-status-warning-text">
-            <Award className="h-3.5 w-3.5 text-status-warning-text" />
-            <span>{userXp} XP</span>
-          </div>
+          {/* XP Pill: the app's own balance, never a count this screen made up. */}
+          {typeof xpBalance === 'number' ? (
+            <div className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-status-warning-text">
+              <Award className="h-3.5 w-3.5 text-status-warning-text" />
+              <span>{xpBalance} XP</span>
+            </div>
+          ) : null}
 
           {/* Sound Toggle */}
           <IconButton
