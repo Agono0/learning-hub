@@ -881,6 +881,10 @@ export const en: Record<string, string> = {
   's4m.chrome.gentnerPreservation': 'Gentner Higher-Order Predicate Preservation',
   's4m.chrome.masteredBand': 'Mastered (> {threshold}%)',
   's4m.chrome.learningBand': 'Learning ({low}-{high}%)',
+  's4q.ep.recomputed':
+    'Epistemic network recomputed: stanzas accumulated, sphere normalized & SVD projected.',
+  's4q.ep.recomputeFailed':
+    'The network was not recomputed because the request failed. The network shown is unchanged.',
   's4q.cf.lensAngle': 'Systemic Lens Angle ({l}):',
   's4q.cf.analysisHeading': 'Your Cognitive Analysis ({h} × {l})',
   's4q.dp.bug.misconception': 'Misconception',

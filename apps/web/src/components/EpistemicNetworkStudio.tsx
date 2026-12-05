@@ -33,6 +33,8 @@ export function EpistemicNetworkStudio() {
   )
   const [loading, setLoading] = useState(false)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  // True when the line is a failure, so it is drawn as one and not as the green success banner.
+  const [statusFailed, setStatusFailed] = useState(false)
 
   // Stanza Configuration State
   const [windowSize, setWindowSize] = useState<number>(4)
@@ -331,6 +333,7 @@ export function EpistemicNetworkStudio() {
   const handleRecomputeModel = async () => {
     setLoading(true)
     setStatusMessage(null)
+    setStatusFailed(false)
     try {
       const res = await apiSend<{ model: EpistemicDiscourseModel }>('/api/epistemic', 'POST', {
         action: 'build_model',
@@ -342,12 +345,16 @@ export function EpistemicNetworkStudio() {
       })
       if (res?.model) {
         setModel(res.model)
-        setStatusMessage(
-          'Epistemic network recomputed: stanzas accumulated, sphere normalized & SVD projected.',
-        )
+        setStatusMessage(t('s4q.ep.recomputed'))
+      } else {
+        // A reply with no model changed nothing, so it is a failure, not a quiet success.
+        setStatusFailed(true)
+        setStatusMessage(t('s4q.ep.recomputeFailed'))
       }
     } catch {
-      setStatusMessage('Model recomputed locally.')
+      // Nothing is computed in the browser: the network on screen is the one from before.
+      setStatusFailed(true)
+      setStatusMessage(t('s4q.ep.recomputeFailed'))
     } finally {
       setLoading(false)
     }
@@ -401,8 +408,19 @@ export function EpistemicNetworkStudio() {
 
       {/* Status banner */}
       {statusMessage && (
-        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-status-success-text dark:text-status-success-text border border-emerald-200 dark:border-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
+        <div
+          role={statusFailed ? 'alert' : 'status'}
+          className={
+            statusFailed
+              ? 'flex items-center gap-2 rounded-lg bg-red-50 dark:bg-red-950/30 p-3 text-xs text-status-danger-text border border-red-200 dark:border-red-800'
+              : 'flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-status-success-text dark:text-status-success-text border border-emerald-200 dark:border-emerald-800'
+          }
+        >
+          {statusFailed ? (
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+          ) : (
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+          )}
           <span>{statusMessage}</span>
         </div>
       )}
