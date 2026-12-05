@@ -41,6 +41,15 @@ function page() {
   )
 }
 
+/**
+ * The confirmation surface's controls, found by position rather than by their words: the modal
+ * renders its close button first and `ConfirmDialog` renders cancel then confirm, so the last two
+ * buttons in the dialog are the pair under test. Reading the copy here would tie the test to the
+ * sentence instead of the behaviour.
+ */
+const confirmControl = (dialog: HTMLElement) => within(dialog).getAllByRole('button').at(-1)!
+const cancelControl = (dialog: HTMLElement) => within(dialog).getAllByRole('button').at(-2)!
+
 beforeEach(() => {
   get.mockReset()
   send.mockReset()
@@ -57,10 +66,12 @@ describe('the repair', () => {
     const dialog = await screen.findByRole('alertdialog')
     expect(dialog.textContent).toContain('4')
     expect(dialog.textContent).toContain('2')
-    fireEvent.click(within(dialog).getByRole('button', { name: /Clear the pointers/ }))
+    fireEvent.click(confirmControl(dialog))
     await waitFor(() => expect(send).toHaveBeenCalledTimes(1))
     expect(send).toHaveBeenCalledWith('/api/diagnostics/note-card-links', 'POST', { confirm: true })
-    expect(await screen.findByText(/What the fix did/)).toBeTruthy()
+    // The question closes and the action row comes back.
+    expect(await screen.findByTestId('note-card-links-recheck')).toBeTruthy()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
   it('cancelling writes nothing', async () => {
@@ -68,7 +79,7 @@ describe('the repair', () => {
     page()
     fireEvent.click(await screen.findByTestId('note-card-links-fix'))
     const dialog = await screen.findByRole('alertdialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: /Cancel/ }))
+    fireEvent.click(cancelControl(dialog))
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(send).not.toHaveBeenCalled()
   })
@@ -81,7 +92,7 @@ describe('the receipt', () => {
     page()
     fireEvent.click(await screen.findByTestId('note-card-links-fix'))
     const dialog = await screen.findByRole('alertdialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: /Clear the pointers/ }))
+    fireEvent.click(confirmControl(dialog))
     const more = await screen.findByTestId('note-card-links-record-more')
     expect(more.textContent).toContain('5')
   })
