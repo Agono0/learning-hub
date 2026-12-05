@@ -44,9 +44,9 @@ export function FocusBlockCard({
 }: FocusBlockCardProps) {
   const { t } = useAppTranslator(locale)
   return (
-    <section className="panel space-y-5 rounded-2xl p-5" aria-labelledby="focus-block-title">
+    <section className="panel space-y-3 rounded-2xl p-4 sm:p-5" aria-labelledby="focus-block-title">
       <div className="space-y-1">
-        <h2 id="focus-block-title" className="text-2xl font-semibold tracking-tight">
+        <h2 id="focus-block-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
           {t('focPhone.block.title')}
         </h2>
         <p className="max-w-[58ch] text-base text-secondary">{t('focPhone.block.subtitle')}</p>
@@ -73,7 +73,10 @@ export function FocusBlockCard({
       <ChipPicker
         label={t('focPhone.block.lengths')}
         value={String(minutes)}
-        items={LENGTHS.map((v) => ({ value: v, label: t('focPhone.block.minutes', { n: v }) }))}
+        items={LENGTHS.map((v) => ({
+          value: v,
+          label: t('focPhone.block.minutes', { n: Number(v) }),
+        }))}
         onChange={(next) => onMinutes(Number(next))}
       />
 

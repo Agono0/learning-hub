@@ -862,7 +862,6 @@ export default function FocusPage() {
       <PageHeader
         icon={<Timer className="h-6 w-6 text-indigo-400" />}
         title={tShared('focPhone.page.title')}
-        subtitle={tShared('focPhone.page.subtitle')}
         actions={
           <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-100/50 p-1 dark:border-(--hub-border) dark:bg-(--hub-panel)">
             <motion.button
