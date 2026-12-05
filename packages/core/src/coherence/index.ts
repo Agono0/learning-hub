@@ -174,7 +174,7 @@ export function calculateHrvMetrics(rawIbis: number[]): HrvMetrics {
       autonomicState: null,
       cognitiveReadinessScore: null,
       recommendation:
-        'No heart-rate signal is connected on this page, so no pulse-interval baseline can be built here. The studio below paces your breathing and counts the cycles and the taps you enter.',
+        'No pulse readings yet. Collect at least 5 pulse intervals or breath cycles to establish an autonomic baseline; nothing is measured until then.',
     }
   }
 

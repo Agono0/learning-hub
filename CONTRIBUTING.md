@@ -34,9 +34,6 @@ Tests run per workspace and per file, not from the root:
 npm run test --workspace @learning-hub/web -- tests/<file>.test.ts
 ```
 
-`npm test` is the root script. It runs the `test` script of every workspace in one go and is the slow way
-to check one change, so use it when you need the whole set, not while you work on a file.
-
 The E2E suite has its own layout and its own per-file form; `docs/TEST_INFRA.md` and
 `docs/working-on-this-repo.md` carry both, and neither is run from the root as a whole suite.
 

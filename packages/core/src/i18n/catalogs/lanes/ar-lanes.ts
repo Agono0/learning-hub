@@ -265,7 +265,6 @@ import { ar as ar_s57_hud_keys } from './s57-hud-keys.ar'
 import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
 import { ar as ar_s60_metrics } from './s60-metrics.ar'
-import { ar as ar_s61_coherence_studio } from './s61-coherence-studio.ar'
 import { ar as ar_s6a_settings } from './s6a-settings.ar'
 import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
 import { ar as ar_s6aj_home_links } from './s6aj-home-links.ar'
@@ -556,7 +555,6 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s58_hud_states,
   ar_s5ink_layers,
   ar_s60_metrics,
-  ar_s61_coherence_studio,
   ar_s6a_settings,
   ar_s6ad_library_copy,
   ar_s6aj_home_links,

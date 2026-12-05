@@ -269,7 +269,6 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   's58-hud-states': () => import('./s58-hud-states'),
   's5ink-layers': () => import('./s5ink-layers'),
   's60-metrics': () => import('./s60-metrics'),
-  's61-coherence-studio': () => import('./s61-coherence-studio'),
   's6a-settings': () => import('./s6a-settings'),
   's6ad-library-copy': () => import('./s6ad-library-copy'),
   's6aj-home-links': () => import('./s6aj-home-links'),
