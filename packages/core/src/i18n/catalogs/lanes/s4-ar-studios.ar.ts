@@ -818,4 +818,10 @@ export const ar: Record<string, string> = {
   's4m.collaborative.09': 'التالي: ادخل الحوار التبادلي',
   's4m.complexproblemsolving.02': 'تقديم دورة القرار',
   's4m.contrasting.01': 'التالي: ابتكر القاعدة والمتغيّرات',
+  's4m.analogy.02': 'اتساق جنتنر المنظومي',
+  's4m.analogy.03': 'تقارب القواعد المتعددة',
+  's4m.analogy.04': 'استقرار FSRS بلا سياق',
+  's4m.analogy.05': 'حزمة المسائل التناظرية:',
+  's4m.analogy.06': 'صِغ المخطط الجامع المستقل عن المجال:',
+  's4m.apprenticeship.03': 'حزمة نمذجة المجال:',
 }

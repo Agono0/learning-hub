@@ -819,4 +819,10 @@ export const en: Record<string, string> = {
   's4m.collaborative.09': 'Next: Enter Transactive Dialogue',
   's4m.complexproblemsolving.02': 'Advance Decision Cycle',
   's4m.contrasting.01': 'Next: Invent Rule & Order Variants',
+  's4m.analogy.02': 'Gentner Systematicity',
+  's4m.analogy.03': 'Multi-Base Convergence',
+  's4m.analogy.04': 'Context-Free FSRS Stability',
+  's4m.analogy.05': 'Analogical Problem Suite:',
+  's4m.analogy.06': 'Articulate the Domain-Invariant Convergence Schema:',
+  's4m.apprenticeship.03': 'Domain Modeling Suite:',
 }

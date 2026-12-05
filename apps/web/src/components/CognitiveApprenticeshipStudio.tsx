@@ -49,6 +49,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type StudioTab = 'traces' | 'articulation' | 'reflection' | 'deck'
 
@@ -69,6 +70,7 @@ interface DeckResponse {
 }
 
 export function CognitiveApprenticeshipStudio() {
+  const { t } = useAppTranslator()
   const [selectedSuiteId, setSelectedSuiteId] = useState<string>('distributed_consensus_raft')
   const [activeTab, setActiveTab] = useState<StudioTab>('traces')
   const [currentStage, setCurrentStage] = useState<ApprenticeshipStage>('modeling')
@@ -480,7 +482,7 @@ export function CognitiveApprenticeshipStudio() {
 
           <div className="flex flex-wrap items-center gap-3 max-w-full">
             <label htmlFor="suite-select" className="text-xs font-medium text-tertiary">
-              Domain Modeling Suite:
+              {t('s4m.apprenticeship.03')}
             </label>
             <select
               id="suite-select"

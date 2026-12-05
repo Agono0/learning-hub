@@ -24,6 +24,7 @@ export default function AnalogyPage() {
   // GSAP moment for this page: the studio workbench rises in with a capped
   // stagger when it scrolls into view (a different node from the ClayIn
   // container — one animation owner per element).
+  const { t } = useAppTranslator()
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
     <MotionSurface id="analogy.page" as="div" className="space-y-6">
@@ -54,7 +55,7 @@ export default function AnalogyPage() {
         <div className="rounded-xl border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-info-text uppercase tracking-wider">
             <GitCompare className="h-4 w-4" />
-            <span>Gentner Systematicity</span>
+            <span>{t('s4m.analogy.02')}</span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-secondary">
             Analogies map systems of relational predicates (especially higher-order causal chains
@@ -66,7 +67,7 @@ export default function AnalogyPage() {
         <div className="rounded-xl border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-indigo-400 uppercase tracking-wider">
             <Brain className="h-4 w-4" />
-            <span>Multi-Base Convergence</span>
+            <span>{t('s4m.analogy.03')}</span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-secondary">
             A single analog yields only ~30% spontaneous transfer. Juxtaposing two structurally
@@ -78,7 +79,7 @@ export default function AnalogyPage() {
         <div className="rounded-xl border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-success-text uppercase tracking-wider">
             <Sparkles className="h-4 w-4" />
-            <span>Context-Free FSRS Stability</span>
+            <span>{t('s4m.analogy.04')}</span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-secondary">
             Transferring solutions across disparate contexts de-biases memory from local retrieval

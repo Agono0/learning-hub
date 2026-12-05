@@ -38,6 +38,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface AnalogicalTransferStudioProps {
   initialSuites?: Record<string, AnalogicalTransferSuite>
@@ -56,6 +57,7 @@ export function AnalogicalTransferStudio({
   initialSuites = CALIBRATED_ANALOGICAL_SUITES,
   onExportCards,
 }: AnalogicalTransferStudioProps) {
+  const { t } = useAppTranslator()
   const [session, setSession] = useState(() => new AnalogicalTransferSession(initialSuites))
   const [activeTab, setActiveTab] = useState<StudioTab>('isomorphic_mapping')
 
@@ -207,7 +209,7 @@ export function AnalogicalTransferStudio({
         {/* Suite Quick Selector */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           <label htmlFor="suite-select" className="text-xs font-semibold text-faint">
-            Analogical Problem Suite:
+            {t('s4m.analogy.05')}
           </label>
           <select
             id="suite-select"
@@ -555,7 +557,7 @@ export function AnalogicalTransferStudio({
             {/* Abstract Convergence Schema Synthesis Input */}
             <div className="mt-6">
               <label className="block text-xs font-semibold text-secondary">
-                Articulate the Domain-Invariant Convergence Schema:
+                {t('s4m.analogy.06')}
               </label>
               <textarea
                 value={schemaText}
