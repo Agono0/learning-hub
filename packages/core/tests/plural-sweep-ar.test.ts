@@ -360,6 +360,20 @@ const SWEPT = [
   'tokens.used.minutes',
   'tokens.used.hours',
   'tokens.used.days',
+  // batch 2 of the count transform: the pages, graph, comments and collections lane (l2-pages-graph).
+  'comments.bulk.confirm',
+  'share.inheritance.restore.confirm',
+  'guest.badge',
+  'canvas.minimap.summary',
+  'tags.count',
+  'tags.view.total',
+  'workflow.review.overdue',
+  'workflow.freshness.days',
+  'workflow.freshness.outdated',
+  'collections.count',
+  'collections.hidden',
+  'collections.removed',
+  'duplicate.done',
 ]
 
 const arabic = (key: string): string => {
@@ -583,6 +597,25 @@ describe('swept Arabic count messages', () => {
     expect(say('tokens.field.expiryOption', 2)).toBe('يومان')
     expect(say('tokens.expiry.days', 0)).toBe('انتهت المدة')
     expect(say('tokens.used.minutes', 0)).toBe('استُخدم الآن')
+  })
+
+  it('agrees the noun in the pages, graph and collections lane', () => {
+    expect(say('comments.bulk.confirm', 2)).toBe('هل تريد حل سلسلتين؟')
+    expect(say('comments.bulk.confirm', 11)).toBe('هل تريد حل 11 سلسلة؟')
+    expect(say('share.inheritance.restore.confirm', 3)).toBe(
+      'هل تريد استعادة الوراثة وتغيير 3 صفوف؟',
+    )
+    expect(say('guest.badge', 3)).toBe('ضيف، 3 صفحات')
+    expect(say('canvas.minimap.summary', 2)).toBe('عنصران عند 7٪')
+    expect(say('tags.count', 2)).toBe('استخدامان')
+    expect(say('tags.count', 100)).toBe('100 استخدام')
+    expect(say('workflow.review.overdue', 2)).toBe('كان الاستحقاق 7، متأخرة بيومين.')
+    expect(say('workflow.freshness.days', 11)).toBe('11 يومًا')
+    expect(say('workflow.freshness.outdated', 3)).toBe('تجاوزت موعد مراجعتها بـ 3 أيام.')
+    expect(say('collections.count', 2)).toBe('ملاحظتان')
+    expect(say('collections.hidden', 11)).toBe('11 ملاحظة لا يمكنك قراءتها')
+    expect(say('collections.removed', 0)).toBe('لا ملاحظات محذوفة')
+    expect(say('duplicate.done', 2)).toBe('تم تكرار صفحتين.')
   })
 
   it('agrees the noun in the s4l audio-commute studio', () => {
