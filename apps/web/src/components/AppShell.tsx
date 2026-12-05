@@ -205,6 +205,9 @@ function Sidebar({ pathname }: { pathname: string | null }) {
   // persisted groups AFTER hydration (an initializer reading localStorage here
   // was the source of an aria-expanded/chevron hydration mismatch).
   const [collapsed, setCollapsed] = useState<string[]>(DEFAULT_COLLAPSED_GROUPS)
+  // The collapse choices the person made (persisted). The active-route expansion is applied on top
+  // of these and is never written back over them.
+  const intendedRef = useRef<string[]>(DEFAULT_COLLAPSED_GROUPS)
 
   // Account and workspace scope settings follow the person across devices (SET-2).
   useEffect(() => startSettingsSync(), [])
@@ -217,6 +220,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
       if (raw) {
         const parsed = JSON.parse(raw) as unknown
         if (Array.isArray(parsed) && parsed.every((x) => typeof x === 'string')) {
+          intendedRef.current = parsed
           setCollapsed(parsed)
         }
       }
@@ -228,6 +232,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
   useEffect(() => {
     const remote = settingsData?.settings?.sidebarCollapsedGroups
     if (Array.isArray(remote)) {
+      intendedRef.current = remote
       setCollapsed(remote)
       try {
         window.localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(remote))
@@ -239,25 +244,27 @@ function Sidebar({ pathname }: { pathname: string | null }) {
 
   // A collapsed group that holds the active route expands. Without this a screen can be reachable
   // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
-  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
-  // collapsed until they navigate.
+  // unseen. The expansion is computed from the person's own choices on every route change, so a
+  // group opened for the previous route collapses again, and a group a person collapses by hand
+  // stays collapsed until they navigate.
   useEffect(() => {
-    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+    setCollapsed(expandActiveGroup(intendedRef.current, pathname))
   }, [pathname])
 
   const toggleGroup = (group: string) => {
-    setCollapsed((prev) => {
-      const next = prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group]
-      try {
-        window.localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(next))
-      } catch {
-        // ignore
-      }
-      void apiSend('/api/settings', 'PUT', {
-        sidebarCollapsedGroups: next,
-      }).catch(() => undefined)
-      return next
-    })
+    const collapseIt = !collapsed.includes(group)
+    const next = intendedRef.current.filter((g) => g !== group)
+    if (collapseIt) next.push(group)
+    intendedRef.current = next
+    setCollapsed(collapseIt ? [...collapsed, group] : collapsed.filter((g) => g !== group))
+    try {
+      window.localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(next))
+    } catch {
+      // ignore
+    }
+    void apiSend('/api/settings', 'PUT', {
+      sidebarCollapsedGroups: next,
+    }).catch(() => undefined)
   }
 
   return (
@@ -359,6 +366,9 @@ function Rail({ pathname }: { pathname: string | null }) {
   // persisted rail groups AFTER hydration (same pattern as the sidebar — an
   // initializer reading localStorage there caused aria-expanded mismatches).
   const [collapsed, setCollapsed] = useState<string[]>(DEFAULT_COLLAPSED_GROUPS)
+  // The collapse choices the person made (persisted). The active-route expansion is applied on top
+  // of these and is never written back over them.
+  const intendedRef = useRef<string[]>(DEFAULT_COLLAPSED_GROUPS)
 
   useEffect(() => {
     try {
@@ -366,6 +376,7 @@ function Rail({ pathname }: { pathname: string | null }) {
       if (raw) {
         const parsed = JSON.parse(raw) as unknown
         if (Array.isArray(parsed) && parsed.every((x) => typeof x === 'string')) {
+          intendedRef.current = parsed
           setCollapsed(parsed)
         }
       }
@@ -376,22 +387,24 @@ function Rail({ pathname }: { pathname: string | null }) {
 
   // A collapsed group that holds the active route expands. Without this a screen can be reachable
   // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
-  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
-  // collapsed until they navigate.
+  // unseen. The expansion is computed from the person's own choices on every route change, so a
+  // group opened for the previous route collapses again, and a group a person collapses by hand
+  // stays collapsed until they navigate.
   useEffect(() => {
-    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+    setCollapsed(expandActiveGroup(intendedRef.current, pathname))
   }, [pathname])
 
   const toggleGroup = (group: string) => {
-    setCollapsed((prev) => {
-      const next = prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group]
-      try {
-        window.localStorage.setItem(RAIL_COLLAPSED_STORAGE_KEY, JSON.stringify(next))
-      } catch {
-        // ignore
-      }
-      return next
-    })
+    const collapseIt = !collapsed.includes(group)
+    const next = intendedRef.current.filter((g) => g !== group)
+    if (collapseIt) next.push(group)
+    intendedRef.current = next
+    setCollapsed(collapseIt ? [...collapsed, group] : collapsed.filter((g) => g !== group))
+    try {
+      window.localStorage.setItem(RAIL_COLLAPSED_STORAGE_KEY, JSON.stringify(next))
+    } catch {
+      // ignore
+    }
   }
 
   return (
