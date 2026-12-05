@@ -165,7 +165,7 @@ export function ModerationLogPanel({
                 </ul>
               )}
               <form onSubmit={readSnapshot} className="flex flex-wrap items-end gap-2">
-                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                <label className="field-grow space-y-1 text-xs text-faint">
                   {t.t('l9.modlog.snapshotRead')}
                   <input
                     value={targetId}
