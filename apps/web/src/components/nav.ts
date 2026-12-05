@@ -622,6 +622,7 @@ export const NAV: NavGroup[] = [
       { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
       { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },
+      { href: '/settings/browser', label: 'Browser support', icon: Globe2 },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
       {
         href: '/templates',
