@@ -962,6 +962,8 @@ export const en: Record<string, string> = {
     'Initial stability and difficulty scaled by Scientific Discovery Index ({n} SDI)',
   's4m.inquirystudio.54': 'Deck Synchronized',
   's4m.inquirystudio.55': 'Export to Spaced Repetition',
+  's4m.inquirystudio.export-unavailable':
+    'Not available yet: nothing here reaches the review decks, so this stays off rather than claiming a sync.',
   's4m.inquirystudio.56': 'Front:',
   's4m.inquirystudio.57': 'Back:',
   's4m.inquirystudio.58': 'Stability: {n}d',
