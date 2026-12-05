@@ -110,4 +110,40 @@ export const en: Record<string, string> = {
   'capture.i18n.share.choosePrompt': 'Choose where this goes. The share is kept while you pick.',
   'capture.i18n.share.savedDone': 'Saved.',
   'capture.i18n.share.openInbox': 'Open the inbox',
+  'capture.i18n.selection.title': 'From a selection',
+  'capture.i18n.selection.text': 'Selected text',
+  'capture.i18n.selection.textHint':
+    'Up to {count, plural, one {# character} other {# characters}}; the source URL and the quote are kept with it.',
+  'capture.i18n.selection.html': 'Selected HTML (optional)',
+  'capture.i18n.selection.htmlHint':
+    'A table or a code block here becomes the card front as structure, up to {count, plural, one {# character} other {# characters}}.',
+  'capture.i18n.selection.pageUrl': 'Page address',
+  'capture.i18n.selection.structureKept': 'structure kept',
+  'capture.i18n.selection.plainFront': 'plain text front',
+  'capture.i18n.selection.structureEmpty': 'structure found but empty',
+  'capture.i18n.selection.chars': '{count, plural, one {# character} other {# characters}}',
+  'capture.i18n.selection.tooLong':
+    'The selection is longer than {count, plural, one {# character} other {# characters}}, so it was cut and the full text is offered as an attachment.',
+  'capture.i18n.selection.save': 'Save selection',
+  'capture.i18n.selection.savedUndo':
+    'Saved. Undo is available for {count, plural, one {# second} other {# seconds}}.',
+  'capture.i18n.selection.undo': 'Undo',
+  'capture.i18n.selection.removed': 'Selection removed.',
+  'capture.i18n.selection.toastSaved': 'Selection saved',
+  'capture.i18n.selection.omnibox': 'Address bar',
+  'capture.i18n.selection.omniboxPlaceholder': '{keyword}the thought, or {keyword}https://…',
+  'capture.i18n.selection.omniboxHint':
+    'Keyword {keyword}: text saves text, a URL after it saves a link.',
+  'capture.i18n.selection.omniboxSave': 'Save from address bar',
+  'capture.i18n.selection.wouldSaveLink': 'This would save a link: {text}',
+  'capture.i18n.selection.wouldSaveText': 'This would save a text: {text}',
+  'capture.i18n.selection.blank':
+    'A selection of only white space is refused with a reason, not saved silently.',
+  'capture.i18n.selection.savedPlain': 'Saved with its source and quote.',
+  'capture.i18n.selection.savedTrimmed':
+    'Saved. {count, plural, one {# character} other {# characters}} kept; the full text is offered as an attachment.',
+  'capture.i18n.selection.omniboxEmpty':
+    'Type {keyword} and then the text, or a URL to save a link.',
+  'capture.i18n.selection.savedLink': 'Saved as a link from the address bar.',
+  'capture.i18n.selection.savedText': 'Saved as text from the address bar.',
 }

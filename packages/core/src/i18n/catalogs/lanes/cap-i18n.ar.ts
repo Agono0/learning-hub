@@ -100,4 +100,40 @@ export const ar: Record<string, string> = {
   'capture.i18n.share.choosePrompt': 'اختر وجهة هذه المشاركة. تبقى المشاركة محفوظة أثناء الاختيار.',
   'capture.i18n.share.savedDone': 'تم الحفظ.',
   'capture.i18n.share.openInbox': 'افتح صندوق الوارد',
+  'capture.i18n.selection.title': 'من تحديد',
+  'capture.i18n.selection.text': 'النص المحدد',
+  'capture.i18n.selection.textHint':
+    'حتى {count, plural, zero {لا حروف} one {حرف واحد} two {حرفين} few {# حروف} many {# حرفًا} other {# حرف}}؛ يُحفظ رابط المصدر والاقتباس معه.',
+  'capture.i18n.selection.html': 'HTML المحدد (اختياري)',
+  'capture.i18n.selection.htmlHint':
+    'يصبح الجدول أو كتلة الشيفرة هنا وجه البطاقة بنيةً محفوظة، حتى {count, plural, zero {لا حروف} one {حرف واحد} two {حرفين} few {# حروف} many {# حرفًا} other {# حرف}}.',
+  'capture.i18n.selection.pageUrl': 'عنوان الصفحة',
+  'capture.i18n.selection.structureKept': 'حُفظت البنية',
+  'capture.i18n.selection.plainFront': 'وجه بنص عادي',
+  'capture.i18n.selection.structureEmpty': 'وُجدت بنية لكنها فارغة',
+  'capture.i18n.selection.chars':
+    '{count, plural, zero {لا حروف} one {حرف واحد} two {حرفان} few {# حروف} many {# حرفًا} other {# حرف}}',
+  'capture.i18n.selection.tooLong':
+    'التحديد أطول من {count, plural, zero {لا حروف} one {حرف واحد} two {حرفين} few {# حروف} many {# حرفًا} other {# حرف}}، فقُصّ وعُرض النص الكامل مرفقًا.',
+  'capture.i18n.selection.save': 'احفظ التحديد',
+  'capture.i18n.selection.savedUndo':
+    'تم الحفظ. التراجع متاح لمدة {count, plural, zero {لا ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
+  'capture.i18n.selection.undo': 'تراجع',
+  'capture.i18n.selection.removed': 'أُزيل التحديد.',
+  'capture.i18n.selection.toastSaved': 'تم حفظ التحديد',
+  'capture.i18n.selection.omnibox': 'شريط العنوان',
+  'capture.i18n.selection.omniboxPlaceholder': '{keyword}الفكرة، أو {keyword}https://…',
+  'capture.i18n.selection.omniboxHint':
+    'الكلمة المفتاحية {keyword}: النص بعدها يُحفظ نصًا، والرابط بعدها يُحفظ رابطًا.',
+  'capture.i18n.selection.omniboxSave': 'احفظ من شريط العنوان',
+  'capture.i18n.selection.wouldSaveLink': 'سيُحفظ كرابط: {text}',
+  'capture.i18n.selection.wouldSaveText': 'سيُحفظ كنص: {text}',
+  'capture.i18n.selection.blank':
+    'يُرفض التحديد الذي لا يحوي إلا فراغات مع ذكر السبب، ولا يُحفظ بصمت.',
+  'capture.i18n.selection.savedPlain': 'تم الحفظ مع مصدره واقتباسه.',
+  'capture.i18n.selection.savedTrimmed':
+    'تم الحفظ. بقي {count, plural, zero {لا حروف} one {حرف واحد} two {حرفان} few {# حروف} many {# حرفًا} other {# حرف}}؛ ويُعرض النص الكامل مرفقًا.',
+  'capture.i18n.selection.omniboxEmpty': 'اكتب {keyword} ثم النص، أو رابطًا لحفظه كرابط.',
+  'capture.i18n.selection.savedLink': 'تم الحفظ كرابط من شريط العنوان.',
+  'capture.i18n.selection.savedText': 'تم الحفظ كنص من شريط العنوان.',
 }
