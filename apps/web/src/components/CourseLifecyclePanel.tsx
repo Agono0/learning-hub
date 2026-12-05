@@ -118,13 +118,7 @@ export function lifecycleErrorKey(code: unknown): string {
 }
 
 /** The retired line a direct link shows, with the reason in words. */
-export function RetiredLine({
-  lifecycle,
-  locale,
-}: {
-  lifecycle: Lifecycle
-  locale?: string
-}) {
+export function RetiredLine({ lifecycle, locale }: { lifecycle: Lifecycle; locale?: string }) {
   const t = useAppTranslator(locale)
   if (lifecycle.retiredAt === null) return null
   return (
