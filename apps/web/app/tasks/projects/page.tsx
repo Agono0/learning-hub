@@ -26,6 +26,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
+import { localDayKey } from '@/lib/focus-plan'
 
 interface ProjectRow {
   id: number
@@ -54,7 +55,7 @@ export default function ProjectsPage() {
   const [pageError, setPageError] = useState<string | null>(null)
 
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
+    setToday(localDayKey(new Date()))
   }, [])
 
   const projectsQ = useQuery({

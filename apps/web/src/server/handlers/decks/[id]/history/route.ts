@@ -43,7 +43,7 @@ function memberNames(): { count: number; nameOf: Map<string, string> } {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const deckId = parseId(id)
 
