@@ -100,7 +100,15 @@ export function DashboardCustomizer({
   const initialRef = useRef(initial)
   useEffect(() => {
     const d = readDraft()
-    if (d && JSON.stringify(d) !== JSON.stringify(initialRef.current)) setDraft(d)
+    // A draft belongs to the dashboard it was written on. Offering another dashboard's draft here
+    // is how a reader arranging B ended up saving A's document over A.
+    if (
+      d &&
+      d.layoutId === initialRef.current.id &&
+      JSON.stringify(d.doc) !== JSON.stringify(initialRef.current)
+    ) {
+      setDraft(d.doc)
+    }
   }, [])
 
   const doc = session.present
@@ -240,6 +248,16 @@ export function DashboardCustomizer({
   }
 
   async function save() {
+    // Belt and braces beside the draft check: a document that is not the dashboard being edited is
+    // never posted, because the server would write it under its own id.
+    if (doc.id !== initialRef.current.id) {
+      toast({
+        tone: 'danger',
+        title: t('designer.layout.saveFailed'),
+        description: t('designer.layout.wrongDashboard'),
+      })
+      return
+    }
     setSaving(true)
     try {
       await onSave(doc)
