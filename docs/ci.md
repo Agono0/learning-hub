@@ -95,6 +95,26 @@ skipped counts as passed. A failed or cancelled job, or a failed planner, fails
 the gate. It is safe to make it the single required status check. Main has no
 branch protection today, so nothing is required yet.
 
+## A wall that stops a job must say why
+
+`unit` carries a 30-minute wall. On 2026-12-05 every unit job on main ended `cancelled` at 30m15s
+and not one of them concluded, because GitHub reports a job stopped by its own `timeout-minutes` as
+`cancelled` - the same word a superseded run gets. Eight runs produced no verdict, and the red was
+read as an infrastructure flake for hours.
+
+The suite was not hung. The web leg completed 1,165 files in 15m37s with a largest gap of 14.7s
+between two files, and was still going when the wall took it. The tree holds 4,231 test files,
+1,538 of them in `apps/web`, so a wall is a finding about the size of the suite.
+
+Each unit leg now runs under its own wall, set below the job's, and a leg that reaches it fails
+with the number and the last test file it reached. The job's `timeout-minutes` stays as a backstop
+that nothing should ever hit. A wall must arrive as a failure that names the size of the suite,
+never as `cancelled`, which says nothing about whether the tests passed.
+
+The wall is set from a measured shard, not chosen to be generous: `web` runs as three shards and
+the number comes from the slowest shard's own clock. A wall with room to spare is a number that
+hides the size of the suite instead of reporting it.
+
 ## Prove a gate fails on the thing it exists to catch
 
 A gate is proven by the artifact it actually produces: the job log, the step summary, the check's
