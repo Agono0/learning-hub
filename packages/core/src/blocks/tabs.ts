@@ -23,7 +23,10 @@ export function labelAccepted(raw: unknown): boolean {
 /** The tab shown first: the stored default is the first tab, and a stale index falls back to it. */
 export function activeIndex(count: number, requested: number | null | undefined): number {
   if (count <= 0) return 0
-  return typeof requested === 'number' && Number.isInteger(requested) && requested >= 0 && requested < count
+  return typeof requested === 'number' &&
+    Number.isInteger(requested) &&
+    requested >= 0 &&
+    requested < count
     ? requested
     : 0
 }

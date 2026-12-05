@@ -362,7 +362,8 @@ export function ReaderBlocks({
           // A page's own files are served only when the file is published (PGS-293): the public
           // view keeps `src` only when the server resolved it from a published file, so a block
           // with none shows its own words and never a gap or a dead player.
-          const src = typeof block.props.src === 'string' && block.props.src !== '' ? block.props.src : null
+          const src =
+            typeof block.props.src === 'string' && block.props.src !== '' ? block.props.src : null
           const name =
             typeof block.props.name === 'string' && block.props.name.trim() !== ''
               ? block.props.name.trim()

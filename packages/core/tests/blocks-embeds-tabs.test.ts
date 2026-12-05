@@ -21,9 +21,15 @@ describe('embed providers (BLK-053)', () => {
       'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
     )
     expect(resolveEmbed('https://youtu.be/dQw4w9WgXcQ')?.provider).toBe('youtube')
-    expect(resolveEmbed('https://vimeo.com/123456789')?.src).toBe('https://player.vimeo.com/video/123456789')
-    expect(resolveEmbed('https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC')?.provider).toBe('spotify')
-    expect(resolveEmbed('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view')?.src).toMatch(/\/preview$/)
+    expect(resolveEmbed('https://vimeo.com/123456789')?.src).toBe(
+      'https://player.vimeo.com/video/123456789',
+    )
+    expect(resolveEmbed('https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC')?.provider).toBe(
+      'spotify',
+    )
+    expect(resolveEmbed('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view')?.src).toMatch(
+      /\/preview$/,
+    )
   })
 
   it('refuses other hosts, lookalikes, credentials and non-web schemes', () => {
@@ -87,11 +93,15 @@ describe('tabs rules (BLK-062)', () => {
 
   it('embed carriers survive import as embed blocks', () => {
     let n = 0
-    const { blocks } = importMarkdown(defaultRegistry, embedOrBookmarkMarkdown('https://vimeo.com/123456789')!, {
-      pageId: 'p',
-      newId: () => `b${++n}`,
-      now: 1,
-    })
+    const { blocks } = importMarkdown(
+      defaultRegistry,
+      embedOrBookmarkMarkdown('https://vimeo.com/123456789')!,
+      {
+        pageId: 'p',
+        newId: () => `b${++n}`,
+        now: 1,
+      },
+    )
     expect(blocks.map((b) => b.type)).toContain('embed')
   })
 })

@@ -47,7 +47,10 @@ describe('editor block types are registered', () => {
     expect(cols).toHaveLength(2)
     expect(cols.every((c) => c.parentId === list.id)).toBe(true)
     expect(cols.map((c) => c.props.ratio)).toEqual([0.4, 0.6])
-    expect(byType(blocks, 'bookmark')[0]!.props).toMatchObject({ url: 'https://example.com/', title: 'Ex' })
+    expect(byType(blocks, 'bookmark')[0]!.props).toMatchObject({
+      url: 'https://example.com/',
+      title: 'Ex',
+    })
     expect(byType(blocks, 'video')[0]!.props.startAt).toBe(90)
     expect(byType(blocks, 'file')[0]!.props.size).toBe(2048)
   })

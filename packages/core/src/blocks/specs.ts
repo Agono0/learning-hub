@@ -337,7 +337,8 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     holdsText: false,
     allowsChildren: false,
     markdown: { carrierOnly: true },
-    toPlainText: (b) => (typeof b.props.title === 'string' ? b.props.title : String(b.props.url ?? '')),
+    toPlainText: (b) =>
+      typeof b.props.title === 'string' ? b.props.title : String(b.props.url ?? ''),
   },
   {
     // BLK-052: playable video. `src` is a web address or a relative page asset (media.ts).

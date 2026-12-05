@@ -204,7 +204,14 @@ const ROWS: Row[] = [
     structural: true,
   },
   { type: 'tabs', text: '', shows: 'Brew tab words', structural: true },
-  { type: 'tab', text: '', props: { label: 'Brew tab' }, parentId: 'b31', shows: 'Brew tab', structural: true },
+  {
+    type: 'tab',
+    text: '',
+    props: { label: 'Brew tab' },
+    parentId: 'b31',
+    shows: 'Brew tab',
+    structural: true,
+  },
   { type: 'paragraph', text: 'Brew tab words', parentId: 'b32', shows: 'Brew tab words' },
 ]
 
@@ -270,14 +277,21 @@ describe('a card embed reads on paper and to a visitor', () => {
 
   it("prints the author's own words when they exist", () => {
     const blocks = build([
-      { type: 'card_embed', text: '', props: { cardId: 'card_fixture', displayText: 'Cell membrane card' }, shows: '' },
+      {
+        type: 'card_embed',
+        text: '',
+        props: { cardId: 'card_fixture', displayText: 'Cell membrane card' },
+        shows: '',
+      },
     ])
     expect(printed(blocks)).toContain('Cell membrane card')
     expect(visitor(blocks)).toContain('Cell membrane card')
   })
 
   it('names the block when the card is not loaded and the author wrote nothing', () => {
-    const blocks = build([{ type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' }])
+    const blocks = build([
+      { type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' },
+    ])
     expect(printed(blocks)).toContain(missing)
     expect(visitor(blocks)).toContain(missing)
   })
