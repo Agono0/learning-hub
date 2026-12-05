@@ -17,6 +17,8 @@ import { formatDay } from '@learning-hub/core/blocks/date'
 import { linkListView } from '@learning-hub/core/blocks/link-list'
 import { stepPrintLines } from '@learning-hub/core/blocks/steps'
 import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/index'
+import { safeBookmarkUrl, bookmarkHost } from '@learning-hub/core/blocks/bookmark'
+import { safeMediaSrc, formatFileSize } from '@learning-hub/core/blocks/media'
 import { Equation } from '@/ui/Equation'
 
 function words(block: Block): string {
@@ -258,6 +260,52 @@ function BlockBody({
             </li>
           ))}
         </ul>
+      )
+    }
+    case 'column_list':
+    case 'column':
+      // Columns print stacked in reading order: the sheet draws their children under them.
+      return null
+    case 'bookmark': {
+      const url = typeof block.props.url === 'string' ? safeBookmarkUrl(block.props.url) : null
+      if (!url) return null
+      const title = typeof block.props.title === 'string' ? block.props.title.trim() : ''
+      return (
+        <p className="my-1" dir="auto">
+          {title || bookmarkHost(url)}
+          {'\u00A0'}
+          <bdi dir="ltr" className="text-xs">
+            {url}
+          </bdi>
+        </p>
+      )
+    }
+    case 'video':
+    case 'audio':
+    case 'pdf':
+    case 'file': {
+      // Paper cannot play or open anything: it prints what the block is called, its size and,
+      // for a web address, the address, so a reader can find it again.
+      const src = typeof block.props.src === 'string' ? safeMediaSrc(block.props.src) : null
+      if (!src) return null
+      const name =
+        typeof block.props.name === 'string' && block.props.name.trim() !== ''
+          ? block.props.name.trim()
+          : (src.split('/').pop() ?? src)
+      const caption = typeof block.props.caption === 'string' ? block.props.caption.trim() : ''
+      return (
+        <p className="my-1" dir="auto">
+          {caption || name}
+          {typeof block.props.size === 'number' ? ` (${formatFileSize(block.props.size)})` : ''}
+          {/^https?:/i.test(src) ? (
+            <>
+              {'\u00A0'}
+              <bdi dir="ltr" className="text-xs">
+                {src}
+              </bdi>
+            </>
+          ) : null}
+        </p>
       )
     }
     case 'card_embed': {

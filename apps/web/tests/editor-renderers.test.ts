@@ -129,13 +129,13 @@ describe('ToggleBlock', () => {
 })
 
 describe('ColumnsBlock', () => {
-  const meta = {
+  const meta: BlockRenderProps['meta'] = {
     kind: 'columns',
     columns: [
       { ratio: 0.4, body: 'left **bold**' },
       { ratio: 0.6, body: '' },
     ],
-  } as const
+  }
 
   it('draws each column in source order with its ratio and a resize separator', () => {
     const html = render(meta)

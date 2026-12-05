@@ -11,6 +11,7 @@
  */
 
 import { normalizeBlockId } from './refs'
+import { newColumnsMarkdown } from './columns'
 
 export interface SlashItem {
   /** Stable id, also the suffix of the catalog label key `editor.slash.item.<id>`. */
@@ -27,6 +28,11 @@ export interface SlashItem {
 }
 
 const CARRIER_TOGGLE = '<!--lh:block {"type":"toggle","props":{"open":false}}-->'
+
+/** A carrier line for a block with no markdown form of its own; the card fills in its address. */
+function carrier(type: string): string {
+  return `<!--lh:block ${JSON.stringify({ type, props: {} })}-->`
+}
 
 /** The menu order. Each `type` must exist in the default registry (tested). */
 export const SLASH_ITEMS: readonly SlashItem[] = [
@@ -141,6 +147,70 @@ export const SLASH_ITEMS: readonly SlashItem[] = [
     keywords: ['image', 'picture', 'photo'],
     insert: '![]()',
     caretBack: 1,
+  },
+  {
+    id: 'columns2',
+    type: 'column_list',
+    label: 'Two columns',
+    keywords: ['columns', 'column', 'layout', 'two'],
+    insert: newColumnsMarkdown(2),
+    caretBack: 0,
+  },
+  {
+    id: 'columns3',
+    type: 'column_list',
+    label: 'Three columns',
+    keywords: ['columns', 'column', 'layout', 'three'],
+    insert: newColumnsMarkdown(3),
+    caretBack: 0,
+  },
+  {
+    id: 'bookmark',
+    type: 'bookmark',
+    label: 'Bookmark',
+    keywords: ['bookmark', 'link', 'card', 'url'],
+    insert: carrier('bookmark'),
+    caretBack: 0,
+  },
+  {
+    id: 'date',
+    type: 'date',
+    label: 'Date',
+    keywords: ['date', 'day', 'calendar'],
+    insert: carrier('date'),
+    caretBack: 0,
+  },
+  {
+    id: 'video',
+    type: 'video',
+    label: 'Video',
+    keywords: ['video', 'movie', 'clip'],
+    insert: carrier('video'),
+    caretBack: 0,
+  },
+  {
+    id: 'audio',
+    type: 'audio',
+    label: 'Audio',
+    keywords: ['audio', 'sound', 'podcast'],
+    insert: carrier('audio'),
+    caretBack: 0,
+  },
+  {
+    id: 'pdf',
+    type: 'pdf',
+    label: 'PDF',
+    keywords: ['pdf', 'document'],
+    insert: carrier('pdf'),
+    caretBack: 0,
+  },
+  {
+    id: 'file',
+    type: 'file',
+    label: 'File',
+    keywords: ['file', 'attachment', 'upload'],
+    insert: carrier('file'),
+    caretBack: 0,
   },
 ]
 
