@@ -256,7 +256,7 @@ function SearchPageInner() {
             <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
             <input
               className="input input-icon-start"
-              placeholder="Search your entire library…"
+              placeholder={t('search.input.placeholder')}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)
@@ -267,11 +267,11 @@ function SearchPageInner() {
               }}
               autoFocus
               id="search-query-input"
-              aria-label="Search query"
+              aria-label={t('search.input.aria')}
             />
             {query && (
               <IconButton
-                label="Clear search"
+                label={t('search.input.clear')}
                 onClick={() => {
                   setQuery('')
                   setDebounced('')
