@@ -14,6 +14,13 @@ import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
 import { en as englishCatalog } from '@learning-hub/core/i18n/catalogs/en'
 import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
 
+// Every surface's lane catalogs, for their side effect. A browser reaches them through the
+// components it renders; a server render and the static export have no mount, so without this the
+// lanes a page paints are not registered and the prerendered HTML carries their keys as words. The
+// list is generated from the tree and a test fails when a new `*-lane-catalogs.ts` is missing from
+// it: see scripts/gen-lane-catalog-registration.mjs.
+import './lane-catalogs.generated'
+
 registerCatalog('ar', arabicCatalog)
 // The registry starts English at the eager core and a browser fills the rest in after mount
 // (`useAppTranslator` -> `ensureAllLanes`). The server has no mount, so a screen whose lane no
