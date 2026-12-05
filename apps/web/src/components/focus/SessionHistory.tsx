@@ -178,7 +178,7 @@ export function SessionHistory({ locale }: { locale: string }) {
               className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-2 py-1.5 dark:border-neutral-800"
             >
               <span>
-                {r.localDate} · {t('focus.history.minutes', { n: n(minutesOf(r.focusedSeconds)) })}
+                {r.localDate} · {t('focus.history.minutes', { n: minutesOf(r.focusedSeconds) })}
                 {r.sceneName ? ` · ${r.sceneName}` : ''}
                 {endedEarly(r.focusedSeconds, r.plannedMinutes)
                   ? ` · ${t('focus.history.endedEarly')}`

@@ -164,6 +164,8 @@ export function WrapUpPanel({
   const [note, setNote] = useState('')
   const [noteSaved, setNoteSaved] = useState(false)
   const minutes = (s: number) => formatNumber(Math.round(s / 60), locale)
+  // A plural argument is a number: the message formats it with the locale's digits itself.
+  const minuteCount = (s: number) => Math.round(s / 60)
   const view = wrapUpView({
     focusedSeconds: wrapUp.focusedSeconds,
     plannedMinutes: wrapUp.plannedMinutes,
@@ -192,9 +194,9 @@ export function WrapUpPanel({
 
   const value = (label: string): string => {
     if (label === 'Length')
-      return t('focus.wrapup.minutesValue', { n: minutes(wrapUp.focusedSeconds) })
+      return t('focus.wrapup.minutesValue', { n: minuteCount(wrapUp.focusedSeconds) })
     if (label === 'Today')
-      return t('focus.wrapup.minutesValue', { n: minutes(wrapUp.todayTotalSeconds) })
+      return t('focus.wrapup.minutesValue', { n: minuteCount(wrapUp.todayTotalSeconds) })
     return ''
   }
 
