@@ -98,7 +98,7 @@ Android has a real home-screen widget (native `AppWidgetProvider` + `RemoteViews
 page in the app that chooses its rows, accent, theme, density and refresh cadence. iOS source for the
 WidgetKit extension is prepared but unbuilt, and Windows 11's widget board is out of reach for an
 NSIS-packaged app. The per-platform evidence, the data flow and the steps to check it on a device:
-[widgets.md](widgets.md).
+[widgets.md](native/widgets.md).
 
 ## Rules that keep it working
 
