@@ -88,8 +88,8 @@ own output. Not by a green run, and not by a reproduction of the artifact that s
 hand. For every gate, write down the defect it exists to catch, then point at the run where it
 caught that defect.
 
-Three gates were green while blind on 2026-12-05, and each was found by reading the artifact rather
-than the verdict:
+Three gates were green while blind on 2026-12-05, and a fourth green would have authorised a merge
+while verifying nothing. Each was found by reading the artifact rather than the verdict:
 
 1. **The reporter kept a line by its shape and dropped the finding.** `check:members` reported
    eleven FAILs on main and named a finding for two, because the filter matched bun's own
@@ -107,8 +107,16 @@ than the verdict:
    seven; the five it did not count were a single word or sat inside braces (`Deck`, `Page id`,
    `Make a card`, `Make a cloze`, `Not this one`). The panel was then fixed from the full list
    rather than from the sweep's seven (localization lane, 2026-12-05).
+4. **A run that could not be a verdict cancelled the one that could.** A title edit to a pull
+   request started its own CI run: the plan resolved to zero changed files, every path-gated job
+   reported skipped, and the run concluded success. One second earlier that same title-edit run had
+   taken the pull request's concurrency group and cancelled the code run for the same commit. The
+   only green left on that pull request was the run that checked nothing, and it would have been
+   read as the verdict for a merge. A run that cannot be a verdict must never cancel one that can:
+   title edits now have a group of their own, and the plan job says "verified nothing" in the name
+   a reader sees beside the green.
 
-The pattern is the same in all three: the gate could not see what it was gating, and the verdict
+The pattern is the same in all four: the gate could not see what it was gating, or could not be a verdict, and the verdict
 stayed green. So a gate's own test is a case that must fail, read back from the artifact; and a
 gate that meets output it cannot parse must fail and say so, never report that there was nothing to
 check. `scripts/format-check-changed.mjs` exits 2 when prettier reports issues and names no file it
