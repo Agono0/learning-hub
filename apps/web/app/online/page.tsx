@@ -1321,7 +1321,6 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       apiSend('/api/social/guilds', 'POST', {
         action: 'join',
         guildId,
-        alias: identity?.alias || 'Learner',
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['guilds-list'] })
@@ -1335,7 +1334,6 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       apiSend('/api/social/guilds', 'POST', {
         action: 'contribute',
         guildId,
-        alias: identity?.alias || 'Learner',
         xp: 100,
       }),
     onSuccess: () => {
