@@ -293,7 +293,13 @@ export function ReviewHeatmap() {
               group whose cells stay reachable to assistive technology. */}
           <div
             role={range === 'year' ? 'img' : 'group'}
-            aria-label={t(ariaKey, { from: shapeDay(q.data.from), to: shapeDay(q.data.to) })}
+            aria-label={t(ariaKey, {
+              from: shapeDay(q.data.from),
+              to: shapeDay(q.data.to),
+              // The year grid's column count is the number of weeks the picture covers. It goes in as
+              // a number so the plural block picks the form and writes the reader's digits.
+              ...(grid.range === 'year' ? { count: grid.columns } : {}),
+            })}
           >
             {grid.range === 'year' ? (
               <div className="flex items-start gap-1.5">
