@@ -3,6 +3,7 @@ export const ar: Record<string, string> = {
   'l7.sites.page.subtitle': 'انشر شجرة صفحات كموقع صغير عام، وحدد من يمكنه قراءته.',
   'l7.sites.empty.title': 'لا مواقع بعد',
   'l7.sites.empty.body': 'الموقع ينشر صفحة واحدة والصفحات الفرعية التي تحددها.',
+  'l7.sites.empty.add': 'أضف أول موقع',
   'l7.sites.new': 'موقع جديد',
   'l7.sites.title.label': 'عنوان الموقع',
   'l7.sites.root.label': 'الصفحة الجذر',
