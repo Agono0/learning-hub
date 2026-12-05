@@ -544,6 +544,10 @@ export const en: Record<string, string> = {
   'l7.inbound.created.once': 'Copy this address now. It is shown only once.',
   'l7.inbound.rotated.once': 'The new address, shown once.',
   'l7.inbound.rotated.warn': 'The old address stopped working. Update the sender now.',
+  'l7.inbound.copy': 'Copy address',
+  'l7.inbound.copied': 'Copied',
+  'l7.inbound.once.hint':
+    'The full address, origin included. It is shown once: the app keeps only a hash of it.',
   'l7.inbound.enabled': 'Enabled',
   'l7.inbound.test': 'Send a test call',
   'l7.inbound.rotate': 'Rotate address',

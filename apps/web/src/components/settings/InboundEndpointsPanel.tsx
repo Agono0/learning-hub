@@ -39,6 +39,7 @@ export function InboundEndpointsPanel() {
   const [once, setOnce] = useState<InboundCreated | null>(null)
   const [rotated, setRotated] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
   // Rotating kills the old address the moment the new one exists, and deleting kills it at once.
   // Neither is asked for twice by accident: the row's button opens a dialog that names the
   // endpoint and says what stops working.
@@ -104,6 +105,19 @@ export function InboundEndpointsPanel() {
     )
   }
 
+  // The address is the one thing on this page that exists only in this moment: the row stores a
+  // hash of the token, so nothing can show it again. It is printed with its origin, because a bare
+  // `/api/hooks/...` path is not something a person can paste into another service.
+  const address =
+    typeof window === 'undefined' ? '' : `${window.location.origin}/api/hooks/${once?.pathToken ?? ''}`
+  const copyAddress = () => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard) return
+    navigator.clipboard.writeText(address).then(
+      () => setCopied(true),
+      () => setCopied(false),
+    )
+  }
+
   const remove = (id: string) => {
     setBusy(true)
     inboundWebhooksApi.remove(id, workspaceId).then(
@@ -131,8 +145,14 @@ export function InboundEndpointsPanel() {
             {t(rotated ? 'l7.inbound.rotated.once' : 'l7.inbound.created.once')}
           </p>
           <p className="mt-1 break-all font-mono text-xs" dir="ltr">
-            /api/hooks/{once.pathToken}
+            {address}
           </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <Button variant="ghost" onClick={copyAddress}>
+              {t(copied ? 'l7.inbound.copied' : 'l7.inbound.copy')}
+            </Button>
+            <span className="text-xs">{t('l7.inbound.once.hint')}</span>
+          </div>
           {once.secret && (
             <p className="mt-1 break-all font-mono text-xs" dir="ltr">
               {once.secret}
