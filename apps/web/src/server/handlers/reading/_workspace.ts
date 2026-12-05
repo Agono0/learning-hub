@@ -1,12 +1,15 @@
 /**
- * The workspace a new reading source is written to.
+ * The workspace a new reading source WILL be written to. Not used yet: every source is still
+ * written to 'local' (the column default and `createSource`'s default), on purpose.
  *
- * The same rule as the exam handlers (`examWorkspace` in exam-profiles/_shared.ts): a principal
- * pinned to a workspace (an API key, a session with one) writes to that workspace. The install
- * owner with no pin writes to the install's own workspace, 'local'. Anyone else has no workspace
- * and is refused, so a route that later admits members cannot fall back to the install's rows.
+ * For the follow-up that scopes reads and writes together, after the sync merge key for `sources`
+ * carries a workspace id (issue #3015). Until then two kinds of value in the column would let rows
+ * from two workspaces merge on title and added_at.
  *
- * A pinned owner therefore writes to the pin, and reads of 'local' sources are not scoped by it yet.
+ * The rule is the exam rule (`examWorkspace` in exam-profiles/_shared.ts): a pinned principal gets
+ * its pin, the unpinned install owner gets 'local', anyone else is refused. Once it is used, an
+ * owner key or session pinned to a tenant workspace writes to the pin and no longer sees 'local'
+ * sources, as for exam rows.
  */
 import type { Principal } from '@learning-hub/core/auth/index'
 import { LOCAL_WORKSPACE_ID } from '@learning-hub/db'

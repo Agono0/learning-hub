@@ -16,7 +16,6 @@ import {
 import { codedHtmlLimit } from './_codes-html'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { sourcesWorkspace } from './_workspace'
 import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
@@ -60,7 +59,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  requirePrincipal(req)
   const contentType = req.headers.get('content-type') ?? ''
 
   if (contentType.includes('multipart/form-data')) {
@@ -92,7 +91,7 @@ export const POST = withRoute(async (req: Request) => {
       const pdf = await getDocumentProxy(buffer)
       const merged = await extractText(pdf, { mergePages: true })
       const text = merged.text
-      const source = createSource({ workspaceId, kind: 'pdf', title, content: text, priority })
+      const source = createSource({ kind: 'pdf', title, content: text, priority })
       // Page by page as well, so the reader can navigate, search and remember a position in this file. A
       // page whose layer is empty is stored as image only, which is what the reader offers OCR for.
       const perPage = await extractText(pdf, { mergePages: false })
@@ -154,7 +153,6 @@ export const POST = withRoute(async (req: Request) => {
       }
       const title = customTitle || extracted.title || file.name.replace(/\.epub$/i, '')
       const source = createSource({
-        workspaceId,
         kind: 'epub',
         title,
         content: extracted.content,
@@ -177,7 +175,7 @@ export const POST = withRoute(async (req: Request) => {
         throw new ApiError(400, 'uploaded text file is empty', undefined, 'empty_text_file')
       const title = customTitle || file.name.replace(/\.(md|markdown|txt)$/i, '')
       const kind = rawName.endsWith('.txt') ? 'paste' : 'markdown'
-      const source = createSource({ workspaceId, kind, title, content: text, priority })
+      const source = createSource({ kind, title, content: text, priority })
       return Response.json({ ok: true, source, characters: text.length })
     }
 
@@ -192,7 +190,6 @@ export const POST = withRoute(async (req: Request) => {
 
   const body = await readJson(req, pasteSourceSchema)
   const source = createSource({
-    workspaceId,
     kind: body.kind ?? 'paste',
     title: body.title,
     content: body.content,
