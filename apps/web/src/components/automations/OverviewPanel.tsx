@@ -143,7 +143,9 @@ export function OverviewPanel({
             <span data-testid="l7-notice">
               {t(n.kind === 'paused' ? 'l7.ov.notice.paused' : 'l7.ov.notice.failing', {
                 name: name(n.ruleId),
-                n: String(n.failures),
+                // The count is a number: the Arabic sentence is an ICU plural on it, and the
+                // plural formatter refuses a string (plural.ts, FMT-004 rule 3).
+                n: n.failures,
                 reason: lookup(t, `l7.ov.class.${n.errorClass}`, t('l7.ov.class.unknown')),
                 action: n.actionType,
               })}
