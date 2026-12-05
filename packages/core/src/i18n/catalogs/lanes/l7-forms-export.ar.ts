@@ -94,6 +94,7 @@ export const ar: Record<string, string> = {
   'l7.tab.keys': 'مفاتيح الواجهة',
   'l7.common.loading': 'جارٍ التحميل',
   'l7.common.error': 'حدث خطأ ما. حاول مرة أخرى.',
+  'l7.common.retry': 'حاول مرة أخرى',
   'l7.common.cancel': 'إلغاء',
   'l7.common.create': 'إنشاء',
   'l7.common.delete': 'حذف',
@@ -549,7 +550,8 @@ export const ar: Record<string, string> = {
   'l7.wmg.create.events': 'الأحداث (مفصولة بفواصل)',
   'l7.wmg.create.submit': 'إنشاء الاشتراك',
   'l7.wmg.create.busy': 'جارٍ الإنشاء…',
-  'l7.wmg.secret.once': 'يظهر هذا السر مرة واحدة. انسخه الآن؛ يحتاجه المستقبِل للتحقق من التوقيعات.',
+  'l7.wmg.secret.once':
+    'يظهر هذا السر مرة واحدة. انسخه الآن؛ يحتاجه المستقبِل للتحقق من التوقيعات.',
   'l7.wmg.health.healthy': 'سليم',
   'l7.wmg.health.failing': 'يتعثّر',
   'l7.wmg.health.dead': 'في قائمة الرسائل الميتة',

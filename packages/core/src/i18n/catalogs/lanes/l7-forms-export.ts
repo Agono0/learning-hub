@@ -103,6 +103,7 @@ export const en: Record<string, string> = {
   'l7.tab.keys': 'API keys',
   'l7.common.loading': 'Loading',
   'l7.common.error': 'Something went wrong. Try again.',
+  'l7.common.retry': 'Try again',
   'l7.common.cancel': 'Cancel',
   'l7.common.create': 'Create',
   'l7.common.delete': 'Delete',
