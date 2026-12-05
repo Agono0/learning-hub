@@ -13,6 +13,7 @@
  * `status_note` for a status this build does not know, instead of quietly repairing the row.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import Link from 'next/link'
 import { Download } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -240,7 +241,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
       ) : (
         <ul className="space-y-2">
           {ordered.map((row) => {
-            const view = progressView(row, dir === 'rtl' ? 'rtl' : 'ltr')
+            const view = progressView(row, dir === 'rtl' ? 'rtl' : 'ltr', formatAppNumber)
             return (
               <li
                 key={row.id}
