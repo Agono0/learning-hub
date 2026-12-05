@@ -356,6 +356,7 @@ export const ar: Record<string, string> = {
   'region.historyNone': 'لا فحوص حتى الآن.',
   'region.policy': 'تُحفظ المنطقة {days} يومًا ثم تُحذف. الفحص غير المجاب ينتظر {minutes} دقيقة.',
   'region.answer.me': 'كنت أنا',
+  'region.answer.closed': 'الفحص ده مش مستني إجابة خلاص، فمفيش حاجة تدوسها هنا.',
   'region.answer.notMe': 'لست أنا',
   'region.answer.kept': 'تم التأكيد. تستمر الجلسة من هنا.',
   'region.answer.ended': 'تنتهي الجلسة الآن، وتُعلَّم مشبوهة.',

@@ -378,6 +378,8 @@ export const en: Record<string, string> = {
   'region.policy':
     'The region is kept {days} days and then dropped. An unanswered check waits {minutes} minutes.',
   'region.answer.me': 'It was me',
+  'region.answer.closed':
+    'This check is no longer waiting for an answer, so there is nothing to press here.',
   'region.answer.notMe': 'Not me',
   'region.answer.kept': 'Confirmed. The session continues from here.',
   'region.answer.ended': 'The session ends now, and it is marked suspicious.',
