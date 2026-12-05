@@ -10,10 +10,9 @@ import { z } from 'zod'
 import {
   changePrincipalEmail,
   listPrincipals,
-  listWorkspacesForAdmin,
+  listPageWorkspaces,
   memberWorkspaces,
   setMemberHandle,
-  workspaceName,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
@@ -47,6 +46,8 @@ const bodySchema = z
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const seats = memberWorkspaces(principal.actorId)
+  const workspaces = listPageWorkspaces()
+  const workspaceName = (id: string) => workspaces.find((row) => row.id === id)?.name ?? id
   const memberships = seats.length
     ? seats.map((seat) => ({
         workspaceId: seat.workspaceId,
@@ -54,7 +55,7 @@ export const GET = withRoute(async (req: Request) => {
         role: seat.role,
       }))
     : principal.isOwner
-      ? listWorkspacesForAdmin().map((row) => ({
+      ? workspaces.map((row) => ({
           workspaceId: row.id,
           name: row.name,
           role: 'owner',
