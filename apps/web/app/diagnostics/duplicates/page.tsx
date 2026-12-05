@@ -83,18 +83,7 @@ export default function DuplicatesPage() {
       />
 
       {report.isLoading && <Skeleton className="h-32 w-full" />}
-      {report.isError && (
-        <div className="flex flex-wrap items-center gap-2" data-testid="duplicates-failed">
-          <Callout tone="warning">{t('diagnostics.duplicates.error')}</Callout>
-          <Button
-            variant="secondary"
-            disabled={report.isFetching}
-            onClick={() => void report.refetch()}
-          >
-            {t('diagnostics.duplicates.retry')}
-          </Button>
-        </div>
-      )}
+      {report.isError && <Callout tone="warning">{t('diagnostics.duplicates.error')}</Callout>}
 
       {report.data && (
         <>
@@ -179,7 +168,6 @@ export default function DuplicatesPage() {
 
           <p className="text-xs text-tertiary">{t('diagnostics.duplicates.why')}</p>
 
-          {(report.data.unchecked.length > 0 || report.data.uncheckedIndexes.length > 0) && (
           <section className="flex flex-col gap-2" data-testid="duplicates-unchecked">
             <h2 className="text-sm font-semibold text-strong">
               {t('diagnostics.duplicates.unchecked.title')}
@@ -196,7 +184,6 @@ export default function DuplicatesPage() {
               ))}
             </ul>
           </section>
-          )}
         </>
       )}
     </div>
