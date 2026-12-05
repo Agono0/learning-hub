@@ -39,12 +39,18 @@ interface SessionBody {
 /** Decks the session can see, one per card format under test. */
 const decks: Record<string, number> = {}
 
-function seedDeck(db: Mods['db'], name: string, type: string, count: number): number {
+function seedDeck(
+  db: Mods['db'],
+  name: string,
+  type: typeof db.cards.$inferInsert.type,
+  count: number,
+): number {
   const [deck] = db.db.insert(db.decks).values({ name }).returning().all()
   const rows: (typeof db.cards.$inferInsert)[] = Array.from({ length: count }, (_, i) => ({
     deckId: deck!.id,
     type,
-    content: { basic: { front: `${name} ${i}`, back: 'x' } } as never,
+    // CardContent.basic is exactly { front, back }, so this is the shape the app produces.
+    content: { basic: { front: `${name} ${i}`, back: 'x' } },
     state: 2,
     stability: 10,
     difficulty: 5,
