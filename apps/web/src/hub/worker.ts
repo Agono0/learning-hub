@@ -35,13 +35,13 @@
  * stream-open/stream-chunk/stream-end messages instead of buffered.
  */
 /// <reference lib="webworker" />
-import { getRawDb, initDb } from '@learning-hub/db'
-import { initSqliteWasm } from '@learning-hub/db/src/driver/sqlite-wasm'
+import { getRawDb, initDb } from '@learning-hub/db/client'
+import { initSqliteWasm } from '@learning-hub/db/driver/sqlite-wasm'
 import { matchRoute } from './handlers-registry'
 import type { HubFromWorker, HubInitMessage, HubRequestMessage, HubToWorker } from './protocol'
 import { ensureCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { ensurePluginsLoaded } from '@/lib/plugins'
-import { setNetworkFetch } from '@learning-hub/ai-adapters'
+import { setNetworkFetch } from '@learning-hub/ai-adapters/src/network'
 import { setRemoteFetch } from '../server/net'
 import { createBridgedFetch, type NetBridge } from './net-bridge'
 import { createLanRelay, type LanRelay } from './lan-relay'

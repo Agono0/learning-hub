@@ -46,9 +46,10 @@ try {
 const mb = (bytes) => (bytes / 1024 / 1024).toFixed(2)
 const size = mb(bundle.bytes)
 const lazy = mb(bundle.chunkBytes)
+const boot = `${mb(bundle.bootBytes)} MB boot closure in ${bundle.bootFiles} file(s)`
 if (checkOnly) {
   console.log(
-    `[hub-worker] ok: ${bundle.modules} modules, ${size} MB entry + ${lazy} MB lazy chunks (nothing written)`,
+    `[hub-worker] ok: ${bundle.modules} modules, ${boot}; ${size} MB entry + ${lazy} MB other chunks (nothing written)`,
   )
 } else {
   // A removed dynamic import must not leave its old chunk behind: the directory is generated.
@@ -59,6 +60,6 @@ if (checkOnly) {
     writeFileSync(outfile, file.contents)
   }
   console.log(
-    `[hub-worker] wrote ${HUB_WORKER_OUT}: ${bundle.modules} modules, ${size} MB entry + ${lazy} MB lazy chunks in ${bundle.outputs.length - 1} file(s)`,
+    `[hub-worker] wrote ${HUB_WORKER_OUT}: ${bundle.modules} modules, ${boot}; ${size} MB entry + ${lazy} MB other chunks in ${bundle.outputs.length - 1} file(s)`,
   )
 }
