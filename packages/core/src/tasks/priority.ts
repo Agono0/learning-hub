@@ -85,3 +85,25 @@ export function priorityBadge(priority: TaskPriority): string {
       return ''
   }
 }
+
+/**
+ * The priority as a person reads it, for anything a learner sees.
+ *
+ * {@link priorityBadge} answers with SP's `p1..p3` short code, which is a code and
+ * not a word: it belongs in a dense data table or a typed filter, never on a chip.
+ * Every surface that SHOWS a priority calls this instead, so the app has one answer
+ * to "what does this task's priority say" and it is a sentence fragment. `none`
+ * returns '' - there is nothing to say, so nothing is rendered (calm by default).
+ */
+export function describePriority(priority: TaskPriority): string {
+  switch (priority) {
+    case 'high':
+      return 'High priority'
+    case 'medium':
+      return 'Medium priority'
+    case 'low':
+      return 'Low priority'
+    case 'none':
+      return ''
+  }
+}

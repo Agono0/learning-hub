@@ -76,12 +76,12 @@ export interface TaskDetailProps {
   onDeleted?: () => void
 }
 
-/** Core priority → label (SP ladder: p1 = high). */
+/** The picker speaks words; the `value` is still the stored priority. */
 const PRIORITY_OPTIONS: Array<{ value: TaskDetailTask['priority']; label: string }> = [
   { value: 'none', label: 'No priority' },
-  { value: 'high', label: 'p1 — high' },
-  { value: 'medium', label: 'p2 — medium' },
-  { value: 'low', label: 'p3 — low' },
+  { value: 'high', label: 'High' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'low', label: 'Low' },
 ]
 
 /** Editable copy of the task fields; null until loaded. */
