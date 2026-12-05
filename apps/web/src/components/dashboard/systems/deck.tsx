@@ -78,7 +78,11 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
       )}
 
       {actions.length > 1 && (
-        <div className="mt-3 flex items-center gap-1.5" role="tablist" aria-label="Today">
+        <div
+          className="mt-3 flex items-center gap-1.5"
+          role="tablist"
+          aria-label={c('dash.deck.tablist', 'Today')}
+        >
           {actions.map((id, i) => {
             return (
               <button
@@ -93,7 +97,11 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
                     : 'bg-(--hub-panel-2) text-tertiary hover:text-secondary'
                 }`}
               >
-                {id === 'action-review' ? 'Review' : id === 'action-focus' ? 'Focus' : 'Continue'}
+                {id === 'action-review'
+                  ? c('dash.deck.tab.review', 'Review')
+                  : id === 'action-focus'
+                    ? c('dash.deck.tab.focus', 'Focus')
+                    : c('dash.deck.tab.continue', 'Continue')}
               </button>
             )
           })}
@@ -123,7 +131,7 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
             <Editable
               key={id}
               edit={edit}
-              label={widgetTitle(id)}
+              label={widgetTitle(id, c)}
               canUp={i > 0}
               canDown={i < below.length - 1}
               hidden={hidden.includes(id)}

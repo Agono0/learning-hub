@@ -154,7 +154,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
               <Editable
                 key={id}
                 edit={edit}
-                label={facts ? facts.title : widgetTitle(id)}
+                label={facts ? facts.title : widgetTitle(id, c)}
                 canUp={i > 0}
                 canDown={i < stops.length - 1}
                 hidden={hidden.includes(id)}
@@ -181,7 +181,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
                   </Stop>
                 ) : (
                   <Stop
-                    title={widgetTitle(id)}
+                    title={widgetTitle(id, c)}
                     open={open === id}
                     onToggle={() => setOpen(open === id ? '' : id)}
                   >

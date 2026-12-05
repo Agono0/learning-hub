@@ -311,7 +311,29 @@ export function WidgetBlock({ id, data }: { id: BlockId; data: DashboardData }) 
   )
 }
 
-export function widgetTitle(id: BlockId): string {
+const WIDGET_TITLES: Record<string, [string, string]> = {
+  'daily-loop': ['dash.widget.reviewLoop', 'Review loop'],
+  stats: ['dash.widget.stats', 'Stats'],
+  timer: ['dash.widget.timer', 'Focus timer'],
+  'open-loops': ['dash.widget.openLoops', 'Open loops'],
+  quote: ['dash.quote.title', 'Daily quote'],
+  'recent-pinned': ['dash.widget.recentPinned', 'Recent and pinned'],
+  agenda: ['dash.agenda.title', "Today's agenda"],
+  timeline: ['dash.widget.timeline', 'Activity'],
+  insights: ['dash.widget.insights', 'Insights'],
+  'analytics-glimpse': ['dash.widget.momentum', 'Momentum'],
+  untested: ['dash.widget.untested', 'Read but never tested'],
+  'prototype-exemplar': ['dash.widget.categorization', 'Categorization'],
+}
+
+/**
+ * A block's name for the reader. The registry's English title is the fallback, not the answer:
+ * this label sits inside the edit row, so an untranslated one is the editor speaking a different
+ * language from the page around it.
+ */
+export function widgetTitle(id: BlockId, c: DashCopy['c']): string {
+  const hit = WIDGET_TITLES[id]
+  if (hit) return c(hit[0], hit[1])
   return BUILT_IN_WIDGETS.find((w) => w.id === id)?.title ?? id
 }
 

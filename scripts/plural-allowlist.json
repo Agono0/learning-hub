@@ -19,6 +19,8 @@
   "collab.presence.more": "a signed overflow count (\"+{count}\"); no counted noun",
   "collab.search.export.rows": "a count that follows a colon after a label; no counted noun in the sentence",
   "collab.search.toolbar.rows": "a count that follows a colon after a label; no counted noun in the sentence",
+  "dash.action.review.meta": "a fraction (\"{done} of {target}\"); {target} is the denominator and no noun agrees with it, so no category changes the wording",
+  "dash.week.level": "a level number used as a label (\"level {n}\"); {n} names a position, and Arabic writes the numeral after the definite noun for every value, so no category changes the wording",
   "database.calendar.undated": "the count follows a colon; no counted noun in the sentence, so no category changes it",
   "database.mapping.title": "the count sits alone in parentheses as a label, not in a sentence",
   "database.timeline.undated": "the count follows a colon; no counted noun in the sentence, so no category changes it",

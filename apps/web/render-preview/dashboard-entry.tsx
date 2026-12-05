@@ -63,19 +63,27 @@ const DASHBOARD = {
     },
   ],
   agenda: [
+    // The real payload carries catalog keys next to its English text (packages/core/src/agenda.ts),
+    // and the widget prefers the keys. A fixture without them renders English in an Arabic frame and
+    // makes a translated block look untranslated, so these mirror what the handler actually sends.
     {
       kind: 'review',
-      title: '18 cards are ready',
-      detail: 'About 6 minutes at your pace.',
+      title: 'Review 18 due cards',
       href: '/review',
       priority: 1,
+      titleKey: 'agenda.row.review',
+      titleParams: { count: 18 },
     },
     {
       kind: 'focus',
-      title: 'Focus block',
-      detail: '25 minutes planned today, none done yet.',
+      title: 'One focus block (25 min)',
+      detail: '25 min done today',
       href: '/focus',
       priority: 2,
+      titleKey: 'agenda.row.focus',
+      titleParams: { minutes: 25 },
+      detailKey: 'agenda.row.focusDone',
+      detailParams: { minutes: 25 },
     },
   ],
   notifications: [],

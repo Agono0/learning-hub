@@ -85,7 +85,7 @@ function ChooseView({ data, order, hidden, edit, move, toggleHidden, pinned }: S
               <Editable
                 key={id}
                 edit={edit}
-                label={widgetTitle(id)}
+                label={widgetTitle(id, c)}
                 canUp={i > 0}
                 canDown={i < rest.length - 1}
                 hidden={hidden.includes(id)}
