@@ -108,4 +108,25 @@ describe('findSmallTouchTargets', () => {
     const src = `<button className="h-6">a</button>\n<Link href="/x" className="size-5">b</Link>`
     expect(findSmallTouchTargets(src).map((f) => f.tag)).toEqual(['button', 'Link'])
   })
+  it("a comment's apostrophe inside a tag does not run the tag into the next element", () => {
+    // The apostrophe in the comment pairs with a quote in `content-['']`, the quotes stop pairing, and
+    // the tag used to run on until a later `h-3 w-3` was read as this button's size.
+    const src = [
+      '<button',
+      "  /* the heading's width stays put */",
+      '  className="shrink-0 text-xs after:content-[\'\'] [@media(pointer:coarse)]:min-h-11"',
+      '>',
+      '  x',
+      '</button>',
+      '<p>don\'t <Check className="inline h-3 w-3" /></p>',
+    ].join('\n')
+    expect(findSmallTouchTargets(src)).toEqual([])
+  })
+  it('still reads a small control that follows a commented one', () => {
+    const src = [
+      "<button /* it's fine */ className=\"min-h-11\">a</button>",
+      '<button className="h-3 w-3">b</button>',
+    ].join('\n')
+    expect(findSmallTouchTargets(src).map((f) => f.line)).toEqual([2])
+  })
 })

@@ -108,7 +108,9 @@ function stringLiterals(tag: string): string[] {
   const out: string[] = []
   const re = /"([^"]*)"|'([^']*)'|`([^`]*)`/g
   let m: RegExpExecArray | null
-  while ((m = re.exec(tag))) out.push(m[1] ?? m[2] ?? m[3] ?? '')
+  // Comments go first: an apostrophe in one would pair with a quote in the class list and swallow it.
+  const code = tag.replace(/\/\*[\s\S]*?\*\//g, ' ')
+  while ((m = re.exec(code))) out.push(m[1] ?? m[2] ?? m[3] ?? '')
   return out
 }
 
@@ -121,6 +123,15 @@ function tagEnd(src: string, start: number): number {
     if (quote) {
       if (c === '\\') i++
       else if (c === quote) quote = ''
+      continue
+    }
+    // A block comment inside a tag (a JSX `{/* ... */}` or a bare one between attributes) is prose:
+    // an apostrophe in it is not the start of a string, and a quote that never closes ran the tag
+    // into the next element, so a later `h-3` was read as this control's size.
+    if (c === '/' && src[i + 1] === '*') {
+      const close = src.indexOf('*/', i + 2)
+      if (close < 0) return -1
+      i = close + 1
       continue
     }
     if (c === '"' || c === "'" || c === '`') quote = c
