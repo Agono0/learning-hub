@@ -23,6 +23,8 @@ export interface AccountRevocation {
   readonly sharesWithdrawn: number
   readonly invitesVoided: number
   readonly membershipsRemoved: number
+  readonly buddyPairingsEnded: number
+  readonly presenceRowsRemoved: number
 }
 
 const DELETED_NAME = 'Deleted member'
@@ -46,6 +48,21 @@ export function revokeAccountAccess(
     members.flatMap((m) => (m.handle ? [normalizeHandle(m.handle)] : [])),
   )
   const memberIds = new Set(members.map((m) => m.id))
+  // The install owner answers to the online identity's alias (the one place \`ownerHandle()\` reads),
+  // or to the actor id when no identity row exists. Only the owner account owns that handle; a member
+  // account does not, so it contributes its workspace handles only.
+  const owner = c.prepare('SELECT actor_id FROM owner_identity LIMIT 1').get() as
+    | { actor_id: string }
+    | undefined
+  let ownerAlias: string | null = null
+  if (owner?.actor_id === accountId) {
+    const identity = c.prepare('SELECT alias FROM online_identity ORDER BY id LIMIT 1').get() as
+      | { alias: string }
+      | undefined
+    const alias = identity?.alias?.trim()
+    ownerAlias = normalizeHandle(alias && alias !== '' ? alias : accountId)
+    handles.add(ownerAlias)
+  }
   let invitesVoided = 0
 
   // 1. Shares the account owns stop resolving now, with the reason the share model already has.
@@ -90,7 +107,11 @@ export function revokeAccountAccess(
   }
 
   // 3. Workspace invites: ones the account accepted or was sent, and ones it issued and nobody used.
-  if (emails.size > 0) {
+  // \`accepted_by\` is whatever string the accepting client sent (1 to 320 characters), so it can be an
+  // address, a name or an id. It is matched against all the identifiers this account is known by;
+  // the invite's own \`email\` column is what actually ties an accepted invite to a member row.
+  const known = new Set([accountId.toLowerCase(), ...emails, ...[...memberIds].map((i) => i.toLowerCase())])
+  if (emails.size > 0 || known.size > 0) {
     const rows = c
       .prepare('SELECT id, email, accepted_by, accepted_at, revoked_at FROM workspace_invites')
       .all() as {
@@ -109,7 +130,7 @@ export function revokeAccountAccess(
     for (const row of rows) {
       const named =
         emails.has(row.email.trim().toLowerCase()) ||
-        (row.accepted_by !== null && emails.has(row.accepted_by.trim().toLowerCase()))
+        (row.accepted_by !== null && known.has(row.accepted_by.trim().toLowerCase()))
       if (named) {
         invitesVoided += Number(scrub.run(`deleted+${row.id}@invalid.example`, now.iso, row.id).changes ?? 0)
       }
@@ -137,5 +158,33 @@ export function revokeAccountAccess(
     )
   }
 
-  return { sharesWithdrawn, invitesVoided, membershipsRemoved }
+  // 5. Presence rows key on the member row's id, so they are reached through the memberships above.
+  let presenceRowsRemoved = 0
+  const dropPresence = c.prepare('DELETE FROM page_workspace_presence WHERE member_id = ?')
+  for (const id of memberIds) presenceRowsRemoved += Number(dropPresence.run(id).changes ?? 0)
+
+  // 6. Buddy pairings name both people by alias. The owner's side is replaced and the pairing ends,
+  //    so the other person is not left paired with a name that no longer exists.
+  let buddyPairingsEnded = 0
+  if (ownerAlias !== null) {
+    const rows = c.prepare('SELECT id, inviter, invitee FROM buddy_pairings').all() as {
+      id: string
+      inviter: string
+      invitee: string
+    }[]
+    const end = c.prepare(
+      `UPDATE buddy_pairings SET state = 'ended', ended_by = 'deleted', inviter = ?, invitee = ? WHERE id = ?`,
+    )
+    for (const r of rows) {
+      const inviterIsOwner = normalizeHandle(r.inviter) === ownerAlias
+      const inviteeIsOwner = normalizeHandle(r.invitee) === ownerAlias
+      if (!inviterIsOwner && !inviteeIsOwner) continue
+      buddyPairingsEnded += Number(
+        end.run(inviterIsOwner ? 'deleted' : r.inviter, inviteeIsOwner ? 'deleted' : r.invitee, r.id)
+          .changes ?? 0,
+      )
+    }
+  }
+
+  return { sharesWithdrawn, invitesVoided, membershipsRemoved, buddyPairingsEnded, presenceRowsRemoved }
 }
