@@ -71,14 +71,14 @@ export const ar: Record<string, string> = {
   'resurface.add.action': 'أضف',
   'resurface.add.library':
     '{count, plural, zero {لا مقتطفات} one {مقتطف واحد} two {مقتطفان} few {# مقتطفات} many {# مقتطفًا} other {# مقتطف}} في مكتبتك. القائمة ثابتة ليوم {day}.',
-  'resurface.undo.offer': 'تم الاستبعاد. يمكنك التراجع خلال {seconds} ثوانٍ.',
+  'resurface.undo.offer': 'تم الاستبعاد. يمكنك التراجع خلال {seconds, plural, zero {# ثانية}, one {ثانية واحدة}, two {ثانيتين}, few {# ثوانٍ}, many {# ثانيةً}, other {# ثانية}}.',
   'resurface.undo.action': 'تراجع',
   'resurface.undo.restored': 'تمت الاستعادة.',
   'resurface.undo.expired': 'انتهت مهلة التراجع، ويبقى المقتطف مستبعدًا.',
   'resurface.empty.body': 'أضف مقتطفًا، أو عُد غدًا: يظهر كل عنصر مرة واحدة في اليوم على الأكثر.',
   'resurface.item.heading': 'عنصر اليوم: {why}',
   'resurface.item.line':
-    'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
+    'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds, plural, zero {# ثانية}, one {ثانية واحدة}, two {ثانيتين}, few {# ثوانٍ}, many {# ثانيةً}, other {# ثانية}} على الشاشة',
   'resurface.keep': 'احتفظ',
   'resurface.discard': 'استبعد',
   'resurface.suggest.label': '{label}: {count}',

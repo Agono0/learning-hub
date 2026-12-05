@@ -1,9 +1,9 @@
 export const ar: Record<string, string> = {
-  'idle.title': 'كنت بعيدا {minutes} دقيقة',
+  'idle.title': 'كنت بعيدا {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتين}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
   'idle.intro': 'كنت بعيدا عن {task}. ماذا حدث؟',
   'idle.keep': 'تابع التتبع - كنت أعمل عليها',
   'idle.break': 'كانت استراحة - لا تسجل وقتا إضافيا',
-  'idle.discard': 'احذف {minutes} دقيقة من الوقت الضائع',
+  'idle.discard': 'احذف {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتين}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}} من الوقت الضائع',
   'idle.later': 'قرر لاحقا',
   'idle.unknownGap': 'بدت الساعة غير منتظمة، لذلك لم يُحتسب وقت خمول. وقتك المتتبع لم يتغير.',
   'idle.maxFocus': 'كشف الخمول متوقف أثناء جلسة التركيز الأقصى.',
@@ -27,7 +27,7 @@ export const ar: Record<string, string> = {
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions':
     '{count, plural, zero {# أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
-  'exam.profiles.minutes': '{minutes} دقيقة',
+  'exam.profiles.minutes': '{minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
   'exam.profiles.sections':
     '{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسمًا} other {# قسم}}',
   'exam.profiles.edit': 'تعديل',
@@ -255,7 +255,7 @@ export const ar: Record<string, string> = {
   'exam.retake.cooldown': 'انتظار بين الجلسات',
   'exam.retake.maxPerDay': 'جلسات في اليوم',
   'exam.retake.hours': 'ساعات الانتظار',
-  'exam.retake.perDay': 'جلسات خلال {hours} ساعة',
+  'exam.retake.perDay': 'جلسات خلال {hours, plural, zero {# ساعة}, one {ساعة واحدة}, two {ساعتين}, few {# ساعات}, many {# ساعةً}, other {# ساعة}}',
   'exam.retake.wait.minutes': '{minutes} د',
   'exam.retake.wait.hours': '{hours} س {minutes} د',
   'exam.retake.blocked': 'يمكنك أداء هذه الورقة مرة أخرى بعد {wait}.',
@@ -310,7 +310,7 @@ export const ar: Record<string, string> = {
   'exam.history.profile': 'الورقة',
   'exam.history.allProfiles': 'كل الأوراق',
   'exam.resume.title': 'جلسات تركتها مفتوحة',
-  'exam.resume.timeLeft': 'متبقي {minutes} دقيقة',
+  'exam.resume.timeLeft': 'متبقي {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
   'exam.resume.overdue': 'انتهى الوقت',
   'exam.resume.resume': 'استئناف',
   'exam.resume.open': 'افتح وسلّم',

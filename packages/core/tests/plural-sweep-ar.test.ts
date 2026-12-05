@@ -306,6 +306,170 @@ const say = (key: string, n: number, extra: Record<string, string | number> = {}
   return formatMessage(template, params, 'ar').replace(/[\u2066-\u2069]/g, '')
 }
 
+const DUR_ARGS = ['minutes','mins','min','days','day','hours','hour','hrs','seconds','secs','weeks','week','months','month','years','year']
+
+/** The duration arguments of a message, all set to the count under test. */
+const sayDur = (key: string, n: number) => {
+  const extra: Record<string, number> = {}
+  for (const a of DUR_ARGS) extra[a] = n
+  return say(key, n, extra)
+}
+
+
+/**
+ * Arabic duration messages that were frozen in one form and now select on the span.
+ * A span of time is outside the ratchet (its argument is not `count`), so this list is the
+ * only place that pins it.
+ */
+const DURATION_SWEPT = [
+  'a11.weakness.forecast.inDays',
+  'a14.hand.plan.blockMinutes',
+  'a14.hand.plan.unplaced',
+  'agenda.row.focus',
+  'agenda.row.focusDone',
+  'ambient.presets.switched',
+  'arena.nemesis.score',
+  'arena.progress.perCard',
+  'arena.settlement.streakMany',
+  'arena.settlement.streakOne',
+  'auditTrail.retention.line',
+  'backup.health.banner-days',
+  'billing.payment.overdue',
+  'billing.records.currency.window',
+  'billing.records.refusal.currency-window',
+  'c4.scene.daySplit.line',
+  'c4.scene.dayTotals.row',
+  'c4.scene.dim.restored',
+  'c4.scene.extend.max',
+  'c4.scene.extend.minutes',
+  'c4.scene.extend.planned',
+  'c4b.long.dayRow',
+  'c8.rp.age',
+  'capture.a11y.sheet.voice.stopped',
+  'capture.i18n.share.nextAttempt',
+  'capture.i18n.share.payloadKept',
+  'capture.i18n.share.removedAfter',
+  'capture.limit.wait',
+  'capture.mail.rotated',
+  'capture.reliability.mergeUndo',
+  'capture.reliability.staleQueue',
+  'capture.settings.rotationWarning',
+  'capture.undo.deleted',
+  'chunks.fold.overdue',
+  'dash.glimpse.plus7',
+  'dash.quick.title',
+  'dash.stat.best',
+  'dash.stats.bestOf',
+  'dash.timeline.empty',
+  'diagnostics.stale',
+  'exam.content.templates.meta',
+  'exam.oral.retention.days',
+  'exam.profiles.minutes',
+  'exam.result.timeUsed',
+  'exam.resume.timeLeft',
+  'exam.retake.perDay',
+  'focWeek.pvd.minutes',
+  'focWeek.pvd.unplanned',
+  'focWeek.suggest.shorter',
+  'focus.history.week',
+  'focus.notice.sessionEnded',
+  'focus.wrapup.breaksLine',
+  'focusGoal.nextBlock',
+  'focusGoal.overLine',
+  'focusGoal.remainingLine',
+  'focusGoal.restDayMinutes',
+  'habits.insights.window',
+  'habits.offer.line',
+  'habits.routine.next',
+  'habits.time.last30',
+  'health.empty.body',
+  'idle.discard',
+  'idle.title',
+  'index.build.estimate',
+  'l11b.goal.suggestion',
+  'l11b.history.retention',
+  'l11b.selection.part.dueBy',
+  'l11b.unsub.undoClosed',
+  'l26.tz.drift',
+  'l6.catchUp.body',
+  'l6.catchUp.clearNow',
+  'l6.catchUp.clearRaised',
+  'l6.catchUp.plus',
+  'l6.closeOut.left',
+  'l6.pace.default',
+  'l6.pace.noDays',
+  'l6.pace.over',
+  'l6.pace.own',
+  'l6.pace.perDay',
+  'l6.reader.keepAwake.released-idle',
+  'l6.sourceTrash.note',
+  'l6.stats.weeks',
+  'l6rs.ledger.readyForSrs',
+  'l7.admin.danger.delete.body',
+  'l7.admin.danger.delete.pending',
+  'l7.admin.danger.delete.schedule',
+  'l7.admin.members.endDate.warn',
+  'l7.admin.members.remove.restore',
+  'l7.admin.plan.current.freshness',
+  'l7.admin.plan.over.clearWindow',
+  'l7.review.summary.speedSprint',
+  'l7.siteReview.age',
+  'l7.wmg.delivery.trimmed',
+  'l7.wmg.rotate.confirm',
+  'l7b.sessions.timer',
+  'l7d.resurface.explain',
+  'l7h.idle.sentence',
+  'l9.catalogue.band.over20',
+  'l9.catalogue.hours.estimate',
+  'l9.outline.health.counts',
+  'l9.outline.lesson',
+  'l9.outline.plan.short',
+  'l9.outline.plan.summary',
+  'l9.outline.plan.week',
+  'l9.outline.print.counts',
+  'l9.outline.progress.remaining',
+  'l9.outline.progresspage.module.remaining',
+  'l9.outline.summary',
+  'l9.preview.facts',
+  'l9.rec.window.active',
+  'l9.rec.window.readable',
+  'l9.tutor.err.too_short',
+  'lmsd.queue.waited',
+  'logs.debug.ttl',
+  'marketplace.filter.recent',
+  'nearby.pair.expiresIn',
+  'nearby.session.duration',
+  'notifications.extras.history.retention',
+  'path.effort',
+  'placementCheck.meta',
+  'planShare.view.dailyTarget',
+  'planShare.view.daysRemaining',
+  'planner.day.blocksCount',
+  'planner.day.blocksCountOne',
+  'planner.day.blocksMinutes',
+  'privacy.guest.duration',
+  'privacy.guest.intro',
+  'privacy.guest.window',
+  'privacy.lock.delay.15m',
+  'privacy.lock.delay.5m',
+  'region.jump',
+  'region.policy',
+  'resurface.item.line',
+  'resurface.undo.offer',
+  'rooms.queue.offer',
+  's57.successiverelearninghud.20',
+  's57.techniqueaudithud.18',
+  's57.techniqueaudithud.25',
+  's6ak.secrets.rehearsalDue',
+  's6d.bulk.undoWindow',
+  'support.case.retention',
+  'template.action.startedFocus',
+  'template.widget.studyTimer.minutes',
+  'vaultitems.expiry.d30',
+  'vaultitems.expiry.d7',
+  'vaultitems.totp.code',
+]
+
 describe('swept Arabic count messages', () => {
   it.each(SWEPT)('%s selects on its count and renders cleanly at every category', (key) => {
     const template = arabic(key)
@@ -663,5 +827,69 @@ describe('swept Arabic count messages', () => {
     expect(say('design.fixed', 3)).toBe('طُبّق 3 تعديلات')
     expect(say('design.fixed', 11)).toBe('طُبّق 11 تعديلًا')
     expect(say('design.fixed', 100)).toBe('طُبّق 100 تعديل')
+  })
+})
+
+describe('swept Arabic duration messages', () => {
+  it.each(DURATION_SWEPT)('%s selects on its duration and renders cleanly at every category', (key) => {
+    const template = arabic(key)
+    expect(hasPlural(template)).toBe(true)
+    expect(validateMessage('ar', template)).toEqual([])
+    for (const n of [0, 1, 2, 3, 10, 11, 100]) {
+      const out = sayDur(key, n)
+      expect(out).not.toContain('{')
+      expect(out.trim().length).toBeGreaterThan(0)
+    }
+  })
+
+  it('renders the duration spans in the right case at every category', () => {
+    expect(sayDur('capture.mail.rotated', 0)).toBe('يبقى العنوان القديم يعمل 0 ساعة.')
+    expect(sayDur('capture.mail.rotated', 2)).toBe('يبقى العنوان القديم يعمل ساعتين.')
+    expect(sayDur('capture.mail.rotated', 3)).toBe('يبقى العنوان القديم يعمل 3 ساعات.')
+    expect(sayDur('capture.mail.rotated', 11)).toBe('يبقى العنوان القديم يعمل 11 ساعةً.')
+    expect(sayDur('support.case.retention', 0)).toBe('تحتفظ القضية به 0 يوم ثم تحذفه.')
+    expect(sayDur('support.case.retention', 2)).toBe('تحتفظ القضية به يومين ثم تحذفه.')
+    expect(sayDur('support.case.retention', 3)).toBe('تحتفظ القضية به 3 أيام ثم تحذفه.')
+    expect(sayDur('support.case.retention', 11)).toBe('تحتفظ القضية به 11 يومًا ثم تحذفه.')
+    expect(sayDur('privacy.lock.delay.5m', 0)).toBe('بعد 0 دقيقة')
+    expect(sayDur('privacy.lock.delay.5m', 2)).toBe('بعد دقيقتين')
+    expect(sayDur('privacy.lock.delay.5m', 3)).toBe('بعد 3 دقائق')
+    expect(sayDur('privacy.lock.delay.5m', 11)).toBe('بعد 11 دقيقةً')
+    expect(sayDur('capture.undo.deleted', 0)).toBe('حُذف. يمكنك التراجع خلال 0 ثانية.')
+    expect(sayDur('capture.undo.deleted', 2)).toBe('حُذف. يمكنك التراجع خلال ثانيتين.')
+    expect(sayDur('capture.undo.deleted', 3)).toBe('حُذف. يمكنك التراجع خلال 3 ثوانٍ.')
+    expect(sayDur('capture.undo.deleted', 11)).toBe('حُذف. يمكنك التراجع خلال 11 ثانيةً.')
+    expect(sayDur('billing.payment.overdue', 0)).toBe('متأخرة اليوم')
+    expect(sayDur('billing.payment.overdue', 2)).toBe('متأخرة بيومين')
+    expect(sayDur('billing.payment.overdue', 3)).toBe('متأخرة بـ3 أيام')
+    expect(sayDur('billing.payment.overdue', 11)).toBe('متأخرة بـ11 يومًا')
+    expect(sayDur('l9.catalogue.band.over20', 0)).toBe('أكثر من 0 ساعة')
+    expect(sayDur('l9.catalogue.band.over20', 2)).toBe('أكثر من ساعتين')
+    expect(sayDur('l9.catalogue.band.over20', 3)).toBe('أكثر من 3 ساعات')
+    expect(sayDur('l9.catalogue.band.over20', 11)).toBe('أكثر من 11 ساعةً')
+    expect(sayDur('region.policy', 0)).toBe('تُحفظ المنطقة 0 يومًا ثم تُحذف. الفحص غير المجاب ينتظر 0 دقيقة.')
+    expect(sayDur('region.policy', 2)).toBe('تُحفظ المنطقة 2 يومًا ثم تُحذف. الفحص غير المجاب ينتظر دقيقتين.')
+    expect(sayDur('region.policy', 3)).toBe('تُحفظ المنطقة 3 يومًا ثم تُحذف. الفحص غير المجاب ينتظر 3 دقائق.')
+    expect(sayDur('region.policy', 11)).toBe('تُحفظ المنطقة 11 يومًا ثم تُحذف. الفحص غير المجاب ينتظر 11 دقيقةً.')
+    expect(sayDur('a11.weakness.forecast.inDays', 0)).toBe('بعد 0 يوم')
+    expect(sayDur('a11.weakness.forecast.inDays', 2)).toBe('بعد يومين')
+    expect(sayDur('a11.weakness.forecast.inDays', 3)).toBe('بعد 3 أيام')
+    expect(sayDur('a11.weakness.forecast.inDays', 11)).toBe('بعد 11 يومًا')
+    expect(sayDur('l6.stats.weeks', 0)).toBe('آخر 0 أسبوع')
+    expect(sayDur('l6.stats.weeks', 2)).toBe('آخر أسبوعين')
+    expect(sayDur('l6.stats.weeks', 3)).toBe('آخر 3 أسابيع')
+    expect(sayDur('l6.stats.weeks', 11)).toBe('آخر 11 أسبوعًا')
+    expect(sayDur('idle.discard', 0)).toBe('احذف 0 دقيقة من الوقت الضائع')
+    expect(sayDur('idle.discard', 2)).toBe('احذف دقيقتين من الوقت الضائع')
+    expect(sayDur('idle.discard', 3)).toBe('احذف 3 دقائق من الوقت الضائع')
+    expect(sayDur('idle.discard', 11)).toBe('احذف 11 دقيقةً من الوقت الضائع')
+    expect(sayDur('chunks.fold.overdue', 0)).toBe('متأخر 0 يوم')
+    expect(sayDur('chunks.fold.overdue', 2)).toBe('متأخر يومين')
+    expect(sayDur('chunks.fold.overdue', 3)).toBe('متأخر 3 أيام')
+    expect(sayDur('chunks.fold.overdue', 11)).toBe('متأخر 11 يومًا')
+    expect(sayDur('s6ak.secrets.rehearsalDue', 0)).toBe('مستحقة - تُجرى بروفة كل 0 شهر')
+    expect(sayDur('s6ak.secrets.rehearsalDue', 2)).toBe('مستحقة - تُجرى بروفة كل شهرين')
+    expect(sayDur('s6ak.secrets.rehearsalDue', 3)).toBe('مستحقة - تُجرى بروفة كل 3 أشهر')
+    expect(sayDur('s6ak.secrets.rehearsalDue', 11)).toBe('مستحقة - تُجرى بروفة كل 11 شهرًا')
   })
 })

@@ -110,7 +110,7 @@ export const ar: Record<string, string> = {
 
   'support.case.title': 'إذا أرسلت ملفاً',
   'support.case.intro': 'لا يصل السجل إلى الدعم إلا كملف ترفقه بقضيتك أنت.',
-  'support.case.retention': 'تحتفظ القضية به {days} يوماً ثم تحذفه.',
+  'support.case.retention': 'تحتفظ القضية به {days, plural, zero {# يوم}, one {يوم واحد}, two {يومين}, few {# أيام}, many {# يومًا}, other {# يوم}} ثم تحذفه.',
   'support.case.noRemoteRead': 'لا توجد نقطة تُرجع سجل جهاز، ولا يستطيع الدعم قراءته عن بُعد.',
   'support.case.noExcerpt': 'يُحفظ الملف كاملاً. لا يُخزَّن أي مقتطف بجانبه.',
 

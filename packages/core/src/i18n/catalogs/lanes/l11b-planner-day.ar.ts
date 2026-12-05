@@ -48,10 +48,10 @@ export const ar: Record<string, string> = {
   'planner.day.conflictNone': 'لا تعارض مع تقويمك.',
   'planner.day.blocksTitle': 'خطة اليوم',
   'planner.day.blocksCount':
-    '{count, plural, zero {لا كتل} one {كتلة واحدة} two {كتلتان} few {# كتل} many {# كتلةً} other {# كتلة}}، {minutes} دقيقة مخططة',
-  'planner.day.blocksCountOne': '{count} كتلة، {minutes} دقيقة مخططة',
+    '{count, plural, zero {لا كتل} one {كتلة واحدة} two {كتلتان} few {# كتل} many {# كتلةً} other {# كتلة}}، {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}} مخططة',
+  'planner.day.blocksCountOne': '{count} كتلة، {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}} مخططة',
   'planner.day.blocksRange': '{from}–{to}',
-  'planner.day.blocksMinutes': '{minutes} دقيقة',
+  'planner.day.blocksMinutes': '{minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
   'planner.day.blocksUntitled': 'كتلة بلا عنوان',
   'planner.day.blocksLoading': 'نقرأ خطة اليوم...',
   'planner.day.blocksEmpty': 'لا شيء مخطط له اليوم.',

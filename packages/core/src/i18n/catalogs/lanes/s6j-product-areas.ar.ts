@@ -51,7 +51,7 @@ export const ar: Record<string, string> = {
   'planShare.view.mode.plan': 'الخطة',
   'planShare.view.mode.countdown': 'العدّ التنازلي فقط',
   'planShare.view.blocks': 'الكتل',
-  'planShare.view.dailyTarget': '{minutes} دقيقة يوميًا',
+  'planShare.view.dailyTarget': '{minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}} يوميًا',
   'planShare.view.noBlocks': 'لا توجد كتل في هذه الخطة بعد.',
   'planShare.view.completion':
     'أُنجز {done} من {total, plural, zero {# دروس} one {درس واحد} two {درسين} few {# دروس} many {# درسًا} other {# درس}}',
@@ -60,7 +60,7 @@ export const ar: Record<string, string> = {
   'planShare.view.coverageUnknown': 'التغطية غير معروفة لهذه الخطة بعد.',
   'planShare.view.coverageNotPrediction': 'التغطية هي ما أُنجز، وليست توقعًا.',
   'planShare.view.exam': 'تاريخ الاختبار',
-  'planShare.view.daysRemaining': 'بقي {days} يومًا',
+  'planShare.view.daysRemaining': 'بقي {days, plural, zero {# يوم}, one {يوم واحد}, two {يومان}, few {# أيام}, many {# يومًا}, other {# يوم}}',
   'planShare.view.minimal': 'هذه الخطة كتلة واحدة بلا هدف يومي.',
   'planShare.view.anyoneWithLink': 'أي شخص لديه هذا الرابط يستطيع فتح هذه الصفحة.',
   'planShare.view.excluded': 'مستبعَد',

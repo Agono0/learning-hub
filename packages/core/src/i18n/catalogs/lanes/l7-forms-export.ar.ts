@@ -558,7 +558,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.never': 'لم يُسلَّم قط',
   'l7.wmg.rotate': 'تدوير السر',
   'l7.wmg.rotate.confirm':
-    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة {hours} ساعة لتتمكن من تحديث المستقبِل دون انقطاع.',
+    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة {hours, plural, zero {# ساعة}, one {ساعة واحدة}, two {ساعتين}, few {# ساعات}, many {# ساعةً}, other {# ساعة}} لتتمكن من تحديث المستقبِل دون انقطاع.',
   'l7.wmg.rotate.yes': 'نعم، دوّر',
   'l7.wmg.disable': 'تعطيل',
   'l7.wmg.disable.warn':
@@ -577,7 +577,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.delivery.replay': 'إعادة الإرسال',
   'l7.wmg.delivery.replayed': 'أُدرج في الطابور من جديد كـ',
   'l7.wmg.delivery.trimmed':
-    'حُذف نص الحمولة المخزّن بعد {days} أيام؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
+    'حُذف نص الحمولة المخزّن بعد {days, plural, zero {# يوم}, one {يوم واحد}, two {يومين}, few {# أيام}, many {# يومًا}, other {# يوم}}؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
   'l7.wmg.delivery.test': 'اختباري',
   'l7.wmg.error': 'حدث خطأ ما. حاول مجددًا.',
   'l7.forms.publish.action': 'نشر النموذج',
@@ -670,7 +670,7 @@ export const ar: Record<string, string> = {
   'l7.admin.members.remove.confirm': 'إزالة العضو',
   'l7.admin.members.remove.saved': 'تمت إزالة {name}.',
   'l7.admin.members.remove.restore':
-    'لا يمكن التراجع هنا. يمكن للدعم استعادة العضو المُزال خلال {days} يومًا.',
+    'لا يمكن التراجع هنا. يمكن للدعم استعادة العضو المُزال خلال {days, plural, zero {# يوم}, one {يوم واحد}, two {يومين}, few {# أيام}, many {# يومًا}, other {# يوم}}.',
   // The Arabic for the three nav entries is unsigned: written here so the screen is not English
   // in an Arabic shell, and to be read and corrected by the owner before it is relied on.
   'shell.nav.workspace-members': 'الأعضاء',
@@ -680,7 +680,7 @@ export const ar: Record<string, string> = {
   'l7.admin.members.endDate.badge': 'ينتهي في {date}',
   'l7.admin.members.endDate.saved': 'يستمر وصول {name} حتى {date}.',
   'l7.admin.members.endDate.warn':
-    'يصلكما التنبيه قبل {days} أيام، في {date}، حتى لا يكون الانتهاء مفاجأة.',
+    'يصلكما التنبيه قبل {days, plural, zero {# يوم}, one {يوم واحد}, two {يومين}, few {# أيام}, many {# يومًا}, other {# يوم}}، في {date}، حتى لا يكون الانتهاء مفاجأة.',
   'l7.admin.member.state.active': 'نشط',
   'l7.admin.member.state.invited': 'مدعو',
   'l7.admin.member.state.suspended': 'موقوف',
@@ -731,7 +731,7 @@ export const ar: Record<string, string> = {
   'l7.admin.domain.switch.on': 'الانضمام عبر الدومين مفتوح.',
   'l7.admin.domain.switch.offNotice': 'الانضمام عبر الدومين مغلق. الأعضاء الحاليون يبقون.',
   'l7.admin.plan.current.title': 'الصلاحيات السارية',
-  'l7.admin.plan.current.freshness': 'المصدر: {source}. تُعد المجموعة حالية لمدة {seconds} ثانية.',
+  'l7.admin.plan.current.freshness': 'المصدر: {source}. تُعد المجموعة حالية لمدة {seconds, plural, zero {# ثانية}, one {ثانية واحدة}, two {ثانيتين}, few {# ثوانٍ}, many {# ثانيةً}, other {# ثانية}}.',
   'l7.admin.plan.current.resolved': 'حُددت في {at}',
   'l7.admin.plan.current.restricted': 'مقيّد بالخطة: {list}',
   'l7.admin.plan.over.title': 'تجاوز حد',
@@ -740,7 +740,7 @@ export const ar: Record<string, string> = {
   'l7.admin.plan.over.none': 'لا شيء يتجاوز حده الآن.',
   'l7.admin.plan.over.used': 'يستخدم {used} من {limit}',
   'l7.admin.plan.over.waysOut': 'الحلول المتاحة: {ways}',
-  'l7.admin.plan.over.clearWindow': 'يظهر الإصلاح خلال {seconds} ثانية.',
+  'l7.admin.plan.over.clearWindow': 'يظهر الإصلاح خلال {seconds, plural, zero {# ثانية}, one {ثانية واحدة}, two {ثانيتين}, few {# ثوانٍ}, many {# ثانيةً}, other {# ثانية}}.',
   'l7.admin.plan.limits.title': 'جدول الحدود',
   'l7.admin.plan.limits.key': 'الحد',
   'l7.admin.plan.limits.unit': 'الوحدة',
@@ -772,13 +772,13 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.pages.created': 'أُنشئت مساحة العمل.',
   'l7.admin.danger.delete.title': 'حذف مساحة العمل',
   'l7.admin.danger.delete.body':
-    'حذف مساحة العمل خطوتان مع مهلة {days} يومًا: تصبح للقراءة فقط الآن، ولا تُحذف إلا بعد تأكيد جديد في نهاية المهلة.',
+    'حذف مساحة العمل خطوتان مع مهلة {days, plural, zero {# يوم}, one {يوم واحد}, two {يومين}, few {# أيام}, many {# يومًا}, other {# يوم}}: تصبح للقراءة فقط الآن، ولا تُحذف إلا بعد تأكيد جديد في نهاية المهلة.',
   'l7.admin.danger.delete.typed': 'اكتب اسم مساحة العمل',
   'l7.admin.danger.delete.typedHint': 'اكتب {name} بالضبط.',
-  'l7.admin.danger.delete.schedule': 'جدولة الحذف بعد {days} يومًا',
+  'l7.admin.danger.delete.schedule': 'جدولة الحذف بعد {days, plural, zero {# يوم}, one {يوم واحد}, two {يومين}, few {# أيام}, many {# يومًا}, other {# يوم}}',
   'l7.admin.danger.delete.scheduled':
     'تمت جدولة الحذف. مساحة العمل للقراءة فقط حتى ذلك الحين، ويمكنك الإلغاء.',
-  'l7.admin.danger.delete.pending': 'الحذف مجدول في {date}، بعد {days} يومًا من الآن.',
+  'l7.admin.danger.delete.pending': 'الحذف مجدول في {date}، بعد {days, plural, zero {# يوم}, one {يوم واحد}, two {يومين}, few {# أيام}, many {# يومًا}, other {# يوم}} من الآن.',
   'l7.admin.danger.delete.cancel': 'إلغاء الحذف',
   'l7.admin.danger.delete.canceled': 'أُلغي الحذف. مساحة العمل نشطة مرة أخرى.',
   'l7.admin.danger.delete.confirmNow': 'تأكيد الآن',

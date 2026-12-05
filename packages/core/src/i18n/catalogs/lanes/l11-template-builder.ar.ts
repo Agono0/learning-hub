@@ -103,7 +103,7 @@ export const ar: Record<string, string> = {
   'template.widget.deckList.empty': 'تظهر المجموعات هنا عندما تكون لديك.',
   'template.widget.cardPreview': 'معاينة البطاقة',
   'template.widget.studyTimer': 'مؤقت الدراسة',
-  'template.widget.studyTimer.minutes': '{minutes} دقيقة',
+  'template.widget.studyTimer.minutes': '{minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
   'template.widget.blueprintRunner': 'مشغّل خطة الدراسة',
   'template.widget.blueprintRunner.empty': 'لم تُختر خطة دراسة',
   'template.widget.courseOutline': 'مخطط الدرس',
@@ -217,7 +217,7 @@ export const ar: Record<string, string> = {
   'template.actions.action.markDone': 'تعليم عنصر كمنجز',
   'template.actions.action.openBlueprint': 'فتح مخطط',
   'template.action.startedReview': 'بدأت المراجعة: {scope}.',
-  'template.action.startedFocus': 'بدأت جلسة تركيز لمدة {minutes} دقيقة.',
+  'template.action.startedFocus': 'بدأت جلسة تركيز لمدة {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتين}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}.',
   'template.action.saved': 'تم الحفظ.',
   'template.action.refused': 'تعذّر تنفيذ الإجراء: {reason}',
   'template.action.linkConfirm':

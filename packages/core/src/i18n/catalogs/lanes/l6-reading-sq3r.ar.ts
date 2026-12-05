@@ -64,7 +64,7 @@ export const ar: Record<string, string> = {
   'l6rs.sq3r.creating': 'جارٍ إنشاء البطاقات…',
   'l6rs.sq3r.convert': 'حوّل الأسئلة والأجوبة إلى بطاقات FSRS',
   'l6rs.ledger.readyForSrs':
-    '{count, plural, zero {} one {جاهزة للمراجعة المتباعدة (مرة واحدة / {days} يومًا)} two {جاهزة للمراجعة المتباعدة (مرتان / {days} يومًا)} few {جاهزة للمراجعة المتباعدة (# مرات / {days} يومًا)} many {جاهزة للمراجعة المتباعدة (# مرة / {days} يومًا)} other {جاهزة للمراجعة المتباعدة (# مرة / {days} يومًا)}}',
+    '{count, plural, zero {} one {جاهزة للمراجعة المتباعدة (مرة واحدة / {days, plural, zero {# يوم}, one {يوم واحد}, two {يومان}, few {# أيام}, many {# يومًا}, other {# يوم}})} two {جاهزة للمراجعة المتباعدة (مرتان / {days, plural, zero {# يوم}, one {يوم واحد}, two {يومان}, few {# أيام}, many {# يومًا}, other {# يوم}})} few {جاهزة للمراجعة المتباعدة (# مرات / {days, plural, zero {# يوم}, one {يوم واحد}, two {يومان}, few {# أيام}, many {# يومًا}, other {# يوم}})} many {جاهزة للمراجعة المتباعدة (# مرة / {days, plural, zero {# يوم}, one {يوم واحد}, two {يومان}, few {# أيام}, many {# يومًا}, other {# يوم}})} other {جاهزة للمراجعة المتباعدة (# مرة / {days, plural, zero {# يوم}, one {يوم واحد}, two {يومان}, few {# أيام}, many {# يومًا}, other {# يوم}})}}',
   'l6rs.ledger.encounters':
     '{count, plural, zero {لا مصادفات} one {مصادفة واحدة} two {مصادفتان} few {# مصادفات} many {# مصادفة} other {# مصادفة}} • {days, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'l6rs.triage.title': 'قائمة الفرز ({count}): احتفظ أو تجاهل',

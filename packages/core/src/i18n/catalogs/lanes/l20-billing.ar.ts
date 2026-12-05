@@ -50,7 +50,7 @@ export const ar: Record<string, string> = {
   'billing.status.past-due': 'متأخرة',
   'billing.payment.paid': 'مدفوعة',
   'billing.payment.due': 'مستحقة',
-  'billing.payment.overdue': 'متأخرة بـ{days}',
+  'billing.payment.overdue': '{days, plural, zero {متأخرة اليوم} one {متأخرة بيوم واحد} two {متأخرة بيومين} few {متأخرة بـ# أيام} many {متأخرة بـ# يومًا} other {متأخرة بـ# يوم}}',
   'billing.totals': 'هذه السنة',
   'billing.totals.net': 'الصافي',
   'billing.totals.tax': 'الضريبة',
@@ -103,7 +103,7 @@ export const ar: Record<string, string> = {
   'billing.records.refusal.currency-no-price':
     'لا يوجد في دفتر الأسعار سعر لهذه الخطة بتلك العملة.',
   'billing.records.refusal.currency-window':
-    'تغيير العملة مسموح مرة كل {months} شهرًا؛ الموعد التالي {from}.',
+    'تغيير العملة مسموح مرة كل {months, plural, zero {# شهر}, one {شهر واحد}, two {شهرين}, few {# أشهر}, many {# شهرًا}, other {# شهر}}؛ الموعد التالي {from}.',
   'billing.records.refusal.plan-owner-already':
     'المالك يغيّر الخطة بنفسه؛ الطلب لمن لا يستطيع من الأعضاء.',
   'billing.records.refusal.plan-limit': 'يذكر الطلب الحد الذي أوقفك.',
@@ -165,7 +165,7 @@ export const ar: Record<string, string> = {
   'billing.records.seller.field.contact': 'بيانات الاتصال',
   'billing.records.seller.ok': 'بيانات البائع كاملة: {name}',
   'billing.records.seller.missing': 'بيانات البائع ناقصة: {fields}',
-  'billing.records.currency.window': 'يمكن تغيير عملة الفوترة مرة كل {months} شهرًا.',
+  'billing.records.currency.window': 'يمكن تغيير عملة الفوترة مرة كل {months, plural, zero {# شهر}, one {شهر واحد}, two {شهرين}, few {# أشهر}, many {# شهرًا}, other {# شهر}}.',
   'billing.records.currency.window-next':
     'آخر تغيير للعملة كان في {on}؛ التغيير التالي متاح في {from}.',
   'billing.records.planask.member': 'المالك هو من يقرّر. سترى جوابه هنا.',

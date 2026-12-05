@@ -47,8 +47,8 @@ export const ar: Record<string, string> = {
   'agenda.row.review':
     'راجع {count, plural, zero {# بطاقة مستحقة} one {بطاقة مستحقة} two {بطاقتين مستحقتين} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   'agenda.row.lesson': 'تابع: {title}',
-  'agenda.row.focus': 'جلسة تركيز واحدة ({minutes} دقيقة)',
-  'agenda.row.focusDone': 'أنجزت {minutes} دقيقة اليوم',
+  'agenda.row.focus': 'جلسة تركيز واحدة ({minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}})',
+  'agenda.row.focusDone': 'أنجزت {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}} اليوم',
   'agenda.row.quest': 'مهمة اليوم: {title}',
   'agenda.row.questPlain': 'مهمة اليوم',
   'agenda.row.journal': 'سجّل إنجازًا صغيرًا',

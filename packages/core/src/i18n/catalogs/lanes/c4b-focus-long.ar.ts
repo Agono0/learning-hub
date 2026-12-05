@@ -28,7 +28,7 @@ export const ar: Record<string, string> = {
   'c4b.long.planned': 'المخطّط',
   'c4b.long.actual': 'الفعلي',
   'c4b.long.crossed': 'عبرت هذه الجلسة منتصف الليل، ولكل يوم دقائقه.',
-  'c4b.long.dayRow': '{day}: {minutes} دقيقة',
+  'c4b.long.dayRow': '{day}: {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
   'c4b.long.longest': 'أطول جلسة',
   'c4b.long.exportCsv': 'تنزيل CSV',
   'c4b.long.exportJson': 'تنزيل JSON',
