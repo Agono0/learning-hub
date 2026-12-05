@@ -92,6 +92,16 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { id: 'courses.staff', area: 'content', label: 'Teach a course: manage its roster and banks' },
   { id: 'collab.edit', area: 'content', label: 'Edit a page with other people in real time' },
   { id: 'study.state', area: 'content', label: "Read and write a learner's study state" },
+  // The habits family (#3130, #2579). Same shape as `study.state` one line up and held by the same
+  // roles: a habit is a learner's own state, not shared content, so no member role gets these and a
+  // key reaches them only if its scopes ever name them (`SCOPE_CAPABILITIES` names none yet, so for
+  // a key the answer is no, which is what an owner-only surface should answer).
+  { id: 'habits.read', area: 'content', label: 'See habits, their streaks and their reminders' },
+  {
+    id: 'habits.write',
+    area: 'content',
+    label: 'Create, edit, check in, retire and schedule a habit',
+  },
   // The ink routes asked for these two before the catalog knew them, so `hasCapability` could only
   // answer them through the owner's wildcard: a key's scopes are translated through
   // `SCOPE_CAPABILITIES`, which named neither, so the answer was always no for a key and the
@@ -125,6 +135,8 @@ export const ROUTE_CAPABILITIES = {
   coursesStaff: 'courses.staff',
   collabEdit: 'collab.edit',
   studyState: 'study.state',
+  habitsRead: 'habits.read',
+  habitsWrite: 'habits.write',
   automationRead: 'automation.read',
   automationWrite: 'automation.write',
   examRead: 'exam.read',

@@ -12,7 +12,7 @@ import { requirePrincipal } from '@/lib/auth'
  * the settings page can say so.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.write' })
   const habits = listHabits({ includeArchived: true }).habits
   const nodes = habits.map((h) => ({
     id: String(h.id),

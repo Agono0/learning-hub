@@ -21,7 +21,7 @@ type Params = { params: Promise<{ id: string }> }
  * used right now. All rules come from the core habit module.
  */
 export const GET = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.read' })
   const habitId = Number.parseInt((await params).id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const habit = getHabit(habitId)

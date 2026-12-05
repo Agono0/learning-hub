@@ -6,7 +6,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/habits?all=1&tzOffset=N — habits with chain order, today's state, solidifying stage and 90-day log dates. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.read' })
   const url = new URL(req.url)
   const includeArchived = url.searchParams.get('all') === '1'
   const tz = tzOffsetFromQuery(req)
@@ -26,7 +26,7 @@ const createHabitSchema = z.object({
 
 /** POST /api/habits — create a habit (cue/craving/response/reward validated). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.write' })
   const body = await readJson(req, createHabitSchema)
   const trimOrNull = (v?: string): string | null => {
     const t = v?.trim()

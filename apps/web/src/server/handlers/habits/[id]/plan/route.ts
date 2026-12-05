@@ -49,7 +49,7 @@ function parseId(id: string): number | null {
 
 /** GET /api/habits/[id]/plan: the saved plan, or null when the defaults apply. */
 export const GET = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.read' })
   const habitId = parseId((await params).id)
   if (habitId === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getHabit(habitId)) return Response.json({ error: 'Habit not found' }, { status: 404 })
@@ -64,7 +64,7 @@ export const GET = withRoute(async (req: Request, { params }: Params) => {
  * create a cycle is refused with a message naming both habits.
  */
 export const PUT = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.write' })
   const habitId = parseId((await params).id)
   if (habitId === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getHabit(habitId)) return Response.json({ error: 'Habit not found' }, { status: 404 })

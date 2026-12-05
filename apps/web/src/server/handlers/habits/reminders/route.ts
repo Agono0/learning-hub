@@ -27,7 +27,7 @@ function minutesOf(hhmm: string): number {
  * the practice profile settings.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const nowMs = Date.now()

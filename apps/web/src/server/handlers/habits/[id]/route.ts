@@ -19,7 +19,7 @@ const patchHabitSchema = z.object({
 
 /** PATCH /api/habits/[id] — edit fields or archive. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.write' })
   const { id } = await params
   const habitId = Number.parseInt(id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
@@ -51,7 +51,7 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
 
 /** DELETE /api/habits/[id] — deletes when no logs reference it, otherwise archives. */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.write' })
   const { id } = await params
   const habitId = Number.parseInt(id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })

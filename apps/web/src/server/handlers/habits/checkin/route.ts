@@ -21,7 +21,7 @@ const checkinSchema = z.object({
  * parameter) — the tzOffset only shifts the habit-log `date` key.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.write' })
   const body = await readJson(req, checkinSchema)
   const today = dayKey(new Date(), body.tzOffset)
 

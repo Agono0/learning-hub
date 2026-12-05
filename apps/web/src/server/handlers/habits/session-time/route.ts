@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
  * a habit's schedule or completion. `format=csv` returns the plain table.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'habits.read' })
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
   const habits = listHabits({ includeArchived: false, tzOffset: tz }).habits
