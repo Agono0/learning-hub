@@ -21,13 +21,18 @@ vi.mock('@/lib/transport', async (importOriginal) => {
   return { ...actual, apiGet: stub.get, apiSend: stub.send }
 })
 import { HubApiError } from '@/lib/transport'
+import { communityItemSchema } from '@learning-hub/core/online'
+import { en as enHub } from '@learning-hub/core/i18n/catalogs/lanes/online-hub'
 import OnlinePage from '../../app/online/page'
 
 afterEach(cleanup)
 
+const DEVICE_KEY = enHub['online.hub.identity.devicekey']!
+const IMPORTED = enHub['online.hub.library.imported']!
+
 const item = {
   id: 'item-1',
-  type: 'deck',
+  type: communityItemSchema.shape.type.options[0],
   title: 'Cell biology basics',
   description: 'Forty cards on the cell.',
   author: 'Nour',
@@ -61,20 +66,20 @@ describe('/online header', () => {
     serve({ mode: 'device_key', alias: 'Nour' })
     mount()
     expect(await screen.findByText('Nour')).toBeTruthy()
-    expect(screen.getByText('Device Key')).toBeTruthy()
+    expect(screen.getByText(DEVICE_KEY)).toBeTruthy()
   })
 
   it('shows a different badge for an offline identity than for a device key', async () => {
     serve({ mode: 'offline', alias: 'Sami' })
     mount()
     await screen.findByText('Sami')
-    expect(screen.queryByText('Device Key')).toBeNull()
+    expect(screen.queryByText(DEVICE_KEY)).toBeNull()
     const offline = document.body.textContent
     cleanup()
     serve({ mode: 'magic_link', alias: 'Sami' })
     mount()
     await screen.findByText('Sami')
-    expect(screen.queryByText('Device Key')).toBeNull()
+    expect(screen.queryByText(DEVICE_KEY)).toBeNull()
     // the offline and magic-link badges are two different words
     expect(document.body.textContent).not.toBe(offline)
   })
@@ -92,7 +97,7 @@ describe('/online library tab', () => {
         payload: 'SHARE-STRING-1',
       }),
     )
-    await screen.findByText('Imported!')
+    await screen.findByText(IMPORTED)
   })
 
   it('asks the library endpoint with the search text', async () => {

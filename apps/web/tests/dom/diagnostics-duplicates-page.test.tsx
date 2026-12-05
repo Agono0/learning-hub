@@ -20,7 +20,16 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 })
 
 import { HubApiError } from '@/lib/transport'
+import { en as enDiag } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import DuplicatesPage from '../../app/diagnostics/duplicates/page'
+
+const T = {
+  clean: enDiag['diagnostics.duplicates.state.clean']!,
+  cleanTitle: enDiag['diagnostics.duplicates.clean.title']!,
+  present: enDiag['diagnostics.duplicates.constraint.present']!,
+  absent: enDiag['diagnostics.duplicates.constraint.absent']!,
+  error: enDiag['diagnostics.duplicates.error']!,
+}
 
 // No beforeEach that touches the stub: with one in place, the failed-read test below fails with the
 // stubbed HubApiError as an unhandled error, although the same test passes without it. Every test
@@ -50,8 +59,8 @@ describe('/diagnostics/duplicates', () => {
   it('a clean report says clean and still lists what it could not check', async () => {
     stub.get.mockResolvedValue(base)
     mount()
-    await screen.findByText('nothing repeated')
-    await screen.findByText('No key repeats')
+    await screen.findByText(T.clean)
+    await screen.findByText(T.cleanTitle)
     const unchecked = await screen.findByTestId('duplicates-unchecked')
     expect(stub.get).toHaveBeenCalledWith('/api/diagnostics/duplicates')
     expect(within(unchecked).getByText('some-set')).toBeTruthy()
@@ -93,13 +102,13 @@ describe('/diagnostics/duplicates', () => {
         '[data-testid^="duplicate-"]:not([data-testid="duplicates-recheck"]):not([data-testid="duplicates-unchecked"])',
       ).length,
     ).toBe(2)
-    expect(guild.textContent).toContain('the index is in place')
-    expect(cert.textContent).toContain('the index is not there')
+    expect(guild.textContent).toContain(T.present)
+    expect(cert.textContent).toContain(T.absent)
     expect(guild.textContent).toContain('guild-1')
     expect(cert.textContent).toContain('learner-9:course-3')
     // the two rows differ in the index badge: present for one, absent for the other
     expect(guild.textContent).not.toBe(cert.textContent)
-    const guildBadges = guild.querySelectorAll('span')
+    const guildBadges = guild.getElementsByTagName('span')
     expect(guildBadges.length).toBeGreaterThan(0)
     // the live index name is shown only where the live-constraints list names the set
     expect(guild.textContent).toContain('guild_owner_unique')
@@ -109,10 +118,10 @@ describe('/diagnostics/duplicates', () => {
   it('a failed read says so and does not draw the clean state', async () => {
     stub.get.mockRejectedValue(new HubApiError(500, 'boom'))
     mount()
-    await screen.findByText('The check could not run, so this screen knows nothing yet.')
+    await screen.findByText(T.error)
     expect(screen.queryByTestId('duplicates-recheck')).toBeNull()
     expect(screen.queryByTestId('duplicates-unchecked')).toBeNull()
-    expect(document.body.textContent).not.toContain('nothing repeated')
-    expect(document.body.textContent).not.toContain('No key repeats')
+    expect(document.body.textContent).not.toContain(T.clean)
+    expect(document.body.textContent).not.toContain(T.cleanTitle)
   })
 })

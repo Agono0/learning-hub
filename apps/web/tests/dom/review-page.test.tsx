@@ -26,7 +26,12 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/review',
 }))
 import { HubApiError } from '@/lib/transport'
+import { en as enReview } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
+import { en as enShared } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import ReviewPage from '../../app/review/page'
+
+const NOTHING_DUE = enReview['l7.review.session.noCardsDue']!
+const TRY_AGAIN = enShared['s4.el.shared.loadFailure.tryAgain']!
 
 afterEach(cleanup)
 
@@ -55,8 +60,8 @@ describe('/review with no card on screen', () => {
   it('a loaded session with no cards says nothing is due', async () => {
     serve(async () => ({ cards: [], course: null }))
     mount()
-    await screen.findByText('No cards due in this deck.')
-    expect(screen.queryByRole('button', { name: /try again/i })).toBeNull()
+    await screen.findByText(NOTHING_DUE)
+    expect(screen.queryByRole('button', { name: TRY_AGAIN })).toBeNull()
     expect(reviewReads().length).toBe(1)
     expect(String(reviewReads()[0]![0])).toContain('courseId=1')
   })
@@ -69,12 +74,12 @@ describe('/review with no card on screen', () => {
       return { cards: [], course: null }
     })
     mount()
-    const retry = await screen.findByRole('button', { name: /try again/i })
-    expect(screen.queryByText('No cards due in this deck.')).toBeNull()
+    const retry = await screen.findByRole('button', { name: TRY_AGAIN })
+    expect(screen.queryByText(NOTHING_DUE)).toBeNull()
     expect(reviewReads().length).toBe(1)
     fireEvent.click(retry)
     await waitFor(() => expect(reviewReads().length).toBe(2))
-    await screen.findByText('No cards due in this deck.')
-    expect(screen.queryByRole('button', { name: /try again/i })).toBeNull()
+    await screen.findByText(NOTHING_DUE)
+    expect(screen.queryByRole('button', { name: TRY_AGAIN })).toBeNull()
   })
 })
