@@ -439,14 +439,16 @@ export default function TasksPage() {
         </div>
       )}
 
-      <Panel className="mb-4">
-        <AddTaskBar
-          todayIso={today === '' ? null : today}
-          tags={tagsQ.data?.tags ?? []}
-          projects={projectsQ.data?.projects ?? []}
-          onCreated={invalidate}
-        />
-      </Panel>
+      {loadError === null && (
+        <Panel className="mb-4">
+          <AddTaskBar
+            todayIso={today === '' ? null : today}
+            tags={tagsQ.data?.tags ?? []}
+            projects={projectsQ.data?.projects ?? []}
+            onCreated={invalidate}
+          />
+        </Panel>
+      )}
 
       <StaleDataNotice state={tasksRead ?? { status: 'loading' }} />
       {loading ? (
@@ -457,7 +459,7 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
-      ) : tasks.length === 0 ? (
+      ) : loadError !== null ? null : tasks.length === 0 ? (
         <EmptyState icon={<ListChecks className="size-8" aria-hidden />} title="Your list is empty">
           Add the first task above — #tags, +projects, 10m estimates and @due dates all work in one
           line.
