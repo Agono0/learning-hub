@@ -236,11 +236,9 @@ function Sidebar({ pathname }: { pathname: string | null }) {
     }
   }, [settingsData?.settings?.sidebarCollapsedGroups])
 
-  // A collapsed group that holds the active route is expanded at render time, never by editing the
-  // persisted list. `isGroupCollapsed` below and `groupOpen` in BranchedNav both read
-  // `!collapsed.includes(group) || hasActive`, so the group holding the active route opens on its
-  // own. The effect that used to run here removed the group from `collapsed`, which left it open for
-  // the rest of the session once the route moved on (#3028).
+  // No effect edits `collapsed` on a route change. A group that holds the active route is shown open
+  // by deriving that from the pathname where `collapsed` is read, so the persisted list stays what the
+  // person chose and the group closes again when they leave it.
 
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
@@ -370,12 +368,6 @@ function Rail({ pathname }: { pathname: string | null }) {
       // ignore
     }
   }, [])
-
-  // A collapsed group that holds the active route is expanded at render time, never by editing the
-  // persisted list. `isGroupCollapsed` below and `groupOpen` in BranchedNav both read
-  // `!collapsed.includes(group) || hasActive`, so the group holding the active route opens on its
-  // own. The effect that used to run here removed the group from `collapsed`, which left it open for
-  // the rest of the session once the route moved on (#3028).
 
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
