@@ -172,26 +172,6 @@ export function BreathingCoherenceStudio({
     setLastTapTime(now)
   }
 
-  // Generate simulated smooth resonance pulse stream during session
-  useEffect(() => {
-    if (!isRunning) return
-    const interval = setInterval(() => {
-      setPulseIbis((prev) => {
-        // Generate sinusoidal respiratory sinus arrhythmia matching breath phase
-        const phaseVal = cycleState.phase === 'inhale' ? 1 : -1
-        const naturalJitter = (Math.random() - 0.5) * 15
-        const lastIbi = prev[prev.length - 1] ?? 800
-        const targetIbi = phaseVal > 0 ? 760 : 880 // Inhale accelerates HR (lower IBI), Exhale decelerates HR
-        const nextIbi = Math.round(lastIbi + (targetIbi - lastIbi) * 0.25 + naturalJitter)
-        const updated = [...prev.slice(-24), nextIbi]
-        setMetrics(calculateHrvMetrics(updated))
-        return updated
-      })
-    }, 1200)
-
-    return () => clearInterval(interval)
-  }, [isRunning, cycleState.phase])
-
   const toggleRun = () => {
     if (isCompleted) {
       setElapsedMs(0)
