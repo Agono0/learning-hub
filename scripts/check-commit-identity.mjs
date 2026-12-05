@@ -1,21 +1,24 @@
 #!/usr/bin/env node
 /**
- * The commit identity a clone must carry before it commits, and the one every commit in a range
+ * The commit account a clone must carry before it commits, and the one every commit in a range
  * must already carry.
  *
- * Every lane commits as `Agono-TOKENMAXXING <Agono0@users.noreply.github.com>`. Two different things
- * get that wrong, and they need different answers:
+ * The account is `Agono0@users.noreply.github.com`. GitHub writes that same account two ways: the
+ * bare address, and the address with the numeric account id and a plus sign in front of the login
+ * (`1234567+Agono0@users.noreply.github.com`). Both are credited to the account, so this check asks
+ * which account an address belongs to rather than which string it is (#2302). The display name is
+ * not checked: a display name is not an identity.
  *
- * - a clone that never ran `git config` picks up the box's system identity, so `user.name` and
- *   `user.email` are wrong;
- * - a shell that exports `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL` (or the GIT_COMMITTER_ pair) commits
- *   under that identity even though the clone's config is right, because git reads the environment
- *   before the config.
+ * Two different things get the address wrong, and they need different answers:
+ *
+ * - a clone that never ran `git config` picks up the box's system identity, so `user.email` is
+ *   wrong;
+ * - a shell that exports `GIT_AUTHOR_EMAIL` (or the GIT_COMMITTER_ pair) commits under that address
+ *   even though the clone's config is right, because git reads the environment before the config.
  *
  * Reading `git config` catches only the first. The identity git will actually write comes from
  * `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`, which apply git's real precedence -
- * GIT_AUTHOR_NAME/GIT_AUTHOR_EMAIL, then EMAIL, then user.name/user.email - so this check asks git
- * instead of asking
+ * GIT_AUTHOR_EMAIL, then EMAIL, then user.email - so this check asks git instead of asking
  * the config. It then names which source won, because the fix differs: `git config` when the clone
  * is unset, unsetting the exported variable when the environment is.
  *
@@ -24,15 +27,14 @@
  * that commits without hooks, and by a clone where husky was never installed - and this repo has no
  * CI to catch what the hook misses.
  *
- * Exit 0 when every identity matches. Exit 1 otherwise, printing what git would write, what is
- * required, which source set it, and the command that fixes that source. There is no off switch:
- * an identity this repo does not use is refused whatever the environment says.
+ * Exit 0 when every address belongs to the account. Exit 1 otherwise, printing what git would
+ * write, what is required, which source set it, and the command that fixes that source. There is no
+ * off switch: an address for another account is refused whatever the environment says.
  */
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 export const REQUIRED = {
-  name: 'Agono-TOKENMAXXING',
   email: 'Agono0@users.noreply.github.com',
 }
 
@@ -46,23 +48,30 @@ export const ENV_VARS = {
 const IDENT_VAR = { author: 'GIT_AUTHOR_IDENT', committer: 'GIT_COMMITTER_IDENT' }
 
 /**
- * The problem with one identity, or null when it is the one this repo commits as.
+ * The account a GitHub noreply address belongs to, lowercased, or null when the address is not one.
+ * The id-prefixed form is the account id, a plus sign, then the login; the bare form is the login
+ * alone. Both name the same account (#2302).
+ */
+export function noreplyAccount(email) {
+  const match = /^(?:\d+\+)?([A-Za-z0-9][A-Za-z0-9-]*)@users\.noreply\.github\.com$/.exec(
+    String(email ?? '').trim(),
+  )
+  return match ? match[1].toLowerCase() : null
+}
+
+/** The account this repo commits as. */
+export const REQUIRED_ACCOUNT = noreplyAccount(REQUIRED.email)
+
+/**
+ * The problem with one identity, or null when its address belongs to the repo account.
  * Pure, so the test drives it with values instead of a git config.
  */
 export function identityProblem(identity) {
-  const wrong = []
-  if (identity.name !== REQUIRED.name) wrong.push({ field: 'user.name', set: identity.name })
-  if (identity.email !== REQUIRED.email) wrong.push({ field: 'user.email', set: identity.email })
-  if (wrong.length === 0) return null
-  const lines = wrong.map(
-    (w) =>
-      `  ${w.field} is ${JSON.stringify(w.set ?? '')}, must be ${JSON.stringify(REQUIRED[w.field === 'user.name' ? 'name' : 'email'])}`,
-  )
+  if (noreplyAccount(identity.email) === REQUIRED_ACCOUNT) return null
   return [
-    'This clone does not carry the repo commit identity, so a commit here would be authored by a name that does not exist.',
-    ...lines,
+    'This clone does not carry the repo commit account, so a commit here would not be credited to it.',
+    `  user.email is ${JSON.stringify(identity.email ?? '')}, must be the noreply address for that account: ${JSON.stringify(REQUIRED.email)}, or the same address with the account id and a plus sign in front of the login.`,
     'Fix it once in this clone:',
-    `  git config user.name "${REQUIRED.name}"`,
     `  git config user.email "${REQUIRED.email}"`,
   ].join('\n')
 }
@@ -85,14 +94,14 @@ export function identitySource(kind, env = process.env) {
 
 /**
  * The message for one identity: what git would write, what is required, which source won, and the
- * command that fixes that source. Null when the identity is right.
+ * command that fixes that source. Null when the address belongs to the account.
  */
 export function identityReport(kind, ident, source, configured) {
   if (!identityProblem(ident ?? { name: '', email: '' })) return null
-  const required = `"${REQUIRED.name} <${REQUIRED.email}>"`
-  const written = ident ? `"${ident.name} <${ident.email}>"` : 'nothing - git cannot work one out'
+  const required = `"${REQUIRED.email}" (or the same address with the account id and a plus sign in front)`
+  const written = ident ? `"${ident.email}"` : 'nothing - git cannot work one out'
   const lines = [
-    `This commit would be recorded with ${kind === 'author' ? 'an' : 'a'} ${kind} that is not the repo's, so it would credit a name nobody owns.`,
+    `This commit would be recorded with ${kind === 'author' ? 'an' : 'a'} ${kind} address that is not the repo account's, so it would credit nobody.`,
     `  ${kind} would be ${written}, must be ${required}.`,
   ]
   if (source.length > 0) {
@@ -102,9 +111,8 @@ export function identityReport(kind, ident, source, configured) {
     )
   } else {
     lines.push(
-      `  source: this clone's git config, which is ${configured && (configured.name || configured.email) ? `"${configured.name} <${configured.email}>"` : 'unset'}.`,
-      '  fix: run these once in this clone:',
-      `    git config user.name "${REQUIRED.name}"`,
+      `  source: this clone's git config, which is ${configured && configured.email ? `"${configured.email}"` : 'unset'}.`,
+      '  fix: run this once in this clone:',
       `    git config user.email "${REQUIRED.email}"`,
     )
   }
@@ -138,8 +146,8 @@ export function effectiveIdent(kind, cwd = process.cwd()) {
 }
 
 /**
- * Every commit in `range` whose author or committer is not the repo identity, or null when the
- * range cannot be read. An empty array means the range is clean, including an empty range.
+ * Every commit in `range` whose author or committer address is not the repo account, or null when
+ * the range cannot be read. An empty array means the range is clean, including an empty range.
  */
 export function commitsWithWrongIdentity(range, cwd = process.cwd()) {
   const out = git(['log', '--format=%H%x09%an%x09%ae%x09%cn%x09%ce', range, '--'], cwd)
@@ -170,19 +178,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1)
     }
     if (wrong.length === 0) {
-      console.log(
-        `commit identity: every commit in ${range} carries ${REQUIRED.name} <${REQUIRED.email}>`,
-      )
+      console.log(`commit identity: every commit in ${range} carries ${REQUIRED.email}`)
       process.exit(0)
     }
     console.error(
       [
-        `commit identity: ${wrong.length} commit(s) in ${range} carry an identity that is not ${REQUIRED.name} <${REQUIRED.email}>:`,
+        `commit identity: ${wrong.length} commit(s) in ${range} carry an address that is not ${REQUIRED.email}:`,
         ...wrong.map(
           (commit) =>
-            `  ${commit.sha.slice(0, 8)} author "${commit.author.name} <${commit.author.email}>", committer "${commit.committer.name} <${commit.committer.email}>"`,
+            `  ${commit.sha.slice(0, 8)} author "${commit.author.email}", committer "${commit.committer.email}"`,
         ),
-        'These are already in the branch. Correcting them rewrites pushed history, so this check reports them and does not decide for you; the rule from here is one identity.',
+        'These are already in the branch. Correcting them rewrites pushed history, so this check reports them and does not decide for you; the rule from here is one account.',
       ].join('\n'),
     )
     process.exit(1)
@@ -196,5 +202,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(problems.join('\n\n'))
     process.exit(1)
   }
-  console.log(`commit identity: ${REQUIRED.name} <${REQUIRED.email}>`)
+  console.log(`commit identity: ${REQUIRED.email}`)
 }
