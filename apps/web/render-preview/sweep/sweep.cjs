@@ -95,6 +95,9 @@ function clientChildOf(page) {
   return child ? { ...child, file: path.join(path.dirname(page), child.file) } : null
 }
 
+// The real layout mounts LocaleBootstrap, which loads the stored locale's catalog chunk. Without
+// it the sweep renders every page in English under an Arabic state: CATALOGS.ar stays empty and the
+// fallback chain answers with English, with no raw key to give it away.
 function writeEntry(page, slug) {
   const child = clientChildOf(page)
   const rel = path.relative(gen, child ? child.file : page).replace(/\\/g, '/')
@@ -104,6 +107,7 @@ function writeEntry(page, slug) {
   const src = `import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LocaleBootstrap } from '../../../src/components/LocaleBootstrap'
 ${importLine}
 
 ${state && state.lang === 'ar' ? "import { ar as __ar } from '@learning-hub/core/i18n/catalogs/ar'\nimport { registerCatalog as __reg } from '@learning-hub/core/i18n/catalogs/registry'\n__reg('ar', __ar)\n" : ''}
@@ -115,7 +119,10 @@ const el = document.getElementById('root') as HTMLElement
 try {
   createRoot(el).render(
     <QueryClientProvider client={client}>
-      <Page />
+      <>
+        <LocaleBootstrap />
+        <Page />
+      </>
     </QueryClientProvider>,
   )
 } catch (e) {
@@ -297,7 +304,7 @@ async function shoot(browser, slug, params) {
       try {
         const query = args.query ? String(args.query) : ''
         await page.goto(`file://${html}${query}`, { waitUntil: 'load' })
-        await page.waitForTimeout(400)
+        await page.waitForTimeout(Number(args.settle) || 400)
         probe = await page.evaluate(() => {
           const root = document.getElementById('root')
           const text = (document.body.innerText || '').trim()
