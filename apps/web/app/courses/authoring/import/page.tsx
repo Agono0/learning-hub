@@ -172,7 +172,7 @@ function SyllabusImport() {
                     className="text-sm text-secondary"
                   >
                     <span className="text-xs uppercase text-tertiary">
-                      {t.t(`l9.outline.import.diff.${change.kind}`, { count: '' }).trim()}
+                      {t.t(`l9.outline.import.change.${change.kind}`)}
                     </span>{' '}
                     {change.module} › {change.lesson} - {change.detail}
                   </li>
