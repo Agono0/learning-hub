@@ -81,7 +81,7 @@ a test: the app works with the provider set to `none`, which is the default.
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `apps/web`             | The Next.js 16 app and the API routes. 287 `page.tsx` files and about 1,050 `route.ts` handlers. The UI talks to the backend only through `src/lib/transport.ts`.  |
 | `packages/core`        | Pure domain logic and zod schemas, no I/O and no AI SDK. FSRS, streaks, XP, BKT/Elo, the practice engines, the event bus, the plugin loader, the i18n catalogs.    |
-| `packages/db`          | The only code that writes SQLite. `schema.ts` (606 tables), `migrations/` (424 files), `repos/` (391 modules), and `review-service.ts`.                            |
+| `packages/db`          | The only code that writes SQLite. `schema.ts` (607 tables), `migrations/` (426 files), `repos/` (392 modules), and `review-service.ts`.                            |
 | `packages/ai-adapters` | The only package allowed to import the AI SDK. Anthropic, OpenAI, Google, OpenAI-compatible, Ollama, or any HTTP endpoint through `custom-endpoint`.               |
 | `apps/native`          | Tauri 2 shell for Windows and Android. Thin Rust for dialogs, files, HTTP and notifications; the UI is the same web build, exported statically by `tauri-web.mjs`. |
 | `apps/mcp`             | MCP server over stdio. 274 MCP tools across 33 modules, all calling the shared repositories.                                                                       |
@@ -159,9 +159,12 @@ To point an MCP client at the clone, use an absolute path and never bare `npx`:
 
 ## Checks
 
-**Nothing runs on a branch.** `ci.yml` triggers on a push to `main` and on manual dispatch, with no
-`pull_request` trigger, so a pull request has no checks to wait for. What verifies your change is what
-you run locally and what the pull request body says you ran.
+**What runs on a pull request.** `ci.yml` runs a scoped typecheck and the tests for the files a pull
+request changed. `pr-checks.yml` runs three checks in delta mode against the merge base, so only what
+the branch added can fail: the route byte budget (`check:route-bytes`), the plural forms check
+(`check:plural`) and the render manifest check (`check:render-manifest`). The full run (build,
+end-to-end, the Playwright shards, `check:members`) runs on `main` only, and so do the release
+workflows.
 
 The local gate (`AGENTS.md` rule 17) is typecheck, lint, format and the tests for what you changed.
 Builds do not run locally: `bun run build`, `app:build`, `android:build` and `web:tauri` have no local
@@ -178,9 +181,10 @@ bun run test:e2e                              # opaque-box suite; one file at a 
 bun run verify:changed                        # typecheck and tests for the files this branch touched
 ```
 
-A commit also has to carry the repository's own identity (`Agono-TOKENMAXXING
-<Agono0@users.noreply.github.com>`). The pre-commit hook refuses anything else, so a fresh clone sets
-`user.name` and `user.email` before its first commit.
+A commit also has to carry the repository's own identity (`Abdelrhman Mohamed
+<100796146+Agono0@users.noreply.github.com>`). The pre-commit and pre-push hooks run
+`scripts/check-commit-identity.mjs` and refuse anything else, so a fresh clone sets `user.name` and
+`user.email` before its first commit.
 
 Three traps, all recorded in `docs/working-on-this-repo.md` and `docs/verifying-your-work.md`:
 
