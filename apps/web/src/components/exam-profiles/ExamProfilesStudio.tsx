@@ -349,12 +349,12 @@ export function ExamProfilesStudio() {
                     </p>
                     <p className="text-xs text-tertiary" dir="auto">
                       {t('exam.profiles.sections', { count: sections })} ·{' '}
-                      {t('exam.profiles.questions', {
-                        // The plural selects on the high end; the low end rides along as text, so a
-                        // range reads "3-5 أسئلة" and a single count reads "5 أسئلة".
-                        count: range.max,
-                        min: range.min === range.max ? '' : `${range.min}-`,
-                      })}{' '}
+                      {range.min === range.max
+                        ? t('exam.profiles.questions', { count: range.max })
+                        : t('exam.profiles.questionsRange', {
+                            min: range.min,
+                            max: range.max,
+                          })}{' '}
                       ·{' '}
                       {t('exam.profiles.minutes', { minutes: profile.config.timing.totalMinutes })}
                       {profile.regionTag && profile.regionTag !== 'any'
