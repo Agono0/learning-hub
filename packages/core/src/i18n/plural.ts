@@ -150,15 +150,26 @@ function render(
 ): string {
   const iso = (text: string): string => (isolateValues ? isolate(text) : text)
   let out = ''
-  for (const piece of pieces) {
+  for (let index = 0; index < pieces.length; index++) {
+    const piece = pieces[index]!
     if (piece.kind === 'text') {
+      if (counted === undefined) {
+        out += piece.text
+        continue
+      }
+      // `#` is the counted number only where it stands alone. A hash that runs into the
+      // next piece is a label in front of a placeholder (`#{id}`, `#{tag}`), and the parser
+      // hands us that hash as the last character of this text piece, so the test is on the
+      // following piece: a text piece never contains a brace, which is why a lookahead on
+      // the characters after the hash cannot see this case.
+      const next = pieces[index + 1]
+      const label = next !== undefined && next.kind !== 'text' && piece.text.endsWith('#')
+      const text = label ? piece.text.slice(0, -1) : piece.text
       out +=
-        counted === undefined
-          ? piece.text
-          : piece.text.replace(
-              /#/g,
-              iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals)),
-            )
+        text.replace(
+          /#/g,
+          iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals)),
+        ) + (label ? '#' : '')
     } else if (piece.kind === 'arg') {
       const value = params[piece.name]
       if (value === undefined) out += piece.raw
