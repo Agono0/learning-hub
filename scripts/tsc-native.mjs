@@ -24,6 +24,11 @@
  *
  * Flags: this is a pass-through. It adds nothing, so a caller that passes a flag the native
  * compiler does not accept gets the compiler's own error rather than a different one.
+ *
+ * Exit codes: the compiler's own status is passed through unchanged. Two failures are this
+ * wrapper's own and are distinguishable from it: 2 when there is no compiler to run, and 3 when
+ * the compiler was killed by a signal (an OOM kill on a small box) and therefore verified nothing.
+ * A gate that reads 3 must treat the typecheck as not verified, not as failed.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readlinkSync, realpathSync } from 'node:fs'
@@ -63,6 +68,10 @@ function candidate(pkg) {
 }
 
 function resolveCompiler() {
+  // Tests only: a stub compiler lets the tests drive a killed child, an exit 1 and an exit 0
+  // through this wrapper instead of testing a copy of its logic.
+  const forced = process.env.TSC_NATIVE_FORCE_BIN
+  if (forced) return { bin: forced, how: 'forced by TSC_NATIVE_FORCE_BIN (tests only)' }
   const pkg = platformPackage()
   const dirs = pkg
     ? [
@@ -103,7 +112,19 @@ if (found.how.startsWith('javascript'))
 
 const result = spawnSync(found.bin, process.argv.slice(2), { stdio: 'inherit', cwd: process.cwd() })
 if (result.error) {
-  console.error(`tsc-native: could not run ${found.bin}: ${result.error.message}`)
+  console.error(`tsc-native: could not run ${found.bin} (${found.how}): ${result.error.message}`)
   process.exit(2)
 }
-process.exit(result.status === null ? 2 : result.status)
+if (result.status === null) {
+  // Killed by a signal, which on a small box is what the OOM killer does. This must not read as
+  // tsc's own exit 2 (a configuration error) or as a typecheck that failed: nothing was compiled,
+  // so nothing was verified. 3 is its own answer, and the message names the compiler and the
+  // project so a log says what died.
+  const project = process.argv.slice(2).join(' ') || 'the current project'
+  console.error(
+    `tsc-native: ${found.how} was killed by ${result.signal ?? 'a signal'} while checking ${project}; nothing was verified`,
+  )
+  process.exit(3)
+}
+if (result.status !== 0) console.error(`tsc-native: ${found.how} exited ${result.status}`)
+process.exit(result.status)
