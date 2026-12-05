@@ -6,35 +6,35 @@ Term fixed across the surface: highlight = تظليل (was a mix of تمييز a
 
 ## Changed keys
 
-| Key | Verdict and change |
-|---|---|
-| `l6.rpage.noEncounters` | Arabic stopped mid-sentence. Completed. |
-| `l6.rpage.surveyHint` | Second English sentence was missing. Added. |
-| `l6.rpage.reciteHint` | Arabic stopped before "into FSRS-6 flashcards". Completed. |
-| `l6.rlib.searchOnlyNote` | Last sentence cut off. Completed. |
-| `l6.resurface.intro` | Second clause cut off. Completed; also uses تظليلات. |
-| `l6.rcopy.libLoaded` | Hidden plural ("N مصدرًا" is wrong for 1 and 2). Restructured to a label plus count. |
-| `l6.rcopy.libMoreAvailable` | Same plural fix. |
-| `l6.rcopy.resBusy` | Same plural fix (مراجعات); term تمييزات to تظليلات. |
-| `l6.rcopy.resNone` | Term fix. |
-| `l6.rcopy.hlAddFail` | Term fix. |
-| `l6.rcopy.hlLoadFail` | Term fix. |
-| `l6.rtools.noInkHint` | "مرّر التمييز" was a mistranslation of "highlight"; now ظلّل. |
-| `l6.rcopy.hlKept` | Term fix. |
-| `l6.rcopy.hlDiscarded` | Term fix. |
-| `l6.rcopy.resLoadFail` | Term fix. |
-| `l6.rcopy.resDiscardFail` | Term fix. |
-| `l6.rcopy.resKept` | "وسمه بأنه يستحق" was stiff. Reworded. |
-| `l6.rcopy.hlCopied` | "تم نسخ {count}" had no noun after the number. Now labelled. |
-| `l6.rcopy.hlSkippedLinked` | Plural agreement with a bare number. Labelled form. |
-| `l6.rcopy.hlSkippedCap` | Same, labelled form. |
-| `l6.ink.highlighter` | Pre-existing key, same term conflict. Now قلم تظليل. |
-| `semantic.kind.highlight` | Pre-existing key in l3, same term conflict. Now تظليلات. |
-| `l6u.state.ready` | Three counted nouns (قائمة/عرضًا/لسانًا) break for 1, 2 and 11+. Labelled list form. |
-| `s5.reading-callers.epub.losses` | Count before noun breaks agreement. Label first. |
-| `s5ink.layers.hiddenBanner` | {kinds} is a joined list, singular "مخفي" disagrees. Reworded. |
-| `s5ink.ink.heavy` | "{count} خط" breaks for 1, 2 and 11+. Label first. |
-| `pen.tilt.title` | "تظليل" meant shading here but is the term for highlight elsewhere. Now تدرّج الميل. |
+| Key                              | Verdict and change                                                                  |
+| -------------------------------- | ----------------------------------------------------------------------------------- |
+| `l6.rpage.noEncounters`          | Arabic stopped mid-sentence. Completed.                                             |
+| `l6.rpage.surveyHint`            | Second English sentence was missing. Added.                                         |
+| `l6.rpage.reciteHint`            | Arabic stopped before "into FSRS-6 flashcards". Completed.                          |
+| `l6.rlib.searchOnlyNote`         | Last sentence cut off. Completed.                                                   |
+| `l6.resurface.intro`             | Second clause cut off. Completed; also uses تظليلات.                                |
+| `l6.rcopy.libLoaded`             | Hidden plural ("N مصدرًا" is wrong for 1 and 2). Restructured to a label plus count. |
+| `l6.rcopy.libMoreAvailable`      | Same plural fix.                                                                    |
+| `l6.rcopy.resBusy`               | Same plural fix (مراجعات); term تمييزات to تظليلات.                                 |
+| `l6.rcopy.resNone`               | Term fix.                                                                           |
+| `l6.rcopy.hlAddFail`             | Term fix.                                                                           |
+| `l6.rcopy.hlLoadFail`            | Term fix.                                                                           |
+| `l6.rtools.noInkHint`            | "مرّر التمييز" was a mistranslation of "highlight"; now ظلّل.                         |
+| `l6.rcopy.hlKept`                | Term fix.                                                                           |
+| `l6.rcopy.hlDiscarded`           | Term fix.                                                                           |
+| `l6.rcopy.resLoadFail`           | Term fix.                                                                           |
+| `l6.rcopy.resDiscardFail`        | Term fix.                                                                           |
+| `l6.rcopy.resKept`               | "وسمه بأنه يستحق" was stiff. Reworded.                                              |
+| `l6.rcopy.hlCopied`              | "تم نسخ {count}" had no noun after the number. Now labelled.                        |
+| `l6.rcopy.hlSkippedLinked`       | Plural agreement with a bare number. Labelled form.                                 |
+| `l6.rcopy.hlSkippedCap`          | Same, labelled form.                                                                |
+| `l6.ink.highlighter`             | Pre-existing key, same term conflict. Now قلم تظليل.                                |
+| `semantic.kind.highlight`        | Pre-existing key in l3, same term conflict. Now تظليلات.                            |
+| `l6u.state.ready`                | Three counted nouns (قائمة/عرضًا/لسانًا) break for 1, 2 and 11+. Labelled list form.  |
+| `s5.reading-callers.epub.losses` | Count before noun breaks agreement. Label first.                                    |
+| `s5ink.layers.hiddenBanner`      | {kinds} is a joined list, singular "مخفي" disagrees. Reworded.                      |
+| `s5ink.ink.heavy`                | "{count} خط" breaks for 1, 2 and 11+. Label first.                                  |
+| `pen.tilt.title`                 | "تظليل" meant shading here but is the term for highlight elsewhere. Now تدرّج الميل. |
 
 ## Reviewed, no change needed
 

@@ -54,7 +54,10 @@ export function AliasesPanel(props: AliasesPanelProps) {
         </p>
       ) : null}
       {props.problem ? (
-        <p role="alert" className="rounded-md border border-danger-strong/40 p-3 text-sm break-words">
+        <p
+          role="alert"
+          className="rounded-md border border-danger-strong/40 p-3 text-sm break-words"
+        >
           {props.problem}
         </p>
       ) : null}
@@ -92,7 +95,9 @@ export function AliasesPanel(props: AliasesPanelProps) {
         }}
       >
         <label className="min-w-0 grow space-y-1">
-          <span className="block text-sm">{aliasFill(s.count, { n: props.aliases.length, max: props.limit })}</span>
+          <span className="block text-sm">
+            {aliasFill(s.count, { n: props.aliases.length, max: props.limit })}
+          </span>
           <input
             type="text"
             value={draft}

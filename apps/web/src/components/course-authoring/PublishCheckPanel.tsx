@@ -240,9 +240,7 @@ export function PublishCheckPanel({ course }: { course: LhcfCourse }) {
                 {links.findings.map((finding) => (
                   <li key={`${finding.kind}:${finding.target}`} className="flex flex-wrap gap-1">
                     <span className="break-all font-mono">{finding.target}</span>
-                    <span className="opacity-80">
-                      {t(`publish_check.state.${finding.state}`)}
-                    </span>
+                    <span className="opacity-80">{t(`publish_check.state.${finding.state}`)}</span>
                   </li>
                 ))}
               </ul>

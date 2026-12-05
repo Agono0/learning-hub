@@ -1,18 +1,46 @@
-<!doctype html><meta charset="utf-8"><body><script type="module">
-const results = []
-window.__r = 'pending'
-const w = new Worker('./worker.js', { type: 'module' })
-const t0 = Date.now()
-w.onmessage = (e) => {
-  const m = e.data
-  results.push({ ms: Date.now() - t0, type: m.type, id: m.id, status: m.status, message: m.message, text: m.body && m.body.text ? m.body.text.slice(0, 140) : undefined })
-  if (m.type === 'ready') {
-    w.postMessage({ type: 'request', id: 1, method: 'GET', path: '/api/dashboard', search: '', headers: {} })
-    w.postMessage({ type: 'request', id: 2, method: 'GET', path: '/api/platform/manifest', search: '', headers: {} })
-  }
-  if (m.id === 2 || m.message) window.__r = JSON.stringify(results)
-}
-w.onerror = (e) => { window.__r = 'WORKER-ERROR ' + (e.message || 'unknown') + ' ' + JSON.stringify(results) }
-w.postMessage({ type: 'init', dbPath: '/learning-hub.db' })
-setTimeout(() => { if (window.__r === 'pending') window.__r = 'TIMEOUT ' + JSON.stringify(results) }, 30000)
-</script>
+<!doctype html><meta charset="utf-8" />
+<body>
+  <script type="module">
+    const results = []
+    window.__r = 'pending'
+    const w = new Worker('./worker.js', { type: 'module' })
+    const t0 = Date.now()
+    w.onmessage = (e) => {
+      const m = e.data
+      results.push({
+        ms: Date.now() - t0,
+        type: m.type,
+        id: m.id,
+        status: m.status,
+        message: m.message,
+        text: m.body && m.body.text ? m.body.text.slice(0, 140) : undefined,
+      })
+      if (m.type === 'ready') {
+        w.postMessage({
+          type: 'request',
+          id: 1,
+          method: 'GET',
+          path: '/api/dashboard',
+          search: '',
+          headers: {},
+        })
+        w.postMessage({
+          type: 'request',
+          id: 2,
+          method: 'GET',
+          path: '/api/platform/manifest',
+          search: '',
+          headers: {},
+        })
+      }
+      if (m.id === 2 || m.message) window.__r = JSON.stringify(results)
+    }
+    w.onerror = (e) => {
+      window.__r = 'WORKER-ERROR ' + (e.message || 'unknown') + ' ' + JSON.stringify(results)
+    }
+    w.postMessage({ type: 'init', dbPath: '/learning-hub.db' })
+    setTimeout(() => {
+      if (window.__r === 'pending') window.__r = 'TIMEOUT ' + JSON.stringify(results)
+    }, 30000)
+  </script>
+</body>

@@ -26,7 +26,10 @@ interface RawEvent {
 }
 
 function unfold(text: string): string[] {
-  return text.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/)
+  return text
+    .replace(/\r\n[ \t]/g, '')
+    .replace(/\n[ \t]/g, '')
+    .split(/\r?\n/)
 }
 
 function eventsOf(text: string): RawEvent[] {

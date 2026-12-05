@@ -92,7 +92,10 @@ describe('wlcSettingWrites', () => {
 
   it('writes the choice through to the app settings the choice decided', () => {
     const writes = wlcSettingWrites(
-      resolveReaderAppearance(chosen({ contrast: 'high', textScale: 1.3, motion: 'reduced' }), LIGHT),
+      resolveReaderAppearance(
+        chosen({ contrast: 'high', textScale: 1.3, motion: 'reduced' }),
+        LIGHT,
+      ),
     )
     expect(writes).toEqual([
       { id: 'appearance.font-scale', value: 'xlarge' },

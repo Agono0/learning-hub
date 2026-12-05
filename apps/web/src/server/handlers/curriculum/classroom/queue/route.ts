@@ -7,7 +7,11 @@
  * still to mark, and `after=<id>` answers "what comes after the one I just saved". A learner is
  * shown by account id here; the teacher's screen adds the display name it already holds.
  */
-import { buildQueue, nextAfterSave, type QueueItem } from '@learning-hub/core/teaching/marking-queue'
+import {
+  buildQueue,
+  nextAfterSave,
+  type QueueItem,
+} from '@learning-hub/core/teaching/marking-queue'
 import { ApiError, withRoute } from '@/lib/api'
 import { classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
 

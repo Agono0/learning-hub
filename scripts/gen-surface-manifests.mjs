@@ -105,13 +105,8 @@ for (const file of manifests.sort()) {
     )
     continue
   }
-  const array = derived.length
-    ? `[\n${derived.map((lane) => `  '${lane}',\n`).join('')}]`
-    : `[]`
-  const next = text.replace(
-    /(export\s+const\s+\w+\s*(?::[^=]+)?=\s*)\[[^\]]*\]/,
-    `$1${array}`,
-  )
+  const array = derived.length ? `[\n${derived.map((lane) => `  '${lane}',\n`).join('')}]` : `[]`
+  const next = text.replace(/(export\s+const\s+\w+\s*(?::[^=]+)?=\s*)\[[^\]]*\]/, `$1${array}`)
   const formatted = await prettier.format(next, { filepath: file })
   writeFileSync(file, formatted)
   written++
@@ -124,5 +119,7 @@ if (check) {
   }
   console.log('every surface manifest is current')
 } else {
-  console.log(`rewrote ${written} surface manifest(s); ${manifests.length - written} already current`)
+  console.log(
+    `rewrote ${written} surface manifest(s); ${manifests.length - written} already current`,
+  )
 }

@@ -20,7 +20,12 @@ let commitRoute: typeof import('@/server/handlers/tasks/import/commit/route')
 let undoRoute: typeof import('@/server/handlers/tasks/import/[batchId]/undo/route')
 let dbm: typeof import('@learning-hub/db')
 
-const CSV = ['title,due date,minutes,course', 'Read chapter 4,2027-01-20,45,Biology', 'Existing task,2027-02-01,30,', ',2027-03-01,10,'].join('\n')
+const CSV = [
+  'title,due date,minutes,course',
+  'Read chapter 4,2027-01-20,45,Biology',
+  'Existing task,2027-02-01,30,',
+  ',2027-03-01,10,',
+].join('\n')
 
 beforeAll(async () => {
   dbm = await import('@learning-hub/db')
@@ -34,7 +39,11 @@ beforeAll(async () => {
 
 const BASE = 'http://localhost:3000'
 const json = (path: string, body: unknown) =>
-  new OwnerRequest(`${BASE}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  new OwnerRequest(`${BASE}${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
 const tasks = () => dbm.listTaskItems({ parentId: 'any', includeDone: true, limit: 500 })
 
 describe('a CSV import', () => {
@@ -43,7 +52,10 @@ describe('a CSV import', () => {
     const res = await route.POST(json('/api/tasks/import', { csv: CSV }))
     expect(res.status).toBe(200)
     const { preview } = (await res.json()) as {
-      preview: { counts: { create: number; merge: number; skip: number }; skipped: { row: number; reason: string }[] }
+      preview: {
+        counts: { create: number; merge: number; skip: number }
+        skipped: { row: number; reason: string }[]
+      }
     }
     expect(preview.counts).toEqual({ create: 1, merge: 1, skip: 1 })
     expect(preview.skipped).toEqual([{ row: 4, reason: 'missing-title' }])
@@ -51,15 +63,23 @@ describe('a CSV import', () => {
   })
 
   it('refuses a commit whose counts do not match the preview', async () => {
-    const res = await commitRoute.POST(json('/api/tasks/import/commit', { csv: CSV, counts: { create: 5, merge: 0, skip: 0 } }))
+    const res = await commitRoute.POST(
+      json('/api/tasks/import/commit', { csv: CSV, counts: { create: 5, merge: 0, skip: 0 } }),
+    )
     expect(res.status).toBe(400)
     expect(((await res.json()) as { code: string }).code).toBe('counts-not-confirmed')
   })
 
   it('commits the batch, creates the task and fills the merge target', async () => {
-    const res = await commitRoute.POST(json('/api/tasks/import/commit', { csv: CSV, counts: { create: 1, merge: 1, skip: 1 } }))
+    const res = await commitRoute.POST(
+      json('/api/tasks/import/commit', { csv: CSV, counts: { create: 1, merge: 1, skip: 1 } }),
+    )
     expect(res.status).toBe(201)
-    const body = (await res.json()) as { batch: { id: string; rowCount: number; createdIds: string[]; filledIds: string[] }; created: number; filled: number }
+    const body = (await res.json()) as {
+      batch: { id: string; rowCount: number; createdIds: string[]; filledIds: string[] }
+      created: number
+      filled: number
+    }
     expect(body.created).toBe(1)
     expect(body.filled).toBe(1)
     expect(body.batch.rowCount).toBe(2)
@@ -75,11 +95,17 @@ describe('a CSV import', () => {
   })
 
   it('undoes exactly what the batch made, and only once', async () => {
-    const [batch] = (await (await route.GET(new OwnerRequest('http://localhost:3000/api/tasks/import'))).json() as { batches: { id: string; undoneAt: number | null }[] }).batches
+    const [batch] = (
+      (await (
+        await route.GET(new OwnerRequest('http://localhost:3000/api/tasks/import'))
+      ).json()) as { batches: { id: string; undoneAt: number | null }[] }
+    ).batches
     expect(batch!.undoneAt).toBeNull()
 
     const res = await undoRoute.POST(
-      new OwnerRequest(`http://localhost:3000/api/tasks/import/${batch!.id}/undo`, { method: 'POST' }),
+      new OwnerRequest(`http://localhost:3000/api/tasks/import/${batch!.id}/undo`, {
+        method: 'POST',
+      }),
       { params: Promise.resolve({ batchId: batch!.id }) },
     )
     expect(res.status).toBe(200)
@@ -91,7 +117,9 @@ describe('a CSV import', () => {
     expect(after.find((t) => t.title === 'Existing task')!.estimateMs).toBeNull()
 
     const again = await undoRoute.POST(
-      new OwnerRequest(`http://localhost:3000/api/tasks/import/${batch!.id}/undo`, { method: 'POST' }),
+      new OwnerRequest(`http://localhost:3000/api/tasks/import/${batch!.id}/undo`, {
+        method: 'POST',
+      }),
       { params: Promise.resolve({ batchId: batch!.id }) },
     )
     expect(((await again.json()) as { changed: boolean }).changed).toBe(false)

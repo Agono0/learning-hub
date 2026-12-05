@@ -81,7 +81,8 @@ export const en: Record<string, string> = {
   'planShare.view.copy': 'Copy this plan',
   'planShare.view.copied': 'Copied',
   'planShare.view.copyOff': 'The owner did not allow copying this plan.',
-  'planShare.view.copyReplaces': 'This replaces the plan you have now. The copy becomes a starting template you can rebuild.',
+  'planShare.view.copyReplaces':
+    'This replaces the plan you have now. The copy becomes a starting template you can rebuild.',
   'planShare.view.copyConfirm': 'Replace my plan with this one',
   'planShare.view.gone': 'This link opens nothing. It may have been withdrawn.',
   'planShare.nav.shares': 'Share plan',

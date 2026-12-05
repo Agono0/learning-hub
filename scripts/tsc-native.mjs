@@ -25,61 +25,85 @@
  * Flags: this is a pass-through. It adds nothing, so a caller that passes a flag the native
  * compiler does not accept gets the compiler's own error rather than a different one.
  */
-import { spawnSync } from 'node:child_process';
-import { existsSync, readlinkSync, realpathSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process'
+import { existsSync, readlinkSync, realpathSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)))
 
 /** npm's platform package naming for the native compiler. */
 function platformPackage() {
-  const arch = { x64: 'x64', arm64: 'arm64', arm: 'arm', ppc64: 'ppc64', s390x: 's390x', riscv64: 'riscv64', loong64: 'loong64', mips64el: 'mips64el' }[process.arch];
-  const platform = { linux: 'linux', darwin: 'darwin', win32: 'win32', freebsd: 'freebsd', openbsd: 'openbsd', netbsd: 'netbsd', sunos: 'sunos', aix: 'aix' }[process.platform];
-  if (!arch || !platform) return null;
-  return `@typescript/typescript-${platform}-${arch}`;
+  const arch = {
+    x64: 'x64',
+    arm64: 'arm64',
+    arm: 'arm',
+    ppc64: 'ppc64',
+    s390x: 's390x',
+    riscv64: 'riscv64',
+    loong64: 'loong64',
+    mips64el: 'mips64el',
+  }[process.arch]
+  const platform = {
+    linux: 'linux',
+    darwin: 'darwin',
+    win32: 'win32',
+    freebsd: 'freebsd',
+    openbsd: 'openbsd',
+    netbsd: 'netbsd',
+    sunos: 'sunos',
+    aix: 'aix',
+  }[process.platform]
+  if (!arch || !platform) return null
+  return `@typescript/typescript-${platform}-${arch}`
 }
 
 function candidate(pkg) {
-  return pkg ? join(repoRoot, 'node_modules', pkg, 'lib', 'tsc') : null;
+  return pkg ? join(repoRoot, 'node_modules', pkg, 'lib', 'tsc') : null
 }
 
 function resolveCompiler() {
-  const pkg = platformPackage();
+  const pkg = platformPackage()
   const dirs = pkg
-    ? [join(repoRoot, 'node_modules', 'typescript7', 'node_modules', pkg), join(repoRoot, 'node_modules', pkg)]
-    : [];
+    ? [
+        join(repoRoot, 'node_modules', 'typescript7', 'node_modules', pkg),
+        join(repoRoot, 'node_modules', pkg),
+      ]
+    : []
   for (const dir of dirs) {
-    const bin = join(dir, 'lib', 'tsc');
-    if (existsSync(bin)) return { bin, how: `native ${pkg} (${dir.slice(repoRoot.length + 1)})` };
+    const bin = join(dir, 'lib', 'tsc')
+    if (existsSync(bin)) return { bin, how: `native ${pkg} (${dir.slice(repoRoot.length + 1)})` }
   }
-  const jsBin = join(repoRoot, 'node_modules', '.bin', 'tsc');
+  const jsBin = join(repoRoot, 'node_modules', '.bin', 'tsc')
   if (existsSync(jsBin)) {
-    let target = jsBin;
+    let target = jsBin
     try {
-      target = realpathSync(jsBin);
+      target = realpathSync(jsBin)
     } catch {
       try {
-        target = join(dirname(jsBin), readlinkSync(jsBin));
+        target = join(dirname(jsBin), readlinkSync(jsBin))
       } catch {
         /* keep the symlink path */
       }
     }
-    return { bin: target, how: 'javascript compiler (no native binary for this platform)' };
+    return { bin: target, how: 'javascript compiler (no native binary for this platform)' }
   }
-  return null;
+  return null
 }
 
-const found = resolveCompiler();
+const found = resolveCompiler()
 if (!found) {
-  console.error('tsc-native: no TypeScript compiler found (looked for the native platform package and node_modules/.bin/tsc)');
-  process.exit(2);
+  console.error(
+    'tsc-native: no TypeScript compiler found (looked for the native platform package and node_modules/.bin/tsc)',
+  )
+  process.exit(2)
 }
-if (found.how.startsWith('javascript')) console.error(`tsc-native: falling back to the ${found.how}`);
+if (found.how.startsWith('javascript'))
+  console.error(`tsc-native: falling back to the ${found.how}`)
 
-const result = spawnSync(found.bin, process.argv.slice(2), { stdio: 'inherit', cwd: process.cwd() });
+const result = spawnSync(found.bin, process.argv.slice(2), { stdio: 'inherit', cwd: process.cwd() })
 if (result.error) {
-  console.error(`tsc-native: could not run ${found.bin}: ${result.error.message}`);
-  process.exit(2);
+  console.error(`tsc-native: could not run ${found.bin}: ${result.error.message}`)
+  process.exit(2)
 }
-process.exit(result.status === null ? 2 : result.status);
+process.exit(result.status === null ? 2 : result.status)

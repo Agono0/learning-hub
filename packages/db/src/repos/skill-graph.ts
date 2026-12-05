@@ -119,16 +119,14 @@ export function getSkillGraph(
     .where(eq(skillGraphNodes.subjectId, subjectId))
     .orderBy(asc(skillGraphNodes.createdAt), asc(skillGraphNodes.id))
     .all()
-    .map(
-      (n): SkillNode => ({
-        id: n.id,
-        subjectId: n.subjectId,
-        title: n.title,
-        ...(n.description ? { description: n.description } : {}),
-        teaches: n.teachesJson ?? [],
-        tests: n.testsJson ?? [],
-      }),
-    )
+    .map((n): SkillNode => ({
+      id: n.id,
+      subjectId: n.subjectId,
+      title: n.title,
+      ...(n.description ? { description: n.description } : {}),
+      teaches: n.teachesJson ?? [],
+      tests: n.testsJson ?? [],
+    }))
   const edges = db
     .select()
     .from(skillGraphEdges)

@@ -5,7 +5,8 @@ const en = {
     'Run the accessibility and localisation checks on this page, on a colour pair and on the real Arabic catalog. Everything runs in your browser; nothing is sent.',
   pageHeading: 'Accessibility of this page',
   pageRun: 'Check this page',
-  pageNone: 'No problems found in the five rules (image text, form labels, button names, heading order, positive tab order).',
+  pageNone:
+    'No problems found in the five rules (image text, form labels, button names, heading order, positive tab order).',
   pageFound: 'Problems found',
   rule_img_alt: 'image without text alternative',
   rule_form_label: 'field without a label',
@@ -39,7 +40,8 @@ const ar: Record<QualityCopyKey, string> = {
     'شغّل فحوصات إمكانية الوصول والتعريب على هذه الصفحة، وعلى زوج ألوان، وعلى كتالوج العربية الفعلي. كل شيء يعمل في متصفحك ولا يُرسل شيء.',
   pageHeading: 'إمكانية الوصول في هذه الصفحة',
   pageRun: 'افحص هذه الصفحة',
-  pageNone: 'لا مشاكل في القواعد الخمس (نص الصور، تسميات الحقول، أسماء الأزرار، ترتيب العناوين، ترتيب Tab الموجب).',
+  pageNone:
+    'لا مشاكل في القواعد الخمس (نص الصور، تسميات الحقول، أسماء الأزرار، ترتيب العناوين، ترتيب Tab الموجب).',
   pageFound: 'مشاكل وُجدت',
   rule_img_alt: 'صورة بلا نص بديل',
   rule_form_label: 'حقل بلا تسمية',

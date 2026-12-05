@@ -14,8 +14,8 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_INK_LANES = [
-  "l6-ink-S6-H",
-  "l6-ink-pen-S6-W",
-  "l6-ink-zones-S6-Q",
-  "s5ink-layers",
-] as const;
+  'l6-ink-S6-H',
+  'l6-ink-pen-S6-W',
+  'l6-ink-zones-S6-Q',
+  's5ink-layers',
+] as const

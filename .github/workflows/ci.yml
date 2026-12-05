@@ -338,8 +338,7 @@ jobs:
   gate:
     name: Typecheck, lint, repo checks, unit and DOM tests (main)
     if: always()
-    needs:
-      [changes, static, unit, dom]
+    needs: [changes, static, unit, dom]
     runs-on: ubuntu-latest
     steps:
       # This job's name lists what a full run covers. A skipped job counts as a pass below, so a green

@@ -239,7 +239,13 @@ function previousBaselineRoutes() {
 export function regressions(
   rows,
   baseline,
-  { pct = 2, kb = 8, newRouteKb = null, accepted = baseline.accepted ?? {}, cap = ACCEPTED_CAP } = {},
+  {
+    pct = 2,
+    kb = 8,
+    newRouteKb = null,
+    accepted = baseline.accepted ?? {},
+    cap = ACCEPTED_CAP,
+  } = {},
 ) {
   const failures = []
   const acceptedNames = Object.keys(accepted)

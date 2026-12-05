@@ -5,7 +5,15 @@
  */
 import { rowLimit } from '../limits'
 import { and, asc, desc, eq, inArray, lte, sql, type SQL } from 'drizzle-orm'
-import { extractHighlightReport, highlightSnoozeUntil, nextFragment, resurfaceHighlights, resurfaceSeen, triageUpdate, type HighlightRow as CoreHighlightRow } from '@learning-hub/core/reading'
+import {
+  extractHighlightReport,
+  highlightSnoozeUntil,
+  nextFragment,
+  resurfaceHighlights,
+  resurfaceSeen,
+  triageUpdate,
+  type HighlightRow as CoreHighlightRow,
+} from '@learning-hub/core/reading'
 import { extractSurveyHeadings } from '@learning-hub/core/ingest'
 import { type HighlightTriage, type SourceKind } from '@learning-hub/core/types'
 import {
@@ -292,10 +300,7 @@ export function updateSource(
  * with their card links, SQ3R sessions, book chapters and pages) go to the source trash for 30 days
  * (`restoreSource`), and the permanent sync tombstone is recorded. Returns false for an unknown id.
  */
-export function deleteSource(
-  id: number,
-  opts: { now?: Date; db?: LearningHubDB } = {},
-): boolean {
+export function deleteSource(id: number, opts: { now?: Date; db?: LearningHubDB } = {}): boolean {
   return trashSource(id, opts) !== null
 }
 

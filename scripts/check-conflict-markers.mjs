@@ -43,7 +43,11 @@ export function findMarkers(files) {
 
 /** Every tracked file, read as text. Binary files are skipped by the NUL byte test. */
 export function trackedFiles(cwd = process.cwd()) {
-  const out = execFileSync('git', ['ls-files', '-z'], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
+  const out = execFileSync('git', ['ls-files', '-z'], {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 64 << 20,
+  })
   const files = []
   for (const path of out.split('\0')) {
     if (path === '') continue
@@ -64,7 +68,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (problems.length === 0) {
     console.log('conflict markers: 0 in tracked files')
   } else {
-    for (const p of problems) console.error(`${p.path}:${p.line}: ${p.marker} marker left in the tree`)
+    for (const p of problems)
+      console.error(`${p.path}:${p.line}: ${p.marker} marker left in the tree`)
     console.error(`${problems.length} conflict marker line(s) — resolve the merge before pushing`)
     process.exitCode = 1
   }

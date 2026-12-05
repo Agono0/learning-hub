@@ -230,9 +230,7 @@ for (const file of doubleStopFiles) {
   if (!file.endsWith('.ts')) continue
   const src = readFileSync(file, 'utf8')
   for (const m of src.matchAll(/(['"`])([^'"`\n]*[^.'"`\n])\.\.\1/g)) {
-    errors.push(
-      `copy ends in two full stops: ...${m[2].slice(-40)} (${relative(root, file)})`,
-    )
+    errors.push(`copy ends in two full stops: ...${m[2].slice(-40)} (${relative(root, file)})`)
   }
 }
 

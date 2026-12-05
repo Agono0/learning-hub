@@ -12,12 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { currentAppLocale } from '@/lib/app-locale'
 import { AliasesPanel, type AliasRow } from './AliasesPanel'
-import {
-  ALIAS_STRINGS,
-  aliasFill,
-  refusalText,
-  type AliasLocale,
-} from './aliases-strings'
+import { ALIAS_STRINGS, aliasFill, refusalText, type AliasLocale } from './aliases-strings'
 
 interface AliasBody {
   aliases: AliasRow[]
@@ -78,7 +73,8 @@ export function PageAliasesSection({ workspaceId, pageId, canEdit }: PageAliases
         await load()
       } catch (error) {
         const refusal = error as Refusal
-        if (refusal.code) setProblem(refusalText(locale, refusal.code, refusal.detail?.owner?.title))
+        if (refusal.code)
+          setProblem(refusalText(locale, refusal.code, refusal.detail?.owner?.title))
         else setProblem(s.failed)
       } finally {
         setBusy(false)
@@ -93,7 +89,10 @@ export function PageAliasesSection({ workspaceId, pageId, canEdit }: PageAliases
       setProblem(null)
       setNotice(null)
       try {
-        const body = await apiSend<RemovalBody>(`${base}&alias=${encodeURIComponent(alias)}`, 'DELETE')
+        const body = await apiSend<RemovalBody>(
+          `${base}&alias=${encodeURIComponent(alias)}`,
+          'DELETE',
+        )
         setNotice(
           body.pendingTargets.length === 0
             ? s.removed

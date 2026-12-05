@@ -14,8 +14,8 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_SEARCH_LANES = [
-  "l2-pages-graph",
-  "l4c-search-links",
-  "remedial-panel",
-  "s6b-search-library",
-] as const;
+  'l2-pages-graph',
+  'l4c-search-links',
+  'remedial-panel',
+  's6b-search-library',
+] as const

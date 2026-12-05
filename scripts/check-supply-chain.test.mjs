@@ -100,14 +100,18 @@ function tinyRepo(workflow) {
   writeFileSync(join(root, '.github', 'workflows', 'w.yml'), workflow)
   writeFileSync(join(root, 'package.json'), '{}')
   writeFileSync(join(root, 'package-lock.json'), JSON.stringify({ packages: { '': {} } }))
-  writeFileSync(join(root, 'supply-chain', 'licences.json'), JSON.stringify({ allow: [], exceptions: [] }))
+  writeFileSync(
+    join(root, 'supply-chain', 'licences.json'),
+    JSON.stringify({ allow: [], exceptions: [] }),
+  )
   return root
 }
 
 const sha = '3d3c42e5aac5ba805825da76410c181273ba90b1'
 
 test('an action pinned by tag is a gate failure, the same action pinned by SHA passes', () => {
-  const wrap = (ref) => `on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ${ref}\n`
+  const wrap = (ref) =>
+    `on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ${ref}\n`
   const bad = run(tinyRepo(wrap('actions/checkout@v4')), '2026-12-05')
   assert.ok(bad.failures.some((f) => /w\.yml:6 not pinned by SHA: actions\/checkout@v4/.test(f)))
   const good = run(tinyRepo(wrap(`actions/checkout@${sha}`)), '2026-12-05')

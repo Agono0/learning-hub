@@ -566,14 +566,20 @@ export class PrivateVaultController {
     // errors name the field, never the value.
     const rules = validateItem('note', { title })
     if (!rules.ok) {
-      return { ok: false, error: rules.errors.some((e) => e.code === 'too_long') ? 'too_long' : 'title_empty' }
+      return {
+        ok: false,
+        error: rules.errors.some((e) => e.code === 'too_long') ? 'too_long' : 'title_empty',
+      }
     }
     const expiry = input.expiry ?? null
     if (expiry !== null) {
       // A past date is refused so an item is not deleted the moment it is saved (ENC-075).
       const checked = validateExpiry(expiry, this.deps.now())
       if (!checked.ok) {
-        return { ok: false, error: checked.error === 'in_the_past' ? 'expiry_in_past' : 'expiry_bad_date' }
+        return {
+          ok: false,
+          error: checked.error === 'in_the_past' ? 'expiry_in_past' : 'expiry_bad_date',
+        }
       }
     }
     const id = input.id ?? this.deps.newId()

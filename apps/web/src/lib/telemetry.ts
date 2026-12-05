@@ -284,7 +284,11 @@ function toInput(error: unknown, context?: Record<string, unknown>): CrashInput 
   const rec = error && typeof error === 'object' ? (error as Record<string, unknown>) : {}
   const name = typeof rec.name === 'string' && rec.name ? rec.name : 'Error'
   const message =
-    typeof rec.message === 'string' ? rec.message : typeof error === 'string' ? error : String(error)
+    typeof rec.message === 'string'
+      ? rec.message
+      : typeof error === 'string'
+        ? error
+        : String(error)
   const component = typeof context?.component === 'string' ? context.component : undefined
   return {
     errorName: sanitizeString(name),
@@ -327,7 +331,9 @@ export async function reportCrash(
 
 export type CrashSendOutcome = 'sent' | 'held' | 'not-recorded' | 'failed'
 
-async function post(payload: CrashPayload): Promise<{ status: number; fingerprint?: string } | null> {
+async function post(
+  payload: CrashPayload,
+): Promise<{ status: number; fingerprint?: string } | null> {
   try {
     const res = await remoteFetch(currentEndpoint, {
       method: 'POST',
@@ -391,7 +397,11 @@ export async function flushHeldCrash(): Promise<boolean> {
     held = null
   }
   const online = typeof navigator === 'undefined' ? true : navigator.onLine !== false
-  const next = nextAfterHold(held ? { crashId: 'held', createdAt: held.createdAt } : null, online, Date.now())
+  const next = nextAfterHold(
+    held ? { crashId: 'held', createdAt: held.createdAt } : null,
+    online,
+    Date.now(),
+  )
   if (next === 'drop') localStorage.removeItem(HELD_KEY)
   if (next !== 'send-once' || !held) return false
   localStorage.removeItem(HELD_KEY)

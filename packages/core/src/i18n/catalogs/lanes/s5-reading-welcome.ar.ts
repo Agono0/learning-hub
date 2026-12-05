@@ -30,7 +30,8 @@ export const ar: Record<string, string> = {
   'wlc.open.linkLabel': 'عنوان الويب',
   'wlc.open.linkAdd': 'إضافة الرابط',
   'wlc.open.help': 'كيف يعمل القارئ',
-  'wlc.open.error.type': 'نوع هذا الملف غير مدعوم هنا. استخدم PDF أو EPUB أو Markdown أو ملفًا نصيًا.',
+  'wlc.open.error.type':
+    'نوع هذا الملف غير مدعوم هنا. استخدم PDF أو EPUB أو Markdown أو ملفًا نصيًا.',
   'wlc.open.error.empty': 'الملف فارغ. اختر ملفًا آخر.',
   'wlc.open.error.url': 'هذا ليس عنوان ويب. يجب أن يبدأ بـ https://.',
   'wlc.defaults.title': 'إعداداتك الأولية',

@@ -38,14 +38,14 @@ three-node flowchart.
 
 ## What was rendered
 
-| Screen | Component | Route it stands in for |
-| --- | --- | --- |
-| `blocks` | `components/pages/blocks/BlockEditor.tsx` | the page body editor |
-| `blocks-ro` | same, `readOnly` | a page the reader may not write |
-| `live` | `components/pages/editor/LivePreviewEditor.tsx` + `SegmentView` + the four renderers | the live-preview note editor |
-| `thread` | `components/pages/ThreadPanel.tsx` (wired, not the view) | comments on the text |
-| `regions` | `components/ink/NoteRegionsPanel.tsx` | the note-side ink region panel on `/notes` |
-| `cursors` | `components/collab/RowCursors.tsx` | other members' carets in a row |
+| Screen      | Component                                                                            | Route it stands in for                     |
+| ----------- | ------------------------------------------------------------------------------------ | ------------------------------------------ |
+| `blocks`    | `components/pages/blocks/BlockEditor.tsx`                                            | the page body editor                       |
+| `blocks-ro` | same, `readOnly`                                                                     | a page the reader may not write            |
+| `live`      | `components/pages/editor/LivePreviewEditor.tsx` + `SegmentView` + the four renderers | the live-preview note editor               |
+| `thread`    | `components/pages/ThreadPanel.tsx` (wired, not the view)                             | comments on the text                       |
+| `regions`   | `components/ink/NoteRegionsPanel.tsx`                                                | the note-side ink region panel on `/notes` |
+| `cursors`   | `components/collab/RowCursors.tsx`                                                   | other members' carets in a row             |
 
 ## Verdicts
 

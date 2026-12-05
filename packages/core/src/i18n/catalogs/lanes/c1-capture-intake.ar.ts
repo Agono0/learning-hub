@@ -71,18 +71,22 @@ export const ar: Record<string, string> = {
   'capture.files.heading': 'استيراد مجلد',
   'capture.files.hint': 'ملفات النص وMarkdown تصبح التقاطات. تُنسخ الملفات ولا تُنقل ولا تُغيَّر.',
   'capture.files.choose': 'اختر مجلدًا',
-  'capture.files.preview': '{count, plural, zero {لا ملفات ستصبح التقاطات.} one {ملف واحد سيصبح التقاطًا.} two {ملفان سيصبحان التقاطين.} few {# ملفات ستصبح التقاطات.} many {# ملفًا ستصبح التقاطات.} other {# ملف ستصبح التقاطات.}}',
-  'capture.files.skipped': '{count, plural, zero {لم يُتخطَّ أي ملف.} one {تم تخطي ملف واحد.} two {تم تخطي ملفين.} few {تم تخطي # ملفات.} many {تم تخطي # ملفًا.} other {تم تخطي # ملف.}}',
+  'capture.files.preview':
+    '{count, plural, zero {لا ملفات ستصبح التقاطات.} one {ملف واحد سيصبح التقاطًا.} two {ملفان سيصبحان التقاطين.} few {# ملفات ستصبح التقاطات.} many {# ملفًا ستصبح التقاطات.} other {# ملف ستصبح التقاطات.}}',
+  'capture.files.skipped':
+    '{count, plural, zero {لم يُتخطَّ أي ملف.} one {تم تخطي ملف واحد.} two {تم تخطي ملفين.} few {تم تخطي # ملفات.} many {تم تخطي # ملفًا.} other {تم تخطي # ملف.}}',
   'capture.files.reason.not-text': 'ليس ملف نص',
   'capture.files.reason.too-large': 'كبير جدًا',
   'capture.files.reason.empty': 'فارغ',
   'capture.files.reason.undecodable': 'تعذّرت قراءته كنص',
   'capture.files.duplicates': 'ملفات متطابقة احتُسبت مرة واحدة: {count}.',
   'capture.files.import': 'استورد',
-  'capture.files.done': '{count, plural, zero {لم يُستورد أي التقاط.} one {استُورد التقاط واحد.} two {استُورد التقاطان.} few {استُوردت # التقاطات.} many {استُورد # التقاطًا.} other {استُورد # التقاط.}}',
+  'capture.files.done':
+    '{count, plural, zero {لم يُستورد أي التقاط.} one {استُورد التقاط واحد.} two {استُورد التقاطان.} few {استُوردت # التقاطات.} many {استُورد # التقاطًا.} other {استُورد # التقاط.}}',
   'capture.drop.heading': 'أفلت أي شيء هنا',
   'capture.drop.hint': 'نصًا أو رابطًا أو حتى {max} ملفًا في المرة.',
-  'capture.drop.queued': '{count, plural, zero {لا شيء في الانتظار.} one {عنصر واحد في الانتظار؛ يُرسل عند انتهاء الحفظ الحالي.} two {عنصران في الانتظار؛ يُرسلان عند انتهاء الحفظ الحالي.} few {# عناصر في الانتظار؛ تُرسل عند انتهاء الحفظ الحالي.} many {# عنصرًا في الانتظار؛ تُرسل عند انتهاء الحفظ الحالي.} other {# عنصر في الانتظار؛ تُرسل عند انتهاء الحفظ الحالي.}}',
+  'capture.drop.queued':
+    '{count, plural, zero {لا شيء في الانتظار.} one {عنصر واحد في الانتظار؛ يُرسل عند انتهاء الحفظ الحالي.} two {عنصران في الانتظار؛ يُرسلان عند انتهاء الحفظ الحالي.} few {# عناصر في الانتظار؛ تُرسل عند انتهاء الحفظ الحالي.} many {# عنصرًا في الانتظار؛ تُرسل عند انتهاء الحفظ الحالي.} other {# عنصر في الانتظار؛ تُرسل عند انتهاء الحفظ الحالي.}}',
   'capture.drop.expired': 'انتظر إفلات طويلًا فسقط. أفلته مرة أخرى.',
   'capture.drop.refused.too-many-files': 'هذه ملفات أكثر مما يستوعبه إفلات واحد.',
   'capture.drop.refused.empty': 'لم يُفلت شيء.',

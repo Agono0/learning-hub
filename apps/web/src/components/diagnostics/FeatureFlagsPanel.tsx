@@ -26,10 +26,12 @@ import { useStoredSetting } from '@/lib/settings-store'
 const COPY = {
   en: {
     title: 'Feature flags',
-    intro: 'The flags this build declares, what they resolve to here, and the switches an incident can pull.',
+    intro:
+      'The flags this build declares, what they resolve to here, and the switches an incident can pull.',
     flags: 'Flags',
     noneTitle: 'No flags are declared',
-    noneBody: 'This build ships every feature on. A flag shows up here as soon as the code declares one.',
+    noneBody:
+      'This build ships every feature on. A flag shows up here as soon as the code declares one.',
     value: 'Value',
     owner: 'Owner',
     expiresAt: 'Expires',
@@ -51,7 +53,8 @@ const COPY = {
   },
   ar: {
     title: 'مفاتيح الميزات',
-    intro: 'المفاتيح التي يعلنها هذا الإصدار، وما تؤول إليه هنا، ومفاتيح الإيقاف التي يمكن سحبها وقت حادثة.',
+    intro:
+      'المفاتيح التي يعلنها هذا الإصدار، وما تؤول إليه هنا، ومفاتيح الإيقاف التي يمكن سحبها وقت حادثة.',
     flags: 'المفاتيح',
     noneTitle: 'لا توجد مفاتيح معلنة',
     noneBody: 'هذا الإصدار يشغّل كل الميزات. يظهر المفتاح هنا بمجرد أن يعلنه الكود.',

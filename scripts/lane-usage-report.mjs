@@ -25,7 +25,15 @@ import { fileURLToPath } from 'node:url'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const LANES_DIR = join(root, 'packages/core/src/i18n/catalogs/lanes')
 const GENERATED = new Set(['index', 'files', 'ar', 'en-lanes', 'ar-lanes', 'lane-loaders'])
-const SKIP = new Set(['node_modules', '.next', '.git', 'dist', 'coverage', '.turbo', '.render-preview'])
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  '.git',
+  'dist',
+  'coverage',
+  '.turbo',
+  '.render-preview',
+])
 const TEXT = /\.(ts|tsx|js|jsx|mjs|cjs|json|md|mdx|yml|yaml|html|css|sh)$/
 const SRC = /\.(ts|tsx|js|jsx|mjs|cjs)$/
 const asJson = process.argv.includes('--json')
@@ -91,7 +99,11 @@ for (const f of files) {
   if (!/-lanes\.ts$/.test(basename(f)) || !f.startsWith(join(root, 'apps'))) continue
   const m = /export\s+const\s+\w+\s*(?::[^=]+)?=\s*\[([^\]]*)\]/.exec(texts.get(f))
   if (!m) continue
-  manifests.push({ file: f, dir: dirname(f), lanes: [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]) })
+  manifests.push({
+    file: f,
+    dir: dirname(f),
+    lanes: [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]),
+  })
 }
 const manifestDirs = new Map(manifests.map((m) => [m.dir, m]))
 const ownerOf = (file) => {
@@ -111,34 +123,62 @@ for (const [f, text] of texts) {
 
 // Lane report.
 const lanes = laneNames.map((lane) => {
-  const listedBy = manifests.filter((m) => m.lanes.includes(lane)).map((m) => relative(root, m.file))
+  const listedBy = manifests
+    .filter((m) => m.lanes.includes(lane))
+    .map((m) => relative(root, m.file))
   const mentions = []
-  const needle = new RegExp(`['"\`/]${lane.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\.ar)?['"\`]|/${lane}(?:\\.ar)?\\b`)
+  const needle = new RegExp(
+    `['"\`/]${lane.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\.ar)?['"\`]|/${lane}(?:\\.ar)?\\b`,
+  )
   for (const [f, text] of texts) {
     if (laneFileSet.has(f)) continue
     if (text.includes(lane) && needle.test(text)) mentions.push(relative(root, f))
   }
   const keys = laneKeys(lane)
   const used = keys.filter(keyReferenced)
-  return { lane, listedBy, mentions, keys: keys.length, usedKeys: used.length, files: existsSync(join(LANES_DIR, `${lane}.ar.ts`)) ? 2 : 1 }
+  return {
+    lane,
+    listedBy,
+    mentions,
+    keys: keys.length,
+    usedKeys: used.length,
+    files: existsSync(join(LANES_DIR, `${lane}.ar.ts`)) ? 2 : 1,
+  }
 })
 // Generated loaders name every lane; they are in laneFileSet and so skipped above.
 // A lane whose name is only in a *-lane-catalogs.ts or a manifest still counts as named.
-const deadLanes = lanes.filter((l) => l.listedBy.length === 0 && l.mentions.length === 0 && l.usedKeys === 0).map((l) => l.lane)
+const deadLanes = lanes
+  .filter((l) => l.listedBy.length === 0 && l.mentions.length === 0 && l.usedKeys === 0)
+  .map((l) => l.lane)
 
 const surfaces = manifests.map((m) => {
   let parent
   for (let d = dirname(m.dir); d !== dirname(d) && d !== root; d = dirname(d))
-    if (manifestDirs.has(d)) { parent = relative(root, manifestDirs.get(d).file); break }
+    if (manifestDirs.has(d)) {
+      parent = relative(root, manifestDirs.get(d).file)
+      break
+    }
   const callers = tCallers.get(m.dir) ?? 0
   const consumers = []
   for (const [f, text] of texts) {
     if (f === m.file || !text.includes(basename(m.file, '.ts'))) continue
     consumers.push(relative(root, f))
   }
-  return { manifest: relative(root, m.file), dir: relative(root, m.dir), lanes: m.lanes.length, tCallFiles: callers, coveredByParent: parent ?? null, consumers }
+  return {
+    manifest: relative(root, m.file),
+    dir: relative(root, m.dir),
+    lanes: m.lanes.length,
+    tCallFiles: callers,
+    coveredByParent: parent ?? null,
+    consumers,
+  }
 })
-const deadManifests = surfaces.filter((s) => s.tCallFiles === 0 && s.consumers.filter((c) => !c.includes('-lane-catalogs.')).length === 0).map((s) => s.manifest)
+const deadManifests = surfaces
+  .filter(
+    (s) =>
+      s.tCallFiles === 0 && s.consumers.filter((c) => !c.includes('-lane-catalogs.')).length === 0,
+  )
+  .map((s) => s.manifest)
 
 if (asJson) {
   console.log(JSON.stringify({ lanes, surfaces, deadLanes, deadManifests }, null, 2))
@@ -148,14 +188,24 @@ if (asJson) {
 } else {
   console.log('LANES  (lane | manifests | string mentions | en keys | keys referenced | files)')
   for (const l of lanes)
-    console.log([l.lane, l.listedBy.length, l.mentions.length, l.keys, l.usedKeys, l.files].join(' | '))
+    console.log(
+      [l.lane, l.listedBy.length, l.mentions.length, l.keys, l.usedKeys, l.files].join(' | '),
+    )
   console.log('\nMANIFESTS  (manifest | t() files in subtree | parent manifest | other consumers)')
   for (const s of surfaces)
-    console.log([s.manifest, s.tCallFiles, s.coveredByParent ?? '-', s.consumers.length].join(' | '))
+    console.log(
+      [s.manifest, s.tCallFiles, s.coveredByParent ?? '-', s.consumers.length].join(' | '),
+    )
   const neverListed = lanes.filter((l) => l.listedBy.length === 0)
-  console.log(`\nlanes examined: ${lanes.length} (files ${lanes.reduce((a, l) => a + l.files, 0)} + ${GENERATED.size} generated)`)
+  console.log(
+    `\nlanes examined: ${lanes.length} (files ${lanes.reduce((a, l) => a + l.files, 0)} + ${GENERATED.size} generated)`,
+  )
   console.log(`lanes listed by no manifest: ${neverListed.length}`)
-  console.log(`lanes with no manifest, no string mention, no referenced key (dead): ${deadLanes.length}`)
+  console.log(
+    `lanes with no manifest, no string mention, no referenced key (dead): ${deadLanes.length}`,
+  )
   console.log(`manifests examined: ${surfaces.length}`)
-  console.log(`manifests with no t() caller in subtree and no consumer (dead): ${deadManifests.length}`)
+  console.log(
+    `manifests with no t() caller in subtree and no consumer (dead): ${deadManifests.length}`,
+  )
 }

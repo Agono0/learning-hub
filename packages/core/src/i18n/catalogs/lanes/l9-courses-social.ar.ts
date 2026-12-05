@@ -7,7 +7,8 @@ export const ar: Record<string, string> = {
   'l9.preview.language.none': 'اللغة غير مذكورة',
   'l9.preview.hours.none': 'بلا تقدير زمني',
   'l9.preview.units': 'ما تحتويه الدورة',
-  'l9.preview.unit.count': '{count, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}',
+  'l9.preview.unit.count':
+    '{count, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}',
   'l9.preview.completion': 'ما يلزم لإكمالها',
   'l9.preview.completion.none': 'هذه الدورة لا تحدد قاعدة إكمال.',
   'l9.preview.certificate.yes': 'تُمنح شهادة: {rule}',
@@ -36,12 +37,15 @@ export const ar: Record<string, string> = {
   'l9.raid.resultTotal': '{total} مقابل هدف {goal}',
   'l9.raid.resultMet': 'تحقق الهدف.',
   'l9.raid.resultMissed': 'لم يتحقق الهدف. لا يُخصم من أحد شيء.',
-  'l9.raid.resultMembers': '{count, plural, zero {لم ينضم أحد} one {انضم عضو واحد} two {انضم عضوان} few {انضم # أعضاء} many {انضم # عضوًا} other {انضم # عضو}}',
+  'l9.raid.resultMembers':
+    '{count, plural, zero {لم ينضم أحد} one {انضم عضو واحد} two {انضم عضوان} few {انضم # أعضاء} many {انضم # عضوًا} other {انضم # عضو}}',
   'l9.raid.resultBonus': 'المكافأة: {percent}% على {scope}',
   'l9.raid.bonusScope': 'نتيجة المجموعة',
   'l9.shared.contents': 'ما في الدورة',
-  'l9.shared.lessons': '{n, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}',
-  'l9.shared.hours': '{n, plural, zero {لا ساعات} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'l9.shared.lessons':
+    '{n, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}',
+  'l9.shared.hours':
+    '{n, plural, zero {لا ساعات} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.shared.level.beginner': 'مبتدئ',
   'l9.shared.level.intermediate': 'متوسط',
   'l9.shared.level.advanced': 'متقدم',
@@ -63,7 +67,8 @@ export const ar: Record<string, string> = {
   'l9.harness.failed': 'لم يجرِ الفحص. لم يُرفع شيء.',
   'l9.collections.title': 'مجموعات القوالب',
   'l9.collections.empty': 'لا توجد مجموعات بعد.',
-  'l9.collections.count': '{n, plural, zero {لا قوالب} one {قالب واحد} two {قالبان} few {# قوالب} many {# قالبًا} other {# قالب}} · {installs, plural, zero {لم تُثبَّت بعد} one {ثُبِّتت مرة واحدة} two {ثُبِّتت مرتين} few {ثُبِّتت # مرات} many {ثُبِّتت # مرة} other {ثُبِّتت # مرة}}',
+  'l9.collections.count':
+    '{n, plural, zero {لا قوالب} one {قالب واحد} two {قالبان} few {# قوالب} many {# قالبًا} other {# قالب}} · {installs, plural, zero {لم تُثبَّت بعد} one {ثُبِّتت مرة واحدة} two {ثُبِّتت مرتين} few {ثُبِّتت # مرات} many {ثُبِّتت # مرة} other {ثُبِّتت # مرة}}',
   'l9.collections.install': 'ثبّت هذا',
   'l9.collections.loading': 'جارٍ تحميل المجموعات',
   'l9.collections.installed': 'تم التثبيت. أُضيف ذلك القالب فقط.',
@@ -92,7 +97,8 @@ export const ar: Record<string, string> = {
   'l9.catalogue.band.over20': 'أكثر من {min} ساعة',
   'l9.catalogue.hours.none': 'بلا تقدير',
   'l9.catalogue.hours.estimate': 'نحو {hours} ساعة',
-  'l9.catalogue.count': '{count, plural, zero {لا دورات} one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}',
+  'l9.catalogue.count':
+    '{count, plural, zero {لا دورات} one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}',
   'l9.catalogue.empty': 'لا دورة تطابق هذه المرشحات.',
   'l9.catalogue.empty.level': 'لا دورة بمستوى {level} تطابق بقية المرشحات.',
   'l9.catalogue.empty.language': 'لا دورة بلغة {language} تطابق بقية المرشحات.',
@@ -233,7 +239,8 @@ export const ar: Record<string, string> = {
   'l9.decks.pick': 'المجموعة المراد مشاركتها',
   'l9.decks.share': 'شارك',
   'l9.decks.shared': 'تمت المشاركة. البطاقات الأساسية فقط مشمولة.',
-  'l9.decks.skipped': '{count, plural, zero {لم تُترك أي بطاقة.} one {تُركت بطاقة واحدة لأنها ليست بطاقة أساسية.} two {تُركت بطاقتان لأنهما ليستا بطاقتين أساسيتين.} few {تُركت # بطاقات لأنها ليست بطاقات أساسية.} many {تُركت # بطاقة لأنها ليست بطاقات أساسية.} other {تُركت # بطاقة لأنها ليست بطاقات أساسية.}}',
+  'l9.decks.skipped':
+    '{count, plural, zero {لم تُترك أي بطاقة.} one {تُركت بطاقة واحدة لأنها ليست بطاقة أساسية.} two {تُركت بطاقتان لأنهما ليستا بطاقتين أساسيتين.} few {تُركت # بطاقات لأنها ليست بطاقات أساسية.} many {تُركت # بطاقة لأنها ليست بطاقات أساسية.} other {تُركت # بطاقة لأنها ليست بطاقات أساسية.}}',
   'l9.decks.empty': 'لا مجموعات مشتركة بعد.',
   'l9.decks.loading': 'جارٍ تحميل المجموعات المشتركة',
   'l9.decks.error': 'تعذر تحميل المجموعات المشتركة. حاول بعد قليل.',
@@ -247,7 +254,8 @@ export const ar: Record<string, string> = {
   'l9.decks.updated': 'تم التحديث: أُضيفت {added}، وتغيّرت {changed}، وحُذفت {removed}.',
   'l9.decks.confirmLarge': 'هذا يحذف أكثر من نصف البطاقات. اضغط مرة أخرى للتأكيد.',
   'l9.decks.counts': 'درسها {members}، و{reviews} مراجعة',
-  'l9.decks.cards': '{count, plural, zero {لا بطاقات، الإصدار {version}} one {بطاقة واحدة، الإصدار {version}} two {بطاقتان، الإصدار {version}} few {# بطاقات، الإصدار {version}} many {# بطاقة، الإصدار {version}} other {# بطاقة، الإصدار {version}}}',
+  'l9.decks.cards':
+    '{count, plural, zero {لا بطاقات، الإصدار {version}} one {بطاقة واحدة، الإصدار {version}} two {بطاقتان، الإصدار {version}} few {# بطاقات، الإصدار {version}} many {# بطاقة، الإصدار {version}} other {# بطاقة، الإصدار {version}}}',
   'l9.decks.by': 'من {owner}',
   'l9.decks.err.cap': 'لدى هذا الفريق ٢٠ مجموعة مشتركة بالفعل.',
   'l9.decks.err.blocked': 'لا يمكن مشاركة إحدى بطاقات هذه المجموعة.',
@@ -293,7 +301,8 @@ export const ar: Record<string, string> = {
   'l9.tutor.find.submit': 'ابحث عن شخص',
   'l9.tutor.find.searching': 'جارٍ البحث عن مطابقة',
   'l9.tutor.find.empty': 'لا يوجد مدرّس لهذه المادة لديه وقت فراغ خلال الأسبوع القادم.',
-  'l9.tutor.find.others': '{count, plural, zero {لا نتائج أخرى مطابقة.} one {تطابق نتيجة أخرى واحدة. حدد المادة أو الموضوع أكثر لترى أقل.} two {تطابق نتيجتان أخريان. حدد المادة أو الموضوع أكثر لترى أقل.} few {تطابق # نتائج أخرى. حدد المادة أو الموضوع أكثر لترى أقل.} many {تطابق # نتيجة أخرى. حدد المادة أو الموضوع أكثر لترى أقل.} other {تطابق # نتيجة أخرى. حدد المادة أو الموضوع أكثر لترى أقل.}}',
+  'l9.tutor.find.others':
+    '{count, plural, zero {لا نتائج أخرى مطابقة.} one {تطابق نتيجة أخرى واحدة. حدد المادة أو الموضوع أكثر لترى أقل.} two {تطابق نتيجتان أخريان. حدد المادة أو الموضوع أكثر لترى أقل.} few {تطابق # نتائج أخرى. حدد المادة أو الموضوع أكثر لترى أقل.} many {تطابق # نتيجة أخرى. حدد المادة أو الموضوع أكثر لترى أقل.} other {تطابق # نتيجة أخرى. حدد المادة أو الموضوع أكثر لترى أقل.}}',
   'l9.tutor.find.taught': 'درّس هذه المادة سابقًا',
   'l9.tutor.find.earliest': 'أقرب وقت {when}',
   'l9.tutor.find.note': 'أنت المتعلم هنا، لذلك لا تُطابِق نفسك.',
@@ -308,8 +317,10 @@ export const ar: Record<string, string> = {
   'l9.waitlist.intro': 'الفريق المكتمل يحتفظ بقائمة. المكان الذي يُفرغ يذهب إلى التالي في الترتيب.',
   'l9.waitlist.loading': 'جارٍ تحميل قائمة الانتظار',
   'l9.waitlist.error': 'لم تُحمّل قائمة الانتظار. حاول بعد قليل.',
-  'l9.waitlist.count': '{count, plural, zero {لا أماكن مشغولة} one {مكان واحد مشغول} two {مكانان مشغولان} few {# أماكن مشغولة} many {# مكانًا مشغولة} other {# مكان مشغولة}} من {limit}',
-  'l9.waitlist.noLimit': '{count, plural, zero {لا أعضاء، بلا حد محدد} one {عضو واحد، بلا حد محدد} two {عضوان، بلا حد محدد} few {# أعضاء، بلا حد محدد} many {# عضوًا، بلا حد محدد} other {# عضو، بلا حد محدد}}',
+  'l9.waitlist.count':
+    '{count, plural, zero {لا أماكن مشغولة} one {مكان واحد مشغول} two {مكانان مشغولان} few {# أماكن مشغولة} many {# مكانًا مشغولة} other {# مكان مشغولة}} من {limit}',
+  'l9.waitlist.noLimit':
+    '{count, plural, zero {لا أعضاء، بلا حد محدد} one {عضو واحد، بلا حد محدد} two {عضوان، بلا حد محدد} few {# أعضاء، بلا حد محدد} many {# عضوًا، بلا حد محدد} other {# عضو، بلا حد محدد}}',
   'l9.waitlist.empty': 'لا أحد في الانتظار.',
   'l9.waitlist.you': 'أنت رقم {position} في الترتيب.',
   'l9.waitlist.youOffered': 'هناك مكان متاح لك. خذه قبل انتهاء العرض.',
@@ -322,7 +333,8 @@ export const ar: Record<string, string> = {
   'l9.waitlist.limitHint': 'اتركه فارغًا لبلا حد.',
   'l9.waitlist.saveLimit': 'احفظ الحد',
   'l9.waitlist.saved': 'تم حفظ الحد.',
-  'l9.waitlist.admitted': '{count, plural, zero {لم ينتقل أحد من القائمة إلى الفريق.} one {انتقل شخص واحد من القائمة إلى الفريق.} two {انتقل شخصان من القائمة إلى الفريق.} few {انتقل # أشخاص من القائمة إلى الفريق.} many {انتقل # شخصًا من القائمة إلى الفريق.} other {انتقل # شخص من القائمة إلى الفريق.}}',
+  'l9.waitlist.admitted':
+    '{count, plural, zero {لم ينتقل أحد من القائمة إلى الفريق.} one {انتقل شخص واحد من القائمة إلى الفريق.} two {انتقل شخصان من القائمة إلى الفريق.} few {انتقل # أشخاص من القائمة إلى الفريق.} many {انتقل # شخصًا من القائمة إلى الفريق.} other {انتقل # شخص من القائمة إلى الفريق.}}',
   'l9.waitlist.offeredMark': 'معروض',
   'l9.waitlist.err.needsRequest': 'هذا الفريق يطلب من الناس تقديم طلب للانضمام.',
   'l9.waitlist.err.full': 'اكتمل الفريق قبل أن تأخذ المكان.',
@@ -604,7 +616,8 @@ export const ar: Record<string, string> = {
   'l9.messages.deleted': 'حُذفت هذه الرسالة.',
   'l9.messages.reply': 'ردّ',
   'l9.messages.inThread': 'داخل سلسلة',
-  'l9.messages.thread': '{n, plural, zero {السلسلة · لا ردود} one {السلسلة · رد واحد} two {السلسلة · ردّان} few {السلسلة · # ردود} many {السلسلة · # ردًّا} other {السلسلة · # ردّ}}',
+  'l9.messages.thread':
+    '{n, plural, zero {السلسلة · لا ردود} one {السلسلة · رد واحد} two {السلسلة · ردّان} few {السلسلة · # ردود} many {السلسلة · # ردًّا} other {السلسلة · # ردّ}}',
   'l9.messages.parentDeleted': 'حُذفت الرسالة التي بدأت منها هذه السلسلة.',
   'l9.messages.replyingTo': 'ترد داخل هذه السلسلة.',
   'l9.messages.cancelReply': 'إلغاء',
@@ -626,9 +639,11 @@ export const ar: Record<string, string> = {
     'الحضور اتصال حيّ داخل هذه الغرفة، لا وقت آخر ظهور. يسقط خلال دقيقة من خروج أحدهم، ولا يُحفظ شيء عن من كان متصلًا.',
   'l9.presence.loading': 'جارٍ التحقق ممن هنا',
   'l9.presence.error': 'لم يُحمّل الحضور. حاول بعد قليل.',
-  'l9.presence.count': '{n, plural, zero {لا أحد هنا الآن} one {شخص واحد هنا الآن} two {شخصان هنا الآن} few {# أشخاص هنا الآن} many {# شخصًا هنا الآن} other {# شخص هنا الآن}}',
+  'l9.presence.count':
+    '{n, plural, zero {لا أحد هنا الآن} one {شخص واحد هنا الآن} two {شخصان هنا الآن} few {# أشخاص هنا الآن} many {# شخصًا هنا الآن} other {# شخص هنا الآن}}',
   'l9.presence.empty': 'لا أحد غيرك هنا الآن.',
-  'l9.presence.rest': '{n, plural, zero {ولا أحد غيرهم} one {وشخص واحد آخر} two {وشخصان آخران} few {و# أشخاص آخرين} many {و# شخصًا آخر} other {و# شخص آخر}}',
+  'l9.presence.rest':
+    '{n, plural, zero {ولا أحد غيرهم} one {وشخص واحد آخر} two {وشخصان آخران} few {و# أشخاص آخرين} many {و# شخصًا آخر} other {و# شخص آخر}}',
   'l9.presence.hide': 'أخفني من هذه القائمة',
   'l9.presence.hideNote':
     'ترى الآخرين كما هم. المقايضة في اتجاه واحد: الإخفاء هنا يعني ألا تُدرج هنا.',
@@ -684,7 +699,8 @@ export const ar: Record<string, string> = {
   'l9.community.rights': 'هذا العمل لي، أو يغطيه ترخيص أذكره.',
   'l9.community.share': 'شارك',
   'l9.community.shared': 'تمت المشاركة. ينتظر مراجعة قبل أن يظهر.',
-  'l9.community.cards': '{n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+  'l9.community.cards':
+    '{n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'l9.community.library': 'في المكتبة',
   'l9.community.empty': 'لا شيء مُدرج بعد.',
   'l9.community.unshare': 'ألغِ المشاركة',
@@ -741,7 +757,8 @@ export const ar: Record<string, string> = {
   'l9.community.reportNote2':
     'ثلاثة إبلاغات مفتوحة تخفي العنصر من البحث حتى يقرر مراجع. يُبلَّغ المؤلف بأنه تحت المراجعة ولا يُذكر له من أبلغ.',
   'l9.community.reported': 'تم الإبلاغ. يذهب إلى شخص للمراجعة.',
-  'l9.community.reportCount': '{n, plural, zero {لا إبلاغات مفتوحة} one {إبلاغ واحد مفتوح} two {إبلاغان مفتوحان} few {# إبلاغات مفتوحة} many {# إبلاغًا مفتوحًا} other {# إبلاغ مفتوح}}',
+  'l9.community.reportCount':
+    '{n, plural, zero {لا إبلاغات مفتوحة} one {إبلاغ واحد مفتوح} two {إبلاغان مفتوحان} few {# إبلاغات مفتوحة} many {# إبلاغًا مفتوحًا} other {# إبلاغ مفتوح}}',
   'l9.community.reportReason.wrong': 'أجوبة خاطئة',
   'l9.community.reportReason.copied': 'محتوى منسوخ',
   'l9.community.reportReason.offensive': 'محتوى مسيء',
@@ -1356,7 +1373,8 @@ export const ar: Record<string, string> = {
   'l9.exam.status.partial': 'صحيح جزئيًا',
   'l9.exam.status.removed': 'حُذف من الاختبار لاحقًا',
   'l9.exam.limit.none': 'يمكنك أداء هذا الاختبار عدد المرات التي تشاء.',
-  'l9.exam.limit.some': '{n, plural, zero {ليس لديك محاولات لهذا الاختبار.} one {لديك محاولة واحدة لهذا الاختبار.} two {لديك محاولتان لهذا الاختبار.} few {لديك # محاولات لهذا الاختبار.} many {لديك # محاولة لهذا الاختبار.} other {لديك # محاولة لهذا الاختبار.}}',
+  'l9.exam.limit.some':
+    '{n, plural, zero {ليس لديك محاولات لهذا الاختبار.} one {لديك محاولة واحدة لهذا الاختبار.} two {لديك محاولتان لهذا الاختبار.} few {لديك # محاولات لهذا الاختبار.} many {لديك # محاولة لهذا الاختبار.} other {لديك # محاولة لهذا الاختبار.}}',
   'l9.exam.cooldownLabel': 'دقائق بين المحاولات',
   'l9.exam.limitLabel': 'أكثر عدد من المحاولات',
   'l9.exam.rulesHint': 'اترك الخانة فارغة لعدم وجود فاصل أو حد.',
@@ -1435,14 +1453,17 @@ export const ar: Record<string, string> = {
   'l9.pm.saved':
     'تم الحفظ. {n, plural, zero {لا شهادة من أصل {issued} صادرة بدرجة دون الحد الجديد. لم يتغير شيء منها.} one {شهادة واحدة من أصل {issued} صادرة بدرجة دون الحد الجديد. لم يتغير شيء منها.} two {شهادتان من أصل {issued} صادرة بدرجة دون الحد الجديد. لم يتغير شيء منها.} few {# شهادات من أصل {issued} صادرة بدرجة دون الحد الجديد. لم يتغير شيء منها.} many {# شهادة من أصل {issued} صادرة بدرجة دون الحد الجديد. لم يتغير شيء منها.} other {# شهادة من أصل {issued} صادرة بدرجة دون الحد الجديد. لم يتغير شيء منها.}}',
   'l9.pm.err': 'لم يُحفظ. استخدم نسبة أكبر من {min} وحتى {max}.',
-  'l9.pm.change': '{date}: من {before} إلى {after}. {n, plural, zero {لا شهادات دون الحد الجديد.} one {شهادة واحدة دون الحد الجديد.} two {شهادتان دون الحد الجديد.} few {# شهادات دون الحد الجديد.} many {# شهادة دون الحد الجديد.} other {# شهادة دون الحد الجديد.}}',
+  'l9.pm.change':
+    '{date}: من {before} إلى {after}. {n, plural, zero {لا شهادات دون الحد الجديد.} one {شهادة واحدة دون الحد الجديد.} two {شهادتان دون الحد الجديد.} few {# شهادات دون الحد الجديد.} many {# شهادة دون الحد الجديد.} other {# شهادة دون الحد الجديد.}}',
   'l9.sheet.label': 'شهادة إتمام',
   'l9.sheet.print': 'اطبع أو احفظ كملف',
   'l9.sheet.heading': 'شهادة إتمام',
   'l9.sheet.date': 'التاريخ',
   'l9.sheet.code': 'رمز الشهادة',
-  'l9.sheet.lessons': '{n, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}',
-  'l9.sheet.hours': '{n, plural, zero {أقل من ساعة دراسة} one {نحو ساعة دراسة واحدة} two {نحو ساعتي دراسة} few {نحو # ساعات دراسة} many {نحو # ساعة دراسة} other {نحو # ساعة دراسة}}',
+  'l9.sheet.lessons':
+    '{n, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}',
+  'l9.sheet.hours':
+    '{n, plural, zero {أقل من ساعة دراسة} one {نحو ساعة دراسة واحدة} two {نحو ساعتي دراسة} few {نحو # ساعات دراسة} many {نحو # ساعة دراسة} other {نحو # ساعة دراسة}}',
   'l9.sheet.score': 'الاختبار النهائي {n}%',
   'l9.sheet.projects': 'المشاريع: {list}',
   'l9.sheet.note': 'سجل شخصي للدراسة الذاتية وليست مؤهلًا معتمدًا.',
@@ -1460,13 +1481,16 @@ export const ar: Record<string, string> = {
   'l9.sheet.listError': 'تعذّر تحميل شهاداتك. حاول مرة أخرى.',
   'l9.sheet.allCourses': 'كل المقررات',
   'l9.recert.title': 'إعادة إصدار الشهادات دفعة واحدة',
-  'l9.recert.intro': 'يعدّ أولًا ولا يغيّر شيئًا. تعالج كل دفعة حتى {count, plural, zero {صفر شهادات} one {شهادة واحدة} two {شهادتين} few {# شهادات} many {# شهادة} other {# شهادة}} ويمكن إيقاف التشغيل.',
+  'l9.recert.intro':
+    'يعدّ أولًا ولا يغيّر شيئًا. تعالج كل دفعة حتى {count, plural, zero {صفر شهادات} one {شهادة واحدة} two {شهادتين} few {# شهادات} many {# شهادة} other {# شهادة}} ويمكن إيقاف التشغيل.',
   'l9.recert.loading': 'جارٍ عدّ الشهادات',
   'l9.recert.count.reissue': 'ستُعاد إصدارها',
   'l9.recert.count.fail': 'ستفشل في التدقيق',
   'l9.recert.count.current': 'محدَّثة بالفعل',
-  'l9.recert.skipped': '{n, plural, zero {لا شهادات مستثناة.} one {تُستثنى شهادة واحدة ملغاة أو منتهية.} two {تُستثنى شهادتان ملغاتان أو منتهيتان.} few {تُستثنى # شهادات ملغاة أو منتهية.} many {تُستثنى # شهادة ملغاة أو منتهية.} other {تُستثنى # شهادة ملغاة أو منتهية.}}',
-  'l9.recert.batches': '{total, plural, zero {لا شهادات} one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}}، {batches, plural, zero {بلا دفعات} one {بحد أقصى دفعة واحدة} two {بحد أقصى دفعتان} few {بحد أقصى # دفعات} many {بحد أقصى # دفعة} other {بحد أقصى # دفعة}}.',
+  'l9.recert.skipped':
+    '{n, plural, zero {لا شهادات مستثناة.} one {تُستثنى شهادة واحدة ملغاة أو منتهية.} two {تُستثنى شهادتان ملغاتان أو منتهيتان.} few {تُستثنى # شهادات ملغاة أو منتهية.} many {تُستثنى # شهادة ملغاة أو منتهية.} other {تُستثنى # شهادة ملغاة أو منتهية.}}',
+  'l9.recert.batches':
+    '{total, plural, zero {لا شهادات} one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}}، {batches, plural, zero {بلا دفعات} one {بحد أقصى دفعة واحدة} two {بحد أقصى دفعتان} few {بحد أقصى # دفعات} many {بحد أقصى # دفعة} other {بحد أقصى # دفعة}}.',
   'l9.recert.why.audit_missing': 'لا يوجد تدقيق إكمال بعد',
   'l9.recert.why.audit_stale': 'التدقيق قديم',
   'l9.recert.why.audit_incomplete': 'التدقيق يقول إنها غير مكتملة',
@@ -1602,7 +1626,8 @@ export const ar: Record<string, string> = {
   'l9.outline.print': 'مخطط قابل للطباعة',
   'l9.outline.plan.ics': 'أضف الخطة إلى التقويم',
   'l9.outline.plan.icsHint': 'حدث لكل درس، يبدأ الأسبوع القادم.',
-  'l9.outline.progress.summary': '{total, plural, zero {{percent}% مكتمل، لا دروس} one {{percent}% مكتمل، {done} من درس واحد} two {{percent}% مكتمل، {done} من درسين} few {{percent}% مكتمل، {done} من # دروس} many {{percent}% مكتمل، {done} من # درسًا} other {{percent}% مكتمل، {done} من # درس}}',
+  'l9.outline.progress.summary':
+    '{total, plural, zero {{percent}% مكتمل، لا دروس} one {{percent}% مكتمل، {done} من درس واحد} two {{percent}% مكتمل، {done} من درسين} few {{percent}% مكتمل، {done} من # دروس} many {{percent}% مكتمل، {done} من # درسًا} other {{percent}% مكتمل، {done} من # درس}}',
   'l9.outline.progress.none': 'لا دروس بعد',
   'l9.outline.progress.next': 'التالي: {title} في {module}',
   'l9.outline.progress.remaining': 'بقي {minutes} دقيقة في المقرر',
@@ -1614,7 +1639,8 @@ export const ar: Record<string, string> = {
   'l9.outline.plan.csv': 'تنزيل الخطة كجدول بيانات',
   'l9.outline.search.label': 'ابحث عن درس',
   'l9.outline.search.placeholder': 'اسم الدرس أو الوحدة',
-  'l9.outline.search.matches': '{total, plural, zero {لا دروس لعرضها} one {يُعرض {shown} من درس واحد} two {يُعرض {shown} من درسين} few {يُعرض {shown} من # دروس} many {يُعرض {shown} من # درسًا} other {يُعرض {shown} من # درس}}',
+  'l9.outline.search.matches':
+    '{total, plural, zero {لا دروس لعرضها} one {يُعرض {shown} من درس واحد} two {يُعرض {shown} من درسين} few {يُعرض {shown} من # دروس} many {يُعرض {shown} من # درسًا} other {يُعرض {shown} من # درس}}',
   'l9.outline.search.none': 'لا درس يطابق "{query}".',
   'l9.outline.module.done': '{done} من {total} مكتمل',
   'l9.outline.lesson.completed': 'مكتمل',
@@ -1652,11 +1678,16 @@ export const ar: Record<string, string> = {
   'l9.outline.import.findings.clean': 'تم وضع كل سطر.',
   'l9.outline.import.line': 'السطر {line}',
   'l9.outline.import.diff': 'مقابل الدورة الآن',
-  'l9.outline.import.diff.added': '{count, plural, zero {لا إضافات} one {إضافة واحدة} two {إضافتان} few {# إضافات} many {# إضافة} other {# إضافة}}',
-  'l9.outline.import.diff.removed': '{count, plural, zero {لا عمليات حذف} one {عملية حذف واحدة} two {عمليتا حذف} few {# عمليات حذف} many {# عملية حذف} other {# عملية حذف}}',
-  'l9.outline.import.diff.renamed': '{count, plural, zero {لا إعادات تسمية} one {إعادة تسمية واحدة} two {إعادتا تسمية} few {# إعادات تسمية} many {# إعادة تسمية} other {# إعادة تسمية}}',
-  'l9.outline.import.diff.moved': '{count, plural, zero {لا عمليات نقل} one {عملية نقل واحدة} two {عمليتا نقل} few {# عمليات نقل} many {# عملية نقل} other {# عملية نقل}}',
-  'l9.outline.import.diff.recounted': '{count, plural, zero {لا إعادات عدّ} one {إعادة عدّ واحدة} two {إعادتا عدّ} few {# إعادات عدّ} many {# إعادة عدّ} other {# إعادة عدّ}}',
+  'l9.outline.import.diff.added':
+    '{count, plural, zero {لا إضافات} one {إضافة واحدة} two {إضافتان} few {# إضافات} many {# إضافة} other {# إضافة}}',
+  'l9.outline.import.diff.removed':
+    '{count, plural, zero {لا عمليات حذف} one {عملية حذف واحدة} two {عمليتا حذف} few {# عمليات حذف} many {# عملية حذف} other {# عملية حذف}}',
+  'l9.outline.import.diff.renamed':
+    '{count, plural, zero {لا إعادات تسمية} one {إعادة تسمية واحدة} two {إعادتا تسمية} few {# إعادات تسمية} many {# إعادة تسمية} other {# إعادة تسمية}}',
+  'l9.outline.import.diff.moved':
+    '{count, plural, zero {لا عمليات نقل} one {عملية نقل واحدة} two {عمليتا نقل} few {# عمليات نقل} many {# عملية نقل} other {# عملية نقل}}',
+  'l9.outline.import.diff.recounted':
+    '{count, plural, zero {لا إعادات عدّ} one {إعادة عدّ واحدة} two {إعادتا عدّ} few {# إعادات عدّ} many {# إعادة عدّ} other {# إعادة عدّ}}',
   'l9.outline.import.diff.none': 'لا تغيير: يطابق الدورة كما هي.',
   'l9.outline.import.health-link': 'سلامة المناهج في الكتالوج',
   'l9.outline.progresspage.title': 'تقدمك',

@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { BUILD, MEMBERS, NOT_IN_RUNNER, TOOLS, classify, firstLines, missingTools, renderTable } from './run-checks.mjs'
+import {
+  BUILD,
+  MEMBERS,
+  NOT_IN_RUNNER,
+  TOOLS,
+  classify,
+  firstLines,
+  missingTools,
+  renderTable,
+} from './run-checks.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
@@ -11,7 +20,10 @@ test('exit 0 passes, a nonzero exit is a finding', () => {
 })
 
 test('a step that dies before its own code runs is NO-START, not FAIL and not a skip', () => {
-  assert.equal(classify({ exitCode: 1, output: 'Error [ERR_MODULE_NOT_FOUND]: Cannot find module x' }), 'NO-START')
+  assert.equal(
+    classify({ exitCode: 1, output: 'Error [ERR_MODULE_NOT_FOUND]: Cannot find module x' }),
+    'NO-START',
+  )
   assert.equal(classify({ exitCode: 126, output: '' }), 'NO-START')
   assert.equal(classify({ spawnError: new Error('boom'), exitCode: null, output: '' }), 'NO-START')
   assert.equal(classify({ exitCode: 1, output: 'error: Script not found "x"' }), 'NO-START')
@@ -53,7 +65,8 @@ test('every check:/test: script is a runner step or has a stated reason not to b
       `${name} is in neither the runner nor NOT_IN_RUNNER in scripts/run-checks.mjs`,
     )
   }
-  for (const name of Object.keys(NOT_IN_RUNNER)) assert.ok(pkg.scripts[name], `${name} no longer exists`)
+  for (const name of Object.keys(NOT_IN_RUNNER))
+    assert.ok(pkg.scripts[name], `${name} no longer exists`)
 })
 
 test('a missing tool is NO-TOOL with its own state, not a generic fail', () => {
@@ -65,5 +78,8 @@ test('a missing tool is NO-TOOL with its own state, not a generic fail', () => {
 
 test('the preflight names every missing tool at once', () => {
   const gone = new Set(['bun', 'vitest'])
-  assert.deepEqual(missingTools(TOOLS, (t) => !gone.has(t.name ?? t.bin)), ['bun', 'vitest'])
+  assert.deepEqual(
+    missingTools(TOOLS, (t) => !gone.has(t.name ?? t.bin)),
+    ['bun', 'vitest'],
+  )
 })

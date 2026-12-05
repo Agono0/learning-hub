@@ -20,13 +20,15 @@ export const ar: Record<string, string> = {
   'planShare.create.allowCopy': 'السماح بنسخ الخطة إلى خططهم',
   'planShare.create.submit': 'أنشئ الرابط',
   'planShare.linkOnce.title': 'رابطك، يُعرض مرة واحدة',
-  'planShare.linkOnce.body': 'يُخزَّن بصمة الرابط فقط، لذا هذه المرة الوحيدة التي يمكن عرضه فيها. انسخه الآن؛ وإذا فُقد فاسحبه وأنشئ غيره.',
+  'planShare.linkOnce.body':
+    'يُخزَّن بصمة الرابط فقط، لذا هذه المرة الوحيدة التي يمكن عرضه فيها. انسخه الآن؛ وإذا فُقد فاسحبه وأنشئ غيره.',
   'planShare.linkOnce.copy': 'انسخ الرابط',
   'planShare.list.title': 'مشاركاتك',
   'planShare.list.empty': 'لا شيء مشارك بعد.',
   'planShare.list.active': 'نشطة',
   'planShare.list.withdrawn': 'مسحوبة',
-  'planShare.list.noViewers': 'لا يُسجَّل شيء عن المشاهدين: لا عدد مشاهدات ولا وقت آخر فتح ولا قائمة أشخاص.',
+  'planShare.list.noViewers':
+    'لا يُسجَّل شيء عن المشاهدين: لا عدد مشاهدات ولا وقت آخر فتح ولا قائمة أشخاص.',
   'planShare.list.accepted': 'قبلها {handles}',
   'planShare.list.withdraw': 'اسحب',
   'planShare.mode.plan': 'الخطة كاملة',
@@ -40,7 +42,8 @@ export const ar: Record<string, string> = {
   'planShare.invite.state.revoked': 'مسحوبة',
   'planShare.invite.state.expired': 'منتهية',
   'planShare.import.title': 'استورد قائمة مهام',
-  'planShare.import.intro': 'ألصق ملف CSV فيه العنوان وتاريخ الاستحقاق والدقائق. لا يُكتب شيء قبل التأكيد، ويمكن التراجع عن الدفعة كلها.',
+  'planShare.import.intro':
+    'ألصق ملف CSV فيه العنوان وتاريخ الاستحقاق والدقائق. لا يُكتب شيء قبل التأكيد، ويمكن التراجع عن الدفعة كلها.',
   'planShare.import.paste': 'الملف',
   'planShare.import.preview': 'معاينة',
   'planShare.import.counts': '{create} للإنشاء، {merge} للدمج، {skip} متجاهلة',
@@ -76,7 +79,8 @@ export const ar: Record<string, string> = {
   'planShare.view.copy': 'انسخ هذه الخطة',
   'planShare.view.copied': 'تم النسخ',
   'planShare.view.copyOff': 'لم يسمح المالك بنسخ هذه الخطة.',
-  'planShare.view.copyReplaces': 'سيستبدل هذا خطتك الحالية. تصبح النسخة قالبًا أوليًا يمكنك إعادة بنائه.',
+  'planShare.view.copyReplaces':
+    'سيستبدل هذا خطتك الحالية. تصبح النسخة قالبًا أوليًا يمكنك إعادة بنائه.',
   'planShare.view.copyConfirm': 'استبدل خطتي بهذه',
   'planShare.view.gone': 'هذا الرابط لا يفتح شيئًا. ربما سُحب.',
   'planShare.nav.shares': 'شارك الخطة',

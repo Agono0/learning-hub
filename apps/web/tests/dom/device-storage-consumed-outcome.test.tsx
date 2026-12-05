@@ -20,7 +20,12 @@ vi.mock('@tanstack/react-query', () => ({
   useQuery: ({ queryKey }: { queryKey: readonly unknown[] }) => ({
     data:
       queryKey[0] === 'vault-at-rest'
-        ? { mode: 'off', job: { kind: null, state: 'idle', cursor: 0, total: 0 }, hasParams: false, params: null }
+        ? {
+            mode: 'off',
+            job: { kind: null, state: 'idle', cursor: 0, total: 0 },
+            hasParams: false,
+            params: null,
+          }
         : { scenes: [] },
     isLoading: false,
     error: null,

@@ -160,7 +160,13 @@ export interface LibraryTitle {
   priority: number
 }
 
-export const LIBRARY_SCORE = { exact: 100, prefix: 80, wordStart: 60, contains: 40, allWords: 20 } as const
+export const LIBRARY_SCORE = {
+  exact: 100,
+  prefix: 80,
+  wordStart: 60,
+  contains: 40,
+  allWords: 20,
+} as const
 
 function titleScore(title: string, key: string, words: readonly string[]): number {
   if (title === key) return LIBRARY_SCORE.exact
@@ -193,6 +199,8 @@ export function rankLibraryTitles(
     if (!kept || score > kept.score) best.set(entry.id, { entry, score })
   }
   return [...best.values()]
-    .sort((a, b) => b.score - a.score || b.entry.priority - a.entry.priority || b.entry.id - a.entry.id)
+    .sort(
+      (a, b) => b.score - a.score || b.entry.priority - a.entry.priority || b.entry.id - a.entry.id,
+    )
     .map(({ entry, score }) => ({ id: entry.id, score }))
 }

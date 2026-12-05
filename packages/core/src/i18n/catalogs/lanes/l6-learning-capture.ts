@@ -817,7 +817,8 @@ export const en: Record<string, string> = {
 
   // Reading shelf, reader tools and highlight panels (slice S15): the copy those surfaces used to type in English.
   'l6.rpage.title': 'Library',
-  'l6.rpage.subtitle': 'PDF, EPUB, Web Articles, YouTube transcripts & Markdown — incremental reading or guided SQ3R.',
+  'l6.rpage.subtitle':
+    'PDF, EPUB, Web Articles, YouTube transcripts & Markdown — incremental reading or guided SQ3R.',
   'l6.rpage.dismiss': 'Dismiss',
   'l6.rpage.workflowMode': 'Reading workflow mode',
   'l6.rpage.deleteSource': 'Delete source',
@@ -827,10 +828,12 @@ export const en: Record<string, string> = {
   'l6.rpage.answerPlaceholder': 'Capture the concise answer in your own words…',
   'l6.rpage.mintPlaceholder': 'Write or refine the answer before minting card…',
   'l6.rpage.questionPlaceholder': 'e.g. Why does spacing outperform massed practice after 7 days?',
-  'l6.rpage.recitePlaceholder': 'Summarize the core mechanisms, examples, and connections from memory…',
+  'l6.rpage.recitePlaceholder':
+    'Summarize the core mechanisms, examples, and connections from memory…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',
   'l6.rpage.youtubeUrlPlaceholder': 'https://www.youtube.com/watch?v=...',
-  'l6.rpage.pastePlaceholder': '# Chapter Title\n\nPaste notes, book excerpts, or lecture transcripts here…',
+  'l6.rpage.pastePlaceholder':
+    '# Chapter Title\n\nPaste notes, book excerpts, or lecture transcripts here…',
   'l6.rpage.incidentalVocab': 'Incidental Vocabulary (Krashen i+1)',
   'l6.rpage.glossInText': '{count} in text',
   'l6.rpage.glossTruncated':
@@ -874,28 +877,36 @@ export const en: Record<string, string> = {
 
   // The reading surface's device-data line and reset (slice S15, READ-5).
   'l6.device.title': 'Device data',
-  'l6.device.storageLocal': 'Everything on this screen is kept in this browser\'s storage on this device only.',
-  'l6.device.storageNone': 'This browser gives no device storage, so nothing on this screen is kept.',
+  'l6.device.storageLocal':
+    "Everything on this screen is kept in this browser's storage on this device only.",
+  'l6.device.storageNone':
+    'This browser gives no device storage, so nothing on this screen is kept.',
   'l6.device.reset': 'Reset reading data',
-  'l6.device.confirm': 'Reset every reading list, tab and preference on this device? This cannot be undone.',
+  'l6.device.confirm':
+    'Reset every reading list, tab and preference on this device? This cannot be undone.',
   'l6.device.confirmAction': 'Reset',
   'l6.device.cancel': 'Cancel',
 
   // Reading body copy the surface used to type in English (slice S15, READ-2).
   'l6.rpage.markSeen': 'Mark seen',
-  'l6.rpage.surveyHint': 'Scan the structural outline first so your brain builds hooks before diving into prose. Click any heading to turn it into a guiding question.',
+  'l6.rpage.surveyHint':
+    'Scan the structural outline first so your brain builds hooks before diving into prose. Click any heading to turn it into a guiding question.',
   'l6.rpage.surveyHeading': 'Survey heading.',
   'l6.rpage.answerQuestions': 'Answer your guiding questions as you read:',
-  'l6.rpage.reciteHint': 'Lock in long-term retention: convert your answered SQ3R questions directly into FSRS-6 flashcards in one click.',
+  'l6.rpage.reciteHint':
+    'Lock in long-term retention: convert your answered SQ3R questions directly into FSRS-6 flashcards in one click.',
   'l6.rpage.mineCards': 'Mine cards from Recite summary',
   'l6.rpage.lexicalCoverage': 'Current Reading Text Lexical Coverage',
-  'l6.rpage.noEncounters': 'No vocabulary encounters recorded yet. Start reading to build your ambient exposure ledger!',
+  'l6.rpage.noEncounters':
+    'No vocabulary encounters recorded yet. Start reading to build your ambient exposure ledger!',
   'l6.rpage.alreadyCard': 'Already a card',
   'l6.rpage.turnIntoCard': 'Turn into Card',
   'l6.rpage.allHighlights': 'All highlights',
   'l6.rpage.epubOr': 'EPUB, Web article, YouTube transcript, or Markdown note.',
-  'l6.rpage.webHint': 'Strips navigation, ads, and scripts into clean Markdown headings & paragraphs.',
-  'l6.rpage.youtubeHint': 'Imports caption tracks grouped into timestamped 1-minute sections ready for SQ3R.',
+  'l6.rpage.webHint':
+    'Strips navigation, ads, and scripts into clean Markdown headings & paragraphs.',
+  'l6.rpage.youtubeHint':
+    'Imports caption tracks grouped into timestamped 1-minute sections ready for SQ3R.',
   'l6.rtools.back': 'Back to Reading',
   'l6.rtools.seeEmpty': 'See the empty state',
   'l6.rtools.seeContent': 'See it with content',
@@ -904,20 +915,25 @@ export const en: Record<string, string> = {
   'l6.rlib.statusLabel': 'Reading status',
   'l6.rlib.clearFilters': 'Clear filters',
   'l6.rlib.refreshFromStart': 'Refresh from start',
-  'l6.rlib.searchOnlyNote': 'Title search only. Pages can shift when sources or priorities change. Refresh restarts the list.',
-  'l6.rlib.outsideNote': 'Selected source is outside the loaded results. Your reading selection has not changed.',
+  'l6.rlib.searchOnlyNote':
+    'Title search only. Pages can shift when sources or priorities change. Refresh restarts the list.',
+  'l6.rlib.outsideNote':
+    'Selected source is outside the loaded results. Your reading selection has not changed.',
   'l6.rlib.retry': 'Retry library',
   'l6.rlib.openAsBook': 'Open as book',
-  'l6.resurface.intro': 'A few highlights from your reading, strongest first. Keep the ones that still say something; let the rest go.',
+  'l6.resurface.intro':
+    'A few highlights from your reading, strongest first. Keep the ones that still say something; let the rest go.',
   'l6.resurface.keep': 'Still worth it',
   'l6.resurface.drop': 'Let it go',
 
   // Entity-bearing reading copy, now real characters (slice S15, READ-2).
   'l6.rpage.ambientTitle': 'Ambient Vocabulary & Incidental Exposure Ledger',
-  'l6.rpage.ambientNote': 'Grounded in Krashen\'s comprehensible input (1985) and incidental vocabulary research (Nation 2001, Webb 2007). Words encountered naturally across 5+ spaced sessions over ≥3 distinct days acquire deep conceptual anchoring.',
+  'l6.rpage.ambientNote':
+    "Grounded in Krashen's comprehensible input (1985) and incidental vocabulary research (Nation 2001, Webb 2007). Words encountered naturally across 5+ spaced sessions over ≥3 distinct days acquire deep conceptual anchoring.",
   'l6.rpage.threshold': 'Threshold: ≥5 encounters across ≥3 days',
   'l6.rtools.inkTitle': 'Ink regions, in reading order',
-  'l6.rtools.inkCaption': 'Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic pages start at the right edge, so the order is mirrored.',
+  'l6.rtools.inkCaption':
+    'Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic pages start at the right edge, so the order is mirrored.',
 
   // RV-5b: copy that was built inside expressions.
   'l6.rcopy.libAllKinds': 'All kinds',
@@ -947,7 +963,8 @@ export const en: Record<string, string> = {
   'l6.rcopy.hlCopied': 'Copied {count}.',
   'l6.rcopy.hlSkippedLinked': '{count} already have a card.',
   'l6.rcopy.hlSkippedCap': '{count} left out: at most 50 drafts per action.',
-  'l6.rcopy.hlDraftNote': 'The quote becomes the back. Choose a deck and write a front for each card you want.',
+  'l6.rcopy.hlDraftNote':
+    'The quote becomes the back. Choose a deck and write a front for each card you want.',
   'l6.rcopy.srcCleanFail': 'The cleanup could not finish.',
   'l6.rcopy.srcDeletedDetach':
     '{title} is in the trash. The cards you kept are still yours, and restoring it links them again.',
@@ -969,7 +986,8 @@ export const en: Record<string, string> = {
     'Frustration band (<95% known): density of novel terms may hinder comprehension. Consider checking gloss definitions.',
   'l6.rpage.zoneEffortlessNote':
     'Fluency band (>98% known): effortless extensive reading for consolidation.',
-  'l6.rtools.noInkHint': 'Draw or highlight in the reader and the regions appear here in reading order.',
+  'l6.rtools.noInkHint':
+    'Draw or highlight in the reader and the regions appear here in reading order.',
   'l6.rcopy.hlKept': 'Highlights kept: {count}.',
   'l6.rcopy.hlDiscarded': 'Highlights discarded: {count}.',
   'l6.rcopy.hlRestored': 'Restored: {count}.',
@@ -998,7 +1016,8 @@ export const en: Record<string, string> = {
   'l6.rcopy.srcFeedsReview': 'Marks that feed review are never in the list.',
   'l6.rcopy.srcDeleteHeading': 'Delete this item',
   'l6.rcopy.srcDeleteTitle': 'Delete {title}',
-  'l6.rcopy.srcDeleteIntro': '{annotations} annotations, {cards} cards and {notes} notes came from this item. Choose each one:',
+  'l6.rcopy.srcDeleteIntro':
+    '{annotations} annotations, {cards} cards and {notes} notes came from this item. Choose each one:',
   'l6.rcopy.srcKind.annotations': 'annotations',
   'l6.rcopy.srcKind.cards': 'cards',
   'l6.rcopy.srcKind.notes': 'notes',

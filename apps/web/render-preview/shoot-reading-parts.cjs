@@ -53,7 +53,8 @@ const SHELLS = [
               i.getAttribute('placeholder'),
             ),
             emptyTitle: empty?.querySelector('h3')?.textContent ?? null,
-            notesTitle: document.querySelector('[data-testid="empty-notes"] h3')?.textContent ?? null,
+            notesTitle:
+              document.querySelector('[data-testid="empty-notes"] h3')?.textContent ?? null,
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
             arabic: (document.body.innerText.match(/[\u0600-\u06FF]/g) || []).length,
@@ -61,9 +62,12 @@ const SHELLS = [
         })
         rows.push({ lang, width, scheme, landmark: m.landmark, empty: m.emptyTitle })
         if (m.scrollWidth > m.innerWidth + 1) fail(`${lang}/${width}/${scheme}: sideways scroll`)
-        if (lang === 'ar' && m.arabic < 20) fail(`${lang}/${width}/${scheme}: the page is not in Arabic`)
+        if (lang === 'ar' && m.arabic < 20)
+          fail(`${lang}/${width}/${scheme}: the page is not in Arabic`)
         if (lang === 'ar' && m.landmark === 'Highlight colours')
-          fail(`${lang}/${width}/${scheme}: the legend's landmark name is still the English literal`)
+          fail(
+            `${lang}/${width}/${scheme}: the legend's landmark name is still the English literal`,
+          )
         if (!m.emptyTitle) fail(`${lang}/${width}/${scheme}: no empty-library state rendered`)
         const name = `parts-${lang}-${width}-${scheme}.png`
         await page.screenshot({ path: path.join(outDir, name), fullPage: true })
@@ -75,6 +79,10 @@ const SHELLS = [
 
   console.table(rows)
   await browser.close()
-  console.log(problems === 0 ? 'OK: both languages, both modes, no sideways scroll' : `${problems} problem(s)`)
+  console.log(
+    problems === 0
+      ? 'OK: both languages, both modes, no sideways scroll'
+      : `${problems} problem(s)`,
+  )
   process.exit(problems === 0 ? 0 : 1)
 })()

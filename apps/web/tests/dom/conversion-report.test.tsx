@@ -47,7 +47,9 @@ describe('the conversion report', () => {
     expect(screen.getByText('18420 characters in, 12960 stored')).toBeTruthy()
     // CNV-008: no snapshot is kept yet, and the report says so instead of offering a dead action.
     // The line is the snapshot panel's own (s6l), keyed by state, not the old capture.conversion one.
-    expect(screen.getByTestId('snapshot-line').textContent).toBe('The cleaned source is no longer kept.')
+    expect(screen.getByTestId('snapshot-line').textContent).toBe(
+      'The cleaned source is no longer kept.',
+    )
     expect(screen.queryByText('Open the stored source')).toBeNull()
   })
 

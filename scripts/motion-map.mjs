@@ -114,7 +114,9 @@ if (missing.length === 0 && stale.length === 0) {
   process.exit(0)
 }
 
-console.log(`motion map: ${missing.length} route(s) with no row, ${stale.length} row(s) with no route`)
+console.log(
+  `motion map: ${missing.length} route(s) with no row, ${stale.length} row(s) with no route`,
+)
 for (const route of missing) console.log(`  + ${route}`)
 for (const route of stale) console.log(`  - ${route}`)
 

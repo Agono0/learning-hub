@@ -57,7 +57,12 @@ export async function classroomStaff(
       ? 'owner'
       : null
   if (role === null) {
-    throw new ApiError(403, 'Only the teachers of this course can open this', undefined, 'not_staff')
+    throw new ApiError(
+      403,
+      'Only the teachers of this course can open this',
+      undefined,
+      'not_staff',
+    )
   }
   if (!can(role, power)) {
     throw new ApiError(403, 'Your role on this course does not allow this', undefined, 'role_power')
@@ -66,7 +71,11 @@ export async function classroomStaff(
 }
 
 export function courseTitle(courseId: number): string {
-  const row = getDb().select({ title: courses.title }).from(courses).where(eq(courses.id, courseId)).all()[0]
+  const row = getDb()
+    .select({ title: courses.title })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .all()[0]
   return row?.title ?? `course-${courseId}`
 }
 

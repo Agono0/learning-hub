@@ -232,7 +232,8 @@ export const ar: Record<string, string> = {
   'l7.ov.flag.destination_gone': 'الوجهة محذوفة',
   'l7.ov.lastRun': 'آخر تشغيل: {when}',
   'l7.ov.never': 'لم تعمل قط',
-  'l7.ov.streak': '{n, plural, zero {لم تفشل} one {فشلت مرة واحدة} two {فشلت مرتين متتاليتين} few {فشلت # مرات متتالية} many {فشلت # مرة متتالية} other {فشلت # مرة متتالية}}',
+  'l7.ov.streak':
+    '{n, plural, zero {لم تفشل} one {فشلت مرة واحدة} two {فشلت مرتين متتاليتين} few {فشلت # مرات متتالية} many {فشلت # مرة متتالية} other {فشلت # مرة متتالية}}',
   'l7.ov.missed':
     '{n, plural, zero {لم يصل أي مشغّل أثناء الإيقاف.} one {وصل مشغّل واحد أثناء الإيقاف. لا يُعاد تشغيله. عند إعادة التشغيل تبدأ من المشغّل التالي.} two {وصل مشغّلان أثناء الإيقاف. لا يُعاد تشغيلهما. عند إعادة التشغيل تبدأ من المشغّل التالي.} few {وصلت # مشغّلات أثناء الإيقاف. لا تُعاد تشغيلها. عند إعادة التشغيل تبدأ من المشغّل التالي.} many {وصل # مشغّلًا أثناء الإيقاف. لا تُعاد تشغيلها. عند إعادة التشغيل تبدأ من المشغّل التالي.} other {وصل # مشغّل أثناء الإيقاف. لا تُعاد تشغيلها. عند إعادة التشغيل تبدأ من المشغّل التالي.}}',
   'l7.ov.reenable': 'إعادة التشغيل',
@@ -328,7 +329,8 @@ export const ar: Record<string, string> = {
   'l7.fileField.choose': 'اختيار ملف',
   'l7.fileField.chooseMany': 'اختيار ملفات',
   'l7.fileField.none': 'لم يتم اختيار ملف',
-  'l7.fileField.more': '{count, plural, zero {{first}} one {{first} وملف آخر} two {{first} وملفين آخرين} few {{first} و# ملفات أخرى} many {{first} و# ملفًا آخر} other {{first} و# ملف آخر}}',
+  'l7.fileField.more':
+    '{count, plural, zero {{first}} one {{first} وملف آخر} two {{first} وملفين آخرين} few {{first} و# ملفات أخرى} many {{first} و# ملفًا آخر} other {{first} و# ملف آخر}}',
   'l7.templates.new': 'قاعدة جديدة من قالب',
   'l7.templates.pick': 'القالب',
   'l7.templates.preview': 'معاينة بعيّنة',
@@ -357,7 +359,8 @@ export const ar: Record<string, string> = {
   'l7.backfill.title': 'تشغيل على الردود الموجودة؟',
   'l7.backfill.count':
     '{count, plural, zero {لا ردود موجودة تطابق هذه القاعدة.} one {رد واحد من الردود الموجودة يطابق هذه القاعدة. لم يُشغّل القاعدة من قبل - شغّله مرة واحدة الآن أو اتركه.} two {ردان من الردود الموجودة يطابقان هذه القاعدة. لم يُشغّلاها من قبل - شغّلهما مرة واحدة الآن أو اتركهما.} few {# ردود من الردود الموجودة تطابق هذه القاعدة. لم تُشغّلها من قبل - شغّلها مرة واحدة الآن أو اتركها.} many {# ردًّا من الردود الموجودة يطابق هذه القاعدة. لم تُشغّلها من قبل - شغّلها مرة واحدة الآن أو اتركها.} other {# ردّ من الردود الموجودة يطابق هذه القاعدة. لم تُشغّلها من قبل - شغّلها مرة واحدة الآن أو اتركها.}}',
-  'l7.backfill.confirm': '{count, plural, zero {لا ردود لتشغيلها} one {شغّل رد واحد الآن} two {شغّل ردين الآن} few {شغّل # ردود الآن} many {شغّل # ردًّا الآن} other {شغّل # ردّ الآن}}',
+  'l7.backfill.confirm':
+    '{count, plural, zero {لا ردود لتشغيلها} one {شغّل رد واحد الآن} two {شغّل ردين الآن} few {شغّل # ردود الآن} many {شغّل # ردًّا الآن} other {شغّل # ردّ الآن}}',
   'l7.backfill.quota':
     '{count, plural, zero {لا ردود أخرى مطابقة.} one {رد آخر واحد مطابق لكنه يتجاوز حد هذه القاعدة للفترة الحالية. يبقى كما هو.} two {ردان آخران مطابقان لكنهما يتجاوزان حد هذه القاعدة للفترة الحالية. يبقيان كما هما.} few {# ردود أخرى مطابقة لكنها تتجاوز حد هذه القاعدة للفترة الحالية. تبقى كما هي.} many {# ردًّا آخر مطابقًا لكنها تتجاوز حد هذه القاعدة للفترة الحالية. تبقى كما هي.} other {# ردّ آخر مطابق لكنها تتجاوز حد هذه القاعدة للفترة الحالية. تبقى كما هي.}}',
   'l7.backfill.sample': 'الرسالة الأولى، كما ستصل',
@@ -418,8 +421,10 @@ export const ar: Record<string, string> = {
   'l7.forms.paste.row': 'السطر {line}',
   'l7.forms.paste.guessed': 'مُخمّن: {type}',
   'l7.forms.paste.obvious': 'يبدو: {type}',
-  'l7.forms.paste.confirm': '{count, plural, zero {لا حقول للإضافة} one {أضف حقلًا واحدًا} two {أضف حقلين} few {أضف # حقول} many {أضف # حقلًا} other {أضف # حقل}}',
-  'l7.forms.paste.added': '{count, plural, zero {لم يُضف أي حقل.} one {أُضيف حقل واحد.} two {أُضيف حقلان.} few {أُضيفت # حقول.} many {أُضيف # حقلًا.} other {أُضيف # حقل.}}',
+  'l7.forms.paste.confirm':
+    '{count, plural, zero {لا حقول للإضافة} one {أضف حقلًا واحدًا} two {أضف حقلين} few {أضف # حقول} many {أضف # حقلًا} other {أضف # حقل}}',
+  'l7.forms.paste.added':
+    '{count, plural, zero {لم يُضف أي حقل.} one {أُضيف حقل واحد.} two {أُضيف حقلان.} few {أُضيفت # حقول.} many {أُضيف # حقلًا.} other {أُضيف # حقل.}}',
   'l7.sites.lang.title': 'اللغات',
   'l7.sites.lang.hint':
     'كل صفحة تنتمي إلى لغة واحدة. لعرض صفحة بلغة أخرى، انشرها صفحة ثانية واربط الصفحتين كنسختين متقابلتين.',
@@ -439,7 +444,8 @@ export const ar: Record<string, string> = {
     'صفحة صور أو خريطة تُقرأ بالطريقة نفسها في كل لغة، فتُستبعد من القائمة أدناه.',
   'l7.sites.lang.gaps.title': 'صفحات ما زالت ناقصة',
   'l7.sites.lang.gaps.clear': 'كل صفحة لها نسخة مقابلة في كل لغة تنشر بها.',
-  'l7.sites.lang.gaps.count': '{count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}',
+  'l7.sites.lang.gaps.count':
+    '{count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'l7.sites.lang.switcher': 'اللغة',
   'l7.sites.lang.unavailable': 'غير متوفرة بعد',
   'l7.sites.lang.fallback': 'هذه الصفحة غير متوفرة بهذه اللغة بعد، لذلك تقرأها بـ{language}.',
@@ -465,7 +471,8 @@ export const ar: Record<string, string> = {
   'l7.noscript.site.search.button': 'بحث',
   'l7.noscript.site.search.title': 'بحث',
   'l7.noscript.site.search.scope': 'نتائج من هذا الموقع فقط.',
-  'l7.noscript.site.search.partial': '{n, plural, zero {لم يُبحث في أي صفحة.} one {تم البحث في أول صفحة فقط.} two {تم البحث في أول صفحتين فقط.} few {تم البحث في أول # صفحات فقط.} many {تم البحث في أول # صفحة فقط.} other {تم البحث في أول # صفحة فقط.}}',
+  'l7.noscript.site.search.partial':
+    '{n, plural, zero {لم يُبحث في أي صفحة.} one {تم البحث في أول صفحة فقط.} two {تم البحث في أول صفحتين فقط.} few {تم البحث في أول # صفحات فقط.} many {تم البحث في أول # صفحة فقط.} other {تم البحث في أول # صفحة فقط.}}',
   'l7.noscript.site.search.results': 'نتائج {query}',
   'l7.noscript.site.search.none': 'لا نتائج مطابقة. الصفحات مدرجة أدناه.',
   'l7.noscript.site.search.short': 'اكتب {min} أحرف على الأقل للبحث.',
@@ -494,7 +501,8 @@ export const ar: Record<string, string> = {
   'l7.forms.rating.not.recommend':
     'هذا تقييم، وليس درجة توصية. لسؤال توصية من ٠ إلى ١٠ استخدم حقل رقم بحدود، لأن تلك الدرجة طريقة حسابية لها حسابها الخاص وليست مقياسًا.',
   'l7.forms.rating.summary.title': 'التقييمات',
-  'l7.forms.rating.summary.line': '{count, plural, zero {لا إجابات} one {متوسط {average} من إجابة واحدة} two {متوسط {average} من إجابتين} few {متوسط {average} من # إجابات} many {متوسط {average} من # إجابة} other {متوسط {average} من # إجابة}}',
+  'l7.forms.rating.summary.line':
+    '{count, plural, zero {لا إجابات} one {متوسط {average} من إجابة واحدة} two {متوسط {average} من إجابتين} few {متوسط {average} من # إجابات} many {متوسط {average} من # إجابة} other {متوسط {average} من # إجابة}}',
   'l7.forms.rating.summary.empty': 'لا إجابات تقييم بعد.',
   'l7.forms.rating.summary.loaded': 'على الردود المحمّلة هنا. حمّل المزيد لتوسيع العدد.',
   'l7.forms.rating.summary.scale': 'من أصل {scale}',
@@ -602,9 +610,12 @@ export const ar: Record<string, string> = {
   'l7.forms.opening.none': 'لا يوجد موعد فتح: يقبل النموذج الردود فور نشره.',
   'l7.forms.opening.independent':
     'الفتح والإغلاق منفصلان. يظل تاريخ الإغلاق أو حد الردود ساريًا وحده.',
-  'l7.forms.opening.toGo.minutes': '{n, plural, zero {يفتح بعد أقل من دقيقة} one {يفتح بعد دقيقة واحدة} two {يفتح بعد دقيقتين} few {يفتح بعد # دقائق} many {يفتح بعد # دقيقة} other {يفتح بعد # دقيقة}}',
-  'l7.forms.opening.toGo.hours': '{n, plural, zero {يفتح بعد أقل من ساعة} one {يفتح بعد ساعة واحدة} two {يفتح بعد ساعتين} few {يفتح بعد # ساعات} many {يفتح بعد # ساعة} other {يفتح بعد # ساعة}}',
-  'l7.forms.opening.toGo.days': '{n, plural, zero {يفتح بعد أقل من يوم} one {يفتح بعد يوم واحد} two {يفتح بعد يومين} few {يفتح بعد # أيام} many {يفتح بعد # يومًا} other {يفتح بعد # يوم}}',
+  'l7.forms.opening.toGo.minutes':
+    '{n, plural, zero {يفتح بعد أقل من دقيقة} one {يفتح بعد دقيقة واحدة} two {يفتح بعد دقيقتين} few {يفتح بعد # دقائق} many {يفتح بعد # دقيقة} other {يفتح بعد # دقيقة}}',
+  'l7.forms.opening.toGo.hours':
+    '{n, plural, zero {يفتح بعد أقل من ساعة} one {يفتح بعد ساعة واحدة} two {يفتح بعد ساعتين} few {يفتح بعد # ساعات} many {يفتح بعد # ساعة} other {يفتح بعد # ساعة}}',
+  'l7.forms.opening.toGo.days':
+    '{n, plural, zero {يفتح بعد أقل من يوم} one {يفتح بعد يوم واحد} two {يفتح بعد يومين} few {يفتح بعد # أيام} many {يفتح بعد # يومًا} other {يفتح بعد # يوم}}',
   'l7.admin.page.title': 'إدارة مساحة العمل',
   'l7.admin.page.subtitle':
     'الأعضاء والملكية والانضمام بالدومين وحدود الخطة ومنطقة الخطر لمساحة عمل واحدة.',
@@ -830,8 +841,10 @@ export const ar: Record<string, string> = {
   'l7.forms.list.no.page': 'بلا صفحة',
   'l7.forms.list.activity': 'آخر نشاط {when}',
   'l7.forms.list.responses.none': 'لا ردود',
-  'l7.forms.list.responses.one': '{count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًّا} other {# ردّ}}',
-  'l7.forms.list.responses.other': '{count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًّا} other {# ردّ}}',
+  'l7.forms.list.responses.one':
+    '{count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًّا} other {# ردّ}}',
+  'l7.forms.list.responses.other':
+    '{count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًّا} other {# ردّ}}',
   'l7.forms.list.state.draft': 'مسودة',
   'l7.forms.list.state.published': 'منشور',
   'l7.forms.list.state.closed': 'مغلق',

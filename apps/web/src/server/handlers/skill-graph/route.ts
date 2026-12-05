@@ -136,7 +136,9 @@ export const POST = withRoute(async (req: Request) => {
     if (existing.some((s) => normalizePageTarget(s.name) === normalizedName))
       return refuse('name-clash', 409)
     try {
-      return Response.json({ subject: createSkillSubject({ userId: actorId, name, normalizedName }) })
+      return Response.json({
+        subject: createSkillSubject({ userId: actorId, name, normalizedName }),
+      })
     } catch (error) {
       if (isSkillGraphClash(error)) return refuse('name-clash', 409)
       throw error

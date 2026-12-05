@@ -62,7 +62,10 @@ describe('planBulkShare', () => {
   })
 
   it('asks for confirmation when more than one page goes to anyone, and carries the warning', () => {
-    const two = planBulkShare([page('a'), page('b')], ['a', 'b'], { state: 'anyone', level: 'view' })
+    const two = planBulkShare([page('a'), page('b')], ['a', 'b'], {
+      state: 'anyone',
+      level: 'view',
+    })
     expect(two.needsConfirm).toBe(true)
     expect(two.warningKey).toBe('share.link.anyone-warning')
     const one = planBulkShare([page('a')], ['a'], { state: 'anyone', level: 'view' })
@@ -78,11 +81,10 @@ describe('planBulkShare', () => {
   })
 
   it('can turn links off', () => {
-    const plan = planBulkShare(
-      [page('a', { link: { state: 'anyone', level: 'view' } })],
-      ['a'],
-      { state: 'off', level: 'view' },
-    )
+    const plan = planBulkShare([page('a', { link: { state: 'anyone', level: 'view' } })], ['a'], {
+      state: 'off',
+      level: 'view',
+    })
     expect(plan.act).toEqual(['a'])
     expect(plan.needsConfirm).toBe(false)
   })
@@ -90,7 +92,13 @@ describe('planBulkShare', () => {
 
 describe('words', () => {
   it('has every skip reason in both locales, with the same keys', () => {
-    for (const reason of ['missing', 'trashed', 'not-full-access', 'vault-blocks-anyone', 'unchanged']) {
+    for (const reason of [
+      'missing',
+      'trashed',
+      'not-full-access',
+      'vault-blocks-anyone',
+      'unchanged',
+    ]) {
       expect(en[`bulkShare.reason.${reason}`]).toBeTruthy()
       expect(ar[`bulkShare.reason.${reason}`]).toBeTruthy()
     }

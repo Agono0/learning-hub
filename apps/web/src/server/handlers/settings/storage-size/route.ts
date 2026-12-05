@@ -31,7 +31,8 @@ function pragmaNumber(raw: RawSqliteHandle, name: string): number {
 
 function rowCount(raw: RawSqliteHandle, table: string): number {
   try {
-    const row = raw.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get() as { n: number } | undefined
+    const row = raw.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get() as
+      { n: number } | undefined
     return Number(row?.n ?? 0)
   } catch {
     return 0
@@ -42,9 +43,10 @@ function rowCount(raw: RawSqliteHandle, table: string): number {
 function tableSizes(raw: RawSqliteHandle): TableSize[] {
   let rows: { name: string; bytes: number }[]
   try {
-    rows = raw
-      .prepare('SELECT name, SUM(pgsize) AS bytes FROM dbstat GROUP BY name')
-      .all() as { name: string; bytes: number }[]
+    rows = raw.prepare('SELECT name, SUM(pgsize) AS bytes FROM dbstat GROUP BY name').all() as {
+      name: string
+      bytes: number
+    }[]
   } catch {
     return []
   }
