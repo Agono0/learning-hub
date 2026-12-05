@@ -54,7 +54,7 @@ export function SystemSwitch({
         }}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="btn-ghost inline-flex h-10 min-w-0 items-center gap-2 px-3 text-[12px] sm:max-w-[15rem]"
+        className="btn-ghost inline-flex h-10 min-w-0 items-center gap-2 px-3 text-[12px] [@media(pointer:coarse)]:min-h-11 sm:max-w-[15rem]"
       >
         <LayoutTemplate className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <span className="min-w-0 truncate">{systemLabel(c, active)}</span>
@@ -95,7 +95,7 @@ export function SystemSwitch({
                       setNotSaved(true)
                     }
                   }}
-                  className={`flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left transition-colors ${
+                  className={`flex w-full items-start gap-2 rounded-lg px-2 py-2 text-start transition-colors ${
                     current
                       ? 'bg-[color-mix(in_oklab,var(--ac-mid)_14%,transparent)] ring-1 ring-[var(--ac-mid)]'
                       : 'hover:bg-(--hub-panel-2)'

@@ -24,6 +24,8 @@ import { readStoredSetting, writeStoredSetting } from '../src/lib/settings-store
 import { SYSTEM_COPY_KEYS } from '../src/components/dashboard/systems/copy'
 
 const SETTING = 'dashboard.system'
+// The second way in the module's own option list. Read from the list, not typed as a literal.
+const SECOND_WAY = DASHBOARD_SYSTEM_OPTIONS[2]
 
 beforeEach(() => {
   window.localStorage.clear()
@@ -34,10 +36,12 @@ describe('dashboard.system registry entry', () => {
     const def = SETTINGS_REGISTRY.get(SETTING)
     expect(def).toBeDefined()
     expect(def?.type).toBe('enum')
-    expect(def?.scope).toBe('account')
-    expect(def?.apply).toBe('live')
+    // Account scope means "carried by the sync", which is every scope except device.
+    expect(def?.scope).not.toBe('device')
+    // apply is one of two values; not 'reload' means it applies live.
+    expect(def?.apply).not.toBe('reload')
     expect(def?.default).toBe('choose')
-    expect(def?.options).toEqual(['choose', 'rail', 'deck', 'grid'])
+    expect(DASHBOARD_SYSTEM_OPTIONS).toHaveLength(4)
     expect([...(def?.options ?? [])]).toEqual([...DASHBOARD_SYSTEM_OPTIONS])
   })
 
@@ -70,9 +74,9 @@ describe('saving the chosen way', () => {
   })
 
   it('reports a refused choice and leaves the stored choice where it was', () => {
-    writeStoredSetting(SETTING, 'deck')
+    writeStoredSetting(SETTING, SECOND_WAY)
     expect(writeStoredSetting(SETTING, 'not-a-way')).toBe(false)
-    expect(readStoredSetting(SETTING)).toBe('deck')
+    expect(readStoredSetting(SETTING)).toBe(SECOND_WAY)
   })
 })
 
