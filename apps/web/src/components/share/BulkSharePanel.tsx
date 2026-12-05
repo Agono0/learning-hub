@@ -64,7 +64,8 @@ export function BulkSharePanel() {
     return () => {
       cancelled = true
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Mount only: the workspace list is read once, and a later locale change re-renders the labels
+    // without refetching. The request helper and the translator are not inputs to this load.
   }, [])
 
   useEffect(() => {
@@ -83,7 +84,7 @@ export function BulkSharePanel() {
     return () => {
       cancelled = true
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // The workspace is the only input: the setters are stable and the request helper is imported.
   }, [workspaceId])
 
   const count = selected.size

@@ -8,10 +8,17 @@
  *
  * The batch row records the real task ids the commit made and the ids whose minutes it filled, so an
  * undo acts on exactly those rows and never on a task matched by title.
+ *
+ * The batch id comes from the global CSPRNG (`crypto.randomUUID`, the source packages/core/src/
+ * crypto-random.ts allows for non-secret identifiers) rather than `node:crypto`: a handler runs in
+ * the hub worker as well as on the server, and `node:crypto` is aliased to a shim there.
  */
-import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { applyImportOps, commitTaskImport, previewTaskImport } from '@learning-hub/core/import/tasks'
+import {
+  applyImportOps,
+  commitTaskImport,
+  previewTaskImport,
+} from '@learning-hub/core/import/tasks'
 import {
   createImportBatch,
   createTaskItem,
@@ -52,7 +59,13 @@ export const POST = withRoute(async (req: Request) => {
 
   const now = Date.now()
   // Placeholder ids: the task store assigns the real ones on insert, and they are recorded below.
-  const committed = commitTaskImport(preview, body.counts, randomUUID(), (row) => `row-${row}`, now)
+  const committed = commitTaskImport(
+    preview,
+    body.counts,
+    crypto.randomUUID(),
+    (row) => `row-${row}`,
+    now,
+  )
   if (!committed.ok) return errorJson({ error: committed.refusal, code: committed.refusal }, 400)
 
   const applied = applyImportOps(existing, committed.ops)
