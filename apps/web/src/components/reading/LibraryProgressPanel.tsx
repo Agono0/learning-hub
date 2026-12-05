@@ -13,6 +13,7 @@
  * `status_note` for a status this build does not know, instead of quietly repairing the row.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import Link from 'next/link'
 import { Download } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -73,7 +74,17 @@ function download(name: string, body: string, type: string): void {
   URL.revokeObjectURL(url)
 }
 
-export function LibraryProgressPanel({ className }: { className?: string }) {
+export function LibraryProgressPanel({
+  className,
+  variant = 'full',
+}: {
+  className?: string
+  /**
+   * `export` keeps the sort, the export and the counts and drops the row list, for a page that
+   * already lists the same sources: `/reading` does, in its shelf (issue #2373).
+   */
+  variant?: 'full' | 'export'
+}) {
   const { t, dir } = useReadingTranslator()
   const [sources, setSources] = useState<LibrarySource[] | null>(null)
   const [annotations, setAnnotations] = useState<AnnotationRow[]>([])
@@ -235,12 +246,12 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
         </p>
       ) : null}
 
-      {ordered.length === 0 ? (
+      {variant === 'export' ? null : ordered.length === 0 ? (
         <p className="text-sm text-tertiary">{t('l6b.progress.empty')}</p>
       ) : (
         <ul className="space-y-2">
           {ordered.map((row) => {
-            const view = progressView(row, dir === 'rtl' ? 'rtl' : 'ltr')
+            const view = progressView(row, dir === 'rtl' ? 'rtl' : 'ltr', formatAppNumber)
             return (
               <li
                 key={row.id}

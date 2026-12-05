@@ -1,5 +1,7 @@
 # 18.22 Annotation review, filters and comment threads
 
+**Status:** reachable - `apps/web/src/server/handlers/reading/highlights/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover reviewing everything marked in one document: a list of annotations, filters, notes with replies for a shared reading, and cleanup. Creating annotations is 18.3. Verified anchors: `packages/core/src/anchored/` (annotation rows) and `packages/core/src/reading.ts` (triage states). Research: `research/audit-learning-ink.md` (verified).
 
 ### ARV-001 The annotation list for a document

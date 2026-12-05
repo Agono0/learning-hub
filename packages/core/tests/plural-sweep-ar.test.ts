@@ -9,11 +9,16 @@ import { formatMessage, hasPlural, validateMessage } from '../src/i18n/plural'
 const SWEPT = [
   'l6.chunks.overdue',
   'l6.epub.preflight.chapters',
+  'l6.catchUp.older',
+  'l6.deckOptions.errInterval',
+  'l6.deckOptions.maxIntervalHint',
   'l6.epub.preflight.scripts',
   'l6.footnotes.missing',
+  'l6.idle.autoEnded',
   'l6.importPreview.willSkipModels',
   'l6.importRejections.more',
   'l6.importUndo.confirm',
+  'l6.importUndo.errClosed',
   'l6.ink.selected',
   'l6.lists.overdue',
   'l6.outline.notes',
@@ -21,12 +26,22 @@ const SWEPT = [
   'l6.pace.estimated',
   'l6.pace.inDays',
   'l6.pace.past',
+  'l6.rcopy.hlSkippedCap',
   'l6.rcopy.srcFieldCount',
   'l6.reader.chapterCount',
   'l6.reader.selected',
+  'l6.rpage.ambientNote',
   'l6.rpage.glossTruncated',
+  'l6.rpage.threshold',
+  'l6.rpage.youtubeHint',
+  'l6.rules.errLimit',
+  'l6.rules.errTooLong',
+  'l6.rules.preview',
+  'l6.rules.previewNone',
   'l6.rules.previewHit',
   'l6.rules.undoDone',
+  'l6.savedSearch.errQueryLong',
+  'l6.savedSearch.namePlaceholder',
   'l6.searchSession.count',
   'l6.searchSession.excluded.count',
   'l6.studyTimer.corrected',
@@ -247,6 +262,10 @@ const SWEPT = [
   'collab.presence.tabs',
   'collab.search.export.left-out',
   'collab.search.export.too-many',
+  's4l.audio-commute.graded',
+  's4l.audio-commute.scheduled',
+  's4l.audio-commute.gradeFailed',
+  's4l.audio-commute.tmrQueued',
 ]
 
 const arabic = (key: string): string => {
@@ -287,6 +306,50 @@ describe('swept Arabic count messages', () => {
     expect(say('l6.pace.inDays', 11)).toBe('الامتحان بعد 11 يومًا')
     expect(say('l6.studyTimer.total', 1)).toBe('درست دقيقة واحدة اليوم.')
     expect(say('l6.outline.notes', 100)).toBe('100 ملاحظة')
+  })
+
+  it('agrees the noun on the l6 capture quantities at the values the app passes', () => {
+    expect(say('l6.catchUp.older', 2, { days: 2 })).toBe(
+      'الأيام الأقدم من يومين مستبعدة. فهي تاريخ وليست عملًا.',
+    )
+    expect(say('l6.catchUp.older', 11, { days: 11 })).toBe(
+      'الأيام الأقدم من 11 يومًا مستبعدة. فهي تاريخ وليست عملًا.',
+    )
+    expect(say('l6.idle.autoEnded', 2, { minutes: 2 })).toBe(
+      'انتهت هذه الجلسة تلقائيًا بعد دقيقتين دون إجابة.',
+    )
+    expect(say('l6.idle.autoEnded', 30, { minutes: 30 })).toBe(
+      'انتهت هذه الجلسة تلقائيًا بعد 30 دقيقة دون إجابة.',
+    )
+    expect(say('l6.importUndo.errClosed', 7, { days: 7 })).toBe(
+      'انتهت مهلة التراجع عن هذا الاستيراد (7 أيام).',
+    )
+    expect(say('l6.deckOptions.maxIntervalHint', 4, { days: 4 })).toBe(
+      'يحدد أقصى مدة لتأجيل البطاقة. 4 أيام على الأقل، أو اتركه فارغًا.',
+    )
+    expect(say('l6.deckOptions.errInterval', 4, { days: 4 })).toBe(
+      'أدخل 4 أيام على الأقل، أو اتركه فارغًا.',
+    )
+    expect(say('l6.rules.preview', 20, { count: 20 })).toBe('معاينة على آخر 20 لقطة')
+    expect(say('l6.rules.previewNone', 2, { count: 2 })).toBe('لا قاعدة تلمس آخر لقطتين.')
+    expect(say('l6.rules.errTooLong', 200, { max: 200 })).toBe('اجعل القيم أقل من 200 حرف.')
+    expect(say('l6.rules.errLimit', 100, { limit: 100 })).toBe('بلغت حد 100 قاعدة.')
+    expect(say('l6.rcopy.hlSkippedCap', 50, { count: 2, cap: 50 })).toBe(
+      'المستبعد: 2. الحد الأقصى 50 مسودة لكل إجراء.',
+    )
+    expect(say('l6.savedSearch.namePlaceholder', 60, { max: 60 })).toBe('الاسم، حتى 60 حرفًا')
+    expect(say('l6.savedSearch.errQueryLong', 200, { max: 200 })).toBe(
+      'هذا البحث أطول من أن يُحفظ (200 حرف كحد أقصى).',
+    )
+    expect(say('l6.rpage.youtubeHint', 1, { minutes: 1 })).toBe(
+      'يستورد مسارات الترجمة مجمّعة في مقاطع مدتها دقيقة واحدة بطوابع زمنية جاهزة لـ SQ3R.',
+    )
+    expect(say('l6.rpage.threshold', 2, { encounters: 2, days: 2 })).toBe(
+      'الحد: ≥لقاءين على ≥يومين',
+    )
+    expect(say('l6.rpage.ambientNote', 5, { encounters: 5, days: 3 })).toContain(
+      'عبر 5 جلسات متباعدة أو أكثر على ≥3 أيام مختلفة',
+    )
   })
 
   it('agrees the noun in the l9 lanes at 1, 2, 3 and 11', () => {
@@ -350,5 +413,27 @@ describe('swept Arabic count messages', () => {
     )
     expect(say('collab.presence.tabs', 2)).toBe('علامتا تبويب')
     expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
+  })
+  it('agrees the noun in the s4l audio-commute studio', () => {
+    expect(say('s4l.audio-commute.graded', 1)).toBe('قُيّمت بطاقة واحدة دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 2)).toBe('قُيّمت بطاقتان دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 11)).toBe('قُيّمت 11 بطاقةً دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 100)).toBe('قُيّمت 100 بطاقة دون استخدام يديك.')
+    expect(say('s4l.audio-commute.scheduled', 2)).toBe('جُدولت بطاقتان وفق FSRS')
+    expect(say('s4l.audio-commute.scheduled', 11)).toBe('جُدولت 11 بطاقةً وفق FSRS')
+    expect(say('s4l.audio-commute.scheduled', 100)).toBe('جُدولت 100 بطاقة وفق FSRS')
+    expect(say('s4l.audio-commute.gradeFailed', 2)).toBe(
+      'تعذّرت جدولة بطاقتين (ربما حُذفت البطاقتان؟)',
+    )
+    expect(say('s4l.audio-commute.gradeFailed', 11)).toBe(
+      'تعذّرت جدولة 11 بطاقةً (ربما حُذفت البطاقة؟)',
+    )
+    expect(say('s4l.audio-commute.gradeFailed', 100)).toBe(
+      'تعذّرت جدولة 100 بطاقة (ربما حُذفت البطاقة؟)',
+    )
+    expect(say('s4l.audio-commute.tmrQueued', 1)).toBe(
+      'أُضيفت بطاقة واحدة إلى إعادة النوم الليلة',
+    )
+    expect(say('s4l.audio-commute.tmrQueued', 100)).toBe('أُضيفت 100 بطاقة إلى إعادة النوم الليلة')
   })
 })

@@ -1,5 +1,7 @@
 # 05.37 External link health
 
+**Status:** reachable - `packages/core/src/links/external-check.ts` exists and the import graph reaches it; `packages/core/tests/external-check.test.ts` imports it; not driven in a browser.
+
 Links that leave the workspace go stale. This file defines how the app checks them, shows their state, and keeps a local copy as a safety net, all without sending page text anywhere. It covers web addresses only; internal links are KNW-294 and KNW-420.
 
 Research: `../research/obsidian-inventory-01-links.md` (external link handling), `../research/notion-inventory-02-blocks.md` (bookmark blocks), `../research/capacities-inventory-02-linking-graph-dates.md` (web links as objects). Behavior sources only.

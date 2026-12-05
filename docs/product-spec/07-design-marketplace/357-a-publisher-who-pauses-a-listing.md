@@ -1,5 +1,7 @@
 # 07.357 Design marketplace: a publisher who pauses a listing
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An update a publisher pushes is MKT-31900, a retired listing is MKT-32600, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-35700 A publisher who pauses a listing

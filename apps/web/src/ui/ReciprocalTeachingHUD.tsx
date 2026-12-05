@@ -30,6 +30,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { MetricText } from '@/ui/MetricText'
+import './lane-catalogs/s57-hud-keys'
 
 export interface ReciprocalTeachingHUDProps {
   evaluation: ReciprocalEvaluation

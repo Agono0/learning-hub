@@ -1,5 +1,7 @@
 # 44.2 Epistemic network analysis (AS-BUILT)
 
+**Status:** reachable - `apps/web/app/epistemic/page.tsx` exists and the import graph reaches it; `apps/web/tests/malformed-input-routes.test.ts` imports it; not driven in a browser.
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Existing entries PLAT-1083, PLAT-1350, PLAT-1412, DISC-962 and the epistemic engine contract describe files and wiring; this file records computation rules and failure modes in `packages/core/src/epistemic/ena-engine.ts` and `apps/web/src/server/handlers/epistemic/route.ts`.
 
 ### RSN-111 Stanza co-occurrence accumulation and the ignored window setting

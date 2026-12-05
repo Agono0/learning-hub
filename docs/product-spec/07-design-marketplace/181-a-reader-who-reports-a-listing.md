@@ -1,5 +1,7 @@
 # 07.181 Design marketplace: a reader who reports a listing
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page that states how review works is MKT-3400 and the decision and what it means is MKT-6100. Item state is read through `packages/core/src/plugin.ts`.
 
 ### MKT-18100 A reader who reports a listing

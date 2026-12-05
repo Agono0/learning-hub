@@ -6,6 +6,9 @@ export const ar: Record<string, string> = {
   'focWeek.title': 'مراجعة الأسبوع',
   'focWeek.subtitle': 'ثلاثة أرقام من الأسبوع الذي انتهى للتو، وسؤال واحد اختياري.',
   'focWeek.weekOf': 'الأسبوع من {from} إلى {to}',
+  'focWeek.due': 'هذه المراجعة مفتوحة الآن.',
+  'focWeek.nextReview': 'المراجعة القادمة: {date}.',
+  'focWeek.weeklyLink': 'إجماليات الأسبوع واتجاهه في صفحة المراجعة الأسبوعية.',
   'focWeek.loading': 'جارٍ تحميل أسبوعك',
   'focWeek.loadFailed': 'مراجعتك الأسبوعية',
 

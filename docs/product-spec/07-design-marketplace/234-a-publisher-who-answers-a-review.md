@@ -1,5 +1,7 @@
 # 07.234 Design marketplace: a publisher who answers a review
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A review is MKT-17600, a publisher who answers a reader is MKT-100, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-23400 A publisher who answers a review

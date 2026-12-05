@@ -13,6 +13,7 @@
  * day in the reader's own zone, and today is never late.
  */
 import React, { useMemo, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Button, EmptyState, Panel, SelectField, TextArea, TextField } from '@/ui'
 import type { ReadingList } from '@learning-hub/core/lists/create'
@@ -175,7 +176,7 @@ export function ListsPanel({ className }: { className?: string }) {
                     finished: progressText(progress).finished,
                     counted: progressText(progress).counted,
                   })}{' '}
-                  · {progress.bar} {progress.percent}% ·{' '}
+                  · {progress.bar} {formatAppNumber(progress.percent)}% ·{' '}
                   {t('l6u.lists.pages', { read: progress.pagesRead, total: progress.pages })}
                 </p>
               ) : null}

@@ -15,6 +15,11 @@
  *   {
  *     entry: 'apps/web/tests/browser/entries/table-block.tsx',  // path from the repo root
  *     viewport: { width: 1000, height: 900 },
+ *     // Optional, for an entry that reaches a Node-only package through a barrel: keep it out of
+ *     // the browser bundle (a dynamic import that is never called then stays unloaded) and add any
+ *     // alias the entry needs on top of `@`.
+ *     external: ['better-sqlite3'],
+ *     alias: { 'some-package': 'apps/web/tests/browser/entries/some-stub.ts' },
  *     steps: [
  *       { name: 'what a reader does', run: async ({ page, check }) => { ... } },
  *     ],
@@ -79,15 +84,20 @@ const MIME = {
 let shellPalette = 'atelier'
 
 /** Bundles the spec's entry and serves it, so the page is a real origin and modules load. */
-async function serve(entry) {
+async function serve(entry, options = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'browser-render-'))
+  const alias = { '@': path.join(repoRoot, 'apps/web/src') }
+  for (const [from, to] of Object.entries(options.alias ?? {})) {
+    alias[from] = path.resolve(repoRoot, to)
+  }
   await build({
     entryPoints: [path.resolve(repoRoot, entry)],
     outfile: path.join(dir, 'bundle.js'),
     bundle: true,
     jsx: 'automatic',
     loader: { '.tsx': 'tsx', '.ts': 'ts' },
-    alias: { '@': path.join(repoRoot, 'apps/web/src') },
+    alias,
+    external: options.external ?? [],
     define: { 'process.env.NODE_ENV': '"development"' },
     logLevel: 'warning',
   })
@@ -199,7 +209,7 @@ try {
     const outDir = path.join(outRoot, name)
     mkdirSync(outDir, { recursive: true })
     shellPalette = spec.palette ?? 'atelier'
-    const site = await serve(spec.entry)
+    const site = await serve(spec.entry, spec)
     const page = await browser.newPage({ viewport: spec.viewport ?? { width: 1000, height: 900 } })
     const consoleErrors = []
     page.on('console', (m) => {

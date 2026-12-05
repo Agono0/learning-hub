@@ -1,5 +1,7 @@
 # 06.305 Page designer: a table whose header repeats across printed sheets
 
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A table the user sorts by one column is DSG-28600, a page printed from the browser is DSG-9500, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-30500 A table whose header repeats across printed sheets

@@ -62,6 +62,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
 import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
+import { GpuAccelerationApplier } from './GpuAccelerationApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -530,7 +531,7 @@ export function MoreSheet({
         </h2>
         {/* Three columns so the close button keeps its own space: absolutely positioning it
             over the header made it overlap the search field below on a 390px screen. */}
-        <div className="sticky top-0 grid grid-cols-[1fr_auto_1fr] items-center bg-inherit px-4 pb-2 pt-3">
+        <div className="sticky top-0 z-10 grid grid-cols-[1fr_auto_1fr] items-center bg-inherit px-4 pb-2 pt-3">
           <span aria-hidden />
           <div
             className="h-1 w-10 justify-self-center rounded-full bg-neutral-300 dark:bg-neutral-700"
@@ -784,6 +785,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />
+        {/* The Android WebView's GPU preference (Settings → Appearance): applied at boot and on
+            every change, so the choice survives a restart. Renders nothing. */}
+        <GpuAccelerationApplier />
         <SnoozeRunner />
         <DigestRunner />
         <QuickHudModal />

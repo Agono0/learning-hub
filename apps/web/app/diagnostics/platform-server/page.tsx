@@ -23,6 +23,18 @@ import { PlatformProbePanel } from '@/components/PlatformProbePanel'
 import { apiGet } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+
+/**
+ * The lanes this page paints, registered in the page's own module graph: the prerender renders the
+ * client graph, and a lane the server registered alone never reaches it, so without this the served
+ * HTML carries the keys as text. `registerLaneCatalogs` marks each lane loaded, so a later
+ * `ensureLanes` for the same lane resolves without fetching a chunk this graph already carries.
+ */
+registerLaneCatalogs({
+  's4-english-leftovers': en_s4_english_leftovers,
+})
 
 interface Verdict {
   ok: boolean

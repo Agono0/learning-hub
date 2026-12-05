@@ -1,5 +1,7 @@
 # 16.72 Settings discoverability
 
+**Status:** reachable - `packages/core/src/discover/explain.ts` exists and the import graph reaches it; `packages/core/tests/explain.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how users find and understand accessibility settings. Core accessibility is 16.1.
 
 ### DPT-001 Accessibility settings home

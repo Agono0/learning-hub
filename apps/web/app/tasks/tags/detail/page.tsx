@@ -17,6 +17,7 @@ import { workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
 
@@ -54,7 +55,14 @@ export default function TagDetailPage() {
   // Static export cannot pre-render [id] segments — query params + Suspense
   // (house pattern: courses/course?id=). useSearchParams requires the boundary.
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4" aria-busy="true">
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="mt-3 h-14 w-full rounded-lg" />
+        </div>
+      }
+    >
       <TagDetailPageInner />
     </Suspense>
   )
@@ -131,7 +139,21 @@ function TagDetailPageInner() {
   const todayMs = totals.perTag.get(tagId) ?? 0
 
   const loading = tagQ.isLoading
-  const missing = tagId <= 0 || (!tagQ.isLoading && tagQ.error !== null)
+  const failed = tagId > 0 && !tagQ.isLoading && tagQ.data === undefined && tagQ.error !== null
+  const missing =
+    tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
+
+  if (failed) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
+        <LocalizedLoadFailure
+          error={tagQ.error}
+          what={t('s4.failure.what.tags')}
+          onRetry={() => void tagQ.refetch()}
+        />
+      </div>
+    )
+  }
 
   if (missing) {
     return (
@@ -149,7 +171,7 @@ function TagDetailPageInner() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       {loading || draft === null ? (
-        <div className="flex flex-col gap-3" aria-hidden>
+        <div className="flex flex-col gap-3" aria-busy="true">
           <Skeleton className="h-10 w-full rounded-lg" />
           <Skeleton className="h-14 w-full rounded-xl" />
         </div>

@@ -1,5 +1,7 @@
 # 07.284 Design marketplace: a reader who moves an item between collections
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing found in a collection the reader follows is MKT-27900, collections and bundles are MKT-1500, and saved collections live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-28400 A reader who moves an item between collections

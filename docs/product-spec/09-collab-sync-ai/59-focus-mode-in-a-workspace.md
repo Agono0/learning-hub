@@ -1,5 +1,7 @@
 # 09.59 Focus mode in a workspace
 
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/core/tests/focus-session.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab against `apps/web/public/sw.js` (notifications) and COL-092, COL-099. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. A member can pause collaboration noise while they study.
 
 ### COL-620 Turning focus on
