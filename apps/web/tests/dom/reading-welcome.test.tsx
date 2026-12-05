@@ -163,6 +163,44 @@ describe('welcome page', () => {
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).tourFinished).toBe(true)
   })
 
+  it('says when the sample could not be kept, and retries it', async () => {
+    send.mockRejectedValueOnce({})
+    page()
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keep'] }))
+    const alert = await screen.findByTestId('welcome-keep-failed')
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.sample.keepFailed'])
+    expect(screen.queryByText(/Added to your library/)).toBeNull()
+    fireEvent.click(
+      within(alert).getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keepRetry'] }),
+    )
+    expect(await screen.findByText(/Added to your library/)).toBeTruthy()
+    expect(screen.queryByTestId('welcome-keep-failed')).toBeNull()
+    expect(send).toHaveBeenCalledTimes(2)
+  })
+
+  it('reports a failed request as a request failure, not as a wrong file type', async () => {
+    upload.mockRejectedValueOnce({})
+    page()
+    const input = screen
+      .getByTestId('welcome-open')
+      .querySelector('input[type="file"]') as HTMLInputElement
+    fireEvent.change(input, { target: { files: [new File(['hello'], 'notes.txt')] } })
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.open.error.request'])
+    expect(alert.textContent).not.toContain(en_s5_reading_welcome['wlc.open.error.type'])
+
+    send.mockRejectedValueOnce({})
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.capture'] }))
+    fireEvent.change(screen.getByLabelText(en_s5_reading_welcome['wlc.open.linkLabel']), {
+      target: { value: 'https://example.org/a' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.linkAdd'] }))
+    await waitFor(() => expect(screen.getByTestId('welcome-request-failed')).toBeTruthy())
+    expect(screen.getByTestId('welcome-request-failed').textContent).toContain(
+      en_s5_reading_welcome['wlc.open.error.request'],
+    )
+  })
+
   it('renders in Arabic, right to left, with the Arabic sample', () => {
     lang.current = 'ar'
     const { container } = page()
