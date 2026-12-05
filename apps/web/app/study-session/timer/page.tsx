@@ -13,10 +13,16 @@
  * resumes it (rule 7). The list below shows today's sessions with the total and the corrected
  * minutes, read from GET /api/study-sessions. Editing or deleting a past session through the
  * correction routes has no screen yet.
+ *
+ * A reload loses the timer but not the session: the row stays open on the server. When today's list
+ * carries an open session, this page shows that session instead of the start form, so a second start
+ * cannot orphan the first (page audit #2519). Resuming keeps the same row and counts only the time
+ * this page times from then on; the minutes before the reload were never tracked and are not
+ * invented.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pause, Play, SkipForward, Square } from 'lucide-react'
+import { CircleStop, Pause, Play, SkipForward, Square } from 'lucide-react'
 import {
   BREAK_LIMITS,
   DEFAULT_BREAK_SETTINGS,
@@ -29,6 +35,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
+import { findOpenSession, startClock } from '@/lib/study-timer-open'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../study-session-lane-catalogs'
 
@@ -158,6 +165,22 @@ export default function StudyTimerPage() {
 
   const sessions = sessionsQuery.data
   const paused = timer?.pausedPhase != null
+  const openSession = useMemo(() => findOpenSession(sessions?.sessions ?? []), [sessions])
+
+  // Adopt the session that is already open instead of starting a second one. The timer starts at
+  // zero because the time before the reload was never timed by this page.
+  const resumeOpen = () => {
+    if (!openSession) return
+    setSessionId(openSession.id)
+    lastTick.current = Date.now()
+    setTimer(
+      initialTimer({
+        workMinutes: clamp(Number(work), BREAK_LIMITS.minWork, BREAK_LIMITS.maxWork),
+        breakMinutes: clamp(Number(brk), BREAK_LIMITS.minBreak, BREAK_LIMITS.maxBreak),
+      }),
+    )
+    setError(null)
+  }
 
   return (
     <MotionSurface id="study.timer" as="div" className="mx-auto max-w-2xl space-y-4 p-4">
@@ -167,6 +190,27 @@ export default function StudyTimerPage() {
         {error && <Callout tone="danger">{error}</Callout>}
 
         {timer === null ? (
+          openSession ? (
+            <section data-testid="open-session" className={`space-y-3 p-4 ${GLASS}`}>
+              <h2 className="text-base font-semibold">{t('l6.studyTimer.openTitle')}</h2>
+              <p className="text-sm text-tertiary">
+                {t('l6.studyTimer.openBody', { time: startClock(openSession.startedAt, locale) })}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" onClick={resumeOpen}>
+                  <Play className="h-4 w-4" aria-hidden /> {t('l6.studyTimer.resumeOpen')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  disabled={end.isPending}
+                  onClick={() => end.mutate({ id: openSession.id, workMinutes: 0, intervalCount: 0 })}
+                >
+                  <CircleStop className="h-4 w-4" aria-hidden /> {t('l6.studyTimer.endOpen')}
+                </Button>
+              </div>
+            </section>
+          ) : (
           <form
             className={`space-y-3 p-4 ${GLASS}`}
             onSubmit={(e) => {
@@ -198,6 +242,7 @@ export default function StudyTimerPage() {
               <Play className="h-4 w-4" aria-hidden /> {t('l6.studyTimer.start')}
             </Button>
           </form>
+          )
         ) : (
           <section data-testid="timer-bar" className={`space-y-3 p-4 ${GLASS}`}>
             <p className="text-sm text-tertiary" role="status">
@@ -281,7 +326,11 @@ export default function StudyTimerPage() {
                         minute: '2-digit',
                       })}
                     </span>
-                    <span>{t('l6.studyTimer.minutes', { n: s.minutes })}</span>
+                    <span>
+                      {s.endedAt === null
+                        ? t('l6.studyTimer.openRow')
+                        : t('l6.studyTimer.minutes', { n: s.minutes })}
+                    </span>
                     {s.corrected && (
                       <span className="text-xs text-tertiary">{t('l6.studyTimer.edited')}</span>
                     )}

@@ -449,6 +449,12 @@ export const ar: Record<string, string> = {
   'l6.studyTimer.minutes':
     '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l6.studyTimer.edited': 'معدّلة',
+  'l6.studyTimer.openTitle': 'هناك جلسة مفتوحة بالفعل',
+  'l6.studyTimer.openBody':
+    'بدأت الساعة {time}. المؤقت يتوقف عند إغلاق الصفحة، فالدقائق التي مضت قبل الآن لم تُحسب. المتابعة تُبقي هذه الجلسة وتحسب الوقت من الآن فقط.',
+  'l6.studyTimer.resumeOpen': 'تابع هذه الجلسة',
+  'l6.studyTimer.endOpen': 'أنهِها الآن',
+  'l6.studyTimer.openRow': 'ما زالت مفتوحة',
   // أتمتة صندوق الوارد: الوسوم التلقائية والحدود والمراجعة الأسبوعية (المواصفة 17.25)
   'l6.automation.title': 'أتمتة صندوق الوارد',
   'l6.automation.subtitle': 'الوسوم التلقائية وحدود اللقطات ومراجعتك الأسبوعية.',
