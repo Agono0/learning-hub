@@ -155,6 +155,15 @@ export default {
           window.boardsShell.calls().filter((c) => c.method === 'POST' && c.path === '/api/tasks'),
         )
         check(created.length === 1, `one create call, got ${created.length}`)
+        const unknown = await page.evaluate(() =>
+          window.boardsShell.calls().filter((c) => c.path.startsWith('/api/') && !['/api/tasks', '/api/tasks-tags', '/api/tasks-projects'].includes(c.path)),
+        )
+        check(unknown.length === 0, `calls the stub does not answer: ${JSON.stringify(unknown)}`)
+        const server = await page.evaluate(() => window.boardsShell.tasks())
+        check(
+          server.length === 1 && server[0]?.title === 'Draft the spec',
+          `the stub server holds exactly the one task that was created: ${JSON.stringify(server.map((t) => t.title))}`,
+        )
         check(
           created[0]?.body?.title === 'Draft the spec',
           `the task is created with the typed title and the parsed fields, body ${JSON.stringify(created[0]?.body)}`,
@@ -181,12 +190,25 @@ export default {
         await page.waitForFunction(() =>
           window.boardsShell.calls().some((c) => c.method === 'PATCH'),
         )
-        const patched = await page.evaluate(() =>
-          window.boardsShell.calls().find((c) => c.method === 'PATCH'),
+        const patches = await page.evaluate(() =>
+          window.boardsShell.calls().filter((c) => c.method === 'PATCH'),
+        )
+        const moved = await page.evaluate(() => window.boardsShell.tasks()[0])
+        check(patches.length === 1, `one move request, got ${patches.length}`)
+        const patched = patches[0]
+        // What was sent, exactly: a PATCH to this task's own path, not another task's, with the High
+        // chip's patch, and a status the stub answered with success.
+        check(
+          patched?.path === `/api/tasks/${moved?.id}`,
+          `the move went to this task's path, got ${patched?.path} for task ${moved?.id}`,
         )
         check(
           patched?.body?.priority === 'high',
           `dropping into High applies the High chip: ${JSON.stringify(patched?.body)}`,
+        )
+        check(
+          moved?.priority === 'high' && moved?.title === 'Draft the spec',
+          `the stub server now holds the task with priority high: ${JSON.stringify(moved)}`,
         )
         const board = await readBoard(page)
         const highColumn = board.columns.find((c) => c.heading === 'High')
