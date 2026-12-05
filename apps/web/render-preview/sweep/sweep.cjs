@@ -302,6 +302,26 @@ async function shoot(browser, slug, params) {
             bg: cs.backgroundColor,
             fg: cs.color,
             rawKeys: (text.match(/\b[a-z][a-zA-Z0-9]*\.[a-zA-Z0-9_.-]{3,}/g) || []).slice(0, 60),
+            // Every text node that still shows an ASCII digit. Under a state that asks for
+            // Arabic-Indic digits (language.numerals=arab) each of these is a surface that
+            // bypasses the numeral preference. The element hint says where it came from.
+            latinDigits: (() => {
+              const out = []
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+              while (walker.nextNode() && out.length < 80) {
+                const node = walker.currentNode
+                const raw = node.nodeValue || ''
+                if (!/[0-9]/.test(raw)) continue
+                const shown = raw.trim().replace(/\s+/g, ' ')
+                if (!shown) continue
+                const el = node.parentElement
+                const tag = el ? el.tagName.toLowerCase() : '?'
+                const cls =
+                  el && typeof el.className === 'string' ? el.className.split(/\s+/)[0] : ''
+                out.push(`${tag}${cls ? '.' + cls : ''}: ${shown.slice(0, 48)}`)
+              }
+              return out
+            })(),
             overflow: wide,
             docScrollWidth: document.documentElement.scrollWidth,
             docClientWidth: document.documentElement.clientWidth,

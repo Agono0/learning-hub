@@ -57,6 +57,11 @@ export function AmbientFace({
   elapsedMs?: number
 }) {
   const locale = useStoredSetting<string>('language.locale')
+  // The clock's digits follow the app-wide numeral setting (spec 13.11: numerals follow the user's
+  // number setting, with no separate clock switch). `auto` and `latn` are Western digits, which is
+  // the same resolution `formatNumber` makes for the rest of the app; only `arab` changes them.
+  const numeralPreference = useStoredSetting<string>('language.numerals')
+  const clockNumerals: ClockSettings['numerals'] = numeralPreference === 'arab' ? 'arab' : 'latn'
   const { t, dir } = useAppTranslator(locale)
   const [settings, setSettings] = useLocalJson('ambient.face', readFace)
   const power = useScenePower()
@@ -110,7 +115,7 @@ export function AmbientFace({
     previousMs: previous,
     locale,
     direction: dir,
-    clock: settings.clock,
+    clock: { ...settings.clock, numerals: clockNumerals },
     viewportPx: typeof window === 'undefined' ? 1000 : window.innerWidth,
     sources: states,
     notes: notes.map((text) => ({ text })),
