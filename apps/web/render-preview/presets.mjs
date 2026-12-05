@@ -21,6 +21,21 @@
 import path from 'node:path'
 import { measureInPage } from './planner-probe.mjs'
 
+/** Await one step of a driver and, if it never happens, fail naming the step instead of a bare timeout. */
+async function step(label, promise, ms = 8000) {
+  let timer
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`driver step never happened: ${label}`)), ms)
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /** The eight shells `entry.tsx` writes, four panels in two languages. */
 const DIAGNOSTIC_SHELLS = [
   'diagnostics-platform-server',
@@ -1678,28 +1693,28 @@ export const PRESETS = {
         await panel.getByLabel('Your question').fill(ask)
         await panel.getByRole('button', { name: 'Post the question' }).click()
         const thread = panel.locator('li', { hasText: ask }).first()
-        await thread.waitFor()
+        await step('the asked question appears in the list', thread.waitFor())
         probe.afterAsk = await snapshot()
         const answer = 'Yes, if you check your guess against the worked answer.'
         await thread.getByLabel('Your answer').fill(answer)
         await thread.getByRole('button', { name: 'Post the answer' }).click()
-        await thread.getByText(answer).waitFor()
+        await step('the answer appears under the question', thread.getByText(answer).waitFor())
         probe.afterAnswer = await snapshot()
         await thread.getByRole('button', { name: 'Accept this answer' }).click()
-        await thread.getByText('Marked as the accepted answer.').or(panel.getByText('Marked as the accepted answer.')).first().waitFor()
+        await step('the answer is marked accepted', thread.getByText('Marked as the accepted answer.').or(panel.getByText('Marked as the accepted answer.')).first().waitFor())
         probe.afterAccept = await snapshot()
         // An action the fixture does not implement: it must refuse, and change nothing.
         const before = await snapshot()
         await panel.locator('li', { hasText: 'Why does the second worked example' }).first().getByRole('button', { name: 'Report', exact: true }).last().click()
-        await page.waitForFunction(() => window.discussionHarness.calls().some((c) => c.status === 400))
+        await step('the report call was answered 400', page.waitForFunction(() => window.discussionHarness.calls().some((c) => c.status === 400)))
         probe.reportUnchanged = JSON.stringify(before) === JSON.stringify(await snapshot())
         await thread.getByRole('button', { name: 'Delete my question' }).click()
-        await page.waitForFunction(() => window.discussionHarness.questions().some((q) => q.removed && q.mine))
+        await step('the own question is removed in the fixture', page.waitForFunction(() => window.discussionHarness.questions().some((q) => q.removed && q.mine)))
         probe.afterRemove = await snapshot()
       } else {
         const before = await snapshot()
         await panel.getByRole('button', { name: 'Remove', exact: true }).first().click()
-        await page.waitForFunction(() => window.discussionHarness.calls().some((c) => c.status === 404))
+        await step('the moderate call was answered 404', page.waitForFunction(() => window.discussionHarness.calls().some((c) => c.status === 404)))
         probe.moderateUnchanged = JSON.stringify(before) === JSON.stringify(await snapshot())
       }
       return { probe }
