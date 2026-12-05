@@ -157,3 +157,63 @@ describe('ColumnsBlock', () => {
     expect(html).toContain('dir="rtl"')
   })
 })
+
+describe('BookmarkBlock', () => {
+  const card = {
+    kind: 'bookmark',
+    url: 'https://example.com/p',
+    host: 'example.com',
+    title: 'Example page',
+    description: 'About it',
+    fetched: true,
+  } as const
+
+  it('is one safe link with title, description and host', () => {
+    const html = render(card)
+    expect(html).toContain('href="https://example.com/p"')
+    expect(html).toContain('rel="noopener noreferrer nofollow"')
+    expect(html).toContain('target="_blank"')
+    expect(html).toContain('Example page')
+    expect(html).toContain('About it')
+    expect(html).toContain('example.com')
+  })
+
+  it('marks a card with no fetched title as a plain link for screen readers', () => {
+    const html = render({ ...card, title: 'example.com', description: '', fetched: false })
+    expect(html).toContain('No preview available.')
+    expect(html).not.toContain('line-clamp-2')
+  })
+})
+
+describe('EditorDateBlock', () => {
+  it('draws the day in the page language on a read-only page, with no weekday', () => {
+    const C = editorRenderers.date!
+    const html = renderToStaticMarkup(
+      React.createElement(C, {
+        source: '',
+        dir: 'ltr',
+        meta: { kind: 'date', day: '2026-03-09' },
+        activate: noop,
+        readOnly: true,
+      }),
+    )
+    expect(html).toContain('<time')
+    expect(html).toMatch(/datetime="2026-03-09"/i)
+    expect(html).toContain('2026')
+    expect(html).not.toMatch(/Monday|Mon\b/)
+  })
+
+  it('draws nothing for an empty block on a read-only page', () => {
+    const C = editorRenderers.date!
+    const html = renderToStaticMarkup(
+      React.createElement(C, {
+        source: '',
+        dir: 'ltr',
+        meta: { kind: 'date', day: null },
+        activate: noop,
+        readOnly: true,
+      }),
+    )
+    expect(html).toBe('')
+  })
+})

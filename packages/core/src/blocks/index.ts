@@ -28,6 +28,8 @@ export * from './document-history'
 export * from './checklist'
 export * from './links'
 export * from './columns'
+export * from './bookmark'
+export * from './date-line'
 
 function buildDefaultRegistry(): BlockRegistry {
   const registry = createRegistry()

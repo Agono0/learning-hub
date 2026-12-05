@@ -1299,6 +1299,8 @@ export const ar: Record<string, string> = {
   'editor.render.columns.column': 'العمود {n}',
   'editor.render.columns.resize': 'غيّر عرض العمود {n}',
   'editor.render.columns.empty': 'هذا العمود فارغ.',
+  'editor.render.bookmark.open': 'افتح {title}',
+  'editor.render.bookmark.plain': 'لا توجد معاينة. تفتح هذه البطاقة العنوان مباشرة.',
   'editor.render.math.ariaLabel': 'معادلة',
   'editor.render.math.error': 'تعذر عرض هذه المعادلة.',
   'editor.render.footnote.label': 'حاشية {label}',

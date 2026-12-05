@@ -1312,6 +1312,8 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.columns.column': 'Column {n}',
   'editor.render.columns.resize': 'Resize column {n}',
   'editor.render.columns.empty': 'This column is empty.',
+  'editor.render.bookmark.open': 'Open {title}',
+  'editor.render.bookmark.plain': 'No preview available. This card links to the address.',
   'editor.render.math.ariaLabel': 'Equation',
   'editor.render.math.error': 'Could not render this equation.',
   'editor.render.footnote.label': 'Footnote {label}',

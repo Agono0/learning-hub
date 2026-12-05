@@ -14,7 +14,9 @@ import {
   parseFence,
   parseFootnote,
   parseMath,
+  parseBookmark,
   parseColumns,
+  parseDateLine,
   parseTable,
   parseToggle,
   toggleViewKey,
@@ -204,7 +206,7 @@ export interface SegmentViewProps {
 export function SegmentView(p: SegmentViewProps) {
   const { segment: s, dir } = p
   const base = 'min-h-[1.6em] whitespace-pre-wrap break-words'
-  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns', meta: BlockMeta) => {
+  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns' | 'bookmark' | 'date', meta: BlockMeta) => {
     const R = p.renderers?.[kind]
     return R ? (
       <R
@@ -311,6 +313,26 @@ export function SegmentView(p: SegmentViewProps) {
           <div className={`${base} text-sm`}>
             <sup>{f.label}</sup> <InlineRuns text={f.body} />
           </div>
+        )
+      )
+    }
+    case 'date': {
+      const d = parseDateLine(s.text)
+      if (!d) return <div className={base}>{s.text}</div>
+      return (
+        plugged('date', { kind: 'date', day: d.day }) ?? (
+          <div className={base}>{d.day ?? ''}</div>
+        )
+      )
+    }
+    case 'bookmark': {
+      const b = parseBookmark(s.text)
+      if (!b) return <div className={base}>{s.text}</div>
+      return (
+        plugged('bookmark', { kind: 'bookmark', ...b }) ?? (
+          <a href={b.url} rel="noopener noreferrer nofollow" className={base}>
+            {b.title}
+          </a>
         )
       )
     }

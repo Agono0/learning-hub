@@ -11,7 +11,9 @@
  * selection uses, so Arabic and emoji text map correctly.
  */
 
+import { isBookmarkLine } from './bookmark'
 import { isColumnListLine } from './columns'
+import { isDateLine } from './date-line'
 
 export type SegmentKind =
   | 'blank'
@@ -27,6 +29,8 @@ export type SegmentKind =
   | 'footnote'
   | 'toggle'
   | 'columns'
+  | 'bookmark'
+  | 'date'
   | 'table'
   | 'paragraph'
 
@@ -87,7 +91,9 @@ function isSpecialStart(line: string): boolean {
     LIST_RE.test(line) ||
     FOOTNOTE_RE.test(line) ||
     isToggleLine(line) ||
-    isColumnListLine(line)
+    isColumnListLine(line) ||
+    isBookmarkLine(line) ||
+    isDateLine(line)
   )
 }
 
@@ -143,6 +149,14 @@ export function splitSegments(md: string): Segment[] {
       let j = i + 1
       while (j < lines.length && lines[j]!.startsWith('>')) j++
       push(j - i, CALLOUT_RE.test(line) ? 'callout' : 'quote')
+      continue
+    }
+    if (isDateLine(line)) {
+      push(1, 'date')
+      continue
+    }
+    if (isBookmarkLine(line)) {
+      push(1, 'bookmark')
       continue
     }
     if (isColumnListLine(line)) {

@@ -210,7 +210,7 @@ Acceptance:
 
 Source: Notion (bookmark), AppFlowy (`/bookmark` fetches title, description and favicon; convertible from mention, verified)
 Priority: P1 Effort: M Depends on: BLK-023
-Existing code: guarded fetch pattern (`apps/web/src/lib/host-guard.ts`, `net-host.ts`).
+Existing code: `BookmarkBlock` (`apps/web/src/components/pages/editor/renderers/BookmarkBlock.tsx`); `packages/core/src/blocks/bookmark.ts` (carrier line, http and https only, host fallback, link to bookmark conversion); segment kind `bookmark`. Baseline: card draws from the carrier line with a plain host card when no title was fetched; unit and render tests pass; not run in a browser. NOT built: the metadata fetch endpoint with private-range and DNS-rebinding guards (BLK-051.2), icon and image, refresh action, the slash menu item, and registry registration of the `bookmark` type.
 Summary: A card showing site title, description, favicon and image for a URL. Metadata is fetched through the server-side guarded fetcher and cached in props.
 Data model: `bookmark.props = { url, title?, description?, icon?: AssetRef, image?: AssetRef, fetchedAt? }`.
 Acceptance:
@@ -219,9 +219,9 @@ Acceptance:
 - The fetcher refuses private and loopback addresses, follows at most 3 redirects, caps body size at 1 MB and times out at 5 seconds.
 - Refresh action re-fetches.
   Sub-features:
-- [ ] BLK-051.1 Block, card UI, and graceful failure state.
+- [~] BLK-051.1 Block, card UI, and graceful failure state.
 - [ ] BLK-051.2 Metadata fetch endpoint using the guarded fetcher with tests for private ranges and DNS rebinding.
-- [ ] BLK-051.3 Convert between link, mention and bookmark.
+- [~] BLK-051.3 Convert between link, mention and bookmark.
 
 ### BLK-052 [ ] Video, audio and PDF blocks
 

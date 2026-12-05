@@ -3,8 +3,10 @@
  * editor core (lane 34) receives this map through LivePreviewEditorProps.
  */
 import type { BlockRenderers } from '../contract'
+import { BookmarkBlock } from './BookmarkBlock'
 import { CalloutBlock } from './CalloutBlock'
 import { ColumnsBlock } from './ColumnsBlock'
+import { EditorDateBlock } from './DateBlock'
 import { FootnoteBlock } from './FootnoteBlock'
 import { MathBlock } from './MathBlock'
 import { MermaidBlock } from './MermaidBlock'
@@ -17,6 +19,8 @@ export const editorRenderers: BlockRenderers = {
   mermaid: MermaidBlock,
   toggle: ToggleBlock,
   columns: ColumnsBlock,
+  bookmark: BookmarkBlock,
+  date: EditorDateBlock,
 }
 
-export { CalloutBlock, ColumnsBlock, FootnoteBlock, MathBlock, MermaidBlock, ToggleBlock }
+export { BookmarkBlock, CalloutBlock, ColumnsBlock, EditorDateBlock, FootnoteBlock, MathBlock, MermaidBlock, ToggleBlock }

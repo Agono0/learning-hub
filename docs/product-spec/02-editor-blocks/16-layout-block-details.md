@@ -24,7 +24,7 @@ These entries deepen the layout blocks: columns (BLK-154), tabs (BLK-153), table
   - [ ] No-nested-columns rule tested (drop refused with indicator).
 - **Test plan:** unit; visual.
 - **Sources:** columns exist per `notion-inventory-02-blocks.md` (verified as a concept); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. Column list renders from its carrier lines with ratios, stacks under 600 px and resizes in 5 percent steps (`packages/core/src/blocks/columns.ts`, `renderers/ColumnsBlock.tsx`); unit and render tests, not run in a browser. Column types are not in the registry. No acceptance box ticked.
 - **Arabic and RTL:** column order follows direction: first column is inline-start (right in RTL); divider drag flips.
 
 ### BLK-269 Columns editing operations
