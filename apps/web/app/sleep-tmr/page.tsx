@@ -26,15 +26,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { SleepConsolidationStudio } from '@/components/SleepConsolidationStudio'
 import { TonightConsolidationPanel } from '@/components/TonightConsolidationPanel'
-import {
-  Button,
-  Callout,
-  EmptyState,
-  PageHeader,
-  Panel,
-  Skeleton,
-  SleepConsolidationHUD,
-} from '@/ui'
+import { SleepConsolidationHUD } from '@/ui/SleepConsolidationHUD'
+import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'

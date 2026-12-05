@@ -39,20 +39,8 @@ import type {
 } from '@learning-hub/core/generation'
 import type { GameData } from '@/components/games/MatchingBoard'
 import { apiGet, apiSend } from '@/lib/transport'
-import {
-  Badge,
-  Button,
-  Callout,
-  EmptyState,
-  GenerationMatrixHUD,
-  IconButton,
-  PageHeader,
-  Panel,
-  ProgressBar,
-  Skeleton,
-  Tabs,
-  TextField,
-} from '@/ui'
+import { GenerationMatrixHUD } from '@/ui/GenerationMatrixHUD'
+import { Badge, Button, Callout, EmptyState, IconButton, PageHeader, Panel, ProgressBar, Skeleton, Tabs, TextField } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import {

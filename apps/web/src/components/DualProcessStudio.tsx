@@ -36,7 +36,8 @@ import {
   generateFSRSDebiasingDeck,
 } from '@learning-hub/core/dualprocess'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, DualProcessHUD, Panel } from '@/ui'
+import { DualProcessHUD } from '@/ui/DualProcessHUD'
+import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {

@@ -19,8 +19,8 @@ import {
   HypercorrectionSession,
   type MetacognitiveCalibrationProfile,
 } from '@learning-hub/core/metacognition'
+import { MetacognitiveCalibrationHUD } from '@/ui/MetacognitiveCalibrationHUD'
 import {
-  MetacognitiveCalibrationHUD,
   MetacognitiveCalibrationLivePanel,
   type LiveCalibrationState,
   Badge,
