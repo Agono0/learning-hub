@@ -146,7 +146,7 @@ export default function DashboardPage() {
   // closes rather than letting the next save land on whichever dashboard just became active
   // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
   React.useEffect(() => {
-    setCustomizing(false)
+    setEditingId(null)
   }, [layout.activeId])
 
   function move(id: string, dir: -1 | 1) {
