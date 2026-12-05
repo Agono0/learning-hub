@@ -13,6 +13,9 @@ import { CalendarPlus, CalendarCheck, Copy, Check } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { LoadFailure, PageHeader } from '@/ui'
 import { staggerDelay } from '@/lib/motion'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
   AlertDialog,
@@ -68,6 +71,8 @@ interface PlannerData {
 
 export default function PlannerPage() {
   const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t: tShared } = useAppTranslator(locale ?? 'en')
   // The day the planner surfaces act on, and the minutes since midnight for the night guard. Both are
   // read on the client so they follow the learner's own clock rather than the server's zone.
   const todayKey = useMemo(() => {
@@ -269,8 +274,8 @@ export default function PlannerPage() {
       <MotionSurface id="planner.page">
         <PageHeader
           icon={<CalendarPlus className="h-6 w-6 text-indigo-400" />}
-          title="Study planner"
-          subtitle="Course workload + exam pressure radar → an optimal weekly spaced plan you can keep"
+          title={tShared('planner.page.title')}
+          subtitle={tShared('planner.page.subtitle')}
         />
       </MotionSurface>
 
@@ -289,7 +294,7 @@ export default function PlannerPage() {
       )}
 
       {isError && (
-        <LoadFailure error={error} what="your study plan" onRetry={() => void refetch()} />
+        <LoadFailure error={error} what={tShared('planner.failure.what')} onRetry={() => void refetch()} />
       )}
 
       {!isError && (
@@ -399,14 +404,14 @@ export default function PlannerPage() {
       <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove the saved study plan?</AlertDialogTitle>
+            <AlertDialogTitle>{tShared('planner.remove.title')}</AlertDialogTitle>
             <AlertDialogDescription>
               The weekly template and its calendar blocks are deleted. You can rebuild a new plan
               any time — your courses and progress are not touched.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{tShared('planner.remove.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={removeMutation.isPending}
@@ -432,6 +437,8 @@ export default function PlannerPage() {
  */
 function CalendarSubscriptionCard() {
   const [copied, setCopied] = useState(false)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t: tShared } = useAppTranslator(locale ?? 'en')
   const [origin, setOrigin] = useState('')
 
   useEffect(() => {
@@ -458,10 +465,9 @@ function CalendarSubscriptionCard() {
           <CalendarCheck className="h-5 w-5" />
         </span>
         <div>
-          <h3 className="text-sm font-semibold text-strong">Add to calendar</h3>
+          <h3 className="text-sm font-semibold text-strong">{tShared('planner.calendar.title')}</h3>
           <p className="text-xs text-tertiary dark:text-faint">
-            Live feed: exam dates, this week&apos;s plan blocks, and the 7-day review forecast —
-            updates automatically in your calendar app.
+            {tShared('planner.calendar.body')}
           </p>
         </div>
       </div>

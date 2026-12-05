@@ -96,11 +96,16 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
     refresh(site)
   }
 
+  // With no sites, the empty state carries the one action that adds the first site (#2268), so the
+  // top-right button is not repeated above it. Loading and failed reads keep the top-right button.
+  const isEmpty = list !== null && list.length === 0
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
-      </div>
+      {!isEmpty && (
+        <div className="flex justify-end">
+          <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
+        </div>
+      )}
       {error && (
         <Callout tone="danger" title={t('l7.sites.list.failed')}>
           <div className="mt-2">
@@ -109,8 +114,13 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         </Callout>
       )}
       {list === null && !error && <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>}
-      {list !== null && list.length === 0 && (
-        <EmptyState title={t('l7.sites.empty.title')}>{t('l7.sites.empty.body')}</EmptyState>
+      {isEmpty && (
+        <EmptyState
+          title={t('l7.sites.empty.title')}
+          action={<Button onClick={() => setCreating(true)}>{t('l7.sites.empty.add')}</Button>}
+        >
+          {t('l7.sites.empty.body')}
+        </EmptyState>
       )}
       <ul className="space-y-2">
         {(list ?? []).map((site) => (

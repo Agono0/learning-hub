@@ -1944,7 +1944,7 @@ export const en: Record<string, string> = {
   'settings.shortcuts.otherAction': 'another action',
   'settings.shortcuts.recording': 'Press a key…',
   'settings.shortcuts.off': 'Off',
-  'settings.shortcuts.rebind': 'Rebind {action}',
+  'settings.shortcuts.rebind': '{key}. Rebind {action}',
   'settings.shortcuts.turnOff': 'Turn off {action}',
   'settings.shortcuts.reset': 'Reset {action} to the default',
   'settings.shortcuts.binding.task.cursor-down': 'Move the cursor down',
@@ -2150,4 +2150,6 @@ export const en: Record<string, string> = {
     'One reminder per renewal, two mails per trial, one notice per pause.',
   'notifications.channel.billing_renewal.offConsequence':
     'You would only learn about a charge from your own records.',
+  'diagnostics.duplicates.unchecked.reason.acceptedAnswer': 'no table holds a per-question answer: an item keeps its answer inside its exercise document',
+  'diagnostics.duplicates.unchecked.reason.unknown': 'the schema cannot express this rule, so there is no query for it',
 }

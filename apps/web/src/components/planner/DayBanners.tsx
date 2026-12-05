@@ -80,7 +80,7 @@ export function ConflictBanner({
     >
       <p className="flex items-center gap-2 font-medium">
         <CalendarClock aria-hidden className="h-4 w-4" />
-        {t('planner.day.conflictBanner', { count: String(resolved.moved.length) })}
+        {t('planner.day.conflictBanner', { count: resolved.moved.length })}
       </p>
       <ul className="space-y-0.5 text-secondary">
         {resolved.moved.slice(0, 5).map((move) => (
@@ -95,7 +95,7 @@ export function ConflictBanner({
       {resolved.unresolved.length > 0 ? (
         <p className="flex items-center gap-1 text-status-warning-text">
           <TriangleAlert aria-hidden className="h-3.5 w-3.5" />
-          {t('planner.day.conflictUnresolved', { count: String(resolved.unresolved.length) })}
+          {t('planner.day.conflictUnresolved', { count: resolved.unresolved.length })}
         </p>
       ) : null}
     </div>
@@ -147,7 +147,7 @@ export function ExamWindowBanner({
       {applied.deferred.length > 0 ? (
         <p className="text-secondary">
           {t('planner.day.windowDeferred', {
-            count: String(applied.deferred.length),
+            count: applied.deferred.length,
             date: applied.deferred[0].to,
           })}
         </p>

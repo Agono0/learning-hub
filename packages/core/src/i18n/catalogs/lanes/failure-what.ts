@@ -7,6 +7,9 @@
  */
 export const en: Record<string, string> = {
   'failure.what.change': 'that change',
+  'failure.what.workspaces': 'your workspaces',
+  'failure.what.databases': 'your databases',
+  'failure.what.databaseRows': 'these rows',
   'failure.what.onlineAction': 'your online action',
   'failure.what.deck': 'your deck',
   'failure.what.motivationEntry': 'your motivation entry',
@@ -62,4 +65,7 @@ export const en: Record<string, string> = {
   'failure.what.card': 'that card',
   'failure.what.capture': 'that capture',
   'failure.what.backupSetting': 'that backup setting',
+  'failure.what.decks': 'your decks',
+  'failure.what.consistency': 'your consistency data',
+  'failure.what.analytics': 'your analytics',
 }

@@ -7,6 +7,7 @@
  * run on, and the rows that are already in the target state are named separately instead of being
  * counted as work. After an apply the undo stays on screen until it is used or the server refuses it.
  */
+import { nextOffset, previousOffset } from './pager'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
@@ -377,6 +378,105 @@ export function CardBrowser() {
     if (draft) draftRef.current?.scrollIntoView({ block: 'nearest' })
   }, [draft])
 
+  /**
+   * The preview panel, rendered in both scopes. The bulk bar shows it in place of the controls when
+   * cards are selected; the filter scope renders it under the controls. It used to live inside the
+   * bar only, which is gated on a selection, so choosing Delete with nothing selected asked the
+   * server what it would destroy and then showed the person nothing: no count, no warning that the
+   * delete cannot be undone, no confirm. Same panel, same three lines, both scopes.
+   */
+  function previewPanel() {
+    if (!draft) return null
+    return (
+      <section ref={draftRef} className="panel space-y-3" aria-live="polite">
+        <p>{t('cards.browser.effect.' + draft.action)}</p>
+        {preview.isPending ? (
+          <Skeleton className="h-10 w-full" />
+        ) : preview.isError ? (
+          <Callout tone="danger" title={t('cards.browser.actionFailed')} />
+        ) : preview.data ? (
+          <>
+            <p className="text-lg font-medium">
+              {preview.data.preview.willChange === 1 && selectedNames.length === 1
+                ? t('cards.browser.preview.titleOne', { title: selectedNames[0]! })
+                : t('cards.browser.preview.title', {
+                    n: preview.data.preview.willChange,
+                  })}
+            </p>
+            {selectedNames.length > 1 && (
+              <p className="truncate" title={selectedNames.join(' · ')}>
+                {t('cards.browser.preview.names', { names: nameList(selectedNames) })}
+              </p>
+            )}
+            {preview.data.preview.total !== preview.data.preview.willChange && (
+              <p>
+                {t('cards.browser.preview.coverage', {
+                  changed: preview.data.preview.willChange,
+                  total: preview.data.preview.total,
+                })}
+              </p>
+            )}
+            {preview.data.preview.unchanged > 0 && (
+              <p>
+                {t('cards.browser.preview.unchanged', {
+                  n: preview.data.preview.unchanged,
+                })}
+              </p>
+            )}
+            {preview.data.preview.undoable === false && (
+              <p className="text-status-warning-text">{t('cards.browser.preview.notUndoable')}</p>
+            )}
+            {preview.data.preview.skipped > 0 && (
+              <p>
+                {t('cards.browser.preview.skipped', {
+                  n: preview.data.preview.skipped,
+                })}
+              </p>
+            )}
+            {preview.data.preview.missing > 0 && (
+              <p>
+                {t('cards.browser.preview.missing', {
+                  n: preview.data.preview.missing,
+                })}
+              </p>
+            )}
+            {preview.data.preview.needsTypedConfirm && (
+              <label className="flex flex-col gap-1 text-sm">
+                <span>
+                  {t('cards.browser.preview.typeWord', {
+                    word: CONFIRM_WORDS[confirmLocale],
+                  })}
+                </span>
+                <input
+                  className="rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
+                  value={typed}
+                  onChange={(event) => setTyped(event.target.value)}
+                />
+              </label>
+            )}
+            <div className="flex gap-2">
+              {/* Delete is not undoable (bulk/route.ts:12, rule 7: the review history
+                  leaves with the cards), so its Apply carries the danger variant instead
+                  of looking exactly like a save. */}
+              <Button
+                variant={draft.action === 'delete' ? 'danger' : 'primary'}
+                disabled={
+                  apply.isPending || (preview.data.preview.needsTypedConfirm && typed.trim() === '')
+                }
+                onClick={() => apply.mutate(draft)}
+              >
+                {t('cards.browser.preview.confirm')}
+              </Button>
+              <button className="btn-ghost" onClick={() => setDraft(null)}>
+                {t('cards.browser.preview.cancel')}
+              </button>
+            </div>
+          </>
+        ) : null}
+      </section>
+    )
+  }
+
   return (
     // The bottom padding is the fixed bars' room: with a selection the bar is pinned to the bottom of
     // the viewport, and the last row has to stay reachable above it rather than under it.
@@ -511,6 +611,14 @@ export function CardBrowser() {
         )}
       </div>
 
+      {/* What the server says this filter matched. It arrives on every read (`described`) and was
+          never shown, so a person looking at a five-control filter had to reconstruct the query from
+          the fields they typed. The server already words it, in the same shape the action preview
+          will run on. */}
+      {page.data?.described ? (
+        <p className="text-sm text-secondary">{page.data.described}</p>
+      ) : null}
+
       {/* The bulk bar: it appears when cards are selected and acts on that selection. With nothing
           selected the same controls sit under the list and act on the filter, the other scope this
           page has always had (CBR-003 rule 3), and the line above them names which one is in force. */}
@@ -548,103 +656,7 @@ export function CardBrowser() {
                   {t('cards.browser.clearSelection')}
                 </button>
               </div>
-              {draft ? (
-                <div className="space-y-3">
-                  {draft && (
-                    <section ref={draftRef} className="panel space-y-3" aria-live="polite">
-                      <p>{t('cards.browser.effect.' + draft.action)}</p>
-                      {preview.isPending ? (
-                        <Skeleton className="h-10 w-full" />
-                      ) : preview.isError ? (
-                        <Callout tone="danger" title={t('cards.browser.actionFailed')} />
-                      ) : preview.data ? (
-                        <>
-                          <p className="text-lg font-medium">
-                            {preview.data.preview.willChange === 1 && selectedNames.length === 1
-                              ? t('cards.browser.preview.titleOne', { title: selectedNames[0]! })
-                              : t('cards.browser.preview.title', {
-                                  n: preview.data.preview.willChange,
-                                })}
-                          </p>
-                          {selectedNames.length > 1 && (
-                            <p className="truncate" title={selectedNames.join(' · ')}>
-                              {t('cards.browser.preview.names', { names: nameList(selectedNames) })}
-                            </p>
-                          )}
-                          {preview.data.preview.total !== preview.data.preview.willChange && (
-                            <p>
-                              {t('cards.browser.preview.coverage', {
-                                changed: preview.data.preview.willChange,
-                                total: preview.data.preview.total,
-                              })}
-                            </p>
-                          )}
-                          {preview.data.preview.unchanged > 0 && (
-                            <p>
-                              {t('cards.browser.preview.unchanged', {
-                                n: preview.data.preview.unchanged,
-                              })}
-                            </p>
-                          )}
-                          {preview.data.preview.undoable === false && (
-                            <p className="text-status-warning-text">
-                              {t('cards.browser.preview.notUndoable')}
-                            </p>
-                          )}
-                          {preview.data.preview.skipped > 0 && (
-                            <p>
-                              {t('cards.browser.preview.skipped', {
-                                n: preview.data.preview.skipped,
-                              })}
-                            </p>
-                          )}
-                          {preview.data.preview.missing > 0 && (
-                            <p>
-                              {t('cards.browser.preview.missing', {
-                                n: preview.data.preview.missing,
-                              })}
-                            </p>
-                          )}
-                          {preview.data.preview.needsTypedConfirm && (
-                            <label className="flex flex-col gap-1 text-sm">
-                              <span>
-                                {t('cards.browser.preview.typeWord', {
-                                  word: CONFIRM_WORDS[confirmLocale],
-                                })}
-                              </span>
-                              <input
-                                className="rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
-                                value={typed}
-                                onChange={(event) => setTyped(event.target.value)}
-                              />
-                            </label>
-                          )}
-                          <div className="flex gap-2">
-                            {/* Delete is not undoable (bulk/route.ts:12, rule 7: the review history
-                                leaves with the cards), so its Apply carries the danger variant instead
-                                of looking exactly like a save. */}
-                            <Button
-                              variant={draft.action === 'delete' ? 'danger' : 'primary'}
-                              disabled={
-                                apply.isPending ||
-                                (preview.data.preview.needsTypedConfirm && typed.trim() === '')
-                              }
-                              onClick={() => apply.mutate(draft)}
-                            >
-                              {t('cards.browser.preview.confirm')}
-                            </Button>
-                            <button className="btn-ghost" onClick={() => setDraft(null)}>
-                              {t('cards.browser.preview.cancel')}
-                            </button>
-                          </div>
-                        </>
-                      ) : null}
-                    </section>
-                  )}
-                </div>
-              ) : (
-                bulkActions(false)
-              )}
+              {draft ? previewPanel() : bulkActions(false)}
             </section>
           </MotionSurface>
         </div>
@@ -773,12 +785,15 @@ export function CardBrowser() {
       {/* The filter scope only exists when the filter matched something. Rendering it over an empty
           list put two empty messages on one screen, and the "nothing matches" line next to the
           "pick a filter" line, which cannot both be true. */}
-      {selection.ids.length === 0 && rows.length > 0 && (
+      {selection.ids.length === 0 && (rows.length > 0 || draft !== null) && (
         <section className="space-y-2">
-          <p className="text-sm">
-            {t('cards.browser.bulkScopeFilter', { n: page.data?.total ?? 0 })}
-          </p>
+          {rows.length > 0 && (
+            <p className="text-sm">
+              {t('cards.browser.bulkScopeFilter', { n: page.data?.total ?? 0 })}
+            </p>
+          )}
           {bulkActions(false)}
+          {previewPanel()}
         </section>
       )}
 
@@ -796,14 +811,14 @@ export function CardBrowser() {
         <button
           className="btn-ghost"
           disabled={offset === 0}
-          onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+          onClick={() => setOffset(previousOffset(offset, page.data?.pageSize ?? pageSize))}
         >
           ‹
         </button>
         <button
           className="btn-ghost"
-          disabled={(page.data?.total ?? 0) <= offset + PAGE_SIZE}
-          onClick={() => setOffset(offset + PAGE_SIZE)}
+          disabled={(page.data?.total ?? 0) <= nextOffset(offset, page.data?.pageSize ?? pageSize)}
+          onClick={() => setOffset(nextOffset(offset, page.data?.pageSize ?? pageSize))}
         >
           ›
         </button>

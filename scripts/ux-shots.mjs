@@ -298,6 +298,8 @@ export const STATES = {
   // makes no request and the fixture is never used, so each gets one state that carries it.
   'invite-detail': [{ state: 'with-token', query: 'token=sample' }],
   'courses-shared-detail': [{ state: 'with-token', query: 'token=sample' }],
+  // The lesson player reads ?id=; a plain load has no id and shows only "No lesson selected".
+  'courses-lesson': [{ state: 'seeded', query: 'id=1' }],
   'community-raid-detail': [{ state: 'with-id', query: 'id=sample' }],
   settings: [
     { state: 'e-ink', theme: 'e-ink' },
@@ -487,6 +489,63 @@ export const FIXTURES = {
             ],
           },
           access: { canReadPreview: true, canEnrol: false, needsInvite: false, needsAccount: true },
+        },
+      },
+    ],
+  },
+  // /courses/lesson?id=1 with the lesson read stubbed. Shape follows LessonView
+  // (packages/db/src/repos/learning.ts) and what app/courses/lesson/page.tsx paints from it; the
+  // payload is invented. The page's start POST goes to the same URL and is answered with this body,
+  // which nothing reads.
+  'courses-lesson': {
+    fetch: [
+      {
+        match: '/api/curriculum/lessons/',
+        body: {
+          lesson: {
+            id: 1,
+            unitId: 1,
+            title: 'Newton\'s first law',
+            type: 'concept',
+            objective: 'Explain why a body keeps its motion unless a force acts on it.',
+            bloomVerb: 'explain',
+            order: 1,
+            slug: 'newtons-first-law',
+            estMinutes: 15,
+            completedAt: null,
+            skillId: null,
+            createdAt: '2026-01-01T00:00:00.000Z',
+            content: {
+              body: 'A body keeps moving at a constant velocity unless a net force acts on it.',
+              summary: 'Motion does not need a force. Changing motion does.',
+              theory: [
+                {
+                  heading: 'Inertia',
+                  body: 'Inertia is the resistance of a body to a change in its motion.',
+                },
+              ],
+              workedExamples: [
+                {
+                  title: 'A puck on ice',
+                  problem: 'A puck slides on frictionless ice at 2 m/s. What is its speed 10 s later?',
+                  steps: ['No net force acts on it.', 'So its velocity does not change.'],
+                  answer: '2 m/s',
+                },
+              ],
+              keyTerms: [{ term: 'Inertia', definition: 'Resistance to a change in motion.' }],
+              reflection: ['Where did you see inertia today?'],
+              cardIds: [],
+            },
+          },
+          course: { id: 1, title: 'Physics 101', emoji: null, language: 'en' },
+          module: { id: 1, title: 'Forces' },
+          status: 'in_progress',
+          locked: false,
+          position: { index: 1, total: 11 },
+          exercises: [],
+          progress: null,
+          prevLessonId: null,
+          nextLessonId: 2,
         },
       },
     ],

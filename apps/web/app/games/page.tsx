@@ -1,5 +1,7 @@
 'use client'
 
+import { syncFailureText } from '@/lib/failure-reason-keys'
+
 import React from 'react'
 
 /**
@@ -834,7 +836,7 @@ function SocialLeaderboardSection() {
         </div>
         {syncFailed.length > 0 && (
           <Callout tone="warning" title="Could not sync">
-            {syncFailed.map((f) => `${f.alias} (${f.reason})`).join(', ')}
+            {syncFailed.map((f) => `${f.alias} (${syncFailureText(f.reason)})`).join(', ')}
           </Callout>
         )}
       </Panel>

@@ -32,8 +32,13 @@ import { en as en_a6f_focus_goal } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_bulk_share_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/bulk-share-S6-U'
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
 import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
+import { en as en_foc_week } from '@learning-hub/core/i18n/catalogs/lanes/foc-week'
+import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { en as en_tutor_page } from '@learning-hub/core/i18n/catalogs/lanes/tutor-page'
+import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
 
 registerLaneCatalogs({
+  'a15-route-focus': en_a15_route_focus,
   'interference-page': en_interference_page,
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,
@@ -48,4 +53,7 @@ registerLaneCatalogs({
   'bulk-share-S6-U': en_bulk_share_S6_U,
   's6j-product-areas': en_s6j_product_areas,
   'wiring-S6-AE': en_wiring_S6_AE,
+  'foc-week': en_foc_week,
+  'l6-learning-capture': en_l6_learning_capture,
+  'tutor-page': en_tutor_page,
 })

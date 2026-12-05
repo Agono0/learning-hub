@@ -15,6 +15,7 @@ import { XP_REWARDS } from '@learning-hub/core'
 import {
   awardXp,
   completeLesson,
+  examShuffleKey,
   getLessonView,
   reopenLesson,
   saveLessonReflections,
@@ -24,12 +25,27 @@ import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'
+import { keyedRandom, publicExercise } from '@/server/exam-public'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
   const view = id ? getLessonView(id, actorId) : null
-  return view ? Response.json(view) : notFound('lesson')
+  if (!view) return notFound('lesson')
+  // The stored exercise carries its key; the learner's browser gets the question only. Grading
+  // reads the stored card in /api/curriculum/practice.
+  const key = examShuffleKey()
+  const exercises = await Promise.all(
+    view.exercises.map(async (e) => ({
+      ...e,
+      exercise: publicExercise(
+        e.exercise,
+        await keyedRandom(key, `lesson:${actorId}:${e.cardId}`),
+        'lesson',
+      ),
+    })),
+  )
+  return Response.json({ ...view, exercises })
 })
 
 const actionSchema = z.object({

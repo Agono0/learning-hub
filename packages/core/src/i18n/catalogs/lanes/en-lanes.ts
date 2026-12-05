@@ -46,6 +46,7 @@ import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
+import { en as en_a17_route_planner } from './a17-route-planner'
 import { en as en_a17_shell_mobile } from './a17-shell-mobile'
 import { en as en_a18_footnotes } from './a18-footnotes'
 import { en as en_a18_fragments } from './a18-fragments'
@@ -53,6 +54,7 @@ import { en as en_a18_install_affordance } from './a18-install-affordance'
 import { en as en_a18_outline } from './a18-outline'
 import { en as en_a18_quotes } from './a18-quotes'
 import { en as en_a18_resume } from './a18-resume'
+import { en as en_a18_route_motivation } from './a18-route-motivation'
 import { en as en_a18b_sw_update } from './a18b-sw-update'
 import { en as en_a28_notes_transfer } from './a28-notes-transfer'
 import { en as en_a3_pages_workspace } from './a3-pages-workspace'
@@ -338,6 +340,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_time_limits,
   en_a16_watched_folders,
   en_a16b_cognitive_forms,
+  en_a17_route_planner,
   en_a17_shell_mobile,
   en_a18_footnotes,
   en_a18_fragments,
@@ -345,6 +348,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a18_outline,
   en_a18_quotes,
   en_a18_resume,
+  en_a18_route_motivation,
   en_a18b_sw_update,
   en_a28_notes_transfer,
   en_a3_pages_workspace,

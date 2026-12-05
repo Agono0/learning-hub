@@ -23,6 +23,7 @@ import { apiSend } from '@/lib/transport'
 import { Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
+import { writeFailureText } from '@/lib/write-failure'
 
 export function FormWelcomePanel({
   formId,
@@ -85,7 +86,9 @@ export function FormWelcomePanel({
       setNotice(tr.t('l7.forms.welcome.saved'))
       saved()
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr.t('l7.forms.welcome.failed'))
+      // The thrown message is a server sentence or a code, and either one lands
+      // in the reader's language only through the shared write-failure words.
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }

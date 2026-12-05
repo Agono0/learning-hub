@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useStoredSetting } from '@/lib/settings-store'
+import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
   ArrowRight,
   Battery,
@@ -1291,6 +1292,10 @@ function ReviewPageInner() {
             )}
           </section>
 
+          {/* RH-001: the review heatmap sits under the deck picker. A streak is worth seeing
+              before a session is chosen, not after it — the component fetches its own range. */}
+          <ReviewHeatmap />
+
           {/* Advanced options live behind one disclosure so the start path is short. The summary
               always states what the session will do. Handlers and state are unchanged. */}
           <details className="group/opts rounded-xl border border-neutral-200 dark:border-(--hub-border)">
@@ -1817,10 +1822,7 @@ function ReviewPageInner() {
                         <p className="font-semibold text-status-warning-text">
                           {t('l7.review.hypercorrection')}
                         </p>
-                        <p
-                          dir="ltr"
-                          className="text-[11px] font-normal text-secondary rtl:text-end"
-                        >
+                        <p dir="ltr" className="text-11 font-normal text-secondary rtl:text-end">
                           {t('l7.review.hypercorrection.cite')}
                         </p>
                       </div>
@@ -1895,7 +1897,7 @@ function ReviewPageInner() {
                           so Arabic "مسافة" was shaped across two fonts and the word came out with
                           a gap inside it. The hint is a word in Arabic, not a keycap. */}
                       {!keyHintsDismissed && (
-                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[11px] text-tertiary rtl:font-sans dark:border-(--hub-border)">
+                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-11 text-tertiary rtl:font-sans dark:border-(--hub-border)">
                           {t('l7.review.key.space')}
                         </kbd>
                       )}

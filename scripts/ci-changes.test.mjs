@@ -112,6 +112,36 @@ test('extension only: its own unit tests, nothing else', () => {
   assert.equal(r.check_api, 'false')
 })
 
+test('unit legs: one per workspace, a mode each, and no legs when there is nothing to test', () => {
+  const r = run(['apps/extension/src/capture.ts'])
+  const legs = JSON.parse(r.unit_legs)
+  // Every workspace the job would have run is a leg, in the same order, and nothing else is: a
+  // workspace missing here is a suite that silently never runs.
+  assert.deepEqual(
+    legs.map((l) => l.workspace),
+    JSON.parse(r.unit_full).concat(JSON.parse(r.unit_changed)),
+  )
+  assert.deepEqual(legs, [
+    { workspace: '@learning-hub/extension', mode: 'changed', wall_seconds: 300 },
+  ])
+  assert.equal(r.unit, 'true')
+
+  // A push to main runs every suite whole, so no leg is on the changed selection.
+  const full = run([], { full: true })
+  const fullLegs = JSON.parse(full.unit_legs)
+  assert.ok(fullLegs.length > 0, 'a full run must produce legs')
+  assert.deepEqual(
+    fullLegs.map((l) => l.mode),
+    fullLegs.map(() => 'all'),
+  )
+
+  // Docs only: nothing to test, so no leg - and `unit` says so instead of leaving the job to build a
+  // matrix from an empty list, which would run no job and read as a pass.
+  const docs = run(['docs/product-spec/00-index.md'])
+  assert.deepEqual(JSON.parse(docs.unit_legs), [])
+  assert.equal(docs.unit, 'false')
+})
+
 test('core change reaches every dependent workspace', () => {
   const r = run(['packages/core/src/x.ts'])
   assert.deepEqual(JSON.parse(r.unit_changed).sort(), [
@@ -234,4 +264,47 @@ test('an empty diff is an empty plan, and a full run is never empty', () => {
   const docs = plan(['docs/README.md'], {})
   assert.equal(docs.empty, 'false', 'a docs-only diff is a real diff, not an empty plan')
   assert.equal(docs.docs_only, 'true')
+})
+
+test('web is sharded, and its shards cover the suite exactly once', () => {
+  // One workspace per runner was not enough for web: its own leg was still running when the unit
+  // job's 30-minute wall stopped it, so the legs are split by shard. Three shards, `n/m` in the
+  // form vitest takes, and no other workspace sharded until it needs it.
+  const pr = JSON.parse(run(['apps/web/src/app/page.tsx']).unit_legs)
+  const web = pr.filter((l) => l.workspace === '@learning-hub/web')
+  assert.deepEqual(
+    web.map((l) => `${l.mode} ${l.shard}`),
+    ['changed 1/3', 'changed 2/3', 'changed 3/3'],
+  )
+  assert.ok(
+    pr.every((l) => l.workspace === '@learning-hub/web' || l.shard === undefined),
+    'only the sharded workspace carries a shard',
+  )
+
+  // A push to main runs the same three shards, whole.
+  const main = JSON.parse(run([], { full: true }).unit_legs)
+  const webMain = main.filter((l) => l.workspace === '@learning-hub/web')
+  assert.deepEqual(
+    webMain.map((l) => `${l.mode} ${l.shard}`),
+    ['all 1/3', 'all 2/3', 'all 3/3'],
+  )
+})
+
+test('every unit leg carries a wall taken from its own measurement', () => {
+  // A wall set with room to spare hides the size of the suite instead of reporting it, so the wall
+  // is twice the measured step of that leg, and never below five minutes for a leg that finishes in
+  // seconds. Run 47539887661 measured them; web's slowest shard was 483s.
+  const legs = JSON.parse(run([], { full: true }).unit_legs)
+  for (const leg of legs) {
+    assert.ok(leg.wall_seconds >= 300, `${leg.workspace} has no usable wall`)
+    assert.ok(leg.wall_seconds < 1800, `${leg.workspace}'s wall reaches the job's backstop`)
+  }
+  const web = legs.find((l) => l.workspace === '@learning-hub/web')
+  assert.equal(
+    web.wall_seconds,
+    1020,
+    'web: twice its slowest measured shard, rounded up to a minute',
+  )
+  const core = legs.find((l) => l.workspace === '@learning-hub/core')
+  assert.equal(core.wall_seconds, 1140)
 })

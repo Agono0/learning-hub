@@ -45,6 +45,7 @@ export const LIB_HELPER_LANES = [
   'l8-platform-a11y',
   'l8d-platform',
   'l9-courses-social',
+  'l9b-tutor-attendance',
   'remedial-panel',
   'transport-panel',
   'vlt-epoch',

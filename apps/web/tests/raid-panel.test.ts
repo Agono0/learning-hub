@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { RaidPanel, type RaidView } from '../src/components/community/RaidPanel'
 
 const t = createTranslator('en')
@@ -118,5 +119,27 @@ describe('raid panel', () => {
     const arabic = createTranslator('ar')
     const html = render({ t: arabic })
     expect(html).toContain('الغارة')
+  })
+
+  it('writes the Arabic member count in the form its number takes', () => {
+    const arabic = createTranslator('ar')
+    const result = {
+      total: 120,
+      goal: 100,
+      met: true,
+      membersJoined: 2,
+      bonusPercent: 0,
+      bonusScope: 'guild_score' as const,
+      computedAt: '2026-12-02T05:00:00.000Z',
+    }
+    // The count reaches the plural block as a number, so Arabic picks the dual: "انضم عضوان".
+    const out = stripIsolates(
+      render({
+        raid: raid({ status: 'victory', joined: 2, placesLeft: 6, open: false }),
+        result,
+        t: arabic,
+      }),
+    )
+    expect(out).toContain('انضم عضوان')
   })
 })

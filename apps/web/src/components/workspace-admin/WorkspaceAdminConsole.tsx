@@ -3,10 +3,10 @@
 /**
  * /workspace-admin: the admin console for one workspace (spec 15.4, 15.14, 15.2).
  *
- * Five tabs, and each one carries a set of core rules that had no screen at all:
+ * Eight tabs, and each one carries a set of core rules that had no screen at all:
  * members (a role change that respects the grant ceiling, a removal that names what happens to
- * the member's private pages), ownership transfer, domain join, plan and limits, and the danger
- * zone (scheduled delete, page workspaces).
+ * the member's private pages), ownership transfer, domain join, plan and limits, policy,
+ * announcements to everyone, handover, and the danger zone (scheduled delete, page workspaces).
  *
  * Two things make this different from a form over an API. First, it acts as the signed-in person:
  * the member list says which row that is, so the console never asks "which member are you".
@@ -19,7 +19,7 @@ import type { Translator } from '@learning-hub/core/i18n/index'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
 import { PageHeader, Button, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { ADMIN_TABS, type AdminTabKey, memberName } from '@/lib/workspace-admin-controller'
 import { MembersPanel } from './MembersPanel'
 import { OwnershipPanel } from './OwnershipPanel'
@@ -31,6 +31,7 @@ import { HandoverPanel } from './HandoverPanel'
 import { ActivityNote } from './ActivityNote'
 import { DangerZonePanel } from './DangerZonePanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 import './workspace-admin-lane-catalogs'
 
 export interface WorkspaceRow {
@@ -62,7 +63,7 @@ export function WorkspaceAdminConsole() {
   const [workspaceId, setWorkspaceId] = useState('')
   const [renaming, setRenaming] = useState(false)
   const [identityNotice, setIdentityNotice] = useState<string | null>(null)
-  const [identityRefused, setIdentityRefused] = useState(false)
+  const [identityFailed, setIdentityFailed] = useState(false)
   const [members, setMembers] = useState<MemberListEntry[] | null>(null)
   const [selfMemberId, setSelfMemberId] = useState<string | null>(null)
   const [membersFailed, setMembersFailed] = useState(false)
@@ -204,7 +205,7 @@ export function WorkspaceAdminConsole() {
             if (!name || name === workspace.name) return
             setRenaming(true)
             setIdentityNotice(null)
-            setIdentityRefused(false)
+            setIdentityFailed(false)
             void apiSend<{ workspace?: { name: string; slug: string } }>(
               `/api/admin/workspace/identity?workspaceId=${encodeURIComponent(workspace.id)}`,
               'PATCH',
@@ -217,13 +218,19 @@ export function WorkspaceAdminConsole() {
                     ? list.map((w) => (w.id === workspace.id ? { ...w, name: renamed } : w))
                     : list,
                 )
+                setIdentityFailed(false)
                 setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
               })
-              .catch(() => {
-                // The refusal sits next to the control: a caller without settings.workspace is
-                // told which permission the change needs rather than left to guess.
-                setIdentityRefused(true)
-                setIdentityNotice(t('l7.admin.identity.refused'))
+              .catch((error: unknown) => {
+                // A refusal is not a failure. Only a 403 is about the permission, and that line
+                // sits next to the control; a 500, a timeout or an offline browser says the change
+                // did not go through and says nothing about what this person may do.
+                setIdentityFailed(true)
+                setIdentityNotice(
+                  error instanceof HubApiError && error.status === 403
+                    ? t('l7.admin.identity.refused')
+                    : writeFailureText(error, 'the new name'),
+                )
               })
               .finally(() => setRenaming(false))
           }}
@@ -232,8 +239,8 @@ export function WorkspaceAdminConsole() {
         </Button>
         {identityNotice && (
           <span
-            role={identityRefused ? 'alert' : undefined}
-            className={identityRefused ? 'text-sm text-danger' : 'text-sm text-secondary'}
+            role={identityFailed ? 'alert' : undefined}
+            className={identityFailed ? 'text-sm text-danger' : 'text-sm text-secondary'}
           >
             {identityNotice}
           </span>

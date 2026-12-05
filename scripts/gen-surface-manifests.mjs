@@ -23,7 +23,7 @@
  *   npx tsx scripts/gen-surface-manifests.mjs --check  # exit 1 when stale
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
@@ -36,7 +36,7 @@ const ROOTS = [join(WEB, 'src'), join(WEB, 'app')]
 const SOURCE = /\.(ts|tsx)$/
 const MANIFEST = /-lanes\.ts$/
 const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage', '.render-preview'])
-const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const LITERALS = [/'([^'\\\n]{1,120})'/g, /"([^"\\\n]{1,120})"/g]
 const check = process.argv.includes('--check')
 
@@ -68,6 +68,15 @@ for (const [lane, maps] of Object.entries(LANE_FILES)) {
   }
 }
 const legacy = new Set(Object.keys(LEGACY_EN))
+/**
+ * Lanes a surface mentions only as a literal string, never through `t()` in a file it owns
+ * (`literalOnlyLanes` in scripts/surface-lane-baseline.json, which the manifest test also reads).
+ * The derivation counts literal mentions, so without this a route-title map or a `what` argument
+ * would make the manifest name a lane the surface never paints.
+ */
+const literalOnlyLanes = JSON.parse(
+  readFileSync(join(root, 'scripts', 'surface-lane-baseline.json'), 'utf8'),
+).literalOnlyLanes
 
 const mentionedBySurface = new Map(manifests.map((file) => [dirname(file), new Set()]))
 for (const file of files) {
@@ -91,7 +100,11 @@ for (const file of manifests.sort()) {
   const derived = [
     ...new Set([...mentionedBySurface.get(dir)].flatMap((key) => lanesOfKey.get(key) ?? [])),
   ]
-    .filter((lane) => !EAGER_LANE_TAGS.includes(lane))
+    .filter(
+      (lane) =>
+        !EAGER_LANE_TAGS.includes(lane) &&
+        !(literalOnlyLanes[relative(WEB, dir) || '.'] ?? []).includes(lane),
+    )
     .sort()
   const text = readFileSync(file, 'utf8')
   const declaration = /export\s+const\s+(\w+)\s*(?::[^=]+)?=\s*\[[^\]]*\]\s*(as const)?/.exec(text)
@@ -107,7 +120,10 @@ for (const file of manifests.sort()) {
   }
   const array = derived.length ? `[\n${derived.map((lane) => `  '${lane}',\n`).join('')}]` : `[]`
   const next = text.replace(/(export\s+const\s+\w+\s*(?::[^=]+)?=\s*)\[[^\]]*\]/, `$1${array}`)
-  const formatted = await prettier.format(next, { filepath: file })
+  // `prettier.format` does not load the repo's config on its own, so without this the script
+  // rewrites every manifest in double quotes and semicolons: a diff on every line of every file.
+  const config = await prettier.resolveConfig(file)
+  const formatted = await prettier.format(next, { ...config, filepath: file })
   writeFileSync(file, formatted)
   written++
   console.log(`${file.slice(root.length + 1)}: ${current.length} -> ${derived.length} lanes`)

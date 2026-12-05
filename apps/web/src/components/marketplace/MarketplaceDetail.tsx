@@ -93,7 +93,7 @@ function PreviewRoot({
         <p className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>
           {t('marketplace.preview.card')}
         </p>
-        <p className="text-xs opacity-80">{t('marketplace.preview.body', { n: num(12) })}</p>
+        <p className="text-xs opacity-80">{t('marketplace.preview.body', { n: 12 })}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <span

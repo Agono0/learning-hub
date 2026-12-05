@@ -14,7 +14,12 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_SHARE_LANES = [
+  'bulk-share-S6-U',
+  'l10c-studios',
   'l11b-card-reports',
   'l11b-channel-close',
   'l11b-share-reach',
+  'l6-learning-capture',
+  's6ad-library-copy',
+  's6j-product-areas',
 ] as const

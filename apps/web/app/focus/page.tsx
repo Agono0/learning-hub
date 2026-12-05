@@ -78,6 +78,7 @@ import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLif
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
+import { ImmersiveFocusScene } from '@/components/focus/ImmersiveFocusScene'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -897,6 +898,8 @@ export default function FocusPage() {
         />
         {/* The scene this device is in, named on the page that runs the block (AMB-046). */}
         <SceneHandoff />
+        {/* The immersive scene plays here during a block and can be turned off (AMB-046). */}
+        <ImmersiveFocusScene running={session !== null} />
       </div>
 
       {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
@@ -1558,7 +1561,7 @@ export default function FocusPage() {
         <div className="panel space-y-3">
           <SectionHeader
             icon={Timer}
-            title="Session history"
+            title={tShared('focus.history.title')}
             count={history.data?.sessions.length}
           />
           {history.isLoading ? (
@@ -1568,13 +1571,15 @@ export default function FocusPage() {
               <Skeleton className="h-12" />
             </div>
           ) : history.isError ? (
-            <Callout tone="danger" title="Couldn't load session history">
+            <Callout tone="danger" title={tShared('focus.history.failed')}>
               {loadFailureText(history.error, 'failure.what.history')}
             </Callout>
           ) : sessions.length === 0 ? (
-            <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title="No sessions yet">
-              Start your first protected block above — completed blocks and honest leak counts land
-              here.
+            <EmptyState
+              icon={<Timer className="h-6 w-6" aria-hidden />}
+              title={tShared('focus.history.empty')}
+            >
+              {tShared('focus.history.emptyBody')}
             </EmptyState>
           ) : (
             <>

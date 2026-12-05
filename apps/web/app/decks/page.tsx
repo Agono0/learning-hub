@@ -90,6 +90,7 @@ import { MotionSurface, MotionItem } from '@/motion'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import './decks-lane-catalogs'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface DeckInfo {
   id: number
@@ -415,7 +416,7 @@ export default function DecksPage() {
         <PageHeader title={t('l7.decks.title')} />
         <Callout tone="danger" title={t('l7.decks.loadError')}>
           <div className="mt-1 flex items-center gap-3">
-            <span>{(decks.error as Error).message}</span>
+            <span>{loadFailureText(decks.error, 'failure.what.decks')}</span>
             <Button variant="secondary" onClick={() => void decks.refetch()}>
               {t('l7.decks.retry')}
             </Button>
@@ -1150,7 +1151,7 @@ function CardEditorModal({
         setOffer({ offer: 'none', draft: null })
         onSaved()
       } else {
-        setErrors(data.issues ?? [data.error ?? 'save failed'])
+        setErrors(data.issues ?? [data.error ?? t('l7.decks.error.save')])
       }
     },
   })
@@ -1635,10 +1636,10 @@ function OcclusionEditor({
       if (data.ok && data.id) {
         setDraft({ occlusion: { imageId: data.id, rects: [] } })
       } else {
-        setUploadError(data.error ?? 'upload failed')
+        setUploadError(data.error ?? t('l7.decks.error.upload'))
       }
     } catch (e) {
-      setUploadError('upload failed')
+      setUploadError(t('l7.decks.error.upload'))
     } finally {
       setUploading(false)
     }
@@ -1794,9 +1795,9 @@ function BasicImageAttach({
         form,
       )
       if (data.ok && data.id) onChange(data.id)
-      else setError(data.error ?? 'upload failed')
+      else setError(data.error ?? t('l7.decks.error.upload'))
     } catch (e) {
-      setError('upload failed')
+      setError(t('l7.decks.error.upload'))
     } finally {
       setUploading(false)
     }
@@ -2040,7 +2041,7 @@ function AiGenerateModal({
         setError(null)
         onGenerated()
       } else {
-        setError(data.error ?? 'generation failed')
+        setError(data.error ?? t('l7.decks.error.generate'))
         setNeedsSetup(Boolean(data.needsSetup))
       }
     },
@@ -2050,7 +2051,7 @@ function AiGenerateModal({
         setError(null)
       } else {
         setLimitError(null)
-        setError('network error')
+        setError(t('l7.decks.error.network'))
       }
     },
   })

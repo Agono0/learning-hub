@@ -143,7 +143,7 @@ export function OverviewPanel({
             <span data-testid="l7-notice">
               {t(n.kind === 'paused' ? 'l7.ov.notice.paused' : 'l7.ov.notice.failing', {
                 name: name(n.ruleId),
-                n: String(n.failures),
+                n: n.failures,
                 reason: lookup(t, `l7.ov.class.${n.errorClass}`, t('l7.ov.class.unknown')),
                 action: n.actionType,
               })}
@@ -232,7 +232,7 @@ export function OverviewPanel({
             )}
             {r.consecutiveFailures > 0 && (
               <div className="text-sm text-tertiary">
-                {t('l7.ov.streak', { n: String(r.consecutiveFailures) })}
+                {t('l7.ov.streak', { n: r.consecutiveFailures })}
               </div>
             )}
             {r.pausedReason !== null && (
@@ -242,7 +242,7 @@ export function OverviewPanel({
                 </Callout>
                 {r.missedTriggers > 0 && (
                   <p className="text-sm text-tertiary">
-                    {t('l7.ov.missed', { n: String(r.missedTriggers) })}
+                    {t('l7.ov.missed', { n: r.missedTriggers })}
                   </p>
                 )}
               </div>

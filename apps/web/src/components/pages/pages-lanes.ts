@@ -14,10 +14,12 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_PAGES_LANES = [
+  'a3-pages-workspace',
   'a4-external-links',
   'a4-heading-anchors',
   'a4-link-relations',
   'a4-links-mentions',
+  'c3-page-canvas',
   'editor-prefs-S6-C',
   'history-company-S6-X',
   'l1-editor-databases',
@@ -32,6 +34,7 @@ export const COMPONENT_PAGES_LANES = [
   'l4c-collab',
   'l4d-p10-collab',
   'l5-security-vault',
+  'l7-forms-export',
   'relation-edges-S6-X',
   'relations-S6-X',
   's4-english-leftovers',

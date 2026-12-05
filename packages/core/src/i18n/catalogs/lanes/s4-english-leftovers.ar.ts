@@ -68,6 +68,7 @@ export const ar: Record<string, string> = {
   's4.el.rh.aria.year': 'نشاط المراجعة في آخر 53 أسبوعًا، عمود لكل أسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.aria.month': 'نشاط المراجعة في الشهر، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.aria.week': 'نشاط المراجعة في الأسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
+  's4.el.rh.scrollHint': 'مرّر جانبًا لرؤية أسابيع أقدم.',
   's4.el.analytics.calibration.title': 'المعايرة فوق المعرفية ومخطط الموثوقية',
   's4.el.analytics.calibration.subtitle':
     'ميرفي (1973) وليختنشتاين (1982): يقيس مدى تطابق توقعك لاستبقاء ذاكرتك مع الواقع.',
@@ -355,7 +356,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.feedback.failed': 'فشلت المزامنة السحابية',
   's4.el.backup.feedback.test.found': 'تأكّد الاتصال ({provider}) — وُجدت لقطة بعيدة قائمة.',
   's4.el.backup.feedback.test.ready': 'تأكّد الاتصال ({provider}) — جاهز لأول دفع.',
-  's4.el.backup.feedback.mergeSummary': 'دُمج +{inserted} جديد، {updated} محدَّث{rescheduledSuffix}',
+  's4.el.backup.feedback.mergeSummary':
+    'دُمج +{inserted} جديد، {updated} محدَّث{rescheduledSuffix}',
   's4.el.backup.feedback.mergeSummary.rescheduled':
     '، {count, plural, zero {لم يُعَد تشغيل أي بطاقة FSRS} one {أُعيد تشغيل بطاقة FSRS واحدة} two {أُعيد تشغيل بطاقتي FSRS} few {أُعيد تشغيل # بطاقات FSRS} many {أُعيد تشغيل # بطاقة FSRS} other {أُعيد تشغيل # بطاقة FSRS}}',
   's4.el.backup.feedback.noSnapshot': 'لا لقطة بعيدة بعد',
@@ -546,4 +548,37 @@ export const ar: Record<string, string> = {
   's4.el.platformServer.reason.cross-origin-write': 'كتابة من مصدر آخر',
   's4.el.platformServer.redactionRule': 'يُستبدل كل جزء تذكره قائمة الأسرار بـ{token}',
   's4.el.platformServer.unit.ms': '{ms} م.ث',
+  's4.el.platformServer.reason.type-mismatch': 'نوع الحدث غير مشترك فيه',
+  's4.el.platformServer.reason.rejected-by-filter': 'رفضه المرشح الخاص به',
+  's4.el.probe.push.reason.prune': 'خدمة الدفع تقول إن نقطة الاتصال هذه لم تعد موجودة',
+  's4.el.probe.push.reason.keep': 'فشل قد يزول، فيبقى الاشتراك',
+
+  // ---- /forms settings and fields editor ----
+  's4.el.forms.settings.notifications': 'الإشعارات والملفات',
+  's4.el.forms.settings.whenResponse': 'عند وصول رد',
+  's4.el.forms.settings.digest': 'في ملخّص يومي',
+  's4.el.forms.settings.asArrives': 'مع كل رد يصل',
+  's4.el.forms.settings.deliveryNote':
+    'يتبع التسليم إعدادات مركز الإشعارات لديك (القناة: ردود النماذج): تنطبق ساعات الهدوء وعدم الإزعاج والحد اليومي.',
+  's4.el.forms.settings.uploads': 'رفع الملفات',
+  's4.el.forms.settings.save': 'احفظ الإعدادات',
+  's4.el.forms.settings.digestHint':
+    'الملخّص رسالة واحدة يوميًا بالعدد. لا تحتوي الرسائل على إجابات أبدًا.',
+  's4.el.forms.settings.digestHour': 'ساعة الملخّص (من ٠ إلى ٢٣، بساعتك)',
+  's4.el.forms.settings.acceptFiles': 'اقبل الملفات',
+  's4.el.forms.settings.filesPerResponse': 'الملفات لكل رد',
+  's4.el.forms.settings.largestFile': 'أكبر ملف (ميغابايت)',
+  's4.el.forms.settings.dailyCap': 'الحد اليومي للتخزين لهذا النموذج (ميغابايت)',
+  's4.el.forms.fields.none': 'لا حقول بعد. أضف حقلًا أدناه.',
+  's4.el.forms.fields.save': 'احفظ الحقل',
+  's4.el.forms.fields.addOne': 'أضف حقلًا',
+  's4.el.forms.fields.allOnForm':
+    'كل خاصية قابلة للكتابة في قاعدة البيانات هذه موجودة على النموذج بالفعل.',
+  's4.el.forms.fields.add': 'أضف حقلًا',
+  's4.el.forms.fields.helpLabel': 'نص المساعدة',
+  's4.el.forms.fields.longest': 'أطول إجابة (أحرف)',
+  's4.el.forms.fields.smallest': 'أصغر قيمة',
+  's4.el.forms.fields.largest': 'أكبر قيمة',
+  's4.el.forms.fields.mostOptions': 'أقصى عدد خيارات يمكن اختياره',
+  's4.el.forms.fields.nameHint': 'اتركه فارغًا لاستخدام اسم الخاصية.',
 }

@@ -8,9 +8,9 @@
  * panel reads the sources it can read, states which ones it cannot, and runs the rule before it
  * writes.
  *
- * Two sources are read here and named on the screen: pending invites (from the member list) and
- * API keys (from the token list). Automations, webhooks and the billing contact are not read by
- * this screen yet, and are said to be unread rather than shown as empty.
+ * One source is read here and named on the screen: pending invites (from the member list).
+ * Automations, API keys, webhooks and the billing contact are not read by this screen yet, and are
+ * said to be unread rather than shown as empty. Whether routes exist to read them is a follow-up.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LogOut } from 'lucide-react'

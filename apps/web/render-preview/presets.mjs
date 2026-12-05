@@ -21,6 +21,21 @@
 import path from 'node:path'
 import { measureInPage } from './planner-probe.mjs'
 
+/** Await one step of a driver and, if it never happens, fail naming the step instead of a bare timeout. */
+async function step(label, promise, ms = 8000) {
+  let timer
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`driver step never happened: ${label}`)), ms)
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /** The eight shells `entry.tsx` writes, four panels in two languages. */
 const DIAGNOSTIC_SHELLS = [
   'diagnostics-platform-server',
@@ -2215,5 +2230,274 @@ export const PRESETS = {
     reducedMotion: true,
     name: 'planner/planner-{state}-{width}-{theme}.png',
     probe: (page) => page.evaluate(measureInPage),
+  },
+
+  /**
+   * The lesson discussion's write paths, driven through the real panel (spec 20.9). Each action is a
+   * click on the page's own control; the fixture server (`discussion-entry.tsx`) keeps the questions,
+   * so the run asserts the requests the page sent AND the list the fixture holds afterwards.
+   *
+   * What a run can claim: the panel sent ask / answer / accept / remove-own with these bodies, the
+   * fixture changed its question list accordingly, an action it does not implement (report) came back
+   * 400 and changed nothing, and a route it does not stand in for (moderate) came back 404.
+   */
+  'discussion-write': {
+    page: 'discussion.html',
+    states: [
+      { label: 'learner', query: 'as=learner&lang=en' },
+      { label: 'teacher', query: 'as=teacher&lang=en' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 900,
+    fullPage: false,
+    name: 'discussion-write/{state}-{width}-{theme}.png',
+    writes: [
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        where: (b) =>
+          b?.action === 'ask' &&
+          b?.body === 'Does the pretest effect work for maths?' &&
+          b?.lessonId === 41 &&
+          b?.courseId === 12,
+      },
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        where: (b) =>
+          b?.action === 'answer' &&
+          b?.body === 'Yes, if you check your guess against the worked answer.',
+      },
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        where: (b) => b?.action === 'accept' && typeof b?.answerId === 'string',
+      },
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        where: (b) => b?.action === 'remove-own',
+      },
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        expectStatus: 400,
+        where: (b) => b?.action === 'report',
+      },
+      {
+        state: 'teacher',
+        method: 'POST',
+        path: '/api/curriculum/discussion/moderate',
+        expectStatus: 404,
+        where: (b) => b?.action === 'remove',
+      },
+    ],
+    interact: async (page, ctx) => {
+      const probe = {}
+      const panel = page.locator('[data-testid="lesson-discussion"]')
+      await panel.waitFor()
+      const snapshot = () =>
+        page.evaluate(() => JSON.parse(JSON.stringify(window.discussionHarness.questions())))
+      if (ctx.state.label === 'learner') {
+        const ask = 'Does the pretest effect work for maths?'
+        await panel.getByLabel('Your question').fill(ask)
+        await panel.getByRole('button', { name: 'Post the question' }).click()
+        const thread = panel.locator('li', { hasText: ask }).first()
+        await step('the asked question appears in the list', thread.waitFor())
+        probe.afterAsk = await snapshot()
+        const answer = 'Yes, if you check your guess against the worked answer.'
+        await thread.getByLabel('Your answer').fill(answer)
+        await thread.getByRole('button', { name: 'Post the answer' }).click()
+        await step('the answer appears under the question', thread.getByText(answer).waitFor())
+        probe.afterAnswer = await snapshot()
+        await thread.getByRole('button', { name: 'Accept this answer' }).click()
+        await step(
+          'the answer is marked accepted',
+          thread
+            .getByText('Marked as the accepted answer.')
+            .or(panel.getByText('Marked as the accepted answer.'))
+            .first()
+            .waitFor(),
+        )
+        probe.afterAccept = await snapshot()
+        // An action the fixture does not implement: it must refuse, and change nothing.
+        const before = await snapshot()
+        await panel
+          .locator('li', { hasText: 'Why does the second worked example' })
+          .first()
+          .getByRole('button', { name: 'Report', exact: true })
+          .last()
+          .click()
+        await step(
+          'the report call was answered 400',
+          page.waitForFunction(() =>
+            window.discussionHarness.calls().some((c) => c.status === 400),
+          ),
+        )
+        probe.reportUnchanged = JSON.stringify(before) === JSON.stringify(await snapshot())
+        await thread.getByRole('button', { name: 'Delete my question' }).click()
+        await step(
+          'the own question is removed in the fixture',
+          page.waitForFunction(() =>
+            window.discussionHarness.questions().some((q) => q.removed && q.mine),
+          ),
+        )
+        probe.afterRemove = await snapshot()
+      } else {
+        const before = await snapshot()
+        await panel.getByRole('button', { name: 'Remove', exact: true }).first().click()
+        await step(
+          'the moderate call was answered 404',
+          page.waitForFunction(() =>
+            window.discussionHarness.calls().some((c) => c.status === 404),
+          ),
+        )
+        probe.moderateUnchanged = JSON.stringify(before) === JSON.stringify(await snapshot())
+      }
+      return { probe }
+    },
+    check: (probe, ctx) => {
+      const problems = []
+      if (ctx.state.label === 'learner') {
+        const ask = 'Does the pretest effect work for maths?'
+        const answer = 'Yes, if you check your guess against the worked answer.'
+        const q = probe.afterAsk?.find((x) => x.body === ask)
+        if (!q || q.mine !== true)
+          problems.push("the fixture did not gain the asked question as the viewer's own")
+        const a = probe.afterAnswer
+          ?.find((x) => x.body === ask)
+          ?.answers?.find((x) => x.body === answer)
+        if (!a) problems.push('the fixture did not hold the answer under the asked question')
+        const acc = probe.afterAccept?.find((x) => x.body === ask)
+        if (
+          !a ||
+          acc?.acceptedAnswerId !== a.id ||
+          !acc?.answers?.some((x) => x.id === a.id && x.accepted)
+        )
+          problems.push('accept did not mark that answer as the accepted one on the fixture')
+        if (probe.reportUnchanged !== true)
+          problems.push('the refused report changed the fixture list')
+        const gone = probe.afterRemove?.find((x) => x.id === q?.id)
+        if (!gone || gone.removed !== true || gone.body !== null)
+          problems.push('remove-own did not remove the question on the fixture')
+      } else if (probe.moderateUnchanged !== true)
+        problems.push('the 404 moderate call changed the fixture list')
+      return problems
+    },
+  },
+
+  /**
+   * The wrong-answer report panel's submit, driven through the real panel. The fixture server
+   * (`authoring-report-entry.tsx`) stores a sent report as pending and has no outcome for it: the only
+   * outcome on screen is the one report it already held at load, and `itemReport.seen` retires that.
+   *
+   * The 400 for a send with no item id is NOT reachable through the page (its Send button stays disabled
+   * until an id is typed), so that one is asserted by posting to the fixture directly from the page
+   * context. That checks the fixture, not the panel, and the run says so.
+   */
+  'authoring-report-submit': {
+    page: 'authoring-report.html',
+    states: [
+      { label: 'standalone', query: 'as=standalone&lang=en' },
+      { label: 'item', query: 'as=item&lang=en' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 900,
+    fullPage: false,
+    name: 'authoring-report-submit/{state}-{width}-{theme}.png',
+    writes: [
+      {
+        state: 'standalone',
+        method: 'POST',
+        path: '/api/course-authoring',
+        where: (b) =>
+          b?.action === 'itemReport.send' &&
+          b?.itemId === 'bank-item-9' &&
+          b?.answer === 'B is correct, not C.',
+      },
+      {
+        state: 'item',
+        method: 'POST',
+        path: '/api/course-authoring',
+        where: (b) =>
+          b?.action === 'itemReport.send' &&
+          b?.itemId === 'bank-item-9' &&
+          b?.answer === 'B is correct, not C.',
+      },
+      {
+        method: 'POST',
+        path: '/api/course-authoring',
+        where: (b) => b?.action === 'itemReport.seen' && b?.id === 'report-1',
+      },
+      {
+        state: 'standalone',
+        method: 'POST',
+        path: '/api/course-authoring',
+        expectStatus: 400,
+        where: (b) => b?.action === 'itemReport.send' && String(b?.itemId ?? '').trim() === '',
+      },
+    ],
+    interact: async (page, ctx) => {
+      const probe = {}
+      await page
+        .getByText('Thank you. We checked this item and corrected its marked answer.')
+        .waitFor()
+      if (ctx.state.label === 'standalone') await page.getByLabel('Item id').fill('bank-item-9')
+      await page.getByLabel('The answer you think is right').fill('B is correct, not C.')
+      await page.getByRole('button', { name: 'Send the report' }).click()
+      await page.getByText('Report sent.', { exact: false }).waitFor()
+      probe.reports = await page.evaluate(() =>
+        JSON.parse(JSON.stringify(window.authoringReportHarness.reports())),
+      )
+      probe.outcomeRows = await page.locator('ul li').count()
+      probe.badges = await page.locator('ul li').allInnerTexts()
+      if (ctx.state.label === 'standalone') {
+        // Fixture-direct: the page cannot send this (the button is disabled with no id).
+        probe.noItemStatus = await page.evaluate(async () => {
+          const res = await fetch('/api/course-authoring?workspaceId=w', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'itemReport.send', itemId: '  ', answer: 'x' }),
+          })
+          return res.status
+        })
+        probe.reportsAfterNoItem = await page.evaluate(
+          () => window.authoringReportHarness.reports().length,
+        )
+      }
+      return { probe }
+    },
+    check: (probe, ctx) => {
+      const problems = []
+      const sent = probe.reports?.find((r) => r.id !== 'report-1')
+      if (!sent) problems.push('the fixture did not store the sent report')
+      else {
+        if (sent.state !== 'pending')
+          problems.push(`the sent report is "${sent.state}", expected pending`)
+        if (sent.itemId !== 'bank-item-9' || sent.answer !== 'B is correct, not C.')
+          problems.push(`the stored report carries ${JSON.stringify(sent)}`)
+      }
+      if (probe.reports?.length !== 2)
+        problems.push(`the fixture holds ${probe.reports?.length} reports, expected 2`)
+      // The only outcome line is the report decided before load; nothing was decided for the new one.
+      if (probe.outcomeRows !== 1)
+        problems.push(`${probe.outcomeRows} outcome rows on screen, expected 1`)
+      if ((probe.badges ?? []).some((t) => /pending/i.test(t)))
+        problems.push('a pending report is shown as an outcome')
+      if (ctx.state.label === 'standalone') {
+        if (probe.noItemStatus !== 400)
+          problems.push(`a send with no item id answered ${probe.noItemStatus}, expected 400`)
+        if (probe.reportsAfterNoItem !== 2) problems.push('the refused send was stored')
+      }
+      return problems
+    },
   },
 }

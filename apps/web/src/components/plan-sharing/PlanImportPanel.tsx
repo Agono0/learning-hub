@@ -43,7 +43,7 @@ export interface PlanImportPanelProps {
   onPreview: (csv: string) => void
   onCommit: () => void
   onUndo: (batchId: string) => void
-  t: { t: (key: string, vars?: Record<string, string>) => string }
+  t: { t: (key: string, vars?: Record<string, string | number>) => string }
 }
 
 const date = (ms: number, lang: 'en' | 'ar') =>

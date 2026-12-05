@@ -25,6 +25,7 @@ import { WorkspaceRulesPanel } from './admin/WorkspaceRulesPanel'
 import { LimitWarningsPanel } from './admin/LimitWarningsPanel'
 import { InviteMailPanel } from './admin/InviteMailPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { importFailureKey } from '@/lib/failure-reason-keys'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
@@ -82,8 +83,19 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
   if (workspace.isPending || health.isPending) return <Pending dir={dir} />
   if (workspace.isError || health.isError || !health.data)
     return (
-      <div dir={dir}>
-        <Callout tone="warning">{t('admin.health.refused')}</Callout>
+      <div dir={dir} className="space-y-2">
+        {/* A failed read is not a refusal: a 500 or a timeout is not the summary saying this person
+            may not see it. State what could not be read and offer the read again. */}
+        <Callout tone="warning">{t('admin.health.unreadable')}</Callout>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            void workspace.refetch()
+            void health.refetch()
+          }}
+        >
+          {t('admin.health.retry')}
+        </Button>
       </div>
     )
 
@@ -498,7 +510,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               <ul className="list-disc space-y-1 ps-5 text-sm">
                 {committed.failed.map((row) => (
                   <li key={row.address}>
-                    {row.address} — {row.reason}
+                    {row.address} — {t(importFailureKey(row.reason))}
                   </li>
                 ))}
               </ul>

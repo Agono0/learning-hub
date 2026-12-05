@@ -33,7 +33,7 @@ export function UnsavedNoteDialog({ open, saving, error, onKeep, onSave, onDisca
             no automatic recovery copy. A save already in flight may still finish if you leave.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {error && <p role="alert">Save failed: {error}. Your edits are still here.</p>}
+        {error && <p role="alert">{error} Your edits are still here.</p>}
         <div className="flex flex-wrap gap-2">
           <button className="btn" disabled={saving} onClick={onSave}>
             {saving ? 'Saving…' : 'Save and continue'}

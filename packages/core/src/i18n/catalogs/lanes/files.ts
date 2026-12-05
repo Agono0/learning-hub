@@ -47,6 +47,7 @@ import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
+import { en as en_a17_route_planner } from './a17-route-planner'
 import { en as en_a17_shell_mobile } from './a17-shell-mobile'
 import { en as en_a18_footnotes } from './a18-footnotes'
 import { en as en_a18_fragments } from './a18-fragments'
@@ -54,6 +55,7 @@ import { en as en_a18_install_affordance } from './a18-install-affordance'
 import { en as en_a18_outline } from './a18-outline'
 import { en as en_a18_quotes } from './a18-quotes'
 import { en as en_a18_resume } from './a18-resume'
+import { en as en_a18_route_motivation } from './a18-route-motivation'
 import { en as en_a18b_sw_update } from './a18b-sw-update'
 import { en as en_a28_notes_transfer } from './a28-notes-transfer'
 import { en as en_a3_pages_workspace } from './a3-pages-workspace'
@@ -337,6 +339,7 @@ import { ar as ar_a16_support_surface } from './a16-support-surface.ar'
 import { ar as ar_a16_time_limits } from './a16-time-limits.ar'
 import { ar as ar_a16_watched_folders } from './a16-watched-folders.ar'
 import { ar as ar_a16b_cognitive_forms } from './a16b-cognitive-forms.ar'
+import { ar as ar_a17_route_planner } from './a17-route-planner.ar'
 import { ar as ar_a17_shell_mobile } from './a17-shell-mobile.ar'
 import { ar as ar_a18_footnotes } from './a18-footnotes.ar'
 import { ar as ar_a18_fragments } from './a18-fragments.ar'
@@ -344,6 +347,7 @@ import { ar as ar_a18_install_affordance } from './a18-install-affordance.ar'
 import { ar as ar_a18_outline } from './a18-outline.ar'
 import { ar as ar_a18_quotes } from './a18-quotes.ar'
 import { ar as ar_a18_resume } from './a18-resume.ar'
+import { ar as ar_a18_route_motivation } from './a18-route-motivation.ar'
 import { ar as ar_a18b_sw_update } from './a18b-sw-update.ar'
 import { ar as ar_a28_notes_transfer } from './a28-notes-transfer.ar'
 import { ar as ar_a3_pages_workspace } from './a3-pages-workspace.ar'
@@ -638,6 +642,7 @@ export const LANE_FILES: Record<
   'a16-time-limits': { en: en_a16_time_limits, ar: ar_a16_time_limits },
   'a16-watched-folders': { en: en_a16_watched_folders, ar: ar_a16_watched_folders },
   'a16b-cognitive-forms': { en: en_a16b_cognitive_forms, ar: ar_a16b_cognitive_forms },
+  'a17-route-planner': { en: en_a17_route_planner, ar: ar_a17_route_planner },
   'a17-shell-mobile': { en: en_a17_shell_mobile, ar: ar_a17_shell_mobile },
   'a18-footnotes': { en: en_a18_footnotes, ar: ar_a18_footnotes },
   'a18-fragments': { en: en_a18_fragments, ar: ar_a18_fragments },
@@ -645,6 +650,7 @@ export const LANE_FILES: Record<
   'a18-outline': { en: en_a18_outline, ar: ar_a18_outline },
   'a18-quotes': { en: en_a18_quotes, ar: ar_a18_quotes },
   'a18-resume': { en: en_a18_resume, ar: ar_a18_resume },
+  'a18-route-motivation': { en: en_a18_route_motivation, ar: ar_a18_route_motivation },
   'a18b-sw-update': { en: en_a18b_sw_update, ar: ar_a18b_sw_update },
   'a28-notes-transfer': { en: en_a28_notes_transfer, ar: ar_a28_notes_transfer },
   'a3-pages-workspace': { en: en_a3_pages_workspace, ar: ar_a3_pages_workspace },

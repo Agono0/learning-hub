@@ -9,6 +9,7 @@ export const en: Record<string, string> = {
     'Publish a page tree as a small public site, and decide who can read it.',
   'l7.sites.empty.title': 'No sites yet',
   'l7.sites.empty.body': 'A site publishes one page and the sub-pages you tick.',
+  'l7.sites.empty.add': 'Add your first site',
   'l7.sites.new': 'New site',
   'l7.sites.title.label': 'Site title',
   'l7.sites.root.label': 'Root page',
@@ -920,4 +921,9 @@ export const en: Record<string, string> = {
   'l7.upload.plan.unavailable': 'This form cannot take uploads right now.',
   'l7.forms.list.state.hint':
     'Each form shows its state, so a closed or archived form never looks open.',
+  'l7.admin.danger.reason.owner': 'Only an owner can delete the workspace.',
+  'l7.admin.danger.reason.scheduled': 'A delete is already scheduled. Cancel it first or wait for the confirmation time.',
+  'l7.admin.danger.reason.typeName': 'Type the workspace name exactly to continue.',
+  'l7.admin.danger.reason.hasContent': 'This workspace has content or history. Use the scheduled delete with its grace period instead.',
+  'l7.admin.danger.reason.generic': 'This delete is not available right now.',
 }

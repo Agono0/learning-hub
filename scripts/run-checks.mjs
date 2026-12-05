@@ -24,9 +24,15 @@
  *   node scripts/run-checks.mjs --group build    the heavy group (the static export build)
  *   node scripts/run-checks.mjs --only a,b       just those steps, by script name
  *   node scripts/run-checks.mjs --list           print the steps and exit
+ *   node scripts/run-checks.mjs --root <dir>     run the steps in another checkout of this repo
+ *   node scripts/run-checks.mjs --json <path>    also write every step's verdict as JSON
  *
  * Env: CHECK_STEP_TIMEOUT_MS (default 1200000), CHECK_LOG_DIR (full output of every step, default
- * <tmp>/check-runs). GITHUB_STEP_SUMMARY gets the table when set.
+ * <tmp>/check-runs), CHECK_JSON (same as --json). GITHUB_STEP_SUMMARY gets the table when set.
+ *
+ * --root exists so CI can get the base commit's verdict with the same step list it is judging: the
+ * runner, and therefore the list, comes from the pull request's tree, while the scripts run in the
+ * base's. --json is what scripts/static-check-verdict.mjs compares, by check name.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -60,6 +66,7 @@ export const MEMBERS = [
   'check:anonymous-refusal',
   'check:scope-order',
   'check:numbers',
+  'check:plural-args',
   'check:arabic',
   'check:client-graph',
   'check:shim-exports',
@@ -168,26 +175,53 @@ export function missingTools(tools, has) {
   return tools.filter((t) => !has(t)).map((t) => t.name ?? t.bin)
 }
 
-export function firstLines(output, n = 8) {
+/**
+ * A failing step's output, ordered so the finding comes first: the lines that say what went wrong,
+ * then the report lines around them. Pure.
+ */
+export function informative(output) {
   const lines = output.split('\n').filter((l) => l.trim() !== '' && !/^\$ /.test(l))
   // The runner's own `error: script "check:x" exited with code 1` is not a finding: the table above
   // already says the step failed. Counting it as the reason hid nine real findings behind one
   // useless line - check:members reported eleven FAILs on 2026-12-05 and named a finding for two.
   const runnerNoise = /^error: script "?[\w:.-]+"? exited with code \d+$/
-  const informative = lines.filter((l) => !runnerNoise.test(l.trim()))
+  const kept = lines.filter((l) => !runnerNoise.test(l.trim()))
   // Prefer the lines that say what went wrong over a run of report lines before them.
-  const bad = informative.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
+  const bad = kept.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
   // A verdict line ("FAIL 1 finding(s) are not in the baseline") is not the finding: the finding is
   // the line the check printed about it. Keep the verdict first, then the lines around it, so a
   // reader gets both the count and the thing counted.
-  const pick = bad.length ? [...bad, ...informative.filter((l) => !bad.includes(l))] : informative
+  const pick = bad.length ? [...bad, ...kept.filter((l) => !bad.includes(l))] : kept
   // A step that printed nothing must say so: an empty list under a FAIL reads as no reason at all.
-  if (pick.length === 0) return ['(the step printed nothing before it exited)']
+  return pick.length === 0 ? ['(the step printed nothing before it exited)'] : pick
+}
+
+export function firstLines(output, n = 8) {
+  const pick = informative(output)
   // A finding is printed at the top (a list of offending files) or at the end (a count). Show both
   // ends rather than the first n lines of one of them.
   if (pick.length <= n) return pick
   const omitted = pick.length - (n - 1)
   return [...pick.slice(0, n - 3), `... ${omitted} more lines ...`, ...pick.slice(-2)]
+}
+
+/**
+ * The whole finding of a failing step, up to `limit` lines.
+ *
+ * The log is the only record a red check is read from: the runner keeps the full text under
+ * `check-runs` in a temp directory that dies with the job. `firstLines` kept eight, which on
+ * 2026-12-05 named two of check:unused's fifteen findings and replaced the other thirteen with
+ * "... 13 more lines ..." - they were not written anywhere a person could read them, and the
+ * check could not be fixed without re-running it. The cap stays so one pathological check cannot
+ * fill the log; past it the artifact carries the rest, and the line says so.
+ */
+export function findingLines(output, limit = 200) {
+  const pick = informative(output)
+  if (pick.length <= limit) return pick
+  return [
+    ...pick.slice(0, limit),
+    `... ${pick.length - limit} more lines - the whole step output is in the repo-checks-logs artifact`,
+  ]
 }
 
 function hasTool(root, t) {
@@ -227,7 +261,7 @@ function runStep(runner, name, root, timeoutMs, logDir) {
       const ms = Date.now() - started
       const state = classify({ spawnError, exitCode: code, timedOut, output })
       writeFileSync(join(logDir, `${name.replace(/[^\w.-]/g, '_')}.log`), output)
-      done({ name, state, exitCode: code, ms, head: firstLines(output) })
+      done({ name, state, exitCode: code, ms, head: firstLines(output), output })
     })
   })
 }
@@ -249,12 +283,15 @@ export function renderTable(results) {
 }
 
 async function main() {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
   const args = process.argv.slice(2)
   const opt = (flag) => {
     const i = args.indexOf(flag)
     return i >= 0 ? args[i + 1] : undefined
   }
+  const root = opt('--root')
+    ? resolve(opt('--root'))
+    : resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  const jsonPath = opt('--json') ?? process.env.CHECK_JSON
   const group = opt('--group') ?? 'members'
   if (!GROUPS[group]) {
     console.error(`unknown group ${group}; groups: ${Object.keys(GROUPS).join(', ')}`)
@@ -306,12 +343,30 @@ async function main() {
   console.log(`\n${renderTable(results)}`)
   for (const r of bad) {
     console.log(`\n--- ${r.state}: ${r.name} (exit ${r.exitCode ?? '-'}), full output in ${logDir}`)
-    for (const l of r.head) console.log(`    ${l.slice(0, 200)}`)
+    for (const l of findingLines(r.output ?? r.head.join('\n')))
+      console.log(`    ${l.slice(0, 400)}`)
   }
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,
       `### Repo checks (${group})\n\n${missing.length ? `**Preflight: tools missing: ${missing.join(', ')}**\n\n` : ''}\`\`\`\n${renderTable(results)}\n\`\`\`\n`,
+    )
+  }
+  // The per-check verdicts, for the gate that compares this run with the base commit. Written even
+  // when steps are red: the reds are what the comparison is for.
+  if (jsonPath) {
+    writeFileSync(
+      resolve(jsonPath),
+      `${JSON.stringify(
+        {
+          group,
+          root,
+          missing,
+          results: results.map(({ name, state, exitCode, ms }) => ({ name, state, exitCode, ms })),
+        },
+        null,
+        2,
+      )}\n`,
     )
   }
   process.exit(bad.length || missing.length ? 1 : 0)

@@ -45,6 +45,7 @@ import { ar as ar_a16_support_surface } from './a16-support-surface.ar'
 import { ar as ar_a16_time_limits } from './a16-time-limits.ar'
 import { ar as ar_a16_watched_folders } from './a16-watched-folders.ar'
 import { ar as ar_a16b_cognitive_forms } from './a16b-cognitive-forms.ar'
+import { ar as ar_a17_route_planner } from './a17-route-planner.ar'
 import { ar as ar_a17_shell_mobile } from './a17-shell-mobile.ar'
 import { ar as ar_a18_footnotes } from './a18-footnotes.ar'
 import { ar as ar_a18_fragments } from './a18-fragments.ar'
@@ -52,6 +53,7 @@ import { ar as ar_a18_install_affordance } from './a18-install-affordance.ar'
 import { ar as ar_a18_outline } from './a18-outline.ar'
 import { ar as ar_a18_quotes } from './a18-quotes.ar'
 import { ar as ar_a18_resume } from './a18-resume.ar'
+import { ar as ar_a18_route_motivation } from './a18-route-motivation.ar'
 import { ar as ar_a18b_sw_update } from './a18b-sw-update.ar'
 import { ar as ar_a28_notes_transfer } from './a28-notes-transfer.ar'
 import { ar as ar_a3_pages_workspace } from './a3-pages-workspace.ar'
@@ -337,6 +339,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a16_time_limits,
   ar_a16_watched_folders,
   ar_a16b_cognitive_forms,
+  ar_a17_route_planner,
   ar_a17_shell_mobile,
   ar_a18_footnotes,
   ar_a18_fragments,
@@ -344,6 +347,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a18_outline,
   ar_a18_quotes,
   ar_a18_resume,
+  ar_a18_route_motivation,
   ar_a18b_sw_update,
   ar_a28_notes_transfer,
   ar_a3_pages_workspace,

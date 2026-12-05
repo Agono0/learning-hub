@@ -42,8 +42,12 @@ permissions:
 # by the next push, so the tree that lands is the tree that gets checked.
 concurrency:
   group: native-check-${{ github.ref }}
-  # true: a wedged run must not hold the group (see release-ci.yml)
-  cancel-in-progress: true
+  # false, which is what the paragraph above asks for: the running run finishes, and a newer push
+  # replaces the pending one. A run that wedges is bounded by the job's own timeout-minutes (30) and
+  # not by cancellation. The one case this does not cover is a run that never starts a job at all and
+  # holds the group - the case release-ci.yml sets true for - and if it happens here the run has to be
+  # cancelled by hand or superseded by a dispatch.
+  cancel-in-progress: false
 
 jobs:
   rust-tests:
