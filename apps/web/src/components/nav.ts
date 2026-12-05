@@ -175,7 +175,7 @@ export const NAV: NavGroup[] = [
       {
         href: '/categorization',
         label: 'Categorization',
-        icon: Tags,
+        icon: TagsIcon,
         shortLabel: 'Categories',
       },
       { href: '/planner', label: 'Planner', icon: CalendarRange },
