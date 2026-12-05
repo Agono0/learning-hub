@@ -78,6 +78,7 @@ export const en: Record<string, string> = {
   'l6u.export.cancel': 'Cancel',
   'l6u.export.share': 'Export this list',
   'l6u.export.done': 'Copied and downloaded.',
+  'l6u.export.downloadedOnly': 'Downloaded. The list could not be copied to the clipboard.',
 
   // The whole device state as a file (slice S15, READ-5).
   'l6u.state.title': 'Your lists and tabs, as a file',
