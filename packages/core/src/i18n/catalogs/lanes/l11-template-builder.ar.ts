@@ -1,7 +1,7 @@
 export const ar: Record<string, string> = {
   'template.studio.title': 'منشئ القوالب',
   'template.studio.subtitle':
-    'صمّم صفحة دراسة مرة واحدة ثم أعد استخدامها. كل شيء يُحفظ على هذا الجهاز.',
+    'صمّم صفحة دراسة مرة واحدة ثم أعد استخدامها. تُحفظ المسودات والتثبيتات في مساحة عملك وتبقى على هذا الجهاز أيضًا.',
   'template.studio.new': 'قالب جديد',
   'template.studio.drafts': 'مسوداتك',
   'template.studio.open': 'فتح',
