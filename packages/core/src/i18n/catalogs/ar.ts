@@ -1344,6 +1344,7 @@ export const ar: Record<string, string> = {
   'vault.print.pick': 'اختر صفحة',
   'vault.print.subpages': 'تضمين الصفحات الفرعية',
   'vault.print.title': 'طباعة صفحة',
+  'vault.print.exportUnavailable': 'تعذّرت قراءة كتل هذه الصفحة، فلا شيء لتصديره. الصفحة نفسها لم تتغيّر.',
   'command.notes.periodic.weekly.open': 'فتح ملاحظة هذا الأسبوع',
   'command.notes.periodic.monthly.open': 'فتح ملاحظة هذا الشهر',
   'command.notes.periodic.quarterly.open': 'فتح ملاحظة هذا الربع',

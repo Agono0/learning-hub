@@ -42,7 +42,12 @@ export function PrintView() {
   const [rootId, setRootId] = useState('')
   const [withSubpages, setWithSubpages] = useState(false)
   const [loaded, setLoaded] = useState<Loaded[]>([])
-  const [blockBodies, setBlockBodies] = useState<Record<string, Block[]>>({})
+  /**
+   * A page's blocks, or `null` when the read failed. The two are different facts: `[]` is a page with
+   * no blocks, `null` is a page whose body nobody could read (#3128). The export refuses on `null`
+   * rather than writing a file that looks complete and has no body.
+   */
+  const [blockBodies, setBlockBodies] = useState<Record<string, Block[] | null>>({})
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -72,7 +77,7 @@ export function PrintView() {
           pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId),
           // The sheet is built from the page's own blocks, so a page with blocks prints what the
           // canvas shows; a page that only has Markdown gets the planned sheet below.
-          fetchPageBlocks(id, workspaceId).catch(() => [] as Block[]),
+          fetchPageBlocks(id, workspaceId).catch(() => null),
         ])
         return { detail: loadedFromStored(id, detail), blocks }
       }),
@@ -128,10 +133,15 @@ export function PrintView() {
           onClick={() => {
             const root = loaded[0]
             if (!root) return
-            const file = pageExportFile(
-              { id: root.id, title: root.title },
-              blockBodies[root.id] ?? [],
-            )
+            const blocks = blockBodies[root.id]
+            if (blocks == null) {
+              // A failed blocks read is not an empty page. The file would carry the title and no
+              // body, and nothing in the file or the app could tell it from a page that really has
+              // no blocks, so it is not written at all.
+              setError(t('vault.print.exportUnavailable'))
+              return
+            }
+            const file = pageExportFile({ id: root.id, title: root.title }, blocks)
             if (!canSavePageFile(file)) return
             const url = URL.createObjectURL(new Blob([file.text], { type: 'application/json' }))
             const a = document.createElement('a')
