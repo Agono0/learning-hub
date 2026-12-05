@@ -73,6 +73,7 @@ export const ar: Record<string, string> = {
   'l6u.export.cancel': 'إلغاء',
   'l6u.export.share': 'صدّر هذه القائمة',
   'l6u.export.done': 'نُسخت ونُزّلت.',
+  'l6u.export.downloadedOnly': 'نُزّلت القائمة. تعذّر نسخها إلى الحافظة.',
 
   // The whole device state as a file (slice S15, READ-5).
   'l6u.state.title': 'قوائمك وألسنتك في ملف',
