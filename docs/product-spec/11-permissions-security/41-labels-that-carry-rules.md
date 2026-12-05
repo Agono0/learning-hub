@@ -1,5 +1,7 @@
 # 11.41 Labels that carry rules
 
+**Status:** reachable - `packages/core/src/review.ts` exists and the import graph reaches it; `packages/core/tests/review.test.ts` imports it; not driven in a browser.
+
 A label is the one place a person states how sensitive something is, and the product turns that statement into rules. These entries keep labels useful without letting them become decoration.
 
 ### PRM-450 A label is a rule, not a badge

@@ -1,5 +1,7 @@
 # 07.199 Design marketplace: the name a search result shows
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Search results are ordered by MKT-9400, the search box's suggestions are MKT-13500, and a rename is MKT-11700.
 
 ### MKT-19900 The name a search result shows

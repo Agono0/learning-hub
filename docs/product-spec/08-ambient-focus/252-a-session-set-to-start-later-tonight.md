@@ -1,5 +1,7 @@
 # 08.252 Ambient focus: a session the user sets to start later tonight
 
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user leaves running overnight is AMB-23500, the timer is `packages/core/src/focus-timer.ts`, and a session on a plane is AMB-24700.
 
 ### AMB-25200 A session the user sets to start later tonight

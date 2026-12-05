@@ -16,7 +16,7 @@
  * law). The guardian's HP bar is the session queue rendered as progress —
  * the arena never invents a separate economy.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
 import { Coins, Flame, Heart, RotateCcw, Shield, Swords, Trophy } from 'lucide-react'
@@ -53,6 +53,7 @@ import {
   Skeleton,
   useToast,
 } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { ArenaCoachMarks, ArenaCoachReopenButton } from '@/components/arena/ArenaCoachMarks'
 import { ArenaProgressPanel } from '@/components/arena/ArenaProgressPanel'
 import { RunEstimateLine } from '@/components/arena/RunEstimateLine'
@@ -335,6 +336,7 @@ export default function Arena3DPage() {
 
   const [phase, setPhase] = useState<Phase>('setup')
   const [decks, setDecks] = useState<DeckInfo[]>([])
+  const [decksError, setDecksError] = useState<unknown>(null)
   const [selectedDeckIds, setSelectedDeckIds] = useState<number[]>([])
   const [challengeCount, setChallengeCount] = useState<string>(DEFAULT_CHALLENGES)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -355,8 +357,10 @@ export default function Arena3DPage() {
     tone: 'strike' | 'crit' | 'counter' | 'shield'
   } | null>(null)
   const [record, setRecord] = useState<HistoryPayload | null>(null)
+  const [recordError, setRecordError] = useState<unknown>(null)
   const [expandedRunId, setExpandedRunId] = useState<number | null>(null)
   const [runDetail, setRunDetail] = useState<RunDetailPayload | null>(null)
+  const [runDetailError, setRunDetailError] = useState<unknown>(null)
   const [runDetailLoading, setRunDetailLoading] = useState(false)
   const [guardian, setGuardian] = useState<SessionPayload['guardian'] | null>(null)
   const [coachForced, setCoachForced] = useState(false)
@@ -373,11 +377,16 @@ export default function Arena3DPage() {
     if (phase === 'fighting') stageRef.current?.scrollIntoView({ block: 'start' })
   }, [phase])
 
-  useEffect(() => {
+  const loadDecks = useCallback(() => {
+    setDecksError(null)
     apiGet<{ decks: DeckInfo[] }>('/api/decks')
       .then((d) => setDecks(d.decks))
-      .catch(() => setDecks([]))
+      .catch((e) => setDecksError(e))
   }, [])
+
+  useEffect(() => {
+    loadDecks()
+  }, [loadDecks])
 
   // Floaters are ephemeral combat feedback.
   useEffect(() => {
@@ -410,12 +419,20 @@ export default function Arena3DPage() {
   }, [phase, revealed, arena, cfg, challenges, confident, shownAt])
 
   // The record book refreshes every time the gate screen is (re)shown.
-  useEffect(() => {
-    if (phase !== 'setup') return
+  const loadRecord = useCallback(() => {
+    setRecordError(null)
     apiGet<HistoryPayload>('/api/arena/history', { limit: 5 })
       .then(setRecord)
-      .catch(() => setRecord(null))
-  }, [phase])
+      .catch((e) => {
+        setRecord(null)
+        setRecordError(e)
+      })
+  }, [])
+
+  useEffect(() => {
+    if (phase !== 'setup') return
+    loadRecord()
+  }, [phase, loadRecord])
 
   // Reduced-motion users never mount the canvas; the DOM HUD carries everything.
   const canvasEnabled = !reducedMotion
@@ -668,19 +685,25 @@ export default function Arena3DPage() {
     }
   }
 
+  function loadRunDetail(runId: number): void {
+    setRunDetail(null)
+    setRunDetailError(null)
+    setRunDetailLoading(true)
+    apiGet<RunDetailPayload>(`/api/arena/history/${runId}`)
+      .then((payload) => setRunDetail(payload))
+      .catch((e) => setRunDetailError(e))
+      .finally(() => setRunDetailLoading(false))
+  }
+
   function toggleRunDetail(runId: number): void {
     if (expandedRunId === runId) {
       setExpandedRunId(null)
       setRunDetail(null)
+      setRunDetailError(null)
       return
     }
     setExpandedRunId(runId)
-    setRunDetail(null)
-    setRunDetailLoading(true)
-    apiGet<RunDetailPayload>(`/api/arena/history/${runId}`)
-      .then((payload) => setRunDetail(payload))
-      .catch(() => setRunDetail(null))
-      .finally(() => setRunDetailLoading(false))
+    loadRunDetail(runId)
   }
 
   function playAgain(): void {
@@ -755,6 +778,12 @@ export default function Arena3DPage() {
                   )
                 })}
               </div>
+            ) : decksError ? (
+              <LocalizedLoadFailure
+                error={decksError}
+                what={tr('arena.setup.decksAria')}
+                onRetry={loadDecks}
+              />
             ) : (
               <Skeleton className="h-10 w-full" />
             )}
@@ -897,6 +926,16 @@ export default function Arena3DPage() {
               )
             })}
           </div>
+        </Panel>
+      ) : null}
+
+      {(phase === 'setup' || phase === 'loading') && recordError ? (
+        <Panel data-testid="arena-record-failed">
+          <LocalizedLoadFailure
+            error={recordError}
+            what={tr('arena.record.title')}
+            onRetry={loadRecord}
+          />
         </Panel>
       ) : null}
 
@@ -1057,6 +1096,12 @@ export default function Arena3DPage() {
                   <div className="mt-1.5 ps-4" data-testid="arena-run-detail">
                     {runDetailLoading ? (
                       <p className="text-xs text-faint">{tr('arena.record.loadingLog')}</p>
+                    ) : runDetailError ? (
+                      <LocalizedLoadFailure
+                        error={runDetailError}
+                        what={tr('arena.record.log')}
+                        onRetry={() => loadRunDetail(run.id)}
+                      />
                     ) : runDetail && runDetail.rounds.length > 0 ? (
                       <ul className="flex flex-col gap-1">
                         {runDetail.rounds.map((round) => {

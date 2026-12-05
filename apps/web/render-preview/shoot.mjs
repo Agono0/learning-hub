@@ -54,7 +54,6 @@ const DEFAULTS = {
 /** The probe every shot runs, before a preset's own: the numbers a person checks first. */
 function commonProbe() {
   const doc = document.documentElement
-  const style = getComputedStyle(doc)
   return {
     overflow: doc.scrollWidth - doc.clientWidth,
     doc: [doc.scrollWidth, doc.clientWidth],
@@ -65,12 +64,100 @@ function commonProbe() {
       rows: table.querySelectorAll('tbody tr').length,
       w: Math.round(table.getBoundingClientRect().width),
     })),
-    // What the palette actually resolved to. An empty string is an undefined token, which is how a
-    // mode with no palette block shows up.
-    hubBg: style.getPropertyValue('--hub-bg').trim(),
-    hubPanel: style.getPropertyValue('--hub-panel').trim(),
+    // Where the first panel is on the page, for the pixel sample. Null when the frame has none.
+    panelBox: (() => {
+      const panel = document.querySelector('.panel')
+      if (panel === null) return null
+      const rect = panel.getBoundingClientRect()
+      return {
+        x: rect.left + rect.width / 2 + window.scrollX,
+        y: rect.top + rect.height / 2 + window.scrollY,
+        visible:
+          rect.width > 0 &&
+          rect.height > 0 &&
+          rect.bottom > 0 &&
+          rect.top < window.innerHeight,
+      }
+    })(),
     text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 200),
   }
+}
+
+/**
+ * What the frame's own pixels are, read back from the PNG this shot just wrote.
+ *
+ * `--hub-bg` is a token, not the frame. It resolves to the palette's hub value on `:root` in both
+ * modes, while a light frame paints `body` from the neutral ramp: atelier light is `rgb(253, 253,
+ * 251)` cream, and the token beside it still said `#181715`. A lane read that field as the frame's
+ * background, concluded the palette did not invert between modes, and was about to file it. The
+ * frame had inverted correctly; the printed line was describing a variable.
+ *
+ * So `bg` is the most common pixel of the picture and `panel` is the pixel at the centre of the
+ * first `.panel` box, both read through a canvas in the browser that took the shot, which keeps the
+ * runner free of an image-decoding dependency. A frame with no panel prints no panel value.
+ */
+async function sampleFrame(page, png, panelBox, fullPage) {
+  return page.evaluate(
+    async ({ dataUrl, box, whole }) => {
+      const image = new Image()
+      image.src = dataUrl
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d', { willReadFrequently: true })
+      context.drawImage(image, 0, 0)
+      const pixels = context.getImageData(0, 0, image.width, image.height).data
+      const hex = (r, g, b) =>
+        `#${[r, g, b].map((value) => value.toString(16).padStart(2, '0')).join('')}`
+      // The background is whatever most of the picture is, so count a coarse grid instead of every
+      // pixel: a full-page shot at deviceScaleFactor 2 can be tens of millions of them.
+      const counts = new Map()
+      const stepX = Math.max(1, Math.floor(image.width / 200))
+      const stepY = Math.max(1, Math.floor(image.height / 500))
+      for (let y = 0; y < image.height; y += stepY) {
+        for (let x = 0; x < image.width; x += stepX) {
+          const i = (y * image.width + x) * 4
+          const key = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]
+          counts.set(key, (counts.get(key) ?? 0) + 1)
+        }
+      }
+      let background = 0
+      let seen = -1
+      for (const [key, count] of counts) {
+        if (count > seen) {
+          seen = count
+          background = key
+        }
+      }
+      const at = (x, y) => {
+        const i = (y * image.width + x) * 4
+        return hex(pixels[i], pixels[i + 1], pixels[i + 2])
+      }
+      // A viewport shot starts at the scroll position; a full-page shot starts at the document's
+      // origin. The box is in document coordinates, so a viewport shot has to come back to it.
+      const panel =
+        box === null || (!whole && !box.visible)
+          ? ''
+          : (() => {
+              const dpr = window.devicePixelRatio || 1
+              const x = Math.min(
+                image.width - 1,
+                Math.max(0, Math.round((box.x - (whole ? 0 : window.scrollX)) * dpr)),
+              )
+              const y = Math.min(
+                image.height - 1,
+                Math.max(0, Math.round((box.y - (whole ? 0 : window.scrollY)) * dpr)),
+              )
+              return at(x, y)
+            })()
+      return {
+        bg: hex((background >> 16) & 255, (background >> 8) & 255, background & 255),
+        panel,
+      }
+    },
+    { dataUrl: `data:image/png;base64,${png.toString('base64')}`, box: panelBox, whole: Boolean(fullPage) },
+  )
 }
 
 /**
@@ -175,7 +262,9 @@ async function shootOne(browser, job, preset, state, size, theme) {
 
   const file = shotPath(job.name)
   fs.mkdirSync(path.dirname(file), { recursive: true })
-  await page.screenshot({ path: file, fullPage: job.fullPage })
+  const png = await page.screenshot({ path: file, fullPage: job.fullPage })
+  // The frame's own colours, read back from the picture the shot just produced.
+  const frame = await sampleFrame(page, png, probe.panelBox ?? null, job.fullPage)
 
   // A preset that has to click past its own subject (the exam's aids sheet) takes its extra shots and
   // reads its extra numbers after the main shot, so the main shot shows the screen on load.
@@ -199,12 +288,23 @@ async function shootOne(browser, job, preset, state, size, theme) {
 
   const label = `${state.label || pagePath} ${width}px ${theme}`
   const table = probe.tables.length ? probe.tables.map((t) => `${t.w}px`).join('/') : '-'
+  probe.frameBg = frame.bg
+  probe.framePanel = frame.panel
   console.log(
     `${label}: overflow=${probe.overflow}px table=${table} ` +
-      `bg=${probe.hubBg || '(none)'} panel=${probe.hubPanel || '(none)'} ${path.basename(file)}`,
+      `bg=${frame.bg || '(none)'} panel=${frame.panel || '(none)'} ${path.basename(file)}`,
   )
   // The common fields are on the line above; everything else is the preset's own probe.
-  const printed = ['overflow', 'doc', 'docHeight', 'tables', 'hubBg', 'hubPanel', 'text']
+  const printed = [
+    'overflow',
+    'doc',
+    'docHeight',
+    'tables',
+    'frameBg',
+    'framePanel',
+    'panelBox',
+    'text',
+  ]
   const rest = Object.fromEntries(Object.entries(probe).filter(([key]) => !printed.includes(key)))
   if (Object.keys(rest).length) console.log(`  probe: ${JSON.stringify(rest)}`)
   if (errors.length) console.log(`  errors: ${JSON.stringify(errors.slice(0, 4))}`)

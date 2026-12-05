@@ -1,5 +1,7 @@
 # 06.386 Page designer: a poll block a reader answers
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that moves once is DSG-38500, a block the user gives a fixed height is DSG-38400, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-38600 A poll block a reader answers

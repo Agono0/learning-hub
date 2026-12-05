@@ -1,5 +1,7 @@
 # 08.301 Ambient focus: earphones that run out of battery mid-session
 
+**Status:** reachable - `apps/web/src/lib/audio-graph.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session with one earphone out is AMB-27100, a session while the screen is recorded is AMB-27700, and the audio graph lives in `apps/web/src/lib/audio-graph.ts`.
 
 ### AMB-30100 Earphones that run out of battery mid-session

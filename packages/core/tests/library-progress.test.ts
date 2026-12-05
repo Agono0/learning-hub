@@ -23,6 +23,14 @@ describe('library progress (PRG-001)', () => {
     expect(progressView(row({ percent: 140 })).percent).toBe(100)
   })
 
+  it('states the number through the formatter the panel passes', () => {
+    const arab = (value: number) => String(value).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
+    expect(progressView(row({ percent: 55 }), 'ltr', arab).label).toBe('٥٥%')
+    expect(progressView(row({ pagesRead: 40, pageCount: 100 }), 'ltr', arab).label).toBe('٤٠ / ١٠٠')
+    // No formatter is the shape-only default: the label is unchanged for sorting and shape tests.
+    expect(progressView(row({ percent: 55 })).label).toBe('55%')
+  })
+
   it('a finished document shows the mark', () => {
     expect(progressView(row({ status: 'done' })).finished).toBe(true)
     expect(progressView(row({ percent: 100 })).finished).toBe(true)

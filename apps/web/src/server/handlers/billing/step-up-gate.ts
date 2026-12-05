@@ -8,9 +8,9 @@
  * literals at each call site.
  *
  * The check is server-side and reads the session the request itself carries. A client cannot claim a
- * proof: the proof rows are written by `/api/auth/step-up` for the caller's own session, and this
- * module only asks whether a fresh one exists for this exact action. `confirmed` in a body stays the
- * owner's explicit yes on the screen; it is not identity.
+ * proof: rows are only ever written by `/api/auth/step-up`, which refuses every request until a
+ * credential can be verified, so in this build no proof can appear and every money write below is
+ * refused. `confirmed` in a body stays the owner's explicit yes on the screen; it is not identity.
  *
  * SERVER-only (imports @learning-hub/db), like ./workspace.
  */

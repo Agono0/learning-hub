@@ -8,6 +8,38 @@
  * Egyptian user would say it, rather than following the English word for word.
  */
 export const en: Record<string, string> = {
+  // ── Review-page UI pass (phone-width layout fixes) ──
+  'l7.review.key.space': 'space',
+  'l7.review.reveal': 'Reveal',
+  'l7.review.dismiss': 'Dismiss',
+  'l7.review.generationPractice': 'Generation practice',
+  'l7.review.empty.body':
+    'Nothing in this deck is due right now. Practice ahead from the setup screen, or pick another deck.',
+  'l7.review.meta.reps': '{count, plural, one {# recall} other {# recalls}}',
+  'l7.review.meta.stability': 'stability {days} d',
+  'l7.review.summary.insights': 'Session insights',
+  'l7.review.hypercorrection.cite': 'Butterfield & Metcalfe, 2008',
+  'l7.review.setup.criterion': 'Retrieval criterion',
+  'l7.review.setup.criterion.hint': '(correct recalls after a mistake)',
+  'l7.review.setup.criterion.one': 'one verification recall',
+  'l7.review.setup.criterion.many': '{count} spaced correct recalls',
+  'l7.review.setup.successive':
+    'Successive relearning: a failed card repeats, spaced, until it has been recalled correctly this many times (Rawson & Dunlosky 2011).',
+  'l7.review.speedDrill.body':
+    'Timed retrieval sprints (Kornell 2009): forces rapid active recall before surface cues take over.',
+  'l7.review.speedDrill.banner': 'Speed drill sprint',
+  'l7.review.workload': 'Workload & easy days',
+  'l7.review.commute.speak': 'Speak',
+  'l7.review.format.basic': 'Question & answer',
+  'l7.review.format.cloze': 'Fill the blank',
+  'l7.review.format.mcq': 'Multiple choice',
+  'l7.review.format.typein': 'Type the answer',
+  'l7.review.format.occlusion': 'Image occlusion',
+  'l7.review.format.sketch': 'Sketch from memory',
+  'l7.review.format.proof_step': 'Proof step',
+  'l7.review.format.grammar': 'Grammar pattern',
+  'l7.review.format.matching': 'Matching',
+  'l7.review.format.exercise': 'Exercise',
   'l7.review.title': 'Review',
   'l7.review.setup.noDecks.title': 'No decks yet',
   'l7.review.setup.noDecks.body':
@@ -89,7 +121,7 @@ export const en: Record<string, string> = {
   'l7.review.commute.pause': 'Pause Loop',
   'l7.review.commute.resume': 'Resume Loop',
   'l7.review.flowPacing': 'Flow Pacing Intervention',
-  'l7.review.hypercorrection': 'Metacognitive Hypercorrection (Butterfield & Metcalfe)',
+  'l7.review.hypercorrection': 'Metacognitive hypercorrection',
   'l7.review.oral.title': 'Speak your answer aloud (Oral retrieval practice, generation effect)',
   'l7.review.oral.listening': 'Listening…',
   'l7.review.oral.sayAloud': 'Say aloud',
@@ -272,6 +304,11 @@ export const en: Record<string, string> = {
   'l7.study.chooseCards': 'Choose cards',
   'l7.study.deck': 'Deck',
   'l7.study.allDecks': 'All decks',
+  'l7.study.decks.failed':
+    'The deck list did not load, so this session can only search all decks.',
+  'l7.study.decks.retry': 'Try again',
+  'l7.study.decks.none': 'You have no decks yet, so this session can only search every card.',
+  'l7.study.decks.manage': 'Make a deck',
   'l7.study.tags': 'Tags (every one must match)',
   'l7.study.tagsPlaceholder': 'biology, chapter-3',
   'l7.study.minLapses': 'At least this many lapses',

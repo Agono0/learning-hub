@@ -22,7 +22,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { loadCachedRead, type CachedReadState } from '@/lib/offline-reads'
 import { StaleDataNotice } from '@/components/ui/stale-data-notice'
 import { Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Bidi } from '@/ui'
-import { Button, TextField } from '@/ui'
+import { Button, ButtonLink, TextField } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
 import { TaskRow, type TaskRowTask } from '@/components/tasks/TaskRow'
@@ -422,13 +422,14 @@ export default function TasksPage() {
             Archive
           </Button>
         </div>
-        <Link
+        <ButtonLink
           href="/tasks/finish-day"
-          className="btn-ghost min-h-[44px] shrink-0 px-3 leading-[44px]"
+          variant="ghost"
+          className="shrink-0"
           aria-label="Open the finish-day flow"
         >
           Finish the day
-        </Link>
+        </ButtonLink>
       </div>
 
       {loadError !== null && (
@@ -460,7 +461,16 @@ export default function TasksPage() {
           ))}
         </ul>
       ) : loadError !== null ? null : tasks.length === 0 ? (
-        <EmptyState icon={<ListChecks className="size-8" aria-hidden />} title="Your list is empty">
+      ) : tasks.length === 0 ? (
+        <EmptyState
+          icon={<ListChecks className="size-8" aria-hidden />}
+          title="Your list is empty"
+          action={
+            <Link href="/tasks/import" className="text-sm font-medium text-ac-text underline">
+              Or import a list from a file
+            </Link>
+          }
+        >
           Add the first task above — #tags, +projects, 10m estimates and @due dates all work in one
           line.
         </EmptyState>

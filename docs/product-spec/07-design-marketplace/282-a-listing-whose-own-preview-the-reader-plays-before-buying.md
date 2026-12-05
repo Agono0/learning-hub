@@ -1,5 +1,7 @@
 # 07.282 Design marketplace: a listing whose own preview the reader plays before buying
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing whose preview the reader cannot load is MKT-25300, a listing's own screenshots are MKT-26400, and item records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-28200 A listing whose own preview the reader plays before buying

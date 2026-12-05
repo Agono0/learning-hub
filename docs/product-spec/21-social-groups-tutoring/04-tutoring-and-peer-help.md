@@ -1,5 +1,7 @@
 # 21.4 Tutoring and peer help
 
+**Status:** reachable - `apps/web/app/tutor/page.tsx` exists and the import graph reaches it; `packages/core/tests/tutoring-attendance.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Prefix `SOC`, range 4xx. No human tutoring model exists in the repo; `apps/web/app/tutor/page.tsx` and `apps/web/app/voice-tutor/page.tsx` are AI tutor surfaces. These entries are new design. Nothing here moves money: the app records that a session happened, never charges, holds or refunds funds, so no paid service is a dependency.
 
 ### SOC-401 Tutor profile and the subjects a person offers

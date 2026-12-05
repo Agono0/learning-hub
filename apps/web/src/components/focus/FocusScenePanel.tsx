@@ -20,7 +20,6 @@ import {
   EXTENSION_OPTIONS_MIN,
   MAX_EXTENSIONS,
   MAX_TOTAL_MINUTES,
-  extend,
   extensionList,
   type Extension,
 } from '@learning-hub/core/focus/long/extension'
@@ -46,9 +45,22 @@ export interface FocusScenePanelProps {
   session: Session
   /** Seconds left on the page's own timer, so the panel never runs a second clock. */
   secondsLeft: number
+  /** The block's planned length as the timer holds it, extensions included. */
+  plannedMinutes: number
+  /**
+   * Move the end of the running block. The app's timer owns the rules and the record, so the
+   * extension this panel offers is the same extension the immersive screen offers, and it lands on
+   * the same session instead of a number only this panel can see.
+   */
+  onExtend: (minutes: number) => { ok: boolean; refused?: string }
 }
 
-export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) {
+export function FocusScenePanel({
+  session,
+  secondsLeft,
+  plannedMinutes,
+  onExtend,
+}: FocusScenePanelProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const numerals = useStoredSetting<string>('language.numerals')
@@ -67,7 +79,6 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
   const [pinned, setPinned] = useState(false)
   const lastTouch = useRef<number | null>(null)
   const [extensions, setExtensions] = useState<Extension[]>([])
-  const [plannedNow, setPlannedNow] = useState<number | null>(null)
   const [refusal, setRefusal] = useState<string | null>(null)
   const sessionStartWall = useRef<number | null>(null)
 
@@ -92,7 +103,6 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
   // clock-change note compares the monotonic timer against.
   useEffect(() => {
     setExtensions([])
-    setPlannedNow(null)
     setRefusal(null)
     sessionStartWall.current = session === null ? null : Date.now()
   }, [session?.startedAt])
@@ -144,20 +154,13 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
 
   const addExtension = (minutes: number) => {
     if (session === null) return
-    const planned = plannedNow ?? session.plannedMinutes
-    const result = extend({
-      extensions,
-      plannedMinutes: planned,
-      elapsedSeconds,
-      minutes,
-    })
-    if ('refused' in result) {
-      setRefusal(result.refused)
+    const result = onExtend(minutes)
+    if (!result.ok) {
+      setRefusal(result.refused ?? null)
       return
     }
     setRefusal(null)
-    setExtensions(result.extensions)
-    setPlannedNow(result.plannedMinutes)
+    setExtensions((prev) => [...prev, { minutes, atSeconds: elapsedSeconds }])
   }
 
   return (
@@ -365,9 +368,7 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
               ))}
             </div>
             <p className="text-11 text-tertiary">
-              {t('c4.scene.extend.planned', {
-                minutes: formatAppNumber(plannedNow ?? session.plannedMinutes),
-              })}
+              {t('c4.scene.extend.planned', { minutes: formatAppNumber(plannedMinutes) })}
             </p>
             {extensions.length > 0 && (
               <p className="text-11 text-tertiary">

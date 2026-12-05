@@ -28,6 +28,17 @@ export const STEP_UP_ACTIONS = [
 
 export type StepUpAction = (typeof STEP_UP_ACTIONS)[number]
 
+/**
+ * The refusal `/api/auth/step-up` answers with until a credential can be verified.
+ *
+ * A proof row is a security fact the money gate reads later, so it may only be written after
+ * something checked the credential it stands for. Nothing in this repo can check one yet: there is
+ * no password on file, no stored passkey public key, and no second-factor secret the server holds.
+ * So the route records nothing and answers with this code, and the screens match the code to say
+ * the true thing instead of showing a field whose answer could only ever be refused.
+ */
+export const STEP_UP_VERIFICATION_UNAVAILABLE = 'stepup.verification_unavailable'
+
 /** Proposal value: how long one proof stands (rule 2). */
 export const STEP_UP_MINUTES = 5
 /** Rule 3: failures inside the window lock the action. */

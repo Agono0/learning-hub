@@ -1,5 +1,7 @@
 # 17.3 Share extension and OS integration
 
+**Status:** reachable - `apps/web/app/capture/share-target/route.ts` exists and the import graph reaches it; `apps/web/tests/capture-share-target-route.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The mobile share target is not built. Platform behavior for share extensions is `[unverified]` until read in primary docs. Research: `../research/gap5-templates-clipping-capture-v2.md` section 10 (scoped mobile capture notes).
 
 ### SHR-001 Receiving shared content from any app

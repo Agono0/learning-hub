@@ -29,17 +29,27 @@ export interface FocusSettlementInput {
   sessionId: number | null
   actualMinutes: number
   completed: boolean
+  /** Tab switches counted during the block (the timer's own count, not a page's). */
+  leaks?: number
   /** Test seam; the default is the real transport. */
   send?: QueueTransport
 }
 
 /** The body every focus session write sends, whether it goes now or from the queue. */
-export function focusSettlementBody(input: { actualMinutes: number; completed: boolean }): {
+export function focusSettlementBody(input: {
+  actualMinutes: number
+  completed: boolean
+  leaks?: number
+}): {
   actualMinutes: number
   leaks: number
   completed: boolean
 } {
-  return { actualMinutes: input.actualMinutes, leaks: 0, completed: input.completed }
+  return {
+    actualMinutes: input.actualMinutes,
+    leaks: Math.max(0, Math.round(input.leaks ?? 0)),
+    completed: input.completed,
+  }
 }
 
 export async function settleFocusSession(input: FocusSettlementInput): Promise<FocusSettlement> {

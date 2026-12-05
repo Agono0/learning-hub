@@ -304,7 +304,7 @@ export const en: Record<string, string> = {
   'diagnostics.capacity.budgets.perCourse': '{size} per course',
   'diagnostics.capacity.budgets.perAccount': '{size} per account',
   'diagnostics.capacity.backlog.title': 'Backlog alert',
-  'diagnostics.capacity.backlog.over': 'over {depth} for two runs',
+  'diagnostics.capacity.backlog.over': 'over {depth} waiting for two runs',
   'diagnostics.capacity.jobs.header.job': 'Job',
   'diagnostics.capacity.jobs.header.concurrency': 'Concurrency',
   'diagnostics.capacity.jobs.header.batch': 'Batch',
@@ -354,6 +354,10 @@ export const en: Record<string, string> = {
   'diagnostics.links.bullets.body': 'The bullet prints a card number that opens nothing.',
   'diagnostics.links.why':
     'Clearing a link never deletes a card or a note. It removes the pointer, so the row stops claiming something that is not there. Deleting a note, a card or a deck now clears the other side itself; this screen is for the rows that were left behind before that.',
+  'diagnostics.links.confirm.title': 'Clear the dead links?',
+  'diagnostics.links.confirm.body':
+    'This clears {cards} card pointers and {bullets} bullet pointers. The notes and cards stay; only the pointer goes, and it cannot be undone.',
+  'diagnostics.links.confirm.action': 'Clear the pointers',
   'diagnostics.links.fix': 'Clear the dead links',
   'diagnostics.links.fixing': 'Clearing',
   'diagnostics.links.recheck': 'Check again',
@@ -386,6 +390,12 @@ export const en: Record<string, string> = {
   'diagnostics.integrity.repairable': 'Can be repaired',
   'diagnostics.integrity.reported': 'Reported only',
   'diagnostics.integrity.bytes': 'Disk they hold',
+  'diagnostics.integrity.confirm.title': 'Repair these rows?',
+  'diagnostics.integrity.confirm.all':
+    'This runs {checks} repairs in one go and changes stored rows. It cannot be undone.',
+  'diagnostics.integrity.confirm.one':
+    'This repairs the {count} rows this check found: {check}. It cannot be undone.',
+  'diagnostics.integrity.confirm.action': 'Repair',
   'diagnostics.integrity.fix': 'Repair',
   'diagnostics.integrity.fixing': 'Repairing',
   'diagnostics.integrity.fixAll': 'Repair everything that can be repaired',
@@ -543,6 +553,8 @@ export const en: Record<string, string> = {
   'notif.dnd.until_tomorrow_morning': 'Until tomorrow morning',
   'notif.left.m': '{m}m',
   'notif.left.hm': '{h}h {m}m',
+  'notif.counts.line': '{delivered} delivered, {suppressed} held',
+  'notif.counts.lineAsOf': '{delivered} delivered, {suppressed} held as of {at}',
   'notif.quiet.label': 'Quiet hours',
   'notif.quiet.description':
     'OS notifications are held during this window. They never queue up overnight, so nothing waits for you in the morning.',
@@ -930,6 +942,8 @@ export const en: Record<string, string> = {
   'settings.calendar.pauses.end': 'Last day',
   'settings.calendar.pauses.add': 'Add pause',
   'settings.calendar.pauses.remove': 'Remove pause',
+  'settings.calendar.pauses.removed': 'The pause has ended. It can come back.',
+  'settings.calendar.pauses.removed.undo': 'Undo',
   'settings.calendar.pauses.empty': 'No pauses.',
   'settings.calendar.pauses.range': '{start} to {end}',
   'settings.calendar.pauses.problem.bad-date': 'Choose real dates.',
@@ -946,6 +960,8 @@ export const en: Record<string, string> = {
   'settings.calendar.feeds.add': 'Add feed',
   'settings.calendar.feeds.refresh': 'Refresh now',
   'settings.calendar.feeds.remove': 'Remove feed',
+  'settings.calendar.feeds.removed': 'The feed was removed. It can come back.',
+  'settings.calendar.feeds.removed.undo': 'Undo',
   'settings.calendar.feeds.empty': 'No feeds.',
   'settings.calendar.feeds.lastOk': 'Last updated {time}',
   'settings.calendar.feeds.never': 'Not updated yet',
@@ -1062,6 +1078,11 @@ export const en: Record<string, string> = {
   'settings.appearance.increasedContrast.option.system': 'Follow device',
   'settings.appearance.increasedContrast.option.on': 'Increased',
   'settings.appearance.increasedContrast.option.off': 'Normal',
+  'settings.appearance.gpuAcceleration.label': 'GPU acceleration (pre-rendered scrolling)',
+  'settings.appearance.gpuAcceleration.description':
+    'Android app only. Keeps the WebView on the GPU and pre-renders tiles off screen, so a long page starts scrolling without a redraw stall. Off switches to software drawing, which is slower. Applies immediately.',
+  'settings.appearance.gpuAcceleration.failed':
+    'This device did not take the change. The choice is saved and is tried again the next time the app opens.',
   'settings.appearance.landingPage.label': 'Open the app on',
   'settings.appearance.landingPage.description':
     'Takes effect the next time the app opens. A notification you tap always opens its own page.',
@@ -1662,7 +1683,7 @@ export const en: Record<string, string> = {
   'settings.theme.eink': 'E-Ink Zen',
   'settings.appearance.palette': 'Color palette',
   'settings.appearance.paletteHint':
-    "Tints the entire interface — and the 3D forest's sky and light. Calm is the default.",
+    "Tints the entire interface — and the 3D forest's sky and light. The marked swatch is the default.",
   'settings.appearance.paletteDefault': 'Default',
   'settings.haptics.label': 'Haptics',
   'settings.haptics.description':

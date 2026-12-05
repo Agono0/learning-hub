@@ -1,5 +1,7 @@
 # 07.272 Design marketplace: a listing whose own support address stops working
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing whose publisher names a support address is MKT-23100, a publisher who stops answering readers is MKT-24500, and listings live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-27200 A listing whose own support address stops working
