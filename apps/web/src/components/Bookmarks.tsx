@@ -20,6 +20,8 @@ import {
   AlertTriangle,
   Bookmark as BookmarkIcon,
   Check,
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
   FileText,
   Folder,
@@ -290,18 +292,18 @@ export function Bookmarks() {
               onClick={() => void moveBy(b.id, -1, list, groupId)}
               disabled={!canUp}
               aria-label={t('bookmarks.move.up')}
-              className="px-1 text-xs text-tertiary disabled:opacity-40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-secondary transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:text-neutral-300 disabled:hover:bg-transparent dark:disabled:text-neutral-700 dark:hover:bg-white/10 dark:disabled:hover:bg-transparent [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             >
-              ↑
+              <ChevronUp className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => void moveBy(b.id, 1, list, groupId)}
               disabled={!canDown}
               aria-label={t('bookmarks.move.down')}
-              className="px-1 text-xs text-tertiary disabled:opacity-40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-secondary transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:text-neutral-300 disabled:hover:bg-transparent dark:disabled:text-neutral-700 dark:hover:bg-white/10 dark:disabled:hover:bg-transparent [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             >
-              ↓
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
           {groups.length > 0 && (
