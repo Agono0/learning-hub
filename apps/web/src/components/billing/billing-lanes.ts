@@ -16,6 +16,6 @@
 export const COMPONENT_BILLING_LANES = [
   'bil-documents',
   'l20-billing',
-  'l3-designer-settings',
+  'l3-focus',
   's6l-billing-snapshot',
 ] as const

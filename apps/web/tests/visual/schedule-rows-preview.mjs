@@ -39,22 +39,30 @@ async function grab(family, weights) {
   return file
 }
 
-/** Pull one locale's strings for a key prefix out of the lane catalog. */
+/** Pull one locale's strings for a key prefix out of the lanes the catalog was split into. */
+const L3_LANES = [
+  'l3-settings',
+  'l3-diagnostics',
+  'l3-shell',
+  'l3-designer',
+  'l3-dash',
+  'l3-permission',
+  'l3-notifications',
+  'l3-rooms',
+  'l3-pages-ws',
+  'l3-ambient',
+  'l3-updates',
+  'l3-focus',
+]
+
 function catalog(locale) {
-  const src = readFileSync(
-    join(REPO, 'packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts'),
-    'utf8',
-  )
-  const start = src.indexOf(`export const ${locale}`)
-  // Stop at the next locale's object, or the English pass would pick up Arabic
-  // strings for every key it shares (this happened, and the render showed it).
-  const nextStart = locale === 'en' ? src.indexOf('export const ar', start) : src.length
-  const block = src.slice(start, nextStart > start ? nextStart : src.length)
   const out = {}
   const re = /'([^']+)':\s*(?:'((?:[^'\\]|\\.)*)'|\n\s*'((?:[^'\\]|\\.)*)')/g
-  let m
-  while ((m = re.exec(block))) {
-    out[m[1]] = (m[2] ?? m[3] ?? '').replace(/\\'/g, "'")
+  for (const lane of L3_LANES) {
+    const file = locale === 'en' ? `${lane}.ts` : `${lane}.ar.ts`
+    const src = readFileSync(join(REPO, 'packages/core/src/i18n/catalogs/lanes', file), 'utf8')
+    let m
+    while ((m = re.exec(src))) out[m[1]] = (m[2] ?? m[3] ?? '').replace(/\\'/g, "'")
   }
   return out
 }

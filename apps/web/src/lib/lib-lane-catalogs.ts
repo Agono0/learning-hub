@@ -36,7 +36,9 @@ import { en as en_l15c_c8_workspace_admin } from '@learning-hub/core/i18n/catalo
 import { en as en_l2_pages_collab } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-collab'
 import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph'
 import { en as en_l3_design_marketplace } from '@learning-hub/core/i18n/catalogs/lanes/l3-design-marketplace'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_diagnostics } from '@learning-hub/core/i18n/catalogs/lanes/l3-diagnostics'
+import { en as en_l3_rooms } from '@learning-hub/core/i18n/catalogs/lanes/l3-rooms'
+import { en as en_l3_shell } from '@learning-hub/core/i18n/catalogs/lanes/l3-shell'
 import { en as en_l3_page_designer_layout } from '@learning-hub/core/i18n/catalogs/lanes/l3-page-designer-layout'
 import { en as en_l34_card_browser_bulk } from '@learning-hub/core/i18n/catalogs/lanes/l34-card-browser-bulk'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
@@ -72,7 +74,9 @@ registerLaneCatalogs({
   'l2-pages-collab': en_l2_pages_collab,
   'l2-pages-graph': en_l2_pages_graph,
   'l3-design-marketplace': en_l3_design_marketplace,
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-diagnostics': en_l3_diagnostics,
+  'l3-rooms': en_l3_rooms,
+  'l3-shell': en_l3_shell,
   'l3-page-designer-layout': en_l3_page_designer_layout,
   'l34-card-browser-bulk': en_l34_card_browser_bulk,
   'l4c-collab': en_l4c_collab,

@@ -31,9 +31,35 @@ import {
 import { taskItemSchema, type TaskItem } from '@learning-hub/core'
 import BoardsPage from '../app/boards/page'
 import { loadBoardViews, putBoardView, removeBoardView } from '../src/lib/board-views'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as lane_en_l3_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-settings'
+import { en as lane_en_l3_diagnostics } from '@learning-hub/core/i18n/catalogs/lanes/l3-diagnostics'
+import { en as lane_en_l3_shell } from '@learning-hub/core/i18n/catalogs/lanes/l3-shell'
+import { en as lane_en_l3_designer } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer'
+import { en as lane_en_l3_dash } from '@learning-hub/core/i18n/catalogs/lanes/l3-dash'
+import { en as lane_en_l3_permission } from '@learning-hub/core/i18n/catalogs/lanes/l3-permission'
+import { en as lane_en_l3_notifications } from '@learning-hub/core/i18n/catalogs/lanes/l3-notifications'
+import { en as lane_en_l3_rooms } from '@learning-hub/core/i18n/catalogs/lanes/l3-rooms'
+import { en as lane_en_l3_pages_ws } from '@learning-hub/core/i18n/catalogs/lanes/l3-pages-ws'
+import { en as lane_en_l3_ambient } from '@learning-hub/core/i18n/catalogs/lanes/l3-ambient'
+import { en as lane_en_l3_updates } from '@learning-hub/core/i18n/catalogs/lanes/l3-updates'
+import { en as lane_en_l3_focus } from '@learning-hub/core/i18n/catalogs/lanes/l3-focus'
 import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
 import { en as en_l8d_platform } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+
+const en_l3_designer_settings = {
+  ...lane_en_l3_settings,
+  ...lane_en_l3_diagnostics,
+  ...lane_en_l3_shell,
+  ...lane_en_l3_designer,
+  ...lane_en_l3_dash,
+  ...lane_en_l3_permission,
+  ...lane_en_l3_notifications,
+  ...lane_en_l3_rooms,
+  ...lane_en_l3_pages_ws,
+  ...lane_en_l3_ambient,
+  ...lane_en_l3_updates,
+  ...lane_en_l3_focus,
+}
 
 /** Never-resolving fetch: queries stay pending, render stays deterministic. */
 function stubPendingFetch() {

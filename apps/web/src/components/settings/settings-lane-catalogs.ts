@@ -21,7 +21,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a7_history_settings } from '@learning-hub/core/i18n/catalogs/lanes/a7-history-settings'
 import { en as en_l11b_calendar_feed } from '@learning-hub/core/i18n/catalogs/lanes/l11b-calendar-feed'
 import { en as en_l12_asset_credits } from '@learning-hub/core/i18n/catalogs/lanes/l12-asset-credits'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-settings'
 import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
 import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 import { en as en_a16_discover } from '@learning-hub/core/i18n/catalogs/lanes/a16-discover'
@@ -34,7 +34,7 @@ registerLaneCatalogs({
   'a7-history-settings': en_a7_history_settings,
   'l11b-calendar-feed': en_l11b_calendar_feed,
   'l12-asset-credits': en_l12_asset_credits,
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-settings': en_l3_settings,
   'l5-owner-auth': en_l5_owner_auth,
   'l7-forms-export': en_l7_forms_export,
   'a16-discover': en_a16_discover,

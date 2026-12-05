@@ -24,7 +24,7 @@ import { en as en_l12_asset_credits } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l12_device_discovery } from '@learning-hub/core/i18n/catalogs/lanes/l12-device-discovery'
 import { en as en_l15_security_settings } from '@learning-hub/core/i18n/catalogs/lanes/l15-security-settings'
 import { en as en_l15b_admin_console } from '@learning-hub/core/i18n/catalogs/lanes/l15b-admin-console'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-settings'
 import { en as en_l4_sync_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4-sync-collab'
 import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
@@ -45,7 +45,7 @@ registerLaneCatalogs({
   'l12-device-discovery': en_l12_device_discovery,
   'l15-security-settings': en_l15_security_settings,
   'l15b-admin-console': en_l15b_admin_console,
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-settings': en_l3_settings,
   'l4-sync-collab': en_l4_sync_collab,
   'l5-security-vault': en_l5_security_vault,
   'l8-platform-a11y': en_l8_platform_a11y,

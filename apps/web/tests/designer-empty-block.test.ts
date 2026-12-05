@@ -3,8 +3,59 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { normalizeRuns, spliceRuns, toPlainText, type Run } from '@learning-hub/core/blocks/index'
-import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
-import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
+import { en as lane_en_l3_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-settings'
+import { en as lane_en_l3_diagnostics } from '@learning-hub/core/i18n/catalogs/lanes/l3-diagnostics'
+import { en as lane_en_l3_shell } from '@learning-hub/core/i18n/catalogs/lanes/l3-shell'
+import { en as lane_en_l3_designer } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer'
+import { en as lane_en_l3_dash } from '@learning-hub/core/i18n/catalogs/lanes/l3-dash'
+import { en as lane_en_l3_permission } from '@learning-hub/core/i18n/catalogs/lanes/l3-permission'
+import { en as lane_en_l3_notifications } from '@learning-hub/core/i18n/catalogs/lanes/l3-notifications'
+import { en as lane_en_l3_rooms } from '@learning-hub/core/i18n/catalogs/lanes/l3-rooms'
+import { en as lane_en_l3_pages_ws } from '@learning-hub/core/i18n/catalogs/lanes/l3-pages-ws'
+import { en as lane_en_l3_ambient } from '@learning-hub/core/i18n/catalogs/lanes/l3-ambient'
+import { en as lane_en_l3_updates } from '@learning-hub/core/i18n/catalogs/lanes/l3-updates'
+import { en as lane_en_l3_focus } from '@learning-hub/core/i18n/catalogs/lanes/l3-focus'
+import { ar as lane_ar_l3_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-settings'
+import { ar as lane_ar_l3_diagnostics } from '@learning-hub/core/i18n/catalogs/lanes/l3-diagnostics'
+import { ar as lane_ar_l3_shell } from '@learning-hub/core/i18n/catalogs/lanes/l3-shell'
+import { ar as lane_ar_l3_designer } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer'
+import { ar as lane_ar_l3_dash } from '@learning-hub/core/i18n/catalogs/lanes/l3-dash'
+import { ar as lane_ar_l3_permission } from '@learning-hub/core/i18n/catalogs/lanes/l3-permission'
+import { ar as lane_ar_l3_notifications } from '@learning-hub/core/i18n/catalogs/lanes/l3-notifications'
+import { ar as lane_ar_l3_rooms } from '@learning-hub/core/i18n/catalogs/lanes/l3-rooms'
+import { ar as lane_ar_l3_pages_ws } from '@learning-hub/core/i18n/catalogs/lanes/l3-pages-ws'
+import { ar as lane_ar_l3_ambient } from '@learning-hub/core/i18n/catalogs/lanes/l3-ambient'
+import { ar as lane_ar_l3_updates } from '@learning-hub/core/i18n/catalogs/lanes/l3-updates'
+import { ar as lane_ar_l3_focus } from '@learning-hub/core/i18n/catalogs/lanes/l3-focus'
+
+const en = {
+  ...lane_en_l3_settings,
+  ...lane_en_l3_diagnostics,
+  ...lane_en_l3_shell,
+  ...lane_en_l3_designer,
+  ...lane_en_l3_dash,
+  ...lane_en_l3_permission,
+  ...lane_en_l3_notifications,
+  ...lane_en_l3_rooms,
+  ...lane_en_l3_pages_ws,
+  ...lane_en_l3_ambient,
+  ...lane_en_l3_updates,
+  ...lane_en_l3_focus,
+}
+const ar = {
+  ...lane_ar_l3_settings,
+  ...lane_ar_l3_diagnostics,
+  ...lane_ar_l3_shell,
+  ...lane_ar_l3_designer,
+  ...lane_ar_l3_dash,
+  ...lane_ar_l3_permission,
+  ...lane_ar_l3_notifications,
+  ...lane_ar_l3_rooms,
+  ...lane_ar_l3_pages_ws,
+  ...lane_ar_l3_ambient,
+  ...lane_ar_l3_updates,
+  ...lane_ar_l3_focus,
+}
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'empty-block-')), 'db.sqlite')
 

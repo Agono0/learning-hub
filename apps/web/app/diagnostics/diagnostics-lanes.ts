@@ -15,6 +15,6 @@
  */
 export const APP_DIAGNOSTICS_LANES = [
   'a16-shared-device',
-  'l3-designer-settings',
+  'l3-diagnostics',
   'w2-diagnostics-space',
 ] as const

@@ -48,44 +48,31 @@ const ratio = (a, b) => {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-/** The pairs a palette owns, with the threshold each needs at a level. */
-const PAIRS = [
-  { id: 'border-on-bg', fg: '--hub-border', bg: '--hub-bg', need: { aa: 3, aaa: 3 } },
-  { id: 'border-strong-on-bg', fg: '--hub-border-strong', bg: '--hub-bg', need: { aa: 3, aaa: 3 } },
-  {
-    id: 'border-strong-on-panel-2',
-    fg: '--hub-border-strong',
-    bg: '--hub-panel-2',
-    need: { aa: 3, aaa: 3 },
-  },
-  { id: 'accent-on-bg', fg: '--ac-strong', bg: '--hub-bg', need: { aa: 3, aaa: 4.5 } },
-  { id: 'accent-on-panel-2', fg: '--ac-strong', bg: '--hub-panel-2', need: { aa: 3, aaa: 4.5 } },
-  { id: 'accent-mid-on-bg', fg: '--ac-mid', bg: '--hub-bg', need: { aa: 3, aaa: 3 } },
+/** Pull one locale's strings for a key prefix out of the lanes the catalog was split into. */
+const L3_LANES = [
+  'l3-settings',
+  'l3-diagnostics',
+  'l3-shell',
+  'l3-designer',
+  'l3-dash',
+  'l3-permission',
+  'l3-notifications',
+  'l3-rooms',
+  'l3-pages-ws',
+  'l3-ambient',
+  'l3-updates',
+  'l3-focus',
 ]
 
-const ORDER = ['atelier', 'calm', 'forest', 'ocean', 'sunset', 'blossom', 'midnight']
-const LABEL = {
-  atelier: 'Atelier',
-  calm: 'Calm',
-  forest: 'Forest',
-  ocean: 'Ocean',
-  sunset: 'Sunset',
-  blossom: 'Blossom',
-  midnight: 'Midnight',
-}
-
 function catalog(locale) {
-  const src = readFileSync(
-    join(REPO, 'packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts'),
-    'utf8',
-  )
-  const start = src.indexOf(`export const ${locale}`)
-  const stop = locale === 'en' ? src.indexOf('export const ar', start) : src.length
-  const block = src.slice(start, stop > start ? stop : src.length)
   const out = {}
   const re = /'([^']+)':\s*(?:'((?:[^'\\]|\\.)*)'|\n\s*'((?:[^'\\]|\\.)*)')/g
-  let m
-  while ((m = re.exec(block))) out[m[1]] = (m[2] ?? m[3] ?? '').replace(/\\'/g, "'")
+  for (const lane of L3_LANES) {
+    const file = locale === 'en' ? `${lane}.ts` : `${lane}.ar.ts`
+    const src = readFileSync(join(REPO, 'packages/core/src/i18n/catalogs/lanes', file), 'utf8')
+    let m
+    while ((m = re.exec(src))) out[m[1]] = (m[2] ?? m[3] ?? '').replace(/\\'/g, "'")
+  }
   return out
 }
 

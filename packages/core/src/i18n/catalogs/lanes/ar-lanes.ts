@@ -162,9 +162,20 @@ import { ar as ar_l2_pages_graph } from './l2-pages-graph.ar'
 import { ar as ar_l20_billing } from './l20-billing.ar'
 import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
+import { ar as ar_l3_ambient } from './l3-ambient.ar'
+import { ar as ar_l3_dash } from './l3-dash.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
-import { ar as ar_l3_designer_settings } from './l3-designer-settings.ar'
+import { ar as ar_l3_designer } from './l3-designer.ar'
+import { ar as ar_l3_diagnostics } from './l3-diagnostics.ar'
+import { ar as ar_l3_focus } from './l3-focus.ar'
+import { ar as ar_l3_notifications } from './l3-notifications.ar'
 import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
+import { ar as ar_l3_pages_ws } from './l3-pages-ws.ar'
+import { ar as ar_l3_permission } from './l3-permission.ar'
+import { ar as ar_l3_rooms } from './l3-rooms.ar'
+import { ar as ar_l3_settings } from './l3-settings.ar'
+import { ar as ar_l3_shell } from './l3-shell.ar'
+import { ar as ar_l3_updates } from './l3-updates.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
@@ -449,9 +460,20 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l20_billing,
   ar_l24_exam_profiles_S6_I,
   ar_l26_timezone,
+  ar_l3_ambient,
+  ar_l3_dash,
   ar_l3_design_marketplace,
-  ar_l3_designer_settings,
+  ar_l3_designer,
+  ar_l3_diagnostics,
+  ar_l3_focus,
+  ar_l3_notifications,
   ar_l3_page_designer_layout,
+  ar_l3_pages_ws,
+  ar_l3_permission,
+  ar_l3_rooms,
+  ar_l3_settings,
+  ar_l3_shell,
+  ar_l3_updates,
   ar_l34_card_browser_bulk,
   ar_l3p_page_designer_blocks,
   ar_l4_sync_collab,

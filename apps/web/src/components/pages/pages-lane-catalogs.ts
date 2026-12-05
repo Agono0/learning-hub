@@ -26,7 +26,9 @@ import { en as en_l11b_publish } from '@learning-hub/core/i18n/catalogs/lanes/l1
 import { en as en_l1c_editor_ui } from '@learning-hub/core/i18n/catalogs/lanes/l1c-editor-ui'
 import { en as en_l2_pages_collab } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-collab'
 import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_dash } from '@learning-hub/core/i18n/catalogs/lanes/l3-dash'
+import { en as en_l3_designer } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer'
+import { en as en_l3_pages_ws } from '@learning-hub/core/i18n/catalogs/lanes/l3-pages-ws'
 import { en as en_l3p_page_designer_blocks } from '@learning-hub/core/i18n/catalogs/lanes/l3p-page-designer-blocks'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 import { en as en_l4d_p10_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4d-p10-collab'
@@ -52,7 +54,9 @@ registerLaneCatalogs({
   'l1c-editor-ui': en_l1c_editor_ui,
   'l2-pages-collab': en_l2_pages_collab,
   'l2-pages-graph': en_l2_pages_graph,
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-dash': en_l3_dash,
+  'l3-designer': en_l3_designer,
+  'l3-pages-ws': en_l3_pages_ws,
   'l3p-page-designer-blocks': en_l3p_page_designer_blocks,
   'l4c-collab': en_l4c_collab,
   'l4d-p10-collab': en_l4d_p10_collab,
