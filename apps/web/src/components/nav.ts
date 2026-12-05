@@ -623,6 +623,8 @@ export const NAV: NavGroup[] = [
       // The platform refusals page had no entry and no in-app link (the route was reachable only by
       // typing the path). Its title is the route-titles key `route.title.settings.policy`.
       { href: '/settings/policy', label: 'Platform refusals', icon: ShieldCheck },
+      // The compliance checklist had no entry and no link from anywhere in the app (#3110).
+      { href: '/settings/compliance', label: 'Compliance checklist', icon: ShieldCheck },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/capture', label: 'Capture settings', icon: Inbox },

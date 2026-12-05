@@ -55,6 +55,11 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+
+// One step of the row pager. The request and both pager buttons share it, so Previous always lands
+// on the window before the one Next opened.
+const ROW_PAGE_SIZE = 100
+
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }
@@ -174,7 +179,7 @@ export function DatabaseWorkspace() {
           scope,
           selected,
           local?.config ?? savedView.config,
-          { offset, limit: 100, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
+          { offset, limit: ROW_PAGE_SIZE, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
         )
         if (!rows || !Array.isArray(rows.rows)) throw new Error('The rows did not load.')
         if (alive && n === sequence.current) {
@@ -1009,7 +1014,7 @@ export function DatabaseWorkspace() {
             <button
               className={control}
               disabled={busy || offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - 100))}
+              onClick={() => setOffset(Math.max(0, offset - ROW_PAGE_SIZE))}
             >
               {t('database.workspace.previousRows')}
             </button>
