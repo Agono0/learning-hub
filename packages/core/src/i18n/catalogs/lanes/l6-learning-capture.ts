@@ -455,6 +455,16 @@ export const en: Record<string, string> = {
   'l6.studyTimer.corrected': 'Includes corrected sessions: {n} min.',
   'l6.studyTimer.minutes': '{n} min',
   'l6.studyTimer.edited': 'edited',
+  'l6.studyTimer.stillOpen.title': 'A session is still open',
+  'l6.studyTimer.stillOpen.body':
+    'It was opened at {when} and has been open for {duration}. No timer is running, so none of that time is being counted.',
+  'l6.studyTimer.stillOpen.endNote':
+    'Ending it records the session with no tracked work minutes, because the timer was lost.',
+  'l6.studyTimer.stillOpen.end': 'End it now',
+  'l6.studyTimer.stillOpen.fresh': 'Start fresh from here',
+  'l6.studyTimer.openFor.minutes': '{n} min',
+  'l6.studyTimer.openFor.hours': '{n} hours',
+  'l6.studyTimer.openFor.days': '{n} days',
   // Inbox automation: auto tags, usage and weekly review (spec 17.25 RLS-003, RLS-004, RLS-005)
   'l6.automation.title': 'Inbox automation',
   'l6.automation.subtitle': 'Auto tags, capture limits and your weekly review.',
