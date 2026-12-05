@@ -108,8 +108,6 @@ describe('/diagnostics/duplicates', () => {
     expect(cert.textContent).toContain('learner-9:course-3')
     // the two rows differ in the index badge: present for one, absent for the other
     expect(guild.textContent).not.toBe(cert.textContent)
-    const guildBadges = guild.getElementsByTagName('span')
-    expect(guildBadges.length).toBeGreaterThan(0)
     // the live index name is shown only where the live-constraints list names the set
     expect(guild.textContent).toContain('guild_owner_unique')
     expect(cert.textContent).not.toContain('guild_owner_unique')

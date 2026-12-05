@@ -15,6 +15,7 @@ import ContrastingCasesPage from '../../app/contrasting/page'
 afterEach(cleanup)
 
 const TELLING_TAB = enStudios['s4q.cc.tab3']!
+const INVENT_TAB = enStudios['s4m.contrastingcases.07']!
 
 const button = (text: string | RegExp) =>
   screen
@@ -31,7 +32,7 @@ describe('/contrasting', () => {
     expect(button(TELLING_TAB).textContent).not.toContain('✓')
     expect(document.body.textContent).not.toContain(lecture)
 
-    fireEvent.click(button('2. Invent Metric / Rule'))
+    fireEvent.click(button(INVENT_TAB))
     fireEvent.click(button(/Lock In/))
     expect(button(TELLING_TAB).textContent).toContain('✓')
     expect(document.body.textContent).toContain(lecture)
