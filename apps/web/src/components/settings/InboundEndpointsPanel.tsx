@@ -63,7 +63,16 @@ export function InboundEndpointsPanel() {
 
   const load = useCallback((ws: string) => {
     if (!ws) return
-    inboundWebhooksApi.list(ws).then(setEndpoints, () => setFailed(true))
+    // A read that succeeds clears the banner a previous one raised. Before this, one failed call
+    // left the danger Callout up for the rest of the session, so the page kept reporting a fault
+    // that had already been recovered from.
+    inboundWebhooksApi.list(ws).then(
+      (rows) => {
+        setEndpoints(rows)
+        setFailed(false)
+      },
+      () => setFailed(true),
+    )
   }, [])
 
   useEffect(() => load(workspaceId), [workspaceId, load])
@@ -278,11 +287,18 @@ function EndpointRow({
           <p className="text-xs text-tertiary">
             {t(`l7.inbound.scheme.${ep.scheme}`)} ·{' '}
             {ep.lastCalledAt
-              ? t('l7.inbound.last.called', {
-                  when:
-                    formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ?? '',
-                  status: ep.lastStatus ?? 'ok',
-                })
+              ? ep.lastStatus
+                ? t('l7.inbound.last.called', {
+                    when:
+                      formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ?? '',
+                    status: ep.lastStatus,
+                  })
+                : // A call with no recorded outcome is not a successful one. The old code said
+                  // "ok" for a status it had never read.
+                  t('l7.inbound.last.calledUnknown', {
+                    when:
+                      formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ?? '',
+                  })
               : t('l7.inbound.last.never')}
           </p>
         </div>

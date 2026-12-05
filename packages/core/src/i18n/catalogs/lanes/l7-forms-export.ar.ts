@@ -541,6 +541,7 @@ export const ar: Record<string, string> = {
   'l7.inbound.rotate': 'دوّر العنوان',
   'l7.inbound.delete': 'احذف',
   'l7.inbound.last.never': 'لم تُنادَ قط',
+  'l7.inbound.last.calledUnknown': 'آخر نداء {when}، لم تُسجَّل النتيجة',
   'l7.inbound.last.called': 'آخر نداء {when}، {status}',
   'l7.inbound.rotate.confirm.title': 'هل تدوّر «{label}»؟',
   'l7.inbound.rotate.confirm.body':
