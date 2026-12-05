@@ -3330,7 +3330,7 @@ export const taskViews = table('task_views', {
 })
 
 /**
- * Task templates (spec 19.6, PLN-151, migration 717): a task skeleton a learner applies by hand.
+ * Task templates (spec 19.6, PLN-151, migration 718): a task skeleton a learner applies by hand.
  *
  * The project is stored by title and the tags by name, not by row id, because a template is
  * exportable as one JSON file (rule 6) and an id means nothing in another account. Applying a
