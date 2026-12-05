@@ -67,7 +67,8 @@ describe('deleting a pending workspace now', () => {
     )
     const button = await screen.findByTestId('admin-delete-now')
     expect((button as HTMLButtonElement).disabled).toBe(true)
-    const field = screen.getByTestId('admin-delete-now-name').querySelector('input') as HTMLInputElement
+    // TextField forwards its input props, so the test id lands on the <input> itself.
+    const field = screen.getByTestId('admin-delete-now-name') as HTMLInputElement
     fireEvent.change(field, { target: { value: 'Alpha' } })
     expect((button as HTMLButtonElement).disabled).toBe(false)
     fireEvent.click(button)
