@@ -104,6 +104,8 @@ export function NotificationCenter() {
   /**
    * How the delivery promise stands over the rows this feed just read. Below the stated sample
    * minimum a count stays a count, so a two-row day cannot read as a fifty percent failure rate.
+   * The line is translated, so an Arabic reader does not get an English sentence under an Arabic
+   * heading.
    */
   const countsLine = (() => {
     const counts = logQ.data?.counts
@@ -115,7 +117,9 @@ export function NotificationCenter() {
     const when = asOf
       ? new Date(asOf).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       : ''
-    return `${delivered} delivered, ${suppressed} held${when ? ` as of ${when}` : ''}`
+    return when
+      ? t('notif.counts.lineAsOf', { delivered, suppressed, at: when })
+      : t('notif.counts.line', { delivered, suppressed })
   })()
 
   /**
@@ -183,15 +187,18 @@ export function NotificationCenter() {
     if (!prefs) return
     // Pure helper handles all presets; `until_tomorrow_morning` is quiet-hours aware.
     const iso = nextDndUntil(preset, now, prefs.quietHours.enabled ? prefs.quietHours.end : '08:00')
-    const next = { ...prefs, doNotDisturbUntil: iso }
-    setDraft(next)
-    save.mutate(next)
+    setDraft({ ...prefs, doNotDisturbUntil: iso })
+    // A preset changes Do-Not-Disturb and nothing else, so what goes to the server is the prefs it
+    // already holds plus this field: an unrelated edit the reader has not saved is not committed by
+    // pressing a preset.
+    save.mutate({ ...(prefsQ.data?.prefs ?? prefs), doNotDisturbUntil: iso })
   }
 
   const wake = () => {
     if (!prefs) return
     setDraft({ ...prefs, doNotDisturbUntil: null })
-    save.mutate({ ...prefs, doNotDisturbUntil: null })
+    // Same rule as `silence`: waking ends Do-Not-Disturb without committing unsaved edits.
+    save.mutate({ ...(prefsQ.data?.prefs ?? prefs), doNotDisturbUntil: null })
   }
 
   const testChannel = async (id: NotificationChannelId) => {

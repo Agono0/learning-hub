@@ -421,7 +421,7 @@ export function SleepConsolidationStudio({
               <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" /> Whisper Volume
               Ceiling
             </span>
-            <span className="text-status-success-text">{volumeDba} dBA (Safe Sub-Arousal)</span>
+            <span className="text-status-success-text">{volumeDba} dBA target (not measured)</span>
           </div>
           <input
             type="range"
@@ -433,7 +433,7 @@ export function SleepConsolidationStudio({
             className="w-full accent-indigo-500"
           />
           <p className="text-10 text-faint">
-            Capped under 42 dBA to ensure no micro-arousals disrupt deep restorative sleep.
+            Target cap under 42 dBA so playback stays in whisper range. Nothing on this device measures the room; the number is a target, not a reading.
           </p>
         </div>
       </div>

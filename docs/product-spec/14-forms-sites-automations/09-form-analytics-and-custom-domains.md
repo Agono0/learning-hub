@@ -1,5 +1,7 @@
 # 14.9 Form analytics and custom domains
 
+**Status:** reachable - `apps/web/src/server/pinned-fetch-node.ts` exists and the import graph reaches it; `apps/web/tests/pinned-fetch-node.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `d6d8ca46` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the two surfaces that sit on top of a published form or site: the response analytics a form owner reads, and the custom domain a published site can be served from. The form itself is `02-form-builder-and-fields.md` and `03-form-publishing-and-responses.md`; publishing and hosting is `04-public-sites-and-wikis.md`.
 
 Read in the tree before writing:

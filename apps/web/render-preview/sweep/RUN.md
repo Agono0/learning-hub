@@ -107,3 +107,53 @@ node render-preview/sweep/sweep.cjs --shoot --baseline=render-preview/sweep/base
 with `id=1` (`CLIENT_CHILD` in `sweep.cjs`); its `/api/reading/1/book` fixture is in
 `stub-transport-full.ts`. Pages render against empty or fixture data: a green row means the page
 mounted, not that its real data paths work.
+
+## The live pass: real handlers, real database, real presses
+
+The shoot above answers "does this page render". It does not answer "does the thing the page
+promises actually happen", because its transport answers every call with `{}`. The live pass answers
+that: the same pages, mounted the same way, but against the app's own `/api` handlers on a real
+sqlite file, with a real owner session, then pressed.
+
+```bash
+cd apps/web
+node render-preview/sweep/build-css-sweep.mjs            # once
+npx tsx render-preview/sweep/api.ts &                    # serves /api/** and the page folder on :8124
+node render-preview/sweep/live.cjs --limit=20            # or --pages=app/feynman/
+node render-preview/sweep/redrive.cjs feynman "Save All Gap Cards"   # one flow, verbose
+```
+
+`api.ts` imports each `app/api/**/route.ts` on demand and calls the exported method with a real
+`Request`, so the page talks to the same handler the server runs. It pairs an owner on first boot
+(`issuePairing` → `/api/auth/pair`) and writes the session cookie to `/tmp/sweep/cookie.txt`; the
+driver replays it. The database is `/tmp/sweep/sweep.db`, and it is disposable.
+
+`live.cjs` writes one row per page to `/tmp/sweep/live-all.json` and a screenshot per page to
+`/tmp/sweep/shots/<slug>.png`: the verdict (`renders`, `empty`, `error-boundary`, `console-errors`),
+every `/api` call with its method and status, the controls the page offered, which one it pressed,
+whether the DOM changed, and — when it filled a field and a write came back 2xx — whether the change
+survived a reload. `--cursor=/tmp/sweep/cursor.json --budget=85` resumes across calls and stops on
+time, because the box cannot hold a long run.
+
+### Three rules, learned the hard way
+
+1. **Mount inside the real `Providers`.** A page that reads app state needs the real tree. Mounted
+   under a bare `QueryClientProvider`, the dashboard's timer widget throws
+   `useGlobalTimer must be used inside <GlobalTimerProvider>` and the harness reports a crash that
+   does not exist. The harness manufactures bugs when it cuts corners here.
+2. **The seed is part of the harness.** An empty database makes several pages look broken: a GET that
+   needs a workspace answers `{"error":"A valid workspaceId is required"}`, an ink page with no
+   strokes answers 404, and every list shows its empty state. Seed a workspace, a few cards, a note
+   and one saved drawing before reading any verdict, and report "renders" and "does something when
+   pressed" as two separate numbers.
+3. **A failed request is not a failed feature.** Read the response body and the handler before filing
+   anything. `{"error":"empty-value"}` from a rule the harness submitted half-filled is a working
+   handler; `{"error":"Internal error"}` with a 500 is not. This rule is what turned five apparent
+   bugs into one real one.
+
+### What the live pass cannot see
+
+Server components still cannot be mounted (they need the Next server, which does not fit on this
+box). Clipboard writes fail in headless Chromium, so a "copy" button that looks broken may only be
+the missing permission. And a page that keeps its state on the device renders its empty state unless
+`seeds/<slug>.json` gives it one.

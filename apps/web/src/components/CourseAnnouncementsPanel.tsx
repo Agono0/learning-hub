@@ -49,7 +49,7 @@ export function AnnouncementList({
   announcements,
   discussionHref,
   t,
-  locale = 'en',
+  locale,
   onWithdraw,
 }: {
   announcements: AnnouncementRow[]
@@ -70,7 +70,7 @@ export function AnnouncementList({
               {a.title}
             </h3>
             <time className="text-xs text-faint" dateTime={new Date(a.postedAt).toISOString()}>
-              {new Date(a.postedAt).toLocaleDateString(locale)}
+              {new Date(a.postedAt).toLocaleDateString(locale ?? t.locale)}
             </time>
           </div>
           <p className="whitespace-pre-line text-sm" dir="auto">
@@ -98,7 +98,7 @@ export function AnnouncementList({
 
 export function CourseAnnouncementsPanel({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number
   locale?: string

@@ -1,5 +1,7 @@
 # 06.221 Page designer: a block that holds a small drawing
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A picture in a block is DSG-11803, a chart block is DSG-20600, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-22100 A block that holds a small drawing

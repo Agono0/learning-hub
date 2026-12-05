@@ -1,5 +1,7 @@
 # 18.66 Document shelf
 
+**Status:** reachable - `packages/core/src/shelf/covers.ts` exists and the import graph reaches it; `packages/core/tests/shelf-covers.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the shelf of documents: sorting, covers, metadata and storage. Core reading is 18.4.
 
 ### SHL-001 Shelf views

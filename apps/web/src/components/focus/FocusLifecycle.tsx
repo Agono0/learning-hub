@@ -985,7 +985,10 @@ export function FocusLifecycle({
         const decision = decideStart(problems)
         setStartNotice(decision.note === null ? null : { problems, retry: decision.retry })
       })
-      .catch(() => setStartNotice(null))
+      .catch(() => {
+        // A probe that failed must not read as "all clear": the notice the person is looking at
+        // stays until a probe answers clean, which is what the comment above promises.
+      })
   }, [planLoading])
 
   const resumeBreak = useCallback(() => {

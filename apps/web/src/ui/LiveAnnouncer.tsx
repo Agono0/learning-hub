@@ -19,7 +19,6 @@ import { clampAnnouncement } from '@learning-hub/core/announce/policy'
 import { announcementPriority } from '@learning-hub/core/platform-accessibility'
 import { createConnectivityGate } from '@learning-hub/core/announce/save'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './ui-lane-catalogs'
 
 export type { LivePriority }
 

@@ -1,5 +1,7 @@
 # 07.184 Design marketplace: a listing moved to another category
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The order choices a reader has is MKT-5400 and how many items a category holds is MKT-15900. Categories are declared in `packages/core/src/plugin.ts`.
 
 ### MKT-18400 A listing moved to another category
