@@ -1,0 +1,15 @@
+/**
+ * Regenerates src/commands/manifest.generated.ts: the static help metadata (name, usage,
+ * description) of every built-in command plus the module and group that implements it, so the CLI
+ * can print --help, resolve a command and load only that command's module without importing the
+ * other forty. Run: node ../../node_modules/tsx/dist/cli.mjs scripts/gen-cli-manifest.ts
+ * tests/command-manifest.test.ts fails when the committed file no longer matches the modules.
+ */
+import { writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { buildManifestSource } from './manifest-source'
+
+const target = fileURLToPath(new URL('../src/commands/manifest.generated.ts', import.meta.url))
+const next = await buildManifestSource()
+writeFileSync(target, next)
+console.log(`wrote ${target}`)
