@@ -150,7 +150,6 @@ const GENERIC_WRITERS = sources.filter(
     /writeStoredSetting\(id,/.test(text),
 )
 
-
 /** The names `carriersFor` resolved for this id, without the quoted literals. */
 const aliasesFor = (id: string): string[] =>
   carriersFor(id).tokens.filter((token) => !token.startsWith("'") && !token.startsWith('"'))
