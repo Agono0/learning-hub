@@ -15,7 +15,7 @@
  * citations are the ones that report checked against the primary sources, and the caveats are its
  * caveats, not decoration.
  */
-import type { TeachingConfig } from './types'
+import { DEFAULT_TEACHING_CONFIG, type TeachingConfig } from './types'
 
 export interface TeachingSystem {
   id: string
@@ -35,6 +35,7 @@ export interface TeachingSystem {
 
 const BASE: TeachingConfig = {
   order: 'auto',
+  sessionLimit: DEFAULT_TEACHING_CONFIG.sessionLimit,
   recognitionAllowed: true,
   newItemPolicy: 'fixed',
   newItemsPerSession: null,

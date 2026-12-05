@@ -21,6 +21,7 @@ export interface DayBlock {
   label: string | null
   status?: string | null
   partialSeconds?: number | null
+  actualSeconds?: number | null
 }
 
 export interface BusyPeriod {
