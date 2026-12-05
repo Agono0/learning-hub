@@ -1350,16 +1350,33 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   }, [t])
 
   const cancelSession = useCallback(async () => {
-    if (session) {
+    // Closing the sheet is how a person cancels, so a cancel that never reached the server must not
+    // be drawn as done: the session stays on screen, the failure is reported, and they can try
+    // again. `confirmCode` below handles the same endpoint the same way.
+    if (!session) {
+      setPairError(null)
+      setSheet('closed')
+      return
+    }
+    try {
       await apiSend('/api/nearby/pairing', 'POST', {
         action: 'cancel',
         sessionId: session.sessionId,
-      }).catch(() => undefined)
+      })
+    } catch (err) {
+      const detail =
+        err instanceof HubApiError && err.detail && typeof err.detail === 'object'
+          ? (err.detail as { session?: PairingSnapshot })
+          : null
+      // The server hands back the session it kept, so the countdown keeps running on the truth.
+      if (detail?.session) setSession(detail.session)
+      setPairError(t('nearby.pair.error'))
+      return
     }
     setSession(null)
     setPairError(null)
     setSheet('closed')
-  }, [session])
+  }, [session, t])
 
   const confirmCode = useCallback(async () => {
     if (!session) return
