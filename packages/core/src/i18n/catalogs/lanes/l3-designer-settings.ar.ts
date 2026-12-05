@@ -987,7 +987,7 @@ export const ar: Record<string, string> = {
   'settings.appearance.contrastMarks.summaryShared':
     'كل المظاهر لا تلبي {level} في الأمور نفسها: {areas}. هذا قرار لوحة ألوان، لا قرار مظهر بمظهر.',
   'settings.appearance.contrastMarks.summaryMixed':
-    'بعض المظاهر لا تلبي {level} في {count} فحصًا. التفاصيل أدناه.',
+    'بعض المظاهر لا تلبي {level} في {count, plural, zero {أي فحص} one {فحص واحد} two {فحصين} few {# فحوص} many {# فحصًا} other {# فحص}}. التفاصيل أدناه.',
   'settings.appearance.contrastMarks.details': 'اعرف أي الفحوص، وبأي مقدار',
   'settings.appearance.contrastMarks.heading': 'المظاهر عند هذا المستوى',
   'settings.appearance.contrastMarks.passes': 'يلبي {level}',
@@ -1478,7 +1478,7 @@ export const ar: Record<string, string> = {
   'rooms.code.copy': 'نسخ رمز الغرفة',
   'rooms.leave': 'مغادرة الغرفة',
   'rooms.participants': 'المشاركون النشطون ({count})',
-  'rooms.participants.cards': '{count} بطاقة',
+  'rooms.participants.cards': '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقةً} other {# بطاقة}}',
   'rooms.chat.title': 'دردشة الغرفة والتحفيز',
   'rooms.guild.totalXp': 'إجمالي نقاط الخبرة {xp}',
   'rooms.guild.memberXp': '{xp} نقطة خبرة',
@@ -1594,7 +1594,7 @@ export const ar: Record<string, string> = {
   'settings.scheduler.reviewTarget': 'هدف المراجعات اليومي',
   'settings.scheduler.reviewTargetHint': 'تمتلئ حلقة مراجعات اليوم حتى هذا العدد. الافتراضي 20.',
   'settings.scheduler.format.min': '{count} دقيقة',
-  'settings.scheduler.format.reviews': '{count} مراجعة',
+  'settings.scheduler.format.reviews': '{count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعةً} other {# مراجعة}}',
   'settings.appearance.heading': 'المظهر',
   'settings.appearance.theme': 'السمة',
   'settings.appearance.themeHint': 'داكنة أو فاتحة، أو تتبع نظام ألوان جهازك تلقائيًا.',
@@ -1632,14 +1632,14 @@ export const ar: Record<string, string> = {
     ' ستُعاد جدولة البطاقات المراجعة الحالية من سجل المراجعات.',
   'settings.fsrs.resetDialog.cancel': 'احتفظ بأوزاني',
   'settings.fsrs.msg.reset': 'أُعيد الضبط إلى افتراضيات FSRS-6{suffix}.',
-  'settings.fsrs.msg.rescheduled': ' (أُعيدت جدولة {count} بطاقة)',
+  'settings.fsrs.msg.rescheduled': '{count, plural, zero { (لم تُعَد جدولة أي بطاقة)} one { (أُعيدت جدولة بطاقة واحدة)} two { (أُعيدت جدولة بطاقتين)} few { (أُعيدت جدولة # بطاقات)} many { (أُعيدت جدولة # بطاقةً)} other { (أُعيدت جدولة # بطاقة)}}',
   'settings.fsrs.msg.saved': 'حُفظت 21 وزنًا مخصصًا{suffix}.',
   'settings.fsrs.msg.need':
     'يلزم {min} انتقالًا متباعدًا على الأقل لتخصيص الأوزان (حاليًا {current}).',
   'settings.fsrs.msg.alreadyOptimal':
     'أوزان FSRS-6 الافتراضية تطابق بالفعل الملاءمة المخصصة أو تتفوق عليها على سجلك الحالي.',
   'settings.fsrs.msg.personalized': 'خُصّصت 21 وزنًا لـFSRS-6{suffix}.',
-  'settings.fsrs.msg.personalizedRescheduled': ' وأُعيدت جدولة {count} بطاقة',
+  'settings.fsrs.msg.personalizedRescheduled': '{count, plural, zero { ولم تُعَد جدولة أي بطاقة} one { وأُعيدت جدولة بطاقة واحدة} two { وأُعيدت جدولة بطاقتين} few { وأُعيدت جدولة # بطاقات} many { وأُعيدت جدولة # بطاقةً} other { وأُعيدت جدولة # بطاقة}}',
   'settings.fsrs.msg.failed': 'فشل تحديث معاملات FSRS',
   'settings.reminders.heading': 'التذكيرات والإشعارات الفورية',
   'settings.reminders.openCenter': 'افتح مركز الإشعارات للتحكم بكل قناة',
@@ -1915,7 +1915,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   'dash.loop.allClearRing': 'كل شيء جاهز، لا بطاقات مستحقة الآن',
   'dash.loop.reviewsToday': 'مراجعات اليوم',
-  'dash.loop.pastTarget': '{count} مراجعة اليوم، تجاوزت الهدف وهو {target}',
+  'dash.loop.pastTarget':
+    '{count, plural, zero {لا مراجعات اليوم، والهدف {target}} one {مراجعة واحدة اليوم، تجاوزت الهدف وهو {target}} two {مراجعتان اليوم، تجاوزتا الهدف وهو {target}} few {# مراجعات اليوم، تجاوزت الهدف وهو {target}} many {# مراجعةً اليوم، تجاوزت الهدف وهو {target}} other {# مراجعة اليوم، تجاوزت الهدف وهو {target}}}',
   'dash.loop.ofTarget': '{count} من {target} مراجعة اليوم',
   'dash.focusBadge.planned': 'التركيز جارٍ · {minutes} د',
   'dash.focusBadge.overrun': 'التركيز جارٍ · تجاوز الوقت',
@@ -2034,7 +2035,8 @@ export const ar: Record<string, string> = {
   'dash.glimpse.today': 'اليوم',
   'dash.glimpse.plus7': '+{days} أيام',
   'dash.quick.title': 'مراجعة في {seconds} ثانية',
-  'dash.quick.graded': 'تم تقييم {count}',
+  'dash.quick.graded':
+    '{count, plural, zero {لم تُقيَّم أي بطاقة} one {تم تقييم بطاقة واحدة} two {تم تقييم بطاقتين} few {تم تقييم # بطاقات} many {تم تقييم # بطاقةً} other {تم تقييم # بطاقة}}',
   'dash.quick.error': 'تعذّر تحميل البطاقات المستحقة.',
   'dash.quick.allDone': 'انتهيت من هذه الدقيقة. عُد بعد جلستك القادمة.',
   'dash.quick.clear': 'لا شيء مستحق، والقائمة فارغة. عُد بعد جلستك القادمة.',

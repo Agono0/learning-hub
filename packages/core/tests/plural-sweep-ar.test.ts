@@ -256,6 +256,41 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'billing.count.due',
+  'billing.count.invoices',
+  'billing.count.overdue',
+  'billing.count.paid',
+  'billing.usage.automation.dropped',
+  'billing.usage.automation.enabled.uncapped',
+  'dash.loop.pastTarget',
+  'dash.quick.graded',
+  'database.bulk.counts',
+  'database.bulk.review',
+  'database.importNew.warnings',
+  'database.views.relationDangling',
+  'database.xlsx.warn.error_cell',
+  'database.xlsx.warn.fake_leap_day',
+  'database.xlsx.warn.merged',
+  's5rv5y.hl.selected',
+  's5rv5y.tools.endnotes',
+  's5rv5y.tools.libraryCounts',
+  'settings.appearance.contrastMarks.summaryMixed',
+  'settings.fsrs.msg.personalizedRescheduled',
+  'settings.fsrs.msg.rescheduled',
+  'settings.scheduler.format.reviews',
+  'metrics.bridge-row',
+  'metrics.components',
+  'metrics.pages',
+  'metrics.pairs',
+  'metrics.singletons',
+  'metrics.topic-row',
+  'privatevault.list.damaged',
+  'privatevault.unlock.notice',
+  'rooms.participants.cards',
+  'c6.server.manifest',
+  'design.contrast.failBody',
+  'design.export.clean',
+  'design.fixed',
 ]
 
 const arabic = (key: string): string => {
@@ -316,6 +351,7 @@ describe('swept Arabic count messages', () => {
     expect(say('capture.mail.held', 2)).toBe('رسالتان محتجزتان.')
     expect(say('capture.files.skipped', 11)).toBe('تم تخطي 11 ملفًا.')
   })
+
   it('agrees the noun in the s4n, s4q, s54 and vault import lanes', () => {
     expect(say('s4n.tasks.count', 2)).toBe('مهمتان')
     expect(say('s4n.tasks.count', 11)).toBe('11 مهمة')
@@ -328,6 +364,7 @@ describe('swept Arabic count messages', () => {
     expect(say('vaultitems.csv.done', 1)).toBe('تم استيراد عنصر واحد.')
     expect(say('vaultitems.csv.done', 100)).toBe('تم استيراد 100 عنصر.')
   })
+
   it('agrees the noun in the exam and diagnostics lanes', () => {
     expect(say('exam.profiles.questions', 2)).toBe('سؤالان')
     expect(say('exam.profiles.questions', 11)).toBe('11 سؤالًا')
@@ -339,6 +376,7 @@ describe('swept Arabic count messages', () => {
     expect(say('diagnostics.corruption-foreign-key', 2)).toBe('صفان يفشلان في مفتاح خارجي')
     expect(say('diagnostics.estimate.rebuild', 2)).toBe('يبني صفحتين')
   })
+
   it('agrees the noun in the arena, history, capture and marketplace lanes', () => {
     expect(say('arena.bestiary.runs', 2)).toBe('جولتان')
     expect(say('arena.progress.heatmapAria', 2)).toBe('نشاط الساحة خلال آخر يومين')
@@ -350,6 +388,7 @@ describe('swept Arabic count messages', () => {
     expect(say('marketplace.queue.reports', 2)).toBe('إبلاغان')
     expect(say('marketplace.queue.takedown.noteHint', 2)).toBe('الإنزال يحتاج حرفين على الأقل.')
   })
+
   it('agrees the noun in the s57, s4, cards and collab lanes', () => {
     expect(say('s57.toulminhud.30', 2)).toBe('ثغرتان جدليتان مكتشفتان')
     expect(say('cards.browser.applied', 2)).toBe('تم تغيير بطاقتين.')
@@ -360,6 +399,7 @@ describe('swept Arabic count messages', () => {
     expect(say('collab.presence.tabs', 2)).toBe('علامتا تبويب')
     expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
   })
+
   it('agrees the noun in the l11b planner day', () => {
     expect(say('planner.day.blocksCount', 1)).toMatch(/^كتلة واحدة، /)
     expect(say('planner.day.blocksCount', 2)).toMatch(/^كتلتان، /)
@@ -403,5 +443,225 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+
+  it('agrees the noun in the billing and dash lanes', () => {
+    expect(say('billing.count.invoices', 0)).toBe('لا فواتير')
+    expect(say('billing.count.invoices', 2)).toBe('فاتورتان')
+    expect(say('billing.count.invoices', 11)).toBe('11 فاتورةً')
+    expect(say('billing.count.invoices', 100)).toBe('100 فاتورة')
+    expect(say('billing.count.due', 0)).toBe('لا فواتير مستحقة')
+    expect(say('billing.count.due', 2)).toBe('فاتورتان مستحقتان')
+    expect(say('billing.count.due', 11)).toBe('11 فاتورةً مستحقة')
+    expect(say('billing.count.due', 100)).toBe('100 فاتورة مستحقة')
+    expect(say('billing.count.overdue', 2)).toBe('فاتورتان متأخرتان')
+    expect(say('billing.count.overdue', 100)).toBe('100 فاتورة متأخرة')
+    expect(say('billing.count.paid', 2)).toBe('فاتورتان مدفوعتان')
+    expect(say('billing.count.paid', 11)).toBe('11 فاتورةً مدفوعة')
+    expect(say('billing.usage.automation.dropped', 0)).toBe(
+      'لم يُحتجز أي تشغيل هذا الشهر لأن حد التشغيل قد بلغ.',
+    )
+    expect(say('billing.usage.automation.dropped', 2)).toBe(
+      'تم احتجاز تشغيلين هذا الشهر لأن حد التشغيل قد بلغ.',
+    )
+    expect(say('billing.usage.automation.dropped', 11)).toBe(
+      'تم احتجاز 11 تشغيلًا هذا الشهر لأن حد التشغيل قد بلغ.',
+    )
+    expect(say('billing.usage.automation.enabled.uncapped', 0)).toBe('لا قواعد أتمتة مفعّلة')
+    expect(say('billing.usage.automation.enabled.uncapped', 2)).toBe('قاعدتا أتمتة مفعّلتان')
+    expect(say('billing.usage.automation.enabled.uncapped', 11)).toBe('11 قاعدةَ أتمتةٍ مفعّلة')
+    expect(say('dash.loop.pastTarget', 0)).toBe('لا مراجعات اليوم، والهدف 7')
+    expect(say('dash.loop.pastTarget', 2)).toBe('مراجعتان اليوم، تجاوزتا الهدف وهو 7')
+    expect(say('dash.loop.pastTarget', 11)).toBe('11 مراجعةً اليوم، تجاوزت الهدف وهو 7')
+    expect(say('dash.quick.graded', 0)).toBe('لم تُقيَّم أي بطاقة')
+    expect(say('dash.quick.graded', 2)).toBe('تم تقييم بطاقتين')
+    expect(say('dash.quick.graded', 11)).toBe('تم تقييم 11 بطاقةً')
+    expect(say('dash.quick.graded', 100)).toBe('تم تقييم 100 بطاقة')
+  })
+
+  it('agrees the noun in the database lane', () => {
+    expect(say('database.bulk.counts', 0)).toBe('لا صفوف محددة (7 صفوف خارج النافذة الحالية)')
+    expect(say('database.bulk.counts', 1)).toBe('صف واحد محدد (7 صفوف خارج النافذة الحالية)')
+    expect(say('database.bulk.counts', 2)).toBe('صفان محددان (7 صفوف خارج النافذة الحالية)')
+    expect(say('database.bulk.counts', 3)).toBe('3 صفوف محددة (7 صفوف خارج النافذة الحالية)')
+    expect(say('database.bulk.counts', 11)).toBe('11 صفًا محددًا (7 صفوف خارج النافذة الحالية)')
+    expect(say('database.bulk.counts', 100)).toBe('100 صف محدد (7 صفوف خارج النافذة الحالية)')
+    expect(say('database.bulk.review', 0)).toBe('لا صفوف قابلة للتغيير، ورُفض 7 صفوف. تتأثر 7 صفحات بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.')
+    expect(say('database.bulk.review', 1)).toBe('صف واحد قابل للتغيير، ورُفض 7 صفوف. تتأثر 7 صفحات بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.')
+    expect(say('database.bulk.review', 2)).toBe('صفان قابلان للتغيير، ورُفض 7 صفوف. تتأثر 7 صفحات بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.')
+    expect(say('database.bulk.review', 3)).toBe('3 صفوف قابلة للتغيير، ورُفض 7 صفوف. تتأثر 7 صفحات بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.')
+    expect(say('database.bulk.review', 11)).toBe('11 صفًا قابلًا للتغيير، ورُفض 7 صفوف. تتأثر 7 صفحات بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.')
+    expect(say('database.bulk.review', 100)).toBe('100 صف قابل للتغيير، ورُفض 7 صفوف. تتأثر 7 صفحات بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.')
+    expect(say('database.importNew.warnings', 0)).toBe('لا ملاحظات: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.')
+    expect(say('database.importNew.warnings', 1)).toBe('ملاحظة واحدة: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.')
+    expect(say('database.importNew.warnings', 2)).toBe('ملاحظتان: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.')
+    expect(say('database.importNew.warnings', 3)).toBe('3 ملاحظات: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.')
+    expect(say('database.importNew.warnings', 11)).toBe('11 ملاحظةً: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.')
+    expect(say('database.importNew.warnings', 100)).toBe('100 ملاحظة: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.')
+    expect(say('database.views.relationDangling', 0)).toBe('لا علاقات مفقودة')
+    expect(say('database.views.relationDangling', 1)).toBe('علاقة واحدة مفقودة')
+    expect(say('database.views.relationDangling', 2)).toBe('علاقتان مفقودتان')
+    expect(say('database.views.relationDangling', 3)).toBe('3 علاقات مفقودة')
+    expect(say('database.views.relationDangling', 11)).toBe('11 علاقةً مفقودة')
+    expect(say('database.views.relationDangling', 100)).toBe('100 علاقة مفقودة')
+    expect(say('database.xlsx.warn.error_cell', 0)).toBe('لم تُترك أي خلية فيها أخطاء Excel فارغة')
+    expect(say('database.xlsx.warn.error_cell', 1)).toBe('تُركت خلية واحدة فيها أخطاء Excel فارغة')
+    expect(say('database.xlsx.warn.error_cell', 2)).toBe('تُركت خليتان فيهما أخطاء Excel فارغة')
+    expect(say('database.xlsx.warn.error_cell', 3)).toBe('تُركت 3 خلايا فيها أخطاء Excel فارغة')
+    expect(say('database.xlsx.warn.error_cell', 11)).toBe('تُركت 11 خليةً فيها أخطاء Excel فارغة')
+    expect(say('database.xlsx.warn.error_cell', 100)).toBe('تُركت 100 خلية فيها أخطاء Excel فارغة')
+    expect(say('database.xlsx.warn.fake_leap_day', 0)).toBe('لا خلايا تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel، فلم يُستورد شيء.')
+    expect(say('database.xlsx.warn.fake_leap_day', 1)).toBe('خلية واحدة تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كرقم.')
+    expect(say('database.xlsx.warn.fake_leap_day', 2)).toBe('خليتان تحملان 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردتا كرقمين.')
+    expect(say('database.xlsx.warn.fake_leap_day', 3)).toBe('3 خلايا تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كأرقام.')
+    expect(say('database.xlsx.warn.fake_leap_day', 11)).toBe('11 خليةً تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كأرقام.')
+    expect(say('database.xlsx.warn.fake_leap_day', 100)).toBe('100 خلية تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كأرقام.')
+    expect(say('database.xlsx.warn.merged', 0)).toBe('لم يُلغَ دمج أي نطاق: تبقى القيمة في الخلية العلوية اليسرى.')
+    expect(say('database.xlsx.warn.merged', 1)).toBe('أُلغي دمج نطاق واحد: تبقى القيمة في الخلية العلوية اليسرى.')
+    expect(say('database.xlsx.warn.merged', 2)).toBe('أُلغي دمج نطاقين: تبقى القيمة في الخلية العلوية اليسرى.')
+    expect(say('database.xlsx.warn.merged', 3)).toBe('أُلغي دمج 3 نطاقات: تبقى القيمة في الخلية العلوية اليسرى.')
+    expect(say('database.xlsx.warn.merged', 11)).toBe('أُلغي دمج 11 نطاقًا: تبقى القيمة في الخلية العلوية اليسرى.')
+    expect(say('database.xlsx.warn.merged', 100)).toBe('أُلغي دمج 100 نطاق: تبقى القيمة في الخلية العلوية اليسرى.')
+  })
+
+  it('agrees the noun in the reading (s5rv5y) lane', () => {
+    expect(say('s5rv5y.hl.selected', 0)).toBe('لا شيء محدد')
+    expect(say('s5rv5y.hl.selected', 1)).toBe('عنصر واحد محدد')
+    expect(say('s5rv5y.hl.selected', 2)).toBe('عنصران محددان')
+    expect(say('s5rv5y.hl.selected', 3)).toBe('3 عناصر محددة')
+    expect(say('s5rv5y.hl.selected', 11)).toBe('11 عنصرًا محددًا')
+    expect(say('s5rv5y.hl.selected', 100)).toBe('100 عنصر محدد')
+    expect(say('s5rv5y.tools.endnotes', 0)).toBe('لن تنتقل أي حاشية إلى آخر المستند.')
+    expect(say('s5rv5y.tools.endnotes', 1)).toBe('ستنتقل حاشية واحدة إلى آخر المستند.')
+    expect(say('s5rv5y.tools.endnotes', 2)).toBe('ستنتقل حاشيتان إلى آخر المستند.')
+    expect(say('s5rv5y.tools.endnotes', 3)).toBe('ستنتقل 3 حواشٍ إلى آخر المستند.')
+    expect(say('s5rv5y.tools.endnotes', 11)).toBe('ستنتقل 11 حاشيةً إلى آخر المستند.')
+    expect(say('s5rv5y.tools.endnotes', 100)).toBe('ستنتقل 100 حاشية إلى آخر المستند.')
+    expect(say('s5rv5y.tools.libraryCounts', 0)).toBe('لا شذرات: 7')
+    expect(say('s5rv5y.tools.libraryCounts', 1)).toBe('شذرة واحدة: 7')
+    expect(say('s5rv5y.tools.libraryCounts', 2)).toBe('شذرتان: 7')
+    expect(say('s5rv5y.tools.libraryCounts', 3)).toBe('3 شذرات: 7')
+    expect(say('s5rv5y.tools.libraryCounts', 11)).toBe('11 شذرةً: 7')
+    expect(say('s5rv5y.tools.libraryCounts', 100)).toBe('100 شذرة: 7')
+  })
+
+  it('agrees the noun in the settings lane', () => {
+    expect(say('settings.appearance.contrastMarks.summaryMixed', 0)).toBe('بعض المظاهر لا تلبي 7 في أي فحص. التفاصيل أدناه.')
+    expect(say('settings.appearance.contrastMarks.summaryMixed', 1)).toBe('بعض المظاهر لا تلبي 7 في فحص واحد. التفاصيل أدناه.')
+    expect(say('settings.appearance.contrastMarks.summaryMixed', 2)).toBe('بعض المظاهر لا تلبي 7 في فحصين. التفاصيل أدناه.')
+    expect(say('settings.appearance.contrastMarks.summaryMixed', 3)).toBe('بعض المظاهر لا تلبي 7 في 3 فحوص. التفاصيل أدناه.')
+    expect(say('settings.appearance.contrastMarks.summaryMixed', 11)).toBe('بعض المظاهر لا تلبي 7 في 11 فحصًا. التفاصيل أدناه.')
+    expect(say('settings.appearance.contrastMarks.summaryMixed', 100)).toBe('بعض المظاهر لا تلبي 7 في 100 فحص. التفاصيل أدناه.')
+    expect(say('settings.fsrs.msg.personalizedRescheduled', 0)).toBe(' ولم تُعَد جدولة أي بطاقة')
+    expect(say('settings.fsrs.msg.personalizedRescheduled', 1)).toBe(' وأُعيدت جدولة بطاقة واحدة')
+    expect(say('settings.fsrs.msg.personalizedRescheduled', 2)).toBe(' وأُعيدت جدولة بطاقتين')
+    expect(say('settings.fsrs.msg.personalizedRescheduled', 3)).toBe(' وأُعيدت جدولة 3 بطاقات')
+    expect(say('settings.fsrs.msg.personalizedRescheduled', 11)).toBe(' وأُعيدت جدولة 11 بطاقةً')
+    expect(say('settings.fsrs.msg.personalizedRescheduled', 100)).toBe(' وأُعيدت جدولة 100 بطاقة')
+    expect(say('settings.fsrs.msg.rescheduled', 0)).toBe(' (لم تُعَد جدولة أي بطاقة)')
+    expect(say('settings.fsrs.msg.rescheduled', 1)).toBe(' (أُعيدت جدولة بطاقة واحدة)')
+    expect(say('settings.fsrs.msg.rescheduled', 2)).toBe(' (أُعيدت جدولة بطاقتين)')
+    expect(say('settings.fsrs.msg.rescheduled', 3)).toBe(' (أُعيدت جدولة 3 بطاقات)')
+    expect(say('settings.fsrs.msg.rescheduled', 11)).toBe(' (أُعيدت جدولة 11 بطاقةً)')
+    expect(say('settings.fsrs.msg.rescheduled', 100)).toBe(' (أُعيدت جدولة 100 بطاقة)')
+    expect(say('settings.scheduler.format.reviews', 0)).toBe('لا مراجعات')
+    expect(say('settings.scheduler.format.reviews', 1)).toBe('مراجعة واحدة')
+    expect(say('settings.scheduler.format.reviews', 2)).toBe('مراجعتان')
+    expect(say('settings.scheduler.format.reviews', 3)).toBe('3 مراجعات')
+    expect(say('settings.scheduler.format.reviews', 11)).toBe('11 مراجعةً')
+    expect(say('settings.scheduler.format.reviews', 100)).toBe('100 مراجعة')
+  })
+
+  it('agrees the noun in the metrics lane', () => {
+    expect(say('metrics.bridge-row', 0)).toBe('الإزالة لا تضيف أي مجموعة')
+    expect(say('metrics.bridge-row', 1)).toBe('الإزالة تضيف مجموعة واحدة')
+    expect(say('metrics.bridge-row', 2)).toBe('الإزالة تضيف مجموعتين')
+    expect(say('metrics.bridge-row', 3)).toBe('الإزالة تضيف 3 مجموعات')
+    expect(say('metrics.bridge-row', 11)).toBe('الإزالة تضيف 11 مجموعةً')
+    expect(say('metrics.bridge-row', 100)).toBe('الإزالة تضيف 100 مجموعة')
+    expect(say('metrics.components', 0)).toBe('لا مجموعات منفصلة')
+    expect(say('metrics.components', 1)).toBe('مجموعة واحدة منفصلة')
+    expect(say('metrics.components', 2)).toBe('مجموعتان منفصلتان')
+    expect(say('metrics.components', 3)).toBe('3 مجموعات منفصلة')
+    expect(say('metrics.components', 11)).toBe('11 مجموعةً منفصلة')
+    expect(say('metrics.components', 100)).toBe('100 مجموعة منفصلة')
+    expect(say('metrics.pages', 0)).toBe('لا صفحات، و7 صفحات منها بروابط')
+    expect(say('metrics.pages', 1)).toBe('صفحة واحدة، و7 صفحات منها بروابط')
+    expect(say('metrics.pages', 2)).toBe('صفحتان، و7 صفحات منها بروابط')
+    expect(say('metrics.pages', 3)).toBe('3 صفحات، و7 صفحات منها بروابط')
+    expect(say('metrics.pages', 11)).toBe('11 صفحةً، و7 صفحات منها بروابط')
+    expect(say('metrics.pages', 100)).toBe('100 صفحة، و7 صفحات منها بروابط')
+    expect(say('metrics.pairs', 0)).toBe('لا أزواج')
+    expect(say('metrics.pairs', 1)).toBe('زوج واحد')
+    expect(say('metrics.pairs', 2)).toBe('زوجان')
+    expect(say('metrics.pairs', 3)).toBe('3 أزواج')
+    expect(say('metrics.pairs', 11)).toBe('11 زوجًا')
+    expect(say('metrics.pairs', 100)).toBe('100 زوج')
+    expect(say('metrics.singletons', 0)).toBe('لا صفحات وحدها')
+    expect(say('metrics.singletons', 1)).toBe('صفحة واحدة وحدها')
+    expect(say('metrics.singletons', 2)).toBe('صفحتان وحدها')
+    expect(say('metrics.singletons', 3)).toBe('3 صفحات وحدها')
+    expect(say('metrics.singletons', 11)).toBe('11 صفحةً وحدها')
+    expect(say('metrics.singletons', 100)).toBe('100 صفحة وحدها')
+    expect(say('metrics.topic-row', 0)).toBe('7: لا صفحات')
+    expect(say('metrics.topic-row', 1)).toBe('7: صفحة واحدة')
+    expect(say('metrics.topic-row', 2)).toBe('7: صفحتان')
+    expect(say('metrics.topic-row', 3)).toBe('7: 3 صفحات')
+    expect(say('metrics.topic-row', 11)).toBe('7: 11 صفحةً')
+    expect(say('metrics.topic-row', 100)).toBe('7: 100 صفحة')
+  })
+
+  it('agrees the noun in the vault lane', () => {
+    expect(say('privatevault.list.damaged', 0)).toBe('لا ملاحظات محكمة تعذّر فتحها')
+    expect(say('privatevault.list.damaged', 1)).toBe('تعذّر فتح ملاحظة محكمة واحدة وهي مخفية')
+    expect(say('privatevault.list.damaged', 2)).toBe('تعذّر فتح ملاحظتين محكمتين وهما مخفيتان')
+    expect(say('privatevault.list.damaged', 3)).toBe('تعذّر فتح 3 ملاحظات محكمة وهي مخفية')
+    expect(say('privatevault.list.damaged', 11)).toBe('تعذّر فتح 11 ملاحظةً محكمة وهي مخفية')
+    expect(say('privatevault.list.damaged', 100)).toBe('تعذّر فتح 100 ملاحظة محكمة وهي مخفية')
+    expect(say('privatevault.unlock.notice', 0)).toBe('لا محاولات خاطئة منذ آخر فتح')
+    expect(say('privatevault.unlock.notice', 1)).toBe('محاولة خاطئة واحدة منذ آخر فتح، وآخرها في 7')
+    expect(say('privatevault.unlock.notice', 2)).toBe('محاولتان خاطئتان منذ آخر فتح، وآخرتاهما في 7')
+    expect(say('privatevault.unlock.notice', 3)).toBe('3 محاولات خاطئة منذ آخر فتح، وآخرها في 7')
+    expect(say('privatevault.unlock.notice', 11)).toBe('11 محاولةً خاطئة منذ آخر فتح، وآخرها في 7')
+    expect(say('privatevault.unlock.notice', 100)).toBe('100 محاولة خاطئة منذ آخر فتح، وآخرها في 7')
+  })
+
+  it('agrees the noun in the rooms lane', () => {
+    expect(say('rooms.participants.cards', 0)).toBe('لا بطاقات')
+    expect(say('rooms.participants.cards', 1)).toBe('بطاقة واحدة')
+    expect(say('rooms.participants.cards', 2)).toBe('بطاقتان')
+    expect(say('rooms.participants.cards', 3)).toBe('3 بطاقات')
+    expect(say('rooms.participants.cards', 11)).toBe('11 بطاقةً')
+    expect(say('rooms.participants.cards', 100)).toBe('100 بطاقة')
+  })
+
+  it('agrees the noun in the c6 lane', () => {
+    expect(say('c6.server.manifest', 0)).toBe('لا مسارات في البيان، و7 مسارات مطابقة')
+    expect(say('c6.server.manifest', 1)).toBe('مسار واحد في البيان، و7 مسارات مطابقة')
+    expect(say('c6.server.manifest', 2)).toBe('مساران في البيان، و7 مسارات مطابقة')
+    expect(say('c6.server.manifest', 3)).toBe('3 مسارات في البيان، و7 مسارات مطابقة')
+    expect(say('c6.server.manifest', 11)).toBe('11 مسارًا في البيان، و7 مسارات مطابقة')
+    expect(say('c6.server.manifest', 100)).toBe('100 مسار في البيان، و7 مسارات مطابقة')
+  })
+
+  it('agrees the noun in the design lane', () => {
+    expect(say('design.contrast.failBody', 0)).toBe('لا يفشل أي زوج مطلوب. جرّب الإصلاح التلقائي.')
+    expect(say('design.contrast.failBody', 1)).toBe('زوج واحد من الأزواج المطلوبة يفشل. جرّب الإصلاح التلقائي.')
+    expect(say('design.contrast.failBody', 2)).toBe('زوجان من الأزواج المطلوبة يفشلان. جرّب الإصلاح التلقائي.')
+    expect(say('design.contrast.failBody', 3)).toBe('3 أزواج مطلوبة تفشل. جرّب الإصلاح التلقائي.')
+    expect(say('design.contrast.failBody', 11)).toBe('11 زوجًا مطلوبًا يفشل. جرّب الإصلاح التلقائي.')
+    expect(say('design.contrast.failBody', 100)).toBe('100 زوج مطلوب يفشل. جرّب الإصلاح التلقائي.')
+    expect(say('design.export.clean', 0)).toBe('لا حالة جهاز: لم يُفحص أي حقل.')
+    expect(say('design.export.clean', 1)).toBe('لا حالة جهاز: فُحص حقل واحد، ولا شيء منه موجود.')
+    expect(say('design.export.clean', 2)).toBe('لا حالة جهاز: فُحص حقلان، ولا شيء منهما موجود.')
+    expect(say('design.export.clean', 3)).toBe('لا حالة جهاز: فُحص 3 حقول، ولا شيء منها موجود.')
+    expect(say('design.export.clean', 11)).toBe('لا حالة جهاز: فُحص 11 حقلًا، ولا شيء منها موجود.')
+    expect(say('design.export.clean', 100)).toBe('لا حالة جهاز: فُحص 100 حقل، ولا شيء منها موجود.')
+    expect(say('design.fixed', 0)).toBe('لم يُطبَّق أي تعديل')
+    expect(say('design.fixed', 1)).toBe('طُبّق تعديل واحد')
+    expect(say('design.fixed', 2)).toBe('طُبّق تعديلان')
+    expect(say('design.fixed', 3)).toBe('طُبّق 3 تعديلات')
+    expect(say('design.fixed', 11)).toBe('طُبّق 11 تعديلًا')
+    expect(say('design.fixed', 100)).toBe('طُبّق 100 تعديل')
   })
 })

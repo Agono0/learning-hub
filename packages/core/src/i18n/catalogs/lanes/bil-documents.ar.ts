@@ -35,9 +35,11 @@ export const ar: Record<string, string> = {
   'billing.usage.state.unreadable': 'الحد غير مقروء',
   'billing.usage.automation.unreadable':
     '{used} تشغيلًا مسجلًا. تعذّرت قراءة حد التشغيل في الخطة، لذا تُحتجز التشغيلات ولا يُوقف أي شيء.',
-  'billing.usage.automation.dropped': 'تم احتجاز {count} تشغيل هذا الشهر لأن حد التشغيل قد بلغ.',
+  'billing.usage.automation.dropped':
+    '{count, plural, zero {لم يُحتجز أي تشغيل هذا الشهر لأن حد التشغيل قد بلغ.} one {تم احتجاز تشغيل واحد هذا الشهر لأن حد التشغيل قد بلغ.} two {تم احتجاز تشغيلين هذا الشهر لأن حد التشغيل قد بلغ.} few {تم احتجاز # تشغيلات هذا الشهر لأن حد التشغيل قد بلغ.} many {تم احتجاز # تشغيلًا هذا الشهر لأن حد التشغيل قد بلغ.} other {تم احتجاز # تشغيل هذا الشهر لأن حد التشغيل قد بلغ.}}',
   'billing.usage.automation.enabled': '{count} من {cap} من قواعد الأتمتة مفعّلة.',
-  'billing.usage.automation.enabled.uncapped': '{count} من قواعد الأتمتة مفعّلة.',
+  'billing.usage.automation.enabled.uncapped':
+    '{count, plural, zero {لا قواعد أتمتة مفعّلة} one {قاعدة أتمتة واحدة مفعّلة} two {قاعدتا أتمتة مفعّلتان} few {# قواعد أتمتة مفعّلة} many {# قاعدةَ أتمتةٍ مفعّلة} other {# قاعدة أتمتة مفعّلة}}',
   'billing.usage.automation.unavailable': 'تعذّرت قراءة عدد التشغيلات من محرك الأتمتة الآن.',
   'billing.usage.used': '{used} من {limit}',
   'billing.usage.used.unlimited': '{used}، بلا حد في هذه الخطة',

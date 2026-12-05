@@ -30,7 +30,7 @@ export const ar: Record<string, string> = {
   'privatevault.unlock.wiped': 'مُسحت الخزنة من هذا الجهاز بعد محاولات خاطئة كثيرة، كما اخترت.',
   'privatevault.unlock.unreadable':
     'تعذّرت قراءة الخزنة المخزّنة. لم يتغيّر شيء. صدّر نسخة احتياطية قبل أي خطوة أخرى.',
-  'privatevault.unlock.notice': '{count} محاولات خاطئة منذ آخر فتح، وآخرها في {time}.',
+  'privatevault.unlock.notice': '{count, plural, zero {لا محاولات خاطئة منذ آخر فتح} one {محاولة خاطئة واحدة منذ آخر فتح، وآخرها في {time}} two {محاولتان خاطئتان منذ آخر فتح، وآخرتاهما في {time}} few {# محاولات خاطئة منذ آخر فتح، وآخرها في {time}} many {# محاولةً خاطئة منذ آخر فتح، وآخرها في {time}} other {# محاولة خاطئة منذ آخر فتح، وآخرها في {time}}}',
   'privatevault.lock.idle': 'أُقفلت بعد فترة بلا نشاط.',
   'privatevault.lock.background': 'أُقفلت عند مغادرتك التطبيق.',
   'privatevault.lock.manual': 'أُقفلت.',
@@ -41,7 +41,7 @@ export const ar: Record<string, string> = {
   'privatevault.list.emptyTitle': 'لا شيء في الخزنة بعد',
   'privatevault.list.emptyBody':
     'أضف ملاحظة لأي شيء خاص: رمز، أو عبارة استرداد، أو بضعة أسطر صادقة.',
-  'privatevault.list.damaged': 'تعذّر فتح {count} من الملاحظات المحكمة وهي مخفية.',
+  'privatevault.list.damaged': '{count, plural, zero {لا ملاحظات محكمة تعذّر فتحها} one {تعذّر فتح ملاحظة محكمة واحدة وهي مخفية} two {تعذّر فتح ملاحظتين محكمتين وهما مخفيتان} few {تعذّر فتح # ملاحظات محكمة وهي مخفية} many {تعذّر فتح # ملاحظةً محكمة وهي مخفية} other {تعذّر فتح # ملاحظة محكمة وهي مخفية}}',
   'privatevault.list.untitled': 'بلا عنوان',
   'privatevault.editor.heading.new': 'ملاحظة جديدة',
   'privatevault.editor.heading.edit': 'تعديل الملاحظة',
