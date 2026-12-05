@@ -106,6 +106,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 ${importLine}
 
+${state && state.lang === 'ar' ? "import { ar as __ar } from '@learning-hub/core/i18n/catalogs/ar'\nimport { registerCatalog as __reg } from '@learning-hub/core/i18n/catalogs/registry'\n__reg('ar', __ar)\n" : ''}
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
 })
@@ -173,7 +174,7 @@ function batteryScript() {
 
 function writeHtml(slug, theme, params) {
   const html = `<!doctype html>
-<html lang="en" dir="ltr" class="${theme === 'dark' ? 'dark' : ''}">
+<html lang="${(state && state.lang) || 'en'}" dir="${(state && state.dir) || 'ltr'}" class="${theme === 'dark' ? 'dark' : ''}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -259,7 +260,7 @@ async function shoot(browser, slug, params) {
     [1280, 900],
     [360, 800],
   ]) {
-    for (const theme of ['light', 'dark']) {
+    for (const theme of (state && state.themes) || ['light', 'dark']) {
       const key = `${width}x${height}-${theme}`
       let context = contexts.get(key)
       if (!context) {
@@ -300,7 +301,7 @@ async function shoot(browser, slug, params) {
             textHead: text.slice(0, 120).replace(/\s+/g, ' '),
             bg: cs.backgroundColor,
             fg: cs.color,
-            rawKeys: (text.match(/\b[a-z][a-zA-Z0-9]*\.[a-zA-Z0-9_.]{3,}/g) || []).slice(0, 5),
+            rawKeys: (text.match(/\b[a-z][a-zA-Z0-9]*\.[a-zA-Z0-9_.-]{3,}/g) || []).slice(0, 60),
             overflow: wide,
             docScrollWidth: document.documentElement.scrollWidth,
             docClientWidth: document.documentElement.clientWidth,
