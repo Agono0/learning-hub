@@ -68,9 +68,9 @@ export function WorkspacePrincipalsStudio() {
   const [usage] = useState<{ used: number; cap: number } | null>(null)
   const [failed, setFailed] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
-  // The caller's own member id in this workspace. The role and remove routes require it as
-  // `actorId`; without it both writes are rejected as invalid bodies before they reach a table.
-  const [selfMemberId, setSelfMemberId] = useState<string | null>(null)
+  // The role and remove routes take the acting member from the session. This screen used to send
+  // the caller's own member id as `actorId`, and `selfMemberId ?? ''` made that an empty string the
+  // schema refused as an invalid body, which the catch then reported as a permission limit.
   // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
   const [removing, setRemoving] = useState<PrincipalRow | null>(null)
   const [reassignTo, setReassignTo] = useState('')
@@ -110,11 +110,10 @@ export function WorkspacePrincipalsStudio() {
     if (!workspaceId) return
     setPrincipals(null)
     try {
-      const list = await apiGet<{ principals?: PrincipalRow[]; selfMemberId?: string | null }>(
+      const list = await apiGet<{ principals?: PrincipalRow[] }>(
         `/api/workspace/principals?workspaceId=${workspaceId}${includeRemoved ? '&includeRemoved=1' : ''}`,
       )
       setPrincipals(list.principals ?? [])
-      setSelfMemberId(list.selfMemberId ?? null)
     } catch {
       setFailed(true)
       setPrincipals([])
@@ -160,8 +159,6 @@ export function WorkspacePrincipalsStudio() {
     try {
       await apiSend('/api/admin/members/role', 'POST', {
         workspaceId,
-        // The route requires the caller's own member id and checks it against the session.
-        actorId: selfMemberId ?? '',
         memberId,
         newRole: role,
       })
@@ -195,7 +192,6 @@ export function WorkspacePrincipalsStudio() {
     try {
       await apiSend('/api/admin/members/remove', 'POST', {
         workspaceId,
-        actorId: selfMemberId ?? '',
         memberId: removing.id,
         branch,
         transferRecipientId: reassignTo,

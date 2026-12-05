@@ -1,13 +1,16 @@
 /**
  * The two defects on /workspace-members, rendered in happy-dom with the workspace API mocked.
  *
- * 1. The role and remove routes require the caller's own member id as `actorId` and check it
- *    against the session. This page sent neither, so both writes were refused as invalid bodies
- *    before they reached a table while the screen reported a permission limit.
+ * 1. The role and remove routes used to require the caller's own member id as `actorId` in the body,
+ *    and this page had no way to know it: it sent `selfMemberId ?? ''`, an empty string the schema
+ *    refused, so neither write reached a table while the screen reported a permission limit. The
+ *    routes now take the acting member from the session and this page sends no actor id at all.
+ *    The first assertion below used to require that id and now requires its absence: a body field
+ *    the client has to fill in is one the client can fill in wrongly.
  * 2. The catch dressed every failure as a ceiling. A 400 from the body schema is not an authority
  *    refusal, and telling an owner their own role is the limit is a confident wrong answer.
  *
- * What this proves: the request carries the id the route asks for, and a schema refusal does not
+ * What this proves: the write goes out with no actor id in the body, and a schema refusal does not
  * produce the ceiling sentence. What it does not prove: that the server accepts the write, since
  * nothing here runs the route.
  */
@@ -33,7 +36,13 @@ const apiGet = vi.fn((url: string) => {
   if (url.startsWith('/api/workspace/principals'))
     return Promise.resolve({ principals: [member], selfMemberId: 'u9' })
   if (url.startsWith('/api/me/access'))
-    return Promise.resolve({ role: 'admin', revision: 1, canRead: true, canWrite: true, readOnly: false })
+    return Promise.resolve({
+      role: 'admin',
+      revision: 1,
+      canRead: true,
+      canWrite: true,
+      readOnly: false,
+    })
   return Promise.resolve({})
 })
 const apiSend = vi.fn((..._args: unknown[]) => Promise.resolve({}) as Promise<unknown>)
@@ -65,13 +74,15 @@ const openAndChangeRole = async () => {
 }
 
 describe('/workspace-members writes', () => {
-  it('sends the caller member id the role route requires', async () => {
+  it('sends the write without an actor id: the route takes the acting member from the session', async () => {
     await openAndChangeRole()
     expect(apiSend).toHaveBeenCalledWith(
       '/api/admin/members/role',
       'POST',
-      expect.objectContaining({ actorId: 'u9', memberId: 'u1', newRole: 'viewer' }),
+      expect.objectContaining({ memberId: 'u1', newRole: 'viewer' }),
     )
+    const sent = apiSend.mock.calls[0]![2] as Record<string, unknown>
+    expect(sent).not.toHaveProperty('actorId')
   })
 
   it('does not report a body the server rejected as a role ceiling', async () => {

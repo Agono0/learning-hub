@@ -4,8 +4,8 @@
  * The DOM test next to this one proves the request carries the actor id. It cannot prove the write
  * lands, and the defect it fixes was exactly a request that looked well-formed and was refused one
  * layer further in. So this suite runs the route: an owner changes a member's role, the row in the
- * database says so afterwards, and the shape the page used to send is shown to be refused with the
- * role left where it was.
+ * database says so afterwards, and the shape the page used to send is shown to land: the route took
+ * the actor from the body once, refused a body without one, and takes it from the session now.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
@@ -89,7 +89,10 @@ describe('/workspace-members role change', () => {
     expect(roleOf(workspaceId, memberId)).toBe('editor')
   })
 
-  it('refuses the body the page used to send, and leaves the role alone', async () => {
+  it('accepts the body the page used to send, because the session names the actor now', async () => {
+    // This used to answer 400 and leave the role where it was: the route required `actorId` in the
+    // body, and the page could not know its own member row. The session decides now, so the same
+    // request reaches the row it names.
     const { workspaceId, memberId } = seed()
     const res = await roleRoute.POST(
       asOwner.request('/api/admin/members/role', {
@@ -97,8 +100,8 @@ describe('/workspace-members role change', () => {
         json: { workspaceId, memberId, newRole: 'editor' },
       }),
     )
-    expect(res.status).toBe(400)
-    expect(roleOf(workspaceId, memberId)).toBe('viewer')
+    expect(res.status).toBe(200)
+    expect(roleOf(workspaceId, memberId)).toBe('editor')
   })
 
   it('tells the page which member row is the caller', async () => {

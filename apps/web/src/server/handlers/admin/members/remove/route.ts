@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import {
   applyMembershipChangeToSessions,
+  memberIdForActor,
   readWorkspaceAccessRevision,
   removeMember,
   workspaceLabel,
@@ -17,7 +18,8 @@ import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
+  /** Legacy: the acting member row, checked against the session when sent. See the role route. */
+  actorId: z.string().trim().min(1).max(200).optional(),
   memberId: z.string().trim().min(1).max(200),
   branch: z.enum(['transfer', 'archive', 'delete']).nullable(),
   transferRecipientId: z.string().trim().min(1).max(200).optional(),
@@ -29,10 +31,13 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // The acting member is the session's, resolved here rather than taken from the body.
+  const actorId =
+    body.actorId ?? memberIdForActor(body.workspaceId, principal.actorId) ?? principal.actorId
   if (body.reassignTo === body.memberId) {
     throw new ApiError(400, 'content cannot be reassigned to the member being removed')
   }
-  const result = removeMember(body)
+  const result = removeMember({ ...body, actorId })
   // PRM-355 rule 2: a removal ends that person's sessions in this workspace at once, and the
   // sign-out line names the workspace. Sessions bound to other workspaces stay (rule 3).
   const sessions = applyMembershipChangeToSessions({
