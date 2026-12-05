@@ -812,6 +812,8 @@ export function CardBrowser() {
           className="btn-ghost"
           disabled={offset === 0}
           onClick={() => setOffset(previousOffset(offset, page.data?.pageSize ?? pageSize))}
+          // The glyph is the whole visible label, so a screen reader had nothing but "‹" to announce.
+          aria-label={t('cards.browser.pagePrev')}
         >
           ‹
         </button>
@@ -819,6 +821,7 @@ export function CardBrowser() {
           className="btn-ghost"
           disabled={(page.data?.total ?? 0) <= nextOffset(offset, page.data?.pageSize ?? pageSize)}
           onClick={() => setOffset(nextOffset(offset, page.data?.pageSize ?? pageSize))}
+          aria-label={t('cards.browser.pageNext')}
         >
           ›
         </button>
