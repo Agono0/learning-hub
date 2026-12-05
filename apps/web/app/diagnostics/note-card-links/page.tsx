@@ -155,7 +155,11 @@ export default function NoteCardLinksPage() {
                     >
                       {t('diagnostics.links.confirm.yes')}
                     </Button>
-                    <Button variant="ghost" onClick={() => setConfirming(false)}>
+                    <Button
+                      variant="ghost"
+                      onClick={() => setConfirming(false)}
+                      data-testid="note-card-links-fix-cancel"
+                    >
                       {t('diagnostics.links.confirm.cancel')}
                     </Button>
                   </div>
