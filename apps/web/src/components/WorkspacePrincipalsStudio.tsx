@@ -24,6 +24,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { grantableRoles } from '@learning-hub/core/access'
+import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { PrincipalChip } from '@/components/PrincipalChip'
@@ -56,6 +57,23 @@ interface PrincipalRow {
 
 const ROLES: BuiltinRole[] = ['owner', 'admin', 'editor', 'commenter', 'viewer']
 
+/**
+ * The status and code of a refused request, read without depending on the error class. The transport
+ * throws `HubApiError` with both, and a test that mocks the transport hands back a plain object, so
+ * the panel asks the shape rather than the prototype.
+ */
+function apiFailureStatus(err: unknown): number | null {
+  if (typeof err !== 'object' || err === null) return null
+  const status = (err as { status?: unknown }).status
+  return typeof status === 'number' ? status : null
+}
+
+function apiFailureCode(err: unknown): string | null {
+  if (typeof err !== 'object' || err === null) return null
+  const code = (err as { code?: unknown }).code
+  return typeof code === 'string' ? code : null
+}
+
 export function WorkspacePrincipalsStudio() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -64,8 +82,12 @@ export function WorkspacePrincipalsStudio() {
   const [workspaceId, setWorkspaceId] = useState('')
   const [principals, setPrincipals] = useState<PrincipalRow[] | null>(null)
   const [includeRemoved, setIncludeRemoved] = useState(false)
-  // The API's usage numbers when the workspace reports them; the local count is the fallback.
-  const [usage] = useState<{ used: number; cap: number } | null>(null)
+  // The plan's seat cap, read from the route that owns it. `null` means no limit is set or the read
+  // has not answered; the badge then shows the count alone rather than a cap this screen invented.
+  const [seatCap, setSeatCap] = useState<number | null>(null)
+  // A member or an admin holds a session too, and the workspace list is owner-only, so a 403 here is
+  // a permission answer rather than a failed load.
+  const [refused, setRefused] = useState(false)
   const [failed, setFailed] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
@@ -76,7 +98,11 @@ export function WorkspacePrincipalsStudio() {
   // cannot read or tab into it mid-grant.
   const removalRef = useRef<HTMLDivElement | null>(null)
   useModalOverlay(removalRef, removing !== null)
-  const [branch, setBranch] = useState<'transfer' | 'archive' | 'delete'>('transfer')
+  // A role change is confirmed like the removal is: the select fires on a keystroke, and nothing else
+  // on this panel changes a person's access without a second look.
+  const [roleChange, setRoleChange] = useState<{ row: PrincipalRow; role: string } | null>(null)
+  const roleRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(roleRef, roleChange !== null)
 
   useEffect(() => {
     let alive = true
@@ -87,11 +113,35 @@ export function WorkspacePrincipalsStudio() {
         setWorkspaces(list)
         setWorkspaceId((cur) => cur || (list[0]?.id ?? ''))
       })
-      .catch(() => alive && setFailed(true))
+      .catch((err: unknown) => {
+        if (!alive) return
+        const status = apiFailureStatus(err)
+        setRefused(status === 401 || status === 403)
+        setFailed(true)
+      })
     return () => {
       alive = false
     }
   }, [])
+
+  // The seat cap belongs to the plan, so it comes from the billing summary, which reports it as
+  // `seats.limit` (null when the plan sets no limit). A refusal leaves the cap unknown, not zero.
+  useEffect(() => {
+    if (!workspaceId) return
+    let alive = true
+    apiGet<{ seats?: { limit?: number | null } }>(
+      `/api/billing/summary?workspaceId=${encodeURIComponent(workspaceId)}`,
+    )
+      .then((body) => {
+        if (!alive) return
+        const limit = body.seats?.limit
+        setSeatCap(typeof limit === 'number' ? limit : null)
+      })
+      .catch(() => alive && setSeatCap(null))
+    return () => {
+      alive = false
+    }
+  }, [workspaceId])
 
   // PRM-102: one reader for the actor's role, re-read on focus and on the server's event.
   const access = useAccess(workspaceId)
@@ -102,6 +152,10 @@ export function WorkspacePrincipalsStudio() {
   const answered = access.before !== null || access.after !== null
   const narrowed = answered && (access.change.readOnly || access.change.kind === 'removed')
   const canManage = actorRole !== null && !narrowed
+  // Managing members is a capability, not a rank. `grantableRoles` filters by rank and hands a viewer
+  // its own role back, so it cannot answer this; the write is refused for any role without
+  // `members.remove`, and the controls follow the same answer.
+  const canWrite = canManage && actorRole !== null && roleCan({ baseRole: actorRole }, 'members.remove')
 
   const load = useCallback(async () => {
     if (!workspaceId) return
@@ -131,17 +185,29 @@ export function WorkspacePrincipalsStudio() {
     return true
   }
 
+  /**
+   * The line a failed write shows. A 401 or a 403 is a permission answer and gets the sentence for
+   * it; anything else keeps the action's own "try again" line instead of claiming a role problem,
+   * which is what every failure used to say.
+   */
+  const failureLine = (err: unknown, fallback: string): string => {
+    const status = apiFailureStatus(err)
+    if (status !== 401 && status !== 403) return fallback
+    const code = apiFailureCode(err)
+    return code === 'capability_missing'
+      ? t('principals.refused.capability')
+      : t('principals.refused.ownerOnly')
+  }
+
   const changeRole = async (memberId: string, role: string) => {
     if (refuseIfNarrowed()) return
     setNotice(null)
     try {
       await apiSend('/api/admin/members/role', 'POST', { workspaceId, memberId, newRole: role })
+      setNotice(t('principals.role.saved', { role }))
       await load()
-    } catch {
-      // The refusal names the ceiling in words; with no role read yet there is no ceiling to name.
-      setNotice(
-        actorRole ? t('principals.ceiling', { role: actorRole }) : t('principals.role.readOnly'),
-      )
+    } catch (err) {
+      setNotice(failureLine(err, t('principals.role.failed')))
     }
   }
 
@@ -157,8 +223,8 @@ export function WorkspacePrincipalsStudio() {
         await apiSend('/api/workspace/principals/restore', 'POST', { workspaceId, memberId })
       }
       await load()
-    } catch {
-      setNotice(t('principals.role.readOnly'))
+    } catch (err) {
+      setNotice(failureLine(err, t('principals.state.failed')))
     }
   }
 
@@ -167,18 +233,21 @@ export function WorkspacePrincipalsStudio() {
     if (refuseIfNarrowed()) return
     setNotice(null)
     try {
+      // Transfer is the only branch that exists. The dialog's archive and delete options were
+      // withdrawn (#2901): the removal path moves the member's owned pages to the chosen recipient on
+      // every branch, so either label promised something the code does not do.
       await apiSend('/api/admin/members/remove', 'POST', {
         workspaceId,
         memberId: removing.id,
-        branch,
+        branch: 'transfer',
         transferRecipientId: reassignTo,
       })
       setRemoving(null)
       setReassignTo('')
       setNotice(t('principals.remove.done'))
       await load()
-    } catch {
-      setNotice(t('principals.role.readOnly'))
+    } catch (err) {
+      setNotice(failureLine(err, t('principals.remove.failed')))
     }
   }
 
@@ -189,7 +258,9 @@ export function WorkspacePrincipalsStudio() {
     return (
       <div className="grid gap-4">
         <PageHeader title={t('principals.title')} />
-        <Callout tone="danger">{t('principals.failed')}</Callout>
+        <Callout tone="danger">
+          {refused ? t('principals.refused.ownerOnly') : t('principals.failed')}
+        </Callout>
       </div>
     )
   }
@@ -201,10 +272,30 @@ export function WorkspacePrincipalsStudio() {
         actions={
           <Badge>
             {t('principals.usage.label')}:{' '}
-            {t('principals.usage', { used: usage?.used ?? used, cap: usage?.cap ?? 5 })}
+            {seatCap === null
+              ? t('principals.usage.count', { used })
+              : t('principals.usage', { used, cap: seatCap })}
           </Badge>
         }
       />
+      {workspaces && workspaces.length > 1 ? (
+        <label className="flex items-center gap-2 text-sm">
+          <span>{t('principals.workspace')}</span>
+          <select value={workspaceId} onChange={(event) => setWorkspaceId(event.target.value)}>
+            {workspaces.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : workspaces && workspaces[0] ? (
+        <p className="text-sm text-secondary">
+          {t('principals.workspace.named', {
+            name: workspaces.find((row) => row.id === workspaceId)?.name ?? workspaces[0].name,
+          })}
+        </p>
+      ) : null}
       {answered ? (
         <AccessDowngradeNotice before={access.before} after={access.after} editing={false} />
       ) : null}
@@ -248,7 +339,7 @@ export function WorkspacePrincipalsStudio() {
                   <select
                     aria-label={`${row.displayName}: role`}
                     value={row.role}
-                    onChange={(event) => void changeRole(row.id, event.target.value)}
+                    onChange={(event) => setRoleChange({ row, role: event.target.value })}
                   >
                     {offered.map((role) => (
                       <option key={role} value={role}>
@@ -259,22 +350,21 @@ export function WorkspacePrincipalsStudio() {
                 ) : (
                   <span className="text-sm text-secondary">{t('principals.role.readOnly')}</span>
                 )}
-                {canManage && row.state === 'suspended' ? (
+                {canWrite && row.state === 'suspended' ? (
                   <Button variant="ghost" onClick={() => void setState(row.id, 'restore')}>
                     {t('principals.action.restore')}
                   </Button>
-                ) : canManage && row.state === 'active' ? (
+                ) : canWrite && row.state === 'active' ? (
                   <Button variant="ghost" onClick={() => void setState(row.id, 'suspend')}>
                     {t('principals.action.suspend')}
                   </Button>
                 ) : null}
-                {canManage && row.state === 'active' && row.role !== 'owner' ? (
+                {canWrite && row.state === 'active' && row.role !== 'owner' ? (
                   <Button
                     variant="ghost"
                     onClick={() => {
                       setRemoving(row)
                       setReassignTo('')
-                      setBranch('transfer')
                     }}
                   >
                     {t('principals.action.remove')}
@@ -310,17 +400,6 @@ export function WorkspacePrincipalsStudio() {
                   ))}
               </select>
             </label>
-            <label className="grid gap-1 text-sm">
-              <span>{t('principals.remove.branch')}</span>
-              <select
-                value={branch}
-                onChange={(event) => setBranch(event.target.value as typeof branch)}
-              >
-                <option value="transfer">{t('principals.remove.branch.transfer')}</option>
-                <option value="archive">{t('principals.remove.branch.archive')}</option>
-                <option value="delete">{t('principals.remove.branch.delete')}</option>
-              </select>
-            </label>
             <div className="flex items-center gap-2">
               <Button onClick={() => void remove()} disabled={!reassignTo}>
                 {t('principals.remove.confirm')}
@@ -332,6 +411,41 @@ export function WorkspacePrincipalsStudio() {
             {!reassignTo ? (
               <p className="text-sm text-secondary">{t('principals.remove.needTarget')}</p>
             ) : null}
+          </div>
+        </FocusTrap>
+      ) : null}
+      {roleChange ? (
+        <FocusTrap nodeRef={roleRef} onEscape={() => setRoleChange(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('principals.role.confirm.title', {
+              name: roleChange.row.displayName,
+              role: roleChange.role,
+            })}
+            className="grid gap-3 rounded-xl border p-4"
+          >
+            <h3 className="font-medium">
+              {t('principals.role.confirm.title', {
+                name: roleChange.row.displayName,
+                role: roleChange.role,
+              })}
+            </h3>
+            <p className="text-sm text-secondary">{t('principals.role.confirm.body')}</p>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={() => {
+                  const next = roleChange
+                  setRoleChange(null)
+                  void changeRole(next.row.id, next.role)
+                }}
+              >
+                {t('principals.role.confirm.ok')}
+              </Button>
+              <Button variant="ghost" onClick={() => setRoleChange(null)}>
+                {t('principals.remove.cancel')}
+              </Button>
+            </div>
           </div>
         </FocusTrap>
       ) : null}
