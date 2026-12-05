@@ -46,8 +46,10 @@ export const ar: Record<string, string> = {
   'designerPanels.settings.motion.reduced': 'تقليل الحركة مفعّل: تُرسم الحالة النهائية مباشرة.',
   'designerPanels.a11y.title': 'الوصول',
   'designerPanels.a11y.ok': 'لا توجد مشكلات وصول.',
-  'designerPanels.a11y.blocking': '{count} حاجزة',
-  'designerPanels.a11y.advisory': '{count} استشارية',
+  'designerPanels.a11y.blocking':
+    '{count, plural, zero {لا مشكلات حاجزة} one {مشكلة حاجزة واحدة} two {مشكلتان حاجزتان} few {# مشكلات حاجزة} many {# مشكلةً حاجزةً} other {# مشكلة حاجزة}}',
+  'designerPanels.a11y.advisory':
+    '{count, plural, zero {لا مشكلات استشارية} one {مشكلة استشارية واحدة} two {مشكلتان استشاريتان} few {# مشكلات استشارية} many {# مشكلةً استشاريةً} other {# مشكلة استشارية}}',
   'designerPanels.a11y.stale': 'هذا التقرير لإصدار أقدم. أعد الفحص قبل النشر.',
   'designerPanels.a11y.contrast': 'نص فوق غلاف: تعتيم {alpha} يعطي {ratio}:1',
   'designerPanels.a11y.contrastFallback': 'لا تعتيم يبلغ النسبة؛ يُستخدم الزوج عالي التباين.',
@@ -58,12 +60,15 @@ export const ar: Record<string, string> = {
   'designerPanels.a11y.spoken': 'القيمة المنطوقة',
   'designerPanels.lint.title': 'فحوص التخطيط',
   'designerPanels.lint.clean': 'لا توجد مشكلات في التخطيط.',
-  'designerPanels.lint.errors': '{count} أخطاء',
-  'designerPanels.lint.warnings': '{count} تنبيهات',
+  'designerPanels.lint.errors':
+    '{count, plural, zero {لا أخطاء} one {خطأ واحد} two {خطآن} few {# أخطاء} many {# خطأً} other {# خطأ}}',
+  'designerPanels.lint.warnings':
+    '{count, plural, zero {لا تنبيهات} one {تنبيه واحد} two {تنبيهان} few {# تنبيهات} many {# تنبيهًا} other {# تنبيه}}',
   'designerPanels.lint.exportBlocked': 'التصدير موقوف حتى تُصلح الأخطاء.',
   'designerPanels.lint.placeholders': 'محفوظة كعناصر بديلة: {ids}',
   'designerPanels.lint.repair': 'أصلح ما هو آمن',
-  'designerPanels.lint.repaired': 'أُصلح {count} عنصرًا',
+  'designerPanels.lint.repaired':
+    '{count, plural, zero {لم يُصلح أي عنصر} one {أُصلح عنصر واحد} two {أُصلح عنصران} few {أُصلح # عناصر} many {أُصلح # عنصرًا} other {أُصلح # عنصر}}',
   'designerPanels.limits.title': 'الحدود',
   'designerPanels.limits.near': '{limit} عند {current} من {max}.',
   'designerPanels.limits.over': '{limit} تجاوز حدّه: {current} من {max}.',
@@ -88,10 +93,12 @@ export const ar: Record<string, string> = {
   'designerPanels.history.savedOnDevice': 'محفوظ على هذا الجهاز، في انتظار الإرسال.',
   'designerPanels.history.saving': 'جارٍ الحفظ.',
   'designerPanels.history.failed': 'فشل الحفظ وهو باقٍ على هذا الجهاز.',
-  'designerPanels.history.queue': '{count} في انتظار الإرسال',
+  'designerPanels.history.queue':
+    '{count, plural, zero {لا عناصر في انتظار الإرسال} one {عنصر واحد في انتظار الإرسال} two {عنصران في انتظار الإرسال} few {# عناصر في انتظار الإرسال} many {# عنصرًا في انتظار الإرسال} other {# عنصر في انتظار الإرسال}}',
   'designerPanels.history.offline': 'دون اتصال: {reason}',
   'designerPanels.print.title': 'الطباعة',
-  'designerPanels.print.pages': '{count} صفحات',
+  'designerPanels.print.pages':
+    '{count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحةً} other {# صفحة}}',
   'designerPanels.print.split': 'مقسّمة على صفحات: {ids}',
   'designerPanels.print.limitations': 'ما لا تستطيع المعاينة إظهاره',
   'designerPanels.print.footer': 'التذييل: {text}',
