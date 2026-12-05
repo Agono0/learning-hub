@@ -16,6 +16,7 @@ import {
 import { codedHtmlLimit } from './_codes-html'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from './guard'
 import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
@@ -200,12 +201,15 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // The delete names its capability like its siblings do, and the row decides which source: the
+  // query string used to be the only thing between a caller and any id on the install.
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null)
     return Response.json({ error: 'id required', code: 'id_required' }, { status: 400 })
 
+  sourceFor(principal, id)
   deleteSource(id)
   return Response.json({ ok: true })
 })

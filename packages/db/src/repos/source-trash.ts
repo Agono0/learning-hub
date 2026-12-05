@@ -184,6 +184,30 @@ export function listSourceTrash(
     .all()
 }
 
+/**
+ * The workspace the trashed source belonged to, or null when the entry is gone or its snapshot is
+ * unreadable. The trash table carries no workspace column and the source row is gone from `sources`
+ * while it sits in the trash, so the snapshot is the only place the workspace survives.
+ */
+export function sourceTrashWorkspace(
+  trashId: number,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const [entry] = db
+    .select({ snapshotJson: sourceTrash.snapshotJson })
+    .from(sourceTrash)
+    .where(eq(sourceTrash.id, trashId))
+    .all()
+  if (!entry) return null
+  try {
+    const snap = JSON.parse(entry.snapshotJson) as SourceSnapshot
+    return snap.source?.workspaceId ?? null
+  } catch {
+    return null
+  }
+}
+
 /** True when the source's own row is in the trash and the window is still open. */
 export function isSourceInTrash(
   sourceId: number,
