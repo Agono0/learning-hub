@@ -20,6 +20,7 @@ import {
 import { memberActorId, principalLookup } from '@learning-hub/db'
 import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
+import { rememberPrincipal } from './request-principal'
 
 export const SESSION_COOKIE = 'lh_session'
 /** Used instead of `SESSION_COOKIE` on https, so a sibling subdomain cannot plant it. */
@@ -154,6 +155,8 @@ export function requirePrincipal(
   if (opts.workspaceId && p.workspaceId !== null && p.workspaceId !== opts.workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }
+  // `readQuery` and `readJson` hold a key to its pin against the workspace the request names.
+  rememberPrincipal(req, p)
   return p
 }
 
