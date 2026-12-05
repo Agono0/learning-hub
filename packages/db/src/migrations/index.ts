@@ -217,6 +217,7 @@ import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { studySessionsMigration } from './325-study-sessions'
 import { studySessionEditsMigration } from './326-study-session-edits'
+import { studySessionBreakMinutesMigration } from './727-study-session-break-minutes'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -1009,6 +1010,8 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // The break length a study session was run at. Number 727, provisional: 717 to 726 are claimed by open PRs.
+  studySessionBreakMinutesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

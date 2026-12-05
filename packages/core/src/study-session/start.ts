@@ -57,6 +57,11 @@ export interface StartPlan {
   workMinutes: number
   /** False when the block is too short for a break to make sense (rule 3). */
   breaksOffered: boolean
+  /**
+   * The break length this session runs at: the requested one, or the default when none was sent.
+   * Null when no break is offered. The session row stores it, so history shows what was run.
+   */
+  breakMinutes?: number | null
 }
 
 /** Decide how a start request proceeds. */
@@ -83,6 +88,7 @@ export function decideStart(req: StartRequest): StartDecision {
         minutes: workPreset,
         workMinutes: workPreset,
         breaksOffered: true,
+        breakMinutes,
       },
     }
   }
@@ -106,6 +112,7 @@ export function decideStart(req: StartRequest): StartDecision {
       minutes,
       workMinutes: breaksOffered ? Math.min(workPreset, minutes) : minutes,
       breaksOffered,
+      breakMinutes: breaksOffered ? breakMinutes : null,
     },
   }
 }

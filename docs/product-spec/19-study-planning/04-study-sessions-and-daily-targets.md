@@ -40,6 +40,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - 2. A break never starts while a card is being answered. It waits for the card to be graded.
   - 3. A long break replaces the short break after a number of intervals the user sets (`proposal`, default 4), and the number is visible in the preset editor.
   - 4. Skipping a break is allowed and recorded. Skipping a work interval is not offered, because a half interval has no meaning for the review log.
+  - 4a. The break length a session was started with is stored on the session row (`study_sessions.break_minutes`, written once at start). A session that offered no break, and one started before the column existed, both read NULL.
   - 5. Leaving the session during a break keeps the interval count. Leaving during a work interval asks whether to keep or discard that interval.
   - 6. Breaks never count toward study time in `packages/core/src/tasks/time-tracking.ts`.
   - 7. The timer pauses when the device reports the app is backgrounded on a platform that cannot keep it running, and says so when the user returns.
