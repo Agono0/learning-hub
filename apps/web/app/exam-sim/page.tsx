@@ -109,8 +109,6 @@ export default function ExamSimulatorPage() {
   const [flagged, setFlagged] = useState<Set<number>>(new Set())
   const [secondsRemaining, setSecondsRemaining] = useState<number>(0)
   const endsAtRef = useRef<number | null>(null)
-  // Latches the expiry submit so a re-run of the effect cannot send the paper twice.
-  const expirySubmittedRef = useRef(false)
   const [timerActive, setTimerActive] = useState<boolean>(false)
 
   // Graded report state
@@ -282,7 +280,6 @@ export default function ExamSimulatorPage() {
   // Timer countdown: interval updates seconds without re-creating interval every second
   useEffect(() => {
     if (!timerActive) return
-    expirySubmittedRef.current = false
     // Read the wall clock every tick so a throttled or sleeping tab cannot
     // make the countdown run long (spec 24/03 ARE-024).
     const interval = setInterval(() => {
@@ -296,8 +293,7 @@ export default function ExamSimulatorPage() {
 
   // Timer expiration trigger: safely submits exam when countdown reaches 0
   useEffect(() => {
-    if (timerActive && secondsRemaining <= 0 && !expirySubmittedRef.current) {
-      expirySubmittedRef.current = true
+    if (timerActive && secondsRemaining <= 0) {
       setTimerActive(false)
       gradeExamMutation.mutate()
     }

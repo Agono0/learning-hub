@@ -355,6 +355,12 @@ export const en: Record<string, string> = {
   'diagnostics.links.why':
     'Clearing a link never deletes a card or a note. It removes the pointer, so the row stops claiming something that is not there. Deleting a note, a card or a deck now clears the other side itself; this screen is for the rows that were left behind before that.',
   'diagnostics.links.fix': 'Clear the dead links',
+  'diagnostics.links.confirm.body':
+    'This clears the dead pointers on {cards} cards and {bullets} bullets, across every workspace on this install.',
+  'diagnostics.links.confirm.undo': 'The pointers are not recoverable afterwards.',
+  'diagnostics.links.confirm.yes': 'Clear them now',
+  'diagnostics.links.confirm.cancel': 'Cancel',
+  'diagnostics.links.recordMore': 'and {count} more',
   'diagnostics.links.fixing': 'Clearing',
   'diagnostics.links.recheck': 'Check again',
   'diagnostics.links.fixed': 'What the fix did',
@@ -439,6 +445,7 @@ export const en: Record<string, string> = {
   'diagnostics.duplicates.state.clean': 'nothing repeated',
   'diagnostics.duplicates.state.dirty': 'rows repeat',
   'diagnostics.duplicates.error': 'The check could not run, so this screen knows nothing yet.',
+  'diagnostics.duplicates.retry': 'Run the check again',
   'diagnostics.duplicates.checkedAt': 'checked {when}',
   'diagnostics.duplicates.clean.title': 'No key repeats',
   'diagnostics.duplicates.clean.body':
