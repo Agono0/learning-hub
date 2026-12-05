@@ -41,9 +41,7 @@ interface SuiteValidationIssue {
 }
 
 /** Checks every cross-reference an apprenticeship suite's prompts make. */
-function validateApprenticeshipSuite(
-  suite: CognitiveApprenticeshipSuite,
-): SuiteValidationIssue[] {
+function validateApprenticeshipSuite(suite: CognitiveApprenticeshipSuite): SuiteValidationIssue[] {
   const issues: SuiteValidationIssue[] = []
   const traceIds = new Set(suite.traces.map((t) => t.id))
   const principleIds = new Set<string>()
