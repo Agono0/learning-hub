@@ -115,6 +115,35 @@ The wall is set from a measured shard, not chosen to be generous: `web` runs as 
 the number comes from the slowest shard's own clock. A wall with room to spare is a number that
 hides the size of the suite instead of reporting it.
 
+## A skipped job is not evidence, except when the plan says why
+
+A skipped job looks the same in the job list whatever the reason, so read the plan, never the job
+name. There is one case where a skip means "not applicable" and it is checkable:
+
+- **The plan's changed-file set is non-empty and contains no workspace file.** Then unit and DOM had
+  nothing to run, and the skip is evidence. State it in the pull request body with the count: "Unit
+  and DOM did not run: no workspace code changed, the plan resolved 1 file and none is a workspace
+  file." The number is what makes it checkable; the sentence without it is a claim.
+- **Zero resolved files means the skip is not evidence at all.** That is the shape of a run that
+  resolved nothing, skipped every path-gated job and concluded success - the run that cost an
+  evening on concurrency groups because it was read as the verdict for a merge. A plan that
+  verified nothing must never become a merge criterion by the back door.
+- **A skip caused by a failing dependency job, a cancellation or a timeout is not evidence.** The
+  job did not decide not to run; it did not run.
+
+## A green on an older base
+
+A green run is a verdict for the commit it ran on. Using it at merge time for a newer base is
+acceptable only when both hold, and both are stated in the pull request body rather than summarised
+as "disjoint":
+
+- every commit merged since the run is disjoint from the branch's changed files, and
+- none of those commits touches `scripts/`, `.github/`, a baseline, `package.json` or a lockfile.
+
+A change to the checks couples with everything, because it changes what a check reports. So the
+file sets themselves go in the body - the files this branch changes, and the files merged since the
+run - and a reader can compare them without trusting the word for it.
+
 ## Prove a gate fails on the thing it exists to catch
 
 A gate is proven by the artifact it actually produces: the job log, the step summary, the check's
