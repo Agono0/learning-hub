@@ -134,7 +134,7 @@ export default function MemoryPalacePage() {
   })
 
   const createPalace = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your memory palace'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.memoryPalace'),
     mutationFn: () =>
       apiSend<{ ok?: boolean; palace?: PalaceRow }>('/api/palace', 'POST', {
         name: newName,
@@ -148,7 +148,7 @@ export default function MemoryPalacePage() {
   })
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your memory palace'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.memoryPalace'),
     mutationFn: () =>
       apiSend(`/api/palace/${activeId}`, 'PATCH', {
         name,
@@ -161,7 +161,7 @@ export default function MemoryPalacePage() {
   })
 
   const deletePalace = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your memory palace'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.memoryPalace'),
     mutationFn: (id: number) => apiSend(`/api/palace/${id}`, 'DELETE'),
     onSuccess: () => {
       setActiveId(null)

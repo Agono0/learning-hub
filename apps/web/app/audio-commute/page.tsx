@@ -142,7 +142,7 @@ export default function AudioCommutePage() {
   const isCompleted = cues.length > 0 && currentIndex >= cues.length
 
   const saveSession = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your commute session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.commuteSession'),
     mutationFn: (graded: GradedInput[]) =>
       apiSend<SaveResponse>('/api/audio/circadian/commute', 'POST', {
         sessionMode: 'commute',

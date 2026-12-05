@@ -157,7 +157,7 @@ export default function CanvasPage() {
   }, [active])
 
   const createCanvas = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your canvas'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.canvas'),
     mutationFn: () =>
       apiSend<{ canvas: CanvasRow }>('/api/canvas', 'POST', {
         title: `Canvas ${formatMoment(new Date(), currentAppLocale(), 'date') ?? ''}`,
@@ -169,7 +169,7 @@ export default function CanvasPage() {
   })
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your canvas'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.canvas'),
     mutationFn: async () => {
       if (!activeId) return
       await apiSend(`/api/canvas/${activeId}`, 'PATCH', { items, edges })
@@ -178,7 +178,7 @@ export default function CanvasPage() {
   })
 
   const deleteCanvas = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your canvas'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.canvas'),
     mutationFn: async (id: number) => apiSend(`/api/canvas/${id}`, 'DELETE'),
     onSuccess: () => {
       setActiveId(null)

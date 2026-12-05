@@ -122,20 +122,20 @@ export default function InboxRulesPage() {
   })
 
   const toggle = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
     mutationFn: (input: { ruleKey: string; enabled: boolean }) =>
       apiSend('/api/capture/rules', 'PATCH', input),
     onSuccess: refresh,
   })
 
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
     mutationFn: (ruleKey: string) => apiSend('/api/capture/rules', 'DELETE', { ruleKey }),
     onSuccess: refresh,
   })
 
   const undo = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
     mutationFn: (ruleKey: string) =>
       apiSend<{ ok: true; reverted: number }>('/api/capture/rules/undo', 'POST', { ruleKey }),
     onSuccess: (r) => {
@@ -163,7 +163,7 @@ export default function InboxRulesPage() {
   }
 
   const preview = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
     mutationFn: () =>
       apiGet<{ preview: PreviewHit[]; captures: PreviewCapture[] }>(
         `/api/capture/rules/preview?stopOnFirstMatch=${stop ? '1' : '0'}`,

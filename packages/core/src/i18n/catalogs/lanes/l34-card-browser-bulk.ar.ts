@@ -13,6 +13,7 @@ export const ar: Record<string, string> = {
   'cards.browser.suspension': 'الإيقاف',
   'cards.browser.anySuspension': 'الكل',
   'cards.browser.suspendedOnly': 'موقوفة',
+  'cards.browser.suspendedBadge': 'موقوفة',
   'cards.browser.activeOnly': 'نشطة',
   'cards.browser.tag': 'الوسم',
   'cards.browser.search': 'بحث',
@@ -27,7 +28,7 @@ export const ar: Record<string, string> = {
   'cards.browser.totalFloor':
     'على الأقل {n, plural, zero {# بطاقات مطابقة} one {بطاقة واحدة مطابقة} two {بطاقتان مطابقتان} few {# بطاقات مطابقة} many {# بطاقة مطابقة} other {# بطاقة مطابقة}}. ضيّق الترشيح لتعمل عليها كلها.',
   'cards.browser.selected': 'المحدد: {n}',
-  'cards.browser.selectAll': 'تحديد كل المطابق',
+  'cards.browser.selectAll': 'تحديد هذه الصفحة',
   'cards.browser.clearSelection': 'إلغاء التحديد',
   'cards.browser.selectRow': 'تحديد هذه البطاقة',
   'cards.browser.column.card': 'البطاقة',
@@ -54,6 +55,8 @@ export const ar: Record<string, string> = {
   'cards.browser.effect.delete': 'يحذف البطاقات وسجل مراجعتها. لا يمكن التراجع عن ذلك من هنا.',
   'cards.browser.preview.title':
     '{n, plural, zero {سيغيّر هذا # بطاقات} one {سيغيّر هذا بطاقة واحدة} two {سيغيّر هذا بطاقتين} few {سيغيّر هذا # بطاقات} many {سيغيّر هذا # بطاقة} other {سيغيّر هذا # بطاقة}}',
+  'cards.browser.preview.titleOne': 'سيتغيّر «{title}»',
+  'cards.browser.preview.names': 'المحدد: {names}',
   'cards.browser.preview.unchanged':
     '{n, plural, zero {لا بطاقات بهذه الحالة بالفعل} one {بطاقة واحدة بهذه الحالة بالفعل ولن تُمس} two {بطاقتان بهذه الحالة بالفعل ولن تُمسّا} few {# بطاقات بهذه الحالة بالفعل ولن تُمس} many {# بطاقة بهذه الحالة بالفعل ولن تُمس} other {# بطاقة بهذه الحالة بالفعل ولن تُمس}}',
   'cards.browser.preview.skipped':
@@ -85,5 +88,25 @@ export const ar: Record<string, string> = {
   'cards.browser.buryDate': 'تأجيل حتى',
   'cards.browser.tagValue': 'الوسم',
   'cards.browser.targetDeck': 'المجموعة',
+  'cards.browser.awaitFilter': 'لا ترشيح بعد.',
+  'cards.browser.awaitFilterHint': 'اختر مجموعة أو حالة أو وسمًا أو بحثًا في الأعلى لعرض البطاقات.',
+  'cards.browser.selectedHidden': '{n} منها في صفحة أخرى.',
+  'cards.browser.selectionLimit': 'يمكن تحديد {n} بطاقة كحد أقصى في المرة الواحدة.',
+  'cards.browser.bulkBar': 'إجراءات جماعية للبطاقات المحددة',
+  'cards.browser.bulkScopeSelection': 'تُنفَّذ هذه الإجراءات على البطاقات الـ{n} التي حددتها.',
+  'cards.browser.bulkScopeFilter':
+    'تُنفَّذ هذه الإجراءات على كل البطاقات المطابقة لهذا الترشيح ({n})، لا على الصفحة المعروضة وحدها.',
+  'cards.browser.bulkScopeNone': 'لا شيء مطابق بعد، فلا شيء لتعمل عليه.',
+  'cards.browser.addCard': 'إضافة بطاقة',
+  'cards.browser.addCard.front': 'الوجه',
+  'cards.browser.addCard.back': 'الظهر',
+  'cards.browser.addCard.frontPlaceholder': 'السؤال أو المطالبة',
+  'cards.browser.addCard.backPlaceholder': 'الجواب',
+  'cards.browser.addCard.save': 'أضف البطاقة',
+  'cards.browser.addCard.added': 'أُضيفت البطاقة.',
+  'cards.browser.addCard.failed': 'لم تُضَف البطاقة.',
+  'cards.browser.addCard.noDeck':
+    'البطاقة تنتمي إلى مجموعة. أنشئ مجموعة أولًا ثم أضف البطاقة من هنا.',
+  'cards.browser.addCard.openDecks': 'افتح المجموعات',
   'cards.browser.actionFailed': 'لم يُنفَّذ الإجراء.',
 }

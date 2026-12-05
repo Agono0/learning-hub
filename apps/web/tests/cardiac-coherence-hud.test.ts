@@ -20,7 +20,7 @@ describe('CardiacCoherenceHUD Component', () => {
   it('shows the gap instead of a heart rate when there is no pulse data', () => {
     const html = renderToString(React.createElement(CardiacCoherenceHUD, {}))
 
-    expect(html).toContain('No pulse readings yet')
+    expect(html).toContain('No heart-rate signal is connected on this page')
     expect(html).not.toContain('BPM:')
     expect(html).not.toContain('/100')
     expect(html).not.toContain('Cognitive Readiness Score:')

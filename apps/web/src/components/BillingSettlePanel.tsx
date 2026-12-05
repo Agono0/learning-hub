@@ -284,9 +284,7 @@ export function BillingSettlePanel({
               </Button>
               {markHint && !busy ? <p className="text-xs text-neutral-500">{markHint}</p> : null}
             </div>
-            {needsProof(SETTLE_ACTION)
-              ? proofGate(t('bil-integrity.settle.proof.title'))
-              : null}
+            {needsProof(SETTLE_ACTION) ? proofGate(t('bil-integrity.settle.proof.title')) : null}
           </div>
         )}
 
