@@ -1,13 +1,7 @@
 /** Split from schema.ts — row templates and database templates (DBS-075 to DBS-084, DBS-344 to DBS-353) */
 
-import {
-  sqliteTable as table,
-  index,
-  integer,
-  sql,
-  text,
-  uniqueIndex,
-} from 'drizzle-orm/sqlite-core'
+import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
 import { databases } from './25-ambient-focus-bundle-5'
 
 /**
