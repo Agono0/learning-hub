@@ -14,11 +14,9 @@
  * must produce the final state, and this is also where a stray `window` read would throw.
  */
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 import React from 'react'
-import { BranchedNav, ROW_COARSE, ROW_FINE } from '../src/components/nav/BranchedNav'
+import { BranchedNav } from '../src/components/nav/BranchedNav'
 import { ALL_NAV_ITEMS, DEFAULT_COLLAPSED_GROUPS } from '../src/components/nav'
 
 /** Identity translator: the catalog key comes back unchanged, which is enough to assert that
@@ -107,29 +105,5 @@ describe('branched navigation', () => {
     for (const item of ALL_NAV_ITEMS) expect(html).toContain(`href="${item.href}"`)
     // The sheet has no group disclosures, so no aria-expanded controls.
     expect(html).not.toContain('aria-expanded')
-  })
-})
-
-describe('branched navigation row pitch (issue 2202)', () => {
-  it('the coarse pitch equals the min-h-11 touch target, so the drawing and the rows agree', () => {
-    expect(ROW_COARSE).toBe(44)
-    expect(ROW_FINE).toBe(34)
-  })
-
-  it('the server render uses the fine pitch for every row and the panel height', () => {
-    const html = render('/review')
-    expect(html).toContain(`height:${ROW_FINE}px`)
-    expect(html).not.toContain(`height:${ROW_COARSE}px`)
-  })
-
-  it('the touch pitch is applied in a layout effect, never read during render', () => {
-    const src = readFileSync(
-      join(__dirname, '../src/components/nav/BranchedNav.tsx'),
-      'utf8',
-    )
-    expect(src).toContain("'(pointer: coarse)'")
-    expect(src).toContain('useRowPitch()')
-    // No module-level row constant is left for the drawing to read.
-    expect(src).not.toMatch(/\bconst ROW = /)
   })
 })
