@@ -25,7 +25,9 @@ describe('repairCounts', () => {
 
   it('is zero only for a document with nothing to repair', () => {
     expect(repairCounts([])).toEqual({ unsupported: 0, nonDefault: 0 })
-    expect(repairCounts([{ id: 'a', widget: known, config: {}, pos: {} }])).toEqual({
+    // `repairCounts` reads the widget and its config, not the placement: an inline literal that
+    // carries `id` and `pos` is an excess property, not a document the function takes.
+    expect(repairCounts([{ widget: known, config: {} }])).toEqual({
       unsupported: 0,
       nonDefault: 0,
     })
@@ -54,10 +56,7 @@ describe('the designer hands the panel no access it cannot verify', () => {
 
 describe('the panel refuses to name access it was not told about', () => {
   const panel = readFileSync(
-    new URL(
-      '../src/components/designer/layout/panels/safe-mode-panel.tsx',
-      import.meta.url,
-    ),
+    new URL('../src/components/designer/layout/panels/safe-mode-panel.tsx', import.meta.url),
     'utf8',
   )
 

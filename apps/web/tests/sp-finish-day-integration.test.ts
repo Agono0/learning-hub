@@ -55,6 +55,9 @@ describe('finish-day glue', () => {
   it('the celebration line maps the handler response', () => {
     const result: FinishDayResponse = {
       day: '2026-03-10',
+      // The handler echoes the zone it bucketed the day in; this fixture is about the celebration
+      // line, so the zone is any fixed one.
+      zone: 'UTC',
       completedThatDay: [
         { id: 1, title: 'A' },
         { id: 2, title: 'B' },
