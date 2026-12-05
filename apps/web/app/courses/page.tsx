@@ -145,7 +145,11 @@ export default function CoursesPage() {
                   </p>
                 </div>
                 {uninstalledSlugs.length > 0 && (
-                  <button className="btn shrink-0 text-xs" disabled={installing} onClick={installAll}>
+                  <button
+                    className="btn shrink-0 text-xs"
+                    disabled={installing}
+                    onClick={installAll}
+                  >
                     <Download className="h-3.5 w-3.5" aria-hidden />{' '}
                     {installing
                       ? t.t('courses.index.installing')

@@ -13,8 +13,7 @@ export const en: Record<string, string> = {
   'courses.index.errorTitle': 'Could not load courses',
   'courses.index.continueKicker': 'Continue learning',
   'courses.index.resume': 'Resume',
-  'courses.index.heroProgress':
-    '{done}/{total} {total, plural, one {lesson} other {lessons}} done',
+  'courses.index.heroProgress': '{done}/{total} {total, plural, one {lesson} other {lessons}} done',
   'courses.index.ringLabel': '{title}: {percent}% complete',
   'courses.index.statsLabel': 'Your progress across courses',
   'courses.index.statLessonsDone': 'Lessons done',

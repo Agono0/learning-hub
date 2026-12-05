@@ -21,7 +21,10 @@ const t = createTranslator('en', { en, ar })
 const arT = createTranslator('ar', { en, ar })
 
 const placeholders = (message: string) =>
-  [...message.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort().join(',')
+  [...message.matchAll(/\{(\w+)/g)]
+    .map((m) => m[1])
+    .sort()
+    .join(',')
 
 const course = {
   id: 7,
