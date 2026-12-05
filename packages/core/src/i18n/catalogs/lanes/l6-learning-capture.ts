@@ -257,6 +257,7 @@ export const en: Record<string, string> = {
   'l6.ink.colourEarlier': 'Move this colour earlier',
   'l6.ink.colourLater': 'Move this colour later',
   'l6.ink.colorMoved': 'Colour moved',
+  'l6.ink.selectionDeleted': 'Selection deleted',
   'l6.ink.pattern': 'Line pattern',
   'l6.ink.pattern.solid': 'Solid',
   'l6.ink.pattern.dashed': 'Dashed',

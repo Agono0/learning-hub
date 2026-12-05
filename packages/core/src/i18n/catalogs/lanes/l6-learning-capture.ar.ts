@@ -260,6 +260,7 @@ export const ar: Record<string, string> = {
   'l6.ink.colourEarlier': 'تقديم هذا اللون',
   'l6.ink.colourLater': 'تأخير هذا اللون',
   'l6.ink.colorMoved': 'تم نقل اللون',
+  'l6.ink.selectionDeleted': 'تم حذف التحديد',
   'l6.ink.pattern': 'نمط الخط',
   'l6.ink.pattern.solid': 'متصل',
   'l6.ink.pattern.dashed': 'متقطع',
