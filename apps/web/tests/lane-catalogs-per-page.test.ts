@@ -27,6 +27,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { transformSync } from 'esbuild'
 import { describe, expect, it } from 'vitest'
+import { resolveRelative } from '../../../scripts/check-client-graph.mjs'
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -142,6 +143,61 @@ describe.each(SURFACES)('$route parses', (surface) => {
   })
 })
 
+/**
+ * A parse is not a resolution. `transformSync` parses one file and never looks at the import graph,
+ * so a static import of a module that does not exist passes every assertion above. That is the shape
+ * of the break that took main's web build down: `app/audio-commute/page.tsx` imported a
+ * `*-lane-catalogs` module that existed in no tree and on no branch, and nothing here could tell it
+ * from a real one.
+ *
+ * `scripts/check-client-graph.mjs` already carries the resolver for this (`resolveRelative`): it
+ * probes the extensions the compiler probes and returns null when nothing is on disk. Reusing it
+ * keeps this a source read - no build, no typecheck, no network.
+ */
+const ROOT = join(WEB, '..', '..')
+
+const relativeSpecs = (source: string): string[] => {
+  const text = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1')
+  const specs: string[] = []
+  for (const m of text.matchAll(
+    /(?:^|\n)\s*(?:import|export)\b[^;\n]*?from\s*['"]([^'"]+)['"]/g,
+  )) {
+    specs.push(m[1])
+  }
+  return specs
+}
+
+/** A probe file, so `resolveRelative` walks the same candidate list a real import would. */
+const probe = (dir: string): string => join(dir, '__resolve-probe__.ts')
+
+/**
+ * Resolve a specifier the way the bundler does, or return null when this test cannot check it.
+ * Bare packages other than the workspace ones are not checked: their resolution is the bundler's,
+ * not the tree's.
+ */
+const resolveSpecifier = (file: string, spec: string): string | null | 'skip' => {
+  if (spec.startsWith('./') || spec.startsWith('../')) return resolveRelative(file, spec)
+  if (spec.startsWith('@/')) return resolveRelative(probe(join(WEB, 'src')), `.${spec.slice(1)}`)
+  if (spec.startsWith('@learning-hub/core/'))
+    return resolveRelative(probe(join(ROOT, 'packages', 'core', 'src')), `.${spec.slice(19)}`)
+  if (spec.startsWith('@learning-hub/db/'))
+    return resolveRelative(probe(join(ROOT, 'packages', 'db', 'src')), `.${spec.slice(17)}`)
+  return 'skip'
+}
+
+const checkResolves = (file: string) => {
+  const unchecked: string[] = []
+  for (const spec of relativeSpecs(read(file))) {
+    const resolved = resolveSpecifier(file, spec)
+    if (resolved === 'skip') {
+      unchecked.push(spec)
+      continue
+    }
+    expect(resolved, `${file} imports ${spec}, and no module exists at that path`).not.toBeNull()
+  }
+  return unchecked
+}
+
 describe('every file that registers a lane catalog parses', () => {
   const roots = ['app', 'src']
   const files: string[] = []
@@ -161,5 +217,11 @@ describe('every file that registers a lane catalog parses', () => {
   it.each(files)('%s', (file) => {
     const failure = parseError(file, read(file))
     expect(failure, `${file} does not parse: ${failure}`).toBeNull()
+  })
+
+  // A registration is only worth anything in a file whose imports exist. The parse above proves the
+  // file is code; this proves the modules it names are real, which a parse cannot see.
+  it.each(files)('%s resolves its imports', (file) => {
+    checkResolves(file)
   })
 })

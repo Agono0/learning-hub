@@ -14,7 +14,9 @@
  */
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { transform } from 'esbuild'
+import { edgesOf, resolveRelative } from './check-client-graph.mjs'
 
 const changedOnly = process.argv.includes('--changed')
 const list = changedOnly
@@ -57,6 +59,39 @@ for (let i = 0; i < files.length; i += CONCURRENCY) {
       }
     }),
   )
+}
+
+// A file can parse and still name a module that does not exist: `transform` reads one file and never
+// resolves a specifier, which is how a page importing a `*-lane-catalogs` module that existed nowhere
+// reached main (#3027). The files that register a lane catalog are where that broke, so they also get
+// a resolution pass, through the resolver `scripts/check-client-graph.mjs` already carries.
+const workspaceDir = (spec) => {
+  if (spec.startsWith('@/')) return [join('apps', 'web', 'src'), 1]
+  if (spec.startsWith('@learning-hub/core/')) return [join('packages', 'core', 'src'), 19]
+  if (spec.startsWith('@learning-hub/db/')) return [join('packages', 'db', 'src'), 17]
+  return null
+}
+
+const laneFiles = files.filter((file) => {
+  try {
+    return readFileSync(file, 'utf8').includes('registerLaneCatalogs(')
+  } catch {
+    return false
+  }
+})
+
+for (const file of laneFiles) {
+  const source = readFileSync(file, 'utf8')
+  for (const spec of edgesOf(source).static) {
+    const relative = spec.startsWith('./') || spec.startsWith('../')
+    const workspace = relative ? null : workspaceDir(spec)
+    if (!relative && !workspace) continue
+    const target = relative
+      ? resolveRelative(file, spec)
+      : resolveRelative(join(workspace[0], '__resolve-probe__.ts'), `.${spec.slice(workspace[1])}`)
+    if (target) continue
+    problems.push({ file, text: `unresolved import ${spec}`, where: '' })
+  }
 }
 
 for (const p of problems.slice(0, 15))
