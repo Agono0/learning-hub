@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -21,6 +22,7 @@ const req = (path: string, method = 'GET', body?: unknown) =>
   })
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 beforeAll(async () => {
+  seatWorkspace('w-date')
   H = {
     auto: await import('@/server/handlers/automations/route'),
     sources: await import('@/server/handlers/automations/date-sources/route'),
