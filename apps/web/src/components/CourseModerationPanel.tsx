@@ -118,6 +118,11 @@ export function CourseModerationPanel({
   const [correction, setCorrection] = useState('')
   const [correctionReason, setCorrectionReason] = useState('arithmetic_error')
   const [correctionNote, setCorrectionNote] = useState('')
+  // The adjudicated mark has its own field (#2601): the form used to submit `Number(value)`, which
+  // is the second-mark field above, so an untouched field adjudicated 0.
+  const [adjudicateMark, setAdjudicateMark] = useState('')
+  // Which destructive action is waiting for its second click (#2601).
+  const [confirming, setConfirming] = useState<'adjudicate' | 'release' | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -295,11 +300,21 @@ export function CourseModerationPanel({
                 <form
                   onSubmit={(e) => {
                     e.preventDefault()
+                    const mark = adjudicateValue(adjudicateMark)
+                    // Nothing to adjudicate with: the field belongs to this form and is refused
+                    // empty rather than recording a zero (#2601).
+                    if (mark === null) return
+                    // A decided mark cannot be taken back from here, so the first click asks.
+                    if (confirming !== 'adjudicate') {
+                      setConfirming('adjudicate')
+                      return
+                    }
+                    setConfirming(null)
                     void act(
                       {
                         action: 'adjudicate',
                         submissionId,
-                        value: Number(value),
+                        value: mark,
                         reason,
                       },
                       'l9.mod.adjudicated',
@@ -307,6 +322,19 @@ export function CourseModerationPanel({
                   }}
                   className="flex flex-wrap items-end gap-2"
                 >
+                  <label className="w-24 space-y-1 text-xs text-faint">
+                    {t.t('l9.mod.value')}
+                    <input
+                      type="number"
+                      step="0.5"
+                      value={adjudicateMark}
+                      onChange={(e) => {
+                        setAdjudicateMark(e.target.value)
+                        setConfirming(null)
+                      }}
+                      className={input}
+                    />
+                  </label>
                   <label className="field-grow space-y-1 text-xs text-faint">
                     {t.t('l9.mod.reason')}
                     <input
@@ -315,8 +343,15 @@ export function CourseModerationPanel({
                       className={input}
                     />
                   </label>
-                  <Button type="submit" disabled={busy}>
-                    {t.t('l9.mod.adjudicate')}
+                  {confirming === 'adjudicate' && (
+                    <Button type="button" variant="ghost" onClick={() => setConfirming(null)}>
+                      {t.t('l9.mod.cancel')}
+                    </Button>
+                  )}
+                  <Button type="submit" disabled={busy || adjudicateValue(adjudicateMark) === null}>
+                    {confirming === 'adjudicate'
+                      ? t.t('l9.mod.confirmAdjudicate')
+                      : t.t('l9.mod.adjudicate')}
                   </Button>
                 </form>
               ) : null}
@@ -331,12 +366,27 @@ export function CourseModerationPanel({
               {release.refusal ? <p className="text-xs text-faint">{release.refusal}</p> : null}
               {/* No release is scheduled: nothing runs a schedule, so the only release is this one. */}
               <div className="flex flex-wrap items-end gap-2">
+                {confirming === 'release' && (
+                  <Button type="button" variant="ghost" onClick={() => setConfirming(null)}>
+                    {t.t('l9.mod.cancel')}
+                  </Button>
+                )}
                 <Button
                   type="button"
                   disabled={busy}
-                  onClick={() => void act({ action: 'release', assignmentId }, 'l9.mod.released')}
+                  onClick={() => {
+                    // Release runs now and cannot be undone from this screen: the first click asks.
+                    if (confirming !== 'release') {
+                      setConfirming('release')
+                      return
+                    }
+                    setConfirming(null)
+                    void act({ action: 'release', assignmentId }, 'l9.mod.released')
+                  }}
                 >
-                  {t.t('l9.mod.releaseNow')}
+                  {confirming === 'release'
+                    ? t.t('l9.mod.confirmRelease')
+                    : t.t('l9.mod.releaseNow')}
                 </Button>
               </div>
               <form
@@ -399,4 +449,18 @@ export function CourseModerationPanel({
       )}
     </Panel>
   )
+}
+
+/**
+ * The mark an adjudication submits, or null when the field is empty or not a number (#2601).
+ *
+ * The form used to submit `Number(value)` from the second-mark field, so an untouched field sent
+ * 0 and recorded a zero the moderator never chose. An adjudication is a decision about someone's
+ * grade; it is refused rather than guessed.
+ */
+export function adjudicateValue(raw: string): number | null {
+  const trimmed = raw.trim()
+  if (trimmed === '') return null
+  const parsed = Number(trimmed)
+  return Number.isFinite(parsed) ? parsed : null
 }
