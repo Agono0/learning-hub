@@ -493,4 +493,20 @@ export const ar: Record<string, string> = {
   'insights.health.jump': 'انتقال إلى',
   'insights.health.dismiss': 'تجاهل',
   'insights.health.more': '{count} أخرى غير معروضة.',
+  // /search page chrome (#2573)
+  'search.nl.failed.title': 'فشل تخطيط السؤال',
+  'search.nl.note': 'الأسئلة تُخطَّط إلى كلمات مفتاحية، وليست إجابة ولا مجموعة نتائج مدمجة كاملة.',
+  'search.nl.plan.ai': 'خطة الذكاء الاصطناعي:',
+  'search.nl.needs-setup':
+    'بحث بالكلمات المفتاحية (أضف مزوّد ذكاء اصطناعي في الإعدادات لتخطيط الأسئلة)',
+  'search.nl.keyword-only':
+    'خطة كلمات مفتاحية فقط. النتائج أدناه من أول استعلام بالكلمات المفتاحية؛ اختر نوعًا للبحث في تلك المجموعة.',
+  'search.failed.title': 'فشل البحث',
+  'search.failed.retry': 'أعد البحث',
+  'search.empty.none.title': 'لا توجد نتائج',
+  'search.empty.none.body':
+    'لا شيء في {scope} عن «{query}». جرّب كلمات أقل أو مرادفًا، أو استخدم «اسأل» أعلاه ليجرّب المخطِّط عدة زوايا للكلمات المفتاحية.',
+  'search.empty.idle.title': 'ابحث في مكتبتك',
+  'search.empty.idle.body':
+    'كل ملاحظة وبطاقة ودرس وإبراز وفكرة ومدخل مفكرة واقتباس ومصدر ومشروع وخريطة ذهن ولوحة وقصر ذاكرة وهدف وعادة والتقاطة وجلسة SQ3R ومحادثة معلّم، في صندوق واحد.',
 }
