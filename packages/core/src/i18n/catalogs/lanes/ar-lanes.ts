@@ -53,6 +53,7 @@ import { ar as ar_a18_install_affordance } from './a18-install-affordance.ar'
 import { ar as ar_a18_outline } from './a18-outline.ar'
 import { ar as ar_a18_quotes } from './a18-quotes.ar'
 import { ar as ar_a18_resume } from './a18-resume.ar'
+import { ar as ar_a18_route_motivation } from './a18-route-motivation.ar'
 import { ar as ar_a18b_sw_update } from './a18b-sw-update.ar'
 import { ar as ar_a28_notes_transfer } from './a28-notes-transfer.ar'
 import { ar as ar_a3_pages_workspace } from './a3-pages-workspace.ar'
@@ -345,6 +346,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a18_outline,
   ar_a18_quotes,
   ar_a18_resume,
+  ar_a18_route_motivation,
   ar_a18b_sw_update,
   ar_a28_notes_transfer,
   ar_a3_pages_workspace,

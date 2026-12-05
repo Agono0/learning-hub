@@ -55,6 +55,7 @@ import { en as en_a18_install_affordance } from './a18-install-affordance'
 import { en as en_a18_outline } from './a18-outline'
 import { en as en_a18_quotes } from './a18-quotes'
 import { en as en_a18_resume } from './a18-resume'
+import { en as en_a18_route_motivation } from './a18-route-motivation'
 import { en as en_a18b_sw_update } from './a18b-sw-update'
 import { en as en_a28_notes_transfer } from './a28-notes-transfer'
 import { en as en_a3_pages_workspace } from './a3-pages-workspace'
@@ -345,6 +346,7 @@ import { ar as ar_a18_install_affordance } from './a18-install-affordance.ar'
 import { ar as ar_a18_outline } from './a18-outline.ar'
 import { ar as ar_a18_quotes } from './a18-quotes.ar'
 import { ar as ar_a18_resume } from './a18-resume.ar'
+import { ar as ar_a18_route_motivation } from './a18-route-motivation.ar'
 import { ar as ar_a18b_sw_update } from './a18b-sw-update.ar'
 import { ar as ar_a28_notes_transfer } from './a28-notes-transfer.ar'
 import { ar as ar_a3_pages_workspace } from './a3-pages-workspace.ar'
@@ -646,6 +648,7 @@ export const LANE_FILES: Record<
   'a18-outline': { en: en_a18_outline, ar: ar_a18_outline },
   'a18-quotes': { en: en_a18_quotes, ar: ar_a18_quotes },
   'a18-resume': { en: en_a18_resume, ar: ar_a18_resume },
+  'a18-route-motivation': { en: en_a18_route_motivation, ar: ar_a18_route_motivation },
   'a18b-sw-update': { en: en_a18b_sw_update, ar: ar_a18b_sw_update },
   'a28-notes-transfer': { en: en_a28_notes_transfer, ar: ar_a28_notes_transfer },
   'a3-pages-workspace': { en: en_a3_pages_workspace, ar: ar_a3_pages_workspace },
