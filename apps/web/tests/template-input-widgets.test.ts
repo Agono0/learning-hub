@@ -30,7 +30,10 @@ function page(kind: string, props: Record<string, unknown> = {}) {
 }
 
 // The Arabic lane is loaded on demand in the app and nothing loads it in this test, so merge it here.
-const ar = createTranslator('ar', { ...CATALOGS, ar: { ...CATALOGS.ar, ...arL11TemplateBuilder } }).t
+const ar = createTranslator('ar', {
+  ...CATALOGS,
+  ar: { ...CATALOGS.ar, ...arL11TemplateBuilder },
+}).t
 function find(doc: ReturnType<typeof page>) {
   return Object.keys(doc.nodes).find((id) => doc.nodes[id].kind !== 'stack')!
 }
