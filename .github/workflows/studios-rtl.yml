@@ -9,6 +9,11 @@ name: Studios RTL layout
 # tool, not a gate, so nothing here is wired to pull_request.
 on:
   workflow_dispatch:
+  # Temporary until this file reaches the default branch: GitHub only registers a workflow for
+  # dispatch once it exists on main, so the first run is triggered by pushing to this branch.
+  # Removed before merge.
+  push:
+    branches: [test/studios-rtl-dev-verdict]
 
 permissions:
   contents: read
