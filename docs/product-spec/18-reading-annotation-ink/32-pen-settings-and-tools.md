@@ -1,5 +1,7 @@
 # 18.32 Pen settings and tools
 
+**Status:** reachable - `apps/web/src/components/reading/PenSettingsSheet.tsx` exists and the import graph reaches it; `packages/core/tests/pen-settings.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover pen settings, presets, smoothing, ruler, highlighter, hover, finger drawing and hardware records. Ink basics are 18.1.
 
 ### PEN-001 Pen and stylus settings

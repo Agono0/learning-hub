@@ -1,5 +1,7 @@
 # 08.227 Ambient focus: a scene the user hears on a watch
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene is AMB-10600, a scene on another device is AMB-11802, and scenes are stored through `packages/db/src/repos/audio.ts`.
 
 ### AMB-22700 A scene the user hears on a watch

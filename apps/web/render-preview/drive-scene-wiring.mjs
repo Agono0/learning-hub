@@ -150,17 +150,18 @@ async function main() {
         sceneTask: text('[data-scene-task]'),
         sceneClock: text('[data-scene-clock]'),
         scenePausedLabel: attr('[role="dialog"] button[aria-label="Play"]', 'aria-label'),
-        timer: timer === null
-          ? null
-          : {
-              phase: timer.phase,
-              plannedMinutes: timer.plannedMinutes,
-              paused: timer.pausedRemainingSeconds !== null,
-              extensions: timer.extensions,
-              leaks: timer.leaks,
-              task: timer.task,
-              serverSessionId: timer.serverSessionId,
-            },
+        timer:
+          timer === null
+            ? null
+            : {
+                phase: timer.phase,
+                plannedMinutes: timer.plannedMinutes,
+                paused: timer.pausedRemainingSeconds !== null,
+                extensions: timer.extensions,
+                leaks: timer.leaks,
+                task: timer.task,
+                serverSessionId: timer.serverSessionId,
+              },
         calls,
         stored,
       }

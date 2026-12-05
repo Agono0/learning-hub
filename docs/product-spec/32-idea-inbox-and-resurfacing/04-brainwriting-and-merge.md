@@ -1,5 +1,7 @@
 # 32.4 Brainwriting and merge
 
+**Status:** reachable - `apps/web/app/ideas/page.tsx` exists and the import graph reaches it; `packages/core/tests/ai-transport.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `apps/web/src/server/handlers/ideas/brainwrite/route.ts`, `packages/core/src/ai/prompts.ts` (BRAINWRITE_SYSTEM, brainwritePrompt), `packages/core/src/ideas.ts` (brainwritingMerge, normalizedSimilarity), and the brainwriting panel in `apps/web/app/ideas/page.tsx`.
 
 ### IDE-107 Brainwriting session with an AI partner

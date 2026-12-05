@@ -27,7 +27,7 @@ import {
 import { digestHex } from '@learning-hub/core/identity-crypto'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import { signWorkerRequest } from '@/server/online-signing'
 import { marketState } from '@/server/online-status'
@@ -112,7 +112,9 @@ const FEATURED_ITEMS = [
 ]
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
+  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const url = new URL(req.url)
   const q = url.searchParams.get('q') ?? ''
   const type = url.searchParams.get('type') ?? ''

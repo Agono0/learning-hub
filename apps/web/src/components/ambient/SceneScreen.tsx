@@ -34,7 +34,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { Maximize, Minimize, Pause, Play, Square, TimerReset, Volume2, VolumeX, X } from 'lucide-react'
+import {
+  Maximize,
+  Minimize,
+  Pause,
+  Play,
+  Square,
+  TimerReset,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react'
 import { formatAppNumber } from '@/lib/format'
 import type { Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'

@@ -21,10 +21,7 @@
  */
 
 import { z } from 'zod'
-import {
-  extend,
-  type Extension,
-} from '../focus/long/extension'
+import { extend, type Extension } from '../focus/long/extension'
 
 /* ------------------------------------------------------------------ */
 /* State                                                               */
@@ -113,9 +110,7 @@ const stateSchema = z.object({
   task: z.string().max(200).nullable(),
   serverSessionId: z.number().int().nullable(),
   // Added after the first release: a state saved before them still parses, and starts at zero.
-  extensions: z
-    .array(z.object({ minutes: z.number(), atSeconds: z.number() }))
-    .default([]),
+  extensions: z.array(z.object({ minutes: z.number(), atSeconds: z.number() })).default([]),
   leaks: z.number().int().min(0).default(0),
 })
 
@@ -206,10 +201,7 @@ export function extendFocus(
   if (state.phase !== 'focusing' && state.phase !== 'paused') {
     return { refused: 'no session is running' }
   }
-  const elapsedSeconds = Math.max(
-    0,
-    plannedSeconds(state) - remainingSeconds(state, now),
-  )
+  const elapsedSeconds = Math.max(0, plannedSeconds(state) - remainingSeconds(state, now))
   const result = extend({
     extensions: state.extensions,
     plannedMinutes: state.plannedMinutes,

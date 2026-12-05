@@ -156,13 +156,13 @@ export function HostingList({
   if (hosting.length === 0) return null
   return (
     <section className="flex flex-col gap-3" aria-label={t('nearby.hosting.title')}>
-      <h2 className="text-sm font-medium text-white">{t('nearby.hosting.title')}</h2>
+      <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.hosting.title')}</h2>
       {hosting.map((entry) => (
         <div
           key={entry.sessionId}
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/20 bg-cyan-400/5 p-4"
         >
-          <p className="text-sm text-white/80">
+          <p className="text-sm text-(--ac-text)">
             {t('nearby.hosting.line', {
               name: entry.peerLabel,
               port: String(entry.port),
@@ -213,7 +213,7 @@ export function RecentSyncsList({
   if (shown.length === 0) return null
   return (
     <section className="flex flex-col gap-3" aria-label={t('nearby.history.title')}>
-      <h2 className="text-sm font-medium text-white">{t('nearby.history.title')}</h2>
+      <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.history.title')}</h2>
       <ul className="flex flex-col gap-2">
         {shown.map((record) => {
           const outcome = outcomeOf(record)
@@ -223,10 +223,10 @@ export function RecentSyncsList({
           return (
             <li
               key={record.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 p-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-3 text-sm"
             >
-              <span className="text-white/80">{record.peerLabel}</span>
-              <span className="text-xs text-white/60">
+              <span className="text-(--ac-text)">{record.peerLabel}</span>
+              <span className="text-xs text-secondary">
                 {record.state === 'done'
                   ? t('nearby.history.done', { count: String(changes) })
                   : `${t('nearby.history.failed')} · ${'stageKey' in outcome ? t(outcome.stageKey) : ''}`}
@@ -234,7 +234,7 @@ export function RecentSyncsList({
                 {formatTime(record.endedAt)}
               </span>
               {outcome.kind === 'failure' ? (
-                <span className="w-full text-xs text-white/50">
+                <span className="w-full text-xs text-tertiary">
                   {t(`sync.outcome.retry.${outcome.retry}`)} {t('sync.outcome.retry.manual')}
                 </span>
               ) : null}
@@ -274,12 +274,12 @@ export function SyncHealthSection({ t }: { t: Translate }) {
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('nearby.health.title')}>
-      <h2 className="text-sm font-medium text-white">{t('nearby.health.title')}</h2>
-      <p className="text-xs text-white/50">{t('nearby.health.subtitle')}</p>
+      <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.health.title')}</h2>
+      <p className="text-xs text-tertiary">{t('nearby.health.subtitle')}</p>
       {rows === null ? (
         <Skeleton className="h-16 w-full rounded-2xl" />
       ) : rows.length === 0 ? (
-        <p className="text-sm text-white/60">{t('nearby.health.empty')}</p>
+        <p className="text-sm text-secondary">{t('nearby.health.empty')}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {rows
@@ -288,7 +288,7 @@ export function SyncHealthSection({ t }: { t: Translate }) {
             .map((row) => (
               <li
                 key={`${row.day}|${row.device}`}
-                className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-white/70"
+                className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-3 text-xs text-secondary"
               >
                 <p>
                   {t('nearby.health.row', {
@@ -298,11 +298,11 @@ export function SyncHealthSection({ t }: { t: Translate }) {
                     failed: row.failed,
                   })}
                 </p>
-                <p className="mt-1 text-white/50">
+                <p className="mt-1 text-tertiary">
                   {t('nearby.health.bytes', { received: row.bytesIn, sent: row.bytesOut })}
                 </p>
                 {row.failed > 0 ? (
-                  <p className="mt-1 text-white/50">
+                  <p className="mt-1 text-tertiary">
                     {(['connect', 'authenticate', 'transfer', 'merge'] as const)
                       .filter((stage) => row.failuresByStage[stage] > 0)
                       .map((stage) =>
@@ -414,18 +414,18 @@ export function SyncHistorySection({ t }: { t: Translate }) {
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('nearby.historyStorage.title')}>
-      <h2 className="text-sm font-medium text-white">{t('nearby.historyStorage.title')}</h2>
-      <p className="text-xs text-white/60">
+      <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.title')}</h2>
+      <p className="text-xs text-secondary">
         {t('nearby.historyStorage.line', {
           events: storage.events.count,
           sessions: storage.sessions.count,
         })}
       </p>
-      <p className="text-xs text-white/50">
+      <p className="text-xs text-tertiary">
         {t('nearby.historyStorage.recent', { count: recent, days: 14 })}
       </p>
       {preview ? (
-        <p className="text-xs text-white/50">
+        <p className="text-xs text-tertiary">
           {t('nearby.preview.line', {
             rows: preview.rows,
             tables: preview.tables,
@@ -433,7 +433,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
         </p>
       ) : null}
       {attention > 0 ? (
-        <p className="text-xs text-white/60">
+        <p className="text-xs text-secondary">
           {t('nearby.historyStorage.attention', { count: attention })}
         </p>
       ) : null}
@@ -452,14 +452,14 @@ export function SyncHistorySection({ t }: { t: Translate }) {
         </Button>
       </div>
       {found !== null ? (
-        <p className="text-xs text-white/60">
+        <p className="text-xs text-secondary">
           {t('nearby.historyStorage.search.found', { count: found })}
         </p>
       ) : null}
       {confirming ? (
         <div className="flex flex-col gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-3">
-          <p className="text-sm font-medium text-white">{t('nearby.historyStorage.clear.title')}</p>
-          <p className="text-xs text-white/70">
+          <p className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.clear.title')}</p>
+          <p className="text-xs text-secondary">
             {t('nearby.historyStorage.clear.body', {
               events: storage.events.count,
               sessions: storage.sessions.count,
@@ -563,15 +563,15 @@ export function ConflictsSection({
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('nearby.conflicts.title')}>
-      <h2 className="text-sm font-medium text-white">{t('nearby.conflicts.title')}</h2>
-      <p className="text-xs text-white/50">
+      <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.conflicts.title')}</h2>
+      <p className="text-xs text-tertiary">
         {t('nearby.conflicts.count', { count: conflictCount(settled, now) })}
       </p>
       <ul className="flex flex-col gap-2">
         {unsettled.slice(0, 5).map((conflict) => (
           <li
             key={conflict.id}
-            className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-white/70"
+            className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-3 text-xs text-secondary"
           >
             <p>
               {t('nearby.conflicts.line', {
@@ -582,11 +582,11 @@ export function ConflictsSection({
             </p>
             <div className="mt-2 grid gap-1">
               <p>
-                <span className="text-white/50">{t('nearby.conflicts.local')}: </span>
+                <span className="text-tertiary">{t('nearby.conflicts.local')}: </span>
                 <bdi dir="auto">{conflict.localValue ?? '—'}</bdi>
               </p>
               <p>
-                <span className="text-white/50">{t('nearby.conflicts.remote')}: </span>
+                <span className="text-tertiary">{t('nearby.conflicts.remote')}: </span>
                 <bdi dir="auto">{conflict.remoteValue ?? '—'}</bdi>
               </p>
             </div>
@@ -621,7 +621,7 @@ export function ConflictsSection({
           return (
             <li
               key={conflict.id}
-              className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-white/70"
+              className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-3 text-xs text-secondary"
             >
               <p>{conflict.recordKey}</p>
               <p className="mt-1">
@@ -631,15 +631,15 @@ export function ConflictsSection({
               </p>
               <div className="mt-2 grid gap-1">
                 <p>
-                  <span className="text-white/50">{t('nearby.conflicts.local')}: </span>
+                  <span className="text-tertiary">{t('nearby.conflicts.local')}: </span>
                   <bdi dir="auto">{conflict.local.value ?? '—'}</bdi>
                 </p>
                 <p>
-                  <span className="text-white/50">{t('nearby.conflicts.remote')}: </span>
+                  <span className="text-tertiary">{t('nearby.conflicts.remote')}: </span>
                   <bdi dir="auto">{conflict.remote.value ?? '—'}</bdi>
                 </p>
               </div>
-              <p className="mt-2 text-white/50">
+              <p className="mt-2 text-tertiary">
                 {t('nearby.conflicts.bothSides', { date: formatTime(conflictExpiresAt(conflict)) })}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -706,16 +706,16 @@ export function TrustedDevicesList({
         return (
           <li
             key={peer.pairId}
-            className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"
+            className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-4 backdrop-blur"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="flex items-center gap-2 text-sm font-medium text-white">
-                  <Radar className="h-4 w-4 text-white/60" aria-hidden />
+                <p className="flex items-center gap-2 text-sm font-medium text-(--ac-text)">
+                  <Radar className="h-4 w-4 text-secondary" aria-hidden />
                   <span className="truncate">{peer.label}</span>
                   {peer.active ? null : <Badge>{t('nearby.devices.revoked')}</Badge>}
                 </p>
-                <p className="mt-1 text-xs text-white/60">
+                <p className="mt-1 text-xs text-secondary">
                   {peer.active
                     ? peer.lastSyncAt === null
                       ? t('nearby.devices.neverSynced')
@@ -734,7 +734,7 @@ export function TrustedDevicesList({
                 </p>
                 {peer.active ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs text-white/50">
+                    <span className="text-xs text-tertiary">
                       {t('nearby.devices.syncMode', {
                         mode: t(`nearby.devices.mode.${peer.syncMode ?? 'manual'}`),
                       })}
@@ -747,7 +747,7 @@ export function TrustedDevicesList({
                               key={mode}
                               type="button"
                               onClick={() => onSetSyncMode(peer, mode)}
-                              className="rounded-full border border-white/15 px-2 py-0.5 text-xs text-white/70 hover:bg-white/10"
+                              className="rounded-full border border-(--hub-border) px-2 py-0.5 text-xs text-secondary hover:bg-(--ac-soft)"
                             >
                               {t(`nearby.devices.mode.${mode}`)}
                             </button>
@@ -870,21 +870,21 @@ export function SyncSessionCard({
 
   return (
     <div
-      className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"
+      className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-4 backdrop-blur"
       aria-live="polite"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-sm font-medium text-white">
-            <RefreshCw className="h-4 w-4 animate-spin text-white/60" aria-hidden />
+          <p className="flex items-center gap-2 text-sm font-medium text-(--ac-text)">
+            <RefreshCw className="h-4 w-4 animate-spin text-secondary" aria-hidden />
             <span className="truncate">{session.peerLabel}</span>
           </p>
-          <p className="mt-1 text-xs text-white/60">
+          <p className="mt-1 text-xs text-secondary">
             {t(`nearby.session.state.${session.state}`)}
             {' · '}
-            {t('nearby.session.received', { bytes: formatNumber(session.bytesIn) })}
+            {t('nearby.session.received', { bytes: session.bytesIn })}
             {' · '}
-            {t('nearby.session.sent', { bytes: formatNumber(session.bytesOut) })}
+            {t('nearby.session.sent', { bytes: session.bytesOut })}
           </p>
         </div>
         <Button variant="ghost" onClick={onCancel} disabled={busy}>
@@ -894,7 +894,7 @@ export function SyncSessionCard({
       {view.percent !== null ? (
         <div className="mt-3">
           <ProgressBar percent={view.percent} label={t('nearby.session.active.title')} />
-          <p className="mt-1 text-xs text-white/60">
+          <p className="mt-1 text-xs text-secondary">
             {t('nearby.sync.percent', {
               percent: formatNumber(view.percent),
               size: formatNumber(
@@ -904,7 +904,7 @@ export function SyncSessionCard({
           </p>
         </div>
       ) : (
-        <p className="mt-3 text-xs text-white/60">{t('nearby.sync.working')}</p>
+        <p className="mt-3 text-xs text-secondary">{t('nearby.sync.working')}</p>
       )}
       {view.stalled ? (
         <p className="mt-1 text-xs text-amber-300" role="status">
@@ -1472,21 +1472,21 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       {sessionNotice ? <Callout tone={sessionNotice.tone}>{sessionNotice.text}</Callout> : null}
       {heldStream ? (
         <section className="flex flex-col gap-2" aria-label={t('nearby.held.title')}>
-          <h2 className="text-sm font-medium text-white">{t('nearby.held.title')}</h2>
+          <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.held.title')}</h2>
           {heldStream.gap ? (
             <Callout tone="warning">
               <span>{t('nearby.held.gap')}</span>{' '}
-              <span className="text-xs text-white/70">
+              <span className="text-xs text-secondary">
                 {t('nearby.held.reason', { reason: heldStream.gap })}
               </span>
             </Callout>
           ) : null}
           {heldStream.stillHeld > 0 ? (
-            <p className="text-xs text-white/60">
+            <p className="text-xs text-secondary">
               {t('nearby.held.waiting', { count: heldStream.stillHeld })}
             </p>
           ) : heldStream.gap ? null : (
-            <p className="text-xs text-white/50">{t('nearby.held.none')}</p>
+            <p className="text-xs text-tertiary">{t('nearby.held.none')}</p>
           )}
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" onClick={() => void loadHeld()} disabled={heldBusy}>
@@ -1505,7 +1505,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
       {activeSessions.length > 0 ? (
         <section className="flex flex-col gap-3" aria-label={t('nearby.session.active.title')}>
-          <h2 className="text-sm font-medium text-white">{t('nearby.session.active.title')}</h2>
+          <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.session.active.title')}</h2>
           {activeSessions.map((active) => (
             <SyncSessionCard
               key={active.id}
@@ -1520,7 +1520,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       ) : null}
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium text-white">{t('nearby.devices.title')}</h2>
+        <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.devices.title')}</h2>
         {failed ? (
           <EmptyState
             title={t('nearby.error.title')}
@@ -1577,7 +1577,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       >
         {sheet === 'choose' ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-white/70">{t('nearby.pair.choose')}</p>
+            <p className="text-sm text-secondary">{t('nearby.pair.choose')}</p>
             <Button onClick={() => void startShowing()} disabled={busy}>
               {t('nearby.pair.show')}
             </Button>
@@ -1595,20 +1595,20 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
         {sheet === 'show' && session ? (
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-white/70">{t('nearby.pair.show.title')}</p>
+            <p className="text-sm text-secondary">{t('nearby.pair.show.title')}</p>
             <p
-              className="rounded-2xl border border-white/10 bg-white/5 px-4 py-6 text-center font-mono text-3xl tracking-[0.2em] text-white"
+              className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) px-4 py-6 text-center font-mono text-3xl tracking-[0.2em] text-(--ac-text)"
               aria-live="polite"
               dir="ltr"
             >
               {session.code ?? '----'}
             </p>
-            <p className="text-center text-sm text-white/60">
+            <p className="text-center text-sm text-secondary">
               {expired
                 ? t('nearby.pair.expired')
                 : t('nearby.pair.expiresIn', { seconds: secondsLeft })}
             </p>
-            <p className="text-xs text-white/50">{t('nearby.pair.show.hint')}</p>
+            <p className="text-xs text-tertiary">{t('nearby.pair.show.hint')}</p>
             <Button variant="ghost" onClick={() => void cancelSession()}>
               {t('nearby.pair.cancel')}
             </Button>
@@ -1617,7 +1617,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
         {sheet === 'enter' ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-white/70">{t('nearby.pair.enter.title')}</p>
+            <p className="text-sm text-secondary">{t('nearby.pair.enter.title')}</p>
             <TextField
               label={t('nearby.pair.enter.code')}
               value={code}
@@ -1692,7 +1692,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
           </div>
         }
       >
-        <p className="text-sm text-white/70">{t('nearby.devices.revoke.body')}</p>
+        <p className="text-sm text-secondary">{t('nearby.devices.revoke.body')}</p>
       </Sheet>
     </div>
   )

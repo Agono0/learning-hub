@@ -1,5 +1,7 @@
 # 02.12 Heading and list editing details (full template entries)
 
+**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `packages/core/tests/designer-divider.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/obsidian-inventory-11-editing-syntax.md` (list and heading Markdown forms, verified), `../research/notion-inventory-02-blocks.md` (block type behaviors, verified where cited).
 
 These entries deepen the text block types with per-type editing rules. Marks and selection rules live in the 10-inline file; conversion framework rules live in BLK-036 (turn-into) and the 06-autoformat file; this file owns per-type behavior.

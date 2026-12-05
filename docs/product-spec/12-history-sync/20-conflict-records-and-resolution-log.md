@@ -1,5 +1,7 @@
 # 12.20 Conflict records and the resolution log
 
+**Status:** reachable - `apps/web/src/components/SyncDiagnosticsPanel.tsx` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`, blob identity by `sha:`), HIS-030 (what the sync model does today), HIS-031 (target merge model decision), HIS-040 (conflicts are shown, never dropped), HIS-123 (divergence and the conflict record), HIS-037 (sync error states and recovery), HIS-029 (activity log). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A conflict is shown once and then forgotten. Nothing records that it happened, what the two sides held, what the learner chose, or whether the same pair of devices keeps colliding. These entries give conflicts a record that outlives the moment and a log a learner can read and export.

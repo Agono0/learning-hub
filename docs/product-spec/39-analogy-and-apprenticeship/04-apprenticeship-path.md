@@ -1,5 +1,7 @@
 # 39-04 Apprenticeship path
 
+**Status:** reachable - `apps/web/app/apprenticeship/page.tsx` exists and the import graph reaches it; `packages/core/tests/cognitive-apprenticeship-engine.test.ts` imports it; not driven in a browser.
+
 Scope: the six-stage cognitive apprenticeship path in `packages/core/src/apprenticeship/cognitive-apprenticeship-engine.ts` (content in `packages/core/src/apprenticeship/content.ts`, barrel `packages/core/src/apprenticeship/index.ts`). Entry IDs APT-401 to APT-404. Verified against branch `docs/product-spec-1`.
 
 Boundary: spec 28 owns protege explanation (the learner explains to a simulated peer) and spec 21 owns tutoring. Here the learner watches an expert, answers prompts and reflects, all against fixed content. Scoring formulas for progress are in `07-apprenticeship-progress.md`; this file covers the path and its content.

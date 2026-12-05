@@ -1,5 +1,7 @@
 # 20.20 What a learner keeps after a course
 
+**Status:** reachable - `packages/core/src/courses/certificates.ts` exists and the import graph reaches it; `packages/core/tests/courses-certificates.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-130..137 (audits and the audit log), LMS-140..147 (enrolment and withdrawal), LMS-043..047 (certificates) and LMS-176..183 (retirement). Grounded in `packages/db/src/schema.ts` (`certificates` at line 569 with a unique index on course and learner, a unique code index and a JSON snapshot; `courseExamAttempts` at line 551 appended and never edited; `courses.spec` holding the validated document), the export path in LMS-136, and the deletion registry in REL-1902. The point of this file is the question a learner asks two years later: what of mine is still here, and what did the course take with it.
 
 ### LMS-200 Your own work, after the course closes

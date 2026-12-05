@@ -1,5 +1,7 @@
 # 15.9 Admin reporting and workspace health
 
+**Status:** reachable - `packages/core/src/reporting/health.ts` exists and the import graph reaches it; `packages/core/tests/reporting-health.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `7968fc48` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what an owner or admin is told about their own workspace: the health summary, the weekly digest, the error and refusal report, and the invite and onboarding state. It reads the same meters and audit records as the other 15 files and adds no new counting.
 
 Read in the tree before writing:

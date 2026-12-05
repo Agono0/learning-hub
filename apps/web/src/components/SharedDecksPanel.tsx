@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -86,7 +87,7 @@ export function SharedDecksPanel({
   guildId,
   alias,
   canModerate,
-  locale = 'en',
+  locale,
 }: {
   guildId: number | null
   alias: string
@@ -100,6 +101,7 @@ export function SharedDecksPanel({
   const [pick, setPick] = useState('')
   const [note, setNote] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<string | null>(null)
+  const [mineError, setMineError] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     if (guildId === null) return
@@ -114,13 +116,18 @@ export function SharedDecksPanel({
     }
   }, [guildId, alias])
 
+  const loadMine = useCallback(() => {
+    setMineError(null)
+    apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
+      .then((r) => setMine(r.decks))
+      .catch((e) => setMineError(e))
+  }, [])
+
   useEffect(() => {
     setState('loading')
     void load()
-    apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
-      .then((r) => setMine(r.decks))
-      .catch(() => setMine([]))
-  }, [load])
+    loadMine()
+  }, [load, loadMine])
 
   const fail = (e: unknown) =>
     setNote(t.t(deckErrorKey((e as { detail?: { code?: string } })?.detail?.code)))
@@ -193,7 +200,9 @@ export function SharedDecksPanel({
         <h2 className="text-base font-semibold">{t.t('l9.decks.title')}</h2>
         <p className="text-xs text-faint">{t.t('l9.decks.intro')}</p>
       </div>
-      {state === 'ok' ? (
+      {state === 'ok' && mineError ? (
+        <LocalizedLoadFailure error={mineError} what={t.t('l9.decks.pick')} onRetry={loadMine} />
+      ) : state === 'ok' ? (
         <form onSubmit={share} className="flex flex-wrap items-end gap-2">
           <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
             {t.t('l9.decks.pick')}

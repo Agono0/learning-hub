@@ -1,5 +1,7 @@
 # 06.381 Page designer: a chart the user draws from a table
 
+**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose numbers the user adds up is DSG-34600, a table the user filters down is DSG-35600, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-38100 A chart the user draws from a table

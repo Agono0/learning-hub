@@ -1,5 +1,7 @@
 # 17.5 OCR, camera and voice capture
 
+**Status:** reachable - `apps/web/src/platform/permissions.ts` exists and the import graph reaches it; `packages/core/tests/reading-extractor.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/gap5-templates-clipping-capture-v2.md` section 10 and `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only, nothing run). The quarantined Goodnotes file is not cited. Recognition quality claims are `[unverified]` until our own fixtures run.
 
 ### OCR-001 Photo to text with the original image kept
