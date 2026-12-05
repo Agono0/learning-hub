@@ -245,10 +245,7 @@ function SearchPageInner() {
           final state server-side and animates client-side only when motionOK()
           allows (reduced-motion / e-ink never see it). */}
       <MotionSurface id="search.page">
-        <PageHeader
-          title="Search Everything"
-          subtitle="Full-text search across all 17 knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats."
-        />
+        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle')} />
       </MotionSurface>
 
       <JournalSearchNotice locale={locale} />
