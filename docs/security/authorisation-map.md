@@ -2882,6 +2882,61 @@ type and never reads it (`packages/db/src/repos/page-change-digest.ts`), and `en
 `workspaceId` and only passes it through inside the input object it hands to `createCommentThread`
 (`packages/db/src/repos/comments.ts`). Neither is reachable in a way that matters.
 
+## Uploads: how much body a route will read
+
+Authorisation decides who may call a route. A body cap decides how much the route will read before it answers, which is a
+different question, so this section records the second one for the paths that take file content for storage. It changes no
+verdict above.
+
+Every JSON body goes through `readJson` (`apps/web/src/lib/api.ts:167-194`), which reads through `readBodyText`
+(`:126-152`): the bytes are counted as they arrive, `Content-Length` is only a hint, and the reader cancels the stream at the
+cap instead of buffering first. The default is 1 MiB (`DEFAULT_JSON_BODY_BYTES`, `:119`). A route that legitimately takes
+more passes `maxBytes` explicitly, and `apps/web/tests/request-size-policy.test.ts` pins the exact set of routes that do, so a
+new exception is a reviewed change rather than a quiet one.
+
+Twelve paths store file content and cap it while reading:
+
+| route                                      | cap                               | where                                               |
+| ------------------------------------------ | --------------------------------- | --------------------------------------------------- |
+| `POST /api/import` (Anki .apkg)            | 50 MiB of base64                  | `import/route.ts:31`, `:137`                        |
+| `POST /api/templates/pack/import`          | 70 MiB of base64                  | `templates/pack/import/route.ts:34`, `:80`          |
+| `POST /api/notes/import`                   | 32 MiB                            | `notes/import/route.ts:43`, `:292`                  |
+| `POST /api/vault/import`                   | 32 MiB                            | `vault/import/route.ts:25`, `:77`                   |
+| `POST /api/curriculum/import/bundle`       | 20 MiB of files plus 2 MiB        | `curriculum/import/bundle/route.ts:21`, `:45`       |
+| `POST /api/vault/files`                    | 17 MiB body, 12 MiB of file bytes | `vault/files/route.ts:16`, `:36`                    |
+| `POST /api/share/import`                   | 16 MiB                            | `share/import/route.ts:31`, `:40`                   |
+| `POST /api/f/[publicId]/upload`            | 15 MiB                            | `f/[publicId]/upload/route.ts:35`, `:51`            |
+| `POST /api/capture/attachments`            | 11 MiB                            | `capture/attachments/route.ts:21`, `:35`            |
+| `POST /api/vault/canvases/import`          | 9 MiB                             | `vault/canvases/import/route.ts:15`, `:23`          |
+| `POST /api/review/attempt-image`           | 8 MiB of characters               | `review/attempt-image/route.ts:15`, `:37`           |
+| `POST /api/databases/[id]/import/markdown` | 6 MiB                             | `databases/[id]/import/markdown/route.ts:18`, `:44` |
+
+Four paths take a multipart body instead, and buffer it before they check:
+
+| route                         | how the size is bounded                                                                                                                                    | guard                                  |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `POST /api/reading`           | declared `Content-Length` refused above 50 MiB + 1 MiB (`reading/route.ts:64-68`), then `file.size` after `formData()` (`:73`, `:80`)                      | owner-only                             |
+| `POST /api/images`            | `file.size` against 8 MiB after `formData()` (`images/route.ts:12`, `:19`, `:28`)                                                                          | owner-only                             |
+| `POST /api/sites/[id]/assets` | `formData()` (`sites/[id]/assets/route.ts:41`), then 8 / 5 / 50 MiB per asset kind in `assertPublishableAsset` (`packages/core/src/sites/assets.ts:13-21`) | owner-only                             |
+| `POST /capture/share-target`  | declared `Content-Length` refused above 25 MiB + 64 KiB before the body is read (`app/capture/share-target/route.ts:83-84`), then `file.size` (`:108`)     | none (the unauthenticated write above) |
+
+For the three owner-only uploads that buffer, the body is the owner's own upload and the size check runs before anything is
+stored, so buffering costs the owner memory rather than admitting anyone else's bytes. `/capture/share-target` is the
+exception already recorded above: it asks for no principal, and its only bounds are the declared length, the 25 MiB per-share
+limit, the MIME allowlist and the 128-bit handoff id.
+
+Two routes declared a cap larger than the reader applied, so a body their own schema accepted answered 413:
+
+| route                        | the schema declares                                          | the reader applied |
+| ---------------------------- | ------------------------------------------------------------ | ------------------ |
+| `POST /api/reading/ingest`   | 50 MiB of base64 EPUB (`reading/ingest/route.ts:30`, `:54`)  | 1 MiB (`:106`)     |
+| `POST /api/backup/workspace` | 64 MiB of base64 archive (`backup/workspace/route.ts:34-35`) | 1 MiB (`:88`)      |
+
+Both were over-strict, not holes: nothing was ever accepted that should not have been, and what a user saw was a workspace
+backup that would not restore and an EPUB import that failed on any real book. Both are fixed in #3264, which also fixes four
+more routes of the same shape found in the same sweep: `reader/documents/[id]/pages`, `reader/documents/[id]/text-layers`,
+`tasks/import` and `tasks/import/commit`.
+
 ## What this map does not prove
 
 - It does not prove a guard is correct, only that it is present and is the deciding call. A route can call
