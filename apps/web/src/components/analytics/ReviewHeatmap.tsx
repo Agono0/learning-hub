@@ -131,6 +131,21 @@ export function ReviewHeatmap() {
   const monthName = (month: number) => monthFmt.format(new Date(Date.UTC(2026, month - 1, 1)))
   const dayOfMonth = (day: string) => day.slice(8)
 
+  /**
+   * A day key as a person reads it: the ISO shape, with the digits from the numerals preference.
+   * A date on screen is read, not matched, so it follows the same preference the counts do; the
+   * catalog takes it as a string because the message is a sentence, not a number.
+   */
+  const shapeDay = (day: string) => {
+    const [year, month, date] = day.split('-')
+    const two = { minimumIntegerDigits: 2, useGrouping: false } as const
+    return [
+      fmt.number(Number(year), { useGrouping: false }),
+      fmt.number(Number(month), two),
+      fmt.number(Number(date), two),
+    ].join('-')
+  }
+
   // Open the year grid at its newest end, whichever side that is in this direction. Scrolled all
   // the way, not just until the newest cell is visible: the last month's label is centred on that
   // column and overflows it, and `scrollIntoView` stopped half a label short of it.
@@ -225,7 +240,7 @@ export function ReviewHeatmap() {
                           title={
                             cell.future
                               ? undefined
-                              : t('s4.el.rh.cell', { date: cell.day, count: cell.value })
+                              : t('s4.el.rh.cell', { date: shapeDay(cell.day), count: cell.value })
                           }
                           className={cx(
                             'rounded-[2px]',
@@ -272,7 +287,7 @@ export function ReviewHeatmap() {
                       title={
                         cell.future
                           ? undefined
-                          : t('s4.el.rh.cell', { date: cell.day, count: cell.value })
+                          : t('s4.el.rh.cell', { date: shapeDay(cell.day), count: cell.value })
                       }
                       className={cx(
                         'flex aspect-square items-center justify-center rounded-md text-xs tabular-nums',
@@ -303,7 +318,7 @@ export function ReviewHeatmap() {
                     title={
                       cell.future
                         ? undefined
-                        : t('s4.el.rh.cell', { date: cell.day, count: cell.value })
+                        : t('s4.el.rh.cell', { date: shapeDay(cell.day), count: cell.value })
                     }
                     className={cx(
                       'flex flex-col items-center gap-0.5 rounded-md px-0.5 py-1.5',
@@ -341,7 +356,7 @@ export function ReviewHeatmap() {
               <li>
                 {summary.busiestDay
                   ? t('s4.el.rh.summary.busiest', {
-                      date: summary.busiestDay.day,
+                      date: shapeDay(summary.busiestDay.day),
                       count: summary.busiestDay.count,
                     })
                   : t('s4.el.rh.summary.busiestNone')}
