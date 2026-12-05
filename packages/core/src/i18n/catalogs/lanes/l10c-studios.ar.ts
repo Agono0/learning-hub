@@ -498,4 +498,16 @@ export const ar: Record<string, string> = {
   'studios.share.descriptionHint': 'يُستخدم في رابط المشاركة. تغييره لاحقًا يعني رابطًا جديدًا.',
   'studios.share.changelogLabel': 'سجل تغييرات الإصدار ١ (اختياري)',
   'studios.share.changelogPlaceholder': 'النشر الأولي',
+
+  // ---- Quick HUD ----
+  'studios.quickhud.checking': 'جارٍ فحص البطاقات المستحقة…',
+  'studios.quickhud.pressSpace': 'اضغط ⁨Space⁩ لكشف الإجابة',
+  'studios.quickhud.allCaughtUp': 'لا شيء متبقٍّ!',
+  'studios.quickhud.noneDue': 'لا بطاقات مستحقة للمراجعة المصغّرة الآن.',
+  'studios.quickhud.savedToInbox': 'حُفظ في صندوق ⁨Learning HUB⁩!',
+  'studios.quickhud.escToClose': '⁨Esc⁩ للإغلاق',
+  'studios.quickhud.closeLabel': 'أغلق الواجهة السريعة',
+  'studios.quickhud.capturePlaceholder': 'التقط فكرة أو ملاحظة أو حقيقة سريعة…',
+  'studios.quickhud.sourcePlaceholder': 'رابط المصدر (اختياري)',
+  'studios.quickhud.searchPlaceholder': 'ابحث في البطاقات بالمعنى أو المفهوم…',
 }

@@ -524,4 +524,16 @@ export const en: Record<string, string> = {
   'studios.share.descriptionHint': 'Used in the share link. Changing it later means a new link.',
   'studios.share.changelogLabel': 'Changelog for version 1 (optional)',
   'studios.share.changelogPlaceholder': 'Initial publication',
+
+  // ---- Quick HUD ----
+  'studios.quickhud.checking': 'Checking due cards…',
+  'studios.quickhud.pressSpace': 'Press Space to reveal answer',
+  'studios.quickhud.allCaughtUp': 'All caught up!',
+  'studios.quickhud.noneDue': 'No cards due for micro-review right now.',
+  'studios.quickhud.savedToInbox': 'Saved to Learning HUB inbox!',
+  'studios.quickhud.escToClose': 'Esc to close',
+  'studios.quickhud.closeLabel': 'Close quick HUD',
+  'studios.quickhud.capturePlaceholder': 'Capture quick thought, note, or fact…',
+  'studios.quickhud.sourcePlaceholder': 'Source URL (optional)',
+  'studios.quickhud.searchPlaceholder': 'Search cards by meaning or concept…',
 }
