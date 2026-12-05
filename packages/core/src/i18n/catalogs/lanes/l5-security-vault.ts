@@ -37,7 +37,8 @@ export const en: Record<string, string> = {
     'The vault was erased from this device after too many wrong tries, as you chose.',
   'privatevault.unlock.unreadable':
     'The stored vault could not be read. Nothing was changed. Export a backup before you try anything else.',
-  'privatevault.unlock.notice': '{count} wrong tries since the last unlock, the latest at {time}.',
+  'privatevault.unlock.notice':
+    '{count, plural, zero {no wrong tries} one {# wrong try} two {# wrong tries} few {# wrong tries} many {# wrong tries} other {# wrong tries}} since the last unlock, the latest at {time}.',
   'privatevault.lock.idle': 'Locked after a while with no input.',
   'privatevault.lock.background': 'Locked when you left the app.',
   'privatevault.lock.manual': 'Locked.',
@@ -48,7 +49,8 @@ export const en: Record<string, string> = {
   'privatevault.list.emptyTitle': 'Nothing in the vault yet',
   'privatevault.list.emptyBody':
     'Add a note for anything private: a code, a recovery phrase, a few honest lines.',
-  'privatevault.list.damaged': '{count} sealed notes could not be opened and are hidden.',
+  'privatevault.list.damaged':
+    '{count, plural, zero {no sealed notes} one {# sealed note} two {# sealed notes} few {# sealed notes} many {# sealed notes} other {# sealed notes}} could not be opened and are hidden.',
   'privatevault.list.untitled': 'Untitled',
   'privatevault.editor.heading.new': 'New note',
   'privatevault.editor.heading.edit': 'Edit note',
@@ -74,8 +76,10 @@ export const en: Record<string, string> = {
   'privatevault.settings.wipe': 'Erase this device copy after 15 wrong tries',
   'privatevault.settings.wipeHint':
     'Off by default. Anyone who types the wrong passphrase 15 times would erase it, a child included.',
-  'privatevault.settings.seconds': '{n} seconds',
-  'privatevault.settings.minutes': '{n} minutes',
+  'privatevault.settings.seconds':
+    '{n, plural, zero {0 seconds} one {# second} two {# seconds} few {# seconds} many {# seconds} other {# seconds}}',
+  'privatevault.settings.minutes':
+    '{n, plural, zero {0 minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}}',
   'privatevault.settings.immediately': 'Right away',
   'privatevault.settings.change': 'Change passphrase',
   'privatevault.settings.current': 'Current passphrase',
@@ -227,8 +231,7 @@ export const en: Record<string, string> = {
     '{device} is signed out on its next request. Nothing here can undo it; signing in again is how it comes back.',
   'sessions.end.confirmAction': 'End it',
   'sessions.end.cancel': 'Keep it',
-  'sessions.authority.note':
-    'Who may end a session is decided by the server, not by this screen.',
+  'sessions.authority.note': 'Who may end a session is decided by the server, not by this screen.',
   'sessions.endAll.action': 'End other sessions ({n})',
   'sessions.endAll.confirmTitle': 'End the other sessions?',
   'sessions.endAll.confirm':
