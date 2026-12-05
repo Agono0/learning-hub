@@ -24,6 +24,8 @@ import { formatDay } from '@learning-hub/core/blocks/date'
 import { linkListView } from '@learning-hub/core/blocks/link-list'
 import { stepPrintLines } from '@learning-hub/core/blocks/steps'
 import { safeBookmarkUrl, bookmarkHost } from '@learning-hub/core/blocks/bookmark'
+import { resolveEmbed } from '@learning-hub/core/blocks/embeds'
+import { cleanTabLabel } from '@learning-hub/core/blocks/tabs'
 import { normalizeRatios } from '@learning-hub/core/blocks/columns'
 import { formatFileSize } from '@learning-hub/core/blocks/media'
 import {
@@ -273,6 +275,56 @@ export function ReaderBlocks({
         }
         if (block.type === 'column') {
           // A column outside a column list reads as plain blocks, never as a lost block.
+          return (
+            <div id={block.id} key={block.id} className="my-2">
+              <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
+            </div>
+          )
+        }
+        if (block.type === 'embed') {
+          // BLK-267 rule 5: a public page never loads a third-party frame. The visitor gets the
+          // provider's own address as a link and chooses to leave; nothing phones home on load.
+          const raw = typeof block.props.url === 'string' ? block.props.url : ''
+          const target = resolveEmbed(raw)
+          const url = target ? target.url : safeBookmarkUrl(raw)
+          if (!url) return null
+          return (
+            <a
+              id={block.id}
+              key={block.id}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="my-3 block rounded-xl border border-neutral-300 px-3 py-2 no-underline"
+            >
+              <span className="block text-sm font-semibold">
+                {target ? target.provider : bookmarkHost(url)}
+              </span>
+              <bdi dir="ltr" className="block truncate text-xs opacity-70">
+                {bookmarkHost(url)}
+              </bdi>
+            </a>
+          )
+        }
+        if (block.type === 'tabs') {
+          // Every tab reads in order under its label: a visitor never misses a pane that a closed
+          // tab would hide. The tab bar itself is an editor control.
+          return (
+            <div id={block.id} key={block.id} className="my-3">
+              {block.children
+                .filter((c) => c.type === 'tab')
+                .map((tab, i) => (
+                  <section key={tab.id} id={tab.id} className="my-2">
+                    <h3 dir="auto" className="text-base font-semibold">
+                      {cleanTabLabel(tab.props.label) || String(i + 1)}
+                    </h3>
+                    <ReaderBlocks blocks={tab.children} address={address} t={t} locale={locale} />
+                  </section>
+                ))}
+            </div>
+          )
+        }
+        if (block.type === 'tab') {
           return (
             <div id={block.id} key={block.id} className="my-2">
               <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />

@@ -1276,6 +1276,8 @@ export const ar: Record<string, string> = {
   'editor.slash.item.audio': 'صوت',
   'editor.slash.item.pdf': 'ملف PDF',
   'editor.slash.item.file': 'ملف',
+  'editor.slash.item.embed': 'تضمين',
+  'editor.slash.item.tabs': 'علامات تبويب',
   'editor.autocomplete.title': 'ربط بصفحة',
   'editor.autocomplete.empty': 'لا توجد صفحة بهذا العنوان',
   'editor.autocomplete.loading': 'جارٍ البحث عن الصفحات',

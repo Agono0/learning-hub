@@ -196,6 +196,16 @@ const ROWS: Row[] = [
     shows: 'Recipe.zip',
     structural: true,
   },
+  {
+    type: 'embed',
+    text: '',
+    props: { url: 'https://vimeo.com/123456789', provider: 'vimeo' },
+    shows: 'vimeo',
+    structural: true,
+  },
+  { type: 'tabs', text: '', shows: 'Brew tab words', structural: true },
+  { type: 'tab', text: '', props: { label: 'Brew tab' }, parentId: 'b31', shows: 'Brew tab', structural: true },
+  { type: 'paragraph', text: 'Brew tab words', parentId: 'b32', shows: 'Brew tab words' },
 ]
 
 let seq = 0

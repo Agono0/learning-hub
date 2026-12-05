@@ -1282,6 +1282,8 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.slash.item.audio': 'Audio',
   'editor.slash.item.pdf': 'PDF',
   'editor.slash.item.file': 'File',
+  'editor.slash.item.embed': 'Embed',
+  'editor.slash.item.tabs': 'Tabs',
   'editor.autocomplete.title': 'Link to a page',
   'editor.autocomplete.empty': 'No page has that title',
   'editor.autocomplete.loading': 'Searching pages',

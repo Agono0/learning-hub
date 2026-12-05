@@ -242,11 +242,11 @@ Acceptance:
 - [~] BLK-052.3 PDF block with page navigation.
 - [ ] BLK-052.4 Playback position memory per user.
 
-### BLK-053 [ ] Embed block (allowlisted)
+### BLK-053 [~] Embed block (allowlisted)
 
 Source: Notion (embed), Obsidian (iframe embeds), AppFlowy (Google Drive link or account browse, verified)
 Priority: P2 Effort: M Depends on: BLK-051
-Existing code: none
+Existing code: `packages/core/src/blocks/embeds.ts` (provider registry, URL builders, allowlist, frame-src data), registered `embed` type, Reader and print branches; no editor frame yet
 Summary: Embeds for YouTube, Vimeo, Google Drive, Figma, Spotify and similar, through an explicit host allowlist rendered in a sandboxed iframe with no top navigation and no script access to the app.
 Data model: `embed.props = { url, provider, height?, aspect? }`.
 Acceptance:
@@ -255,8 +255,8 @@ Acceptance:
 - The iframe uses `sandbox` with the minimum flags per provider and `referrerpolicy="no-referrer"`.
 - The CSP allows frames only from the allowlist.
   Sub-features:
-- [ ] BLK-053.1 Provider registry with URL patterns and embed URL builders.
-- [ ] BLK-053.2 Sandboxed render and CSP update.
+- [~] BLK-053.1 Provider registry with URL patterns and embed URL builders.
+- [~] BLK-053.2 Sandboxed render and CSP update.
 - [ ] BLK-053.3 Google Drive preview card path (link paste). Account browse is optional and needs an OAuth decision record (COL area).
 
 ### BLK-054 [ ] File attachment block
@@ -339,17 +339,17 @@ Sub-features:
 - [ ] BLK-061.2 Unsync and delete flow.
 - [ ] BLK-061.3 Permission-safe rendering.
 
-### BLK-062 [ ] Tabs block
+### BLK-062 [~] Tabs block
 
 Source: Notion (tabs), Obsidian (community tabs plugins)
 Priority: P3 Effort: M Depends on: BLK-060
-Existing code: none
+Existing code: `packages/core/src/blocks/tabs.ts` (label, active-tab and ARIA key rules), registered `tabs` and `tab` types, Reader and print branches; no editor tab bar yet
 Summary: Several labeled panes in one block, each holding blocks.
 Acceptance: arrow-key navigation per ARIA tabs pattern; the active tab is a per-user view state, not stored in the document.
 Sub-features:
 
-- [ ] BLK-062.1 Tabs and tab-panel types.
-- [ ] BLK-062.2 ARIA tabs behavior.
+- [~] BLK-062.1 Tabs and tab-panel types.
+- [~] BLK-062.2 ARIA tabs behavior.
 
 ## Reference and navigation
 

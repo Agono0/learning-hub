@@ -18,6 +18,8 @@ import { linkListView } from '@learning-hub/core/blocks/link-list'
 import { stepPrintLines } from '@learning-hub/core/blocks/steps'
 import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/index'
 import { safeBookmarkUrl, bookmarkHost } from '@learning-hub/core/blocks/bookmark'
+import { resolveEmbed } from '@learning-hub/core/blocks/embeds'
+import { cleanTabLabel } from '@learning-hub/core/blocks/tabs'
 import { safeMediaSrc, formatFileSize } from '@learning-hub/core/blocks/media'
 import { Equation } from '@/ui/Equation'
 
@@ -266,6 +268,33 @@ function BlockBody({
     case 'column':
       // Columns print stacked in reading order: the sheet draws their children under them.
       return null
+    case 'tabs':
+      // Print shows every tab expanded (BLK-270): each tab prints its label, then its blocks.
+      return null
+    case 'tab': {
+      const label = cleanTabLabel(block.props.label)
+      return label ? (
+        <h3 className="mt-2 text-base font-semibold" dir="auto">
+          {label}
+        </h3>
+      ) : null
+    }
+    case 'embed': {
+      // Paper cannot play a frame: it prints the provider and the address.
+      const raw = typeof block.props.url === 'string' ? block.props.url : ''
+      const target = resolveEmbed(raw)
+      const url = target ? target.url : safeBookmarkUrl(raw)
+      if (!url) return null
+      return (
+        <p className="my-1" dir="auto">
+          {target ? target.provider : bookmarkHost(url)}
+          {'\u00A0'}
+          <bdi dir="ltr" className="text-xs">
+            {url}
+          </bdi>
+        </p>
+      )
+    }
     case 'bookmark': {
       const url = typeof block.props.url === 'string' ? safeBookmarkUrl(block.props.url) : null
       if (!url) return null

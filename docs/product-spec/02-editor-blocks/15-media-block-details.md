@@ -233,5 +233,5 @@ These entries cover media block runtime behavior beyond their settings panels (B
   - [ ] Fallback path tested.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. Provider allowlist with per-provider URL builders, sandbox tokens and `frame-src` data is in `packages/core/src/blocks/embeds.ts`; a public page prints a link and never a frame; print shows provider and address. Not built: the editor iframe, lazy load, the failed-embed fallback, click-to-load consent and the real CSP header. Rule 1 differs: the player tokens include `allow-same-origin`, which the listed players need. No acceptance box ticked.
 - **Arabic and RTL:** placeholders and consent text localize and mirror.

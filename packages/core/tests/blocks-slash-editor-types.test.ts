@@ -4,7 +4,7 @@ import { defaultRegistry, importMarkdown } from '../src/blocks/index'
 import { LEGACY_EN as enCatalog } from '../src/i18n/catalogs/legacy-en'
 import { ar as arCatalog } from '../src/i18n/catalogs/ar'
 
-const NEW_IDS = ['columns2', 'columns3', 'bookmark', 'date', 'video', 'audio', 'pdf', 'file']
+const NEW_IDS = ['columns2', 'columns3', 'bookmark', 'date', 'video', 'audio', 'pdf', 'file', 'embed', 'tabs']
 
 describe('slash menu reaches the new block families', () => {
   it('lists every new type, registered, with an English and an Arabic label', () => {

@@ -12,6 +12,7 @@
 
 import { normalizeBlockId } from './refs'
 import { newColumnsMarkdown } from './columns'
+import { newTabsMarkdown } from './tabs'
 
 export interface SlashItem {
   /** Stable id, also the suffix of the catalog label key `editor.slash.item.<id>`. */
@@ -210,6 +211,22 @@ export const SLASH_ITEMS: readonly SlashItem[] = [
     label: 'File',
     keywords: ['file', 'attachment', 'upload'],
     insert: carrier('file'),
+    caretBack: 0,
+  },
+  {
+    id: 'embed',
+    type: 'embed',
+    label: 'Embed',
+    keywords: ['embed', 'youtube', 'vimeo', 'figma', 'spotify', 'iframe'],
+    insert: carrier('embed'),
+    caretBack: 0,
+  },
+  {
+    id: 'tabs',
+    type: 'tabs',
+    label: 'Tabs',
+    keywords: ['tabs', 'tab', 'panes', 'sections'],
+    insert: newTabsMarkdown(2),
     caretBack: 0,
   },
 ]
