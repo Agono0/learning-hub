@@ -16,7 +16,6 @@ import {
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { formatAppNumber } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -137,7 +136,10 @@ export function RecertificationPanel({ locale }: { locale?: string }) {
       <div className="space-y-1">
         <h2 className="text-base font-semibold">{t.t('l9.recert.title')}</h2>
         <p className="text-xs text-faint">
-          {t.t('l9.recert.intro', { count: formatAppNumber(RECERT_BATCH) })}
+          {/* The number, not its formatted string: the ar message carries a plural on {count},
+              and a pre-formatted value is a string the plural engine refuses. The engine formats
+              the digits itself, in the page's numerals. */}
+          {t.t('l9.recert.intro', { count: RECERT_BATCH })}
         </p>
       </div>
       {load === 'loading' || !data ? (
