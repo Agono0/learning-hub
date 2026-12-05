@@ -105,7 +105,7 @@ describe('/workspace-members role change', () => {
   })
 
   it('tells the page which member row is the caller', async () => {
-    const { workspaceId, ownerMemberId, memberId } = seed()
+    const { workspaceId, ownerMemberId } = seed()
     const res = await principalsRoute.GET(
       asOwner.request(`/api/workspace/principals?workspaceId=${workspaceId}`),
     )
