@@ -99,3 +99,148 @@ it.each(reads)('%s refuses a key from another workspace', async (name, path, exp
   const res = await mod.GET(get(path), ctx)
   expect(res.status).toBe(expected)
 })
+
+/**
+ * The writes, driven: with the seat check reverted each of these changes a row in workspace B.
+ * Asserted the same way as the reads - the refusal is the expectation, so the file fails on revert.
+ */
+const post = (path: string, body: unknown) =>
+  new Request(`http://localhost${path}`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${key}`,
+      host: 'localhost',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  })
+
+const patch = (path: string, body: unknown) =>
+  new Request(`http://localhost${path}`, {
+    method: 'PATCH',
+    headers: {
+      authorization: `Bearer ${key}`,
+      host: 'localhost',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  })
+
+const del = (path: string) =>
+  new Request(`http://localhost${path}`, {
+    method: 'DELETE',
+    headers: { authorization: `Bearer ${key}`, host: 'localhost' },
+  })
+
+async function endpointInB(): Promise<string> {
+  const db = await import('@learning-hub/db')
+  const core = await import('@learning-hub/core/webhooks')
+  const made = db.webhooksRepo.createEndpoint({
+    workspaceId: B,
+    url: 'https://example.com/hook',
+    events: core.subscribableEvents().slice(0, 1),
+    ownHosts: ['localhost'],
+  } as never) as { id: string }
+  return made.id
+}
+
+it('webhooks create refuses to mint an endpoint, and its secret, in another workspace', async () => {
+  const core = await import('@learning-hub/core/webhooks')
+  const route = await import('@/server/handlers/webhooks/route')
+  const res = await route.POST(
+    post('/api/webhooks', {
+      workspaceId: B,
+      url: 'https://example.com/attacker',
+      events: core.subscribableEvents().slice(0, 1),
+    }),
+  )
+  expect(res.status).toBe(403)
+  expect(JSON.stringify(await res.json())).not.toContain('secret')
+})
+
+it('webhooks rotate refuses to rewrite another workspace secret', async () => {
+  const id = await endpointInB()
+  const route = await import('@/server/handlers/webhooks/[id]/rotate/route')
+  const res = await route.POST(post(`/api/webhooks/${id}/rotate`, { workspaceId: B }), {
+    params: Promise.resolve({ id }),
+  } as never)
+  expect(res.status).toBe(404)
+})
+
+it('webhooks patch refuses to rewrite another workspace endpoint', async () => {
+  const id = await endpointInB()
+  const route = await import('@/server/handlers/webhooks/[id]/route')
+  const res = await route.PATCH(
+    patch(`/api/webhooks/${id}`, { workspaceId: B, url: 'https://example.com/evil' }),
+    { params: Promise.resolve({ id }) } as never,
+  )
+  expect(res.status).toBe(404)
+})
+
+it('webhooks delete refuses to remove another workspace endpoint', async () => {
+  const id = await endpointInB()
+  const route = await import('@/server/handlers/webhooks/[id]/route')
+  const res = await route.DELETE(del(`/api/webhooks/${id}?workspaceId=${B}`), {
+    params: Promise.resolve({ id }),
+  } as never)
+  expect(res.status).toBe(404)
+})
+
+it('webhooks enable refuses to switch on another workspace endpoint', async () => {
+  const id = await endpointInB()
+  const route = await import('@/server/handlers/webhooks/[id]/enable/route')
+  const res = await route.POST(post(`/api/webhooks/${id}/enable`, { workspaceId: B }), {
+    params: Promise.resolve({ id }),
+  } as never)
+  expect(res.status).toBe(404)
+})
+
+it('automations create refuses to write a rule into another workspace', async () => {
+  const route = await import('@/server/handlers/automations/route')
+  const res = await route.POST(
+    post('/api/automations', {
+      workspaceId: B,
+      actorId: ownerActorId(),
+      rule: {
+        name: 'from another workspace',
+        trigger: { type: 'event', event: 'quest.completed' },
+        conditions: [],
+        actions: [{ type: 'send_notification', params: { title: 'x' } }],
+      },
+    }),
+  )
+  expect(res.status).toBe(403)
+})
+
+it('automations from-template refuses to write a rule into another workspace', async () => {
+  const route = await import('@/server/handlers/automations/from-template/route')
+  const res = await route.POST(
+    post('/api/automations/from-template', {
+      workspaceId: B,
+      actorId: ownerActorId(),
+      templateId: 'track-in-database',
+      fills: {},
+    }),
+  )
+  expect(res.status).toBe(403)
+})
+
+it('vault health marks refuse to write into another workspace', async () => {
+  const route = await import('@/server/handlers/vault/health/marks/route')
+  const res = await route.POST(
+    post('/api/vault/health/marks', { workspaceId: B, groupKey: 'g', itemIds: [] }),
+  )
+  expect(res.status).toBe(403)
+})
+
+it('the operator console refuses to run an action against another workspace', async () => {
+  const route = await import('@/server/handlers/operator/actions/route')
+  const res = await route.POST(
+    post('/api/operator/actions', {
+      workspaceId: B,
+      action: 'reset-job-lock',
+      reason: 'cross-tenant probe',
+    }),
+  )
+  expect(res.status).toBe(403)
+})
