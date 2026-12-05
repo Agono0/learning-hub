@@ -9,14 +9,9 @@
  * a path that was renamed answers its stored redirect instead.
  */
 import { siteNavRepo, sitesRepo } from '@learning-hub/db'
-import {
-  buildNavMenu,
-  pageDocCount,
-  searchEnabled,
-  siteCsp,
-  siteMeta,
-} from '@learning-hub/core/sites'
+import { buildNavMenu, searchEnabled, siteCsp, siteMeta } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
+import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
 
 function publicHeaders(
@@ -36,6 +31,9 @@ function publicHeaders(
 }
 
 export const GET = withRoute(async (req: Request) => {
+  // A read is counted before the site is looked up, so a wrong guess costs the same as a hit and a
+  // visitor cannot make the install pay for the site's size by asking repeatedly (#2391).
+  if (!allowRead(clientKey(clientAddress(req)), Date.now())) return throttled()
   const publicId = publicSiteIdParam(req)
   const url = new URL(req.url)
   const path = url.searchParams.get('path')
@@ -64,14 +62,32 @@ export const GET = withRoute(async (req: Request) => {
   // The box and the answer have to agree: the index is refreshed here too, so a page added or
   // removed since the last publish changes whether search is offered, not only what it returns.
   if (row) siteNavRepo.ensureSearchIndexFresh(row.id, Date.now())
+  // Rule 9's question is a count, so it is asked as one: `listSearchDocs` reads every document's
+  // body, and this answer goes to an anonymous visitor on every view (#2391).
   const search = {
-    enabled: row !== null && searchEnabled(pageDocCount(siteNavRepo.listSearchDocs(row.id))),
+    enabled: row !== null && searchEnabled(siteNavRepo.countSearchPageDocs(row.id)),
   }
   return Response.json(
     { site, meta, search },
     { headers: publicHeaders(site.indexable, site.embedDomains) },
   )
 })
+
+/** The same neutral shape, for a caller that is reading too fast. */
+function throttled(): Response {
+  return Response.json(
+    { error: 'too_many_requests' },
+    {
+      status: 429,
+      headers: {
+        'referrer-policy': 'no-referrer',
+        'cache-control': 'no-store',
+        'x-robots-tag': 'noindex, nofollow',
+        'retry-after': '60',
+      },
+    },
+  )
+}
 
 /**
  * NAV-003 and NAV-004: a path the site does not serve answers one of two ways. A stored redirect
