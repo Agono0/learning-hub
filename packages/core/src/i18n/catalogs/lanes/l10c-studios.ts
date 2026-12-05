@@ -351,4 +351,52 @@ export const en: Record<string, string> = {
   'studios.clt.nextIntervalBaseline': '(vs 4.0d baseline)',
   'studios.clt.intervalNote': 'Adjusted for Cowan working memory headroom and keyboard hesitation variance.',
   'studios.clt.simTitle': 'Simulated FSRS Flashcard Review with Cognitive Modulation',
+  // ---- Prototype & exemplar categorization studio ----
+  'studios.proto.empty':
+    'Nothing submitted yet — rate at least three items in Phase 2 and classify a few in Phase 3, then run the evaluation.',
+  'studios.proto.evaluateFailed':
+    'Evaluation failed — the local engine fallback also errored. Check the console and try again.',
+  'studios.proto.insightLocked':
+    'Run the evaluation (Phase 3 button or the header action) to unlock the model comparison, diagnostic items and telemetry.',
+  'studios.proto.mapFailed': 'Map scaling failed — try again.',
+  'studios.proto.planFailed':
+    'Trial planning failed — try again, or classify the transfer items directly in Phase 3.',
+  'studios.proto.scheduleFailed':
+    'Schedule planning failed — try again, or keep practicing the frontier block above.',
+  'studios.proto.cardsIntro':
+    'Four cards — one per core phenomenon (typicality gradient, prototype abstraction, exemplar exceptions, attention strategy) — with stability scaled by your CRI.',
+  'studios.proto.cardsFailed':
+    'Card synthesis failed — run the evaluation first, then try generating again.',
+  'studios.proto.diagnosticsIntro':
+    'Three comparisons the engine can make from this round: the typicality the category probabilities predict, which representation fits your choices better, and whether a verbal rule or gradual procedural learning carried the session.',
+  'studios.proto.diagnosticsEmpty': 'Run the evaluation to build the diagnostics for this round.',
+  'studios.proto.prototypeVsExemplar': 'Prototype vs exemplar (AIC)',
+  'studios.proto.classifyToCompare':
+    'Classify at least one item to compare the two representations.',
+  'studios.proto.verbalVsProcedural': 'Verbal vs procedural system',
+  'studios.proto.classifyToEvaluate': 'Classify at least one item to evaluate the two systems.',
+  'studios.proto.mapNoTestItems': 'This set has no test items to place.',
+  'studios.proto.historyLoadFailed':
+    'Could not load your session history — check the connection and try reopening the studio.',
+  'studios.proto.historyEmpty':
+    'Complete an evaluation above — each finished session is saved here with its metrics. A session is a completed event: start new rather than resuming.',
+  'studios.proto.phasesLabel': 'Categorization studio phases',
+  'studios.proto.rateTitle': 'Typicality Ratings (Rosch 1975 scale)',
+  'studios.proto.classifyTitle': 'Classification Trials (old + transfer)',
+  'studios.proto.mapTitle': 'Category map',
+  'studios.proto.planTitle': 'Diagnostic Trial Planner',
+  'studios.proto.scheduleTitle': 'Study Schedule (next 7 days)',
+  'studios.proto.deckTitle': 'FSRS Review Deck',
+  'studios.proto.diagnosticsTitle': 'Model diagnostics',
+  'studios.proto.historyEmptyTitle': 'No sessions recorded yet',
+  'studios.proto.analyzing': 'Analyzing…',
+  'studios.proto.submitAnalyze': 'Submit & Analyze',
+  'studios.proto.scaling': 'Scaling…',
+  'studios.proto.buildMap': 'Build map',
+  'studios.proto.planning': 'Planning…',
+  'studios.proto.planSix': 'Plan 6 Trials',
+  'studios.proto.planSchedule': 'Plan Schedule',
+  'studios.proto.saveSaving': 'Saving…',
+  'studios.proto.saveSaved': 'saved',
+  'studios.proto.saveNotSaved': 'not saved',
 }

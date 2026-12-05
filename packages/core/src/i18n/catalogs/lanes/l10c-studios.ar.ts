@@ -226,10 +226,12 @@ export const ar: Record<string, string> = {
   'studios.chrome.label_25': 'قصة',
   'studios.spatial.historyLoading': 'جارٍ تحميل سجل التدريب...',
   'studios.spatial.historyEmpty': 'لا توجد محاولات محفوظة بعد. أجب عن تجربة دوران للبدء.',
-  'studios.spatial.historyCount': '{count, plural, zero {سجل التدريب: لا محاولات} one {سجل التدريب: محاولة واحدة} two {سجل التدريب: محاولتان} few {سجل التدريب: # محاولات} many {سجل التدريب: # محاولة} other {سجل التدريب: # محاولة}}',
+  'studios.spatial.historyCount':
+    '{count, plural, zero {سجل التدريب: لا محاولات} one {سجل التدريب: محاولة واحدة} two {سجل التدريب: محاولتان} few {سجل التدريب: # محاولات} many {سجل التدريب: # محاولة} other {سجل التدريب: # محاولة}}',
   'studios.dual.empty': 'لا تتوفر مخططات. أضف مخططًا للبدء.',
   'studios.dual.exportPending': 'جارٍ تصدير البطاقات...',
-  'studios.dual.exportSuccess': '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
+  'studios.dual.exportSuccess':
+    '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
   'studios.dual.cardsCount': 'بطاقات التكرار المتباعد ({count})',
   'studios.dual.logogenCount': 'الوحدات اللفظية ({count})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
@@ -242,7 +244,8 @@ export const ar: Record<string, string> = {
   'studios.repr.exploredCount': 'استكشاف {count}/5 من الأنماط',
   'studios.repr.latencyLabel': 'متوسط زمن التحويل:',
   'studios.repr.solvedLabel': 'تحديات التحويل المكتملة:',
-  'studios.repr.cardsCount': '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+  'studios.repr.cardsCount':
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'studios.repr.coreInvariant': 'الثابت الأساسي:',
   'studios.repr.sourceElement': 'العنصر المصدر:',
   'studios.repr.concretenessStep': 'مرحلة التجريد:',
@@ -332,4 +335,50 @@ export const ar: Record<string, string> = {
   'studios.clt.nextIntervalBaseline': '(مقابل خط أساس ٤٫٠ أيام)',
   'studios.clt.intervalNote': 'معدّل بحسب هامش الذاكرة العاملة عند كوان وتباين تردد ضغطات المفاتيح.',
   'studios.clt.simTitle': 'مراجعة بطاقات FSRS محاكاة مع التعديل المعرفي',
+  // ---- استوديو التصنيف بالنموذج الأولي والمثال ----
+  'studios.proto.empty':
+    'لم تُرسل شيئًا بعد — قيّم ثلاثة عناصر على الأقل في المرحلة ٢ وصنّف بعضها في المرحلة ٣، ثم شغّل التقييم.',
+  'studios.proto.evaluateFailed':
+    'فشل التقييم — أخفق أيضًا المحرك المحلي البديل. افحص وحدة التحكم وحاول مجددًا.',
+  'studios.proto.insightLocked':
+    'شغّل التقييم (زر المرحلة ٣ أو إجراء الترويسة) لفتح مقارنة النماذج وعناصر التشخيص والقياسات.',
+  'studios.proto.mapFailed': 'فشل تحجيم الخريطة — حاول مجددًا.',
+  'studios.proto.planFailed':
+    'فشل تخطيط المحاولات — حاول مجددًا، أو صنّف عناصر النقل مباشرة في المرحلة ٣.',
+  'studios.proto.scheduleFailed':
+    'فشل تخطيط الجدول — حاول مجددًا، أو واصل التدرّب على كتلة الحدّ أعلاه.',
+  'studios.proto.cardsIntro':
+    'أربع بطاقات — واحدة لكل ظاهرة أساسية (تدرّج النموذجية، تجريد النموذج الأولي، استثناءات الأمثلة، استراتيجية الانتباه) — مع ثبات يتناسب مع مؤشر ⁨CRI⁩.',
+  'studios.proto.cardsFailed': 'فشل تركيب البطاقات — شغّل التقييم أولًا ثم أعد التوليد.',
+  'studios.proto.diagnosticsIntro':
+    'ثلاث مقارنات يستطيع المحرك إجراؤها من هذه الجولة: النموذجية التي تتوقعها احتمالات الفئة، وأي التمثيلين يناسب اختياراتك أكثر، وهل حمل الجلسة قاعدة لفظية أم تعلّم إجرائي تدريجي.',
+  'studios.proto.diagnosticsEmpty': 'شغّل التقييم لبناء تشخيص هذه الجولة.',
+  'studios.proto.prototypeVsExemplar': 'النموذج الأولي مقابل المثال ⁨(AIC)⁩',
+  'studios.proto.classifyToCompare': 'صنّف عنصرًا واحدًا على الأقل لمقارنة التمثيلين.',
+  'studios.proto.verbalVsProcedural': 'النظام اللفظي مقابل الإجرائي',
+  'studios.proto.classifyToEvaluate': 'صنّف عنصرًا واحدًا على الأقل لتقييم النظامين.',
+  'studios.proto.mapNoTestItems': 'لا تحتوي هذه المجموعة على عناصر اختبار لتوضع.',
+  'studios.proto.historyLoadFailed':
+    'تعذّر تحميل سجل جلساتك — افحص الاتصال وحاول إعادة فتح الاستوديو.',
+  'studios.proto.historyEmpty':
+    'أكمل تقييمًا أعلاه — تُحفظ كل جلسة منتهية هنا مع مقاييسها. الجلسة حدث مكتمل: ابدأ جلسة جديدة بدل استئناف واحدة.',
+  'studios.proto.phasesLabel': 'مراحل استوديو التصنيف',
+  'studios.proto.rateTitle': 'تقييمات النموذجية (مقياس ⁨Rosch 1975⁩)',
+  'studios.proto.classifyTitle': 'محاولات التصنيف (قديمة + نقل)',
+  'studios.proto.mapTitle': 'خريطة الفئة',
+  'studios.proto.planTitle': 'مخطِّط المحاولات التشخيصية',
+  'studios.proto.scheduleTitle': 'جدول الدراسة (الأيام السبعة القادمة)',
+  'studios.proto.deckTitle': 'حزمة مراجعة ⁨FSRS⁩',
+  'studios.proto.diagnosticsTitle': 'تشخيص النموذج',
+  'studios.proto.historyEmptyTitle': 'لا جلسات مسجّلة بعد',
+  'studios.proto.analyzing': 'جارٍ التحليل…',
+  'studios.proto.submitAnalyze': 'أرسل وحلّل',
+  'studios.proto.scaling': 'جارٍ التحجيم…',
+  'studios.proto.buildMap': 'ابنِ الخريطة',
+  'studios.proto.planning': 'جارٍ التخطيط…',
+  'studios.proto.planSix': 'خطّط ٦ محاولات',
+  'studios.proto.planSchedule': 'خطّط الجدول',
+  'studios.proto.saveSaving': 'جارٍ الحفظ…',
+  'studios.proto.saveSaved': 'محفوظة',
+  'studios.proto.saveNotSaved': 'لم تُحفظ',
 }
