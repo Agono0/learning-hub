@@ -53,6 +53,10 @@ const SKIP = new Set([
   '.turbo',
 ])
 const EXT = /\.(ts|tsx|js|jsx|mjs)$/
+// A test file never ships to a user, so a key it asserts on cannot render as the key itself. It was
+// scanned anyway, and 41 of the 48 new violations on main at 6bf81c30 were test files that read a
+// lane's copy to assert on it, which no surface manifest can or should name.
+const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
 const MANIFEST = /-lanes\.ts$/
 const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
@@ -71,7 +75,7 @@ function* walk(dir) {
     const stat = statSync(path, { throwIfNoEntry: false })
     if (!stat) continue
     if (stat.isDirectory()) yield* walk(path)
-    else if (EXT.test(name)) yield path
+    else if (EXT.test(name) && !TEST_FILE.test(name)) yield path
   }
 }
 
