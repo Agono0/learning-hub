@@ -610,6 +610,9 @@ export const NAV: NavGroup[] = [
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'Developer', icon: KeyRound },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
+      // The failure screen was reachable only by typing the path, so it sits beside the runtime
+      // screen it explains. Its Arabic name is the route title's, so the two never disagree.
+      { href: '/settings/platform-failures', label: 'Platform failures', icon: ServerCog },
       { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
