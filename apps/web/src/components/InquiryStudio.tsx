@@ -626,7 +626,7 @@ export function InquiryStudio() {
                   className="text-xs px-3 py-1.5 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
                 >
                   <Download className="w-3 h-3" />
-                  {isExported ? 'Deck Synchronized' : 'Export to Spaced Repetition'}
+                  {isExported ? t('s4m.deck.builtNotSaved') : 'Export to Spaced Repetition'}
                 </Button>
               </div>
 
