@@ -272,6 +272,11 @@ export const en: Record<string, string> = {
   'l7.study.chooseCards': 'Choose cards',
   'l7.study.deck': 'Deck',
   'l7.study.allDecks': 'All decks',
+  'l7.study.decks.failed':
+    'The deck list did not load, so this session can only search all decks.',
+  'l7.study.decks.retry': 'Try again',
+  'l7.study.decks.none': 'You have no decks yet, so this session can only search every card.',
+  'l7.study.decks.manage': 'Make a deck',
   'l7.study.tags': 'Tags (every one must match)',
   'l7.study.tagsPlaceholder': 'biology, chapter-3',
   'l7.study.minLapses': 'At least this many lapses',
