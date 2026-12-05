@@ -85,7 +85,9 @@ function CourseCard({ course, t }: { course: CatalogCourse; t: Translator }) {
         {course.emoji ?? '📘'}
       </span>
       <div className="min-w-0 flex-1">
-        <div dir="auto" className="truncate font-medium">
+        {/* The name is how a learner identifies the course, so it wraps rather than being cut:
+            at 390 the title needed 222px and the truncating column gave it 204px. */}
+        <div dir="auto" className="break-words font-medium">
           {course.title}
         </div>
         {course.subtitle && <div className="truncate text-xs text-tertiary">{course.subtitle}</div>}

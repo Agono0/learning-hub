@@ -8,8 +8,7 @@ import { dayKey } from '@learning-hub/core/src/streaks'
 import { getHabitLink, offerSession } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
-import { Callout, EmptyState, IconButton, PageHeader, Skeleton, Bidi, useToast } from '@/ui'
-import { HABIT_DELETE_BODY, habitDeleteResult } from '@/lib/habit-delete-copy'
+import { Callout, EmptyState, IconButton, PageHeader, Skeleton, Bidi } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -81,7 +80,6 @@ const EMPTY_FORM = {
 
 export default function HabitsPage() {
   const qc = useQueryClient()
-  const { toast } = useToast()
   const [form, setForm] = useState(EMPTY_FORM)
   const [formError, setFormError] = useState<string | null>(null)
   const [celebrated, setCelebrated] = useState<number | null>(null)
@@ -154,12 +152,8 @@ export default function HabitsPage() {
 
   const removeHabit = useMutation({
     onError: (err) => reportWriteFailure(err, 'your habit'),
-    mutationFn: (habitId: number) =>
-      apiSend<{ ok: boolean; archived: boolean }>(`/api/habits/${habitId}`, 'DELETE'),
-    onSuccess: (res) => {
-      toast({ title: habitDeleteResult(res) })
-      void qc.invalidateQueries({ queryKey: ['habits'] })
-    },
+    mutationFn: (habitId: number) => apiSend(`/api/habits/${habitId}`, 'DELETE'),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['habits'] }),
   })
 
   // 90-day column dates (oldest → today)
@@ -448,7 +442,7 @@ export default function HabitsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this habit?</AlertDialogTitle>
             <AlertDialogDescription>
-              {HABIT_DELETE_BODY}
+              The habit and its 90-day log are permanently removed. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

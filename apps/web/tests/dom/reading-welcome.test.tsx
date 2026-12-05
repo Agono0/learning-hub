@@ -36,7 +36,7 @@ import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-
 import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
 
 function page() {
-  const qc = new QueryClient()
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={qc}>
       <ReadingWelcome />
@@ -161,6 +161,56 @@ describe('welcome page', () => {
     expect(screen.getByTestId('reading-tour').textContent).toContain('Step 1 of 6')
     // Replay did not touch anything else that was stored.
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).tourFinished).toBe(true)
+  })
+
+  it('says when the sample could not be kept, and retries it', async () => {
+    send.mockRejectedValueOnce({})
+    page()
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keep'] }))
+    const alert = await screen.findByTestId('welcome-keep-failed')
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.sample.keepFailed'])
+    expect(screen.queryByText(/Added to your library/)).toBeNull()
+    fireEvent.click(
+      within(alert).getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keepRetry'] }),
+    )
+    expect(await screen.findByText(/Added to your library/)).toBeTruthy()
+    expect(screen.queryByTestId('welcome-keep-failed')).toBeNull()
+    expect(send).toHaveBeenCalledTimes(2)
+  })
+
+  it('reports a failed request as a request failure, not as a wrong file type', async () => {
+    upload.mockRejectedValueOnce({})
+    page()
+    const input = screen
+      .getByTestId('welcome-open')
+      .querySelector('input[type="file"]') as HTMLInputElement
+    fireEvent.change(input, { target: { files: [new File(['hello'], 'notes.txt')] } })
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.open.error.request'])
+    expect(alert.textContent).not.toContain(en_s5_reading_welcome['wlc.open.error.type'])
+
+    send.mockRejectedValueOnce({})
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.capture'] }))
+    fireEvent.change(screen.getByLabelText(en_s5_reading_welcome['wlc.open.linkLabel']), {
+      target: { value: 'https://example.org/a' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.linkAdd'] }))
+    await waitFor(() => expect(screen.getByTestId('welcome-request-failed')).toBeTruthy())
+    expect(screen.getByTestId('welcome-request-failed').textContent).toContain(
+      en_s5_reading_welcome['wlc.open.error.request'],
+    )
+  })
+
+  it('says when the library could not be checked, and checks again on request', async () => {
+    get.mockRejectedValueOnce({})
+    page()
+    const failed = await screen.findByTestId('welcome-library-failed')
+    expect(failed.textContent).toContain(en_s5_reading_welcome['wlc.library.failed'])
+    fireEvent.click(
+      within(failed).getByRole('button', { name: en_s5_reading_welcome['wlc.library.retry'] }),
+    )
+    expect(await screen.findByTestId('empty-library')).toBeTruthy()
+    expect(screen.queryByTestId('welcome-library-failed')).toBeNull()
   })
 
   it('renders in Arabic, right to left, with the Arabic sample', () => {

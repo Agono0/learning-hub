@@ -54,6 +54,7 @@ export default function NoteCardLinksPage() {
   const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [fixed, setFixed] = useState<RepairResult | null>(null)
+  const [confirming, setConfirming] = useState(false)
 
   const report = useQuery({
     queryKey: ['diagnostics', 'note-card-links'],
@@ -61,10 +62,14 @@ export default function NoteCardLinksPage() {
   })
 
   const repair = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that note link'),
+    onError: (err) => {
+      setConfirming(false)
+      reportWriteFailure(err, 'that note link')
+    },
     mutationFn: () =>
       apiSend<RepairResult>('/api/diagnostics/note-card-links', 'POST', { confirm: true }),
     onSuccess: (result) => {
+      setConfirming(false)
       setFixed(result)
       void queryClient.invalidateQueries({ queryKey: ['diagnostics', 'note-card-links'] })
     },
@@ -128,25 +133,54 @@ export default function NoteCardLinksPage() {
 
               <p className="text-xs text-tertiary">{t('diagnostics.links.why')}</p>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  onClick={() => repair.mutate()}
-                  disabled={repair.isPending}
-                  data-testid="note-card-links-fix"
+              {confirming ? (
+                <div
+                  className="rounded-2xl border border-danger-text/40 p-3"
+                  data-testid="note-card-links-confirm"
                 >
-                  <Wrench className="me-1 h-4 w-4" aria-hidden />
-                  {repair.isPending ? t('diagnostics.links.fixing') : t('diagnostics.links.fix')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => void report.refetch()}
-                  disabled={report.isFetching}
-                  data-testid="note-card-links-recheck"
-                >
-                  <RefreshCw className="me-1 h-4 w-4" aria-hidden />
-                  {t('diagnostics.links.recheck')}
-                </Button>
-              </div>
+                  <p className="text-sm text-strong">
+                    {t('diagnostics.links.confirm.body', {
+                      cards: summary.cards,
+                      bullets: summary.bullets,
+                    })}
+                  </p>
+                  <p className="mt-1 text-xs text-secondary">
+                    {t('diagnostics.links.confirm.undo')}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Button
+                      onClick={() => repair.mutate()}
+                      disabled={repair.isPending}
+                      data-testid="note-card-links-fix-confirm"
+                    >
+                      {t('diagnostics.links.confirm.yes')}
+                    </Button>
+                    <Button variant="ghost" onClick={() => setConfirming(false)}>
+                      {t('diagnostics.links.confirm.cancel')}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    onClick={() => setConfirming(true)}
+                    disabled={repair.isPending}
+                    data-testid="note-card-links-fix"
+                  >
+                    <Wrench className="me-1 h-4 w-4" aria-hidden />
+                    {repair.isPending ? t('diagnostics.links.fixing') : t('diagnostics.links.fix')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => void report.refetch()}
+                    disabled={report.isFetching}
+                    data-testid="note-card-links-recheck"
+                  >
+                    <RefreshCw className="me-1 h-4 w-4" aria-hidden />
+                    {t('diagnostics.links.recheck')}
+                  </Button>
+                </div>
+              )}
             </>
           )}
 
@@ -172,6 +206,11 @@ export default function NoteCardLinksPage() {
                   {fixed.record.slice(0, 20).map((line) => (
                     <li key={line}>{line}</li>
                   ))}
+                  {fixed.record.length > 20 && (
+                    <li className="text-secondary" data-testid="note-card-links-record-more">
+                      {t('diagnostics.links.recordMore', { count: fixed.record.length - 20 })}
+                    </li>
+                  )}
                 </ul>
               )}
             </section>
