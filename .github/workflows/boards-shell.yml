@@ -1,4 +1,4 @@
-# The /boards interaction, in a real browser, on every pull request that can change it.
+# The /boards interaction, in a real browser, on the pull requests and pushes that can change it.
 #
 # Why it exists: the driver at apps/web/tests/browser/boards-shell.mjs was written on the branch that
 # rebuilt the boards page, and nothing in the pipeline ran it. `git grep -ln 'boards-shell'` matched
@@ -6,9 +6,10 @@
 # tests passed, and said nothing about whether a person could add a task or move one. This job is the
 # missing runner, not a new test.
 #
-# Path filtered on purpose: a browser job on every PR in the repo would cost minutes on work that
-# cannot touch this page. It fires when the page, the form it renders, the board engine, the driver,
-# the entry that stubs the API for it, or the harness itself changes.
+# The pull_request trigger is path filtered on purpose: a browser job on every PR in the repo would
+# cost minutes on work that cannot touch this page. It fires when the page, the form it renders, the
+# board engine, the driver, the entry that stubs the API for it, or the harness itself changes. A push
+# to the fix branch, and a manual dispatch, fire it without waiting for an event to line up.
 #
 # Not part of the merge gate in ci.yml. It produces the observation; whether a green run is required
 # to merge is a separate decision.
@@ -25,6 +26,14 @@ on:
       - 'apps/web/tests/browser/entries/browser-env.ts'
       - 'scripts/browser-render.mjs'
       - '.github/workflows/boards-shell.yml'
+  # Deliberate firing routes, added after the pull_request trigger produced no run on this branch:
+  # the job has to be startable on purpose, not only when an event happens to line up. The push
+  # trigger is limited to the one branch this page is being fixed on and carries no path filter,
+  # because a push to that branch is always about this work - a path filter there would be another
+  # way for a deliberate run to be skipped. workflow_dispatch is the manual route.
+  push:
+    branches:
+      - fix/boards-shell-board-only
   workflow_dispatch:
 
 permissions:
