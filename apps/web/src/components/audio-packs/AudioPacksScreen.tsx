@@ -19,11 +19,23 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { readInstalledPacks } from '@/lib/pack-store'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, TextArea } from '@/ui'
+import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_audio_packs_S6_AC } from '@learning-hub/core/i18n/catalogs/lanes/audio-packs-S6-AC'
 import {
   describeRefusals,
   type RefusalLine,
   type SubmitDetail,
 } from '@/components/audio-packs/refusals'
+
+/**
+ * The lanes this page paints, registered in the page's own module graph: the prerender renders the
+ * client graph, and a lane the server registered alone never reaches it, so without this the served
+ * HTML carries the keys as text. `registerLaneCatalogs` marks each lane loaded, so a later
+ * `ensureLanes` for the same lane resolves without fetching a chunk this graph already carries.
+ */
+registerLaneCatalogs({
+  'audio-packs-S6-AC': en_audio_packs_S6_AC,
+})
 
 interface Listing {
   packId: string

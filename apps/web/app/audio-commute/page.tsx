@@ -27,6 +27,21 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
+import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
+
+/**
+ * The lanes this page paints, registered in the page's own module graph: the prerender renders the
+ * client graph, and a lane the server registered alone never reaches it, so without this the served
+ * HTML carries the keys as text. `registerLaneCatalogs` marks each lane loaded, so a later
+ * `ensureLanes` for the same lane resolves without fetching a chunk this graph already carries.
+ */
+registerLaneCatalogs({
+  's4-ar-leftovers': en_s4_ar_leftovers,
+  's4-ar-studios': en_s4_ar_studios,
+})
+import './audio-commute-lane-catalogs'
 
 interface AudioCue {
   cardId: number

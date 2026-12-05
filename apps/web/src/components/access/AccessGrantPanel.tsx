@@ -13,6 +13,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
+
+/**
+ * The lanes this page paints, registered in the page's own module graph: the prerender renders the
+ * client graph, and a lane the server registered alone never reaches it, so without this the served
+ * HTML carries the keys as text. `registerLaneCatalogs` marks each lane loaded, so a later
+ * `ensureLanes` for the same lane resolves without fetching a chunk this graph already carries.
+ */
+registerLaneCatalogs({
+  's6ad-library-copy': en_s6ad_library_copy,
+})
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 
