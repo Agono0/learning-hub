@@ -111,6 +111,15 @@ works. `node render-preview/shoot.mjs --preset <name>` is the equivalent invocat
 
 `shoot-focus-plan.cjs` is not ported: section 2 owns the focus-plan entry and shell.
 
+### A stub is a claim about the app
+
+An entry that answers `fetch` is asserting an app state. Answer a body the real handler can produce,
+or say in the preset which state it is faking. Three of the four harness defects this tree has had
+came from a stub answering something the app never sends: `{}` where a snapshot belongs (drawn as a
+failed read, so `billing-screen`'s `empty` shot carried a red banner the app never showed), a missing
+answer where a shape belongs, and a body shape that only the populated state returns. The frame looks
+the same either way, which is exactly why the stub cannot be the source of the claim.
+
 States are part of the preset, not the flag list. `billing-screen` is
 `?screen=billing&state=empty|populated|refused` and `?screen=settings&state=locked|editable`;
 `public-reader` is `?state=guest-off|guest-live|guest-ended`; `practice` is
