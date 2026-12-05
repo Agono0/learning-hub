@@ -1,8 +1,8 @@
 /**
  * GET /api/courses/:id/preview — the course preview before enrolling (spec 20 LMS-141).
  *
- * Readable with no account, and it stores nothing about the visit: there is no principal read here and
- * no write anywhere in this file. The rules live in `@learning-hub/core/course-path`; this handler maps
+ * Readable by a signed-in owner only (`requirePrincipal` below), and it stores nothing about the visit:
+ * there is no write anywhere in this file. The rules live in `@learning-hub/core/course-path`; this handler maps
  * the course's own records into them.
  *
  * Lesson bodies are not shown, and that is deliberate rather than an omission: no course records which
