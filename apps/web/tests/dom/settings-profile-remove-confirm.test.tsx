@@ -73,7 +73,9 @@ vi.mock('@/components/settings/AddDevicePanel', () => ({ AddDevicePanel: () => n
 vi.mock('@/components/settings/ShortcutsSection', () => ({ ShortcutsSection: () => null }))
 vi.mock('@/components/settings/HotkeysSection', () => ({ HotkeysSection: () => null }))
 vi.mock('@/components/settings/DiagnosticsSection', () => ({ DiagnosticsSection: () => null }))
-vi.mock('@/components/settings/HistoryRetentionSection', () => ({ HistoryRetentionSection: () => null }))
+vi.mock('@/components/settings/HistoryRetentionSection', () => ({
+  HistoryRetentionSection: () => null,
+}))
 vi.mock('@/components/settings/PaletteContrastMarks', () => ({ PaletteContrastMarks: () => null }))
 vi.mock('@/components/settings/InAppNotices', () => ({ InAppNotices: () => null }))
 vi.mock('@/components/settings/SharedSpace', () => ({ SharedSpace: () => null }))
