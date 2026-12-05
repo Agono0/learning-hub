@@ -27,6 +27,10 @@
       "types": "./src/*.ts",
       "default": "./src/*.ts"
     },
+    "./src/*": {
+      "types": "./src/*.ts",
+      "default": "./src/*.ts"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -38,6 +42,10 @@
         "import": "./dist/index.js"
       },
       "./*": {
+        "types": "./dist/*.d.ts",
+        "import": "./dist/*.js"
+      },
+      "./src/*": {
         "types": "./dist/*.d.ts",
         "import": "./dist/*.js"
       },
