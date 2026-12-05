@@ -144,8 +144,49 @@ describe('a card edited between issue and submit', () => {
     const graded = await post({
       action: 'submit',
       formatMatch: true,
+      formatMatch: true,
       results: [{ cardId: rightCardId, answer: 'Z' }],
     }).then((r) => r.json())
     expect(graded.graded[0].pKnownAfter).toBeLessThan(0.5)
+  })
+})
+
+
+describe('a card suspended while the paper was being sat (#3420)', () => {
+  it('does not move mastery, and is named as skipped', async () => {
+    const db = getDb()
+    const skill = db.insert(skills).values({ name: 'Withdrawn mid-sitting' }).returning().get()
+    const deckId = db.insert(decks).values({ name: 'Withdrawn deck' }).returning().all()[0]!.id
+    const id = db
+      .insert(cards)
+      .values({
+        deckId,
+        type: 'mcq',
+        skillId: skill.id,
+        due: '2020-01-01T00:00:00.000Z',
+        content: mcq('Withdrawn question?'),
+        suspended: true,
+      })
+      .returning()
+      .all()[0]!.id
+    const before = JSON.stringify(db.select().from(skills).where(eq(skills.id, skill.id)).all())
+    const body = await post({
+      action: 'submit',
+      results: [{ cardId: id, answer: 'Z' }],
+    }).then((r) => r.json())
+    expect(body.ok).toBe(true)
+    expect(body.graded).toEqual([])
+    expect(body.skipped).toEqual([{ cardId: id, reason: 'suspended' }])
+    expect(JSON.stringify(db.select().from(skills).where(eq(skills.id, skill.id)).all())).toBe(before)
+  })
+
+  it('still grades a live card on the same paper', async () => {
+    const body = await post({
+      action: 'submit',
+      formatMatch: true,
+      results: [{ cardId: rightCardId, answer: 'Z' }],
+    }).then((r) => r.json())
+    expect(body.graded).toHaveLength(1)
+    expect(body.skipped).toEqual([])
   })
 })
