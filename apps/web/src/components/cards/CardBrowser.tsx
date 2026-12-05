@@ -736,7 +736,7 @@ export function CardBrowser() {
                           filter's "Suspended" option only tells a person who already suspected it,
                           and a state nothing on screen shows is a write the learner cannot see. */}
                       {row.suspended && (
-                        <span className="mr-2 inline-block rounded-full border border-current px-2 align-middle text-xs font-medium text-status-warning-text">
+                        <span className="me-2 inline-block rounded-full border border-current px-2 align-middle text-xs font-medium text-status-warning-text">
                           {t('cards.browser.suspendedBadge')}
                         </span>
                       )}
