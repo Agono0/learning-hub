@@ -22,6 +22,7 @@ import { BookOpen, ChevronDown, ListChecks, Plus, Sparkles, ArrowRight } from 'l
 import { Button, PageHeader, ProgressBar, Tabs } from '@/ui'
 // The barrel does not re-export Markdown on purpose (src/ui/index.ts:119); it is imported directly.
 import { Markdown } from '@/ui/Markdown'
+import { formatPercent } from '@learning-hub/core/i18n/index'
 import { MotionSurface } from '@/motion'
 import { READING_DIRECTION_COPY, directionCopy, type DirectionLang } from './reading-direction-copy'
 
@@ -63,7 +64,8 @@ function kindLabel(kind: string, t: (key: string) => string): string {
   return label === key ? kind : label
 }
 
-const pct = (value: number) => `${Math.max(0, Math.min(100, Math.round(value)))}%`
+const pct = (value: number, lang: DirectionLang) =>
+  formatPercent(Math.max(0, Math.min(100, value)) / 100, lang === 'ar' ? 'ar' : 'en', { fractionDigits: 0 })
 
 function lastOpened(value: string | null | undefined, never: string, lang: DirectionLang): string {
   if (!value) return never
@@ -105,23 +107,32 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
 
         {detail && source ? (
           <div className="panel w-fit max-w-full p-4">
+            {/* Title, progress and passage are the source's own content, so they take their
+                direction from it: an English book inside an Arabic app reads as one English
+                block, and an Arabic book inside an English app flips the same way. The action
+                row below stays with the UI locale because it is the app's chrome. */}
+            <div dir="auto">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <h2 dir="auto" className="min-w-0 truncate text-lg font-semibold text-strong">
+              {/* No dir on the title: an element with its own dir is treated as an object
+                  replacement character when an ancestor resolves dir="auto", so the block would
+                  take its direction from the Arabic progress label instead of the title. */}
+              <h2 className="min-w-0 truncate text-lg font-semibold text-strong">
                 {source.title}
               </h2>
               <span className="text-xs text-tertiary">
-                {c('a.progress', { percent: Math.round(source.position) })}
+                {c('a.progress', { percent: pct(source.position, lang) })}
               </span>
             </div>
             <div className="mt-2">
               <ProgressBar
                 percent={source.position}
-                label={c('a.progress', { percent: Math.round(source.position) })}
+                label={c('a.progress', { percent: pct(source.position, lang) })}
                 className="h-1"
               />
             </div>
             <div className="mt-3 max-h-[52vh] max-w-[62ch] overflow-y-auto text-sm leading-relaxed">
               <Markdown>{detail.fragment.text}</Markdown>
+            </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
               <Button variant="primary" onClick={onContinue}>
@@ -192,7 +203,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                 <span dir="auto" className="min-w-0 truncate text-sm text-body">
                   {source.title}
                 </span>
-                <span className="shrink-0 text-xs text-tertiary">{pct(source.position)}</span>
+                <span className="shrink-0 text-xs text-tertiary">{pct(source.position, lang)}</span>
               </button>
             ))}
           </div>
@@ -246,13 +257,13 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                 {detail.source.title}
               </h2>
               <span className="shrink-0 text-xs text-tertiary">
-                {c('a.progress', { percent: Math.round(detail.source.position) })}
+                {c('a.progress', { percent: pct(detail.source.position, lang) })}
               </span>
             </div>
             <div className="mt-2">
               <ProgressBar
                 percent={detail.source.position}
-                label={c('a.progress', { percent: Math.round(detail.source.position) })}
+                label={c('a.progress', { percent: pct(detail.source.position, lang) })}
                 className="h-1"
               />
             </div>
@@ -299,7 +310,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                     <span dir="auto" className="truncate">
                       {source.title}
                     </span>
-                    <span className="shrink-0 text-tertiary">{pct(source.position)}</span>
+                    <span className="shrink-0 text-tertiary">{pct(source.position, lang)}</span>
                   </button>
                 </li>
               )
@@ -341,13 +352,13 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
               {recent.title}
             </h2>
             <span className="text-xs text-tertiary">
-              {c('a.progress', { percent: Math.round(recent.position) })}
+              {c('a.progress', { percent: pct(recent.position, lang) })}
             </span>
           </div>
           <div className="mt-2">
             <ProgressBar
               percent={recent.position}
-              label={c('a.progress', { percent: Math.round(recent.position) })}
+              label={c('a.progress', { percent: pct(recent.position, lang) })}
               className="h-1"
             />
           </div>
@@ -387,12 +398,12 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                     <span dir="auto" className="min-w-0 truncate text-sm font-medium text-body">
                       {source.title}
                     </span>
-                    <span className="shrink-0 text-xs text-tertiary">{pct(source.position)}</span>
+                    <span className="shrink-0 text-xs text-tertiary">{pct(source.position, lang)}</span>
                   </div>
                   <div className="mt-1.5">
                     <ProgressBar
                       percent={source.position}
-                      label={c('a.progress', { percent: Math.round(source.position) })}
+                      label={c('a.progress', { percent: pct(source.position, lang) })}
                       className="h-1"
                     />
                   </div>
