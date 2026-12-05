@@ -401,6 +401,8 @@ function JournalPageInner() {
               setSaveFailed(true)
               setSavedMsg(writeFailureText(err, 'your entry'))
               setTimeout(() => setSavedMsg(null), 5000)
+              // The composer says "saved" as soon as this resolves, so the failure has to reach it.
+              throw err
             }
           }}
           onCreateActionCard={async (card) => {
@@ -417,6 +419,7 @@ function JournalPageInner() {
               setSaveFailed(true)
               setSavedMsg(writeFailureText(err, 'that card'))
               setTimeout(() => setSavedMsg(null), 5000)
+              throw err
             }
           }}
         />
