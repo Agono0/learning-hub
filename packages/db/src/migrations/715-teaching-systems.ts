@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 714, teaching systems (the per-course choice and the learner's per-course adaptation).
+ * 715, teaching systems (the per-course choice and the learner's per-course adaptation).
  *
  * `packages/core/src/teaching-systems` decides what a teaching system may be and resolves the
  * effective config with the layer that set each field. This migration only stores it:
@@ -16,7 +16,7 @@ import type { Migration } from './runner'
  * resolves to the app default and behaves exactly as it did before this layer.
  */
 export const teachingSystemsMigration: Migration = {
-  id: 714,
+  id: 715,
   name: 'teaching-systems',
   up(ctx) {
     // `ctx.addColumn` is a no-op when the column is already there, and on a fresh database it
