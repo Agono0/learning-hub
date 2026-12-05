@@ -137,6 +137,11 @@ export const en: Record<string, string> = {
   'admin.runtime.none': 'None',
   'admin.runtime.seed.allowed': 'A seed would run on this target.',
   'admin.runtime.seed.refused': 'A seed would be refused on this target.',
+  'admin.runtime.seed.refusedEnvironment':
+    'The server is running in production mode, so a seed is refused here.',
+  'admin.runtime.seed.refusedDatabase':
+    'The database path names a production target, so a seed is refused here.',
+  'admin.runtime.seed.override': 'To allow a seed on this target, set this variable:',
   'admin.runtime.unavailable': 'Not read: the database state could not be loaded.',
   'admin.import.failedRefused': 'could not be invited',
   'admin.import.failed.noSeat': 'no free seat: ask an owner to raise the limit',
