@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildPushPayload,
+  deliverPush,
   DEFAULT_VAPID_SUBJECT,
   endpointLogPrefix,
   ENDPOINT_LOG_PREFIX,
@@ -66,5 +67,61 @@ describe('log lines and payloads (PLAT-1772)', () => {
 
   it('reports nothing sent when push was never configured', () => {
     expect(UNCONFIGURED_RESULT).toEqual({ sent: 0, pruned: 0 })
+  })
+})
+
+describe('one delivery loop for every host', () => {
+  it('sends to every subscription and reports what landed', async () => {
+    const sent: string[] = []
+    const result = await deliverPush({
+      subscriptions: [
+        { endpoint: 'https://push.example/a' },
+        { endpoint: 'https://push.example/b' },
+      ],
+      payload: { title: 't', body: 'b' },
+      send: async (subscription, body) => {
+        sent.push(`${subscription.endpoint} ${body}`)
+      },
+      prune: () => {},
+    })
+    expect(result).toEqual({ sent: 2, pruned: 0 })
+    expect(sent[0]).toBe('https://push.example/a {"title":"t","body":"b"}')
+  })
+
+  it('prunes a gone endpoint, keeps a transient failure, and never throws', async () => {
+    const pruned: string[] = []
+    const result = await deliverPush({
+      subscriptions: [
+        { endpoint: 'https://push.example/gone' },
+        { endpoint: 'https://push.example/flaky' },
+        { endpoint: 'https://push.example/live' },
+      ],
+      payload: { title: 't', body: 'b' },
+      send: async (subscription) => {
+        if (subscription.endpoint.endsWith('/gone'))
+          throw Object.assign(new Error('gone'), { statusCode: 410 })
+        if (subscription.endpoint.endsWith('/flaky'))
+          throw Object.assign(new Error('busy'), { statusCode: 503 })
+      },
+      prune: (endpoint) => {
+        pruned.push(endpoint)
+      },
+      log: () => {},
+    })
+    expect(result).toEqual({ sent: 1, pruned: 1 })
+    expect(pruned).toEqual(['https://push.example/gone'])
+  })
+
+  it('omits an absent url and tag rather than sending them as undefined', async () => {
+    let body = ''
+    await deliverPush({
+      subscriptions: [{ endpoint: 'https://push.example/a' }],
+      payload: { title: 't', body: 'b' },
+      send: async (_subscription, sent) => {
+        body = sent
+      },
+      prune: () => {},
+    })
+    expect(body).not.toContain('undefined')
   })
 })

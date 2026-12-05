@@ -10,12 +10,15 @@
  * runner and nothing else, and it deliberately does not call `setInterval` itself, so there is one
  * sweep and not two.
  *
- * The web host has no sender dependency, so no notifier is passed: the copy is rendered in core and
- * the call site exists, but nothing is delivered from this process. That is stated in the PR rather
- * than papered over with a second mail stack.
+ * The sender is `./push`, which is core's delivery loop with the `web-push` library call, so the
+ * reminder and the confirmation reach a device that has enabled push. A device that has not enabled
+ * it gets nothing, on any host: that is the stated edge, not a hidden one.
  */
 import { deletionRemindersDue, ownerHandle, runDueDeletions } from '@learning-hub/db'
+import type { DeletionNotice } from '@learning-hub/core/deletion/notify'
 import { startDeletionSweepTimer } from '@learning-hub/core/deletion/sweep'
+import type { RunSummary } from '@learning-hub/core/deletion/run'
+import { createDeletionPushNotifier } from './push'
 
 let running: ReturnType<typeof startDeletionSweepTimer> | null = null
 
@@ -26,13 +29,21 @@ export interface StartedSweep {
 }
 
 /** Start the sweep once per process. A second call returns the first one's handle. */
-export function startDeletionSweep(opts: { intervalMs?: number } = {}): StartedSweep {
+export function startDeletionSweep(
+  opts: {
+    intervalMs?: number
+    notifier?: (notice: DeletionNotice) => Promise<unknown>
+    run?: () => RunSummary
+    dueReminders?: () => readonly { readonly scheduledFor: string }[]
+  } = {},
+): StartedSweep {
   if (running) return { started: false, stop: running.stop }
   const now = () => new Date().toISOString()
   running = startDeletionSweepTimer({
     intervalMs: opts.intervalMs,
-    run: () => runDueDeletions({ now: now(), aliasFor: () => ownerHandle() }),
-    dueReminders: () => deletionRemindersDue({ now: now() }),
+    run: opts.run ?? (() => runDueDeletions({ now: now(), aliasFor: () => ownerHandle() })),
+    dueReminders: opts.dueReminders ?? (() => deletionRemindersDue({ now: now() })),
+    notifier: opts.notifier ?? createDeletionPushNotifier(),
   })
   return { started: true, stop: running.stop }
 }
