@@ -1944,7 +1944,7 @@ export const en: Record<string, string> = {
   'settings.shortcuts.otherAction': 'another action',
   'settings.shortcuts.recording': 'Press a key…',
   'settings.shortcuts.off': 'Off',
-  'settings.shortcuts.rebind': 'Rebind {action}',
+  'settings.shortcuts.rebind': '{key}. Rebind {action}',
   'settings.shortcuts.turnOff': 'Turn off {action}',
   'settings.shortcuts.reset': 'Reset {action} to the default',
   'settings.shortcuts.binding.task.cursor-down': 'Move the cursor down',
