@@ -102,6 +102,36 @@ test('a subpath the exports map does not reach is counted and not judged', () =>
   try {
     const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
     assert.deepEqual(result.missing, [])
+    assert.equal(result.subpathChecked, 1)
+    assert.equal(result.subpaths, 0)
+    assert.equal(result.names, 1)
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a name a subpath module does not export is missing, not skipped', () => {
+  const w = workspace({
+    'packages/core/src/reading/arabic-fonts.ts': 'export const ARABIC_FONTS = 1\n',
+    'apps/web/src/a.ts': "import { NOT_THERE } from '@learning-hub/core/reading/arabic-fonts'\n",
+  })
+  try {
+    const { missing } = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.equal(missing.length, 1)
+    assert.equal(missing[0].name, 'NOT_THERE')
+    assert.equal(missing[0].from, '@learning-hub/core/reading/arabic-fonts')
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a subpath the package does not expose is counted, not judged', () => {
+  const w = workspace({
+    'apps/web/src/a.ts': "import { anything } from '@learning-hub/core/no/such/module'\n",
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.deepEqual(result.missing, [])
     assert.equal(result.subpaths, 1)
     assert.equal(result.subpathsChecked, 0)
     assert.equal(result.names, 0)
