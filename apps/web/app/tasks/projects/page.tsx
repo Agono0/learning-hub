@@ -14,6 +14,8 @@
  * (SSR renders the skeleton — no clock/storage reads at render).
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { dayKeyInZone } from '@learning-hub/core'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, FolderKanban, Plus } from 'lucide-react'
@@ -48,14 +50,18 @@ export interface TasksResponse {
 export default function ProjectsPage() {
   const qc = useQueryClient()
   const { t } = useAppTranslator()
+  const { zone } = useCalendarPrefs()
   const [today, setToday] = useState('')
   const [title, setTitle] = useState('')
   const [color, setColor] = useState<PaletteKey>('indigo')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's day in the reader's zone, the way the finish-day close-out already reads it:
+  // `toISOString()` is UTC, so for anyone east of it the first hours of the day were filed as
+  // yesterday (#3143).
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   const projectsQ = useQuery({
     queryKey: ['tasks-projects'],

@@ -28,6 +28,7 @@ import {
 // public API. Siblings must import them from './shared' — importing this
 // barrel from a sibling creates an import cycle (architecture.test.ts guard).
 export * from './shared'
+export * from './day'
 
 // ── Primitives (defined in ./shared) ────────────────────────────────────────
 
