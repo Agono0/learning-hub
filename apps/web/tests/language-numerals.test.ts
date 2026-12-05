@@ -114,6 +114,32 @@ describe('reading surface numbers go through the formatter', () => {
     expect(displays).toBeGreaterThanOrEqual(16)
   })
 
+  it('the reader size buttons state their px through the formatter', () => {
+    // The size buttons print a bare px number with no unit or sign to hang a pattern on, so this is
+    // the one display the shape sweep cannot see. It sits in the same settings sheet as the line
+    // spacing, so it follows the same rule.
+    const source = readFileSync(join(WEB, 'src/components/reading/ReaderChrome.tsx'), 'utf8')
+    const button = /data-size-px=\{size\}[\s\S]{0,80}?\{([^{}]*)\}/.exec(source)
+    expect(button?.[1]).toContain('formatAppNumber(')
+  })
+
+  it('no message argument is stringified before the message sees it', () => {
+    // A message argument that is already a string is never touched by the translator, so a number
+    // formatted with toFixed at the call site arrives with whatever digits toFixed wrote. The reader
+    // settings sheet did exactly that with the line spacing. The number goes to the formatter as a
+    // number; the message only ever receives the formatter's output.
+    const offenders: string[] = []
+    for (const path of readingSurfaceFiles()) {
+      const source = readFileSync(join(WEB, path), 'utf8')
+      for (const [index, line] of source.split('\n').entries()) {
+        if (/t\('[^']+',\s*\{[^}]*\.toFixed\(/.test(line)) {
+          offenders.push(`${path}:${index + 1} ${line.trim()}`)
+        }
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
   it('an Arabic-Indic number reads as digits a reader recognizes', () => {
     stored('language.numerals', 'arab')
     expect(`${formatAppNumber(62)}%`).toBe('٦٢%')
