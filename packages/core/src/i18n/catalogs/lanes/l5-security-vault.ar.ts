@@ -204,6 +204,12 @@ export const ar: Record<string, string> = {
   'sessions.field.staySignedIn': 'ابقَ مسجّلًا على هذا الجهاز',
   'sessions.warn.minutes': 'تنتهي هذه الجلسة بعد {n} دقيقة إن لم تُستخدم.',
   'sessions.end.action': 'إنهاء الجلسة',
+  'sessions.end.confirmTitle': 'أنهِ هذه الجلسة؟',
+  'sessions.end.confirm':
+    'سيتم تسجيل خروج {device} عند طلبه التالي. لا شيء هنا يتراجع عن ذلك؛ الطريقة الوحيدة للعودة هي تسجيل الدخول من جديد.',
+  'sessions.end.confirmAction': 'أنهِها',
+  'sessions.end.cancel': 'أبقِها',
+  'sessions.authority.note': 'من يحق له إنهاء جلسة يقرره الخادم، لا هذه الشاشة.',
   'sessions.endAll.action': 'إنهاء الجلسات الأخرى ({n})',
   'sessions.endAll.confirmTitle': 'إنهاء الجلسات الأخرى؟',
   'sessions.endAll.confirm':
