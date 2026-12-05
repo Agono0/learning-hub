@@ -4,7 +4,7 @@
  * every response carries only the redacted `urlDisplay`, never the address.
  */
 import { z } from 'zod'
-import { addFeed, listFeeds, removeFeed, setFeedEnabled } from '@learning-hub/db'
+import { addFeed, listFeeds, removeFeed, restoreFeed, setFeedEnabled } from '@learning-hub/db'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
