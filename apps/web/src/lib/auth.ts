@@ -173,12 +173,6 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
   // Sessions carry no pin and are not touched by this.
   if (principal.via === 'api_key' && principal.workspaceId !== workspaceId)
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
-  // The install owner holds every workspace in the install, so a workspace id the owner's own
-  // session names is never another tenant's. The seat exists to stop a pinned caller crossing a
-  // boundary; making the owner's reach depend on a `workspaces` row existing would refuse the owner
-  // in a workspace whose id a lane named but no auth row backs (l7-health-api's empty workspace).
-  // The owner's key is still a key: `via` is `api_key` above, so its pin is the whole of its reach.
-  if (principal.isOwner && principal.via !== 'api_key') return principal
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   return principal
