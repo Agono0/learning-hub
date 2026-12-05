@@ -57,6 +57,7 @@ import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from '@learning-hub/core/i18n/catalogs/lanes/l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from '@learning-hub/core/i18n/catalogs/lanes/l9d-tutor-lifecycle'
+import { en as en_lms_feedback } from '@learning-hub/core/i18n/catalogs/lanes/lms-feedback'
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
 import { en as en_t7_ambient_resurface } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
@@ -138,6 +139,7 @@ registerLaneCatalogs({
   'l9b-tutor-attendance': en_l9b_tutor_attendance,
   'l9c-tutor-counter': en_l9c_tutor_counter,
   'l9d-tutor-lifecycle': en_l9d_tutor_lifecycle,
+  'lms-feedback': en_lms_feedback,
   'remedial-panel': en_remedial_panel,
   't7-ambient-resurface': en_t7_ambient_resurface,
   'transport-panel': en_transport_panel,

@@ -66,6 +66,7 @@ export const SHARED_COMPONENT_LANES = [
   'l9b-tutor-attendance',
   'l9c-tutor-counter',
   'l9d-tutor-lifecycle',
+  'lms-feedback',
   'onboarding-tips-S6-G',
   'release-readiness',
   'reliability-panel',

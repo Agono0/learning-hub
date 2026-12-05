@@ -72,6 +72,8 @@ import {
   noteCounts,
   type Issue,
 } from '@learning-hub/core/courses/feedback'
+import { buildFeedbackInsight } from '@learning-hub/core/courses/feedback-insight'
+import { isClientId, storeFeedbackOnce } from '@learning-hub/core/courses/feedback-queue'
 import {
   createNote as createReleaseNote,
   checkReleaseNote,
@@ -183,6 +185,8 @@ const bodySchema = z.discriminatedUnion('action', [
       kind: z.enum(KINDS),
       body: z.string().min(1).max(1000),
       shareName: z.boolean().optional(),
+      /** The id the learner's device made when it queued the note, so a retry stores one note. */
+      clientId: z.string().max(60).optional(),
     })
     .strict(),
   z
@@ -367,6 +371,9 @@ function issueFrom(input: {
   }
 }
 
+/** The window the author's unit view counts notes over, stated on the screen in days. */
+const INSIGHT_WINDOW_DAYS = 90
+
 export const GET = withRoute(async (req: Request) => {
   const { workspaceId, actorId, isOwner } = requestScope(req)
   const query = readQuery(req, querySchema)
@@ -414,6 +421,18 @@ export const GET = withRoute(async (req: Request) => {
     issues: listCourseFeedbackIssues(workspaceId, courseId),
     replies,
     noteCounts: noteCounts(notes),
+    // Notes side of the unit view (LMS-222). No item attempts are read here yet, so the items are
+    // empty and the screen says so rather than showing a figure it does not have.
+    insight: {
+      ...buildFeedbackInsight({
+        unitIds: [...new Set(notes.map((n) => n.unitId))],
+        notes,
+        items: {},
+        windowDays: INSIGHT_WINDOW_DAYS,
+        now: Date.now(),
+      }),
+      itemsConnected: false,
+    },
     locale,
   })
 })
@@ -504,10 +523,39 @@ export const POST = withRoute(async (req: Request) => {
     case 'feedback.send': {
       const refusal = checkFeedbackNote({ kind: input.kind, body: input.body })
       if (refusal) throw new ApiError(400, 'The note was refused', undefined, `feedback.${refusal}`)
+      if (input.clientId !== undefined && !isClientId(input.clientId)) {
+        throw new ApiError(400, 'The note id is not valid', undefined, 'feedback.bad-id')
+      }
+      // A note queued offline carries the id its device made. The same id from the same learner is
+      // the same note, so a retry after a timeout returns what is stored and changes nothing; the
+      // same id from another learner is refused, because the write below is an upsert by id.
+      if (input.clientId !== undefined) {
+        const decision = storeFeedbackOnce(getCourseFeedbackNote(workspaceId, input.clientId), {
+          clientId: input.clientId,
+          unitId: input.unitId,
+          edition: input.edition,
+          learnerId: actorId,
+          kind: input.kind,
+          body: input.body,
+          at: now,
+          shareName: input.shareName,
+        })
+        if (decision.action === 'conflict') {
+          throw new ApiError(
+            409,
+            'That note id belongs to another note',
+            undefined,
+            'feedback.id-taken',
+          )
+        }
+        if (decision.action === 'duplicate') {
+          return Response.json({ note: decision.note, duplicate: true }, { status: 200 })
+        }
+      }
       const note = addCourseFeedbackNote({
         workspaceId,
         courseId: input.courseId,
-        id: crypto.randomUUID(),
+        id: input.clientId ?? crypto.randomUUID(),
         unitId: input.unitId,
         edition: input.edition,
         learnerId: actorId,
