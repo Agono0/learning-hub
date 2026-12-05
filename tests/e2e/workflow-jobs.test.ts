@@ -39,6 +39,7 @@ describe('workflow job lists', () => {
       'build',
       'dom',
       'e2e',
+      'export',
       'prod-checks',
       'render',
       'route-sweep',
