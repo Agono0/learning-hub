@@ -13,8 +13,13 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import './pair-lane-catalogs'
 
 /**
- * How long the "you are paired" line stays on screen before the redirect. The line only exists in
- * this document, and this document is replaced by the navigation, so it has to paint first.
+ * How long the "you are paired" line stays on screen before the redirect.
+ *
+ * The hold is deliberate. That sentence exists only in this document, and this document is replaced
+ * by the navigation, so it has to paint before the load starts or it is never read at all. Removing
+ * the hold - or shortening it below a paint - restores exactly the dead line this page used to
+ * carry: `l5auth.done` rendered into a document that was already being thrown away. Do not treat it
+ * as an optimisation.
  */
 const PAIR_DONE_HOLD_MS = 900
 
