@@ -8,6 +8,11 @@
  * or deleted page) stay listed with a notice instead of vanishing, and revive on their own
  * when the target comes back. Kinds are page, external URL and tag (a registry tag, shown
  * under its current name and opening the tag's search).
+ *
+ * Drag is not the only way to move a row (KNW-523 rule 6): two arrows on every row step it up
+ * or down inside its own section, and the group picker on the row is the group change. The
+ * arrows stop at the section edge instead of spilling into the next group, so a group change
+ * never happens as a side effect of a step.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -196,6 +201,21 @@ export function Bookmarks() {
     await api(`/api/bookmarks/${encodeURIComponent(id)}`, 'PATCH', { groupId, beforeId })
   }
 
+  /**
+   * The keyboard reorder, the same shape CollectionsIndex carries: one arrow is one sibling
+   * step, and the payload is the one the drop sends - `beforeId` is the row the bookmark
+   * lands before, `undefined` the end of the section. The step is bounded by the section the
+   * row is in: the first row has no up step and the last row has no down step, because a
+   * step that crossed the section edge would change the bookmark's group as a side effect,
+   * and a group change is the picker's job, stated as one.
+   */
+  async function moveBy(id: string, delta: number, list: BookmarkRow[], groupId: string | null) {
+    const index = list.findIndex((row) => row.id === id)
+    const target = index + delta
+    if (index < 0 || target < 0 || target >= list.length) return
+    await move(id, groupId, delta < 0 ? list[target].id : list[target + 1]?.id)
+  }
+
   const knownTargets = useMemo(() => {
     const known = new Set<string>()
     for (const b of data?.ungrouped ?? []) known.add(`${b.kind}:${b.target}`)
@@ -204,7 +224,11 @@ export function Bookmarks() {
     return known
   }, [data])
 
-  function row(b: BookmarkRow) {
+  function row(b: BookmarkRow, list: BookmarkRow[], groupId: string | null) {
+    const index = list.findIndex((x) => x.id === b.id)
+    const canUp = index > 0
+    const canDown = index >= 0 && index < list.length - 1
+    const groups = data?.groups ?? []
     const href =
       b.kind === 'page'
         ? pageLink(b.target)
@@ -256,10 +280,42 @@ export function Bookmarks() {
             <AlertTriangle className="h-3 w-3" /> {t('bookmarks.broken')}
           </Badge>
         )}
-        <IconButton
-          label={t('bookmarks.remove')}
-          onClick={() => void removeOne(b)}
-        >
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
+            onClick={() => void moveBy(b.id, -1, list, groupId)}
+            disabled={!canUp}
+            aria-label={t('bookmarks.move.up')}
+            className="px-1 text-xs text-tertiary disabled:opacity-40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            onClick={() => void moveBy(b.id, 1, list, groupId)}
+            disabled={!canDown}
+            aria-label={t('bookmarks.move.down')}
+            className="px-1 text-xs text-tertiary disabled:opacity-40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+          >
+            ↓
+          </button>
+        </div>
+        {groups.length > 0 && (
+          <select
+            className="input h-8 w-28 shrink-0 text-xs"
+            value={b.groupId ?? ''}
+            aria-label={t('bookmarks.group.picker')}
+            onChange={(e) => void move(b.id, e.target.value || null)}
+          >
+            <option value="">{t('bookmarks.ungrouped')}</option>
+            {groups.map((group) => (
+              <option key={group.id} value={group.id}>
+                {group.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <IconButton label={t('bookmarks.remove')} onClick={() => void removeOne(b)}>
           <Trash2 className="h-4 w-4" />
         </IconButton>
       </li>
@@ -278,7 +334,7 @@ export function Bookmarks() {
           if (dragged) void move(dragged, groupId)
         }}
       >
-        {bookmarks.map(row)}
+        {bookmarks.map((b) => row(b, bookmarks, groupId))}
       </ul>
     )
   }
