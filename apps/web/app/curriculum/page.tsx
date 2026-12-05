@@ -666,8 +666,11 @@ export default function CurriculumPage() {
               <h2 className="text-sm font-semibold">{t.t('cls.mock.studyNext')}</h2>
               <ul ref={recommendationsRevealRef} className="space-y-1.5 text-sm">
                 {skillData.recommendations.map((r) => (
-                  <li key={r.skillId} className="flex items-baseline gap-2">
-                    <span dir="auto" className="min-w-0 flex-1 truncate font-medium">
+                  <li
+                    key={r.skillId}
+                    className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2"
+                  >
+                    <span dir="auto" className="min-w-0 font-medium sm:flex-1 sm:truncate">
                       {r.name}
                     </span>
                     <span className="text-xs text-tertiary">{r.reason}</span>
@@ -738,17 +741,16 @@ export default function CurriculumPage() {
             {skills.length === 0 && (
               <p className="text-sm text-tertiary">{t.t('cls.mock.skillsAppear')}</p>
             )}
-            <div className="relative h-auto min-h-40">
-              {skills.map((s, i) => {
-                const x = 24 + (i % 4) * 25
-                const y = 20 + Math.floor(i / 4) * 32
+            {/* A grid, not absolute positions: a fixed 176px card placed at `24% + 25% per column`
+                overlaps its neighbour below ~700px and clips its own Elo line, and a tree that runs
+                off the edge is worse than one that stacks. */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+              {skills.map((s) => {
                 return (
                   <div
                     key={s.id}
-                    className="absolute w-44 rounded-lg border p-2 text-xs"
+                    className="min-w-0 rounded-lg border p-2 text-xs"
                     style={{
-                      left: `${x}%`,
-                      top: `${y}px`,
                       borderColor: s.unlocked ? 'var(--ac-strong)' : 'var(--hub-border)',
                     }}
                   >
@@ -768,11 +770,13 @@ export default function CurriculumPage() {
                         style={{ width: `${Math.round(s.pKnown * 100)}%` }}
                       />
                     </div>
-                    <div className="mt-1 flex justify-between text-xs text-tertiary">
-                      <span>
+                    <div className="mt-1 flex flex-wrap justify-between gap-x-2 text-xs text-tertiary">
+                      <span className="whitespace-nowrap">
                         {s.masteryLabel} · {Math.round(s.pKnown * 100)}%
                       </span>
-                      <span>{t.t('cls.mock.eloN', { n: Math.round(s.elo) })}</span>
+                      <span className="whitespace-nowrap">
+                        {t.t('cls.mock.eloN', { n: Math.round(s.elo) })}
+                      </span>
                     </div>
                   </div>
                 )
@@ -817,7 +821,7 @@ export default function CurriculumPage() {
                           {t.t('cls.mock.chipWorry')}
                         </span>
                       )}
-                      <span className="flex-1 truncate">
+                      <span className="min-w-0 flex-1 sm:truncate">
                         {d.focusSkills.map((fs) => `${fs.name} (${fs.minutes}m)`).join(' · ') ||
                           t.t('cls.mock.rest')}
                       </span>
