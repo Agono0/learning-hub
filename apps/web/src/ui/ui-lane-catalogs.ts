@@ -23,7 +23,7 @@ import { en as en_s5_rv5a_textsearch } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_a18_install_affordance } from '@learning-hub/core/i18n/catalogs/lanes/a18-install-affordance'
 import { en as en_a18b_sw_update } from '@learning-hub/core/i18n/catalogs/lanes/a18b-sw-update'
 import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_permission } from '@learning-hub/core/i18n/catalogs/lanes/l3-permission'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_s5ink_layers } from '@learning-hub/core/i18n/catalogs/lanes/s5ink-layers'
 import { en as en_a15_settings_a11y } from '@learning-hub/core/i18n/catalogs/lanes/a15-settings-a11y'
@@ -36,7 +36,7 @@ registerLaneCatalogs({
   'a18-install-affordance': en_a18_install_affordance,
   'a18b-sw-update': en_a18b_sw_update,
   'l10c-studios': en_l10c_studios,
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-permission': en_l3_permission,
   'l6-learning-capture': en_l6_learning_capture,
   's5ink-layers': en_s5ink_layers,
   'a15-settings-a11y': en_a15_settings_a11y,

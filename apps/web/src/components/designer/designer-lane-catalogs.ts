@@ -18,12 +18,12 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_designer } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer'
 import { en as en_t5_platform_edges } from '@learning-hub/core/i18n/catalogs/lanes/t5-platform-edges'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
 
 registerLaneCatalogs({
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-designer': en_l3_designer,
   't5-platform-edges': en_t5_platform_edges,
   'a15-route-focus': en_a15_route_focus,
 })

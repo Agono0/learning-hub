@@ -18,8 +18,8 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_shell } from '@learning-hub/core/i18n/catalogs/lanes/l3-shell'
 
 registerLaneCatalogs({
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-shell': en_l3_shell,
 })

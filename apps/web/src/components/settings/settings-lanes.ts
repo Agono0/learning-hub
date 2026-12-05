@@ -20,7 +20,7 @@ export const COMPONENT_SETTINGS_LANES = [
   'history-cap-S6-X',
   'l11b-calendar-feed',
   'l12-asset-credits',
-  'l3-designer-settings',
+  'l3-settings',
   'l5-owner-auth',
   'l7-forms-export',
   's39-settings-states',

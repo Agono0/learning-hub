@@ -40,7 +40,13 @@ import { en as en_l18_terms_glossary } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_l19_vault_shred } from '@learning-hub/core/i18n/catalogs/lanes/l19-vault-shred'
 import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph'
 import { en as en_l20_billing } from '@learning-hub/core/i18n/catalogs/lanes/l20-billing'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_dash } from '@learning-hub/core/i18n/catalogs/lanes/l3-dash'
+import { en as en_l3_diagnostics } from '@learning-hub/core/i18n/catalogs/lanes/l3-diagnostics'
+import { en as en_l3_focus } from '@learning-hub/core/i18n/catalogs/lanes/l3-focus'
+import { en as en_l3_notifications } from '@learning-hub/core/i18n/catalogs/lanes/l3-notifications'
+import { en as en_l3_permission } from '@learning-hub/core/i18n/catalogs/lanes/l3-permission'
+import { en as en_l3_shell } from '@learning-hub/core/i18n/catalogs/lanes/l3-shell'
+import { en as en_l3_updates } from '@learning-hub/core/i18n/catalogs/lanes/l3-updates'
 import { en as en_l4_sync_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4-sync-collab'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 import { en as en_l5_access_overview } from '@learning-hub/core/i18n/catalogs/lanes/l5-access-overview'
@@ -108,7 +114,13 @@ registerLaneCatalogs({
   'l19-vault-shred': en_l19_vault_shred,
   'l2-pages-graph': en_l2_pages_graph,
   'l20-billing': en_l20_billing,
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-dash': en_l3_dash,
+  'l3-diagnostics': en_l3_diagnostics,
+  'l3-focus': en_l3_focus,
+  'l3-notifications': en_l3_notifications,
+  'l3-permission': en_l3_permission,
+  'l3-shell': en_l3_shell,
+  'l3-updates': en_l3_updates,
   'l4-sync-collab': en_l4_sync_collab,
   'l4c-collab': en_l4c_collab,
   'l5-access-overview': en_l5_access_overview,

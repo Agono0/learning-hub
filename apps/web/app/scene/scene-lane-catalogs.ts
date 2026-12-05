@@ -19,11 +19,11 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l11c_ambient_presets } from '@learning-hub/core/i18n/catalogs/lanes/l11c-ambient-presets'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_ambient } from '@learning-hub/core/i18n/catalogs/lanes/l3-ambient'
 import { en as en_l6v_ambient_prefs } from '@learning-hub/core/i18n/catalogs/lanes/l6v-ambient-prefs'
 
 registerLaneCatalogs({
   'l11c-ambient-presets': en_l11c_ambient_presets,
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-ambient': en_l3_ambient,
   'l6v-ambient-prefs': en_l6v_ambient_prefs,
 })

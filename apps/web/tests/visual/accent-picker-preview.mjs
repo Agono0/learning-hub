@@ -1,59 +1,29 @@
 #!/usr/bin/env node
-/**
- * Visual check for the accent picker (THM-003), in English and Arabic, on both
- * themes.
- *
- * The picker is the one control whose whole point is colour, so a text-only check
- * proves nothing: the swatches have to be on screen against the surfaces they will
- * be painted on. The preset list, the values and the two surfaces are read out of
- * packages/core (never retyped), the strings out of the catalog, and the ratios
- * are recomputed here from the same values so the numbers on screen are checked
- * against the maths rather than copied from it.
- *
- * Stand-in, stated plainly: it does not run through the app. The component's
- * Tailwind classes are not compiled in this box, so the markup is rebuilt with the
- * same structure, strings, values and type rules. What it proves is that the real
- * strings in both directions, at the real sizes, with the real colours on the real
- * light and dark surfaces, do not clip, do not overflow, and that the failing
- * custom value says its ratio and cannot be saved.
- *
- * Usage, from the repo root with playwright installed:
- *   node apps/web/tests/visual/accent-picker-preview.mjs
- */
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-const HERE = dirname(fileURLToPath(import.meta.url))
-const REPO = join(HERE, '../../../..')
-const ARTIFACTS = join(HERE, 'artifacts')
-const FONTS = join(ARTIFACTS, 'fonts')
-const UA =
-  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
-
-async function grab(family, weights) {
-  const url = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@${weights}&display=swap`
-  const css = await (await fetch(url, { headers: { 'User-Agent': UA } })).text()
-  const first = [...css.matchAll(/url\((https:[^)]+\.woff2)\)/g)][0]?.[1]
-  if (!first) throw new Error(`no woff2 for ${family}`)
-  const buf = Buffer.from(await (await fetch(first)).arrayBuffer())
-  const file = join(FONTS, `${family.replace(/\s+/g, '-')}.woff2`)
-  writeFileSync(file, buf)
-  return file
-}
+/** Pull one locale's strings for a key prefix out of the lanes the catalog was split into. */
+const L3_LANES = [
+  'l3-settings',
+  'l3-diagnostics',
+  'l3-shell',
+  'l3-designer',
+  'l3-dash',
+  'l3-permission',
+  'l3-notifications',
+  'l3-rooms',
+  'l3-pages-ws',
+  'l3-ambient',
+  'l3-updates',
+  'l3-focus',
+]
 
 function catalog(locale) {
-  const src = readFileSync(
-    join(REPO, 'packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts'),
-    'utf8',
-  )
-  const start = src.indexOf(`export const ${locale}`)
-  const nextStart = locale === 'en' ? src.indexOf('export const ar', start) : src.length
-  const block = src.slice(start, nextStart > start ? nextStart : src.length)
   const out = {}
   const re = /'([^']+)':\s*(?:'((?:[^'\\]|\\.)*)'|\n\s*'((?:[^'\\]|\\.)*)')/g
-  let m
-  while ((m = re.exec(block))) out[m[1]] = (m[2] ?? m[3] ?? '').replace(/\\'/g, "'")
+  for (const lane of L3_LANES) {
+    const file = locale === 'en' ? `${lane}.ts` : `${lane}.ar.ts`
+    const src = readFileSync(join(REPO, 'packages/core/src/i18n/catalogs/lanes', file), 'utf8')
+    let m
+    while ((m = re.exec(src))) out[m[1]] = (m[2] ?? m[3] ?? '').replace(/\\'/g, "'")
+  }
   return out
 }
 

@@ -163,9 +163,20 @@ import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
 import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
+import { en as en_l3_ambient } from './l3-ambient'
+import { en as en_l3_dash } from './l3-dash'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
-import { en as en_l3_designer_settings } from './l3-designer-settings'
+import { en as en_l3_designer } from './l3-designer'
+import { en as en_l3_diagnostics } from './l3-diagnostics'
+import { en as en_l3_focus } from './l3-focus'
+import { en as en_l3_notifications } from './l3-notifications'
 import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
+import { en as en_l3_pages_ws } from './l3-pages-ws'
+import { en as en_l3_permission } from './l3-permission'
+import { en as en_l3_rooms } from './l3-rooms'
+import { en as en_l3_settings } from './l3-settings'
+import { en as en_l3_shell } from './l3-shell'
+import { en as en_l3_updates } from './l3-updates'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
@@ -450,9 +461,20 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l20_billing,
   en_l24_exam_profiles_S6_I,
   en_l26_timezone,
+  en_l3_ambient,
+  en_l3_dash,
   en_l3_design_marketplace,
-  en_l3_designer_settings,
+  en_l3_designer,
+  en_l3_diagnostics,
+  en_l3_focus,
+  en_l3_notifications,
   en_l3_page_designer_layout,
+  en_l3_pages_ws,
+  en_l3_permission,
+  en_l3_rooms,
+  en_l3_settings,
+  en_l3_shell,
+  en_l3_updates,
   en_l34_card_browser_bulk,
   en_l3p_page_designer_blocks,
   en_l4_sync_collab,

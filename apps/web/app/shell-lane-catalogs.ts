@@ -19,7 +19,7 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_interference_page } from '@learning-hub/core/i18n/catalogs/lanes/interference-page'
-import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l3_dash } from '@learning-hub/core/i18n/catalogs/lanes/l3-dash'
 import { en as en_l3_page_designer_layout } from '@learning-hub/core/i18n/catalogs/lanes/l3-page-designer-layout'
 import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
@@ -34,7 +34,7 @@ import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wi
 
 registerLaneCatalogs({
   'interference-page': en_interference_page,
-  'l3-designer-settings': en_l3_designer_settings,
+  'l3-dash': en_l3_dash,
   'l3-page-designer-layout': en_l3_page_designer_layout,
   'a11-weakness-radar': en_a11_weakness_radar,
   's4-ar-leftovers': en_s4_ar_leftovers,

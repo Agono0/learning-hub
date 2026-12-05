@@ -1,0 +1,56 @@
+/**
+ * Message keys with the prefix ambient, split out of l3-designer-settings so a surface
+ * that paints one of these families does not carry the other eleven. Keys are unchanged and keep
+ * their original text; the split is proven by packages/core/tests/i18n-lane-split.test.ts, which
+ * asserts that the union of the split lanes is exactly the old key set, with no key in two lanes.
+ */
+export const en: Record<string, string> = {
+  'ambient.import.reason.embed': 'Plays an online video. Off until you turn it on.',
+  'ambient.import.reason.volume': 'Volume is above your limit, so it is lowered.',
+  'ambient.import.reason.motion': 'Motion is removed because you asked for reduced motion.',
+  'ambient.import.reason.links': 'Contains a link. Shown as text, never opened.',
+  'ambient.import.reason.pack': 'Needs a sound you do not have. That sound stays off.',
+  'ambient.share.open': 'Share or import',
+  'ambient.share.title': 'Share a scene',
+  'ambient.share.exportHeading': 'Share this scene',
+  'ambient.share.copy': 'Copy share text',
+  'ambient.share.copied': 'Copied',
+  'ambient.share.download': 'Download file',
+  'ambient.share.tooLarge': 'This scene is too large for share text. Download the file instead.',
+  'ambient.share.note.video-not-included': 'The video is not included. Its still frame is kept.',
+  'ambient.share.note.image-too-large':
+    'The image is over 2 MB, so a gradient from its colors is used.',
+  'ambient.share.note.image-not-attached':
+    'The image is not attached. It shows only where the same image exists.',
+  'ambient.share.importHeading': 'Import a scene',
+  'ambient.share.paste': 'Paste share text',
+  'ambient.share.chooseFile': 'Or choose a file',
+  'ambient.share.review': 'Review',
+  'ambient.share.invalid': 'This is not a scene we can read.',
+  'ambient.share.reviewHeading': 'Before you save',
+  'ambient.share.nothingPlays': 'Nothing plays and no timer starts when you import.',
+  'ambient.share.nothingToReview': 'Nothing needs your attention.',
+  'ambient.share.locked': 'Locked by your limits',
+  'ambient.share.save': 'Save scene',
+  'ambient.share.saved': 'Scene saved',
+  'ambient.share.saveFailed': 'The scene could not be saved. Try again.',
+  'ambient.screen.dialog': 'Scene: {name}',
+  'ambient.screen.mixerMuted': 'Mixer muted',
+  'ambient.screen.mixerUnmuted': 'Mixer unmuted',
+  'ambient.screen.timerPaused': 'Timer paused',
+  'ambient.screen.timerRunning': 'Timer running',
+  'ambient.screen.complete': 'Focus block complete',
+  'ambient.screen.pause': 'Pause',
+  'ambient.screen.play': 'Play',
+  'ambient.screen.mute': 'Mute',
+  'ambient.screen.unmute': 'Unmute',
+  'ambient.screen.fullscreen': 'Fullscreen',
+  'ambient.screen.exitFullscreen': 'Exit fullscreen',
+  'ambient.screen.exit': 'Exit scene',
+  'ambient.background.videoTitle': 'Embedded video background',
+  'ambient.scenes.label': 'Scenes',
+  'ambient.scenes.sounds': '{count, plural, one {# sound} other {# sounds}}',
+  'ambient.scenes.loading': 'Loading scenes',
+  'ambient.scenes.error': 'Scenes could not be loaded.',
+  'ambient.scenes.empty': 'No scenes installed yet.',
+}
