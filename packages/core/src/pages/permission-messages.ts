@@ -19,6 +19,7 @@ export type PermissionMessageId =
   | 'page.locked.full'
   | 'plan.limit.reached'
   | 'access.request.pending'
+  | 'page.unavailable.retry'
 
 export interface MessageText {
   action: string
@@ -131,6 +132,20 @@ export const PERMISSION_MESSAGES: Readonly<Record<PermissionMessageId, Permissio
       action: 'فتح هذه الصفحة',
       reason: 'طلبك في انتظار قرار المالك.',
       nextStep: 'سيصلك إشعار بمجرد البت فيه.',
+    },
+  },
+  'page.unavailable.retry': {
+    id: 'page.unavailable.retry',
+    announce: 'polite',
+    en: {
+      action: 'Open this page',
+      reason: 'The page did not load. The connection or the server failed, not the page.',
+      nextStep: 'Try again in a moment.',
+    },
+    ar: {
+      action: 'فتح هذه الصفحة',
+      reason: 'لم تُحمَّل الصفحة. تعطّل الاتصال أو الخادم، والصفحة نفسها قد تكون سليمة.',
+      nextStep: 'حاول مرة أخرى بعد لحظات.',
     },
   },
 }

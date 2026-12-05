@@ -198,6 +198,7 @@ export const en: Record<string, string> = {
   'shell.nav.notes-transfer': 'Notes transfer',
   'shell.nav.settings-device': 'This device',
   'shell.nav.settings-devices': 'Devices',
+  'shell.nav.settings-windows': 'Platform windows',
   'diagnostics.hub.title': 'Diagnostics',
   'diagnostics.common.measured': 'measured {at} UTC',
   'diagnostics.common.at': 'at {commit}',

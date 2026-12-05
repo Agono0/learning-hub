@@ -49,6 +49,7 @@ export const ar: Record<string, string> = {
   'publish.reader.children': 'الصفحات الداخلية',
   'publish.reader.gone': 'هذه الصفحة غير متاحة',
   'publish.reader.goneHint': 'قد يكون العنوان أُزيل، أو لم يكن موجودًا أصلًا.',
+  'publish.reader.retry': 'حاول مرة أخرى',
   'publish.reader.themeLight': 'فاتح',
   'publish.reader.themeDark': 'داكن',
   'publish.reader.print': 'طباعة',
