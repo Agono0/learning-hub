@@ -201,14 +201,21 @@ describe('a card embed reads on paper and to a visitor', () => {
 
   it("prints the author's own words when they exist", () => {
     const blocks = build([
-      { type: 'card_embed', text: '', props: { cardId: 'card_fixture', displayText: 'Cell membrane card' }, shows: '' },
+      {
+        type: 'card_embed',
+        text: '',
+        props: { cardId: 'card_fixture', displayText: 'Cell membrane card' },
+        shows: '',
+      },
     ])
     expect(printed(blocks)).toContain('Cell membrane card')
     expect(visitor(blocks)).toContain('Cell membrane card')
   })
 
   it('names the block when the card is not loaded and the author wrote nothing', () => {
-    const blocks = build([{ type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' }])
+    const blocks = build([
+      { type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' },
+    ])
     expect(printed(blocks)).toContain(missing)
     expect(visitor(blocks)).toContain(missing)
   })
@@ -233,6 +240,17 @@ describe('one page, three readings', () => {
     const markup = visitor(build(ROWS))
     const missing = ROWS.filter((row) => !markup.includes(row.shows)).map((row) => row.type)
     expect(missing).toEqual([])
+  })
+
+  it('draws nothing for a card reference the author never captioned', () => {
+    // Neither reading can open the card, so an uncaptioned embed stays blank rather than printing an
+    // id the reader cannot use; nothing from a deck the visitor may not reach reaches the page.
+    const blocks = build([
+      { type: 'card_embed', text: '', props: { cardId: 'card_9f3a' }, shows: '' },
+    ])
+    for (const markup of [printed(blocks), visitor(blocks)]) {
+      expect(markup).not.toContain('card_9f3a')
+    }
   })
 
   it('moves a block on paper and on the public link, not only in the editor', () => {
