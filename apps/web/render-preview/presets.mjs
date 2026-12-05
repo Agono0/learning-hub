@@ -19,6 +19,7 @@
  * shells that read the mode from the URL keep doing it.
  */
 import path from 'node:path'
+import { measureInPage } from './planner-probe.mjs'
 
 /** The eight shells `entry.tsx` writes, four panels in two languages. */
 const DIAGNOSTIC_SHELLS = [
@@ -1545,5 +1546,35 @@ export const PRESETS = {
     name: 'arena-3d/{state}-{width}-{theme}.png',
     probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
     check: (probe) => SCREEN_CHECK(probe),
+  },
+
+  /**
+   * `/planner` and the three redesign directions drawn on top of it.
+   *
+   * The baseline state is the shipped page; `a`, `b` and `c` are prototypes composed from the same
+   * shipped cards and the same `/api/*` answers (`planner-fixtures.ts`), rendered at the width the
+   * redesign was argued at. The probe is the measurement the issue cites: how many surfaces compete,
+   * how many controls exist, where the first real control starts, how many type voices a reader
+   * meets above the fold, and how tall the page is.
+   */
+  planner: {
+    page: 'planner.html',
+    states: ['baseline', 'a', 'b', 'c'].flatMap((variant) =>
+      ['en', 'ar'].map((locale) => ({
+        label: `${variant}-${locale}`,
+        query: `variant=${variant}&locale=${locale}`,
+        vars: { variant, locale },
+      })),
+    ),
+    widths: [
+      { width: 390, height: 844 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 1400,
+    reducedMotion: true,
+    name: 'planner/planner-{state}-{width}-{theme}.png',
+    probe: (page) => page.evaluate(measureInPage),
   },
 }
