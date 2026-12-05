@@ -28,7 +28,7 @@ import './shared-lane-catalogs'
 
 const MINUTES: Partial<Record<LockDelay, number>> = { '5m': 5, '15m': 15 }
 
-export function AppLockPanel({ locale = 'en' }: { locale?: string }) {
+export function AppLockPanel({ locale }: { locale?: string }) {
   const translator = useAppTranslator(locale)
   const { t, dir } = translator
   const delay = useStoredSetting<LockDelay>('privacy.lock.delay')

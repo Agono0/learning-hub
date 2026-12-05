@@ -1,5 +1,7 @@
 # 45.03 Spatial cognition studio: mental rotation, kinematics, scenarios and index
 
+**Status:** reachable - `apps/web/app/spatial/page.tsx` exists and the import graph reaches it; `packages/core/tests/spatial-rotation-engine.test.ts` imports it; not driven in a browser.
+
 Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b70dfbe5e2dd07ff91421b29. Template: `../00-entry-template.md`. The route `/spatial` renders one client studio with four tabs. There is no API route for it and no table: everything below lives in the page's memory and is lost on reload. Numbers marked "by calculation" were worked out from the code, not run.
 
 ### SPR-301 Mental rotation trials and the latency model

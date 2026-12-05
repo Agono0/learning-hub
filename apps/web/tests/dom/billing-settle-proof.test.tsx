@@ -1,10 +1,10 @@
 /**
  * The step-up gate in front of a hand settlement (B3, PRM-351).
  *
- * The route test proves the refusal; this proves the panel asks for the proof before the request
- * instead of letting a person press a button that can only fail: a mark with no fresh proof shows
- * the proof form and a disabled button, the proof goes to `/api/auth/step-up` for the settlement
- * action alone, and with a proof the button is the one it always was.
+ * The route test proves the refusal; this proves the panel says the true thing about it: a mark
+ * with no fresh proof shows the gate and a disabled button, the gate says a proof cannot be
+ * verified yet instead of offering a field nothing can check, nothing is sent to
+ * `/api/auth/step-up`, and with a proof the button is the one it always was.
  */
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -78,7 +78,7 @@ beforeEach(() => {
 })
 
 describe('the proof gate on a hand settlement', () => {
-  it('asks for the proof before the mark, and sends it for billing.settle alone', async () => {
+  it('says a proof cannot be verified yet instead of collecting one it cannot check', async () => {
     await mount(false)
 
     expect(screen.getByText('Prove it is you before this is recorded')).toBeTruthy()
@@ -86,22 +86,18 @@ describe('the proof gate on a hand settlement', () => {
     const mark = screen.getByRole('button', { name: 'Mark as settled' }) as HTMLButtonElement
     expect(mark.disabled).toBe(true)
 
-    fireEvent.change(screen.getByLabelText('How do you want to prove it'), {
-      target: { value: 'password' },
-    })
-    fireEvent.change(screen.getByLabelText('Password or code'), {
-      target: { value: 'correct-horse' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Prove it is you' }))
+    // The gate is where the proof form used to be, and it offers no field: there is nothing the
+    // panel could send that the route would be able to check.
+    expect(
+      screen.getByText(
+        'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
+      ),
+    ).toBeTruthy()
+    expect(screen.queryByLabelText('Password or code')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Prove it is you' })).toBeNull()
 
-    await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(1))
-    expect(apiSend).toHaveBeenCalledWith('/api/auth/step-up', 'POST', {
-      sessionId: 'session-1',
-      action: 'billing.settle',
-      method: 'password',
-      outcome: 'success',
-    })
-    // The mark itself was not sent: the proof comes first.
+    // Nothing was sent to the proof route, and the mark itself still waits for a proof.
+    expect(apiSend.mock.calls.some(([path]) => path === '/api/auth/step-up')).toBe(false)
     expect(apiSend.mock.calls.some(([path]) => path === '/api/billing/settlements')).toBe(false)
   })
 

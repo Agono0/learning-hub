@@ -1,5 +1,7 @@
 # 10.14 Text to speech and per-card statistics
 
+**Status:** reachable - `packages/core/src/a11y/wcag.ts` exists and the import graph reaches it; `packages/core/tests/fsrs-optimizer.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `8f1ee6a9` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file is the full-template form of the TTS and card-stat bullets that were in `03-import-tts-card-stats.md` (TTS-001 to TTS-007, STC-001 to STC-008); the ids are unchanged and the brief is now an index. Anki import is `13-anki-import.md`.
 
 Read in the tree before writing:

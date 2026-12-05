@@ -15,7 +15,7 @@ import {
   type SlashItem,
 } from '@learning-hub/core/blocks/slash'
 import { filterAnchors } from '@learning-hub/core/pages/anchors'
-import { normalizePageTarget } from '@learning-hub/core/pages/links'
+import { normalizePageTarget } from '@learning-hub/core/pages/normalize'
 import type { PageAnchors } from '@learning-hub/core/pages/index'
 import { fetchPageAnchors, searchPages } from '@/lib/pages-api'
 import type { TriggerEvent, TriggerHandlers, TriggerKind } from '../contract'

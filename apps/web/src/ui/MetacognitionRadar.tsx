@@ -5,7 +5,7 @@ import { Compass, ShieldAlert, Sparkles, TrendingDown, TrendingUp } from 'lucide
 import { Badge } from './Feedback'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './ui-lane-catalogs'
+import './lane-catalogs/ui-kit-telemetry'
 
 export interface MetacognitionRadarProps {
   /** Brier calibration score: 0 = perfect probability alignment, 1 = maximum error */

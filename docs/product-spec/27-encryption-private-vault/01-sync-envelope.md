@@ -1,5 +1,7 @@
 # 27.1 The encrypted sync and backup envelope
 
+**Status:** reachable - `apps/web/src/server/handlers/backup/route.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
+
 The envelope is the only container that leaves the device when the user turns on encrypted sync or exports an encrypted backup. It is implemented in `packages/core/src/sync-crypto.ts` and validated by `encryptedSyncEnvelopeSchema`.
 
 **Citation check, 2026-12-02, main d1fefbaea:** 4 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.

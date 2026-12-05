@@ -69,6 +69,7 @@ export function PausesPanel({
   const [end, setEnd] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
   const [precheck, setPrecheck] = useState<string | null>(null)
+  const [removedPause, setRemovedPause] = useState<number | null>(null)
 
   const add = useMutation({
     mutationFn: () =>
@@ -87,9 +88,21 @@ export function PausesPanel({
     onError: (e) => setProblem(errorCode(e)),
   })
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.calendarFeed'),
     mutationFn: (id: number) => apiSend(`/api/streak-pauses?id=${id}`, 'DELETE'),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: key }),
+    onSuccess: (_res, id) => {
+      setRemovedPause(id)
+      void qc.invalidateQueries({ queryKey: key })
+    },
+  })
+  // The door back: DELETE only tombstones the row, so PUT clears the tombstone.
+  const undoRemove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'failure.what.streakPause'),
+    mutationFn: (id: number) => apiSend('/api/streak-pauses', 'PUT', { id }),
+    onSuccess: () => {
+      setRemovedPause(null)
+      void qc.invalidateQueries({ queryKey: key })
+    },
   })
 
   const pauses = list.data?.pauses ?? []
@@ -132,6 +145,19 @@ export function PausesPanel({
             </li>
           ))}
         </ul>
+      )}
+
+      {removedPause !== null && (
+        <div className="flex flex-wrap items-center gap-2" role="status">
+          <p className="text-sm text-secondary">{t('settings.calendar.pauses.removed')}</p>
+          <Button
+            variant="secondary"
+            onClick={() => undoRemove.mutate(removedPause)}
+            disabled={undoRemove.isPending}
+          >
+            {t('settings.calendar.pauses.removed.undo')}
+          </Button>
+        </div>
       )}
 
       <form
@@ -207,6 +233,7 @@ export function FeedsPanel({ t }: { t: T }) {
   const [name, setName] = useState('')
   const [url, setUrl] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
+  const [removedFeed, setRemovedFeed] = useState<string | null>(null)
   const done = () => void qc.invalidateQueries({ queryKey: key })
 
   const add = useMutation({
@@ -220,7 +247,7 @@ export function FeedsPanel({ t }: { t: T }) {
     onError: (e) => setProblem(errorCode(e)),
   })
   const toggle = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.calendarFeed'),
     mutationFn: (f: Feed) =>
       apiSend('/api/calendar-feeds', 'PATCH', { id: f.id, enabled: !f.enabled }),
     onSuccess: done,
@@ -238,10 +265,23 @@ export function FeedsPanel({ t }: { t: T }) {
     onError: (_e, id) => setResults((r) => ({ ...r, [id]: { ok: false, error: 'network' } })),
   })
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.calendarFeed'),
     mutationFn: (id: string) =>
       apiSend(`/api/calendar-feeds?id=${encodeURIComponent(id)}`, 'DELETE'),
-    onSuccess: done,
+    onSuccess: (_res, id) => {
+      setRemovedFeed(id)
+      done()
+    },
+  })
+  // The door back: DELETE only tombstones the row, so PUT clears the tombstone
+  // and the feed returns with the address it was added with.
+  const undoRemove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'failure.what.calendarFeed'),
+    mutationFn: (id: string) => apiSend('/api/calendar-feeds', 'PUT', { id }),
+    onSuccess: () => {
+      setRemovedFeed(null)
+      done()
+    },
   })
 
   const feeds = list.data?.feeds ?? []
@@ -321,6 +361,19 @@ export function FeedsPanel({ t }: { t: T }) {
             )
           })}
         </ul>
+      )}
+
+      {removedFeed !== null && (
+        <div className="flex flex-wrap items-center gap-2" role="status">
+          <p className="text-sm text-secondary">{t('settings.calendar.feeds.removed')}</p>
+          <Button
+            variant="secondary"
+            onClick={() => undoRemove.mutate(removedFeed)}
+            disabled={undoRemove.isPending}
+          >
+            {t('settings.calendar.feeds.removed.undo')}
+          </Button>
+        </div>
       )}
 
       <form

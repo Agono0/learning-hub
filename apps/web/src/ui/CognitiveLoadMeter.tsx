@@ -7,7 +7,7 @@ import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { formatMetric } from '@/lib/studio-a11y'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './ui-lane-catalogs'
+import './lane-catalogs/ui-kit-telemetry'
 
 export interface CognitiveLoadMeterProps {
   /** Overall cognitive load percentage (0 to 100) */

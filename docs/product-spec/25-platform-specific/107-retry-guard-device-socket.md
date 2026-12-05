@@ -1,5 +1,7 @@
 # Transport retry, host guard, device identity, and live socket contracts
 
+**Status:** reachable - `apps/web/src/lib/device.ts` exists and the import graph reaches it; `apps/web/tests/device.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/lib/{transport-retry,host-guard,device,online-socket}.ts` (read this session).
 
 ### PLAT-954 GET-only transport retry policy

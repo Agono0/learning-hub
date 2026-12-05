@@ -14,16 +14,17 @@
  * moment gets and what to do when the value cannot be read.
  */
 
-import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
+import { formatDate, formatTime, isSupportedLocale } from '@learning-hub/core/i18n/index'
+import type { LocaleCode } from '@learning-hub/core/i18n/locales'
 
-export type AppLocale = 'en' | 'ar'
+export type AppLocale = LocaleCode
 
 /**
- * The locale for a `<html lang>` value. Only Arabic is read as Arabic; a missing or unknown value
- * reads as English, which is the app's default.
+ * The locale for a `<html lang>` value. A shipped locale reads as itself (the locale manifest);
+ * a missing or unknown value reads as English, which is the app's default.
  */
 export function appLocaleFrom(lang: string | null | undefined): AppLocale {
-  return lang === 'ar' ? 'ar' : 'en'
+  return lang && isSupportedLocale(lang) ? lang : 'en'
 }
 
 /**

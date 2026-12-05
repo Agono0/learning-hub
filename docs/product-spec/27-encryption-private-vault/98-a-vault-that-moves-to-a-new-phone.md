@@ -1,5 +1,7 @@
 # 27.98 A vault that moves to a new phone
 
+**Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
+
 A person replaces a phone. These entries say how the vault arrives without a key crossing a server.
 
 ### ENC-970 A new device is set up from an old one

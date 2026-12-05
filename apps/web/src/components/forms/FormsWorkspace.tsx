@@ -27,6 +27,7 @@ import { FormSettingsPanel } from './FormSettingsPanel'
 import { FormEmbedPanel } from './FormEmbedPanel'
 import { FormVersions } from './FormVersions'
 import { localizedFailureText } from '@/lib/localized-failure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 interface FormSummary {
   id: string
@@ -65,6 +66,11 @@ export function FormsWorkspace() {
   const [formId, setFormId] = useState('')
   const [tab, setTab] = useState<Tab>('fields')
   const [error, setError] = useState('')
+  // A failed read is not an empty select. The two reads are tracked apart, each with its own
+  // retry, so the reader is told which one failed instead of one shared "something failed".
+  const [workspacesError, setWorkspacesError] = useState<unknown>(null)
+  const [databasesError, setDatabasesError] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search)
@@ -72,25 +78,27 @@ export function FormsWorkspace() {
     // A notice links here with `?form=<id>&tab=responses`.
     const wantedTab = wanted.get('tab') as Tab | null
     if (wantedTab && TABS.includes(wantedTab)) setTab(wantedTab)
+    setWorkspacesError(null)
     apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
       .then((r) => {
         setWorkspaces(r.workspaces)
         setScope(r.workspaces[0]?.id ?? '')
       })
-      .catch((e) => setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t)))
-  }, [])
+      .catch((e) => setWorkspacesError(e))
+  }, [attempt])
 
   useEffect(() => {
     setDatabases([])
     setDatabaseId('')
+    setDatabasesError(null)
     if (!scope) return
     databaseRequest<{ databases: { id: string; title: string }[] }>('databases', scope)
       .then((r) => {
         setDatabases(r.databases)
         setDatabaseId(r.databases[0]?.id ?? '')
       })
-      .catch((e) => setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t)))
-  }, [scope])
+      .catch((e) => setDatabasesError(e))
+  }, [scope, attempt])
 
   const loadForms = useCallback(async () => {
     if (!databaseId) {
@@ -128,6 +136,20 @@ export function FormsWorkspace() {
         <p dir="auto" role="alert" className="text-danger-text">
           {error}
         </p>
+      ) : null}
+      {workspacesError ? (
+        <LocalizedLoadFailure
+          error={workspacesError}
+          what={t('s4.el.forms.workspace')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
+      ) : null}
+      {databasesError ? (
+        <LocalizedLoadFailure
+          error={databasesError}
+          what={t('s4.el.forms.database')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       ) : null}
       <div className="grid gap-3 sm:grid-cols-3">
         <SelectField

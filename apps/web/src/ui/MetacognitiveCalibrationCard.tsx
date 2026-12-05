@@ -32,7 +32,7 @@ import { Badge } from './Feedback'
 import { cx } from './cx'
 import { hapticLight, hapticMedium, hapticWarning } from '@/platform/haptics'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './ui-lane-catalogs'
+import './lane-catalogs/ui-kit-telemetry'
 
 export interface MetacognitiveCalibrationCardProps {
   initialJudgments?: JudgmentOfLearning[]

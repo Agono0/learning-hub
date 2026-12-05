@@ -62,4 +62,6 @@ export const ar: Record<string, string> = {
   'exam.oral.grading.incomplete': 'بعض المعايير بلا درجة',
   'exam.oral.grading.notAutomatic':
     'درجة التقييم حكم شخص. تُحفظ مع التقييم الذي بُنيت عليه، وتعديل التقييم لاحقًا لا يغيّرها.',
+  'exam.oral.grading.failed':
+    'لم تُحفظ هذه الدرجة. ما زال الجواب يعرض الدرجة السابقة.',
 }

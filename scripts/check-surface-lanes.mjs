@@ -16,11 +16,25 @@
  *     the legacy catalog.
  * Keys no lane defines at all are `check-i18n-keys-used.mjs`'s business, so they are skipped here.
  *
- * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list]
+ * The key pattern matches camelCase segments (`audioPacks.title`, `s4.el.platformServer.title`).
+ * It did not until 2026-12-05: every segment had to be lowercase, so a surface whose words are
+ * camelCase keys was never checked at all, and `/diagnostics/platform-server` shipped 87 of them as
+ * text in the prerendered HTML while this gate reported 0 problems. Widening it took the scanned
+ * lane key uses from 10099 to 14846, which is the size of that blind spot.
+ *
+ * A widening cannot be a flag day, so violations are a ratchet. Every violation is recorded one by
+ * one in `surface-lane-baseline.json` as `kind|file|key` (`uncovered`: the surface's manifest does
+ * not name the key's lane; `orphan`: no directory above the file holds a manifest), and a run fails
+ * only on an entry that is not in that file. `--write-baseline` records the current set; it keeps
+ * the sections it does not own, because the manifest test writes `literalOnlyLanes` there. A run
+ * that finds baselined entries gone says so, so the ratchet gets lowered rather than forgotten.
+ *
+ * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list] [--write-baseline]
  *   (run through tsx: npm run check:surface-lanes)
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, dirname, join, relative } from 'node:path'
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
@@ -39,7 +53,7 @@ const SKIP = new Set([
 ])
 const EXT = /\.(ts|tsx|js|jsx|mjs)$/
 const MANIFEST = /-lanes\.ts$/
-const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
 
 function* walk(dir) {
@@ -93,12 +107,19 @@ function owner(file) {
 }
 
 let checked = 0
+const HERE = dirname(fileURLToPath(import.meta.url))
+const BASELINE_PATH = resolve(HERE, 'surface-lane-baseline.json')
+
+/** Violations as stable keys, so the baseline can name them one by one and a count cannot hide a swap. */
+const violations = new Map()
+const add = (kind, file, key, lane) => {
+  violations.set(`${kind}|${relative('.', file)}|${key}`, { kind, file, key, lane })
+}
+
 for (const file of files) {
   const dir = owner(file)
-  if (!dir || MANIFEST.test(basename(file))) continue
   const text = readFileSync(file, 'utf8')
   if (!text.includes('t(')) continue
-  const own = new Set(surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})))
   for (const re of CALLS) {
     re.lastIndex = 0
     let m
@@ -106,19 +127,81 @@ for (const file of files) {
       const key = m[1]
       if (!KEY.test(key) || !allLaneKeys.has(key)) continue
       checked++
-      if (own.has(key) || eager.has(key) || legacy.has(key)) continue
-      const lanes = Object.entries(LANE_FILES)
-        .filter(([, l]) => key in l.en)
-        .map(([n]) => n)
-      problems.push(
-        `${relative('.', file)}: t('${key}') is in lane ${lanes.join(', ')}, not in ${relative('.', surfaces.get(dir).file)}`,
+      if (!dir) {
+        // A directory that paints a lane key and holds no manifest: nothing loads that lane for it.
+        if (!eager.has(key) && !legacy.has(key)) add('orphan', file, key, keyToLanes(key).join(','))
+        continue
+      }
+      const own = new Set(
+        surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})),
       )
+      if (own.has(key) || eager.has(key) || legacy.has(key)) continue
+      add('uncovered', file, key, keyToLanes(key).join(','))
     }
   }
 }
 
+function keyToLanes(key) {
+  return Object.entries(LANE_FILES)
+    .filter(([, l]) => key in l.en)
+    .map(([n]) => n)
+}
+
+const sorted = [...violations.keys()].sort()
+const writeBaseline = process.argv.includes('--write-baseline')
+
+if (writeBaseline) {
+  // Keep every section this script does not own: `literalOnlyLanes` is written by the manifest test,
+  // which is the only place that scans literal mentions as well as `t()` calls.
+  let existing = {}
+  try {
+    existing = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
+  } catch {
+    existing = {}
+  }
+  writeFileSync(
+    BASELINE_PATH,
+    `${JSON.stringify(
+      {
+        ...existing,
+        note: 'Lane keys a surface paints without its manifest naming the lane, plus lane keys painted in a directory that holds no manifest at all. One-way ratchet: entries may only be removed. `node scripts/check-surface-lanes.mjs --write-baseline` records the current set; a run fails only on an entry that is not here. Remove the entries a fix earns and delete the file when it reaches zero.',
+        occurrences: sorted.length,
+        entries: sorted,
+      },
+      null,
+      2,
+    )}\n`,
+  )
+  console.log(
+    `surface lanes: baseline written - ${sorted.length} violation(s) across ${surfaces.size} manifest(s), ${checked} lane key use(s) checked`,
+  )
+  process.exit(0)
+}
+
+let baseline = null
+try {
+  baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
+} catch {
+  baseline = null
+}
+const known = new Set(baseline?.entries ?? [])
+const fresh = sorted.filter((entry) => !known.has(entry))
+const stale = [...known].filter((entry) => !violations.has(entry)).sort()
+
 console.log(
-  `surface lanes: ${surfaces.size} manifest(s), ${checked} lane key use(s) checked, ${problems.length} problem(s)`,
+  `surface lanes: ${surfaces.size} manifest(s), ${checked} lane key use(s) checked, ${sorted.length} violation(s) (${known.size} baselined, ${fresh.length} new)`,
 )
-for (const p of problems) console.log(`  ${p}`)
-process.exit(problems.length === 0 ? 0 : 1)
+for (const entry of fresh) {
+  const v = violations.get(entry)
+  console.log(
+    v.kind === 'orphan'
+      ? `  NEW ${v.file}: t('${v.key}') is in lane ${v.lane}, and no directory above it holds a *-lanes.ts`
+      : `  NEW ${v.file}: t('${v.key}') is in lane ${v.lane}, and the surface's manifest does not name it`,
+  )
+}
+if (stale.length > 0) {
+  console.log(
+    `surface lanes: ${stale.length} baselined violation(s) are gone - run with --write-baseline to lower the ratchet.`,
+  )
+}
+process.exit(fresh.length === 0 ? 0 : 1)
