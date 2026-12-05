@@ -19,9 +19,13 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { readInstalledPacks } from '@/lib/pack-store'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, TextArea } from '@/ui'
-import {
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_audio_packs_S6_AC } from '@learning-hub/core/i18n/catalogs/lanes/audio-packs-S6-AC'
+import {
+  describeRefusals,
+  type RefusalLine,
+  type SubmitDetail,
+} from '@/components/audio-packs/refusals'
 
 /**
  * The lanes this page paints, registered in the page's own module graph: the prerender renders the
@@ -32,10 +36,6 @@ import { en as en_audio_packs_S6_AC } from '@learning-hub/core/i18n/catalogs/lan
 registerLaneCatalogs({
   'audio-packs-S6-AC': en_audio_packs_S6_AC,
 })
-  describeRefusals,
-  type RefusalLine,
-  type SubmitDetail,
-} from '@/components/audio-packs/refusals'
 
 interface Listing {
   packId: string
