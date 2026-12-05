@@ -23,6 +23,7 @@ import {
   getItemReport,
   listCourseChangelog,
   listCourseFeedback,
+  listCourseFeedbackIssues,
   markCourseFeedbackRead,
   markItemReportOutcomeSeen,
   mergeCourseFeedbackIssue,
@@ -350,5 +351,39 @@ describe('a repeated client id is one note, and cannot move it (LMS-216)', () =>
     expect(stored.at).toBe(2000)
     // Nothing was filed under the course the retry named.
     expect(listCourseFeedback(ws, { courseId: 'c2' }, db)).toEqual([])
+  })
+})
+
+describe('an issue id is built from request fields, so it cannot be aimed at another course (LMS-218)', () => {
+  it('keeps the issue in the course it was opened on, and still takes the merge', () => {
+    const issue = {
+      id: 'unit-1:unclear:e1',
+      unitId: 'unit-1',
+      kind: 'unclear' as const,
+      edition,
+      noteIds: [] as string[],
+      state: 'open' as const,
+    }
+    mergeCourseFeedbackIssue(
+      { workspaceId: ws, courseId: course, issue, noteIds: ['n6'], at: 3000 },
+      db,
+    )
+    // The issue id is `unitId:kind:edition`, every part of it supplied by the request, so the same id
+    // can arrive with another course id. It is the same issue: the merge lands, the move does not.
+    mergeCourseFeedbackIssue(
+      {
+        workspaceId: ws,
+        courseId: 'c2',
+        issue: { ...issue, unitId: 'unit-9', noteIds: ['n6'] },
+        noteIds: ['n7'],
+        at: 4000,
+      },
+      db,
+    )
+    const mine = listCourseFeedbackIssues(ws, course, db)
+    expect(mine.map((i) => i.id)).toEqual(['unit-1:unclear:e1'])
+    expect([...mine[0]!.noteIds].sort()).toEqual(['n6', 'n7'])
+    expect(mine[0]!.unitId).toBe('unit-1')
+    expect(listCourseFeedbackIssues(ws, 'c2', db)).toEqual([])
   })
 })
