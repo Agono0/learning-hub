@@ -376,6 +376,8 @@ export interface LessonView {
   module: { id: number; title: string }
   status: LessonStatus
   locked: boolean
+  /** Where this lesson sits in the course, 1-based, so the page can say "lesson 3 of 12". */
+  position: { index: number; total: number }
   /** The lesson's exercise cards, in lesson order (content + id). */
   exercises: { cardId: number; exercise: Exercise; due: string; reps: number }[]
   progress: typeof lessonProgress.$inferSelect | null
@@ -411,6 +413,7 @@ export function getLessonView(
       language: course.language ?? null,
     },
     module: { id: unit.id, title: unit.title },
+    position: { index: index + 1, total: ls.length },
     status: facts.status,
     locked: isLessonLocked(facts as LessonFacts, currentLockedSkills(db)),
     exercises: cardIds
@@ -457,6 +460,40 @@ export function startLesson(lessonId: number, learner: string, database?: Learni
 }
 
 /**
+ * Store a learner's reflection answers without completing the lesson.
+ *
+ * The answers used to reach the server only from the completion mutation, so a learner who typed a
+ * reflection and pressed "Next lesson" lost it: the textarea had no save of its own and the only write
+ * path was a button three sections further down. This is that write path, on blur, and it leaves the
+ * lesson's status exactly as it found it - answering a reflection is not completing a lesson.
+ */
+export function saveLessonReflections(
+  lessonId: number,
+  learner: string,
+  reflections: string[],
+  database?: LearningHubDB,
+): void {
+  withTransaction((tx) => {
+    const stamp = now()
+    const existing = tx
+      .select()
+      .from(lessonProgress)
+      .where(and(eq(lessonProgress.userId, learner), eq(lessonProgress.lessonId, lessonId)))
+      .get()
+    if (existing) {
+      tx.update(lessonProgress)
+        .set({ reflections, updatedAt: stamp })
+        .where(eq(lessonProgress.id, existing.id))
+        .run()
+      return
+    }
+    tx.insert(lessonProgress)
+      .values({ lessonId, userId: learner, startedAt: stamp, updatedAt: stamp, reflections })
+      .run()
+  }, database)
+}
+
+/**
  * Complete a lesson (keeps `lessons.completedAt` in sync for older readers).
  * Returns true only the FIRST time — callers award XP exactly once.
  */
@@ -470,12 +507,16 @@ export function completeLesson(
     const stamp = now()
     const lesson = tx.select().from(lessons).where(eq(lessons.id, lessonId)).get()
     if (!lesson) return false
-    const firstTime = !lesson.completedAt
     const existing = tx
       .select()
       .from(lessonProgress)
       .where(and(eq(lessonProgress.userId, learner), eq(lessonProgress.lessonId, lessonId)))
       .get()
+    // First completion is the learner's own first completion. It used to be read from
+    // `lessons.completedAt`, the per-lesson mirror, which is one row for every learner on the course
+    // and which `reopenLesson` clears: complete, reopen, complete awarded lesson XP again, and a
+    // second learner finishing a lesson a classmate had finished was told they earned nothing.
+    const firstTime = !existing?.completedAt
     const values = {
       status: 'completed' as const,
       completedAt: existing?.completedAt ?? stamp,
@@ -497,8 +538,10 @@ export function completeLesson(
 /** Re-open a completed lesson (status back to in progress). */
 export function reopenLesson(lessonId: number, learner: string, database?: LearningHubDB): void {
   withTransaction((tx) => {
+    // `completed_at` on the learner's own row is the first-completion stamp that decides XP, so a
+    // reopen sets the status back without erasing it: reopening a lesson is not unlearning it.
     tx.update(lessonProgress)
-      .set({ status: 'in_progress', completedAt: null, updatedAt: now() })
+      .set({ status: 'in_progress', updatedAt: now() })
       .where(and(eq(lessonProgress.userId, learner), eq(lessonProgress.lessonId, lessonId)))
       .run()
     tx.update(lessons).set({ completedAt: null }).where(eq(lessons.id, lessonId)).run()
