@@ -1838,9 +1838,7 @@ function ReviewPageInner() {
                     </div>
                     {/* Body copy in the strong text token: amber-200/90 is a dark-mode colour and on the cream panel it was almost invisible, on the one block a reader is meant to read carefully. */}
                     <p className="mt-1 text-xs text-strong">{hyperNotice.prompt}</p>
-                    <p className="mt-1 text-xs italic text-secondary">
-                      {hyperNotice.contrastNote}
-                    </p>
+                    <p className="mt-1 text-xs italic text-secondary">{hyperNotice.contrastNote}</p>
                   </div>
                 )}
                 {speedDrillActive && (
