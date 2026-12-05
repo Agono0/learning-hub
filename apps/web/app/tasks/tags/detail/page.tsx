@@ -13,13 +13,14 @@ import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import { workContextTotals } from '@learning-hub/core'
+import { workContextTotals, dayKeyInZone } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 interface TagResponse {
   tag: { id: number; name: string; color: string | null }
@@ -77,9 +78,11 @@ function TagDetailPageInner() {
   const [draft, setDraft] = useState<{ name: string; color: PaletteKey } | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   const tagQ = useQuery({
     queryKey: ['tasks-tags', 'one', tagId],
