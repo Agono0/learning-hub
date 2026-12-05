@@ -90,8 +90,8 @@ describe('reading page layout', () => {
       expect(EN).toContain(`'${key}'`)
       expect(AR).toContain(`'${key}'`)
     }
-    expect(EN).toContain("'l6x.page.shelfToggle': 'Shelf ({count})'")
-    expect(AR).toMatch(/'l6x\.page\.shelfToggle': 'قائمة المصادر \(\{count\}\)'/)
+    expect(EN).toContain("'l6x.page.shelfToggle': 'Shelf: {count, plural, one {# source} other {# sources}}'")
+    expect(AR).toContain("'l6x.page.shelfToggle': 'قائمة المصادر: {count, plural, zero {لا مصادر} one {مصدر واحد} two {مصدران} few {# مصادر} many {# مصدرًا} other {# مصدر}}'")
   })
 
   it('no longer tells the member the shelf is on a fixed side', () => {

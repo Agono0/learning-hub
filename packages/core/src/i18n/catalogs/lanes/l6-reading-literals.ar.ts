@@ -8,7 +8,7 @@ export const ar: Record<string, string> = {
   'l6x.page.noResurface': 'لا توجد مقتطفات لإعادة عرضها.',
   'l6x.page.pickPrefix': 'اختر مصدرًا من القائمة الجانبية، أو انقر',
   'l6x.page.pickSuffix': 'لاستيراد ملف PDF،',
-  'l6x.page.shelfToggle': 'قائمة المصادر ({count})',
+  'l6x.page.shelfToggle': 'قائمة المصادر: {count, plural, zero {لا مصادر} one {مصدر واحد} two {مصدران} few {# مصادر} many {# مصدرًا} other {# مصدر}}',
   'l6x.page.yourData': 'بياناتك',
   'l6x.lib.title': 'مكتبة القراءة، حسب الأولوية',
   'l6x.lib.loading': 'جارٍ تحميل المكتبة…',

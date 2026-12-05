@@ -9,7 +9,7 @@ export const en: Record<string, string> = {
   'l6x.page.noResurface': 'No highlights to resurface.',
   'l6x.page.pickPrefix': 'Pick a source from the shelf, or click',
   'l6x.page.pickSuffix': 'to import a PDF,',
-  'l6x.page.shelfToggle': 'Shelf ({count})',
+  'l6x.page.shelfToggle': 'Shelf: {count, plural, one {# source} other {# sources}}',
   'l6x.page.yourData': 'Your data',
   'l6x.lib.title': 'Reading library, by priority',
   'l6x.lib.loading': 'Loading library…',
