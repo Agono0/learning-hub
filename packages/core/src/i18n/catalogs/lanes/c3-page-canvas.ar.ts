@@ -81,5 +81,6 @@ export const ar: Record<string, string> = {
   'pageCanvas.type.steps': 'خطوات',
   'pageCanvas.type.date': 'تاريخ',
   'pageCanvas.type.links': 'قائمة روابط',
+  'pageCanvas.type.card_embed': 'بطاقة مرجعية',
   'publish.reader.widget': 'هذا الجزء من الصفحة لا يظهر للزوار.',
 }

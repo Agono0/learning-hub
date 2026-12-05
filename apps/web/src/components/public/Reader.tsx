@@ -404,6 +404,18 @@ export function ReaderBlocks({
             </ul>
           )
         }
+        if (block.type === 'card_embed') {
+          // A reference to a deck card. The visitor gets the author's own words and nothing else:
+          // the card's front is deck content and is not part of the published page (KNW-320).
+          const text =
+            typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+          if (text === '') return null
+          return (
+            <p id={block.id} key={block.id} className="my-2 text-sm opacity-80" dir="auto">
+              {text}
+            </p>
+          )
+        }
         if (block.type === 'date') {
           // One day, drawn in the page's language; an empty date block shows nothing (DSG-14300).
           const day =
