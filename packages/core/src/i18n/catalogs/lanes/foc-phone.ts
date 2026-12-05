@@ -8,6 +8,8 @@ export const en: Record<string, string> = {
   'focPhone.page.title': 'Focus Studio',
   'focPhone.page.subtitle':
     'Protected deep work, honest leak tracking, and precommitment Ulysses contracts.',
+  'focPhone.tab.standard': 'Standard Focus',
+  'focPhone.tab.max': 'Max Focus Mode',
   'focPhone.draft.immersive': 'Immersive scene',
   'focPhone.draft.pacer': 'Breathing pacer',
   'focPhone.draft.taskPlaceholder': 'One task only (task-player mode): what will you finish?',
