@@ -1,8 +1,20 @@
 /** Server render of the bulk re-certification panel (LMS-137). */
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+
+/**
+ * The panel reads its translator through `useAppTranslator`, which builds one from the lane catalogs
+ * registered in this process. A server render registers none of the Arabic lanes, so the panel's own
+ * translator has no `l9.recert.intro` and the message is never parsed - which is why an Arabic
+ * plural bug was invisible here. Handing the component a translator that already carries the Arabic
+ * lane is what puts that message in front of it.
+ */
+vi.mock('@/lib/use-app-translator', async () => {
+  const { createTranslator: make } = await import('@learning-hub/core/i18n/index')
+  return { useAppTranslator: () => make('ar') }
+})
 import { emptyCounts } from '@learning-hub/core/courses'
 import {
   PreviewSheet,
@@ -46,6 +58,17 @@ describe('RecertificationPanel', () => {
     expect(html(React.createElement(RunStatus, { run, t: createTranslator('ar') }))).toContain(
       '50%',
     )
+  })
+
+  it('renders the Arabic intro, whose plural needs the number and not a formatted string', () => {
+    // `l9.recert.intro` is a plain {count} in English and a plural in Arabic, and the plural engine
+    // refuses a pre-formatted string: handing it formatAppNumber's output throws
+    // "plural {count} needs a finite number, got the string \"500\"", and the Arabic panel hit the
+    // error boundary instead of rendering. Reintroduce that call and this case fails with exactly
+    // that message.
+    const out = html(React.createElement(RecertificationPanel, { locale: 'ar' }))
+    expect(out).toContain('يعدّ أولًا')
+    expect(out).toContain('شهادة')
   })
 
   it('renders a loading status first', () => {
