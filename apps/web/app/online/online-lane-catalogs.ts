@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_online_hub } from '@learning-hub/core/i18n/catalogs/lanes/online-hub'
 
 registerLaneCatalogs({
   'l3-designer-settings': en_l3_designer_settings,
+  'online-hub': en_online_hub,
 })

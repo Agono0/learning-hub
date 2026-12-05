@@ -18,14 +18,20 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Callout, SelectField, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import './shared-lane-catalogs'
 
 type HandleState = 'idle' | 'checking' | 'available' | 'taken'
 type Membership = { workspaceId: string; name: string; role: string }
+
+/** A 409 is the uniqueness rule; every other failure is a save that did not land. */
+function isHandleTaken(err: unknown): boolean {
+  return err instanceof HubApiError && (err.status === 409 || err.code === 'handle_taken')
+}
 
 export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string }) {
   const locale = useStoredSetting<string>('language.locale')
@@ -38,8 +44,10 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   const [handle, setHandle] = useState('')
   const [email, setEmail] = useState('')
   const [handleState, setHandleState] = useState<HandleState>('idle')
+  const [checkError, setCheckError] = useState<unknown>(null)
   const [saved, setSaved] = useState<'handle' | 'email' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState<'handle' | 'email' | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -87,6 +95,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   const check = useCallback(
     (value: string) => {
       if (timer.current) clearTimeout(timer.current)
+      setCheckError(null)
       // No workspace in scope yet means no workspace to check against: the request would go out with
       // an empty id and come back 400, which the catch below would read as "nothing to say".
       if (!scope || value.trim().length < 3) {
@@ -100,7 +109,10 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           `/api/me/handle-available?handle=${encodeURIComponent(value)}&workspaceId=${encodeURIComponent(scope)}`,
         )
           .then((body) => setHandleState(body.available === false ? 'taken' : 'available'))
-          .catch(() => setHandleState('idle'))
+          .catch((e) => {
+            setHandleState('idle')
+            setCheckError(e)
+          })
       }, 300)
     },
     [scope],
@@ -117,21 +129,27 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
 
   const saveHandle = async () => {
     setError(null)
+    setBusy('handle')
     try {
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, handle })
       setSaved('handle')
-    } catch {
-      setError(t('principal.handle.taken'))
+    } catch (err) {
+      setError(isHandleTaken(err) ? t('principal.handle.taken') : t('principal.save.failed'))
+    } finally {
+      setBusy(null)
     }
   }
 
   const saveEmail = async () => {
     setError(null)
+    setBusy('email')
     try {
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, email })
       setSaved('email')
     } catch {
-      setError(t('principal.email.help'))
+      setError(t('principal.save.failed'))
+    } finally {
+      setBusy(null)
     }
   }
 
@@ -175,7 +193,6 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         <TextField
           label={t('principal.handle.label')}
           hint={handleHint}
-          error={handleState === 'taken' ? t('principal.handle.taken') : undefined}
           value={handle}
           dir="ltr"
           style={{ unicodeBidi: 'isolate' }}
@@ -190,12 +207,19 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         <div className="flex items-center gap-3">
           <Button
             onClick={() => void saveHandle()}
-            disabled={!ready || handleState === 'taken' || !handle}
+            disabled={!ready || busy !== null || handleState === 'taken' || !handle}
           >
             {t('principal.handle.save')}
           </Button>
           {saved === 'handle' ? <span role="status">{t('principal.handle.saved')}</span> : null}
         </div>
+        {checkError ? (
+          <LocalizedLoadFailure
+            error={checkError}
+            what={t('principal.handle.label')}
+            onRetry={() => check(handle)}
+          />
+        ) : null}
       </div>
       <div className="grid gap-2">
         <TextField
@@ -211,7 +235,10 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveEmail()} disabled={!ready || !email.includes('@')}>
+          <Button
+            onClick={() => void saveEmail()}
+            disabled={!ready || busy !== null || !email.includes('@')}
+          >
             {t('principal.email.save')}
           </Button>
           {saved === 'email' ? <span role="status">{t('principal.email.unverified')}</span> : null}

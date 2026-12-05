@@ -39,7 +39,7 @@ import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
 import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
 import { ROOM_MEMBERSHIP_KEY, readRoomMembership, writeRoomMembership } from '@/lib/room-membership'
 import { RoomHostPanel, type RoomHostAction } from './RoomHostPanel'
-import { mayUseHostTools, seatCounts } from '@/lib/rooms-host-view'
+import { hostRefusalKey, mayUseHostTools, seatCounts } from '@/lib/rooms-host-view'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './rooms-lane-catalogs'
 
@@ -117,30 +117,7 @@ export function RoomScreen({ code }: { code: string }) {
   }, [fetchInfo])
 
   /** The host refusal codes, said in the reader's language. */
-  const hostNotice = useCallback(
-    (refused: string) => {
-      switch (refused) {
-        case 'not_allowed':
-          return t('rooms.host.notAllowed')
-        case 'capacity_out_of_range':
-          return t('rooms.host.refusedCapacity')
-        case 'not_a_participant':
-        case 'cannot_target_host':
-          return t('rooms.host.refusedTarget')
-        case 'co_host_limit':
-          return t('rooms.host.refusedCoHostLimit')
-        case 'no_change':
-          return t('rooms.host.refusedNoChange')
-        case 'room_full':
-          return t('rooms.host.refusedFull')
-        case 'removed_by_host':
-          return t('rooms.host.refusedRemoved')
-        default:
-          return t('rooms.host.refusedGeneric')
-      }
-    },
-    [t],
-  )
+  const hostNotice = useCallback((refused: string) => t(hostRefusalKey(refused)), [t])
 
   const connect = useCallback(
     (data: RoomInfo) => {

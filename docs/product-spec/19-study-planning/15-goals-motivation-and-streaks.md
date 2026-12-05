@@ -1,5 +1,7 @@
 # 19.15 Study goals, motivation and streaks
 
+**Status:** reachable - `packages/core/src/exam-prep/model.ts` exists and the import graph reaches it; `packages/core/tests/habits.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..237 and LMS-001..008. Grounded in `packages/core/src/motivation.ts` (`MAX_QUEST_REVIEWS` 20, `generateDailyQuests`), `packages/core/src/streaks.ts` (`recordActivity`, `localDayKey`, `isWeekend`), `packages/core/src/habits.ts` (`validateHabit`, `stackChainOrder`, `SOLIDIFYING_THRESHOLDS` solidifying 21 and automatic 60, `DOPAMINE_MENU`, `dopamineSuggestion`), `packages/core/src/xp.ts` (`xpForLevel`, `levelFromXp` with max level 50, `XP_REWARDS`), and the `habits`, `habitLogs` and `streaks` tables (`packages/db/src/schema.ts` lines 627, 644 and 789, the last with freezes and the weekend amulet). Rewards in this file are points and badges only; there is no currency, no purchase and no ranking of people.
 
 ### PLN-240 A study goal with a stated measure and a stated deadline

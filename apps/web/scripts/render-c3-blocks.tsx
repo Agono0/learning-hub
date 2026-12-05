@@ -160,7 +160,7 @@ const body = renderToStaticMarkup(
       column(
         'print',
         '/pages/print -> PrintBlocks (printSheetBlocks over the page body)',
-        h(PrintBlocks, { blocks: rows, locale: 'en' }),
+        h(PrintBlocks, { blocks: rows, locale: 'en', t }),
       ),
       column(
         'public link',

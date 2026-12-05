@@ -1,5 +1,7 @@
 # 06.137 Page designer: undoing an edit that touched two pages
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Page and block rows are written through `packages/db/src/repos/canvas.ts`. The copy of a block is DSG-13100 and the page list is DSG-13000.
 
 ### DSG-13700 An edit undone on the page it was made

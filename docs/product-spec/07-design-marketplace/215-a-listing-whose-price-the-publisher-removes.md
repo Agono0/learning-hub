@@ -1,5 +1,7 @@
 # 07.215 Design marketplace: a listing whose price the publisher removes
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The price on an item page is MKT-6000, a licence line is MKT-9100, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21500 A listing whose price the publisher removes

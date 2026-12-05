@@ -19,6 +19,7 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a16_capture_accessibility } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-accessibility'
+import { en as en_a16_capture_clipper } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-clipper'
 import { en as en_a16_capture_quick } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-quick'
 import { en as en_a16_capture_scan } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-scan'
 import { en as en_a16_capture_settings } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings'
@@ -37,6 +38,7 @@ import { en as en_a16_capture_ocr } from '@learning-hub/core/i18n/catalogs/lanes
 
 registerLaneCatalogs({
   'a16-capture-accessibility': en_a16_capture_accessibility,
+  'a16-capture-clipper': en_a16_capture_clipper,
   'a16-capture-quick': en_a16_capture_quick,
   'a16-capture-scan': en_a16_capture_scan,
   'a16-capture-settings': en_a16_capture_settings,

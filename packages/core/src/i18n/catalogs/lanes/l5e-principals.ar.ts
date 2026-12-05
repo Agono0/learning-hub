@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'account.title': 'الحساب',
   'account.workspace.label': 'مساحة العمل',
   'account.noWorkspace': 'لست في مساحة عمل بعد، لذا لا يوجد معرّف أو بريد لتغييره.',
   'principal.handle.label': 'المعرّف',
@@ -11,6 +12,7 @@ export const ar: Record<string, string> = {
   'principal.email.label': 'البريد الإلكتروني',
   'principal.email.help': 'تغييره يحفظ سجلك. العنوان الجديد يبدأ غير موثّق.',
   'principal.email.save': 'حفظ البريد',
+  'principal.save.failed': 'تعذّر الحفظ. حاول مرة أخرى.',
   'principal.email.unverified': 'غير موثّق',
   'principal.state.pending': 'بانتظار القبول',
   'principal.state.active': 'نشط',
@@ -28,6 +30,8 @@ export const ar: Record<string, string> = {
   'principals.showRemoved': 'إظهار المحذوفين',
   'principals.hideRemoved': 'إخفاء المحذوفين',
   'principals.ceiling': 'يمكنك المنح حتى {role}',
+  'principals.write.rejected': 'لم يقبل الخادم هذا التغيير. أعد التحميل وحاول مرة أخرى.',
+  'principals.write.failed': 'لم يتم هذا التغيير.',
   'principals.action.suspend': 'إيقاف',
   'principals.action.restore': 'استعادة',
   'principals.action.merge': 'دمج حساب مكرر',

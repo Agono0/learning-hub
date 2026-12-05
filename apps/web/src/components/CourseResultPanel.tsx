@@ -72,12 +72,14 @@ export function ResultCard({ result }: { result: LearnerResult }) {
  */
 export function CourseResultPanel({
   submissionId,
-  locale = 'en',
+  locale,
 }: {
   submissionId: number | null
   locale?: string
 }) {
   const t = useAppTranslator(locale)
+  /** The locale the request and its formatting use: the prop, or the reader's stored choice. */
+  const activeLocale = t.locale
   const [result, setResult] = useState<LearnerResult | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
@@ -87,7 +89,7 @@ export function CourseResultPanel({
     try {
       setResult(
         await apiGet<LearnerResult>(
-          `/api/curriculum/result?submissionId=${submissionId}&locale=${locale}`,
+          `/api/curriculum/result?submissionId=${submissionId}&locale=${activeLocale}`,
         ),
       )
       setLoad('ok')
@@ -95,7 +97,7 @@ export function CourseResultPanel({
       setNote(t.t(resultErrorKey((err as { detail?: { code?: string } })?.detail?.code)))
       setLoad('error')
     }
-  }, [submissionId, locale, t])
+  }, [submissionId, activeLocale, t])
 
   useEffect(() => {
     setLoad('loading')

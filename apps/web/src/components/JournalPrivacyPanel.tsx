@@ -19,7 +19,7 @@ interface JournalPrivacyState {
 
 export const JOURNAL_PRIVACY_KEY = ['journal-privacy'] as const
 
-export function JournalPrivacyPanel({ locale = 'en' }: { locale?: string }) {
+export function JournalPrivacyPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const query = useQuery<JournalPrivacyState>({

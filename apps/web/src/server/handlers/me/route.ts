@@ -54,7 +54,11 @@ export const GET = withRoute(async (req: Request) => {
         role: seat.role,
       }))
     : principal.isOwner
-      ? listWorkspacesForAdmin().map((row) => ({ workspaceId: row.id, name: row.name, role: 'owner' }))
+      ? listWorkspacesForAdmin().map((row) => ({
+          workspaceId: row.id,
+          name: row.name,
+          role: 'owner',
+        }))
       : []
   // The current values for one of those seats, so the screen can show what it is about to change.
   // Always the caller's own row, never a `memberId` from the query.

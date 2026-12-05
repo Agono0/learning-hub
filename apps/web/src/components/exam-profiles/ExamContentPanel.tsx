@@ -407,7 +407,7 @@ export function ExamContentView({
         >
           {t('exam.content.templates.save')}
         </Button>
-        {templatesQ.data && templatesQ.data.templates.length === 0 && (
+        {templatesQ.data && (templatesQ.data.templates ?? []).length === 0 && (
           <p className="text-sm text-tertiary">{t('exam.content.templates.empty')}</p>
         )}
         <ul className="space-y-2">

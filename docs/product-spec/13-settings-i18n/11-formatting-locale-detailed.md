@@ -1,5 +1,7 @@
 # 13.11 Number, date and message formatting contracts (detailed entries)
 
+**Status:** reachable - `packages/core/src/i18n/locale-negotiation.ts` exists and the import graph reaches it; `packages/core/tests/locale-negotiation.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `../research/icu-cldr-plurals-inventory-l10n-03.md` (ICU MessageFormat 1.0 contract, MF2 draft status, Arabic plural table) and `../research/cldr-arabic-numbers-dates-bidi-04.md` (numbering systems, Islamic calendar variants, ICU locale fallback, bidi). These entries turn those official contracts into our formatting module. Numbers shown are our own `proposal` values; CLDR data values are cited, not invented.
 
 ### FMT-001 Single number formatting entry point

@@ -17,6 +17,7 @@ import { ListChecks } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, PageHeader, Skeleton } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import {
   VerifyChangedView,
   type VerifyData,
@@ -38,7 +39,7 @@ interface VerifyResponse {
 export default function VerifyPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['diagnostics', 'verify'],
     queryFn: () => apiGet<VerifyResponse>('/api/diagnostics/verify'),
   })
@@ -103,7 +104,15 @@ export default function VerifyPage() {
 
       {isLoading && <Skeleton className="h-40 w-full" />}
 
-      {isError && <Callout tone="warning">{t('diagnostics.verify.unmeasured')}</Callout>}
+      {/* A read that failed is not a run that measured nothing: the failure names itself and
+          offers a retry, and `unmeasured` stays for the report that came back without rows. */}
+      {isError && (
+        <LocalizedLoadFailure
+          error={error}
+          what={t('diagnostics.verify.title')}
+          onRetry={() => void refetch()}
+        />
+      )}
 
       {data && !report ? <Callout tone="info">{t('diagnostics.verify.unmeasured')}</Callout> : null}
 
