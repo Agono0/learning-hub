@@ -463,14 +463,16 @@ export const ar: Record<string, string> = {
   'l6.studyTimer.stillOpen.title': 'هناك جلسة ما زالت مفتوحة',
   'l6.studyTimer.stillOpen.body':
     'فُتحت في {when} وما زالت مفتوحة منذ {duration}. لا مؤقت يعمل، لذا لا يُحتسب أي من هذا الوقت.',
-  'l6.studyTimer.stillOpen.endNote':
-    'إنهاؤها يسجّل الجلسة بدون دقائق عمل، لأن المؤقت ضاع.',
+  'l6.studyTimer.stillOpen.endNote': 'إنهاؤها يسجّل الجلسة بدون دقائق عمل، لأن المؤقت ضاع.',
   'l6.studyTimer.stillOpen.end': 'أنهِها الآن',
   'l6.studyTimer.stillOpen.fresh': 'ابدأ من جديد من هنا',
   'l6.studyTimer.stillOpen.row': 'ما زالت مفتوحة',
-  'l6.studyTimer.openFor.minutes': '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
-  'l6.studyTimer.openFor.hours': '{n, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
-  'l6.studyTimer.openFor.days': '{n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l6.studyTimer.openFor.minutes':
+    '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'l6.studyTimer.openFor.hours':
+    '{n, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'l6.studyTimer.openFor.days':
+    '{n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   // أتمتة صندوق الوارد: الوسوم التلقائية والحدود والمراجعة الأسبوعية (المواصفة 17.25)
   'l6.automation.title': 'أتمتة صندوق الوارد',
   'l6.automation.subtitle': 'الوسوم التلقائية وحدود اللقطات ومراجعتك الأسبوعية.',
