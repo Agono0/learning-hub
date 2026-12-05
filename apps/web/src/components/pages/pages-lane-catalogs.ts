@@ -73,6 +73,5 @@ registerLaneCatalogs({
   's4-english-leftovers': en_s4_english_leftovers,
   's6d-page-shell': en_s6d_page_shell,
   'a3-pages-workspace': en_a3_pages_workspace,
-  'c3-page-canvas': en_c3_page_canvas,
   'l7-forms-export': en_l7_forms_export,
 })

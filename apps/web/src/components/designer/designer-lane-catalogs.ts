@@ -28,7 +28,6 @@ registerLaneCatalogs({
   'l3-designer-settings': en_l3_designer_settings,
   't5-platform-edges': en_t5_platform_edges,
   'a15-route-focus': en_a15_route_focus,
-  'p1-designer-panels': en_p1_designer_panels,
 })
 
 // 'a15-route-focus' holds shell.skipNav, the skip link FocusManager paints. The manifest cannot

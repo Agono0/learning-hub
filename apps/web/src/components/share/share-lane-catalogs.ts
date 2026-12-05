@@ -34,5 +34,4 @@ registerLaneCatalogs({
   'bulk-share-S6-U': en_bulk_share_S6_U,
   'l6-learning-capture': en_l6_learning_capture,
   's6ad-library-copy': en_s6ad_library_copy,
-  's6j-product-areas': en_s6j_product_areas,
 })

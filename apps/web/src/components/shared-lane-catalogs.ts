@@ -180,8 +180,6 @@ registerLaneCatalogs({
   'l5-owner-auth': en_l5_owner_auth,
   'l5c-permissions-audit': en_l5c_permissions_audit,
   's4-ar-leftovers': en_s4_ar_leftovers,
-  's61-coherence-studio': en_s61_coherence_studio,
-  's6ad-library-copy': en_s6ad_library_copy,
   's6an-placement': en_s6an_placement,
   't2-plan-sharing': en_t2_plan_sharing,
 })
