@@ -1823,6 +1823,14 @@ export const PRESETS = {
         // still has to have sent the right ids.
         const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
         const confirmPanel = bar.locator('section[aria-live="polite"]')
+        // The suspend state opens its confirm in `interact`; the select-all state deliberately does
+        // not, because its shot is the bar naming every row rather than a confirm. This block has to
+        // be right in both, so it opens the confirm when it is not already open. Run #6 on 84dafb488
+        // failed here for want of this click: the wait timed out after 30s and every probe below it
+        // came back undefined, which read like the page not selecting anything.
+        if ((await confirmPanel.count()) === 0) {
+          await bar.getByRole('button', { name: 'Suspend', exact: true }).click()
+        }
         await confirmPanel.waitFor()
         await confirmPanel.getByRole('button', { name: 'Apply', exact: true }).click()
         // The list refetches after the apply, and the bar goes a render before the rows come back, so
