@@ -23,7 +23,7 @@ import {
   teachingProfileById,
   teachingSystemById,
   DEFAULT_TEACHING_CONFIG,
-} from '@learning-hub/core/teaching-systems'
+} from '@learning-hub/core/teaching-systems/index'
 import {
   clearTeachingAdaptation,
   courseTeaching,

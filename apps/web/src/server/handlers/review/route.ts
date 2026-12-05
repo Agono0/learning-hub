@@ -51,7 +51,7 @@ import {
   teachingConfigValues,
   teachingSystemById,
   type TeachingMaterial,
-} from '@learning-hub/core/teaching-systems'
+} from '@learning-hub/core/teaching-systems/index'
 import {
   CARD_NEW,
   CARD_REVIEW,

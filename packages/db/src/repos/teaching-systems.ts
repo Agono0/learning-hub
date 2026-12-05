@@ -1,7 +1,7 @@
 /**
  * Teaching-system persistence (the per-course choice and the learner's per-course adaptation).
  *
- * The rules live in `@learning-hub/core/teaching-systems`: what a system may be, and how a course
+ * The rules live in `@learning-hub/core/teaching-systems/index`: what a system may be, and how a course
  * choice, a learner profile and the learner's own override resolve into one config with the layer
  * that set each field. This file only reads and writes the two places that data lives.
  *
@@ -10,7 +10,7 @@
  * where a bad write can sit quietly for months.
  */
 import { and, eq } from 'drizzle-orm'
-import { mergeTeachingConfig, DEFAULT_TEACHING_CONFIG, type TeachingConfigPatch } from '@learning-hub/core/teaching-systems'
+import { mergeTeachingConfig, DEFAULT_TEACHING_CONFIG, type TeachingConfigPatch } from '@learning-hub/core/teaching-systems/index'
 import { getDb } from '../client'
 import { courseTeachingAdaptations, courses } from '../schema'
 
