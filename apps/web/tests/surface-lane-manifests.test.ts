@@ -40,7 +40,18 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOTS = [join(WEB, 'src'), join(WEB, 'app')]
 const SOURCE = /\.(ts|tsx)$/
 const MANIFEST = /-lanes\.ts$/
-const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage', '.render-preview'])
+// `tests` and `__tests__` are skipped because a test file cannot render a surface (#3341). Keep this
+// list equal to SKIP in scripts/check-surface-lanes.mjs so the two cannot disagree on a violation.
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  'dist',
+  '.git',
+  'coverage',
+  '.render-preview',
+  'tests',
+  '__tests__',
+])
 /** Same shape as the surface gate's key pattern, so the two cannot disagree about what a key is. */
 const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
