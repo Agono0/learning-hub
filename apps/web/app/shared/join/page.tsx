@@ -12,35 +12,33 @@ import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Callout, PageHeader, Panel } from '@/ui'
+import { parseJoinLink } from '@learning-hub/core/share-channels/recipient-pages'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '@/components/share/share-lane-catalogs'
 import { JoinFlow } from '@/components/share/JoinFlow'
 
 function JoinPageInner() {
   const params = useSearchParams()
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useAppTranslator(locale)
   const [token, setToken] = useState<string | null>(null)
 
   useEffect(() => {
-    const hash = window.location.hash.replace(/^#/, '')
-    const fromFragment = new URLSearchParams(hash).get('t')
-    setToken((fromFragment ?? '').trim() || null)
+    setToken(parseJoinLink('', window.location.hash).token)
   }, [params])
 
-  const channelId = (params.get('c') ?? '').trim()
-  const host = (params.get('h') ?? '').trim() || null
+  const { channelId, host } = parseJoinLink(params.toString(), '')
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="Join a shared channel"
-        subtitle="Preview what you would get, then join. Nothing is copied until you press Join."
-      />
+      <PageHeader title={t.t('sl52.join.title')} subtitle={t.t('sl52.join.subtitle')} />
       {channelId === '' ? (
-        <Panel title="This link is incomplete">
-          <Callout tone="warning">
-            The link is missing its channel id. Ask the person who shared it for a fresh link.
-          </Callout>
+        <Panel title={t.t('sl52.join.incompleteTitle')}>
+          <Callout tone="warning">{t.t('sl52.join.incompleteBody')}</Callout>
           <p className="text-sm">
             <Link className="underline" href="/shared">
-              Back to Shared Materials
+              {t.t('sl52.detail.back')}
             </Link>
           </p>
         </Panel>

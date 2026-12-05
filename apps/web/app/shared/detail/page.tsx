@@ -13,6 +13,18 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { apiSend } from '@/lib/transport'
 import { Badge, Callout, Panel, PageHeader } from '@/ui'
+import {
+  CURRENT_ITEMS_CAP,
+  VERSION_ITEMS_CAP,
+  capList,
+  diffRecipientVersions,
+  isLocalBehind,
+  recipientItemPreview,
+  recipientItemTitle,
+} from '@learning-hub/core/share-channels/recipient-pages'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '@/components/share/share-lane-catalogs'
 
 type Manifest = {
   channelId: string
@@ -39,19 +51,6 @@ type LocalSubscription = {
 
 const STORAGE_KEY = 'lh-share-channels-v1'
 
-function itemTitle(content: Record<string, unknown>): string {
-  const v = content.front ?? content.title ?? content.name ?? content.question
-  return typeof v === 'string' && v.length > 0 ? v.slice(0, 120) : '(untitled item)'
-}
-
-function itemPreview(content: Record<string, unknown>): string {
-  return Object.entries(content)
-    .filter(([, v]) => typeof v === 'string')
-    .slice(0, 4)
-    .map(([k, v]) => `${k}: ${String(v).slice(0, 60)}`)
-    .join(' · ')
-}
-
 export default function ChannelDetailPage() {
   return (
     <Suspense fallback={null}>
@@ -61,18 +60,22 @@ export default function ChannelDetailPage() {
 }
 
 function ChannelDetail() {
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useAppTranslator(locale)
+  const titleOf = (content: Record<string, unknown>) =>
+    recipientItemTitle(content) ?? t.t('sl52.detail.untitled')
   const channelId = useSearchParams().get('channelId') ?? ''
   const [manifest, setManifest] = useState<Manifest | null>(null)
   const [source, setSource] = useState<'hosted' | 'subscription' | null>(null)
   const [localVersion, setLocalVersion] = useState<number | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<'noId' | 'unknown' | null>(null)
   const [expandedVersion, setExpandedVersion] = useState<number | null>(null)
 
   useEffect(() => {
     let cancelled = false
     async function load() {
       if (!channelId) {
-        setError('No channel id was given.')
+        setError('noId')
         return
       }
       try {
@@ -102,7 +105,7 @@ function ChannelDetail() {
       } catch {
         // ignore malformed storage
       }
-      if (!cancelled) setError('This channel is neither hosted here nor in your subscriptions.')
+      if (!cancelled) setError('unknown')
     }
     void load()
     return () => {
@@ -113,14 +116,14 @@ function ChannelDetail() {
   if (error) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Channel not found" subtitle={channelId} />
+        <PageHeader title={t.t('sl52.detail.notFoundTitle')} subtitle={channelId} />
         <Callout tone="warning">
           <p dir="auto" className="text-sm">
-            {error}
+            {t.t(error === 'noId' ? 'sl52.detail.noId' : 'sl52.detail.unknown')}
           </p>
         </Callout>
         <Link href="/shared" className="text-sm text-ac-text underline">
-          Back to Shared Materials
+          {t.t('sl52.detail.back')}
         </Link>
       </div>
     )
@@ -129,13 +132,16 @@ function ChannelDetail() {
   if (!manifest) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Loading channel" subtitle={channelId} />
-        <p className="text-sm text-neutral-500">Loading…</p>
+        <PageHeader title={t.t('sl52.detail.loadingTitle')} subtitle={channelId} />
+        <p className="text-sm text-neutral-500">{t.t('sl52.detail.loading')}</p>
       </div>
     )
   }
 
   const current = manifest.versions.find((v) => v.version === manifest.currentVersion)
+  const currentItems = current?.items ?? []
+  const currentCap = capList(currentItems, CURRENT_ITEMS_CAP)
+  const diffRows = diffRecipientVersions(manifest.versions, manifest.currentVersion)
 
   return (
     <div className="space-y-4" data-testid="channel-detail">
@@ -144,52 +150,54 @@ function ChannelDetail() {
         <Badge tone="accent">{manifest.type}</Badge>
         <Badge tone="neutral">{manifest.visibility}</Badge>
         <Badge tone="success">v{manifest.currentVersion}</Badge>
-        {source === 'hosted' && <Badge tone="violet">hosted here</Badge>}
+        {source === 'hosted' && <Badge tone="violet">{t.t('sl52.detail.hosted')}</Badge>}
         {source === 'subscription' && localVersion !== null && (
-          <Badge tone={localVersion < manifest.currentVersion ? 'warning' : 'neutral'}>
-            local v{localVersion}
+          <Badge
+            tone={isLocalBehind(localVersion, manifest.currentVersion) ? 'warning' : 'neutral'}
+          >
+            {t.t('sl52.detail.localVersion', { version: localVersion })}
           </Badge>
         )}
-        <span className="text-xs text-neutral-500">by {manifest.authorHandle}</span>
+        <span className="text-xs text-neutral-500">
+          {t.t('sl52.detail.by', { author: manifest.authorHandle })}
+        </span>
       </div>
 
       <Panel>
-        <h3 className="text-sm font-medium">Current items ({current?.items.length ?? 0})</h3>
+        <h3 className="text-sm font-medium">
+          {t.t('sl52.detail.currentItems', { count: currentItems.length })}
+        </h3>
         <ul className="mt-2 space-y-1">
-          {(current?.items ?? []).slice(0, 100).map((i) => (
+          {currentCap.shown.map((i) => (
             <li
               key={i.id}
               className="rounded-lg border border-neutral-100 p-2"
               data-testid={`channel-item-${i.id}`}
             >
-              <p className="text-sm font-medium">{itemTitle(i.content)}</p>
-              <p className="truncate text-xs text-neutral-500">{itemPreview(i.content)}</p>
+              <p className="text-sm font-medium">{titleOf(i.content)}</p>
+              <p className="truncate text-xs text-neutral-500">{recipientItemPreview(i.content)}</p>
               <p className="text-xs text-neutral-400">
-                {i.id} · rev {i.revision}
+                {i.id} · {t.t('sl52.detail.rev', { revision: i.revision })}
               </p>
             </li>
           ))}
         </ul>
-        {(current?.items.length ?? 0) > 100 && (
+        {currentCap.hidden > 0 && (
           <p className="mt-2 text-xs text-neutral-500">
-            Showing the first 100 of {current!.items.length} items.
+            {t.t('sl52.detail.firstOf', { shown: CURRENT_ITEMS_CAP, count: currentItems.length })}
           </p>
         )}
       </Panel>
 
       <Panel>
-        <h3 className="text-sm font-medium">Version history ({manifest.versions.length})</h3>
+        <h3 className="text-sm font-medium">
+          {t.t('sl52.detail.history', { count: manifest.versions.length })}
+        </h3>
         <ul className="mt-2 space-y-2">
-          {[...manifest.versions].reverse().map((v) => {
-            const prev = manifest.versions[manifest.versions.indexOf(v) - 1]
-            const prevIds = new Set((prev?.items ?? []).map((i) => i.id))
-            const nextIds = new Set(v.items.map((i) => i.id))
-            const added = v.items.filter((i) => !prevIds.has(i.id)).length
-            const removed = prev ? prev.items.filter((i) => !nextIds.has(i.id)).length : 0
-            const changed = v.items.filter((i) => {
-              const p = prev?.items.find((x) => x.id === i.id)
-              return p && JSON.stringify(p.content) !== JSON.stringify(i.content)
-            }).length
+          {diffRows.map((row) => {
+            const v = manifest.versions.find((x) => x.version === row.version)!
+            const { added, removed, changed } = row
+            const shownItems = capList(v.items, VERSION_ITEMS_CAP)
             const expanded = expandedVersion === v.version
             return (
               <li key={v.version} className="rounded-lg border border-neutral-200 p-3">
@@ -202,25 +210,30 @@ function ChannelDetail() {
                   <div>
                     <p className="text-sm font-medium">
                       v{v.version}
-                      {v.version === manifest.currentVersion ? ' (current)' : ''}
+                      {row.isCurrent ? ` ${t.t('sl52.detail.current')}` : ''}
                     </p>
                     <p className="text-xs text-neutral-500">
-                      {v.publishedAt.slice(0, 10)} · {v.changelog || 'no changelog'} · +{added} / -
-                      {removed} / ~{changed} · {v.items.length} items
+                      {v.publishedAt.slice(0, 10)} · {v.changelog || t.t('sl52.detail.noChangelog')}{' '}
+                      · +{added} / -{removed} / ~{changed} ·{' '}
+                      {t.t('sl52.detail.versionItems', { count: row.itemCount })}
                     </p>
                   </div>
                   <Badge tone="neutral">{v.checksum.slice(0, 8)}</Badge>
                 </button>
                 {expanded && (
                   <ul className="mt-2 space-y-1 border-t border-neutral-100 pt-2">
-                    {v.items.slice(0, 50).map((i) => (
+                    {shownItems.shown.map((i) => (
                       <li key={i.id} className="text-xs text-neutral-600">
-                        <span className="font-medium">{itemTitle(i.content)}</span>{' '}
-                        <span className="text-neutral-400">rev {i.revision}</span>
+                        <span className="font-medium">{titleOf(i.content)}</span>{' '}
+                        <span className="text-neutral-400">
+                          {t.t('sl52.detail.rev', { revision: i.revision })}
+                        </span>
                       </li>
                     ))}
-                    {v.items.length > 50 && (
-                      <li className="text-xs text-neutral-400">…and {v.items.length - 50} more</li>
+                    {shownItems.hidden > 0 && (
+                      <li className="text-xs text-neutral-400">
+                        {t.t('sl52.detail.andMore', { count: shownItems.hidden })}
+                      </li>
                     )}
                   </ul>
                 )}
@@ -231,7 +244,7 @@ function ChannelDetail() {
       </Panel>
 
       <Link href="/shared" className="text-sm text-ac-text underline">
-        Back to Shared Materials
+        {t.t('sl52.detail.back')}
       </Link>
     </div>
   )

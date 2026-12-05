@@ -21,4 +21,5 @@ export const COMPONENT_SHARE_LANES = [
   'l6-learning-capture',
   's6ad-library-copy',
   's6j-product-areas',
+  'share-recipient-pages-S52',
 ] as const

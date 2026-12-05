@@ -25,6 +25,7 @@ import { en as en_bulk_share_S6_U } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
+import { en as en_share_recipient_pages_S52 } from '@learning-hub/core/i18n/catalogs/lanes/share-recipient-pages-S52'
 
 registerLaneCatalogs({
   'l11b-card-reports': en_l11b_card_reports,
@@ -34,4 +35,5 @@ registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
   's6ad-library-copy': en_s6ad_library_copy,
   's6j-product-areas': en_s6j_product_areas,
+  'share-recipient-pages-S52': en_share_recipient_pages_S52,
 })

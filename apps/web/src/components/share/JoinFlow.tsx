@@ -15,7 +15,8 @@ import Link from 'next/link'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { appOrigin } from '@/lib/share-links'
 import { shareAction } from './api'
-import { itemTitle, type ChannelManifestView } from './types'
+import { recipientItemTitle } from '@learning-hub/core/share-channels/recipient-pages'
+import type { ChannelManifestView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './share-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
@@ -47,7 +48,7 @@ export function JoinFlow({
     const host = hostBaseUrl ?? appOrigin()
     if (!host) {
       setStage('error')
-      setMessage('This window has no web address to fetch the channel from.')
+      setMessage(t.t('sl52.join.noOrigin'))
       return
     }
     try {
@@ -72,7 +73,7 @@ export function JoinFlow({
       const next = fetched.manifest
       if (!next) {
         setStage('error')
-        setMessage('That channel was not found on its host.')
+        setMessage(t.t('sl52.join.notFound'))
         return
       }
       const access = await shareAction<{ allowed: boolean; reason?: string }>({
@@ -81,13 +82,13 @@ export function JoinFlow({
         ...(inviteToken ? { inviteToken } : {}),
       })
       setManifest(next)
-      setGate(access.allowed ? null : (access.reason ?? 'This channel needs an invite.'))
+      setGate(access.allowed ? null : (access.reason ?? t.t('sl52.join.needsInvite')))
       setStage('ready')
     } catch (err) {
       setStage('error')
       setMessage(loadFailureText(err, 'this link'))
     }
-  }, [channelId, hostBaseUrl, inviteToken])
+  }, [channelId, hostBaseUrl, inviteToken, t])
 
   useEffect(() => {
     void load()
@@ -129,10 +130,10 @@ export function JoinFlow({
         error?: string
       }>({ action: 'import', channelId: manifest.channelId })
       if (!result.ok) {
-        setMessage(result.error ?? 'The deck could not be created.')
+        setMessage(result.error ?? t.t('sl52.join.importFailed'))
         return
       }
-      setImportedDeck(result.deckName ?? 'your decks')
+      setImportedDeck(result.deckName ?? t.t('sl52.join.yourDecks'))
     } catch (err) {
       setMessage(writeFailureText(err, 'that change'))
     } finally {
@@ -141,7 +142,7 @@ export function JoinFlow({
   }
 
   if (stage === 'loading') {
-    return <p className="text-sm text-tertiary">Opening the shared channel…</p>
+    return <p className="text-sm text-tertiary">{t.t('sl52.join.opening')}</p>
   }
 
   if (stage === 'closed') {
@@ -150,7 +151,7 @@ export function JoinFlow({
         <p className="text-sm text-secondary">{t.t('l11b.close.deadBody')}</p>
         <p className="text-sm">
           <Link className="underline" href="/shared">
-            Back to Shared Materials
+            {t.t('sl52.detail.back')}
           </Link>
         </p>
       </Panel>
@@ -159,14 +160,14 @@ export function JoinFlow({
 
   if (stage === 'error') {
     return (
-      <Panel title="This link did not open a channel">
-        <Callout tone="warning">{message ?? 'The host could not be reached.'}</Callout>
+      <Panel title={t.t('sl52.join.errorTitle')}>
+        <Callout tone="warning">{message ?? t.t('sl52.join.unreachable')}</Callout>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => void load()}>
-            Try again
+            {t.t('sl52.join.retry')}
           </Button>
           <Link className="underline" href="/shared">
-            Back to Shared Materials
+            {t.t('sl52.detail.back')}
           </Link>
         </div>
       </Panel>
@@ -180,13 +181,15 @@ export function JoinFlow({
     <div className="space-y-4">
       <Panel title={manifest.title}>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="neutral">by {manifest.authorHandle}</Badge>
-          <Badge tone="neutral">version {manifest.currentVersion}</Badge>
+          <Badge tone="neutral">{t.t('sl52.join.author', { author: manifest.authorHandle })}</Badge>
+          <Badge tone="neutral">
+            {t.t('sl52.join.version', { version: manifest.currentVersion })}
+          </Badge>
           <Badge tone={manifest.visibility === 'invite' ? 'accent' : 'neutral'}>
-            {manifest.visibility === 'invite' ? 'Invite only' : 'Anyone with the link'}
+            {t.t(manifest.visibility === 'invite' ? 'sl52.join.invite' : 'sl52.join.anyone')}
           </Badge>
           <Badge tone="neutral">
-            {latest?.items.length ?? 0} item{(latest?.items.length ?? 0) === 1 ? '' : 's'}
+            {t.t('sl52.join.itemCount', { count: latest?.items.length ?? 0 })}
           </Badge>
         </div>
         {manifest.description && <p className="text-sm text-secondary">{manifest.description}</p>}
@@ -194,39 +197,40 @@ export function JoinFlow({
           <ul className="space-y-1 text-sm">
             {latest.items.slice(0, 5).map((item) => (
               <li key={item.id} className="truncate text-secondary">
-                {itemTitle(item.content)}
+                {recipientItemTitle(item.content, 80) ?? t.t('sl52.detail.untitled')}
               </li>
             ))}
             {latest.items.length > 5 && (
-              <li className="text-xs text-tertiary">and {latest.items.length - 5} more</li>
+              <li className="text-xs text-tertiary">
+                {t.t('sl52.join.more', { count: latest.items.length - 5 })}
+              </li>
             )}
           </ul>
         )}
-        <Callout tone="neutral">
-          Joining copies the material into your own library. Your notes, review schedule and
-          progress stay yours, and a creator update never overwrites them.
-        </Callout>
+        <Callout tone="neutral">{t.t('sl52.join.promise')}</Callout>
         {gate && <Callout tone="warning">{gate}</Callout>}
         {message && <Callout tone="warning">{message}</Callout>}
         {stage !== 'joined' ? (
           <Button disabled={stage === 'joining' || gate !== null} onClick={() => void join()}>
-            {stage === 'joining' ? 'Joining…' : 'Join this channel'}
+            {stage === 'joining' ? t.t('sl52.join.joining') : t.t('sl52.join.join')}
           </Button>
         ) : (
           <div className="space-y-3">
-            <Callout tone="success">You are following this channel.</Callout>
+            <Callout tone="success">{t.t('sl52.join.joined')}</Callout>
             {importedDeck ? (
-              <p className="text-sm text-secondary">Added to your decks as "{importedDeck}".</p>
+              <p className="text-sm text-secondary">
+                {t.t('sl52.join.importedAs', { name: importedDeck })}
+              </p>
             ) : (
               <Button variant="secondary" disabled={importing} onClick={() => void addToDecks()}>
-                {importing ? 'Adding…' : 'Add it to my decks now'}
+                {importing ? t.t('sl52.join.adding') : t.t('sl52.join.addDecks')}
               </Button>
             )}
             <p className="text-sm">
               <Link className="underline" href="/shared">
-                Open Shared Materials
+                {t.t('sl52.join.openShared')}
               </Link>{' '}
-              to review updates when the creator publishes them.
+              {t.t('sl52.join.openSharedTail')}
             </p>
           </div>
         )}
