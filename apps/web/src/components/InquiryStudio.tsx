@@ -217,7 +217,7 @@ export function InquiryStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
-                  {t('s4m.inquiry.04')}
+                  {t('s4m.inquiry.04', { step: 1 })}
                 </span>
                 <h2 className="text-base font-bold text-strong">{currentLab.title}</h2>
                 <p className="text-xs text-secondary">{currentLab.subtitle}</p>
@@ -338,7 +338,7 @@ export function InquiryStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
-                  {t('s4m.inquiry.11')}
+                  {t('s4m.inquiry.11', { step: 2 })}
                 </span>
                 <h2 className="text-base font-bold text-strong">{t('s4m.inquiry.12')}</h2>
               </div>
@@ -359,7 +359,7 @@ export function InquiryStudio() {
                   onClick={() => setActiveTab('hypothesis_design')}
                   className="text-xs"
                 >
-                  {t('s4m.inquiry.14')}
+                  {t('s4m.inquiry.14', { trial: 1 })}
                 </Button>
               </div>
             ) : (
@@ -464,7 +464,7 @@ export function InquiryStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
-                  {t('s4m.inquiry.18')}
+                  {t('s4m.inquiry.18', { step: 3 })}
                 </span>
                 <h2 className="text-base font-bold text-strong">
                   {currentLab.anomalousScenarios[0]?.title ?? 'Contradictory Observation'}
@@ -581,7 +581,7 @@ export function InquiryStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
-                  {t('s4m.inquiry.25')}
+                  {t('s4m.inquiry.25', { step: 4 })}
                 </span>
                 <h2 className="text-base font-bold text-strong">{t('s4m.inquiry.26')}</h2>
               </div>

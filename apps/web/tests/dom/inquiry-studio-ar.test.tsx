@@ -25,8 +25,11 @@ afterEach(() => {
 it('renders the studio title and the first step heading from the Arabic catalog', () => {
   render(<InquiryStudio />)
 
+  // The step heading carries its number as a placeholder, so the assertion formats it the way the
+  // component does instead of comparing against the raw catalog value (#2320's class).
+  const ar = createAppTranslator('ar', '', { catalogs: { ar: s4Ar } })
   expect(screen.getByText(s4Ar['s4m.inquiry.01'])).toBeTruthy()
-  expect(screen.getByText(s4Ar['s4m.inquiry.04'])).toBeTruthy()
+  expect(screen.getByText(ar.t('s4m.inquiry.04', { step: 1 }))).toBeTruthy()
 })
 
 it('renders the tab strip accessible name from the Arabic catalog', () => {
@@ -51,4 +54,27 @@ it('leaves no English step heading on the first tab', () => {
 
   expect(text).not.toContain(strip(english.t('s4m.inquiry.04')))
   expect(text).not.toContain(strip(english.t('s4m.inquiry.05')))
+})
+
+it('states each step number as a placeholder in both catalogs, not as a typed digit', () => {
+  // The four step headings and the trial button printed their numbers as typed digits, so an
+  // Arabic-Indic interface showed Western ones (#2320's class, same rule as check:arabic).
+  const keys: [string, string][] = [
+    ['s4m.inquiry.04', 'step'],
+    ['s4m.inquiry.11', 'step'],
+    ['s4m.inquiry.14', 'trial'],
+    ['s4m.inquiry.18', 'step'],
+    ['s4m.inquiry.25', 'step'],
+  ]
+  for (const [key, param] of keys) {
+    for (const [locale, catalog] of [
+      ['en', s4En],
+      ['ar', s4Ar],
+    ] as const) {
+      const message = catalog[key]
+      // The citation years in these sentences are digits on purpose; the step number is not.
+      expect(message, `${locale} ${key}`).toContain(`{${param}}`)
+      expect(message, `${locale} ${key}`).not.toMatch(new RegExp(`(Step|الخطوة|رقم)\\s*#?[0-9]`))
+    }
+  }
 })
