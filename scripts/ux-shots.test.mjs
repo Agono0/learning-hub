@@ -636,3 +636,10 @@ test('RV-7: the scroll-reveal routes carry reduced-motion, and palace-3d a scrol
   assert.ok(scrolled && scrolled.scroll > 0 && scrolled.scroll <= 1)
   assert.equal(shotName('palace-3d', 360, 'dark', 'scrolled'), 'dark-palace-3d-360-scrolled')
 })
+
+test('the lesson player is shot with a seeded lesson, not the empty no-id page', () => {
+  assert.equal(STATES['courses-lesson'][0].query, 'id=1')
+  const rule = FIXTURES['courses-lesson'].fetch[0]
+  assert.equal(rule.match, '/api/curriculum/lessons/')
+  assert.ok(rule.body.lesson.title && rule.body.course.title && rule.body.position.total > 0)
+})
