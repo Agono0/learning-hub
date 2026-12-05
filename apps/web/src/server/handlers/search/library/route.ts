@@ -21,6 +21,8 @@ import {
   listPageWorkspaces,
   listSearchableDocuments,
   listSearchableHighlights,
+  LOCAL_WORKSPACE_ID,
+  principalLookup,
   rebuildProgressOf,
   rebuildRequired,
   sitesRepo,
@@ -54,7 +56,8 @@ function parseKinds(params: URLSearchParams): UnifiedKind[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const sourceWorkspace = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const sourceWorkspace = sourcesWorkspace(principal)
   const url = new URL(req.url)
   const text = url.searchParams.get('q') ?? ''
   if (text.length > MAX_QUERY) throw new ApiError(400, 'The search is too long')
@@ -69,7 +72,13 @@ export const GET = withRoute(async (req: Request) => {
     const workspace = listPageWorkspaces().find(
       (row) => row.id === workspaceId && row.deletedAt === null,
     )
-    if (!workspace) throw new ApiError(404, 'Workspace not found')
+    // A workspace the reader may not act in answers exactly like one that is not there. The
+    // attachment half of this search reads that workspace's page index, so a foreign id here was
+    // a cross-workspace read; a 403 would also confirm the id exists.
+    const seated =
+      (principal.via !== 'api_key' || principal.workspaceId === workspaceId) &&
+      principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId)
+    if (!workspace || !seated) throw new ApiError(404, 'Workspace not found')
     const siteParam = (url.searchParams.get('site') ?? '').trim()
     if (siteParam !== '') {
       const site = sitesRepo.getSite(siteParam)
@@ -89,6 +98,12 @@ export const GET = withRoute(async (req: Request) => {
         },
   )
 
+  // Handwriting has no workspace of its own: an ink row belongs to a note, source, document,
+  // review or page, and only two of those reach a workspace (see #3413). Until that is scoped, ink
+  // is the install's own, so it is searched only for a principal acting in the install workspace.
+  // Anyone else is told the kind was not searched rather than handed the install's handwriting.
+  const inkSearchable = sourceWorkspace === LOCAL_WORKSPACE_ID
+
   const result = runLibrarySearch(
     {
       text,
@@ -96,6 +111,7 @@ export const GET = withRoute(async (req: Request) => {
       kinds,
       perKindLimit: limit,
       foldDigits: url.searchParams.get('digits') === '1',
+      skippedKinds: inkSearchable ? [] : ['ink'],
     },
     {
       now: Date.now,

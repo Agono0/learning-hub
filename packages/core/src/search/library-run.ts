@@ -64,6 +64,11 @@ export interface LibrarySearchInput {
   highlightState?: HighlightStateFilter
   /** Only these kinds; empty or omitted means every kind. */
   kinds?: readonly UnifiedKind[]
+  /**
+   * Kinds the caller already knows it cannot search for this request, such as a tenant asking for
+   * a table with no tenancy. They are reported as not searched, never answered empty.
+   */
+  skippedKinds?: readonly UnifiedKind[]
   perKindLimit?: number
   foldDigits?: boolean
   budgetMs?: number
@@ -156,7 +161,7 @@ export function runLibrarySearch(
     matched: 0,
     truncated: false,
     pendingKinds: [],
-    skippedKinds: [],
+    skippedKinds: [...(input.skippedKinds ?? [])],
     inkUnrecognized: 0,
     inkCountLineKey: null,
     actions: [],
@@ -172,6 +177,7 @@ export function runLibrarySearch(
   let inkUnrecognized = 0
   let inkSearched = false
 
+  const excluded = new Set<string>(input.skippedKinds ?? [])
   const take = (kind: UnifiedKind, labelKey: string, hits: UnifiedHit[]) => {
     groups.push({
       kind,
@@ -207,6 +213,10 @@ export function runLibrarySearch(
   for (const entry of builtIn) {
     const covers = entry.kind === 'highlight' ? ['highlight', 'annotation'] : [entry.kind]
     if (!covers.some(wants)) continue
+    if (covers.some((kind) => excluded.has(kind))) {
+      skipped.push(...covers.filter(wants))
+      continue
+    }
     if (needsIndex.has(entry.kind) && !indexReady) {
       skipped.push(...covers.filter(wants))
       continue

@@ -189,6 +189,25 @@ describe('the run and its states', () => {
     expect(read).toBe(0)
   })
 
+  it('reports a kind the caller cannot search as not searched, and never reads it', () => {
+    let inkRead = 0
+    const d = deps({
+      ink: () => (inkRead++, []),
+      documents: () => [doc({ title: 'Memory palace' })],
+    })
+    const r = runLibrarySearch(
+      { text: 'memory', kinds: ['document', 'ink'], skippedKinds: ['ink'] },
+      d,
+    )
+    expect(inkRead).toBe(0)
+    expect(r.skippedKinds).toEqual(['ink'])
+    // The count line under ink results would claim handwriting was read; it was not.
+    expect(r.inkCountLineKey).toBeNull()
+    expect(r.groups.map((g) => g.kind)).toEqual(['document'])
+    // A query too short to read still names the kind as not searched.
+    expect(runLibrarySearch({ text: '', skippedKinds: ['ink'] }, d).skippedKinds).toEqual(['ink'])
+  })
+
   it('answers no-match with its two actions, apart from the other states', () => {
     const r = runLibrarySearch(
       { text: 'zzzz' },
