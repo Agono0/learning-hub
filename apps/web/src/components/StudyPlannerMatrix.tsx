@@ -1,5 +1,7 @@
 'use client'
 
+import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'
+
 /**
  * Study Planner Matrix — Interactive 7-day study block scheduler,
  * exam pressure radar, and spaced countdown pacing engine.
@@ -352,7 +354,9 @@ export function StudyPlannerMatrix({
                         {exam.title}
                       </h4>
                       <p className="text-xs text-tertiary font-mono mt-0.5">
-                        {t('pln.mx.scheduled', { date: exam.date })}
+                        {t('pln.mx.scheduled', {
+                          date: formatCalendarDay(exam.date, currentAppLocale()),
+                        })}
                       </p>
                     </div>
 
