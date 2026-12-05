@@ -391,11 +391,21 @@ jobs:
   # Non-blocking: lints every commit header in base..head. Never required and not
   # in `gate`'s needs, because squash merging drops these headers before main.
   unit:
-    name: Unit tests (affected workspaces)
+    name: Unit tests (affected workspaces, shard ${{ matrix.shard }}/3)
     needs: changes
     if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Measured, not rounded (#3608, job 145743924910 on main 30e24280): the serial loop took 7.5m
+    # for core, 8.5m for db and 13.4m for 631 of web's 1806 test files, so one runner needs about
+    # 55 minutes against the old 30 and never reported a verdict. Three shards of every workspace
+    # cut that to about 18 minutes each; twice the measured step, rounded up, is the 40 here.
+    timeout-minutes: 40
+    strategy:
+      # A red shard must not cancel the other two: each one names its own failures, and a cancelled
+      # shard is a verdict nobody got.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -439,6 +449,10 @@ jobs:
           # goes to the job summary, and one exit at the end decides the job.
           failed=0
           failures=""
+          # This runner owns one third of every workspace's test files (vitest --shard). The three
+          # shards together run exactly the files one runner ran before, and the job's result is
+          # the worst of the three, so a failure in any shard fails the gate.
+          SHARD="--shard=${{ matrix.shard }}/3 --passWithNoTests"
           table=/tmp/unit-results.md
           : > "$table"
 
@@ -446,7 +460,7 @@ jobs:
             label="$1"; workspace="$2"; shift 2
             echo "::group::$workspace ($label)"
             set +e
-            bun run --filter "$workspace" test "$@"
+            bun run --filter "$workspace" test $SHARD "$@"
             code=$?
             set -e
             echo "::endgroup::"
@@ -467,12 +481,24 @@ jobs:
           done
           # architecture.test.ts scans the source tree instead of importing it, so --changed never
           # selects it. Run it whenever core was only partly tested.
-          if echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
-            run_one "architecture guard" @learning-hub/core tests/architecture.test.ts
+          # It is one file, so it belongs to shard 1 whole: sharding a single file would leave the other
+          # two shards with nothing to run.
+          if [ "${{ matrix.shard }}" = "1" ] && echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
+            set +e
+            bun run --filter @learning-hub/core test tests/architecture.test.ts
+            code=$?
+            set -e
+            if [ "$code" -eq 0 ]; then
+              printf '| architecture guard | `@learning-hub/core` | pass |\n' >> "$table"
+            else
+              printf '| architecture guard | `@learning-hub/core` | **FAIL** (exit %s) |\n' "$code" >> "$table"
+              failed=1
+              failures="$failures @learning-hub/core (architecture guard)"
+            fi
           fi
 
           {
-            echo "### Unit tests: every workspace, every result"
+            echo "### Unit tests, shard ${{ matrix.shard }} of 3: every workspace, every result"
             echo
             echo "| set | workspace | result |"
             echo "| --- | --- | --- |"
