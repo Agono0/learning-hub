@@ -174,9 +174,8 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'content.edit',
     'content.delete',
     'sharing.invite',
-    'members.read',
   ),
-  commenter: caps('content.read', 'content.comment', 'members.read'),
+  commenter: caps('content.read', 'content.comment'),
   viewer: caps('content.read'),
 }
 
