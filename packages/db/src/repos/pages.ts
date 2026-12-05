@@ -16,7 +16,9 @@ import {
   pageAnchors,
   movePage,
   patchPage,
+  listPageTrash,
   restorePage,
+  trashedPageNotice,
   trashPage,
   pageInWorkspace,
   type Page,
@@ -86,6 +88,29 @@ export function listStoredPages(
     (p) => includeDeleted || p.deletedAt === null,
   )
 }
+/**
+ * The trash of one workspace (PGS-004): one entry per deletion operation, newest first, with the
+ * days left and where a restore would land. Listing never deletes anything.
+ */
+export function listStoredPageTrash(
+  workspaceId: string,
+  nowMs: number = Date.now(),
+  query = '',
+  db: LearningHubDB = getDb(),
+) {
+  return listPageTrash(pageMap(db, workspaceId), workspaceId, nowMs, query)
+}
+
+/** What a link to a trashed page resolves to, or null when the page is live or unknown (rule 4). */
+export function storedTrashedPageNotice(
+  pageId: string,
+  workspaceId: string,
+  nowMs: number = Date.now(),
+  db: LearningHubDB = getDb(),
+) {
+  return trashedPageNotice(pageMap(db, workspaceId), pageId, workspaceId, nowMs)
+}
+
 /** Workspace scope is validated before title matching; deleted rows are never returned. */
 export function searchStoredPages(workspaceId: string, query: string, db: LearningHubDB = getDb()) {
   if (typeof query !== 'string' || query.length > 4096)
