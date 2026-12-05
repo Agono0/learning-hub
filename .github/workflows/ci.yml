@@ -51,15 +51,28 @@ permissions:
   contents: read
 
 concurrency:
+  # Three kinds of run, three separate groups, and none of them can cancel another kind.
+  #
+  # A push to main gets a group of its own, keyed on the commit. No two push runs can share it, so a
+  # push can never supersede another push. That is the fix for 2026-12-05, not belt-and-braces:
+  # `cancel-in-progress: false` for push was already here and did not hold, because GitHub keeps only
+  # one *pending* run per group and drops the previously pending one whenever a new run enters the
+  # group, whatever that setting says. While merges streamed in, every push that arrived during a run
+  # was queued, and the next push dropped it before it started: nine main runs between 11:02 and
+  # 11:56, every one cancelled with zero jobs, so nothing could say whether main was green.
+  #
+  # The cost is real and it is the price of the verdict: a burst of merges now starts one full run per
+  # commit instead of collapsing to the newest, so the runners carry the burst. The alternative is a
+  # merge queue, which lets main receive one commit per run - a much larger change, not this one.
+  #
   # A manual run gets a group of its own, so a push can never cancel it: its whole purpose is to
   # observe a tree that is being merged into, and a full run that only survives when nobody merges
   # never runs during the push window it exists for. Two manual runs on the same ref still
   # supersede each other, which is fine.
-  group: ci-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
-  # A push to main is never cancelled by a newer push. While merges stream in, cancelling meant no
-  # main run ever finished, so nothing could say whether main was green. GitHub still keeps only one
-  # run waiting behind the one that is running, so a burst collapses to the run in progress plus the
-  # newest commit, and every run that starts finishes. Manual runs keep their own group above.
+  #
+  # A pull request keeps one run per PR: a new push to the branch cancels the run it supersedes,
+  # which is right for a head that is still moving.
+  group: ci-${{ github.event_name == 'push' && format('push-{0}', github.sha) || format('{0}{1}', github.event_name == 'workflow_dispatch' && 'manual-' || '', github.ref) }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
