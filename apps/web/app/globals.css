@@ -635,6 +635,29 @@ html.theme-e-ink .panel-solid {
     transform: scale(0.97);
   }
 
+  /* DESIGN.md §6 "danger": unfilled. On a warm palette a filled destructive button cannot rely on
+     hue: terracotta and brick sit close enough that two filled buttons read as two accents and ask
+     the user to compare colours at the moment they are about to lose work. Shape carries the signal
+     instead, and the only filled button on the screen stays the primary. Label and border use the
+     mode-scoped --danger-text, which is already darker in light and lighter in dark. */
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold;
+    border-radius: var(--clay-radius-sm);
+    border: 1px solid var(--danger-text);
+    color: var(--danger-text);
+    background: transparent;
+    transition-property: background-color, color, border-color, transform;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn-danger:hover {
+    background: color-mix(in oklab, var(--danger-text) 10%, transparent);
+    transform: translateY(var(--state-hover-lift));
+  }
+  .btn-danger:active {
+    transform: translateY(0);
+  }
+
   /* Disabled is one rule for the family. The secondary variant had none, so a
      disabled secondary button looked exactly like an enabled one; the other two
      only carried the Tailwind opacity utility, which `variant="bare"` (no `.btn`
@@ -660,8 +683,10 @@ html.theme-e-ink .panel-solid {
   }
 
   .btn-secondary:disabled,
+  .btn-danger:disabled,
   .btn-ghost:disabled,
   .btn-secondary[aria-disabled='true'],
+  .btn-danger[aria-disabled='true'],
   .btn-ghost[aria-disabled='true'] {
     opacity: 1;
     color: var(--text-secondary);
