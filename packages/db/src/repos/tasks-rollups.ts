@@ -2,6 +2,7 @@
  * Read-side task rollups shared by the CLI and MCP (the web handlers /api/tasks-worklog and
  * /api/tasks-finish-day compute the same shapes inline).
  */
+import { dayKeyInZone } from '@learning-hub/core'
 import { getTaskItem, listTaskItems, listTimeLogs, runArchivePass, sumTimeLogs } from './tasks'
 
 export interface WorklogRollup {
@@ -45,13 +46,18 @@ export interface FinishDayResult {
 }
 
 /** The end-of-day pass: what got done, time tracked, what is still due, then the archive pass. */
-export function finishDay(day: string, now: string = new Date().toISOString()): FinishDayResult {
+export function finishDay(
+  day: string,
+  now: string = new Date().toISOString(),
+  /** The caller's zone: `doneAt` is an instant and the day it falls on is theirs (#3143). */
+  zone = 'UTC',
+): FinishDayResult {
   const completedThatDay = listTaskItems({
     projectId: 'any',
     parentId: 'any',
     includeDone: true,
     includeWontdo: true,
-  }).filter((t) => t.isDone && t.doneAt?.startsWith(day) === true)
+  }).filter((t) => t.isDone && t.doneAt != null && dayKeyInZone(new Date(t.doneAt), zone) === day)
   const stillOpenForDay = listTaskItems({ projectId: 'any', parentId: 'any' }).filter(
     (t) => t.due?.startsWith(day) === true && !t.dueWithTime,
   )

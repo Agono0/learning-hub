@@ -31,6 +31,8 @@ import {
   type ProjectBookmark,
 } from '@/lib/project-bookmarks'
 import { writeFailureText } from '@/lib/write-failure'
+import { dayKeyInZone } from '@learning-hub/core'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 interface ProjectRow {
   id: number
@@ -102,9 +104,13 @@ function ProjectDetailPageInner() {
   } | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's day, in the zone the calendar settings name, not the UTC slice of the clock
+  // (#3143): in Cairo at 01:30 the UTC date is still yesterday, so the list, the due-today
+  // reschedule and the row grouping would all answer for the wrong day.
+  const prefs = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), prefs.zone))
+  }, [prefs.zone])
 
   // S3-74: bookmarks are device-local (no project-attachment table yet).
   const [bookmarks, setBookmarks] = useState<ProjectBookmark[]>([])

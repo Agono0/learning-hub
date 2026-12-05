@@ -46,6 +46,8 @@ import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/l
 import { taskKeyAction } from '@/lib/task-keys'
 import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 import { writeFailureText } from '@/lib/write-failure'
+import { dayKeyInZone } from '@learning-hub/core'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -81,9 +83,13 @@ export default function TasksPage() {
   const [sectionName, setSectionName] = useState('')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's day, in the zone the calendar settings name, not the UTC slice of the clock
+  // (#3143): in Cairo at 01:30 the UTC date is still yesterday, so the list, the due-today
+  // reschedule and the row grouping would all answer for the wrong day.
+  const prefs = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), prefs.zone))
+  }, [prefs.zone])
 
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
   // answer with its age above the list, instead of an empty screen or a silent old list.

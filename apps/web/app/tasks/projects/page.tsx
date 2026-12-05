@@ -26,6 +26,8 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
+import { dayKeyInZone } from '@learning-hub/core'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 interface ProjectRow {
   id: number
@@ -53,9 +55,13 @@ export default function ProjectsPage() {
   const [color, setColor] = useState<PaletteKey>('indigo')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's day, in the zone the calendar settings name, not the UTC slice of the clock
+  // (#3143): in Cairo at 01:30 the UTC date is still yesterday, so the list, the due-today
+  // reschedule and the row grouping would all answer for the wrong day.
+  const prefs = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), prefs.zone))
+  }, [prefs.zone])
 
   const projectsQ = useQuery({
     queryKey: ['tasks-projects'],
