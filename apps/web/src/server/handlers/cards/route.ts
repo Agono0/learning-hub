@@ -4,7 +4,7 @@
  */
 import { and, eq, desc, inArray, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, withTransaction, MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db'
+import { db, cards, decks, withTransaction, MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db'
 import { eventBus } from '@learning-hub/core'
 import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
 import { cardPreviewText, sortCardsByText } from '@learning-hub/core'
@@ -122,6 +122,13 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
   }
 
+  // `createCardSchema` only says the deck id is a positive integer, so without this the first
+  // check is the insert's foreign key: a deck that was deleted answers `{"error":"Internal error"}`
+  // with a 500 and the caller cannot tell a refusal from a crash (#2215). The bulk path checks the
+  // deck before it writes; this is the single-card path, whose insert is below.
+  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+
   const [card] = await db
     .insert(cards)
     .values({
@@ -196,6 +203,15 @@ export const PUT = withRoute(async (req: Request) => {
       created.push(card!.id)
     }
   })
+
+  // A paste where every item failed validation wrote nothing, so it must not answer 201: a caller
+  // that checks only the status records a success for a write that never happened (#2215).
+  if (created.length === 0 && rejected.length > 0) {
+    return Response.json(
+      { error: 'nothing was created', created: 0, cardIds: [], rejected },
+      { status: 400 },
+    )
+  }
 
   if (created.length > 0) {
     eventBus.emit('card.created', { deckId: body.deckId, count: created.length })
