@@ -332,7 +332,8 @@ export const ar: Record<string, string> = {
   'focus.summary.recordsOn': 'يُحفظ: المدة والمهمة والاستراحات فقط',
   'focus.summary.recordsOff': 'لا يُحفظ لهذه الجلسة',
   'focus.countdown.skip': 'المس أو اضغط أي زر للبدء الآن',
-  'focus.countdown.aria': 'يبدأ بعد {n} ثوانٍ',
+  'focus.countdown.aria':
+    '{n, plural, zero {يبدأ الآن} one {يبدأ بعد ثانية واحدة} two {يبدأ بعد ثانيتين} few {يبدأ بعد # ثوانٍ} many {يبدأ بعد # ثانيةً} other {يبدأ بعد # ثانية}}',
   'focus.break.title': 'استراحة',
   'focus.break.openEnded': 'استراحة - استأنف عندما تكون جاهزاً',
   'focus.break.lengthReached': 'انتهى وقت الاستراحة - استأنف عندما تكون جاهزاً',
@@ -340,11 +341,13 @@ export const ar: Record<string, string> = {
   'focus.wrapup.title': 'خاتمة الجلسة',
   'focus.wrapup.short': 'انتهت الجلسة.',
   'focus.wrapup.length': 'تركيز',
-  'focus.wrapup.minutesValue': '{n} دقيقة',
+  'focus.wrapup.minutesValue':
+    '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقةً} other {# دقيقة}}',
   'focus.wrapup.todayTotal': 'اليوم',
   'focus.wrapup.task': 'المهمة',
   'focus.wrapup.scene': 'المشهد',
-  'focus.wrapup.breaksLine': '{count} استراحات، {minutes} دقيقة',
+  'focus.wrapup.breaksLine':
+    '{count, plural, zero {لا استراحات، {minutes} دقيقة} one {استراحة واحدة، {minutes} دقيقة} two {استراحتان، {minutes} دقيقة} few {# استراحات، {minutes} دقيقة} many {# استراحةً، {minutes} دقيقة} other {# استراحة، {minutes} دقيقة}}',
   'focus.wrapup.notePrompt': 'سطر واحد عن الجلسة (اختياري)',
   'focus.wrapup.saveNote': 'احفظ الملاحظة',
   'focus.wrapup.noteSaved': 'حُفظت الملاحظة',
@@ -363,7 +366,8 @@ export const ar: Record<string, string> = {
   'focus.restore.offer': 'كانت جلستك لا تزال مفتوحة. غبت {time}. هل تتابعها؟',
   'focus.restore.continue': 'متابعة',
   'focus.restore.dismiss': 'إنهاء الجلسة',
-  'focus.wrapup.away': 'غياب {count} مرات، {time} إجمالاً',
+  'focus.wrapup.away':
+    '{count, plural, zero {بلا غياب، {time} إجمالاً} one {غياب مرة واحدة، {time} إجمالاً} two {غياب مرتين، {time} إجمالاً} few {غياب # مرات، {time} إجمالاً} many {غياب # مرةً، {time} إجمالاً} other {غياب # مرة، {time} إجمالاً}}',
   'focus.wrapup.restored': 'استُعيدت بعد إغلاق التطبيق.',
   'focus.wrapup.untracked': 'لم تُتتبَّع المقاطعات في هذه الجلسة.',
   'focus.notes.add': 'ملاحظة',
@@ -393,12 +397,14 @@ export const ar: Record<string, string> = {
   'focus.notesList.edited': 'عُدّلت {time}',
   'focus.history.title': 'السجل',
   'focus.history.statement': 'هذا سجل لما حدث، وليس تقييمًا.',
-  'focus.history.week': 'هذا الأسبوع: {minutes} دقيقة في {count} جلسات',
+  'focus.history.week':
+    '{count, plural, zero {هذا الأسبوع: {minutes} دقيقة دون جلسات} one {هذا الأسبوع: {minutes} دقيقة في جلسة واحدة} two {هذا الأسبوع: {minutes} دقيقة في جلستين} few {هذا الأسبوع: {minutes} دقيقة في # جلسات} many {هذا الأسبوع: {minutes} دقيقة في # جلسةً} other {هذا الأسبوع: {minutes} دقيقة في # جلسة}}',
   'focus.history.weekEmpty': 'لا جلسات هذا الأسبوع.',
   'focus.history.empty': 'لا توجد جلسات مسجلة.',
   'focus.history.scene': 'المشهد',
   'focus.history.allScenes': 'كل المشاهد',
-  'focus.history.minutes': '{n} دقيقة',
+  'focus.history.minutes':
+    '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقةً} other {# دقيقة}}',
   'focus.history.endedEarly': 'انتهت مبكرًا',
   'focus.history.delete': 'حذف',
   'focus.history.prev': 'السابق',
@@ -410,7 +416,7 @@ export const ar: Record<string, string> = {
   'focus.history.rangeNone': 'لا جلسات في هذا النطاق.',
   'focus.history.confirmOne': 'حذف هذه الجلسة؟ الحذف نهائي ولا يمكن التراجع عنه.',
   'focus.history.confirmRange':
-    'حذف {count} جلسات في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.',
+    '{count, plural, zero {لا جلسات في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.} one {حذف جلسة واحدة في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.} two {حذف جلستين في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.} few {حذف # جلسات في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.} many {حذف # جلسةً في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.} other {حذف # جلسة في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.}}',
   'focus.history.export': 'تصدير كنص',
   'focus.history.retention': 'تُحفظ الجلسات حتى تحذفها. لا تنتهي صلاحيتها.',
   'focus.session.discardConfirm': 'تجاهل هذه الجلسة؟ لن يُحفظ شيء.',
