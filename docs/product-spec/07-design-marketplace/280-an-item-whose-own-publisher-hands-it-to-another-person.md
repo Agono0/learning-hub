@@ -1,5 +1,7 @@
 # 07.280 Design marketplace: an item whose own publisher hands it to another person
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item with a co-publisher is MKT-20800, who published an item is MKT-9000, and publisher records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-28000 An item whose own publisher hands it to another person

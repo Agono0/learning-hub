@@ -108,6 +108,7 @@ function writeEntry(page, slug) {
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { LocaleBootstrap } from '../../../src/components/LocaleBootstrap'
+import { GlobalTimerProvider } from '../../../src/lib/use-global-timer'
 ${importLine}
 
 ${state && state.lang === 'ar' ? "import { ar as __ar } from '@learning-hub/core/i18n/catalogs/ar'\nimport { registerCatalog as __reg } from '@learning-hub/core/i18n/catalogs/registry'\n__reg('ar', __ar)\n" : ''}
@@ -119,10 +120,12 @@ const el = document.getElementById('root') as HTMLElement
 try {
   createRoot(el).render(
     <QueryClientProvider client={client}>
-      <>
+      {/* The app mounts the one focus timer above every route (components/Providers.tsx); a page
+          that reads it is mounted the same way here, or it would report the missing provider. */}
+      <GlobalTimerProvider>
         <LocaleBootstrap />
         <Page />
-      </>
+      </GlobalTimerProvider>
     </QueryClientProvider>,
   )
 } catch (e) {

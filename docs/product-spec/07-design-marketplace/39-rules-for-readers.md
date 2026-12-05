@@ -1,5 +1,7 @@
 # 07.39 Design marketplace: the rules page for readers
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise. The publisher facing rules are MKT-3100s; this is the same rules read from a user's side.
 
 ### MKT-3800 The rules a user can read

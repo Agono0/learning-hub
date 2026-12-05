@@ -1,5 +1,7 @@
 # 06.142 Page designer: a page's own header line
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's name is DSG-10500 and its name in the browser tab is DSG-10900. Page rows are read and written in `packages/db/src/repos/canvas.ts` and printing is DSG-9500.
 
 ### DSG-14200 A page's header line at the top

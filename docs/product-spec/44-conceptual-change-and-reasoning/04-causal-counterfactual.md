@@ -1,5 +1,7 @@
 # 44.4 Causal ladder and counterfactuals (AS-BUILT)
 
+**Status:** reachable - `apps/web/app/api/causal/route.ts` exists and the import graph reaches it; `apps/web/tests/causal-route-actions.test.ts` imports it; not driven in a browser.
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/causal/route.ts`, `apps/web/app/api/causal/route.ts` and `packages/core/src/causal/counterfactual-engine.ts`. The numbers marked "measured" were produced by running the engine functions in a scratch vitest file that was not kept in the repo.
 
 ### RSN-131 Causal handler actions and default fallbacks

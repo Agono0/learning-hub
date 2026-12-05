@@ -3,20 +3,21 @@
  * (PRM-039 rule 5). Empty when read auditing is off or the member is not active.
  */
 import { z } from 'zod'
-import { listMyReads, loadMemberCapabilities } from '@learning-hub/db'
+import { listMyReads, memberIdForActor } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  memberId: z.string().trim().min(1).max(200),
   limit: z.coerce.number().int().min(1).max(500).default(100),
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
-  const who = loadMemberCapabilities(q.workspaceId, q.memberId)
-  const reads = who.memberId ? listMyReads(q.workspaceId, who.memberId, { limit: q.limit }) : []
+  // The self view is the caller's own line. The member comes from the principal, so a request
+  // that names another member reads the caller's reads, and a caller with no seat reads nothing.
+  const memberId = memberIdForActor(q.workspaceId, principal.actorId)
+  const reads = memberId ? listMyReads(q.workspaceId, memberId, { limit: q.limit }) : []
   return Response.json({ reads })
 })

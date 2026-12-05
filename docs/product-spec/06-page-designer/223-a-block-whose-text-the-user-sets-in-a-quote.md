@@ -1,5 +1,7 @@
 # 06.223 Page designer: a block whose text the user sets in a quote
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block's own indent is DSG-21400, a block of code is DSG-14400, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-22300 A block whose text the user sets in a quote
