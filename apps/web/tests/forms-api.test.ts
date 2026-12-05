@@ -47,7 +47,6 @@ type Handlers = {
   publicForm: typeof import('@/server/handlers/f/[publicId]/route')
   submit: typeof import('@/server/handlers/f/[publicId]/submit/route')
   draft: typeof import('@/server/handlers/forms/[id]/draft/route')
-  draftToken: typeof import('@/server/handlers/forms/draft/[token]/route')
   submissionToken: typeof import('@/server/handlers/forms/submission/[token]/route')
 }
 
@@ -80,7 +79,6 @@ beforeAll(async () => {
     publicForm: await import('@/server/handlers/f/[publicId]/route'),
     submit: await import('@/server/handlers/f/[publicId]/submit/route'),
     draft: await import('@/server/handlers/forms/[id]/draft/route'),
-    draftToken: await import('@/server/handlers/forms/draft/[token]/route'),
     submissionToken: await import('@/server/handlers/forms/submission/[token]/route'),
   }
 })
@@ -257,26 +255,19 @@ describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
 })
 
 describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
-  it('saves and resumes a draft, and submitting deletes it', async () => {
-    const { formId, publicId, nameFieldId } = await makePublishedForm()
-    await H.draft.POST(
+  it('saves a draft, and no public route reads one back', async () => {
+    const { formId, nameFieldId } = await makePublishedForm()
+    const saved = await H.draft.POST(
       Req(
         url(`/api/forms/${formId}/draft`),
         post({ token: 'draft-token-0001', answers: { [nameFieldId]: 'half' } }),
       ),
     )
-    const resumed = await readJson(
-      await H.draftToken.GET(Req(url('/api/forms/draft/draft-token-0001'))),
-    )
-    expect((resumed.answers as Record<string, string>)[nameFieldId]).toBe('half')
-    await H.submit.POST(
-      Req(
-        url(`/api/f/${publicId}/submit`),
-        post({ answers: { [nameFieldId]: 'Done' }, draftToken: 'draft-token-0001' }),
-      ),
-    )
-    const after = await H.draftToken.GET(Req(url('/api/forms/draft/draft-token-0001')))
-    expect(after.status).toBe(404)
+    expect(saved.status).toBe(201)
+    // The draft is served by its own form's handler only: the public read path
+    // is gone, so the guard no longer answers it without a principal.
+    const { isPublicRoute } = await import('@learning-hub/core')
+    expect(isPublicRoute('api/forms/draft/[token]')).toBe(false)
   })
 
   it('the submission token reads only its own confirmation; edits are off by default', async () => {

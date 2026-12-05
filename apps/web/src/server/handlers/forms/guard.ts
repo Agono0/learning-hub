@@ -31,7 +31,7 @@ export function publicIdParam(req: Request): string {
   return safeDecode(segments[segments.indexOf('f') + 1] ?? '')
 }
 
-/** Path helper for /api/forms/submission/:token and /api/forms/draft/:token. */
+/** Path helper for the token-addressed public routes, e.g. /api/forms/submission/:token. */
 export function tokenParam(req: Request): string {
   const url = new URL(req.url)
   const segments = url.pathname.split('/').filter(Boolean)

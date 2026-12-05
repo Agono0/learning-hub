@@ -359,11 +359,10 @@ Grouped by the first path segment, with the handler file for each route.
 | ----------------- | --------- | ------------------------------------------------------- |
 | `feedback-studio` | GET, POST | `apps/web/src/server/handlers/feedback-studio/route.ts` |
 
-### forms (4)
+### forms (3)
 
 | Route                                       | Methods    | Handler                                                                           |
 | ------------------------------------------- | ---------- | --------------------------------------------------------------------------------- |
-| `forms/draft/[token]`                       | GET        | `apps/web/src/server/handlers/forms/draft/[token]/route.ts`                       |
 | `forms/submission/[token]`                  | GET, PATCH | `apps/web/src/server/handlers/forms/submission/[token]/route.ts`                  |
 | `forms/submission/[token]/deletion-request` | POST       | `apps/web/src/server/handlers/forms/submission/[token]/deletion-request/route.ts` |
 | `forms/uploads/[hash]`                      | GET        | `apps/web/src/server/handlers/forms/uploads/[hash]/route.ts`                      |
