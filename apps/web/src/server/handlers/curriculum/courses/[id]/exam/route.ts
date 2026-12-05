@@ -78,8 +78,10 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const overview = getCourseOverview(id, actorId)
   const shuffleKey = examShuffleKey()
   return Response.json({
-    exercises: exam.exercises.map((e, i) =>
-      publicExercise(e, keyedRandom(shuffleKey, `exam:${actorId}:${id}:${i}`)),
+    exercises: await Promise.all(
+      exam.exercises.map(async (e, i) =>
+        publicExercise(e, await keyedRandom(shuffleKey, `exam:${actorId}:${id}:${i}`)),
+      ),
     ),
     passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
     minutes: exam.minutes ?? null,

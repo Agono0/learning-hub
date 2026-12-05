@@ -35,17 +35,17 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // The stored exercise carries its key; the learner's browser gets the question only. Grading
   // reads the stored card in /api/curriculum/practice.
   const key = examShuffleKey()
-  return Response.json({
-    ...view,
-    exercises: view.exercises.map((e) => ({
+  const exercises = await Promise.all(
+    view.exercises.map(async (e) => ({
       ...e,
       exercise: publicExercise(
         e.exercise,
-        keyedRandom(key, `lesson:${actorId}:${e.cardId}`),
+        await keyedRandom(key, `lesson:${actorId}:${e.cardId}`),
         'lesson',
       ),
     })),
-  })
+  )
+  return Response.json({ ...view, exercises })
 })
 
 const actionSchema = z.object({

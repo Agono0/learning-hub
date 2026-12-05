@@ -244,19 +244,19 @@ describe('a learner can still answer the reshaped questions and be graded agains
 })
 
 describe('the keyed shuffle', () => {
-  const draw = (key: string, context: string) => {
-    const r = keyedRandom(key, context)
+  const draw = async (key: string, context: string) => {
+    const r = await keyedRandom(key, context)
     return Array.from({ length: 6 }, () => r())
   }
-  it('is the same on every request for the same key and question', () => {
-    expect(draw('k1', 'exam:me:1:0')).toEqual(draw('k1', 'exam:me:1:0'))
-    const a = projectWith(rows.ordering as unknown as Exercise, keyedRandom('k1', 'x'))
-    const b = projectWith(rows.ordering as unknown as Exercise, keyedRandom('k1', 'x'))
+  it('is the same on every request for the same key and question', async () => {
+    expect(await draw('k1', 'exam:me:1:0')).toEqual(await draw('k1', 'exam:me:1:0'))
+    const a = projectWith(rows.ordering as unknown as Exercise, await keyedRandom('k1', 'x'))
+    const b = projectWith(rows.ordering as unknown as Exercise, await keyedRandom('k1', 'x'))
     expect(JSON.stringify(a)).toBe(JSON.stringify(b))
   })
-  it('differs by key, learner and question, so it cannot be rebuilt without the key', () => {
-    expect(draw('k1', 'exam:me:1:0')).not.toEqual(draw('k2', 'exam:me:1:0'))
-    expect(draw('k1', 'exam:me:1:0')).not.toEqual(draw('k1', 'exam:you:1:0'))
-    expect(draw('k1', 'exam:me:1:0')).not.toEqual(draw('k1', 'exam:me:1:1'))
+  it('differs by key, learner and question, so it cannot be rebuilt without the key', async () => {
+    expect(await draw('k1', 'exam:me:1:0')).not.toEqual(await draw('k2', 'exam:me:1:0'))
+    expect(await draw('k1', 'exam:me:1:0')).not.toEqual(await draw('k1', 'exam:you:1:0'))
+    expect(await draw('k1', 'exam:me:1:0')).not.toEqual(await draw('k1', 'exam:me:1:1'))
   })
 })
