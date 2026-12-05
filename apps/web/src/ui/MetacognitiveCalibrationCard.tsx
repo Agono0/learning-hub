@@ -31,6 +31,8 @@ import {
 import { Badge } from './Feedback'
 import { cx } from './cx'
 import { hapticLight, hapticMedium, hapticWarning } from '@/platform/haptics'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './ui-lane-catalogs'
 
 export interface MetacognitiveCalibrationCardProps {
   initialJudgments?: JudgmentOfLearning[]
@@ -54,6 +56,7 @@ export function MetacognitiveCalibrationCard({
   className,
   deckName,
 }: MetacognitiveCalibrationCardProps) {
+  const { t } = useAppTranslator()
   const gradientId = useId()
   const [trials, setTrials] = useState<JudgmentOfLearning[]>(initialJudgments)
 
@@ -64,30 +67,24 @@ export function MetacognitiveCalibrationCard({
 
   const DRILL_PROMPTS = [
     {
-      concept: 'Bayesian Knowledge Tracing (BKT)',
-      prompt: 'What are the 4 core parameters that govern BKT state transitions?',
-      answer:
-        'Initial mastery P(L0), Transition P(T), Slip probability P(S), Guess probability P(G).',
+      conceptKey: 'ui.kit.calibration-card.drill-1-concept',
+      promptKey: 'ui.kit.calibration-card.drill-1-prompt',
+      answerKey: 'ui.kit.calibration-card.drill-1-answer',
     },
     {
-      concept: 'Desirable Difficulties (Bjork 2011)',
-      prompt:
-        'Why does massed practice create a rapid feeling of fluency that degrades in delayed tests?',
-      answer:
-        'Working memory accessibility is mistaken for long-term storage strength (Koriat-Bjork fluency illusion).',
+      conceptKey: 'ui.kit.calibration-card.drill-2-concept',
+      promptKey: 'ui.kit.calibration-card.drill-2-prompt',
+      answerKey: 'ui.kit.calibration-card.drill-2-answer',
     },
     {
-      concept: 'FSRS Stability Metric',
-      prompt: 'How is FSRS Stability (S) mathematically defined in relation to retrievability (R)?',
-      answer:
-        'Stability is the interval duration (in days) required for retrievability R to decay from 100% to 90%.',
+      conceptKey: 'ui.kit.calibration-card.drill-3-concept',
+      promptKey: 'ui.kit.calibration-card.drill-3-prompt',
+      answerKey: 'ui.kit.calibration-card.drill-3-answer',
     },
     {
-      concept: 'Generation Effect (Slamecka & Graf)',
-      prompt:
-        'What primary cognitive mechanism explains why self-generating words yields higher retention than reading?',
-      answer:
-        'Active semantic cue generation engages deeper levels of processing and idiosyncratic associative networks.',
+      conceptKey: 'ui.kit.calibration-card.drill-4-concept',
+      promptKey: 'ui.kit.calibration-card.drill-4-prompt',
+      answerKey: 'ui.kit.calibration-card.drill-4-answer',
     },
   ]
 
@@ -159,28 +156,36 @@ export function MetacognitiveCalibrationCard({
     expertly_calibrated: {
       tone: 'success' as const,
       icon: Sparkles,
-      title: 'Expert Calibration',
+      titleKey: 'ui.kit.calibration-card.status-expert',
       color: 'text-status-success-text',
     },
     mild_overconfidence: {
       tone: 'warning' as const,
       icon: TrendingUp,
-      title: 'Mild Overconfidence',
+      titleKey: 'ui.kit.calibration-card.status-mild-over',
       color: 'text-status-warning-text',
     },
     fluency_illusion: {
       tone: 'danger' as const,
       icon: ShieldAlert,
-      title: 'Fluency Illusion (Dunning-Kruger)',
+      titleKey: 'ui.kit.calibration-card.status-fluency',
       color: 'text-danger-text',
     },
     underconfident: {
       tone: 'cyan' as const,
       icon: TrendingDown,
-      title: 'Underconfidence Bias',
+      titleKey: 'ui.kit.calibration-card.status-under',
       color: 'text-status-info-text',
     },
   }[report.status]
+
+  // The report returns the adjustment's identifier; the reader gets the lane's words for it.
+  const MODE_KEYS: Record<string, string> = {
+    escalate_to_free_production: 'ui.kit.calibration-card.mode-escalate',
+    support_with_cues: 'ui.kit.calibration-card.mode-cue',
+    maintain_standard_spacing: 'ui.kit.calibration-card.mode-maintain',
+  }
+  const modeKey = MODE_KEYS[report.difficultyAdjustment] ?? 'ui.kit.calibration-card.mode-maintain'
 
   return (
     <div
@@ -198,15 +203,19 @@ export function MetacognitiveCalibrationCard({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                Metacognitive Calibration Studio
+                {t('ui.kit.calibration-card.title')}
               </h3>
               <Badge tone={statusConfig.tone} pulse={report.status === 'fluency_illusion'}>
-                {statusConfig.title}
+                {t(statusConfig.titleKey)}
               </Badge>
             </div>
             <p className="text-xs text-tertiary dark:text-faint">
-              Koriat &amp; Bjork (2005) · {report.sampleSize} Judgments of Learning evaluated{' '}
-              {deckName && `in ${deckName}`}
+              {deckName
+                ? t('ui.kit.calibration-card.subtitle-deck', {
+                    n: report.sampleSize,
+                    deck: deckName,
+                  })
+                : t('ui.kit.calibration-card.subtitle', { n: report.sampleSize })}
             </p>
           </div>
         </div>
@@ -218,7 +227,7 @@ export function MetacognitiveCalibrationCard({
             className="text-xs text-tertiary hover:text-neutral-700 dark:hover:text-secondary flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset Cohort</span>
+            <span>{t('ui.kit.calibration-card.reset')}</span>
           </button>
         </div>
       </div>
@@ -228,21 +237,23 @@ export function MetacognitiveCalibrationCard({
         {/* Brier Score */}
         <div className="panel-inset p-3.5">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint flex items-center justify-between">
-            <span>Brier Score</span>
-            <span className="text-10 text-faint">0.0 = Perfect</span>
+            <span>{t('ui.kit.calibration-card.brier')}</span>
+            <span className="text-10 text-faint">{t('ui.kit.calibration-card.brier-perfect')}</span>
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-neutral-900 dark:text-neutral-100">
             {report.brierScore.toFixed(3)}
           </div>
           <div className="mt-0.5 text-xs text-tertiary">
-            {report.brierScore <= 0.15 ? 'Superior accuracy' : 'Calibration drift'}
+            {report.brierScore <= 0.15
+              ? t('ui.kit.calibration-card.brier-superior')
+              : t('ui.kit.calibration-card.brier-drift')}
           </div>
         </div>
 
         {/* Metacognitive Bias */}
         <div className="panel-inset p-3.5">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            Introspection Bias
+            {t('ui.kit.calibration-card.bias')}
           </div>
           <div
             className={cx(
@@ -260,33 +271,37 @@ export function MetacognitiveCalibrationCard({
           </div>
           <div className="mt-0.5 text-xs text-tertiary">
             {report.bias > 0.08
-              ? 'Overconfident'
+              ? t('ui.kit.calibration-card.overconfident')
               : report.bias < -0.08
-                ? 'Underconfident'
-                : 'Well calibrated'}
+                ? t('ui.kit.calibration-card.underconfident')
+                : t('ui.kit.calibration-card.well-calibrated')}
           </div>
         </div>
 
         {/* Average Confidence */}
         <div className="panel-inset p-3.5">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            Mean JOL Estimate
+            {t('ui.kit.calibration-card.mean-jol')}
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-ac-text dark:text-indigo-400">
             {Math.round(report.averageConfidence * 100)}%
           </div>
-          <div className="mt-0.5 text-xs text-tertiary">Predicted retention</div>
+          <div className="mt-0.5 text-xs text-tertiary">
+            {t('ui.kit.calibration-card.predicted-retention')}
+          </div>
         </div>
 
         {/* Actual Recall */}
         <div className="panel-inset p-3.5">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            Empirical Recall
+            {t('ui.kit.calibration-card.empirical-recall')}
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-status-success-text dark:text-status-success-text">
             {Math.round(report.accuracy * 100)}%
           </div>
-          <div className="mt-0.5 text-xs text-tertiary">Actual score</div>
+          <div className="mt-0.5 text-xs text-tertiary">
+            {t('ui.kit.calibration-card.actual-score')}
+          </div>
         </div>
       </div>
 
@@ -296,9 +311,9 @@ export function MetacognitiveCalibrationCard({
         <div className="panel-inset p-4">
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-secondary">
-              Calibration Curve (Confidence vs. Recall)
+              {t('ui.kit.calibration-card.curve')}
             </h4>
-            <span className="text-11 text-faint">Ideal = 45° Dashed Line</span>
+            <span className="text-11 text-faint">{t('ui.kit.calibration-card.curve-ideal')}</span>
           </div>
 
           <div className="relative aspect-4/3 w-full">
@@ -376,7 +391,7 @@ export function MetacognitiveCalibrationCard({
                 className="text-9 fill-rose-500/70 font-semibold"
                 textAnchor="middle"
               >
-                Overconfident (Fluency Illusion)
+                {t('ui.kit.calibration-card.curve-over')}
               </text>
               <text
                 x="110"
@@ -384,7 +399,7 @@ export function MetacognitiveCalibrationCard({
                 className="text-9 fill-sky-500/70 font-semibold"
                 textAnchor="middle"
               >
-                Underconfident (Hidden Mastery)
+                {t('ui.kit.calibration-card.curve-under')}
               </text>
 
               {/* 45-degree Perfect Calibration Line */}
@@ -441,8 +456,8 @@ export function MetacognitiveCalibrationCard({
           </div>
 
           <div className="flex items-center justify-between text-11 text-tertiary mt-2 px-1">
-            <span>X: Predicted Confidence (JOL)</span>
-            <span>Y: Actual Recall Accuracy</span>
+            <span>{t('ui.kit.calibration-card.axis-x')}</span>
+            <span>{t('ui.kit.calibration-card.axis-y')}</span>
           </div>
         </div>
 
@@ -463,12 +478,12 @@ export function MetacognitiveCalibrationCard({
               <Brain className="h-5 w-5 shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider">
-                  Desirable Difficulty Protocol
+                  {t('ui.kit.calibration-card.protocol')}
                 </h4>
                 <p className="mt-1 text-xs leading-relaxed opacity-90">{report.guidance}</p>
                 <div className="mt-2 text-11 font-mono">
-                  Recommended Mode:{' '}
-                  <span className="font-semibold">{report.difficultyAdjustment}</span>
+                  {t('ui.kit.calibration-card.recommended-mode')}{' '}
+                  <span className="font-semibold">{t(modeKey)}</span>
                 </div>
               </div>
             </div>
@@ -479,17 +494,19 @@ export function MetacognitiveCalibrationCard({
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-faint flex items-center gap-1.5">
                 <Play className="h-3.5 w-3.5 text-ac-text fill-indigo-500" />
-                Live Calibration Check
+                {t('ui.kit.calibration-card.drill')}
               </span>
-              <span className="text-11 text-faint font-mono">Card #{currentPromptIdx + 1}</span>
+              <span className="text-11 text-faint font-mono">
+                {t('ui.kit.calibration-card.drill-card', { n: currentPromptIdx + 1 })}
+              </span>
             </div>
 
             <div>
               <div className="text-xs font-semibold text-tertiary dark:text-faint">
-                {activePrompt.concept}
+                {t(activePrompt.conceptKey)}
               </div>
               <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100 mt-0.5">
-                {activePrompt.prompt}
+                {t(activePrompt.promptKey)}
               </p>
             </div>
 
@@ -498,7 +515,7 @@ export function MetacognitiveCalibrationCard({
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
                     <span className="text-neutral-600 dark:text-faint">
-                      Pre-Recall Confidence (JOL):
+                      {t('ui.kit.calibration-card.pre-recall')}
                     </span>
                     <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
                       {Math.round(drillConfidence * 100)}%
@@ -514,9 +531,9 @@ export function MetacognitiveCalibrationCard({
                     className="w-full accent-indigo-600 cursor-pointer"
                   />
                   <div className="flex justify-between text-10 text-faint font-mono">
-                    <span>0% Guess</span>
-                    <span>50% Probable</span>
-                    <span>100% Certain</span>
+                    <span>{t('ui.kit.calibration-card.scale-guess')}</span>
+                    <span>{t('ui.kit.calibration-card.scale-probable')}</span>
+                    <span>{t('ui.kit.calibration-card.scale-certain')}</span>
                   </div>
                 </div>
 
@@ -528,17 +545,17 @@ export function MetacognitiveCalibrationCard({
                   }}
                   className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 border border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 transition shadow-2xs"
                 >
-                  Reveal Canon Answer &amp; Calibrate
+                  {t('ui.kit.calibration-card.reveal')}
                 </button>
               </div>
             ) : (
               <div className="space-y-3 pt-1 animate-fade-in">
                 <div className="panel-inset p-3 text-xs font-medium text-neutral-800 dark:text-neutral-200">
-                  {activePrompt.answer}
+                  {t(activePrompt.answerKey)}
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-tertiary">How did you perform?</span>
+                  <span className="text-xs text-tertiary">{t('ui.kit.calibration-card.rate')}</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -546,7 +563,7 @@ export function MetacognitiveCalibrationCard({
                       className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-danger-text dark:bg-rose-950/40 dark:text-danger-text border border-rose-200 dark:border-rose-900/50 flex items-center gap-1 transition"
                     >
                       <XCircle className="h-3.5 w-3.5" />
-                      <span>Missed (0)</span>
+                      <span>{t('ui.kit.calibration-card.missed')}</span>
                     </button>
                     <button
                       type="button"
@@ -554,7 +571,7 @@ export function MetacognitiveCalibrationCard({
                       className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-status-success-text dark:bg-emerald-950/40 dark:text-status-success-text border border-emerald-200 dark:border-emerald-900/50 flex items-center gap-1 transition"
                     >
                       <CheckCircle className="h-3.5 w-3.5" />
-                      <span>Recalled (1)</span>
+                      <span>{t('ui.kit.calibration-card.recalled')}</span>
                     </button>
                   </div>
                 </div>

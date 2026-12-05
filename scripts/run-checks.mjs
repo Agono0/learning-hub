@@ -78,6 +78,7 @@ export const MEMBERS = [
   'check:conflict-markers',
   'test:conflict-markers',
   'check:copy-literals',
+  'check:ui-strings',
   'check:deps',
   'check:hub-registry',
   'check:motion',
