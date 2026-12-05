@@ -509,8 +509,11 @@ describe('public GET routes write nothing a live fixture can show', () => {
     const before = snapshot()
     expect((await get()).status).toBe(200)
     const afterFirst = snapshot()
-    // Measured: the refresh rewrites the index and also the page's stored blocks and body
-    // (workspace_blocks, workspace_page_bodies). Named here so a fourth table cannot join them.
+    // Declared, not a defect: the two page tables are the documented lazy block migration, not
+    // something the site does. A body write (createStoredPage, updateStoredPage) clears the page's
+    // block rows and blocks_migrated_at (invalidatePageBlocks); the next getStoredPage copies the
+    // JSON body back into rows (migrateLocked), once. Every page read after any body write does
+    // this, with no site involved. Named here so a fourth table cannot join them.
     expect(changedTables(before, afterFirst)).toEqual([
       'site_search_docs',
       'workspace_blocks',
