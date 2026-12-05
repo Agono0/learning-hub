@@ -22,13 +22,15 @@ export const ar: Record<string, string> = {
   'designer.kind.links': 'قائمة روابط',
   'designer.move.blockName': 'كتلة',
   'designer.find.open': 'بحث في الصفحة',
-  'designer.find.results': '{count} نتيجة',
+  'designer.find.results':
+    '{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}',
   'designer.hidden.hideShort': 'إخفاء',
   'designer.pinned.short': 'تثبيت',
   'designer.blocks.deleteShort': 'حذف',
   'designer.cover.address': 'عنوان صورة الغلاف',
   'designer.selection.delete': 'حذف المحدد',
-  'designer.selection.count': '{count} محدد',
+  'designer.selection.count':
+    '{count, plural, zero {لا شيء محدد} one {عنصر واحد محدد} two {عنصران محددان} few {# عناصر محددة} many {# عنصرًا محددًا} other {# عنصر محدد}}',
   'designer.outline.title': 'المخطط',
   'designer.footnotes.title': 'الحواشي',
   'designer.print.button': 'اطبع هذه الصفحة',

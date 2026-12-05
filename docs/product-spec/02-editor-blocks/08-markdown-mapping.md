@@ -1,5 +1,7 @@
 # 02.08 Markdown import and export mapping per block type (full template entries)
 
+**Status:** reachable - `packages/core/src/databases/markdown-export.ts` exists and the import graph reaches it; `packages/core/tests/database-markdown-export-empty.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/obsidian-inventory-11-editing-syntax.md` (Markdown flavor, verified docs), `../research/logseq-inventory-01-outliner-block-references.md` (outliner Markdown/Org storage, idea only), `../research/notion-inventory-02-blocks.md` (block type catalog for the mapping targets, verified).
 
 These entries implement BLK-009 (Markdown as interchange contract): for each block type, how it exports to Markdown and how Markdown parses back to it. The contract goals: byte-stable round trips for Markdown-native types, and honest lossy forms with zero data loss in the stored block for the rest. Strictness levels are BLK-178.

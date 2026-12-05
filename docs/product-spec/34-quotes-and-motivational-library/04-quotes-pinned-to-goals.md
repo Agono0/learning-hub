@@ -1,5 +1,7 @@
 # Quotes pinned to goals
 
+**Status:** reachable - `apps/web/src/server/handlers/goals/[id]/quotes/route.ts` exists and the import graph reaches it; `packages/db/tests/natural-key-goals-commitments.test.ts` imports it; not driven in a browser.
+
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.
 
 Covers the join between motivational quotes and WOOP goals. Goal creation, WOOP fields and goal lifecycle belong to the planning area (folder 19, entries PLN-244 and PLN-245, which were not on the branch when this was written, so this file describes only the quote side).

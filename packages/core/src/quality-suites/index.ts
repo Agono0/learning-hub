@@ -208,81 +208,53 @@ export function colourWithoutPair(
 
 export type Catalog = Readonly<Record<string, string>>
 
+/** Index of the `}` that closes the `{` at `open`, or -1 when it never closes. */
+function closingBrace(text: string, open: number): number {
+  let depth = 0
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '{') depth++
+    else if (text[i] === '}' && --depth === 0) return i
+  }
+  return -1
+}
+
+function collectArguments(text: string, into: Set<string>): void {
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== '{') continue
+    const end = closingBrace(text, i)
+    if (end === -1) return
+    const inner = text.slice(i + 1, end)
+    const head = /^\s*([a-zA-Z0-9_]+)\s*(?:,\s*([a-zA-Z]+)\s*(?:,([\s\S]*))?)?$/.exec(inner)
+    if (head) {
+      into.add(head[1]!)
+      // Only plural and select carry branches; a branch body is a message, so the arguments in
+      // it count. The selector and the words of a body without braces do not.
+      if (head[3] !== undefined && /^(plural|selectordinal|select)$/.test(head[2]!)) {
+        const branches = head[3]
+        for (let j = 0; j < branches.length; j++) {
+          if (branches[j] !== '{') continue
+          const close = closingBrace(branches, j)
+          if (close === -1) break
+          collectArguments(branches.slice(j + 1, close), into)
+          j = close
+        }
+      }
+    }
+    i = end
+  }
+}
+
 /**
- * The argument names a message takes from its caller.
- *
- * A top-level `{name}` and a top-level `{name, plural|select, ...}` both count. So does a `{name}`
- * written inside a plural or select branch: `{count, plural, one {# part} other {# parts}}` takes
- * only `count`, but `{count, plural, one {{size} in total} other {...}}` takes `count` and `size`,
- * and the caller has to pass both. Branch bodies are text otherwise: the `nothing` in
- * `=0 {nothing}` is a word, not an argument, so only brace groups that start with an identifier and
- * a `,` or `}` are read, and a branch body is only searched inside a plural/select construct.
- *
- * Reading every brace group as an argument reported `nothing` and `# part` as arguments; reading only
- * top-level ones reported a false mismatch whenever a translation wrapped the whole sentence in a
- * plural that the source wrote as a flat string.
+ * The argument names a message takes, wherever they sit: top-level `{name}`, `{name, plural|select,
+ * ...}`, and every `{name}` inside a plural or select branch body. Branch selectors (`one`, `=0`)
+ * and the plain words of a branch (`nothing` in `=0 {nothing}`, `# part`) are text, since a
+ * translation is free to word them differently. Names are deduplicated, because a translation
+ * repeats an argument in each branch and the source may name it once.
  */
 function placeholders(text: string): string[] {
   const names = new Set<string>()
-  collectPlaceholders(text, names)
+  collectArguments(text, names)
   return [...names].sort()
-}
-
-/** Index of the `}` that closes the `{` at `start`, or the end of the text when it is unbalanced. */
-function closingBrace(text: string, start: number): number {
-  let depth = 0
-  for (let i = start; i < text.length; i++) {
-    if (text[i] === '{') depth++
-    else if (text[i] === '}') {
-      depth--
-      if (depth === 0) return i
-    }
-  }
-  return text.length
-}
-
-/** The `selector {body}` bodies of a `plural`/`select` construct, as source text. */
-function branchBodies(inner: string): string[] {
-  const bodies: string[] = []
-  let i = inner.indexOf(',')
-  if (i < 0) return bodies
-  i++
-  while (i < inner.length) {
-    while (i < inner.length && /\s/.test(inner[i]!)) i++
-    if (i >= inner.length) break
-    while (i < inner.length && !/[\s{]/.test(inner[i]!)) i++
-    while (i < inner.length && /\s/.test(inner[i]!)) i++
-    if (inner[i] !== '{') break
-    const end = closingBrace(inner, i)
-    bodies.push(inner.slice(i + 1, end))
-    i = end + 1
-  }
-  return bodies
-}
-
-function collectPlaceholders(text: string, names: Set<string>): void {
-  let i = 0
-  while (i < text.length) {
-    if (text[i] !== '{') {
-      i++
-      continue
-    }
-    const m = /^\{([a-zA-Z0-9_]+)\s*([,}])/.exec(text.slice(i))
-    if (!m) {
-      i++
-      continue
-    }
-    names.add(m[1]!)
-    const end = closingBrace(text, i)
-    if (m[2] === ',') {
-      const inner = text.slice(i + m[0].length, end)
-      const type = /^\s*([a-zA-Z]+)/.exec(inner)?.[1] ?? ''
-      if (type === 'plural' || type === 'select' || type === 'selectordinal') {
-        for (const body of branchBodies(inner)) collectPlaceholders(body, names)
-      }
-    }
-    i = end + 1
-  }
 }
 
 export interface CoverageReport {

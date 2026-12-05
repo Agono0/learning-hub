@@ -1,5 +1,7 @@
 # 44.6 Contrasting cases and invented metrics (AS-BUILT)
 
+**Status:** reachable - `apps/web/app/api/contrasting/route.ts` exists and the import graph reaches it; `apps/web/tests/contrasting-route.test.ts` imports it; not driven in a browser.
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/contrasting/route.ts`, `apps/web/app/api/contrasting/route.ts` and `packages/core/src/contrasting/contrasting-engine.ts`. Numbers marked "measured" come from running the engine in a scratch vitest file that was not kept in the repo. Existing contract entries PLAT-1469, DISC-611 and PLAT-1447 cover structure only.
 
 ### RSN-151 Handler defaults score an empty request

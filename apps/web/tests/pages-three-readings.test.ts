@@ -63,6 +63,13 @@ const ROWS: Row[] = [
   },
   { type: 'code', text: 'const cups = 2', props: { language: 'ts' }, shows: 'const cups = 2' },
   { type: 'divider', text: '', shows: '<hr', structural: true },
+  {
+    type: 'card_embed',
+    text: '',
+    props: { cardId: 'card_fixture', displayText: 'Cell membrane card' },
+    shows: 'Cell membrane card',
+    structural: true,
+  },
   { type: 'equation', text: '', props: { tex: 'E = mc^2' }, shows: 'E = mc^2', structural: true },
   {
     type: 'image',
@@ -130,14 +137,6 @@ const ROWS: Row[] = [
     text: 'Before leaving',
     shows: 'Before leaving',
   },
-  {
-    // A card reference holds a card id and, at most, the author's own words (KNW-320). The words are
-    // the only thing either reading can show, because neither can open the card itself.
-    type: 'card_embed',
-    text: '',
-    props: { cardId: 'card_fixture', displayText: 'The ratio card, sixteen to one' },
-    shows: 'The ratio card, sixteen to one',
-  },
 ]
 
 let seq = 0
@@ -164,12 +163,13 @@ function build(rows: Row[]): Block[] {
 const READER_STRINGS: Record<string, string> = {
   'publish.reader.copyHeading': 'Copy a link to this heading',
   'publish.reader.widget': 'This part of the page is not shown to visitors.',
+  'publish.reader.cardEmbedMissing': 'Card embed (card not loaded)',
 }
 const t = (key: string) => READER_STRINGS[key] ?? key
 
 /** What `/pages/print` puts on paper. */
 function printed(blocks: readonly Block[]): string {
-  return renderToStaticMarkup(h(PrintBlocks, { blocks, locale: 'en' }))
+  return renderToStaticMarkup(h(PrintBlocks, { blocks, locale: 'en', t }))
 }
 
 /** What `/p/<token>` shows a visitor, through the same shaping the route uses. */
@@ -193,6 +193,27 @@ function visitor(blocks: readonly Block[]): string {
   )
 }
 
+describe('a card embed reads on paper and to a visitor', () => {
+  // The block points at a card by id and holds no text of its own, so both readings used to print
+  // nothing at all for it: a reader saw a gap and could not tell whether the author wrote nothing
+  // there or the renderer dropped it.
+  const missing = READER_STRINGS['publish.reader.cardEmbedMissing']
+
+  it("prints the author's own words when they exist", () => {
+    const blocks = build([
+      { type: 'card_embed', text: '', props: { cardId: 'card_fixture', displayText: 'Cell membrane card' }, shows: '' },
+    ])
+    expect(printed(blocks)).toContain('Cell membrane card')
+    expect(visitor(blocks)).toContain('Cell membrane card')
+  })
+
+  it('names the block when the card is not loaded and the author wrote nothing', () => {
+    const blocks = build([{ type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' }])
+    expect(printed(blocks)).toContain(missing)
+    expect(visitor(blocks)).toContain(missing)
+  })
+})
+
 describe('one page, three readings', () => {
   it('has a fixture row for every kind the registry carries', () => {
     const registered = BUILTIN_SPECS.map((spec) => spec.type).sort()
@@ -212,15 +233,6 @@ describe('one page, three readings', () => {
     const markup = visitor(build(ROWS))
     const missing = ROWS.filter((row) => !markup.includes(row.shows)).map((row) => row.type)
     expect(missing).toEqual([])
-  })
-
-  it('shows nothing for a card reference the author never captioned', () => {
-    // Neither reading can open the card, so an uncaptioned embed stays blank rather than printing an
-    // id the reader cannot use, and nothing from a deck the visitor may not reach leaks into the page.
-    const blocks = build([{ type: 'card_embed', text: '', props: { cardId: 'card_9f3a' }, shows: '' }])
-    for (const markup of [printed(blocks), visitor(blocks)]) {
-      expect(markup).not.toContain('card_9f3a')
-    }
   })
 
   it('moves a block on paper and on the public link, not only in the editor', () => {
@@ -246,5 +258,34 @@ describe('one page, three readings', () => {
       expect(markup.indexOf('Second thing')).toBeGreaterThan(-1)
       expect(markup.indexOf('Second thing')).toBeLessThan(markup.indexOf('First thing'))
     }
+  })
+})
+
+describe('a numbered list counts up', () => {
+  // Every numbered item is its own block, and each block used to be drawn as its own <ul>. The
+  // browser restarted its counter on each one, so a three step list published as 1, 1, 1. A run of
+  // consecutive numbered items is one <ol>.
+  it('draws a run of numbered items as one list', () => {
+    const blocks = build([
+      { type: 'numbered_list_item', text: 'Warm the cups', shows: 'Warm the cups' },
+      { type: 'numbered_list_item', text: 'Rinse the pot', shows: 'Rinse the pot' },
+      { type: 'numbered_list_item', text: 'Grind the beans', shows: 'Grind the beans' },
+    ])
+    const html = visitor(blocks)
+    expect(html.match(/<ol/g) ?? []).toHaveLength(1)
+    expect(html.match(/<li/g) ?? []).toHaveLength(3)
+    expect(html).toContain('Warm the cups')
+    expect(html).toContain('Grind the beans')
+  })
+
+  it('keeps a bulleted item out of the numbered list', () => {
+    const blocks = build([
+      { type: 'bulleted_list_item', text: 'Rinse the pot', shows: 'Rinse the pot' },
+      { type: 'numbered_list_item', text: 'Warm the cups', shows: 'Warm the cups' },
+      { type: 'bulleted_list_item', text: 'Grind the beans', shows: 'Grind the beans' },
+    ])
+    const html = visitor(blocks)
+    expect(html.match(/<ol/g) ?? []).toHaveLength(1)
+    expect(html.match(/<ul/g) ?? []).toHaveLength(2)
   })
 })

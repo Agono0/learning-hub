@@ -23,7 +23,17 @@ function words(block: Block): string {
   return toPlainText(block.text)
 }
 
-function BlockBody({ block, locale, place }: { block: Block; locale: string; place: number }) {
+function BlockBody({
+  block,
+  locale,
+  place,
+  t,
+}: {
+  block: Block
+  locale: string
+  place: number
+  t: (key: string) => string
+}) {
   const text = words(block)
   const level =
     typeof block.props.level === 'number' ? Math.min(Math.max(block.props.level, 1), 6) : 1
@@ -186,18 +196,6 @@ function BlockBody({ block, locale, place }: { block: Block; locale: string; pla
         </ul>
       )
     }
-    case 'card_embed': {
-      // A card reference holds no text of its own (KNW-320): print the author's words when they set
-      // them, and nothing otherwise, so a shared sheet never leaks a card the reader cannot open.
-      const text =
-        typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
-      if (!text) return null
-      return (
-        <p dir="auto" className="my-1 text-sm">
-          {text}
-        </p>
-      )
-    }
     case 'counter': {
       // One number the person steps themselves, and its own label, on paper (DSG-13900..13904).
       const view = counterView(counterProps(block), locale)
@@ -262,6 +260,18 @@ function BlockBody({ block, locale, place }: { block: Block; locale: string; pla
         </ul>
       )
     }
+    case 'card_embed': {
+      // The block points at a card by id and holds no text of its own, so a printed sheet cannot
+      // resolve the id: the author's own words win when they exist, and when they do not the sheet
+      // says a card belongs here instead of printing a gap (the same line the public reader uses).
+      const shown =
+        typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+      return (
+        <p className="my-1 whitespace-pre-wrap" dir="auto">
+          {shown || t('publish.reader.cardEmbedMissing')}
+        </p>
+      )
+    }
     default:
       return (
         <p className="my-1 whitespace-pre-wrap" dir="auto">
@@ -271,7 +281,15 @@ function BlockBody({ block, locale, place }: { block: Block; locale: string; pla
   }
 }
 
-function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; locale: string }) {
+function SheetBlocks({
+  sheet,
+  locale,
+  t,
+}: {
+  sheet: readonly PrintSheetBlock[]
+  locale: string
+  t: (key: string) => string
+}) {
   // A numbered item's number counts the run it belongs to, not the block's place among all its
   // siblings: a list that follows a paragraph starts at 1, the way it reads on the canvas.
   let run = 0
@@ -289,10 +307,10 @@ function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; loc
           // A block up to the short line count is kept whole across a sheet break (DSG-9501.1).
           className={entry.short ? 'break-inside-avoid' : undefined}
         >
-          <BlockBody block={entry.block} locale={locale} place={places[index] ?? 0} />
+          <BlockBody block={entry.block} locale={locale} place={places[index] ?? 0} t={t} />
           {entry.children.length > 0 ? (
             <div className="ps-4">
-              <SheetBlocks sheet={entry.children} locale={locale} />
+              <SheetBlocks sheet={entry.children} locale={locale} t={t} />
             </div>
           ) : null}
         </div>
@@ -305,15 +323,18 @@ function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; loc
 export function PrintBlocks({
   blocks,
   locale = 'en',
+  t,
 }: {
   blocks: readonly Block[]
   locale?: string
+  /** The page's own translator, passed down rather than built here: one translator per tree. */
+  t: (key: string) => string
 }) {
   const sheet = printSheetBlocks(blocks)
   if (sheet.length === 0) return null
   return (
     <div data-testid="print-blocks">
-      <SheetBlocks sheet={sheet} locale={locale} />
+      <SheetBlocks sheet={sheet} locale={locale} t={t} />
     </div>
   )
 }

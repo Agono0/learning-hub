@@ -59,6 +59,9 @@ export function VaultHealthStudio() {
   const [report, setReport] = useState<HealthReport | null>(null)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // True when the accepted-marks load failed: the page then does not know what was already accepted,
+  // so it must say so and refuse to accept again rather than post a second mark for the same group.
+  const [marksUnknown, setMarksUnknown] = useState(false)
   const signal = useRef<{ aborted: boolean }>({ aborted: false })
 
   // One source for what a vault is called: the same list and the same rule the erase screen uses.
@@ -71,16 +74,27 @@ export function VaultHealthStudio() {
     setWorkspaceId((cur) => cur || (sharedWorkspaces[0]?.id ?? ''))
   }, [sharedWorkspaces])
 
+  const [marksAttempt, setMarksAttempt] = useState(0)
+  const reloadMarks = useCallback(() => setMarksAttempt((n) => n + 1), [])
+
   useEffect(() => {
     if (!workspaceId) return
     let alive = true
     apiGet<{ marks?: Mark[] }>('/api/vault/health/marks', { workspaceId })
-      .then((body) => alive && setMarks(body.marks ?? []))
-      .catch(() => alive && setMarks([]))
+      .then((body) => {
+        if (!alive) return
+        setMarks(body.marks ?? [])
+        setMarksUnknown(false)
+      })
+      .catch(() => {
+        if (!alive) return
+        setMarks([])
+        setMarksUnknown(true)
+      })
     return () => {
       alive = false
     }
-  }, [workspaceId])
+  }, [workspaceId, marksAttempt])
 
   const run = useCallback(async () => {
     const { items, bad } = parseLines(text)
@@ -106,6 +120,8 @@ export function VaultHealthStudio() {
         acceptedGroupKeys: marks.map((m) => m.groupKey),
         signal: signal.current,
       })
+      // A run that resolves after Cancel must not replace the report: the reader asked for it to stop.
+      if (signal.current.aborted) return
       setReport(next)
     } catch {
       setError('health.error.run')
@@ -121,6 +137,11 @@ export function VaultHealthStudio() {
 
   const accept = useCallback(
     async (groupKey: string, itemIds: string[]) => {
+      if (marksUnknown) {
+        // Without the accepted marks this would post a second mark for a group already accepted.
+        setError('health.error.marks')
+        return
+      }
       try {
         const mark = await apiSend<Mark>('/api/vault/health/marks', 'POST', {
           workspaceId,
@@ -206,6 +227,14 @@ export function VaultHealthStudio() {
           ) : null}
         </div>
         {error ? <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{t(error)}</p> : null}
+        {marksUnknown ? (
+          <Callout tone="warning" title={t('health.marks.unknown.title')}>
+            {t('health.marks.unknown.body')}
+            <Button variant="ghost" size="sm" className="mt-2" onClick={reloadMarks}>
+              {t('health.marks.unknown.retry')}
+            </Button>
+          </Callout>
+        ) : null}
       </section>
 
       {!report ? (

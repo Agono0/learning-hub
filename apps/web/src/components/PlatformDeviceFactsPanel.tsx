@@ -43,11 +43,17 @@ function platformFamily(): DeviceSignals['platform'] {
 /** The signals this browser will report, with null where it withholds one. */
 export async function readSignals(textScalePercent: number): Promise<DeviceSignals> {
   const nav = typeof navigator === 'undefined' ? undefined : navigator
+  let quotaBytes: number | null = null
   let freeBytes: number | null = null
   try {
     const estimate = await nav?.storage?.estimate?.()
-    freeBytes = typeof estimate?.quota === 'number' ? estimate.quota : null
+    // `quota` is the allowance the browser will grant this origin, not the space that is left.
+    // Free space is the difference, and it is the number the cache ceiling and the prefetch gate
+    // are both stated in; the allowance stays on `quotaBytes` for anything that wants the total.
+    quotaBytes = typeof estimate?.quota === 'number' ? estimate.quota : null
+    freeBytes = quotaBytes === null ? null : Math.max(0, quotaBytes - (estimate?.usage ?? 0))
   } catch {
+    quotaBytes = null
     freeBytes = null
   }
   return {
@@ -57,6 +63,7 @@ export async function readSignals(textScalePercent: number): Promise<DeviceSigna
         : null,
     cores: typeof nav?.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : null,
     freeBytes,
+    quotaBytes,
     viewportPx: typeof window === 'undefined' ? 1024 : window.innerWidth,
     pointerFine:
       typeof window === 'undefined' ? true : window.matchMedia('(pointer: fine)').matches,

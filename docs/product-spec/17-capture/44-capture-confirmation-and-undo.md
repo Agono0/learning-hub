@@ -1,5 +1,7 @@
 # 17.44 Capture confirmation and undo
 
+**Status:** reachable - `apps/web/src/platform/update-progress.ts` exists and the import graph reaches it; `apps/web/tests/update-progress.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what the user sees after capturing and how to undo. Core capture is 17.1 to 17.16.
 
 ### ORB-001 Confirmation toast and badge

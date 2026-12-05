@@ -190,7 +190,7 @@ export function ReaderBlocks({
 }) {
   return (
     <>
-      {blocks.map((block) => {
+      {blocks.map((block, index) => {
         if (block.type === 'widget') {
           // A layout widget is drawn only when the visitor may see it: personal widgets never
           // render for a visitor, and a shared one needs the visitor's own read grant (DSG-806).
@@ -282,21 +282,44 @@ export function ReaderBlocks({
             </aside>
           )
         if (block.type === 'bulleted_list_item' || block.type === 'numbered_list_item') {
-          const ordered = block.type === 'numbered_list_item'
-          const Item = ordered ? 'li' : 'li'
+          const item = (row: ReaderBlock) => (
+            <li id={row.id} key={row.id} dir="auto">
+              {row.spans.map((span, i) => (
+                <Span key={i} span={span} />
+              ))}
+              <ReaderBlocks blocks={row.children} address={address} t={t} locale={locale} />
+            </li>
+          )
+          if (block.type === 'bulleted_list_item')
+            return (
+              <ul id={block.id} key={block.id} className="my-2 list-disc ps-6">
+                {item(block)}
+              </ul>
+            )
+          // One numbered list is one list. Each item used to be its own <ul>, so the browser restarted
+          // its counter on every line and a three step list read 1, 1, 1. A run of consecutive
+          // numbered items is drawn as a single <ol>; the first item of a run draws the list and the
+          // rest of the run draws nothing of their own.
+          if (index > 0 && blocks[index - 1].type === 'numbered_list_item') return null
+          const run: ReaderBlock[] = []
+          for (let i = index; i < blocks.length && blocks[i].type === 'numbered_list_item'; i += 1)
+            run.push(blocks[i])
           return (
-            <ul
-              id={block.id}
-              key={block.id}
-              className={ordered ? 'my-2 list-decimal ps-6' : 'my-2 list-disc ps-6'}
-            >
-              <Item dir="auto">
-                {block.spans.map((span, i) => (
-                  <Span key={i} span={span} />
-                ))}
-                <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
-              </Item>
-            </ul>
+            <ol key={block.id} className="my-2 list-decimal ps-6">
+              {run.map(item)}
+            </ol>
+          )
+        }
+        if (block.type === 'card_embed') {
+          // A card embed points at a card, it does not copy it, so a visitor cannot be shown the card
+          // itself here. The author's own words are shown when they set them; when they did not, the
+          // reading names the block instead of dropping it silently.
+          const shown =
+            typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+          return (
+            <p key={block.id} className="my-1 whitespace-pre-wrap" dir="auto">
+              {shown || t('publish.reader.cardEmbedMissing')}
+            </p>
           )
         }
         if (block.type === 'to_do') {
@@ -405,15 +428,20 @@ export function ReaderBlocks({
           )
         }
         if (block.type === 'card_embed') {
-          // A reference to a card by its id. The block carries no card text of its own (KNW-320), so
-          // the public reader can only show the author's own words; with none set there is nothing to
-          // show, and nothing from a deck the visitor may not be able to open leaks into the page.
-          const text =
+          // A reference to a deck card by id (KNW-320). The block carries no card text of its own, and
+          // a public reader has no card store to resolve the id against, so it shows the author's
+          // displayText when they set one and nothing when they did not. Rendering the referenced
+          // card's front here would publish a workspace card to whoever holds the link.
+          const displayText =
             typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
-          if (!text) return null
+          if (displayText === '') return null
           return (
-            <p id={block.id} key={block.id} className="my-2" dir="auto">
-              {text}
+            <p
+              key={block.id}
+              dir="auto"
+              className="my-3 rounded-xl border border-neutral-300/70 p-3 text-sm dark:border-neutral-700/70"
+            >
+              {displayText}
             </p>
           )
         }

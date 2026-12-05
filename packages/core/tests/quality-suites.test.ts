@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { CATALOGS } from '../src/i18n'
+import { en as l9En } from '../src/i18n/catalogs/lanes/l9-courses-social'
 import {
   A11Y_EXCEPTION_CAP,
   ARABIC_FIXTURES,
@@ -150,18 +151,17 @@ describe('localisation coverage (REL-705)', () => {
     expect(coverageReport('ar', en, wrong).placeholderMismatches).toEqual(['n'])
   })
 
-  it('reads an argument written inside a plural branch, so a wrapped translation still matches', () => {
-    const en = { m: '{count} items, {size} in total' }
-    const ar = { m: '{count, plural, one {{size} في عنصر واحد} other {# عنصر، {size} في المجموع}}' }
+  it('counts an argument that a plural branch carries, and no branch word', () => {
+    const en = { c: l9En['l9.decks.cards'] }
+    const ar = {
+      c: '{count, plural, one {بطاقة، الإصدار {version}} other {# بطاقة، الإصدار {version}}}',
+    }
     expect(coverageReport('ar', en, ar).placeholderMismatches).toEqual([])
-    const dropped = { m: '{count, plural, one {عنصر} other {# عنصر}}' }
-    expect(coverageReport('ar', en, dropped).placeholderMismatches).toEqual(['m'])
-  })
-
-  it('does not read a plural branch word as an argument', () => {
-    const en = { m: '{count, plural, =0 {nothing} other {# parts}}' }
-    const ar = { m: '{count, plural, zero {لا شيء} other {# جزء}}' }
-    expect(coverageReport('ar', en, ar).placeholderMismatches).toEqual([])
+    const dropped = { c: '{count, plural, one {بطاقة} other {# بطاقة}}' }
+    expect(coverageReport('ar', en, dropped).placeholderMismatches).toEqual(['c'])
+    const nested = { d: '{n, plural, other {{days, plural, one {a} other {{days} b}}}}' }
+    const flat = { d: '{n} items, {days} days' }
+    expect(coverageReport('ar', flat, nested).placeholderMismatches).toEqual([])
   })
 
   it('asserts the stated number matches the computed one', () => {

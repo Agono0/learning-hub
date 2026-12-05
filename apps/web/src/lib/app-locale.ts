@@ -14,16 +14,17 @@
  * moment gets and what to do when the value cannot be read.
  */
 
-import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
+import { formatDate, formatTime, isSupportedLocale } from '@learning-hub/core/i18n/index'
+import type { LocaleCode } from '@learning-hub/core/i18n/locales'
 
-export type AppLocale = 'en' | 'ar'
+export type AppLocale = LocaleCode
 
 /**
- * The locale for a `<html lang>` value. Only Arabic is read as Arabic; a missing or unknown value
- * reads as English, which is the app's default.
+ * The locale for a `<html lang>` value. A shipped locale reads as itself (the locale manifest);
+ * a missing or unknown value reads as English, which is the app's default.
  */
 export function appLocaleFrom(lang: string | null | undefined): AppLocale {
-  return lang === 'ar' ? 'ar' : 'en'
+  return lang && isSupportedLocale(lang) ? lang : 'en'
 }
 
 /**
@@ -82,4 +83,29 @@ export function formatMoment(
   if (kind === 'date') return formatDate(date, locale, zone, options.numerals)
   if (kind === 'time') return formatTime(date, locale, zone, options.numerals)
   return `${formatDate(date, locale, zone, options.numerals)}, ${formatTime(date, locale, zone, options.numerals)}`
+}
+
+/**
+ * A calendar day (`YYYY-MM-DD`) in the app's language.
+ *
+ * A calendar day is not an instant: the value is read in UTC, because formatting `2026-12-05` in
+ * the reader's own zone prints December 4 for anyone west of UTC. The shape and the digits come
+ * from `formatMoment`, so the day agrees with every other date on the screen and follows the
+ * numeral preference the caller passes. `numerals` is an argument rather than a store read, so a
+ * helper or a test can format a day without a component.
+ */
+export function formatCalendarDay(
+  day: string | null | undefined,
+  locale: AppLocale | string,
+  numerals?: string | null,
+): string {
+  if (day === null || day === undefined || day === '') return ''
+  const key = day.slice(0, 10)
+  return (
+    formatMoment(key, locale, 'date', {
+      timeZone: 'UTC',
+      numerals,
+      format: { dateStyle: 'medium' },
+    }) ?? key
+  )
 }

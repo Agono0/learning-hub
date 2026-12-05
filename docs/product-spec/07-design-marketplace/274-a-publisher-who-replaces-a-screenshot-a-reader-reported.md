@@ -1,5 +1,7 @@
 # 07.274 Design marketplace: a publisher who replaces a screenshot a reader reported
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Screenshots that no longer match the item are MKT-19000, a reader who reports a listing is MKT-18100, and picture files live in `packages/db/src/repos/images.ts`.
 
 ### MKT-27400 A publisher who replaces a screenshot a reader reported

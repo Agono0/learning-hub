@@ -1,5 +1,7 @@
 # 22.10 Capacity and cost guardrails
 
+**Status:** reachable - `packages/core/src/capacity/table-sizes.ts` exists and the import graph reaches it; `packages/core/tests/capacity-table-sizes.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-101..1008 and REL-506. The repo runs its own database, object store and worker; no third party paid service is assumed anywhere in this file, and no entry introduces one. The rule is that the app knows its own size, states its limits, and refuses work with a stated message rather than degrading silently.
 
 ### REL-1101 Knowing how big the database actually is

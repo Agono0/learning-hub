@@ -46,9 +46,13 @@ export const MEMBERS = [
   'check:barrel-imports',
   'check:scripts',
   'check:api',
-  // check:i18n is three scripts chained with &&; each is its own step so one that cannot start
-  // does not hide the other two.
+  // check:i18n is four scripts chained with &&; each is its own step so one that cannot start
+  // does not hide the others. check:i18n-coverage arrived with #3001 and was never registered here,
+  // so check:members failed on its absence and the coverage gate never ran in CI; it is a gate, not
+  // a report - scripts/i18n-coverage.mjs exits 1 on a malformed manifest, a missing key in a
+  // complete locale, an empty value, a stale key or a placeholder set that differs from English.
   'check:i18n-parity',
+  'check:i18n-coverage',
   'check:i18n-keys-used',
   'check:surface-lanes',
   'check:route-baseline',
@@ -91,6 +95,10 @@ export const MEMBERS = [
   'check:spec-map',
   'check:tooling',
   'check:translators',
+  // The gate's own test (scripts/check-translator-construction.test.mjs), which existed but nothing
+  // ran: a check with no test in the runner can stop checking, and this one's file was written
+  // without a script or a step pointing at it.
+  'check:translators:test',
   'check:unused',
   'check:wiring',
   'check:client-graph:test',
@@ -162,9 +170,24 @@ export function missingTools(tools, has) {
 
 export function firstLines(output, n = 8) {
   const lines = output.split('\n').filter((l) => l.trim() !== '' && !/^\$ /.test(l))
+  // The runner's own `error: script "check:x" exited with code 1` is not a finding: the table above
+  // already says the step failed. Counting it as the reason hid nine real findings behind one
+  // useless line - check:members reported eleven FAILs on 2026-12-05 and named a finding for two.
+  const runnerNoise = /^error: script "?[\w:.-]+"? exited with code \d+$/
+  const informative = lines.filter((l) => !runnerNoise.test(l.trim()))
   // Prefer the lines that say what went wrong over a run of report lines before them.
-  const bad = lines.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
-  return (bad.length ? bad : lines).slice(0, n)
+  const bad = informative.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
+  // A verdict line ("FAIL 1 finding(s) are not in the baseline") is not the finding: the finding is
+  // the line the check printed about it. Keep the verdict first, then the lines around it, so a
+  // reader gets both the count and the thing counted.
+  const pick = bad.length ? [...bad, ...informative.filter((l) => !bad.includes(l))] : informative
+  // A step that printed nothing must say so: an empty list under a FAIL reads as no reason at all.
+  if (pick.length === 0) return ['(the step printed nothing before it exited)']
+  // A finding is printed at the top (a list of offending files) or at the end (a count). Show both
+  // ends rather than the first n lines of one of them.
+  if (pick.length <= n) return pick
+  const omitted = pick.length - (n - 1)
+  return [...pick.slice(0, n - 3), `... ${omitted} more lines ...`, ...pick.slice(-2)]
 }
 
 function hasTool(root, t) {

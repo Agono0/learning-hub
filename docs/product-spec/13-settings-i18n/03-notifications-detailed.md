@@ -1,5 +1,7 @@
 # 13.3 Notifications, reminders and time zones (full template entries)
 
+**Status:** reachable - `apps/web/app/notifications/page.tsx` exists and the import graph reaches it; `apps/web/tests/task-reminders-dialog.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/gap6-notifications-reminders-calendar.md` and `../research/gap6b-notifications-calendar-timezones.md` (docs only, provisional, vendor timing not measured). This file upgrades NTF-001, NTF-003, NTF-004 and RMD-001..005 from `02-notifications-reminders-calendar-sync.md` to the full template. The older short versions stay there as the id list.
 
 ### NTF-001 Single delivery gate with fixed precedence
