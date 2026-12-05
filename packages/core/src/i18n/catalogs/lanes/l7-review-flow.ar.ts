@@ -44,7 +44,8 @@ export const ar: Record<string, string> = {
   'l7.review.start': 'ابدأ الجلسة',
   'l7.review.announce.graded': 'تم التقييم: {grade}. بقي {count} في هذه الجلسة.',
   'l7.review.announce.gradedAgain': 'تم التقييم: {grade}. ستعود هذه البطاقة في هذه الجلسة.',
-  'l7.review.announce.done': 'انتهت الجلسة. تمت مراجعة {count} بطاقة.',
+  'l7.review.announce.done':
+    'انتهت الجلسة. {count, plural, zero {لم تُراجَع أي بطاقة.} one {تمت مراجعة بطاقة واحدة.} two {تمت مراجعة بطاقتين.} few {تمت مراجعة # بطاقات.} many {تمت مراجعة # بطاقة.} other {تمت مراجعة # بطاقة.}}',
   'l7.review.announce.failed': 'لم يُحفظ التقييم. لم تُقيَّم البطاقة.',
   'l7.review.deckSelection': 'اختيار المجموعة',
   'l7.review.allDecks': 'كل المجموعات',
@@ -52,7 +53,7 @@ export const ar: Record<string, string> = {
   'l7.review.interleave.on': '⇄ اخلط كذا مجموعة',
   'l7.review.interleave.off': '← رجوع لمجموعة واحدة',
   'l7.review.interleave.many':
-    'بتخلط {count} مجموعات بالتبادل بين المواد (Rohrer 2020: d=0.83 مقابل التمرين المركّز).',
+    '{count, plural, zero {مفيش مجموعات بتتخلط بالتبادل} one {بتخلط مجموعة واحدة بالتبادل} two {بتخلط مجموعتين بالتبادل} few {بتخلط # مجموعات بالتبادل} many {بتخلط # مجموعة بالتبادل} other {بتخلط # مجموعة بالتبادل}} بين المواد (Rohrer 2020: d=0.83 مقابل التمرين المركّز).',
   'l7.review.interleave.hint': 'اختار مجموعتين أو أكتر علشان تخلطهم في جلسة واحدة.',
   'l7.review.options': 'خيارات الجلسة',
   'l7.review.options.summary': '{mode} · {limit} كارت',
@@ -87,7 +88,7 @@ export const ar: Record<string, string> = {
   'l7.review.summary.xp': 'نقطة خبرة',
   'l7.review.summary.coins': 'عملة دراسة من مراجعات متحقق منها (اتفحصت ضد الغش)',
   'l7.review.summary.blindGraded':
-    '{count} اتقيّموا من غير ما يشوفوا — التصحيحات هتظهر في الجلسة الجاية.',
+    '{count, plural, zero {مفيش كروت اتقيّموا من غير ما يشوفوا} one {كارت واحد اتقيّم من غير ما يشوف} two {كارتين اتقيّموا من غير ما يشوفوا} few {# كروت اتقيّموا من غير ما يشوفوا} many {# كارت اتقيّموا من غير ما يشوفوا} other {# كارت اتقيّموا من غير ما يشوفوا}} — التصحيحات هتظهر في الجلسة الجاية.',
   'l7.review.summary.speedSprint':
     'سباق التمرين السريع: {cards} كارت · دقة {accuracy}% في {secs} ثانية',
   'l7.review.summary.newSession': 'جلسة جديدة',
@@ -101,7 +102,7 @@ export const ar: Record<string, string> = {
   'l7.review.session.mixed': 'تمرين مختلط',
   'l7.review.session.chosenCards': 'الكروت اللي اخترتها، بالترتيب المخطط.',
   'l7.review.session.early':
-    '{count} منهم لسه مش مستحقين. التمرين بدري مسموح وبيغيّر جدولهم زي أي مراجعة.',
+    '{count, plural, zero {ولا كارت منهم لسه مش مستحق} one {واحد منهم لسه مش مستحق} two {اتنين منهم لسه مش مستحقين} few {# منهم لسه مش مستحقين} many {# منهم لسه مش مستحقين} other {# منهم لسه مش مستحقين}}. التمرين بدري مسموح وبيغيّر جدولهم زي أي مراجعة.',
   'l7.review.session.noCardsDue': 'مفيش كروت مستحقة في المجموعة دي.',
   'l7.review.session.nextCard': 'الكارت اللي بعده',
   'l7.review.commute.label': 'وضع المشي:',
@@ -141,8 +142,9 @@ export const ar: Record<string, string> = {
   'l7.review.recap.empty.title': 'مفيش حاجة فاتتك في الجلسة دي',
   'l7.review.recap.empty.body': 'كل الكروت اتذكرت — مفيش لستة إعادة مذاكرة تكمّل بيها.',
   'l7.review.recap.missed':
-    '{count} فاتوك — معروضين الأول، مع التقييم اللي حطيته. وبعدهم اللي اتذكروا كويس.',
-  'l7.review.recap.more': '+{count} كارت كمان في الجلسة دي',
+    '{count, plural, zero {مفيش كروت فاتوك — معروضين الأول، مع التقييم اللي حطيته. وبعدهم اللي اتذكروا كويس.} one {كارت واحد فاتك — معروض الأول، مع التقييم اللي حطيته. وبعده اللي اتذكر كويس.} two {كارتين فاتوك — معروضين الأول، مع التقييم اللي حطيته. وبعدهم اللي اتذكروا كويس.} few {# كروت فاتوك — معروضين الأول، مع التقييم اللي حطيته. وبعدهم اللي اتذكروا كويس.} many {# كارت فاتوك — معروضين الأول، مع التقييم اللي حطيته. وبعدهم اللي اتذكروا كويس.} other {# كارت فاتوك — معروضين الأول، مع التقييم اللي حطيته. وبعدهم اللي اتذكروا كويس.}}',
+  'l7.review.recap.more':
+    '{count, plural, zero {مفيش كروت زيادة في الجلسة دي} one {+كارت واحد كمان في الجلسة دي} two {+كارتين كمان في الجلسة دي} few {+# كروت كمان في الجلسة دي} many {+# كارت كمان في الجلسة دي} other {+# كارت كمان في الجلسة دي}}',
   'l7.review.recap.relearn': 'إعادة تعلّم',
   'l7.review.energy.short': 'طاقة',
   'l7.review.energy.title': 'طاقة الجلسة — الغلط بينشّفها',
@@ -202,8 +204,10 @@ export const ar: Record<string, string> = {
   'l7.decks.sort.textDesc': 'النص ي → أ',
   'l7.decks.sort.rule':
     'الصفوف العربية أولًا ثم غيرها. تُهمَل حالة الأحرف والتطويل والتشكيل، وتُرتَّب الأرقام بقيمتها، والنص المتساوي يحتفظ بترتيب البطاقات.',
-  'l7.decks.count.all': '{count} كارت',
-  'l7.decks.count.box': '{shown} من {total} كارت (صندوق {box})',
+  'l7.decks.count.all':
+    '{count, plural, zero {مفيش كروت} one {كارت واحد} two {كارتين} few {# كروت} many {# كارت} other {# كارت}}',
+  'l7.decks.count.box':
+    '{shown} من {total, plural, zero {# كارت} one {كارت واحد} two {كارتين} few {# كروت} many {# كارت} other {# كارت}} (صندوق {box})',
   'l7.decks.empty.filtered.title': 'مفيش كروت مطابقة',
   'l7.decks.empty.deck.title': 'المجموعة دي لسه مفيش فيها كروت',
   'l7.decks.empty.filtered.body':
@@ -235,7 +239,8 @@ export const ar: Record<string, string> = {
   'l7.decks.exportFailed': 'التصدير فشل',
   'l7.decks.fsrs.reset': 'المجموعة رجعت لأوزان FSRS-6 العامة.',
   'l7.decks.fsrs.updated': 'أوزان FSRS-6 للمجموعة اتحدّثت.',
-  'l7.decks.fsrs.needMore': 'محتاج {min} مراجعة على الأقل علشان تحسّن ({count} لحد دلوقتي).',
+  'l7.decks.fsrs.needMore':
+    'محتاج {min} مراجعة على الأقل علشان تحسّن ({count, plural, zero {مفيش ولا واحدة لحد دلوقتي} one {واحدة لحد دلوقتي} two {اتنين لحد دلوقتي} few {# لحد دلوقتي} many {# لحد دلوقتي} other {# لحد دلوقتي}}).',
   'l7.decks.box.1': 'جديد / قيد التعلم',
   'l7.decks.box.2': 'مبتدئ (جديد)',
   'l7.decks.box.3': 'بيتثبت (جديد)',
@@ -251,11 +256,13 @@ export const ar: Record<string, string> = {
   'l7.decks.field.back': 'الظهر (الإجابة)',
   'l7.decks.field.variantsBasic':
     'صياغات بديلة — واحدة في كل سطر (اختياري).\nكل مراجعة بتعرض الصياغة اللي بعدها علشان التذكر ما يعلّقش على اللفظ.',
-  'l7.decks.variants.count': '{count} صياغة بديلة — بتتبدّل كل مراجعة',
+  'l7.decks.variants.count':
+    '{count, plural, zero {مفيش صياغات بديلة} one {صياغة بديلة واحدة} two {صياغتين بديلتين} few {# صياغات بديلة} many {# صياغة بديلة} other {# صياغة بديلة}} — بتتبدّل كل مراجعة',
   'l7.decks.variants.hint': 'صعوبة مفيدة: غيّر طريقة السؤال',
   'l7.decks.field.clozeHint':
     'استخدم علامات cloze — قوسين حول c1::answer — مثال: عاصمة c1::فرنسا هي c2::باريس.',
-  'l7.decks.cloze.detected': 'اتلقى {count} إجابة',
+  'l7.decks.cloze.detected':
+    '{count, plural, zero {ما اتلقاش إجابات} one {اتلقى إجابة واحدة} two {اتلقى إجابتين} few {اتلقى # إجابات} many {اتلقى # إجابة} other {اتلقى # إجابة}}',
   'l7.decks.field.question': 'السؤال',
   'l7.decks.field.correctAnswer': 'الإجابة الصحيحة',
   'l7.decks.field.option': 'اختيار {letter}',
@@ -276,7 +283,8 @@ export const ar: Record<string, string> = {
   'l7.decks.bulk.title': 'إنشاء بالجملة من نص ملصوق',
   'l7.decks.bulk.help':
     'كارت في كل سطر. المدعوم: front :: back، أو front | back، أو أسطر cloze بقوسين حول علامة c1::.',
-  'l7.decks.bulk.detected': 'اتلقى {count} كارت',
+  'l7.decks.bulk.detected':
+    '{count, plural, zero {ما اتلقاش كروت} one {اتلقى كارت واحد} two {اتلقى كارتين} few {اتلقى # كروت} many {اتلقى # كارت} other {اتلقى # كارت}}',
   'l7.decks.import': 'استيراد',
   'l7.decks.ai.title': 'توليد كروت cloze',
   'l7.decks.ai.desc': 'الصق مادة المذاكرة؛ أهم النقاط بتتحول لفراغات cloze في المجموعة دي.',
@@ -322,13 +330,15 @@ export const ar: Record<string, string> = {
   'l7.study.truncated':
     'في {more} كارت كمان مطابق بس الجلسة بتاخد {selected} بالكتير. اللستة مقطوعة حسب الترتيب اللي اخترته، مش عشوائي. كبّر الحجم (لحد {max}) أو ضيّق الفلاتر.',
   'l7.study.leftOut': 'اتشالوا: {suspended} موقوفين، {buried} مدفونين',
-  'l7.study.leftOut.unreadable': '، و{count} بتاريخ استحقاق مش مقروء',
+  'l7.study.leftOut.unreadable':
+    '، و{count, plural, zero {مفيش كروت بتاريخ استحقاق مش مقروء} one {كارت واحد بتاريخ استحقاق مش مقروء} two {كارتين بتاريخ استحقاق مش مقروء} few {# كروت بتاريخ استحقاق مش مقروء} many {# كارت بتاريخ استحقاق مش مقروء} other {# كارت بتاريخ استحقاق مش مقروء}}',
   'l7.study.noRecall':
-    '{count} كارت اتخطوا بفلتر التذكر لأن الموديل معندوش تقدير ليهم (كروت جديدة، أو مفيش مراجعة محفوظة).',
+    '{count, plural, zero {مفيش كروت اتخطوا بفلتر التذكر} one {كارت واحد اتخطى بفلتر التذكر} two {كارتين اتخطوا بفلتر التذكر} few {# كروت اتخطوا بفلتر التذكر} many {# كارت اتخطوا بفلتر التذكر} other {# كارت اتخطوا بفلتر التذكر}} لأن الموديل معندوش تقدير (كروت جديدة، أو مفيش مراجعة محفوظة).',
   'l7.study.cardsInSession': 'كروت الجلسة دي',
   'l7.study.startHint':
     'ابدأ بيفتح قائمة المراجعة على الكروت دي بالظبط، بالترتيب ده. وانت اللي بتجاوب كل واحد، وبتتحسب مراجعة حقيقية.',
-  'l7.study.start': 'ابدأ {count} كارت',
+  'l7.study.start':
+    '{count, plural, zero {مفيش كروت تبدأ} one {ابدأ كارت واحد} two {ابدأ كارتين} few {ابدأ # كروت} many {ابدأ # كارت} other {ابدأ # كارت}}',
   'l7.study.howToRead': 'إزاي تقرا ده',
   'l7.study.due.any': 'أي تاريخ استحقاق',
   'l7.study.due.now': 'مستحق دلوقتي أو متأخر',
