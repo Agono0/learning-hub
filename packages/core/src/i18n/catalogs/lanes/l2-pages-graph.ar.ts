@@ -9,7 +9,7 @@ export const ar: Record<string, string> = {
   'comments.resolve.already': 'هذه السلسلة محلولة بالفعل.',
   'comments.reopen.forbidden': 'لا تملك صلاحية إعادة فتح السلاسل في هذه الصفحة.',
   'comments.reopen.not-resolved': 'هذه السلسلة ليست محلولة.',
-  'comments.bulk.confirm': 'هل تريد حل {count} سلسلة؟',
+  'comments.bulk.confirm': '{count, plural, zero {لا سلاسل لحلها} one {هل تريد حل سلسلة واحدة؟} two {هل تريد حل سلسلتين؟} few {هل تريد حل # سلاسل؟} many {هل تريد حل # سلسلةً؟} other {هل تريد حل # سلسلة؟}}',
   'comments.mentions.limit': 'التعليق يذكر {limit} شخصا على الأكثر.',
   'comments.mentions.no-access': 'بعض من ذكرتهم لا يستطيعون رؤية هذه الصفحة.',
   'suggestions.stale': 'هذا الاقتراح قديم ويحتاج إلى إعادة تطبيق.',
@@ -492,5 +492,5 @@ export const ar: Record<string, string> = {
   'insights.health.none': 'لم يُعثر على شيء.',
   'insights.health.jump': 'انتقال إلى',
   'insights.health.dismiss': 'تجاهل',
-  'insights.health.more': '{count} أخرى غير معروضة.',
+  'insights.health.more': '{count, plural, zero {لا مزيد غير معروض} one {ملاحظة أخرى غير معروضة} two {ملاحظتان أخريان غير معروضتان} few {# ملاحظات أخرى غير معروضة} many {# ملاحظةً أخرى غير معروضة} other {# ملاحظة أخرى غير معروضة}}',
 }

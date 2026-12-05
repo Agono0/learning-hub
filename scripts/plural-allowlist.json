@@ -261,5 +261,13 @@
   "ambient.scenes.hidden.control": "a count in parentheses after a label (\"hidden scenes ({count})\"); no counted noun in the sentence",
   "destructive.bulk.progress": "a bare progress fraction (\"{done} of {total}\"); the sentence names no counted noun, and adding one would invent a noun the counter does not have",
   "destructive.bulk.summary": "a bare tally after a verb (\"{count} selected\"); no counted noun in the sentence",
-  "destructive.confirm.buttonCount": "the counted noun arrives in the {noun} placeholder, so no Arabic category written here can agree with the number"
+  "destructive.confirm.buttonCount": "the counted noun arrives in the {noun} placeholder, so no Arabic category written here can agree with the number",
+  "a11y.panel.truncated": "a bare fraction (\"first {shown} of {total}\"); the sentence names no counted noun, the same class as the bulk progress fraction",
+  "insights.code-note": "the count sits in parentheses after a statement (\"Code blocks count in characters ({count})\"); no counted noun in the sentence",
+  "insights.reading.minutes": "a compact duration label (\"{count} min\"); the abbreviation carries no plural to agree, and a reading-time span is a quantity, not a count of things",
+  "nearby.session.queued": "a queue position (\"place {n} in the queue\"); the number is a rank, not a count of things present",
+  "s39.dfp.rule": "a numbered label (\"rule {n}\"); the number identifies the rule, it does not count rules",
+  "s39.dfp.v.cores": "the value is a bare number with no noun at all; the label beside it supplies the meaning",
+  "s39.dfp.v.prompts": "a bare fraction (\"{n} of {total} can be asked\"); no counted noun in the sentence, same class as the bulk progress fraction",
+  "s39.pw.fail.reuse-horizon": "the unit is missing in both English and Arabic (\"in your last {n}\"); adding a noun would invent the unit, so this needs a copy fix, not a plural rewrite"
 }

@@ -51,7 +51,7 @@ export const ar: Record<string, string> = {
   's39.pw.reason.min-length': 'الطول هو القاعدة الوحيدة التي تبطئ التخمين فعلًا.',
   's39.pw.reason.breach-check': 'كلمة المرور الموجودة في قائمة اختراق صارت معروفة لغيرك أصلًا.',
   's39.pw.reason.reuse-horizon': 'إعادة استخدام كلمة مرور حديثة تُعيد تفعيل تسريب قديم.',
-  's39.pw.fail.min-length': 'استخدم {n} حرفًا على الأقل.',
+  's39.pw.fail.min-length': 'استخدم {n, plural, zero {# حرف} one {حرفًا واحدًا} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل.',
   's39.pw.fail.breach-check': 'كلمة المرور هذه موجودة في اختراق معروف. اختر غيرها.',
   's39.pw.fail.reuse-horizon': 'اختر كلمة مرور لم تستخدمها في آخر {n}.',
   's39.dfp.v.class.low': 'منخفض الموارد، أقل من حد {gb} غيغابايت',
