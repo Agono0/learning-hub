@@ -65,7 +65,8 @@ export const ar: Record<string, string> = {
   's4.el.rh.legend.less': 'أقل',
   's4.el.rh.legend.more': 'أكثر',
   's4.el.rh.empty': 'لا مراجعات في هذا النطاق بعد. تبقى الخلايا فارغة بدل تظليل نشاط لم يحدث.',
-  's4.el.rh.aria.year': 'نشاط المراجعة في آخر 53 أسبوعًا، عمود لكل أسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
+  's4.el.rh.aria.year':
+    'نشاط المراجعة في آخر {count, plural, zero {لا أسابيع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}، عمود لكل أسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.aria.month': 'نشاط المراجعة في الشهر، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.aria.week': 'نشاط المراجعة في الأسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.scrollHint': 'مرّر جانبًا لرؤية أسابيع أقدم.',

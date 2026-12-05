@@ -151,18 +151,21 @@ export function ReviewHeatmap() {
   const dayOfMonth = (day: string) => day.slice(8)
 
   /**
-   * A day key as a person reads it: the ISO shape, with the digits from the numerals preference.
-   * A date on screen is read, not matched, so it follows the same preference the counts do; the
-   * catalog takes it as a string because the message is a sentence, not a number.
+   * A day key as a person reads it: the reader's date pattern, in the reader's calendar and digits.
+   * The key is ISO because that is how the server and the grid name a day, and that is the only
+   * place it should appear: a raw `2026-07-18` in the middle of an Arabic sentence is a database
+   * field read out loud, not a date.
+   *
+   * Built from the parts rather than from the string: `new Date('2026-07-18')` is UTC midnight and
+   * prints the day before for anyone west of Greenwich.
    */
   const shapeDay = (day: string) => {
-    const [year, month, date] = day.split('-')
-    const two = { minimumIntegerDigits: 2, useGrouping: false } as const
-    return [
-      fmt.number(Number(year), { useGrouping: false }),
-      fmt.number(Number(month), two),
-      fmt.number(Number(date), two),
-    ].join('-')
+    const [year, month, date] = day.split('-').map(Number)
+    return fmt.date(new Date(year, month - 1, date), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
   }
 
   // Which edges of the year strip still hide columns. The fade and the hint read this, so a phone
@@ -290,7 +293,13 @@ export function ReviewHeatmap() {
               group whose cells stay reachable to assistive technology. */}
           <div
             role={range === 'year' ? 'img' : 'group'}
-            aria-label={t(ariaKey, { from: q.data.from, to: q.data.to })}
+            aria-label={t(ariaKey, {
+              from: shapeDay(q.data.from),
+              to: shapeDay(q.data.to),
+              // The year grid's column count is the number of weeks the picture covers. It goes in as
+              // a number so the plural block picks the form and writes the reader's digits.
+              ...(grid.range === 'year' ? { count: grid.columns } : {}),
+            })}
           >
             {grid.range === 'year' ? (
               <div className="flex items-start gap-1.5">

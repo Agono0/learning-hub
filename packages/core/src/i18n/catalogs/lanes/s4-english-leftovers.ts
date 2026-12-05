@@ -66,7 +66,7 @@ export const en: Record<string, string> = {
   's4.el.rh.empty':
     'No reviews in this range yet. The cells stay empty rather than shading activity that never happened.',
   's4.el.rh.aria.year':
-    'Review activity for the last 53 weeks, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
+    'Review activity for the last {count, plural, one {# week} other {# weeks}}, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.month': 'Review activity for the month, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.week': 'Review activity for the week, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.scrollHint': 'Scroll sideways to see earlier weeks.',
