@@ -22,6 +22,8 @@ import {
   rewriteSource,
 } from '@learning-hub/core/i18n/rtl-audit'
 import { Badge, EmptyState, PageHeader, TextArea } from '@/ui'
+import { formatAppNumber } from '@/lib/format'
+import { counted } from './counted'
 import { useStoredSetting } from '@/lib/settings-store'
 
 const COPY = {
@@ -54,9 +56,14 @@ const COPY = {
     hint: 'مثال: ml-2 text-left border-r',
     clean: 'لا توجد أصناف اتجاه فيزيائية',
     cleanBody: 'كل أصناف الاتجاه في هذا النص منطقية، أو لا يحتوي النص على أي منها.',
-    total: (n: number) => `${n.toLocaleString('ar-EG')} تحتاج إصلاحًا`,
+    total: (n: number) =>
+      counted(
+        '{n, plural, zero {لا أصناف تحتاج إصلاحًا} one {صنف واحد يحتاج إصلاحًا} two {صنفان يحتاجان إصلاحًا} few {# أصناف تحتاج إصلاحًا} many {# صنفًا يحتاج إصلاحًا} other {# صنف يحتاج إصلاحًا}}',
+        'ar',
+        n,
+      ),
     where: (line: number, column: number) =>
-      `السطر ${line.toLocaleString('ar-EG')}، العمود ${column.toLocaleString('ar-EG')}`,
+      counted('السطر {line}، العمود {column}', 'ar', { line, column }),
     rewritten: 'بعد الاستبدال بأصناف منطقية',
     kinds: {
       spacing: 'تباعد',
@@ -108,7 +115,7 @@ export function DirectionAuditPanel() {
               .filter((kind) => counts[kind] > 0)
               .map((kind) => (
                 <Badge key={kind} tone="neutral">
-                  {words.kinds[kind]}: {counts[kind].toLocaleString(lang === 'ar' ? 'ar-EG' : 'en')}
+                  {words.kinds[kind]}: {formatAppNumber(counts[kind])}
                 </Badge>
               ))}
           </div>

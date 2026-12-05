@@ -21,6 +21,7 @@ import {
   resolveAllFlags,
 } from '@learning-hub/core/flags/index'
 import { Badge, EmptyState, PageHeader } from '@/ui'
+import { counted } from './counted'
 import { useStoredSetting } from '@/lib/settings-store'
 
 const COPY = {
@@ -36,9 +37,14 @@ const COPY = {
     owner: 'Owner',
     expiresAt: 'Expires',
     hygiene: 'Hygiene',
-    expired: (n: number) => `${n} past expiry`,
-    openEnded: (n: number) => `${n} release without expiry`,
-    ownerless: (n: number) => `${n} without owner`,
+    expired: (n: number) => counted('{n} past expiry', 'en', n),
+    openEnded: (n: number) =>
+      counted(
+        '{n, plural, one {# release without expiry} other {# releases without expiry}}',
+        'en',
+        n,
+      ),
+    ownerless: (n: number) => counted('{n} without owner', 'en', n),
     killSwitches: 'Kill switches',
     kills: {} as Record<string, string>,
     reasons: {
@@ -62,9 +68,24 @@ const COPY = {
     owner: 'المسؤول',
     expiresAt: 'ينتهي في',
     hygiene: 'سلامة القائمة',
-    expired: (n: number) => `${n.toLocaleString('ar-EG')} تجاوزت تاريخ الانتهاء`,
-    openEnded: (n: number) => `${n.toLocaleString('ar-EG')} إصدار بلا تاريخ انتهاء`,
-    ownerless: (n: number) => `${n.toLocaleString('ar-EG')} بلا مسؤول`,
+    expired: (n: number) =>
+      counted(
+        '{n, plural, zero {لا مفاتيح تجاوزت تاريخ الانتهاء} one {مفتاح واحد تجاوز تاريخ الانتهاء} two {مفتاحان تجاوزا تاريخ الانتهاء} few {# مفاتيح تجاوزت تاريخ الانتهاء} many {# مفتاحًا تجاوز تاريخ الانتهاء} other {# مفتاح تجاوز تاريخ الانتهاء}}',
+        'ar',
+        n,
+      ),
+    openEnded: (n: number) =>
+      counted(
+        '{n, plural, zero {لا إصدارات بلا تاريخ انتهاء} one {إصدار واحد بلا تاريخ انتهاء} two {إصداران بلا تاريخ انتهاء} few {# إصدارات بلا تاريخ انتهاء} many {# إصدارًا بلا تاريخ انتهاء} other {# إصدار بلا تاريخ انتهاء}}',
+        'ar',
+        n,
+      ),
+    ownerless: (n: number) =>
+      counted(
+        '{n, plural, zero {لا مفاتيح بلا مسؤول} one {مفتاح واحد بلا مسؤول} two {مفتاحان بلا مسؤول} few {# مفاتيح بلا مسؤول} many {# مفتاحًا بلا مسؤول} other {# مفتاح بلا مسؤول}}',
+        'ar',
+        n,
+      ),
     killSwitches: 'مفاتيح الإيقاف',
     kills: {
       'kill.worker-rooms': 'الدوريات والمبارزات وغارات الزعماء (غرف العمل)',
