@@ -3,7 +3,12 @@
  * retention/weights currently in force. Writes nothing.
  */
 import { desc, eq, sql } from 'drizzle-orm'
-import { MAX_CARDS_READ, type PlannerCard, type PlannerInput, type PlannerReview } from '@learning-hub/core/retention-planner/model'
+import {
+  MAX_CARDS_READ,
+  type PlannerCard,
+  type PlannerInput,
+  type PlannerReview,
+} from '@learning-hub/core/retention-planner/model'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, revlog, userSettings } from '../schema'
 

@@ -11,7 +11,11 @@
  * `--adopt-actor` / `adopt-legacy --from` names it.
  */
 import { adoptLegacyActor } from '@learning-hub/db/legacy-actors'
-import { getOwnerActorId, issueDevicePairing, issuePairing } from '@learning-hub/db/repos/owner-auth'
+import {
+  getOwnerActorId,
+  issueDevicePairing,
+  issuePairing,
+} from '@learning-hub/db/repos/owner-auth'
 import { exit } from 'node:process'
 import type { RegisteredCommand } from './registry'
 

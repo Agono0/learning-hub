@@ -15,7 +15,19 @@
 
 import { readBoundedJson } from '../bounded-input'
 import { type RegisteredCommand } from './registry'
-import { analyzeMismatch, EnactmentSessionSchema, evaluateGesturePlan, ExplanationSampleSchema, FadingLadderSchema, GestureSpecSchema, getEmbodiedScenario, listEmbodiedScenarios, scoreEnactmentSession, STUDIO_PHASE_ORDER, validateFadingLadder } from '@learning-hub/core/embodied-learning/engine'
+import {
+  analyzeMismatch,
+  EnactmentSessionSchema,
+  evaluateGesturePlan,
+  ExplanationSampleSchema,
+  FadingLadderSchema,
+  GestureSpecSchema,
+  getEmbodiedScenario,
+  listEmbodiedScenarios,
+  scoreEnactmentSession,
+  STUDIO_PHASE_ORDER,
+  validateFadingLadder,
+} from '@learning-hub/core/embodied-learning/engine'
 import { z } from 'zod'
 
 function parseFlag(args: string[], flag: string): string | undefined {

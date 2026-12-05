@@ -5,9 +5,27 @@ import { numFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
 import type { DebateTurn } from '@learning-hub/core/dialectic/index'
 import { addPalaceLocus, createPalace, listPalaces } from '@learning-hub/db/repos/memory'
-import { appendDialecticTurnSafely, MAX_DEBATE_TRANSCRIPT_TURNS, listDialecticDebates, recordDialecticDebate, submitDialecticVerdict } from '@learning-hub/db/repos/dialectic'
-import { createGuild, joinGuild, leaveGuild, listGuildMembers, listGuilds } from '@learning-hub/db/repos/guilds'
-import { getForestPlots, getMarketCatalog, getCoinBalance, getUserAvatar, purchaseMarketItem } from '@learning-hub/db/repos/world'
+import {
+  appendDialecticTurnSafely,
+  MAX_DEBATE_TRANSCRIPT_TURNS,
+  listDialecticDebates,
+  recordDialecticDebate,
+  submitDialecticVerdict,
+} from '@learning-hub/db/repos/dialectic'
+import {
+  createGuild,
+  joinGuild,
+  leaveGuild,
+  listGuildMembers,
+  listGuilds,
+} from '@learning-hub/db/repos/guilds'
+import {
+  getForestPlots,
+  getMarketCatalog,
+  getCoinBalance,
+  getUserAvatar,
+  purchaseMarketItem,
+} from '@learning-hub/db/repos/world'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)

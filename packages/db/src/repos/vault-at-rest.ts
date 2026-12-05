@@ -9,7 +9,14 @@
  * read as stuck.
  */
 import { desc, eq } from 'drizzle-orm'
-import { nextJobState, type AtRestEvent, type AtRestJob, type AtRestJobKind, type AtRestMode, type AtRestParams } from '@learning-hub/core/private-vault/at-rest'
+import {
+  nextJobState,
+  type AtRestEvent,
+  type AtRestJob,
+  type AtRestJobKind,
+  type AtRestMode,
+  type AtRestParams,
+} from '@learning-hub/core/private-vault/at-rest'
 import { getDb, type LearningHubDB } from '../client'
 import { vaultAtRestLog, vaultSecuritySettings, type VaultAtRestLogRow } from '../schema'
 import { getSecuritySettings, updateSecuritySettings } from './vault-keys'

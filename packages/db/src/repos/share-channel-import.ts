@@ -5,7 +5,12 @@
  * refreshes in place while FSRS state survives; courses go through
  * importCurriculum, which already re-imports by slug.
  */
-import { channelCardSourceKey, channelDeckName, channelItemsToCourseSpec, channelItemsToDeckCards } from '@learning-hub/core/share-channels/import'
+import {
+  channelCardSourceKey,
+  channelDeckName,
+  channelItemsToCourseSpec,
+  channelItemsToDeckCards,
+} from '@learning-hub/core/share-channels/import'
 import { type ChannelManifest, type PayloadIssue } from '@learning-hub/core/share-channels/engine'
 import { eq } from 'drizzle-orm'
 
