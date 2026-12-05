@@ -403,6 +403,7 @@ import * as templatesPackExport from '../server/handlers/templates/pack/export/r
 import * as backupRun from '../server/handlers/backup/run/route'
 import * as backupWorkspace from '../server/handlers/backup/workspace/route'
 import * as backupSchedule from '../server/handlers/backup/schedule/route'
+import * as backupDue from '../server/handlers/backup/due/route'
 import * as backupHealth from '../server/handlers/backup/health/route'
 import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
 import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
@@ -1567,6 +1568,7 @@ add('templates/pack/export', templatesPackExport)
 add('backup/run', backupRun)
 add('backup/workspace', backupWorkspace)
 add('backup/schedule', backupSchedule)
+add('backup/due', backupDue)
 add('backup/health', backupHealth)
 add('backup/restore-plan', backupRestorePlan)
 

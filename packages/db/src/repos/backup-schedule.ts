@@ -73,6 +73,11 @@ export function getBackupSchedule(
   return row ? toSchedule(row) : DEFAULT_SCHEDULE(workspaceId)
 }
 
+/** Every stored schedule. A workspace that never set one has no row and no next run to honour. */
+export function listBackupSchedules(db: LearningHubDB = getDb()): BackupSchedule[] {
+  return db.select().from(backupSchedules).all().map(toSchedule)
+}
+
 /** Save the schedule. A field left out keeps its stored value, so a toggle cannot reset the hour. */
 export function setBackupSchedule(
   input: Partial<Omit<BackupSchedule, 'workspaceId'>> & { workspaceId: string },
