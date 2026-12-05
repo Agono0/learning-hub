@@ -106,4 +106,5 @@ export const ar: Record<string, string> = {
   'failure.what.consistency': 'بيانات انتظامك',
   'failure.what.analytics': 'تحليلاتك',
   'failure.what.deckList': 'مجموعاتك',
+  'failure.what.workspaces': 'مساحات عملك',
 }
