@@ -6,7 +6,8 @@ import { beforeAll, expect, it } from 'vitest'
 import {
   mergeDuplicateGroup,
   undoMerge,
-  type MergeSend,
+  type MergeCommitSend,
+  type MergePreviewSend,
   type MergeResponse,
 } from '@/components/databases/merge-flow'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'merge-flow-')), 'db.sqlite')
@@ -60,8 +61,8 @@ async function fixture(name: string) {
     )
   // Every request the caller makes, so the test can see whether the fingerprint went back.
   const bodies: Record<string, unknown>[] = []
-  const send: MergeSend = async (body) => {
-    bodies.push(body as Record<string, unknown>)
+  const send = async (body: Record<string, unknown>) => {
+    bodies.push(body)
     const response = await H.merge.POST(
       req(`databases/${d.id}/merge?${scope}`, 'POST', body),
       ctx(d.id),
@@ -69,6 +70,8 @@ async function fixture(name: string) {
     expect(response.status).toBe(200)
     return (await response.json()) as MergeResponse
   }
+  const preview: MergePreviewSend = (body) => send({ ...body })
+  const commit: MergeCommitSend = (body, fingerprint) => send({ ...body, fingerprint })
   const live = async () =>
     ((await (await H.db.GET(req(`databases/${d.id}?${scope}`), ctx(d.id))).json()) as {
       rowCount: number
@@ -77,7 +80,7 @@ async function fixture(name: string) {
     ((await (await H.bulk.GET(req(`databases/${d.id}/bulk?${scope}`), ctx(d.id))).json()) as {
       rows: { id: string }[]
     }).rows.map((r) => r.id)
-  return { d, scope, rows, bodies, send, live, trash }
+  return { d, scope, rows, bodies, send, preview, commit, live, trash }
 }
 
 it('a merge POST without a fingerprint only previews: nothing is written', async () => {
@@ -94,13 +97,15 @@ it('a merge POST without a fingerprint only previews: nothing is written', async
 
 it('merging through the caller absorbs the row and returns an undo receipt', async () => {
   const f = await fixture('Merge commit')
-  const result = await mergeDuplicateGroup(
+  const outcome = await mergeDuplicateGroup(
     { survivorId: f.rows[0], absorbedIds: [f.rows[1]], picks: {} },
-    f.send,
+    f.preview,
+    f.commit,
     async () => true,
   )
-  expect(result?.committed).toBe(true)
-  expect(result?.undoToken).toBeTruthy()
+  expect(outcome.status).toBe('committed')
+  if (outcome.status !== 'committed') throw new Error('unreachable')
+  expect(outcome.result.undoToken).toBeTruthy()
   // The commit carried the fingerprint the preview returned; a caller that drops it only previews.
   expect(f.bodies).toHaveLength(2)
   expect(f.bodies[0].fingerprint).toBeUndefined()
@@ -112,25 +117,29 @@ it('merging through the caller absorbs the row and returns an undo receipt', asy
 
 it('declining the summary leaves both rows alone', async () => {
   const f = await fixture('Merge declined')
-  const result = await mergeDuplicateGroup(
+  const outcome = await mergeDuplicateGroup(
     { survivorId: f.rows[0], absorbedIds: [f.rows[1]], picks: {} },
-    f.send,
+    f.preview,
+    f.commit,
     async () => false,
   )
-  expect(result).toBeNull()
+  expect(outcome.status).toBe('declined')
   expect(await f.live()).toBe(2)
   expect(await f.trash()).toEqual([])
 })
 
 it('undoing the merge restores the absorbed row', async () => {
   const f = await fixture('Merge undo')
-  const result = await mergeDuplicateGroup(
+  const outcome = await mergeDuplicateGroup(
     { survivorId: f.rows[0], absorbedIds: [f.rows[1]], picks: {} },
-    f.send,
+    f.preview,
+    f.commit,
     async () => true,
   )
+  expect(outcome.status).toBe('committed')
+  if (outcome.status !== 'committed') throw new Error('unreachable')
   expect(await f.live()).toBe(1)
-  await undoMerge(result!.undoToken!, async (body) => {
+  await undoMerge(outcome.result.undoToken!, async (body) => {
     const response = await H.merge.POST(
       req(`databases/${f.d.id}/merge?${f.scope}`, 'POST', body),
       ctx(f.d.id),
@@ -138,6 +147,21 @@ it('undoing the merge restores the absorbed row', async () => {
     expect(response.status).toBe(200)
     return response.json()
   })
+  expect(await f.live()).toBe(2)
+  expect(await f.trash()).toEqual([])
+})
+
+it('a commit that comes back as a plan again is reported, not treated as done', async () => {
+  const f = await fixture('Merge not committed')
+  const outcome = await mergeDuplicateGroup(
+    { survivorId: f.rows[0], absorbedIds: [f.rows[1]], picks: {} },
+    f.preview,
+    // The defect this branch fixes, reproduced: a commit sender that drops the fingerprint. The
+    // route answers a plan again, and the caller must report that instead of closing over it.
+    (body) => f.send({ ...body }),
+    async () => true,
+  )
+  expect(outcome.status).toBe('not_committed')
   expect(await f.live()).toBe(2)
   expect(await f.trash()).toEqual([])
 })

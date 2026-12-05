@@ -1,6 +1,6 @@
 import type { DatabaseState, MergeRecord } from '@learning-hub/core/databases/index'
 
-/** The body `applyMerge` sends: the survivor, the rows it absorbs, and per-property picks. */
+/** The body a merge sends: the survivor, the rows it absorbs, and per-property picks. */
 export interface MergeRequest {
   survivorId: string
   absorbedIds: string[]
@@ -22,26 +22,50 @@ export interface MergeCommitted {
 }
 
 export type MergeResponse = MergePreview | MergeCommitted
-export type MergeSend = (body: MergeRequest & { fingerprint?: string }) => Promise<MergeResponse>
+
+/** Sends the body with no fingerprint. Asking for the plan is the only way to obtain one. */
+export type MergePreviewSend = (body: MergeRequest) => Promise<MergeResponse>
+
+/**
+ * Sends the body with the fingerprint the preview returned.
+ *
+ * The fingerprint is a required parameter rather than an optional field, because the route's
+ * optional fingerprint means "show me the plan". A commit call site that cannot be reached
+ * without one is what makes "the panel closed over a merge that never ran" unrepeatable; the
+ * route keeps its optionality because that optionality is the preview.
+ */
+export type MergeCommitSend = (body: MergeRequest, fingerprint: string) => Promise<MergeResponse>
+
 /** Answers whether the person accepted the summary the preview returned. */
 export type MergeConfirm = (preview: MergePreview) => Promise<boolean>
 
+export type MergeOutcome =
+  | { status: 'committed'; result: MergeCommitted }
+  | { status: 'declined' }
+  /** The server answered the commit with a plan again: the merge was not written. */
+  | { status: 'not_committed' }
+
 /**
- * Merge one duplicate group (DBS-469). The route answers a preview unless the body carries the
- * fingerprint it returned, so a merge is two calls: preview, then the same body plus that
- * fingerprint. A single call would only plan the merge and report nothing was written.
+ * Merge one duplicate group (DBS-469). The route only plans a merge until the body carries the
+ * fingerprint its preview returned, so this is two calls: preview, then the same body plus that
+ * fingerprint. One call would only plan, and the page would close over nothing.
+ *
+ * `not_committed` is not the expected answer for a matching fingerprint — the route commits or
+ * refuses with a stale-preview error — but it is reported as a state rather than thrown, so a
+ * caller cannot mistake it for success and close the panel over a merge that did not happen.
  */
 export async function mergeDuplicateGroup(
   input: MergeRequest,
-  send: MergeSend,
+  preview: MergePreviewSend,
+  commit: MergeCommitSend,
   confirm: MergeConfirm,
-): Promise<MergeCommitted | null> {
-  const preview = await send(input)
-  if (preview.committed) return preview
-  if (!(await confirm(preview))) return null
-  const committed = await send({ ...input, fingerprint: preview.fingerprint })
-  if (!committed.committed) throw new Error('merge_not_committed')
-  return committed
+): Promise<MergeOutcome> {
+  const plan = await preview(input)
+  if (plan.committed) return { status: 'committed', result: plan }
+  if (!(await confirm(plan))) return { status: 'declined' }
+  const result = await commit(input, plan.fingerprint)
+  if (!result.committed) return { status: 'not_committed' }
+  return { status: 'committed', result }
 }
 
 /** The preview's own record as the lines a confirm summary shows: what goes, and what is kept. */

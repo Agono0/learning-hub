@@ -80,6 +80,8 @@ export function DatabaseWorkspace() {
   const [mergeGroups, setMergeGroups] = useState<DuplicateGroup[] | null>(null)
   /** The receipt of the last merge, while the server still honours its undo. */
   const [mergeUndo, setMergeUndo] = useState<string | null>(null)
+  /** A merge the server answered with a plan again: nothing was written, the panel stays open. */
+  const [mergeNotApplied, setMergeNotApplied] = useState(false)
   const [propertyType, setPropertyType] = useState<PropertyType>('text'),
     [propertyName, setPropertyName] = useState('')
   const [draft, setDraft] = useState<ViewDraft | null>(null),
@@ -216,10 +218,16 @@ export function DatabaseWorkspace() {
     if (!id || !database) return
     setBusy(true)
     setError('')
+    setMergeNotApplied(false)
     try {
-      const merged = await mergeDuplicateGroup(
+      const outcome = await mergeDuplicateGroup(
         { survivorId, absorbedIds, picks },
         (body) => databaseRequest<MergeResponse>(`databases/${id}/merge`, scope, 'POST', body),
+        (body, fingerprint) =>
+          databaseRequest<MergeResponse>(`databases/${id}/merge`, scope, 'POST', {
+            ...body,
+            fingerprint,
+          }),
         (preview) =>
           ask({
             title: t('database.merge.title'),
@@ -228,9 +236,15 @@ export function DatabaseWorkspace() {
             cancelLabel: t('database.merge.close'),
           }),
       )
-      if (!merged) return
+      if (outcome.status === 'declined') return
+      if (outcome.status === 'not_committed') {
+        // Nothing was written. Keep the panel open and say so, rather than closing over a merge
+        // that did not happen - the shape of the bug this branch is fixing.
+        setMergeNotApplied(true)
+        return
+      }
       setMergeGroups(null)
-      setMergeUndo(merged.undoToken)
+      setMergeUndo(outcome.result.undoToken)
       setRevision((n) => n + 1)
     } catch (failure) {
       setError(writeFailureText(failure, 'that change'))
@@ -649,6 +663,7 @@ export function DatabaseWorkspace() {
               state={database}
               groups={mergeGroups}
               busy={busy}
+              notApplied={mergeNotApplied}
               t={t}
               onClose={() => setMergeGroups(null)}
               onMerge={(survivorId, absorbedIds, picks) =>
