@@ -16,3 +16,15 @@ describe('runEstimateText', () => {
     expect(runEstimateText(5, none)).not.toContain('boss')
   })
 })
+
+describe('runEstimateText localized', () => {
+  it('reads the Arabic catalog and leaves no raw key', async () => {
+    const { createTranslator, ensureAllLanes } = await import('@learning-hub/core/i18n')
+    await ensureAllLanes()
+    const ar = createTranslator('ar')
+    const text = runEstimateText(20, { sampleRuns: 7, medianMsPerCard: 6000 }, ar)
+    expect(text).not.toContain('arena.estimate')
+    expect(text).toMatch(/[\u0600-\u06FF]/)
+    expect(text).toContain('زعيم')
+  })
+})

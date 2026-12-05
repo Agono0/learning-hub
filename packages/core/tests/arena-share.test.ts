@@ -112,3 +112,27 @@ describe('personalBests', () => {
     expect(b.longestWinStreak).toBe(3)
   })
 })
+
+describe('formatRunShareText localized', () => {
+  // A translator built from the real catalogs, so a missing key fails here.
+  const make = async (loc: 'en' | 'ar') => {
+    const { createTranslator } = await import('../src/i18n')
+    const tr = createTranslator(loc)
+    return { t: (k: string, p?: Record<string, string | number>, o?: { isolate?: boolean }) => tr.t(k, p, o), dir: tr.dir }
+  }
+  it('Arabic text is Arabic, keeps the self-reported line and isolates names', async () => {
+    const { ensureAllLanes } = await import('../src/i18n')
+    await ensureAllLanes()
+    const text = formatRunShareText(share({ modifierName: 'Fog', rankName: 'Scholar' }), await make('ar'))
+    expect(text).toContain('سجل تدريب مُبلَّغ عنه ذاتيًا.')
+    expect(text).toContain('\u2068The Warden\u2069')
+    expect(text).not.toMatch(/verified(?! )/i)
+    expect(text).not.toContain('arena.share.')
+  })
+  it('English translator output matches the unlocalized text', async () => {
+    const { ensureAllLanes } = await import('../src/i18n')
+    await ensureAllLanes()
+    const input = share({ crits: 1 })
+    expect(formatRunShareText(input, await make('en'))).toBe(formatRunShareText(input))
+  })
+})

@@ -253,4 +253,20 @@ export const en: Record<string, string> = {
   'arena.export.busy': 'Exporting…',
   'arena.export.button': 'Export {format}',
   'arena.export.note': 'A personal practice log of self-reported grades, not a verified record.',
+  'arena.share.victory': 'Review Arena practice run: Victory vs {foe}',
+  'arena.share.defeat': 'Review Arena practice run: Defeat vs {foe}',
+  'arena.share.boss': '{name} (boss)',
+  'arena.share.stats':
+    '{correct}/{rounds} correct ({percent}%) · best combo {combo} · {crits, plural, one {# crit} other {# crits}} · score {score}',
+  'arena.share.twist': 'Twist: {name}',
+  'arena.share.rank': 'Practice rank: {name}',
+  'arena.share.selfReported': 'Self-reported practice log.',
+  'arena.share.copy': 'Copy run summary',
+  'arena.share.copied': 'Copied',
+  'arena.share.copyFailed': 'Copy failed',
+  'arena.estimate.line':
+    'About {minutes, plural, one {# min} other {# min}} at {basis}.{boss} Fewer cards may be dealt when fewer are due.',
+  'arena.estimate.basisPersonal': 'your pace over {runs, plural, one {# run} other {# runs}}',
+  'arena.estimate.basisTypical': 'a typical pace',
+  'arena.estimate.boss': ' A boss guardian joins at this length.',
 }
