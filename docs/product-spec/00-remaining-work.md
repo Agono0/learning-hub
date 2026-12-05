@@ -1,6 +1,6 @@
 # Remaining work in the product spec
 
-This document is the queue behind the status marks. Every page in `docs/product-spec` that makes a promise is classified, the ones proven wired and working now carry a `**Status:** done` line under their H1, and what is left is below, grouped by the spec's own sections.
+This document is the queue behind the status marks. **Every unfinished page appears here exactly once, and every page carrying a `**Status:** done` line is exactly a page this census proved wired and working: a page is marked or queued, never both and never neither.** The pages proven wired and working now carry that line under their H1, and what is left is below, grouped by the spec's own sections. The census that produced both is part of this change, `scripts/spec-status-census.py`, and the reproduce section at the end says how to re-run it, so the numbers below can be checked rather than taken on trust.
 
 ## The state, in numbers
 
