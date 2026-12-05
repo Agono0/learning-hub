@@ -10,8 +10,8 @@
  *   GET /api/readiness                      -> the exam anchors to pick from
  *   GET /api/readiness?examId=3             -> a report for that exam
  *   GET /api/readiness?date=2026-12-01&title=Final   -> a report for an ad-hoc date
- *   optional: plan=none|on-schedule|capacity, perDay=15, target=0.85,
- *             deckIds=1,2, budget=20
+ *   optional: plan (default on-schedule), perDay (default 20), target (default 0.85),
+ *             deckIds=1,2, budget (default 20)
  */
 import { z } from 'zod'
 import { listReadinessExams, runReadiness } from '@learning-hub/db'
