@@ -25,7 +25,6 @@ import {
 import { Button, Callout, Panel, SelectField, TextField } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { apiGet, apiSend } from '@/lib/transport'
-import { STEP_UP_METHODS, type StepUpMethod } from '@/lib/step-up-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -102,10 +101,6 @@ export function BillingSettlePanel({
   const [result, setResult] = useState<{ tone: 'accent' | 'danger'; text: string } | null>(null)
 
   const [stepUp, setStepUp] = useState<StepUpPayload | null>(null)
-  const [proofMethod, setProofMethod] = useState<StepUpMethod>('passkey')
-  const [proofCode, setProofCode] = useState('')
-  const [proofBusy, setProofBusy] = useState(false)
-  const [proofError, setProofError] = useState<string | null>(null)
 
   const invoiceId = open.some((r) => r.invoiceId === pick) ? pick : (open[0]?.invoiceId ?? '')
 
@@ -143,36 +138,6 @@ export function BillingSettlePanel({
     [stepUp],
   )
 
-  const prove = useCallback(
-    async (action: string) => {
-      if (!stepUp?.sessionId) {
-        setProofError(t('bil-integrity.settle.proof.session'))
-        return
-      }
-      if (proofMethod !== 'passkey' && proofCode.trim() === '') {
-        setProofError(t('stepup.error.code'))
-        return
-      }
-      setProofBusy(true)
-      setProofError(null)
-      try {
-        await apiSend('/api/auth/step-up', 'POST', {
-          sessionId: stepUp.sessionId,
-          action,
-          method: proofMethod,
-          outcome: proofCode.trim() ? 'success' : 'failure',
-        })
-        setProofCode('')
-        await loadProof(invoiceId)
-      } catch {
-        setProofError(t('stepup.error.server'))
-      } finally {
-        setProofBusy(false)
-      }
-    },
-    [stepUp, proofMethod, proofCode, loadProof, invoiceId, t],
-  )
-
   const send = useCallback(
     async (body: Record<string, unknown>, done: string) => {
       setBusy(true)
@@ -201,6 +166,9 @@ export function BillingSettlePanel({
     [workspaceId, onChanged, loadProof, invoiceId, t],
   )
 
+  // No proof is posted from here on purpose: /api/auth/step-up refuses until a credential can be
+  // verified, so the gate says that instead of collecting a password nothing can check.
+
   const dateInFuture = settledOn > today()
   const dateInvalid = !/^\d{4}-\d{2}-\d{2}$/.test(settledOn)
   const markHint =
@@ -212,53 +180,21 @@ export function BillingSettlePanel({
           ? t('billing.settle.need.confirm')
           : null
 
-  /** The proof form for one action: what it is for, the method, the code and the one button. */
-  const proofGate = (action: string, title: string) => (
+  /**
+   * The proof gate for one action: what it is for, and why nothing can be typed into it yet.
+   *
+   * `/api/auth/step-up` refuses until a credential can be verified
+   * (STEP_UP_VERIFICATION_UNAVAILABLE in @learning-hub/core/auth), so this says that rather than
+   * offering a field whose answer could only ever be refused. The refusal on the write itself still
+   * comes from the server, which checks for a fresh proof on its own.
+   */
+  const proofGate = (title: string) => (
     <div className="space-y-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3">
       <p className="text-sm font-medium">{title}</p>
       <p className="text-xs text-neutral-600 dark:text-neutral-300">
         {t('bil-integrity.settle.proof.body')}
       </p>
-      {stepUp?.sessionId ? (
-        <>
-          <SelectField
-            label={t('stepup.field.method')}
-            value={proofMethod}
-            onChange={(e) => {
-              const next = STEP_UP_METHODS.find((m) => m === e.target.value)
-              if (next) setProofMethod(next)
-            }}
-          >
-            {STEP_UP_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {t(`stepup.method.${m}`)}
-              </option>
-            ))}
-          </SelectField>
-          <TextField
-            type={proofMethod === 'password' ? 'password' : 'text'}
-            label={t('stepup.field.code')}
-            value={proofCode}
-            disabled={proofBusy}
-            onChange={(e) => setProofCode(e.target.value)}
-          />
-          {proofError ? <Callout tone="danger">{proofError}</Callout> : null}
-          <Button
-            variant="secondary"
-            disabled={proofBusy}
-            onClick={() => {
-              setProofError(null)
-              void prove(action)
-            }}
-          >
-            {proofBusy ? t('stepup.submit.busy') : t('stepup.submit')}
-          </Button>
-        </>
-      ) : (
-        <p className="text-xs text-neutral-600 dark:text-neutral-300">
-          {t('bil-integrity.settle.proof.session')}
-        </p>
-      )}
+      <p className="text-xs text-neutral-600 dark:text-neutral-300">{t('stepup.unavailable')}</p>
     </div>
   )
 
@@ -349,7 +285,7 @@ export function BillingSettlePanel({
               {markHint && !busy ? <p className="text-xs text-neutral-500">{markHint}</p> : null}
             </div>
             {needsProof(SETTLE_ACTION)
-              ? proofGate(SETTLE_ACTION, t('bil-integrity.settle.proof.title'))
+              ? proofGate(t('bil-integrity.settle.proof.title'))
               : null}
           </div>
         )}
@@ -423,7 +359,7 @@ export function BillingSettlePanel({
                         ) : null}
                       </div>
                       {needsProof(REVERSE_ACTION)
-                        ? proofGate(REVERSE_ACTION, t('bil-integrity.settle.proof.title'))
+                        ? proofGate(t('bil-integrity.settle.proof.title'))
                         : null}
                     </div>
                   ) : null}

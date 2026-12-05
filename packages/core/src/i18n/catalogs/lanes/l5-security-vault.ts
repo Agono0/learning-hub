@@ -313,6 +313,8 @@ export const en: Record<string, string> = {
   'stepup.error.code': 'That did not match. Try again.',
   'stepup.error.session': 'Paste the session id first.',
   'stepup.error.server': 'The proof was not recorded. Try again.',
+  'stepup.unavailable':
+    'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
   'stepup.error.load': 'The proof state did not load.',
   'stepup.error.title': 'Nothing loaded',
   'stepup.error.body': 'The list of actions could not be read. Nothing changed.',
