@@ -110,6 +110,24 @@ describe('the members panel writes', () => {
     expect(JSON.stringify(apiSend.mock.calls)).not.toContain('actorId')
   })
 
+  it('explains a last-owner refusal in the reader language', async () => {
+    apiSend.mockRejectedValueOnce(
+      Object.assign(new Error('this is the last owner; transfer ownership first'), {
+        status: 400,
+        code: 'last_owner',
+      }),
+    )
+    render(<WorkspacePrincipalsStudio />)
+    await screen.findByLabelText('Ada: role')
+
+    const bob = document.querySelector('[data-principal-id="u2"]') as HTMLElement
+    fireEvent.click(within(bob).getByText(t('principals.action.suspend')))
+
+    // The server's sentence is English; the panel says it in the reader's language instead.
+    expect(await screen.findByText(t('principals.refused.lastOwner'))).toBeTruthy()
+    expect(screen.queryByText(t('principals.state.failed'))).toBeNull()
+  })
+
   it('prints the plan cap instead of a constant', async () => {
     render(<WorkspacePrincipalsStudio />)
     await waitFor(() => expect(screen.getByText(new RegExp(t('principals.usage', { used: 2, cap: 25 })))).toBeTruthy())
