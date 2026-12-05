@@ -7,7 +7,7 @@
  * Digits stay Latin in UI chrome (spec 13.11) via the core helpers.
  */
 
-import { formatDate, formatMinutes, formatNumber, formatTime } from '@learning-hub/core'
+import { formatDate, formatMinutes, formatNumber, formatTime } from '@learning-hub/core/i18n'
 import { readStoredSetting, useStoredSetting } from '@/lib/settings-store'
 
 /** Active interface locale from `language.locale` (always registry-valid). */

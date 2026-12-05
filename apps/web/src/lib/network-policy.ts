@@ -3,7 +3,7 @@
  * settings store, and this module installs the guard into `@learning-hub/ai-adapters` so a
  * blocked category stops the call itself, not only the button that offers it.
  */
-import { setNetworkGuard } from '@learning-hub/ai-adapters'
+import { setNetworkGuard } from '@learning-hub/ai-adapters/src/network'
 import { NETWORK_CATEGORIES, isBlocked } from '@learning-hub/core/permissions/network-inventory'
 import type { NetworkCategory } from '@learning-hub/core'
 

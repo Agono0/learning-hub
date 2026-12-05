@@ -12,7 +12,7 @@
  *    plural category, instead of an English sentence with a number dropped into it.
  */
 
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { currentLocale, currentNumerals } from './format'
 
 /** The numeric form of a count, for a catalog placeholder. */
