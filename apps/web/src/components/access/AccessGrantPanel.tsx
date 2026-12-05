@@ -10,6 +10,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
@@ -197,6 +198,9 @@ export function AccessGrantPanel() {
       setConfirming(null)
       await queryClient.invalidateQueries({ queryKey: ['workspace-grants', workspaceId] })
     },
+    // A revoke that did not land leaves the grant in place while the row disappears optimistically,
+    // so the panel would show access removed that is still there.
+    onError: (err) => reportWriteFailure(err, 'that access revoke'),
   })
 
   return (

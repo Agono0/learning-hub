@@ -81,10 +81,46 @@ export class CardNotFoundError extends Error {
 
 /** Thrown when a review payload fails validation (→ 400). */
 export class ValidationError extends Error {
-  constructor(message: string) {
+  /**
+   * An optional machine code for the refusals a screen has to tell apart. It is additive: a caller
+   * that ignores it still gets the same 400 and the same message, so nothing that matched on the
+   * message changes behaviour (#2901 follow-up).
+   */
+  readonly code?: string
+
+  constructor(message: string, code?: string) {
     super(message)
     this.name = 'ValidationError'
+    this.code = code
   }
+}
+
+/**
+ * The code for a refusal a member screen has to explain in the reader's own language. The reasons are
+ * the ones the workspace decisions already return; the text is matched exactly and never rewritten
+ * here, so the message every existing caller sees stays byte for byte the same. A reason outside this
+ * list gets no code, which is the behaviour every other ValidationError still has.
+ */
+export function refusalCodeFor(reason: string): string | undefined {
+  if (reason === 'this is the last owner; transfer ownership first') return 'last_owner'
+  if (reason === 'this is the last owner; transfer ownership first, then remove')
+    return 'last_owner'
+  if (
+    reason ===
+    'this is the last owner; transfer ownership to another member first (ownership panel), then change the role'
+  )
+    return 'last_owner'
+  if (reason === 'this is the last admin; another admin must stay to restore access')
+    return 'last_admin'
+  if (reason === 'you are the last admin; make someone else an admin before you step down')
+    return 'last_admin'
+  if (
+    reason ===
+    'you are the last admin; make another member an admin first, then lower your own role. You cannot undo this yourself.'
+  )
+    return 'last_admin'
+  if (reason === 'the owner cannot be removed; transfer ownership first') return 'owner_removal'
+  return undefined
 }
 
 const DAY_MS = 86_400_000

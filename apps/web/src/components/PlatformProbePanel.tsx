@@ -378,7 +378,7 @@ export function PlatformProbePanel() {
               <Row
                 key={row.status}
                 label={t('s4.el.probe.push.answers', { status: row.status })}
-                value={`${row.action} — ${row.reason}`}
+                value={`${row.action} — ${t(row.action === 'prune' ? 's4.el.probe.push.reason.prune' : 's4.el.probe.push.reason.keep')}`}
               />
             ))}
             <div className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">

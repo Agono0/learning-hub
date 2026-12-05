@@ -31,7 +31,7 @@ export interface HarnessReportPanelProps {
   report: HarnessReportView | null
   running: boolean
   onRun: () => void
-  t: { t: (key: string, vars?: Record<string, string>) => string }
+  t: { t: (key: string, vars?: Record<string, string | number>) => string }
 }
 
 export function HarnessReportPanel({ report, running, onRun, t }: HarnessReportPanelProps) {

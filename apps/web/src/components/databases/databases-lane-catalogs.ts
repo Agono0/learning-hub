@@ -20,8 +20,10 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l1_editor_databases } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases'
 import { en as en_l13_a2_databases } from '@learning-hub/core/i18n/catalogs/lanes/l13-a2-databases'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 registerLaneCatalogs({
   'l1-editor-databases': en_l1_editor_databases,
   'l13-a2-databases': en_l13_a2_databases,
+  's4-english-leftovers': en_s4_english_leftovers,
 })

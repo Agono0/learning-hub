@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type LessonView } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, LoadFailure, Panel, Skeleton } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { ExercisePractice } from '@/ui/exercises'
 import { ContentBlock, ContentText } from '@/components/ContentText'
@@ -194,7 +194,7 @@ function Lesson() {
   const [pretestDone, setPretestDone] = useState(false)
   // Whether the reflection answers are on the server, said next to the fields they belong to.
   const [reflectState, setReflectState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.lesson(id ?? 0),
     queryFn: () => curriculumApi.lesson(id!),
     enabled: id !== null,
@@ -235,7 +235,8 @@ function Lesson() {
         <Skeleton className="h-40 w-full" />
       </div>
     )
-  if (error || !data) return <Callout tone="danger">{error?.message ?? 'Lesson not found'}</Callout>
+  if (error) return <LoadFailure error={error} what="this lesson" onRetry={() => void refetch()} />
+  if (!data) return <Callout tone="danger">Lesson not found</Callout>
 
   const { lesson, course, module, exercises } = data
   const content = lesson.content ?? { body: '' }

@@ -306,6 +306,29 @@ test('a placeholder email is its own reason, separate from the exact-pair mismat
 test('accepts GitHub as committer on an owner-authored commit, and nowhere else', () => {
   const owner = { name: REQUIRED.name, email: REQUIRED.email }
   assert.deepEqual(commitProblems({ author: owner, committer: GITHUB_COMMITTER }), [])
+  // GitHub writes the owner's account two ways; both credit the same account, and the name still
+  // has to be the owner's.
+  assert.deepEqual(
+    commitProblems({
+      author: { name: REQUIRED.name, email: 'Agono0@users.noreply.github.com' },
+      committer: owner,
+    }),
+    [],
+  )
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: REQUIRED.name, email: 'someone@users.noreply.github.com' },
+      committer: owner,
+    }),
+    [],
+  )
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: 'someone', email: 'Agono0@users.noreply.github.com' },
+      committer: owner,
+    }),
+    [],
+  )
   assert.notDeepEqual(commitProblems({ author: GITHUB_COMMITTER, committer: owner }), [])
 })
 

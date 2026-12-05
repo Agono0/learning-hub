@@ -97,7 +97,7 @@ export function DatabaseTimeline({
         }
       })
       .catch((err: unknown) => {
-        if (alive) setLoadError(writeFailureText(err, 'that change'))
+        if (alive) setLoadError(writeFailureText(err, 'failure.what.change'))
       })
     return () => {
       alive = false
@@ -121,7 +121,7 @@ export function DatabaseTimeline({
     try {
       await fn()
     } catch (err) {
-      setActionError(databaseRefusalText(err, 'that change'))
+      setActionError(databaseRefusalText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -132,7 +132,7 @@ export function DatabaseTimeline({
       timelineUntil(next, settings.zoom)
       setFocus(next)
     } catch (err) {
-      setActionError(writeFailureText(err, 'that change'))
+      setActionError(writeFailureText(err, 'failure.what.change'))
     }
   }
   function label(day: string) {
@@ -233,7 +233,7 @@ export function DatabaseTimeline({
                 try {
                   setFocus(calendarToday(zone, Date.now()))
                 } catch (err) {
-                  setActionError(writeFailureText(err, 'that change'))
+                  setActionError(writeFailureText(err, 'failure.what.change'))
                 }
               }}
             >
@@ -253,7 +253,7 @@ export function DatabaseTimeline({
                     timelineUntil(e.target.value, settings.zoom)
                     setFocus(e.target.value)
                   } catch (err) {
-                    setActionError(writeFailureText(err, 'that change'))
+                    setActionError(writeFailureText(err, 'failure.what.change'))
                   }
                 }
               }}

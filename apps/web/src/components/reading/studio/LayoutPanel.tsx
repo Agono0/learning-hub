@@ -364,7 +364,7 @@ export function LayoutPanel({
 
       <section aria-label={t('l6d.layout.marks')} className="space-y-1">
         <h3 className="text-sm font-medium">
-          {t('l6d.layout.marks')} ({shown.length})
+          {t('l6d.layout.marks')} ({formatAppNumber(shown.length)})
         </h3>
         <TextField
           label={t('l6.bookmark.name')}
@@ -430,7 +430,7 @@ export function LayoutPanel({
 
       <section aria-label={t('l6d.layout.threads')} className="space-y-1">
         <h3 className="text-sm font-medium">
-          {t('l6d.layout.threads')} ({openThreadCount(threads)})
+          {t('l6d.layout.threads')} ({formatAppNumber(openThreadCount(threads))})
         </h3>
         <Toggle
           label={t('l6d.layout.showResolved')}

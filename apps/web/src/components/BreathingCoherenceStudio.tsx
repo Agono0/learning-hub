@@ -27,7 +27,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '@/ui/lane-catalogs/s61-coherence-studio'
+import '@/components/lane-catalogs/s61-coherence-studio'
 
 export interface BreathingCoherenceStudioProps {
   onNavigateToReview?: () => void

@@ -17,9 +17,9 @@ vi.mock('@/lib/use-app-translator', () => ({
 }))
 
 import { TemplateStructurePanel } from '@/components/capture/TemplateStructurePanel'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const ar = (key: string) => laneAr[`capture.i18n.structure.${key}`]!
-const strip = (s: string | null) => (s ?? '').replace(/[\u2066-\u2069]/g, '')
 
 /** Sentences of two or more Latin words and no Arabic letter. */
 function latinOnlySentences(root: HTMLElement): string[] {
@@ -37,7 +37,7 @@ afterEach(cleanup)
 describe('TemplateStructurePanel in Arabic', () => {
   it('prints its title, section headings and the schema state in Arabic', () => {
     const { container } = render(<TemplateStructurePanel />)
-    const text = strip(container.textContent)
+    const text = stripIsolates(container.textContent)
     for (const key of ['title', 'schema', 'body', 'simulate', 'dynamic', 'defaults', 'add']) {
       expect(text, key).toContain(ar(key))
     }
@@ -52,16 +52,16 @@ describe('TemplateStructurePanel in Arabic', () => {
   it('answers the buttons in Arabic', async () => {
     const { container } = render(<TemplateStructurePanel />)
     fireEvent.click(screen.getByText(ar('simulate')))
-    await waitFor(() => expect(strip(container.textContent)).toContain(ar('markedNow')))
+    await waitFor(() => expect(stripIsolates(container.textContent)).toContain(ar('markedNow')))
     fireEvent.click(screen.getByText(ar('applyDefaults')))
-    await waitFor(() => expect(strip(container.textContent)).toContain('طُبّق:'))
+    await waitFor(() => expect(stripIsolates(container.textContent)).toContain('طُبّق:'))
     fireEvent.click(screen.getByText(ar('bulkPreview')))
     await waitFor(() =>
-      expect(strip(container.textContent)).toContain('سيغيّر التطبيق الجماعي 3 صفوف'),
+      expect(stripIsolates(container.textContent)).toContain('سيغيّر التطبيق الجماعي 3 صفوف'),
     )
     fireEvent.click(screen.getByText(ar('add')))
-    await waitFor(() => expect(strip(container.textContent)).toContain(ar('expandedOnce')))
-    expect(strip(container.textContent)).toContain(ar('impact').split('{future')[0]!)
+    await waitFor(() => expect(stripIsolates(container.textContent)).toContain(ar('expandedOnce')))
+    expect(stripIsolates(container.textContent)).toContain(ar('impact').split('{future')[0]!)
     // 'open tasks' and 'due this week' are seeded block queries, which is the reader's own data, not panel text.
     expect(
       latinOnlySentences(container).filter((x) => !['open tasks', 'due this week'].includes(x)),

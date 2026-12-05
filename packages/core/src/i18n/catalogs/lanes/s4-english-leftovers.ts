@@ -66,9 +66,10 @@ export const en: Record<string, string> = {
   's4.el.rh.empty':
     'No reviews in this range yet. The cells stay empty rather than shading activity that never happened.',
   's4.el.rh.aria.year':
-    'Review activity for the last 53 weeks, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
+    'Review activity for the last {count, plural, one {# week} other {# weeks}}, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.month': 'Review activity for the month, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.week': 'Review activity for the week, ⁨{from}⁩ to ⁨{to}⁩',
+  's4.el.rh.scrollHint': 'Scroll sideways to see earlier weeks.',
   's4.el.analytics.calibration.title': 'Metacognitive Calibration & Reliability Diagram',
   's4.el.analytics.calibration.subtitle':
     'Murphy (1973) & Lichtenstein (1982): Measures whether your predicted memory retention matches reality.',
@@ -551,4 +552,37 @@ export const en: Record<string, string> = {
   's4.el.platformServer.redactionRule':
     'Every fragment the secret list names is replaced with {token}',
   's4.el.platformServer.unit.ms': '{ms} ms',
+  's4.el.platformServer.reason.type-mismatch': 'event type not subscribed',
+  's4.el.platformServer.reason.rejected-by-filter': 'rejected by its filter',
+  's4.el.probe.push.reason.prune': 'the push service says this endpoint no longer exists',
+  's4.el.probe.push.reason.keep': 'a failure that may pass, so the subscription stays',
+
+  // ---- /forms settings and fields editor ----
+  's4.el.forms.settings.notifications': 'Notifications and files',
+  's4.el.forms.settings.whenResponse': 'When a response arrives',
+  's4.el.forms.settings.digest': 'In a daily digest',
+  's4.el.forms.settings.asArrives': 'As each response arrives',
+  's4.el.forms.settings.deliveryNote':
+    'Delivery follows your Notification Center settings (channel: Form responses): quiet hours, do not disturb and the daily cap all apply.',
+  's4.el.forms.settings.uploads': 'File uploads',
+  's4.el.forms.settings.save': 'Save settings',
+  's4.el.forms.settings.digestHint':
+    'A digest is one note a day with the count. Notes never contain answers.',
+  's4.el.forms.settings.digestHour': 'Digest hour (0 to 23, your clock)',
+  's4.el.forms.settings.acceptFiles': 'Accept files',
+  's4.el.forms.settings.filesPerResponse': 'Files per response',
+  's4.el.forms.settings.largestFile': 'Largest file (MB)',
+  's4.el.forms.settings.dailyCap': 'Daily storage cap for this form (MB)',
+  's4.el.forms.fields.none': 'No fields yet. Add one below.',
+  's4.el.forms.fields.save': 'Save field',
+  's4.el.forms.fields.addOne': 'Add a field',
+  's4.el.forms.fields.allOnForm':
+    'Every writable property of this database is already on the form.',
+  's4.el.forms.fields.add': 'Add field',
+  's4.el.forms.fields.helpLabel': 'Help text',
+  's4.el.forms.fields.longest': 'Longest answer (characters)',
+  's4.el.forms.fields.smallest': 'Smallest value',
+  's4.el.forms.fields.largest': 'Largest value',
+  's4.el.forms.fields.mostOptions': 'Most options a person can choose',
+  's4.el.forms.fields.nameHint': 'Leave empty to use the property name.',
 }

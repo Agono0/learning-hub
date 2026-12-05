@@ -19,6 +19,7 @@
  * page the reader left off rather than loading everything first.
  */
 import Link from 'next/link'
+import { formatAppNumber } from '@/lib/format'
 import React, {
   useCallback,
   useEffect,
@@ -1417,7 +1418,13 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           title: t('l6.reader.settings'),
           font: t('l6.reader.font'),
           size: t('l6.reader.size'),
-          lineHeight: (value) => t('l6.reader.lineHeight', { value }),
+          // The number is handed to the formatter as a number: stringifying it first with
+          // toFixed is what left it Latin, because a message argument that is already a string is
+          // never touched. One decimal is the rule this label has always shown.
+          lineHeight: (value) =>
+            t('l6.reader.lineHeight', {
+              value: formatAppNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+            }),
           direction: t('l6.reader.direction'),
           directionChoices: {
             auto: t('l6.reader.directionChoice.auto'),

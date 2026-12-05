@@ -14,6 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { localizedRecovery } from '@/lib/localized-failure'
 import { ChipPicker, type ChipPickerItem } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -208,7 +209,7 @@ export default function QuotesPage() {
             <Skeleton className="mx-auto h-24 w-full max-w-md" />
           ) : daily.isError ? (
             <Callout tone="danger" title={t('quotes.daily.errorTitle')}>
-              {(daily.error as Error | null)?.message ?? t('quotes.error.fallback')}
+              {localizedRecovery(daily.error, t)}
             </Callout>
           ) : daily.data?.quote ? (
             <>
@@ -290,7 +291,7 @@ export default function QuotesPage() {
           </div>
           {addQuote.isError && (
             <Callout tone="danger" title={t('quotes.add.errorTitle')}>
-              {(addQuote.error as Error | null)?.message ?? t('quotes.error.fallback')}
+              {localizedRecovery(addQuote.error, t)}
             </Callout>
           )}
           <Button variant="primary" onClick={() => addQuote.mutate()} disabled={addDisabled}>
@@ -345,14 +346,13 @@ export default function QuotesPage() {
 
         {toggleFavorite.isError && (
           <Callout tone="danger" title={t('quotes.favorite.errorTitle')}>
-            {(toggleFavorite.error as Error | null)?.message ?? t('quotes.error.fallback')}
+            {localizedRecovery(toggleFavorite.error, t)}
           </Callout>
         )}
 
         {(setHidden.isError || removeQuote.isError) && (
           <Callout tone="danger" title={t('quotes.change.errorTitle')}>
-            {((setHidden.error ?? removeQuote.error) as Error | null)?.message ??
-              t('quotes.error.fallback')}
+            {localizedRecovery(setHidden.error ?? removeQuote.error, t)}
           </Callout>
         )}
 
@@ -366,7 +366,7 @@ export default function QuotesPage() {
           </div>
         ) : all.isError ? (
           <Callout tone="danger" title={t('quotes.grid.errorTitle')}>
-            {(all.error as Error | null)?.message ?? t('quotes.error.fallback')}
+            {localizedRecovery(all.error, t)}
           </Callout>
         ) : (
           <MotionSurface id="quotes.page.list" className="grid gap-3 sm:grid-cols-2">
@@ -420,7 +420,7 @@ export default function QuotesPage() {
                     />
                     {editQuote.isError && (
                       <Callout tone="danger" title={t('quotes.edit.errorTitle')}>
-                        {(editQuote.error as Error | null)?.message ?? t('quotes.error.fallback')}
+                        {localizedRecovery(editQuote.error, t)}
                       </Callout>
                     )}
                     <div className="flex gap-2">

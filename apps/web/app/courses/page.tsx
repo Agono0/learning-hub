@@ -29,14 +29,13 @@ import { apiGet, apiSend } from '@/lib/transport'
 import {
   BentoTile,
   Badge,
-  Callout,
   EmptyState,
+  LoadFailure,
   PageHeader,
   Panel,
   ProgressRing,
   Sheet,
   Skeleton,
-  Bidi,
 } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
@@ -279,6 +278,7 @@ export default function CoursesPage() {
     data: courses,
     isLoading,
     error,
+    refetch,
   } = useQuery({ queryKey: curriculumKeys.courses(), queryFn: curriculumApi.courses })
 
   const starterQuery = useQuery<StarterStatusResponse>({
@@ -345,11 +345,9 @@ export default function CoursesPage() {
         />
       </MotionSurface>
 
-      {error && (
-        <Callout tone="danger" title="Could not load courses">
-          <Bidi>{error.message}</Bidi>
-        </Callout>
-      )}
+      {error ? (
+        <LoadFailure error={error} what="your courses" onRetry={() => void refetch()} />
+      ) : null}
       {isLoading && <CatalogSkeleton />}
 
       {courses && courses.length === 0 && (

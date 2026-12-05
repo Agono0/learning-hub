@@ -266,9 +266,21 @@ function BlockBody({
       // says a card belongs here instead of printing a gap (the same line the public reader uses).
       const shown =
         typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+      // The author's words keep the small dashed box they printed in before (KNW-320); only the
+      // empty case reads as the plain missing-card line.
+      if (shown !== '') {
+        return (
+          <p
+            dir="auto"
+            className="my-1 rounded border border-dashed border-neutral-400 p-1 text-sm"
+          >
+            {shown}
+          </p>
+        )
+      }
       return (
         <p className="my-1 whitespace-pre-wrap" dir="auto">
-          {shown || t('publish.reader.cardEmbedMissing')}
+          {t('publish.reader.cardEmbedMissing')}
         </p>
       )
     }

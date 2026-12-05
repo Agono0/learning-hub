@@ -341,7 +341,10 @@ export const GET = withRoute(async (req: Request) => {
     const recentRatings = await db.all<{ rating: number }>(sql`
       SELECT r.rating AS rating
       FROM revlog r JOIN cards c ON c.id = r.card_id
-      WHERE c.deck_id IN (${sql.join(accuracyDeckIds.map((id) => sql`${id}`), sql`, `)})
+      WHERE c.deck_id IN (${sql.join(
+        accuracyDeckIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})
         AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
       ORDER BY r.reviewed_at DESC
       LIMIT 50
@@ -433,7 +436,16 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // A grade writes the schedule and the review log, so it asks for the capability that names a
+  // learner's study state (#3901, #3130). A key cannot hold it: `SCOPE_CAPABILITIES` maps no scope
+  // to `study.state`, so every key is refused here until a `review:write` scope exists, which is the
+  // deliberate answer rather than un-gating this route.
+  //
+  // Not `requireLearner`: that helper admits member sessions (`allowMember: true`), and this route
+  // is owner-only today, like its own GET above. Widening who may grade is a different change with
+  // its own question (which learner a member's grade belongs to), so this gate keeps the caller set
+  // exactly as it is and only narrows what a key can reach.
+  requirePrincipal(req, { capability: 'study.state' })
   ensureEnginesLoaded()
   const body = await readJson(req, reviewBodySchema)
   const payload: ReviewPayload = {
@@ -503,7 +515,7 @@ export const POST = withRoute(async (req: Request) => {
  * `recall-formats` system has these excluded from its sessions entirely (Rowland 2014: recall
  * formats beat recognition formats), which is a change to what is served, not to how it is shown.
  */
-const RECOGNITION_FORMATS: ('mcq')[] = ['mcq']
+const RECOGNITION_FORMATS: 'mcq'[] = ['mcq']
 
 /** Formats whose cards are word-like, where the interleaving evidence reverses (Brunmair & Richter 2019). */
 const WORD_FORMATS = new Set(['basic', 'cloze', 'typein', 'grammar', 'matching'])

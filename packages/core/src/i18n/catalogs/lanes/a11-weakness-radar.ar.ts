@@ -57,4 +57,6 @@ export const ar: Record<string, string> = {
   'a11.weakness.toast.decomposedBody':
     'أُنشئت {count, plural, zero {لا بطاقات} one {بطاقة ذرية واحدة} two {بطاقتان ذريتان} few {# بطاقات ذرية} many {# بطاقة ذرية} other {# بطاقة ذرية}} في مجموعتك.',
   'a11.weakness.toast.decomposeFailed': 'تعذر تفكيك البطاقة',
+  'a11.weakness.toast.nothingNew':
+    'هذه البطاقات موجودة بالفعل، فلم يُنشأ شيء وبقيت هذه البطاقة كما هي.',
 }

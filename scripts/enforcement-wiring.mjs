@@ -40,6 +40,19 @@ const CONTROLS = {
 
 const NAMED = /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*'([^']+)'/g
 
+/**
+ * A component paints a policy; it does not guard a request. Counting a UI import as enforcement
+ * gave a control a green check over a row nothing checks on the way in, so only files on a request
+ * path count: handlers, routes, server modules and core.
+ */
+const UI_PATH = /^apps\/web\/src\/(components|ui|hooks)\//
+function onRequestPath(file) {
+  if (UI_PATH.test(file)) return false
+  if (file.startsWith('apps/web/src/app/') && !file.startsWith('apps/web/src/app/api/'))
+    return false
+  return true
+}
+
 function productionFiles() {
   const out = execFileSync('git', ['ls-files', '*.ts', '*.tsx'], { cwd: ROOT, encoding: 'utf8' })
   return out
@@ -49,7 +62,7 @@ function productionFiles() {
     .filter((f) => !f.includes('/tests/') && !f.endsWith('.test.ts') && !f.endsWith('.test.tsx'))
 }
 
-const files = productionFiles()
+const files = productionFiles().filter(onRequestPath)
 const importedNames = new Map()
 for (const file of files) {
   let text

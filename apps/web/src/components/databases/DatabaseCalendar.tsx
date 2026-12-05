@@ -101,7 +101,7 @@ export function DatabaseCalendar({
         }
       })
       .catch((e: unknown) => {
-        if (alive) setLoadError(writeFailureText(e, 'that change'))
+        if (alive) setLoadError(writeFailureText(e, 'failure.what.change'))
       })
     return () => {
       alive = false
@@ -137,7 +137,7 @@ export function DatabaseCalendar({
         setFocus(next)
       }
     } catch (e) {
-      setActionError(writeFailureText(e, 'that change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
     }
   }
   async function run(fn: () => Promise<void>) {
@@ -146,7 +146,7 @@ export function DatabaseCalendar({
     try {
       await fn()
     } catch (e) {
-      setActionError(databaseRefusalText(e, 'that change'))
+      setActionError(databaseRefusalText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -244,7 +244,7 @@ export function DatabaseCalendar({
                 try {
                   setFocus(calendarToday(zone, Date.now()))
                 } catch (e) {
-                  setActionError(writeFailureText(e, 'that change'))
+                  setActionError(writeFailureText(e, 'failure.what.change'))
                 }
               }}
             >
@@ -265,7 +265,7 @@ export function DatabaseCalendar({
                     addCalendarDays(e.target.value, 62)
                     setFocus(e.target.value)
                   } catch (err) {
-                    setActionError(writeFailureText(err, 'that change'))
+                    setActionError(writeFailureText(err, 'failure.what.change'))
                   }
                 }
               }}
