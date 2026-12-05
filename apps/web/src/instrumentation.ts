@@ -43,9 +43,10 @@ const BACKUP_TICK_MS = 60_000
 let backupTicker: unknown = null
 
 /**
- * One tick at a time, and the runner claims each slot before it writes, so a second process cannot
- * run the same slot twice. The first tick runs immediately: a slot that passed while the server was
- * down is still due, and the runner advances the stored next run as it takes it.
+ * One tick at a time in this process, and the runner claims each slot with a conditional update
+ * before it writes, so a second process cannot run the same slot. The first tick runs immediately: a
+ * slot that passed while the server was down is still due, and taking it advances the stored next
+ * run.
  */
 function startBackupTicker(): void {
   if (process.env.LH_BACKUP_TICK === 'off' || backupTicker !== null) return
