@@ -57,10 +57,7 @@ export function stripEdges(mode: StripScrollMode, scrollLeft: number, max: numbe
  * Maps the logical ends onto the physical sides of the box. Older is on the left in an LTR box
  * and on the right in an RTL one, so the same hidden columns fade on different sides per direction.
  */
-export function stripFadeSides(
-  rtl: boolean,
-  edges: StripEdges,
-): { left: boolean; right: boolean } {
+export function stripFadeSides(rtl: boolean, edges: StripEdges): { left: boolean; right: boolean } {
   const olderOnLeft = !rtl
   return {
     left: olderOnLeft ? edges.hiddenOlder : edges.hiddenNewer,

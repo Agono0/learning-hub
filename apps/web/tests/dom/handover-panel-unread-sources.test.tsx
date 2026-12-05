@@ -18,7 +18,9 @@ import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l15c-c8-workspace-adm
 
 const apiGet = vi.fn(async (path: string) => {
   if (path === '/api/admin/settings') {
-    return { values: [{ key: 'workspace.handover', value: { leavingMemberId: 'm2', resolved: {} } }] }
+    return {
+      values: [{ key: 'workspace.handover', value: { leavingMemberId: 'm2', resolved: {} } }],
+    }
   }
   return {}
 })
@@ -58,7 +60,9 @@ describe('HandoverPanel says only what it read', () => {
 
   it('does not claim the member holds nothing, or that API keys are read, in either language', () => {
     for (const catalog of [en, ar]) {
-      expect(catalog['c8.ho.empty']).not.toMatch(/^(This member holds nothing|لا يحمل هذا العضو شيئًا)/)
+      expect(catalog['c8.ho.empty']).not.toMatch(
+        /^(This member holds nothing|لا يحمل هذا العضو شيئًا)/,
+      )
       const readHere = catalog['c8.ho.sources'].split('.')[0]
       expect(readHere).not.toMatch(/API keys|مفاتيح الواجهة/)
     }

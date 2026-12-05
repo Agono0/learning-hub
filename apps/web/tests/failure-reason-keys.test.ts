@@ -91,13 +91,7 @@ describe('syncFailureText', () => {
 
 describe('moderation blocker keys', () => {
   it('words every release blocker and every outstanding mark in both locales', () => {
-    for (const code of [
-      'first_mark',
-      'second_mark',
-      'adjudication',
-      'unmarked_criterion',
-      HELD,
-    ]) {
+    for (const code of ['first_mark', 'second_mark', 'adjudication', 'unmarked_criterion', HELD]) {
       expect(blockerKey(code)).toBe(`l9.mod.blocker.${code}`)
       defined(blockerKey(code))
     }

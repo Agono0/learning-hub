@@ -294,7 +294,11 @@ export default function PlannerPage() {
       )}
 
       {isError && (
-        <LoadFailure error={error} what={tShared('planner.failure.what')} onRetry={() => void refetch()} />
+        <LoadFailure
+          error={error}
+          what={tShared('planner.failure.what')}
+          onRetry={() => void refetch()}
+        />
       )}
 
       {!isError && (

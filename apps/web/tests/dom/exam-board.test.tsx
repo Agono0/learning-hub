@@ -141,9 +141,7 @@ describe('the exam board', () => {
   it('says a read failed rather than showing an empty board', async () => {
     apiGet.mockRejectedValue(new Error('offline'))
     wrap()
-    await waitFor(() =>
-      expect(screen.getByText(en['exam.board.failed'])).toBeTruthy(),
-    )
+    await waitFor(() => expect(screen.getByText(en['exam.board.failed'])).toBeTruthy())
   })
 
   it('names the exam’s own read when only the per-question read fails', async () => {
@@ -153,9 +151,7 @@ describe('the exam board', () => {
     })
     wrap()
     fireEvent.click(await screen.findByText('Physics final'))
-    await waitFor(() =>
-      expect(screen.getByText(en['exam.items.failed'])).toBeTruthy(),
-    )
+    await waitFor(() => expect(screen.getByText(en['exam.items.failed'])).toBeTruthy())
     // The board read succeeded, so the board's own sentence is not the one on screen.
     expect(screen.queryByText(en['exam.board.failed'])).toBeNull()
   })

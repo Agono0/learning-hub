@@ -281,9 +281,11 @@ export const ar: Record<string, string> = {
   'studios.clt.challengeTrivial': 'بسيط (١٠٪)',
   'studios.clt.challengeHigh': 'تحدٍ مرتفع (١٠٠٪)',
   'studios.clt.synthesisTitle': 'تجميع القياس التشخيصي والتوصيات',
-  'studios.clt.synthesisBalanced': 'تشير إشارات القياس إلى توزيع متوازن للذاكرة العاملة ضمن سعة كوان ذات المقاطع الأربعة.',
+  'studios.clt.synthesisBalanced':
+    'تشير إشارات القياس إلى توزيع متوازن للذاكرة العاملة ضمن سعة كوان ذات المقاطع الأربعة.',
   'studios.clt.flowTitle': 'ممر التدفق عند تشيكسنتمهالي',
-  'studios.clt.flowDesc': 'توازن بين تحدي المهمة ومهارة الاستدعاء. يشترط الممر نسبة قريبة من ١٫٠ (±١٥٪).',
+  'studios.clt.flowDesc':
+    'توازن بين تحدي المهمة ومهارة الاستدعاء. يشترط الممر نسبة قريبة من ١٫٠ (±١٥٪).',
   'studios.clt.currentZone': 'المنطقة الحالية:',
   'studios.clt.ratio': 'نسبة التحدي إلى المهارة:',
   'studios.clt.coherence': 'تماسك الممر:',
@@ -291,7 +293,8 @@ export const ar: Record<string, string> = {
   'studios.clt.guidance': 'الإرشاد التربوي:',
   'studios.clt.intervention': 'تدخل صغير مقترح',
   'studios.clt.paasTitle': 'مصفوفة الكفاءة المعرفية ثنائية الأبعاد عند Paas',
-  'studios.clt.paasDesc': 'تحسب الكفاءة التعليمية E = (z(الأداء) − z(الجهد الذهني)) / √2 بمقارنة الأداء المعياري بالجهد الذهني المبلَّغ عنه (Paas وVan Merriënboer ١٩٩٣).',
+  'studios.clt.paasDesc':
+    'تحسب الكفاءة التعليمية E = (z(الأداء) − z(الجهد الذهني)) / √2 بمقارنة الأداء المعياري بالجهد الذهني المبلَّغ عنه (Paas وVan Merriënboer ١٩٩٣).',
   'studios.clt.paasEffort': 'الجهد الذهني المبلَّغ عنه عند Paas (١-٩):',
   'studios.clt.paasEffortLow': '١: جهد منخفض جدًا',
   'studios.clt.paasEffortHigh': '٩: حمل زائد أقصى',
@@ -305,7 +308,8 @@ export const ar: Record<string, string> = {
   'studios.clt.q4Desc': 'حمل معرفي زائد شديد. إنفاق ذهني أقصى بلا أي مكسب في الاستدعاء.',
   'studios.clt.clinical': 'التفسير السريري:',
   'studios.clt.yerkesTitle': 'قانون الاستثارة المقلوب عند يركس-دودسون (١٩٠٨)',
-  'studios.clt.yerkesDesc': 'يزيد الأداء مع الاستثارة الفسيولوجية والمعرفية حتى ذروة مثلى، ثم يؤدي المزيد منها إلى تدهور حاد. تحتاج المهام المركبة إلى استثارة مستهدفة أقل من المهام البسيطة.',
+  'studios.clt.yerkesDesc':
+    'يزيد الأداء مع الاستثارة الفسيولوجية والمعرفية حتى ذروة مثلى، ثم يؤدي المزيد منها إلى تدهور حاد. تحتاج المهام المركبة إلى استثارة مستهدفة أقل من المهام البسيطة.',
   'studios.clt.arousalCurrent': 'الاستثارة المعرفية الحالية:',
   'studios.clt.arousalCurrentLabel': 'الاستثارة المعرفية الحالية',
   'studios.clt.arousalTarget': 'المستهدف الأمثل للمهمة:',
@@ -314,8 +318,10 @@ export const ar: Record<string, string> = {
   'studios.clt.arousalUnder': 'استثارة منخفضة (ملل)',
   'studios.clt.arousalPeak': 'الذروة المثلى (التدفق)',
   'studios.clt.arousalOver': 'استثارة مرتفعة (هلع)',
-  'studios.clt.scaffoldTitle': 'متصل السقالات للعناصر المنفصلة عند Pollock وChandler وSweller (٢٠٠٢)',
-  'studios.clt.scaffoldDesc': 'يقلل الحمل المعرفي الجوهري بتقسيم تفاعل العناصر إلى ثلاث مراحل تعليمية.',
+  'studios.clt.scaffoldTitle':
+    'متصل السقالات للعناصر المنفصلة عند Pollock وChandler وSweller (٢٠٠٢)',
+  'studios.clt.scaffoldDesc':
+    'يقلل الحمل المعرفي الجوهري بتقسيم تفاعل العناصر إلى ثلاث مراحل تعليمية.',
   'studios.clt.interactivity': 'تفاعل العناصر:',
   'studios.clt.wmChunks': 'مقاطع الذاكرة العاملة المستهدفة:',
   'studios.clt.instruction': 'التعليمات وإرشاد الأهداف الفرعية:',
@@ -326,11 +332,13 @@ export const ar: Record<string, string> = {
   'studios.clt.nextPhase': 'المرحلة التالية',
   'studios.clt.solutionKey': 'مفتاح الحل الموثق والمخطط الآلي:',
   'studios.clt.fsrsTitle': 'جسر تعديل التكرار المتباعد الديناميكي FSRS-6',
-  'studios.clt.fsrsDesc': 'تفترض نماذج التكرار المتباعد التقليدية (SM-2 وAnki) صعوبة ثابتة. يغيّر Learning HUB مضاعفات ثبات FSRS وإزاحات الصعوبة لحظيًا بحسب الحمل المعرفي المقاس والكفاءة التعليمية.',
+  'studios.clt.fsrsDesc':
+    'تفترض نماذج التكرار المتباعد التقليدية (SM-2 وAnki) صعوبة ثابتة. يغيّر Learning HUB مضاعفات ثبات FSRS وإزاحات الصعوبة لحظيًا بحسب الحمل المعرفي المقاس والكفاءة التعليمية.',
   'studios.clt.stability': 'مضاعف الثبات (S)',
   'studios.clt.stabilityBoosted': 'معزز: التدفق الأمثل والكفاءة العالية يسرّعان متانة الذاكرة.',
   'studios.clt.difficultyDelta': 'فرق الصعوبة (ΔD)',
-  'studios.clt.difficultyDesc': 'تكييف ديناميكي للصعوبة على مقياس FSRS من ١ إلى ١٠. يمنع توسع الفاصل مبكرًا في المفاهيم عالية تفاعل العناصر.',
+  'studios.clt.difficultyDesc':
+    'تكييف ديناميكي للصعوبة على مقياس FSRS من ١ إلى ١٠. يمنع توسع الفاصل مبكرًا في المفاهيم عالية تفاعل العناصر.',
   'studios.clt.nextInterval': 'الفاصل التالي الموصى به',
   'studios.clt.nextIntervalBaseline': '(مقابل خط أساس ٤٫٠ أيام)',
   'studios.clt.intervalNote': 'معدّل بحسب هامش الذاكرة العاملة عند كوان وتباين تردد ضغطات المفاتيح.',
@@ -455,8 +463,7 @@ export const ar: Record<string, string> = {
   'studios.srl.adaptive': 'الاستدلال الاستراتيجي التكيفي لدورة التعلّم التالية ⁨(Zimmerman 2002)⁩:',
   'studios.srl.prompts': 'مطالبات تنظيمية فوق-معرفية لترسيخ التنظيم الذاتي المغلق كعادات تلقائية.',
   'studios.srl.resetSession': 'أعد ضبط الجلسة',
-  'studios.srl.proximalPlaceholder':
-    'صُغ هدفًا قريبًا محدّدًا وقابلًا للقياس لهذه الجلسة الدراسية...',
+  'studios.srl.proximalPlaceholder': 'صُغ هدفًا قريبًا محدّدًا وقابلًا للقياس لهذه الجلسة الدراسية...',
   'studios.srl.adaptationPlaceholder':
     'فصّل التكيّف التكتيكي الدقيق الذي ستطبّقه في مرحلة التمهيد التالية...',
 
