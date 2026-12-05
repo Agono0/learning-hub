@@ -1,4 +1,5 @@
 'use client'
+import { formatDate } from '@learning-hub/core/i18n/format-dates'
 import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
@@ -83,6 +84,13 @@ export function DatabaseWorkspace() {
     [revision, setRevision] = useState(0)
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  // Stored range values are instants at UTC midnight; a reader sees a date, not the stored text.
+  const stampText = (value: string) => {
+    const date = new Date(value)
+    return Number.isNaN(date.getTime())
+      ? value
+      : formatDate(date, locale, { dateStyle: 'medium', timeZone: 'UTC' })
+  }
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const sequence = useRef(0)
   useEffect(() => {
@@ -741,7 +749,7 @@ export function DatabaseWorkspace() {
                 if (
                   !(await ask({
                     title: t('database.timeline.confirmWrite'),
-                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                    description: `${stampText(value.start)}${value.end ? ` / ${stampText(value.end)}` : ''}`,
                   }))
                 )
                   return null
@@ -808,7 +816,7 @@ export function DatabaseWorkspace() {
                 if (
                   !(await ask({
                     title: t('database.calendar.confirmWrite'),
-                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                    description: `${stampText(value.start)}${value.end ? ` / ${stampText(value.end)}` : ''}`,
                   }))
                 )
                   return null
