@@ -23,6 +23,8 @@ export const ar: Record<string, string> = {
   'wlc.hint.reset': 'اعرض التلميحات مجددًا',
   'wlc.added': 'أُضيف إلى مكتبتك.',
   'wlc.added.open': 'فتح صفحة القراءة',
+  'wlc.library.failed': 'تعذّر التحقق من مكتبتك.',
+  'wlc.library.retry': 'تحقق مجددًا',
   'wlc.open.title': 'أضف أول ملف',
   'wlc.open.types': 'يعمل مع: {types}',
   'wlc.open.drop': 'اسحب ملفًا إلى هنا، أو اختر طريقة لإضافة ملف.',
