@@ -13,6 +13,29 @@ export interface SpeechSynthesisOptions {
   rate?: number
   pitch?: number
   lang?: string
+  /** Overrides the reader's own speech level, for a surface that knows better. */
+  volume?: number
+}
+
+/** The channels the reader can set a level for in settings > audio and playback. */
+export type AudioChannel = 'vlm.speech-volume' | 'vlm.ui-sounds-volume' | 'vlm.card-audio-volume'
+
+/**
+ * The level to play one channel at: the reader's own setting, held under their headphone safety
+ * ceiling.
+ *
+ * These three rows have been on the settings page since spec 13 and nothing read them, so moving a
+ * slider changed nothing. Every play path now asks here instead of using a constant, and the
+ * ceiling multiplies in at the same moment, so lowering it lowers what is already playing rather
+ * than only what starts next. The ceiling caps these three channels only; the ambient mixer has
+ * its own cap (AMB-2400, `clampToCeiling`).
+ */
+export function audioLevelFor(channel: AudioChannel): number {
+  const asked = Number(readStoredSetting<number>(channel))
+  const ceiling = Number(readStoredSetting<number>('vlm.safety-ceiling'))
+  const level = Number.isFinite(asked) ? Math.min(Math.max(asked, 0), 1) : 1
+  const cap = Number.isFinite(ceiling) && ceiling > 0 ? Math.min(ceiling, 1) : 1
+  return level * cap
 }
 
 /**
@@ -32,6 +55,7 @@ export function speakText(text: string, options?: SpeechSynthesisOptions): Promi
     utterance.rate = options?.rate ?? 1.0
     utterance.pitch = options?.pitch ?? 1.0
     utterance.lang = options?.lang ?? detectSpeechLang(text)
+    utterance.volume = options?.volume ?? audioLevelFor('vlm.speech-volume')
 
     utterance.onend = () => resolve()
     utterance.onerror = () => resolve()
@@ -191,7 +215,9 @@ async function playChimeOnSharedGraph(
     osc.type = 'sine'
     osc.frequency.setValueAtTime(freq, ctx.currentTime)
 
-    gain.gain.setValueAtTime(0.15, ctx.currentTime)
+    // The UI-sound level multiplies the chime's own amplitude, so a reader who turned it down
+    // hears a quieter cue rather than none, and the safety ceiling still applies underneath.
+    gain.gain.setValueAtTime(0.15 * audioLevelFor('vlm.ui-sounds-volume'), ctx.currentTime)
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000)
 
     osc.connect(gain)
