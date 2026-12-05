@@ -96,49 +96,109 @@ function json(body: unknown): Response {
 }
 
 const realFetch = window.fetch.bind(window)
+
+/**
+ * Every request the page makes, in order, with the method, path and parsed body. A step reads this
+ * through `window.cardsHarness.calls()` to say what was SENT ("POST /api/cards/bulk, mode apply, ids
+ * 1 and 2"), instead of inferring it from what the page then drew.
+ */
+interface HarnessCall {
+  method: string
+  path: string
+  body: unknown
+  status: number
+}
+const calls: HarnessCall[] = []
+;(window as unknown as { cardsHarness: unknown }).cardsHarness = {
+  calls: () => calls,
+  cards: () => cards,
+}
+
+function answer(method: string, path: string, body: unknown, status: number, out: unknown) {
+  calls.push({ method, path, body, status })
+  return new Response(JSON.stringify(out), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  })
+}
+
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const method = (init?.method ?? 'GET').toUpperCase()
-  if (url.startsWith('/api/decks')) return json({ decks })
-  // The total is read off the list on every request, so an apply that removes cards moves the count
-  // instead of leaving the first snapshot on screen.
-  if (url.startsWith('/api/cards/browser'))
-    return json({ ...browserPage, cards, total: cards.length })
-  if (url.startsWith('/api/cards/bulk')) {
-    // The fixture stands in for the server, so it answers the apply as well as the preview: a confirm
-    // that is never applied proves only that a promise was rendered, and the cards have to leave.
-    const asked = init?.body ? String(init.body) : ''
-    const body = (asked ? JSON.parse(asked) : {}) as {
+  const path = url.split('?')[0]!
+  if (!path.startsWith('/api/')) return realFetch(input as RequestInfo, init)
+  const raw = init?.body ? String(init.body) : ''
+  const sent = raw ? JSON.parse(raw) : undefined
+  if (path.startsWith('/api/decks')) return answer(method, path, sent, 200, { decks })
+  // The total is read off the list on every request, so a write that changes the cards moves the
+  // count instead of leaving the first snapshot on screen.
+  if (path.startsWith('/api/cards/browser'))
+    return answer(method, path, sent, 200, { ...browserPage, cards, total: cards.length })
+  if (path === '/api/cards/bulk' && method === 'POST') {
+    const body = (sent ?? {}) as {
       mode?: string
       ids?: number[]
       action?: { action?: string }
+      confirm?: string
+      expect?: string
     }
-    if (body.mode === 'apply') {
-      const ids = new Set((body.ids ?? []).map(Number))
-      for (const id of ids) {
-        const at = cards.findIndex((card) => card.id === id)
-        if (at >= 0) cards.splice(at, 1)
-      }
-      // Delete is the one action with no undo (rule 7), so its answer carries none.
-      return json({ applied: ids.size, undo: null })
-    }
-    if (body.action?.action === 'delete')
-      return json({
+    const ids = (body.ids ?? []).map(Number)
+    const kind = body.action?.action ?? ''
+    // The count in a preview is the count of what was sent, not a number the fixture picked: a page
+    // that sent no ids, or the wrong ones, shows a different count.
+    if (body.mode === 'preview')
+      return answer(method, path, sent, 200, {
         ...bulkPreview,
         preview: {
           ...bulkPreview.preview,
-          action: 'delete',
-          total: 2,
-          willChange: 2,
-          needsTypedConfirm: true,
-          undoable: false,
+          action: kind,
+          total: ids.length,
+          willChange: ids.length,
+          needsTypedConfirm: kind === 'delete',
+          undoable: kind !== 'delete',
         },
       })
-    return json(bulkPreview)
+    if (body.mode === 'apply') {
+      // The server refuses an apply that does not carry the preview's fingerprint, and a delete that
+      // does not carry the typed word. A page that skips either gets the refusal it would get.
+      if (body.expect !== bulkPreview.fingerprint)
+        return answer(method, path, sent, 409, { error: 'stale preview' })
+      if (kind === 'delete' && body.confirm !== 'delete')
+        return answer(method, path, sent, 400, { error: 'confirmation required' })
+      const hit = cards.filter((card) => ids.includes(card.id))
+      if (kind === 'delete') {
+        for (const card of hit) cards.splice(cards.indexOf(card), 1)
+      } else if (kind === 'suspend') {
+        for (const card of hit) card.suspended = true
+      }
+      // Delete is the one action with no undo (rule 7), so its answer carries none.
+      return answer(method, path, sent, 200, { applied: hit.length, undo: null })
+    }
   }
-  if (url === '/api/cards' && method === 'POST')
-    return json({ ok: true, card: { id: 901, deckId: 1 }, lint: [] })
-  return realFetch(input as RequestInfo, init)
+  if (path === '/api/cards' && method === 'POST') {
+    const body = sent as {
+      deckId: number
+      content: { basic: { front: string; back: string } }
+    }
+    const id = Math.max(0, ...cards.map((card) => card.id)) + 1
+    // The new card joins the list the next read returns, under the text that was typed.
+    cards.unshift({
+      id,
+      deckId: body.deckId,
+      tags: [],
+      suspended: false,
+      buryUntil: null,
+      state: 0,
+      due: null,
+      reps: 0,
+      lapses: 0,
+      preview: body.content.basic.front,
+    })
+    return answer(method, path, sent, 200, { ok: true, card: { id, deckId: body.deckId }, lint: [] })
+  }
+  // Anything else is a call the fixture does not stand in for: say so, loudly, and record it.
+  console.error(`[cards-harness] unhandled ${method} ${path}`)
+  return answer(method, path, sent, 404, { error: 'harness: no fixture' })
 }
 
 const client = new QueryClient({

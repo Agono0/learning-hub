@@ -1750,6 +1750,18 @@ export const PRESETS = {
         await confirmPanel.getByRole('textbox').fill('delete')
         await confirmPanel.getByRole('button', { name: 'Apply', exact: true }).click()
         await page.getByText('10 cards match', { exact: true }).waitFor()
+        // What the page SENT, read from the fixture's own log: the apply that removed the cards, with
+        // its method, path, ids, action and typed word.
+        probe.applyCall = await page.evaluate(() =>
+          window.cardsHarness
+            .calls()
+            .filter((c) => c.method === 'POST' && c.path === '/api/cards/bulk' && c.body?.mode === 'apply')
+            .map((c) => ({ method: c.method, path: c.path, status: c.status, body: c.body })),
+        )
+        probe.unhandled = await page.evaluate(() =>
+          window.cardsHarness.calls().filter((c) => c.status === 404).map((c) => `${c.method} ${c.path}`),
+        )
+        probe.serverIds = await page.evaluate(() => window.cardsHarness.cards().map((c) => c.id))
         Object.assign(
           probe,
           await page.evaluate(() => {
@@ -1773,6 +1785,15 @@ export const PRESETS = {
         await page.getByRole('dialog').getByRole('button', { name: 'Add card' }).click()
         await page.getByText('Card added.').waitFor()
         probe.added = true
+        probe.createCall = await page.evaluate(() =>
+          window.cardsHarness
+            .calls()
+            .filter((c) => c.method === 'POST' && c.path === '/api/cards')
+            .map((c) => ({ status: c.status, body: c.body })),
+        )
+        probe.serverHasNewCard = await page.evaluate(() =>
+          window.cardsHarness.cards().some((c) => c.preview === 'What does the mitochondrion make?' && c.id > 12),
+        )
         await page.screenshot({
           path: ctx.shotPath('cards/added-{width}-{theme}.png'),
           fullPage: false,
@@ -1833,6 +1854,30 @@ export const PRESETS = {
           problems.push('the bulk bar still names a selection after the delete landed')
         if (probe.appliedNotice !== true)
           problems.push('no notice said the two cards changed')
+        // The request, not the picture: one apply, a POST to /api/cards/bulk, for the two ticked ids
+        // (1 and 2, the first two rows), as a delete, carrying the typed word, and the server took it.
+        const apply = probe.applyCall ?? []
+        if (apply.length !== 1) problems.push(`${apply.length} apply requests were sent, expected 1`)
+        else {
+          const sent = apply[0]
+          if (sent.status !== 200) problems.push(`the apply was refused with ${sent.status}`)
+          if (JSON.stringify(sent.body.ids) !== '[1,2]')
+            problems.push(`the apply carried ids ${JSON.stringify(sent.body.ids)}, expected [1,2]`)
+          if (sent.body.action?.action !== 'delete')
+            problems.push(`the apply carried action ${JSON.stringify(sent.body.action)}, expected delete`)
+          if (sent.body.confirm !== 'delete') problems.push('the apply did not carry the typed word')
+        }
+        if (JSON.stringify(probe.serverIds) !== JSON.stringify([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]))
+          problems.push(`the fixture server holds ids ${JSON.stringify(probe.serverIds)} after the delete`)
+        if ((probe.unhandled ?? []).length)
+          problems.push(`calls the fixture does not answer: ${probe.unhandled.join(', ')}`)
+      }
+      if (ctx.state.label === 'add') {
+        const made = probe.createCall ?? []
+        if (made.length !== 1) problems.push(`${made.length} create requests were sent, expected 1`)
+        else if (made[0].body?.content?.basic?.front !== 'What does the mitochondrion make?')
+          problems.push(`the create carried ${JSON.stringify(made[0].body)}, not the typed card`)
+        if (probe.serverHasNewCard !== true) problems.push('the fixture server did not gain the new card')
       }
       if (probe.rawKeys > 0) problems.push('a raw catalog key is on screen')
       if (probe.checkboxOverlapsTitle) problems.push('the row checkbox runs under the card text')
