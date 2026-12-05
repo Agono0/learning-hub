@@ -488,6 +488,7 @@ export const ar: Record<string, string> = {
   'shell.nav.file-quarantine': 'الملفات المحتجزة',
   'shell.nav.settings': 'الإعدادات',
   'shell.nav.settings-sub-processors': 'المعالجون الفرعيون',
+  'shell.nav.settings-account': 'الحساب',
   'shell.nav.settings-developer': 'أدوات المطوّرين',
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
