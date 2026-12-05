@@ -71,7 +71,6 @@ export const SHARED_COMPONENT_LANES = [
   'reliability-panel',
   'remedial-panel',
   's39-settings-states',
-  's4-ar-leftovers',
   's4-ar-studios',
   's4-english-leftovers',
   's4-s50',

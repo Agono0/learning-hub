@@ -23,6 +23,7 @@ export const LIB_HELPER_LANES = [
   'are-board',
   'are-disputes',
   'cap-capture-organize',
+  'failure-what',
   'interference-page',
   'l10c-studios',
   'l11b-consistency',
@@ -37,6 +38,7 @@ export const LIB_HELPER_LANES = [
   'l34-card-browser-bulk',
   'l4c-collab',
   'l4d-p10-collab',
+  'l5-owner-auth',
   'l5-security-vault',
   'l6-learning-capture',
   'l6c-capture-surfaces',
@@ -46,6 +48,7 @@ export const LIB_HELPER_LANES = [
   'l8d-platform',
   'l9-courses-social',
   'remedial-panel',
+  's4-english-leftovers',
   'transport-panel',
   'vlt-epoch',
 ] as const

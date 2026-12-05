@@ -21,9 +21,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_fpf_forms_prefill } from '@learning-hub/core/i18n/catalogs/lanes/fpf-forms-prefill'
 import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as en_s4_s50 } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 
 registerLaneCatalogs({
   'fpf-forms-prefill': en_fpf_forms_prefill,
   'l7-forms-export': en_l7_forms_export,
   's4-english-leftovers': en_s4_english_leftovers,
+  's4-s50': en_s4_s50,
 })
