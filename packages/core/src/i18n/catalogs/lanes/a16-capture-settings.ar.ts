@@ -53,7 +53,7 @@ export const ar: Record<string, string> = {
   'capture.console.retryResult': 'أُرسل {sent}. بقي {waiting} على هذا الجهاز.',
   'capture.console.selectionCapped':
     'تأخذ إعادة المحاولة {max} كحد أقصى في المرة الواحدة، فبقي {refused} غير محدد.',
-  'capture.console.attempts': '{count} محاولات',
+  'capture.console.attempts': '{count, plural, zero {# محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',
   'capture.console.held': 'محتجَز: الجهاز ممتلئ',
   'capture.console.heldNeeds': 'تحتاج إحدى اللقطات إلى {needed} والمتاح {available} فقط.',
   'capture.console.server.title': 'محفوظة على الخادم',
@@ -97,12 +97,12 @@ export const ar: Record<string, string> = {
   'capture.mail.previousAddress': 'العنوان القديم {address} يتوقف عن استقبال البريد في {time}.',
   'capture.mail.afterGrace':
     'بعد ذلك يُرفض أي بريد يُرسل إلى العنوان القديم ولا يُحفظ منه شيء، فأبلغ من يراسله بالعنوان الجديد.',
-  'capture.mail.heldNoticeOne': '{count} رسالة محتجَزة ({reason})',
-  'capture.mail.heldNotice': '{count} رسائل محتجَزة ({reason})',
+  'capture.mail.heldNoticeOne': '{count, plural, zero {لا رسائل محتجَزة ({reason})} one {رسالة واحدة محتجَزة ({reason})} two {رسالتان محتجَزتان ({reason})} few {# رسائل محتجَزة ({reason})} many {# رسالة محتجَزة ({reason})} other {# رسالة محتجَزة ({reason})}}',
+  'capture.mail.heldNotice': '{count, plural, zero {لا رسائل محتجَزة ({reason})} one {رسالة واحدة محتجَزة ({reason})} two {رسالتان محتجَزتان ({reason})} few {# رسائل محتجَزة ({reason})} many {# رسالة محتجَزة ({reason})} other {# رسالة محتجَزة ({reason})}}',
   'capture.mail.holdShort.sender-hourly': 'حد الساعة',
   'capture.mail.holdShort.daily-messages': 'الحد اليومي',
   'capture.mail.holdShort.daily-bytes': 'حد المساحة',
-  'capture.mail.ruleItems': 'يشمل {count} مرسلًا',
+  'capture.mail.ruleItems': '{count, plural, zero {لا يشمل أي مرسل} one {يشمل مرسلًا واحدًا} two {يشمل مرسلين} few {يشمل # مرسلين} many {يشمل # مرسلًا} other {يشمل # مرسل}}',
   'capture.mail.ruleInput': 'عنوان أو نطاق',
   'capture.mail.addRule': 'أضف',
   'capture.mail.remove': 'أزل',
@@ -114,7 +114,7 @@ export const ar: Record<string, string> = {
   'capture.mail.heldEmpty': 'لا شيء محتفظ به. ما يتجاوز حدّك اليومي ينتظر هنا ولا يُرَدّ.',
   'capture.mail.release': 'احتفظ به',
   'capture.mail.delete': 'احذف',
-  'capture.mail.abuse': 'رُفضت {count} رسالة في آخر يوم.',
+  'capture.mail.abuse': '{count, plural, zero {لم تُرفض أي رسالة في آخر يوم.} one {رُفضت رسالة واحدة في آخر يوم.} two {رُفضت رسالتان في آخر يوم.} few {رُفضت # رسائل في آخر يوم.} many {رُفضت # رسالة في آخر يوم.} other {رُفضت # رسالة في آخر يوم.}}',
   // تغيير العنوان الرئيسي، مرة واحدة في اليوم مع مهلة (WFD-007 القاعدة 7).
   'capture.mail.changeAddress': 'تغيير العنوان',
   'capture.mail.rotateConfirm': 'غيّره',

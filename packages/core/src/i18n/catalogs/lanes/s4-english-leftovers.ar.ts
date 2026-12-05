@@ -17,8 +17,8 @@ export const ar: Record<string, string> = {
   's4.el.analytics.today.avg': 'المتوسط لكل مراجعة',
   's4.el.analytics.today.empty': 'لا مراجعات اليوم بعد — تظهر الإحصاءات بعد جلستك الأولى.',
   's4.el.analytics.hour.none': '⁨{hour}:00⁩ — لا مراجعات بعد',
-  's4.el.analytics.hour.sparse': '⁨{hour}:00⁩ — بيانات غير كافية ({count} مراجعات)',
-  's4.el.analytics.hour.rate': '⁨{hour}:00⁩ — {pct}٪ صواب ({count} مراجعات)',
+  's4.el.analytics.hour.sparse': '⁨{hour}:00⁩ — بيانات غير كافية ({count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}})',
+  's4.el.analytics.hour.rate': '⁨{hour}:00⁩ — {pct}٪ صواب ({count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}})',
   's4.el.analytics.bestHours.insufficient':
     'لا بيانات كافية بعد — تظهر دقة الساعة بعد 10 مراجعات فيها.',
   's4.el.analytics.bestHours.single':
@@ -37,7 +37,7 @@ export const ar: Record<string, string> = {
   's4.el.analytics.forecast.axisToday': 'اليوم',
   's4.el.analytics.forecast.axisLater': 'لاحقًا ←',
   's4.el.analytics.heatmap.label': 'خريطة المراجعات الحرارية — آخر 30 يومًا',
-  's4.el.analytics.heatmap.cell': '⁨{date}⁩: {count} مراجعات',
+  's4.el.analytics.heatmap.cell': '⁨{date}⁩: {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
   's4.el.analytics.heatmap.empty': 'لا مراجعات مسجلة بعد.',
   's4.el.analytics.calibration.title': 'المعايرة فوق المعرفية ومخطط الموثوقية',
   's4.el.analytics.calibration.subtitle':
@@ -61,7 +61,7 @@ export const ar: Record<string, string> = {
   's4.el.analytics.trainer.empty':
     'أجب عن بعض المراجعات (مع علامة واثق/غير واثق) وتمتلئ قائمة التدريب هنا.',
   's4.el.analytics.timeOfDay.label': 'الأداء حسب وقت اليوم',
-  's4.el.analytics.timeOfDay.cell': '⁨{hour}:00⁩ — {count} مراجعات، {pct} صواب',
+  's4.el.analytics.timeOfDay.cell': '⁨{hour}:00⁩ — {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}، {pct} صواب',
   's4.el.analytics.timeOfDay.legend': 'ارتفاع العمود = معدل الصواب · الأخضر = ساعات ذروتك (≥90٪)',
   's4.el.analytics.bestHours.label': 'أفضل ساعاتك — دقة الاستدعاء حسب الساعة المحلية',
   's4.el.analytics.bestHours.grey': 'الخانات الرمادية فيها أقل من 10 مراجعات — بيانات غير كافية',
@@ -326,7 +326,7 @@ export const ar: Record<string, string> = {
   's4.el.backup.feedback.test.found': 'تأكّد الاتصال ({provider}) — وُجدت لقطة بعيدة قائمة.',
   's4.el.backup.feedback.test.ready': 'تأكّد الاتصال ({provider}) — جاهز لأول دفع.',
   's4.el.backup.feedback.mergeSummary': 'دُمج +{inserted} جديد، {updated} محدَّث{rescheduledSuffix}',
-  's4.el.backup.feedback.mergeSummary.rescheduled': '، أُعيد تشغيل {count} بطاقة FSRS',
+  's4.el.backup.feedback.mergeSummary.rescheduled': '، {count, plural, zero {لم يُعَد تشغيل أي بطاقة FSRS} one {أُعيد تشغيل بطاقة FSRS واحدة} two {أُعيد تشغيل بطاقتي FSRS} few {أُعيد تشغيل # بطاقات FSRS} many {أُعيد تشغيل # بطاقة FSRS} other {أُعيد تشغيل # بطاقة FSRS}}',
   's4.el.backup.feedback.noSnapshot': 'لا لقطة بعيدة بعد',
   's4.el.backup.feedback.synced': 'زُومن ({mergeSummary} ← دُفع{encryptedSuffix})',
   's4.el.backup.feedback.synced.e2ee': ' بتشفير طرف-لطرف',
@@ -371,7 +371,7 @@ export const ar: Record<string, string> = {
   's4.el.backup.restore.failed': 'فشلت الاستعادة',
   's4.el.backup.restore.mergeDone':
     'اكتمل الدمج الذكي — +{inserted} مُدرج، {updated} محدَّث{rescheduledSuffix}',
-  's4.el.backup.restore.mergeDone.rescheduled': '، أُعيد جدولة {count} بطاقة',
+  's4.el.backup.restore.mergeDone.rescheduled': '، {count, plural, zero {لم تُعَد جدولة أي بطاقة} one {أُعيد جدولة بطاقة واحدة} two {أُعيد جدولة بطاقتين} few {أُعيد جدولة # بطاقات} many {أُعيد جدولة # بطاقة} other {أُعيد جدولة # بطاقة}}',
   's4.el.backup.restore.done': 'استُعيدت النسخة — {rows} صفًّا في {tables} جدولًا',
   's4.el.backup.dialog.title': 'استيراد لقطة النسخة الاحتياطية',
   's4.el.backup.dialog.encrypted.pre': ' محميّة بـ ',
