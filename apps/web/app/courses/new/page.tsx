@@ -11,7 +11,7 @@ import React from 'react'
  *  4. Review: a preview, plain-language errors with fixes, auto-repairs.
  *  5. Import — or re-import an improved version (progress is kept).
  */
-import { Suspense, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Check, ClipboardCopy, FileUp, Sparkles, Wand2 } from 'lucide-react'
@@ -37,6 +37,7 @@ import {
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { clearFormDraft, readFormDraft, writeFormDraft } from '@/lib/course-form-draft'
 import { MotionSurface } from '@/motion'
 
 type Mode = 'create' | 'import'
@@ -54,13 +55,26 @@ function PromptBuilder() {
   })
   const [prompt, setPrompt] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  // The answers outlive the tab switch that unmounts this panel, and the reload that remounts it.
+  // The prompt does not: it is the server's answer to these answers, and it is dropped the moment
+  // one of them changes.
+  useEffect(() => {
+    const saved = readFormDraft()
+    if (saved) setForm(saved)
+  }, [])
   const build = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.course'),
     mutationFn: () => curriculumApi.prompt(form),
-    onSuccess: setPrompt,
+    onSuccess: (built) => {
+      setPrompt(built)
+      // The form has done its job; keeping the answers would only outlive their use.
+      clearFormDraft()
+    },
   })
   const set = <K extends keyof PromptRequest>(key: K, value: PromptRequest[K]) => {
-    setForm((f) => ({ ...f, [key]: value }))
+    const next = { ...form, [key]: value }
+    setForm(next)
+    writeFormDraft(next)
     setPrompt(null)
   }
 
