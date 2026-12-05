@@ -27,6 +27,7 @@ import {
   useToast,
 } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
 import { SnapshotRetentionPanel } from '@/components/conversion/SnapshotRetentionPanel'
 import {
@@ -99,6 +100,8 @@ function localDate(offsetDays = 0): string {
 function CaptureRow({
   item,
   decks,
+  decksError = null,
+  onRetryDecks,
   onChanged,
   onDiscarded,
   selectable = false,
@@ -107,6 +110,9 @@ function CaptureRow({
 }: {
   item: Item
   decks: DeckOption[]
+  /** Set when the decks read failed: an empty list then means "did not load", not "no decks" (#2396). */
+  decksError?: unknown
+  onRetryDecks?: () => void
   onChanged: () => void
   onDiscarded: (id: number) => void
   /** True on the tabs where a batch makes sense: New and Deferred (ITG-006). */
@@ -221,6 +227,13 @@ function CaptureRow({
             })
           }}
         >
+          {decksError !== null && (
+            <LocalizedLoadFailure
+              error={decksError}
+              what={t('failure.what.deckList')}
+              onRetry={onRetryDecks}
+            />
+          )}
           <SelectField
             label={t('s6m.inbox.deck')}
             value={deckId === '' && aliasDeck !== null ? String(aliasDeck.id) : deckId}
@@ -476,6 +489,8 @@ export default function InboxPage() {
                   key={item.id}
                   item={item}
                   decks={decks.data?.decks ?? []}
+                  decksError={decks.isError ? decks.error : null}
+                  onRetryDecks={() => void decks.refetch()}
                   onChanged={refresh}
                   onDiscarded={(id) =>
                     setUndoAction({ kind: 'delete', itemId: String(id), at: Date.now() })
