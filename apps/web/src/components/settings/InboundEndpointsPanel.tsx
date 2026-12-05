@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Callout, EmptyState, SelectField, Skeleton, TextField, Toggle } from '@/ui'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { MotionItem, MotionSurface } from '@/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
@@ -38,6 +39,13 @@ export function InboundEndpointsPanel() {
   const [once, setOnce] = useState<InboundCreated | null>(null)
   const [rotated, setRotated] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Rotating kills the old address the moment the new one exists, and deleting kills it at once.
+  // Neither is asked for twice by accident: the row's button opens a dialog that names the
+  // endpoint and says what stops working.
+  const [pending, setPending] = useState<{
+    ep: InboundEndpointView
+    action: 'rotate' | 'delete'
+  } | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -86,6 +94,20 @@ export function InboundEndpointsPanel() {
         setOnce(out)
         // Rule 10: the old path is dead the moment the new one exists; the panel says so.
         setRotated(true)
+        setBusy(false)
+        refresh(workspaceId)
+      },
+      () => {
+        setFailed(true)
+        setBusy(false)
+      },
+    )
+  }
+
+  const remove = (id: string) => {
+    setBusy(true)
+    inboundWebhooksApi.remove(id, workspaceId).then(
+      () => {
         setBusy(false)
         refresh(workspaceId)
       },
@@ -159,24 +181,54 @@ export function InboundEndpointsPanel() {
                     () => setFailed(true),
                   )
                 }
-                onRotate={() => rotate(ep.id)}
+                onRotate={() => setPending({ ep, action: 'rotate' })}
                 onTest={() =>
                   inboundWebhooksApi.test(ep.id, workspaceId).then(
                     () => refresh(workspaceId),
                     () => setFailed(true),
                   )
                 }
-                onDelete={() =>
-                  inboundWebhooksApi.remove(ep.id, workspaceId).then(
-                    () => refresh(workspaceId),
-                    () => setFailed(true),
-                  )
-                }
+                onDelete={() => setPending({ ep, action: 'delete' })}
               />
             </MotionItem>
           ))}
         </MotionSurface>
       )}
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={
+          pending
+            ? t(
+                pending.action === 'rotate'
+                  ? 'l7.inbound.rotate.confirm.title'
+                  : 'l7.inbound.delete.confirm.title',
+                { label: pending.ep.label },
+              )
+            : ''
+        }
+        description={
+          pending
+            ? t(
+                pending.action === 'rotate'
+                  ? 'l7.inbound.rotate.confirm.body'
+                  : 'l7.inbound.delete.confirm.body',
+              )
+            : undefined
+        }
+        confirmLabel={t(pending?.action === 'delete' ? 'l7.inbound.delete' : 'l7.inbound.rotate')}
+        cancelLabel={t('l7.inbound.cancel')}
+        destructive={pending?.action === 'delete'}
+        pending={busy}
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          if (!pending) return
+          const { ep, action } = pending
+          setPending(null)
+          if (action === 'rotate') rotate(ep.id)
+          else remove(ep.id)
+        }}
+      />
     </section>
   )
 }
