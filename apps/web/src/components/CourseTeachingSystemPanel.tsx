@@ -300,7 +300,11 @@ export function CourseTeachingSystemPanel({
               <div key={profile.id} className="rounded-2xl bg-neutral-50 p-3 text-sm">
                 <p className="font-medium">{profile.label}</p>
                 <p className="text-neutral-600">{profile.blurb}</p>
-                <Button className="mt-2" disabled={saving} onClick={() => void applyProfile(profile.id)}>
+                <Button
+                  className="mt-2"
+                  disabled={saving}
+                  onClick={() => void applyProfile(profile.id)}
+                >
                   {t.t('tch.mine.applyProfile')}
                 </Button>
               </div>
