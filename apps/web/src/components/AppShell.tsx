@@ -530,7 +530,7 @@ export function MoreSheet({
         </h2>
         {/* Three columns so the close button keeps its own space: absolutely positioning it
             over the header made it overlap the search field below on a 390px screen. */}
-        <div className="sticky top-0 grid grid-cols-[1fr_auto_1fr] items-center bg-inherit px-4 pb-2 pt-3">
+        <div className="sticky top-0 z-10 grid grid-cols-[1fr_auto_1fr] items-center bg-inherit px-4 pb-2 pt-3">
           <span aria-hidden />
           <div
             className="h-1 w-10 justify-self-center rounded-full bg-neutral-300 dark:bg-neutral-700"
