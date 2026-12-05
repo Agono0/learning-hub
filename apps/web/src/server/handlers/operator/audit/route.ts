@@ -5,8 +5,8 @@
  * ran or was refused. There is no value column to expose and no content field, because a support
  * action never touches content (SUP-003 rule 7) - what an operator did is the whole record.
  *
- * Owner-only: the log names every workspace the install has been asked to help, so membership is
- * the wrong gate.
+ * Owner-only, and scoped to one workspace: the query refuses a request that names none, so the
+ * install-wide listing this route used to produce is gone. Membership is still the wrong gate.
  */
 import { z } from 'zod'
 import { listOperatorActions, operatorActionCounts } from '@learning-hub/db'
