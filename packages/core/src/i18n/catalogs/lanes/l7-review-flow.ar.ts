@@ -4,12 +4,9 @@ export const ar: Record<string, string> = {
   'l7.review.reveal': 'اظهر الإجابة',
   'l7.review.dismiss': 'إخفاء',
   'l7.review.generationPractice': 'تمرين التوليد',
-  'l7.review.empty.body':
-    'مفيش حاجة مستحقة في المجموعة دي دلوقتي. تقدر تتمرّن قبل الميعاد من شاشة البداية، أو تختار مجموعة تانية.',
   'l7.review.meta.reps':
     '{count, plural, zero {مفيش استدعاء} one {استدعاء واحد} two {استدعاءين} few {# استدعاءات} many {# استدعاء} other {# استدعاء}}',
   'l7.review.meta.stability': 'ثبات {days} يوم',
-  'l7.review.summary.insights': 'تحليل الجلسة',
   'l7.review.hypercorrection.cite': 'Butterfield و Metcalfe، 2008',
   'l7.review.setup.criterion': 'معيار الاسترجاع',
   'l7.review.setup.criterion.hint': '(استدعاءات صحيحة بعد الغلطة)',

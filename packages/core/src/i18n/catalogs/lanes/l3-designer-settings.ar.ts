@@ -1491,7 +1491,7 @@ export const ar: Record<string, string> = {
   'rooms.field.titlePlaceholder': 'مثال: جولة تركيز',
   'rooms.field.workInterval': 'مدة فترة العمل',
   'rooms.field.code': 'رمز الغرفة',
-  'rooms.field.codePlaceholder': 'مثال: 7K4W9M',
+  'rooms.field.codePlaceholder': 'مثال: ⁨7K4W9M⁩',
   'rooms.option.minutes':
     '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'rooms.option.minutesStandard':

@@ -19,6 +19,9 @@
  */
 
 import { createTranslator, type Translator } from '../i18n'
+import { CATALOGS } from '../i18n/catalogs/registry'
+import { en as deckHistoryEn } from '../i18n/catalogs/lanes/l11b-deck-history'
+import { ar as deckHistoryAr } from '../i18n/catalogs/lanes/l11b-deck-history.ar'
 import { encodeCursor, pageAfter } from '../publicapi/cursor'
 
 /** The kinds of change that get a line. Each maps to one catalog template. */
@@ -119,7 +122,12 @@ export interface DeckChangeLine {
 }
 
 function translator(locale: string): Translator {
-  return createTranslator(locale)
+  // The summary is frozen into the row at write time, so the lane must resolve here even when
+  // the caller never loaded it: layer this lane under whatever the registry already holds.
+  return createTranslator(locale, {
+    en: { ...deckHistoryEn, ...(CATALOGS.en ?? {}) },
+    ar: { ...deckHistoryAr, ...(CATALOGS.ar ?? {}) },
+  })
 }
 
 /**

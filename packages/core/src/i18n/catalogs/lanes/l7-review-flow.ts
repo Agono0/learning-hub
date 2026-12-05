@@ -13,11 +13,8 @@ export const en: Record<string, string> = {
   'l7.review.reveal': 'Reveal',
   'l7.review.dismiss': 'Dismiss',
   'l7.review.generationPractice': 'Generation practice',
-  'l7.review.empty.body':
-    'Nothing in this deck is due right now. Practice ahead from the setup screen, or pick another deck.',
   'l7.review.meta.reps': '{count, plural, one {# recall} other {# recalls}}',
   'l7.review.meta.stability': 'stability {days} d',
-  'l7.review.summary.insights': 'Session insights',
   'l7.review.hypercorrection.cite': 'Butterfield & Metcalfe, 2008',
   'l7.review.setup.criterion': 'Retrieval criterion',
   'l7.review.setup.criterion.hint': '(correct recalls after a mistake)',
