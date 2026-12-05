@@ -262,7 +262,7 @@ export function UniversalIngestStudio() {
   return (
     <div className="space-y-6">
       <Tabs
-        label="Source format"
+        label={t('capture.ingest.sourceFormat')}
         value={media}
         onChange={handleMediaChange}
         items={[
@@ -290,16 +290,16 @@ export function UniversalIngestStudio() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <TextField
-              label="Source Title"
+              label={t('capture.ingest.sourceTitle')}
               value={title}
               maxLength={200}
-              placeholder="e.g. CS229 Lecture 1"
+              placeholder={t('capture.ingest.titlePlaceholder')}
               onChange={(e) => setTitle(e.target.value)}
             />
             {isYoutube ? (
               <TextField
-                label="YouTube Video URL (optional)"
-                hint="Deep-links flashcards directly to video timestamp."
+                label={t('capture.ingest.youtubeUrl')}
+                hint={t('capture.ingest.youtubeHint')}
                 type="url"
                 value={sourceUrl}
                 placeholder="https://youtube.com/watch?v=..."
@@ -307,8 +307,8 @@ export function UniversalIngestStudio() {
               />
             ) : isCode ? (
               <TextField
-                label="File Name"
-                hint="Sets language syntax highlighting and cloze tags."
+                label={t('capture.ingest.fileName')}
+                hint={t('capture.ingest.fileNameHint')}
                 value={filename}
                 maxLength={200}
                 placeholder="e.g. algorithms.ts"
@@ -316,8 +316,8 @@ export function UniversalIngestStudio() {
               />
             ) : (
               <TextField
-                label="Custom Subject Tags"
-                hint="Comma-separated tags for generated cards."
+                label={t('capture.ingest.subjectTags')}
+                hint={t('capture.ingest.subjectTagsHint')}
                 value={customTags}
                 placeholder="biology, cells, exam2"
                 onChange={(e) => setCustomTags(e.target.value)}
@@ -363,7 +363,7 @@ export function UniversalIngestStudio() {
           </div>
 
           {ingestMutation.isError ? (
-            <Callout tone="danger" title="Ingestion Failed">
+            <Callout tone="danger" title={t('capture.ingest.failedTitle')}>
               {writeFailureText(ingestMutation.error, 'this material')}
             </Callout>
           ) : null}
@@ -376,7 +376,7 @@ export function UniversalIngestStudio() {
           title={
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
-                <span>Generated Card Preview</span>
+                <span>{t('capture.ingest.previewHeading')}</span>
                 <Badge tone="cyan">{cards.length} extracted</Badge>
                 <Badge tone={selectedCount > 0 ? 'success' : 'neutral'}>
                   {selectedCount} selected
@@ -405,13 +405,13 @@ export function UniversalIngestStudio() {
           <div className="space-y-4">
             <div className="panel-inset flex flex-col gap-3 sm:flex-row sm:items-end p-4">
               <SelectField
-                label="Target Deck"
+                label={t('capture.ingest.targetDeck')}
                 className="flex-1"
                 value={deckId}
                 onChange={(e) => setDeckId(e.target.value ? Number(e.target.value) : '')}
               >
                 {(decks.data?.decks ?? []).length === 0 ? (
-                  <option value="">No decks found</option>
+                  <option value="">{t('capture.ingest.noDecks')}</option>
                 ) : null}
                 {(decks.data?.decks ?? []).map((d) => (
                   <option key={d.id} value={d.id}>
@@ -421,7 +421,7 @@ export function UniversalIngestStudio() {
               </SelectField>
 
               <TextField
-                label="Tags"
+                label={t('capture.ingest.tags')}
                 className="flex-1"
                 value={customTags}
                 placeholder="ingest, lecture1"
@@ -439,7 +439,7 @@ export function UniversalIngestStudio() {
             </div>
 
             {saveMutation.isSuccess && saveMutation.data ? (
-              <Callout tone="success" title="Flashcards Successfully Saved">
+              <Callout tone="success" title={t('capture.ingest.savedTitle')}>
                 <div className="flex items-center gap-2 text-xs">
                   <CheckCircle2 className="h-4 w-4 text-status-success-text" />
                   <span>
@@ -451,7 +451,7 @@ export function UniversalIngestStudio() {
             ) : null}
 
             {saveMutation.isError ? (
-              <Callout tone="danger" title="Save Failed">
+              <Callout tone="danger" title={t('capture.ingest.saveFailedTitle')}>
                 {writeFailureText(saveMutation.error, 'these cards')}
               </Callout>
             ) : null}
@@ -491,7 +491,7 @@ export function UniversalIngestStudio() {
 
                       <div className="flex items-center gap-1.5">
                         <IconButton
-                          label="Edit Card"
+                          label={t('capture.ingest.editCard')}
                           size="sm"
                           variant="bare"
                           onClick={() => setEditingCardId(isEditing ? null : card.id)}
@@ -500,7 +500,7 @@ export function UniversalIngestStudio() {
                           <Edit2 className="h-3.5 w-3.5" />
                         </IconButton>
                         <IconButton
-                          label="Remove Card"
+                          label={t('capture.ingest.removeCard')}
                           size="sm"
                           variant="bare"
                           onClick={() => removeCard(card.id)}

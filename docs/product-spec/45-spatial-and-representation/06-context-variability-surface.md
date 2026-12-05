@@ -66,7 +66,7 @@ Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b
 - **Parent / sub-features:** SPR-601
 - **What it does:** The page shows whether the user's reviews come from varied settings, and whether recall of a card drops when it is reviewed somewhere new. It also lists cards that look tied to one setting.
 - **Rules and edge cases:**
-  1. `GET /api/context-variability` takes `windowDays` (7 to 365, default 60) and `tz` (minutes east of UTC, from -720 to 840, default the server offset). It returns the audit, the report, the open session, the last 20 sessions and the goals. The page always sends 60 and the browser offset.
+  1. `GET /api/context-variability` takes `windowDays` (7 to 365, default 60) and `tz` (minutes east of UTC, from -840 to 840, default the server offset). It returns the audit, the report, the open session, the last 20 sessions and the goals. The page always sends 60 and the browser offset.
   2. At most 20000 reviews are read, newest first, with a `truncated` flag.
   3. `attributedShare` is the share of reviews that fall inside a logged session. Reviews outside any session are unattributed and are not used in the transfer gap.
   4. Breakdowns by place, time of day bucket, weekday or weekend, and noise hide groups with fewer than 8 reviews. Diversity is a normalized entropy.

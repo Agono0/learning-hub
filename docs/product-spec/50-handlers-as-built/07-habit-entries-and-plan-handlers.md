@@ -10,7 +10,7 @@ Header: read at origin/main `fbc23572355a94d67dc050de080681caf2c50f0c`. Template
 - **What it does:** `POST /api/habits/[id]/entries` with `action` of `check` or `skip` writes one day's entry for a habit as done or skipped.
 - **Rules and edge cases:**
   1. The id comes from `Number.parseInt`, so "12abc" is read as 12. A value that is not a number returns 400; an unknown habit returns 404. The body is checked after the habit lookup, so an unknown habit with a bad body returns 404, not 400.
-  2. The body is `action` (check, skip, repair, uncheck), an optional `date` in `YYYY-MM-DD` form, an optional non-negative `value` and `tzOffset` (whole minutes, -720 to 840, default 0, same sign as `Date.getTimezoneOffset`). The date pattern is checked, not whether it is a real calendar day.
+  2. The body is `action` (check, skip, repair, uncheck), an optional `date` in `YYYY-MM-DD` form, an optional non-negative `value` and `tzOffset` (whole minutes, -840 to 840, default 0, same sign as `Date.getTimezoneOffset`). The date pattern is checked, not whether it is a real calendar day.
   3. With no `date`, a check uses the late night rule: when the plan has `lateNight` on and the local hour is before 3, the check counts for the previous day and the answer says `countedForPrevious: true`. A skip without a date always means today.
   4. A date after today returns 400 "That day has not started yet." A day older than 24 hours after its local end returns 400 "That day is locked."
   5. A check on a habit whose plan has a target needs a `value` that reaches it, otherwise 400 "The value does not reach the target yet." Without a plan target, any check is accepted and the value, when sent, is stored as is, and a missing value is stored as null (a value of 0 is stored as 0).

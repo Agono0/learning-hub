@@ -11,7 +11,7 @@ import React from 'react'
  *  4. Review: a preview, plain-language errors with fixes, auto-repairs.
  *  5. Import — or re-import an improved version (progress is kept).
  */
-import { Suspense, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Check, ClipboardCopy, FileUp, Sparkles, Wand2 } from 'lucide-react'
@@ -37,6 +37,13 @@ import {
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { clearFormDraft, readFormDraft, writeFormDraft } from '@/lib/course-form-draft'
+import {
+  clearImportDraft,
+  readImportDraft,
+  writeImportDraft,
+  type CourseImportDraft,
+} from '@/lib/course-import-draft'
 import { MotionSurface } from '@/motion'
 
 type Mode = 'create' | 'import'
@@ -54,13 +61,26 @@ function PromptBuilder() {
   })
   const [prompt, setPrompt] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  // The answers outlive the tab switch that unmounts this panel, and the reload that remounts it.
+  // The prompt does not: it is the server's answer to these answers, and it is dropped the moment
+  // one of them changes.
+  useEffect(() => {
+    const saved = readFormDraft()
+    if (saved) setForm(saved)
+  }, [])
   const build = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.course'),
     mutationFn: () => curriculumApi.prompt(form),
-    onSuccess: setPrompt,
+    onSuccess: (built) => {
+      setPrompt(built)
+      // The form has done its job; keeping the answers would only outlive their use.
+      clearFormDraft()
+    },
   })
   const set = <K extends keyof PromptRequest>(key: K, value: PromptRequest[K]) => {
-    setForm((f) => ({ ...f, [key]: value }))
+    const next = { ...form, [key]: value }
+    setForm(next)
+    writeFormDraft(next)
     setPrompt(null)
   }
 
@@ -317,28 +337,53 @@ function ImportPanel({ step }: { step?: number }) {
   const router = useRouter()
   const qc = useQueryClient()
   const fileRef = useRef<HTMLInputElement | null>(null)
-  const [text, setText] = useState('')
-  const [filename, setFilename] = useState<string | undefined>()
+  // The paste outlives both things that used to eat it: switching tabs unmounts this panel (each tab
+  // renders its own), and a reload mounts it empty. Both read the draft back (#2602).
+  const [draft, setDraftState] = useState<CourseImportDraft>({ text: '' })
   const [checked, setChecked] = useState<ImportResponse | null>(null)
+  // A rejected import is a 200 with `ok: false`. It used to change nothing on screen at all.
+  const [rejected, setRejected] = useState(false)
+
+  useEffect(() => {
+    const saved = readImportDraft()
+    if (saved) setDraftState(saved)
+  }, [])
+
+  /** Every edit is stored, so the next mount finds it; the box emptying clears the slot. */
+  const setDraft = (next: CourseImportDraft) => {
+    setDraftState(next)
+    writeImportDraft(next)
+  }
 
   const check = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.course'),
-    mutationFn: () => curriculumApi.importText({ text, filename, dryRun: true }),
-    onSuccess: setChecked,
+    mutationFn: () => curriculumApi.importText({ ...draft, dryRun: true }),
+    onSuccess: (r) => {
+      setChecked(r)
+      setRejected(false)
+    },
   })
   const doImport = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.course'),
-    mutationFn: () => curriculumApi.importText({ text, filename }),
+    mutationFn: () => curriculumApi.importText(draft),
     onSuccess: (r) => {
+      if (!r.ok) {
+        // Show the same errors the dry run shows, plus the fact that nothing was saved.
+        setChecked(r)
+        setRejected(true)
+        return
+      }
+      setRejected(false)
+      clearImportDraft()
       void qc.invalidateQueries({ queryKey: curriculumKeys.all })
-      if (r.ok && r.report) router.push(`/courses/course?id=${r.report.courseId}`)
+      if (r.report) router.push(`/courses/course?id=${r.report.courseId}`)
     },
   })
 
   const loadFile = async (file: File) => {
-    setText(await file.text())
-    setFilename(file.name)
+    setDraft({ text: await file.text(), filename: file.name })
     setChecked(null)
+    setRejected(false)
   }
 
   return (
@@ -364,18 +409,24 @@ function ImportPanel({ step }: { step?: number }) {
       >
         <TextArea
           label="Course (JSON, YAML or Markdown)"
-          hint={filename ? `Loaded ${filename}` : 'Paste here, or drop a file onto this box.'}
+          hint={
+            draft.filename ? `Loaded ${draft.filename}` : 'Paste here, or drop a file onto this box.'
+          }
           className="[&_textarea]:h-48 [&_textarea]:font-mono [&_textarea]:text-xs"
-          value={text}
+          value={draft.text}
           onChange={(e) => {
-            setText(e.target.value)
-            setFilename(undefined)
+            setDraft({ text: e.target.value })
             setChecked(null)
+            setRejected(false)
           }}
         />
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => check.mutate()} loading={check.isPending} disabled={!text.trim()}>
+        <Button
+          onClick={() => check.mutate()}
+          loading={check.isPending}
+          disabled={!draft.text.trim()}
+        >
           Check course
         </Button>
         <Button
@@ -403,6 +454,11 @@ function ImportPanel({ step }: { step?: number }) {
           tone="danger"
           title={`This ${checked.format.toUpperCase()} needs ${checked.errors.length} fix${checked.errors.length === 1 ? '' : 'es'}`}
         >
+          {rejected && (
+            <p className="mb-2 font-medium">
+              The import was rejected and nothing was saved. Fix what is listed and import again.
+            </p>
+          )}
           <ul className="mt-1 space-y-1">
             {checked.errors.slice(0, 12).map((e, i) => (
               <li key={i}>

@@ -17,6 +17,7 @@ import {
   isServerOnly,
   isUnwrappedRoute,
   leaksProviderText,
+  minutesEastOfUtc,
   offsetMinutesForZone,
   statusForError,
   tzOffset,
@@ -66,9 +67,9 @@ describe('route envelope (PLAT-984)', () => {
 
 describe('the bounds are the shipped ones', () => {
   it('offset range and default', () => {
-    expect(api).toContain('.min(-720)')
+    expect(api).toContain('.min(-840)')
     expect(api).toContain('.max(840)')
-    expect(TZ_OFFSET_MIN).toBe(-720)
+    expect(TZ_OFFSET_MIN).toBe(-840)
     expect(TZ_OFFSET_MAX).toBe(840)
     expect(TZ_OFFSET_DEFAULT).toBe(0)
   })
@@ -81,7 +82,7 @@ describe('the bounds are the shipped ones', () => {
 
 describe('a missing or bad offset behaves as UTC (rule 2)', () => {
   it('falls back to 0', () => {
-    for (const raw of [null, undefined, '', 'abc', 'Infinity', '12.5', '-721', '841']) {
+    for (const raw of [null, undefined, '', 'abc', 'Infinity', '12.5', '-841', '841']) {
       expect(tzOffset(raw)).toBe(TZ_OFFSET_DEFAULT)
     }
   })
@@ -91,6 +92,29 @@ describe('a missing or bad offset behaves as UTC (rule 2)', () => {
     expect(tzOffset('-300')).toBe(-300)
     expect(tzOffset(String(TZ_OFFSET_MIN))).toBe(TZ_OFFSET_MIN)
     expect(tzOffset(String(TZ_OFFSET_MAX))).toBe(TZ_OFFSET_MAX)
+  })
+
+  it('accepts what a UTC+13 and a UTC+14 client send, and buckets on their own day', () => {
+    // getTimezoneOffset() is negative east of UTC: UTC+13 sends -780, UTC+14 sends -840.
+    expect(offsetMinutesForZone(13)).toBe(-780)
+    expect(offsetMinutesForZone(14)).toBe(-840)
+    expect(tzOffset('-780')).toBe(-780)
+    expect(tzOffset('-840')).toBe(-840)
+    expect(tzOffset('720')).toBe(720)
+    // 12:00 UTC on 5 Dec is 01:00 on 6 Dec at UTC+13 and 02:00 on 6 Dec at UTC+14.
+    const instant = new Date('2026-12-05T12:00:00.000Z')
+    expect(dayKey(instant, tzOffset('-780'))).toBe('2026-12-06')
+    expect(dayKey(instant, tzOffset('-840'))).toBe('2026-12-06')
+    // 22:30 UTC on 5 Dec is still 5 Dec at UTC-12 (offset +720).
+    expect(dayKey(new Date('2026-12-05T22:30:00.000Z'), tzOffset('720'))).toBe('2026-12-05')
+  })
+
+  it('converts a client offset to minutes east of UTC through one helper', () => {
+    expect(minutesEastOfUtc(-780)).toBe(780)
+    expect(minutesEastOfUtc(-840)).toBe(840)
+    expect(minutesEastOfUtc(300)).toBe(-300)
+    expect(minutesEastOfUtc(0)).toBe(0)
+    expect(Object.is(minutesEastOfUtc(0), 0)).toBe(true)
   })
 })
 

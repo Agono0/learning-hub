@@ -12,9 +12,9 @@ import './study-session-lane-catalogs'
 
 export default function StudySessionPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useAppTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6" dir={dir}>
       <PageHeader
         title={t('l7.study.title')}
         subtitle={t('l7.study.subtitle')}

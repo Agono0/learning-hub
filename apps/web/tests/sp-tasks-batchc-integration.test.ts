@@ -4,10 +4,11 @@
  * export and finish-day — driven against an isolated temp SQLite DB
  * (LEARNING_HUB_DB).
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { dayKeyInZone } from '@learning-hub/core'
 import { OwnerRequest as Request } from './helpers/principal'
 
 // single test file → single module registry; the db module reads this at import time
@@ -241,15 +242,18 @@ describe('GET /api/tasks-worklog/export — CSV', () => {
 
 describe('POST /api/tasks-finish-day — summary + auto-archive', () => {
   it('summarizes the day and runs the archive pass', async () => {
-    const today = new Date().toISOString().slice(0, 10)
+    // The day is the reader's, so the test names the zone instead of assuming the runner's (#2593).
+    const zone = 'Africa/Cairo'
+    const today = dayKeyInZone(new Date(), zone)
     const done = await createTask({ title: 'Finished today' })
     await M.complete.POST(req(`/api/tasks/${done}/complete`, 'POST'), ctx(done))
     const open = await createTask({ title: 'Still open', due: today })
 
-    const res = await M.finishDay.POST(req('/api/tasks-finish-day', 'POST', {}))
+    const res = await M.finishDay.POST(req('/api/tasks-finish-day', 'POST', { zone }))
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.day).toBe(today)
+    expect(body.zone).toBe(zone)
     expect(body.completedThatDay.some((t: { id: number }) => t.id === done)).toBe(true)
     expect(body.stillOpenForDay.some((t: { id: number }) => t.id === open)).toBe(true)
     expect(typeof body.trackedMs).toBe('number')
@@ -260,8 +264,34 @@ describe('POST /api/tasks-finish-day — summary + auto-archive', () => {
     })
 
     const explicit = await M.finishDay.POST(
-      req('/api/tasks-finish-day', 'POST', { day: '2026-02-05' }),
+      req('/api/tasks-finish-day', 'POST', { day: '2026-02-05', zone }),
     )
     expect((await explicit.json()).day).toBe('2026-02-05')
+  })
+
+  it("buckets a completion by the reader's day, not by its UTC prefix", async () => {
+    // 01:30 on 5 December in Cairo, which is still 4 December in UTC.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date('2026-12-04T23:30:00.000Z'))
+      const id = await createTask({ title: 'Finished after local midnight' })
+      await M.complete.POST(req(`/api/tasks/${id}/complete`, 'POST'), ctx(id))
+
+      const reader = await M.finishDay.POST(
+        req('/api/tasks-finish-day', 'POST', { zone: 'Africa/Cairo' }),
+      )
+      const readerBody = await reader.json()
+      expect(readerBody.day).toBe('2026-12-05')
+      expect(readerBody.completedThatDay.some((t: { id: number }) => t.id === id)).toBe(true)
+
+      const utcDay = await M.finishDay.POST(
+        req('/api/tasks-finish-day', 'POST', { day: '2026-12-04', zone: 'Africa/Cairo' }),
+      )
+      expect((await utcDay.json()).completedThatDay.some((t: { id: number }) => t.id === id)).toBe(
+        false,
+      )
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

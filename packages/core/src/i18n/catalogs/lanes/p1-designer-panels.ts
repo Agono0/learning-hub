@@ -117,6 +117,9 @@ export const en: Record<string, string> = {
   'designerPanels.safe.confirm': 'This deletes the layout and needs a confirmation.',
   'designerPanels.safe.done': '{action}: {changed}',
   'designerPanels.safe.access': 'Access: {mode}',
+  'designerPanels.safe.accessUnverifiedTitle': 'Who can edit this',
+  'designerPanels.safe.accessUnverified':
+    'This panel cannot verify who may edit this layout. The server decides on every save.',
   'designerPanels.safe.locked': 'The owner locked this widget.',
   'designerPanels.safe.regions': 'Regions',
   'designerPanels.safe.header': 'Header widgets: {ids}',

@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import { exportBundlesRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 const idPart = z.string().trim().min(1).max(200)
@@ -16,10 +16,11 @@ export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { workspaceId, actorId } = readQuery(req, querySchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
-  // claim and must match the principal; the principal must also belong to this workspace.
+  // claim, and it names a workspace MEMBER row (the id the repo checks), so the session must be the
+  // actor that row is linked to; the principal must also belong to this workspace.
   const principal = requirePrincipal(req)
   requirePrincipal(req, { workspaceId: workspaceId })
-  assertClaim(principal, actorId)
+  assertMemberClaim(principal, workspaceId, actorId)
   const bundles = l7Guard(() => exportBundlesRepo.listBundles(workspaceId, actorId))
   return Response.json({ bundles })
 })
@@ -28,10 +29,11 @@ export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const b = await readJson(req, querySchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
-  // claim and must match the principal; the principal must also belong to this workspace.
+  // claim, and it names a workspace MEMBER row (the id the repo checks), so the session must be the
+  // actor that row is linked to; the principal must also belong to this workspace.
   const principal = requirePrincipal(req)
   requirePrincipal(req, { workspaceId: b.workspaceId })
-  assertClaim(principal, b.actorId)
+  assertMemberClaim(principal, b.workspaceId, b.actorId)
   const bundle = l7Guard(() => exportBundlesRepo.createBundle(b.workspaceId, b.actorId))
   return Response.json({ bundle }, { status: 201 })
 })

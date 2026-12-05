@@ -19,6 +19,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, Gavel, Scale, Sparkles, User, XCircle } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { canSubmitVerdict, verdictBody } from '@/lib/debate-verdict'
+import { resolveCaseDebateId } from '@/lib/debate-case-target'
 import { SocraticDialecticStudio } from '@/components/SocraticDialecticStudio'
 import {
   Button,
@@ -171,6 +172,52 @@ export default function DebateArenaPage() {
     },
   })
 
+  // The balance the studio shows, read from the one place the app keeps it: GET /api/dashboard's
+  // xpTotal. The studio used to start its own counter at 120 and add invented deltas to it.
+  const xp = useQuery<{ xpTotal: number }>({
+    queryKey: ['dashboard-xp'],
+    queryFn: () => apiGet<{ xpTotal: number }>('/api/dashboard'),
+  })
+
+  // A ruling written in the studio belongs to the case the studio is judging, not to whichever
+  // debate happens to be open (DBA-101 rule 3). A debate row carries no case slug, so the case is
+  // matched on the topic the two share, and a case with no stored debate is opened first with
+  // `start_case`, which returns the debate it stored.
+  const studioVerdict = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your verdict'),
+    mutationFn: async (input: { slug: string; text: string }) => {
+      const stored = resolveCaseDebateId({
+        slug: input.slug,
+        cases: list.data?.cases ?? [],
+        debates: list.data?.debates ?? [],
+        openDebateId: debate?.id ?? null,
+        openCaseSlug: caseMeta?.slug ?? null,
+      })
+      const id =
+        stored ??
+        (
+          await apiSend<{ debate: Debate }>('/api/dialectic/arena', 'POST', {
+            action: 'start_case',
+            slug: input.slug,
+          })
+        ).debate.id
+      const res = await apiSend<VerdictResponse>(
+        '/api/dialectic/arena',
+        'POST',
+        verdictBody(id, input.text),
+      )
+      return { id, res }
+    },
+    onSuccess: ({ id, res }) => {
+      setDebateId(id)
+      queryClient.setQueryData<DetailResponse>(['dialectic-debate', id], (old) =>
+        old ? { ...old, debate: res.debate } : old,
+      )
+      void queryClient.invalidateQueries({ queryKey: ['dialectic-debates'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-xp'] })
+    },
+  })
+
   // Grow a stored debate by one validated turn (DIA-106 / DIA-504). The turn is
   // trimmed, its id is unique in the transcript, and the ruling survives.
   const appendTurn = useMutation({
@@ -271,11 +318,10 @@ export default function DebateArenaPage() {
       {viewMode === 'studio' ? (
         <SocraticDialecticStudio
           initialCaseSlug={caseSlug || 'ai-alignment-orthogonality'}
-          onSaveVerdict={(_slug, verdictText) => {
+          xpBalance={xp.data?.xpTotal ?? null}
+          onSaveVerdict={(slug, verdictText) => {
             setVerdict(verdictText)
-            if (debateId) {
-              submitVerdict.mutate(verdictText)
-            }
+            studioVerdict.mutate({ slug, text: verdictText })
           }}
         />
       ) : list.isLoading ? (

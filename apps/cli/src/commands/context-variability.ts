@@ -129,7 +129,7 @@ export async function contextVariabilityCommand(args: string[]): Promise<void> {
       // Out-of-range values are rejected like the web API and the MCP tool, not clamped.
       const run = runContextAuditDb({
         windowDays: intFlag(rest, '--days', 7, 365) ?? 60,
-        tzOffsetMinutes: intFlag(rest, '--tz', -720, 840),
+        tzOffsetMinutes: intFlag(rest, '--tz', -840, 840),
       })
       if (asJson) return console.log(JSON.stringify({ ok: true, ...run }, null, 2))
       console.log(run.report.headline)

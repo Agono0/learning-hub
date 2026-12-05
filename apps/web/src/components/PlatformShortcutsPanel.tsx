@@ -2,8 +2,12 @@
 
 /**
  * Keyboard shortcuts settings (spec 25, PLAT-049, PLAT-061, PLAT-170). Shows the one shared table
- * with this platform's modifier, the global quick-capture switch with the reason it cannot
- * register, and the conflict line so a clash is named rather than silently dropped.
+ * with this platform's modifier, the global quick-capture switch with the shell it needs when this
+ * one lacks it, and the conflict line so a clash is named rather than silently dropped.
+ *
+ * The two states `blocked-fullscreen` and `os-conflict` have their lines but cannot show yet: the
+ * only signals that would raise them (a fullscreen app in front, the OS owning the combo) come
+ * from the native shell, and nothing reports them here, so both inputs below are false.
  *
  * Key names stay in English in every language (the Arabic and RTL note on PLAT-049): only the
  * action labels are translated.
@@ -18,10 +22,7 @@ import {
   type ShellPlatform,
   type ShortcutGroup,
 } from '@learning-hub/core/platform-shortcuts'
-import {
-  shown as shellFeatureShown,
-  wordingCheck as unavailableWordingCheck,
-} from '@learning-hub/core/shells/unavailable'
+import { shown as shellFeatureShown } from '@learning-hub/core/shells/unavailable'
 import type { Shell } from '@learning-hub/core/shells/shells'
 import { MotionSurface } from '@/motion'
 import { Callout, PageHeader, Toggle } from '@/ui'
@@ -68,12 +69,17 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
   // A global hotkey needs the native shell: on a tab or a phone the switch is disabled and the
   // copy names the shell that has it, never "coming soon" (AMB-3605 rules 1 and 2).
   const captureAvailability = shellFeatureShown('global-capture', shell)
-  // The disabled-state copy is checked against the prohibited wording before it renders
-  // (AMB-3605 rule 2): a help line that ever said "coming soon" would not show.
-  const captureNote =
-    captureAvailability.help && unavailableWordingCheck(captureAvailability.help).clean
-      ? captureAvailability.help
-      : null
+  // Core answers with a reason code and the shells that have the feature; the words are this
+  // page's, in the reader's language. The catalog copy is checked against the prohibited wording
+  // by a test (AMB-3605 rule 2), since the copy no longer comes from core at run time.
+  const captureReason = captureAvailability.reason
+  const captureNote = captureReason
+    ? t('platform.shortcuts.unavailable.only-in', {
+        shells: new Intl.ListFormat(locale, { type: 'disjunction' }).format(
+          captureReason.shells.map((s) => t(`platform.shortcuts.shell.${s}`)),
+        ),
+      })
+    : null
 
   return (
     <div className="flex w-full flex-col gap-6" dir={dir}>

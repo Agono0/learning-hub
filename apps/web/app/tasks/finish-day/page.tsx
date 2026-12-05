@@ -13,20 +13,27 @@
  * - **Celebration**: one felt line when the day closes — the sanctioned
  *   session-complete energy, at day scale.
  *
- * SSR-safe: the clock is an effect read; queries pending → skeleton.
+ * SSR-safe: the clock and the reader's zone are an effect read; queries pending → skeleton.
+ *
+ * The day is the reader's own calendar day (#2593). The zone comes from `useCalendarPrefs()`, the
+ * product's single source for it, and it travels to the handler so the completion filter reads the
+ * same day this page does instead of the UTC date the instant happens to be stamped with.
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, CalendarCheck, PartyPopper } from 'lucide-react'
-import { formatTracked } from '@learning-hub/core'
+import { dayKeyInZone, formatTracked } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, ButtonLink, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
 import { SectionHeader } from '@/components/ui/section-header'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { writeFailureText } from '@/lib/write-failure'
 
 export interface FinishDayResponse {
   day: string
+  /** The zone the handler bucketed the day in, echoed so the boundary is auditable. */
+  zone: string
   completedThatDay: Array<{ id: number; title: string }>
   trackedMs: number
   stillOpenForDay: Array<{ id: number; title: string; due: string | null }>
@@ -46,13 +53,16 @@ export function tomorrowOf(day: string): string {
 
 export default function FinishDayPage() {
   const qc = useQueryClient()
+  const { zone } = useCalendarPrefs()
   const [today, setToday] = useState('')
   const [result, setResult] = useState<FinishDayResponse | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's day, in the reader's zone. `toISOString()` is UTC, so for anyone east of it the
+  // close-out offered yesterday for the first hours of their day (#2593).
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   const tasksQ = useQuery({
     queryKey: ['tasks', 'finish-day'],
@@ -70,8 +80,8 @@ export default function FinishDayPage() {
   }
 
   const finishM = useMutation({
-    mutationFn: (day: string) =>
-      apiSend<FinishDayResponse>('/api/tasks-finish-day', 'POST', { day }),
+    mutationFn: (args: { day: string; zone: string }) =>
+      apiSend<FinishDayResponse>('/api/tasks-finish-day', 'POST', args),
     onSuccess: (res) => {
       setResult(res)
       invalidate()
@@ -124,15 +134,19 @@ export default function FinishDayPage() {
       )}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Button
-          className="min-h-[44px]"
-          onClick={() => today !== '' && finishM.mutate(today)}
-          loading={finishM.isPending}
-          disabled={today === ''}
-        >
-          <CalendarCheck className="size-4" aria-hidden />
-          Close {today === '' ? 'the day' : today}
-        </Button>
+        {/* A closed day is not offered again: the summary below is the state now, and a second
+            close would re-run the archive pass for a day already filed (#2593). */}
+        {result === null && (
+          <Button
+            className="min-h-[44px]"
+            onClick={() => today !== '' && finishM.mutate({ day: today, zone })}
+            loading={finishM.isPending}
+            disabled={today === ''}
+          >
+            <CalendarCheck className="size-4" aria-hidden />
+            Close {today === '' ? 'the day' : today}
+          </Button>
+        )}
         <ButtonLink href="/tasks" variant="ghost">
           Back to tasks
         </ButtonLink>
@@ -159,7 +173,7 @@ export default function FinishDayPage() {
             <Button
               variant="secondary"
               className="min-h-[44px]"
-              onClick={() => today !== '' && finishM.mutate(today)}
+              onClick={() => today !== '' && finishM.mutate({ day: today, zone })}
               loading={finishM.isPending}
               disabled={today === ''}
             >

@@ -119,7 +119,7 @@ function newHighlightId(): string {
 }
 
 export default function ChunksPage() {
-  const { t } = useAppTranslator()
+  const { t, dir } = useAppTranslator()
   const { state, status, hydrated, update, retry } = useSurfaceSync<Saved>(SYNC)
   const [count, setCount] = useState(6)
   const [problems, setProblems] = useState<string | null>(null)
@@ -233,7 +233,12 @@ export default function ChunksPage() {
     'mt-1 block rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)'
 
   return (
-    <MotionSurface id="chunks.reader" as="div" className="mx-auto w-full max-w-4xl px-4 pb-24 pt-4">
+    <MotionSurface
+      id="chunks.reader"
+      as="div"
+      dir={dir}
+      className="mx-auto w-full max-w-4xl px-4 pb-24 pt-4"
+    >
       <PageHeader title={t('chunks.title')} subtitle={t('chunks.subtitle')} />
 
       <SyncStatusLine status={status} t={t} onRetry={retry} />

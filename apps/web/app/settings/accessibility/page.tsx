@@ -7,8 +7,12 @@
  * with its effect line and follow/override wording, and has its own reset. Quick access and the
  * profiles panel sit above the groups, and the state shell (announce, undo, restore, revert, sync)
  * is mounted here as it is on the main settings page.
+ *
+ * The shell is this page's only live region. A group reset writes through the settings store, so
+ * the shell hears each write like any other row and announces it once, with its own change summary
+ * and undo; the page does not add a second region saying the same thing in other words.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useMemo } from 'react'
 import { SETTINGS_REGISTRY } from '@learning-hub/core'
 import { buildA11yHome, resetGroup, type A11yGroup } from '@learning-hub/core/discover/home'
 import { sameValue } from '@learning-hub/core/discover/explain'
@@ -24,15 +28,12 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 export default function AccessibilitySettingsPage() {
   const { t } = useAppTranslator()
   const sections = useMemo(() => buildA11yHome(SETTINGS_REGISTRY), [])
-  const [status, setStatus] = useState('')
 
   const reset = (group: A11yGroup) => {
-    let changed = 0
     for (const [id, value] of Object.entries(resetGroup(SETTINGS_REGISTRY, group))) {
       if (sameValue(readStoredSetting(id), value)) continue
-      if (writeStoredSetting(id, value)) changed += 1
+      writeStoredSetting(id, value)
     }
-    setStatus(t('s6a.home.groupResetDone', { count: changed, group: t(`a11y.group.${group}`) }))
   }
 
   return (
@@ -63,9 +64,6 @@ export default function AccessibilitySettingsPage() {
           )}
         </section>
       ))}
-      <p role="status" data-a11y-home-status className="sr-only">
-        {status}
-      </p>
     </div>
   )
 }

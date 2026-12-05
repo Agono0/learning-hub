@@ -8,6 +8,9 @@
  * before the save rather than after it. The handle field is `dir="ltr"` with
  * `unicode-bidi: isolate`, so it reads left to right inside an Arabic page
  * and never reorders the sentence around it.
+ *
+ * Both saves need the workspace this section resolves for itself, so a failed resolve is a state
+ * of its own and not an empty scope: it says the read failed and keeps the saves closed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Callout, TextField } from '@/ui'
@@ -31,21 +34,57 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   // The page is a server component with no session read, so the section asks
   // for the caller's first workspace the way the admin studios do.
   const [resolvedWorkspaceId, setResolvedWorkspaceId] = useState(workspaceId ?? '')
+  const [workspaceError, setWorkspaceError] = useState<unknown>(null)
+  const [workspaceAttempt, setWorkspaceAttempt] = useState(0)
   useEffect(() => {
     if (workspaceId) return
     let alive = true
+    setWorkspaceError(null)
     apiGet<{ workspaces?: { id: string }[] }>('/api/admin/workspaces')
       .then((body) => {
         if (alive) setResolvedWorkspaceId(body.workspaces?.[0]?.id ?? '')
       })
-      .catch(() => undefined)
+      .catch((err) => {
+        // Kept, not discarded: both saves below need a workspace, so a failed
+        // read is a section that cannot save, not one with nothing to save.
+        if (alive) setWorkspaceError(err)
+      })
     return () => {
       alive = false
     }
-  }, [workspaceId])
+  }, [workspaceId, workspaceAttempt])
   const scope = workspaceId ?? resolvedWorkspaceId
+  const canSave = scope !== '' && workspaceError === null
   const [handle, setHandle] = useState('')
   const [email, setEmail] = useState('')
+
+  // The two fields are the current values, so the section reads them. Without this read the screen
+  // that exists to change the handle and the address opened with both boxes empty and could not
+  // say what either one is (the issue's whole subject). This is the principal read; the workspace
+  // read above is a different question and keeps its own failure state.
+  const [currentError, setCurrentError] = useState<unknown>(null)
+  const [currentAttempt, setCurrentAttempt] = useState(0)
+  // A value the reader has typed is never replaced by the read that lands after it.
+  const edited = useRef(false)
+  useEffect(() => {
+    if (scope === '') return
+    let alive = true
+    setCurrentError(null)
+    apiGet<{ member?: { handle?: string | null; email?: string } }>(
+      `/api/me?workspaceId=${encodeURIComponent(scope)}`,
+    )
+      .then((body) => {
+        if (!alive || edited.current || !body?.member) return
+        setHandle(body.member.handle ?? '')
+        setEmail(body.member.email ?? '')
+      })
+      .catch((err) => {
+        if (alive) setCurrentError(err)
+      })
+    return () => {
+      alive = false
+    }
+  }, [scope, currentAttempt])
   const [handleState, setHandleState] = useState<HandleState>('idle')
   const [checkError, setCheckError] = useState<unknown>(null)
   const [saved, setSaved] = useState<'handle' | 'email' | null>(null)
@@ -85,6 +124,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   )
 
   const saveHandle = async () => {
+    if (!canSave) return
     setError(null)
     setBusy('handle')
     try {
@@ -98,6 +138,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   }
 
   const saveEmail = async () => {
+    if (!canSave) return
     setError(null)
     setBusy('email')
     try {
@@ -121,6 +162,20 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
+      {workspaceError ? (
+        <LocalizedLoadFailure
+          error={workspaceError}
+          what={t('s4.failure.what.workspace')}
+          onRetry={() => setWorkspaceAttempt((attempt) => attempt + 1)}
+        />
+      ) : null}
+      {currentError ? (
+        <LocalizedLoadFailure
+          error={currentError}
+          what={t('account.title')}
+          onRetry={() => setCurrentAttempt((attempt) => attempt + 1)}
+        />
+      ) : null}
       <div className="grid gap-2">
         <TextField
           label={t('principal.handle.label')}
@@ -131,13 +186,17 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           autoCapitalize="none"
           spellCheck={false}
           onChange={(event) => {
+            edited.current = true
             setHandle(event.target.value)
             setSaved(null)
             check(event.target.value)
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveHandle()} disabled={busy !== null || handleState === 'taken' || !handle}>
+          <Button
+            onClick={() => void saveHandle()}
+            disabled={!canSave || busy !== null || handleState === 'taken' || !handle}
+          >
             {t('principal.handle.save')}
           </Button>
           {saved === 'handle' ? <span role="status">{t('principal.handle.saved')}</span> : null}
@@ -159,12 +218,16 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           style={{ unicodeBidi: 'isolate' }}
           value={email}
           onChange={(event) => {
+            edited.current = true
             setEmail(event.target.value)
             setSaved(null)
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveEmail()} disabled={busy !== null || !email.includes('@')}>
+          <Button
+            onClick={() => void saveEmail()}
+            disabled={!canSave || busy !== null || !email.includes('@')}
+          >
             {t('principal.email.save')}
           </Button>
           {saved === 'email' ? <span role="status">{t('principal.email.unverified')}</span> : null}

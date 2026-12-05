@@ -2,6 +2,7 @@ import { dayKey, removePrayerAnchors } from '@learning-hub/core'
 import { getHabitPlan, listHabits, saveHabitPlan } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 /**
  * POST /api/habits/practice-off (AMB-306 rule 4)
@@ -12,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
  * the settings page can say so.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
   const habits = listHabits({ includeArchived: true }).habits
   const nodes = habits.map((h) => ({
     id: String(h.id),

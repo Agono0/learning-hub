@@ -44,7 +44,10 @@ beforeAll(async () => {
     .from(db.workspaceMembers)
     .all()
     .find((m) => m.workspaceId === ws)!.id
-  session = await makeTestOwner({ adoptActorId: owner })
+  // The session is the account actor the owner row is linked to ('u-bundle'). The client sends the
+  // member row id, which is a different value, exactly as the Exports page does.
+  session = await makeTestOwner({ adoptActorId: 'u-bundle' })
+  expect(owner).not.toBe('u-bundle')
 })
 
 it('makes a bundle, lists it and downloads a zip', async () => {

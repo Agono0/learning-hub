@@ -1016,6 +1016,9 @@ export const en: Record<string, string> = {
   'l9.mod.record': 'Record this mark',
   'l9.mod.recorded': 'The mark is recorded.',
   'l9.mod.adjudicate': 'Decide the mark',
+  'l9.mod.confirmAdjudicate': 'Confirm the mark',
+  'l9.mod.confirmRelease': 'Confirm the release',
+  'l9.mod.cancel': 'Cancel',
   'l9.mod.adjudicated': 'The decision is recorded.',
   'l9.mod.reason': 'Why this value',
   'l9.mod.blind': 'Enter your own mark first; the first marker values stay hidden until then.',
@@ -1547,6 +1550,9 @@ export const en: Record<string, string> = {
   'l9.verify.notIdentity':
     'A valid code shows the course was completed. It is not proof of identity.',
   'l9.verify.err': 'The check could not run. Try again.',
+  'l9.verify.limited':
+    '{count, plural, one {Too many checks. Try again in # second.} other {Too many checks. Try again in # seconds.}}',
+  'l9.verify.limited.soon': 'Too many checks. Try again in a moment.',
   'l9.verify.privacy':
     'The check shows the course title, the state and the dates. It shows a name only if the holder chose to show one. It never shows scores.',
   'l9.verify.title.page': 'Check a certificate',

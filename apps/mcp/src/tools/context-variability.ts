@@ -44,7 +44,7 @@ export const contextVariabilityTools: RegisteredTool[] = [
       tzOffsetMinutes: z
         .number()
         .int()
-        .min(-720)
+        .min(-840)
         .max(840)
         .optional()
         .describe('Minutes east of UTC for time-of-day buckets. Defaults to the server offset.'),

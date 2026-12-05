@@ -63,7 +63,12 @@ export function unknownErrorDetail(): undefined {
   return undefined
 }
 
-export const TZ_OFFSET_MIN = -720
+/**
+ * The client offset is `Date#getTimezoneOffset()`: minutes to add to local time to get UTC, so it is
+ * negative east of UTC. -840 is UTC+14, -780 is UTC+13, +720 is UTC-12. The bounds are a superset
+ * (840 is no real zone) so a value that was accepted before is still accepted.
+ */
+export const TZ_OFFSET_MIN = -840
 export const TZ_OFFSET_MAX = 840
 
 /** A missing or invalid offset behaves as UTC. */
@@ -79,6 +84,15 @@ export function tzOffset(raw: string | null | undefined): number {
   if (!Number.isInteger(n)) return TZ_OFFSET_DEFAULT
   if (n < TZ_OFFSET_MIN || n > TZ_OFFSET_MAX) return TZ_OFFSET_DEFAULT
   return n
+}
+
+/**
+ * Minutes EAST of UTC for a client offset (`Date#getTimezoneOffset()`, negative east). A consumer
+ * that wants an east-positive number converts here once instead of flipping a sign at the call.
+ * UTC stays 0, never -0.
+ */
+export function minutesEastOfUtc(clientOffset: number): number {
+  return clientOffset === 0 ? 0 : -clientOffset
 }
 
 export interface ErrorEnvelope {

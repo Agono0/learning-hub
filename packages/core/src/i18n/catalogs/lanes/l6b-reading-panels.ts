@@ -142,5 +142,6 @@ export const en: Record<string, string> = {
   'l6b.selection.copy': 'Copy',
   'l6b.selection.highlight': 'Highlight',
   'l6b.selection.notice.copied': 'Copied the text, not the shape of the line.',
+  'l6b.selection.notice.copyFailed': 'Could not copy. The browser refused the clipboard.',
   'l6b.selection.notice.saved': 'Saved as a highlight.',
 }

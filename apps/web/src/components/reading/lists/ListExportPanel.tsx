@@ -51,11 +51,17 @@ export function ListExportPanel({ className }: { className?: string }) {
       ? ''
       : listToMarkdown(selected, { format, includeItemNotes: includeNotes, titles: titleOf })
 
-  const send = () => {
+  const send = async () => {
     if (preview === null) return
-    if (typeof navigator !== 'undefined' && navigator.clipboard !== undefined) {
-      void navigator.clipboard.writeText(preview.text)
-    }
+    // The copy starts inside the click, and its outcome is read below, so the line the reader gets
+    // says only what happened: a refused or missing clipboard is not reported as a copy.
+    const copy =
+      typeof navigator !== 'undefined' && navigator.clipboard !== undefined
+        ? navigator.clipboard.writeText(preview.text).then(
+            () => true,
+            () => false,
+          )
+        : Promise.resolve(false)
     if (typeof document !== 'undefined') {
       const blob = new Blob([preview.text], { type: 'text/markdown;charset=utf-8' })
       const url = URL.createObjectURL(blob)
@@ -63,10 +69,12 @@ export function ListExportPanel({ className }: { className?: string }) {
       anchor.href = url
       anchor.download = listFilename(selected!, format === 'text' ? 'txt' : 'md')
       anchor.click()
-      URL.revokeObjectURL(url)
+      // Let the browser start reading the blob before it is released.
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     }
+    const copied = await copy
     setConfirming(false)
-    setDone(t('l6u.export.done'))
+    setDone(t(copied ? 'l6u.export.done' : 'l6u.export.downloadedOnly'))
   }
 
   return (
@@ -128,7 +136,7 @@ export function ListExportPanel({ className }: { className?: string }) {
               <p className="text-xs text-status-warning-text" role="status">
                 {t('l6u.export.confirm')}
               </p>
-              <Button size="sm" onClick={send}>
+              <Button size="sm" onClick={() => void send()}>
                 {t('l6u.export.confirmAction')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>

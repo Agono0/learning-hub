@@ -42,7 +42,7 @@ export function ReaderSelectionBar({
   const [selected, setSelected] = useState<{ start: number; end: number; text: string } | null>(
     null,
   )
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
     const onSelectionChange = () => {
@@ -77,11 +77,17 @@ export function ReaderSelectionBar({
     }
   }, [selected, text, breaks])
 
-  const copy = useCallback(() => {
+  const copy = useCallback(async () => {
     if (!selected) return
     const logical = copySelection(text, selected.start, selected.end)
-    void navigator.clipboard?.writeText(logical)
-    setNotice(t('l6b.selection.notice.copied'))
+    try {
+      await navigator.clipboard.writeText(logical)
+      setNotice({ ok: true, text: t('l6b.selection.notice.copied') })
+    } catch {
+      // A browser with no clipboard, no permission or no focus rejects the write; the notice is set
+      // after it now, so the bar reports what happened instead of what was attempted.
+      setNotice({ ok: false, text: t('l6b.selection.notice.copyFailed') })
+    }
   }, [selected, text, t])
 
   if (!selected || !geometry) return null
@@ -106,7 +112,7 @@ export function ReaderSelectionBar({
         <button
           type="button"
           className="rounded-lg border border-neutral-300 px-2 py-1 dark:border-(--hub-border)"
-          onClick={copy}
+          onClick={() => void copy()}
         >
           {t('l6b.selection.copy')}
         </button>
@@ -115,12 +121,20 @@ export function ReaderSelectionBar({
           className="rounded-lg border border-neutral-300 px-2 py-1 dark:border-(--hub-border)"
           onClick={() => {
             onHighlight(selected.text)
-            setNotice(t('l6b.selection.notice.saved'))
+            setNotice({ ok: true, text: t('l6b.selection.notice.saved') })
           }}
         >
           {t('l6b.selection.highlight')}
         </button>
-        {notice ? <span className="text-tertiary">{notice}</span> : null}
+        {notice ? (
+          <span
+            className="text-tertiary"
+            role="status"
+            data-selection-notice={notice.ok ? 'copied' : 'failed'}
+          >
+            {notice.text}
+          </span>
+        ) : null}
       </div>
     </div>
   )

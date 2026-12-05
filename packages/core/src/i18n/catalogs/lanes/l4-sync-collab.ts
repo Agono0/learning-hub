@@ -93,6 +93,7 @@ export const en: Record<string, string> = {
   'nearby.pair.enter.action': 'Pair',
   'nearby.pair.cancel': 'Cancel',
   'nearby.pair.error': 'The pairing did not go through. Try again.',
+  'nearby.pair.cancelFailed': "Couldn't cancel that pairing, so it is still open. Try again.",
   'nearby.pair.confirmed': 'Paired with {name}.',
   'pairing.failed.expired': 'The code expired before it was entered.',
   'pairing.failed.locked': 'Too many wrong entries.',

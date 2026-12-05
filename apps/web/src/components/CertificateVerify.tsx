@@ -52,7 +52,9 @@ export function CertificateVerify({ locale = 'en' }: { locale?: string }) {
   const t = useAppTranslator(locale)
   const [code, setCode] = useState('')
   const [check, setCheck] = useState<PublicVerifyBody | null>(null)
-  const [limited, setLimited] = useState<string | null>(null)
+  // Set when the server said 429. The wait comes from Retry-After (`retryAfterMs`); the server's
+  // `message` is English prose and its `error` is the machine code, so neither is shown.
+  const [limited, setLimited] = useState<{ retryAfterMs: number | undefined } | null>(null)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -68,7 +70,8 @@ export function CertificateVerify({ locale = 'en' }: { locale?: string }) {
       setCheck(res.check)
     } catch (err) {
       setCheck(null)
-      if (err instanceof HubApiError && err.status === 429) setLimited(err.message)
+      if (err instanceof HubApiError && err.status === 429)
+        setLimited({ retryAfterMs: err.retryAfterMs })
       else setFailed(true)
     } finally {
       setBusy(false)
@@ -100,7 +103,11 @@ export function CertificateVerify({ locale = 'en' }: { locale?: string }) {
       </form>
       {limited ? (
         <p role="alert" className="text-sm" data-testid="verify-limited">
-          {limited}
+          {limited.retryAfterMs === undefined
+            ? t.t('l9.verify.limited.soon')
+            : t.t('l9.verify.limited', {
+                count: Math.max(1, Math.ceil(limited.retryAfterMs / 1000)),
+              })}
         </p>
       ) : null}
       {failed ? (

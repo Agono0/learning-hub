@@ -160,7 +160,7 @@ export type SelfReportedBehavior = z.infer<typeof selfReportedBehaviorSchema>
 
 /** POST /cognitive/difficulty-audit body = self-report + tz offset for the server's telemetry derivation. */
 export const difficultyAuditInputSchema = selfReportedBehaviorSchema.extend({
-  tzOffset: z.number().int().min(-720).max(840).optional(),
+  tzOffset: z.number().int().min(-840).max(840).optional(),
 })
 export type DifficultyAuditInput = z.infer<typeof difficultyAuditInputSchema>
 

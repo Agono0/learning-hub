@@ -200,7 +200,7 @@ async function getDifficultyAudit(
 ): Promise<void> {
   const q = readQuery(
     url,
-    z.object({ tzOffset: z.coerce.number().int().min(-720).max(840).optional() }),
+    z.object({ tzOffset: z.coerce.number().int().min(-840).max(840).optional() }),
   )
   const measured = deriveMeasuredBehavior(q.tzOffset ?? 0, 7)
   sendJson(res, 200, {
@@ -225,7 +225,7 @@ async function postDifficultyAudit(req: IncomingMessage, res: ServerResponse): P
     z.object({
       windowDays: z.number().int().min(1).max(28).default(7),
       minutesByTechnique: z.record(z.string(), z.number().min(0).max(10000)),
-      tzOffset: z.number().int().min(-720).max(840).optional(),
+      tzOffset: z.number().int().min(-840).max(840).optional(),
     }),
   )
   // Measured telemetry is always recomputed server-side.

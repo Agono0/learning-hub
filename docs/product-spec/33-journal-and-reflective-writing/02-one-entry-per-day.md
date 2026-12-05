@@ -37,7 +37,7 @@ Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d3
   - 1. The page computes `tz = new Date().getTimezoneOffset()`, which is negative east of UTC, and posts both `date` and `tzOffset`. `dayKey(d, offset)` subtracts the offset in minutes, so the page's date is the local date.
   - 2. `journal_write` and `journal write` call `dayKey(new Date(), 0)`, the UTC date. For a person at UTC+2 a note written at 23:30 UTC (01:30 local on the next day) lands on the earlier date: 2026-11-29 instead of 2026-11-30.
   - 3. The dashboard route computes `today = dayKey(now)` with no offset, so its `journalDoneToday` check looks at the UTC date. A person who saved today's entry from the page after local midnight but before UTC midnight still sees "Log a small win" on the agenda.
-  - 4. The offset schema accepts integers from -720 to 840 and defaults to 0, so a request without `tzOffset` is bucketed by UTC.
+  - 4. The offset schema accepts integers from -840 to 840 and defaults to 0, so a request without `tzOffset` is bucketed by UTC.
   - 5. A page left open across local midnight keeps its prefilled form. Because `today` is recomputed each render, the next save posts the old text to the new date (JRA-801).
   - 6. A daylight-saving change between request and save does not matter, since the offset is read fresh for each request.
 - **Data:** no new data.

@@ -27,7 +27,7 @@ const noise = z.enum(['quiet', 'moderate', 'loud'])
 const querySchema = z.object({
   windowDays: z.coerce.number().int().min(7).max(365).default(60),
   /** Minutes east of UTC. Default: the server's offset. */
-  tz: z.coerce.number().int().min(-720).max(840).optional(),
+  tz: z.coerce.number().int().min(-840).max(840).optional(),
 })
 
 /** GET /api/context-variability?windowDays&tz */

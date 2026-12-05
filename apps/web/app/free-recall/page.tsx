@@ -11,6 +11,7 @@ import { apiSend } from '@/lib/transport'
 import { handoffState, scoreBody, suggestedWaitLabel } from '@/lib/free-recall-round'
 import { passageFingerprint, readDraft, writeDraft } from '@/lib/free-recall-draft'
 import { canStartStudy, MIN_PASSAGE_LENGTH } from '@/lib/free-recall-passage'
+import { shouldWriteDraft } from '@learning-hub/core/capture/draft'
 import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
 import type { EiFact } from '@learning-hub/core/elaborative-interrogation'
 import type { RecallReport, UnitResult } from '@learning-hub/core/free-recall'
@@ -36,14 +37,41 @@ export default function FreeRecallPage() {
   const [result, setResult] = useState<ScoreResponse | null>(null)
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
-  // The route is stateless, so the draft lives on the device: the passage and the rounds it has been
-  // through come back on the next visit instead of the page starting over.
+  // The route is stateless, so the draft lives on the device: the passage, the rounds it has been
+  // through and the recall text come back on the next visit instead of the page starting over. A
+  // non-empty text means the reader was mid-recall, so the page returns them to that phase: landing
+  // them on the passage box would clear the box on the next click and lose the writing anyway.
   React.useEffect(() => {
     const draft = readDraft()
     if (!draft) return
     setPassage(draft.passage)
     setHistory(draft.history)
+    setRecall(draft.text)
+    if (draft.text.length > 0) setPhase('recall')
   }, [])
+  // The recall text is saved as it is typed, at most once every 500 ms (the interval the capture
+  // draft uses), and once more when the page is hidden or unloaded so the last keystrokes land.
+  const lastDraftWrite = React.useRef(0)
+  React.useEffect(() => {
+    if (phase !== 'recall') return
+    const flush = () => {
+      lastDraftWrite.current = Date.now()
+      writeDraft(passage, history, recall)
+    }
+    const decision = shouldWriteDraft(lastDraftWrite.current, Date.now())
+    const timer = decision.write ? null : window.setTimeout(flush, decision.waitMs)
+    if (decision.write) flush()
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') flush()
+    }
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      if (timer !== null) window.clearTimeout(timer)
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onHide)
+    }
+  }, [phase, passage, history, recall])
   // A failed request keeps the error itself plus the retry that can fix it, never its message:
   // a non-JSON 5xx makes the transport build that message from the response body, so rendering
   // it printed a fragment of the server's error page as body text. LoadFailure classifies the
@@ -52,6 +80,8 @@ export default function FreeRecallPage() {
     error: unknown
     what: string
     onRetry: () => void
+    /** One line under the failure, for a retry whose safety the person would otherwise guess. */
+    note?: string
   } | null>(null)
 
   async function score() {
@@ -62,7 +92,9 @@ export default function FreeRecallPage() {
       const nextHistory = [...history, r.report.recallScore]
       setResult(r)
       setHistory(nextHistory)
-      writeDraft(passage, nextHistory)
+      // The round is recorded, so the text it was measured against is spent: keeping it would make
+      // the next visit look like an unfinished recall.
+      writeDraft(passage, nextHistory, '')
       setPhase('result')
       setSent(false)
     } catch (e) {
@@ -75,7 +107,12 @@ export default function FreeRecallPage() {
   async function sendGaps() {
     if (!result) return
     setBusy(true)
+    // A retry that works must not leave the failure it answered on screen.
+    setFailure(null)
     try {
+      // One request per fact, and a retry sends them all again. That is safe because the bank's
+      // `add` is idempotent: addEiFactIfNew drops a statement already in the active bank and answers
+      // `duplicate: true`, so a fact sent before the failure is not stored twice.
       for (const f of result.eiFacts) {
         await apiSend(`/api/elaborative-interrogation/bank`, 'POST', {
           action: 'add',
@@ -86,7 +123,12 @@ export default function FreeRecallPage() {
       }
       setSent(true)
     } catch (e) {
-      setFailure({ error: e, what: 'sending the gaps to the bank', onRetry: () => void sendGaps() })
+      setFailure({
+        error: e,
+        what: 'sending the gaps to the bank',
+        onRetry: () => void sendGaps(),
+        note: 'Some of these gaps may already be in the bank. Trying again will not add them twice.',
+      })
     } finally {
       setBusy(false)
     }
@@ -102,7 +144,14 @@ export default function FreeRecallPage() {
         subtitle="Study, close the page, write what you remember. Retrieval beats re-reading."
       />
       {failure ? (
-        <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
+        <div className="space-y-1">
+          <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
+          {failure.note ? (
+            <p role="note" className="text-sm text-neutral-600" data-testid="free-recall-retry-note">
+              {failure.note}
+            </p>
+          ) : null}
+        </div>
       ) : null}
 
       {phase === 'edit' ? (
@@ -119,7 +168,11 @@ export default function FreeRecallPage() {
               const next = e.target.value
               // A score belongs to the passage it was measured against: a different passage starts
               // its round chain over.
-              if (passageFingerprint(next) !== passageFingerprint(passage)) setHistory([])
+              if (passageFingerprint(next) !== passageFingerprint(passage)) {
+                setHistory([])
+                setRecall('')
+                writeDraft(next, [], '')
+              }
               setPassage(next)
             }}
           />
@@ -128,7 +181,7 @@ export default function FreeRecallPage() {
             className={`${btn} mt-2`}
             disabled={!canStartStudy(passage)}
             onClick={() => {
-              writeDraft(passage, history)
+              writeDraft(passage, history, '')
               setPhase('study')
             }}
           >
@@ -145,6 +198,7 @@ export default function FreeRecallPage() {
             className={`${btn} mt-3`}
             onClick={() => {
               setRecall('')
+              writeDraft(passage, history, '')
               setPhase('recall')
             }}
           >

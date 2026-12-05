@@ -100,6 +100,7 @@ export const ar: Record<string, string> = {
   'route.title.reading.pen': 'إعدادات القلم',
   'route.title.reading.welcome': 'مرحبًا بك في القراءة',
   'route.title.settings.accessibility': 'إعدادات إمكانية الوصول',
+  'route.title.settings.account': 'إعدادات الحساب',
   'route.title.settings.embeds': 'مضيفو التضمين',
   'route.title.settings.operator': 'وحدة تحكم المشغّل',
   'route.title.share.plan.accept': 'قبول دعوة إلى خطة',

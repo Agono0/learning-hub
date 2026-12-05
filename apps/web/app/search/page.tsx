@@ -538,39 +538,44 @@ function SearchPageInner() {
                     )}
                   </div>
                 )}
-                <MotionSurface
-                  id="search.page.list"
-                  key={`${debounced}|${activeScope}`}
-                  className="space-y-2"
-                >
-                  {shown.map((hit, i) => (
-                    <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
-                      <Link
-                        // Every result is a route: a page of results would prefetch the lot.
-                        prefetch={false}
-                        href={hit.href}
-                        className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-sm">
-                            <Marked text={hit.title || '(untitled)'} />
-                            {hit.kind === 'task' && hit.done ? (
-                              <Badge tone="neutral" className="ms-2 align-middle">
-                                done
-                              </Badge>
-                            ) : null}
-                          </span>
-                          <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
-                            {KIND_LABELS[hit.kind] ?? hit.kind}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-sm text-tertiary leading-relaxed">
-                          <Marked text={hit.snippet} ranges={hit.snippetRanges} />
-                        </p>
-                      </Link>
-                    </MotionItem>
-                  ))}
-                </MotionSurface>
+                {/* The All scope already draws every hit in the grouped overview above; this flat
+                    list is the same results a second time. It is kept for the single-scope views,
+                    which have no overview. */}
+                {activeScope !== 'all' && (
+                  <MotionSurface
+                    id="search.page.list"
+                    key={`${debounced}|${activeScope}`}
+                    className="space-y-2"
+                  >
+                    {shown.map((hit, i) => (
+                      <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
+                        <Link
+                          // Every result is a route: a page of results would prefetch the lot.
+                          prefetch={false}
+                          href={hit.href}
+                          className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-sm">
+                              <Marked text={hit.title || '(untitled)'} />
+                              {hit.kind === 'task' && hit.done ? (
+                                <Badge tone="neutral" className="ms-2 align-middle">
+                                  done
+                                </Badge>
+                              ) : null}
+                            </span>
+                            <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
+                              {KIND_LABELS[hit.kind] ?? hit.kind}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm text-tertiary leading-relaxed">
+                            <Marked text={hit.snippet} ranges={hit.snippetRanges} />
+                          </p>
+                        </Link>
+                      </MotionItem>
+                    ))}
+                  </MotionSurface>
+                )}
                 {!search.more && shown.length >= 5000 && (
                   <Callout tone="neutral">
                     You reached the browsing limit. Narrow the query to find more specific records.

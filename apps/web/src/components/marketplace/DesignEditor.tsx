@@ -7,6 +7,7 @@
  * editable duplicate.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { UnsavedChanges } from '@/components/settings/UnsavedChanges'
 import { Check, Copy, Save, Share2, ShieldAlert, ShieldCheck, Sparkles, Upload } from 'lucide-react'
 import {
   duplicateDesignSystem,
@@ -96,6 +97,10 @@ export function DesignEditor({ t }: { t: T }) {
   const [grayFacts, setGrayFacts] = useState<GrayscaleFacts | null>(null)
   const [confirmed, setConfirmed] = useState(false)
   const dirty = useRef(false)
+  // The same list the settings page hands UnsavedChanges: it is what the warning counts and what
+  // arms the tab-close guard (#2603).
+  const [dirtyKeys, setDirtyKeys] = useState<string[]>([])
+  const [switchBlocked, setSwitchBlocked] = useState(false)
 
   const [loadFailed, setLoadFailed] = useState(false)
   const refresh = useCallback(async () => {
@@ -146,8 +151,44 @@ export function DesignEditor({ t }: { t: T }) {
     [list],
   )
 
-  function edit(next: DesignSystem) {
+  /** One place marks the copy dirty, so the warning and the guard cannot disagree with the ref. */
+  function markDirty(): void {
     dirty.current = true
+    setDirtyKeys(['design'])
+  }
+
+  function markClean(): void {
+    dirty.current = false
+    setDirtyKeys([])
+    setSwitchBlocked(false)
+  }
+
+  /**
+   * Runs a switch only when there is nothing unsaved to lose (#2603). Opening another design, a
+   * built-in copy or a new document all replace the document in place, and they used to do it
+   * without a word; the reader is told what is pending instead.
+   */
+  function requestSwitch(go: () => void): void {
+    if (dirty.current) {
+      setSwitchBlocked(true)
+      return
+    }
+    setSwitchBlocked(false)
+    go()
+  }
+
+  /** Back to the stored values: the saved row if there is one, a fresh copy otherwise. */
+  function resetToLoaded(): void {
+    markClean()
+    if (saved) {
+      void open(saved, false)
+      return
+    }
+    startNew()
+  }
+
+  function edit(next: DesignSystem) {
+    markDirty()
     setDoc(next)
   }
 
@@ -155,7 +196,7 @@ export function DesignEditor({ t }: { t: T }) {
     if (builtin) {
       const src = BUILTIN_DESIGNS.find((d) => d.id === id)!
       const copyId = freshId(taken, `${src.name} copy`)
-      dirty.current = true
+      markDirty()
       setSaved(null)
       setStamp(null)
       setDoc(duplicateDesignSystem(src, copyId, t('design.copyName', { name: src.name })))
@@ -171,7 +212,7 @@ export function DesignEditor({ t }: { t: T }) {
       reportWriteFailure(err, 'that design')
       return
     }
-    dirty.current = false
+    markClean()
     setSaved(id)
     setStamp(list?.designs.find((d) => d.id === id)?.updatedAt ?? null)
     setDoc(res.document)
@@ -181,7 +222,7 @@ export function DesignEditor({ t }: { t: T }) {
   function startNew() {
     const base = BUILTIN_DESIGNS[0]
     const name = t('design.newName')
-    dirty.current = true
+    markDirty()
     setSaved(null)
     setStamp(null)
     setDoc(duplicateDesignSystem(base, freshId(taken, name), name))
@@ -209,7 +250,7 @@ export function DesignEditor({ t }: { t: T }) {
         setSaved(doc.id)
         setStamp(res.summary.updatedAt)
       }
-      dirty.current = false
+      markClean()
       toast({ tone: 'success', title: activate ? t('design.savedActive') : t('design.saved') })
       await refresh()
     } catch (e) {
@@ -334,10 +375,20 @@ export function DesignEditor({ t }: { t: T }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      {/* Unsaved edits are stated before they can be lost: the warning the settings page already
+          uses, which also guards the tab (#2603). */}
+      <div className="lg:col-span-2">
+        <UnsavedChanges dirty={dirtyKeys} onReset={resetToLoaded} pageId="design.editor" />
+        {switchBlocked && (
+          <p role="status" className="mt-1 text-sm text-danger-text">
+            {t('design.switchBlocked')}
+          </p>
+        )}
+      </div>
       <Panel
         title={t('design.list.title')}
         actions={
-          <Button variant="secondary" onClick={startNew}>
+          <Button variant="secondary" onClick={() => requestSwitch(startNew)}>
             {t('design.new')}
           </Button>
         }
@@ -351,7 +402,7 @@ export function DesignEditor({ t }: { t: T }) {
               <li key={d.id}>
                 <button
                   type="button"
-                  onClick={() => void open(d.id, false)}
+                  onClick={() => requestSwitch(() => void open(d.id, false))}
                   className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-start text-sm hover:bg-black/5 dark:hover:bg-white/5"
                   aria-current={saved === d.id}
                 >
@@ -383,7 +434,7 @@ export function DesignEditor({ t }: { t: T }) {
               <Button
                 variant="ghost"
                 icon={<Copy size={14} aria-hidden />}
-                onClick={() => void open(d.id, true)}
+                onClick={() => requestSwitch(() => void open(d.id, true))}
               >
                 {t('design.copy')}
               </Button>

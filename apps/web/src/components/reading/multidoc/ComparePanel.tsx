@@ -33,6 +33,7 @@ export function ComparePanel({
   const [afterId, setAfterId] = useState(() => sources[1]?.id ?? '')
   const [current, setCurrent] = useState(-1)
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
 
   // The shelf arrives after the first render, so the pair is filled in when it lands.
   useEffect(() => {
@@ -140,10 +141,21 @@ export function ComparePanel({
               variant="ghost"
               disabled={changes.length === 0}
               onClick={() => {
-                if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                  void navigator.clipboard.writeText(changesToText(changes))
-                }
-                setCopied(true)
+                // The line under the button says what the clipboard write did, not what was hoped.
+                const write =
+                  typeof navigator !== 'undefined' && navigator.clipboard
+                    ? navigator.clipboard.writeText(changesToText(changes))
+                    : Promise.reject(new Error('no clipboard'))
+                write.then(
+                  () => {
+                    setCopyFailed(false)
+                    setCopied(true)
+                  },
+                  () => {
+                    setCopied(false)
+                    setCopyFailed(true)
+                  },
+                )
               }}
             >
               {t('l6m.compare.export')}
@@ -152,6 +164,11 @@ export function ComparePanel({
           {copied ? (
             <p className="text-xs text-tertiary" role="status">
               {t('l6m.compare.copied')}
+            </p>
+          ) : null}
+          {copyFailed ? (
+            <p className="text-xs text-danger-text" role="alert">
+              {t('l6m.compare.copyFailed')}
             </p>
           ) : null}
 
