@@ -106,10 +106,11 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
               <Timer className="h-4 w-4 text-white/60" aria-hidden />
               {t('metadata.timing.title')}
             </h2>
+            {/* The numbers go through the translator's params rather than `.replace`: the params
+                path formats each one for the locale and isolates it, so an Arabic sentence keeps
+                its digits in the right place instead of pasting them in raw. */}
             <p className="mt-2 text-sm text-white/60">
-              {t('metadata.sizes.line')
-                .replace('{first}', String(body.buckets[0]))
-                .replace('{last}', String(body.maxItemBytes))}
+              {t('metadata.sizes.line', { first: body.buckets[0], last: body.maxItemBytes })}
             </p>
             <p className="mt-1 text-sm text-white/60">
               {t('metadata.timing.line')
