@@ -12,6 +12,7 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { staleCounts } from './lib/baseline-slack.mjs'
 import { findSmallTouchTargets } from './touch-targets-rules.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -43,12 +44,7 @@ export function regressions(counts, baseline) {
     .map(([f, n]) => ({ file: f, now: n, was: baseline[f] ?? 0 }))
 }
 
-/** Baseline rows above the real count. Slack lets the same debt return unnoticed. */
-export function staleRows(counts, baseline) {
-  return Object.entries(baseline)
-    .filter(([f, n]) => (counts[f] ?? 0) < n)
-    .map(([f, n]) => ({ file: f, now: counts[f] ?? 0, was: n }))
-}
+export { staleCounts as staleRows } from './lib/baseline-slack.mjs'
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = scan()
@@ -63,7 +59,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
   const bad = regressions(counts, baseline)
-  const slack = staleRows(counts, baseline)
+  const slack = staleCounts(counts, baseline)
   if (slack.length) {
     for (const r of slack)
       console.error(

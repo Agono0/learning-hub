@@ -281,7 +281,9 @@ function Control({
           <span
             className={cx(
               'block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200',
-              value === true ? 'translate-x-5.5' : 'translate-x-0.5',
+              value === true
+                ? 'translate-x-5.5 rtl:-translate-x-5.5'
+                : 'translate-x-0.5 rtl:-translate-x-0.5',
             )}
           />
         </span>

@@ -23,6 +23,7 @@
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { staleFiles } from './lib/baseline-slack.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const WEB = join(ROOT, 'apps/web')
@@ -130,8 +131,10 @@ for (const finding of fresh) {
 
 // A baseline row whose file has no finding left is slack: it would let the same debt come back
 // unnoticed. Fix the file, then delete the row (or run --write-baseline).
-const found = new Set(findings.map((f) => f.path))
-const stale = baseline.files.filter((path) => !found.has(path))
+const stale = staleFiles(
+  baseline.files,
+  findings.map((f) => f.path),
+)
 if (stale.length) {
   console.log(`motion: ${stale.length} stale baseline row(s), the file no longer has a finding`)
   for (const path of stale) console.log(`    ${path}`)
