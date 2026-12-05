@@ -151,4 +151,4 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Test plan:** component test: render both tab states, submit an explanation, assert the POST body and the reply rendering.
 - **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (Teach Alex tab label line 283, protege reset line 194).
 - **Baseline:** [x] implemented: the tab ships in `apps/web/app/debate/page.tsx`.
-- **Arabic and RTL:** The tab, prompts, button, callout titles and the rule-based note come from lane `l47-debate-page`; in the studio Alex's reply is phrased from the lane via `replyCode`; the classic view shows the server's English reply; the learner's typed explanation keeps the direction of its own script.
+- **Arabic and RTL:** The tab, prompts, button, callout titles and the rule-based note come from lane `l47-debate-page`; Alex's reply and the ruling feedback are phrased from the lane via the `replyCode` / `feedbackCodes` the server now returns beside its English prose (an older response without them falls back to the prose); the learner's typed explanation keeps the direction of its own script.

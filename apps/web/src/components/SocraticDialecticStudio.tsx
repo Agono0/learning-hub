@@ -154,7 +154,10 @@ function nodeTypeWord(tr: Tr, type: ToulminNodeType): string {
   return map[type]
 }
 
-function verdictFeedback(tr: Tr, res: VerdictAssessment): string {
+export function verdictFeedback(
+  tr: Tr,
+  res: Pick<VerdictAssessment, 'feedbackCodes' | 'missingConcepts'>,
+): string {
   if (res.feedbackCodes.length === 0) return tr('debate.studio.feedback.verdict.ok')
   const part: Record<VerdictFeedbackCode, string> = {
     state_conditions: tr('debate.studio.feedback.verdict.stateConditions'),
@@ -168,7 +171,11 @@ function verdictFeedback(tr: Tr, res: VerdictAssessment): string {
   })
 }
 
-function protegeReplyText(tr: Tr, res: ProtegeResponse, title: string): string {
+export function protegeReplyText(
+  tr: Tr,
+  res: Pick<ProtegeResponse, 'replyCode' | 'replyConcept'>,
+  title: string,
+): string {
   if (res.replyCode === 'understood')
     return tr('debate.studio.feedback.protege.understood', { title })
   if (res.replyCode === 'unsure_about_concept') {

@@ -19,7 +19,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, Gavel, Scale, Sparkles, User, XCircle } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { canSubmitVerdict, verdictBody } from '@/lib/debate-verdict'
-import { SocraticDialecticStudio } from '@/components/SocraticDialecticStudio'
+import {
+  SocraticDialecticStudio,
+  protegeReplyText,
+  verdictFeedback,
+} from '@/components/SocraticDialecticStudio'
+import type { ProtegeReplyCode, VerdictFeedbackCode } from '@learning-hub/core/dialectic'
 import {
   Button,
   Callout,
@@ -83,7 +88,13 @@ interface DetailResponse {
 
 interface VerdictResponse {
   debate: Debate
-  assessment: { score: number; feedback: string }
+  assessment: {
+    score: number
+    feedback: string
+    // Added by the server with the prose, so the reader's language can phrase it.
+    feedbackCodes?: VerdictFeedbackCode[]
+    missingConcepts?: string[]
+  }
   xpAwarded: number
 }
 
@@ -91,6 +102,8 @@ interface ProtegeReply {
   reply: string
   understood: boolean
   missingConcepts: string[]
+  replyCode?: ProtegeReplyCode
+  replyConcept?: string
 }
 
 const FALLACIES: FallacyKey[] = [
@@ -502,7 +515,12 @@ export default function DebateArenaPage() {
                               })
                         }
                       >
-                        {submitVerdict.data.assessment.feedback}
+                        {submitVerdict.data.assessment.feedbackCodes
+                          ? verdictFeedback(tr, {
+                              feedbackCodes: submitVerdict.data.assessment.feedbackCodes,
+                              missingConcepts: submitVerdict.data.assessment.missingConcepts ?? [],
+                            })
+                          : submitVerdict.data.assessment.feedback}
                       </Callout>
                     ) : null}
                   </Panel>
@@ -543,7 +561,16 @@ export default function DebateArenaPage() {
                       tone={protege.data.understood ? 'success' : 'accent'}
                       title={tr('debate.protege.says')}
                     >
-                      {protege.data.reply}
+                      {protege.data.replyCode
+                        ? protegeReplyText(
+                            tr,
+                            {
+                              replyCode: protege.data.replyCode,
+                              replyConcept: protege.data.replyConcept,
+                            },
+                            caseMeta.protegeConcept,
+                          )
+                        : protege.data.reply}
                       <span className="mt-1 block text-xs opacity-75">
                         {tr('debate.protege.ruleBased')}
                       </span>
