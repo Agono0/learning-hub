@@ -70,6 +70,16 @@ describe('submit grades only what is still in rotation', () => {
     expect(ids).not.toContain(suspendedCardId)
   })
 
+  it('returns the totals the result screen shows, counted from the graded rows', async () => {
+    const res = await submit([
+      { cardId: liveCardId, answer: 'answer' },
+      { cardId: liveCardId, answer: 'wrong' },
+    ])
+    const body = (await res.json()) as { correct: number; scored: number }
+    expect(body.scored).toBe(2)
+    expect(body.correct).toBe(1)
+  })
+
   it('counts only the live card, so a retired answer cannot inflate the score', async () => {
     const res = await submit([
       { cardId: liveCardId, answer: 'answer' },

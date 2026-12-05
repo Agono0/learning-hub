@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCurriculumT } from './use-curriculum-t'
 import { Markdown } from '@/ui/Markdown'
 import { ExerciseInput, isAnswerReady, type AnswerValue } from '@/ui/exercises'
-import { mockAnswerString, mockQuestionExercise } from '@/lib/mock-exercise'
+import { mockAnswerString, mockBreakdownRows, mockQuestionExercise } from '@/lib/mock-exercise'
 import { formatMockClock, mockClock, worryDumpShortfall } from '@/lib/mock-clock'
 import { CalendarClock, GraduationCap, Lock, Sparkles, Timer, Unlock, Wand2 } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
@@ -170,6 +170,8 @@ export default function CurriculumPage() {
     correct: number
     scored: number
     pKnownPct: number
+    /** One row per graded question, so the taker can see which ones they got right. */
+    rows: { cardId: number; prompt: string; correct: boolean }[]
   } | null>(null)
   // The clock ticks on its own: it was read at render time only, so it froze between keystrokes.
   const [now, setNow] = useState(() => Date.now())
@@ -258,7 +260,8 @@ export default function CurriculumPage() {
       setCourseId(r.courseId)
       toast({ title: t.t('cls.mock.toastCreated'), tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const builderValid =
@@ -308,7 +311,8 @@ export default function CurriculumPage() {
       setExamTitle('')
       toast({ title: t.t('cls.mock.toastSaved'), tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const startMock = useMutation({
@@ -326,7 +330,8 @@ export default function CurriculumPage() {
       return body as { exam: PublicMockExam }
     },
     onSuccess: (r) => setMock(r.exam),
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const submitMock = useMutation({
@@ -353,10 +358,14 @@ export default function CurriculumPage() {
         r?.graded
           .filter((g) => g.pKnownAfter > 0)
           .reduce((acc, g, _i, arr) => acc + g.pKnownAfter / arr.length, 0) ?? 0
+      const graded = r?.graded ?? []
       setMockResult({
         correct: r?.correct ?? 0,
         scored: r?.scored ?? 0,
         pKnownPct: Math.round(avg * 100),
+        // The paper is still in hand here, so the prompts come from it and the verdicts from the
+        // server. Nothing is re-graded in the browser.
+        rows: mock ? mockBreakdownRows(mock.questions, graded) : [],
       })
       void qc.invalidateQueries({ queryKey: ['skills'] })
       setMock(null)
@@ -364,7 +373,8 @@ export default function CurriculumPage() {
       setAnswers({})
       toast({ title: t.t('cls.mock.toastGraded'), tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   // GSAP moment: the "Study next" recommendation rows rise in with a capped
@@ -960,6 +970,39 @@ export default function CurriculumPage() {
                     pKnown: mockResult.pKnownPct,
                   })}
                 </div>
+                {mockResult.rows.length > 0 && (
+                  <div className="space-y-1" data-testid="mock-breakdown">
+                    <div className="label">{t.t('cls.mock.breakdown.title')}</div>
+                    <ul className="space-y-1">
+                      {mockResult.rows.map((row) => (
+                        <li
+                          key={row.cardId}
+                          className="flex items-start gap-2 text-xs"
+                          data-correct={row.correct ? 'true' : 'false'}
+                        >
+                          <span
+                            aria-hidden
+                            className={
+                              row.correct
+                                ? 'font-semibold text-status-success-text'
+                                : 'font-semibold text-status-danger-text'
+                            }
+                          >
+                            {row.correct ? '✓' : '✗'}
+                          </span>
+                          <span className="text-faint">{row.prompt}</span>
+                          <span className="sr-only">
+                            {t.t(
+                              row.correct
+                                ? 'cls.mock.breakdown.correct'
+                                : 'cls.mock.breakdown.wrong',
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <div className="space-y-2" data-testid="mock-next-steps">
                   <div className="label">{t.t('cls.mock.nextTitle')}</div>
                   <div className="flex flex-wrap gap-2">

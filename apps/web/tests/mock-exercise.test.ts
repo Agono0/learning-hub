@@ -14,7 +14,7 @@ import {
   type MockQuestion,
 } from '@learning-hub/core/curriculum'
 import { isAnswerReady } from '@/ui/exercises'
-import { mockAnswerString, mockQuestionExercise } from '@/lib/mock-exercise'
+import { mockAnswerString, mockBreakdownRows, mockQuestionExercise } from '@/lib/mock-exercise'
 
 const choice = (over: Partial<MockQuestion> = {}): MockQuestion => ({
   index: 0,
@@ -103,7 +103,9 @@ describe('what the renderer emits, as the answer string the server grades', () =
   it('sends typed text as typed, and the server grader accepts any listed answer', () => {
     const pub = publicMockQuestion(typed())
     expect(mockAnswerString(pub, { text: 'Testing Effect ' })).toBe('Testing Effect ')
-    expect(gradeMockAnswer(typeinCard, mockAnswerString(pub, { text: 'Testing Effect ' }))).toBe(true)
+    expect(gradeMockAnswer(typeinCard, mockAnswerString(pub, { text: 'Testing Effect ' }))).toBe(
+      true,
+    )
     expect(gradeMockAnswer(typeinCard, mockAnswerString(pub, { text: 'retrieval practice' }))).toBe(
       true,
     )
@@ -123,5 +125,32 @@ describe('unanswered detection is the renderer’s own', () => {
     expect(isAnswerReady(c, { choice: 0 })).toBe(true)
     expect(isAnswerReady(t, { text: '   ' })).toBe(false)
     expect(isAnswerReady(t, { text: 'x' })).toBe(true)
+  })
+})
+
+describe('the result screen shows per-question correctness (#3421)', () => {
+  const paper = [choice(), typed()]
+  it('marks each graded question with the verdict the server sent', () => {
+    const rows = mockBreakdownRows(paper, [
+      { cardId: 11, correct: true },
+      { cardId: 12, correct: false },
+    ])
+    expect(rows.map((r) => [r.cardId, r.correct])).toEqual([
+      [11, true],
+      [12, false],
+    ])
+    expect(rows[0]!.prompt).toBe(paper[0]!.prompt)
+  })
+  it('leaves out a question the server did not grade, so the list matches the score', () => {
+    const rows = mockBreakdownRows(paper, [{ cardId: 11, correct: true }])
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.cardId).toBe(11)
+  })
+  it('keeps the paper order, whatever order the server graded in', () => {
+    const rows = mockBreakdownRows(paper, [
+      { cardId: 12, correct: false },
+      { cardId: 11, correct: true },
+    ])
+    expect(rows.map((r) => r.cardId)).toEqual([11, 12])
   })
 })

@@ -33,3 +33,20 @@ export function mockAnswerString(q: PublicMockQuestion, value: AnswerValue | und
   if (typeof v.text === 'string') return v.text
   return ''
 }
+
+/**
+ * The result screen's per-question rows (#3421).
+ *
+ * The verdicts come from the server, keyed by card; the prompts come from the paper the page still
+ * holds. A question the server did not grade - a suspended card, a card edited away - has no row, so
+ * the list can never disagree with the score above it.
+ */
+export function mockBreakdownRows(
+  questions: PublicMockQuestion[],
+  graded: { cardId: number; correct: boolean }[],
+): { cardId: number; prompt: string; correct: boolean }[] {
+  const byCard = new Map(graded.map((g) => [g.cardId, g.correct]))
+  return questions
+    .filter((q) => byCard.has(q.cardId))
+    .map((q) => ({ cardId: q.cardId, prompt: q.prompt, correct: byCard.get(q.cardId) === true }))
+}

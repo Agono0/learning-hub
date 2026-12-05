@@ -146,8 +146,12 @@ export const POST = withRoute(async (req: Request) => {
       for (const card of rows) cardsById.set(card.id, card)
     }
     const graded = withTransaction((tx) => {
-      const out: { cardId: number; skillId: number | null; pKnownAfter: number; correct: boolean }[] =
-        []
+      const out: {
+        cardId: number
+        skillId: number | null
+        pKnownAfter: number
+        correct: boolean
+      }[] = []
       for (const r of results) {
         const card = cardsById.get(r.cardId)
         if (!card) continue
@@ -178,7 +182,14 @@ export const POST = withRoute(async (req: Request) => {
       }
       return out
     })
-    return Response.json({ ok: true, graded })
+    // Totals come from the rows the server graded, so the result screen never counts the client's
+    // own claims: `scored` is how many were graded, `correct` how many of those were right.
+    return Response.json({
+      ok: true,
+      graded,
+      scored: graded.length,
+      correct: graded.filter((g) => g.correct).length,
+    })
   }
 
   // unreachable with the zod enum above — kept as a defensive fallback

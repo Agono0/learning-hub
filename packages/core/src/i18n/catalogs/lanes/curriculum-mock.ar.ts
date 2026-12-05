@@ -28,6 +28,9 @@ export const ar: Record<string, string> = {
   'cls.mock.result':
     'تم التسليم. {correct} من {scored} إجابات صحيحة. متوسط إتقان المهارات بعد هذا الاختبار: {pKnown}%. تم تحديث الإتقان وتقييم Elo.',
   'cls.mock.question': 'السؤال {n}',
+  'cls.mock.breakdown.title': 'سؤالًا سؤالًا',
+  'cls.mock.breakdown.correct': 'إجابة صحيحة',
+  'cls.mock.breakdown.wrong': 'إجابة خاطئة',
   'cls.mock.pageTitle': 'المنهج',
   'cls.mock.pageSubtitle': 'دورات مصمَّمة بالتصميم العكسي، وخريطة مهارات مقفلة، ووضع الاختبار.',
   'cls.mock.generate': 'أنشئ دورة',
