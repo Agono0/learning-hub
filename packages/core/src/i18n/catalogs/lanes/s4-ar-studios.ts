@@ -925,7 +925,8 @@ export const en: Record<string, string> = {
   's4m.inquirystudio.21': 'Go to Workbench & Run Trial #{n}',
   's4m.inquirystudio.22': 'Trial #{n}',
   's4m.inquirystudio.23': 'Strict VOTAT Isolated',
-  's4m.inquirystudio.24': 'Confounded ({n} variables altered)',
+  's4m.inquirystudio.24':
+    '{n, plural, one {Confounded (# variable altered)} other {Confounded (# variables altered)}}',
   's4m.inquirystudio.25': '+ Run Another Parameter Trial',
   's4m.inquirystudio.26': 'Advance to Anomalous Crucible',
   's4m.inquirystudio.27': 'Step {n}: Anomalous Evidence Crucible ({cite})',
