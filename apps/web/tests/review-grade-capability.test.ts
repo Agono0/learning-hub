@@ -31,7 +31,9 @@ describe('review grade write', () => {
   const text = readFileSync(ROUTE, 'utf8')
 
   it('asks for study.state', () => {
-    expect(handlerBody(text, 'POST')).toContain("requirePrincipal(req, { capability: 'study.state' })")
+    expect(handlerBody(text, 'POST')).toContain(
+      "requirePrincipal(req, { capability: 'study.state' })",
+    )
   })
 
   it('leaves no bare gate in the grade write', () => {
