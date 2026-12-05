@@ -307,8 +307,6 @@ export const ar: Record<string, string> = {
   'stepup.error.code': 'لم يتطابق. جرّب مرة أخرى.',
   'stepup.error.session': 'ألصق معرّف الجلسة أولًا.',
   'stepup.error.server': 'لم يُسجَّل الإثبات. جرّب مرة أخرى.',
-  'stepup.unavailable':
-    'إثبات الهوية غير متاح في هذا الإصدار بعد، فلم يُسجَّل شيء ولم تُحسب أي محاولة.',
   'stepup.error.load': 'لم تُحمَّل حالة الإثبات.',
   'stepup.error.title': 'لم يُحمَّل شيء',
   'stepup.error.body': 'تعذّرت قراءة قائمة الإجراءات. لم يتغيّر شيء.',

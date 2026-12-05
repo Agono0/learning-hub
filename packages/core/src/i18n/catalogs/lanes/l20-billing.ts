@@ -236,4 +236,6 @@ export const en: Record<string, string> = {
   'billing.records.archive.preset.last-quarter': 'last quarter',
   'billing.records.archive.preset.all': 'all time',
   'billing.records.archive.presets': 'Archive presets: {presets}',
+  'stepup.unavailable':
+    'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
 }

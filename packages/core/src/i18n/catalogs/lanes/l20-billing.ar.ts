@@ -219,4 +219,6 @@ export const ar: Record<string, string> = {
   'billing.records.archive.preset.last-quarter': 'الربع الماضي',
   'billing.records.archive.preset.all': 'كل الفترات',
   'billing.records.archive.presets': 'إعدادات الأرشيف: {presets}',
+  'stepup.unavailable':
+    'إثبات الهوية غير متاح في هذا الإصدار بعد، فلم يُسجَّل شيء ولم تُحسب أي محاولة.',
 }
