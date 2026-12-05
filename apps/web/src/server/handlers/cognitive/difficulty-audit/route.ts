@@ -27,7 +27,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 const auditInputSchema = selfReportedBehaviorSchema.extend({
   /** Optional timezone offset (minutes) for day bucketing, as elsewhere */
-  tzOffset: z.number().int().min(-720).max(840).optional(),
+  tzOffset: z.number().int().min(-840).max(840).optional(),
 })
 
 /** How many days back the GET audit window looks. */

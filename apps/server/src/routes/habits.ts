@@ -23,7 +23,7 @@ const DAY_MS = 86_400_000
 /** GET /habits?all=1&tzOffset=N — all=1 includes archived habits; tz shifts the day key. */
 const habitsQuerySchema = z.object({
   all: z.coerce.number().int().optional(),
-  tzOffset: z.coerce.number().int().min(-720).max(840).optional(),
+  tzOffset: z.coerce.number().int().min(-840).max(840).optional(),
 })
 
 /** Habit creation (Atomic Habits 4-law loop; cue + response required via validateHabit). */
@@ -48,7 +48,7 @@ const checkinSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be a YYYY-MM-DD day key')
     .optional(),
   note: z.string().max(500).optional(),
-  tzOffset: z.number().int().min(-720).max(840).optional(),
+  tzOffset: z.number().int().min(-840).max(840).optional(),
 })
 
 /** GET /habits/history?id=N — one habit's full check-in log. */

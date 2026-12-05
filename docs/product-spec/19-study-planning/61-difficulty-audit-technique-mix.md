@@ -63,7 +63,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
   - 2. Minutes per technique are numbers from 0 to 10000 in a record keyed by any string.
   - 3. The record key is a plain string, so unknown ids pass the schema although a comment says they are rejected, a finding.
   - 4. An optional note of up to 500 characters is allowed, and the comment above it speaks of cards from reading sources, which does not match, a finding.
-  - 5. The request body adds a time zone offset from minus 720 to 840 minutes.
+  - 5. The request body adds a time zone offset from minus 840 to 840 minutes.
   - 6. The offset is used by the server to derive telemetry, per its comment.
   - 7. Ten thousand minutes in one technique exceeds the minutes in a 28 day window, a finding.
   - 8. A test asserts the limits and the unknown id case.

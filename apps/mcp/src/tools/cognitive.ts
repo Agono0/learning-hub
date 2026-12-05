@@ -403,7 +403,7 @@ export const cognitiveTools: RegisteredTool[] = [
         .describe(
           'Self-reported minutes per technique id (practice_testing, rereading, …); telemetry cannot see these',
         ),
-      tzOffset: z.number().int().min(-720).max(840).default(0),
+      tzOffset: z.number().int().min(-840).max(840).default(0),
     },
     async ({ windowDays, minutesByTechnique, tzOffset }) => {
       const measured = deriveMeasuredBehavior(tzOffset, windowDays)

@@ -76,7 +76,7 @@ const reviewBodySchema = z.object({
     .optional(),
   // tz threading ONLY: client's new Date().getTimezoneOffset() so the response
   // `day` buckets into the user's local day (nothing else in this route changed)
-  tzOffset: z.number().int().min(-720).max(840).optional().default(0),
+  tzOffset: z.number().int().min(-840).max(840).optional().default(0),
 })
 
 async function globalFsrsConfig(): Promise<{
@@ -261,7 +261,7 @@ export const GET = withRoute(async (req: Request) => {
     const capped = capRows.filter((d) => d.cap != null)
     if (capped.length > 0) {
       const tzOffset = Number(url.searchParams.get('tzOffset') ?? 0)
-      const off = Number.isFinite(tzOffset) ? Math.max(-720, Math.min(840, tzOffset)) : 0
+      const off = Number.isFinite(tzOffset) ? Math.max(-840, Math.min(840, tzOffset)) : 0
       const localNow = now.getTime() - off * 60_000
       const dayStartIso = new Date(
         Math.floor(localNow / DAY_MS) * DAY_MS + off * 60_000,
