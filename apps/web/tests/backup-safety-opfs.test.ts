@@ -14,21 +14,22 @@ class FakeFile {
     return { size: this.data.byteLength }
   }
   async createSyncAccessHandle() {
-    const file = this
+    // The handle's methods are arrow functions, so `this` is already the FakeFile instance inside
+    // them; aliasing it to a local would only rename the same object.
     return {
       truncate: (n: number) => {
-        file.data = file.data.slice(0, n)
+        this.data = this.data.slice(0, n)
       },
       write: (d: Uint8Array) => {
-        if (file.failWrite) return 0
-        file.data = d.slice()
+        if (this.failWrite) return 0
+        this.data = d.slice()
         return d.byteLength
       },
       flush: () => undefined,
-      getSize: () => file.data.byteLength,
+      getSize: () => this.data.byteLength,
       read: (buf: Uint8Array) => {
-        buf.set(file.data)
-        return file.data.byteLength
+        buf.set(this.data)
+        return this.data.byteLength
       },
       close: () => undefined,
     }
