@@ -48,6 +48,14 @@ describe('Cardiac Coherence & Autonomic Resonance Engine', () => {
       expect(singleResult.heartRateBpm).toBeNull()
       expect(singleResult.rmssd).toBeNull()
       expect(singleResult.sdnn).toBeNull()
+
+      // Two intervals are not a rhythm either. This case used to report a coherence ratio whose
+      // rhythm term was the constant 20, so 0.6 of the ratio came from a number nobody measured.
+      const pairResult = noSignal(calculateHrvMetrics([800, 810]))
+      expect(pairResult.reason).toBe('too_few_intervals')
+      expect(pairResult.intervalCount).toBe(2)
+      expect(pairResult.coherenceRatio).toBeNull()
+      expect(pairResult.cognitiveReadinessScore).toBeNull()
     })
 
     it('filters out non-physiological outlier intervals (<300ms or >2000ms)', () => {

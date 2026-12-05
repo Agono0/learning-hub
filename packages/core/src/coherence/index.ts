@@ -114,7 +114,7 @@ export interface MeasuredHrvMetrics {
 }
 
 /**
- * No measurement: fewer than two valid intervals. Every number is null on purpose. A caller that
+ * No measurement: fewer than three valid intervals. Every number is null on purpose. A caller that
  * renders a heart rate, a coherence ratio or a readiness score from this result would be showing
  * the reader a number their body did not produce, and a plausible invented number is worse than a
  * visible gap because nothing about it announces itself. `recommendation` stays a string: telling
@@ -154,10 +154,12 @@ export function calculateHrvMetrics(rawIbis: number[]): HrvMetrics {
   // Filter valid physiological range (300ms to 2000ms)
   const ibis = rawIbis.filter((val) => Number.isFinite(val) && val >= 300 && val <= 2000)
 
-  if (ibis.length < 2) {
+  if (ibis.length < 3) {
     // Nothing was measured. Reporting a resting heart rate of 75 here made an empty screen look
     // like a reading of the reader's own body, so the numbers are null and the caller must show a
-    // gap instead of them.
+    // gap instead of them. Two intervals are not enough either: coherence is a property of the
+    // rhythm, and the ratio below used to stand in a constant for the rhythm term when there were
+    // only two.
     return {
       signal: 'none',
       reason: 'too_few_intervals',
@@ -208,7 +210,7 @@ export function calculateHrvMetrics(rawIbis: number[]): HrvMetrics {
     const secondDiff = Math.abs(ibis[i] - 2 * ibis[i - 1] + ibis[i - 2])
     smoothnessSum += secondDiff
   }
-  const meanSecondDiff = n > 2 ? smoothnessSum / (n - 2) : 20
+  const meanSecondDiff = smoothnessSum / (n - 2)
 
   // Coherence is primarily driven by sinusoidal rhythmicity (0.1 Hz oscillation) and healthy vagal tone
   const rmssdScore = Math.min(1.0, Math.max(0, (rmssd - 10) / 45))

@@ -219,7 +219,9 @@ export default function PhysiologyPage() {
         />
       ) : activeView === 'coherence' ? (
         <div className="space-y-4">
-          <CardiacCoherenceHUD onOpenStudio={() => {}} isBreathingActive={true} />
+          {/* No session runs until the studio below starts one, so the card must not claim a
+              pacer is active. `onOpenStudio` is #2216's to wire. */}
+          <CardiacCoherenceHUD onOpenStudio={() => {}} />
           <BreathingCoherenceStudio onNavigateToReview={() => router.push('/review')} />
         </div>
       ) : (
