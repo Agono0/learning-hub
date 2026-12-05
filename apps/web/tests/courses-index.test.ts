@@ -80,7 +80,7 @@ describe('CourseCard', () => {
 describe('ContinueHero', () => {
   it('names the course once, under the lesson, and states progress as one line', () => {
     const out = html(React.createElement(ContinueHero, { course, t }))
-    expect(out).toContain('Continue learning')
+    expect(out).toContain(en['courses.index.continueKicker'])
     expect(out.split('Statistics for Nurses').length - 1).toBe(1)
     expect(out).toContain('2/5 lessons done')
     expect(out).toContain('href="/courses/lesson?id=31"')
@@ -95,9 +95,9 @@ describe('CourseStatStrip', () => {
         t,
       }),
     )
-    expect(out).toContain('Lessons done')
-    expect(out).toContain('In progress')
-    expect(out).toContain('Certified')
+    expect(out).toContain(en['courses.index.statLessonsDone'])
+    expect(out).toContain(en['courses.index.statInProgress'])
+    expect(out).toContain(en['courses.index.statCertified'])
     expect(out.split('<section').length - 1).toBe(1)
   })
 })
@@ -106,7 +106,7 @@ describe('StarterRow', () => {
   const sc = {
     slug: 'nursing-basics',
     title: 'Nursing Basics',
-    subtitle: 'Start here',
+    subtitle: 'Gentle first steps',
     emoji: '🩺',
     track: 'Health',
     level: 'Intro',
@@ -120,7 +120,7 @@ describe('StarterRow', () => {
 
   it('offers install with the lesson and exercise counts pluralised', () => {
     const out = html(React.createElement(StarterRow, { sc, installMutation, t }))
-    expect(out).toContain('Install')
+    expect(out).toContain(en['courses.index.install'])
     expect(out).toContain('1 lesson')
     expect(out).toContain('2 exercises')
   })
