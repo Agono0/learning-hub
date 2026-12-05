@@ -1780,21 +1780,14 @@ function ReviewPageInner() {
           <div className="panel min-h-[280px] space-y-4">
             <div className="flex flex-wrap gap-2 text-xs uppercase tracking-widest text-tertiary">
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                {REVIEW_FORMAT_KEYS[current.type]
-                  ? t(REVIEW_FORMAT_KEYS[current.type])
-                  : current.type}
+                {REVIEW_FORMAT_KEYS[current.type] ? t(REVIEW_FORMAT_KEYS[current.type]) : current.type}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
                 {t('l7.review.meta.reps', { count: current.reps })}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
                 {t('l7.review.meta.stability', {
-                  days: formatNumber(
-                    current.stability,
-                    locale,
-                    { maximumFractionDigits: 1 },
-                    numerals,
-                  ),
+                  days: formatNumber(current.stability, locale, { maximumFractionDigits: 1 }, numerals),
                 })}
               </span>
             </div>
@@ -1931,6 +1924,7 @@ function ReviewPageInner() {
                       )}
                       <Button
                         variant={oralListening ? 'danger' : 'ghost'}
+                        className="min-h-11 min-w-11"
                         onClick={() => void handleOralRecall()}
                         title={t('l7.review.oral.title')}
                       >
@@ -1996,7 +1990,7 @@ function ReviewPageInner() {
                     onClick={() => setKeyReferenceOpen(true)}
                     aria-label={keys.t('l6.reviewKeys.open')}
                     title={keys.t('l6.reviewKeys.open')}
-                    className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
                   >
                     ?
                   </button>
