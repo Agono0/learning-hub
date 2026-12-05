@@ -53,6 +53,9 @@ export function CourseAuthoringStudio() {
   const [saveFailed, setSaveFailed] = useState(false)
   const [ready, setReady] = useState(false)
   const [lastApplied, setLastApplied] = useState<string | null>(null)
+  // Clear drops the pasted source on one click, and every panel on the page reads it, so it asks
+  // first: the work behind Review, Alignment, Restructure and Export goes with it.
+  const [confirmClear, setConfirmClear] = useState(false)
 
   useEffect(() => {
     try {
@@ -138,11 +141,37 @@ export function CourseAuthoringStudio() {
             Load example course
           </Button>
           {state.source && (
-            <Button variant="ghost" onClick={() => update({ source: '' })}>
+            <Button
+              variant="danger"
+              data-testid="course-authoring-clear"
+              onClick={() => setConfirmClear(true)}
+            >
               Clear
             </Button>
           )}
         </div>
+        {confirmClear && (
+          <Callout tone="warning" title="Clear the course source?">
+            <p className="mt-1" data-testid="course-authoring-clear-body">
+              This removes the pasted course from this browser. Review, alignment, restructure and
+              export all read it, so what they showed goes with it. It cannot be undone.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => setConfirmClear(false)}>
+                Keep it
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  update({ source: '' })
+                  setConfirmClear(false)
+                }}
+              >
+                Clear the source
+              </Button>
+            </div>
+          </Callout>
+        )}
         <p className="mt-2 text-xs opacity-80">
           Everything stays in this browser. Nothing is uploaded or published from this page.
         </p>
