@@ -22,6 +22,7 @@ import { ProgressBar } from './Progress'
 import { AlertTriangle, Brain, Sparkles, TrendingUp, Zap } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { isolateFigure } from '@/lib/studio-a11y'
+import './lane-catalogs/s57-hud-keys'
 
 export interface MetacognitiveCalibrationHUDProps {
   profile: MetacognitiveCalibrationProfile

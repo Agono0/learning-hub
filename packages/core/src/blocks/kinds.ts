@@ -31,6 +31,7 @@ export const BLOCK_KIND_TYPES = [
   'image',
   'table',
   'flashcard',
+  'card_embed',
 ] as const
 
 export type BlockKindType = (typeof BLOCK_KIND_TYPES)[number]

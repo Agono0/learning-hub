@@ -1,5 +1,7 @@
 # 16.73 Toggles, states and reversible settings
 
+**Status:** reachable - `packages/core/src/state/announce.ts` exists and the import graph reaches it; `packages/core/tests/announce.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover settings that change state, how they confirm it and how they revert. Core accessibility is 16.1.
 
 ### BIN-001 State wording for toggles

@@ -72,7 +72,7 @@ function formatIndex(value: number): string {
 
 export function MetacognitionRealDataView({
   state,
-  locale = 'en',
+  locale,
 }: {
   state: RealDataState
   locale?: string
@@ -161,7 +161,7 @@ export function MetacognitionRealDataView({
   )
 }
 
-export function MetacognitionRealDataPanel({ locale = 'en' }: { locale?: string }) {
+export function MetacognitionRealDataPanel({ locale }: { locale?: string }) {
   const query = useQuery<MetacognitionRealData>({
     queryKey: METACOGNITION_REAL_DATA_KEY,
     queryFn: () => apiGet<MetacognitionRealData>('/api/cognitive/metacognition'),

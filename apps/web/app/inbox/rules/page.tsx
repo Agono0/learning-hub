@@ -10,11 +10,14 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListPlus, RotateCcw, Trash2 } from 'lucide-react'
-import type {
-  CaptureRule,
-  RuleActionType,
-  RuleConditionType,
-  RuleConflict,
+import {
+  MAX_RULE_VALUE,
+  MAX_RULES,
+  RULES_PREVIEW_CAPTURES,
+  type CaptureRule,
+  type RuleActionType,
+  type RuleConditionType,
+  type RuleConflict,
 } from '@learning-hub/core/capture/rules'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -94,11 +97,11 @@ export default function InboxRulesPage() {
     code === 'empty-value'
       ? t('l6.rules.errEmpty')
       : code === 'value-too-long'
-        ? t('l6.rules.errTooLong')
+        ? t('l6.rules.errTooLong', { max: MAX_RULE_VALUE })
         : code === 'duplicate'
           ? t('l6.rules.errDuplicate')
           : code === 'limit'
-            ? t('l6.rules.errLimit')
+            ? t('l6.rules.errLimit', { limit: MAX_RULES })
             : t('l6.rules.errGeneric')
 
   const refresh = () => void qc.invalidateQueries({ queryKey: ['capture-rules'] })
@@ -119,20 +122,20 @@ export default function InboxRulesPage() {
   })
 
   const toggle = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
     mutationFn: (input: { ruleKey: string; enabled: boolean }) =>
       apiSend('/api/capture/rules', 'PATCH', input),
     onSuccess: refresh,
   })
 
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
     mutationFn: (ruleKey: string) => apiSend('/api/capture/rules', 'DELETE', { ruleKey }),
     onSuccess: refresh,
   })
 
   const undo = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
     mutationFn: (ruleKey: string) =>
       apiSend<{ ok: true; reverted: number }>('/api/capture/rules/undo', 'POST', { ruleKey }),
     onSuccess: (r) => {
@@ -160,7 +163,7 @@ export default function InboxRulesPage() {
   }
 
   const preview = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
     mutationFn: () =>
       apiGet<{ preview: PreviewHit[]; captures: PreviewCapture[] }>(
         `/api/capture/rules/preview?stopOnFirstMatch=${stop ? '1' : '0'}`,
@@ -293,7 +296,7 @@ export default function InboxRulesPage() {
             disabled={preview.isPending}
             onClick={() => preview.mutate()}
           >
-            {t('l6.rules.preview')}
+            {t('l6.rules.preview', { count: RULES_PREVIEW_CAPTURES })}
           </Button>
         </div>
       </form>
@@ -301,7 +304,9 @@ export default function InboxRulesPage() {
       {preview.data && (
         <section data-testid="rules-preview" className={`p-4 ${GLASS}`}>
           {preview.data.preview.length === 0 ? (
-            <p className="text-sm text-tertiary">{t('l6.rules.previewNone')}</p>
+            <p className="text-sm text-tertiary">
+              {t('l6.rules.previewNone', { count: RULES_PREVIEW_CAPTURES })}
+            </p>
           ) : (
             <ul className="m-0 list-none space-y-2 p-0">
               {preview.data.preview.map((hit) => {

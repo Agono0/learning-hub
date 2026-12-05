@@ -139,7 +139,7 @@ export async function fetchSavedSearches(workspaceId?: string): Promise<RemoteSa
   let server: RemoteSavedSearch[]
   try {
     const r = await apiGet<{ searches: RemoteSavedSearch[] }>('/api/saved-searches')
-    server = r.searches
+    server = r.searches ?? []
   } catch {
     return readLegacyLists(workspaceId).map((s) => ({ ...s, createdAt: '' }))
   }

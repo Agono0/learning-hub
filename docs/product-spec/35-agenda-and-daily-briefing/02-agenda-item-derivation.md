@@ -1,5 +1,7 @@
 # 35-02 Agenda item derivation
 
+**Status:** reachable - `apps/web/src/components/dashboard/DailyLoopWidget.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
+
 How each row is built from the facts the dashboard handler gathers. The builder is `buildAgenda` in `packages/core/src/agenda.ts`.
 
 ### AGD-103 Builder contract and shared row guards

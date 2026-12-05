@@ -1,5 +1,7 @@
 # 28.09 CER argumentation model
 
+**Status:** reachable - `apps/web/src/components/ArgumentationStudio.tsx` exists and the import graph reaches it; `packages/core/tests/cer-engine.test.ts` imports it; not driven in a browser.
+
 Header: read at head of `docs/product-spec-1` (spec head 28182a68 for the overlap check). Template: `../00-entry-template.md`. This file covers the Claim-Evidence-Reasoning (CER) argumentation studio at `/argumentation`, which sits next to the dialectic studio of 28.01 to 28.08 and shares no entry with it. Overlap, read by content at head 11d37a8a: 25/194 PLAT-1382 (studio contract), 25/240 PLAT-1611 (engine barrel), 26/204 DISC-895 (HUD contract), 26/216 DISC-953 (route contract), 25/137 and 26/143 (test pins) and 20/01 (names cer-engine only as unknown-reuse rubric code). Those entries state that the pieces exist and name the exports. None states a formula, threshold, default, fallback or defect, so this file records only the as-built mechanics and cites them as dependencies. Note: DISC-953 and its baseline line give the path `argumentation/argumentation/route.ts`, which is not the path I fetched (`apps/web/src/server/handlers/argumentation/route.ts`); the owner of 26 may want to check.
 
 ### DIA-901 Five canonical scientific debates are content, not logic

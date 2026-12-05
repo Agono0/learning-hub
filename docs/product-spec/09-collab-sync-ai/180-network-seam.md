@@ -1,5 +1,7 @@
 # 09.180 The network seam
 
+**Status:** reachable - `apps/web/src/lib/transport.ts` exists and the import graph reaches it; `apps/web/tests/transport-coalescing.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab by reading apps/web/src/lib/transport.ts in full.
 
 ### COL-1830 One error for every failed request

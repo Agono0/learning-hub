@@ -19,6 +19,7 @@
  * shells that read the mode from the URL keep doing it.
  */
 import path from 'node:path'
+import { measureInPage } from './planner-probe.mjs'
 
 /** The eight shells `entry.tsx` writes, four panels in two languages. */
 const DIAGNOSTIC_SHELLS = [
@@ -61,6 +62,7 @@ const SETTINGS_POPULATED_ROUTES = [
 
 function settingsPopulated(extra) {
   return {
+    readOnly: true,
     page: 'settings-states.html',
     states: SETTINGS_POPULATED_ROUTES.flatMap((route) =>
       ['en', 'ar'].map((lang) => ({
@@ -73,7 +75,10 @@ function settingsPopulated(extra) {
       { width: 1280, height: 900 },
     ],
     themes: ['light', 'dark'],
-    themeMode: 'atelier',
+    // `both`, not `atelier`: the default drops `data-theme` for the light frame, which removes the
+    // palette block and leaves every primary button on Tailwind's literal indigo. The app always sets
+    // the attribute, so this is a harness-only fault, and it made every light frame lie about the accent.
+    themeMode: 'both',
     settle: 900,
     name: 'settings-populated-{state}-{width}-{theme}.png',
     ...extra,
@@ -177,7 +182,43 @@ const SCREEN_CHECK = (probe) => [
 ]
 
 export const PRESETS = {
+  /** The two presets below shoot with `themeMode: 'both'`: `app/layout.tsx:117` sets `data-theme="atelier"`
+   * unconditionally, so a frame without the attribute is a palette the app never paints. The older
+   * note in RUN.md that a light shot should drop it is stale. */
+  'online-hub': {
+    readOnly: true,
+    page: 'online-hub.html',
+    states: [
+      { label: 'rooms-en', query: 'lang=en&tab=rooms' },
+      { label: 'rooms-ar', query: 'lang=ar&tab=rooms' },
+      { label: 'library-ar', query: 'lang=ar&tab=library' },
+      { label: 'clans-ar', query: 'lang=ar&tab=guilds' },
+      { label: 'buddies-en', query: 'lang=en&tab=buddies' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'both',
+    settle: 1400,
+    name: 'online-hub-{state}-{width}-{theme}.png',
+  },
+
+  'share-reader': {
+    readOnly: true,
+    page: 'share-reader.html',
+    states: [
+      { label: 'viewer', query: 'lang=en&role=viewer' },
+      { label: 'viewer-ar', query: 'lang=ar&role=viewer' },
+      { label: 'commenter', query: 'lang=en&role=commenter' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'both',
+    settle: 600,
+    name: 'share-reader-{state}-{width}-{theme}.png',
+  },
+
   discussion: {
+    readOnly: true,
     page: 'discussion.html',
     states: [
       { label: 'learner', query: 'as=learner&lang=en' },
@@ -230,6 +271,7 @@ export const PRESETS = {
   },
 
   diagnostics: {
+    readOnly: true,
     legacy: 'shoot.cjs',
     page: 'diagnostics-platform-server-en.html',
     states: DIAGNOSTIC_SHELLS,
@@ -261,6 +303,7 @@ export const PRESETS = {
   },
 
   admin: {
+    readOnly: true,
     legacy: 'shoot-admin.cjs',
     page: 'admin.html',
     // Was 390 and 1280; the phone width the app ships to is 360.
@@ -295,6 +338,7 @@ export const PRESETS = {
 
   // S40: the console in Arabic (`?lang=ar`), same stub answers, RTL.
   'admin-ar': {
+    readOnly: true,
     page: 'admin.html',
     states: [{ label: 'ar', query: 'lang=ar' }],
     // Was 390 and 1280; the phone width the app ships to is 360.
@@ -328,6 +372,7 @@ export const PRESETS = {
   },
 
   capacity: {
+    readOnly: true,
     legacy: 'shoot-capacity.cjs',
     page: 'capacity.html',
     widths: [
@@ -358,6 +403,7 @@ export const PRESETS = {
   },
 
   tax: {
+    readOnly: true,
     legacy: 'shoot-tax.cjs',
     page: 'tax.html',
     widths: [
@@ -384,6 +430,7 @@ export const PRESETS = {
   },
 
   'exam-a11y': {
+    readOnly: true,
     legacy: 'shoot-exam-a11y.cjs',
     page: 'exam-a11y.html',
     states: [
@@ -501,6 +548,7 @@ export const PRESETS = {
   },
 
   billing: {
+    readOnly: true,
     legacy: 'shoot-billing.cjs',
     page: 'billing.html',
     widths: [
@@ -542,6 +590,7 @@ export const PRESETS = {
 
   // RV-3: every /settings/* route's own default export, inside AppShell's content box.
   settings: {
+    readOnly: true,
     page: 'settings-503.html',
     states: [
       { label: 'about', query: 'route=about', vars: { route: 'about' } },
@@ -608,6 +657,35 @@ export const PRESETS = {
         clientW: document.documentElement.clientWidth,
       })),
   },
+  // The main /settings page itself (every section on one route, unlike the /settings/* subroutes
+  // above), scrolled to Appearance: the GPU acceleration row in English and Arabic, at phone and
+  // desktop width. English and Arabic are separate states because ?lang= seeds the stored locale
+  // the way the app does. Not full-page: the point is the section a person lands on.
+  'settings-appearance': {
+    readOnly: true,
+    page: 'settings-main.html',
+    states: [
+      { label: 'en', query: 'lang=en&section=appearance.gpu-acceleration&center=1' },
+      { label: 'ar', query: 'lang=ar&section=appearance.gpu-acceleration&center=1' },
+      {
+        label: 'en-section',
+        query: 'lang=en&section=settings-appearance-lane',
+      },
+      {
+        label: 'ar-section',
+        query: 'lang=ar&section=settings-appearance-lane',
+      },
+    ],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    fullPage: false,
+    name: 'settings-appearance-{state}-{width}-{theme}.png',
+  },
   // S39: seven /settings/* routes with populated stub answers (settings-states.html), English and
   // Arabic, and the same at reduced motion. Probe: unmatched API calls, Latin runs on the Arabic
   // screens, and visible controls under 44px.
@@ -622,6 +700,7 @@ export const PRESETS = {
     name: 'settings-populated-touch-{state}-{width}-{theme}.png',
   }),
   'billing-screen': {
+    readOnly: true,
     legacy: 'shoot-billing-screen.cjs',
     page: 'billing-screen.html',
     states: [
@@ -713,6 +792,7 @@ export const PRESETS = {
   },
 
   'public-reader': {
+    readOnly: true,
     legacy: 'shoot-public-reader.cjs',
     page: 'public-reader.html',
     states: ['guest-off', 'guest-live', 'guest-ended'].map((state) => ({
@@ -821,6 +901,7 @@ export const PRESETS = {
   },
 
   practice: {
+    readOnly: true,
     legacy: 'shoot-practice.cjs',
     page: 'practice.html',
     states: ['card', 'suspended', 'empty'].map((state) => ({
@@ -880,6 +961,7 @@ export const PRESETS = {
   },
 
   layering: {
+    readOnly: true,
     legacy: 'shoot-layering.cjs',
     page: 'layering.html',
     states: ['toolbar', 'dialog', 'settings'].map((state) => ({
@@ -1039,6 +1121,7 @@ export const PRESETS = {
   },
 
   usage: {
+    readOnly: true,
     legacy: 'shoot-usage.cjs',
     page: 'usage.html',
     widths: [
@@ -1070,6 +1153,7 @@ export const PRESETS = {
   },
 
   page: {
+    readOnly: true,
     legacy: 'shoot-page.cjs',
     page: 'page.html',
     widths: [
@@ -1192,6 +1276,7 @@ export const PRESETS = {
   },
 
   nav: {
+    readOnly: true,
     legacy: 'nav-shoot.cjs',
     states: [
       {
@@ -1272,6 +1357,7 @@ export const PRESETS = {
   },
 
   'page-sections': {
+    readOnly: true,
     legacy: 'page-shots.cjs',
     page: 'diagnostics-platform-server-en.html',
     widths: [
@@ -1308,6 +1394,7 @@ export const PRESETS = {
   },
 
   contrast: {
+    readOnly: true,
     legacy: 'measure-contrast.cjs',
     page: 'admin.html',
     states: [
@@ -1395,6 +1482,7 @@ export const PRESETS = {
   // people to "shoot with the same runner shape" had never been shot by its own harness. The pill is
   // the subject: it is the thing the rose-to-accent substitution (#1920, #1923) moved.
   schedule: {
+    readOnly: true,
     legacy: 'shoot-schedule.cjs',
     page: 'schedule.html',
     states: [{ label: '' }],
@@ -1545,6 +1633,588 @@ export const PRESETS = {
     name: 'arena-3d/{state}-{width}-{theme}.png',
     probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
     check: (probe) => SCREEN_CHECK(probe),
+  },
+  /**
+   * /cards (issue #2231): the list keeps its toolbar and its structure in every state, the bulk bar
+   * appears on a selection and acts on it, and a card can be added from the page with the floating
+   * action button. 390 is the width he asked for; the list state is shot at 1280 too, because the
+   * table and the fixed button are the two things a desktop width can break.
+   */
+  cards: {
+    legacy: null,
+    page: 'cards.html',
+    states: [
+      {
+        label: 'empty',
+        query: 'state=empty',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        label: 'list',
+        query: 'state=list',
+        widths: [
+          { width: 390, height: 900 },
+          { width: 1280, height: 900 },
+        ],
+        // The selection bar is fixed to the bottom of the viewport; a full-page capture would paint it
+        // at the top of a 2000px image, in a place no one ever sees it.
+        fullPage: false,
+      },
+      {
+        // Scrolled to the very bottom with a selection: the state that proves the page's own padding
+        // clears the pinned bar instead of letting it sit on the last row.
+        label: 'bottom',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        // Two cards selected, Delete pressed: the destructive confirm, which has to name the count
+        // and ask for the word before it will run.
+        label: 'delete',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        // A filter with nothing selected: the state the add button's own position has to survive.
+        label: 'plain',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        label: 'add',
+        query: 'state=add',
+        widths: [{ width: 390, height: 900 }],
+        // The sheet's backdrop is fixed and inset-0, so the same rule applies: shoot the viewport.
+        fullPage: false,
+      },
+      {
+        // One card suspended through the bar: it has to stay in the list and say so on its own row,
+        // which is the difference between a state the page shows and one only the store knows.
+        label: 'suspend',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        // Select this page, then act on every row it ticked: the control that exists so a person does
+        // not tick thirty rows by hand.
+        label: 'select-all',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+    ],
+    // Every write a state makes, declared (write-proofs.mjs): a state that sends a request this list
+    // does not name fails as "sent but undeclared", and one that never sends a declared request, or
+    // has it refused, fails too. check() below reads the same requests' bodies.
+    writes: [
+      {
+        state: 'list',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'preview' && b?.action?.action === 'suspend',
+      },
+      {
+        state: 'delete',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'preview' && b?.action?.action === 'delete',
+      },
+      {
+        state: 'delete',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'apply' && b?.action?.action === 'delete',
+      },
+      {
+        state: 'add',
+        method: 'POST',
+        path: '/api/cards',
+        where: (b) => typeof b?.content?.basic?.front === 'string',
+      },
+      {
+        state: 'suspend',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'preview' && b?.action?.action === 'suspend',
+      },
+      {
+        state: 'suspend',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'apply' && b?.action?.action === 'suspend',
+      },
+      {
+        state: 'select-all',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'preview' && b?.action?.action === 'suspend',
+      },
+      {
+        state: 'select-all',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'apply' && b?.action?.action === 'suspend',
+      },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    name: 'cards/{state}-{width}-{theme}.png',
+    interact: async (page, ctx) => {
+      const probe = {}
+      if (ctx.state.label !== 'empty') {
+        // The browser reads nothing until a filter is set (CBR-002 rule 4), so the deck filter is
+        // the first control a person touches.
+        await page.locator('select').first().selectOption({ label: 'Biology' })
+        await page.getByText('What does the mitochondrion make?').first().waitFor()
+      }
+      if (ctx.state.label === 'list' || ctx.state.label === 'bottom') {
+        const row = page.getByRole('checkbox', { name: 'Select this card' }).first()
+        await row.check()
+        // A tick is a state, not a click: assert the box holds the state and that the page counted
+        // it, so a bar printing a number from somewhere else cannot pass this.
+        probe.rowChecked = await row.isChecked()
+        probe.checkedRows = await page.locator('tbody input[type="checkbox"]:checked').count()
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        await bar.waitFor()
+        // The bar enters with a fade; a shot taken the instant it mounts catches it half transparent
+        // and reads as a bar with the list showing through it.
+        await page.waitForTimeout(500)
+        probe.bulkBar = (await bar.innerText()).replace(/\s+/g, ' ')
+        if (ctx.state.label === 'bottom') {
+          await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+          await page.waitForTimeout(300)
+          Object.assign(
+            probe,
+            await page.evaluate(() => {
+              const root = document.querySelector('[data-state] > div')
+              const bar = document.querySelector('[role="toolbar"]')
+              const lastRow = [...document.querySelectorAll('tbody tr')].pop()
+              const barTop = bar.getBoundingClientRect().top
+              const rowBottom = lastRow.getBoundingClientRect().bottom
+              return {
+                barTop: Math.round(barTop),
+                lastRowBottom: Math.round(rowBottom),
+                barClearsLastRow: rowBottom <= barTop,
+                paddingBottom: root ? getComputedStyle(root).paddingBottom : null,
+                scrollBottom: Math.round(window.scrollY + window.innerHeight),
+                docHeight: document.documentElement.scrollHeight,
+              }
+            }),
+          )
+        }
+      }
+      if (ctx.state.label === 'delete') {
+        await page.getByRole('checkbox', { name: 'Select this card' }).nth(0).check()
+        await page.getByRole('checkbox', { name: 'Select this card' }).nth(1).check()
+        await page
+          .getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+          .getByRole('button', { name: 'Delete', exact: true })
+          .click()
+        await page.getByText('This will change 2 cards', { exact: true }).waitFor()
+        await page.waitForTimeout(500)
+        probe.deleteConfirm = (
+          await page
+            .getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+            .innerText()
+        ).replace(/\s+/g, ' ')
+      }
+      if (ctx.state.label === 'suspend') {
+        await page.getByRole('checkbox', { name: 'Select this card' }).first().check()
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        await bar.waitFor()
+        await page.waitForTimeout(500)
+        await bar.getByRole('button', { name: 'Suspend', exact: true }).click()
+        await bar.locator('section[aria-live="polite"]').waitFor()
+        probe.suspendConfirm = (await bar.innerText()).replace(/\s+/g, ' ')
+      }
+      if (ctx.state.label === 'select-all') {
+        await page.getByRole('button', { name: 'Select this page' }).click()
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        await bar.waitFor()
+        await page.waitForTimeout(500)
+        probe.selectAllBar = (await bar.innerText()).replace(/\s+/g, ' ')
+        probe.selectedAfterSelectAll = await page
+          .locator('tbody input[type="checkbox"]:checked')
+          .count()
+      }
+      if (ctx.state.label === 'add') {
+        await page.getByRole('button', { name: 'Add a card' }).first().click()
+        const sheet = page.getByRole('dialog')
+        await sheet.waitFor()
+        // Same for the sheet and its backdrop: both animate in, and the scrim is only the scrim at
+        // full opacity.
+        await page.waitForTimeout(500)
+        await page
+          .getByPlaceholder('The question or prompt')
+          .fill('What does the mitochondrion make?')
+        await page.getByPlaceholder('The answer').fill('ATP: it is the cell\u2019s power plant.')
+        probe.sheet = (await sheet.innerText()).replace(/\s+/g, ' ')
+      }
+      return { probe }
+    },
+    afterShot: async (page, ctx) => {
+      // The two things the page could not do before, done rather than described: the bar's action
+      // opening its count-first preview, and the sheet's button creating the card.
+      const probe = {}
+      if (ctx.state.label === 'list') {
+        await page
+          .getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+          .getByRole('button', { name: 'Suspend', exact: true })
+          .click()
+        const panel = page.locator('section[aria-live="polite"]')
+        await panel.waitFor()
+        // What the confirm says is the subject here, not only that it appeared: it used to give a
+        // count and no name, which left a person at 390 unable to tell which card was changing.
+        probe.preview = (await panel.innerText()).replace(/\s+/g, ' ').trim()
+        await page.screenshot({
+          path: ctx.shotPath('cards/preview-{width}-{theme}.png'),
+          fullPage: false,
+        })
+        // Scroll the ticked row above the pinned bar, then measure instead of trusting the scroll: a
+        // confirm that covers the row it is confirming is the defect this shot exists to catch, so it
+        // is an assertion and not only a picture.
+        await page.evaluate(() => {
+          const row = document.querySelector('tbody tr')
+          if (row) window.scrollBy(0, row.getBoundingClientRect().top - 96)
+        })
+        await page.waitForTimeout(200)
+        Object.assign(
+          probe,
+          await page.evaluate(() => {
+            const row = document.querySelector('tbody tr')
+            const bar = document.querySelector('[role="toolbar"]')
+            const said = document.querySelector('section[aria-live="polite"]')?.textContent || ''
+            if (!row || !bar) return { tickedRowVisible: false, previewNamesCard: false }
+            const r = row.getBoundingClientRect()
+            const b = bar.getBoundingClientRect()
+            return {
+              tickedRowVisible: r.top >= 0 && r.bottom <= b.top,
+              tickedRowGap: Math.round(b.top - r.bottom),
+              previewNamesCard: said.includes('What does the mitochondrion make?'),
+            }
+          }),
+        )
+        await page.screenshot({ path: ctx.shotPath('cards/ticked-row-{width}-{theme}.png') })
+      }
+      if (ctx.state.label === 'delete') {
+        // `interact` opens this confirm, and the bar swaps its action buttons for the confirm panel
+        // when a draft is open, so the Delete button this block used to click a second time is no
+        // longer in the DOM: that click timed out at both widths in run 47496960777. Open the confirm
+        // only when it is not already open, so the block is right whichever half ran first.
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        const confirmPanel = bar.locator('section[aria-live="polite"]')
+        if ((await confirmPanel.count()) === 0) {
+          await page.getByRole('checkbox', { name: 'Select this card' }).nth(0).check()
+          await page.getByRole('checkbox', { name: 'Select this card' }).nth(1).check()
+          await bar.getByRole('button', { name: 'Delete', exact: true }).click()
+        }
+        // The confirm arrives from a mutation, so wait on its own sentence rather than on the box,
+        // which is there a render before the preview data is.
+        await confirmPanel.getByText('This will change 2 cards', { exact: true }).waitFor()
+        probe.deleteConfirm = (await bar.innerText()).replace(/\s+/g, ' ')
+        // A confirm is a promise; the act is the Apply. Delete is the one action that asks for a typed
+        // word before the button is enabled (packages/core/src/browser/bulk.ts:132), so the word goes
+        // in first, and the wait is on the total, which is the number the apply changes.
+        await confirmPanel.getByRole('textbox').fill('delete')
+        await confirmPanel.getByRole('button', { name: 'Apply', exact: true }).click()
+        await page.getByText('10 cards match', { exact: true }).waitFor()
+        // What the page SENT, read from the fixture's own log: the apply that removed the cards, with
+        // its method, path, ids, action and typed word.
+        probe.applyCall = await page.evaluate(() =>
+          window.cardsHarness
+            .calls()
+            .filter(
+              (c) =>
+                c.method === 'POST' && c.path === '/api/cards/bulk' && c.body?.mode === 'apply',
+            )
+            .map((c) => ({ method: c.method, path: c.path, status: c.status, body: c.body })),
+        )
+        probe.unhandled = await page.evaluate(() =>
+          window.cardsHarness
+            .calls()
+            .filter((c) => c.status === 404)
+            .map((c) => `${c.method} ${c.path}`),
+        )
+        probe.serverIds = await page.evaluate(() => window.cardsHarness.cards().map((c) => c.id))
+        Object.assign(
+          probe,
+          await page.evaluate(() => {
+            const total = document.querySelector('p[aria-live="polite"]')
+            const said = document.body.innerText
+            return {
+              appliedTotal: (total?.textContent || '').trim(),
+              rowsAfterDelete: document.querySelectorAll('tbody tr').length,
+              // The two rows that were ticked, by the text the list showed them as.
+              deletedCardsGone:
+                !said.includes('What does the mitochondrion make?') &&
+                !said.includes('Which organelle folds proteins?'),
+              bulkBarGone: document.querySelector('[role="toolbar"]') === null,
+              appliedNotice: /Changed 2 cards\./.test(said),
+            }
+          }),
+        )
+        await page.screenshot({ path: ctx.shotPath('cards/deleted-{width}-{theme}.png') })
+      }
+      if (ctx.state.label === 'suspend' || ctx.state.label === 'select-all') {
+        // Suspend is the action that has to leave the rows where they are and mark them, so what is
+        // read back is the rows themselves: how many there are, which of them say suspended, and the
+        // count above them. The request is read too, so a page that marked the right rows by accident
+        // still has to have sent the right ids.
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        const confirmPanel = bar.locator('section[aria-live="polite"]')
+        // The suspend state opens its confirm in `interact`; the select-all state deliberately does
+        // not, because its shot is the bar naming every row rather than a confirm. This block has to
+        // be right in both, so it opens the confirm when it is not already open. Run #6 on 84dafb488
+        // failed here for want of this click: the wait timed out after 30s and every probe below it
+        // came back undefined, which read like the page not selecting anything.
+        if ((await confirmPanel.count()) === 0) {
+          await bar.getByRole('button', { name: 'Suspend', exact: true }).click()
+        }
+        await confirmPanel.waitFor()
+        await confirmPanel.getByRole('button', { name: 'Apply', exact: true }).click()
+        // The list refetches after the apply, and the bar goes a render before the rows come back, so
+        // the wait is on the flag arriving rather than on the bar leaving.
+        const expected = ctx.state.label === 'select-all' ? 12 : 1
+        await page
+          .waitForFunction(
+            (n) => document.querySelectorAll('tbody tr[data-suspended="true"]').length === n,
+            expected,
+            { timeout: 15000 },
+          )
+          .catch(() => {})
+        probe.suspendCall = await page.evaluate(() =>
+          window.cardsHarness
+            .calls()
+            .filter(
+              (c) =>
+                c.method === 'POST' && c.path === '/api/cards/bulk' && c.body?.mode === 'apply',
+            )
+            .map((c) => ({ status: c.status, action: c.body?.action?.action, ids: c.body?.ids })),
+        )
+        Object.assign(
+          probe,
+          await page.evaluate(() => {
+            const rows = [...document.querySelectorAll('tbody tr')]
+            const flagged = rows.map((row) => row.getAttribute('data-suspended') === 'true')
+            return {
+              rowsAfterSuspend: rows.length,
+              suspendedRows: flagged.filter(Boolean).length,
+              firstRowSuspended: flagged[0] === true,
+              otherRowsSuspended: flagged.slice(1).some(Boolean),
+              totalAfterSuspend: (
+                document.querySelector('p[aria-live="polite"]')?.textContent || ''
+              ).trim(),
+              bulkBarGone: document.querySelector('[role="toolbar"]') === null,
+            }
+          }),
+        )
+        await page.screenshot({
+          path: ctx.shotPath(`cards/${ctx.state.label}-applied-{width}-{theme}.png`),
+          fullPage: false,
+        })
+      }
+      if (ctx.state.label === 'add') {
+        await page.getByRole('dialog').getByRole('button', { name: 'Add card' }).click()
+        await page.getByText('Card added.').waitFor()
+        probe.added = true
+        probe.createCall = await page.evaluate(() =>
+          window.cardsHarness
+            .calls()
+            .filter((c) => c.method === 'POST' && c.path === '/api/cards')
+            .map((c) => ({ status: c.status, body: c.body })),
+        )
+        probe.serverHasNewCard = await page.evaluate(() =>
+          window.cardsHarness
+            .cards()
+            .some((c) => c.preview === 'What does the mitochondrion make?' && c.id > 12),
+        )
+        // The page's own number, not the fixture's: the list refetches after the create, so thirteen
+        // cards is the count moving because of the add rather than because the fixture said so.
+        await page.getByText('13 cards match', { exact: true }).waitFor()
+        probe.totalAfterAdd = (
+          await page.locator('p[aria-live="polite"]').first().innerText()
+        ).trim()
+        await page.screenshot({
+          path: ctx.shotPath('cards/added-{width}-{theme}.png'),
+          fullPage: false,
+        })
+      }
+      return { probe }
+    },
+    probe: (page) =>
+      page.evaluate(() => {
+        const panel = document.querySelector('.panel.scroll-x')
+        const box = document.querySelector('tbody tr input[type="checkbox"]')
+        const title = document.querySelector('tbody tr td:nth-child(2)')
+        const boxRect = box ? box.getBoundingClientRect() : null
+        const titleRect = title ? title.getBoundingClientRect() : null
+        return {
+          rawKeys: (document.body.innerText.match(/cards\.browser\./g) || []).length,
+          rowCheckboxes: document.querySelectorAll('tbody input[type="checkbox"]').length,
+          // The measurement that matters at 390: a row is readable, so the checkbox keeps its own
+          // space (a real gap, nothing running under it) and the row never scrolls sideways.
+          checkboxGap: boxRect && titleRect ? Math.round(titleRect.left - boxRect.right) : null,
+          checkboxOverlapsTitle: boxRect && titleRect ? boxRect.right > titleRect.left + 0.5 : null,
+          rowOverflow: panel ? panel.scrollWidth - panel.clientWidth : null,
+          rowWidth: titleRect ? Math.round(titleRect.width) : null,
+          buttons: [...document.querySelectorAll('button')]
+            .map((b) => (b.textContent || '').trim() || b.getAttribute('aria-label') || '')
+            .filter(Boolean),
+        }
+      }),
+    check: (probe, ctx) => {
+      const problems = []
+      // The two things the page could not do before: a row a person can tick, and an action that runs
+      // on the selection. Both are read after the interaction, so a page that merely loaded is not
+      // this check's subject.
+      if (ctx.state.label === 'list' || ctx.state.label === 'bottom') {
+        if (probe.rowChecked !== true) problems.push('the row did not stay checked after the click')
+        if (probe.checkedRows !== 1) problems.push(`${probe.checkedRows} checked rows, expected 1`)
+        if (probe.bulkBar && !/1 card/.test(probe.bulkBar))
+          problems.push(`the bulk bar did not name the one selected card: ${probe.bulkBar}`)
+      }
+      if (ctx.state.label === 'list') {
+        if (probe.previewNamesCard !== true)
+          problems.push('the confirm gives a count without naming the card')
+        if (probe.tickedRowVisible !== true)
+          problems.push(
+            `the confirm covers the ticked row it is confirming (gap ${probe.tickedRowGap}px)`,
+          )
+      }
+      if (ctx.state.label === 'delete') {
+        // The delete state is the only one that proves an action landed rather than that it was
+        // offered: the two cards it confirmed have to be gone from the list and from the count.
+        if (probe.appliedTotal !== '10 cards match')
+          problems.push(`the total after deleting two read: ${probe.appliedTotal}`)
+        if (probe.rowsAfterDelete !== 10)
+          problems.push(`${probe.rowsAfterDelete} rows after deleting two, expected 10`)
+        if (probe.deletedCardsGone !== true)
+          problems.push('a card the delete confirmed is still on the page')
+        if (probe.bulkBarGone !== true)
+          problems.push('the bulk bar still names a selection after the delete landed')
+        if (probe.appliedNotice !== true) problems.push('no notice said the two cards changed')
+        // The request, not the picture: one apply, a POST to /api/cards/bulk, for the two ticked ids
+        // (1 and 2, the first two rows), as a delete, carrying the typed word, and the server took it.
+        const apply = probe.applyCall ?? []
+        if (apply.length !== 1)
+          problems.push(`${apply.length} apply requests were sent, expected 1`)
+        else {
+          const sent = apply[0]
+          if (sent.status !== 200) problems.push(`the apply was refused with ${sent.status}`)
+          if (JSON.stringify(sent.body.ids) !== '[1,2]')
+            problems.push(`the apply carried ids ${JSON.stringify(sent.body.ids)}, expected [1,2]`)
+          if (sent.body.action?.action !== 'delete')
+            problems.push(
+              `the apply carried action ${JSON.stringify(sent.body.action)}, expected delete`,
+            )
+          if (sent.body.confirm !== 'delete')
+            problems.push('the apply did not carry the typed word')
+        }
+        if (JSON.stringify(probe.serverIds) !== JSON.stringify([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]))
+          problems.push(
+            `the fixture server holds ids ${JSON.stringify(probe.serverIds)} after the delete`,
+          )
+        if ((probe.unhandled ?? []).length)
+          problems.push(`calls the fixture does not answer: ${probe.unhandled.join(', ')}`)
+      }
+      if (ctx.state.label === 'suspend') {
+        // Suspended, not removed: the row is still there and the row itself says so.
+        if (probe.rowsAfterSuspend !== 12)
+          problems.push(`${probe.rowsAfterSuspend} rows after suspending one, expected 12`)
+        if (probe.suspendedRows !== 1)
+          problems.push(`${probe.suspendedRows} rows say suspended, expected exactly 1`)
+        if (probe.firstRowSuspended !== true)
+          problems.push('the row that was ticked is not the row that says suspended')
+        if (probe.otherRowsSuspended !== false)
+          problems.push('a row that was never selected says suspended')
+        if (probe.totalAfterSuspend !== '12 cards match')
+          problems.push(`the total after a suspend read: ${probe.totalAfterSuspend}`)
+        if (probe.bulkBarGone !== true)
+          problems.push('the bulk bar stayed after the suspend landed')
+        const sent = probe.suspendCall ?? []
+        if (
+          sent.length !== 1 ||
+          sent[0].action !== 'suspend' ||
+          JSON.stringify(sent[0].ids) !== '[1]'
+        )
+          problems.push(`the apply sent ${JSON.stringify(sent)}, expected one suspend for [1]`)
+      }
+      if (ctx.state.label === 'select-all') {
+        if (probe.selectedAfterSelectAll !== 12)
+          problems.push(`Select this page ticked ${probe.selectedAfterSelectAll} of the 12 rows`)
+        if (!/12 cards/.test(probe.selectAllBar || ''))
+          problems.push(`the bar did not name all twelve: ${probe.selectAllBar}`)
+        if (probe.rowsAfterSuspend !== 12)
+          problems.push(`${probe.rowsAfterSuspend} rows after acting on all twelve, expected 12`)
+        if (probe.suspendedRows !== 12)
+          problems.push(`${probe.suspendedRows} rows say suspended after acting on all twelve`)
+        if (probe.bulkBarGone !== true) problems.push('the bulk bar stayed after the apply landed')
+        const sent = probe.suspendCall ?? []
+        if (
+          sent.length !== 1 ||
+          sent[0].action !== 'suspend' ||
+          JSON.stringify(sent[0].ids) !== JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+        )
+          problems.push(
+            `the apply sent ${JSON.stringify(sent)}, expected one suspend for all twelve`,
+          )
+      }
+      if (ctx.state.label === 'add') {
+        const made = probe.createCall ?? []
+        if (made.length !== 1) problems.push(`${made.length} create requests were sent, expected 1`)
+        else if (made[0].body?.content?.basic?.front !== 'What does the mitochondrion make?')
+          problems.push(`the create carried ${JSON.stringify(made[0].body)}, not the typed card`)
+        if (probe.serverHasNewCard !== true)
+          problems.push('the fixture server did not gain the new card')
+        if (probe.totalAfterAdd !== '13 cards match')
+          problems.push(`the total after the add read: ${probe.totalAfterAdd}`)
+      }
+      if (probe.rawKeys > 0) problems.push('a raw catalog key is on screen')
+      if (probe.checkboxOverlapsTitle) problems.push('the row checkbox runs under the card text')
+      if (typeof probe.checkboxGap === 'number' && probe.checkboxGap < 8)
+        problems.push(`only ${probe.checkboxGap}px between the checkbox and the card text`)
+      if (typeof probe.rowOverflow === 'number' && probe.rowOverflow > 1)
+        problems.push(`the row scrolls sideways by ${probe.rowOverflow}px`)
+      return problems
+    },
+  },
+
+  /**
+   * `/planner` and the three redesign directions drawn on top of it.
+   *
+   * The baseline state is the shipped page; `a`, `b` and `c` are prototypes composed from the same
+   * shipped cards and the same `/api/*` answers (`planner-fixtures.ts`), rendered at the width the
+   * redesign was argued at. The probe is the measurement the issue cites: how many surfaces compete,
+   * how many controls exist, where the first real control starts, how many type voices a reader
+   * meets above the fold, and how tall the page is.
+   */
+  planner: {
+    readOnly: true,
+    page: 'planner.html',
+    states: ['baseline', 'a', 'b', 'c'].flatMap((variant) =>
+      ['en', 'ar'].map((locale) => ({
+        label: `${variant}-${locale}`,
+        query: `variant=${variant}&locale=${locale}`,
+        vars: { variant, locale },
+      })),
+    ),
+    widths: [
+      { width: 390, height: 844 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 1400,
+    reducedMotion: true,
+    name: 'planner/planner-{state}-{width}-{theme}.png',
+    probe: (page) => page.evaluate(measureInPage),
   },
   // The /focus redesign brief: the page is not understandable, so the shot is read as a first-time
   // visitor reads it. `baseline` is the page as it ships; the three directions are the proposals.

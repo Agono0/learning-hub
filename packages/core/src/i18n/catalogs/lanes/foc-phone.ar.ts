@@ -7,6 +7,7 @@ export const ar: Record<string, string> = {
   'focPhone.page.subtitle':
     'عمل عميق محمي، وتتبع صادق للتشتت، وعهود التزام مسبق على طريقة أوليسيس.',
   'focPhone.draft.immersive': 'مشهد غامر',
+  'focPhone.draft.pacer': 'منظّم التنفس',
   'focPhone.draft.taskPlaceholder': 'مهمة واحدة فقط (وضع مشغّل المهمة): ما الذي ستُنجزه؟',
   'focPhone.summary.seconds': '{seconds} ث',
 

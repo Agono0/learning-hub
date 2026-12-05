@@ -1,5 +1,7 @@
 # Device sync: images, insights, journal, leagues routes
 
+**Status:** reachable - `apps/web/src/server/handlers/images/route.ts` exists and the import graph reaches it; `apps/web/tests/journal-route.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/server/handlers/{images,insights/untested,journal,journal/weekly,leagues}/route.ts` (read this session).
 
 ### DISC-1056 Images upload route contract

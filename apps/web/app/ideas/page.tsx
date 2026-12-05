@@ -155,7 +155,7 @@ export default function IdeasPage() {
       setTitle('')
       invalidate()
     },
-    onError: (e) => setError(writeFailureText(e, 'that idea change')),
+    onError: (e) => setError(writeFailureText(e, 'failure.what.ideaChange')),
   })
 
   // Delete lives on the card now; the API was the only way to remove an idea
@@ -167,7 +167,7 @@ export default function IdeasPage() {
       invalidate()
       toast({ title: 'Idea deleted', tone: 'success' })
     },
-    onError: (e) => setError(writeFailureText(e, 'that idea change')),
+    onError: (e) => setError(writeFailureText(e, 'failure.what.ideaChange')),
   })
 
   const evolve = useMutation({
@@ -191,7 +191,7 @@ export default function IdeasPage() {
         tone: 'success',
       })
     },
-    onError: (e) => setError(writeFailureText(e, 'that idea change')),
+    onError: (e) => setError(writeFailureText(e, 'failure.what.ideaChange')),
   })
 
   const runCouncil = useMutation({
@@ -215,7 +215,7 @@ export default function IdeasPage() {
         setError(null)
       } else {
         setLimitError(null)
-        setError(writeFailureText(e, 'that idea change'))
+        setError(writeFailureText(e, 'failure.what.ideaChange'))
       }
     },
   })
@@ -246,7 +246,7 @@ export default function IdeasPage() {
         setError(null)
       } else {
         setLimitError(null)
-        setError(writeFailureText(e, 'that idea change'))
+        setError(writeFailureText(e, 'failure.what.ideaChange'))
       }
     },
   })
@@ -265,7 +265,7 @@ export default function IdeasPage() {
       setError(null)
       invalidate()
     },
-    onError: (e) => setError(writeFailureText(e, 'that idea change')),
+    onError: (e) => setError(writeFailureText(e, 'failure.what.ideaChange')),
   })
 
   // Core owns the decay math (incubatorScore) and the stale pick

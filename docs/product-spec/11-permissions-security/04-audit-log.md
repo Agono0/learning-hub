@@ -1,5 +1,7 @@
 # 11.4 Audit log
 
+**Status:** reachable - `apps/web/app/settings/security/page.tsx` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
+
 The audit log answers who changed what, when and from which surface. It is append-only, readable only by principals with `audit.read`, and separate from the content history in 12. Paths checked at branch head `472d86fa`. No audit table exists in `packages/db/src/schema.ts`.
 
 ### PRM-040 Append-only audit events

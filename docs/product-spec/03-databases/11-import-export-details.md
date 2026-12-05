@@ -1,5 +1,7 @@
 # 03.11 Database import and export details (full template entries)
 
+**Status:** reachable - `apps/web/src/server/handlers/databases/import/route.ts` exists and the import graph reaches it; `packages/core/tests/database-csv-export-grouped.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/appflowy-inventory-10-import-export.md` (AppFlowy import/export, verified where marked), `../research/capacities-inventory-06-import-export.md` (comparison).
 
 These entries refine DBS-007 (import and export of databases). They define the wire formats, the per-type parsing rules, error reporting and limits. Import creates real rows; every entry's rules are testable against fixture files.
