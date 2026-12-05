@@ -12,7 +12,6 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { formatMoment } from '@/lib/app-locale'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
@@ -81,10 +80,7 @@ export function AccessGrantList({
                     : g.state === 'expired'
                       ? t('grantPanel.ended')
                       : t('grantPanel.endsOn', {
-                          // The day the grant ends in the reader's own zone. `toISOString` printed
-                          // the UTC day, which is a day early for a grant that ends just after
-                          // midnight east of UTC.
-                          date: formatMoment(g.expiresAt, locale ?? 'en', 'date') ?? '',
+                          date: new Date(g.expiresAt ?? 0).toISOString().slice(0, 10),
                         })}
                 </Badge>
               </p>
@@ -171,16 +167,7 @@ export function AccessGrantPanel() {
           description={t('grantPanel.noWorkspaceBody')}
         />
       ) : grants.isError || !grants.data ? (
-        <div className="flex flex-wrap items-center gap-2" data-testid="grant-panel-failed">
-          <Callout tone="warning">{t('grantPanel.failed')}</Callout>
-          <Button
-            variant="secondary"
-            disabled={grants.isFetching}
-            onClick={() => void grants.refetch()}
-          >
-            {t('grantPanel.retry')}
-          </Button>
-        </div>
+        <Callout tone="warning">{t('grantPanel.failed')}</Callout>
       ) : (
         <Panel
           title={t('grantPanel.workspace', { name: grants.data.workspaceName })}
