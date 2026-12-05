@@ -16,7 +16,7 @@ import {
 } from '@learning-hub/core/reminders'
 
 export { planReminders }
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   cards,
   courses,

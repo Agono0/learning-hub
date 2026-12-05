@@ -10,7 +10,7 @@
  * Every function takes the learner's actor id, which the route got from `requirePrincipal`. There
  * is no read or write that is not scoped to one.
  */
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 export type StudySurface = 'chunks' | 'resurface' | 'resurface-notes'
 

@@ -25,7 +25,7 @@ import {
   type PrincipalLookup,
   type SessionKind,
 } from '@learning-hub/core/auth/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import {
   apiKeys,

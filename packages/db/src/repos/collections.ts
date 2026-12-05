@@ -33,7 +33,7 @@ import {
   partitionCollectionItems,
   type ItemState,
 } from '@learning-hub/core/knowledge/collection-access'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   collectionItems,
   collectionShares,

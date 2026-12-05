@@ -13,7 +13,7 @@
  * - Listing defaults to unresolved, newest first, because that is the only list a person acts on.
  */
 import { and, count, desc, eq, isNull } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { syncConflicts, type SyncConflictRow } from '../schema'
 
 type Opts = { db?: LearningHubDB }

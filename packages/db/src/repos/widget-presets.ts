@@ -7,7 +7,7 @@
  * not larger than a placement's config may be.
  */
 import { and, asc, count, eq, isNull } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { widgetPresets, type WidgetPresetRow } from '../schema'
 import type { Transaction } from '../transaction'
 

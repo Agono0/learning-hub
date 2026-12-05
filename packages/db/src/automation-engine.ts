@@ -56,7 +56,7 @@ import {
   planBackfill,
   type BackfillSource,
 } from '@learning-hub/core/automations'
-import { getDb, type LearningHubDB } from './index'
+import { getDb, type LearningHubDB } from './client'
 import { formSubmissions, type AutomationRuleRow } from './schema'
 import { getForm } from './repos/forms'
 import { asc, eq, sql } from 'drizzle-orm'

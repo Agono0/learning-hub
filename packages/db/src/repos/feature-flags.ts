@@ -8,7 +8,7 @@
  */
 import { eq } from 'drizzle-orm'
 import type { FlagDefinition, FlagStore } from '@learning-hub/core/flags/evaluate'
-import { getDb } from '../index'
+import { getDb } from '../client'
 import { featureFlags } from '../schema'
 
 interface FlagRow {

@@ -9,8 +9,8 @@
  * - the row is written in the same transaction as the blocks it describes.
  */
 import { eq } from 'drizzle-orm'
-import type { PlacedAcceptedBlock } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import type { PlacedAcceptedBlock } from '@learning-hub/core/exam-prep/accept'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { examPlanAccepts, plannedBlocks, type ExamPlanAcceptRow } from '../schema'
 

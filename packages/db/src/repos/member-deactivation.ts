@@ -9,7 +9,7 @@
 import { and, eq } from 'drizzle-orm'
 import { sessionsEndedByRemoval } from '@learning-hub/core/auth/index'
 import { decideDeactivation, decideReactivation } from '@learning-hub/core/workspace'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { userSessions, workspaceAuditLog, workspaceMembers, workspaces } from '../schema'
 import { listUserSessions } from './auth-sessions'

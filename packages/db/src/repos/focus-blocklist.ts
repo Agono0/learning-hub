@@ -23,7 +23,8 @@ import {
   type FocusBlocklistRow,
   type FocusNavigationDecisionRow,
 } from '../schema'
-import { getDb, withTransaction, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
+import { withTransaction } from '../transaction'
 
 // The row types live in schema.ts; re-exporting them here made `export * from
 // './repos'` and `export * from './schema'` ambiguous (TS2308), so they are

@@ -15,7 +15,7 @@ import {
   type SourceDeck,
 } from '@learning-hub/core/shared-decks'
 import { filterContentSafety } from '@learning-hub/core/online'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   cards,
   decks,

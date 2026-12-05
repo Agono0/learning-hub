@@ -24,7 +24,7 @@ import {
   type PrincipalKind,
 } from '@learning-hub/core/access/index'
 import { BUILTIN_ROLES, type BuiltinRole } from '@learning-hub/core/workspace'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { accessGrants, accessLinks, workspaceMembers } from '../schema'
 import { ValidationError } from '../review-service'
 import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'

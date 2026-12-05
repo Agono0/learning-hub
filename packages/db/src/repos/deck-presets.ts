@@ -7,7 +7,7 @@
  */
 import { asc, eq } from 'drizzle-orm'
 import { DEFAULT_DECK_OPTIONS, type DeckOptions } from '@learning-hub/core/deck-options/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import type { Transaction } from '../transaction'
 import { deckPresets, decks } from '../schema'
 

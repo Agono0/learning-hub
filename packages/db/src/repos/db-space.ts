@@ -7,7 +7,7 @@
  * build of SQLite without `dbstat` returns no table figures at all: the caller shows them as
  * unavailable rather than inventing them. Reads only; nothing here writes or vacuums.
  */
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 export interface DbSpaceTable {
   readonly name: string

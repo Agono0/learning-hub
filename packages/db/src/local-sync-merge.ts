@@ -11,11 +11,12 @@
  * `rescheduledCards` to the report field the session summary reads as `cardsToReplay`
  * (LSYN-008 rule 3: replay happens after merge, outside the SQLite transaction).
  */
-import { createSyncTableAllowlist, type SessionMergeExecutor } from '@learning-hub/core'
+import { createSyncTableAllowlist } from '@learning-hub/core/local-sync/allowlist'
+import { type SessionMergeExecutor } from '@learning-hub/core/local-sync/merge-adapter'
 import { mergeBackupLogged } from './sync-report'
 import { DEVICE_LOCAL_TABLES, KNOWN_TABLES } from './backup'
 import type { MergeConflict } from './sync'
-import type { RawSqliteHandle } from './index'
+import type { RawSqliteHandle } from './client'
 
 /**
  * An executor over one database handle. One session applies its change sets through one

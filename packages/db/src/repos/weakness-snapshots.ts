@@ -8,7 +8,7 @@
  * a request body. A second snapshot on the same day replaces the first, so a refresh cannot stack rows.
  */
 import { and, desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { weaknessSnapshots, type WeaknessSnapshotRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

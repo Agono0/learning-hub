@@ -3,14 +3,9 @@
  * rest-day handling, and exam timeline integration.
  */
 import { and, asc, eq, lte, ne, sql } from 'drizzle-orm'
-import {
-  buildStudyPlan,
-  computePace,
-  type PaceResult,
-  type PlanCourse,
-  type WeeklyPlan,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { buildStudyPlan, type PlanCourse, type WeeklyPlan } from '@learning-hub/core/study-plan'
+import { computePace, type PaceResult } from '@learning-hub/core/exam-prep/pace'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, examDates, lessons, studyPlans, units } from '../schema'
 import { listCourses } from './learning'
 

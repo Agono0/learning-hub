@@ -2,8 +2,8 @@
  * Learning HUB — 3D Spatial Memory Palace DB Repository.
  */
 import { asc, eq } from 'drizzle-orm'
-import type { SpatialLocus } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import type { SpatialLocus } from '@learning-hub/core/spatial/types'
+import { getDb, type LearningHubDB } from '../client'
 import { palace3dScenes, palaceItems, palaces } from '../schema'
 
 export function upsertPalace3dScene(

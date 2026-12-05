@@ -22,7 +22,7 @@ import {
   validateScopes,
   type KeyRefusal,
 } from '@learning-hub/core/publicapi'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { apiKeys, type ApiKeyRow } from '../schema'
 
 export type PublicKey = ReturnType<typeof publicView>

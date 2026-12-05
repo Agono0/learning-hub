@@ -1,6 +1,6 @@
 import { queryCalendar, type CalendarWindow } from '@learning-hub/core/databases/calendar'
 import { validateView, dbAssert, type ViewConfig } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { getStoredDatabase } from './databases'
 
 /** Read-only, bounded foreground query. Scope is checked before draft configuration. */

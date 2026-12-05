@@ -25,7 +25,7 @@ import {
   type RequestError,
   type WaitEntry,
 } from '@learning-hub/core/groups'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guildInvites, guildJoinRequests, guildMembers, guildWaitlist, guilds } from '../schema'
 import type { GuildInviteRow, GuildJoinRequestRow } from '../schema'
 import { withTransaction } from '../transaction'

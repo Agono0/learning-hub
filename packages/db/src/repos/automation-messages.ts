@@ -5,7 +5,7 @@
  */
 import { and, desc, eq, gte, isNull } from 'drizzle-orm'
 import { randomUUID } from 'node:crypto'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { automationMessages, type AutomationMessageRow } from '../schema'
 
 export const MESSAGE_TITLE_MAX = 120

@@ -18,7 +18,7 @@ import {
   type BuildSummary,
 } from '@learning-hub/core/link-index/index'
 import type { Page, PageAlias } from '@learning-hub/core/pages/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { readStoredPageBlocks } from './page-body'
 import { linkIndexRows, linkIndexState, workspacePageAliases, workspacePages } from '../schema'
 

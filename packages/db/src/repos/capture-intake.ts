@@ -22,7 +22,7 @@ import {
   type CaptureVersion,
   type MergeLogEntry,
 } from '@learning-hub/core/capture/merge'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { captureInputs, captureMergeLog, quickCaptures } from '../schema'
 import { withTransaction } from '../transaction'
 import { createQuickCaptureOnce } from './power-tools'

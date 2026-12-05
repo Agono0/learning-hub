@@ -5,7 +5,7 @@
  */
 import { desc } from 'drizzle-orm'
 import { MIGRATIONS } from '../migrations'
-import { getDb } from '../index'
+import { getDb } from '../client'
 import { schemaMigrations } from '../schema'
 
 export interface AppliedMigration {

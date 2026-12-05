@@ -4,7 +4,7 @@
  */
 import { asc, eq } from 'drizzle-orm'
 import type { BounceKind, MailState } from '@learning-hub/core/admin/invite-mail'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { inviteMailEvents, workspaceInvites, workspaces } from '../schema'
 
 type Opts = { db?: LearningHubDB }

@@ -19,7 +19,7 @@ import {
   type AuditRow,
 } from '@learning-hub/core/admin-export'
 import { ValidationError } from '../review-service'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { appendAuditEvent } from './workspace-audit-trail'
 import { workspaceAuditLog, workspaceInvites, workspaceMembers, workspaces } from '../schema'
 

@@ -17,7 +17,7 @@ import {
 } from '@learning-hub/core/admin/member-usage'
 import { getMeter, windowFor, type MeterWindow } from '@learning-hub/core/usage'
 import { roleCan } from '@learning-hub/core/workspace'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { usageMeters, workspaceAuditLog, workspaceMembers } from '../schema'
 

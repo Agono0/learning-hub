@@ -4,7 +4,7 @@
  * `@learning-hub/core/operator/console`; this file stores and reads the rows it produced.
  */
 import { desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { operatorActions } from '../schema'
 
 export interface OperatorActionRecord {

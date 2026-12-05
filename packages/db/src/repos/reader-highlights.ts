@@ -21,7 +21,7 @@ import {
   type PageRect,
   type TextBlock,
 } from '@learning-hub/core/annotations/layer'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { readerHighlights, type ReaderHighlightRow } from '../schema'
 import { withTransaction } from '../transaction'
 

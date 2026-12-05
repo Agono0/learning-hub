@@ -8,7 +8,7 @@
  * ("not set up", ENC-032 rule 5). `shredVaultKeys` deletes the key rows first (ENC-067 rule 1).
  */
 import { asc, desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   vaultKeyRecords,
   vaultSecuritySettings,

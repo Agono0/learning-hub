@@ -26,7 +26,7 @@ import {
   type HealthState,
 } from '@learning-hub/core/webhooks'
 import { encodeCursor, pageAfter } from '@learning-hub/core/publicapi'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   hubEvents,
   installSecrets,

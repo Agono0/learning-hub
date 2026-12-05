@@ -18,7 +18,7 @@
  */
 import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm'
 import { resetAtLocalMidnight, type MailUsage } from '@learning-hub/core/capture/mail-limits'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   decks,
   quickCaptures,

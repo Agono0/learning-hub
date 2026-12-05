@@ -3,9 +3,11 @@
  * Lally automaticity curves (Lally 2010), and idempotent daily check-ins.
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
-import { dayKey, solidifying, stackChainOrder, XP_REWARDS } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
+import { solidifying, stackChainOrder } from '@learning-hub/core/habits'
+import { XP_REWARDS } from '@learning-hub/core/xp'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { habitLogs, habits } from '../schema'
 import { withTransaction } from '../transaction'
 import { awardXp } from './xp'

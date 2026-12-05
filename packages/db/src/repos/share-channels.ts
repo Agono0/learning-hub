@@ -8,16 +8,11 @@
  * Writes go through raw SQL over the RawSqliteHandle so the store works on
  * both drivers (better-sqlite3 and the wasm driver) exactly like sync-meta.
  */
-import {
-  InMemoryChannelSyncStore,
-  type ChannelSyncStore,
-  type LocalItem,
-  type Subscription,
-  type SyncRecord,
-} from '@learning-hub/core'
+import { InMemoryChannelSyncStore, type ChannelSyncStore, type SyncRecord } from '@learning-hub/core/share-channels/transport'
+import { type LocalItem, type Subscription } from '@learning-hub/core/share-channels/engine'
 import { canonicalJson, sha256Hex } from '@learning-hub/core/crypto-sync'
 
-import { getRawDb, type RawSqliteHandle } from '../index'
+import { getRawDb, type RawSqliteHandle } from '../client'
 
 /** A subscription row joined with the manifest fields the dashboard shows. */
 export interface ChannelSubscriptionRow extends Subscription {

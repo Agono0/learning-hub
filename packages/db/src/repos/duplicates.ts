@@ -23,7 +23,7 @@
  */
 import { sql } from 'drizzle-orm'
 import * as integrityDuplicates from '@learning-hub/core/integrity/duplicates'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 /** The most groups one set reports, so a run stays a step rather than a sweep (REL-1004 rule 2). */
 export const DUPLICATE_GROUP_LIMIT = 200

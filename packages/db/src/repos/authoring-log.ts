@@ -11,7 +11,7 @@ import {
   type AuthoringLogRow,
   type AuthoringTargetKind,
 } from '@learning-hub/core/authoring/log'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { authoringLog } from '../schema'
 
 export interface AuthoringLogInput {

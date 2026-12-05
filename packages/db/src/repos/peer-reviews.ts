@@ -3,7 +3,7 @@
  * `@learning-hub/core/reviews`; this file stores the request, its rubric and one row per reviewer.
  */
 import { and, asc, desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { peerReviewRounds, peerReviewScores } from '../schema'
 import { answerReview, createReviewRequest, getReviewRequest } from './reviews'
 import type {

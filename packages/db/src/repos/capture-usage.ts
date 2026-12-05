@@ -8,7 +8,7 @@
  * are the core modules `capture/quotas` and `capture/weekly-review`.
  */
 import { and, asc, eq, gte, isNull, or, sql } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { quickCaptures } from '../schema'
 
 type Opts = { db?: LearningHubDB }

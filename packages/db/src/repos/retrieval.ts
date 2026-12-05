@@ -17,12 +17,8 @@
  * only gathers facts, so web, MCP and CLI hosts share one definition.
  */
 import { sql } from 'drizzle-orm'
-import {
-  rankUntestedMaterial,
-  type UntestedKind,
-  type UntestedMaterialRow,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { rankUntestedMaterial, type UntestedKind, type UntestedMaterialRow } from '@learning-hub/core/retrieval'
+import { getDb, type LearningHubDB } from '../client'
 
 /** One panel row: the ranked core facts plus the mining excerpt and deep link. */
 export interface UntestedMaterialItem extends UntestedMaterialRow {

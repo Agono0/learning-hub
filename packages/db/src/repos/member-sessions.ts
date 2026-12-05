@@ -28,7 +28,7 @@
 import { and, eq, gt, isNull, or } from 'drizzle-orm'
 import { todayUtc } from './owner-auth'
 import type { SessionKind } from '@learning-hub/core/auth/session'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageWorkspaceMembers, userSessions, workspaceMembers } from '../schema'
 import { createVerifiedSession } from './owner-auth'
 

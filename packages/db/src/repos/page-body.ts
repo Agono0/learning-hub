@@ -10,7 +10,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { defaultRegistry, parseBlock, type Block } from '@learning-hub/core/blocks/index'
-import type { LearningHubDB } from '../index'
+import type { LearningHubDB } from '../client'
 import { workspaceBlocks, workspacePageBodies } from '../schema'
 
 export type BlockRow = typeof workspaceBlocks.$inferSelect

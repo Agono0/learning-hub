@@ -16,7 +16,7 @@ import {
   type SubmissionFile,
   type SubmissionVersion,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { assignments, courses, extensions, submissionReopens, submissions } from '../schema'
 
 const REFERENCE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'

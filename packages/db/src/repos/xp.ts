@@ -8,7 +8,8 @@
  * Amounts come from core's XP_REWARDS map — this module never re-derives a
  * number, it only names sources.
  */
-import { XP_REWARDS, type XPSource } from '@learning-hub/core'
+import { XP_REWARDS } from '@learning-hub/core/xp'
+import { type XPSource } from '@learning-hub/core/types'
 import { xpEvents } from '../schema'
 import type { Transaction } from '../transaction'
 

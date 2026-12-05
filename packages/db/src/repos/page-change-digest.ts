@@ -15,7 +15,7 @@ import {
   type VersionDigestEntry,
 } from '@learning-hub/core/pages/change-digest'
 import { PageError } from '@learning-hub/core/pages/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageChangeDismissals, pageSeenState, pageSnapshots, workspacePages } from '../schema'
 
 function assertPage(handle: LearningHubDB, pageId: string, workspaceId: string) {

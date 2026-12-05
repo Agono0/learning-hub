@@ -2,7 +2,7 @@
  * Stored dual coding sketches (spec 45, SPR-504).
  */
 import { desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { dualCodingSketches, type DualCodingSketchRow } from '../schema'
 
 export interface DualCodingSketchInput {

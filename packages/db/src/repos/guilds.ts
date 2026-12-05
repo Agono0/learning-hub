@@ -7,7 +7,7 @@
 import { rowLimit } from '../limits'
 import { and, desc, eq, sql } from 'drizzle-orm'
 import { calculateGuildLevel, calculateSeasonProgress } from '@learning-hub/core/guilds'
-import { getDb } from '../index'
+import { getDb } from '../client'
 import { guildMembers, guilds, reviewDuels, seasonalProgress } from '../schema'
 import { withTransaction } from '../transaction'
 

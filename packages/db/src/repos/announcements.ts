@@ -8,7 +8,7 @@ import {
   type AnnouncementError,
   type CourseMember,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { courseAnnouncements, courses, enrollments } from '../schema'
 
 export interface AnnouncementView {

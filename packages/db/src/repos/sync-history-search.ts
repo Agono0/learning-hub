@@ -13,7 +13,7 @@
  * - It searches this device's own history only. Nothing here reads a peer's data.
  */
 import { desc } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { syncEvents, syncSessions } from '../schema'
 
 type Opts = { db?: LearningHubDB }

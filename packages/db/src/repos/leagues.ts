@@ -9,46 +9,13 @@
  */
 import { rowLimit } from '../limits'
 import { and, count, desc, eq, gt, max, or, sql } from 'drizzle-orm'
-import {
-  LEAGUES_SCHEMA,
-  awardPoints,
-  closeRound,
-  createLeague,
-  createTournament,
-  DIVISION_ORDER,
-  decideDuel,
-  divisionStandings,
-  duelEloUpdate,
-  isDuelComplete,
-  joinLeague,
-  leagueLeader,
-  openMatches,
-  recordMatchResult,
-  buildDuelPromptsFromCards,
-  type DivisionTier,
-  type Duel,
-  type League,
-  type LeagueEvent,
-  type Tournament,
-  isRoundDue,
-  roundEndsAt,
-  isSeasonComplete,
-  closeSeason,
-  createLeagueTransfer,
-  parseLeagueTransfer,
-  type LeagueTransfer,
-  type LeagueTransferPayload,
-  scoreDuelSide,
-  summarizeHeadToHead,
-  newlyEarnedAchievements,
-  getLeagueAchievement,
-  type LeagueAchievementContext,
-  headToHeadLeader,
-  headToHeadEloGap,
-  type HeadToHeadEncounter,
-  type HeadToHeadSummary,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { LEAGUES_SCHEMA, awardPoints, closeRound, createLeague, DIVISION_ORDER, divisionStandings, joinLeague, leagueLeader, type DivisionTier, type League, type LeagueEvent, isRoundDue, roundEndsAt, isSeasonComplete, closeSeason } from '@learning-hub/core/leagues/engine'
+import { createTournament, openMatches, recordMatchResult, type Tournament } from '@learning-hub/core/leagues/tournaments'
+import { decideDuel, duelEloUpdate, isDuelComplete, buildDuelPromptsFromCards, type Duel, scoreDuelSide } from '@learning-hub/core/leagues/duels'
+import { createLeagueTransfer, parseLeagueTransfer, type LeagueTransfer, type LeagueTransferPayload } from '@learning-hub/core/leagues/transfer'
+import { summarizeHeadToHead, headToHeadLeader, headToHeadEloGap, type HeadToHeadEncounter, type HeadToHeadSummary } from '@learning-hub/core/leagues/headtohead'
+import { newlyEarnedAchievements, getLeagueAchievement, type LeagueAchievementContext } from '@learning-hub/core/leagues/achievements'
+import { getDb, type LearningHubDB } from '../client'
 import type { Transaction } from '../transaction'
 import {
   cards as cardsTable,

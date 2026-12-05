@@ -17,7 +17,7 @@ import {
   type LeaveError,
   type MemberRef,
 } from '@learning-hub/core/guilds/leaving'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guildClosures, guildMembers, guilds } from '../schema'
 import { withTransaction } from '../transaction'
 

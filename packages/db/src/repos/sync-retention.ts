@@ -23,7 +23,7 @@
  * Both tables are device-local, so pruning is a local decision no peer can observe.
  */
 import { and, asc, count, desc, lt } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { syncEvents, syncListenerCursors, syncSessions } from '../schema'
 import { pruneSyncSessions } from './sync-sessions'
 

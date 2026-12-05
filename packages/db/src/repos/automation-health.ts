@@ -20,7 +20,7 @@ import {
   sortForAttention,
   type IndexRow,
 } from '@learning-hub/core/automations'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   automationNotices,
   automationRules,

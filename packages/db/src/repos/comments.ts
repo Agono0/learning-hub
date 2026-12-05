@@ -6,7 +6,7 @@
  * orphan state, the comment bodies and who was mentioned.
  */
 import { and, asc, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { commentComments, commentMentions, commentThreads, workspacePages } from '../schema'
 
 export interface CommentThreadRecord {

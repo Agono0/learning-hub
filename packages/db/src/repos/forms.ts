@@ -16,7 +16,7 @@ import {
 } from '@learning-hub/core/forms'
 import { randomBytes, createHash } from 'node:crypto'
 import type { CellValue } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { createStoredDatabaseRow } from './database-rows'
 import {
   databases,

@@ -31,7 +31,7 @@ import {
   type BuiltinRole,
   type WorkspaceAuditAction,
 } from '@learning-hub/core/workspace'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import {
   auditSavedFilters,

@@ -17,7 +17,7 @@ import {
   type SearchHit,
   type SearchQuestion,
 } from '@learning-hub/core/discussion'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { courseAnswers, courseQuestions } from '../schema'
 import { ftsExpression } from './search'
 

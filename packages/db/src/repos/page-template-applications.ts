@@ -1,6 +1,6 @@
 /** The last template applied to a page (spec 04 PGS-262 rule 8, migration 285). */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageTemplateApplications, type PageTemplateApplicationRow } from '../schema'
 
 export function recordTemplateApplication(

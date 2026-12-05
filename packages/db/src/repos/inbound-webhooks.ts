@@ -19,7 +19,7 @@ import {
   validateLabel,
   type InboundScheme,
 } from '@learning-hub/core/webhooks/inbound'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { inboundCalls, inboundEndpoints, type InboundEndpointRow } from '../schema'
 import { seal, unseal } from './webhooks'
 

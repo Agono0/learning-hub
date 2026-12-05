@@ -17,7 +17,7 @@ import type {
   SuspensionReason,
 } from '@learning-hub/core/workspace/suspension'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import {
   workspaceDomains,

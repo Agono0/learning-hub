@@ -26,7 +26,7 @@ import {
   type AliasOwner,
 } from '@learning-hub/core/links/aliases'
 import { normalizePageTarget } from '@learning-hub/core/pages/links'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { linkIndexRows, workspacePageAliases, workspacePages } from '../schema'
 
 /** How many typed targets one removal reads, so a workspace with a huge index cannot stall it. */

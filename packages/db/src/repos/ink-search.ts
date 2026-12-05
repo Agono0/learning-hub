@@ -8,7 +8,7 @@
  */
 import { and, eq, inArray, notInArray } from 'drizzle-orm'
 import { applyRecognition, emptyInkIndex } from '@learning-hub/core/search/ink'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { inkPages, inkRecognizedPages, inkSearchOptin } from '../schema'
 import { withTransaction } from '../transaction'
 import { pageKeyOf } from './ink'

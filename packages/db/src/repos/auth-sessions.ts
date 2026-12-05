@@ -19,7 +19,7 @@ import {
   type SessionKind,
   type AuthSession,
 } from '@learning-hub/core/auth/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { userSessions, workspaceMembers, workspaces } from '../schema'
 

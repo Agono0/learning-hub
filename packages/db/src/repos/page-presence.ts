@@ -5,7 +5,7 @@
  * deleted whenever a page is read or beaten, so a crashed client cannot leave a ghost.
  */
 import { and, eq, lt } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { presenceSessions, type PresenceSessionRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: number }

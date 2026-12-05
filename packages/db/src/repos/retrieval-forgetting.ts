@@ -18,7 +18,7 @@ import {
   type RifReport,
   type RifReview,
 } from '@learning-hub/core/retrieval-forgetting'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, revlog, revlogUndos, rifAudits, rifDismissals } from '../schema'
 import type { Transaction } from '../transaction'
 

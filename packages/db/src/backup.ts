@@ -19,7 +19,7 @@ import { getTableName, is, Table } from 'drizzle-orm'
 import { z } from 'zod'
 import * as schema from './schema'
 import { ValidationError } from './review-service'
-import { getRawDb, type RawSqliteHandle } from './index'
+import { getRawDb, type RawSqliteHandle } from './client'
 import { computeBackupChecksum, verifyBackupChecksum, type BackupChecksum } from './backup-checksum'
 
 /** Current backup envelope version (bumped on breaking envelope changes). */

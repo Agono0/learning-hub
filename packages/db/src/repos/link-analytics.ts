@@ -32,7 +32,7 @@ import {
   type MentionFinding,
   type MentionIgnore,
 } from '@learning-hub/core/links/unlinked-scan'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { readablePageIds } from './page-access'
 import {
   linkIndexRows,

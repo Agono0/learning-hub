@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { normalizePageTarget } from '@learning-hub/core/pages/links'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { notes, workspacePageAliases, workspacePageBodies } from '../schema'
 import { withTransaction } from '../transaction'
 import { createStoredPage } from './pages'

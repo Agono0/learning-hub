@@ -8,7 +8,7 @@ import { rowLimit } from '../limits'
 import { and, desc, eq, not, sql } from 'drizzle-orm'
 import { cosineSimilarity } from '@learning-hub/core/embeddings'
 import { pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cardEmbeddings, cards, quickCaptures, embeddings } from '../schema'
 
 /** The columns the quick capture reads and writes return; the full table row is `QuickCaptureRow` in schema.ts. */

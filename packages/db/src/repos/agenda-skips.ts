@@ -1,6 +1,6 @@
 import { and, eq, lt } from 'drizzle-orm'
 import { isSkippableAgendaKind } from '@learning-hub/core/agenda'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { agendaSkips } from '../schema'
 
 /**

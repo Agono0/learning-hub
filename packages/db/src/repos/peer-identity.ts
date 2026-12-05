@@ -13,7 +13,7 @@
  *   device actually advertised (DISC-003 rules 4 and 6).
  */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { peerIdentity, type PeerIdentityRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

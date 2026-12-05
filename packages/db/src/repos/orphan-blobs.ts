@@ -31,7 +31,7 @@ import {
   type BrokenRef,
   type OrphanBlob,
 } from '@learning-hub/core/integrity'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   workspaceBlocks,
   workspaceFileBlobs,

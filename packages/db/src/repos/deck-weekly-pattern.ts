@@ -11,7 +11,7 @@ import {
   parseWeeklyPattern,
   type WeeklyPattern,
 } from '@learning-hub/core/decks/weekly-pattern'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { decks } from '../schema'
 
 export interface DeckWeeklyPatternRow {

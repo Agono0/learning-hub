@@ -18,7 +18,7 @@ import {
   retryDelayMs,
   serverEntry,
 } from '@learning-hub/core/capture/queue-order'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { captureQueue, type CaptureQueueRow } from '../schema'
 import { withTransaction } from '../transaction'
 

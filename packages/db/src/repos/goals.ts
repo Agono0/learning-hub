@@ -6,7 +6,7 @@
 import { rowLimit } from '../limits'
 import { and, desc, eq } from 'drizzle-orm'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { goals, goalsQuotes, ifthenPlans } from '../schema'
 import { withTransaction } from '../transaction'
 

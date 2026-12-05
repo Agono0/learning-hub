@@ -11,7 +11,7 @@ import {
   templateVariables,
   type Page,
 } from '@learning-hub/core/pages/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   changeStoredPageTree,
   createStoredPage,

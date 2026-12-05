@@ -5,7 +5,7 @@
  */
 import { eq } from 'drizzle-orm'
 import type { WorkspaceNote } from '@learning-hub/core/pages/home-layout'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspaceHomeNotes } from '../schema'
 
 type Opts = { db?: LearningHubDB }

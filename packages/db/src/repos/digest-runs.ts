@@ -4,7 +4,7 @@
  * file records each run so the next one starts where the last ended.
  */
 import { desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { digestRuns } from '../schema'
 
 export interface DigestRun {

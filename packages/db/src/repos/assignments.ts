@@ -15,7 +15,7 @@ import {
   type PublishError,
   type SubmissionKind,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { assignments, courses, submissions } from '../schema'
 
 export interface AssignmentInput {

@@ -44,7 +44,7 @@ import {
   type CaptureSourceRecord,
   type SourceError,
 } from '@learning-hub/core/capture/sources'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { captureMerges, captureSources, quickCaptures, type CaptureSourceRow } from '../schema'
 import { withTransaction } from '../transaction'
 import { createNote, deleteNote } from './notes'

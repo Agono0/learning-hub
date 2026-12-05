@@ -14,9 +14,9 @@
  * - When `encryptionEnabled` is true, payloads are encrypted before upload via
  *   `AES-256-GCM` (`PBKDF2-SHA256`, 210k iterations) in `@learning-hub/core`.
  */
-import { decryptSyncPayload, encryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
+import { decryptSyncPayload, encryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core/sync-crypto'
 import { backupAll } from './backup'
-import { getRawDb, type RawSqliteHandle } from './index'
+import { getRawDb, type RawSqliteHandle } from './client'
 import { mergeBackupLogged } from './sync-report'
 import {
   getSyncConfig,

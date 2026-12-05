@@ -6,7 +6,7 @@
  * it. That is why unpausing restores exactly what was there.
  */
 import { and, eq, gt, sql } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks } from '../schema'
 
 export interface DeckPauseRow {

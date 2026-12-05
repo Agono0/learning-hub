@@ -6,7 +6,7 @@
  * Drops never appear here, they are in `automation_run_drops` and not in the run table.
  */
 import { and, eq, sql } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { automationRuns } from '../schema'
 
 export function runsPerRuleSince(

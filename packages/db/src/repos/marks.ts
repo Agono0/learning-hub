@@ -22,7 +22,7 @@ import {
   type RubricError,
   type ScaleError,
 } from '@learning-hub/core/grading'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { assignments, attemptMarks, courseScales, rubrics, submissions } from '../schema'
 
 /** A refusal, named plainly: the route maps the code to a status. */

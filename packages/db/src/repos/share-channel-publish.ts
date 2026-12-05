@@ -4,20 +4,11 @@
  * JSON. Pure mapping lives in core (`share-channels/publish.ts`); this repo
  * does the reads and composes `createChannel` / `publishUpdate`.
  */
-import {
-  courseLessonsToChannelItems,
-  createChannel,
-  deckCardsToChannelItems,
-  diffPublishableItems,
-  publishUpdate,
-  type ChannelManifest,
-  type ChannelVisibility,
-  type PublishableCard,
-  type PublishableLesson,
-} from '@learning-hub/core'
+import { courseLessonsToChannelItems, deckCardsToChannelItems, diffPublishableItems, type PublishableCard, type PublishableLesson } from '@learning-hub/core/share-channels/publish'
+import { createChannel, publishUpdate, type ChannelManifest, type ChannelVisibility } from '@learning-hub/core/share-channels/engine'
 import { eq } from 'drizzle-orm'
 
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards } from '../schema'
 import { exportCurriculum } from './curriculum'
 

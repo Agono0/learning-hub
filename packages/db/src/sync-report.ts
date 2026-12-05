@@ -6,7 +6,7 @@
  * worked or was refused. A failed log write never fails or hides the merge itself.
  */
 import { randomUUID } from 'node:crypto'
-import { getRawDb, type RawSqliteHandle } from './index'
+import { getRawDb, type RawSqliteHandle } from './client'
 import { mergeBackup, type MergeConflict, type MergeResult, type MergeTableStat } from './sync'
 
 export type MergeReportSource = 'restore-merge' | 'cloud-pull' | 'cloud-sync' | 'local-session'

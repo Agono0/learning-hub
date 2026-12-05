@@ -15,7 +15,8 @@ import {
   type Answer,
   type AnswerRefusal,
 } from '@learning-hub/core/discussion'
-import { getDb, withTransaction, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
+import { withTransaction } from '../transaction'
 import { courseAnswers, courseQuestions, type CourseAnswerRow } from '../schema'
 import { newDiscussionId, questionById } from './discussion-questions'
 

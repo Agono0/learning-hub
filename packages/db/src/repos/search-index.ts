@@ -10,7 +10,7 @@ import { normalizeSearchText } from '@learning-hub/core/sites'
 import { readPageBlocks } from './blocks'
 import { attachmentTextByBlock } from './attachment-text'
 import { listStoredPages } from './pages'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageSearchIndex, searchIndexState, sitePages } from '../schema'
 import {
   INDEX_SCHEMA_VERSION,

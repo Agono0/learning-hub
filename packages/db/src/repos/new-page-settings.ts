@@ -9,7 +9,7 @@ import {
   readNewPageSettings,
   type NewPageSettings,
 } from '@learning-hub/core/pages/new-page'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { noteSystemSettings } from '../schema'
 
 /** The stored rules of one workspace. Never throws for a workspace with no row. */

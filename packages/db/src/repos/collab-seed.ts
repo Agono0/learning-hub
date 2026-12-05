@@ -16,7 +16,7 @@ import {
   type Op,
   type SeedBlock,
 } from '@learning-hub/core/collab-merge'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { collabOps, collabSeeds } from '../schema'
 import { withTransaction } from '../transaction'
 import { lastSeq } from './collab-ops'

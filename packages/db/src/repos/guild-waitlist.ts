@@ -13,7 +13,7 @@ import {
   releaseExpiredOffers,
   type WaitEntry,
 } from '@learning-hub/core/groups'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guildMembers, guilds, guildWaitlist } from '../schema'
 
 export type WaitlistError =

@@ -14,7 +14,7 @@ import {
   type ModeratorRole,
 } from '@learning-hub/core/moderation'
 import { can as guildCan, type GroupRole } from '@learning-hub/core/groups'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guildMembers, moderationLog } from '../schema'
 
 export type ModerationLogError = LogError | { code: 'not_moderator' } | { code: 'not_found' }

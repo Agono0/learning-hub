@@ -19,7 +19,7 @@ import { sourceTrash, type SourceTrashRow } from '../schema'
 import { computeRecordNaturalKey } from '../sync'
 import { recordDeletionTombstone } from './sync-meta'
 import { withTransaction } from '../transaction'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 const DAY_MS = 86_400_000
 export const SOURCE_TRASH_DAYS = 30

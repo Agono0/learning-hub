@@ -17,7 +17,7 @@ import {
   type FeedScope,
   type FeedTokenRecord,
 } from '@learning-hub/core/calendar-feed'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { calendarFeedTokens } from '../schema'
 
 /** A calendar app polls all day; the read stamp is written at most once per window. */

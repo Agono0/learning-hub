@@ -10,7 +10,7 @@
  */
 import { count, desc, eq } from 'drizzle-orm'
 import { historyPage, type ReviewEvent } from '@learning-hub/core/stats/history'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { revlog, revlogUndos } from '../schema'
 
 export interface CardHistoryPage {

@@ -11,7 +11,7 @@
  */
 import { and, asc, eq, or } from 'drizzle-orm'
 import type { SkillEdge, SkillNode } from '@learning-hub/core/knowledge-space/skill-graph'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { skillGraphEdges, skillGraphNodes, skillSubjects } from '../schema'
 import { withTransaction } from '../transaction'
 

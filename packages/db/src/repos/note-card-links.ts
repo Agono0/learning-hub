@@ -20,7 +20,7 @@ import {
   type NoteCardLinkRepairPlan,
   type NoteCardLinkSummary,
 } from '@learning-hub/core/integrity'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, noteBullets, notes } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 

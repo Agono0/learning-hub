@@ -16,16 +16,8 @@
  *    would make "did I ever follow that deck, and what did I choose" unanswerable.
  */
 import { eq, inArray, like, sql } from 'drizzle-orm'
-import {
-  UNSUBSCRIBE_UNDO_SECONDS,
-  cardsToRemove,
-  channelSourcePrefix,
-  endSubscription,
-  isSubscriptionEnded,
-  undoWindowOpen,
-  type UnsubscribeOutcome,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { UNSUBSCRIBE_UNDO_SECONDS, cardsToRemove, channelSourcePrefix, endSubscription, isSubscriptionEnded, undoWindowOpen, type UnsubscribeOutcome } from '@learning-hub/core/share-channels/unsubscribe'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, revlog, shareChannelSubscriptions } from '../schema'
 
 type Db = LearningHubDB

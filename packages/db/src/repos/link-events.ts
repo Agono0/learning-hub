@@ -18,7 +18,8 @@ import {
   type LinkEvent,
   type MonthlyLinkCount,
 } from '@learning-hub/core/knowledge-graph/index'
-import { getDb, linkEvents, workspacePageLinks, workspacePages, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
+import { linkEvents, workspacePageLinks, workspacePages } from '../schema'
 
 function toEvent(row: typeof linkEvents.$inferSelect): LinkEvent {
   return {

@@ -4,8 +4,8 @@
  * for subscriptions.
  */
 import { and, eq, sql } from 'drizzle-orm'
-import { manifestAnalytics, type ChannelManifestAnalytics } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { manifestAnalytics, type ChannelManifestAnalytics } from '@learning-hub/core/share-channels/analytics'
+import { getDb, type LearningHubDB } from '../client'
 import { channelProposals, shareChannelSyncRecords } from '../schema'
 import { getHostedChannel } from './share-channel-host'
 

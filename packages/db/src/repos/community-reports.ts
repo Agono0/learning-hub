@@ -13,7 +13,7 @@ import {
   UNFOUNDED_WINDOW_DAYS,
   type ReportReason,
 } from '@learning-hub/core/community'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { communityItems, communityReports } from '../schema'
 
 export type ReportRecordError =

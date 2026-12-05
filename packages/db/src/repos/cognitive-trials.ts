@@ -15,14 +15,8 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq, sql, type SQL } from 'drizzle-orm'
-import {
-  confidenceToForecast,
-  correctionTrialsFromRows,
-  type CorrectionTrial,
-  type RelearnCandidate,
-  type RevlogTrialRow,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { confidenceToForecast, correctionTrialsFromRows, type CorrectionTrial, type RelearnCandidate, type RevlogTrialRow } from '@learning-hub/core/metacognition/correction-crucible'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, revlog } from '../schema'
 
 /** A revlog trial row plus the FSRS state of its card (0 = new/unset). */

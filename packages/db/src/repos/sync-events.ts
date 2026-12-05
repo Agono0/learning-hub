@@ -14,7 +14,7 @@
  *    clamp. A gap nobody hears about is how a feature gets built on missing events.
  */
 import { asc, desc, eq, gt } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { syncEvents, type SyncEventRow } from '../schema'
 
 type Opts = { db?: LearningHubDB }

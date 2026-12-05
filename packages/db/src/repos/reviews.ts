@@ -16,7 +16,7 @@ import {
   type ReviewState,
   type ReviewTarget,
 } from '@learning-hub/core/collaboration/reviews'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { reviewRequests } from '../schema'
 
 function toRequest(row: typeof reviewRequests.$inferSelect): ReviewRequest {

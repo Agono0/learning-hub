@@ -15,7 +15,7 @@ import {
   type ExtensionError,
   type ExtensionReason,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { assignments, courses, enrollments, extensions as extensionsTable } from '../schema'
 
 export type ExtensionFailure = {

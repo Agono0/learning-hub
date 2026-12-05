@@ -14,7 +14,7 @@ import {
   type LayoutDoc,
   type LayoutIssue,
 } from '@learning-hub/core/layout-engine'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { designerLayouts } from '../schema'
 import type { Transaction } from '../transaction'
 

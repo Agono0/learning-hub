@@ -15,7 +15,7 @@ import {
   type ReviewApproval,
   type ReviewRule,
 } from '@learning-hub/core/collaboration/approvals'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { reviewApprovals, reviewRules } from '../schema'
 
 function toRule(row: typeof reviewRules.$inferSelect): ReviewRule {

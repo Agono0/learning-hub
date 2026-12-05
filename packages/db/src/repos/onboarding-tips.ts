@@ -15,7 +15,7 @@ import {
   TIP_IDS,
   type TipState,
 } from '@learning-hub/core/onboarding-tips/tips'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { onboardingTips } from '../schema'
 
 type Row = typeof onboardingTips.$inferSelect

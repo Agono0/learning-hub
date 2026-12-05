@@ -7,7 +7,7 @@
 import { rowLimit } from '../limits'
 import { desc, eq } from 'drizzle-orm'
 import { onlineIdentity, onlineInbox, onlinePrefs, onlineServers } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 
 export const DEFAULT_ONLINE_SERVER = 'https://learning-hub-engagement.workers.dev'

@@ -6,7 +6,7 @@
  * structure rather than its permissions.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspacePages } from '../schema'
 
 /** True when an owner has turned copying off for this page. A page that is not there reads false. */

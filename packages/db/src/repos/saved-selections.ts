@@ -11,7 +11,7 @@ import {
   cleanSelectionQuery,
   type SelectionQuery,
 } from '@learning-hub/core/study-session/saved-selection'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { savedSelections } from '../schema'
 
 export interface SavedSelectionRow {

@@ -8,7 +8,7 @@
  * they produced revision 4.
  */
 import { eq, sql } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspaces } from '../schema'
 
 /** The workspace's current revision, or null when the workspace does not exist. */

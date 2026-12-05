@@ -15,7 +15,7 @@ import {
   type StepUpFailure,
   type StepUpProof,
 } from '@learning-hub/core/auth/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { stepUpFailures, stepUpProofs } from '../schema'
 

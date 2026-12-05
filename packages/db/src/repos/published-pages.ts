@@ -8,7 +8,7 @@
  */
 import { and, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import { publishTokenHash, type PublishedPageRecord } from '@learning-hub/core/pages/publish'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { installSecrets, pageReports, publishedPages, publishedPageTokens } from '../schema'
 
 type Row = typeof publishedPages.$inferSelect

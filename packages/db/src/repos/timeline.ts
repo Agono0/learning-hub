@@ -5,7 +5,7 @@
  * query over facts that already exist, which keeps it honest and free.
  */
 import { sql } from 'drizzle-orm'
-import { getDb } from '../index'
+import { getDb } from '../client'
 
 export interface TimelineEntry {
   /** ISO timestamp of the underlying fact. */

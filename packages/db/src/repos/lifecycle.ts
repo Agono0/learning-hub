@@ -29,7 +29,7 @@ import {
   type RetireReason,
   type TrackCourse,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { appendAuthoringLog } from './authoring-log'
 import type { Transaction } from '../transaction'
 import {

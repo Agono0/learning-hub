@@ -7,8 +7,9 @@
  * numbers for the same days. The math stays pure in core; this file only reads.
  */
 import { sql } from 'drizzle-orm'
-import { dayKey, type DailyMetric, type InsightInput } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { dayKey } from '@learning-hub/core/streaks'
+import { type DailyMetric, type InsightInput } from '@learning-hub/core/insights'
+import { getDb, type LearningHubDB } from '../client'
 
 /** How many local days the series covers. */
 export const INSIGHTS_WINDOW_DAYS = 60

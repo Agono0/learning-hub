@@ -5,8 +5,8 @@
  * Emmons & McCullough 2003) with canonical XP awards (Rule 7).
  */
 import { and, desc, eq, gte, lte } from 'drizzle-orm'
-import { XP_REWARDS } from '@learning-hub/core'
-import { getDb, getRawDb, type LearningHubDB } from '../index'
+import { XP_REWARDS } from '@learning-hub/core/xp'
+import { getDb, getRawDb, type LearningHubDB } from '../client'
 import { journalEntries } from '../schema'
 import { withTransaction } from '../transaction'
 import { computeRecordNaturalKey } from '../sync'

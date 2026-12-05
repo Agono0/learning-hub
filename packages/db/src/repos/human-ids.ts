@@ -9,7 +9,7 @@ import {
   nextHumanIdValue,
   type HumanIdFormat,
 } from '@learning-hub/core/pages/human-id'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspaceHumanIds, workspacePages } from '../schema'
 
 type Opts = { db?: LearningHubDB }

@@ -17,7 +17,7 @@ import {
   reconciliationNote,
   type SettlementMethod,
 } from '@learning-hub/core/billing/settle-by-hand'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { invoiceSettlements, invoices } from '../schema'
 import { appendAuditEvent } from './workspace-audit-trail'

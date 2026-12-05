@@ -6,7 +6,7 @@
  * written once: a second close for the same day is ignored (the first answer wins, as on the device before).
  */
 import { and, gte, asc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { studyDays, type StudyDayRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

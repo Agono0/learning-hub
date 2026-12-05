@@ -4,7 +4,7 @@
  * which of these cards carry a note (so a list can mark them without a query per row).
  */
 import { eq, inArray } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards } from '../schema'
 
 export interface CardNoteRow {
