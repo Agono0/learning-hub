@@ -123,7 +123,7 @@ export function PageDesigner() {
     const fromUrl = q.get('workspaceId')
     if (fromUrl) setWorkspaceId(fromUrl)
     setPageId(q.get('pageId') ?? '')
-  }, [])
+  }, [setWorkspaceId])
 
   useEffect(() => {
     if (!workspaceId) return

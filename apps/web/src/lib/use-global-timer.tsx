@@ -127,6 +127,30 @@ function loadState(): FocusTimerState {
   }
 }
 
+/**
+ * The settlement for one block, a function of its arguments only, so it lives at module scope. Inside
+ * the provider it was rebuilt on every render, which meant the callback that calls it could not name
+ * it as a dependency without changing identity on every render too.
+ */
+async function settleSession(
+  from: FocusTimerState,
+  completed: boolean,
+  at: Date = from.endsAt ? new Date(from.endsAt) : new Date(),
+  actualOverride?: number,
+): Promise<FocusSettlement> {
+  const actualMinutes =
+    actualOverride ??
+    Math.max(0, Math.round((from.plannedMinutes * 60 - remainingSeconds(from, at)) / 60))
+  // A settlement that cannot reach the server is queued, not dropped: these minutes are
+  // the only record of a block the person actually sat through.
+  return settleFocusSession({
+    sessionId: from.serverSessionId ?? null,
+    actualMinutes,
+    completed,
+    leaks: from.leaks,
+  })
+}
+
 export function GlobalTimerProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<FocusTimerState>(idleTimerState)
   const [, setTick] = useState(0) // 1Hz re-render for the clock
@@ -253,25 +277,6 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
         })
       }
     }
-  }
-
-  const settleSession = async (
-    from: FocusTimerState,
-    completed: boolean,
-    at: Date = from.endsAt ? new Date(from.endsAt) : new Date(),
-    actualOverride?: number,
-  ): Promise<FocusSettlement> => {
-    const actualMinutes =
-      actualOverride ??
-      Math.max(0, Math.round((from.plannedMinutes * 60 - remainingSeconds(from, at)) / 60))
-    // A settlement that cannot reach the server is queued, not dropped: these minutes are
-    // the only record of a block the person actually sat through.
-    return settleFocusSession({
-      sessionId: from.serverSessionId ?? null,
-      actualMinutes,
-      completed,
-      leaks: from.leaks,
-    })
   }
 
   const notify = async (
@@ -437,9 +442,8 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       void queryClient.invalidateQueries({ queryKey: ['focus'] })
       void queryClient.invalidateQueries({ queryKey: queryKeys.focus })
     },
-    // settleSession is recreated every render; the refs it reads are current. No lint directive
-    // here: this config does not define `react-hooks/exhaustive-deps`, so a disable comment would
-    // suppress nothing and the unused-directive check fails on it.
+    // `settleSession` is module scope now, so it needs no place in this list; the refs it reads are
+    // current at call time.
     [queryClient, toast],
   )
 

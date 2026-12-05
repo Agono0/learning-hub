@@ -186,6 +186,8 @@ export function PageCanvas() {
   }, [loadPage])
 
   useEffect(() => {
+    // `tagAttempt` is the retry trigger, not a value this reads: bumping it re-reads the tag tree.
+    void tagAttempt
     if (!workspaceId) return
     setTagError(null)
     noteTags
