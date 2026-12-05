@@ -304,7 +304,10 @@ describe('self views', () => {
     const ghost = await json(
       await H.meAudit.GET(Req(url(`/api/me/audit?workspaceId=${ws}&memberId=ghost`))),
     )
-    expect(ghost.rows).toEqual([])
+    // A ghost id is answered exactly like a real one: the route never reads `memberId`, so the
+    // caller gets their own events and nothing about a member who may not exist
+    // (`me/audit/route.ts:18-30`). An empty page here would mean the parameter changed the answer.
+    expect(ghost.rows.map((r: { target: string }) => r.target)).toEqual(['i2'])
   })
 
   it("lists only the member's own page reads, and only while read auditing is on", async () => {
