@@ -1362,6 +1362,13 @@ html.theme-e-ink .panel {
   overflow: visible;
   isolation: auto;
 }
+/* The corner aura hangs outside its tile on purpose, and on a narrow viewport that overhang is
+   wider than the page gutter: at 390 the document measured 392 wide. Clipped horizontally at the
+   tile that owns the shape, so a decorative layer cannot widen the document. Only the inline axis
+   is clipped, so nothing that hangs below a tile is touched. */
+.bento-tile:has(> .card-aura) {
+  overflow-x: clip;
+}
 .panel:has(> .card-aura)::after,
 .panel-elevated:has(> .card-aura)::after {
   content: '';
