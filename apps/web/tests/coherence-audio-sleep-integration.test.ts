@@ -16,10 +16,14 @@ describe('Coherence, Audio Commute & Sleep TMR Integration Surfaces', () => {
       )
 
       expect(html).toContain('Autonomic Resonance &amp; Cardiac Coherence Studio')
-      expect(html).toContain('0.1 Hz Baroreflex Resonance')
-      expect(html).toContain('Vagal RMSSD')
-      expect(html).toContain('Cognitive Readiness')
-      expect(html).toContain('Begin Resonance')
+      expect(html).toContain('0.1 Hz baroreflex resonance')
+      expect(html).toContain('Breath cycles')
+      expect(html).toContain('Time at pace')
+      expect(html).toContain('Begin resonance')
+      // #3038: the studio counts the pacer and the taps. It never measured a heart, so it must
+      // not name a heart metric.
+      expect(html).not.toContain('Vagal RMSSD')
+      expect(html).not.toContain('Cognitive Readiness')
     })
 
     it('renders all 4 scientific breathing protocols in the selector dock', () => {
@@ -29,10 +33,10 @@ describe('Coherence, Audio Commute & Sleep TMR Integration Surfaces', () => {
         }),
       )
 
-      expect(html).toContain('Parasympathetic Vagal Flush')
-      expect(html).toContain('Tactical Box Focus')
-      expect(html).toContain('Alerting Gamma Cadence')
-      expect(html).toContain('Tap Pulse')
+      expect(html).toContain('Parasympathetic vagal flush')
+      expect(html).toContain('Tactical box focus')
+      expect(html).toContain('Alerting gamma cadence')
+      expect(html).toContain('Tap pulse')
     })
   })
 
