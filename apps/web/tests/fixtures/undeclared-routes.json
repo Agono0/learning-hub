@@ -783,7 +783,6 @@
     "api/review/ahead",
     "api/review/attempt-image",
     "api/review/heatmap",
-    "api/review/practice",
     "api/review/search-session",
     "api/review/stats",
     "api/review/undo",

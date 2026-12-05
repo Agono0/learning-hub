@@ -133,6 +133,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
  * still to be built.
  */
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
+  'api/review/practice':
+    'per-capability: the handler calls requirePrincipal with content.read before it reads a card, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to content.read (403 capability_missing)',
   'api/admin/health':
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
   'api/admin/agreements':
