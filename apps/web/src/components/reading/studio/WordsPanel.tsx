@@ -124,6 +124,7 @@ export function WordsPanel({
   const [target, setTarget] = useState('ar')
   const [translated, setTranslated] = useState('')
   const [translateError, setTranslateError] = useState<string | null>(null)
+  const [copyNotice, setCopyNotice] = useState<{ ok: boolean; text: string } | null>(null)
   const [text, setText] = useState('')
   const [voices, setVoices] = useState<{ lang: string }[]>([])
   const rate = useRef(1)
@@ -288,6 +289,22 @@ export function WordsPanel({
     }
   }
 
+  /**
+   * Copying is a promise, and this panel used to drop it: `void navigator.clipboard.writeText(...)`
+   * set the success notice whether or not the write happened, so a browser that refused the
+   * clipboard still told the reader the words were on it. The citation panel in this studio already
+   * awaits the write and tells the two apart (`l6d.cite.copied` / `l6d.cite.copyFailed`); this is the
+   * same two-state notice, so the panel says which one happened rather than always saying copied.
+   */
+  const copy = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopyNotice({ ok: true, text: t('l6d.words.copied') })
+    } catch {
+      setCopyNotice({ ok: false, text: t('l6d.words.copyFailed') })
+    }
+  }
+
   const markWordKnown = (value: string) => {
     const next = markKnown(learning, value)
     setLearning(next)
@@ -297,6 +314,16 @@ export function WordsPanel({
   return (
     <Panel className={className} title={t('l6d.words.title')} data-testid="words-panel">
       <p className="text-xs text-tertiary">{t('l6d.words.hint')}</p>
+
+      {copyNotice !== null ? (
+        <p
+          className="text-xs text-tertiary"
+          role="status"
+          data-copy-notice={copyNotice.ok ? 'copied' : 'failed'}
+        >
+          {copyNotice.text}
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap items-end gap-2">
         <TextField
@@ -444,7 +471,7 @@ export function WordsPanel({
             size="sm"
             variant="secondary"
             disabled={vocab.length === 0}
-            onClick={() => copy(exportVocabCsv(vocab))}
+            onClick={() => void copy(exportVocabCsv(vocab))}
           >
             {t('l6d.words.exportCsv')}
           </Button>
@@ -547,7 +574,7 @@ export function WordsPanel({
             })}
         </ul>
         {notes.length > 0 ? (
-          <Button size="sm" variant="ghost" onClick={() => copy(exportWordNotes(text, notes))}>
+          <Button size="sm" variant="ghost" onClick={() => void copy(exportWordNotes(text, notes))}>
             {t('l6d.words.exportNotes')}
           </Button>
         ) : null}
@@ -589,7 +616,7 @@ export function WordsPanel({
                   size="sm"
                   variant="ghost"
                   onClick={() =>
-                    copy(
+                    void copy(
                       translationNote(
                         {
                           text: translatePlan.original,
@@ -627,16 +654,16 @@ export function WordsPanel({
         </ul>
         {glossary.length > 0 ? (
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="ghost" onClick={() => copy(glossaryCsv(glossary))}>
+            <Button size="sm" variant="ghost" onClick={() => void copy(glossaryCsv(glossary))}>
               {t('l6d.words.glossaryCsv')}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => copy(glossaryMarkdown(glossary))}>
+            <Button size="sm" variant="ghost" onClick={() => void copy(glossaryMarkdown(glossary))}>
               {t('l6d.words.glossaryMd')}
             </Button>
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => copy(JSON.stringify(reviewPairs(glossary), null, 2))}
+              onClick={() => void copy(JSON.stringify(reviewPairs(glossary), null, 2))}
             >
               {t('l6d.words.review')}
             </Button>
@@ -674,11 +701,6 @@ function sentenceAround(text: string, position: number): string {
   const stop = text.indexOf('.', position)
   const to = stop === -1 ? Math.min(text.length, position + 120) : stop + 1
   return text.slice(from, to).trim()
-}
-
-function copy(value: string): void {
-  if (typeof navigator === 'undefined' || navigator.clipboard === undefined) return
-  void navigator.clipboard.writeText(value)
 }
 
 interface OnDeviceTranslator {

@@ -128,5 +128,6 @@ export const ar: Record<string, string> = {
   'l6b.selection.copy': 'نسخ',
   'l6b.selection.highlight': 'تظليل',
   'l6b.selection.notice.copied': 'نُسخ النص، لا شكل السطر.',
+  'l6b.selection.notice.copyFailed': 'تعذّر النسخ. رفض المتصفح الوصول إلى الحافظة.',
   'l6b.selection.notice.saved': 'حُفظ تظليلًا.',
 }
