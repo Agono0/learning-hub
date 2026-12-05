@@ -578,7 +578,7 @@ export function PublicReader({
   const [reporting, setReporting] = useState(false)
   const [reason, setReason] = useState<(typeof REASONS)[number]>('spam')
   const [detail, setDetail] = useState('')
-  const [reported, setReported] = useState<'sent' | 'limited' | null>(null)
+  const [reported, setReported] = useState<'sent' | 'limited' | 'failed' | null>(null)
   const address = `/p/${token}`
   const article = useRef<HTMLElement | null>(null)
   // A shared link opens a guest session only when the payload says the workspace allows it. A
@@ -670,7 +670,14 @@ export function PublicReader({
       setReporting(false)
       setDetail('')
     } catch (failure) {
-      if (failure instanceof HubApiError && failure.status === 429) setReported('limited')
+      if (failure instanceof HubApiError && failure.status === 429) {
+        setReported('limited')
+      } else {
+        // Any other failure (a refusal, a server error, or no connection) must say so. The reason
+        // and the words stay in state, so the form can be opened again with them still in it.
+        setReported('failed')
+        setReporting(false)
+      }
     }
   }, [detail, reason, token])
 
@@ -845,6 +852,9 @@ export function PublicReader({
             ) : null}
             {reported === 'limited' ? (
               <p className="mb-2 text-tertiary">{t('publish.reader.reportLimited')}</p>
+            ) : null}
+            {reported === 'failed' ? (
+              <p className="mb-2 text-tertiary">{t('publish.reader.reportFailed')}</p>
             ) : null}
             {reporting ? (
               <form

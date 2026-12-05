@@ -614,6 +614,7 @@ export const NAV: NavGroup[] = [
       { href: '/settings/developer', label: 'Developer', icon: KeyRound },
       { href: '/settings/security', label: 'Security', icon: ShieldCheck },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
+      { href: '/settings/updates', label: 'Updates', icon: ServerCog },
       { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
