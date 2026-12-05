@@ -491,6 +491,7 @@ export const ar: Record<string, string> = {
   'shell.nav.settings-developer': 'أدوات المطوّرين',
   'shell.nav.settings-security': 'الأمان',
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
+  'shell.nav.settings-direction': 'اتجاه النص',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
   'shell.nav.settings-vault-metadata': 'بيانات الخزنة الوصفية',
   'shell.nav.settings-capture': 'إعدادات الالتقاط',
