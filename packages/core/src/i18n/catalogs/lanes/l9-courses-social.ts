@@ -8,6 +8,7 @@ export const en: Record<string, string> = {
   'l9.preview.missing': 'Open this page from a course to see its preview.',
   'l9.preview.error': 'Could not load this preview. Try again in a moment.',
   'l9.preview.facts': '{level} · {language} · {hours} hours',
+  'l9.preview.facts.noHours': '{level} · {language} · {hours}',
   'l9.preview.level.none': 'Level not stated',
   'l9.preview.language.none': 'Language not stated',
   'l9.preview.hours.none': 'no time estimate',

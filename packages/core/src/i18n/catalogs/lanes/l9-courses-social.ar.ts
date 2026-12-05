@@ -3,6 +3,7 @@ export const ar: Record<string, string> = {
   'l9.preview.missing': 'افتح هذه الصفحة من دورة لترى معاينتها.',
   'l9.preview.error': 'تعذر تحميل هذه المعاينة. حاول بعد قليل.',
   'l9.preview.facts': '{level} · {language} · {hours} ساعة',
+  'l9.preview.facts.noHours': '{level} · {language} · {hours}',
   'l9.preview.level.none': 'المستوى غير مذكور',
   'l9.preview.language.none': 'اللغة غير مذكورة',
   'l9.preview.hours.none': 'بلا تقدير زمني',

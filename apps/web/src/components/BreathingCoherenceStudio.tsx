@@ -405,7 +405,7 @@ export function BreathingCoherenceStudio({
             </p>
             <p className="text-10 text-slate-400">
               {t('s61.coherence.stat.cycles.rate', {
-                n: protocolConfig.breathsPerMinute.toFixed(1),
+                n: protocolConfig.breathsPerMinute,
               })}
             </p>
           </div>

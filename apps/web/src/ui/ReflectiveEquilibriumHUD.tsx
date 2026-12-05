@@ -106,7 +106,7 @@ export function ReflectiveEquilibriumHUD({
           </div>
           <ProgressBar value={evaluation.brierMetrics.brierCalibrationIndex} />
           <span className="text-10 text-tertiary">
-            {t('s4q.eq.score', { n: evaluation.brierMetrics.brierScore.toFixed(3) })}
+            {t('s4q.eq.score', { n: evaluation.brierMetrics.brierScore })}
           </span>
         </div>
 

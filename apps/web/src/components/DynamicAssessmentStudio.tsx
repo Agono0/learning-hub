@@ -1129,7 +1129,7 @@ export function DynamicAssessmentStudio() {
                 <p className="text-xs text-secondary mt-0.5">{t('s4m.dynamicassessment.42')}</p>
               </div>
               <Badge tone="accent" className="text-xs font-mono">
-                {t('s4n.dyn.autonomy', { n: (metrics.transferAutonomyScore * 100).toFixed(0) })}
+                {t('s4n.dyn.autonomy', { n: metrics.transferAutonomyScore * 100 })}
               </Badge>
             </div>
 

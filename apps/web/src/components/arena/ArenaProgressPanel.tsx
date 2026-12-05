@@ -69,7 +69,7 @@ export function bestsLines(
   if (bests.fastestPerCard) {
     out.push([
       t.t('arena.progress.fastestPace'),
-      t.t('arena.progress.perCard', { seconds: (bests.fastestPerCard.value / 1000).toFixed(1) }),
+      t.t('arena.progress.perCard', { seconds: bests.fastestPerCard.value / 1000 }),
     ])
   }
   if (bests.longestWinStreak > 0)
