@@ -1,5 +1,7 @@
 # 05.49 Merge notes
 
+**Status:** reachable - `packages/core/src/knowledge/merge.ts` exists and the import graph reaches it; `packages/core/tests/merge.test.ts` imports it; not driven in a browser.
+
 Combining two notes into one without losing links. Rename refactoring is 05.15; this file owns merge.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

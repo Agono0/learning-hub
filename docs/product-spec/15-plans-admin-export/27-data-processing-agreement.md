@@ -1,5 +1,7 @@
 # 15.27 The data processing agreement record
 
+**Status:** reachable - `packages/core/src/admin/agreements.ts` exists and the import graph reaches it; `packages/core/tests/admin-agreements.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `dd8654fe` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the workspace's record of the data processing agreement: which version applies, when it was accepted, and how an owner gets a signed copy for their own compliance file. Legal pages are a sibling area's content; billing records are `16-billing-contact-and-tax-details.md`; audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:

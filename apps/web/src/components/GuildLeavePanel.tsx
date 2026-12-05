@@ -48,7 +48,7 @@ export function ClosureNotice({ closure, t }: { closure: ClosureView; t: Transla
 export function GuildLeavePanel({
   guildId,
   canModerate,
-  locale = 'en',
+  locale,
 }: {
   guildId: number | null
   /** Not sent: the server derives the handle from the session. Kept so callers need no change. */
@@ -130,7 +130,7 @@ export function GuildLeavePanel({
             }}
             className="flex flex-wrap items-end gap-2"
           >
-            <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+            <label className="field-grow space-y-1 text-xs text-faint">
               {t.t('l9.leaving.successor')}
               <select
                 value={successor}

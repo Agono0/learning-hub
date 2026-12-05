@@ -1,5 +1,7 @@
 # 19.32 Habit loops, stacking and stages
 
+**Status:** reachable - `packages/core/src/agenda.ts` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/habits.ts` (161 lines): `validateHabit` at line 30 (a cue, craving, response and reward loop with blocking errors and non-blocking warnings), `stackChainOrder` at line 67, `HabitStage` forming, solidifying, automatic at line 81, `SOLIDIFYING_THRESHOLDS` 21 and 60 at line 95, `solidifying(logDates)` at line 98 (distinct logged days decide the stage and days to the next), `DopamineType` move, create, connect, soothe, `DOPAMINE_MENU` at line 135 and `dopamineSuggestion(date, seedOffset)` at line 155. The header says the DB layer owns persistence in `habits` and `habit_logs`. Stages are counted on distinct logged days, not streaks.
 
 ### PLN-368 Validating a habit loop

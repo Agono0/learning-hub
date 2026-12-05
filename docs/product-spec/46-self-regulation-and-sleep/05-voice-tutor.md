@@ -1,5 +1,7 @@
 # 46.05 Socratic voice tutor
 
+**Status:** reachable - `apps/web/app/voice-tutor/page.tsx` exists and the import graph reaches it; `packages/core/tests/socratic-ladder.test.ts` imports it; not driven in a browser.
+
 Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `../00-entry-template.md`. This file owns `/voice-tutor` and `/api/tutor/voice-session`: the four-rung ladder, grounding on a card or lesson, the offline fallback and the speech loop. Text tutoring in 21.04 and the generic tutor handlers are not repeated.
 
 ### MTC-501 The four-rung Socratic ladder and the generation guard

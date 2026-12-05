@@ -1,5 +1,7 @@
 # 19.5 Planner views, reminders and nudges
 
+**Status:** reachable - `apps/web/app/planner/page.tsx` exists and the import graph reaches it; `apps/web/tests/sp-schedule-page-integration.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..137. The reminder and notification modules exist (`packages/core/src/tasks/reminders.ts`, `packages/core/src/reminders`, `packages/core/src/notification-center`), and the pages `apps/web/app/planner/page.tsx`, `apps/web/app/schedule/page.tsx` and `apps/web/app/workload/page.tsx` exist. Nothing in this file claims a notification behaviour that was not read in those modules.
 
 ### PLN-140 Planner views: day, week, agenda

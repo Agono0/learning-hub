@@ -1,5 +1,7 @@
 # 08.372 Ambient focus: a session that ends when a meeting starts
 
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session whose end notice is spoken is AMB-34200, a session set to start at a time is AMB-36400, and timer state lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-37200 A session that ends when a meeting starts

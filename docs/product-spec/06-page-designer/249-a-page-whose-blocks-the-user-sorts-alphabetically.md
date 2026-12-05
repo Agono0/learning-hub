@@ -1,5 +1,7 @@
 # 06.249 Page designer: a page whose blocks the user sorts alphabetically
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block order is DSG-21101, a block the user moves with the keyboard is DSG-24000, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-24900 A page whose blocks the user sorts alphabetically

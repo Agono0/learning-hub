@@ -1,5 +1,7 @@
 # 08.222 Ambient focus: a scene that plays while the user reads
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user pauses is AMB-13800, a scene heard through a laptop is AMB-21600, and the session screen lives in `apps/web/src/components`.
 
 ### AMB-22200 A scene that plays while the user reads

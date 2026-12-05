@@ -1,5 +1,7 @@
 # 43-05 Anchored instruction route
 
+**Status:** reachable - `apps/web/app/anchored/page.tsx` exists and the import graph reaches it; `packages/core/tests/anchored-engine.test.ts` imports it; not driven in a browser.
+
 ### CLO-108 AS-BUILT: an empty anchored POST scores as a correct solution
 
 - **Parent / sub-features:** Parent: area 43. Related: DISC-609, DISC-949, PLAT-1077.
