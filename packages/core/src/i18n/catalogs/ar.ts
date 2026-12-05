@@ -200,9 +200,6 @@ export const ar: Record<string, string> = {
 
   // Ambient + audio settings labels
   'settings.ambient.onlineScenes.label': 'مشاهد عبر الإنترنت',
-  'settings.dashboard.system.label': 'طريقة عرض اليوم',
-  'settings.dashboard.system.description':
-    'إزاي الصفحة الرئيسية بتعرض يومك. كل طريقة بتحتفظ بترتيبها الخاص.',
   'settings.ambient.onlineScenes.description':
     'السماح بخلفيات الفيديو. يستلم مضيف الفيديو عنوان IP الخاص بك أثناء التشغيل.',
   'settings.ambient.backgroundAudio.label': 'استمرار الصوت في الخلفية',
@@ -399,12 +396,10 @@ export const ar: Record<string, string> = {
   'focus.notesList.break': 'أثناء استراحة',
   'focus.notesList.unattached': 'بلا جلسة',
   'focus.notesList.edited': 'عُدّلت {time}',
-  'focus.history.title': 'السجل',
   'focus.history.statement': 'هذا سجل لما حدث، وليس تقييمًا.',
   'focus.history.week':
     '{count, plural, zero {هذا الأسبوع: {minutes} دقيقة دون جلسات} one {هذا الأسبوع: {minutes} دقيقة في جلسة واحدة} two {هذا الأسبوع: {minutes} دقيقة في جلستين} few {هذا الأسبوع: {minutes} دقيقة في # جلسات} many {هذا الأسبوع: {minutes} دقيقة في # جلسة} other {هذا الأسبوع: {minutes} دقيقة في # جلسة}}',
   'focus.history.weekEmpty': 'لا جلسات هذا الأسبوع.',
-  'focus.history.empty': 'لا توجد جلسات مسجلة.',
   'focus.history.scene': 'المشهد',
   'focus.history.allScenes': 'كل المشاهد',
   'focus.history.minutes':
