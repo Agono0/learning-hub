@@ -58,6 +58,11 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { id: 'content.comment', area: 'content', label: 'Comment on shared pages' },
   { id: 'content.create', area: 'content', label: 'Create pages, cards and collections' },
   { id: 'content.edit', area: 'content', label: 'Edit shared content' },
+  // Capture is user work: these are the two abilities the capture routes ask for. They live in
+  // the content area rather than an area of their own, because a new area is a change to the
+  // roles screen and its grouping, and that belongs in its own change (rule 3).
+  { id: 'capture.rules', area: 'content', label: 'Run and undo capture rules' },
+  { id: 'capture.organize', area: 'content', label: 'Organize captured items in bulk' },
   { id: 'content.delete', area: 'content', label: 'Delete shared content' },
   { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
   { id: 'sharing.publish', area: 'sharing', label: 'Publish pages to the web' },
@@ -182,6 +187,8 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'content.delete',
     'sharing.invite',
     'reading.read',
+    'capture.rules',
+    'capture.organize',
   ),
   commenter: caps('content.read', 'content.comment', 'reading.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
