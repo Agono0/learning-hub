@@ -100,7 +100,11 @@ export default function ContextVariabilityPage() {
         subtitle="Memory is partly tied to where and when you learned it. Check whether yours travels."
       />
       {loadError ? (
-        <LoadFailure error={loadError} what="failure.what.contextAudit" onRetry={() => void load()} />
+        <LoadFailure
+          error={loadError}
+          what="failure.what.contextAudit"
+          onRetry={() => void load()}
+        />
       ) : null}
       {error ? (
         <p dir="auto" role="alert" className="text-sm text-rose-600">

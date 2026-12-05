@@ -18,7 +18,7 @@ export const en: Record<string, string> = {
   'failure.what.memoryPalaces': 'your memory palaces',
   'failure.what.studyPlan': 'your study plan',
   'failure.what.workloadForecast': 'your workload forecast',
-  'failure.what.todayTasks': 'today\'s tasks',
+  'failure.what.todayTasks': "today's tasks",
   'failure.what.highlights': 'your highlights',
   'failure.what.inbox': 'your inbox',
   'failure.what.schedule': 'your schedule',
