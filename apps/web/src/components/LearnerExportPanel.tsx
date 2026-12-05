@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useInDisclosure } from '@/components/MountOnOpen'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -44,6 +45,7 @@ export function ExportInfoBody({ info, t }: { info: ExportInfo; t: Translator })
 
 export function LearnerExportPanel({ locale = 'en' }: { locale?: string }) {
   const t = useAppTranslator(locale)
+  const inDisclosure = useInDisclosure()
   const [info, setInfo] = useState<ExportInfo | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [busy, setBusy] = useState(false)
@@ -87,7 +89,7 @@ export function LearnerExportPanel({ locale = 'en' }: { locale?: string }) {
   return (
     <Panel className="space-y-3 rounded-3xl" dir={t.dir} data-testid="learner-export">
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">{t.t('l9.exp.title')}</h2>
+        {inDisclosure ? null : <h2 className="text-base font-semibold">{t.t('l9.exp.title')}</h2>}
         <p className="text-xs text-faint">{t.t('l9.exp.intro')}</p>
       </div>
       {load === 'loading' ? (
