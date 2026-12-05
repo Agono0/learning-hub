@@ -197,9 +197,13 @@ function Exam() {
               actions={
                 r &&
                 (r.correct ? (
-                  <CheckCircle2 className="h-5 w-5 text-status-success-text" aria-label="correct" />
+                  <CheckCircle2
+                    className="h-5 w-5 text-status-success-text"
+                    aria-label="correct"
+                    lang="en"
+                  />
                 ) : (
-                  <XCircle className="h-5 w-5 text-danger-text" aria-label="incorrect" />
+                  <XCircle className="h-5 w-5 text-danger-text" aria-label="incorrect" lang="en" />
                 ))
               }
             >
@@ -221,9 +225,7 @@ function Exam() {
                   {r.feedback.map((f, j) => (
                     <p key={j}>{f}</p>
                   ))}
-                  {r.explanation && (
-                    <Markdown className="text-secondary">{r.explanation}</Markdown>
-                  )}
+                  {r.explanation && <Markdown className="text-secondary">{r.explanation}</Markdown>}
                   {data.itemKeys?.[i] ? <ReportMarkedAnswer itemId={data.itemKeys[i]!} /> : null}
                 </div>
               )}

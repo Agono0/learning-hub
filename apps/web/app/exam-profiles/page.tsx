@@ -193,6 +193,7 @@ export default function ExamProfilesPage() {
           type="file"
           accept=".json,application/json"
           aria-label="Import a profile file"
+          lang="en"
           className="mt-3"
           onChange={(e) => {
             const file = e.target.files?.[0]

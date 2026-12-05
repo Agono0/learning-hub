@@ -222,7 +222,7 @@ export function ApplyPanel({
         </Button>
       ) : null}
       {candidate !== null && confirming ? (
-        <div role="group" aria-label="Confirm change" className="space-y-2">
+        <div role="group" aria-label={t('retention.apply.confirmAria')} className="space-y-2">
           <p>
             Change global desired retention from{' '}
             <strong>{now === null ? 'its current value' : pct(now)}</strong> to{' '}

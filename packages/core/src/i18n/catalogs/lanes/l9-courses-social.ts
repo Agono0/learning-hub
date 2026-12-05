@@ -1802,4 +1802,9 @@ export const en: Record<string, string> = {
   'l9.deps.track.clear': 'The order matches every prerequisite.',
   'l9.deps.track.learnerOrder': 'The order a learner walks',
   'l9.deps.error': 'Could not load this view. Try again in a moment.',
+  'courses.improveAria': 'Improve prompt',
+  'courses.loadingAria': 'Loading course',
+  'courses.syllabusAria': 'Syllabus',
+  'courses.projectsAria': 'Projects',
+  'courses.certificate.loadingAria': 'Loading certificate',
 }

@@ -271,6 +271,7 @@ function DeviceOwnerPanel() {
  * extension read. One primary action (add); remove is quiet.
  */
 function DistractionAppsPanel() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [newName, setNewName] = useState('')
   const list = useQuery({
@@ -310,7 +311,7 @@ function DistractionAppsPanel() {
           onKeyDown={(e) => {
             if (e.key === 'Enter' && newName.trim().length >= 2) add.mutate(newName.trim())
           }}
-          aria-label="Add a distraction app or domain"
+          aria-label={t('focus.distraction.addAria')}
         />
         <Button
           variant="primary"

@@ -37,7 +37,7 @@ export function WorldExplorerPanel({
           3D is unavailable here. You can still choose a landmark and open its study destination.
         </Callout>
       )}
-      <div className="grid gap-2" role="group" aria-label="Study landmarks">
+      <div className="grid gap-2" role="group" aria-label="Study landmarks" lang="en">
         {WORLD_LANDMARKS.map((item) => (
           <button
             key={item.id}
@@ -55,6 +55,7 @@ export function WorldExplorerPanel({
         <div
           className="space-y-3 rounded-xl border border-(--glass-border) p-3"
           aria-label="Selected landmark"
+          lang="en"
         >
           <h3 className="font-semibold">{landmark.name}</h3>
           <p className="text-sm text-secondary">{landmark.description}</p>

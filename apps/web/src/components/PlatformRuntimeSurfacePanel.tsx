@@ -183,7 +183,7 @@ export function PlatformRuntimeSurfacePanel() {
   }, [loadReport])
 
   return (
-    <section className="space-y-4" aria-label="Platform runtime">
+    <section className="space-y-4" aria-label="Platform runtime" lang="en">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">
@@ -199,6 +199,7 @@ export function PlatformRuntimeSurfacePanel() {
           size="sm"
           onClick={() => void loadReport()}
           aria-label="Refresh report"
+          lang="en"
         >
           <RefreshCw className="size-4" aria-hidden /> Refresh
         </Button>

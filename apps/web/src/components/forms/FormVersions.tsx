@@ -160,7 +160,11 @@ export function FormVersions({
                 lines.length === 0 ? (
                   <p>This version matches the form as it is now.</p>
                 ) : (
-                  <ul className="list-inside list-disc" aria-label="Changes since this version">
+                  <ul
+                    className="list-inside list-disc"
+                    aria-label="Changes since this version"
+                    lang="en"
+                  >
                     {lines.map((l) => (
                       <li key={l} dir="auto">
                         {l}

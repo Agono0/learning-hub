@@ -6,4 +6,5 @@ export const ar: Record<string, string> = {
     '**البطاقات**: حُوكي {simulated, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} من {eligible, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} مؤهلة في حالة المراجعة ({selection}). غير مشمولة: {excludedNew} جديدة و{excludedLearning} قيد التعلّم و{excludedRelearning} إعادة تعلّم و{excludedSuspended} معلّقة و{excludedOwnSettings} في مجموعات لها احتفاظها أو أوزانها (الإعداد العام لا يحكمها).',
   'l6.retention.assume.calls':
     '**نداءات المجدول**: {schedulerCalls, plural, zero {لا نداءات} one {نداء واحد} two {نداءان} few {# نداءات} many {# نداءً} other {# نداء}}، والحد {maxCalls, plural, zero {لا نداءات} one {نداء واحد} two {نداءان} few {# نداءات} many {# نداءً} other {# نداء}}.',
+  'retention.apply.confirmAria': 'تأكيد التغيير',
 }

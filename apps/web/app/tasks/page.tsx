@@ -427,6 +427,7 @@ export default function TasksPage() {
           variant="ghost"
           className="shrink-0"
           aria-label="Open the finish-day flow"
+          lang="en"
         >
           Finish the day
         </ButtonLink>

@@ -530,4 +530,8 @@ export const en: Record<string, string> = {
   'search.empty.idle.title': 'Search your library',
   'search.empty.idle.body':
     'Every note, card, lesson, highlight, idea, journal entry, quote, source, project, mind map, canvas, palace, goal, habit, capture, SQ3R session and tutor chat — one box.',
+  'canvas.zoomOut': 'Zoom out',
+  'canvas.zoomIn': 'Zoom in',
+  'pages.graph.canvasAria': 'Pages and the links between them',
+  'graph.remedial.conceptAria': 'Concept to check',
 }

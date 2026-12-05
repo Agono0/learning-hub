@@ -221,6 +221,7 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
       <canvas
         ref={canvasRef}
         aria-label="Interactive study island. Use the Discover the island panel for keyboard navigation."
+        lang="en"
         data-testid="world-canvas"
         className={`w-full h-full block rounded-2xl outline-none select-none touch-none ${props.className ?? ''}`}
       />
