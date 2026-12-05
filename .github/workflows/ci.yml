@@ -305,7 +305,15 @@ jobs:
     needs: changes
     if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 60, not 30, because a full-set run does not fit in 30 minutes: on 2026-12-05 the unit job for
+    # #3136 ran 12:15:13 to 12:45:28 and was cancelled at exactly 30:00 mid-way through the
+    # @learning-hub/web suite with zero failures reported - size, not flakiness. A PR that touches db
+    # or ci plans unit_full, all eight workspaces, and the web suite alone is most of the budget.
+    #
+    # This is a stopgap and it makes the queue worse, not better: a job that can run for an hour
+    # holds a runner for an hour. The real fix is sharding the web suite so no single job carries it,
+    # which belongs to the faster-CI work rather than here.
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
