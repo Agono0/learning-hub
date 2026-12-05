@@ -172,7 +172,7 @@ function Catalogue() {
         ) : (
           <>
             <p className="text-sm text-secondary" data-testid="catalogue-count">
-              {t.t('l9.catalogue.count', { count: String(data.count) })}
+              {t.t('l9.catalogue.count', { count: data.count })}
             </p>
             <ol className="space-y-2" data-testid="catalogue-rows">
               {data.rows.map((row) => (
