@@ -132,6 +132,13 @@ const nextConfig: NextConfig = {
             { source: '/:path*', headers: securityHeaders },
             // API responses carry personal study data: never store them in a shared cache.
             { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+            // The hub worker loader is the one fixed URL: revalidate it on every start so it names
+            // the current build. Everything under /hub/<stamp>/ is immutable (scripts/lib/hub-worker-stamp.mjs).
+            { source: '/hub/worker.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+            {
+              source: '/hub/:stamp([0-9a-f]{12})/:path*',
+              headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+            },
           ]
         },
         async redirects() {

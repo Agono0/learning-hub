@@ -156,3 +156,4 @@ artifacts/
 # must not drift from apps/web/src/hub/worker.ts.
 apps/web/public/hub/worker.js
 apps/web/public/hub/chunks/
+apps/web/public/hub/*/
