@@ -278,6 +278,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/reading/pen': 'route.title.reading.pen',
   '/reading/welcome': 'route.title.reading.welcome',
   '/settings/accessibility': 'route.title.settings.accessibility',
+  '/settings/account': 'route.title.settings.account',
   '/settings/embeds': 'route.title.settings.embeds',
   '/settings/operator': 'route.title.settings.operator',
   '/share/plan/accept': 'route.title.share.plan.accept',
@@ -308,7 +309,6 @@ export const OWN_METADATA_ROUTES: readonly string[] = [
   '/argumentation',
   '/inquiry',
   '/reciprocal-teaching',
-  '/settings/account',
 ]
 
 function normalize(pathname: string): string {
