@@ -10,6 +10,10 @@ export const ar: Record<string, string> = {
   'deletions.empty.search': 'لا يوجد حذف يطابق هذا البحث.',
   'deletions.error.title': 'سجل الحذف غير متاح',
   'deletions.error.body': 'تعذّر تحميل سجل الحذف. حاول مرة أخرى.',
+  'deletions.export.failed': 'لم يتم تنزيل التصدير',
+  'deletions.export.failed.body': 'لم يُحفظ شيء. السجل ما زال هنا؛ أعد التصدير.',
+  'deletions.refused.title': 'تعذّر عرض سجل الحذف',
+  'deletions.refused.body': 'أجاب الخادم بأنه تعذّر عليه قراءة السجل. هذا ليس سجلًا فارغًا.',
   'deletions.permanent': 'حُذف نهائيًا',
   'deletions.daysLeft': 'بقي {n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'deletions.retention':

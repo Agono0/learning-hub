@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Undo2 } from 'lucide-react'
 import type { ImportUndoMode } from '@learning-hub/core/capture/import-undo'
+import { IMPORT_UNDO_DAYS } from '@learning-hub/core/capture/import-undo'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { queryKeys } from '@/lib/query-keys'
@@ -106,7 +107,7 @@ export function ImportUndoPanel() {
       // The API's own sentences carry the reason; map the two refusals to localized text.
       setError(
         msg.includes('window')
-          ? t('l6.importUndo.errClosed')
+          ? t('l6.importUndo.errClosed', { days: IMPORT_UNDO_DAYS })
           : msg.includes('not an unchanged import')
             ? t('l6.importUndo.errEdited')
             : msg.includes('not found')
@@ -127,7 +128,7 @@ export function ImportUndoPanel() {
   const refusal =
     p && !p.plan.allowed
       ? p.plan.reason === 'window-closed'
-        ? t('l6.importUndo.errClosed')
+        ? t('l6.importUndo.errClosed', { days: IMPORT_UNDO_DAYS })
         : t('l6.importUndo.errEdited')
       : null
   // The deck is gone (404): the remembered record is stale, so offer nothing and say so.

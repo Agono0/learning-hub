@@ -15,6 +15,11 @@ export const en: Record<string, string> = {
   'deletions.empty.search': 'No deletion matches that search.',
   'deletions.error.title': 'Deletion log unavailable',
   'deletions.error.body': 'The deletion log could not be loaded. Try again.',
+  'deletions.export.failed': 'The export did not download',
+  'deletions.export.failed.body': 'Nothing was saved. The log is still here; run the export again.',
+  'deletions.refused.title': 'The deletion log could not be listed',
+  'deletions.refused.body':
+    'The server answered that it could not read the log. This is not an empty log.',
   'deletions.permanent': 'Deleted permanently',
   'deletions.daysLeft': '{n} days left',
   'deletions.retention':

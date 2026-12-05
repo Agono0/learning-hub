@@ -1,5 +1,7 @@
 # 27.82 Splitting a secret into shares
 
+**Status:** reachable - `packages/core/src/groups/invites.ts` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
+
 Some secrets are too important for one person to hold. These entries say how the vault splits one and what it will not do with the pieces.
 
 ### ENC-810 A secret split so that three of five can rebuild it

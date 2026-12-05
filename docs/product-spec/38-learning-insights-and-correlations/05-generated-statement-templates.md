@@ -1,5 +1,7 @@
 # 38.05 Generated statement templates
 
+**Status:** reachable - `packages/core/src/insights.ts` exists and the import graph reaches it; `packages/core/tests/learning-insights.test.ts` imports it; not driven in a browser.
+
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file owns the sentence shapes that `computeLearningInsights` writes. Causal-word policy is 38.04, small-sample caveats are 38.03.
 
 ### LSI-501 The three statement shapes

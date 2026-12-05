@@ -42,7 +42,7 @@ const SOURCE = /\.(ts|tsx)$/
 const MANIFEST = /-lanes\.ts$/
 const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage', '.render-preview'])
 /** Same shape as the surface gate's key pattern, so the two cannot disagree about what a key is. */
-const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
 const LITERALS = [/'([^'\\\n]{1,120})'/g, /"([^"\\\n]{1,120})"/g]
 /**
@@ -67,6 +67,30 @@ const files = ROOTS.flatMap((root) => sources(root))
 const manifests = files.filter((file) => MANIFEST.test(file.split(sep).pop() ?? ''))
 const scanned = files.filter((file) => !MANIFEST.test(file.split(sep).pop() ?? ''))
 const manifestDirs = new Set(manifests.map((file) => dirname(file)))
+
+/**
+ * Violations this widening exposed and the repo has not paid down yet, one entry per
+ * `kind|file|key` (see scripts/check-surface-lanes.mjs). The gate and this test read the same file,
+ * so they cannot disagree about what is known: an entry here is allowed, anything else fails. The
+ * ratchet only goes down, and `node scripts/check-surface-lanes.mjs --write-baseline` records the
+ * current set.
+ */
+const BASELINE_PATH = join(WEB, '..', '..', 'scripts', 'surface-lane-baseline.json')
+const baselineFile = JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) as {
+  entries: string[]
+  literalOnlyLanes?: Record<string, string[]>
+}
+const baselineEntries = new Set<string>(baselineFile.entries)
+/**
+ * Lanes a surface mentions only as a literal string, never through `t()` in a file it owns. The
+ * derived set below counts literal mentions, so those lanes read as missing from a manifest while
+ * the gate, which only sees `t()` calls, has no entry for them. Recorded per surface and ratcheted
+ * the same way: a lane may only leave a surface's list.
+ */
+const literalOnlyLanes = baselineFile.literalOnlyLanes ?? {}
+/** The gate keys files from the repo root; this suite keys them from apps/web. */
+const baselineKey = (kind: 'orphan' | 'uncovered', where: string, key: string): string =>
+  `${kind}|apps/web/${where}|${key}`
 
 /** The nearest manifest directory at or above a file, so a nested manifest owns its subtree. */
 function owner(file: string): string | undefined {
@@ -140,9 +164,9 @@ describe('the surface lane manifests', () => {
       const text = readFileSync(file, 'utf8')
       for (const pattern of CALLS) {
         for (const match of text.matchAll(pattern)) {
-          if (KEY.test(match[1]) && lanesOfKey.has(match[1])) {
-            orphans.push(`${relative(WEB, file)}: t('${match[1]}')`)
-          }
+          if (!KEY.test(match[1]) || !lanesOfKey.has(match[1])) continue
+          if (baselineEntries.has(baselineKey('orphan', relative(WEB, file), match[1]))) continue
+          orphans.push(`${relative(WEB, file)}: t('${match[1]}')`)
         }
       }
     }
@@ -155,10 +179,27 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
   const manifest = new Set(surface.lanes)
   // Eager lanes are left out of the derivation: the shell loads them in every route, so a file that
   // mentions one of their keys says nothing about what this surface has to carry.
+  const dirRel = relative(WEB, surface.dir)
+  const baselinedHere = [...baselineEntries].filter((entry) =>
+    entry.startsWith(`uncovered|apps/web/${dirRel}/`),
+  )
+  // Lanes this surface mentions only through a baselined key are the ratchet: the widening exposed
+  // them, the manifest does not name them yet, and the entry is what allows that until it is paid.
+  const baselinedLanesHere = new Set(
+    baselinedHere.flatMap((entry) => lanesOfKey.get(entry.split('|')[2]) ?? []),
+  )
   const derived = [
     ...new Set([...surface.mentioned.keys()].flatMap((key) => lanesOfKey.get(key) ?? [])),
   ]
-    .filter((lane) => !EAGER_LANE_TAGS.includes(lane))
+    .filter(
+      (lane) =>
+        !EAGER_LANE_TAGS.includes(lane) &&
+        // A lane the manifest already names is always in the derivation. The ratchet only relaxes
+        // lanes the manifest does not name yet: those reach it through a baselined key or through a
+        // literal mention the gate never sees.
+        (manifest.has(lane) ||
+          (!baselinedLanesHere.has(lane) && !(literalOnlyLanes[dirRel] ?? []).includes(lane))),
+    )
     .sort()
 
   describe(`the ${label} lane manifest`, () => {
@@ -182,14 +223,20 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
         const lanes = lanesOfKey.get(key) ?? []
         if (lanes.length === 0) continue // no lane defines it: check-i18n-keys-used.mjs's business
         if (lanes.some((lane) => manifest.has(lane) || EAGER_LANE_TAGS.includes(lane))) continue
+        if (baselineEntries.has(baselineKey('uncovered', where[0], key))) continue
         uncovered.push(`${where[0]}: t('${key}') is in ${lanes.join(', ')}, not in ${label}`)
       }
       expect(uncovered).toEqual([])
     })
 
     it('classifies every key its files call as a lane key or a legacy key', () => {
+      // The pre-widening pattern on purpose. Widening `KEY` above is about which lanes a surface
+      // declares; this assertion is about a key existing in a catalog at all, which is
+      // check-i18n-keys-used.mjs's job. Widening it here would turn a surface-lane gate into a
+      // missing-translation gate and hide the missing keys behind a lane baseline.
+      const CLASSIFIED = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
       const unclassified = [...surface.called.keys()].filter(
-        (key) => KEY.test(key) && !lanesOfKey.has(key) && !legacy.has(key),
+        (key) => CLASSIFIED.test(key) && !lanesOfKey.has(key) && !legacy.has(key),
       )
       expect(unclassified, 'a key no lane and no legacy entry defines').toEqual([])
     })

@@ -1,5 +1,7 @@
 # Device sync: API handlers U (repeat configs, schedule, sections, tags, worklog)
 
+**Status:** reachable - `apps/web/src/server/handlers/tasks-repeat-cfgs/[id]/route.ts` exists and the import graph reaches it; `apps/web/tests/tasks-readonly-routes-safety.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/server/handlers/{tasks-repeat-cfgs/[id]/route.ts,tasks-schedule/route.ts,tasks-sections/[id]/route.ts,tasks-tags/[id]/route.ts,tasks-time/[id]/route.ts}` (read this session).
 
 ### DISC-1001 Tasks repeat config route contract

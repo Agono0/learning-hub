@@ -46,6 +46,7 @@ import {
   type Sq3rQuestionItem,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { LOCAL_WORKSPACE_ID } from './plans-usage'
 import { trashSource } from './source-trash'
 
 export type SourceRow = typeof sources.$inferSelect
@@ -63,6 +64,8 @@ export interface CreateSourceInput {
   status?: string
   addedAt?: string
   lastReadAt?: string | null
+  /** The workspace the source belongs to. Omitted means the install's own, 'local'. */
+  workspaceId?: string
 }
 
 export interface PatchSourceInput {
@@ -222,6 +225,7 @@ export function createSource(
       status: input.status ?? 'queued',
       addedAt: input.addedAt ?? new Date().toISOString(),
       lastReadAt: input.lastReadAt ?? null,
+      workspaceId: input.workspaceId ?? LOCAL_WORKSPACE_ID,
     })
     .returning()
     .all()

@@ -3,6 +3,8 @@ export const ar: Record<string, string> = {
   'c8.tab.overview': 'نظرة عامة',
   'c8.tab.workspace': 'مساحة العمل',
   'c8.tab.noWorkspace': 'لست عضوًا في مساحة عمل بعد، لذا لا يوجد ما يُدار هنا.',
+  'c8.workspace.pick': 'مساحة العمل',
+  'c8.workspace.acting': 'هذه اللوحة تعمل على',
   'c8.saved': 'تم الحفظ.',
   'c8.refused': 'مرفوض',
 

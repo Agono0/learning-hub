@@ -1,5 +1,7 @@
 # 33.03 Weekly aggregation
 
+**Status:** reachable - `apps/web/app/journal/page.tsx` exists and the import graph reaches it; `packages/core/tests/elo-xp-journal.test.ts` imports it; not driven in a browser.
+
 Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix JRA. Grounded in `aggregateWeek`, `WeekData` and `WeeklySummary` in `packages/core/src/journal.ts`, the handler `apps/web/src/server/handlers/journal/weekly/route.ts` and the weekly view in `apps/web/app/journal/page.tsx`. The reflection offer, report and prompts layered on top of this summary are owned by PLN-251 in `../19-study-planning/16-session-review-and-journal.md`; this file covers only how the summary itself is built.
 
 ### JRA-301 The seven-row summary and its totals

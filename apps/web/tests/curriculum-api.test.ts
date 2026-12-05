@@ -248,6 +248,70 @@ describe('curriculum API', () => {
     expect(issued.issued.code).toMatch(/^LH-/)
   })
 
+  it('carries each answer its own explanation, in the order the questions were asked', async () => {
+    const yaml = `lhcf: 1
+slug: exam-explanations
+title: Exam explanations
+language: en
+modules:
+  - slug: only
+    title: Only module
+    lessons:
+      - slug: only-lesson
+        title: Only lesson
+        objective: Nothing yet
+        estMinutes: 5
+        summary: A lesson so the course has one.
+        exercises:
+          - type: typein
+            prompt: Type something.
+            answers: [x]
+finalExam:
+  passScore: 0.5
+  exercises:
+    - type: mcq
+      prompt: First question?
+      options: [a, b]
+      answer: 0
+      explanation: The first explanation.
+    - type: typein
+      prompt: Second question?
+      answers: [y]
+      explanation: The second explanation.
+    - type: truefalse
+      prompt: Third question?
+      answer: true
+      explanation: The third explanation.
+`
+    const imported = await (
+      await H.importRoute.POST(
+        new Request(url('/api/curriculum/import'), json({ text: yaml, filename: 'e.yaml' })),
+      )
+    ).json()
+    expect(imported.ok).toBe(true)
+    const id = imported.report.courseId
+
+    const overview = await (await H.course.GET(new Request(url('/x')), ctx(id))).json()
+    for (const m of overview.modules)
+      for (const l of m.lessons)
+        await H.lesson.POST(new Request(url('/x'), json({ action: 'complete' })), ctx(l.id))
+
+    const graded = await (
+      await H.exam.POST(
+        new Request(url('/x'), json({ answers: [{ choice: 0 }, { text: 'y' }, { value: true }] })),
+        ctx(id),
+      )
+    ).json()
+    expect(graded.results).toHaveLength(3)
+    // Each row carries its own question's explanation, in order. A map that loses the index gives
+    // every row the first explanation, which this fails on rather than on the score.
+    expect(graded.results.map((r: { explanation: string | null }) => r.explanation)).toEqual([
+      'The first explanation.',
+      'The second explanation.',
+      'The third explanation.',
+    ])
+  })
+
   it('exports JSON and YAML that re-import to the same course', async () => {
     const res = await H.exportRoute.GET(
       new Request(url(`/api/curriculum/courses/${courseId}/export`)),

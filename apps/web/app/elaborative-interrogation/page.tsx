@@ -54,6 +54,7 @@ export default function ElaborativeInterrogationPage() {
   const [predicted, setPredicted] = useState(60)
   const [calibration, setCalibration] = useState<CalibrationReport | null>(null)
   const [issues, setIssues] = useState<FactIssue[]>([])
+  const [issuesError, setIssuesError] = useState<unknown>(null)
   const [markdown, setMarkdown] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -76,12 +77,19 @@ export default function ElaborativeInterrogationPage() {
       setQueue([])
       setSummary(null)
       setIssues([])
+      setIssuesError(null)
       setLoadError(null)
       return
     }
     apiSend<{ issues: FactIssue[] }>(API, 'POST', { action: 'lint', facts: saved.facts })
-      .then((r) => setIssues(r.issues))
-      .catch(() => setIssues([]))
+      .then((r) => {
+        setIssues(r.issues)
+        setIssuesError(null)
+      })
+      .catch((e) => {
+        setIssues([])
+        setIssuesError(e)
+      })
     if ((saved.points ?? []).length > 0) {
       apiSend<{ report: CalibrationReport }>(API, 'POST', {
         action: 'calibration',
@@ -223,6 +231,14 @@ export default function ElaborativeInterrogationPage() {
           </p>
           <p className="text-sm text-neutral-500">{calibration.advice}</p>
         </Panel>
+      ) : null}
+
+      {issuesError ? (
+        <LoadFailure
+          error={issuesError}
+          what="the fact bank checks"
+          onRetry={() => setQueueAttempt((n) => n + 1)}
+        />
       ) : null}
 
       {issues.length > 0 ? (
