@@ -3,6 +3,7 @@
 import { Button } from './Button'
 import { Callout } from './Feedback'
 import { loadFailureNotice } from '@/lib/load-failure'
+import './lane-catalogs/s4-english-leftovers'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
