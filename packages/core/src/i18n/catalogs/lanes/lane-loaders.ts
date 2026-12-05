@@ -104,6 +104,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'editor-prefs-S6-C': () => import('./editor-prefs-S6-C'),
   'ext-render': () => import('./ext-render'),
   'failure-what': () => import('./failure-what'),
+  'finish-day-page': () => import('./finish-day-page'),
   'foc-block-start': () => import('./foc-block-start'),
   'foc-end': () => import('./foc-end'),
   'foc-notes': () => import('./foc-notes'),

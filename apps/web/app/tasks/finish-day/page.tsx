@@ -24,6 +24,9 @@ import { Button, ButtonLink, EmptyState, LoadFailure, PageHeader, Skeleton } fro
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
 import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './finish-day-lane-catalogs'
 
 export interface FinishDayResponse {
   day: string
@@ -46,6 +49,8 @@ export function tomorrowOf(day: string): string {
 
 export default function FinishDayPage() {
   const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, dir } = useAppTranslator(locale)
   const [today, setToday] = useState('')
   const [result, setResult] = useState<FinishDayResponse | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
@@ -97,8 +102,8 @@ export default function FinishDayPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <PageHeader
-        title="Finish the day"
-        subtitle="Close out today, archive what is done, and set up tomorrow"
+        title={t('dayclose.title')}
+        subtitle={t('dayclose.subtitle')}
       />
 
       {pageError !== null && (
@@ -111,14 +116,16 @@ export default function FinishDayPage() {
         <div className="panel mb-4 rounded-xl px-4 py-3">
           <p className="flex items-center gap-2 text-sm font-semibold text-strong">
             <PartyPopper className="size-5 text-status-success-text" aria-hidden />
-            Day closed — {result.completedThatDay.length} task
-            {result.completedThatDay.length === 1 ? '' : 's'} done,{' '}
-            {formatTracked(result.trackedMs)} tracked.
+            {t('dayclose.closed', {
+              count: result.completedThatDay.length,
+              tracked: formatTracked(result.trackedMs),
+            })}
           </p>
           <p className="mt-1 text-xs text-tertiary">
-            Auto-archive moved {result.archive.archived.length} task
-            {result.archive.archived.length === 1 ? '' : 's'} into the archive and promoted{' '}
-            {result.archive.promoted.length} — the lists stay honest without you lifting a finger.
+            {t('dayclose.archive', {
+              count: result.archive.archived.length,
+              promoted: result.archive.promoted.length,
+            })}
           </p>
         </div>
       )}
@@ -131,10 +138,10 @@ export default function FinishDayPage() {
           disabled={today === ''}
         >
           <CalendarCheck className="size-4" aria-hidden />
-          Close {today === '' ? 'the day' : today}
+          {today === '' ? t('dayclose.closeTheDay') : t('dayclose.closeDate', { date: today })}
         </Button>
         <ButtonLink href="/tasks" variant="ghost">
-          Back to tasks
+          {t('dayclose.back')}
         </ButtonLink>
       </div>
 
@@ -148,13 +155,13 @@ export default function FinishDayPage() {
         // they already closed, or one whose tasks we never read.
         <LoadFailure
           error={tasksQ.error}
-          what="today's tasks"
+          what={t('dayclose.loadWhat')}
           onRetry={() => void tasksQ.refetch()}
         />
       ) : result === null ? (
         <EmptyState
           icon={<CalendarCheck className="size-8" aria-hidden />}
-          title="The day is still open"
+          title={t('dayclose.stillOpenTitle')}
           action={
             <Button
               variant="secondary"
@@ -164,20 +171,19 @@ export default function FinishDayPage() {
               disabled={today === ''}
             >
               <CalendarCheck className="size-4" aria-hidden />
-              Close {today === '' ? 'the day' : today}
+              {today === '' ? t('dayclose.closeTheDay') : t('dayclose.closeDate', { date: today })}
             </Button>
           }
         >
-          The summary counts what you completed and tracked, the auto-archive pass files finished
-          tasks away, and tomorrow gets planned below.
+          {t('dayclose.stillOpenBody')}
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-5">
           <div>
-            <SectionHeader title="Completed today" count={result.completedThatDay.length} />
+            <SectionHeader title={t('dayclose.completedToday')} count={result.completedThatDay.length} />
             {result.completedThatDay.length === 0 ? (
               <p className="text-sm text-tertiary">
-                Nothing completed today — that is honest information too, not a failure.
+                {t('dayclose.completedNone')}
               </p>
             ) : (
               <ul className="flex flex-col gap-1">
@@ -191,9 +197,9 @@ export default function FinishDayPage() {
           </div>
 
           <div>
-            <SectionHeader title="Still open for today" count={result.stillOpenForDay.length} />
+            <SectionHeader title={t('dayclose.stillOpenSection')} count={result.stillOpenForDay.length} />
             {result.stillOpenForDay.length === 0 ? (
-              <p className="text-sm text-tertiary">Today is fully clear.</p>
+              <p className="text-sm text-tertiary">{t('dayclose.clear')}</p>
             ) : (
               <ul className="flex flex-col gap-1">
                 {result.stillOpenForDay.map((t) => (
@@ -207,7 +213,7 @@ export default function FinishDayPage() {
                         className="min-h-[44px] px-2 py-1 text-xs"
                         onClick={() => rescheduleM.mutate({ id: t.id, due: tomorrow })}
                       >
-                        → tomorrow
+                        {t('dayclose.tomorrow')}
                       </Button>
                     )}
                   </li>
@@ -218,7 +224,7 @@ export default function FinishDayPage() {
 
           {tomorrow !== '' && (
             <div>
-              <SectionHeader title="Plan tomorrow" icon={ArrowRight} />
+              <SectionHeader title={t('dayclose.planTomorrow')} icon={ArrowRight} />
               <PlanTomorrow
                 today={today}
                 tasks={tasksQ.data?.tasks ?? []}
