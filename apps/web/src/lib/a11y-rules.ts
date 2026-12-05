@@ -65,6 +65,12 @@ export const A11Y_RULES: readonly A11yRule[] = [
           if (/stopPropagation|target\s*===\s*e\.currentTarget|currentTarget\s*===/.test(b.text))
             return false
           if (/backdropDismisses|onClick=\{onClose\}/.test(b.text)) return false
+          // A listbox option is a button's peer, not a button: the listbox owns the keyboard
+          // (roving focus and Enter/Space on the container), so an option carries role and
+          // aria-selected and no handler of its own. Requiring role+tabIndex+keydown here would
+          // put a second tab stop inside every list.
+          if (/role\s*=\s*["']option["']/.test(b.text) && /role\s*=\s*["']listbox["']/.test(s))
+            return false
           const keyed = /\bonKeyDown\s*=|\bonKeyUp\s*=/.test(b.text)
           return !(/\brole\s*=/.test(b.text) && /\btabIndex\s*=/.test(b.text) && keyed)
         })
@@ -110,6 +116,9 @@ export const A11Y_RULES: readonly A11yRule[] = [
         .flatMap((tag) => tagBlocks(s, tag))
         .filter((b) => {
           if (!/text-(red|rose|danger)|border-rose|bg-rose|bg-red/.test(b.text)) return false
+          // A self-closing element carries no text: a status dot or an icon, where a live region
+          // would announce nothing. The message it stands for belongs in the text beside it.
+          if (/\/>\s*$/.test(b.text)) return false
           if (/\brole\s*=|aria-live|aria-atomic|\{\.\.\./.test(b.text)) return false
           const after = s.slice(b.index + b.text.length, b.index + b.text.length + 160)
           if (!/\{[^}]*(error|err\b|message|fail)/i.test(after)) return false
@@ -154,58 +163,25 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
  * KNOWN_EXCEPTIONS, which is a short capped list of accepted cases.
  */
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'app/canvas/page.tsx': { 'click-needs-keyboard': 1 },
   'app/decks/page.tsx': { 'error-text-needs-alert': 3 },
-  'app/mindmap/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/online/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/schedule/page.tsx': { 'click-needs-keyboard': 2 },
   'app/settings/page.tsx': { 'error-text-needs-alert': 1, 'external-link-rel': 1 },
   'app/settings/storage/page.tsx': { 'error-text-needs-alert': 1 },
   'app/sleep-tmr/page.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/AdaptiveExamStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/AnchoredInstructionStudio.tsx': {
-    'click-needs-keyboard': 1,
-    'error-text-needs-alert': 1,
-  },
-  'src/components/ArgumentationStudio.tsx': { 'click-needs-keyboard': 3 },
+  'src/components/AnchoredInstructionStudio.tsx': { 'error-text-needs-alert': 1 },
   'src/components/Bookmarks.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/CollaborativeScriptsStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ComplexProblemSolvingStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ContrastingCasesStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/CounterfactualStudio.tsx': { 'click-needs-keyboard': 1 },
   'src/components/CourseOutlinePanel.tsx': { 'error-text-needs-alert': 2 },
   'src/components/CoveragePaceCard.tsx': { 'error-text-needs-alert': 1 },
   'src/components/DeckDoctorSheet.tsx': { 'error-text-needs-alert': 2 },
   'src/components/DeliberatePracticeStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/DesirableDifficultyStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/DualCodingStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/DynamicAssessmentStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/InquiryStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ModelInquiryStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/OntologicalShiftStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/PeerInstructionStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/ProductiveFailureStudio.tsx': { 'click-needs-keyboard': 2 },
   'src/components/PushSettingsPanel.tsx': { 'error-text-needs-alert': 1 },
   'src/components/QuickReviewWidget.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/SchemaDistillationStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/SelfExplanationStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/SocraticDialecticStudio.tsx': { 'click-needs-keyboard': 1 },
   'src/components/SyncDiagnosticsPanel.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/SystemDynamicsStudio.tsx': { 'click-needs-keyboard': 1 },
   'src/components/TagPane.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/ThresholdStudio.tsx': { 'click-needs-keyboard': 1 },
   'src/components/VaultHealthStudio.tsx': { 'error-text-needs-alert': 1 },
   'src/components/WorkspaceRegionDialog.tsx': { 'error-text-needs-alert': 1 },
   'src/components/ambient/MixerPanel.tsx': { 'icon-button-name': 1 },
   'src/components/automations/RulesPanel.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
   'src/components/exam-profiles/ExamSittingStudio.tsx': { 'error-text-needs-alert': 1 },
   'src/components/pages/LinksPanel.tsx': { 'error-text-needs-alert': 1 },
   'src/components/pages/designer/ChecklistBlock.tsx': { 'smooth-scroll-needs-guard': 1 },
-  'src/components/pages/designer/SelectableBlock.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/template-studio/TemplateEditor.tsx': { 'click-needs-keyboard': 1 },
-  'src/ui/DeliberatePracticeHUD.tsx': { 'error-text-needs-alert': 1 },
-  'src/ui/FeynmanExplanationCard.tsx': { 'click-needs-keyboard': 1 },
-  'src/ui/ToulminArgumentHUD.tsx': { 'click-needs-keyboard': 1 },
 }

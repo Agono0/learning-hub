@@ -24,6 +24,7 @@ export function SelectableBlock({
 }) {
   return (
     <div
+      role="button"
       data-selectable-block={id}
       data-selected={selected ? 'true' : undefined}
       tabIndex={editable ? 0 : undefined}

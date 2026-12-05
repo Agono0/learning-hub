@@ -188,6 +188,14 @@ export function FeynmanExplanationCard({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {report.socraticProbes.map((probe) => (
               <div
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.currentTarget.click()
+                  }
+                }}
                 key={probe.id}
                 onClick={() => onSelectProbe?.(probe)}
                 className="group flex cursor-pointer flex-col justify-between rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-3 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-(--hub-border) dark:bg-(--hub-panel-2)/60 dark:hover:border-indigo-500/50 dark:hover:bg-indigo-950/20"
