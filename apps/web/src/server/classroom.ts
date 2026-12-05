@@ -29,6 +29,15 @@ const ROLE_OF_ROSTER = {
   assistant: 'assistant',
 } as const satisfies Record<string, Role>
 
+/**
+ * Settle who is asking before any request parameter is read. A route that parses first answers an
+ * anonymous caller with a 400 about a parameter it has no business learning the shape of; the
+ * refusal has to be an authorization decision, not a validation one.
+ */
+export async function classroomCaller(req: Request): Promise<CourseActor> {
+  return courseActor(req)
+}
+
 export function readCourseId(req: Request): number {
   const raw = new URL(req.url).searchParams.get('courseId')
   const id = Number(raw)
