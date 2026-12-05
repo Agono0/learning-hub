@@ -386,7 +386,7 @@ export const ar: Record<string, string> = {
   'diagnostics.integrity.confirm.all':
     'يشغّل هذا {checks} عمليات إصلاح دفعة واحدة ويغيّر صفوفا مخزنة. لا يمكن التراجع.',
   'diagnostics.integrity.confirm.one':
-    'يصلح هذا {count} صفا وجدها الفحص: {check}. لا يمكن التراجع.',
+    '{count, plural, zero {لا صفوف وجدها الفحص: {check}.} one {يصلح هذا صفًّا واحدًا وجده الفحص: {check}. لا يمكن التراجع.} two {يصلح هذا صفّين وجدهما الفحص: {check}. لا يمكن التراجع.} few {يصلح هذا # صفوف وجدها الفحص: {check}. لا يمكن التراجع.} many {يصلح هذا # صفًّا وجدها الفحص: {check}. لا يمكن التراجع.} other {يصلح هذا # صف وجدها الفحص: {check}. لا يمكن التراجع.}}',
   'diagnostics.integrity.confirm.action': 'أصلح',
   'diagnostics.integrity.fix': 'أصلح',
   'diagnostics.integrity.fixing': 'جار الإصلاح',
