@@ -23,7 +23,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Id stability across edits tested.
 - **Test plan:** unit.
 - **Sources:** proposal; grounded on BLK-155 settings.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/flashcard.ts` holds cards with stable ids, add, update, archive, remove and move, and the flashcard kind is in the registry (`packages/core/tests/blocks-editor-ui.test.ts`). Not built: cloze creation. Checked at commit 02520e00.
 - **Arabic and RTL:** card fields follow per-field direction (BLK-108); Arabic cloze selections operate on logical ranges.
 
 ### BLK-247 Flashcard review session flow
