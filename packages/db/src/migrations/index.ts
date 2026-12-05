@@ -133,7 +133,7 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
-import { databaseTemplatesMigration } from './717-database-templates'
+import { databaseTemplatesMigration } from './721-database-templates'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1010,7 +1010,7 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
-  // Database and row templates (spec 03.19). Number 717: two new tables.
+  // Database and row templates (spec 03.19). Number 721: two new tables.
   databaseTemplatesMigration,
 ]
 

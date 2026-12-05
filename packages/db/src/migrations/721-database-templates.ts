@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 717, database templates and row templates (spec 03.19, DBS-075 to DBS-084).
+ * 721, database templates and row templates (spec 03.19, DBS-075 to DBS-084).
  *
  * Two new tables, nothing existing changes shape:
  *
@@ -15,7 +15,7 @@ import type { Migration } from './runner'
  * Both are additive and idempotent: a database built from `schema.ts` already has them.
  */
 export const databaseTemplatesMigration: Migration = {
-  id: 717,
+  id: 721,
   name: 'database-templates',
   up(ctx) {
     ctx.raw.exec(`

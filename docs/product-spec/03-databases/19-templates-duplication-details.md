@@ -24,7 +24,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Exclusion test (no permissions or history in the payload).
 - **Test plan:** unit.
 - **Sources:** database templates exist per `notion-inventory-01-databases.md` (verified as a concept); payload design proposal.
-- **Baseline:** [x] core built: `packages/core/src/databases/templates.ts` (payload types, `TEMPLATE_SCHEMA_VERSION` 2, `TEMPLATE_FORBIDDEN_KEYS`, `templatePayloadOf`, `validateTemplatePayload`, `templatePreview`, `nextTemplateVersion`), storage in `packages/db/src/migrations/717-database-templates.ts` and `packages/db/src/repos/database-templates.ts`, routes `apps/web/src/server/handlers/database-templates/`. Payload round-trip and exclusion tests in `packages/core/tests/database-templates.test.ts`.
+- **Baseline:** [x] core built: `packages/core/src/databases/templates.ts` (payload types, `TEMPLATE_SCHEMA_VERSION` 2, `TEMPLATE_FORBIDDEN_KEYS`, `templatePayloadOf`, `validateTemplatePayload`, `templatePreview`, `nextTemplateVersion`), storage in `packages/db/src/migrations/721-database-templates.ts` and `packages/db/src/repos/database-templates.ts`, routes `apps/web/src/server/handlers/database-templates/`. Payload round-trip and exclusion tests in `packages/core/tests/database-templates.test.ts`.
 - **Arabic and RTL:** names and descriptions `dir="auto"`.
 
 ### DBS-076 Row templates
