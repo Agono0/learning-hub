@@ -180,8 +180,9 @@ export interface ExportContextWorkspace {
  *
  * The member list follows the same rule the roster export applies (`scopeRoster` in
  * `@learning-hub/core/admin-export`): a workspace's whole roster is offered only to an owner or
- * admin, and everyone else is offered only their own row. `members.read` alone is not enough to
- * widen that, because editor and commenter hold it too.
+ * admin, and everyone else is offered only their own row. `members.read` is not the same thing as
+ * the roster, and this route does not treat it as one: it decides which workspaces the caller may
+ * pick, and `scopeRoster` decides how much of each roster they may see.
  *
  * The previous version took no caller at all and returned every live workspace with every active
  * member's id, display name and role to whoever reached the route.
