@@ -32,7 +32,8 @@ import {
   calculateSRLMaturityIndex,
   evaluateSRLMaturityTier,
 } from '@learning-hub/core/srl'
-import { Badge, Button, Panel, SelfRegulatedLearningHUD } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { SelfRegulatedLearningHUD } from '@/ui/SelfRegulatedLearningHUD'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { buildSrlRegulatoryCards, copySrlDeck } from '@/lib/srl-regulatory-cards'
 import {
