@@ -1379,5 +1379,5 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ## How to reproduce these numbers
 
-The classifier reads the tree at `925a9e955` and needs nothing but Python 3: it walks the tree once, indexes every import (alias and relative, resolved), indexes which test files import which module, then classifies each page by the paths it cites. The counts above are its output. The marked pages are the only files it changed, one inserted line each.
+The classifier ships with this change: `python3 scripts/spec-status-census.py` prints the counts above, and `--details out.json` adds the per-page lists this document is built from. It reads the tree at `925a9e955` and needs nothing but Python 3: it walks the tree once, indexes every import (alias and relative, resolved), indexes which test files import which module, then classifies each page by the paths it cites. Re-running it after any change shows the movement. The marked pages are the only files the census touched, one inserted line each.
 
