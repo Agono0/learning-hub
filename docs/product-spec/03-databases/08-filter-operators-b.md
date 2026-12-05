@@ -26,7 +26,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Seconds-leak test passes.
 - **Test plan:** unit table over a zone with daylight changes and one without; handler test carrying the zone context.
 - **Sources:** date filter concepts in `notion-inventory-01-databases.md` (verified as concept); zone and daylight rules are our design (proposal).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] operator specs `date.is`, `date.before`, `date.after`, `date.on_or_before`, `date.on_or_after` in `packages/core/src/databases/operators.ts`, matched by `matchClause`; covered by `packages/core/tests/database-filters.test.ts` and `packages/core/tests/database-view-operators.test.ts`.
 - **Arabic and RTL:** day operands can display in Hijri when the user enables it (CAL-003); comparison always uses the Gregorian stored value.
 
 ### DBS-114 Date relative operators (today, within past N, within next N, this week, this month, this year)
@@ -51,7 +51,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] N range validation tested.
 - **Test plan:** unit with injected clock; UI test for rollover using a fake timer.
 - **Sources:** proposal; relative filters exist as a concept in similar products per `notion-inventory-01-databases.md` (not verified operator-by-operator).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] operator specs `date.today`, `date.within_past`, `date.within_next`, `date.this_week`, `date.this_month`, `date.this_year` in `packages/core/src/databases/operators.ts`, matched by `matchClause`; covered by `packages/core/tests/database-filters.test.ts` and `packages/core/tests/database-view-operators.test.ts`.
 - **Arabic and RTL:** week start follows the regional setting (many Arabic users start Saturday); the operand labels are translated.
 
 ### DBS-115 Date range property filtering (overlap semantics)
@@ -74,7 +74,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Open-end and inverted-range rules tested and documented.
 - **Test plan:** unit overlap matrices; manual with a project-plan fixture.
 - **Sources:** proposal; date ranges as a property in `notion-inventory-01-databases.md` (verified as concept).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] a date cell that carries an `end` is matched as a range: `matchClause` in `packages/core/src/databases/operators.ts:306` compares the operand day against `start` and `end`; covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** ranges render with the start on the right in RTL; comparison logic is direction-neutral.
 
 ### DBS-116 Checkbox operators (is checked, is unchecked)
@@ -95,7 +95,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Junk classification and badge independence tested.
 - **Test plan:** unit table.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `checkbox.is` takes a boolean operand and treats a missing cell as unchecked (`packages/core/src/databases/operators.ts:633`); covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** checkbox glyph alignment follows the block direction; filtering is direction-neutral.
 
 ### DBS-117 Contact operators (URL, email, phone)
@@ -119,7 +119,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Type-change clause compatibility tested.
 - **Test plan:** unit fixture tables per type.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `url` and `email` cells filter through the text operators (`canonicalOperator` in `packages/core/src/databases/operators.ts:772` maps every other type to `text.*`); there is no phone property type and no contact-specific operator.
 - **Arabic and RTL:** phone and URL strings are LTR runs inside RTL text and render per BLK-108; comparison is direction-neutral.
 
 ### DBS-118 People operators (is, is not, is any of, is empty)
@@ -144,7 +144,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Former member matching tested.
 - **Test plan:** unit; handler test carrying viewer context.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no people property type exists (`PROPERTY_TYPES` in `packages/core/src/databases/types.ts:28`), so no people operator is defined; the nearest is `relation.*` on a page relation.
 - **Arabic and RTL:** person names render with `dir="auto"`; comparison is by id.
 
 ### DBS-119 Files operators (has files, file count comparisons)
@@ -165,7 +165,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Count boundaries (0, 1, N) tested.
 - **Test plan:** unit table.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no files property type and no file operator: `PROPERTY_TYPES` in `packages/core/src/databases/types.ts:28` and the operator list in `operators.ts` have neither.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-120 Relation operators (contains, does not contain, count comparisons)
@@ -189,7 +189,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Rename-stability test.
 - **Test plan:** unit; handler test with two linked databases.
 - **Sources:** proposal; relations as a concept in `notion-inventory-01-databases.md` and `appflowy-inventory-02-databases-views.md` (verified as concept).
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `relation.contains` and `relation.does_not_contain` exist, and count comparison only as `relation.count_eq`, `relation.count_gt` and `relation.count_lt` (`packages/core/src/databases/operators.ts`); there is no `count_gte` or `count_lte`.
 - **Arabic and RTL:** row titles in the picker render with `dir="auto"`; comparison is by id.
 
 ### DBS-121 Rollup filtering (by computed value)
@@ -213,7 +213,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Plan flag test.
 - **Test plan:** unit; plan test; benchmark for the compute-once rule.
 - **Sources:** proposal; rollups verified as a concept in `notion-inventory-01-databases.md`.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `rollup` is in `NUMBER_TYPES` (`packages/core/src/databases/operators.ts:72`), so a rollup cell filters through the number operators, and `isEmptyValue` handles `rollup` as a number; covered by `packages/core/tests/database-rollup-menu.test.ts`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-122 Formula result filtering (type-aware)
@@ -237,7 +237,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Type-change invalidation prompt tested.
 - **Test plan:** unit; handler test for the invalidation prompt.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `formula.has_error`, `formula.is_empty` and `formula.is_not_empty` exist (`packages/core/src/databases/operators.ts`); every other formula filter is mapped to the text operators by `canonicalOperator`, so type-aware filtering of a formula result is partial.
 - **Arabic and RTL:** error messages shown in filters are localized strings; matching is on error presence, not message text.
 
 ### DBS-123 Created and edited time operators
@@ -259,7 +259,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Rollover re-evaluation on last edited time tested.
 - **Test plan:** unit with injected clock.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `DATE_TYPES` in `packages/core/src/databases/operators.ts:73` includes `created_time` and `edited_time`, so both use the date operators; covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** display follows numeral and calendar settings; comparison is Gregorian and zone-aware as DBS-113.
 
 ### DBS-124 Empty versus missing: global filter semantics
@@ -283,7 +283,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] The checkbox exception is asserted in the same conformance run.
 - **Test plan:** conformance suite over the operator registry; this is the guard that keeps future operators honest.
 - **Sources:** proposal; consistency goal stated in the AppFlowy filters research as AND/OR composition `appflowy-inventory-02-databases-views.md` (verified), semantics ours.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `isEmptyValue` and `isJunkValue` in `packages/core/src/databases/operators.ts:130-190` define empty versus missing and treat import junk as a value rather than an error; covered by `packages/core/tests/database-filters.test.ts` and `database-cell-semantics.test.ts`.
 - **Arabic and RTL:** the help text is translated; no matching behavior differs by language except where DBS-125 opts in.
 
 ### DBS-125 Locale-aware text matching options
@@ -308,5 +308,5 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
   - [ ] Pushdown flag test.
 - **Test plan:** unit fixtures; plan test; manual review of the fixture list by an Arabic speaker (owner or Ahmed).
 - **Sources:** Arabic search normalization need appears in `../research/arabic-dictionaries-*` files; specific folding choices here are proposals and marked as such. Mishkal is ideas-only per the lane rules and is not cited as support.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `normalizeAr`, `normalizeText` and `TextMatchOptions` in `packages/core/src/databases/operators.ts:88-128`, including the taa-marbuta fold used only by `ends_with`; covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** this entry is the Arabic text-matching contract; the fixture list is the product decision and must be reviewed by a native reader before the `[unverified]` marks clear.

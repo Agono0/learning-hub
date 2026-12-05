@@ -26,7 +26,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Incremental reposition on edit tested (benchmark and behavior).
 - **Test plan:** unit; property test on random data asserting a total, stable order; benchmark.
 - **Sources:** AppFlowy incremental sort and multi-sort verified in `appflowy-inventory-02-databases-views.md`; limits are proposals.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `sort.ts` (`compareRows`, `compareCells`, `defaultSortContext`) applies the view's sort list with row position as the final tie-break, capped at 8 clauses (`DATABASE_LIMITS.sorts`); covered by `packages/core/tests/database-view-sort-cap.test.ts` and `database-query.test.ts`.
 - **Arabic and RTL:** sort direction icons mirror in RTL; ordering logic is direction-neutral.
 
 ### DBS-131 Text sort collation and locale
@@ -51,7 +51,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Locale override test.
 - **Test plan:** unit fixtures; fuzz asserting comparator transitivity (no inconsistent ordering crashes).
 - **Sources:** ICU collator behavior is platform knowledge `[unverified]` per platform; fixture-based pinning is our guard (proposal).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] text collates through `Intl.Collator(locale, {numeric:true, sensitivity:'variant'})` at `packages/core/src/databases/sort.ts:42`; covered by `packages/core/tests/database-query.test.ts`.
 - **Arabic and RTL:** this entry owns Arabic ordering; mixed Arabic/Latin titles order by the dominant script of each title under the Arabic collation.
 
 ### DBS-132 Number sort
@@ -75,7 +75,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Guard test for NaN and Infinity.
 - **Test plan:** unit; fuzz for comparator transitivity.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] numbers compare as stored in `compareCells` (`packages/core/src/databases/sort.ts:82`); covered by `packages/core/tests/database-query.test.ts`.
 - **Arabic and RTL:** numeral display choice never changes order.
 
 ### DBS-133 Date sort
@@ -99,7 +99,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Date-only day-start fixture test.
 - **Test plan:** unit fixtures across two zones.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] dates compare by start in `compareCells` (`packages/core/src/databases/sort.ts`), and created and edited stamps sort through the same path; covered by `packages/core/tests/database-query.test.ts`.
 - **Arabic and RTL:** Hijri display never changes chronological order.
 
 ### DBS-134 Select and status sort by option order
@@ -123,7 +123,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Multi-select first-option rule test.
 - **Test plan:** unit fixtures.
 - **Sources:** option order as the natural sort for selects, concept in `appflowy-inventory-02-databases-views.md` (verified options have order; sort semantics ours).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] a select cell sorts by its option position, and a deleted option sorts after every defined option and before empty (`packages/core/src/databases/sort.ts:60`); covered by `packages/core/tests/database-query.test.ts`.
 - **Arabic and RTL:** option labels are irrelevant to order; no direction-specific behavior.
 
 ### DBS-135 Checkbox, people, relation, rollup and formula sort
@@ -148,7 +148,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Plan flags per type asserted.
 - **Test plan:** unit fixtures; UI menu test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] checkbox, relation, rollup and formula cells have an order in `compareCells` (`packages/core/src/databases/sort.ts:106-140`), but a people property does not exist, so that part of the entry has nothing to sort.
 - **Arabic and RTL:** people name sorting uses the collation of DBS-131, so Arabic names order correctly.
 
 ### DBS-136 Sort persistence and per-user overrides
@@ -170,7 +170,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Save-as-view-sort path tested including the limit refusal.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] sorts are stored in the view config and survive a reload (`packages/core/src/databases/views.ts`, `view-config.ts`); there is no per-user override layer, so two readers of one view share its sorts.
 - **Arabic and RTL:** header arrows mirror in RTL.
 
 ### DBS-137 Sort performance and pushdown rules
@@ -194,7 +194,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Incremental insert position test.
 - **Test plan:** unit plan tests; benchmark.
 - **Sources:** AppFlowy incremental sort verified in `appflowy-inventory-02-databases-views.md`; budgets proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no pushdown and no sort benchmark: `query.ts:4` states it does not claim SQL pushdown, and nothing in `packages/core/src/databases/sort.ts` uses an index.
 - **Arabic and RTL:** collation matching decides pushdown; Arabic collation almost always means in-memory, which the plan must record, not hide.
 
 ### DBS-138 Empty placement in sorts (global rule)
@@ -217,7 +217,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] `emptiesFirst` toggle test.
 - **Test plan:** conformance suite.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] empty cells place last by default with a per-view `emptiesFirst` flag (`packages/core/src/databases/sort.ts:34`, `emptyCell` in `filters.ts`); covered by `packages/core/tests/database-query.test.ts`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-139 Manual order versus automatic sorts
@@ -240,7 +240,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Insert position setting tested both ways.
 - **Test plan:** unit and UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] row `position` is the final tie-break in every sort (`packages/core/src/databases/sort.ts:195`), but there is no manual sort mode that a reader can drag.
 - **Arabic and RTL:** drag affordances mirror in RTL.
 
 ### DBS-140 Group model and derived group keys
@@ -265,7 +265,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Missing-property fallback tested.
 - **Test plan:** unit; property test asserting partition (every row in exactly one group).
 - **Sources:** AppFlowy grouping verified in `appflowy-inventory-02-databases-views.md`; tie rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] grouping is derived from the sorted result in `query.ts:178-212` and rendered as headers by `groupId` and `groupedGridRows` in `packages/core/src/databases/grid-groups.ts`; covered by `packages/core/tests/database-grid-groups.test.ts`.
 - **Arabic and RTL:** group labels are localized; headers lay out in RTL.
 
 ### DBS-141 Grouping by select and status
@@ -289,7 +289,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] hideEmpty behavior test.
 - **Test plan:** unit fixtures.
 - **Sources:** AppFlowy board grouping verified in `appflowy-inventory-03-boards.md`; tie rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] select and multi-select group keys are the option ids and the groups order by option position (`query.ts:186-205`); covered by `packages/core/tests/database-grid-groups.test.ts`.
 - **Arabic and RTL:** group headers mirror in RTL; option order is direction-neutral.
 
 ### DBS-142 Grouping by date buckets
@@ -314,7 +314,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Rollover re-evaluation test.
 - **Test plan:** unit fixtures with injected clock and zone.
 - **Sources:** proposal; date grouping as a concept in `notion-inventory-01-databases.md` (not verified in detail).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] date cells group through `dateGroup` in `packages/core/src/databases/filters.ts` (day, week, month and year buckets) and the groups order as text; covered by `packages/core/tests/database-grid-groups.test.ts`.
 - **Arabic and RTL:** month and quarter bucket labels support Hijri display when enabled (CAL-003); bucketing itself is Gregorian.
 
 ### DBS-143 Grouping by people
@@ -335,7 +335,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Tie rule, former member and "me first" each tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no grouping by people: there is no people property type, and `query.ts:196` special-cases only multi_select, relation and date.
 - **Arabic and RTL:** Arabic display names collate per DBS-131.
 
 ### DBS-144 Grouping by checkbox and formula
@@ -358,7 +358,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Number bucketing boundaries tested ([0,N) includes 0, excludes N).
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] checkbox and formula cells take the generic branch in `query.ts:201`, which groups on the cell text and orders groups by collation; covered by `packages/core/tests/database-grid-groups.test.ts`.
 - **Arabic and RTL:** bucket labels localize numerals (LAN-006).
 
 ### DBS-145 Grouping by relation
@@ -380,7 +380,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Tie rule, live rename and dangling group each tested.
 - **Test plan:** unit with two linked databases.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] relation cells group per related row id (`query.ts:192`); covered by `packages/core/tests/database-grid-groups.test.ts`.
 - **Arabic and RTL:** related row titles render with `dir="auto"`.
 
 ### DBS-146 The "no value" group and empty groups
@@ -403,7 +403,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Per-type empty-group visibility matrix tested.
 - **Test plan:** unit and UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] an empty cell groups under the null key labelled `No value`, always ordered last (`query.ts:186`, and `groupId(null)` returns the empty string in `grid-groups.ts`); covered by `packages/core/tests/database-grid-groups.test.ts`.
 - **Arabic and RTL:** the "no value" label is translated.
 
 ### DBS-147 Group aggregates
@@ -427,7 +427,7 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Cap of 6 enforced and shown.
 - **Test plan:** unit; UI chip test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no group aggregates: `QueryResult.groups` carries `key`, `label` and `rowIds` only (`packages/core/src/databases/types.ts`), and nothing sums a group.
 - **Arabic and RTL:** aggregate labels and numbers localize (LAN-006).
 
 ### DBS-148 Group collapse state and persistence
@@ -451,5 +451,5 @@ Every entry refines DBS-032 (sorts) or DBS-033 (groups) and runs inside the quer
   - [ ] Collapsed groups do not load rows (query test).
 - **Test plan:** unit and UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] collapsed groups are supported as a list of group ids (`groupedGridRows(result, collapsed)` in `packages/core/src/databases/grid-groups.ts`), but nothing persists that list per reader.
 - **Arabic and RTL:** chevrons mirror in RTL.

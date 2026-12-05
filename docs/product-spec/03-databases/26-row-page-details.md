@@ -24,7 +24,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Sheet switch at narrow width tested (visual).
 - **Test plan:** UI; visual both directions.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row panel: nothing under `apps/web/app/databases` opens a single row, and `apps/web/src/components/databases` has no peek or panel component.
 - **Arabic and RTL:** the panel docks inline-end (left in RTL); the resize edge mirrors.
 
 ### DBS-345 Property section in the panel and page
@@ -47,7 +47,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Read-only computed rendering tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no property section on a row page: no row page exists.
 - **Arabic and RTL:** the section mirrors; labels and values follow per-content direction.
 
 ### DBS-346 Property header customization on the row page
@@ -68,7 +68,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Pin cap and shared-header rule tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row page property header: no row page exists.
 - **Arabic and RTL:** the header mirrors.
 
 ### DBS-347 Body and properties split on the row page
@@ -90,7 +90,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Collapse summary accuracy tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no body and properties split: no row page exists.
 - **Arabic and RTL:** body per BLK-108; the summary line localizes.
 
 ### DBS-348 Row navigation (previous and next)
@@ -113,7 +113,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Deleted-row skip tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no previous and next row navigation: no row page exists.
 - **Arabic and RTL:** previous and next are logical (previous is toward the top); icons mirror.
 
 ### DBS-349 The panel in board, calendar and gallery contexts
@@ -135,7 +135,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Live card update tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row panel in board, calendar or gallery: those views open nothing.
 - **Arabic and RTL:** per DBS-344.
 
 ### DBS-350 Row activity and comments tab
@@ -157,7 +157,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Filters tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row activity or comments tab: no row page exists.
 - **Arabic and RTL:** the list localizes, mirrors, and formats times per CAL-004.
 
 ### DBS-351 Row backlinks section
@@ -179,7 +179,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Unreadable-source presentation tested.
 - **Test plan:** UI; unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row backlinks section: no row page exists.
 - **Arabic and RTL:** the section mirrors; entries follow per-content direction.
 
 ### DBS-352 Row menu actions
@@ -201,7 +201,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Permission hiding tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row menu actions: no row page exists.
 - **Arabic and RTL:** the menu mirrors and localizes.
 
 ### DBS-353 Row deep links and open-as-page
@@ -224,5 +224,5 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Deleted-row states tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row deep links: a row has a page id in the schema but no route opens it.
 - **Arabic and RTL:** per DBS-344.

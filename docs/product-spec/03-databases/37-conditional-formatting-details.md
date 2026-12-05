@@ -27,7 +27,7 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Template carry test.
 - **Test plan:** unit.
 - **Sources:** record coloring concept per `airtable-inventory-01-views-automations-interfaces.md` (verified file, ideas only); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no conditional formatting model: nothing in `packages/core/src/databases/view-config.ts` carries formatting rules.
 - **Arabic and RTL:** none (data layer).
 
 ### DBS-455 Condition definitions
@@ -51,7 +51,7 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Relative-date re-evaluation test.
 - **Test plan:** unit.
 - **Sources:** proposal reusing DBS-270.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no condition definitions for formatting: the filter model is used for filtering only.
 - **Arabic and RTL:** the editor localizes per the filter builder.
 
 ### DBS-456 Format targets
@@ -75,7 +75,7 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Export-unaffected test.
 - **Test plan:** unit; visual.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no formatting targets: there is no formatting model.
 - **Arabic and RTL:** painting is direction-neutral.
 
 ### DBS-457 Rule ordering and conflicts
@@ -99,7 +99,7 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Match-count test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no rule ordering or conflicts: there is no formatting model.
 - **Arabic and RTL:** the editor mirrors.
 
 ### DBS-458 Colors and the palette
@@ -123,7 +123,7 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Authoring-time refusal test.
 - **Test plan:** unit; visual.
 - **Sources:** proposal implementing BLK-364.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no formatting palette: select options carry colors (`packages/core/src/databases/types.ts:51`), which is a different feature.
 - **Arabic and RTL:** none.
 
 ### DBS-459 Conditional formatting per view type
@@ -146,7 +146,7 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Hidden-menu test on the unsupported five.
 - **Test plan:** visual; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no conditional formatting in any view: there is no formatting model.
 - **Arabic and RTL:** strips mirror to the inline-start side.
 
 ### DBS-460 Conditional formatting performance
@@ -170,7 +170,7 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Class-based painting test.
 - **Test plan:** performance tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no conditional formatting performance work: there is no formatting model.
 - **Arabic and RTL:** none.
 
 ### DBS-461 Conditional formatting accessibility
@@ -194,7 +194,7 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Keyboard reorder test.
 - **Test plan:** UI tests; axe per BLK-367.
 - **Sources:** proposal implementing BLK-107.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no conditional formatting accessibility work: there is no formatting model.
 - **Arabic and RTL:** badges mirror and localize.
 
 ### DBS-462 The rules editor
@@ -218,7 +218,7 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Read-only rendering test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no rules editor: there is no formatting model.
 - **Arabic and RTL:** the editor mirrors; templates localize.
 
 ### DBS-463 Conditional formatting in export and print
@@ -242,5 +242,5 @@ New theme: conditional formatting (record and cell coloring by rules). No existi
   - [ ] Snapshot fidelity test.
 - **Test plan:** golden-file; print tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no conditional formatting in export or print: there is no formatting model.
 - **Arabic and RTL:** print mirrors per the view direction.

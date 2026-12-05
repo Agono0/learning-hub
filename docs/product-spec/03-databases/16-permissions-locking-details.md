@@ -25,7 +25,7 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] Lock audit record written.
 - **Test plan:** unit; API integration.
 - **Sources:** structure lock per `notion-inventory-01-databases.md` (verified as a concept); per-operation enumeration proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/structure-lock.ts` (`DatabaseLockLevel`, `checkStructureChange`, `assertStructureChange`) with `apps/web/src/components/databases/DatabaseLockControl.tsx` and route `[id]/lock`; covered by `packages/core/tests/database-structure-lock.test.ts`.
 - **Arabic and RTL:** tooltips and indicator text localize.
 
 ### DBS-251 Full lock
@@ -49,7 +49,7 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] Flag independence tested (full off, structure stays on).
 - **Test plan:** unit; integration.
 - **Sources:** full lock per DBS-071.2 (short entry, authority LANES and parent); details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the `full` level is in `DatabaseLockLevel` (`packages/core/src/databases/structure-lock.ts:17`) and refuses every row edit through `checkRowEdit`; covered by `packages/core/tests/database-structure-lock.test.ts` and `apps/web/tests/database-lock-api.test.ts`.
 - **Arabic and RTL:** banner localizes and mirrors.
 
 ### DBS-252 Database permission roles
@@ -73,7 +73,7 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] Hidden-not-disabled UI test per role.
 - **Test plan:** unit; API integration; UI.
 - **Sources:** role concepts per `airtable-inventory-01-views-automations-interfaces.md` (per-view collaboration typing, verified as a concept); matrix design proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] every database route requires a principal and the family check is tested in `apps/web/tests/databases-family-principal.test.ts`; there is no per-database role model (reader, editor, owner), so access is all-or-nothing.
 - **Arabic and RTL:** notices localize.
 
 ### DBS-253 Per-view collaboration settings
@@ -97,7 +97,7 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] Cap refusal tested.
 - **Test plan:** unit; API integration.
 - **Sources:** personal, locked and collaborative views per `airtable-inventory-01-views-automations-interfaces.md` (verified as concepts); caps and conversion rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no per-view collaboration settings: a view's config carries no sharing or presence fields (`packages/core/src/databases/view-config.ts`).
 - **Arabic and RTL:** badges and picker localize.
 
 ### DBS-254 Permissions across API, export, import and automations
@@ -121,7 +121,7 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] Permission-lost automation pause and notify tested.
 - **Test plan:** API integration.
 - **Sources:** proposal; grounded on the matrix (DBS-252) and export rules (DBS-176).
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the API, export and import paths all require a principal and export is audited (`[id]/export-audit/route.ts`); automations do not exist, so that part has nothing to permission.
 - **Arabic and RTL:** notices localize.
 
 ### DBS-255 Guests on databases
@@ -145,7 +145,7 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] People property and filter interplay tested.
 - **Test plan:** API integration; UI.
 - **Sources:** guest concepts per `airtable-inventory-01-views-automations-interfaces.md` (interface layer for teammates, verified as a concept); scoping rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no guest access model for databases: nothing in `packages/core/src/databases` or the handlers names a guest or an anonymous reader, and a form is the only public surface.
 - **Arabic and RTL:** badges and dialogs localize and mirror.
 
 ### DBS-256 Lock and permission error surfaces
@@ -169,10 +169,12 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] API 403 body shape tested.
 - **Test plan:** unit; API integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] lock and permission refusals are typed and messaged: `LockCode`, `lockMessage` and `assertRowEdit` in `packages/core/src/databases/structure-lock.ts`; covered by `packages/core/tests/database-structure-lock.test.ts`.
 - **Arabic and RTL:** every message localizes; names render `dir="auto"`.
 
 ### DBS-257 Permission change audit
+
+- **Baseline:** [ ] no permission change audit: nothing records a lock or access change beyond the export audit route in `apps/web/src/server/handlers/databases/[id]/export-audit/route.ts`.
 
 ### DBS-259 Database activity log
 
@@ -195,7 +197,7 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] Retention compaction test.
 - **Test plan:** unit repo tests; UI tab tests.
 - **Sources:** audit log concepts per `airtable-inventory-01-views-automations-interfaces.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no database activity log: the only per-database history table is `database-import-runs` (`packages/db/src/repos/database-import-runs.ts`).
 - **Arabic and RTL:** the tab localizes and mirrors; timestamps format per locale.
 
 - **Parent / sub-features:** DBS-252, DBS-259 family. Children: HIS lane.
@@ -215,7 +217,7 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] Immediate read revocation tested (no stale cache).
 - **Test plan:** unit; API integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no database activity log: the only per-database history table is `database-import-runs` (`packages/db/src/repos/database-import-runs.ts`).
 - **Arabic and RTL:** the audit view localizes and mirrors.
 
 ### DBS-258 Lock versus automation and import conflict cases
@@ -239,5 +241,5 @@ These entries expand DBS-071 (short entry: structure lock refuses property add, 
   - [ ] Rows-only import into structure-locked proceeds, tested.
 - **Test plan:** integration.
 - **Sources:** proposal; grounded on the lock and automation entries.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no conflict cases to resolve: automations do not exist and the import path does not consult `structure-lock.ts`.
 - **Arabic and RTL:** notices localize.

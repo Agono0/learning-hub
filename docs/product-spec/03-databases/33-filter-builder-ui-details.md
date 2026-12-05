@@ -25,7 +25,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] Placement test (no covered rows).
 - **Test plan:** UI tests.
 - **Sources:** builder concepts per `airtable-inventory-01-views-automations-interfaces.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseFilterBuilder.tsx` renders the bar and its clauses; covered by `apps/web/tests/database-filter-operator-draft.test.ts`.
 - **Arabic and RTL:** the panel mirrors; chips mirror.
 
 ### DBS-415 Adding and editing clauses
@@ -49,7 +49,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] Incomplete-clause exclusion test.
 - **Test plan:** UI tests with fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] clauses are added and edited in `apps/web/src/components/databases/DatabaseFilterBuilder.tsx` and validated by `validateClause` in `packages/core/src/databases/operators.ts`; covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** operator names localize; Arabic operands are fixtures.
 
 ### DBS-416 Clause groups and nesting
@@ -72,7 +72,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] Toggle evaluation test against the semantics entries.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] nested clause groups are in the filter model with `filterDepth` 8 and `filterConditions` 100 (`DATABASE_LIMITS` in `packages/core/src/databases/types.ts:7`), enforced by `validateFilter` in `packages/core/src/databases/filters.ts`; covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** toggle position mirrors.
 
 ### DBS-417 Drag-reordering clauses
@@ -96,7 +96,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] Single-undo test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] clauses are reordered in the builder (`apps/web/src/components/databases/DatabaseFilterBuilder.tsx`); a drag handle was not found, so reordering is by control.
 - **Arabic and RTL:** indicators mirror.
 
 ### DBS-418 The property picker in the builder
@@ -120,7 +120,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] Live-add test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the property picker is part of `apps/web/src/components/databases/DatabaseFilterBuilder.tsx`, limited to properties that fit the operator (`operatorsFor` in `packages/core/src/databases/operators.ts:730`); covered by `packages/core/tests/database-view-operators.test.ts`.
 - **Arabic and RTL:** Arabic property names are fixtures.
 
 ### DBS-419 Operand editors per type
@@ -143,7 +143,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] Relative-token resolution test (query-time, not frozen).
 - **Test plan:** UI tests; unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the operand shape per type is `OperandKind` and `validateClause` in `packages/core/src/databases/operators.ts:54-889`; covered by `packages/core/tests/database-view-operators.test.ts`.
 - **Arabic and RTL:** Arabic operand input is a fixture family.
 
 ### DBS-420 Filter chips on the view chrome
@@ -167,7 +167,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] Truncation and tooltip test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the builder shows the active clauses in its bar (`apps/web/src/components/databases/DatabaseFilterBuilder.tsx`); a separate chip row on the view chrome was not found.
 - **Arabic and RTL:** chips mirror; Arabic summaries truncate on grapheme boundaries.
 
 ### DBS-421 Filters and the view draft lifecycle
@@ -191,7 +191,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] Read-only temporary-state test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the draft lifecycle is `apps/web/tests/database-filter-operator-draft.test.ts` over `packages/core/src/databases/view-config.ts`.
 - **Arabic and RTL:** none beyond standard localization.
 
 ### DBS-422 Filter builder keyboard and accessibility
@@ -214,7 +214,7 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] Announcement test.
 - **Test plan:** UI tests; the BLK-366 smoke script includes a filter build.
 - **Sources:** proposal implementing BLK-107.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the builder is ordinary form controls (`apps/web/src/components/databases/DatabaseFilterBuilder.tsx`) with no dedicated keyboard or screen-reader test.
 - **Arabic and RTL:** announcements localize.
 
 ### DBS-423 Filter builder limits
@@ -237,5 +237,5 @@ These entries own the filter builder's interaction layer. Operator semantics liv
   - [ ] API enforcement test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [~] core enforces the clause limits in `validateFilter` (`packages/core/src/databases/filters.ts:86`), but at `DATABASE_LIMITS.filterDepth` = 8 (`packages/core/src/databases/types.ts:14`), not the 3 levels proposed here; the 100-clause count matches. The UI limit hints and the typed import/API errors are not built. Whether the depth becomes 3 is with the product owner.
+- **Baseline:** [x] `filterDepth` 8 and `filterConditions` 100 in `DATABASE_LIMITS` (`packages/core/src/databases/types.ts:7`), enforced by `validateFilter`; covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** hints localize.

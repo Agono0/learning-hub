@@ -23,7 +23,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] The zero-rows distinction between the two counts tested and documented.
 - **Test plan:** unit fixtures.
 - **Sources:** count aggregations exist in similar products per `notion-inventory-01-databases.md` (verified as concept); the zero-rows rule is our proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `count_all` and `count_values` are in `ROLLUP_AGGREGATIONS` (`packages/core/src/databases/types.ts:57`) and computed by `aggregate` in `packages/core/src/databases/aggregates.ts`; covered by `packages/core/tests/database-rollup-validation.test.ts`.
 - **Arabic and RTL:** counts display in the user's numerals (LAN-006).
 
 ### DBS-151 Aggregation: count unique
@@ -45,7 +45,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Multi-valued contribution rule tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `count_unique` is in `ROLLUP_AGGREGATIONS` and computed by `aggregate` (`packages/core/src/databases/aggregates.ts`); covered by `packages/core/tests/database-rollup-validation.test.ts`.
 - **Arabic and RTL:** text uniqueness with Arabic values follows DBS-100 folding only; DBS-125 loose matching is a filter feature and never affects rollups.
 
 ### DBS-152 Aggregations: count empty and count not empty
@@ -67,7 +67,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Dangling exclusion tested and documented.
 - **Test plan:** unit; property test for the identity.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `count_empty` and `count_not_empty` are in `ROLLUP_AGGREGATIONS` and computed by `aggregate` (`packages/core/src/databases/aggregates.ts`); covered by `packages/core/tests/database-rollup-validation.test.ts`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-153 Aggregations: percent empty, percent not empty, percent per option
@@ -91,7 +91,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Display rounding versus stored precision test.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `percent_empty` and `percent_not_empty` exist in `ROLLUP_AGGREGATIONS` (`packages/core/src/databases/types.ts:57`); percent per option does not, and `aggregationsFor` returns no such entry.
 - **Arabic and RTL:** percent sign placement follows the locale (٪ after the number in Arabic), numerals per LAN-006.
 
 ### DBS-154 Aggregation: sum
@@ -138,7 +138,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] All-empty case tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `mean` is in `ROLLUP_AGGREGATIONS` and computed by `aggregate` (`packages/core/src/databases/aggregates.ts`); covered by `packages/core/tests/database-rollup-validation.test.ts`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-156 Aggregation: median
@@ -161,7 +161,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] All-empty case tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `median` is in `ROLLUP_AGGREGATIONS` and computed by `aggregate` (`packages/core/src/databases/aggregates.ts`); covered by `packages/core/tests/database-rollup-validation.test.ts`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-157 Aggregations: min and max
@@ -184,7 +184,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Range tie-break tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `min` and `max` are in `ROLLUP_AGGREGATIONS` and computed by `aggregate` (`packages/core/src/databases/aggregates.ts`); covered by `packages/core/tests/database-rollup-validation.test.ts`.
 - **Arabic and RTL:** date display follows calendar settings (CAL-003).
 
 ### DBS-158 Aggregation: range (max minus min)
@@ -206,7 +206,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Date span day count tested across a daylight change (span is in days, not 24-hour units; pinned).
 - **Test plan:** unit fixtures including a daylight change span.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `range` is in `ROLLUP_AGGREGATIONS` and computed by `aggregate` (`packages/core/src/databases/aggregates.ts`); covered by `packages/core/tests/database-rollup-validation.test.ts`.
 - **Arabic and RTL:** duration labels localize ("١٢ يومًا" with proper Arabic plural forms, LAN plural rules).
 
 ### DBS-159 Aggregations: earliest and latest date
@@ -228,7 +228,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] All-empty case tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal; naming familiarity from similar products per `notion-inventory-01-databases.md` (concept only).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `earliest` and `latest` are in `ROLLUP_AGGREGATIONS` and computed by `aggregate` (`packages/core/src/databases/aggregates.ts`); covered by `packages/core/tests/database-rollup-validation.test.ts`.
 - **Arabic and RTL:** display per CAL-003 and LAN-006.
 
 ### DBS-160 Aggregations: checked, unchecked and percent checked
@@ -251,7 +251,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Denominator-zero case tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `percent_checked` exists in `ROLLUP_AGGREGATIONS` (`packages/core/src/databases/types.ts:57`); a checked count and an unchecked count are not defined.
 - **Arabic and RTL:** progress bars fill from the right in RTL (mirrored), a visual detail pinned by a visual test.
 
 ### DBS-161 Aggregations: show values and show unique
@@ -275,7 +275,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Type-specific rendering tested for option, person and date targets.
 - **Test plan:** unit and UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `show_values` exists in `ROLLUP_AGGREGATIONS`; `show_unique` is not defined.
 - **Arabic and RTL:** chips lay out in RTL; "+N more" localizes numerals.
 
 ### DBS-162 Aggregation: concatenate text
@@ -297,7 +297,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Skip rules tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no concatenate aggregation: `ROLLUP_AGGREGATIONS` in `packages/core/src/databases/types.ts:57` has no text-joining entry and `aggregate` in `aggregates.ts` has no branch for one.
 - **Arabic and RTL:** the default separator localizes ("، " with the Arabic comma) unless the user overrides it; joined Arabic text keeps its direction per BLK-108.
 
 ### DBS-163 Rollup of rollup: depth limit and cycle guard
@@ -319,7 +319,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Missing-source behavior tested.
 - **Test plan:** unit graph tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no rollup depth limit and no cycle guard: `packages/core/src/databases/rollup.ts` has no depth or cycle code, and `formula-bridge.ts` guards formula cycles only.
 - **Arabic and RTL:** validation messages are translated.
 
 ### DBS-164 Rollup caching and staleness
@@ -343,5 +343,5 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Merge-invalidation test with a simulated remote change.
 - **Test plan:** unit; merge simulation test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no rollup cache: `computeRollupTable` in `packages/core/src/databases/rollup.ts` recomputes on every call and stores nothing.
 - **Arabic and RTL:** no direction-specific behavior.
