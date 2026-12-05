@@ -458,7 +458,7 @@ export function CaptureClipStudio() {
           <ul className="list-disc space-y-1 ps-5 text-xs">
             {EXTENSION_PERMISSIONS.map((line) => (
               <li key={line.name}>
-                <span className="font-medium">{line.name}</span>: {line.plainWords}
+                <span className="font-medium">{line.name}</span>: {t(line.template)}
               </li>
             ))}
           </ul>

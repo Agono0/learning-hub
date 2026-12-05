@@ -13,9 +13,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { createTranslator } from '@learning-hub/core/i18n'
 import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/cap-i18n'
 import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/cap-i18n.ar'
+import { en as clipperEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-clipper'
+import { ar as clipperAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-clipper.ar'
 
 vi.mock('@/lib/use-app-translator', () => ({
-  useAppTranslator: () => createTranslator('ar', { ar: laneAr, en: laneEn }),
+  useAppTranslator: () =>
+    createTranslator('ar', { ar: { ...clipperAr, ...laneAr }, en: { ...clipperEn, ...laneEn } }),
 }))
 
 import { CaptureClipStudio } from '@/components/capture/CaptureClipStudio'
@@ -33,20 +36,34 @@ const OLD_ENGLISH = [
   'Scripts, forms, iframes, tracking pixels',
   'A number, or leave it empty',
   'No option matches',
-].concat(
-  [
-    'capture.i18n.clip.title',
-    'capture.i18n.clip.address',
-    'capture.i18n.clip.titleOpt',
-    'capture.i18n.clip.tagsProps',
-    'capture.i18n.clip.fragmentTitle',
-    'capture.i18n.clip.extAsks',
-    'capture.i18n.clip.noarchive',
-    'capture.i18n.clip.noindex',
-    'capture.i18n.clip.nested',
-    'capture.i18n.clip.addTag',
-  ].map((key) => laneEn[key]!),
-)
+]
+  .concat(
+    [
+      'capture.i18n.clip.title',
+      'capture.i18n.clip.address',
+      'capture.i18n.clip.titleOpt',
+      'capture.i18n.clip.tagsProps',
+      'capture.i18n.clip.fragmentTitle',
+      'capture.i18n.clip.extAsks',
+      'capture.i18n.clip.noarchive',
+      'capture.i18n.clip.noindex',
+      'capture.i18n.clip.nested',
+      'capture.i18n.clip.addTag',
+    ].map((key) => laneEn[key]!),
+  )
+  .concat(
+    // The extension permission lines read the lane the engine already names, so their English is
+    // in the clipper lane rather than in this one.
+    [
+      'declarativeNetRequest',
+      'declarativeNetRequestWithHostAccess',
+      'storage',
+      'alarms',
+      'tabs',
+      'contextMenus',
+      'webNavigation',
+    ].map((name) => clipperEn[`capture.permission.${name}`]!),
+  )
 
 afterEach(cleanup)
 
@@ -72,6 +89,10 @@ describe('CaptureClipStudio in Arabic', () => {
       expect(text, key).toContain(laneAr[key])
     }
     for (const english of OLD_ENGLISH) expect(text, english).not.toContain(english)
+    // Each permission line reads its own template key, which the clipper lane already carries.
+    for (const name of ['storage', 'tabs', 'contextMenus']) {
+      expect(text, name).toContain(clipperAr[`capture.permission.${name}`])
+    }
   })
 
   it('refuses an address it cannot clip in Arabic', async () => {
