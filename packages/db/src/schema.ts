@@ -202,15 +202,20 @@ export const savedSelections = table(
  * The way back from a settings reset (spec 10.101 RSD-001.7): the option values and preset pointer a
  * deck had before the reset, so the undo restores the prior detached state. Deletes with the deck.
  */
-export const deckSettingsUndos = table('deck_settings_undos', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  deckId: integer('deck_id')
-    .notNull()
-    .references(() => decks.id, { onDelete: 'cascade' }),
-  previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
-  presetIdBefore: integer('preset_id_before'),
-  createdAt: text('created_at').notNull(),
-})
+export const deckSettingsUndos = table(
+  'deck_settings_undos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    deckId: integer('deck_id')
+      .notNull()
+      .references(() => decks.id, { onDelete: 'cascade' }),
+    previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    presetIdBefore: integer('preset_id_before'),
+    createdAt: text('created_at').notNull(),
+  },
+  // The undo read filters by deck and wants the newest row (#3159 row 11).
+  (t) => [index('deck_settings_undos_deck_idx').on(t.deckId, t.createdAt)],
+)
 
 export const deckPresets = table('deck_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -783,9 +788,7 @@ export const courseTeachingAdaptations = table(
       .references(() => courses.id, { onDelete: 'cascade' }),
     userId: text('user_id').notNull(),
     /** `{ teaching: TeachingConfigPatch, presentation: {...} }` — validated on write, never trusted. */
-    adaptations: text('adaptations', { mode: 'json' })
-      .$type<Record<string, unknown>>()
-      .notNull(),
+    adaptations: text('adaptations', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     /** The profile that produced it, for the learner's own "why" line. Never a diagnosis. */
     label: text('label'),
     updatedAt: text('updated_at').notNull(),
@@ -4506,6 +4509,9 @@ export const workspacePageLinks = table(
   (t) => [
     primaryKey({ columns: [t.sourceBlockId, t.occurrence] }),
     index('workspace_page_links_target_idx').on(t.targetPageId),
+    // The primary key leads with the source BLOCK, so a read by source page could not use it
+    // (#3159 row 12): dead-ends and the graph fingerprint both filter on the page.
+    index('workspace_page_links_source_idx').on(t.sourcePageId),
   ],
 )
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
