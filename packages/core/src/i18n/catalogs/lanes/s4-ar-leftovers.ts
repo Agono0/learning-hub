@@ -236,5 +236,6 @@ export const en: Record<string, string> = {
   's4l.worklog.keep': 'Keep',
   's4l.worklog.deleteAria': 'Delete the {duration} session on {day}',
   's4l.worklog.deleteFailed': 'That correction did not stick. Try again.',
+  's4l.worklog.retry': 'Try again',
   's4l.worklog.started': 'started {time}',
 }
