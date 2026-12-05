@@ -1,34 +1,33 @@
 /**
- * The capability gate on the capture automation routes, seen refusing.
+ * The capability gate on the capture routes, seen admitting a key that may read or arrange the
+ * owner's content and refusing one that may not.
  *
  * Every handler under `src/server/handlers/capture/` that declares a capability declares it with
- * `requirePrincipal(req, { capability })`. Until this file, no test in the repo could tell a
- * handler that declares one from a handler that lost it: the only principal a test could build was
- * the owner, whose session carries `*`, so both answered the same.
+ * `requirePrincipal(req, { capability })`. The capture abilities ride the existing content scopes:
+ * the read scope carries the rules ability and the write scope carries the organize one, so a key
+ * holding the write scope reaches these routes and a key holding only an unrelated scope does not.
  *
- * The principal here is a key with `page:write`. `SCOPE_CAPABILITIES` (packages/core/src/
- * publicapi/scopes.ts) has no capture entries, so that key carries `content.read`,
- * `content.create` and `content.edit` and no capture capability at all. Each route below must
- * therefore answer 403 `capability_missing`. Remove a capability from a handler and the matching
- * test stops seeing 403, which is the point.
- *
- * The positive half - the owner's own session still getting through - lives in
- * tests/capture-reads-principal.test.ts and the per-area API suites.
+ * Two principals, one helper: the default bearer carries `page:write`, and the second carries
+ * `deck:read`, which is content-adjacent but grants no capture ability.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { makeTestOwner } from './helpers/principal'
 import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-capture-gate-')), 'api.db')
 
+/** The scopes the stub key carries, read at request time so one file can show both answers. */
+const keyScopes = vi.hoisted(() => ({ current: ['page:write'] as string[] }))
+
 vi.mock('@learning-hub/db', async (importOriginal) => {
   const real = await importOriginal<typeof import('@learning-hub/db')>()
   return {
     ...real,
-    principalLookup: () => restrictedPrincipalLookup(real.principalLookup()),
+    principalLookup: () =>
+      restrictedPrincipalLookup(real.principalLookup(), { scopes: keyScopes.current }),
   }
 })
 
@@ -67,24 +66,62 @@ const refused = async (res: Response) => {
   expect(await res.json()).toMatchObject({ code: 'capability_missing' })
 }
 
-describe('a key with no capture capability', () => {
+describe('a key holding the content scopes', () => {
+  it('runs a bulk organize', async () => {
+    const res = await organizeBulk.POST(keyed('/api/capture/organize/bulk', 'POST', {}))
+    expect(res.status).not.toBe(403)
+  })
+
+  it('reads the organize tag list', async () => {
+    const res = await organizeTags.GET(keyed('/api/capture/organize/tags'))
+    expect(res.status).not.toBe(403)
+  })
+
+  it('undoes a rules run', async () => {
+    const res = await rulesUndo.POST(keyed('/api/capture/rules/undo', 'POST', {}))
+    expect(res.status).not.toBe(403)
+  })
+
+  it('reads the auto-tag patterns', async () => {
+    const res = await autoTags.GET(keyed('/api/capture/auto-tags'))
+    expect(res.status).not.toBe(403)
+  })
+
+  it('reads the unfiled review list', async () => {
+    const res = await review.GET(keyed('/api/capture/review'))
+    expect(res.status).not.toBe(403)
+  })
+})
+
+describe('a key holding a scope with no capture ability', () => {
+  // `deck:read` grants `content.read` and nothing else, so the rules ability is satisfied through
+  // the read scope and the organize ability is not: the two halves of this file are what separates
+  // "the route asks for something" from "the key holds it".
+  const narrow = keyed
+  beforeAll(() => {
+    keyScopes.current = ['deck:read']
+  })
+  afterAll(() => {
+    keyScopes.current = ['page:write']
+  })
+
   it('cannot run a bulk organize', async () => {
-    await refused(await organizeBulk.POST(keyed('/api/capture/organize/bulk', 'POST', {})))
+    await refused(await organizeBulk.POST(narrow('/api/capture/organize/bulk', 'POST', {})))
   })
 
   it('cannot read the organize tag list', async () => {
-    await refused(await organizeTags.GET(keyed('/api/capture/organize/tags')))
+    await refused(await organizeTags.GET(narrow('/api/capture/organize/tags')))
   })
 
   it('cannot undo a rules run', async () => {
-    await refused(await rulesUndo.POST(keyed('/api/capture/rules/undo', 'POST', {})))
+    await refused(await rulesUndo.POST(narrow('/api/capture/rules/undo', 'POST', {})))
   })
 
   it('cannot read the auto-tag patterns', async () => {
-    await refused(await autoTags.GET(keyed('/api/capture/auto-tags')))
+    await refused(await autoTags.GET(narrow('/api/capture/auto-tags')))
   })
 
   it('cannot read the unfiled review list', async () => {
-    await refused(await review.GET(keyed('/api/capture/review')))
+    await refused(await review.GET(narrow('/api/capture/review')))
   })
 })
