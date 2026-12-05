@@ -7,7 +7,6 @@
  * @/lib/transport only; nothing here changes a card or a schedule.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { z } from 'zod'
 import { ShieldAlert } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -36,23 +35,29 @@ interface AuditResponse {
  * are not: the defect is the top-level dereference, and a row contract that drifts is a different
  * failure with a different fix.
  */
-const auditResponseSchema = z.object({
-  audit: z.object({
-    scanned: z.number(),
-    clustered: z.number(),
-    meanRisk: z.number(),
-    truncatedScope: z.boolean(),
-    clusters: z.array(z.unknown()),
-  }),
-  report: z.object({
-    headline: z.string(),
-    advice: z.array(z.unknown()),
-    caveats: z.array(z.unknown()),
-  }),
-  rescue: z.array(z.unknown()),
-  dismissed: z.array(z.unknown()),
-  history: z.array(z.unknown()),
-})
+async function readsAsAudit(body: unknown): Promise<boolean> {
+  // zod arrives with the first response, not with the route's first load.
+  const { z } = await import('zod')
+  return z
+    .object({
+      audit: z.object({
+        scanned: z.number(),
+        clustered: z.number(),
+        meanRisk: z.number(),
+        truncatedScope: z.boolean(),
+        clusters: z.array(z.unknown()),
+      }),
+      report: z.object({
+        headline: z.string(),
+        advice: z.array(z.unknown()),
+        caveats: z.array(z.unknown()),
+      }),
+      rescue: z.array(z.unknown()),
+      dismissed: z.array(z.unknown()),
+      history: z.array(z.unknown()),
+    })
+    .safeParse(body).success
+}
 
 const BAND_STYLE: Record<string, string> = {
   high: 'bg-rose-100 text-rose-800',
@@ -85,7 +90,7 @@ export default function RetrievalForgettingPage() {
         windowDays,
         deckId: deckId === '' ? undefined : deckId,
       })
-      if (!auditResponseSchema.safeParse(res).success) {
+      if (!(await readsAsAudit(res))) {
         // A body the page cannot read is a failed load, not an empty audit: the reader sees the
         // retry this page already offers instead of a blank guard.
         setData(null)
