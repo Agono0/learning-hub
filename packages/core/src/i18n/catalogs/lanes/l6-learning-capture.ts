@@ -558,6 +558,8 @@ export const en: Record<string, string> = {
   'l6.practice.empty.title': 'No cards to practise',
   'l6.practice.empty.body': 'This link has no cards. Start from a saved search.',
   'l6.practice.empty.search': 'Search your cards',
+  'l6.practice.badLink.title': 'This practice link is broken',
+  'l6.practice.badLink.body': 'The card list in this link is not valid. Open practice again from a saved search.',
   'l6.practice.status.suspended': 'Suspended. Practising does not change that.',
   'l6.practice.status.buried': 'Buried. Practising does not change that.',
   'l6.practice.status.retired': 'Retired. Practising does not change that.',
