@@ -616,6 +616,9 @@ export const NAV: NavGroup[] = [
       // The sub-processor list is public to every member, and until this entry existed nothing
       // in the app linked to it, so the page was unreachable however finished it was.
       { href: '/settings/sub-processors', label: 'Sub-processors', icon: ServerCog },
+      // The platform refusals page had no entry and no in-app link (the route was reachable only by
+      // typing the path). Its title is the route-titles key `route.title.settings.policy`.
+      { href: '/settings/policy', label: 'Platform refusals', icon: ShieldCheck },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
