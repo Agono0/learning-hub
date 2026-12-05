@@ -61,6 +61,8 @@ import {
   stepsToShow,
   workedExampleFade,
 } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core'
+import { formatIntervalParts } from '@/lib/interval-label'
 import {
   DEFAULT_SR_CRITERION,
   initialSrState,
@@ -179,6 +181,8 @@ interface CardRow {
   stability: number
   due: string
   previews?: Record<Grade, string>
+  /** The same intervals as data, so the badge follows the reader's locale (#3222). */
+  intervals?: Partial<Record<Grade, IntervalParts>>
   /** Deck runs delayed feedback (Butler & Roediger 2008): grade blind, no reveal. */
   blind?: boolean
 }
@@ -1937,7 +1941,10 @@ function ReviewPageInner() {
                    the cascade plays once per reveal; commit logic untouched. */
                     <MotionSurface id="review.grades" className="flex flex-wrap items-center gap-2">
                       {GRADES.map((g, gradeIdx) => {
-                        const nextLabel = current.previews?.[g.grade]
+                        const nextInterval = current.intervals?.[g.grade]
+                        const nextLabel = nextInterval
+                          ? formatIntervalParts(nextInterval, t)
+                          : current.previews?.[g.grade]
                         const isSuggested = suggestedOralGrade?.grade === g.grade
                         return (
                           <MotionItem key={g.grade} index={gradeIdx}>

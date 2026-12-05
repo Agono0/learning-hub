@@ -293,6 +293,7 @@ import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
+import { en as en_u1_duration_units } from './u1-duration-units'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
@@ -588,6 +589,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_tch_teaching,
   en_transport_panel,
   en_tutor_page,
+  en_u1_duration_units,
   en_vault_items,
   en_vlt_epoch,
   en_w2_diagnostics_space,

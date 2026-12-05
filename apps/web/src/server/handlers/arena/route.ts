@@ -84,6 +84,7 @@ import {
   type Grade,
   type GuardianArchetype,
 } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -134,6 +135,15 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
   }
   return out
 }
+
+function toIntervalRecord(
+  items: { grade: Grade; interval: IntervalParts }[],
+): Partial<Record<Grade, IntervalParts>> {
+  const out: Partial<Record<Grade, IntervalParts>> = {}
+  for (const item of items) out[item.grade] = item.interval
+  return out
+}
+
 
 export const GET = withRoute(async function GET(req: Request) {
   // The queue is built from this person's due cards and the run is issued under their owner id.
@@ -291,13 +301,17 @@ export const GET = withRoute(async function GET(req: Request) {
   const cardsWithPreviews = await Promise.all(
     interleaved.map(async (c) => {
       const deckCfg = deckById.get(c.deckId)
-      const previews = toPreviewRecord(
-        await previewGrades(c, deckCfg?.desiredRetention ?? globalCfg.desiredRetention, {
+      const gradePreviews = await previewGrades(
+        c,
+        deckCfg?.desiredRetention ?? globalCfg.desiredRetention,
+        {
           now,
           weights: deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights,
-        }),
+        },
       )
-      return { ...c, previews }
+      const previews = toPreviewRecord(gradePreviews)
+      const intervals = toIntervalRecord(gradePreviews)
+      return { ...c, previews, intervals }
     }),
   )
 

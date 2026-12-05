@@ -52,8 +52,10 @@ import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { en as en_vlt_epoch } from '@learning-hub/core/i18n/catalogs/lanes/vlt-epoch'
+import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lanes/u1-duration-units'
 
 registerLaneCatalogs({
+  'u1-duration-units': en_u1_duration_units,
   'a15-settings-a11y': en_a15_settings_a11y,
   'a16-capture-accessibility': en_a16_capture_accessibility,
   'a16-capture-quick': en_a16_capture_quick,

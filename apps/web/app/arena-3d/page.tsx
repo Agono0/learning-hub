@@ -38,6 +38,8 @@ import {
   type ArenaState,
   type GuardianArchetype,
 } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core'
+import { formatIntervalParts } from '@/lib/interval-label'
 import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -84,6 +86,8 @@ interface ArenaCard {
   tags: string[]
   due: string
   previews?: Record<Grade, string>
+  /** The same intervals as data, so the badge follows the reader's locale (#3222). */
+  intervals?: Partial<Record<Grade, IntervalParts>>
 }
 
 interface DeckInfo {
@@ -1346,9 +1350,11 @@ export default function Arena3DPage() {
                       disabled={phase === 'settling'}
                     >
                       {tr(g.labelKey)}
-                      {currentCard.previews?.[g.grade] ? (
+                      {currentCard.intervals?.[g.grade] || currentCard.previews?.[g.grade] ? (
                         <span className="ms-2 text-xs opacity-70">
-                          {currentCard.previews[g.grade]}
+                          {currentCard.intervals?.[g.grade]
+                            ? formatIntervalParts(currentCard.intervals[g.grade]!, tr)
+                            : currentCard.previews?.[g.grade]}
                         </span>
                       ) : null}
                     </Button>

@@ -50,5 +50,6 @@ export const LIB_HELPER_LANES = [
   'remedial-panel',
   's4-english-leftovers',
   'transport-panel',
+  'u1-duration-units',
   'vlt-epoch',
 ] as const

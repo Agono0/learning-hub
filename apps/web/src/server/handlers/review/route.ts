@@ -44,6 +44,7 @@ import {
   type Grade,
   type SessionMode,
 } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core'
 import {
   describeResolution,
   resolveTeachingConfig,
@@ -97,6 +98,15 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
   }
   return out
 }
+
+function toIntervalRecord(
+  items: { grade: Grade; interval: IntervalParts }[],
+): Partial<Record<Grade, IntervalParts>> {
+  const out: Partial<Record<Grade, IntervalParts>> = {}
+  for (const item of items) out[item.grade] = item.interval
+  return out
+}
+
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
@@ -385,10 +395,14 @@ export const GET = withRoute(async (req: Request) => {
       const deckCfg = deckById.get(c.deckId)
       const retention = deckCfg?.desiredRetention ?? globalCfg.desiredRetention
       const weights = deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights
-      const previews = toPreviewRecord(await previewGrades(c, retention, { now, weights }))
+      const gradePreviews = await previewGrades(c, retention, { now, weights })
+      const previews = toPreviewRecord(gradePreviews)
+      // The same intervals as data, so a surface can format them in the reader's locale (#3222).
+      // The finished strings stay: they are the fallback until the surfaces all read the parts.
+      const intervals = toIntervalRecord(gradePreviews)
       // Delayed feedback (Butler & Roediger 2008): the answer stays hidden and
       // the grade is committed blind, so per-card `blind` travels with the card.
-      return { ...c, previews, blind: deckCfg?.delayedFeedback ?? false }
+      return { ...c, previews, intervals, blind: deckCfg?.delayedFeedback ?? false }
     }),
   )
 
@@ -467,12 +481,16 @@ export const POST = withRoute(async (req: Request) => {
     .from(decks)
     .where(eq(decks.id, result.card.deckId))
     .limit(1)
-  const nextPreviews = toPreviewRecord(
-    await previewGrades(result.card, deckCfg?.desiredRetention ?? globalCfg.desiredRetention, {
+  const nextGradePreviews = await previewGrades(
+    result.card,
+    deckCfg?.desiredRetention ?? globalCfg.desiredRetention,
+    {
       now,
       weights: deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights,
-    }),
+    },
   )
+  const nextPreviews = toPreviewRecord(nextGradePreviews)
+  const nextIntervals = toIntervalRecord(nextGradePreviews)
 
   const cardContent =
     typeof result.card.content === 'object' && result.card.content
@@ -497,6 +515,7 @@ export const POST = withRoute(async (req: Request) => {
     preReview: result.preReview, // full pre-review snapshot for the client undo buffer
     revlogId: result.revlog.id,
     nextPreviews,
+    nextIntervals,
     due: result.card.due,
     intervalDays: result.card.scheduledDays,
     xp: result.xpEarned,
