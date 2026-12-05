@@ -170,6 +170,14 @@ export const NAV: NavGroup[] = [
         icon: Layers,
         shortLabel: 'Decks',
       },
+      // `/categorization` was registered, built and reachable only by typing the URL
+      // (issue #3098): it sits directly under the decks it categorizes.
+      {
+        href: '/categorization',
+        label: 'Categorization',
+        icon: Tags,
+        shortLabel: 'Categories',
+      },
       { href: '/planner', label: 'Planner', icon: CalendarRange },
       { href: '/boards', label: 'Boards', icon: Columns3, shortLabel: 'Boards' },
       { href: '/worklog', label: 'Worklog', icon: ListTodo, shortLabel: 'Worklog' },

@@ -123,6 +123,7 @@ export const ar: Record<string, string> = {
   'shell.nav.inbox': 'الوارد',
   'shell.nav.ink': 'الحبر',
   'shell.nav.shared': 'المواد المشتركة',
+  'shell.nav.categorization': 'التصنيف',
   'shell.navShort.shared': 'المشترك',
   'shell.nav.graph': 'الرسم البياني',
   'shell.nav.canvas': 'اللوحة الحرة',

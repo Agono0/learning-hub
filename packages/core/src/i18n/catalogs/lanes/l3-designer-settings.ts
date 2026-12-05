@@ -128,6 +128,7 @@ export const en: Record<string, string> = {
   'shell.nav.inbox': 'Inbox',
   'shell.nav.ink': 'Ink',
   'shell.nav.shared': 'Shared Materials',
+  'shell.nav.categorization': 'Categorization',
   'shell.navShort.shared': 'Shared',
   'shell.nav.graph': 'Graph',
   'shell.nav.canvas': 'Canvas',
