@@ -99,9 +99,15 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
           title={c('a.title')}
           subtitle={c('a.subtitle')}
           actions={
-            <Button variant="ghost" onClick={onAddSource}>
-              <Plus className="h-4 w-4" aria-hidden /> {c('a.add')}
-            </Button>
+            // One action means one. With nothing on the shelf the card's button is the action, and a
+            // second identical button in the header makes the page look unsure of its own first
+            // sentence. Once a source is open the card carries Continue, Shelf and the modes, so the
+            // header is where adding lives again.
+            detail && source ? (
+              <Button variant="ghost" onClick={onAddSource}>
+                <Plus className="h-4 w-4" aria-hidden /> {c('a.add')}
+              </Button>
+            ) : undefined
           }
         />
 
