@@ -22,6 +22,7 @@ import {
   examDates,
   examItemsForCourse,
   getCourseOverview,
+  examShuffleKey,
   getExamAttempts,
   recordExamAttempt,
 } from '@learning-hub/db'
@@ -30,6 +31,7 @@ import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
+import { keyedRandom, publicExercise, restoreAnswer } from '@/server/exam-public'
 
 /** Exam-date row ids tied to a course, ascending. Empty when none were scheduled. */
 function examIdsOf(courseId: number): number[] {
@@ -66,20 +68,7 @@ function examOf(courseId: number) {
   return spec ? { ...spec, bank: null, itemKeys: null } : null
 }
 
-/**
- * What a learner may see of a question before answering it.
- *
- * The graded answer, the model answer and the worked explanation are all removed here. Grading
- * reads the stored row again in POST, so nothing the client holds decides a score, and the
- * explanation travels back with the graded result instead of riding along with the question.
- */
-const ANSWER_KEYS = ['answer', 'answers', 'solution', 'modelAnswer', 'why', 'explanation'] as const
-
-export function publicExercise(exercise: Exercise): Exercise {
-  const copy = { ...(exercise as unknown as Record<string, unknown>) }
-  for (const key of ANSWER_KEYS) delete copy[key]
-  return copy as unknown as Exercise
-}
+export { publicExercise }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const { actorId } = requirePrincipal(req)
@@ -87,8 +76,11 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
   const overview = getCourseOverview(id, actorId)
+  const shuffleKey = examShuffleKey()
   return Response.json({
-    exercises: exam.exercises.map(publicExercise),
+    exercises: exam.exercises.map((e, i) =>
+      publicExercise(e, keyedRandom(shuffleKey, `exam:${actorId}:${id}:${i}`)),
+    ),
     passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
     minutes: exam.minutes ?? null,
     bestScore: overview?.exam?.bestScore ?? null,
@@ -117,7 +109,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       { status: 409 },
     )
   }
-  const graded = exam.exercises.map((exercise, i) => gradeExercise(exercise, answers[i]))
+  const graded = exam.exercises.map((exercise, i) =>
+    gradeExercise(exercise, restoreAnswer(exercise, answers[i])),
+  )
   const passScore = effectivePassMark(id, exam.passScore) ?? exam.passScore
   const { score, passed } = recordExamAttempt(
     id,
