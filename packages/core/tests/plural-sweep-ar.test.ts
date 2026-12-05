@@ -256,6 +256,10 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'designer.find.results',
+  'designer.history.config',
+  'designer.history.undid',
+  'designer.selection.count',
 ]
 
 const arabic = (key: string): string => {
@@ -403,5 +407,28 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+  it('agrees the noun in the designer settings and blocks lanes', () => {
+    expect(say('designer.find.results', 0)).toBe('لا نتائج')
+    expect(say('designer.find.results', 1)).toBe('نتيجة واحدة')
+    expect(say('designer.find.results', 2)).toBe('نتيجتان')
+    expect(say('designer.find.results', 3)).toBe('3 نتائج')
+    expect(say('designer.find.results', 11)).toBe('11 نتيجةً')
+    expect(say('designer.find.results', 100)).toBe('100 نتيجة')
+    expect(say('designer.history.config', 0)).toBe('إعدادات 7، لا حقول')
+    expect(say('designer.history.config', 1)).toBe('إعدادات 7، حقل واحد')
+    expect(say('designer.history.config', 2)).toBe('إعدادات 7، حقلان')
+    expect(say('designer.history.config', 11)).toBe('إعدادات 7، 11 حقلًا')
+    expect(say('designer.history.config', 100)).toBe('إعدادات 7، 100 حقل')
+    expect(say('designer.history.undid', 0)).toBe('تم التراجع عن إعدادات 7، لا حقول')
+    expect(say('designer.history.undid', 2)).toBe('تم التراجع عن إعدادات 7، حقلان')
+    expect(say('designer.history.undid', 11)).toBe('تم التراجع عن إعدادات 7، 11 حقلًا')
+    expect(say('designer.history.undid', 100)).toBe('تم التراجع عن إعدادات 7، 100 حقل')
+    expect(say('designer.selection.count', 0)).toBe('لا شيء محدد')
+    expect(say('designer.selection.count', 1)).toBe('عنصر واحد محدد')
+    expect(say('designer.selection.count', 2)).toBe('عنصران محددان')
+    expect(say('designer.selection.count', 3)).toBe('3 عناصر محددة')
+    expect(say('designer.selection.count', 11)).toBe('11 عنصرًا محددًا')
+    expect(say('designer.selection.count', 100)).toBe('100 عنصر محدد')
   })
 })

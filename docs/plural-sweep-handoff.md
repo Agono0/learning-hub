@@ -23,6 +23,10 @@ In the first run the share left alone was 1 of 31 (capture), 8 of 48 (l9), 2 of 
 
 **Which variable the ratchet accepts as the selector.** Only these argument names are counted: `count`, `n`, `total`, `num` (`COUNT_ARGS` in `scripts/plural-rules.mjs`). A message is clean only when that variable itself carries the plural block. A block on any other variable does not satisfy it. Duration arguments (`minutes`, `days`, `hours`) are not counted at all (see section 4).
 
+**Read the call site's argument name before choosing the selector.** The ratchet only checks that a count argument exists and carries a block. It does not check that the placeholder resolves at runtime, so it cannot catch a placeholder that renders as nothing. In the l6b batch four keys were written as `{count, plural, ...}` where every call site passes `{ n }`; the block would have rendered empty and the gate would have stayed green. Find the call sites (`rg "<key>" apps packages`) and put the block on the variable the code actually passes. Renaming the placeholder is the one change this sweep does not make.
+
+**A key with two numbers can only be allowlisted as a whole.** The ratchet judges a key, not an argument. Where a message carries a position and a count, put the block on the count and allowlist the key; the reason names both numbers, says which one selects, and says where the block is asserted (`plural-sweep-ar.test.ts`). Do not leave the next reader to work out why a correctly pluralised key is on the allowlist.
+
 **Per batch:**
 
 1. Edit the lane `.ar.ts` entries.
