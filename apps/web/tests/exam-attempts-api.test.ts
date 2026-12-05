@@ -96,3 +96,35 @@ describe('exam attempts API', () => {
     expect((await R.GET(get(''))).status).toBe(400)
   })
 })
+
+describe('the attempts route reads as the signed-in learner (LMS-223)', () => {
+  it('shows my attempts and not the attempts of another learner', async () => {
+    const { testOwnerId } = await import('./helpers/owner-auth')
+    const me = await testOwnerId()
+    const db = await import('@learning-hub/db')
+    const client = db.getDb()
+    const at = new Date().toISOString()
+    // Two rows that only differ by learner: if the route forgot to pass the actor, both would show.
+    client
+      .insert(db.courseExamAttempts)
+      .values({ courseId, score: 0.99, passed: true, results: [1, 1], takenAt: at, learnerId: me })
+      .run()
+    client
+      .insert(db.courseExamAttempts)
+      .values({
+        courseId,
+        score: 0.13,
+        passed: false,
+        results: [0, 0],
+        takenAt: at,
+        learnerId: 'someone-else',
+      })
+      .run()
+    const out = (await (await R.GET(get(`courseId=${courseId}`))).json()) as {
+      attempts: { score: number }[]
+    }
+    const scores = out.attempts.map((a) => a.score)
+    expect(scores).toContain(0.99)
+    expect(scores).not.toContain(0.13)
+  })
+})
