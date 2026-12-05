@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useStoredSetting } from '@/lib/settings-store'
+import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
   ArrowRight,
   Battery,
@@ -1290,6 +1291,10 @@ function ReviewPageInner() {
               </div>
             )}
           </section>
+
+          {/* RH-001: the review heatmap sits under the deck picker. A streak is worth seeing
+              before a session is chosen, not after it — the component fetches its own range. */}
+          <ReviewHeatmap />
 
           {/* Advanced options live behind one disclosure so the start path is short. The summary
               always states what the session will do. Handlers and state are unchanged. */}
