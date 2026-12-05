@@ -262,7 +262,9 @@ export default function DiagnosticsPage() {
 
       {/* The six screens below were reachable only by typing their URL; each group says what they answer. */}
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-strong">{t('diagnostics.hub.group.interface')}</h2>
+        <h2 className="text-sm font-semibold text-strong">
+          {t('diagnostics.hub.group.interface')}
+        </h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           <li>
             <Link
@@ -272,7 +274,10 @@ export default function DiagnosticsPage() {
               <span className="flex items-center gap-2 text-sm font-semibold text-strong">
                 <Languages className="h-4 w-4 text-ac-text" aria-hidden />
                 {t('diagnostics.hub.direction.title')}
-                <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
               </span>
               <span className="text-sm text-secondary">{t('diagnostics.hub.direction.body')}</span>
             </Link>
@@ -285,7 +290,10 @@ export default function DiagnosticsPage() {
               <span className="flex items-center gap-2 text-sm font-semibold text-strong">
                 <ListChecks className="h-4 w-4 text-ac-text" aria-hidden />
                 {t('diagnostics.hub.quality.title')}
-                <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
               </span>
               <span className="text-sm text-secondary">{t('diagnostics.hub.quality.body')}</span>
             </Link>
@@ -298,9 +306,14 @@ export default function DiagnosticsPage() {
               <span className="flex items-center gap-2 text-sm font-semibold text-strong">
                 <Languages className="h-4 w-4 text-ac-text" aria-hidden />
                 {t('diagnostics.hub.translations.title')}
-                <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
               </span>
-              <span className="text-sm text-secondary">{t('diagnostics.hub.translations.body')}</span>
+              <span className="text-sm text-secondary">
+                {t('diagnostics.hub.translations.body')}
+              </span>
             </Link>
           </li>
         </ul>
@@ -317,7 +330,10 @@ export default function DiagnosticsPage() {
               <span className="flex items-center gap-2 text-sm font-semibold text-strong">
                 <Flag className="h-4 w-4 text-ac-text" aria-hidden />
                 {t('diagnostics.hub.flags.title')}
-                <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
               </span>
               <span className="text-sm text-secondary">{t('diagnostics.hub.flags.body')}</span>
             </Link>
@@ -330,9 +346,14 @@ export default function DiagnosticsPage() {
               <span className="flex items-center gap-2 text-sm font-semibold text-strong">
                 <Activity className="h-4 w-4 text-ac-text" aria-hidden />
                 {t('diagnostics.hub.reliability.title')}
-                <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
               </span>
-              <span className="text-sm text-secondary">{t('diagnostics.hub.reliability.body')}</span>
+              <span className="text-sm text-secondary">
+                {t('diagnostics.hub.reliability.body')}
+              </span>
             </Link>
           </li>
           <li>
@@ -343,9 +364,14 @@ export default function DiagnosticsPage() {
               <span className="flex items-center gap-2 text-sm font-semibold text-strong">
                 <Server className="h-4 w-4 text-ac-text" aria-hidden />
                 {t('diagnostics.hub.platformServer.title')}
-                <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
               </span>
-              <span className="text-sm text-secondary">{t('diagnostics.hub.platformServer.body')}</span>
+              <span className="text-sm text-secondary">
+                {t('diagnostics.hub.platformServer.body')}
+              </span>
             </Link>
           </li>
         </ul>

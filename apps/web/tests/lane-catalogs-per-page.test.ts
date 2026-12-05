@@ -93,9 +93,7 @@ const LOCAL_IMPORT_RE =
   /^\s*(?:import|export)\s+(?!type\s)(?:[^'";]*?\sfrom\s+)?['"]((?:\.{1,2}\/|@\/)[^'"]+)['"]/gm
 
 const resolvesOnDisk = (from: string, spec: string): boolean => {
-  const base = spec.startsWith('@/')
-    ? join(WEB, 'src', spec.slice(2))
-    : join(WEB, from, '..', spec)
+  const base = spec.startsWith('@/') ? join(WEB, 'src', spec.slice(2)) : join(WEB, from, '..', spec)
   const stem = base.replace(/\.m?js$/, '')
   const candidates = /\.(tsx?|mjs|css)$/.test(base)
     ? [base, `${stem}.ts`, `${stem}.tsx`]

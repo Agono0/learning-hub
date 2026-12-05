@@ -132,7 +132,10 @@ test('a subpath the exports map names is checked, and a name it lacks fails', ()
   })
   try {
     const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
-    assert.deepEqual(result.missing.map((m) => m.name), ['MISSING_FONT'])
+    assert.deepEqual(
+      result.missing.map((m) => m.name),
+      ['MISSING_FONT'],
+    )
     assert.equal(result.subpaths, 0)
     assert.equal(result.subpathChecked, 1)
   } finally {

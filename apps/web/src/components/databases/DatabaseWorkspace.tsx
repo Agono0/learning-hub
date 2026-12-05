@@ -26,12 +26,7 @@ import {
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
-import {
-  mergeDuplicateGroup,
-  mergeSummaryLines,
-  undoMerge,
-  type MergeResponse,
-} from './merge-flow'
+import { mergeDuplicateGroup, mergeSummaryLines, undoMerge, type MergeResponse } from './merge-flow'
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
 import { DatabaseFeed } from './DatabaseFeed'
