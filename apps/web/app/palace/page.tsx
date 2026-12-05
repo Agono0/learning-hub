@@ -16,7 +16,7 @@ import { Box, Eye, EyeOff, Map, MapPin, Play, Plus, Save, Trash2, X } from 'luci
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { EmptyState, IconButton, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -170,14 +170,13 @@ export default function MemoryPalacePage() {
           title="Memory palace"
           subtitle="Attach cards to vivid places, then walk them."
         />
-        <Callout tone="danger" title="Couldn't load palaces">
-          <div className="mt-1 flex items-center gap-3">
-            <span>{(list.error as Error).message}</span>
-            <Button variant="secondary" onClick={() => void list.refetch()}>
-              Try again
-            </Button>
-          </div>
-        </Callout>
+        {/* The error object, not its message: the transport builds a message from the response
+            body, so a non-JSON 5xx used to print a fragment of the server's error page here. */}
+        <LoadFailure
+          error={list.error}
+          what="your memory palaces"
+          onRetry={() => void list.refetch()}
+        />
       </div>
     )
   }
