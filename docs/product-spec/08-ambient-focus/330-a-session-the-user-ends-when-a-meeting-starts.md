@@ -1,5 +1,7 @@
 # 08.330 Ambient focus: a session the user ends when a meeting starts
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user starts from the menu bar is AMB-23200, a session the user hears with the screen off is AMB-32100, and a session's own settings live in `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-33000 A session the user ends when a meeting starts

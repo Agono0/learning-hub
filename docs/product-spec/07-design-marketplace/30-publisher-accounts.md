@@ -1,5 +1,7 @@
 # 07.30 Design marketplace: publisher accounts and verification
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and `apps/web/app/globals.css`. Everything below is our design unless a Sources line says otherwise. Verification here means confirming control of a publisher account, never a claim about a person's identity or their skill.
 
 ### MKT-2900 A publisher account

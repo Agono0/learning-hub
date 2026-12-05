@@ -1,5 +1,7 @@
 # 06.264 Page designer: a block whose own words the user keeps in two languages
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block's own text is DSG-9200, its own formatting is DSG-8700, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-26400 A block whose own words the user keeps in two languages

@@ -1,5 +1,7 @@
 # 20.46 Surmise relations and states
 
+**Status:** done - wired and working; evidence: `packages/core/src/knowledge-space/surmise.ts`, `packages/core/tests/knowledge-space-surmise-limits.test.ts`
+
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/knowledge-space/surmise.ts` (360 lines, fully read). Types in `./types` were not read and tests were not run. Findings: `isWellGraded` is set true without checking for cycles even though the comment says it holds only with no multi-item cycles; `generateStatesFromSurmiseClauses` has no domain size cap and uses a 32 bit shift; the larger-domain branch of `generateDownSets` unions pairs until no change, which can grow without a bound on the count of states; duplicate clause targets keep the last one; a clause with an empty path list puts no limit on its item.
 
 ### LMS-362 Prerequisite closure

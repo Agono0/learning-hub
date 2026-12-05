@@ -1,5 +1,7 @@
 # 18.39 Lookup, translation and vocabulary
 
+**Status:** done - wired and working; evidence: `packages/core/src/reading/learning-mode.ts`, `packages/core/tests/learning-mode.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover dictionary lookup, translation, word speech, vocabulary, word notes, search, learning mode and privacy. Core reading is 18.4.
 
 ### LKP-001 Dictionary lookup

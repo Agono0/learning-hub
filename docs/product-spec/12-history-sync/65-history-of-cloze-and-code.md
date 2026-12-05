@@ -1,5 +1,7 @@
 # 12.65 History of cloze cards and code blocks
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and HIS-500 to HIS-505 (card edits). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-950 parts and COL-960 code are recorded, synced and restored.
 
 ### HIS-710 Part history

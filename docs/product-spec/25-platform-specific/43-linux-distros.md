@@ -1,5 +1,7 @@
 # 25. Platform-specific: Linux distribution deep dive
 
+**Status:** done - wired and working; evidence: `packages/core/src/discovery/desktop-errors.ts`, `packages/core/tests/discovery-apple-desktop-errors.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per Linux family concern. Base Linux rules are files 04 and 43 covers distributions; display servers follow in PLAT-473.
 
 ### PLAT-470 Reference distributions and support tiers

@@ -1,5 +1,7 @@
 # Idle reporting, keyboard suppression, and update download contracts
 
+**Status:** done - wired and working; evidence: `packages/core/src/tasks/idle.ts`, `packages/core/tests/tasks-idle.test.ts`
+
 Grounded in `apps/native/src-tauri/src/idle.rs`, `lock_win.rs`, and `update.rs` (read this session).
 
 ### PLAT-942 System idle reporting contract

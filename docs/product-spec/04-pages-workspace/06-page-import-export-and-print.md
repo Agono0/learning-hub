@@ -1,5 +1,7 @@
 # 04.06 Page import, export and print
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/import/route.ts`, `packages/core/tests/export-markdown-path-hang.test.ts`
+
 Getting content in and out: importing Markdown, HTML and office documents into pages, exporting a page or a subtree as Markdown, HTML or PDF, and printing. Workspace level backup is PGS-032 and deck import is the existing Anki route; this file covers page level flows.
 
 Research: `../research/obsidian-inventory-15-importer.md` (Obsidian importer, fetched 2026-11-29), `../research/appflowy-inventory-10-import-export.md` and `../research/obsidian-inventory-11-editing-syntax.md` (Markdown syntax). Behavior sources only. Nothing paid is used as a dependency: every parser named here is an open source library or a format the app parses itself.

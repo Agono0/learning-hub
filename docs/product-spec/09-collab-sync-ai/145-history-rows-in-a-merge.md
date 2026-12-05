@@ -1,5 +1,7 @@
 # 09.145 History rows in a merge
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab by reading the append only and insert branches of mergeBackup in packages/db/src/sync.ts. Folder 26 owns the merge engine; this file states what a member sees. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1480 Append only tables never change old rows

@@ -1,5 +1,7 @@
 # Platform persistence: db core C (migration runner, registry, review engine, wasm shim, wasm drizzle)
 
+**Status:** done - wired and working; evidence: `packages/db/src/driver/sqlite-wasm-drizzle.ts`, `packages/db/tests/sqlite-wasm-driver.test.ts`
+
 Grounded in `packages/db/src/migrations/{runner,index}.ts`, `packages/db/src/review-service.ts`, and `packages/db/src/driver/sqlite-wasm{,-drizzle}.ts` (read this session).
 
 ### PLAT-1341 Migration runner contract

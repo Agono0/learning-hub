@@ -1,5 +1,7 @@
 # 02.34 Code block runtime and Mermaid details (full template entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/html-scan.ts`, `packages/core/tests/html-scan.test.ts`
+
 Header: repo checked at commit 0599f25. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (code block and Mermaid concepts, ideas).
 
 These entries expand BLK-045 (code block with languages and Mermaid). Settings and editing are pinned in BLK-141 and BLK-296; Markdown mapping in BLK-164. This file owns the runtime: the highlighter registry, Mermaid rendering, and the output surfaces. All dependencies must be permissively licensed (LANES rule; Mermaid is MIT, highlighter choice verified at implementation).

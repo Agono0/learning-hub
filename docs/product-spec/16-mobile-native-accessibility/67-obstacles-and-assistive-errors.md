@@ -1,5 +1,7 @@
 # 16.67 Cognitive load and clear flows
 
+**Status:** done - wired and working; evidence: `packages/core/src/cognitive/budget.ts`, `packages/core/tests/budget.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover reducing steps, memory load and confusion in key flows. Core accessibility is 16.1.
 
 ### OBS-001 Steps per task budget

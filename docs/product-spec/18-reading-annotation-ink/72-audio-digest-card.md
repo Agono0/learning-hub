@@ -1,5 +1,7 @@
 # 18.72 Audio digest card
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/AudioDigestCard.tsx`, `apps/web/tests/audio-routes-principal.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the hands-free review digest, read from `AudioDigestCard.tsx`, `cue-sequencer.ts`, the digest route and `generateAudioDigestScript`. Whether the speech engine reads the pause text aloud was not tested.
 
 ### ADC-001 Digest script from due cards

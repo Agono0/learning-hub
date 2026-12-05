@@ -1,5 +1,7 @@
 # 06.245 Page designer: a block that holds a diagram of boxes and arrows
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that holds a chart is DSG-206, a block's own text is DSG-9200, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-24500 A block that holds a diagram of boxes and arrows

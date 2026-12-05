@@ -1,5 +1,7 @@
 # 07.245 Design marketplace: a publisher who stops answering readers
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A publisher who answers a reader is MKT-2100, publisher support is MKT-2100, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24500 A publisher who stops answering readers

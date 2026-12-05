@@ -1,5 +1,7 @@
 # 07.249 Design marketplace: a publisher who answers a report about their listing
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who reports a listing is MKT-181, reporting a listing is MKT-11200, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24900 A publisher who answers a report about their listing

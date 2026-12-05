@@ -1,5 +1,7 @@
 # 13.1339 Onboarding tip reset wording (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/sections/OnboardingTipsSection.tsx`, `packages/core/tests/tips-prefs.test.ts`
+
 Header: repo checked at commit bc3ab5a8. Template: `../00-entry-template.md`. Entry ids: MMZ-001+.
 
 This file details the MMZ block: how reset tips is described. Every entry follows the entry template.

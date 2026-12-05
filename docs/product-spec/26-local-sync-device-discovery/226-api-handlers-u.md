@@ -1,5 +1,7 @@
 # Device sync: API handlers U (repeat configs, schedule, sections, tags, worklog)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/tasks-repeat-cfgs/[id]/route.ts`, `apps/web/tests/tasks-readonly-routes-safety.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{tasks-repeat-cfgs/[id]/route.ts,tasks-schedule/route.ts,tasks-sections/[id]/route.ts,tasks-tags/[id]/route.ts,tasks-time/[id]/route.ts}` (read this session).
 
 ### DISC-1001 Tasks repeat config route contract

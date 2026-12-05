@@ -1,5 +1,7 @@
 # 07.46 Design marketplace: limits on what a publisher can list
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 004f0399. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and the submission code. Everything below is our design unless a Sources line says otherwise. The review process is MKT-3100s; this covers counts and sizes a publisher works within.
 
 ### MKT-4500 How many items a publisher can list

@@ -1,5 +1,7 @@
 # Favourites and user-added quotes
 
+**Status:** done - wired and working; evidence: `apps/web/app/quotes/page.tsx`, `packages/db/tests/quotes-source-rotation.test.ts`
+
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.
 
 Covers what the user owns inside the library: starring quotes and adding their own.

@@ -1,5 +1,7 @@
 # 27.52 Turning the vault off for a workspace
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/access-log.ts`, `packages/core/tests/vault-logs-limits.test.ts`
+
 A workspace can stop using the vault. These entries say what that means for the content already encrypted, who can do it, and what remains protected afterwards.
 
 ### ENC-510 Three states, never a silent switch

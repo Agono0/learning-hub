@@ -1,5 +1,7 @@
 # 38.06 Insight surfaces
 
+**Status:** done - wired and working; evidence: `apps/web/app/analytics/page.tsx`, `packages/core/tests/learning-insights.test.ts`
+
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file owns the route and the one screen that show insights. Hiding and ordering rules are 38.07.
 
 ### LSI-601 The "What helps you learn" section on Analytics

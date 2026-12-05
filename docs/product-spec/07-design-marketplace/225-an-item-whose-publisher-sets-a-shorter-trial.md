@@ -1,5 +1,7 @@
 # 07.225 Design marketplace: an item whose publisher sets a shorter trial
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A trial an item offers is MKT-15300, a licence line is MKT-9100, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22500 An item whose publisher sets a shorter trial

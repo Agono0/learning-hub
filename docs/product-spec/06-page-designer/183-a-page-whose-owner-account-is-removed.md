@@ -1,5 +1,7 @@
 # 06.183 Page designer: a page whose owner's account is removed
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Who owns a page is DSG-3100 and archiving a page is DSG-9600. Ownership is read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-18300 A page whose owner's account is removed

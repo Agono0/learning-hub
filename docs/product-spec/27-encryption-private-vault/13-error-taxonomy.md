@@ -1,5 +1,7 @@
 # 27.13 Errors on encrypted surfaces
 
+**Status:** done - wired and working; evidence: `packages/core/src/ambient/scene-codec.ts`, `packages/core/tests/designer-config-migrations.test.ts`
+
 A crypto failure is a state, not a crash. These entries fix the codes, the sentences, and what an error may never say.
 
 ### ENC-120 One code per failure kind

@@ -1,5 +1,7 @@
 # 07.253 Design marketplace: a listing whose own preview the reader cannot load
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What a listing must show is MKT-2700, a preview image that moves is MKT-21300, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25300 A listing whose own preview the reader cannot load

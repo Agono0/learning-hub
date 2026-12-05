@@ -1,5 +1,7 @@
 # 27.108 Changing the passphrase
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/tests/private-vault-controller.test.ts`
+
 A new passphrase must re wrap the keys safely. These entries say how it is done without losing the vault.
 
 ### ENC-1060 A change re wraps the key and leaves the data alone

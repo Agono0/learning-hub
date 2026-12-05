@@ -1,5 +1,7 @@
 # 06.148 Page designer: a block the user splits in two
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block model is DSG-4000 and a copy of a block is DSG-13100. Undo is DSG-13700 and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-14800 A block split where the cursor stands

@@ -1,5 +1,7 @@
 # Database repositories: quests, memory, study plan, world, arena
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/arena.ts`, `packages/db/tests/arena-settlement.test.ts`
+
 Grounded in `packages/db/src/repos/{quests,memory,study-plan,world,arena}.ts` (headers and interfaces read this session).
 
 ### DISC-399 Quests and achievements repository

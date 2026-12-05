@@ -1,5 +1,7 @@
 # 27.55 A secret that can be read once
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/one-time.ts`, `packages/core/tests/one-time-rules.test.ts`
+
 The vault can hold something meant for one reading, such as a password handed to a colleague. These entries say how a one time secret is stored, opened, and what happens when the reader opens it twice.
 
 ### ENC-540 What a one time secret is

@@ -1,5 +1,7 @@
 # 07.252 Design marketplace: a reader who asks for a refund after an item broke
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A refund window is MKT-22600, an item that breaks after an update is MKT-24300, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25200 A reader who asks for a refund after an item broke

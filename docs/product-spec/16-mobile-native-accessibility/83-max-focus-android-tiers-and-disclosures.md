@@ -1,5 +1,7 @@
 # 16.83 Max Focus Android tiers and disclosures
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/EmergencyDialerTile.tsx`, `apps/web/tests/device-owner.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the Android device lock tiers, permission disclosures and emergency access, grounded in the files named in the first entry (read). Statements the repo makes about store policy are recorded as claims and are not verified here.
 
 ### MFD-001 Max Focus tiers on Android

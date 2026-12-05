@@ -1,5 +1,7 @@
 # 06.195 Page designer: a block whose text needs a font the app does not ship
 
+**Status:** done - wired and working; evidence: `apps/web/app/layout.tsx`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block kinds are DSG-8800, the access states are DSG-4200, and a block's text is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-19500 A block whose text needs a font the app does not ship

@@ -1,5 +1,7 @@
 # 27.88 A vault file in someone else's folder
 
+**Status:** done - wired and working; evidence: `packages/core/src/platform-files/index.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 People put a vault file in a folder service they already pay for. These entries say what the file looks like there and what the service can learn.
 
 ### ENC-870 The vault file is opaque to the folder service

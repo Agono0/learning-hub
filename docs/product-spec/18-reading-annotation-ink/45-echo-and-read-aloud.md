@@ -1,5 +1,7 @@
 # 18.45 Read aloud in the reader
 
+**Status:** done - wired and working; evidence: `packages/core/src/ingest.ts`, `packages/core/tests/ingest.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover system speech read aloud with highlighting and controls. No paid voices. Core reading is 18.4.
 
 ### ECH-001 Read aloud with system voices

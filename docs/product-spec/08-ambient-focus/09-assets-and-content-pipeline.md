@@ -1,5 +1,7 @@
 # 08.09 Ambient focus: bundled assets, credits and content pipeline
 
+**Status:** done - wired and working; evidence: `packages/core/src/ambient/content-names.ts`, `packages/core/tests/ambient-content-names.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/public/` (static assets) and `packages/core/src/focus-soundscape.ts` (all sounds synthesized, no audio files). Entries below are our design unless a Sources line says otherwise.
 
 ### AMB-950 Original assets and the credits file

@@ -1,5 +1,7 @@
 # 06.248 Page designer: a block whose text the user hides behind a spoiler
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user hides from the page is DSG-14100, a block the user collapses is DSG-21100, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-24800 A block whose text the user hides behind a spoiler

@@ -1,5 +1,7 @@
 # 27.103 An assistant asked to read a vault item
 
+**Status:** done - wired and working; evidence: `packages/core/src/ai/transport.ts`, `packages/core/tests/ai-transport.test.ts`
+
 An assistant that reads text would see a secret in plain form. These entries say when that is allowed.
 
 ### ENC-1020 The assistant sees nothing from the vault by default

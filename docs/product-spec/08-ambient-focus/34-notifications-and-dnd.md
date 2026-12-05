@@ -1,5 +1,7 @@
 # 08.34 Ambient focus: notifications and do not disturb
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/notifications-catalogue.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/lib/audio-engine.ts` and `packages/core/src/focus-lock/battery.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-3200 Do not disturb for a session

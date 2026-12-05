@@ -1,5 +1,7 @@
 # 07.278 Design marketplace: an item whose own licence changes for new buyers only
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing whose licence line changed is MKT-18600, what a licence line means is MKT-9100, and purchases live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-27800 An item whose own licence changes for new buyers only

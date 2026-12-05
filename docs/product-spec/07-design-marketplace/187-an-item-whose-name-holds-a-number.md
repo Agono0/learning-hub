@@ -1,5 +1,7 @@
 # 07.187 Design marketplace: an item whose name holds a number
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. How results are ordered is MKT-9400 and a search with a typo is MKT-17100. Names are read through `packages/core/src/plugin.ts`.
 
 ### MKT-18700 An item whose name holds a number

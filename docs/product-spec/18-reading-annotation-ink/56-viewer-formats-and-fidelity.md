@@ -1,5 +1,7 @@
 # 18.56 Viewer formats and rendering fidelity
 
+**Status:** done - wired and working; evidence: `packages/core/src/archive-limits.ts`, `packages/core/tests/ingest.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover which formats the reader opens and how faithfully. Core reading is 18.4.
 
 ### VWR-001 Format support table

@@ -1,5 +1,7 @@
 # 07.353 Design marketplace: a publisher who closes their own account
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a publisher retires is MKT-34000, an update a publisher pushes is MKT-31900, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-35300 A publisher who closes their own account

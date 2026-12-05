@@ -1,5 +1,7 @@
 # Core contracts: db repositories F (prototype-exemplar, quests, quotes, readiness, reading)
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/prototype-exemplar.ts`, `packages/db/tests/quotes-source-rotation.test.ts`
+
 Grounded in `packages/db/src/repos/{prototype-exemplar,quests,quotes,readiness,reading}.ts` (read this session).
 
 ### DISC-819 Prototype-exemplar session repository contract

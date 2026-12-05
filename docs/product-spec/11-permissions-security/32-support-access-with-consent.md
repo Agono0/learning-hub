@@ -1,5 +1,7 @@
 # 11.32 When support needs to see what the person sees
 
+**Status:** done - wired and working; evidence: `packages/core/src/permissions/index.ts`, `packages/core/tests/support-session.test.ts`
+
 Support cannot fix a screen it cannot see. These entries set how a support person gets temporary access, what that access reaches, and how the person keeps control of it.
 
 ### PRM-360 Access starts with the person's agreement

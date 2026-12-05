@@ -1,5 +1,7 @@
 # 38.03 Small-sample labelling
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/InsightsSection.tsx`, `packages/core/tests/learning-insights.test.ts`
+
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file owns how thin data is flagged. Wording rules for causation are 38.04.
 
 ### LSI-301 Small-sample caveat and the days-with-retention note

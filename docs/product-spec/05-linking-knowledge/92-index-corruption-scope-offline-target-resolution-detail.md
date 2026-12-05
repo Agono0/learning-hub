@@ -1,5 +1,7 @@
 # 05.92 State and error detail for index corruption recovery, index scope and access, offline index and target resolution
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/search.ts`, `packages/db/tests/search-scoped.test.ts`
+
 Per state and per error detail that deepens KNW-244, KNW-245, KNW-246 and KNW-247. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: ../research/obsidian-inventory-01-links.md. Behavior sources only.

@@ -1,5 +1,7 @@
 # Database repositories: audio, canvas, duel internals, round closing and time logs
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/audio.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Grounded in `packages/db/src/repos/{audio,canvas}.ts` and in the duel, round-closing and time-log internals of `repos/{leagues,tasks}.ts` (bodies read this session).
 
 ### DISC-444 Audio sessions repository

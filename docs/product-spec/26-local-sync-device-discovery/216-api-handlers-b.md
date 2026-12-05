@@ -1,5 +1,7 @@
 # Device sync: API handlers B (apprenticeship, arena, argumentation, audio digest, calendar ics)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/apprenticeship/route.ts`, `apps/web/tests/audio-routes-principal.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{apprenticeship/apprenticeship/route.ts,arena/arena/route.ts,argumentation/argumentation/route.ts,audio/digest/route.ts,calendar/calendar/route.ts}` (read this session).
 
 ### DISC-951 Apprenticeship route contract

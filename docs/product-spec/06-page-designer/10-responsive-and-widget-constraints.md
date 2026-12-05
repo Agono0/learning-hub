@@ -1,5 +1,7 @@
 # 06.10 Page designer: responsive rules and widget constraints
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/widgets.tsx`, `packages/core/tests/designer-breakpoints.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/globals.css` (breakpoint variables and container queries), `apps/web/src/components/dashboard/widgets.tsx` and `packages/core/src/designer` (layout document types as described in DSG-002). Everything below is our design unless a Sources line says otherwise.
 
 ### DSG-900 Breakpoint set

@@ -1,5 +1,7 @@
 # 02.07 Block settings and states reference (full template entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/blocks/flashcard.ts`, `packages/core/tests/cards.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (block type catalog, verified), `../research/appflowy-inventory-01-editor-blocks.md` (block types, idea only).
 
 One entry per block type that has settings, states or error cases worth pinning. Each entry lists the type's settings with defaults, its render states (empty, loading, error, offline, denied where they apply) and its validations. Type basics stay in `04-block-types.md`; these entries add the operational detail. Settings live in block props (BLK-005 versioned).

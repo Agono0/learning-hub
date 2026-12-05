@@ -1,5 +1,7 @@
 # 08.314 Ambient focus: a session in an open office
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-graph.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session in a library is AMB-29700, a session at a desk with a second screen is AMB-29800, and the audio graph lives in `apps/web/src/lib/audio-graph.ts`.
 
 ### AMB-31400 A session in an open office

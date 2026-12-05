@@ -1,5 +1,7 @@
 # 07.210 Design marketplace: a review with no words
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A review a reader edits is MKT-17600, a publisher who answers a review is MKT-18501, and an item's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21000 A review with no words

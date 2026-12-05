@@ -1,5 +1,7 @@
 # 18.2 PDF reader
 
+**Status:** done - wired and working; evidence: `packages/core/src/pdf/document.ts`, `packages/core/tests/reading-extractor.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. No PDF renderer exists in the repo today. Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` and `../research/notability-inventory-01-ink-audio-math.md` (docs only, nothing run). Every rendering number is a proposal, not a measured result.
 
 ### PDF-001 Open, render and navigate a PDF

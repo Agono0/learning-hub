@@ -1,5 +1,7 @@
 # 11.55 Files held back until they are scanned
 
+**Status:** done - wired and working; evidence: `packages/core/src/security/quarantine.ts`, `packages/core/tests/security-quarantine.test.ts`
+
 An upload is not readable the moment it lands. These entries say what the quarantine is, who can touch a held file, and what happens when a scan fails.
 
 ### PRM-590 Every upload starts in quarantine

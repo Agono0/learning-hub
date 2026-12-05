@@ -1,5 +1,7 @@
 # 07.251 Design marketplace: a publisher who sells the same item on another site
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Two listings of the same item are MKT-17200, an item's own price is MKT-11000, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25100 A publisher who sells the same item on another site

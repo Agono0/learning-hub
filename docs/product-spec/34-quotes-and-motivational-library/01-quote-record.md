@@ -1,5 +1,7 @@
 # Quote record and library storage
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/quotes/route.ts`, `packages/core/tests/quotes-context-cap.test.ts`
+
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.

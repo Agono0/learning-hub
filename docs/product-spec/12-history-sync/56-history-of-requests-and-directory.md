@@ -1,5 +1,7 @@
 # 12.56 History of access requests and the directory
 
+**Status:** done - wired and working; evidence: `packages/core/src/collab-merge/session.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `accessRequests` (`packages/db/src/schema.ts:4562`) and its repo (`packages/db/src/repos/access-requests.ts`: `createAccessRequest` :35, `decideAccessRequest` :84, `expireAccessRequests` :103), the absence of any directory table in `schema.ts`, the sync lists (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`) and `backupAll` (`packages/db/src/backup.ts:213`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-770 requests and COL-780 directory settings sync.
 
 ### HIS-620 Request record

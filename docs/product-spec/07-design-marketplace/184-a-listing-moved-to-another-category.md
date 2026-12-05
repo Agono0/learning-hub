@@ -1,5 +1,7 @@
 # 07.184 Design marketplace: a listing moved to another category
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The order choices a reader has is MKT-5400 and how many items a category holds is MKT-15900. Categories are declared in `packages/core/src/plugin.ts`.
 
 ### MKT-18400 A listing moved to another category

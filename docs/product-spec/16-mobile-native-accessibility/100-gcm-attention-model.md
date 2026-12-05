@@ -1,5 +1,7 @@
 # 16.100 Exemplar model and attention fit
 
+**Status:** done - wired and working; evidence: `packages/core/src/categorization/gcm-attention.ts`, `packages/core/tests/gcm-attention.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the exemplar category model and its attention weight fit. Outputs were observed by running a copy of the module on constructed data, not the repo test runner. Observed defects: weights are not normalized, a far item or an empty model gives a tie, the fit reports a selective attention shift with zero trials, one trial or all A answers, the search runs to the edge of its range, and the report text states a research result as an observed fact.
 
 ### GCM-001 Exemplar model: distance, similarity and class probability

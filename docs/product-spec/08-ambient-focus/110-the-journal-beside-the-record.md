@@ -1,5 +1,7 @@
 # 08.110 Ambient focus: the journal beside the record
 
+**Status:** done - wired and working; evidence: `packages/core/src/habits.ts`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/habits.ts` and `apps/worker/src/study-room.ts`. The record view is AMB-9100; a session's note is AMB-9500.
 
 ### AMB-10900 A journal entry for a day

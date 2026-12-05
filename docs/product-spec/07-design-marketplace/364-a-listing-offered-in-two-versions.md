@@ -1,5 +1,7 @@
 # 07.364 Design marketplace: a listing offered in two versions
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Two listings a publisher bundles are MKT-34400, a listing's own price is MKT-25600, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-36400 A listing offered in two versions

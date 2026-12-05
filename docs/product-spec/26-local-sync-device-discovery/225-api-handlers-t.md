@@ -1,5 +1,7 @@
 # Device sync: API handlers T (tasks finish day, tasks metrics, tasks planner, tasks projects, tasks reminders)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/tasks-finish-day/route.ts`, `apps/web/tests/malformed-input-routes.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{tasks-finish-day/route.ts,tasks-metrics/route.ts,tasks-planner/route.ts,tasks-projects/[id]/route.ts,tasks-reminders/[id]/route.ts}` (read this session).
 
 ### DISC-996 Tasks finish day route contract

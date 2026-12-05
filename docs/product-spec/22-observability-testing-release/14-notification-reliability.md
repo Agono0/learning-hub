@@ -1,5 +1,7 @@
 # 22.14 Notification reliability and delivery
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/NotificationCenter.tsx`, `apps/web/tests/telemetry.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-101..108 and REL-201..208. Grounded in `packages/core/src/notification-center/index.ts`: `NOTIFICATION_CHANNEL_IDS` (12 channels from `review_due` to `league`), `NOTIFICATION_CATEGORIES` (`reviews`, `focus`, `curriculum`, `system`), `DELIVERY_DECISIONS` (`deliver`, `suppress_master`, `suppress_dnd`, `suppress_quiet_hours`, `suppress_channel`, `suppress_cap`) with a plain-language reason for each in `DELIVERY_DECISION_REASON`, `evaluateDelivery`, `deliverViaOs`, `DND_PRESETS` (`1h`, `3h`, `until_tomorrow_morning`), `nextDndUntil`, `dndRemainingMs`, `localDayBoundsIso` and `notificationLogEntrySchema` (title up to 200, body up to 500, action URL up to 500). Quiet hours come from `isQuietHours` in `packages/core/src/reminders/index.ts`, and permission states come from `packages/core/src/permissions/index.ts` (`granted`, `denied`, `undetermined`, `manual`, `unsupported`, with `notifications` and `push` among the ids). Nothing here adds a new notification channel.
 
 ### REL-1601 Every notification decision is recorded with its reason

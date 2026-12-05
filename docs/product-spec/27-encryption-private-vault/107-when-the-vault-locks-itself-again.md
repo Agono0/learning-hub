@@ -1,5 +1,7 @@
 # 27.107 When the vault locks itself again
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/private-vault-controller.ts`, `apps/web/tests/private-vault-controller.test.ts`
+
 A vault left open is a risk. These entries say when it closes and what stays open.
 
 ### ENC-1052 Idle time closes the vault

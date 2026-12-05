@@ -1,5 +1,7 @@
 # 26. Local sync: rate limits and abuse resistance
 
+**Status:** done - wired and working; evidence: `packages/core/src/discovery/querier.ts`, `packages/core/tests/discovery-browse-responder.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per rate limit. Numbers are proposals unless a source is named.
 
 ### DISC-061 Advertisement rate limiting

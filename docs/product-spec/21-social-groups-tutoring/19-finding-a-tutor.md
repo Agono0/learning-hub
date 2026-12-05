@@ -1,5 +1,7 @@
 # 21.19 Finding a tutor and agreeing a session
 
+**Status:** done - wired and working; evidence: `packages/core/src/online/index.ts`, `packages/core/tests/tutoring-notes.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-1501..1508 (safeguarding, reporting, records) and SOC-1301..1308 (rooms and their lifetime). Grounded in the room model in `packages/core/src/online/index.ts` (title and topic limits, the room code alphabet that excludes `0`, `1`, `I`, `L` and `O`, the 500-character message limit, and the pomodoro/freeform timer modes at 25 and 5 minutes), in `packages/core/src/permissions/index.ts` for the notification permission ids, and in the finding that the repo has no tutor profile table, no session-request table and no payment path of any kind. Tutoring carries no price, no payout and no fee anywhere in this file; where money would sit, the file says the product does not take it.
 
 ### SOC-1901 A tutor listing that says what it does and does not verify

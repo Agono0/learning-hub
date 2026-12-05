@@ -1,5 +1,7 @@
 # Device sync: signing, storage, pinned fetch, and the native shell
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/online-signing.ts`, `apps/web/tests/online-signing.test.ts`
+
 Grounded in `apps/web/src/server/{online-signing.ts,storage.ts,pinned-fetch-node.ts}` and `apps/native/src-tauri/src/{main.rs,lib.rs,focus.rs}` (read this session).
 
 ### DISC-1071 Online signing contract

@@ -1,5 +1,7 @@
 # 18. Reading, annotation, ink and PDF
 
+**Status:** done - wired and working; evidence: `apps/web/app/review/page.tsx`, `packages/core/tests/ingest.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notability-inventory-01-ink-audio-math.md` and `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only, nothing run), `../research/audit-learning-ink.md` (audit notes). The Goodnotes research file is QUARANTINED (`../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md`): no credit, no citation as support, behavior ideas only where a file says so. No source-code license is claimed for any product named here.
 
 ## 18.0 What the repo has today

@@ -1,5 +1,7 @@
 # 12.110 Merge matching and insert rules
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts lines 780 to 1100.
 
 ### HIS-1160 Order of matching in a merge

@@ -1,5 +1,7 @@
 # 06.226 Page designer: a page whose blocks the user tints
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's own accent in print is DSG-13202, a page's cover in dark mode is DSG-12303, and a block's settings live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-22600 A page whose blocks the user tints

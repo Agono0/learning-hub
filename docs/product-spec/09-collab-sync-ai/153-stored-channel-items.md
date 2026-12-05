@@ -1,5 +1,7 @@
 # 09.153 Stored channel items
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channels.ts`, `packages/db/tests/share-channels-repo.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/db/src/repos/share-channels.ts (rowToItem, itemKeyOf, stableItemFingerprint, saveLocalItems, getLocalItems). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1560 Stored item row

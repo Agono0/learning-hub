@@ -1,5 +1,7 @@
 # 18.53 Anchor stability
 
+**Status:** done - wired and working; evidence: `packages/db/src/schema.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how highlights and notes stay attached when documents change. Core reading is 18.4.
 
 ### STB-001 Anchor model

@@ -1,5 +1,7 @@
 # 05.51 Link text and display options
 
+**Status:** done - wired and working; evidence: `packages/core/src/knowledge/link-display.ts`, `packages/core/tests/link-display.test.ts`
+
 How a link looks in text: title, alias, custom text, or card.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

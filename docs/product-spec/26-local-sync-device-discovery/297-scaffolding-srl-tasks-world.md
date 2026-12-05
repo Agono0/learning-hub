@@ -1,5 +1,7 @@
 # Local Sync Spec Entries - Scaffolding SRL Tasks World
 
+**Status:** done - wired and working; evidence: `packages/core/src/scaffolding/worked-example-engine.ts`, `packages/core/tests/worked-example-engine.test.ts`
+
 Local-sync and device-discovery entries for the local-sync lane. Batch 169, file 3 of 3: worked examples, self-regulated learning, tasks internals, and the TMR/world leftovers. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

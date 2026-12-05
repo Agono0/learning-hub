@@ -1,5 +1,7 @@
 # 06.380 Page designer: a block that greets a reader by name
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user writes in two languages is DSG-37700, a block the user marks so a reader notices is DSG-34500, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-38000 A block that greets a reader by name

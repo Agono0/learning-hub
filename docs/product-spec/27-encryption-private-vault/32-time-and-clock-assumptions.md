@@ -1,5 +1,7 @@
 # 27.32 Clocks, expiry and ordering
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/format.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 Every device has its own clock and some of them are wrong. These entries set which times the vault trusts, which it only records, and how ordering survives a clock that jumps.
 
 ### ENC-310 Which times are trusted

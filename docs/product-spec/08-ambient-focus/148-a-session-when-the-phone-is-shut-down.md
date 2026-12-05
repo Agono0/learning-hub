@@ -1,5 +1,7 @@
 # 08.148 Ambient focus: a session when the phone is shut down
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/use-global-timer.tsx`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The session clock runs through `apps/web/src/lib/use-global-timer.tsx` and the record is AMB-9100. A session ended while the user is away is AMB-13602.
 
 ### AMB-14800 A phone shut down during a session

@@ -1,5 +1,7 @@
 # 24.1 Exam system profiles (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/app/exam-sim/page.tsx`, `packages/db/tests/exam-profiles.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. An exam system profile is a named, versioned configuration that describes one regional exam format: its sections, timing, question mix, scoring and pass rule. Profiles make "regional exam" a data problem instead of a code fork. No real exam board data ships until it is sourced; every bundled profile below is a `proposal`.
 
 ### ARE-001 Exam system profile as data

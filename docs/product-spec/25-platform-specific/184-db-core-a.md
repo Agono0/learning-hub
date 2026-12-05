@@ -1,5 +1,7 @@
 # Platform persistence: db core A (backup, cloud sync, push, mastery service, paths)
 
+**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Grounded in `packages/db/src/{backup,cloud-sync,push,mastery-service,paths}.ts` (read this session).
 
 ### PLAT-1331 Whole-database backup contract

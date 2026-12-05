@@ -1,5 +1,7 @@
 # 08.251 Ambient focus: a session with the sound off and the timer on
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The timer is `packages/core/src/focus-timer.ts`, a session never needs the network is AMB-2300, and a scene the user mutes for a minute is AMB-22900.
 
 ### AMB-25100 A session with the sound off and the timer on

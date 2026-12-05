@@ -1,5 +1,7 @@
 # 06.219 Page designer: a page whose link colour the user changes
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's own accent in print is DSG-13202, the app's colours live in `packages/core/src/design-tokens/index.ts`, and a link whose target was deleted is DSG-6602.
 
 ### DSG-21900 A page whose link colour the user changes

@@ -1,5 +1,7 @@
 # 06.139 Page designer: a block that counts
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Block bodies are stored through `packages/db/src/repos/canvas.ts` and the block model is DSG-4000. The checklist block is DSG-9700 and a page's width is DSG-13500.
 
 ### DSG-13900 A counter block placed in a page

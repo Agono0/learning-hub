@@ -1,5 +1,7 @@
 # 12.22 Seeing what is waiting to sync
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/SyncDiagnosticsPanel.tsx`, `apps/web/tests/sync-state-store.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`, blob identity by `sha:`), the queue itself (`packages/core/src/pages/offline-queue.ts`, spec PGS-351: `QueuedChange` as seq, pageId, body and bytes, `RejectedChange` as that plus a free-text `reason`, `OfflineQueue` as nextSeq, changes and rejected, with `enqueue`, `pendingCount`, `queueWarning` at a 90 percent near-limit and a keep-on-over-limit rule, `nextSendBatch` taking one change per page up to four pages, `acknowledge`, `reject`, `clearDataWarning` and `attachmentReady`), and its persistence (`apps/web/src/lib/sync-state.ts` stores the whole queue as one JSON blob under one localStorage key and starts empty when the stored value will not parse), HIS-034 (offline queue and replay), HIS-037 (sync error states and recovery), HIS-033 (sync status surface), HIS-172 (recovering an unsent edit), HIS-060 (bounded list queries). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 An offline queue exists, and a learner can see a count. What is in the queue, why one item is stuck and what will happen to it if the app closes is not shown anywhere. These entries make the queue inspectable, with the few actions a learner actually needs.

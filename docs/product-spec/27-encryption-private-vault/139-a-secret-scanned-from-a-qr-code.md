@@ -1,5 +1,7 @@
 # 27.139 A secret scanned from a QR code
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/stt-client.ts`, `apps/web/tests/stt-client.test.ts`
+
 A setup code on a screen or a page can be scanned by the camera. These entries say how a scanned secret is read, stored and kept from leaking.
 
 ### ENC-1308 The scan stays in memory

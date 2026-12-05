@@ -1,5 +1,7 @@
 # 43-03 Scaffolding and worked examples
 
+**Status:** done - wired and working; evidence: `apps/web/app/scaffolding/page.tsx`, `packages/core/tests/worked-example-engine.test.ts`
+
 Existing coverage: DISC-747 (engine tests), PLAT-1498 (route contract), PLAT-1232 (studio contract), ELB-003 (10/16, product intent). This file adds the as-built session protocol and the grading edge cases those entries do not state.
 
 ### CLO-105 Stateless snapshot protocol for worked-example sessions

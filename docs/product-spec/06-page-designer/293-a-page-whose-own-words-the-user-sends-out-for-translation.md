@@ -1,5 +1,7 @@
 # 06.293 Page designer: a page whose own words the user sends out for translation
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block whose words the user keeps in two languages is DSG-26400, a page handed to a reviewer who cannot edit is DSG-25400, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-29300 A page whose own words the user sends out for translation

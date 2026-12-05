@@ -1,5 +1,7 @@
 # 07.302 Design marketplace: a publisher who answers with a link to their own site
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a reader asks the publisher to change is MKT-27300, a publisher who answers with a file is MKT-28500, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-30200 A publisher who answers with a link to their own site

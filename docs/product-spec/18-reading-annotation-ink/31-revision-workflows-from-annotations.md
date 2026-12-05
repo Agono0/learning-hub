@@ -1,5 +1,7 @@
 # 18.31 Revision workflows from annotations
 
+**Status:** done - wired and working; evidence: `packages/core/src/study-plan.ts`, `packages/core/tests/study-plan.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover outlines, draft questions, paper marking, comparison, definitions, checklists and summaries. Core annotation is 18.3.
 
 ### TCH-001 Highlights to outline

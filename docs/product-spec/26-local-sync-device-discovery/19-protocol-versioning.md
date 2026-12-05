@@ -1,5 +1,7 @@
 # 26. Local sync: protocol versioning
 
+**Status:** done - wired and working; evidence: `packages/core/src/discovery/responder.ts`, `packages/core/tests/discovery-browse-responder.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per versioning concern for the discovery and sync protocols.
 
 ### DISC-054 Protocol version negotiation

@@ -1,5 +1,7 @@
 # 43-07 Element interactivity and cognitive flexibility engines
 
+**Status:** done - wired and working; evidence: `apps/web/app/flexibility/page.tsx`, `packages/core/tests/cognitive-flexibility-engine.test.ts`
+
 Neither theme has a web route: `apps/web/src/server/handlers` holds no interactivity or flexibility handler, and the input schemas (`interactivityAnalysisInputSchema`, `flexibilityEvaluateInputSchema`) are used only inside core and its contract-schema test (`packages/core/tests/td02-contract-schemas.test.ts`). Existing entries DISC-622 (interactivity engine), DISC-599 and PLAT-1210 (flexibility) state their contracts.
 
 ### CLO-110 AS-BUILT: element interactivity index counts directed edges against an undirected maximum

@@ -1,5 +1,7 @@
 # 03.02 Property types
 
+**Status:** done - wired and working; evidence: `packages/core/src/events.ts`, `packages/core/tests/events.test.ts`
+
 Each property type has a value shape, a config shape, an editor, a filter condition set, a sort rule, and an export form. The registry mirrors the block registry (BLK-003): one registration object per type.
 
 Research labels follow `../research/appflowy-inventory-02-databases-views.md`. The research notes that the complete current property picker is not listed on one official page (unknown), so the list here is built from the union of documented types plus Notion's types and our own needs. Behavior only, no AppFlowy code.

@@ -1,5 +1,7 @@
 # 06.331 Page designer: a page whose own table the user takes out to a file
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that holds a file a reader can download is DSG-30100, a table the user fills from lines is DSG-32400, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-33100 A page whose own table the user takes out to a file

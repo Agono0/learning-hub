@@ -1,5 +1,7 @@
 # 07.209 Design marketplace: a listing the publisher keeps as a draft
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing's own record is described in `packages/core/src/plugin.ts`, a description says what the item does in MKT-5000, and withdrawing a published item is MKT-9900.
 
 ### MKT-20900 A listing the publisher keeps as a draft

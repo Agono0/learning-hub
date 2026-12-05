@@ -1,5 +1,7 @@
 # 08.338 Ambient focus: a session in a room where someone is asleep
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session in a room with a loud fan is AMB-17600, a scene the user plays with the phone face down is AMB-21700, and the audio engine lives in `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-33800 A session in a room where someone is asleep

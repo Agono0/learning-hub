@@ -1,5 +1,7 @@
 # Device sync: arena and audio sub-routes (run detail, nemesis, progress, commute, spoken grade)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/arena/history/[id]/route.ts`, `apps/web/tests/audio-routes-principal.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{arena/history/[id],arena/nemesis,arena/progress,audio/circadian/commute,audio/grade}/route.ts` (read this session).
 
 ### DISC-1026 Arena run detail route contract

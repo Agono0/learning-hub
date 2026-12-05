@@ -1,5 +1,7 @@
 # 52.2 Shared channel join page
 
+**Status:** done - wired and working; evidence: `apps/web/app/shared/join/page.tsx`, `apps/web/tests/share-channels-manifest-route.test.ts`
+
 Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/app/shared/join/page.tsx` (60 lines, read in full) and `apps/web/src/components/share/JoinFlow.tsx` (203 lines, read in full), with the action names confirmed in `apps/web/src/server/handlers/share-channels/route.ts`.
 
 ### SLK-103 Join page shell: link parsing and the incomplete-link state

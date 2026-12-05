@@ -1,5 +1,7 @@
 # 06.14 Page designer: performance of the designer itself
 
+**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `packages/core/tests/designer-limits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/components/dashboard/widgets.tsx`, `apps/web/app/page.tsx`, `apps/web/app/globals.css` and the layout document types described in DSG-002. Everything below is our design unless a Sources line says otherwise.
 
 ### DSG-1400 Performance targets for editing

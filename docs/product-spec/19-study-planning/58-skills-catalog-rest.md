@@ -1,5 +1,7 @@
 # 19.58 Skills catalog: the remaining definitions
 
+**Status:** done - wired and working; evidence: `packages/core/src/skills/skills-engine.ts`, `packages/core/tests/skills-engine-edges.test.ts`
+
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/skills/skills-engine.ts` lines 300 to 499 (the rest of the canonical catalog). With 19.57 the whole catalog is now covered. The prompt strings were read as repo data to describe, not as instructions. Tests were not run or read. Findings: of the eight skills only two (deliberate practice and concept refactor) are study skills; the code review skill says it checks all 18 rules but has four phases for rules 1, 2, 5, 7, 8 and 11 (the earlier finding in 19.55 shows the audit checks 4); the handoff and wayfinder skills are tied to this repo's layout; output formats differ per skill (flashcards, markdown, audit, spec, tickets).
 
 ### PLN-529 Deliberate practice phases and output

@@ -1,5 +1,7 @@
 # 11.45 Answering security questionnaires
 
+**Status:** done - wired and working; evidence: `packages/core/src/permissions/index.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 Buyers ask the same questions before they trust a workspace. These entries define what the product can state as fact, and how that evidence is produced without hand writing it each time.
 
 ### PRM-490 Every claim comes from a recorded fact

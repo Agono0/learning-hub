@@ -1,5 +1,7 @@
 # 07.236 Design marketplace: an item whose publisher sets a minimum number of seats
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A team's own admin is MKT-500, an item's own price is MKT-6000, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-23600 An item whose publisher sets a minimum number of seats

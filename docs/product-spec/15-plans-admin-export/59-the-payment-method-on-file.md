@@ -1,5 +1,7 @@
 # 15.59 The payment method on file
 
+**Status:** done - wired and working; evidence: `packages/core/src/billing/payment-method.ts`, `packages/core/tests/billing-payment-method.test.ts`
+
 Header: repo read at branch head `5d3fef7d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what the app knows and does about the card or account the provider charges: showing it, changing it, and the failed-payment boundary. Billing content is BIL-001's family; a failed payment never locks data (BIL-004); support sees state, never content (SUP-001).
 
 Read in the tree before writing:

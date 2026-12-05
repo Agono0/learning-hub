@@ -1,5 +1,7 @@
 # 07.23 Design marketplace: search and ranking transparency
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and `packages/core/src/plugin-loader.ts`. Everything below is our design unless a Sources line says otherwise. Nothing in this file involves payment, sponsored placement or paid ranking.
 
 ### MKT-2200 Searching the marketplace

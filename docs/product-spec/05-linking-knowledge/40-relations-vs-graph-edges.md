@@ -1,5 +1,7 @@
 # 05.40 Relation properties and graph edges
 
+**Status:** done - wired and working; evidence: `packages/core/src/knowledge-graph/edges.ts`, `packages/core/tests/edges.test.ts`
+
 Relation properties on pages (lane 04) and note links (lane 05) both connect notes. This file says how they map to graph edges, so the graph neither doubles nor misses connections.
 
 Research: `../research/notion-inventory-03-templates.md`, `../research/anytype-inventory-02-queries-collections-views-graph.md` (relations as links), `../research/obsidian-inventory-04-graph.md` (graph edges). Behavior sources only.

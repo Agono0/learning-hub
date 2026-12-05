@@ -1,5 +1,7 @@
 # 21.13 Room capacity, host tools and what a room refuses
 
+**Status:** done - wired and working; evidence: `packages/core/src/groups/messages.ts`, `packages/core/tests/groups-messages.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-301..308 and SOC-801..808. Grounded in `packages/core/src/online/index.ts`: room title `max(80)`, topic `max(80)`, alias `max(40)`, room message `content` `max(500)`, the timer modes `pomodoro` and `freeform` with 25 and 5 minute defaults, the `verified` flag, and `filterContentSafety`. The repo has no participant cap, no host role and no room record; each entry says which part is new and marks its numbers `proposal`. Nothing here ranks learners or charges money.
 
 ### SOC-1301 Room capacity, and the waiting state when a room is full

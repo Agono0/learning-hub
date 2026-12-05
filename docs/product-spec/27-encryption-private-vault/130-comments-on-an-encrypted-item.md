@@ -1,5 +1,7 @@
 # 27.130 Comments on an encrypted item
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/pages/[id]/comments/route.ts`, `packages/core/tests/notifications.test.ts`
+
 A comment on an encrypted item must be encrypted too. These entries say how comments are kept and shown.
 
 ### ENC-1236 A comment uses the item's key

@@ -1,5 +1,7 @@
 # 27.82 Splitting a secret into shares
 
+**Status:** done - wired and working; evidence: `packages/core/src/groups/invites.ts`, `packages/core/tests/groups-invites.test.ts`
+
 Some secrets are too important for one person to hold. These entries say how the vault splits one and what it will not do with the pieces.
 
 ### ENC-810 A secret split so that three of five can rebuild it

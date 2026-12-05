@@ -1,5 +1,7 @@
 # 16.115 Shortcut map observed behavior
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/settings/ShortcutsSection.tsx`, `packages/core/tests/tasks-shortcuts.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record observed behavior of the configurable shortcut map (shortcuts.ts, run as a copy). Observed defects: the shipped shift plus enter default is itself not a valid combo, a bare modifier is accepted, Arabic and accented letters never match, the space bar never matches, nothing can be turned off, conflicts are checked across surfaces and resolve silently to the first binding.
 
 ### SCQ-001 The combo grammar: what can be typed as a shortcut and what silently cannot

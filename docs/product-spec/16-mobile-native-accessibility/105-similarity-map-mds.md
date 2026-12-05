@@ -1,5 +1,7 @@
 # 16.105 Similarity map (multidimensional scaling)
 
+**Status:** done - wired and working; evidence: `packages/core/src/categorization/multidimensional-scaling.ts`, `packages/core/tests/multidimensional-scaling.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the scaling run, its configuration and input checks, and the conversion from confusion tables to distances. Outputs were observed by running a copy of the module, not the repo test runner. Observed defects: NaN positions on exact and noisy small inputs, three configuration fields with no effect, asymmetric and NaN tables accepted, ragged confusion tables silently filled, and a 3.5 second run at 200 items.
 
 ### MSX-001 Placing items on a map: the refinement step returns NaN on good fits

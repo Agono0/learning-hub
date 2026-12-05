@@ -1,5 +1,7 @@
 # 07.232 Design marketplace: a trial the reader can pause
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A trial's own length is MKT-15300, a trial a reader already used is MKT-22501, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-23200 A trial the reader can pause

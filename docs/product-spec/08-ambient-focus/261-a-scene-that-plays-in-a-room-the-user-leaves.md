@@ -1,5 +1,7 @@
 # 08.261 Ambient focus: a scene that plays in a room the user leaves
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session heard through the home's own speakers is AMB-25300, a session in a shared office is AMB-25600, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-26100 A scene that plays in a room the user leaves

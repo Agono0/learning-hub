@@ -1,5 +1,7 @@
 # 13.15 Data, export and backup settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/anki-export.ts`, `packages/core/tests/anki-export-math.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (BAK block). Anchors: `packages/core/src/anki-export.ts` (verified: `formatAnkiTxt` TSV with RFC-4180 quoting, skips mcq/typein/occlusion/proof_step/grammar/matching; `exportDeckToJSON` / `parseHubDeckJson` lossless for all formats), `packages/core/src/anki-import/`, `packages/core/src/anki.ts` (`parseAnkiTxt`, byte-exact round-trip), `packages/core/src/crypto-sync.ts` (verified: encrypted sync).
 
 ### BAK-001 Export format setting

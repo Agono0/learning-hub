@@ -1,5 +1,7 @@
 # 16.29 Command palette and navigation
 
+**Status:** done - wired and working; evidence: `packages/core/src/nav/deeplinks.ts`, `packages/core/tests/nav-deeplinks.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the palette, switcher, history, breadcrumbs, recents, shortcut help and deep links. Core shortcuts are 16.14.
 
 ### PAL-001 Command palette

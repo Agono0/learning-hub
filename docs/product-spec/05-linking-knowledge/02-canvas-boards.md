@@ -1,5 +1,7 @@
 # 05.02 Canvas boards: nodes, edges, tools and states
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/canvas/[id]/route.ts`, `packages/db/tests/canvas-views.test.ts`
+
 A canvas board is a spatial page where cards sit at coordinates and edges connect them. This file specifies the board itself: the node types, the edge model, the tools that act on them, and the states each one shows. KNW-020 specifies the open file format and import and export. This file specifies behavior inside the editor, so an implementing agent can build the board without asking what a group does when it is resized.
 
 Research: `../research/obsidian-inventory-02-canvas.md` (Obsidian Canvas and the JSON Canvas 1.0 spec, fetched 2026-11-29) and `../research/excalidraw-inventory-01.md` (Excalidraw, fetched 2026-11-29). Both are behavior sources. No code is copied from either product. Excalidraw is MIT, Obsidian is closed source, and neither license is needed for a behavior description. Ideas that the sources mark as inferred or unknown are marked `unverified` here and are not requirements until promoted with a test.

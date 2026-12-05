@@ -1,5 +1,7 @@
 # 06.227 Page designer: a block the user marks as a question
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A note on a block is DSG-4400, a block whose text the user makes bold is DSG-21300, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-22700 A block the user marks as a question

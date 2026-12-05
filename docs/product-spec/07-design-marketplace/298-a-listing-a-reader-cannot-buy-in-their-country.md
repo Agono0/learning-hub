@@ -1,5 +1,7 @@
 # 07.298 Design marketplace: a listing a reader cannot buy in their country
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing in another language is MKT-9200, a price the publisher shows as a range is MKT-26200, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29800 A listing a reader cannot buy in their country

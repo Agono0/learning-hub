@@ -1,5 +1,7 @@
 # 41.02 Sleep hours and sleep quality
 
+**Status:** done - wired and working; evidence: `apps/web/app/physiology/page.tsx`, `packages/core/tests/physio.test.ts`
+
 Boundary: this file owns what is stored and accepted for the two sleep columns. Folder 38 (LSI) owns the sleep-versus-retention correlation maths and consumes these values; neither restates the other. Related: PLN-254 in `19-study-planning/16-session-review-and-journal.md`.
 
 ### PHY-103 Sleep hours as a self-reported number

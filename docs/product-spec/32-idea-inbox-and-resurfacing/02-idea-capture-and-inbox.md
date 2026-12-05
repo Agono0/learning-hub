@@ -1,5 +1,7 @@
 # 32.2 Idea capture and inbox
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/ideas/[id]/route.ts`, `apps/web/tests/branched-nav.test.ts`
+
 Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/db/src/repos/ideas.ts`, `packages/db/src/schema.ts`, the web handlers under `apps/web/src/server/handlers/ideas/`, `apps/server/src/routes/ideas.ts`, `apps/mcp/src/tools/ideas.ts`, `apps/cli/src/commands/capture.ts`, and `apps/web/app/ideas/page.tsx`.
 
 ### IDE-103 Capture into the idea inbox from four hosts

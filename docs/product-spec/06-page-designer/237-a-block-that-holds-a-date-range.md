@@ -1,5 +1,7 @@
 # 06.237 Page designer: a block that holds a date range
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that holds a countdown is DSG-23500, a page's own text is DSG-9200, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-23700 A block that holds a date range

@@ -1,5 +1,7 @@
 # 12.76 History of role changes
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against HIS-480 and packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. The record is read only.
 
 ### HIS-820 Member role change record

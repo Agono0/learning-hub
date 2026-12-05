@@ -1,5 +1,7 @@
 # 06.167 Page designer: find in page with a hidden block
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Finding text inside a page is DSG-5000 and a block the user hides is DSG-14100. Block text is read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-16700 Find in page with a hidden block

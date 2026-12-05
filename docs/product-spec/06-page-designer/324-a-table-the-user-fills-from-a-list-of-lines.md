@@ -1,5 +1,7 @@
 # 06.324 Page designer: a table the user fills from a list of lines
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block whose text the user pastes from a spreadsheet is DSG-26700, a table the user splits in two is DSG-31200, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-32400 A table the user fills from a list of lines

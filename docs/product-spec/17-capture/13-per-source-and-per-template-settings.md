@@ -1,5 +1,7 @@
 # 17.13 Settings per source and per template
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/cards/route.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how capture settings resolve when more than one place sets the same thing: a site rule, a template, a surface, and the account default. Capture settings as a whole are 17.7 (CST-001 to CST-010); this file is the resolution order and the per source layer. Research: `research/gap5-templates-clipping-capture-v2.md` (verified), `research/obsidian-inventory-13-templates.md` (verified).
 
 ### CPS-001 Resolution order, stated once

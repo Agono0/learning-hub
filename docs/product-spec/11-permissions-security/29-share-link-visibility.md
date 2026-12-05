@@ -1,5 +1,7 @@
 # 11.29 What a link owner learns about visitors
 
+**Status:** done - wired and working; evidence: `packages/core/src/crypto-sync.ts`, `packages/core/tests/crypto-sync.test.ts`
+
 A share link lets strangers in, so the person who made it wants to know whether anyone came. These entries set what a link owner may learn, what the visitor is told, and what the numbers cannot mean.
 
 ### PRM-330 Counts, not identities

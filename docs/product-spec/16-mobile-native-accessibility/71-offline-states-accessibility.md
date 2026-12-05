@@ -1,5 +1,7 @@
 # 16.71 Offline use across the app
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/core/tests/downloads.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what works offline in each area and how the interface says so. Core accessibility is 16.1.
 
 ### OFS-001 Offline capability table

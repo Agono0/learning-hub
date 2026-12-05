@@ -1,5 +1,7 @@
 # 27.116 Flashcards kept private
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/vault/files/[id]/route.ts`, `packages/core/tests/anki-io.test.ts`
+
 A learner may keep a deck private. These entries say how a private deck is stored and shared.
 
 ### ENC-1124 A private deck is encrypted per deck

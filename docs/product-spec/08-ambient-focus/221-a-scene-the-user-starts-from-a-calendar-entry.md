@@ -1,5 +1,7 @@
 # 08.221 Ambient focus: a scene the user starts from a calendar entry
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A shortcut that starts a session is AMB-10700, a session started from a widget at a planned time is AMB-13502, and a scene the user deletes while a session uses it is AMB-19903.
 
 ### AMB-22100 A scene the user starts from a calendar entry

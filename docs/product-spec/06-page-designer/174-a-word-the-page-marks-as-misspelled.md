@@ -1,5 +1,7 @@
 # 06.174 Page designer: a word the page marks as misspelled
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Text editing is DSG-3400 and a page in another language is DSG-11200. Text is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17400 A word the page marks as misspelled

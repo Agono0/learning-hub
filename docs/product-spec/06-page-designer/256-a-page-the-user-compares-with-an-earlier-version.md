@@ -1,5 +1,7 @@
 # 06.256 Page designer: a page the user compares with an earlier version
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The page's own history is DSG-4300, a page opened in two windows is DSG-17500, and versions are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-25600 A page the user compares with an earlier version

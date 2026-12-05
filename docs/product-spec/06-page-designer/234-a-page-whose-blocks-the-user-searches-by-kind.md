@@ -1,5 +1,7 @@
 # 06.234 Page designer: a page whose blocks the user searches by kind
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A search inside a page is DSG-21101, the block kind picker is DSG-8800, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-23400 A page whose blocks the user searches by kind

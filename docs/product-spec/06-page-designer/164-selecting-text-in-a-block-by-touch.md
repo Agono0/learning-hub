@@ -1,5 +1,7 @@
 # 06.164 Page designer: selecting text in a block by touch
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Moving a block with the arrow keys is DSG-11600 and text editing is DSG-3400. Text is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-16400 Selecting text in a block by touch

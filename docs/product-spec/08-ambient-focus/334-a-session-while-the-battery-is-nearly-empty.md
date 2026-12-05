@@ -1,5 +1,7 @@
 # 08.334 Ambient focus: a session while the battery is nearly empty
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user hears with the screen off is AMB-32100, a session the app picks up after a forced close is AMB-32400, and the focus timer lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-33400 A session while the battery is nearly empty

@@ -1,5 +1,7 @@
 # 72.5 Callout kinds and their readers (AS BUILT)
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/pages/editor/renderers/CalloutBlock.tsx`, `packages/core/tests/blocks-callouts.test.ts`
+
 Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files: `packages/core/src/blocks/callouts.ts` (72 lines), `apps/web/src/components/pages/editor/renderers/CalloutBlock.tsx` (87), plus the two other readers in `live-preview.ts` (315) and `markdown.ts` (680). Nothing was run.
 
 ### EDX-106 Callout kinds, presentation metadata and the three first-line readers

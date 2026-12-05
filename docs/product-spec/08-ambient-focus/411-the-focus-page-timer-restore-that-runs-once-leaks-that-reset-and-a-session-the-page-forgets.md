@@ -1,5 +1,7 @@
 # 08.411 Ambient focus: the focus page timer, a restore that runs once, leaks that reset and a session the page forgets
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/focus.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The page is `apps/web/app/focus/page.tsx` (1378 lines; the timer state is at lines 293 to 372, the leak listener at 374, `armTimer` and `endSession` at 385 to 424, the tick at 426, the standard start at 449, the Max Focus start at 464, the restore at 595). The server side is `apps/web/src/server/handlers/focus/route.ts` (GET and the `[id]` PATCH). The global timer provider is `410` (AMB-41000) and the history list is `397`. The tab title is `122`, the detox wizard is `406`, the soundscape bar is `408`, and the native watchdog calls are covered by lane 25 and `407`. This file covers only the page's own timer and its server calls. All behaviour below is a reading of the code and nothing was run.
 
 ### AMB-41100 A restore that runs for one session id and never again

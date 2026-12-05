@@ -1,5 +1,7 @@
 # 06.299 Page designer: a page the user takes back from readers
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose own guest link the user copies again is DSG-26800, a page locked against changes is DSG-22500, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-29900 A page the user takes back from readers

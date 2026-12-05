@@ -1,5 +1,7 @@
 # 43-06 Threshold concepts route
 
+**Status:** done - wired and working; evidence: `apps/web/app/threshold/page.tsx`, `packages/core/tests/threshold-engine.test.ts`
+
 ### CLO-109 Liminal phase, oscillation and curriculum bridge as built
 
 - **Parent / sub-features:** Parent: area 43. Related: DISC-731, PLAT-1510.

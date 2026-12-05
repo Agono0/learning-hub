@@ -1,5 +1,7 @@
 # Database repositories: elaboration, exposure, interference, knowledge graph, readiness
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/elaborative-interrogation.ts`, `packages/db/tests/readiness-repo.test.ts`
+
 Grounded in `packages/db/src/repos/{elaborative-interrogation,exposure,interference,knowledge-graph,readiness}.ts` (headers and interfaces read this session).
 
 ### DISC-419 Elaborative interrogation repository

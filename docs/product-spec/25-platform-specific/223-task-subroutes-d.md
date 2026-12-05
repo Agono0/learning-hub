@@ -1,5 +1,7 @@
 # Platform: task sub-routes D (time stop/tick, views, worklog)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/tasks-time/stop/route.ts`, `apps/web/tests/tasks-readonly-routes-safety.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{tasks-time/stop,tasks-time/tick,tasks-views,tasks-views/[id],tasks-worklog}/route.ts` (read this session).
 
 ### PLAT-1525 Tasks time stop route contract

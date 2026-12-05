@@ -1,5 +1,7 @@
 # 14.6 Webhooks and the event stream
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/webhooks/route.ts`, `packages/core/tests/crypto-sync.test.ts`
+
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns outgoing webhooks and the pull-side event stream: signing, delivery, dedupe, failure policy, the event catalog and replay. The engine that decides when something happens is in `05-automation-engine.md`; the inbound API is in `07-public-api-and-keys.md`.
 
 Read in the tree before writing:

@@ -1,5 +1,7 @@
 # Transport retry, host guard, device identity, and live socket contracts
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/device.ts`, `apps/web/tests/device.test.ts`
+
 Grounded in `apps/web/src/lib/{transport-retry,host-guard,device,online-socket}.ts` (read this session).
 
 ### PLAT-954 GET-only transport retry policy

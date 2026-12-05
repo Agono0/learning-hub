@@ -1,5 +1,7 @@
 # 12.34 What a sync pause leaves behind
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/sync-state.ts`, `apps/web/tests/sync-state-store.test.ts`
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `packages/db/src/sync.ts` (`mergeBackup` at :725, and the device-local skip list at :206-208 where the only `pause` is `streak_pauses`), `packages/core/src/pages/offline-queue.ts` (`enqueue` at :35), `apps/web/src/lib/sync-state.ts` (`syncSnapshot` at :142), `packages/db/src/repos/page-history.ts` (`recordPageBodySnapshot`, `recordPageRestore`), HIS-263 (when the same pair keeps conflicting), HIS-034 (offline queue and replay), HIS-033 (sync status surface), HIS-282 (what happens to the queue when the app closes), HIS-202 (storage pressure and retention). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member can pause sync for one object when it keeps conflicting. Nothing states what the pause leaves behind: whether edits keep queueing, how long the pause lasts, and what happens on resume when the other side has moved far ahead. These entries state that, so a pause is a tool rather than a trap.

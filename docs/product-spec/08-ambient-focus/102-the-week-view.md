@@ -1,5 +1,7 @@
 # 08.102 Ambient focus: the week in the record
 
+**Status:** done - wired and working; evidence: `packages/core/src/habits.ts`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/study-room.ts` and `packages/core/src/habits.ts`. The record view is AMB-9100; taking the record out is AMB-9800.
 
 ### AMB-10100 A week of sessions

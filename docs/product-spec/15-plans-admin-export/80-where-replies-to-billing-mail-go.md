@@ -1,5 +1,7 @@
 # 15.80 Where replies to billing mail go
 
+**Status:** done - wired and working; evidence: `packages/core/src/billing/replies.ts`, `packages/core/tests/billing-replies.test.ts`
+
 Header: repo read at branch head `52520c40` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the other direction of billing mail: what happens when the customer hits reply. The mail discipline is MLG-001's family; the billing contact is BCT-003's family; support's discipline is SUP-001's family.
 
 Read in the tree before writing:

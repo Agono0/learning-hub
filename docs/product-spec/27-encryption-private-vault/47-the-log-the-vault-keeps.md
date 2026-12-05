@@ -1,5 +1,7 @@
 # 27.47 The log the vault keeps on the device
 
+**Status:** done - wired and working; evidence: `packages/core/src/support/case-attachments.ts`, `packages/core/tests/support-case-attachments.test.ts`
+
 A vault needs to be diagnosable without becoming a transcript. These entries set what the local log holds, for how long, and who can read it.
 
 ### ENC-460 What the local log may contain

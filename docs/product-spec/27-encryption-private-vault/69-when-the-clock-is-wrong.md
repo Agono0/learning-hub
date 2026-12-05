@@ -1,5 +1,7 @@
 # 27.69 When the clock is wrong
 
+**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+
 Keys have lifetimes, and lifetimes need a clock. These entries say what the vault does when a device's clock disagrees with the rest.
 
 ### ENC-680 A key window that a wrong clock breaks

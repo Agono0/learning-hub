@@ -1,5 +1,7 @@
 # 18.75 Reading chunks and the highlight queue
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reading/highlights/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the daily reading chunk, the highlight resurfacing queue and the highlight candidate extractor. Outputs were observed by running a copy of the module on a fixed clock, not the repo test runner. Observed defects: NaN inputs give NaN chunks, a bad review date gives a NaN weight, a weak new highlight outranks a recently kept one, a highlight just seen returns the same day, and the extractor does not split Arabic or lowercase text.
 
 ### HRS-001 Daily reading chunk: words per day and position

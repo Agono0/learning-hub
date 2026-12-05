@@ -1,5 +1,7 @@
 # 20.15 Authoring together, versions and what learners see mid-edit
 
+**Status:** done - wired and working; evidence: `packages/core/src/authoring/log.ts`, `packages/core/tests/authoring-log.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-020..027 and LMS-060..067. Grounded in the `courses` table (`packages/db/src/schema.ts` line 355: `slug` is documented as the upsert key so re-importing the same slug updates in place, `spec` holds the full validated LHCF document, `updatedAt` marks the last change, and `courses_slug_idx` is unique on `slug`), the `units` and `lessons` tables under it, the authoring workflow in LMS-060..067, co-teachers in LMS-056 and the completion audit in LMS-130. The repo has no draft or version table, so versions here are new work and are marked as such.
 
 ### LMS-160 Two authors on one course, and who may publish

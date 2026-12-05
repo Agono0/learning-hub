@@ -1,5 +1,7 @@
 # 07.363 Design marketplace: a reader who reads what others asked
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who asks before buying is MKT-34300, a publisher who answers with a video is MKT-34800, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-36300 A reader who reads what others asked

@@ -1,5 +1,7 @@
 # Platform Spec Entries - Core Second Pass B
 
+**Status:** done - wired and working; evidence: `packages/core/src/context-variability/attribute.ts`, `packages/core/tests/pedagogy.test.ts`
+
 Platform-specific entries for the platform-specific lane. Batch 168, file 2 of 3: context attribution, course frontier, the curriculum engine, and two cognitive engines. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

@@ -1,5 +1,7 @@
 # Database test-encoded contracts: merge stability, tombstones, rules guard and transactions
 
+**Status:** done - wired and working; evidence: `packages/db/src/mastery-service.ts`, `packages/db/tests/mastery-service.test.ts`
+
 Grounded in `packages/db/tests/{sync-rename-stability,sync-no-natural-key-tables,sync-delete-tombstones,rules-guard,transaction}.test.ts` (headers and bodies read this session).
 
 ### DISC-459 Rename stability across merge

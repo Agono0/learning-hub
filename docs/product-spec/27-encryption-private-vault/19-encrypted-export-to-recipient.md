@@ -1,5 +1,7 @@
 # 27.19 Sending an encrypted item to one person
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/PairedDevicesPanel.tsx`, `packages/core/tests/auth-member-sessions.test.ts`
+
 Sometimes a secret has to reach one other person. These entries keep that path end to end encrypted and make the limits visible.
 
 ### ENC-180 An item can be wrapped for one recipient

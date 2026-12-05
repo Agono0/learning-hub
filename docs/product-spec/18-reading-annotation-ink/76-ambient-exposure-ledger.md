@@ -1,5 +1,7 @@
 # 18.76 Ambient exposure ledger
 
+**Status:** done - wired and working; evidence: `packages/core/src/exposure.ts`, `packages/core/tests/exposure-observed.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover splitting reading text into words, coverage zones and the known word set, and promotion of often seen words to cards. Core outputs were observed by running a copy of the module, not the repo test runner; the db functions were read. Observed defects: Arabic with vowel marks disappears, empty and tiny texts are called effortless, UTC day boundaries and unparseable times affect promotion.
 
 ### EXL-001 Splitting text into words: Arabic with vowel marks disappears

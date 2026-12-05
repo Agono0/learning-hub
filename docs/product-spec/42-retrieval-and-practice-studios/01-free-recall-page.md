@@ -1,5 +1,7 @@
 # 42.1 Free Recall page
 
+**Status:** done - wired and working; evidence: `apps/web/app/free-recall/page.tsx`, `apps/web/tests/free-recall-passage-gate.test.ts`
+
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 
 Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/app/free-recall/page.tsx` (222 lines, read in full). The scoring handler is contracted in DISC-967, the core module in DISC-642, and the web integration suite in PLAT-1089; this file covers only the page surface, which no existing entry describes.

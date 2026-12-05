@@ -1,5 +1,7 @@
 # 12.51 History of challenges and pairs
 
+**Status:** done - wired and working; evidence: `packages/core/src/buddies/pairing.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `sessionRegionChallenges` (`packages/db/src/schema.ts:5627`) and the skip list entry for it (`packages/db/src/sync.ts:284`), the buddy family (`buddyPairings` `:4856`, `buddyShare` `:4874`, `buddyPeerChecks` `:4889`) with `packages/db/src/repos/study-buddies.ts` and `packages/core/src/buddies/pairing.ts`, and the sync lists (`sync.ts:81`-`:82`, `:99`-`:127`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-670 challenges and COL-680 pairs sync, restore and age.
 
 ### HIS-570 Challenge answers offline

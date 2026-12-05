@@ -1,5 +1,7 @@
 # 18.66 Document shelf
 
+**Status:** done - wired and working; evidence: `packages/core/src/shelf/covers.ts`, `packages/core/tests/shelf-covers.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the shelf of documents: sorting, covers, metadata and storage. Core reading is 18.4.
 
 ### SHL-001 Shelf views

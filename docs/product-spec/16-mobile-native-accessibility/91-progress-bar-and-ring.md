@@ -1,5 +1,7 @@
 # 16.91 Progress bar and ring
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/TimerWidget.tsx`, `packages/core/tests/inquiry-engine.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover `ProgressBar` and `ProgressRing`, read from `Progress.tsx` and their call sites. Five call sites pass a percent where a fraction is expected (by reading, not run). No test file was found by name.
 
 ### BRP-001 Progress bar contract and value scale

@@ -1,5 +1,7 @@
 # 07.172 Design marketplace: two listings of the same item
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A design that looks like another is MKT-10500 and copying a listing is MKT-10500. Items are declared in `packages/core/src/plugin.ts`.
 
 ### MKT-17200 Two listings of the same item

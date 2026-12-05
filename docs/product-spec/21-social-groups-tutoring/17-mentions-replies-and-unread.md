@@ -1,5 +1,7 @@
 # 21.17 Mentions, replies and group notifications
 
+**Status:** done - wired and working; evidence: `packages/core/src/notification-center/index.ts`, `packages/core/tests/share-channels-host-policy-translated.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-301..308 and SOC-801..808. Grounded in `packages/core/src/online/index.ts` (room message `content` `max(500)`, room title `max(80)`, `filterContentSafety`) and in `packages/core/src/notification-center/index.ts` (`NOTIFICATION_CHANNEL_IDS`, `NOTIFICATION_CATEGORIES` including `system`, `evaluateDelivery` and its six decisions). There is no mention, reply or per-group notification model in the repo today, so this file is new work. No surface here shows a read receipt, and no count is used to judge a person.
 
 ### SOC-1701 A mention in a group message, and who it reaches

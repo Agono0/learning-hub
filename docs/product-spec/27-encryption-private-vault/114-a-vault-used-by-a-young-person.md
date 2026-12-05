@@ -1,5 +1,7 @@
 # 27.114 A vault used by a young person
 
+**Status:** done - wired and working; evidence: `packages/core/src/sync-crypto.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 A young person may use the app with an adult nearby. These entries say how the vault works without taking over their secrets.
 
 ### ENC-1108 A young person owns their vault

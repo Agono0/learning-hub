@@ -1,5 +1,7 @@
 # Device sync: core modules R (notification center, notifications, online, peer instruction, permissions)
 
+**Status:** done - wired and working; evidence: `packages/core/src/notification-center/index.ts`, `packages/core/tests/notifications.test.ts`
+
 Grounded in `packages/core/src/{notification-center/index.ts,notifications.ts,online/index.ts,peer-instruction/index.ts,permissions/index.ts}` (read this session).
 
 ### DISC-1136 Notification center policy contract

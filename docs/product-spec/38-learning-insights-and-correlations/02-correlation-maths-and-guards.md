@@ -1,5 +1,7 @@
 # 38.02 Correlation maths and guards
 
+**Status:** done - wired and working; evidence: `packages/core/src/index.ts`, `packages/core/tests/learning-insights.test.ts`
+
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file owns the numeric core: pairing, Pearson r and the guards that return null. Strength bands and direction are LSI-203.
 
 ### LSI-201 Pearson correlation over paired samples

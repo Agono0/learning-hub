@@ -1,5 +1,7 @@
 # 07.276 Design marketplace: an item a reader sets up for a family member
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a reader gifts to another person is MKT-22800, an item installed on a second account is MKT-19600, and installs live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-27600 An item a reader sets up for a family member

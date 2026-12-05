@@ -1,5 +1,7 @@
 # 06.212 Page designer: a page whose line spacing the user changes
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The page's type scale lives in `apps/web/app/globals.css`, a block's own settings in `packages/db/src/repos/canvas.ts`, and a reader's text size is DSG-21000.
 
 ### DSG-21200 A page whose line spacing the user changes

@@ -1,5 +1,7 @@
 # 06.181 Page designer: a guest link that has expired
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A read only guest link is DSG-2900 and the three access states are DSG-4200. Links are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-18100 A guest link that has expired

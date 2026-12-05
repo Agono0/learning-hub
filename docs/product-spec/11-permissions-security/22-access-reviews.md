@@ -1,5 +1,7 @@
 # 11.22 Access reviews
 
+**Status:** done - wired and working; evidence: `packages/core/src/review.ts`, `packages/core/tests/review.test.ts`
+
 Someone has to look at who has access, on a schedule, and write down what they decided. These entries define that cycle so it produces evidence rather than a meeting.
 
 ### PRM-260 The review cycle

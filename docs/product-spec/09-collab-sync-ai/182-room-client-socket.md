@@ -1,5 +1,7 @@
 # 09.182 The room client socket
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/online-socket.ts`, `apps/web/tests/online-socket-lifecycle.test.ts`
+
 Repo facts checked at commit 37105ab by reading apps/web/src/lib/online-socket.ts in full and the test titles in apps/web/tests/online-socket-lifecycle.test.ts.
 
 ### COL-1850 Socket states the client reports

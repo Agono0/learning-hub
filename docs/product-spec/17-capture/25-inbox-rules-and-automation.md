@@ -1,5 +1,7 @@
 # 17.25 Inbox rules and automation
 
+**Status:** done - wired and working; evidence: `packages/core/src/capture/auto-tags.ts`, `packages/core/tests/capture-auto-tags.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover rules, conflicts, auto tags, weekly review, quotas, local hooks and folder import. Core capture is 17.1 to 17.16.
 
 ### RLS-001 Inbox rules

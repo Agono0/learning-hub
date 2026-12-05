@@ -1,5 +1,7 @@
 # 17.67 Quick capture inbox baseline
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/query-params.ts`, `apps/web/tests/query-params.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record the quick capture table, route, merge behavior and lifecycle that already exist, grounded in `packages/db/src/repos/power-tools.ts`, `apps/web/src/server/handlers/hud/capture/route.ts` and `packages/db/src/sync.ts` (read). Core capture is 17.1 to 17.16.
 
 ### QIB-001 Quick capture table and repo functions

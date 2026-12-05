@@ -1,5 +1,7 @@
 # 16.8 Install, update, storage and uninstall
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/about/page.tsx`, `apps/web/tests/sideload-platform.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The native updater commands exist in `apps/native/src-tauri/src/lib.rs`: `update_confirm_boot_ready`, `update_download_file`, `update_fetch_channel_pointer`, `update_fetch_verified_manifest`, `update_download_android_apk`, `update_android_device_info`, `update_install_android_apk`, `update_apply_delta_patch`, `update_get_slot_status` (verified). `apps/web/src/platform/updater.ts`, `update-progress.ts`, `sideload.ts` and `pwa.ts` exist. Research: none specific; the update mechanics are our own design around verified commands.
 
 ### UPD-001 PWA install prompt with an honest offer

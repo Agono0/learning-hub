@@ -1,5 +1,7 @@
 # 06.330 Page designer: a page whose own words the user replaces everywhere
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Finding words in a page is DSG-16700, a page that keeps its own text readable is DSG-9300, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-33000 A page whose own words the user replaces everywhere

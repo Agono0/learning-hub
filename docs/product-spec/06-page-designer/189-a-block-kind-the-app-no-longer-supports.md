@@ -1,5 +1,7 @@
 # 06.189 Page designer: a block kind the app no longer supports
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The list of block kinds is DSG-8800 and one block that will not draw is DSG-7300. Blocks are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-18900 A block kind the app no longer supports

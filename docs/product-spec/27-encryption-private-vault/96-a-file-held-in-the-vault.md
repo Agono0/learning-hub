@@ -1,5 +1,7 @@
 # 27.96 A file held in the vault
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reading/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+
 A vault holds a document, not only text. These entries say how a file is protected and what a download means.
 
 ### ENC-950 A file is encrypted like the rest of the payload

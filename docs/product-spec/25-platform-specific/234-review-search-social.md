@@ -1,5 +1,7 @@
 # Platform: reminder plan, review pipeline, search, social routes
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reminders/plan/route.ts`, `apps/web/tests/cognitive-expansion-routes.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{reminders/plan,review,search,social/guilds,social/leaderboard}/route.ts` (read this session).
 
 ### PLAT-1580 Reminder plan route contract

@@ -1,5 +1,7 @@
 # 07.277 Design marketplace: a listing whose own publisher answers with a video
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing whose preview is a video is MKT-16500, a publisher who answers a review is MKT-23400, and video files live in `packages/db/src/repos/images.ts`.
 
 ### MKT-27700 A listing whose own publisher answers with a video

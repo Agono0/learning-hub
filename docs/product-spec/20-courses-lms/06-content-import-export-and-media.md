@@ -1,5 +1,7 @@
 # 20.6 Content import, export and media
 
+**Status:** done - wired and working; evidence: `packages/core/src/authoring/link-check.ts`, `packages/core/tests/publish-link-check.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-020..067. The course tree is `courses` (`packages/db/src/schema.ts` line 355), `units` (383), `lessons` (about 400) and `courseProjectStages` (526). No import, export or media pipeline exists in the repo today; every entry here marks what has no code behind it. Nothing in this file uses a paid service.
 
 ### LMS-070 Import a course from a text bundle

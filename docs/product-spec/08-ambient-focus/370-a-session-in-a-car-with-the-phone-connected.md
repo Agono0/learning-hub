@@ -1,5 +1,7 @@
 # 08.370 Ambient focus: a session in a car with the phone connected
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session run while walking is AMB-35000, a session run while another app plays audio is AMB-36500, and sound output lives in `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-37000 A session in a car with the phone connected

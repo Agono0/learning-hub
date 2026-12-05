@@ -1,5 +1,7 @@
 # 10.9 Curriculum authoring and the LHCF document
 
+**Status:** done - wired and working; evidence: `apps/web/app/course-authoring/page.tsx`, `packages/core/tests/pedagogy.test.ts`
+
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns how a course is written, validated, generated, linted, merged and published. The course tree it produces is in `08-courses-and-mastery.md`. Nothing here designs a new document format: LHCF already exists in the tree and these entries make its guarantees explicit and testable.
 
 Read in the tree before writing:

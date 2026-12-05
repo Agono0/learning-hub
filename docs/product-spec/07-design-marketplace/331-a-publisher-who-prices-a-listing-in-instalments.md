@@ -1,5 +1,7 @@
 # 07.331 Design marketplace: a publisher who prices a listing in instalments
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing's own price is MKT-25600, a reader who gets two receipts for one purchase is MKT-29300, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-33100 A publisher who prices a listing in instalments

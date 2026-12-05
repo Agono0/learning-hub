@@ -1,5 +1,7 @@
 # 07.248 Design marketplace: a search that finds an item under another spelling
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The name a search result shows is MKT-19900, a search with a typo is MKT-171, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24800 A search that finds an item under another spelling

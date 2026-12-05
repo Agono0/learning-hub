@@ -1,5 +1,7 @@
 # 12.04 Backup, restore and recovery
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/backup/bounded-json.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Baseline read at commit 37105ab: `packages/db/src/backup.ts` (`BACKUP_VERSION = 1`, `backupAll`, `restoreAll`, `backupFileSchema`, `KNOWN_TABLES`, `DEVICE_LOCAL_TABLES`, `AI_ENDPOINT_COLUMNS`, `topologicalOrder`, `normalizeBackupValue`), `apps/web/src/server/handlers/backup/route.ts` (GET download, POST with `mode=merge` or `mode=replace`, 64 MiB streamed cap, encrypted envelope with passphrase) and `apps/web/src/server/handlers/backup/bounded-json.ts`. Backups exist and are real; everything about verification, rotation, preview, scheduling and recovery guarantees below is new.
 
 ### HIS-050 A backup contains everything needed to rebuild

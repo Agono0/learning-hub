@@ -1,5 +1,7 @@
 # 27.91 A vault opened with no network
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/chunks.ts`, `packages/core/tests/local-sync-chunks.test.ts`
+
 A person opens the vault on a plane. These entries say what works offline and what waits.
 
 ### ENC-900 An offline unlock opens the local copy

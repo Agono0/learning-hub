@@ -1,5 +1,7 @@
 # 10.13 Anki package import
 
+**Status:** done - wired and working; evidence: `packages/core/src/anki-export.ts`, `packages/core/tests/anki-export-math.test.ts`
+
 Header: repo read at branch head `8f1ee6a9` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file is the full-template form of the import bullets that were in `03-import-tts-card-stats.md` (IMP-001 to IMP-012); the ids are unchanged and the brief is now an index. Text to speech and per-card stats are `14-tts-and-card-stats.md`.
 
 Read in the tree before writing:

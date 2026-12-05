@@ -1,5 +1,7 @@
 # On-device speech, embeddings, and calendar feed contracts
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `apps/web/tests/stt-client.test.ts`
+
 Grounded in `apps/web/src/lib/{speech,audio-engine,stt-client,embeddings-client,calendar-feeds}.ts` (read this session).
 
 ### PLAT-958 Speech synthesis graceful-degradation contract

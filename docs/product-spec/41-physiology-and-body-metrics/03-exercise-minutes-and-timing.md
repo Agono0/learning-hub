@@ -1,5 +1,7 @@
 # 41.03 Exercise minutes and exercise timing
 
+**Status:** done - wired and working; evidence: `apps/web/app/physiology/page.tsx`, `packages/core/tests/physio.test.ts`
+
 Boundary: this file owns the two exercise columns as stored data. Folder 38 (LSI) owns the exercise-versus-retention correlation maths and consumes `exercise_minutes`; neither restates the other.
 
 ### PHY-105 Exercise minutes for the day

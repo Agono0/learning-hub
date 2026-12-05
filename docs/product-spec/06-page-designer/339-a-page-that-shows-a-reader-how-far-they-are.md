@@ -1,5 +1,7 @@
 # 06.339 Page designer: a page that shows a reader how far they are
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page that tells a reader how long it takes to read is DSG-29100, the page's own outline is DSG-14500, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-33900 A page that shows a reader how far they are

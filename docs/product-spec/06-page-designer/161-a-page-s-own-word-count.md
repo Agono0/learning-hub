@@ -1,5 +1,7 @@
 # 06.161 Page designer: a page's own word count
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that counts is DSG-13900 and the page's outline is DSG-14500. Block text is read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-16100 A page's own word count

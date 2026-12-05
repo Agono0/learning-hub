@@ -1,5 +1,7 @@
 # 07.301 Design marketplace: a listing whose own screenshots carry words
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item with no screenshot is MKT-9600, a listing in another language is MKT-9200, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-30100 A listing whose own screenshots carry words

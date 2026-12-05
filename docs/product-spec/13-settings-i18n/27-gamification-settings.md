@@ -1,5 +1,7 @@
 # 13.27 Gamification display settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/leagues.ts`, `packages/core/tests/leagues.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (GAM block). Anchors: `packages/core/src/xp.ts` (verified: `xpForLevel`, `levelFromXp` with maxLevel 50, `levelProgress`, `XP_REWARDS`), `packages/core/src/streaks.ts` (verified), `packages/core/src/leagues.ts` (verified to exist).
 
 ### GAM-001 XP and level display

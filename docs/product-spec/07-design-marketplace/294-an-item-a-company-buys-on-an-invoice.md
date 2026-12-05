@@ -1,5 +1,7 @@
 # 07.294 Design marketplace: an item a company buys on an invoice
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item whose publisher sets a team licence is MKT-28300, a reader who pays in two parts is MKT-26700, and sale records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29400 An item a company buys on an invoice

@@ -1,5 +1,7 @@
 # 18.20 Ink rendering quality and latency
 
+**Status:** done - wired and working; evidence: `apps/web/src/ui/InkPad.tsx`, `packages/core/tests/ink-frame-budget.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how a stroke looks while it is being drawn and how quickly it appears under the pen: smoothing, width, pressure, and the budget for a frame. The stroke model is 18.1 (INK-001) and the tools are 18.8 (IKT-001); this file is the render path. Verified anchor: `apps/web/src/ui/InkPad.tsx` holds six colors, widths 2, 4 and 8, stroke history undo and a PNG data URL, so width is a fixed choice and there is no pressure or smoothing today.
 As built (S8): the pen's render loop is `apps/web/src/ui/VectorInkPad.tsx`, which this slice does not own, so of this file
 only the storage half of IRQ-001 and the heavy page half of IRQ-007 are built, both on the reader's page.

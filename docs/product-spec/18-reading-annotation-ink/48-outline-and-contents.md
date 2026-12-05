@@ -1,5 +1,7 @@
 # 18.48 Outline and contents
 
+**Status:** done - wired and working; evidence: `packages/core/src/outline/build.ts`, `packages/core/tests/outline-build.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover document outlines, contents panes and navigation. Core reading is 18.4.
 
 ### OTL-001 Outline from document structure

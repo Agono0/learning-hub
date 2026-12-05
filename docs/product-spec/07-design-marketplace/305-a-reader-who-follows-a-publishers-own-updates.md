@@ -1,5 +1,7 @@
 # 07.305 Design marketplace: a reader who follows a publisher's own updates
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The marketplace's own notices to a reader are MKT-27000, an item a reader finds in a collection they follow is MKT-27900, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-30500 A reader who follows a publisher's own updates

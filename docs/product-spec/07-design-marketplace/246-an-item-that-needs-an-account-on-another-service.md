@@ -1,5 +1,7 @@
 # 07.246 Design marketplace: an item that needs an account on another service
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What an installed item contains is MKT-3000, a support channel that names its owner is MKT-2100, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24600 An item that needs an account on another service

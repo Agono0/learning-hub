@@ -1,5 +1,7 @@
 # 11.31 Sessions and proving it is still you
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/sessions/route.ts`, `packages/core/tests/auth-region-challenge.test.ts`
+
 A signed-in session is the unit every permission check starts from. These entries set how long it lasts, when the product asks for proof again, and how a person can end one.
 
 ### PRM-350 Session lifetime and idle timeout

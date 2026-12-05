@@ -1,5 +1,7 @@
 # 08.313 Ambient focus: the first session in a new home
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The app's own first session on a new phone is AMB-28100, testing a scene's own sound is AMB-9200, and the record lives in `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-31300 The first session in a new home

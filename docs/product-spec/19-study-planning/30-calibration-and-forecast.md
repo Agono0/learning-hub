@@ -1,5 +1,7 @@
 # 19.30 Calibration and forecast views
 
+**Status:** done - wired and working; evidence: `packages/core/src/analytics.ts`, `packages/core/tests/analytics.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/analytics.ts` (427 lines): `forecastHistogram` at line 26, `calibrationCurve` at line 88, `CalibrationMetrics` at line 117 (brier score, mean predicted, mean actual, bias, status well-calibrated, overconfident, underconfident or insufficient-data), `computeBrierScore` at line 131 (skips predictions that are missing, not finite or outside 0 to 1, counts a rating above 1 as recalled, rounds to 4 decimals, returns null for no usable review; doc comment says perfect is 0.0 and a coin flip is 0.25), `computeCalibrationMetrics` line 154, `calibrationByCard` line 227, `heatmapData` line 254, `timeOfDayPerformance` line 287. These views help a learner plan. They compare the learner to their own past only.
 
 ### PLN-356 The review forecast

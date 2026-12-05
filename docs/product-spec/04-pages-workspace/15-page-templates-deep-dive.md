@@ -1,5 +1,7 @@
 # 04.15 Page templates deep dive
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/pages/[id]/apply-template/route.ts`, `packages/core/tests/template-tokens.test.ts`
+
 Templates for pages as a lifecycle: making one from a page, placeholders that fill on use, where templates live, how a template applies to a new page versus an existing one, and how a template is retired. PGS-054 and PGS-130 own the basic template list and the workspace template settings. This file owns the placeholder language, apply modes, template versions and the picker.
 
 Research: `../research/notion-inventory-03-templates.md` (template behavior), `../research/appflowy-inventory-05-templates.md` (template storage), `../research/obsidian-inventory-09-daily-notes.md` (date placeholders in templates). Behavior sources only.

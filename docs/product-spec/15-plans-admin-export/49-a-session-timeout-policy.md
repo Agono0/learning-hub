@@ -1,5 +1,7 @@
 # 15.49 A session timeout policy
 
+**Status:** done - wired and working; evidence: `packages/core/src/admin/session-policy.ts`, `packages/core/tests/admin-session-policy.test.ts`
+
 Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the workspace rule that sessions must not live forever: an owner-set timeout, how it applies, and the honest moment it bites. Sessions are `26-member-sessions-and-devices.md` (that file owns listing and revoking); two-factor enforcement is `28-requiring-two-factor-sign-in.md` (TWN-001, the sibling enforcement pattern); audit is PRM-040.
 
 Read in the tree before writing:

@@ -1,5 +1,7 @@
 # 08.294 Ambient focus: a session the user runs while cooking
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session in a room with a loud fan is AMB-17600, a scene the user hears with one earphone out is AMB-27100, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-29400 A session the user runs while cooking

@@ -1,5 +1,7 @@
 # 12.103 Publishing from the library
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channel-publish.ts`, `packages/db/tests/share-channel-publish.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/db/src/repos/share-channel-publish.ts in full. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-1090 Publishing a deck from the library

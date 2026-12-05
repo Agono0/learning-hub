@@ -1,5 +1,7 @@
 # 22.3 CI, release channels, updates and feature flags
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/telemetry.ts`, `apps/web/tests/telemetry.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Prefix `REL`, range 4xx for CI and release, 6xx for flags. Every workflow job, timeout, cron line and channel name below was read in `.github/workflows/` and `docs/updates.md`. The update contract lives in `packages/core/src/update/index.ts`.
 
 ### REL-401 The CI job map and the single gate

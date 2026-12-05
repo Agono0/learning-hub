@@ -1,5 +1,7 @@
 # Database repositories: retention, retrieval coverage, habits, journal, focus lock
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/focus-lock.ts`, `packages/db/tests/journal-written-days.test.ts`
+
 Grounded in `packages/db/src/repos/{retention-planner,retrieval,habits,journal,focus-lock}.ts` (headers and interfaces read this session).
 
 ### DISC-389 Retention planner read repository

@@ -1,5 +1,7 @@
 # 11.50 When a session looks wrong
 
+**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+
 An account takeover usually shows up as a session that does not fit the person's own history. These entries define what the product notices and what it does about it.
 
 ### PRM-540 Signals the product may use

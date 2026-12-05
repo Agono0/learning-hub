@@ -1,5 +1,7 @@
 # 09.59 Focus mode in a workspace
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/core/tests/focus-session.test.ts`
+
 Repo facts checked at commit 37105ab against `apps/web/public/sw.js` (notifications) and COL-092, COL-099. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. A member can pause collaboration noise while they study.
 
 ### COL-620 Turning focus on

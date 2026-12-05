@@ -1,5 +1,7 @@
 # 27.70 A file too large to hold in memory
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/vault/files/[id]/route.ts`, `apps/web/tests/storage.test.ts`
+
 The vault encrypts bytes, and some files do not fit in memory. These entries say how a large item is split, written, and checked without trusting a single buffer.
 
 ### ENC-690 A large file is encrypted in chunks

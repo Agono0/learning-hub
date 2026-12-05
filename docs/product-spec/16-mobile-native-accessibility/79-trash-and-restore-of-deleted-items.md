@@ -1,5 +1,7 @@
 # 16.79 Trash and restore of deleted items
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/task-trash.ts`, `apps/web/tests/task-trash-view.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the recoverable delete pattern, grounded in `packages/core/src/tasks/trash.ts`, `apps/web/src/lib/task-trash.ts` and `apps/web/tests/task-trash-view.test.ts` (read). Core accessibility is 16.1.
 
 ### TTH-001 Trash with 30 day restore

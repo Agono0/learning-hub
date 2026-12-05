@@ -1,5 +1,7 @@
 # 06.296 Page designer: a block whose own numbered list starts where the user chooses
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that holds a list of steps is DSG-15100, a block whose own number the user hides is DSG-25100, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-29600 A block whose own numbered list starts where the user chooses

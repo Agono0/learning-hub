@@ -1,5 +1,7 @@
 # Database repositories: shared material channels
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channel-host.ts`, `packages/db/tests/share-channel-import.test.ts`
+
 Grounded in `packages/db/src/repos/{share-channels,share-channel-host,share-channel-publish,share-channel-import,share-channel-proposals}.ts` (headers and bodies read this session).
 
 ### DISC-434 Share channels sync store

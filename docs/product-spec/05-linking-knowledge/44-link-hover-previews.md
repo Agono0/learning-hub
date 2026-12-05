@@ -1,5 +1,7 @@
 # 05.44 Link hover previews
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/preview-cache.ts`, `packages/core/tests/link-preview.test.ts`
+
 Preview cards when hovering or long pressing a link to a note.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

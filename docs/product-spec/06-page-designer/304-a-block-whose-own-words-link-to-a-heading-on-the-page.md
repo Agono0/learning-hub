@@ -1,5 +1,7 @@
 # 06.304 Page designer: a block whose own words link to a heading on the page
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A link in a block is DSG-10000, a page's own links the user checks before sharing is DSG-29700, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-30400 A block whose own words link to a heading on the page

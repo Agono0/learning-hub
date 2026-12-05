@@ -1,5 +1,7 @@
 # 12.17 Recovery and integrity
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/recovery/deletions/route.ts`, `packages/core/tests/designer-date.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/index.ts` (fresh databases built from `schema.ts`, then versioned migrations), `packages/db/src/migrations/runner.ts` (one transaction per run, `schema_migrations`) and HIS-046 (integrity checks and repair) and HIS-131 (a migration that fails). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A local-first app holds the only copy of a learner's work for as long as it is offline. These entries state what the app does when that copy is damaged, when a sync produced a state nobody expected, and how a learner gets back to work without a support ticket.

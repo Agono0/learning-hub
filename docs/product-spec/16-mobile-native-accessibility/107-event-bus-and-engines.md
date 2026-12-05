@@ -1,5 +1,7 @@
 # 16.107 Event bus and engines
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/engine/index.ts`, `packages/core/tests/events.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the in process event bus, who emits and listens for its ten events, and how the listeners start. Bus behavior was observed by running a copy of the module, not the repo test runner; the emit and listener sites were found by reading the repo. Observed defects: async listener rejections escape, payloads are shared, eight of ten events have no app listener, achievements are announced from a read, listeners start only after certain requests.
 
 ### EVB-001 The event bus: what listeners can break even though errors are caught

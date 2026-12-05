@@ -1,5 +1,7 @@
 # Platform: API handlers J (images by id, implementation intentions, import, ingest multimodal, inquiry)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/images/[id]/route.ts`, `apps/web/tests/images-route-envelope.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{images/[id]/route.ts,implementation-intentions/route.ts,import/route.ts,ingest/multimodal/route.ts,inquiry/route.ts}` (read this session).
 
 ### PLAT-1480 Image by id route contract

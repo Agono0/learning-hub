@@ -1,5 +1,7 @@
 # 37.09 Lock gaps found in the code
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/focus/max/exit/route.ts`, `packages/core/tests/focus-lock.test.ts`
+
 Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. Each entry is a defect or limit seen in the shipped code, written so someone can fix it and test the fix. Honest limits already documented by the repo are in `docs/LIMITATIONS.md` and are not repeated.
 
 Audited again on 2026-12-01 against the code, not against these baselines. All five entries were stale in the fixed direction: LOK-901 to LOK-905 are built and tested, and this doc was understating what already ships. Each baseline below now names the code and the test lines that prove it. Nothing in this file is open work any more.

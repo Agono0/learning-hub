@@ -1,5 +1,7 @@
 # 16.92 Dynamic assessment studio
 
+**Status:** done - wired and working; evidence: `apps/web/app/zpd/page.tsx`, `packages/core/tests/zpd-engine.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the /zpd studio, read from `DynamicAssessmentStudio.tsx`, the ZPD engine in core and the page. One test file exists by name for the studio and API. Research names in code comments are claims and are unverified. By reading, not run: the export button makes a false sync claim.
 
 ### DAS-001 Scores the studio feeds the engine

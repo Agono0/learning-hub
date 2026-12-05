@@ -1,5 +1,7 @@
 # 12.44 History of a deck's cards
 
+**Status:** done - wired and working; evidence: `packages/core/src/cards/versions.ts`, `packages/core/tests/card-versions.test.ts`
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `cardContentVersions` (`packages/db/src/schema.ts:179`: cardId, author, content, format, source, createdAt, indexed by card and time), `recordCardVersion`, `listCardVersions` and `restoreCardVersion` (`packages/db/src/repos/card-versions.ts:25`, :55 and :69), `VERSION_CAP` and `trimVersions` (`packages/core/src/cards/versions.ts:12` and :37), `cards` (`packages/db/src/schema.ts:196`) and `revlog` (`:254`), HIS-190 to HIS-195 (study progress history), HIS-029 (versions), HIS-473 (card source marker), COL-163 (reviewing a shared deck's content). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Study progress has a history. The cards themselves, their front, back and tags, do not. When a card changes, past ratings refer to text that no longer exists. These entries state a card edit record.

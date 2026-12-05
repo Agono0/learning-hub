@@ -1,5 +1,7 @@
 # 06.319 Page designer: a block the user duplicates and edits on its own
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block copied to another page is DSG-9400, a block the user groups so they move together is DSG-31600, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-31900 A block the user duplicates and edits on its own

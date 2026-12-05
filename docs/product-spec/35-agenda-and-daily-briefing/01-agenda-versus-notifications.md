@@ -1,5 +1,7 @@
 # 35-01 Agenda versus notifications
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/NextUpCard.tsx`, `packages/core/tests/agenda.test.ts`
+
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 
 The Today agenda lists what the learner can do next. The notification list names what would be missed. This file fixes the line between the two feeds, as the code draws it today.

@@ -1,5 +1,7 @@
 # 26. Cloud sync: payload format and device-local protection as implemented
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/transport.ts`, `packages/core/tests/share-channels-transport-limits.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries document the envelope, backup, protection and roster code that ships today (`packages/core/src/sync-crypto.ts`, `packages/db/src/backup.ts`, `packages/db/src/sync.ts`, `packages/db/src/repos/sync-meta.ts`, `packages/db/src/share-channel-sync.ts`). Local sync entries elsewhere in this folder reuse these guarantees.
 
 ### DISC-353 E2EE sync envelope format

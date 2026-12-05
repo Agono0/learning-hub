@@ -1,5 +1,7 @@
 # 27.93 Destroying a secret for good
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/clipboard.ts`, `apps/web/tests/vault-shred-api.test.ts`
+
 A person deletes a secret and expects it gone. These entries say what the product can erase and what it cannot.
 
 ### ENC-920 A delete removes the secret from the current state

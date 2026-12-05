@@ -1,5 +1,7 @@
 # 13.8 Product i18n: English source, Arabic translation (detailed)
 
+**Status:** done - wired and working; evidence: `apps/web/app/layout.tsx`, `apps/web/tests/speech-text.test.ts`
+
 Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic and English, with Arabic being the translation of any English feature or content that is added, and the spec covers all feature types. Template: `../00-entry-template.md`. Repo checked at commit 37105ab.
 
 ## Verified starting point

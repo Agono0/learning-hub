@@ -1,5 +1,7 @@
 # 26. Local sync: pairing link security edge cases
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/pairing.ts`, `packages/core/tests/local-sync-pairing-qr.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per pairing-link threat. Link mechanics live in 33-pairing-link; ceremony trust in 06-pairing-trust. These entries cover interception, forwarding, social engineering and entropy.
 
 ### DISC-180 Pairing link interception

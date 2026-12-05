@@ -1,5 +1,7 @@
 # 16.72 Settings discoverability
 
+**Status:** done - wired and working; evidence: `packages/core/src/discover/explain.ts`, `packages/core/tests/explain.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how users find and understand accessibility settings. Core accessibility is 16.1.
 
 ### DPT-001 Accessibility settings home

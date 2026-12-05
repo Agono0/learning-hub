@@ -1,5 +1,7 @@
 # 27.86 A key held in a hardware token
 
+**Status:** done - wired and working; evidence: `packages/core/src/platform-passkeys/index.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 A hardware token can hold key material that never leaves it. These entries say how the vault uses one and what happens when it is lost.
 
 ### ENC-850 The vault key is wrapped to the token

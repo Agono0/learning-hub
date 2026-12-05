@@ -1,5 +1,7 @@
 # 02.05 Editing operations (full template entries)
 
+**Status:** done - wired and working; evidence: `apps/web/app/notes/page.tsx`, `packages/core/tests/clipboard-bidi-prefs.test.ts`
+
 Header: repo checked at commit 37105ab (paths re-verified at 472d86f where noted). Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (Notion block model and lifecycle, observed 2026-11-29), `../research/appflowy-inventory-01-editor-blocks.md` (AppFlowy editor blocks, idea-only where AGPL), `../research/logseq-inventory-01-outliner-block-references.md` (outliner and keyboard model, idea-only where AGPL), `../research/obsidian-inventory-11-editing-syntax.md` (Markdown flavor and formatting syntax).
 
 Baseline context: today a note is one Markdown string (`packages/core/src/notes.ts`, `apps/web/app/notes/page.tsx`). There is no block editor, so every entry here is new work on top of BLK-001 (block tree) unless its Baseline line says otherwise.

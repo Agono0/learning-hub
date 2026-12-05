@@ -1,5 +1,7 @@
 # 08.12 Ambient focus: scenes and quick switching
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/ambient-scene-catalog.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/components/ambient/SceneScreen.tsx` and `apps/web/src/components/ambient/SceneAudioControl.tsx`, `packages/core/src/focus-soundscape.ts`, `apps/web/app/focus/page.tsx` and the study room worker in `apps/worker/src/study-room.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-1200 What a scene is

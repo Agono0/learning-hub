@@ -1,5 +1,7 @@
 # 11.34 Search inside a permission boundary
 
+**Status:** done - wired and working; evidence: `packages/core/src/permissions/index.ts`, `packages/core/tests/search-snippet.test.ts`
+
 Search is where a permission bug becomes visible as a leaked title. These entries set what the search layer may return, count and suggest.
 
 ### PRM-380 A result exists only if the actor may read it

@@ -1,5 +1,7 @@
 # 08.217 Ambient focus: a scene the user plays with the phone face down
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene that plays after the phone locks is AMB-12803, a session the user starts while carrying the device is AMB-20104, and the session screen lives in `apps/web/src/components`.
 
 ### AMB-21700 A scene the user plays with the phone face down

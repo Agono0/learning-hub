@@ -1,5 +1,7 @@
 # 12.66 History of private notes and highlights
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and HIS-450 to HIS-455 (own settings sync). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-970 notes and COL-980 highlights sync, restore and age.
 
 ### HIS-720 Personal data sync scope

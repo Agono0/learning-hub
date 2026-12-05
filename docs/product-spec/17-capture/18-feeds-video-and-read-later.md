@@ -1,5 +1,7 @@
 # 17.18 Feeds, video notes and read later
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/core/tests/capture-queue-quick.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover feeds, timestamped video notes, social posts and the read later queue. Core capture is 17.1 to 17.16.
 
 ### FDV-001 Subscribe to a feed

@@ -1,5 +1,7 @@
 # 09.149 Syncing all channels
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/transport.ts`, `packages/core/tests/share-channels-transport-limits.test.ts`
+
 Repo facts checked at commit 37105ab by reading SyncCoordinator.syncAll and InMemoryChannelSyncStore in packages/core/src/share-channels/transport.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1520 Sync all channels

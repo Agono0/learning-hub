@@ -1,5 +1,7 @@
 # 06.199 Page designer: an image larger than the upload limit
 
+**Status:** done - wired and working; evidence: `packages/core/src/archive-limits.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Images are stored through `packages/db/src/repos/images.ts` and the app's own limits sit in `packages/core/src/archive-limits.ts`. An image's crop is DSG-6400.
 
 ### DSG-19900 An image larger than the upload limit

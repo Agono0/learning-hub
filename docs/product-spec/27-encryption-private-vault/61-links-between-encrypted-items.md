@@ -1,5 +1,7 @@
 # 27.61 Links between encrypted items
 
+**Status:** done - wired and working; evidence: `packages/core/src/knowledge-graph/link-stats.ts`, `packages/core/tests/link-stats.test.ts`
+
 Content often points at other content. These entries say how a link works when the target is encrypted, and what it reveals.
 
 ### ENC-600 A link stores an id, not a path

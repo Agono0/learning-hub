@@ -1,5 +1,7 @@
 # 15.18 Break-glass access to tenant data
 
+**Status:** done - wired and working; evidence: `packages/core/src/operator/grants.ts`, `packages/core/tests/operator-grants.test.ts`
+
 Header: repo read at branch head `25f13365` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the one path by which someone operating the hosted service can read a workspace's data when nothing else works: who may open it, what it takes, what it records and who is told. Support's normal view is `13-support-actions-catalogue.md` (SUP-001); the incident path is `11-operator-runbooks-and-incidents.md` (OPS-002, OPS-003); the member's own view of what is held is `17-member-data-requests.md`.
 
 Read in the tree before writing:

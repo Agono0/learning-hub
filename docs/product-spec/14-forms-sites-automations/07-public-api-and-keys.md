@@ -1,5 +1,7 @@
 # 14.7 Public API, keys and access control
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/telemetry.ts`, `apps/web/tests/telemetry.test.ts`
+
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the HTTP API as a product surface: versions, keys and scopes, rate limits, pagination, error shape, idempotency, the generated description and deprecation. The webhook and event stream are in `06-webhooks-and-events.md`; the CLI and MCP surfaces that share the same contract are in `08-cli-mcp-and-plugin-surface.md`.
 
 Read in the tree before writing:

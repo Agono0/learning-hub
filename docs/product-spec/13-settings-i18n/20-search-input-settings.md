@@ -1,5 +1,7 @@
 # 13.20 Search and input settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/speech-text.ts`, `apps/web/tests/speech-text.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (SRC and KBD blocks). Anchors: `apps/web/src/lib/speech-text.ts` (verified: `normalizeForMatch` handles Arabic diacritics and tatweel for matching), `packages/core/src/language.ts` (verified: `chunkDigits`, `checkOneT`), notification-center and review modules for input flows.
 
 ### SRC-001 Arabic search normalization setting

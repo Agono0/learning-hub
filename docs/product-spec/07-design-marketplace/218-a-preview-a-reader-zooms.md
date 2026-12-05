@@ -1,5 +1,7 @@
 # 07.218 Design marketplace: a preview a reader zooms
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing with more than one screenshot is MKT-11800, a screenshot on a phone is MKT-11803, and a listing's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21800 A preview a reader zooms

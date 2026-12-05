@@ -1,5 +1,7 @@
 # Platform: core foundations (cards utilities, math, event bus, errors, domain types)
 
+**Status:** done - wired and working; evidence: `packages/core/src/cards.ts`, `packages/core/tests/cards.test.ts`
+
 Grounded in `packages/core/src/{cards.ts,math.ts,events.ts,errors.ts,types.ts}` (read this session).
 
 ### PLAT-1595 Card content utilities contract

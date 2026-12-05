@@ -1,5 +1,7 @@
 # 06.384 Page designer: a block the user gives a fixed height
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page the user reads on a very wide screen is DSG-34800, a table whose heading stays while a reader scrolls is DSG-34300, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-38400 A block the user gives a fixed height

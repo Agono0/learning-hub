@@ -1,5 +1,7 @@
 # Device sync: db sync and backup engines (smart merge, cloud sync, push, backup, paths)
 
+**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Grounded in `packages/db/src/{sync.ts,cloud-sync.ts,push.ts,backup.ts,paths.ts}` (read this session).
 
 ### DISC-1081 Smart Merge sync contract

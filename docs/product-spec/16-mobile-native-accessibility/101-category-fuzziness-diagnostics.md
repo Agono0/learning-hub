@@ -1,5 +1,7 @@
 # 16.101 Category fuzziness diagnostics
 
+**Status:** done - wired and working; evidence: `packages/core/src/categorization/category-fuzziness.ts`, `packages/core/tests/category-fuzziness.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the fuzziness score of one item, the overlap and summary of a set, and the boundary sharpness fit. Outputs were observed by running a copy of the module, not the repo test runner. Observed defects: probabilities that do not sum to 1 are accepted, an empty map or set is called crisp, a 70/30 item is called maximally ambiguous, a falling curve is called diffuse, and the fit statistic uses a fixed 0.5 baseline.
 
 ### FZY-001 Fuzziness of one item: entropy, bands and the number of categories

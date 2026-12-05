@@ -1,5 +1,7 @@
 # 07.377 Design marketplace: a company that needs a purchase order
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a publisher offers to a team is MKT-34200, a reader who needs a receipt is MKT-34500, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-37700 A company that needs a purchase order

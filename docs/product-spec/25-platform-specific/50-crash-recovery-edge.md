@@ -1,5 +1,7 @@
 # 25. Platform specific: crash recovery edge cases
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/session.ts`, `packages/core/tests/local-sync-session.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per crash-recovery failure mode. Reporting rules live in 26-crash-and-diagnostics-platform; these entries cover data safety, crash loops and restart behavior.
 
 ### PLAT-530 Crash during vault write

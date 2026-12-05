@@ -1,5 +1,7 @@
 # 06.225 Page designer: a page the user locks against changes
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user locks in place is DSG-15000, a page's own history is DSG-4300, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-22500 A page the user locks against changes

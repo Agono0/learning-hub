@@ -1,5 +1,7 @@
 # Database repositories: reminders, images, search, notes, tasks
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/images.ts`, `packages/db/tests/search-scoped.test.ts`
+
 Grounded in `packages/db/src/repos/{reminders,images,search,notes,tasks}.ts` (headers and interfaces read this session).
 
 ### DISC-384 Reminders repository and dispatch audit trail

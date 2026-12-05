@@ -1,5 +1,7 @@
 # 05.52 Quote and passage links
 
+**Status:** done - wired and working; evidence: `packages/core/src/knowledge/passage.ts`, `packages/core/tests/passage-forms.test.ts`
+
 Links that point to a passage in a note and keep the quoted text.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

@@ -1,5 +1,7 @@
 # 07.323 Design marketplace: a listing a reader sends to a colleague
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a reader saves for later is MKT-13700, a reader who compares two listings is MKT-31800, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-32300 A listing a reader sends to a colleague

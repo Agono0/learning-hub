@@ -1,5 +1,7 @@
 # 26. Local sync: discovery privacy edge cases
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/trust.ts`, `packages/core/tests/local-sync-trust.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per discovery-privacy failure mode. Basics live in 08-limits-privacy-failures (LSYN-014..016); these entries cover on-air metadata minimization, fallback honesty, coverage claims and fingerprinting resistance.
 
 ### DISC-308 On-air metadata minimization

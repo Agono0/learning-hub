@@ -1,5 +1,7 @@
 # 09.181 Error kinds and retry
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/transport-retry.ts`, `apps/web/tests/transport-retry.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/core/src/errors/index.ts and apps/web/src/lib/transport-retry.ts in full.
 
 ### COL-1840 Error kinds a member sees

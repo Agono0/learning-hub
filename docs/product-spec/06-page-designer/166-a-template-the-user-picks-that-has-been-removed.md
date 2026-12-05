@@ -1,5 +1,7 @@
 # 06.166 Page designer: a template the user picks that has been removed
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The template gallery is DSG-12500 and page templates are DSG-3900. Pages are written through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-16600 A template the user picks that has been removed

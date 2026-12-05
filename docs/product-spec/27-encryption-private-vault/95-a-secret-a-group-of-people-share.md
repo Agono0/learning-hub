@@ -1,5 +1,7 @@
 # 27.95 A secret a group of people share
 
+**Status:** done - wired and working; evidence: `packages/core/src/groups/invites.ts`, `packages/core/tests/groups-invites.test.ts`
+
 A team credential is one secret several people use. These entries say how it is held, rotated, and taken back.
 
 ### ENC-940 A group secret is one item with a member list

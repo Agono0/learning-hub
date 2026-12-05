@@ -1,5 +1,7 @@
 # 26. Local sync: transport edge cases
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/session.ts`, `packages/core/tests/local-sync-session.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per transport failure mode. Transport selection lives in 16-transport-selection; these entries cover what happens inside a chosen transport.
 
 ### LSYN-127 Transport fallback ordering

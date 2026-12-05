@@ -1,5 +1,7 @@
 # 07.235 Design marketplace: an item that asks for a permission the app explains
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Installing an item into a page is MKT-9300, an item's own licence line is MKT-9100, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-23500 An item that asks for a permission the app explains

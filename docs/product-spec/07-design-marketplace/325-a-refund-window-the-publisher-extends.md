@@ -1,5 +1,7 @@
 # 07.325 Design marketplace: a refund window the publisher extends
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A publisher who sets a refund window is MKT-22600, a reader who asks for a refund after an item broke is MKT-25200, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-32500 A refund window the publisher extends

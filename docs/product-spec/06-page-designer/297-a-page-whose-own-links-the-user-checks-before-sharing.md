@@ -1,5 +1,7 @@
 # 06.297 Page designer: a page whose own links the user checks before sharing
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A link inside a block's text is DSG-6800, a link to a page that was deleted is DSG-17100, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-29700 A page whose own links the user checks before sharing

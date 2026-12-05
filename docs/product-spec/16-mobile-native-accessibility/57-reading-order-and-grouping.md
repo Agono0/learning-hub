@@ -1,5 +1,7 @@
 # 16.57 Grouping and reading order of components
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y/wcag.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how cards, lists and composite widgets are grouped for assistive tech. Core accessibility is 16.1.
 
 ### GRP-001 Card grouping rules

@@ -1,5 +1,7 @@
 # 35-05 Agenda and planner boundary
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/calendar/route.ts`, `packages/core/tests/agenda.test.ts`
+
 ### AGD-109 The briefing feed does not read planner state
 
 - **Parent / sub-features:** Parent: area 35. Neighbour: the planner, calendar and reminders area (folder 19, owned elsewhere, compared by content in the manifest where readable).

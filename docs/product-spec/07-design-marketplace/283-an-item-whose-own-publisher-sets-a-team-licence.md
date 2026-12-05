@@ -1,5 +1,7 @@
 # 07.283 Design marketplace: an item whose own publisher sets a team licence
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item whose publisher sets a minimum number of seats is MKT-23600, a licence is MKT-16200, and item records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-28300 An item whose own publisher sets a team licence

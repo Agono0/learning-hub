@@ -1,5 +1,7 @@
 # 12.71 History time and zones
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. All stored times are UTC.
 
 ### HIS-770 History time display

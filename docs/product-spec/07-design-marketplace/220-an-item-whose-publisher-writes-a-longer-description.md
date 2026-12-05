@@ -1,5 +1,7 @@
 # 07.220 Design marketplace: an item whose publisher writes a longer description
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A description says what the item does in MKT-5000, an item a publisher lists with no description is MKT-14600, and a listing's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22000 An item whose publisher writes a longer description

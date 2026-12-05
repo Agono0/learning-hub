@@ -1,5 +1,7 @@
 # 38.05 Generated statement templates
 
+**Status:** done - wired and working; evidence: `packages/core/src/insights.ts`, `packages/core/tests/learning-insights.test.ts`
+
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file owns the sentence shapes that `computeLearningInsights` writes. Causal-word policy is 38.04, small-sample caveats are 38.03.
 
 ### LSI-501 The three statement shapes

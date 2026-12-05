@@ -1,5 +1,7 @@
 # 06.224 Page designer: a page that holds a very long list
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/query-keys.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A list of links is DSG-14003, a block the user collapses is DSG-21100, and a page's own word count is DSG-16100.
 
 ### DSG-22400 A page that holds a very long list

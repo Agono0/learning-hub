@@ -1,5 +1,7 @@
 # Device sync: core modules Q (metrics, model inquiry, motivation, multimodal, notes)
 
+**Status:** done - wired and working; evidence: `packages/core/src/metrics.ts`, `packages/core/tests/metrics.test.ts`
+
 Grounded in `packages/core/src/{metrics.ts,model-inquiry/index.ts,motivation.ts,multimodal/index.ts,notes.ts}` (read this session).
 
 ### DISC-1131 Metrics geometry contract

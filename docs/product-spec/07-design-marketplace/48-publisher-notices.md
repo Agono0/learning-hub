@@ -1,5 +1,7 @@
 # 07.48 Design marketplace: the notices a publisher receives
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 6ee60a6f. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and the publisher console code. Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-4800 The notices that exist

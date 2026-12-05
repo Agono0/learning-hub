@@ -1,5 +1,7 @@
 # 07.310 Design marketplace: a listing the marketplace holds back for a check
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who reports a listing is MKT-28600, a listing a reader reaches from a search engine is MKT-28900, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-31000 A listing the marketplace holds back for a check

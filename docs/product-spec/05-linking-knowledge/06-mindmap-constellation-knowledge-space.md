@@ -1,5 +1,7 @@
 # 05.06 Mind maps, constellation and knowledge space
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/knowledge-space/route.ts`, `apps/web/tests/routes-smoke.test.ts`
+
 Three learning surfaces that draw relations: a mind map built from a Markdown outline, a constellation that traces mastery over a prerequisite graph, and a knowledge space studio built on knowledge space theory. Canvas boards are 05.02 and the note graph is 05.03.
 
 Research: `../research/obsidian-inventory-04-graph.md` (graph layout and interaction, fetched 2026-11-29) and `../research/logseq-inventory-04-flashcards-whiteboards.md` (outlines to cards, AGPL, ideas only). Knowledge space theory claims follow the published work named on the studio page (Doignon and Falmagne 1985, 1999) as cited by the repo's own module documentation; no external page was fetched for this file, so those statements are marked unverified and describe only what the repo already implements.

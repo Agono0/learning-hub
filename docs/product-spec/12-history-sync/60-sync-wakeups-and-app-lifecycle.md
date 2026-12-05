@@ -1,5 +1,7 @@
 # 12.60 Sync wake-ups and the app lifecycle
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against `apps/web/public/sw.js`, `packages/db/src/sync.ts` and HIS-039 (sync on metered connections). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States when sync runs as the app starts, pauses and returns.
 
 ### HIS-660 Sync on start

@@ -1,5 +1,7 @@
 # 06.349 Page designer: a block the user keeps off the printed sheet
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page printed for a meeting is DSG-32700, a heading that repeats across sheets is DSG-30500, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-34900 A block the user keeps off the printed sheet

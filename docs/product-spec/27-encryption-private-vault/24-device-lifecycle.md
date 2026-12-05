@@ -1,5 +1,7 @@
 # 27.24 The life of a device
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/devices/pairing/route.ts`, `packages/core/tests/auth-member-sessions.test.ts`
+
 A device ends in one of several ways, and the vault behaves differently in each. These entries cover uninstall, operating system backups, wipes and the old phone in a drawer.
 
 ### ENC-230 Uninstalling the app

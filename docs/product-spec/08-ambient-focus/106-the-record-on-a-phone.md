@@ -1,5 +1,7 @@
 # 08.106 Ambient focus: the record on a phone
 
+**Status:** done - wired and working; evidence: `packages/core/src/habits.ts`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/study-room.ts` and `packages/core/src/habits.ts`. The record view is AMB-9100; the week view is AMB-10100.
 
 ### AMB-10500 A day's record on a phone

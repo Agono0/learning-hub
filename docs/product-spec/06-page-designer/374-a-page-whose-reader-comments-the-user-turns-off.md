@@ -1,5 +1,7 @@
 # 06.374 Page designer: a page whose reader comments the user turns off
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user marks so a reader notices is DSG-34500, a table a reader adds rows to is DSG-37100, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-37400 A page whose reader comments the user turns off

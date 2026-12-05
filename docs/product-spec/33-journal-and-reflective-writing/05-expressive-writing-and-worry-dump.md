@@ -1,5 +1,7 @@
 # 33.05 Expressive writing and the worry dump
 
+**Status:** done - wired and working; evidence: `apps/web/app/journal/page.tsx`, `apps/web/tests/journal-history.test.ts`
+
 Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a), plus the current `main` branch for the saved-day history view, which is not on the spec branch. Template: `../00-entry-template.md`. Prefix JRA. The worry dump is the third text field of a journal entry. The code comments describe it as the outlet for exam anxiety (the validator's comment cites expressive-writing research); this file describes what the product does with the text, not the research. Privacy rules for the field are partly owned by JRN-002 in `../13-settings-i18n/76-journal-settings-depth.md` and PLN-253 in `../19-study-planning/16-session-review-and-journal.md`; where shipped code differs, the entry says so.
 
 ### JRA-501 What the worry dump is and is not today

@@ -1,5 +1,7 @@
 # 07.240 Design marketplace: an item the publisher renames
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Two listings with similar names is MKT-106, a shared link after a rename is MKT-19400, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24000 An item the publisher renames

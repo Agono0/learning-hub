@@ -1,5 +1,7 @@
 # 05.57 Link counters on notes
 
+**Status:** done - wired and working; evidence: `packages/core/src/knowledge/counts.ts`, `packages/core/tests/link-counts.test.ts`
+
 Small counts of incoming and outgoing links shown in lists and headers.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

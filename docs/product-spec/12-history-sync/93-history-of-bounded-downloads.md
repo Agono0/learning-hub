@@ -1,5 +1,7 @@
 # 12.93 History of bounded downloads
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/bounded-body.ts`, `packages/core/tests/share-channels-bounded-body.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/core/src/share-channels/bounded-body.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-990 Size of a channel download

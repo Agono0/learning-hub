@@ -1,5 +1,7 @@
 # Device sync: core modules L (games, generation, GKT, guilds, habits)
 
+**Status:** done - wired and working; evidence: `packages/core/src/games.ts`, `packages/core/tests/games.test.ts`
+
 Grounded in `packages/core/src/{games.ts,generation/index.ts,gkt/index.ts,guilds/index.ts,habits.ts}` (read this session).
 
 ### DISC-1121 Games generation contract

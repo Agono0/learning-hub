@@ -1,5 +1,7 @@
 # Platform Spec Entries - DB Repositories G
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/journal.ts`, `packages/db/tests/journal-written-days.test.ts`
+
 Platform-specific entries for the platform-specific lane. Batch 148, file 2 of 3: packages/db repositories (journal, knowledge-graph, league-remote-sync, league-remote, leagues). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

@@ -1,5 +1,7 @@
 # 45.02 3D memory palace: scene contract, layouts, walking and review
 
+**Status:** done - wired and working; evidence: `apps/web/app/palace-3d/page.tsx`, `packages/core/tests/spatial-palace-engine.test.ts`
+
 Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b70dfbe5e2dd07ff91421b29. Template: `../00-entry-template.md`. A 3D scene is a view of a 2D palace (`01-memory-palace-builder.md`): its loci come from the palace's own items. Numbers marked "by calculation" were worked out from the code, not run.
 
 ### SPR-201 Scene read, preview and save contract

@@ -1,5 +1,7 @@
 # 08.382 Ambient focus: a session in a waiting room
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene that masks noise from outside is AMB-36800, a session that ends when a meeting starts is AMB-37200, and output levels live in `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-38200 A session in a waiting room

@@ -1,5 +1,7 @@
 # 44.9 Epistemic curiosity and the information gap (AS-BUILT)
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/curiosity/route.ts`, `apps/web/tests/curiosity-route-hardening.test.ts`
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/curiosity/route.ts`, `apps/web/app/api/curiosity/route.ts` and `packages/core/src/curiosity/information-gap-engine.ts`. Numbers marked "measured" come from running the engine in a scratch vitest file that was not kept in the repo. Existing contract entries PLAT-1470, DISC-659, PLAT-1109 and PLAT-1417 cover structure only.
 
 ### RSN-181 Tension curve and the memory multiplier

@@ -1,5 +1,7 @@
 # Platform Spec Entries - Platform B
 
+**Status:** done - wired and working; evidence: `apps/web/src/platform/accessibility-watcher.ts`, `apps/web/tests/device-owner.test.ts`
+
 Platform-specific entries for the platform-specific lane. Batch 164, file 2 of 3: the Max Focus bridges (accessibility watcher, device owner, lock task) plus PWA glue and the reminder dispatcher. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

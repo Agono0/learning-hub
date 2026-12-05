@@ -1,5 +1,7 @@
 # Platform: reading deep routes (exposure, highlights, ingest, SQ3R, reminder log)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reading/exposure/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{reading/exposure,reading/highlights,reading/ingest,reading/sq3r,reminders/log}/route.ts` (read this session).
 
 ### PLAT-1575 Reading exposure route contract

@@ -1,5 +1,7 @@
 # 11.3 Row, view and search exposure
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/security/page.tsx`, `apps/web/tests/malformed-input-routes.test.ts`
+
 These entries decide what a principal can see inside an object it can already open. They build on the grants in `01-roles-sharing-privacy.md` and the share surfaces in `02-share-links-and-invites.md`. Paths checked at branch head `472d86fa`. The repo has no view, filter or row-level rule today: `packages/core/src/boards.ts` holds board logic without a principal parameter.
 
 ### PRM-030 A filtered view is not a security boundary

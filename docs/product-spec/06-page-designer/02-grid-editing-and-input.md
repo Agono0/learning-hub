@@ -1,5 +1,7 @@
 # 06.02 Page designer: grid editing and input
 
+**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `packages/core/tests/designer-constraints.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline marks read from `apps/web/src/components/dashboard/widgets.tsx` (reorder only, order in localStorage) and `apps/web/app/page.tsx` (Today dashboard). Everything below is our design unless a Sources line names a research file.
 
 ## Pointer editing

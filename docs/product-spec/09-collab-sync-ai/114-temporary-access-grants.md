@@ -1,5 +1,7 @@
 # 09.114 Temporary access grants
 
+**Status:** done - wired and working; evidence: `packages/core/src/access/expiry-notice.ts`, `packages/core/tests/expiry-notice-null.test.ts`
+
 Repo facts checked at commit 37105ab against COL-031 and COL-032. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. The server clock decides when a grant ends.
 
 ### COL-1170 Temporary access grant

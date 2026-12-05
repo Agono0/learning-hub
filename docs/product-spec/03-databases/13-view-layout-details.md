@@ -1,5 +1,7 @@
 # 03.13 View layout details (full template entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/databases/chart.ts`, `packages/core/tests/database-chart.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-01-databases.md` (view layouts, verified), `../research/appflowy-inventory-02-databases-views.md` and `appflowy-inventory-03-boards.md`, `appflowy-inventory-04-calendars.md` (verified where cited), `../research/airtable-inventory-01-views-automations-interfaces.md` (view concepts).
 
 These entries deepen the short entries DBS-040 to DBS-049 with per-layout settings, states, errors and limits. Shared pieces: windowed loading (DBS-001), view config versioning (DBS-002), empty placement (DBS-138), the no-value group (DBS-146). Conversion rules between layouts are DBS-209.

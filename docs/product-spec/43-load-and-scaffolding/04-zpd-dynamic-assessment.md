@@ -1,5 +1,7 @@
 # 43-04 Dynamic assessment (ZPD) route
 
+**Status:** done - wired and working; evidence: `apps/web/app/zpd/page.tsx`, `packages/core/tests/zpd-engine.test.ts`
+
 ### CLO-107 ZPD route defaults and learning-potential metrics as built
 
 - **Parent / sub-features:** Parent: area 43. Related: DISC-748 (engine tests), PLAT-1517 and PLAT-1233 (route and studio contracts).

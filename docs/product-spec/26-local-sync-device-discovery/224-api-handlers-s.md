@@ -1,5 +1,7 @@
 # Device sync: API handlers S (sync, system dynamics, task by id, task attachments, task counters)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/sync/route.ts`, `apps/web/tests/tasks-readonly-routes-safety.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{sync/route.ts,system-dynamics/route.ts,tasks/[id]/route.ts,tasks-attachments/[id]/route.ts,tasks-counters/[id]/route.ts}` (read this session).
 
 ### DISC-991 Sync route contract

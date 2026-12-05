@@ -1,5 +1,7 @@
 # 27.78 A script that reads the vault
 
+**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+
 Automation needs data without a person at the keyboard. These entries say how a script gets access to encrypted items and what it can never do.
 
 ### ENC-770 A script gets its own key, not a person's

@@ -1,5 +1,7 @@
 # 12.02 Page history, versions and the activity log
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/history/VersionList.tsx`, `packages/db/tests/page-history-diff-cache.test.ts`
+
 Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and nothing older, `packages/db/src/schema.ts` has no version or snapshot table, and `shareChannelSubscriptions.localVersion` is a channel version counter, not page history. So there is no page version history, no per-block edit log and no field-level record today. Every entry here is new.
 
 ### HIS-020 Page version snapshots

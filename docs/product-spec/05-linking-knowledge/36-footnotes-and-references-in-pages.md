@@ -1,5 +1,7 @@
 # 05.36 Footnotes and references in pages
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/pages/editor/renderers/FootnoteBlock.tsx`, `packages/core/tests/blocks-footnotes.test.ts`
+
 Footnotes, endnotes and inline references inside a page, apart from source citations (KNW-430). Covers syntax, numbering, placement, hover, and export.
 
 Research: `../research/obsidian-inventory-11-editing-syntax.md` (footnote syntax and inline footnotes), `../research/notion-inventory-02-blocks.md` (no native footnotes, behavior noted), `../research/appflowy-inventory-01b-editor-blocks-supplement.md` (editor extras). Behavior sources only.

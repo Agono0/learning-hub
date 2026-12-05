@@ -1,5 +1,7 @@
 # 27.101 Logs that must not hold secrets
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/LogRedactionAudit.tsx`, `apps/web/tests/api-helpers.test.ts`
+
 The product keeps logs. These entries say what a log may contain and how a secret is kept out of it.
 
 ### ENC-1000 A log line names an item and never its value

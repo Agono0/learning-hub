@@ -1,5 +1,7 @@
 # 20.35 Objective alignment and Bloom levels
 
+**Status:** done - wired and working; evidence: `packages/core/src/curriculum/authoring/alignment.ts`, `packages/core/tests/curriculum-hand-overrides.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/curriculum/authoring/alignment.ts` (338 lines, header read) and `bloom.ts` (136 lines, header read): for each lesson objective and each course outcome the tool asks whether any exercise shares the objective's skill link or content terms, and the header says the answer is a lexical overlap score and not a judgment of fit, so a course that teaches by analogy or synonym scores low even when fine; `ALIGN_MATCH_THRESHOLD` 0.34 and `OUTCOME_MATCH_THRESHOLD` 0.4; match basis skill, terms, skill+terms or none; `alignCourse`, `ALIGNMENT_RULES`, `alignmentFindings`, `levelGrid`; `BLOOM_LEVELS` remember, understand, apply, analyze, evaluate, create; `bloomRank` 1 to 6; `readObjective` reads an objective's verb; `FORMAT_CEILING` and `RESPONSE_KIND` (recognition or production) per exercise type; `formatCanReach(type, level)`; `ceilingHistogram`. The bloom header says both mappings are conventions, not measurements.
 
 ### LMS-295 A score that is not a verdict

@@ -1,5 +1,7 @@
 # 08.04 Ambient focus: habits, routines and streaks
 
+**Status:** done - wired and working; evidence: `apps/web/app/habits/page.tsx`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/habits/page.tsx` (a habits page exists) and `packages/core/src/habits.ts` (habit domain module exists); the rules below describe the model this area needs, and anything already true is marked `[~]`. Entries below are our design unless a Sources line says otherwise.
 
 ## Definition

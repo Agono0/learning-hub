@@ -1,5 +1,7 @@
 # 07.35 Design marketplace: moderation transparency
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise. Payouts and revenue are out of scope for this marketplace (MKT-3301 rule 4), so what a publisher can see about moderation is the transparency surface.
 
 ### MKT-3400 A page that states how review works

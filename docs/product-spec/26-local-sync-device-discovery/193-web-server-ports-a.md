@@ -1,5 +1,7 @@
 # Core contracts: web server ports A (net port, online signing, image storage, event engines)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/engine/index.ts`, `apps/web/tests/net-bridge.test.ts`
+
 Grounded in `apps/web/src/server/{net,online-signing,storage,engine/index}.ts` (read this session).
 
 ### DISC-844 Outbound network port contract

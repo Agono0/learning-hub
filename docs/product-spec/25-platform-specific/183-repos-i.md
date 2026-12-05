@@ -1,5 +1,7 @@
 # Platform persistence: db repositories I (channel publish, channels store, social, stats, study plan)
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channel-publish.ts`, `packages/db/tests/share-channel-publish.test.ts`
+
 Grounded in `packages/db/src/repos/{share-channel-publish,share-channels,social,stats,study-plan}.ts` (read this session).
 
 ### PLAT-1326 Channel publish-from-library repository contract

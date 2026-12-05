@@ -1,5 +1,7 @@
 # 04.71 Error and state detail for import mapping, import report, import limits and Markdown export
 
+**Status:** done - wired and working; evidence: `packages/core/src/export/markdown.ts`, `packages/core/tests/export-markdown-path-hang.test.ts`
+
 Per state and per error detail that deepens PGS-103, PGS-104, PGS-105 and PGS-106. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/notion-inventory-03-templates.md`. Behavior sources only.

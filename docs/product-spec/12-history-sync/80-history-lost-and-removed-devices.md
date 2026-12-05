@@ -1,5 +1,7 @@
 # 12.80 History lost and removed devices
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. The server cut off matters more than the local wipe.
 
 ### HIS-860 Lost device

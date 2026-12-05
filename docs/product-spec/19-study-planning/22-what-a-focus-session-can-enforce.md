@@ -1,5 +1,7 @@
 # 19.22 What a focus session can and cannot enforce
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-lock/index.ts`, `packages/core/tests/focus-lock-tiers.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-283 (a light mode for someone who cannot use a lock) and PLN-240..247. Grounded in `packages/core/src/focus-lock/index.ts` (`DEFAULT_ALLOWED_DOMAINS`, `SYSTEM_ALLOWED_APPS`, `normalizeDomain`, `isDomainAllowed`, `normalizeExeName`, `isAppAllowed`, `DnrRule`, `buildDnrRules`, `ExitGateState` with `locked`, `cooldown`, `can_confirm` and `ended`, `exitGate`, `maxFocusStartSchema`, `FOCUS_TIERS`, `focusLockStatusSchema`, `focusExitActionSchema` and `focusAllowlistInputSchema`) and in `packages/core/src/focus-lock/tiers.ts` (`TIER_REQUIREMENTS` mapping each tier to platform permission names and `TIER_STRENGTH`). This file states the enforcement honestly: a lock on one device is not a lock on a person's attention, and the limits are written down rather than implied.
 
 ### PLN-302 Four tiers, and what each one actually enforces

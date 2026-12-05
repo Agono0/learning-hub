@@ -1,5 +1,7 @@
 # 06.393 Page designer: the board routes and what they accept
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/canvas/[id]/route.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The routes are `apps/web/src/server/handlers/canvas/route.ts` and `apps/web/src/server/handlers/canvas/[id]/route.ts`, over the `canvases` table in `packages/db/src/schema.ts`. The repo write rules are DSG-38900 to DSG-38904, and a deleted board is DSG-39200.
 
 ### DSG-39300 A board scope that is any string

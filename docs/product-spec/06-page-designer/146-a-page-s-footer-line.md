@@ -1,5 +1,7 @@
 # 06.146 Page designer: a page's footer line
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The page's header line is DSG-14200 and printing is DSG-9500. Page rows are read and written in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-14600 A footer line at the end of a page

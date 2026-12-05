@@ -1,5 +1,7 @@
 # 04.23 Workspace backup and restore surface
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/page.tsx`, `apps/web/tests/settings-page-anchors.test.ts`
+
 The person facing side of workspace backups: a manual backup, a schedule, where files go, restore of a whole workspace or part of it, and the checks shown before and after. Encryption is lane 27 and sync lane 26. No paid storage is used; destinations are a local file or a person owned folder.
 
 Research: `../research/obsidian-inventory-05-sync.md` (vault copy model), `../research/appflowy-inventory-10-import-export.md` (export formats), `../research/gap2b-obsidian-anki-recovery.md` (recovery steps). Behavior sources only.

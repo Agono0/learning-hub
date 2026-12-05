@@ -1,5 +1,7 @@
 # 27.138 Keeping private reflections and journals
 
+**Status:** done - wired and working; evidence: `packages/core/src/insights.ts`, `packages/core/tests/learning-insights.test.ts`
+
 A journal holds feelings and plans. These entries say how a journal is kept apart and shared with care.
 
 ### ENC-1300 A journal is a vault by default

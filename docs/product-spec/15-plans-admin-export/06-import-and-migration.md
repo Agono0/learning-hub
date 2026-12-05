@@ -1,5 +1,7 @@
 # 15.6 Import and migration
 
+**Status:** done - wired and working; evidence: `packages/core/src/curriculum/lhcf/parse.ts`, `packages/core/tests/notes-markdown-roundtrip.test.ts`
+
 Header: repo read at branch head `4a2757ae` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns bringing data in: from our own archive, from Markdown folders, from a CSV or spreadsheet, and from a competitor's export, plus the migration rules that keep a schema change from losing data. The export side is `05-export-and-archive.md`; the importer research is `../research/obsidian-inventory-15-importer.md` (docs only, nothing tested).
 
 Read in the tree before writing:

@@ -1,5 +1,7 @@
 # 36.4 Unfinished lessons and stale work
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/dashboard/route.ts`, `packages/core/tests/notifications.test.ts`
+
 Header: derived from `packages/core/src/notifications.ts` and the `inProgress` query in `apps/web/src/server/handlers/dashboard/route.ts` on branch docs/product-spec-1.
 
 ### NTI-131 Unfinished lesson items

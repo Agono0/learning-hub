@@ -1,5 +1,7 @@
 # 07.205 Design marketplace: a collection the publisher hides
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A collection is described in `packages/core/src/plugin.ts`, an item in someone else's collection is MKT-20200, and a hidden installed item is MKT-13700.
 
 ### MKT-20500 A collection the publisher hides

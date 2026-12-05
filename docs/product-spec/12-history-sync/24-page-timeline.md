@@ -1,5 +1,7 @@
 # 12.24 One timeline per page
 
+**Status:** done - wired and working; evidence: `packages/core/src/pages/audit.ts`, `packages/core/tests/pages-audit-log.test.ts`
+
 Repo facts checked at commit 37105ab against the three record families a page timeline would read: `page_snapshots` (the version chain, with `author_id` default `'local'`), `comment_threads` and `comment_comments` (with `author_id`), and `page_audit_log` (`actor_id` default `'local'`, a free-text `action`, a `detail`, indexed on `pageId` plus `createdAt` and on `workspaceId` plus `createdAt`), plus the declared page action set in `packages/core/src/pages/audit.ts` (`AuditAction` is create, edit, rename, lock, unlock, trash, restore, share, and `AUDIT_ACTIONS` lists them). Trash is a state on `workspace_pages` (`deleted_at`, `deleted_root_id`) moved by `trashPage` and `restorePage` in `packages/db/src/repos/pages.ts`. There is no `packages/core/src/timeline/` module, HIS-020 (page version snapshots), HIS-021 (view, compare and restore a version), HIS-029 (activity log), HIS-081 (restoring a container restores its contents), COL-254 (a removed item and its history), HIS-060 (bounded list queries). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Versions, comments, restores and removals are recorded in four places and read as four lists. A learner asking "what happened to this page" has to visit each one and merge the times in their head. These entries define one timeline that reads from the existing records without duplicating them.

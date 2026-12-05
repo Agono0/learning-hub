@@ -1,5 +1,7 @@
 # 27.62 One field that is more sensitive than the rest
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/access-log.ts`, `packages/core/tests/query-parser.test.ts`
+
 A note can hold a password or an account number beside ordinary text. These entries say how a single field gets its own protection and what that protection is worth.
 
 ### ENC-610 A secret field inside an ordinary item

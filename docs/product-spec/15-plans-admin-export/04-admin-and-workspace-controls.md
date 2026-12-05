@@ -1,5 +1,7 @@
 # 15.4 Admin and workspace controls
 
+**Status:** done - wired and working; evidence: `packages/core/src/permissions/index.ts`, `packages/core/tests/workspace-security-settings.test.ts`
+
 Header: repo read at branch head `7b67d774` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the workspace-level controls an owner or admin uses: members, roles, removal, ownership transfer, workspace settings, and the destructive operations. The rules sketched in `01-plan-limits-admin-export.md` (ADM-001 to ADM-006, ADM-020, ADM-021) stay there; this file states the mechanism and the edge cases.
 
 Read in the tree before writing:

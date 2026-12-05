@@ -1,5 +1,7 @@
 # 36.5 Notification dedup and suppression
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/NotificationBell.tsx`, `packages/core/tests/notifications.test.ts`
+
 Header: derived from `packages/core/src/notifications.ts`, `packages/core/tests/notifications.test.ts` and `apps/web/src/components/NotificationBell.tsx` on branch docs/product-spec-1. Delivery suppression (quiet hours, caps, DND) is folder 13 and is not restated here.
 
 ### NTI-141 Id-based dedup and duplicate ids

@@ -1,5 +1,7 @@
 # 27.7 Recovery, re-encryption and rotation
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/account/page.tsx`, `apps/web/tests/bounded-fetch-address-classes.test.ts`
+
 Keys get lost, devices get replaced and defaults change. These entries say what happens then, and what is honestly unrecoverable.
 
 ### ENC-060 Recovery key

@@ -1,5 +1,7 @@
 # 08.373 Ambient focus: a session run while a baby sleeps
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user runs in a library is AMB-35500, a session with one earphone in is AMB-34400, and the sound engine lives in `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-37300 A session run while a baby sleeps

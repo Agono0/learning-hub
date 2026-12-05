@@ -1,5 +1,7 @@
 # 22.15 Error budgets and reliability targets
 
+**Status:** done - wired and working; evidence: `packages/core/src/reliability/nightly.ts`, `packages/core/tests/reliability-nightly.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-201..208 and REL-401..408. Grounded in `.github/workflows/ci.yml` (jobs `static`, `unit`, `e2e`, `ui`, `prod` and `gate`, with timeouts of 20, 30, 30, 40 and 45 minutes, read-only permissions, and a `gate` job that runs `if: always()`), `.github/workflows/nightly.yml` (cron `30 2 * * *`), and the pinning finding REL-402: `ci.yml` uses action tags while the other workflows pin commit SHAs. There is no reliability target, no budget and no on-call rota in the repo today; this file defines them and marks the numbers `proposal`. Nothing here promises a guaranteed uptime.
 
 ### REL-1701 One reliability target per surface, stated as a budget

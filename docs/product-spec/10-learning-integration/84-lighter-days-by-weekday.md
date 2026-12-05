@@ -1,5 +1,7 @@
 # 10.84 Lighter days by weekday
 
+**Status:** done - wired and working; evidence: `packages/core/src/fsrs.ts`, `packages/core/tests/fsrs-optimizer.test.ts`
+
 Header: repo read at branch head `54342bd4` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns a weekly rhythm: stated weekdays run lighter or rest entirely, every week. The daily caps are DKC-004's family; vacation mode is 48's family; the forecast is DKC-006's family.
 
 Read in the tree before writing:

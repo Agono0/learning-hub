@@ -1,5 +1,7 @@
 # 07.375 Design marketplace: a buyer who wants an older version
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A buyer who downloads again is MKT-35900, an update a publisher pushes is MKT-31900, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-37500 A buyer who wants an older version

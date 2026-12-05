@@ -1,5 +1,7 @@
 # 08.291 Ambient focus: a session the user runs with the phone in a bag
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session with the phone in a pocket is AMB-24500, a scene the user plays while walking is AMB-28000, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-29100 A session the user runs with the phone in a bag

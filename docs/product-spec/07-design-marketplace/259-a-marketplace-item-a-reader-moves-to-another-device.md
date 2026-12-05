@@ -1,5 +1,7 @@
 # 07.259 Design marketplace: a marketplace item a reader moves to another device
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item installed twice on one device is MKT-17900, installing from a file is MKT-12200, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25900 A marketplace item a reader moves to another device

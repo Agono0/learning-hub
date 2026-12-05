@@ -1,5 +1,7 @@
 # 20.2 Course model, structure and catalog
 
+**Status:** done - wired and working; evidence: `apps/web/app/course-authoring/page.tsx`, `packages/core/tests/authoring-analysis.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Every table and column named here was read in `packages/db/src/schema.ts`. Entries in `01-assessment-grading-gradebook.md` (LMS-001..009) build on this model. Migration numbers are placeholders; new migrations start at 040.
 
 ### LMS-020 Course, track, unit, lesson hierarchy

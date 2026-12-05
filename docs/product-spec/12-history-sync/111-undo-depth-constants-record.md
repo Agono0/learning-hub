@@ -1,5 +1,7 @@
 # 12.111 Undo depth: the five HISTORY_LIMIT constants
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/spatial/attempts/route.ts`, `packages/core/tests/designer-history-config.test.ts`
+
 Repo facts checked at commit 5a376f75 by reading the five modules named below, the package index, and every import of the symbol under `apps/`.
 
 This entry is a record, not a cleanup. Nothing here was changed, and nothing here should be changed as tidying.

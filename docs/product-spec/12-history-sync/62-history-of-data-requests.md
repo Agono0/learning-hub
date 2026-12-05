@@ -1,5 +1,7 @@
 # 12.62 History of member data requests and young mode
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and HIS-430 to HIS-435. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded about COL-890 requests and COL-900 mode changes.
 
 ### HIS-680 Request record

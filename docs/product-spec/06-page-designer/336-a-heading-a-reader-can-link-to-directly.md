@@ -1,5 +1,7 @@
 # 06.336 Page designer: a heading a reader can link to directly
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that takes a reader somewhere is DSG-6600, the page's own outline is DSG-14500, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-33600 A heading a reader can link to directly

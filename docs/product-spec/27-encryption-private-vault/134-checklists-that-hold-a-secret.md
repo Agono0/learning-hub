@@ -1,5 +1,7 @@
 # 27.134 Checklists that hold a secret
 
+**Status:** done - wired and working; evidence: `packages/core/src/reminders/schedule.ts`, `packages/core/tests/reminder-schedule.test.ts`
+
 A checklist such as steps with codes holds secrets in rows. These entries say how rows are protected and checked off.
 
 ### ENC-1268 Each row is its own field

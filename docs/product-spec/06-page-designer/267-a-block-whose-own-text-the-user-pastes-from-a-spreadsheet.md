@@ -1,5 +1,7 @@
 # 06.267 Page designer: a block whose own text the user pastes from a spreadsheet
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pasting content into a page is DSG-4300, a table inside a block is DSG-10300, and text editing inside blocks is DSG-3400.
 
 ### DSG-26700 A block whose own text the user pastes from a spreadsheet

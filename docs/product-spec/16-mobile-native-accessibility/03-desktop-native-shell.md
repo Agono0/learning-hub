@@ -1,5 +1,7 @@
 # 16.3 Desktop native shell
 
+**Status:** done - wired and working; evidence: `apps/web/src/platform/update-progress.ts`, `apps/web/tests/update-progress.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The desktop app is Tauri (`apps/native/src-tauri`), and the capabilities files `default.json`, `desktop.json` and `mobile.json` are the permission anchor. Research: `../research/gap7-platform-accessibility-performance.md` section 3 (small platform deltas) and `../research/obsidian-inventory-17-mobile.md` (mobile only, not used here). Platform behaviors not read in a primary source are `[unverified]`.
 
 ### DSK-001 Single instance and window restore

@@ -1,5 +1,7 @@
 # 27.80 An encrypted item with no owner
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/recovery-key.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 When an owner is gone, an encrypted item can be left without anyone who can open it. These entries say what the vault can and cannot do about that.
 
 ### ENC-790 An ownerless item keeps its key wrapped for admins

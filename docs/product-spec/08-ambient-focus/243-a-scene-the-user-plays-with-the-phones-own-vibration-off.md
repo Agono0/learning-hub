@@ -1,5 +1,7 @@
 # 08.243 Ambient focus: a scene the user plays with the phone's own vibration off
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A spoken end notice is AMB-9200, the phone's own sound is AMB-11103, and the timer is `packages/core/src/focus-timer.ts`.
 
 ### AMB-24300 A scene the user plays with the phone's own vibration off

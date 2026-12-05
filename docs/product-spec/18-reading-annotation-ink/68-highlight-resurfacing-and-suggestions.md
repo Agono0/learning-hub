@@ -1,5 +1,7 @@
 # 18.68 Highlight resurfacing and suggestions
 
+**Status:** done - wired and working; evidence: `packages/core/src/ai.ts`, `packages/core/tests/ai-registry.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the daily highlight queue, keep and discard, suggestion by rules and cloze prompts, grounded in `packages/core/src/reading.ts` and `packages/core/tests/reading.test.ts` (read). Core reading is 18.4.
 
 ### HLX-001 Daily highlight queue and its weights

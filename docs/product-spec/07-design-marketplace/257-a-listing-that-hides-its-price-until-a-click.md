@@ -1,5 +1,7 @@
 # 07.257 Design marketplace: a listing that hides its own price until a click
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What a listing must show is MKT-2700, the price on an item page is MKT-6000, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25700 A listing that hides its own price until a click

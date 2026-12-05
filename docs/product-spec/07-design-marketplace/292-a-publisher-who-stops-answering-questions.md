@@ -1,5 +1,7 @@
 # 07.292 Design marketplace: a publisher who stops answering questions
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A question the publisher answers in private is MKT-26100, a listing whose support address stops working is MKT-27200, and questions live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29200 A publisher who stops answering questions

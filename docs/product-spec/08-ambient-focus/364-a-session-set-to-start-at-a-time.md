@@ -1,5 +1,7 @@
 # 08.364 Ambient focus: a session set to start at a time
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session paused overnight is AMB-34900, a session that ends with a spoken notice is AMB-34200, and timer state lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-36400 A session set to start at a time

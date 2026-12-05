@@ -1,5 +1,7 @@
 # 27.2 Cryptographic primitives and how we use them
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/security/page.tsx`, `packages/core/tests/crypto-random.test.ts`
+
 Everything in this file already exists in `packages/core/src/crypto-sync.ts` and `packages/core/src/identity-crypto.ts` except where a baseline line says otherwise. The entries here fix the rules that keep those helpers safe as more features call them.
 
 **Citation check, 2026-12-02, main d1fefbaea:** 7 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.

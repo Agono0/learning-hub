@@ -1,5 +1,7 @@
 # 08.233 Ambient focus: a scene the user plays for a short nap
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A break is AMB-19900, a long break is AMB-9700, and the timer is `packages/core/src/focus-timer.ts`.
 
 ### AMB-23300 A scene the user plays for a short nap

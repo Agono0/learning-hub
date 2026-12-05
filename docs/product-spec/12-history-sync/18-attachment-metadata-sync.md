@@ -1,5 +1,7 @@
 # 12.18 Attachment metadata across devices
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/tasks-attachments/[id]/route.ts`, `apps/web/tests/tasks-readonly-routes-safety.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`task_attachments` with `type` of `'file' | 'url' | 'command'`, `value`, `title`, `created_at`; no size, no hash, no fetch state), `packages/db/src/sync.ts` (`sha:` prefix used as a blob identity), `packages/core/src/share-channels/engine.ts` (per-version `checksum`, `MAX_ITEM_CONTENT_BYTES`), `apps/web/src/server/handlers/tasks-attachments/[id]/route.ts`, COL-110 to COL-117 and HIS-030 (sync and conflicts). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 An attachment is a row with a value and a title. Two devices that hold the same file have no way to tell, a file that never arrived looks the same as one that did, and a backup restores a pointer without knowing whether the bytes exist. These entries give attachment metadata a synced shape and a state the learner can read.

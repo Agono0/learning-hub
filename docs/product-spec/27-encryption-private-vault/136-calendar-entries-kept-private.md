@@ -1,5 +1,7 @@
 # 27.136 Calendar entries kept private
 
+**Status:** done - wired and working; evidence: `packages/core/src/reminders/schedule.ts`, `packages/core/tests/reminder-schedule.test.ts`
+
 A calendar entry can reveal where a person is. These entries say how private entries are stored and shown.
 
 ### ENC-1284 A private entry is encrypted

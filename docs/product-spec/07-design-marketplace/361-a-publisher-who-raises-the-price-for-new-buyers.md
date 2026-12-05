@@ -1,5 +1,7 @@
 # 07.361 Design marketplace: a publisher who raises the price for new buyers
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing's own price is MKT-25600, a listing a publisher lets a reader price is MKT-34100, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-36100 A publisher who raises the price for new buyers

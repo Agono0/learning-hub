@@ -1,5 +1,7 @@
 # 12.12 History of imports and exports
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/export/route.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 2a364163 against `packages/db/src/schema.ts` (`import_jobs` :3052, `import_mappings` :3084, `imported_objects` :3108, `database_import_runs` :4354, `database_export_audit` :4385, `export_bundles` :5146, `export_schedules` :5166, `export_schedule_runs` :5184), `packages/core/src/import/`, `apps/web/src/server/handlers/import/` and `apps/web/src/server/handlers/export/`. The earlier pass at 37105ab recorded no import or export tables; that is corrected below. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 An import is the largest write a learner ever makes by accident, and an export is the one they cannot check afterwards. These entries state what is recorded about both, so a wrong import can be found and undone.

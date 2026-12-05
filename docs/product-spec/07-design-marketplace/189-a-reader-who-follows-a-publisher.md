@@ -1,5 +1,7 @@
 # 07.189 Design marketplace: a reader who follows a publisher
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The record a publisher account holds is MKT-4700 and following a category is MKT-16700. Follows are read through `packages/core/src/plugin.ts`.
 
 ### MKT-18900 A reader who follows a publisher

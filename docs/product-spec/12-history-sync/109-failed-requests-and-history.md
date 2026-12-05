@@ -1,5 +1,7 @@
 # 12.109 Failed requests and history
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/transport.ts`, `apps/web/tests/transport-coalescing.test.ts`
+
 Repo facts checked at commit 37105ab by reading the transport, the error taxonomy and the retry wrapper.
 
 ### HIS-1150 A failed send leaves no history

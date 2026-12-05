@@ -1,5 +1,7 @@
 # 27.113 A vault on a phone managed by an employer
 
+**Status:** done - wired and working; evidence: `packages/core/src/platform-deep-dives/index.ts`, `packages/core/tests/platform-policy-rules.test.ts`
+
 A work phone can be controlled by someone else. These entries say what the vault does and what it cannot do there.
 
 ### ENC-1100 The vault tells the person the device is managed

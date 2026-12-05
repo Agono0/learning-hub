@@ -1,5 +1,7 @@
 # 06.265 Page designer: a block whose own settings the user resets
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Block data lives in `packages/db/src/repos/canvas.ts`, block level design controls are DSG-15000, and a block the user locks is DSG-16300.
 
 ### DSG-26500 A block whose own settings the user resets

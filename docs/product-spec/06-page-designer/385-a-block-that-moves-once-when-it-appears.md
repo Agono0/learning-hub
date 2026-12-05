@@ -1,5 +1,7 @@
 # 06.385 Page designer: a block that moves once when it appears
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user gives a fixed height is DSG-38400, a page used with a keyboard only is DSG-38300, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-38500 A block that moves once when it appears

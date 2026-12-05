@@ -1,5 +1,7 @@
 # 08.344 Ambient focus: a session the user leaves paused overnight
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session that runs to its end is AMB-33000, the timer is `packages/core/src/focus-timer.ts`, and a session's stored extras are in `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-34400 A session the user leaves paused overnight

@@ -1,5 +1,7 @@
 # Board views, query keys, strict query params and remote league web helpers
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/board-views.ts`, `apps/web/tests/query-params.test.ts`
+
 Grounded in `apps/web/src/lib/{board-views,query-keys,query-params,remote-roster,remote-leagues-actions}.ts` (headers and bodies read this session).
 
 ### PLAT-976 Board views store contract

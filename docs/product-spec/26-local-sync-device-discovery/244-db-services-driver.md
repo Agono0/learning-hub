@@ -1,5 +1,7 @@
 # Device sync: db services and wasm driver (mastery, review, channel sync, starter catalog, sqlite-wasm shim)
 
+**Status:** done - wired and working; evidence: `packages/db/src/driver/sqlite-wasm.ts`, `packages/db/tests/sqlite-wasm-driver.test.ts`
+
 Grounded in `packages/db/src/{mastery-service.ts,review-service.ts,share-channel-sync.ts,starter-catalog.ts,driver/sqlite-wasm.ts}` (read this session).
 
 ### DISC-1091 Mastery service contract

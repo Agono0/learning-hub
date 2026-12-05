@@ -1,5 +1,7 @@
 # 27.64 Encrypted mail in a shared inbox
 
+**Status:** done - wired and working; evidence: `packages/core/src/online/content-safety.ts`, `packages/core/tests/online-content-safety.test.ts`
+
 A shared address receives mail that several people handle. These entries say who can decrypt a message, how a forwarded message behaves, and what the service keeps.
 
 ### ENC-630 A message arrives encrypted to the inbox

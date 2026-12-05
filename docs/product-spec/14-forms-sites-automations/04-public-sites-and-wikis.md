@@ -1,5 +1,7 @@
 # 14.4 Public sites and wikis
 
+**Status:** done - wired and working; evidence: `apps/web/app/s/[publicId]/[[...path]]/page.tsx`, `packages/core/tests/html-scan.test.ts`
+
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns publishing pages as a small public site: what becomes readable, in which access mode, how assets are served, how unpublishing works, and what a wiki adds on top. The base publishing rules in `01-forms-publishing-automations-api.md` (PUB-001 to PUB-009, PUB-020 to PUB-022) stay as they are; this file expands them into full entries and adds the parts they do not cover.
 
 Read in the tree before writing:

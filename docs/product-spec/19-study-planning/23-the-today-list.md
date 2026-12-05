@@ -1,5 +1,7 @@
 # 19.23 The today list, and why it stays short
 
+**Status:** done - wired and working; evidence: `packages/core/src/agenda.ts`, `packages/core/tests/agenda.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-110..114 (workload), PLN-180..189 (deadlines and slippage) and PLN-240..247 (motivation). Grounded in `packages/core/src/agenda.ts` (`AgendaInput` with `dueCount`, `exams`, `inProgressLessons`, `focusMinutesToday`, `focusTargetMinutes`, `quest` and `journalDoneToday`; `AgendaItem` with the `kind` union of `exam`, `review`, `lesson`, `focus`, `quest` and `journal`, a numeric `priority` and an `href`; `FOCUS_TARGET_MINUTES` of 25; and `buildAgenda`, which is pure and produces one row per real commitment). The module comment states the intent this file turns into rules: exams first, then due cards, then unfinished lessons, then the supporting loop, and nothing that is not actually pending.
 
 ### PLN-310 One list, ordered by what is actually due

@@ -1,5 +1,7 @@
 # Quote gaps and cross-cutting behavior
 
+**Status:** done - wired and working; evidence: `apps/web/app/quotes/page.tsx`, `packages/db/tests/backup-checksum.test.ts`
+
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.
 
 Covers sync, search and the capabilities the library lacks. Entries here are about behavior that spans the earlier files or is not built.

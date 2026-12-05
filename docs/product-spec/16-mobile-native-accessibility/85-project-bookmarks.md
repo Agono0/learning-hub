@@ -1,5 +1,7 @@
 # 16.85 Project bookmarks
 
+**Status:** done - wired and working; evidence: `apps/web/app/tasks/projects/detail/page.tsx`, `apps/web/tests/sp-project-bookmarks.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover device local project bookmarks, grounded in `apps/web/src/lib/project-bookmarks.ts`, the project detail page and `apps/web/tests/sp-project-bookmarks.test.ts` (read). Link safety items are proposals; the React behavior for unsafe href values was not checked.
 
 ### PJB-001 Project bookmark store

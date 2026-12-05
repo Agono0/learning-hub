@@ -1,5 +1,7 @@
 # 06.360 Page designer: a page the user drops a file onto
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user pastes from another document is DSG-34700, a picture the user crops is DSG-35500, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-36000 A page the user drops a file onto

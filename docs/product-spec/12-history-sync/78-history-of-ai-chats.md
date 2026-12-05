@@ -1,5 +1,7 @@
 # 12.78 History of AI chats
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against COL-041 and packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. Chats link to pages and never copy them.
 
 ### HIS-840 History of AI chats

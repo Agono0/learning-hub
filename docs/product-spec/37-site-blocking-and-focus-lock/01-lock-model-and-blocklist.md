@@ -1,5 +1,7 @@
 # 37.01 Site blocking: lock model and domain list
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/focus/allowlists/route.ts`, `packages/core/tests/focus-lock.test.ts`
+
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 
 Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. Prefix LOK is used because LCK is already taken by the app lock display entries in folder 13. The shipped model is an allowlist: everything is blocked for top-level navigation except listed domains. There is no user-editable blocklist, and this file says so where it matters.

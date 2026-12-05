@@ -1,5 +1,7 @@
 # 05.09 Link types, context and link targets
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/blocks/[id]/route.ts`, `packages/core/tests/link-inverse.test.ts`
+
 What a link can mean and what it can point at. KNW-001 owns the link index, KNW-002 the backlinks panel, KNW-004 rename safety, KNW-120 the embed block and KNW-162 link suggestions. This file specifies the link vocabulary, the context note every link can carry, the target forms (page, block, heading, alias), and what happens when a target moves or disappears.
 
 Research: `../research/obsidian-inventory-01-links.md` (wikilinks, block references, aliases and link display text), `../research/logseq-inventory-01-outliner-block-references.md` (block references and their display), `../research/anytype-inventory-01-objects-types-properties.md` (typed relations between objects), `../research/obsidian-inventory-01b-corrections.md` (corrections to the link pages). Behavior sources only.

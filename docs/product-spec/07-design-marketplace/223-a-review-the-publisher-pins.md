@@ -1,5 +1,7 @@
 # 07.223 Design marketplace: a review the publisher pins
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A review is MKT-17600, a review a reader reports is MKT-20700, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22300 A review the publisher pins

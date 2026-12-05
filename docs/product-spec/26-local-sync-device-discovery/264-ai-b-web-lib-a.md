@@ -1,5 +1,7 @@
 # Device & Sync Spec Entries - AI Adapters B and Web Lib A
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/ai.ts`, `apps/web/tests/transport-retry.test.ts`
+
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 151, file 2 of 3: the last two ai-adapters modules, then the apps/web/src/lib vein opens. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

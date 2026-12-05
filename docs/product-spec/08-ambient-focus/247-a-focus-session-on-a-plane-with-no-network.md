@@ -1,5 +1,7 @@
 # 08.247 Ambient focus: a focus session on a plane with no network
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Offline continuity is AMB-2300, a pack uninstalled mid session is AMB-5800, and the timer is `packages/core/src/focus-timer.ts`.
 
 ### AMB-24700 A focus session on a plane with no network

@@ -1,5 +1,7 @@
 # 46.07 Incidental glossing and audio tools for agents
 
+**Status:** done - wired and working; evidence: `apps/web/app/reading/page.tsx`, `apps/web/tests/reading-gloss.test.ts`
+
 Header: read on branch `docs/product-spec-1`, code read at `main` 63249898. Template: `../00-entry-template.md`. This file owns two small surfaces that 46.03 and 46.04 reference but do not describe: the reader's incidental gloss list and the command line and MCP entry points for the audio queues. Reading exposure itself is in 18; the cue queue is MTC-301.
 
 ### MTC-701 Incidental gloss list in the reader

@@ -1,5 +1,7 @@
 # 07.177 Design marketplace: an installed item on a device signed out
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Removing an installed design is MKT-11100 and an item on a wider screen is MKT-12400. Installs are read through `packages/core/src/plugin.ts`.
 
 ### MKT-17700 An installed item on a device signed out

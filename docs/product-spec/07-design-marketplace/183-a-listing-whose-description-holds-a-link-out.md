@@ -1,5 +1,7 @@
 # 07.183 Design marketplace: a listing whose description holds a link out
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A design that looks like another is MKT-10500 and sharing a link to an item is MKT-8600. Descriptions are declared in `packages/core/src/plugin.ts`.
 
 ### MKT-18300 A listing whose description holds a link out

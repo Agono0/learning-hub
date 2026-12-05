@@ -1,5 +1,7 @@
 # 08.184 Ambient focus: a reminder the user turns off
 
+**Status:** done - wired and working; evidence: `packages/core/src/habits.ts`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reminder that arrives while a session runs is AMB-16500 and a day that passes with no session is AMB-11900. Habits are held in `packages/core/src/habits.ts`.
 
 ### AMB-18400 A reminder the user turns off

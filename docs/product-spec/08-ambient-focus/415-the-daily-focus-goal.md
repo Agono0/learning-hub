@@ -1,5 +1,7 @@
 # 415. The daily focus goal
 
+**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `packages/core/tests/agenda.test.ts`
+
 Header: repo checked at commit 572e14a584e9cf30cfd2dc7d26286a2ad4c149fa. Template: `../00-entry-template.md`.
 
 ### AMB-903.4 The daily focus goal

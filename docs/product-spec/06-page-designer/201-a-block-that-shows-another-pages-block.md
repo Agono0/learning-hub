@@ -1,5 +1,7 @@
 # 06.201 Page designer: a block that shows another page's block
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Blocks are stored through `packages/db/src/repos/canvas.ts`, the access states are DSG-4200, and a block moved between pages is DSG-9400.
 
 ### DSG-20100 A block that shows another page's block

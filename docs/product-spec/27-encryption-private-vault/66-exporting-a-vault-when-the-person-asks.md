@@ -1,5 +1,7 @@
 # 27.66 Exporting a vault when the person asks for their data
 
+**Status:** done - wired and working; evidence: `packages/core/src/vault/export.ts`, `packages/db/tests/l7-export-bundles.test.ts`
+
 A person can ask for a copy of their data. These entries say how that works when the content is encrypted and the service cannot read it.
 
 ### ENC-650 The export is assembled on a device

@@ -1,5 +1,7 @@
 # 07.233 Design marketplace: a listing a reader hides from their own search results
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/query-keys.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A search result is MKT-19900, a saved item is MKT-19200, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-23300 A listing a reader hides from their own search results

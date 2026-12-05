@@ -1,5 +1,7 @@
 # 24.7 Offline exam packs and integrity (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/db/tests/context-variability-sync.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (this file takes ARE-086..099). An exam pack is a downloaded, self-contained copy of an assembled exam that runs offline and syncs results later. Anchors: `apps/web/public/sw.js` (verified to exist per lane 12), `packages/db/src/sync.ts` (verified to exist).
 
 ### ARE-086 Exam pack download

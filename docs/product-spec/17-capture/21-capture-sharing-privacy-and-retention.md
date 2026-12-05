@@ -1,5 +1,7 @@
 # 17.21 Capture sharing, privacy and retention
 
+**Status:** done - wired and working; evidence: `packages/core/src/capture/permissions.ts`, `packages/core/tests/permissions.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover sharing, local only items, secrets guard, sync conflicts, retention and deletion. Core capture is 17.1 to 17.16.
 
 ### CLN-001 Sharing a capture

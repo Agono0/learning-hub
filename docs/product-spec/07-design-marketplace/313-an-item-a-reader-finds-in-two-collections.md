@@ -1,5 +1,7 @@
 # 07.313 Design marketplace: an item a reader finds in two collections
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a reader finds in a collection they follow is MKT-27900, a reader who moves an item between collections is MKT-28400, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-31300 An item a reader finds in two collections

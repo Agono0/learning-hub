@@ -1,5 +1,7 @@
 # Platform Spec Entries - Core Modules W and Repos A
 
+**Status:** done - wired and working; evidence: `packages/core/src/weekly.ts`, `packages/core/tests/weekly.test.ts`
+
 Platform-specific entries for the platform-specific lane. Batch 146, file 2 of 3: the last three core modules (weekly, workload, world), then the packages/db repositories vein opens. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

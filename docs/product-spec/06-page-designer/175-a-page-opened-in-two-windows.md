@@ -1,5 +1,7 @@
 # 06.175 Page designer: a page opened in two windows
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Editing text in place is DSG-3400 and the history is DSG-2200. A page is read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17500 A page opened in two windows

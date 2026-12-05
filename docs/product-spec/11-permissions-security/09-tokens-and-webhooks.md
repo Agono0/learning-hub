@@ -1,5 +1,7 @@
 # 11.10 Tokens, webhooks and integrations
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/account/page.tsx`, `packages/core/tests/crypto-sync.test.ts`
+
 Machine access is the easiest place to lose control: a token that outlives its purpose, a webhook nobody verifies, an integration that keeps a copy after it is disconnected. These entries fix the rules for all three. PRM-009 introduces the token principal; this file extends it.
 
 ### PRM-125 Token scopes and lifetime

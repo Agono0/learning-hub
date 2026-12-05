@@ -1,5 +1,7 @@
 # Platform Spec Entries - DB Repositories L
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channel-host.ts`, `packages/db/tests/share-channel-import.test.ts`
+
 Platform-specific entries for the platform-specific lane. Batch 150, file 1 of 3: packages/db repositories (share-channel-host, share-channel-import, share-channel-proposals, share-channel-publish, share-channels). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

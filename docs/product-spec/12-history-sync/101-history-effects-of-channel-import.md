@@ -1,5 +1,7 @@
 # 12.101 History effects of channel import
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/import.ts`, `packages/db/tests/share-channel-import.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/db/src/repos/share-channel-import.ts and packages/core/src/share-channels/import.ts in full. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-1070 Import leaves no receipt

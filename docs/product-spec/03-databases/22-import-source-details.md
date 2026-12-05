@@ -1,5 +1,7 @@
 # 03.22 Import source and export surface details (full template entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/databases/import-markdown.ts`, `packages/core/tests/database-import-notion-guards.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/appflowy-inventory-10-import-export.md` (import source concepts, verified where cited), `../research/capacities-inventory-06-import-export.md` (import concepts), `../research/notion-inventory-01-databases.md` (CSV import exists as a concept).
 
 These entries expand the DBS-170 to DBS-177 import-export core with per-source and per-surface rules. The mapping UI, error reporting (DBS-174), duplicate detection (DBS-175), size limits and background jobs (DBS-176) apply to every source here.

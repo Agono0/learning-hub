@@ -1,5 +1,7 @@
 # 27.129 A health check of the secrets a person keeps
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/VaultHealthStudio.tsx`, `apps/web/tests/vault-health-controller.test.ts`
+
 A check can point out weak or reused secrets. These entries say how it runs without sending secrets anywhere.
 
 ### ENC-1228 The check runs on the device

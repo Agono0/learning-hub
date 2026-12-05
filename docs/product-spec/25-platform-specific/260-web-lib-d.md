@@ -1,5 +1,7 @@
 # Platform Spec Entries - Web Lib D
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/channel-subscriptions-storage.ts`, `apps/web/tests/channel-subscriptions-storage.test.ts`
+
 Platform-specific entries for the platform-specific lane. Batch 152, file 2 of 3: apps/web/src/lib modules (channel-subscriptions-storage, cue-sequencer, curriculum-api, curriculum-server, db). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

@@ -1,5 +1,7 @@
 # Device sync: core modules D (circadian, cognitive load, crypto, curriculum barrel, categorization)
 
+**Status:** done - wired and working; evidence: `packages/core/src/circadian/index.ts`, `packages/core/tests/crypto-sync.test.ts`
+
 Grounded in `packages/core/src/{circadian/index.ts,cognitive-load/index.ts,crypto-sync.ts,curriculum.ts,categorization/index.ts}` (read this session).
 
 ### DISC-1096 Circadian domain contract

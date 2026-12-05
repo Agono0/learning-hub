@@ -1,5 +1,7 @@
 # 16.68 Keeping accessibility from regressing
 
+**Status:** done - wired and working; evidence: `packages/core/src/maint/bugs.ts`, `packages/core/tests/bugs.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover ownership, design system rules and review habits that keep accessibility stable. Core accessibility is 16.1.
 
 ### MNT-001 Design system accessibility rules

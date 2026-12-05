@@ -1,5 +1,7 @@
 # 11.5 Privacy defaults
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/account/page.tsx`, `packages/core/tests/share-channels-host-policy-translated.test.ts`
+
 These entries state what leaves the device, what leaves the workspace and what a person can turn off. They assume the local-first rules in 12 and the backup rules in 27. Paths checked at branch head `472d86fa`.
 
 ### PRM-050 Local-first by default

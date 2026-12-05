@@ -1,5 +1,7 @@
 # 07.289 Design marketplace: a listing a reader reaches from a search engine
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A shared link that still works after a rename is MKT-19400, a listing written in another language is MKT-9200, and listing records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-28900 A listing a reader reaches from a search engine

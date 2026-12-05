@@ -1,5 +1,7 @@
 # 15.32 The owner's compliance checklist
 
+**Status:** done - wired and working; evidence: `packages/core/src/admin/compliance.ts`, `packages/core/tests/admin-compliance.test.ts`
+
 Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the single screen where an owner sees the state of every compliance-relevant control: what is on, what is off, and what each off item costs, with a path to each. Residency is `25-data-residency.md` (DRS-001); the agreement is `27-data-processing-agreement.md` (DPA-001); retention is `08-retention-and-data-lifecycle.md` (RET-001); two-factor is `28-requiring-two-factor-sign-in.md` (TWN-001); the allow-list is `30-ip-allow-list.md` (IPW-001); audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:

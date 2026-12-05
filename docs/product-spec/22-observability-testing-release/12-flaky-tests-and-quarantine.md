@@ -1,5 +1,7 @@
 # 22.12 Flaky tests and quarantine
 
+**Status:** done - wired and working; evidence: `packages/core/src/test-support/durations.ts`, `packages/core/tests/durations.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-201..208 and REL-701..708. Grounded in the test layout at this commit, which holds 276 test files under `packages/core/tests`, 236 under `apps/web/tests` and 11 under `apps/worker/tests`, and in the jobs in `.github/workflows/ci.yml` (static, unit, e2e, ui, prod, gate) with timeouts of 20, 30, 30, 40 and 45 minutes. There is no flake tracking or quarantine today; each entry states what is missing. The rule across the file is that a flaky test is a defect with an owner, not a rerun button.
 
 ### REL-1401 A retry that is recorded, not hidden

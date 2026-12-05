@@ -1,5 +1,7 @@
 # 08.414 Ambient focus: the bridge route, a heartbeat anyone can send, a badge that never expires and a rotation with no button
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `apps/web/tests/routes-smoke.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The route is `apps/web/src/server/handlers/focus/bridge/route.ts`, the repo is `packages/db/src/repos/focus-lock.ts` (`getOrCreateFocusBridge`, `rotateFocusBridgeToken`, `recordFocusBridgeHeartbeat`), the page card is in `apps/web/app/focus/page.tsx` (the query at line 358, the copy at line 630 and the card at line 1181), and the origin guard is `apps/web/src/lib/host-guard.ts`. The signed proof and the rotation effect are `393` (AMB-39302), the extension sync order is `399`, and the native bridge is `405`. This entry covers the web route and its card only. All claims are a reading of the code and nothing was run.
 
 ### AMB-41400 A bridge route that hands the secret to any local caller

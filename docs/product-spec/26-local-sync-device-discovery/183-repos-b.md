@@ -1,5 +1,7 @@
 # Core contracts: db repositories B (telemetry, trials, commitments, context variability, curriculum)
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/cognitive-telemetry.ts`, `packages/db/tests/natural-key-goals-commitments.test.ts`
+
 Grounded in `packages/db/src/repos/{cognitive-telemetry,cognitive-trials,commitments,context-variability,curriculum}.ts` (read this session).
 
 ### DISC-799 Cognitive telemetry repository contract

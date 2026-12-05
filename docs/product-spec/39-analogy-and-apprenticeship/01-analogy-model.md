@@ -1,5 +1,7 @@
 # 39-01 Analogy model
 
+**Status:** done - wired and working; evidence: `apps/web/app/analogy/page.tsx`, `packages/core/tests/structure-mapping-engine.test.ts`
+
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 
 Scope: the data model and scoring of the analogical transfer engine in `packages/core/src/analogy/structure-mapping-engine.ts` (barrel `packages/core/src/analogy/index.ts`). Entry IDs APT-101 to APT-104. Verified against branch `docs/product-spec-1`.

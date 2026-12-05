@@ -1,5 +1,7 @@
 # 08.198 Ambient focus: the record after a change of timezone
 
+**Status:** done - wired and working; evidence: `packages/core/src/weekly.ts`, `packages/core/tests/weekly.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The session's record is stored through `packages/db/src/repos/focus-extras.ts` and the week's totals in `packages/core/src/weekly.ts`. A habit's own day is AMB-16900.
 
 ### AMB-19800 The record after the user flies to another timezone

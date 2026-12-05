@@ -1,5 +1,7 @@
 # 07.143 Design marketplace: installing into a page someone else owns
 
+**Status:** done - wired and working; evidence: `packages/core/src/online/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Page ownership is DSG-3100 and installing an item is MKT-9300. A page lock is DSG-13800 and the item's page is MKT-9100.
 
 ### MKT-14300 An install into a page another person owns

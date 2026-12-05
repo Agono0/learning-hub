@@ -1,5 +1,7 @@
 # 06.366 Page designer: a page the user prints on both sides
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user keeps off the printed sheet is DSG-34900, a page printed from the app is DSG-32700, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-36600 A page the user prints on both sides

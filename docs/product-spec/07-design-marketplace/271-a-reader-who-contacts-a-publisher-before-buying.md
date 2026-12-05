@@ -1,5 +1,7 @@
 # 07.271 Design marketplace: a reader who contacts a publisher before buying
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing whose publisher names a support address is MKT-23100, publisher support and disputes are MKT-2200, and contact records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-27100 A reader who contacts a publisher before buying

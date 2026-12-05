@@ -1,5 +1,7 @@
 # 13.19 AI feature settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/ai/settings.ts`, `packages/core/tests/ai-transport.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (AIF block). Anchors: `packages/core/src/ai/transport.ts` (verified: `AI_FEATURES` registry with tutor-session-summary, nl-search, tutor-grade, feynman-student, feynman-grader, course-generator, cloze-generator, coach, four council roles, brainwrite, freetext-rubric; `AIEnvelope` at ENVELOPE_VERSION 1; per-feature result schemas), `packages/core/src/ai/settings.ts` (verified: settings from the single user_settings row; provider none default; corrupt stored header JSON treated as unset, not a crash), `packages/db/src/backup.ts` (verified: AI key, headers, provider, model and base URL are device-local and never come from backups or sync).
 
 ### AIF-001 Master AI toggle

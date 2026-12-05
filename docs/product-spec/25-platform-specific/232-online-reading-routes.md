@@ -1,5 +1,7 @@
 # Platform: online proxy and reading root routes
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/online/library/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{online/library,online/raids,online/rooms,palace,reading}/route.ts` (read this session).
 
 ### PLAT-1570 Online library route contract

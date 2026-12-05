@@ -1,5 +1,7 @@
 # 13.32 Performance and power settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (DGN block). Anchors: `packages/db/src/backup.ts` (verified), `apps/web/src/lib/audio-engine.ts` (verified to exist).
 
 ### DGN-001 Battery saver mode

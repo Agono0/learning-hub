@@ -1,5 +1,7 @@
 # 27.83 When a support agent has to look
 
+**Status:** done - wired and working; evidence: `packages/core/src/admin/member-usage.ts`, `packages/core/tests/member-usage.test.ts`
+
 Support sometimes needs to see what a person sees. These entries say how that access is granted, bounded, and recorded.
 
 ### ENC-820 Support access needs the person's agreement

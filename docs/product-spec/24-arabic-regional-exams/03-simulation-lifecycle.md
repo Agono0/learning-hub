@@ -1,5 +1,7 @@
 # 24.2 Exam simulation lifecycle and states (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/app/exam-sim/page.tsx`, `packages/core/tests/fsrs-optimizer.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: `apps/web/app/exam-sim/page.tsx` (existing simulator), `packages/core/src/exam-prep/` (planner, verified). Every state below names its error and offline behavior.
 
 ### ARE-020 Assembly preconditions and empty states

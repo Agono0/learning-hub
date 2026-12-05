@@ -1,5 +1,7 @@
 # 07.274 Design marketplace: a publisher who replaces a screenshot a reader reported
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Screenshots that no longer match the item are MKT-19000, a reader who reports a listing is MKT-18100, and picture files live in `packages/db/src/repos/images.ts`.
 
 ### MKT-27400 A publisher who replaces a screenshot a reader reported

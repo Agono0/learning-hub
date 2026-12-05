@@ -1,5 +1,7 @@
 # 08.341 Ambient focus: a scene that fades out at its end
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene that plays a sound is AMB-33000, the timer is `packages/core/src/focus-timer.ts`, and the sound engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-34100 A scene that fades out at its end

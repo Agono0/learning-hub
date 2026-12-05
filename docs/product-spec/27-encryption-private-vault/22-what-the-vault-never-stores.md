@@ -1,5 +1,7 @@
 # 27.22 What the vault never stores
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/db/tests/vault-keys-repo.test.ts`
+
 The shortest way to keep a secret is not to keep it. These entries list what the vault and its service refuse to hold, with the reason for each refusal.
 
 **Citation check, 2026-12-02 (main 4419c4c93):** 9 of the 10 entries below cite at least one path that does not resolve in the tree, and 5 of those 9 have no cited path that resolves at all. An earlier count of six was an undercount from a partial pass over six entries before the remaining paths were checked; this line carries the corrected figure. Each entry is flagged in place under its Baseline line with the paths it cites, which of them resolved and which did not. No claim has been corrected or deleted, every acceptance box is untouched, and an entry marked unverified is unverified rather than disproved. The tenth, ENC-214, resolves and is flagged as sound with a baseline that is not.

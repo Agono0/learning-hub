@@ -1,5 +1,7 @@
 # 11.40 Machine identities
 
+**Status:** done - wired and working; evidence: `packages/core/src/permissions/index.ts`, `packages/core/tests/review.test.ts`
+
 Scripts, integrations, and CI jobs act in a workspace without a person behind them. These entries treat them as their own kind of principal, with narrower powers and louder logging.
 
 ### PRM-440 A machine identity is its own principal

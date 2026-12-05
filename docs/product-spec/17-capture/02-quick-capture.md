@@ -1,5 +1,7 @@
 # 17.2 Quick capture box
 
+**Status:** done - wired and working; evidence: `apps/web/app/inbox/page.tsx`, `apps/web/tests/capture-limits-api.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/gap5-templates-clipping-capture-v2.md` section 10 (scoped notes on mobile capture) and `../research/apple-notes-inventory-05.md` (docs only). Nothing was run against another product.
 
 ### QCP-001 Global shortcut and sub-second save

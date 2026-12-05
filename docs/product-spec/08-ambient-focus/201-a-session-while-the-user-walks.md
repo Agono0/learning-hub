@@ -1,5 +1,7 @@
 # 08.201 Ambient focus: a session while the user walks
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-graph.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The session's clock is `packages/core/src/focus-timer.ts`, the scene's layers are `packages/core/src/focus-soundscape.ts`, and the session's record is stored through `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-20100 A session while the user walks

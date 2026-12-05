@@ -1,5 +1,7 @@
 # Db test contracts: channel analytics, RIF sync, cognitive expansion repos
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channels.ts`, `packages/db/tests/share-channels-repo.test.ts`
+
 Grounded in `packages/db/tests/{share-channel-analytics,retrieval-forgetting-sync,cognitive-expansion-repos}.test.ts` (read this session).
 
 ### DISC-536 Share channel analytics contract

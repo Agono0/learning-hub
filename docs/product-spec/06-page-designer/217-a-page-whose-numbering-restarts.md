@@ -1,5 +1,7 @@
 # 06.217 Page designer: a page whose numbering restarts
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A numbered page printed is DSG-19802, a block's own count of words is DSG-16100, and a block's settings live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-21700 A page whose numbering restarts

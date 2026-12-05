@@ -1,5 +1,7 @@
 # 07.171 Design marketplace: a search with a typo
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin-loader.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. How results are ordered is MKT-9400 and a search by publisher is MKT-11300. Search runs over `packages/core/src/plugin-loader.ts`.
 
 ### MKT-17100 A search with a typo

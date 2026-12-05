@@ -1,5 +1,7 @@
 # 18.33 Math, figures and complex content
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reading/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover formulas, figures, tables, PDF notes, columns, code and embedded media. Core reading is 18.4.
 
 ### MTH-001 Formulas in documents

@@ -1,5 +1,7 @@
 # 15.34 Verifying a domain for a workspace
 
+**Status:** done - wired and working; evidence: `packages/core/src/admin/domains.ts`, `packages/core/tests/admin-domains.test.ts`
+
 Header: repo read at branch head `d3508459` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns proving the workspace controls a domain: the DNS check, what verification unlocks, and keeping it verified over time. Custom domains for published sites are `09-form-analytics-and-custom-domains.md` (SDO-001); SSO is `29-single-sign-on-for-a-workspace.md` (SSO-001); invitations are `14-invitations-and-joining.md` (INV-001).
 
 Read in the tree before writing:

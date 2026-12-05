@@ -1,5 +1,7 @@
 # 07.244 Design marketplace: a page a reader keeps open while a price changes
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The price before paying is MKT-6000, a listing that becomes paid is MKT-17400, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24400 A page a reader keeps open while a price changes

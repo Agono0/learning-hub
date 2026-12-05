@@ -1,5 +1,7 @@
 # 08.300 Ambient focus: a session the user runs while a fan runs
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user plays with the window open is AMB-28800, a session in a library is AMB-29700, and soundscape data lives in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-30000 A session the user runs while a fan runs

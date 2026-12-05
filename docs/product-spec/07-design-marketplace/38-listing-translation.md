@@ -1,5 +1,7 @@
 # 07.38 Design marketplace: listing language and translation
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and the locale handling in `apps/web/app`. Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-3700 What language a listing is written in

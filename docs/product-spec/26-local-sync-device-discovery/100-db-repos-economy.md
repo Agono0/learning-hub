@@ -1,5 +1,7 @@
 # Database repositories: FSRS, XP, quotes, cards, notification center
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/cards.ts`, `packages/db/tests/fsrs-repo.test.ts`
+
 Grounded in `packages/db/src/repos/{fsrs,xp,quotes,cards,notification-center}.ts` (headers and interfaces read this session).
 
 ### DISC-379 FSRS repository and append-only Undo

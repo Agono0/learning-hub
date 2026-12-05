@@ -1,5 +1,7 @@
 # Platform persistence: db core B (runtime DDL, seed, starter catalog, channel sync helper, schema)
 
+**Status:** done - wired and working; evidence: `packages/db/src/schema-ddl.ts`, `packages/db/tests/schema-ddl-partial-index.test.ts`
+
 Grounded in `packages/db/src/{schema-ddl,seed,starter-catalog,share-channel-sync,schema}.ts` (read this session).
 
 ### PLAT-1336 Runtime schema DDL contract

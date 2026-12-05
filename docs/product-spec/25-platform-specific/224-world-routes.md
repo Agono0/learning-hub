@@ -1,5 +1,7 @@
 # Platform: worklog export and world routes (market, plots, settings, state)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/tasks-worklog/export/route.ts`, `apps/web/tests/tasks-readonly-routes-safety.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{tasks-worklog/export,world/market,world/plots,world/settings,world/state}/route.ts` (read this session).
 
 ### PLAT-1530 Tasks worklog export route contract

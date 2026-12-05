@@ -1,5 +1,7 @@
 # Platform persistence: db repositories H (share channel analytics, collections, host, import, proposals)
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channel-analytics.ts`, `packages/db/tests/share-channel-import.test.ts`
+
 Grounded in `packages/db/src/repos/share-channel-{analytics,collections,host,import,proposals}.ts` (read this session).
 
 ### PLAT-1321 Channel analytics repository contract

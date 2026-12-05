@@ -1,5 +1,7 @@
 # 32.5 Incubator decay and resurfacing
 
+**Status:** done - wired and working; evidence: `apps/web/app/ideas/page.tsx`, `packages/core/tests/ideas.test.ts`
+
 Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/ideas.ts` (incubatorScore, ideasToResurface), `packages/db/src/repos/ideas.ts` (updateIdea resurface path), and the Incubator panel in `apps/web/app/ideas/page.tsx`.
 
 ### IDE-109 Incubator decay score

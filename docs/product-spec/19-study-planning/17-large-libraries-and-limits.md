@@ -1,5 +1,7 @@
 # 19.17 Large libraries, scan limits and honest caps
 
+**Status:** done - wired and working; evidence: `packages/core/src/anki.ts`, `packages/core/tests/anki-io.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..257. Grounded in the real limits in `packages/core/src/study-session/model.ts` (`maxCards` 100, `maxScan` 50000, `maxDecks` 50, `maxTags` 10, `maxTagLength` 60, `maxDueDays` 365, `maxLapses` 1000) and in `packages/core/src/exam-prep/model.ts` (`maxCards` 4000 and 8000, `maxHorizonDays` 366, `maxPerDay` 500). Every number in this file is either one of those repo values or marked `proposal`. The rule across the file is that a cap is named where it bites, never applied silently.
 
 ### PLN-260 A session over a large library, and what the scan limit does

@@ -1,5 +1,7 @@
 # 09.148 Syncing one channel
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/transport.ts`, `packages/core/tests/share-channels-transport-limits.test.ts`
+
 Repo facts checked at commit 37105ab by reading SyncCoordinator.syncChannel in packages/core/src/share-channels/transport.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1510 Syncing one channel

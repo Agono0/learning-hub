@@ -1,5 +1,7 @@
 # 09.07 AI context over shared content
 
+**Status:** done - wired and working; evidence: `packages/core/src/ai/json.ts`, `packages/core/tests/extract-json-linear.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/core/src/ai/port.ts` (`AIClient`, `ChatMessage`, `AIClientFactory`), `registry.ts` (`registerAIProvider`, `getAIClient` returning null, `DEFAULT_MODELS`, `defaultModelFor`), `transport.ts` (`ENVELOPE_VERSION = 1`, `AIEnvelope`, `buildAIEnvelope`), `settings.ts` (`getAISettingsFromDb` reading the single `user_settings` row, corrupt `aiHeaders` treated as unset), `manual.ts` (`MANUAL_MODES`, `assertEveryFeatureHasManualMode`) and `prompts.ts` (`SOCRATIC_SYSTEM`, `TUTOR_SUMMARY_SYSTEM`, `NL_SEARCH_SYSTEM`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 The AI layer today is per learner: one `user_settings` row holds the provider, model, base URL, key and headers, and a feature call builds an envelope from a system prompt and a user prompt. Nothing in it knows about a second person. These entries state what changes when the content in a prompt belongs to a shared page, a comment thread or a room.

@@ -1,5 +1,7 @@
 # 16. Mobile, native, accessibility and performance
 
+**Status:** done - wired and working; evidence: `apps/web/app/layout.tsx`, `packages/core/tests/a11y-settings.test.ts`
+
 Header: repo checked at commit 37105ab and at branch head `docs/product-spec-1`. Template: `../00-entry-template.md`. Research: `../research/gap7-platform-accessibility-performance.md` (official help pages, nothing tested, vendor policy is not conformance), `../research/obsidian-inventory-17-mobile.md` (docs only), `../research/android-platform-07.md` (flagged provisional). These entries are tests for our design, not claims about other products. Nothing was run against other products. A product that had no accessibility statement in the pages fetched is not proof of absence.
 
 ## 16.0 What the repo has today

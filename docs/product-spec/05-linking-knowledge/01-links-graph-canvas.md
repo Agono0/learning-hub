@@ -1,5 +1,7 @@
 # 05.01 Linking and knowledge
 
+**Status:** done - wired and working; evidence: `apps/web/app/canvas/page.tsx`, `apps/web/tests/dom/search-page-marks.test.tsx`
+
 The Obsidian side of the spec: notes that link to each other, a graph, a canvas, properties, daily notes, search operators and a plain files escape hatch. Source for this area is Obsidian's public help and developer documentation (https://help.obsidian.md, https://docs.obsidian.md) and the open JSON Canvas format (https://jsoncanvas.org), as recorded in the research files cited per entry. Obsidian is closed source, so entries describe behavior only, written fresh for Learning HUB.
 
 Merge note: several entries in this file are now forwarding notes because their subject moved to a dedicated file in this folder or to the pages folder. The live specifications are 05.02 (canvas boards, KNW-060 to KNW-079), 05.03 (graph view, KNW-080 to KNW-094), 05.04 (embeds, KNW-120 to KNW-128), 04.02 (tags PGS-050, search operators PGS-041) and 04.04 (quick switcher PGS-063). Forwarding notes are kept so old references resolve and are not counted as features.

@@ -1,5 +1,7 @@
 # 24.11 Exam statistics depth (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/streaks.ts`, `packages/core/tests/streaks-zone.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (block ARE-142+). Anchors: `packages/core/src/weakness.ts` (verified: `weaknessRadar`, `detectConfusionPairs`, `calculateTopicRetentionForecast`, `decomposeLeechCard`, `RevlogReviewEntry`), `packages/core/src/streaks.ts` (verified: `StreakState`, `recordActivity`, `liveStreak`, `localDayKey` with offsetMinutes). Folder 22 owns general statistics; this file covers exam-scoped statistics only.
 
 ### ARE-142 Per-exam statistics dashboard

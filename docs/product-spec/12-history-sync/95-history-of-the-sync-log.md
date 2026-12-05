@@ -1,5 +1,7 @@
 # 12.95 History of the sync log
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channels.ts`, `packages/db/tests/share-channels-repo.test.ts`
+
 Repo facts checked at commit 37105ab by reading appendSyncRecord, listSyncRecords and latestSyncOutcomePerChannel in packages/db/src/repos/share-channels.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-1010 Sync log rows

@@ -1,5 +1,7 @@
 # 27.118 A photo taken straight into the vault
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/stt-client.ts`, `apps/web/tests/stt-client.test.ts`
+
 A photo taken for the vault should not pass through the camera roll. These entries say how it is kept out.
 
 ### ENC-1140 The photo goes to the vault and not the camera roll

@@ -1,5 +1,7 @@
 # 06.163 Page designer: a block pinned to the top of the page
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A pinned page is DSG-11500 and a block the user hides is DSG-14100. Block order is stored in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-16300 A block pinned to the top of the page

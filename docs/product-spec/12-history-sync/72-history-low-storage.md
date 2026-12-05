@@ -1,5 +1,7 @@
 # 12.72 History low storage
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against apps/web/public/sw.js and packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. Changes are never dropped silently.
 
 ### HIS-780 Low storage warning

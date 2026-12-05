@@ -1,5 +1,7 @@
 # 08.306 Ambient focus: a session with the phone on a stand
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-graph.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user plays on a phone across the room is AMB-28300, a volume the phone buttons change is AMB-30300, and the audio graph lives in `apps/web/src/lib/audio-graph.ts`.
 
 ### AMB-30600 A session with the phone on a stand

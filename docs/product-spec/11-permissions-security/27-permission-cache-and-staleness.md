@@ -1,5 +1,7 @@
 # 11.27 Cached permission decisions and how stale they may be
 
+**Status:** done - wired and working; evidence: `packages/core/src/permissions/cache.ts`, `packages/core/tests/permissions-cache.test.ts`
+
 Every screen and every request needs a permission answer, and asking the database each time is too slow. These entries cover what may be cached, for how long, and what happens when a cached answer is older than the change it should reflect.
 
 ### PRM-310 The cache key is the full question

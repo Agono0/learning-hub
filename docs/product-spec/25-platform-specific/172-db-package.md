@@ -1,5 +1,7 @@
 # Platform contracts: database package (backup, merge, limits, transactions, paths, DDL)
 
+**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Grounded in `packages/db/src/{backup.ts,sync.ts,limits.ts,transaction.ts,paths.ts,schema-ddl.ts}` (read this session).
 
 ### PLAT-1265 Whole-database backup contract

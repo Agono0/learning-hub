@@ -1,5 +1,7 @@
 # 09.146 Channel host address rules
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/host-policy.ts`, `packages/core/tests/share-channels-host-policy-translated.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/core/src/share-channels/host-policy.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1490 Channel host address rules

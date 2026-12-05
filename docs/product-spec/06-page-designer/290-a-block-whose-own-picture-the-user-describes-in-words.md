@@ -1,5 +1,7 @@
 # 06.290 Page designer: a block whose own picture the user describes in words
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A caption under a picture is DSG-15500, a page the user hears read aloud is DSG-26900, and reading order lives in `packages/core/src/a11y.ts`.
 
 ### DSG-29000 A block whose own picture the user describes in words

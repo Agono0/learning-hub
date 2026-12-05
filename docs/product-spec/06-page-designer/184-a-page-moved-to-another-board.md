@@ -1,5 +1,7 @@
 # 06.184 Page designer: a page moved to another board
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. How many pages a board holds is DSG-4900 and who owns a page is DSG-3100. Boards are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-18400 A page moved to another board

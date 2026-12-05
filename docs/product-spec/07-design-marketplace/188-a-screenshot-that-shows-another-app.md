@@ -1,5 +1,7 @@
 # 07.188 Design marketplace: a screenshot that shows another app
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Opening a screenshot is MKT-8400 and a design that looks like another is MKT-10500. Screenshots are declared in `packages/core/src/plugin.ts`.
 
 ### MKT-18800 A screenshot that shows another app

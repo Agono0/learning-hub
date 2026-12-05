@@ -1,5 +1,7 @@
 # 06.138 Page designer: a page locked against edits
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Page rows are read and written in `packages/db/src/repos/canvas.ts` and a page's own menu is DSG-1200. A block's appearance comes from `packages/core/src/design-tokens/index.ts`.
 
 ### DSG-13800 A page its user locks

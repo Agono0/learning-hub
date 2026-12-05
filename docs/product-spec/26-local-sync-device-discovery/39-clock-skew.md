@@ -1,5 +1,7 @@
 # 26. Local sync: clock skew and time handling
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/pairing.ts`, `packages/core/tests/local-sync-pairing-qr.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per time-related failure mode. Merge semantics live in 12-merge-rules; pairing trust lives in 06-pairing-trust. These entries cover what skewed, jumping or missing clocks do to discovery and sync.
 
 ### DISC-090 Clock skew detection during pairing

@@ -1,5 +1,7 @@
 # 06.141 Page designer: a block the user hides from the page
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Blocks live in the block model at DSG-4000 and a page prints on the rule in DSG-9500. Blocks are stored through `packages/db/src/repos/canvas.ts` and the page menu is DSG-1200.
 
 ### DSG-14100 A block the user hides

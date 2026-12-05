@@ -1,5 +1,7 @@
 # 08.310 Ambient focus: a session while two apps play sound
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-graph.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session while a video plays in another app is AMB-27900, a session while the screen is recorded is AMB-27700, and the audio graph lives in `apps/web/src/lib/audio-graph.ts`.
 
 ### AMB-31000 A session while two apps play sound

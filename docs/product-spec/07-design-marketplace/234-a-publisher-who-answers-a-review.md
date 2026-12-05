@@ -1,5 +1,7 @@
 # 07.234 Design marketplace: a publisher who answers a review
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A review is MKT-17600, a publisher who answers a reader is MKT-100, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-23400 A publisher who answers a review

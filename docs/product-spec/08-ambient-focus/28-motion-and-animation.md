@@ -1,5 +1,7 @@
 # 08.28 Ambient focus: motion, animation and reduced motion
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/motion-budget.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/globals.css`, `apps/web/app/focus/page.tsx` and `packages/core/src/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-2800 Scene motion has a budget

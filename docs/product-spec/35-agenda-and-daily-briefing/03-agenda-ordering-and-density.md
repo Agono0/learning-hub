@@ -1,5 +1,7 @@
 # 35-03 Agenda ordering and density
 
+**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `packages/core/tests/agenda.test.ts`
+
 ### AGD-105 Fixed priority order and stable ties
 
 - **Parent / sub-features:** Parent: area 35. Children: none.

@@ -1,5 +1,7 @@
 # 07.206 Design marketplace: an item that replaces another
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item's own record is described in `packages/core/src/plugin.ts`, withdrawing an item is MKT-9900, and an item that another item needs is MKT-8200.
 
 ### MKT-20600 An item that replaces another

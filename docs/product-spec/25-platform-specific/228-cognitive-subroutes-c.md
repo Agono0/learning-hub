@@ -1,5 +1,7 @@
 # Platform: cognitive sub-routes C and curriculum root (pretesting, invariance, TMR, conceptual change, curriculum)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/cognitive/pretesting/route.ts`, `apps/web/tests/conceptual-change-route.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{cognitive/pretesting,cognitive/structural-invariance,cognitive/tmr,conceptual-change,curriculum}/route.ts` (read this session).
 
 ### PLAT-1550 Pretesting route contract

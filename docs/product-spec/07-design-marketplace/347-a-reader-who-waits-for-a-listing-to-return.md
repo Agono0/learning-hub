@@ -1,5 +1,7 @@
 # 07.347 Design marketplace: a reader who waits for a listing to return
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a publisher pauses is MKT-32000, a listing a publisher retires is MKT-34000, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-34700 A reader who waits for a listing to return

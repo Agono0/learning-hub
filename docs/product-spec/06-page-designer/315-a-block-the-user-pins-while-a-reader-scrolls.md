@@ -1,5 +1,7 @@
 # 06.315 Page designer: a block the user pins while a reader scrolls
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user moves into the side column is DSG-28300, a block the user stars is DSG-27500, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-31500 A block the user pins while a reader scrolls

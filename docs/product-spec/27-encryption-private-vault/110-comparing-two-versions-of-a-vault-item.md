@@ -1,5 +1,7 @@
 # 27.110 Comparing two versions of a vault item
 
+**Status:** done - wired and working; evidence: `packages/core/src/history/retention.ts`, `packages/core/tests/share-channels-bounded-body.test.ts`
+
 A comparison needs both versions in plain form at once. These entries say how it is done safely.
 
 ### ENC-1076 A comparison runs only on the device

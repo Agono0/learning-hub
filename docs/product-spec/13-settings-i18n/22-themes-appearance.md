@@ -1,5 +1,7 @@
 # 13.22 Themes and appearance settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens.ts`, `packages/core/tests/design-tokens-harness.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (THM block). Anchors: `packages/core/src/design-tokens.ts` (verified: `parseColor`, `relativeLuminance`, `contrastRatio`, `assertAA`, `parseCssCustomProperties`, `collectVars`, OKLab mixing).
 
 ### THM-001 Theme picker with contrast guarantee

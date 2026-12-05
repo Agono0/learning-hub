@@ -1,5 +1,7 @@
 # 24.15 Oral and practical exams (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/speech-text.ts`, `apps/web/tests/speech-text.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (block ARE-174+). Anchors: `apps/web/src/lib/speech-text.ts` (verified: `detectSpeechLang` with fallback, `normalizeForMatch`, `spokenMatchPercent`), `apps/web/src/lib/speech.ts` (verified: `isSpeechAvailable`, `speak`, `stopSpeaking`), migration 012 audio-voice (verified: `audio_sessions` table for hands-free voice review).
 
 ### ARE-174 Oral exam mode

@@ -1,5 +1,7 @@
 # 27.17 Metadata leakage and padding
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/sync-batcher.ts`, `apps/web/tests/sync-batcher.test.ts`
+
 Encryption hides content. These entries deal with what the ciphertext itself still tells an observer, and how much of it the app removes.
 
 ### ENC-160 What the server can still infer

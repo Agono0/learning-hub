@@ -1,5 +1,7 @@
 # 07.90 Design marketplace: who published an item
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and `packages/core/src/plugin.ts`. The publisher's own page is MKT-4700; a publisher removing a screenshot is MKT-8700.
 
 ### MKT-9000 The name on an item

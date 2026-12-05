@@ -1,5 +1,7 @@
 # 16.94 Schema distillation studio
 
+**Status:** done - wired and working; evidence: `apps/web/app/graph/page.tsx`, `packages/core/tests/schema-distillation-engine.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the Ausubel schema studio on the graph page, read from `SchemaDistillationStudio.tsx` and `schema-distillation.ts`. Test files exist by name. By reading, not run: the phrase check uses substring matches, the dominant mode is wrong for empty roles, and the export is a file only. Research citations in the code are unverified.
 
 ### SDS-001 Linking phrase precision and its blind spots

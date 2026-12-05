@@ -1,5 +1,7 @@
 # 19.18 Time zones, travel and long-distance study
 
+**Status:** done - wired and working; evidence: `packages/core/src/exam-prep/model.ts`, `packages/core/tests/timezone-planning.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..267. Grounded in `packages/core/src/streaks.ts` (`localDayKey(d, offsetMinutes)`, `isWeekend(d, offsetMinutes)`, `dateKeyOf`), `packages/core/src/reminders/index.ts` (`isQuietHours`, `extractTimeHHMM`), `packages/core/src/notification-center/index.ts` (`localDayBoundsIso`, `DND_PRESETS`), and the calendar sync entry PLN-170..177 in this folder, where CAL-004 carries the time zone rules. The user's own zone in this account is Africa/Cairo, so every test below names a second zone as well.
 
 ### PLN-270 The time zone is a setting, not a guess from the device

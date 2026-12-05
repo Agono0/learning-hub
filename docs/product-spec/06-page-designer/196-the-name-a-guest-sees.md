@@ -1,5 +1,7 @@
 # 06.196 Page designer: the name a guest sees
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/query-keys.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's name is stored with the page in `packages/db/src/repos/canvas.ts`. The access states are DSG-4200 and the guest view is DSG-4800.
 
 ### DSG-19600 The page's name in a guest's view

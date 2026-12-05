@@ -1,5 +1,7 @@
 # 29.02 Typicality rating
 
+**Status:** done - wired and working; evidence: `packages/core/src/categorization/category-fuzziness.ts`, `packages/core/tests/category-fuzziness.test.ts`
+
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in the categorization engine's typicality metric, the correlation helper and the bird set's normative values. The module tree `packages/core/src/categorization/category-fuzziness.ts` is named where an entry rests on it.
 
 ### CAT-201 The scale is Rosch's one-to-seven, and one means the best example

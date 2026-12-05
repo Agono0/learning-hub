@@ -1,5 +1,7 @@
 # 04.30 Page lifecycle states and archive
 
+**Status:** done - wired and working; evidence: `packages/core/src/tasks/trash.ts`, `packages/core/tests/tasks-trash.test.ts`
+
 The states a page moves through: draft, active, archived, trashed and purged, with exact transitions and what each state does to search, links and sharing. PGS-004 and PGS-148 own trash and retention, PGS-161 the untitled draft. This file owns the archive state and the full transition table.
 
 Research: `../research/notion-inventory-04-sharing.md` (archived and deleted pages), `../research/capacities-inventory-01-core-model.md` (object states), `../research/appflowy-inventory-07-collaboration-sharing.md` (page trash). Behavior sources only.

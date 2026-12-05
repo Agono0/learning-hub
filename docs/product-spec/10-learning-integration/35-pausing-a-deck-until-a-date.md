@@ -1,5 +1,7 @@
 # 10.35 Pausing a deck until a date
 
+**Status:** done - wired and working; evidence: `packages/core/src/decks/pause.ts`, `packages/core/tests/deck-pause.test.ts`
+
 Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the time-boxed break: pausing a whole deck until a stated date, what reviews do while it is paused, and how the deck comes back. Suspending a card is CRD-007; deck settings are `06-decks-hierarchy-and-settings.md` (DKC-001); forecasts that must exclude the paused cards are SCH-010; the day boundary is `27-timezones-and-the-day-boundary.md` (TZP-001).
 
 Read in the tree before writing:

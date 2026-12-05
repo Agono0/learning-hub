@@ -1,5 +1,7 @@
 # 27.9 Threat model, tests and review
 
+**Status:** done - wired and working; evidence: `packages/core/src/crypto-sync.ts`, `packages/core/tests/crypto-sync.test.ts`
+
 A threat model that lives only in a document rots. These entries turn it into an inventory, a table and a set of tests that run.
 
 ### ENC-080 Asset inventory

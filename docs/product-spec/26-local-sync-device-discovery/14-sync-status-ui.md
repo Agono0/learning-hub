@@ -1,5 +1,7 @@
 # 26. Local sync: status surfaces
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/session.ts`, `packages/core/tests/local-sync-session.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per place the user sees local sync state. Every surface reads the same state machine; no surface invents its own status.
 
 ### LSYN-035 Nearby sheet states

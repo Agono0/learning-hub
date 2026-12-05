@@ -1,5 +1,7 @@
 # 07.250 Design marketplace: an item a reader asks a friend about before buying
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a reader gifts to another person is MKT-22800, the price on an item page is MKT-6000, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25000 An item a reader asks a friend about before buying

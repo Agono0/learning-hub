@@ -1,5 +1,7 @@
 # 44.5 Dual-process diagnosis and reflective mind index (AS-BUILT)
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/dual-process/route.ts`, `apps/web/tests/dual-process-route.test.ts`
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/dual-process/route.ts`, its re-export `apps/web/app/api/dual-process/route.ts` and `packages/core/src/dualprocess/cognitive-forcing-engine.ts`. Numbers marked "measured" come from running the engine in a scratch vitest file that was not kept in the repo.
 
 ### RSN-141 Session evaluation derives hidden inputs from raw state

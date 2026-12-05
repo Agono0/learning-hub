@@ -1,5 +1,7 @@
 # 08.267 Ambient focus: a scene the user hears while the phone charges elsewhere
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session while the phone charges is AMB-18000, a session that ends while the phone is away is AMB-26303, and audio output lives in `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-26700 A scene the user hears while the phone charges elsewhere

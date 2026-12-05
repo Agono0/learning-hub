@@ -1,5 +1,7 @@
 # 03.24 Grid interaction details (full template entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens.ts`, `packages/core/tests/design-tokens-harness.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/airtable-inventory-01-views-automations-interfaces.md` (grid concepts), `../research/appflowy-inventory-02-databases-views.md` (grid behaviors, verified where cited).
 
 These entries own grid-specific interactions on top of DBS-200 (table view layout) and the cell editors (DBS-220 to DBS-231). Everything that writes goes through DBS-220.

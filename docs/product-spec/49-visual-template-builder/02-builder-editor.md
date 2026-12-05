@@ -1,5 +1,7 @@
 # 49.02 Visual template builder: the editor
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/blueprints/BlueprintStudio.tsx`, `apps/web/tests/template-starters.test.ts`
+
 Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-template.md`. Document model: `01-template-document-model.md`. Everything below is our design. The learner-side page designer is `../06-page-designer/`; this folder is the creator-side editor that produces packaged, updatable templates. Placement: web page `apps/web/app/template-studio/page.tsx` (new), components `apps/web/src/components/template-studio/` (new), core logic `packages/core/src/template-editor/` (new). The existing `apps/web/src/components/blueprints/BlueprintStudio.tsx` is the nearest authoring surface and is the style reference.
 
 ### VTB-200 Editor shell and the leader and follower split

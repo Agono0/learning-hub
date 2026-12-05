@@ -1,5 +1,7 @@
 # 06.321 Page designer: a page the user folds into sections
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block whose lines the user reveals one at a time is DSG-29800, blocks the user groups so they move together is DSG-31600, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-32100 A page the user folds into sections

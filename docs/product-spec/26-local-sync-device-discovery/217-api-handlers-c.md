@@ -1,5 +1,7 @@
 # Device sync: API handlers C (canvas, cards, causal, cognitive difficulty audit, cognitive load)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/canvas/route.ts`, `apps/web/tests/causal-route-actions.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{canvas/route.ts,cards/route.ts,causal/route.ts,cognitive/difficulty-audit/route.ts,cognitive-load/route.ts}` (read this session).
 
 ### DISC-956 Canvas route contract

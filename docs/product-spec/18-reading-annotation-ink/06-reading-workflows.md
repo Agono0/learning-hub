@@ -1,5 +1,7 @@
 # 18.6 Reading workflows, synthesis and citations
 
+**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `apps/web/tests/reading-route-shims.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `packages/core/src/reading.ts` holds `nextFragment` (default `wordsPerDay` 800), `ReadingSource` and `ReadingFragment` (verified). Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` and `../research/audit-learning-ink.md`. The Zotero and Mendeley citation research files are QUARANTINED and are not used or cited here; the citation model below is our own.
 
 ### RWF-001 Daily reading fragment

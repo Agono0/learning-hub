@@ -1,5 +1,7 @@
 # 27.111 Masked fields and reveal on tap
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/tests/private-vault-controller.test.ts`
+
 Some fields hold a number the screen should not show all the time. These entries say how masking works and where it stops.
 
 ### ENC-1084 A field can be marked secret

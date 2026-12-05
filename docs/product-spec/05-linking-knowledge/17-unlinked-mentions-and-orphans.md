@@ -1,5 +1,7 @@
 # 05.17 Unlinked mentions and orphan pages
 
+**Status:** done - wired and working; evidence: `packages/core/src/links/dead-ends.ts`, `packages/core/tests/dead-ends.test.ts`
+
 Finding text that names a page without linking to it, and pages that nothing links to. KNW-060 to 094 own backlink analytics and suggestions at the index level; this file owns the unlinked mention scan, the link-it action, and the orphan and dead end lists with exact definitions.
 
 Research: `../research/obsidian-inventory-01-links.md` (unlinked mentions), `../research/obsidian-inventory-04-graph.md` (orphans), `../research/logseq-inventory-03-journals-graph-search.md` (unlinked references). Behavior sources only.

@@ -1,5 +1,7 @@
 # Platform: core learning engines (streaks, sessions, retrieval coverage, mnemonics, linter)
 
+**Status:** done - wired and working; evidence: `packages/core/src/linter.ts`, `packages/core/tests/linter.test.ts`
+
 Grounded in `packages/core/src/{streaks.ts,review.ts,retrieval.ts,memory.ts,linter.ts}` (read this session).
 
 ### PLAT-1590 Streak logic contract

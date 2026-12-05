@@ -1,5 +1,7 @@
 # 17.66 Capture import and merge
 
+**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover importing a backup into the device with the existing merge, grounded in `packages/db/src/sync.ts` (read). Export is 17.47.
 
 ### IMQ-001 Importing a capture backup with merge

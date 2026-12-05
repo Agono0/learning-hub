@@ -1,5 +1,7 @@
 # 06.158 Page designer: two blocks of the same kind side by side
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The grid is DSG-2500 and a block dragged over another is DSG-14900. Block positions are written through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-15800 Two blocks of the same kind side by side

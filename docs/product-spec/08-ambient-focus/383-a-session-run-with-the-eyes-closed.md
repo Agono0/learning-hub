@@ -1,5 +1,7 @@
 # 08.383 Ambient focus: a session run with the eyes closed
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session run with the phone in a pocket is AMB-36600, a session the user asks about by voice is AMB-36900, and session time lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-38300 A session run with the eyes closed

@@ -1,5 +1,7 @@
 # 16.23 Desktop shell and window management
 
+**Status:** done - wired and working; evidence: `packages/core/src/ingest.ts`, `packages/core/tests/ingest.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the desktop menu, window state, tray, file open, hotkey and updates. Core desktop is 16.3.
 
 ### WNM-001 Desktop menu bar and commands

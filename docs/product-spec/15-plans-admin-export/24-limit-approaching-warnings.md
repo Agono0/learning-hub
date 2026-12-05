@@ -1,5 +1,7 @@
 # 15.24 Limit-approaching warnings
 
+**Status:** done - wired and working; evidence: `packages/core/src/usage/warnings.ts`, `packages/core/tests/usage-warnings.test.ts`
+
 Header: repo read at branch head `1dcc051d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns telling a workspace it is coming up on a plan limit before it hits the wall: the thresholds, the in-app warnings, and the one email each limit sends per cycle. The limits themselves and what happens at the wall are `01-plan-limits-and-entitlements.md` (PLN-120, ENT-001 to ENT-006); usage metering is `02-usage-metering.md` (USE-001); upgrade prompts are `03-upgrade-and-downgrade-flows.md`.
 
 Read in the tree before writing:

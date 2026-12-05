@@ -1,5 +1,7 @@
 # 12.08 History on shared content
 
+**Status:** done - wired and working; evidence: `packages/db/src/schema.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`notes` with `updatedAt` and no version table, `noteBullets` with `position`, `noteLinks`), `packages/db/src/sync.ts` (whole-snapshot `mergeBackup`) and `packages/core/src/collaborative/` (a CSCL turn engine with `TransactiveAct`, `CollaborativeRole` and question stems, not an editor transport). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 History today is a local matter: a note row has `updatedAt`, snapshots are described in HIS-020 to HIS-028, and sync merges whole snapshots. Once two people edit one page, every history question gains a second person: whose edit is this, what may I see of it, and what happens when I restore a version they have moved past. These entries answer those, and they assume the merge model from COL-001 is decided.

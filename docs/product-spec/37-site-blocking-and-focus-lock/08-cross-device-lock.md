@@ -1,5 +1,7 @@
 # 37.08 Device-local lock state
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/focus/max/route.ts`, `packages/core/tests/focus-lock-tiers.test.ts`
+
 Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. Cross-device lock display is designed in AMB-1306 (folder 08), and the loopback bridge in DSK-011 (folder 16). No shipped code syncs a lock between the user's devices: the extension talks only to the same machine. This file therefore covers what is device-local and real, and adds no sync entry.
 
 ### LOK-801 Resume after reboot or app kill

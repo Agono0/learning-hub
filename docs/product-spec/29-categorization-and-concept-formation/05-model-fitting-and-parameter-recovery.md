@@ -1,5 +1,7 @@
 # 29.05 Model fitting and parameter recovery
 
+**Status:** done - wired and working; evidence: `packages/core/src/categorization/prototype-distance.ts`, `packages/core/tests/prototype-distance.test.ts`
+
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in the engine's fitting functions, its statistics helper and the model comparison schema, with the module tree's comparison helper named where an entry rests on it.
 
 ### CAT-501 Both representation models are fit to the learner's own choices

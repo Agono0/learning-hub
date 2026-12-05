@@ -1,5 +1,7 @@
 # 05.28 Knowledge integrity and repair
 
+**Status:** done - wired and working; evidence: `packages/core/src/links/integrity.ts`, `packages/core/tests/integrity.test.ts`
+
 Keeping the link index, the stored links and the page text in agreement: rebuild, verify, repair, and report. KNW-120 to 128 own the index pipeline. This file owns the integrity checks and the repair tools a person or an admin can run.
 
 Research: `../research/obsidian-inventory-01-links.md` (link updating), `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (recovery behavior), `../research/logseq-inventory-03-journals-graph-search.md` (re-index). Behavior sources only.

@@ -1,5 +1,7 @@
 # 08.08 Ambient focus: session records, journal and statistics
 
+**Status:** done - wired and working; evidence: `apps/web/app/journal/page.tsx`, `packages/core/tests/focus-weekly-review.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/journal/page.tsx`, `apps/web/app/metrics/page.tsx`, `apps/web/app/worklog/page.tsx`, `packages/core/src/focus-timer/index.ts` and `apps/web/src/lib/weekly.ts`. Entries below are our design unless a Sources line says otherwise.
 
 ### AMB-900 What a focus session records

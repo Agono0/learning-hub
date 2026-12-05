@@ -1,5 +1,7 @@
 # 07.222 Design marketplace: an item whose publisher answers a question in the description
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A question a reader asks a publisher is MKT-19600, an answer a publisher writes is MKT-19601, and a listing's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22200 An item whose publisher answers a question in the description

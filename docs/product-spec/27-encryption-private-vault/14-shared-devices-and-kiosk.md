@@ -1,5 +1,7 @@
 # 27.14 Shared devices and kiosk sessions
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/PairedDevicesPanel.tsx`, `packages/core/tests/groups-roles.test.ts`
+
 Some devices belong to nobody. These entries cover what the vault does when the person using it will not be the person who owns the device.
 
 ### ENC-130 A shared-device session

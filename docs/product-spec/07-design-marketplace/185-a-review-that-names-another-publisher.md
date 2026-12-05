@@ -1,5 +1,7 @@
 # 07.185 Design marketplace: a review that names another publisher
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The decision and what it means is MKT-6100 and a page that states how review works is MKT-3400. Reviews are read through `packages/core/src/plugin.ts`.
 
 ### MKT-18500 A review that names another publisher

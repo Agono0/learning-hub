@@ -1,5 +1,7 @@
 # 18.46 Resume and reading history
 
+**Status:** done - wired and working; evidence: `packages/core/src/reading.ts`, `packages/core/tests/reading-extractor.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover resuming documents and a local reading history list. Core reading is 18.4.
 
 ### RSM-001 Resume where you left off

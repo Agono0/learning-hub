@@ -1,5 +1,7 @@
 # 06.143 Page designer: a block that holds a date
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block model is DSG-4000 and blocks are stored through `packages/db/src/repos/canvas.ts`. The page's own header date is DSG-14201 and the page's language rule is DSG-9300.
 
 ### DSG-14300 A date block placed in a page

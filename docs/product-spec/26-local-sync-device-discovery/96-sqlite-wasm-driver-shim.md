@@ -1,5 +1,7 @@
 # 26. Sync storage: sqlite-wasm driver shim as implemented
 
+**Status:** done - wired and working; evidence: `packages/db/src/driver/sqlite-wasm-drizzle.ts`, `packages/db/tests/sqlite-wasm-driver.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries document the shipped driver shim that lets the repo's drizzle sync code (`mergeBackup`, `backupAll`, cloud sync) run unchanged on the wasm build of SQLite, which is what makes the same merge engine usable in browsers and webviews. Every baseline below was read in code.
 
 ### DISC-363 better-sqlite3-compatible surface over sqlite-wasm

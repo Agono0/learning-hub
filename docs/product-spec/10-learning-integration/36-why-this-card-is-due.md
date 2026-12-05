@@ -1,5 +1,7 @@
 # 10.36 Why this card is due
 
+**Status:** done - wired and working; evidence: `packages/core/src/cards/explain.ts`, `packages/core/tests/explain-card.test.ts`
+
 Header: repo read at branch head `d3508459` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the per-card explanation surface: for any card, a plain answer to "why is this due today", built from the card's real scheduling state. The scheduler is `02-scheduling-comparison.md` (SCH-001 to SCH-013); the decision version stamp is SCH-013; the review log is `04-review-session-and-card-state.md`; the card browser is `17-card-browser-and-search.md` (CBR-001).
 
 Read in the tree before writing:

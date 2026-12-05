@@ -1,5 +1,7 @@
 # 18.24 Citation, glossary, listening and display
 
+**Status:** done - wired and working; evidence: `packages/core/src/ingest.ts`, `packages/core/tests/ingest.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover citing passages, metadata, glossary, read aloud, display options and annotated export. Annotation review is 18.22.
 
 ### CIT-001 Cite a passage

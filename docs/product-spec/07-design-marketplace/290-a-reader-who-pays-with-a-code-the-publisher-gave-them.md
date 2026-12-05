@@ -1,5 +1,7 @@
 # 07.290 Design marketplace: a reader who pays with a code the publisher gave them
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A price the reader pays in two parts is MKT-26700, a card that is refused is MKT-26600, and sale records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29000 A reader who pays with a code the publisher gave them

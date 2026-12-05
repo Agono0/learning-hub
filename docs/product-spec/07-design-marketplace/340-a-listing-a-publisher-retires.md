@@ -1,5 +1,7 @@
 # 07.340 Design marketplace: a listing a publisher retires
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A publisher who changes a listing is MKT-26000, a paused listing is MKT-31300, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-34000 A listing a publisher retires

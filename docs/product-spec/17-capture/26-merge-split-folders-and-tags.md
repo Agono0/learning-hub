@@ -1,5 +1,7 @@
 # 17.26 Merge, split, folders and tags
 
+**Status:** done - wired and working; evidence: `packages/core/src/capture/merge.ts`, `packages/core/tests/merge.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover merging, splitting, folders, tag management, archive, note links and bulk history. Core capture is 17.1 to 17.16.
 
 ### MSC-001 Merge captures

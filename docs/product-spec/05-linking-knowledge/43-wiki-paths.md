@@ -1,5 +1,7 @@
 # 05.43 Wiki paths and namespaces
 
+**Status:** done - wired and working; evidence: `packages/core/src/knowledge/paths.ts`, `packages/core/tests/note-paths.test.ts`
+
 Path style names such as projects/alpha/plan for notes, with namespace pages. Titles stay unique rules per KNW-001; paths are an added convention, not a folder tree.
 
 Research: `../research/logseq-inventory-02-queries.md`, `../research/obsidian-inventory-02-canvas.md`, `../research/roam-inventory-01-core-model.md` (page names). Behavior sources only.

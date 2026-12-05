@@ -1,5 +1,7 @@
 # 08.293 Ambient focus: a scene the user plays while a baby sleeps nearby
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene a neighbour can hear is AMB-20000, volume limits and hearing comfort are AMB-2400, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-29300 A scene the user plays while a baby sleeps nearby

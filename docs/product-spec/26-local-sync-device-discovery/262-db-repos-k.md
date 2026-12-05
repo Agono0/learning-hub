@@ -1,5 +1,7 @@
 # Device & Sync Spec Entries - DB Repositories K
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/retrieval-forgetting.ts`, `packages/db/tests/search-scoped.test.ts`
+
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 149, file 3 of 3: packages/db repositories (retrieval-forgetting, retrieval, search, share-channel-analytics, share-channel-collections). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

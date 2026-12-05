@@ -1,5 +1,7 @@
 # 06.298 Page designer: a block whose own lines the user reveals one at a time
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user collapses is DSG-21100, text hidden behind a spoiler is DSG-24800, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-29800 A block whose own lines the user reveals one at a time

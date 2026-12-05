@@ -1,5 +1,7 @@
 # 19.60 Deliberate practice clinical suite
 
+**Status:** done - wired and working; evidence: `packages/core/src/deliberate/deliberate-practice-engine.ts`, `packages/core/tests/deliberate-practice-engine.test.ts`
+
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/deliberate/deliberate-practice-engine.ts` lines 482 to 634, the clinical suite, read in full. The posterior in the base rate drill was recomputed by hand and matches. Clinical claims were not checked against any source and are marked [unverified]. Tests were not run. Findings: instruction style repair lines in clinical voice; an unsourced leading cause claim; one tag that fits a belief badly; no safety frame on the suite.
 
 ### PLN-541 Clinical suite background and goal

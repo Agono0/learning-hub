@@ -1,5 +1,7 @@
 # 07.366 Design marketplace: a reader who buys the same listing twice
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A buyer's own library is MKT-31000, a listing's own price is MKT-25600, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-36600 A reader who buys the same listing twice

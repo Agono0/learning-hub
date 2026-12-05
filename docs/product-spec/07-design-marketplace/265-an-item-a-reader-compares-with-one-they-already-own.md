@@ -1,5 +1,7 @@
 # 07.265 Design marketplace: an item a reader compares with one they already own
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Comparing two items is MKT-22100, an item's last update and version is MKT-6400, and the listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-26500 An item a reader compares with one they already own

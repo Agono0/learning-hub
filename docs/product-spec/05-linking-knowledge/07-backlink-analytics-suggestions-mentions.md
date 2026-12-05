@@ -1,5 +1,7 @@
 # 05.07 Backlink analytics, link suggestions and unlinked mentions
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/links/health/route.ts`, `packages/core/tests/link-stats.test.ts`
+
 The reading side of linking: what the link index can tell a user about their own vault, how the app proposes links the user did not make, and how a mention that is plain text becomes a link. KNW-001 owns the link index, KNW-002 the backlinks panel, KNW-004 rename safety, KNW-080 the graph data contract and KNW-087 orphans and unresolved targets. This file specifies the reports, the suggestion pipeline and the mention workflow without restating those entries.
 
 Research: `../research/obsidian-inventory-01-links.md` (backlinks, unlinked mentions and the mention toggle), `../research/obsidian-inventory-04-graph.md` (graph counts and orphan display), `../research/capacities-inventory-02-linking-graph-dates.md` (object linking and backlink surfaces), `../research/anytype-inventory-02-queries-collections-views-graph.md` (graph and relation views), `../research/logseq-inventory-03-journals-graph-search.md` (graph and search surfaces). Behavior sources only.

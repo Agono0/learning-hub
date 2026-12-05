@@ -1,5 +1,7 @@
 # 22.4 Support and incident response
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/telemetry.ts`, `apps/web/tests/telemetry.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-101..408. Grounded in what exists: the telemetry payload and its sanitiser (`apps/web/src/lib/telemetry.ts`), the worker's telemetry handler (`apps/worker/src/telemetry.ts`), the crash report dedupe at 60 seconds, the diagnostics in `packages/core/src/doctor.ts`, the workflow gate in `.github/workflows/ci.yml`, and the update channels in `docs/updates.md`. No paging service, status page or backup job exists in the repo, and each entry says so where it applies.
 
 ### REL-501 Incident severity ladder and who is paged

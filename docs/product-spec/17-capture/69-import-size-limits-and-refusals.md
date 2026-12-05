@@ -1,5 +1,7 @@
 # 17.69 Import size limits and refusals
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/html-limit.ts`, `apps/web/tests/reading-route-shims.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover size limits for article and book import and what a refusal does, grounded in `apps/web/src/server/handlers/reading/ingest/route.ts`, `apps/web/src/lib/html-limit.ts`, `packages/core/src/html-scan.ts` and `apps/web/tests/reading-html-too-large.test.ts` (read). Web extraction is 17.42.
 
 ### HLM-001 Size limits on article and book import

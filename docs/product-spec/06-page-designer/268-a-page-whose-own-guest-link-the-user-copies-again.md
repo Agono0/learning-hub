@@ -1,5 +1,7 @@
 # 06.268 Page designer: a page whose own guest link the user copies again
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A guest link that has expired is DSG-18100, who can see and change a page is DSG-6600, and the check before sharing or exporting is DSG-4500.
 
 ### DSG-26800 A page whose own guest link the user copies again

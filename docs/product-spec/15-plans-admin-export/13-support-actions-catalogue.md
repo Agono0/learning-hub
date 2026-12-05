@@ -1,5 +1,7 @@
 # 15.13 Support actions catalogue
 
+**Status:** done - wired and working; evidence: `packages/core/src/permissions/index.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Header: repo read at branch head `ed1b22bd` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the list of actions a support operator can take on a workspace, each with its preconditions, its audit entry and its undo. `07-billing-hygiene-and-support.md` (SUP-001) says support can see state and not content; this file says what support may change, because "no content access" is not the same as "no powers".
 
 Read in the tree before writing:

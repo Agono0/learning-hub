@@ -1,5 +1,7 @@
 # 06.389 Page designer: a canvas patch written by the repo
 
+**Status:** done - wired and working; evidence: `packages/db/src/limits.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What a block can link to is DSG-6600, a page deleted while it is open is covered by 06.75, and the writes are `createCanvas`, `updateCanvas` and `deleteCanvas` in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-38900 A title patched to blank

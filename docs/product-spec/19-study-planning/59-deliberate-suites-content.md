@@ -1,5 +1,7 @@
 # 19.59 Deliberate practice suites content
 
+**Status:** done - wired and working; evidence: `packages/core/src/deliberate/deliberate-practice-engine.ts`, `packages/core/tests/deliberate-practice-engine.test.ts`
+
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/deliberate/deliberate-practice-engine.ts` lines 159 to 634, the three suites. The structure was read for all three through a line search of ids, tiers and bug classes. The full text was read for the first suite and the first drills of the second; the clinical suite prompts and the second and third impasse texts were not read in full. Tests were not run. Findings: the correct option is always first; one drill has two options; an overclaim word in a prompt; one tag looks wrong for its error; the clinical suite needs a no advice line on its screen.
 
 ### PLN-535 Suite table shape

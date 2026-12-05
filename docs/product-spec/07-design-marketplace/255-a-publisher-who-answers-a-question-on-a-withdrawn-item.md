@@ -1,5 +1,7 @@
 # 07.255 Design marketplace: a publisher who answers a question on an item they withdrew
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a publisher withdraws is MKT-24500, a support channel that names its owner is MKT-2100, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25500 A publisher who answers a question on a withdrawn item

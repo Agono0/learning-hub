@@ -1,5 +1,7 @@
 # 17.4 Capture templates and email-in
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/capture/page.tsx`, `packages/core/tests/template-gallery.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/gap5-templates-clipping-capture-v2.md` sections 3 to 9 (template lifecycle notes, provisional, dated) and `../research/obsidian-inventory-13-templates.md` (docs only). Template lifecycle rules that belong to the editor are in area 02; this file covers the capture side.
 
 ### TPL-001 Template applied at capture time

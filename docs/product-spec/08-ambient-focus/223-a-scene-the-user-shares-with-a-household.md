@@ -1,5 +1,7 @@
 # 08.223 Ambient focus: a scene the user shares with a household
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene shared by a link is AMB-16700, two people in one room is AMB-17900, and a scene's layers live in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-22300 A scene the user shares with a household

@@ -1,5 +1,7 @@
 # 08.244 Ambient focus: a scene whose own start the user delays
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene is AMB-10600, a scene that fades in is AMB-21000, and the sound engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-24400 A scene whose own start the user delays

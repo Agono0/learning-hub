@@ -1,5 +1,7 @@
 # 05.47 Local graph of one note
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/knowledge/LocalFilters.tsx`, `packages/core/tests/knowledge-graph-local.test.ts`
+
 A small graph around the open note. The global graph is 05.03; this file owns the local neighborhood view.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

@@ -1,5 +1,7 @@
 # 06.255 Page designer: a page whose own blocks the user reorders with a handle
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user moves with the keyboard is DSG-24000, the block order is DSG-21101, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-25500 A page whose own blocks the user reorders with a handle

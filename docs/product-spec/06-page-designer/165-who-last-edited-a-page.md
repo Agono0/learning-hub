@@ -1,5 +1,7 @@
 # 06.165 Page designer: who last edited a page
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Two people in one page are DSG-10200 and page ownership is DSG-3100. Edits are recorded through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-16500 Who last edited a page

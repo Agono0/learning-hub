@@ -1,5 +1,7 @@
 # 07.226 Design marketplace: an item whose publisher sets a refund window
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A refund is MKT-20203, an item's own price is MKT-6000, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22600 An item whose publisher sets a refund window

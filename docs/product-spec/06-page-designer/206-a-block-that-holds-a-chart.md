@@ -1,5 +1,7 @@
 # 06.206 Page designer: a block that holds a chart
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block kinds are DSG-8800 and the page's own blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-20600 A block that holds a chart

@@ -1,5 +1,7 @@
 # 07.192 Design marketplace: an item a reader cannot install in their region
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing is held in `packages/core/src/plugin.ts` and the install call is `apps/web/src/lib/plugins.ts`. The licence line is MKT-9100.
 
 ### MKT-19200 An item a reader cannot install in their region

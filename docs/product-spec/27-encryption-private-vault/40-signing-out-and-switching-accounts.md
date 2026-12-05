@@ -1,5 +1,7 @@
 # 27.40 Signing out and switching accounts
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/PairedDevicesPanel.tsx`, `apps/web/tests/private-vault-controller.test.ts`
+
 Most vault leaks on a shared browser come from a sign out that only looked like one. These entries define what leaving the vault actually does.
 
 ### ENC-390 What signing out must do

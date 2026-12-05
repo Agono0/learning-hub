@@ -1,5 +1,7 @@
 # 18.27 Document intake and versions
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/api.ts`, `apps/web/tests/api-helpers.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover import checks, thumbnails, large files, duplicates, versions, deletion and licence notes. Core reading is 18.4.
 
 ### DCT-001 Document import checks

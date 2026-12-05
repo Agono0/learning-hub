@@ -1,5 +1,7 @@
 # Core contracts: db internals (row limits, transactions, merge, driver-agnostic client)
 
+**Status:** done - wired and working; evidence: `packages/db/src/index.ts`, `packages/db/tests/link-index-resolution.test.ts`
+
 Grounded in `packages/db/src/{limits,transaction,sync,index}.ts` (read this session).
 
 ### DISC-833 Row-limit guard contract

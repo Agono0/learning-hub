@@ -1,5 +1,7 @@
 # 07.266 Design marketplace: an item a reader pays for with a card that is refused
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The price a reader sees before paying is MKT-6000, a licence the reader accepts before installing is MKT-16200, and purchases live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-26600 An item a reader pays for with a card that is refused

@@ -1,5 +1,7 @@
 # 16.96 Circadian alertness studio
 
+**Status:** done - wired and working; evidence: `apps/web/app/physiology/page.tsx`, `packages/core/tests/circadian-alertness.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the circadian alertness studio on the physiology page, read from `alertness.ts`, the binaural presets and the studio. Test files exist by name. Numbers come from a Python port of the formulas, not the repo runner. By reading and calculation: the default curve has no peak zone, the wind down label is rarely reached, and the planner sync button ignores the peak window. The cited research is unverified.
 
 ### CAS-001 Alertness curve and cognitive windows: what it really outputs

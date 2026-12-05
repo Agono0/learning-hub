@@ -1,5 +1,7 @@
 # 08.22 Ambient focus: a screen other people can see
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/shared-display.test.ts`
+
 Repo checked at commit 37105ab; the Baseline lines below were re-read at commit de1e4122. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/app/journal/page.tsx` and the scene model in AMB-1200. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-2200 Shared space mode

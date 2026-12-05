@@ -1,5 +1,7 @@
 # 25. Platform-specific: Web and PWA
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `apps/web/tests/clipboard.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The web app is the core product surface and the same code runs inside the native shells. PWA pieces: `apps/web/public/manifest.webmanifest`, `sw.js`, `offline.html` (existing), glue in `apps/web/src/platform/pwa.ts` (existing).
 
 ### PLAT-080 Web app manifest and installability

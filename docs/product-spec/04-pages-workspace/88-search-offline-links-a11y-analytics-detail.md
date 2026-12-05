@@ -1,5 +1,7 @@
 # 04.88 State and error detail for search offline and denied states, result links and export, search accessibility and analytics
 
+**Status:** done - wired and working; evidence: `packages/core/src/search/export.ts`, `packages/core/tests/search-export.test.ts`
+
 Per state and per error detail that deepens PGS-208, PGS-209, PGS-210 and PGS-211. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/obsidian-inventory-08-search.md`. Behavior sources only.

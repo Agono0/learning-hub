@@ -1,5 +1,7 @@
 # 08.30 Ambient focus: clock and time of day
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/focus-clock-a11y.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `packages/core/src/circadian/` and `apps/web/src/lib/audio-engine.ts`. Everything below is our design unless a Sources line says otherwise. Nothing here reads a calendar, a location or a person's habits to decide what to show.
 
 ### AMB-3000 A clock on the ambient screen

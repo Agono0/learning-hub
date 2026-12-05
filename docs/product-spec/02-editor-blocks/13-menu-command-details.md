@@ -1,5 +1,7 @@
 # 02.13 Menu and command surface details (full template entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/blocks/move.ts`, `packages/core/tests/designer-block-move.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/obsidian-inventory-16-commands-hotkeys.md` (command and hotkey requirements, verified where cited), `../research/notion-inventory-02-blocks.md` (menu behaviors as concepts), `../research/appflowy-inventory-01-editor-blocks.md` (slash menu and context menu, verified where cited).
 
 These entries deepen BLK-032 (slash menu), BLK-033 (block handle and menu), BLK-037 (context menu), BLK-038 (find and replace) and BLK-039 (undo and redo).

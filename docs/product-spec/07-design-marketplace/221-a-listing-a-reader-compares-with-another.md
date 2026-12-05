@@ -1,5 +1,7 @@
 # 07.221 Design marketplace: a listing a reader compares with another
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Comparing items is MKT-13500, a listing's own figure is MKT-17600, and a listing's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22100 A listing a reader compares with another

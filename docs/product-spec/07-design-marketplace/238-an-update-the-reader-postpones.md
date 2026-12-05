@@ -1,5 +1,7 @@
 # 07.238 Design marketplace: an update the reader postpones
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item's own version is MKT-11000, an item a publisher withdraws is MKT-9900, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-23800 An update the reader postpones

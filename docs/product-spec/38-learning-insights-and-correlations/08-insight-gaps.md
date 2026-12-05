@@ -1,5 +1,7 @@
 # 38.08 Insight gaps
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/insights/route.ts`, `packages/core/tests/learning-insights.test.ts`
+
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file records where the shipped insight code is weaker than its own comments or than the honesty rules in 38.03 and 38.04. Each entry names one gap and what closing it needs. No owned folder was found to contradict these.
 
 ### LSI-801 Retention is correct share of all reviews, not mature true retention

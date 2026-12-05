@@ -1,5 +1,7 @@
 # 16.66 Keyboard first workflows
 
+**Status:** done - wired and working; evidence: `packages/core/src/keyfirst/flows.ts`, `packages/core/tests/flows.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover heavy keyboard use: navigation, selection and bulk work without a pointer. Core accessibility is 16.1.
 
 ### KLM-001 Full keyboard path for each core flow

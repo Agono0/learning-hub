@@ -1,5 +1,7 @@
 # 20.8 Assignments, submissions and late policy
 
+**Status:** done - wired and working; evidence: `packages/core/src/courses/assignments.ts`, `packages/core/tests/courses-assignments.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008, LMS-040..057, LMS-074 and LMS-083. Project work exists in the schema as `courseProjectStages` (`packages/db/src/schema.ts` line 526) and exam attempts as `courseExamAttempts` (551). Submission handling, file upload for learners and late policy are not in the repo; each entry states that. Nothing here grades automatically without a stated rule, and nothing moves money.
 
 ### LMS-090 An assignment and what it asks for

@@ -1,5 +1,7 @@
 # 12.19 Trash in a shared workspace
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/pages/[id]/route.ts`, `packages/db/tests/deletion-log.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`deletedAt` on the page table only), HIS-001 (trash for every deletable object type), HIS-004 (retention window), HIS-005 (emptying the trash), HIS-081 (restoring a container restores its contents), COL-031 (roles and permission matrix), COL-210 (owner, editor and contributor). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Trash was written for one person's notes. In a shared workspace the same action means something else: whose trash, who can restore, what a member sees after an owner deletes their page. These entries state the shared rules without changing the single-user behavior.

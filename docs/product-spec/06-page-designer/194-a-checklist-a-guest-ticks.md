@@ -1,5 +1,7 @@
 # 06.194 Page designer: a checklist a guest ticks
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A checklist inside a block is 06.97 and the three access states are DSG-4200. Checklist state is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-19400 A checklist a guest ticks

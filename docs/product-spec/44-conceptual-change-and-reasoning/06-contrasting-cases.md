@@ -1,5 +1,7 @@
 # 44.6 Contrasting cases and invented metrics (AS-BUILT)
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/contrasting/route.ts`, `apps/web/tests/contrasting-route.test.ts`
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/contrasting/route.ts`, `apps/web/app/api/contrasting/route.ts` and `packages/core/src/contrasting/contrasting-engine.ts`. Numbers marked "measured" come from running the engine in a scratch vitest file that was not kept in the repo. Existing contract entries PLAT-1469, DISC-611 and PLAT-1447 cover structure only.
 
 ### RSN-151 Handler defaults score an empty request

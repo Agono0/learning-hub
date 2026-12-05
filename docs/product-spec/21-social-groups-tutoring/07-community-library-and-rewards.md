@@ -1,5 +1,7 @@
 # 21.7 Community library and rewards
 
+**Status:** done - wired and working; evidence: `packages/core/src/community/copies.ts`, `packages/core/tests/community-copies.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-301..308 and SOC-501..506. Grounded in `packages/core/src/online/index.ts`, which holds `communityItemSchema`, the content safety filter (`filterContentSafety`) and the room message cap of 500 characters, and in `packages/core/src/guilds/index.ts`, which holds the milestones 0, 1000, 3500, 8000, 16000 and 30000 and the bonuses 0, 2, 5, 8, 12 and 15 percent. Nothing here adds money: no item is sold, priced or traded.
 
 ### SOC-701 Community items: what may be shared and by whom

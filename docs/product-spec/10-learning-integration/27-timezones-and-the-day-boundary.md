@@ -1,5 +1,7 @@
 # 10.27 Timezones and the day boundary
 
+**Status:** done - wired and working; evidence: `packages/core/src/circadian/alertness.ts`, `packages/core/tests/circadian-alertness.test.ts`
+
 Header: repo read at branch head `1dcc051d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what a day means for study: the boundary that separates one day's queue from the next, what happens when the learner travels or the clock changes, and how a due date is stated. Daily limits and queue ordering are `02-scheduling-comparison.md` (SCH-006); the exam row's date is `07-exam-prep-and-mock-exams.md` (XPR-001); the planner's countdown is `../19-study-planning/03-exam-countdown-and-coverage-pace.md` (PLN-120); the review log is `20-review-log-sync.md` (RVS-001).
 
 Read in the tree before writing:

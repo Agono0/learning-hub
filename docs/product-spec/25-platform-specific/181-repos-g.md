@@ -1,5 +1,7 @@
 # Platform persistence: db repositories G (reminders, retention planner, retrieval, retrieval-forgetting, search)
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/reminders.ts`, `packages/db/tests/search-scoped.test.ts`
+
 Grounded in `packages/db/src/repos/{reminders,retention-planner,retrieval,retrieval-forgetting,search}.ts` (read this session).
 
 ### PLAT-1316 Reminders repository contract

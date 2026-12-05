@@ -1,5 +1,7 @@
 # 07.383 Design marketplace: a teacher who sets up a listing for a class
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a reader sets up for a family member is MKT-27600, a listing a team buys only when enough join is MKT-37300, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-38300 A teacher who sets up a listing for a class

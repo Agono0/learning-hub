@@ -1,5 +1,7 @@
 # 25. Platform-specific: error states per platform
 
+**Status:** done - wired and working; evidence: `apps/web/src/platform/pwa.ts`, `packages/core/tests/discovery-android-errors.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per platform error family: exact trigger, user-facing message behavior, retry policy and recovery path. Capability rules live in files 01 to 08 of this folder; these entries cover only what happens when something fails.
 
 ### PLAT-150 Android discovery error states

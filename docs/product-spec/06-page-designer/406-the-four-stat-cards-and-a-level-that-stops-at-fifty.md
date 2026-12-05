@@ -1,5 +1,7 @@
 # 06.406 Page designer: the four stat cards and a level that stops at fifty
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/widgets.tsx`, `packages/core/tests/elo-xp-journal.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The cards are `StatsWidget` and `CountUpValue` in `apps/web/src/components/dashboard/widgets.tsx` (lines 138 to 251). The level maths is `packages/core/src/xp.ts`. The data comes from `apps/web/src/server/handlers/dashboard/route.ts`. The agenda, quote, activity and insights widgets are `405-the-agenda-quote-and-activity-widgets-and-what-they-say.md`, and the review and exam widgets are `403` and `404` in this folder. All claims are a reading of the code. The level numbers below were computed by hand from the formula in `xp.ts` and nothing was run in the app.
 
 ### DSG-40600 A level bar that points at a level which does not exist

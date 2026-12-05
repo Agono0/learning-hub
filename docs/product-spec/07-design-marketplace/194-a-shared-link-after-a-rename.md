@@ -1,5 +1,7 @@
 # 07.194 Design marketplace: a shared link that still works after a rename
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin-loader.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing is held in `packages/core/src/plugin.ts`, a rename is MKT-11700, and sharing an item page is MKT-8600.
 
 ### MKT-19400 A shared link that still works after a publisher renames an item

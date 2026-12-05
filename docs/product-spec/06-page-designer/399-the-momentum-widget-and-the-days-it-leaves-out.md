@@ -1,5 +1,7 @@
 # 06.399 Page designer: the momentum widget and the days it leaves out
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/AnalyticsGlimpseWidget.tsx`, `packages/core/tests/analytics.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The widget is `AnalyticsGlimpseWidget` in `apps/web/src/components/dashboard/AnalyticsGlimpseWidget.tsx`, registered as "Momentum" (a half span widget) in `apps/web/src/components/dashboard/widgets.tsx`, fed by `GET /api/analytics` in `apps/web/src/server/handlers/analytics/route.ts` through `heatmapData` and `forecastHistogram` in `packages/core/src/analytics.ts`. Widget placement and bindings in general are DSG-100 and the files after it. This entry is about what this one widget draws.
 
 ### DSG-39900 A thirty day row that holds only the days with reviews

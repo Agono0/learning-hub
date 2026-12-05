@@ -1,5 +1,7 @@
 # 16.2 Mobile shell, navigation and device behavior
 
+**Status:** done - wired and working; evidence: `apps/web/app/inbox/page.tsx`, `packages/db/tests/context-variability-sync.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/obsidian-inventory-17-mobile.md` (docs only, nothing run) and `../research/android-platform-07.md` (flagged provisional: Android developer docs fetched without a terms check). Platform claims that were not read in a primary source are marked `[unverified]`. Our design decisions are marked `proposal` where a number is chosen.
 
 ### MOB-001 Back gesture and back button contract

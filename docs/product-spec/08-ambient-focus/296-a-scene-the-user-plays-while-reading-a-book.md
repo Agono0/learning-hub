@@ -1,5 +1,7 @@
 # 08.296 Ambient focus: a scene the user plays while reading a book
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene that plays while the user writes is AMB-25500, the scene's own layers are AMB-200, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-29600 A scene the user plays while reading a book

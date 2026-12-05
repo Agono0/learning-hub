@@ -1,5 +1,7 @@
 # 07.179 Design marketplace: an item installed twice on one device
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What counts as an install is MKT-13201 and a saved item the user also installed is MKT-14400. Installs are read through `packages/core/src/plugin.ts`.
 
 ### MKT-17900 An item installed twice on one device

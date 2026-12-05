@@ -1,5 +1,7 @@
 # 16.108 Card games: matching and category sorting
 
+**Status:** done - wired and working; evidence: `apps/web/app/games/page.tsx`, `packages/core/tests/games.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover building games from cards, the category sorting builder, and scoring and scheduling. Core outputs were observed by running a copy of the module with a seeded random source, not the repo test runner; the route and page were read. Observed defects: repeated cloze numbers, negative pair counts, a category game that no screen uses, a client set accuracy, and one grade applied to every card.
 
 ### GMX-001 Building a matching game from cards: what each card type gives and what breaks

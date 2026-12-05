@@ -1,5 +1,7 @@
 # 26. Local sync: power and thermal edge cases
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/power.ts`, `packages/core/tests/local-sync-power-thermal.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per power and thermal failure mode. Basics live in 27-power-and-thermal (LSYN-065..067); these entries cover battery-saver interaction, thermal pause behavior, charging boosts and measurement honesty.
 
 ### DISC-252 Battery saver interaction

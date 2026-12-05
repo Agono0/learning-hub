@@ -1,5 +1,7 @@
 # 08.311 Ambient focus: a session with do not disturb on
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user pauses with the phone's own button is AMB-27000, a session whose end the user cannot hear is AMB-26300, and the timer lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-31100 A session with do not disturb on

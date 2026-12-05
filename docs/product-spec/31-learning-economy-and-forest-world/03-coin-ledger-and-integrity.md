@@ -1,5 +1,7 @@
 # 31.03 The coin ledger and its hash chain
 
+**Status:** done - wired and working; evidence: `packages/core/src/world/ledger.ts`, `packages/core/tests/ledger-chain-acceptance.test.ts`
+
 Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/world/ledger.ts` (164 lines), the coin functions in `packages/db/src/repos/world.ts`, and `packages/db/src/migrations/016-forest-world-economy.ts`.
 
 ### ECO-301 Coins are a ledger, and the balance is the last row

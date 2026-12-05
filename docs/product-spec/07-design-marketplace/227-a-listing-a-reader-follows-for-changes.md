@@ -1,5 +1,7 @@
 # 07.227 Design marketplace: a listing a reader follows for changes
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/query-keys.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Following a publisher is MKT-18901, a saved item is MKT-19200, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22700 A listing a reader follows for changes

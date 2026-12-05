@@ -1,5 +1,7 @@
 # 07.374 Design marketplace: a listing whose files sit elsewhere
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing installed into a shared page is MKT-35500, a publisher who ships a fix is MKT-36800, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-37400 A listing whose files sit elsewhere

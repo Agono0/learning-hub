@@ -1,5 +1,7 @@
 # 27.79 Raising the cost of the key derivation
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/key-ring.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 The cost of deriving a key has to rise over time. These entries say how the vault changes it without breaking what is already stored.
 
 ### ENC-780 An item records the cost it was made with

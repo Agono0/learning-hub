@@ -1,5 +1,7 @@
 # 13.37 Review screen settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/review.ts`, `packages/core/tests/review.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (RVW block). Anchors: `packages/core/src/review.ts` (verified to exist), a11y module (verified).
 
 ### RVW-001 Answer button layout

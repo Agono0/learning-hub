@@ -1,5 +1,7 @@
 # 06.285 Page designer: a block whose own text the user wraps around a picture
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An image wider than its block is DSG-11700, a caption under a picture is DSG-15500, and block style lives in `packages/core/src/design-tokens/index.ts`.
 
 ### DSG-28500 A block whose own text the user wraps around a picture

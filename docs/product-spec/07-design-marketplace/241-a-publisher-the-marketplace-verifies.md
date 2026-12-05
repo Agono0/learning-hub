@@ -1,5 +1,7 @@
 # 07.241 Design marketplace: a publisher the marketplace verifies
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Who published an item is MKT-9000, a publisher who answers a reader is MKT-2100, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24100 A publisher the marketplace verifies

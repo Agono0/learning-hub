@@ -1,5 +1,7 @@
 # 07.256 Design marketplace: a price the publisher changes after a sale
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The price on an item page is MKT-6000, a purchase is MKT-9300, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25600 A price the publisher changes after a sale

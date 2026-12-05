@@ -1,5 +1,7 @@
 # 17.40 Share sheet and app intents
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/core/tests/arena-share.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover receiving shares, share targets, app intents and quick actions on mobile and desktop. Core capture is 17.1 to 17.16.
 
 ### SNB-001 Receive from the system share sheet

@@ -1,5 +1,7 @@
 # 06.346 Page designer: a page whose own numbers the user adds up
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A table filled from lines is DSG-32400, a block's settings are DSG-28600, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-34600 A page whose own numbers the user adds up

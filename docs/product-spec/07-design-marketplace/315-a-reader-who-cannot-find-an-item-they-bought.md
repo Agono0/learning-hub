@@ -1,5 +1,7 @@
 # 07.315 Design marketplace: a reader who cannot find an item they bought
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who moves an item to another device is MKT-25900, a reader who gets two receipts is MKT-29300, and purchase records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-31500 A reader who cannot find an item they bought

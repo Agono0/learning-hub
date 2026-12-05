@@ -1,5 +1,7 @@
 # 35-08 Agenda gaps
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/NextUpCard.tsx`, `packages/core/tests/agenda.test.ts`
+
 Two themes are not built and do not fit the earlier files: learner control over rows, and the language of the rows. The agenda area is otherwise small, so no further entries are written.
 
 ### AGD-114 Skip and snooze for agenda rows

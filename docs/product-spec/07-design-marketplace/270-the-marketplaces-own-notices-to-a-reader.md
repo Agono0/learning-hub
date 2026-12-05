@@ -1,5 +1,7 @@
 # 07.270 Design marketplace: the marketplace's own notices to a reader
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The notices a publisher receives are MKT-4800, an update available for an installed item is MKT-7400, and reader settings live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-27000 The marketplace's own notices to a reader

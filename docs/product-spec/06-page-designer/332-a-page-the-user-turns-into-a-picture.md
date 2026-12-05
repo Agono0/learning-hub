@@ -1,5 +1,7 @@
 # 06.332 Page designer: a page the user turns into a picture
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A picture a reader opens larger is DSG-29400, a page that keeps its own text readable is DSG-9300, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-33200 A page the user turns into a picture

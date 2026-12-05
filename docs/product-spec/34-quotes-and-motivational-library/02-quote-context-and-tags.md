@@ -1,5 +1,7 @@
 # Quote context and tags
 
+**Status:** done - wired and working; evidence: `apps/web/app/quotes/page.tsx`, `packages/core/tests/quotes-context-cap.test.ts`
+
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.
 
 Covers the history line attached to each quote and the tag vocabulary that drives filtering and milestone choice.

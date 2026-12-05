@@ -1,5 +1,7 @@
 # 08.10 Ambient focus: platform shells
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/shell-home-widget.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/ambient/SceneAudioControl.tsx`. The web app is the only shell in the repo today; native and desktop shells below are our design and are marked unverified where they depend on platform behavior we have not tested. Nothing here assumes a paid developer program, store listing or paid service.
 
 ### AMB-1000 Desktop tray and mini window

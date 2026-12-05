@@ -1,5 +1,7 @@
 # 07.351 Design marketplace: a listing a publisher tests with a small group
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing the marketplace holds back for a check is MKT-31000, an update a publisher pushes is MKT-31900, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-35100 A listing a publisher tests with a small group

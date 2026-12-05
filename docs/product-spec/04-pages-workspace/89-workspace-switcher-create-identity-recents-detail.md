@@ -1,5 +1,7 @@
 # 04.89 State and error detail for the workspace switcher, workspace creation, workspace identity and recent workspaces
 
+**Status:** done - wired and working; evidence: `packages/core/src/workspaces/identity.ts`, `packages/core/tests/workspace-identity.test.ts`
+
 Per state and per error detail that deepens PGS-220, PGS-221, PGS-222 and PGS-223. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/appflowy-inventory-11-settings.md`. Behavior sources only.

@@ -1,5 +1,7 @@
 # 27.120 Signing in to the vault from a new browser tab
 
+**Status:** done - wired and working; evidence: `apps/web/next.config.ts`, `apps/web/tests/private-vault-controller.test.ts`
+
 A vault opened in a second tab raises questions of keys held twice. These entries say how tabs share or do not share a key.
 
 ### ENC-1156 One key holder per browser profile

@@ -1,5 +1,7 @@
 # 26. Local sync: rate limit edge cases
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/trust.ts`, `packages/core/tests/local-sync-trust.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per rate-limit failure mode. Basics live in 24-rate-limits (DISC-061..063, LSYN-061); these entries cover limit tuning, unfair peers, user overrides and observability.
 
 ### LSYN-219 Advertisement limit tuning

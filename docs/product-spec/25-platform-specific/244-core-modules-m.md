@@ -1,5 +1,7 @@
 # Platform: core modules M (HTML scan, ICS, ideas, identity crypto, implementation intentions)
 
+**Status:** done - wired and working; evidence: `packages/core/src/html-scan.ts`, `packages/core/tests/html-scan.test.ts`
+
 Grounded in `packages/core/src/{html-scan.ts,ics.ts,ideas.ts,identity-crypto.ts,implementation-intentions/index.ts}` (read this session).
 
 ### PLAT-1630 HTML scanner contract

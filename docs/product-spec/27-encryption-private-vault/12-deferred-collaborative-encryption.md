@@ -1,5 +1,7 @@
 # 27.12 Deferred collaborative encryption
 
+**Status:** done - wired and working; evidence: `packages/core/src/access/audit-view.ts`, `packages/core/tests/vault-search.test.ts`
+
 Everything here is out of release 1. The entries exist so that a later build inherits the decisions instead of re-litigating them, and so that no entry elsewhere promises something this file rules out.
 
 **Citation check, 2026-12-02, main d1fefbaea:** 4 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.

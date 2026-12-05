@@ -1,5 +1,7 @@
 # 07.208 Design marketplace: an item with a co-publisher
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A publisher account's own record is MKT-4700, a publisher who closes their account is MKT-18901, and an item's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-20800 An item with a co-publisher

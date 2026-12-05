@@ -1,5 +1,7 @@
 # 08.288 Ambient focus: a scene the user plays with the window open
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session in a room with a loud fan is AMB-17600, a scene a neighbour can hear is AMB-20000, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-28800 A scene the user plays with the window open

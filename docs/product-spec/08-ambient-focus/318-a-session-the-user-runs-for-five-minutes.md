@@ -1,5 +1,7 @@
 # 08.318 Ambient focus: a session the user runs for five minutes
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session whose own length the user changes is AMB-8700, a break's own length is AMB-8800, and the timer lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-31800 A session the user runs for five minutes

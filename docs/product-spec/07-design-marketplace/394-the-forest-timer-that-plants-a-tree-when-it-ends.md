@@ -1,5 +1,7 @@
 # 07.394 Design marketplace: the forest timer that plants a tree when it ends
 
+**Status:** done - wired and working; evidence: `apps/web/app/world/page.tsx`, `packages/db/tests/world-ledger-integrity.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The timer and `handleSessionComplete` are in `apps/web/app/world/page.tsx` (lines 138 to 282), the plot route is `apps/web/src/server/handlers/world/plots/route.ts`, and the store calls are `addForestPlot` and `getForestPlots` in `packages/db/src/repos/world.ts`. The coin checks the timer calls are MKT-39200, and the world settings are MKT-39300.
 
 ### MKT-39400 A tree planted whether or not the coins were paid

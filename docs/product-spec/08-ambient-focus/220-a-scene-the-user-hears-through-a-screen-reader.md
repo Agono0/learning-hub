@@ -1,5 +1,7 @@
 # 08.220 Ambient focus: a scene the user hears through a screen reader
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene name in the session screen is AMB-11401, the app's own accessibility rules live in `packages/core/src/a11y.ts`, and a scene's layers are in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-22000 A scene the user hears through a screen reader

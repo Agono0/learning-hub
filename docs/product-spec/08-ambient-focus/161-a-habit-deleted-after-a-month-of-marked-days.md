@@ -1,5 +1,7 @@
 # 08.161 Ambient focus: a habit deleted after a month of marked days
 
+**Status:** done - wired and working; evidence: `packages/core/src/habits.ts`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A habit day left unmarked is AMB-11900 and the week's total is AMB-13700. Habits are read through `packages/db/src/repos/habits.ts`.
 
 ### AMB-16100 A habit deleted after a month of marked days

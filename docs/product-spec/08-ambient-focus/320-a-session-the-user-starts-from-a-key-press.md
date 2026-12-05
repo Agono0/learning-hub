@@ -1,5 +1,7 @@
 # 08.320 Ambient focus: a session the user starts from a key press
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user starts from the menu bar is AMB-23200, the focus timer lives in `packages/core/src/focus-timer.ts`, and a session's own settings live in `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-32000 A session the user starts from a key press

@@ -1,5 +1,7 @@
 # 12.79 History sync health
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. Counters hold no content.
 
 ### HIS-850 Sync health counters

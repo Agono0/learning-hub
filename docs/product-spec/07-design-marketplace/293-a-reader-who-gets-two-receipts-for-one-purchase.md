@@ -1,5 +1,7 @@
 # 07.293 Design marketplace: a reader who gets two receipts for one purchase
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who pays with a code is MKT-29000, a card that is refused is MKT-26600, and sale records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29300 A reader who gets two receipts for one purchase

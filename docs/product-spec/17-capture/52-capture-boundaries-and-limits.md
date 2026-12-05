@@ -1,5 +1,7 @@
 # 17.52 Capture limits and boundaries
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/api.ts`, `apps/web/tests/api-helpers.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover size, rate and type limits so capture stays reliable. Core capture is 17.1 to 17.16.
 
 ### BDY-001 Limits table

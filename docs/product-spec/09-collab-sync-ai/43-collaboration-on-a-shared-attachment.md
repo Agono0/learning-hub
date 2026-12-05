@@ -1,5 +1,7 @@
 # 09.43 Working together on a shared attachment
 
+**Status:** done - wired and working; evidence: `packages/db/src/schema.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`taskAttachments` with type, value, title, created_at), `packages/db/src/sync.ts` (`sha:` blob identity in `mergeBackup`), COL-110 to COL-117 (attachment model, upload limits, who can open, preview, replacing, deleting, offline, export), HIS-242 (attachment metadata sync). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Two members annotating one shared file is the common case in a study workspace: a marked-up PDF, a screenshot with a comment, a deck's source spreadsheet. Nothing states who may annotate, what happens when the file is replaced under the annotations, or how annotations sync. These entries state it.

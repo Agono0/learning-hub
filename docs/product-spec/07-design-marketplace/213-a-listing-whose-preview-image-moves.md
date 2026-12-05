@@ -1,5 +1,7 @@
 # 07.213 Design marketplace: a listing whose preview image moves
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing with more than one screenshot is MKT-11800, a screenshot that will not load is MKT-11802, and a listing's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21300 A listing whose preview image moves

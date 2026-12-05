@@ -1,5 +1,7 @@
 # 07.34 Design marketplace: terms and the publisher agreement
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and `apps/web/app/globals.css`. Everything below is our design unless a Sources line says otherwise. This covers the terms a publisher accepts and what the marketplace promises in return, written as product rules rather than legal text.
 
 ### MKT-3300 The agreement a publisher accepts

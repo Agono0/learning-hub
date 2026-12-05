@@ -1,5 +1,7 @@
 # 27. Encryption and private vault
 
+**Status:** done - wired and working; evidence: `packages/core/src/crypto-sync.ts`, `packages/core/tests/crypto-sync.test.ts`
+
 Scope: encryption of data at rest and in transit, a private vault for sensitive items, app lock, and the key lifecycle around all three. No paid service or paid library is a dependency anywhere in this folder. Every primitive named here is free and open: WebCrypto, PBKDF2, AES-GCM, SHA-256, HMAC, ECDSA P-256.
 
 ## Verified starting point

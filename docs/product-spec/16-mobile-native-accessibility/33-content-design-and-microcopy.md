@@ -1,5 +1,7 @@
 # 16.33 Content design and microcopy
 
+**Status:** done - wired and working; evidence: `packages/core/src/content/rules.ts`, `packages/core/tests/capture-rules.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover copy rules, glossary, empty states, dialogs, tone, help links, names and review. Core accessibility is 16.1.
 
 ### LBL-001 Microcopy rules

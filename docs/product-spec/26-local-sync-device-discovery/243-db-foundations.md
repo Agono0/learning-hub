@@ -1,5 +1,7 @@
 # Device sync: db foundations (transactions, schema, runtime DDL, seed, row limits)
 
+**Status:** done - wired and working; evidence: `packages/db/src/limits.ts`, `packages/db/tests/schema-ddl-partial-index.test.ts`
+
 Grounded in `packages/db/src/{transaction.ts,schema.ts,schema-ddl.ts,seed.ts,limits.ts}` (read this session).
 
 ### DISC-1086 Transaction helpers contract

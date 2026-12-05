@@ -1,5 +1,7 @@
 # 07.25 Design marketplace: licensing and attribution
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and `packages/core/src/design-tokens/index.ts`. Everything below is our design unless a Sources line says otherwise. Nothing here is a paid tier: no item in this marketplace is sold, and licensing here means the terms and credit an item carries, not a price.
 
 ### MKT-2400 A licence field that means something

@@ -1,5 +1,7 @@
 # 07.379 Design marketplace: a renewal that fails on an expired card
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing's own support period is MKT-33300, a buyer's own library is MKT-31000, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-37900 A renewal that fails on an expired card

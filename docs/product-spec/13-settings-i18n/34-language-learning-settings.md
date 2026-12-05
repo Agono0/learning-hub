@@ -1,5 +1,7 @@
 # 13.34 Language learning settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/language.ts`, `packages/core/tests/language.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (LNG block). Anchors: `packages/core/src/language.ts` (verified: `checkOneT` with OneTResult, `buildGrammarCard`, `chunkDigits`), `packages/core/src/sentence-mining.ts` (verified to exist).
 
 ### LNG-001 Target language profile

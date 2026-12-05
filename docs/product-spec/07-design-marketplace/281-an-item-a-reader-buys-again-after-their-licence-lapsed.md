@@ -1,5 +1,7 @@
 # 07.281 Design marketplace: an item a reader buys again after their licence lapsed
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item whose licence changes for new buyers is MKT-27800, a licence is MKT-16200, and item records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-28100 An item a reader buys again after their licence lapsed

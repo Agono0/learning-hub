@@ -1,5 +1,7 @@
 # 08.07 Ambient focus: scene sharing, study rooms and social surfaces
 
+**Status:** done - wired and working; evidence: `apps/web/app/collaborative/page.tsx`, `packages/core/tests/ambient-room-connection.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/study-room.ts` (study room server code exists), `apps/web/app/collaborative/page.tsx` and `packages/core/src/share/index.ts` (share envelope with checksum). Entries below are our design unless a Sources line says otherwise.
 
 ## Sharing a scene

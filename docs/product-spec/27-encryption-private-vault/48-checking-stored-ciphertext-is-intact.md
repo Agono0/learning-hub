@@ -1,5 +1,7 @@
 # 27.48 Checking that stored ciphertext is intact
 
+**Status:** done - wired and working; evidence: `packages/core/src/sync-crypto.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 A vault can be intact and still be corrupt. These entries define the checks that find damage before a person needs the item.
 
 ### ENC-470 What an integrity check covers

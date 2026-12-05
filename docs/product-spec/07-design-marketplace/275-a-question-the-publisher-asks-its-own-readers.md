@@ -1,5 +1,7 @@
 # 07.275 Design marketplace: a question the publisher asks its own readers
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A publisher's note to readers is MKT-10100, an item whose publisher answers a question in private is MKT-26100, and answers live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-27500 A question the publisher asks its own readers

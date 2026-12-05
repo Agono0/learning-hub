@@ -1,5 +1,7 @@
 # 26. Local sync: protocol versioning edge cases
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/session.ts`, `packages/core/tests/local-sync-session.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per versioning failure mode. Versioning basics live in 19-protocol-versioning; these entries cover floor bumps, mixed versions and negotiation failures.
 
 ### DISC-144 Protocol floor bump process

@@ -1,5 +1,7 @@
 # 06.288 Page designer: a block whose own text the user pastes and keeps its formatting
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Text pasted from a spreadsheet is DSG-26700, text pasted from a chat app is DSG-27300, and text inside blocks is DSG-3400.
 
 ### DSG-28800 A block whose own text the user pastes and keeps its formatting

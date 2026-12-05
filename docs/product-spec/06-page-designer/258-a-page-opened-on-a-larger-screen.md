@@ -1,5 +1,7 @@
 # 06.258 Page designer: a page the user opens on a larger screen
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page opened in two windows is DSG-17500, a block's own place in the order is DSG-21101, and pages are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-25800 A page the user opens on a larger screen

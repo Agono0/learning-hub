@@ -1,5 +1,7 @@
 # 03.04 Calculations and formulas
 
+**Status:** done - wired and working; evidence: `packages/core/src/fsrs.ts`, `packages/core/tests/fsrs-optimizer.test.ts`
+
 Research: AppFlowy documents formulas with property reads, arithmetic, comparisons, `if`, `ifs`, `today`, `empty`, `format`, `toNumber` and list functions, and states that a formula cannot read a related row's properties directly (use a rollup). See `../research/appflowy-inventory-02-databases-views.md` section 2.4. This spec defines Learning HUB's own language and does not reuse any product's grammar or code.
 
 ### DBS-050 [ ] Column calculations

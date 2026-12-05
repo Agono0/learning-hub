@@ -1,5 +1,7 @@
 # 04.05 Navigation, breadcrumbs, history and deep links
 
+**Status:** done - wired and working; evidence: `apps/web/app/not-found.tsx`, `apps/web/tests/branched-nav.test.ts`
+
 How a person moves around the workspace: the sidebar and its responsive shells, the breadcrumb path, back and forward, session restore, and links that open a specific page from outside the app. The page tree itself is PGS-002; this file specifies the navigation around it.
 
 Research: `../research/obsidian-inventory-12-tags-navigation.md` (folders, bookmarks and outline navigation, fetched 2026-11-29), `../research/obsidian-inventory-18-uri-cli.md` (external addressing) and `../research/obsidian-inventory-17-mobile.md` (mobile navigation). Behavior sources only, no code copied.

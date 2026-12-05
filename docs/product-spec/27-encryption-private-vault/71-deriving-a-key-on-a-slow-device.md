@@ -1,5 +1,7 @@
 # 27.71 Deriving a key on a slow device
 
+**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+
 Key derivation is deliberately expensive, and some devices are slow. These entries say what the vault does with the wait, and where it refuses to trade cost for speed.
 
 ### ENC-700 The cost is fixed and the wait is shown

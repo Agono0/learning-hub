@@ -1,5 +1,7 @@
 # 07.186 Design marketplace: a listing whose licence line changed
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The licence line on an item is MKT-9100 and declaring what an item needs is MKT-2500. Licence fields are declared in `packages/core/src/plugin.ts`.
 
 ### MKT-18600 A listing whose licence line changed

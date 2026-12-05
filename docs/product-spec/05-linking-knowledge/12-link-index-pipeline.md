@@ -1,5 +1,7 @@
 # 05.12 Link index pipeline
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/notes/[id]/route.ts`, `packages/core/tests/notes.test.ts`
+
 How the link index is built, kept current, bounded, repaired and observed. KNW-001 owns what the index means, KNW-160 the reports over it, KNW-209 the graph computation cache. This file owns the pipeline itself: build, incremental update, storage, staleness, corruption, scope, offline behavior, scheduling and diagnostics.
 
 Research: `../research/obsidian-inventory-08-search.md` (index and search behavior), `../research/obsidian-inventory-05-sync.md` (local-first storage and rebuild behavior), `../research/logseq-inventory-03-journals-graph-search.md` (graph over an index). Behavior sources only.

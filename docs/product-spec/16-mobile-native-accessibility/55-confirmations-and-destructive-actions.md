@@ -1,5 +1,7 @@
 # 16.55 Confirmations and destructive actions
 
+**Status:** done - wired and working; evidence: `packages/core/src/destructive/bulk.ts`, `packages/core/tests/bulk.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how destructive actions ask, warn and recover accessibly. Core accessibility is 16.1.
 
 ### CNF-001 Destructive action classes

@@ -1,5 +1,7 @@
 # Device sync: TMR cues, backup, calendar import, canvas, card by id
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/audio/tmr/cues/route.ts`, `apps/web/tests/audio-routes-principal.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{audio/tmr/cues,backup,calendar/import,canvas/[id],cards/[id]}/route.ts` (read this session).
 
 ### DISC-1031 TMR cues route contract

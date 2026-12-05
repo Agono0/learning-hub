@@ -1,5 +1,7 @@
 # 08.379 Ambient focus: a session never silences the phone's own alarms
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session whose end notice is spoken is AMB-34200, the sound's own volume is AMB-33000, and the sound engine lives in `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-37900 A session never silences the phone's own alarms

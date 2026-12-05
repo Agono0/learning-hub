@@ -1,5 +1,7 @@
 # Platform persistence: db repositories F (repos index, interference, journal, knowledge graph, remote league links)
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/index.ts`, `packages/db/tests/journal-written-days.test.ts`
+
 Grounded in `packages/db/src/repos/{index,interference,journal,knowledge-graph,league-remote}.ts` (read this session).
 
 ### PLAT-1311 Repository index contract

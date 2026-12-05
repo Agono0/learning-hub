@@ -1,5 +1,7 @@
 # 07.258 Design marketplace: an item whose own reviews the publisher cannot answer
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A publisher who answers a review is MKT-23400, a review with no words is MKT-21000, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25800 An item whose own reviews the publisher cannot answer

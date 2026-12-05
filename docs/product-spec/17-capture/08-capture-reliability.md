@@ -1,5 +1,7 @@
 # 17.8 Capture reliability and conflict handling
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/capture/queue/retry/route.ts`, `packages/core/tests/capture-merge.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what happens when two surfaces, two devices or two versions of the extension touch the same item, and how a partial write is avoided. Research: none specific; the mechanics follow the existing sync and merge model in `packages/db/src/sync.ts` and `packages/db/src/backup.ts`.
 
 ### CRL-001 Idempotency of every capture request

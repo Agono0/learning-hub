@@ -1,5 +1,7 @@
 # 27.125 A secret that opens only later
 
+**Status:** done - wired and working; evidence: `packages/core/src/tutoring/attendance.ts`, `packages/core/tests/tutoring-attendance.test.ts`
+
 Some secrets should not be readable until a time. These entries say what a time lock can and cannot do.
 
 ### ENC-1196 A time lock is an app rule and not a cryptographic one

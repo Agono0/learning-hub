@@ -1,5 +1,7 @@
 # 06.357 Page designer: a block the user writes as numbered steps
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Formatting inside a text block is DSG-31700, a checklist inside a block is DSG-9700, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-35700 A block the user writes as numbered steps

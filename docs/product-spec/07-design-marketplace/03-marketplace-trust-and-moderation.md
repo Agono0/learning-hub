@@ -1,5 +1,7 @@
 # 07.03 Design marketplace: publishing trust, moderation and abuse
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-systems/schema.ts`, `packages/core/tests/online-license.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/index.ts` (community library routes, signed publish, 512 KB cap, `filterContentSafety`), `apps/worker/src/signed-request.ts`, `packages/core/src/online/index.ts` (`communityItemSchema` limited to deck and course). Entries below are our design unless a Sources line says otherwise.
 
 ## Publishing trust

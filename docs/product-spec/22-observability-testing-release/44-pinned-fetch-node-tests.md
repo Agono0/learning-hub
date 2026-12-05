@@ -1,5 +1,7 @@
 # 22.44 Pinned fetch node tests
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/pinned-fetch-node.ts`, `apps/web/tests/pinned-fetch-node.test.ts`
+
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `apps/web/tests/pinned-fetch-node.test.ts` (187 lines, fully read). The code under test (`apps/web/src/server/pinned-fetch-node.ts`, `bounded-fetch.ts`) was not read and the tests were not run, so each entry states what the test asserts. No earlier release entry covers outbound fetch safety, so the parents REL-2202 and REL-2203 are the nearest fits and are marked loose. The tests use a loopback server and a stub resolver, and no external network. Findings: only methods other than GET are tested as refused with POST; the redirect case checks the status and location only; IPv4 mapped IPv6 and link local metadata addresses are in the private list tests.
 
 ### REL-2728 Private address classifier tests

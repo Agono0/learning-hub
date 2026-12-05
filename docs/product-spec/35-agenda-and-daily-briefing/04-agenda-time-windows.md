@@ -1,5 +1,7 @@
 # 35-04 Agenda time windows
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/NextUpCard.tsx`, `packages/core/tests/agenda.test.ts`
+
 ### AGD-107 The agenda day is a UTC day
 
 - **Parent / sub-features:** Parent: area 35. Children: none.

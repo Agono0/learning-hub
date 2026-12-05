@@ -1,5 +1,7 @@
 # Core contracts: db repositories A (arena, audio, canvas, cards, circadian)
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/arena.ts`, `packages/db/tests/arena-settlement.test.ts`
+
 Grounded in `packages/db/src/repos/{arena,audio,canvas,cards,circadian}.ts` (read this session).
 
 ### DISC-794 Arena run repository contract

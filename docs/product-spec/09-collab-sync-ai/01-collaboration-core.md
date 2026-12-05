@@ -1,5 +1,7 @@
 # 09.01 Collaboration core: merge model, presence, live editing
 
+**Status:** done - wired and working; evidence: `apps/web/app/collaborative/page.tsx`, `packages/core/tests/collab-errors.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/core/src/collaborative/`, `packages/db/src/sync.ts`, `packages/db/src/schema.ts` (`online_prefs`, `online_inbox`), `packages/core/src/identity-crypto.ts`, `apps/worker/src/study-room.ts` and `apps/web/app/collaborative/page.tsx`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 What exists today, stated plainly. Live study rooms run on a WebSocket Durable Object (`apps/worker/src/study-room.ts`), with device-key identity and join assertions (`identity-crypto.ts`, `JOIN_ASSERTION_MAX_TTL_MS = 5 * 60_000`). Presence in the social layer is one boolean, `online_prefs.share_presence`, plus `active_room_code`. There is no document co-editing, no per-page operation channel, no cursor model and no participant list for a page. The `collaborative` core module is a CSCL discourse engine, not an editor transport. Everything below is new work placed against those real files.

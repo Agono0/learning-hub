@@ -1,5 +1,7 @@
 # Platform contracts: permissions hooks and studio handlers
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/use-permissions.ts`, `apps/web/tests/conceptual-change-route.test.ts`
+
 Grounded in `apps/web/src/lib/use-permissions.ts` and `apps/web/src/server/handlers/{tasks-attachments,conceptual-change,knowledge-space,productive-failure}/route.ts` (read this session).
 
 ### PLAT-1296 Permissions hooks contract

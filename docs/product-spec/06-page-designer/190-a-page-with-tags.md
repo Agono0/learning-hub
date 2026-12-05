@@ -1,5 +1,7 @@
 # 06.190 Page designer: a page with tags
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A search field over the page is DSG-12000 and how many pages a board holds is DSG-4900. Tags are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-19000 A page with tags

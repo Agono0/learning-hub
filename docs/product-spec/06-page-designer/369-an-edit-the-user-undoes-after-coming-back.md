@@ -1,5 +1,7 @@
 # 06.369 Page designer: an edit the user undoes after coming back
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose earlier version the user keeps is DSG-35300, a block pasted from another document is DSG-34700, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-36900 An edit the user undoes after coming back

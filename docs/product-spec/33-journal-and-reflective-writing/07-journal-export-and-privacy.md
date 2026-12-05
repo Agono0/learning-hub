@@ -1,5 +1,7 @@
 # 33.07 Journal export, backup, sync and removal
 
+**Status:** done - wired and working; evidence: `apps/web/app/journal/page.tsx`, `apps/web/tests/journal-delete.test.ts`
+
 Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix JRA. Grounded in `packages/db/src/backup.ts`, `packages/db/src/sync.ts`, `packages/db/src/repos/journal.ts`, `apps/mcp/src/tools/lifestyle.ts` and `apps/cli/src/commands/lifestyle.ts`. The planned deletion and export features for reflection records are owned by PLN-253 and PLN-257 in `../19-study-planning/16-session-review-and-journal.md`, by AMB-906 in `../08-ambient-focus/08-session-records-and-stats.md`, and by JRN-002 in `../13-settings-i18n/76-journal-settings-depth.md`. This file records where the shipped code stands against them. The search and AI exposure of worry text is in `05-expressive-writing-and-worry-dump.md`.
 
 ### JRA-701 No way to delete a journal entry

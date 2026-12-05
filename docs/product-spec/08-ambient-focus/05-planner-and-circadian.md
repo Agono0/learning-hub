@@ -1,5 +1,7 @@
 # 08.05 Ambient focus: daily planning and energy fit
 
+**Status:** done - wired and working; evidence: `apps/web/app/planner/page.tsx`, `apps/web/tests/sp-schedule-page-integration.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/circadian/` (module exists), `packages/core/src/focus-timer/index.ts`, `apps/web/app/planner/page.tsx`, `apps/web/app/schedule/page.tsx` and `apps/web/src/lib/weekly.ts`. Entries below are our design unless a Sources line says otherwise.
 
 ## Plan inputs

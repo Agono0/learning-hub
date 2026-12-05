@@ -1,5 +1,7 @@
 # 20.9 Course questions and discussion
 
+**Status:** done - wired and working; evidence: `packages/core/src/discussion/answers.ts`, `packages/core/tests/discussion-answers.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-020..097 and SOC-501..506. The course tree is `courses` (`packages/db/src/schema.ts` line 355), `units` (383) and `lessons` (about 400). A course discussion does not exist in the repo; the entries below state what is missing. The design rule is that a course question is answered by the people in that course, and the app's job is to make the answer findable, not to score the asker.
 
 ### LMS-100 Asking a question on a lesson

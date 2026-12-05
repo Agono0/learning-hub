@@ -1,5 +1,7 @@
 # 27.85 One item key for a group of people
 
+**Status:** done - wired and working; evidence: `packages/core/src/groups/invites.ts`, `packages/core/tests/groups-invites.test.ts`
+
 A group share needs the item key to reach many people. These entries say how that is done without one key per person holding everything.
 
 ### ENC-840 A group share wraps the key once per member

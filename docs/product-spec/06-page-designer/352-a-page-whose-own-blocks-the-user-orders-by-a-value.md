@@ -1,5 +1,7 @@
 # 06.352 Page designer: a page whose own blocks the user orders by a value
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Blocks grouped so they move together are DSG-31600, a page folded into sections is DSG-32100, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-35200 A page whose own blocks the user orders by a value

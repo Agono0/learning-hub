@@ -1,5 +1,7 @@
 # 17.7 Capture settings, destinations and tag management
 
+**Status:** done - wired and working; evidence: `apps/web/app/inbox/organize/page.tsx`, `apps/web/tests/capture-queue-console-map.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Settings surfaces named here do not exist yet unless a path is marked existing. Research: `../research/gap5-templates-clipping-capture-v2.md` section 11 (proposed design notes) and `../research/google-keep-inventory-04.md` (docs only).
 
 ### CST-001 Capture settings home

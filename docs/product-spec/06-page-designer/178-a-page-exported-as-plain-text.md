@@ -1,5 +1,7 @@
 # 06.178 Page designer: a page exported as plain text
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Copying a page is DSG-5200 and the list of block kinds is DSG-8800. Blocks are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17800 A page exported as plain text

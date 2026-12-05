@@ -1,5 +1,7 @@
 # 06.252 Page designer: a page whose own title the user changes after sharing
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's own share link is DSG-18100, the check before sharing is DSG-4500, and a page's own record is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-25200 A page whose own title the user changes after sharing

@@ -1,5 +1,7 @@
 # 16.75 Flashcard screen reader state
 
+**Status:** done - wired and working; evidence: `packages/core/src/a11y/wcag.ts`, `packages/core/tests/a11y-wcag.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the screen reader state of a flashcard, grounded in `packages/core/src/a11y/wcag.ts` and `packages/core/tests/a11y-wcag.test.ts` (read). Core accessibility is 16.1.
 
 ### FSR-001 Flashcard face state for screen readers

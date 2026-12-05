@@ -1,5 +1,7 @@
 # 36.7 Notification gaps
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/NotificationBell.tsx`, `packages/core/tests/notifications.test.ts`
+
 Header: collects what the shipped derivation does not cover, found by reading `packages/core/src/notifications.ts`, `packages/core/tests/notifications.test.ts` and `apps/web/src/components/NotificationBell.tsx` on branch docs/product-spec-1. Topics already carried by NTI-132, NTI-141 and NTI-142 are not repeated.
 
 ### NTI-161 Missing test cases for the derivation

@@ -1,5 +1,7 @@
 # Platform Spec Entries - Web Lib C
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/api.ts`, `apps/web/tests/api-helpers.test.ts`
+
 Platform-specific entries for the platform-specific lane. Batch 152, file 1 of 3: apps/web/src/lib modules (api, audio-engine, audio-graph, board-views, calendar-feeds). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

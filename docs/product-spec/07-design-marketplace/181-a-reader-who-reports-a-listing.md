@@ -1,5 +1,7 @@
 # 07.181 Design marketplace: a reader who reports a listing
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page that states how review works is MKT-3400 and the decision and what it means is MKT-6100. Item state is read through `packages/core/src/plugin.ts`.
 
 ### MKT-18100 A reader who reports a listing

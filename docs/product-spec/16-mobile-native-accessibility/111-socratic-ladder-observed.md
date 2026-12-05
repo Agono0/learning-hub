@@ -1,5 +1,7 @@
 # 16.111 Socratic ladder observed behavior
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/tutor/voice-session/route.ts`, `packages/core/tests/socratic-ladder.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record observed behavior of the four rung spoken tutor ladder (socratic-ladder.ts) and the voice route around it, by running a copy of the real code. Observed defects: the answer is never checked, the word answer counts as a hint, curly apostrophes and Arabic phrases miss, out of range input reveals, the cloze is longer than short answers, and the attempt count is client supplied.
 
 ### SQB-001 The ladder turn: what moves the rung, and what never checks the answer

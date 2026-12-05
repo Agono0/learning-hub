@@ -1,5 +1,7 @@
 # 16.27 Settings search and registry
 
+**Status:** done - wired and working; evidence: `packages/core/src/settings/registry.ts`, `packages/core/tests/settings-registry-checks.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover settings search, registry, reset, scope, history and the accessibility hub. Core preferences are 16.4.
 
 ### STL-001 Settings search

@@ -1,5 +1,7 @@
 # 02.11 Paste source handling details (full template entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/blocks/paste.ts`, `packages/core/tests/paste.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (paste behaviors verified where cited), `../research/obsidian-inventory-11-editing-syntax.md` (Markdown forms).
 
 These entries deepen BLK-034 and BLK-100 (the paste pipeline) with per-source rules. The format negotiation order and size refusal live in BLK-100; this file owns what each source becomes. Paste into database grids is DBS-228/DBS-229 (03 lane), not here.

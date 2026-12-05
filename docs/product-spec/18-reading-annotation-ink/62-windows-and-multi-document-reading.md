@@ -1,5 +1,7 @@
 # 18.62 Reading several documents together
 
+**Status:** done - wired and working; evidence: `packages/core/src/multidoc/compare.ts`, `packages/core/tests/restore.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover side by side reading, comparison and linked views. Core reading is 18.4.
 
 ### WDW-001 Side by side documents

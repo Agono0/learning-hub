@@ -1,5 +1,7 @@
 # 19.6 Routines, templates and the weekly review
 
+**Status:** done - wired and working; evidence: `apps/web/app/planner/page.tsx`, `packages/core/tests/planner-learning.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..146. The weekly report exists in `packages/core/src/weekly.ts` (`computeWeeklyReportMetrics`, `ruleBasedSuggestions`) and the page `apps/web/app/weekly/page.tsx` exists. Template ideas are compared with `../research/obsidian-inventory-13-templates.md` (ideas only) and `../research/notion-inventory-03-templates.md` (ideas only).
 
 ### PLN-150 Study routines as a weekly template

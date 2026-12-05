@@ -1,5 +1,7 @@
 # 07.219 Design marketplace: a listing that shows what changed since the reader last looked
 
+**Status:** done - wired and working; evidence: `packages/core/src/archive-limits.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing with a changelog is MKT-20700, a count that changes while the reader looks is MKT-15901, and a listing's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21900 A listing that shows what changed since the reader last looked

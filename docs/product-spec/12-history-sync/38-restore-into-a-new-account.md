@@ -1,5 +1,7 @@
 # 12.38 Restoring a backup into a new account
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/backup/route.ts`, `packages/core/tests/comments-anchor-remap.test.ts`
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `BackupFile` (`packages/db/src/backup.ts:29`), `backupAll` (:213), `inspectBackup` (:260), `restoreAll` (:313), `WholeBackupManifest` (`packages/db/src/backup-manifest.ts:31`), `IDENTIFYING_KEYS` and `findIdentifiers` (`packages/db/src/backup-file.ts:45` and :56, with ENC-050 rule 3 in its header), `mergeBackup` (`packages/db/src/sync.ts:725`) and the device-local table list at :233-240, `mergeBackupLogged` and `MergeReport` (`packages/db/src/sync-report.ts:214` and :14), the restore route (`apps/web/src/server/handlers/backup/route.ts`), HIS-050 (a backup contains everything needed to rebuild), HIS-051 (backup file version and restore chain), HIS-053 (restore preview), HIS-075 (first sync or restore is a one-way choice). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member with a broken device and no signed-in account, or someone moving from a trial account, restores a backup file into a fresh account. Nothing states what a restore into a different account does to authorship, workspace membership or shared content. These entries state it.

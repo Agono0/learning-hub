@@ -1,5 +1,7 @@
 # 07.204 Design marketplace: a description that names another item
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing's description is held in `packages/core/src/plugin.ts`, what a description may claim is MKT-5000, and an item that needs another item is MKT-8200.
 
 ### MKT-20400 A description that names another item

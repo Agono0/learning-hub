@@ -1,5 +1,7 @@
 # 18.3 Highlights, notes and anchors
 
+**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `apps/web/tests/triage-page.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `packages/core/src/reading.ts` already holds highlight triage (`HighlightTriageState` 0 new, 1 kept, 2 discarded), `resurfaceHighlights`, `extractHighlightCandidates` and `sourceToClozePrompt` (verified). These entries build on those functions. Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only) and `../research/audit-learning-ink.md`.
 
 ### ANN-001 Highlight creation on text, PDF and web

@@ -1,5 +1,7 @@
 # 17.71 Calendar feed import
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/calendar-feeds.ts`, `packages/core/tests/ics-parse.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the existing calendar parser, subscriptions and the capture mapping, grounded in `packages/core/src/ics.ts`, `packages/core/tests/ics-parse.test.ts`, `apps/web/src/lib/calendar-feeds.ts` and `apps/web/src/server/handlers/calendar/import/route.ts` (read). SPT-004 in 17.43 proposed a new parser file; this read shows a parser exists.
 
 ### ICL-001 Calendar feed parser behavior

@@ -1,5 +1,7 @@
 # Platform: core modules A (agenda, analytics, Anki export, archive limits, boards)
 
+**Status:** done - wired and working; evidence: `packages/core/src/agenda.ts`, `packages/core/tests/agenda.test.ts`
+
 Grounded in `packages/core/src/{agenda.ts,analytics.ts,anki-export.ts,archive-limits.ts,boards.ts}` (read this session).
 
 ### PLAT-1600 Agenda merge contract

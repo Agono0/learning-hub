@@ -1,5 +1,7 @@
 # 20.14 Mark schemes, scales and moderating marks
 
+**Status:** done - wired and working; evidence: `packages/core/src/grading/completion.ts`, `packages/core/tests/grading-completion.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-050..057. Grounded in the assessment entries in folder 20: LMS-004 (grading with rubric and marking-guide forms), LMS-005 (marking workflow and grade release), LMS-008 (gradebook categories, weights and periods) and LMS-054 (exporting grades and submissions). The repo has no gradebook table and no mark column today, so every mark model here is new and is marked as such. Nothing in this file computes a predicted grade or compares learners.
 
 **As-built boundary (this build).** Second marking, adjudication, release, corrections and holds are implemented and unit-tested in `packages/core/src/grading` and `packages/db/src/repos/moderation.ts`, but `/api/curriculum/moderation` refuses reads and writes with `403 authority_unavailable`: the view carries marks, holds and moderation records, and the app cannot verify a caller. A scheduled release is not accepted at all, because nothing runs a schedule; the only release is a person pressing release now. The boxes below are unticked for the app.

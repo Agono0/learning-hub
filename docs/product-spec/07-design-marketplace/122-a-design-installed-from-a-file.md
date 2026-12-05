@@ -1,5 +1,7 @@
 # 07.122 Design marketplace: a design installed from a file
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The plugin contract is `packages/core/src/plugin.ts` and loading is `apps/web/src/lib/plugins.ts`. An install is MKT-4000 and the installed list is MKT-10700.
 
 ### MKT-12200 Installing a design from a file on the device

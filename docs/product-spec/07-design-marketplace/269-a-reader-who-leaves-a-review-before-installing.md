@@ -1,5 +1,7 @@
 # 07.269 Design marketplace: a reader who leaves a review before installing
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A review with no words is MKT-21000, a review a reader edits is MKT-17600, and reviews live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-26900 A reader who leaves a review before installing

@@ -1,5 +1,7 @@
 # 06.351 Page designer: a block the user makes a quote with a name
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A question and answer block is DSG-31400, formatting inside a text block is DSG-31700, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-35100 A block the user makes a quote with a name

@@ -1,5 +1,7 @@
 # Platform: core scheduling engines (FSRS bridge, optimizer, BKT, Elo, XP)
 
+**Status:** done - wired and working; evidence: `packages/core/src/bkt.ts`, `packages/core/tests/bkt.test.ts`
+
 Grounded in `packages/core/src/{fsrs.ts,fsrs-optimizer.ts,bkt.ts,elo.ts,xp.ts}` (read this session).
 
 ### PLAT-1585 FSRS scheduling bridge contract

@@ -1,5 +1,7 @@
 # 61.1 The page editor surface (AS BUILT)
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/pages/PageWorkspace.tsx`, `packages/core/tests/live-preview.test.ts`
+
 Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files: `packages/core/src/blocks/live-preview.ts` (315 lines), `apps/web/src/components/pages/editor/LivePreviewEditor.tsx` (384), `editor/SegmentView.tsx` (241), `editor/caret.ts` (61), `apps/web/src/components/pages/PageWorkspace.tsx` (810). Product target: `02-editor-blocks/17-editor-core-details.md`. Nothing was run.
 
 ### OBX-101 The editing surface: segments, the active textarea and read-only mode

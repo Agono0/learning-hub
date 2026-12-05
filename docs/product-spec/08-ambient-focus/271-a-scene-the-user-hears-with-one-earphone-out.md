@@ -1,5 +1,7 @@
 # 08.271 Ambient focus: a scene the user hears with one earphone out
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-graph.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What a headphone button does is AMB-5500, a device with no speaker is AMB-17300, and routing lives in `apps/web/src/lib/audio-graph.ts`.
 
 ### AMB-27100 A scene the user hears with one earphone out

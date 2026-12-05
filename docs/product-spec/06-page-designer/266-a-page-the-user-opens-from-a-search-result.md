@@ -1,5 +1,7 @@
 # 06.266 Page designer: a page the user opens from a search result
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Search results and filters are DSG-3300, a page opened in two windows is DSG-17500, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-26600 A page the user opens from a search result

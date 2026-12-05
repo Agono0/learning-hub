@@ -1,5 +1,7 @@
 # 27.74 Pairing a second device
 
+**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+
 A new device has no key. These entries say how it gets one, what the person confirms on the old device, and what pairing does not give.
 
 ### ENC-730 A pairing code that lives for five minutes

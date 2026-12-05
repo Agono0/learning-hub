@@ -1,5 +1,7 @@
 # 07.212 Design marketplace: a listing a publisher schedules to publish
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing the publisher keeps as a draft is MKT-20900, an item built for a later app version is MKT-11000, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21200 A listing a publisher schedules to publish

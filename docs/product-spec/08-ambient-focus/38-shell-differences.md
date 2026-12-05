@@ -1,5 +1,7 @@
 # 08.38 Ambient focus: browser tab, installed app and phone shell
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/shells-parity-statement.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/lib/audio-engine.ts` and `apps/web/src/lib/shortcut-overrides.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-3600 One session, three shells

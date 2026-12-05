@@ -1,5 +1,7 @@
 # 15.38 Per-member usage breakdown
 
+**Status:** done - wired and working; evidence: `packages/core/src/admin/member-usage.ts`, `packages/core/tests/member-usage.test.ts`
+
 Header: repo read at branch head `76314cea` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the question an owner asks when a limit bites: who is using what. Members and the member list are ADX-001; entitlements are ENT-001; the member-count limit is ENT-005's family; workspace usage metrics are OPS-003's family. This file sits beside `05-roles-and-permissions-matrix.md` (PRM-005) in spirit: visibility follows authority.
 
 Read in the tree before writing:

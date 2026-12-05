@@ -1,5 +1,7 @@
 # 08.258 Ambient focus: a timer alarm the user silences before it rings
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The device's alarm sounding during a session is AMB-6300, the timer is `packages/core/src/focus-timer.ts`, and a session with the sound off is AMB-25100.
 
 ### AMB-25800 A timer alarm the user silences before it rings

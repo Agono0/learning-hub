@@ -1,5 +1,7 @@
 # 18.60 Gentle prompts in the reader
 
+**Status:** done - wired and working; evidence: `packages/core/src/notification-center/index.ts`, `packages/core/tests/prompts-a11y.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover optional prompts that help reading without pressure. Core reading is 18.4.
 
 ### NDG-001 Prompt policy

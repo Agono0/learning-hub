@@ -1,5 +1,7 @@
 # 26. Local sync: LAN listener and manifest exchange
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/lan-server.ts`, `packages/core/tests/local-sync-lan-server.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The serving side of a local session: a short-lived listener on the host device and the manifest exchange the client drives, reusing the channel-sync machinery (`ChannelManifest`, checksums, `SyncCoordinator`) from `packages/core/src/share-channels/`.
 
 ### LSYN-017 Short-lived LAN listener

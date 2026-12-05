@@ -1,5 +1,7 @@
 # 27.65 When a person deletes their account
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/recovery-key.ts`, `apps/web/tests/vault-shred-api.test.ts`
+
 Deleting an account destroys key material that other things depend on. These entries say what is destroyed, in what order, and what the workspace keeps.
 
 ### ENC-640 Account deletion is a key destruction event

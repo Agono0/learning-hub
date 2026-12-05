@@ -1,5 +1,7 @@
 # 12.82 History of merge reports
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts (MergeResult, mergeBackup, ValidationError). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. The report holds numbers, never row content.
 
 ### HIS-880 Merge counters shown after a sync

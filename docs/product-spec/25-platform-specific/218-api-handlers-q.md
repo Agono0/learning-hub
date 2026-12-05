@@ -1,5 +1,7 @@
 # Platform: API handlers Q (settings, share export, share channels, skills, social duels)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/settings/route.ts`, `apps/web/tests/share-channels-manifest-route.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{settings/route.ts,share/export/route.ts,share-channels/route.ts,skills/route.ts,social/duels/route.ts}` (read this session).
 
 ### PLAT-1500 Settings route contract

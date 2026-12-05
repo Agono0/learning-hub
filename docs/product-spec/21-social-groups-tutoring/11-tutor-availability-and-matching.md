@@ -1,5 +1,7 @@
 # 21.11 Tutor availability and matching
 
+**Status:** done - wired and working; evidence: `packages/core/src/tutoring/availability.ts`, `packages/core/tests/tutoring-lifecycle.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-401..408 and SOC-1001..1008. This file extends tutoring (area 21 tutoring) with the part that decides who can help whom and when. The rule from SOC-401 stands: the app records sessions and never moves money, so there is no price, no charge, no payout and no booking fee anywhere below.
 
 ### SOC-1101 Availability windows a tutor states

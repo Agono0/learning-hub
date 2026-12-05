@@ -1,5 +1,7 @@
 # 07.08 Design marketplace: theme packaging and updates
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/core/tests/online-theme-package.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/online/index.ts` (`communityItemSchema` with `deck` and `course` kinds), `apps/worker/src/index.ts` (signed publish, 512 KB body cap, `filterContentSafety`) and `packages/core/src/design-tokens/index.ts` (CSS custom property parsing). Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-700 Theme package format

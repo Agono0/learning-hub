@@ -1,5 +1,7 @@
 # 27.131 Tags and folders on a vault item
 
+**Status:** done - wired and working; evidence: `packages/core/src/vault/export.ts`, `packages/db/tests/tags.test.ts`
+
 Tags help find items and can leak what an item is about. These entries say how tags are kept.
 
 ### ENC-1244 Tags are encrypted

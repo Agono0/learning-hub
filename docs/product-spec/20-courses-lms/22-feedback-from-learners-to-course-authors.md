@@ -1,5 +1,7 @@
 # 20.22 Feedback from learners to course authors
 
+**Status:** done - wired and working; evidence: `packages/core/src/courses/feedback.ts`, `packages/core/tests/courses-feedback.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-052 (item analysis), LMS-163 (changes under a learner) and LMS-167 (the change log). Grounded in `packages/db/src/schema.ts` (`courses` at line 355, `units` at line 383). A repo search for a feedback or review table in `packages/db/src` found none, so every table here is `new`. Feedback is private text that reaches the author, never a public score, never a ranking of courses or learners, and never tied to money.
 
 ### LMS-216 A learner leaves feedback on a unit

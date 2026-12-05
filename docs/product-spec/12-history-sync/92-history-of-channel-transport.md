@@ -1,5 +1,7 @@
 # 12.92 History of channel transport
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/transport.ts`, `packages/core/tests/share-channels-transport-limits.test.ts`
+
 Repo facts checked at commit 37105ab by reading HttpChannelTransport in packages/core/src/share-channels/transport.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-980 Retry rules for channel pulls

@@ -1,5 +1,7 @@
 # 06.173 Page designer: a page opened from a notification
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page opened from a widget is DSG-12000 and comments are DSG-2100. Pages are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17300 A page opened from a notification

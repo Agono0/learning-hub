@@ -1,5 +1,7 @@
 # 07.07 Design marketplace: tokens for documents and print
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/core/tests/print-check.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/design-tokens/index.ts` (OKLab palettes, `contrastRatio`, `assertAA`, CSS custom property parsing) and `apps/web/app/globals.css` (palette families `--color-hub-*`, `--ac-*`, `--clay-*`, `--bento-*`). Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-600 Print token set

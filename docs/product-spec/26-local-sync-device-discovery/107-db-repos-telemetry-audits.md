@@ -1,5 +1,7 @@
 # Database repositories: cognitive telemetry, trials, context, feedback, difficulty audit
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/cognitive-telemetry.ts`, `packages/db/tests/delayed-feedback.test.ts`
+
 Grounded in `packages/db/src/repos/{cognitive-telemetry,cognitive-trials,context-variability,delayed-feedback,difficulty-audit}.ts` (headers and interfaces read this session).
 
 ### DISC-414 Cognitive load telemetry event store

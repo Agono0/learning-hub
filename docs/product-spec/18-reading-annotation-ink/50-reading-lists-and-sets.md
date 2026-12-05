@@ -1,5 +1,7 @@
 # 18.50 Reading lists and sets
 
+**Status:** done - wired and working; evidence: `packages/core/src/lists/create.ts`, `packages/core/tests/lists-create.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover grouping documents into reading lists with order and progress. Core reading is 18.4.
 
 ### RLE-001 Create a reading list

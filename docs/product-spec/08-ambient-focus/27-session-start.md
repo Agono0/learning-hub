@@ -1,5 +1,7 @@
 # 08.27 Ambient focus: starting a session
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/focus-session.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/app/planner/page.tsx` and `packages/core/src/circadian/`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-2700 The start screen states what will happen

@@ -1,5 +1,7 @@
 # Database driver shims and remaining repo test contracts
 
+**Status:** done - wired and working; evidence: `packages/db/src/driver/sqlite-wasm-drizzle.ts`, `packages/db/tests/sqlite-wasm-driver.test.ts`
+
 Grounded in `packages/db/src/driver/{sqlite-wasm,sqlite-wasm-drizzle}.ts` and `packages/db/tests/{habits-commitments-repo,search}.test.ts` (headers and bodies read this session).
 
 ### DISC-483 sqlite-wasm Database shim surface

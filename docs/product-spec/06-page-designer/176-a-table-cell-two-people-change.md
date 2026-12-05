@@ -1,5 +1,7 @@
 # 06.176 Page designer: a table cell two people change
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A table block is DSG-13600 and comments on blocks are DSG-2100. Tables are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17600 A table cell two people change at once

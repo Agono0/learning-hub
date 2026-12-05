@@ -1,5 +1,7 @@
 # 10.18 Note types and card templates
 
+**Status:** done - wired and working; evidence: `packages/core/src/cards.ts`, `packages/core/tests/cards.test.ts`
+
 Header: repo read at branch head `06d9d219` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the layer between a deck and a card: the field set a card is written against and the template that turns those fields into a question and an answer. Card formats are `05-card-formats-and-authoring.md` (CRD-001 to CRD-010); the importer's per-type supported set is IMP-006 and depends on what this file defines.
 
 Read in the tree before writing:

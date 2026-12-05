@@ -1,5 +1,7 @@
 # 17.6 Capture routing, deduplication and privacy
 
+**Status:** done - wired and working; evidence: `apps/web/src/platform/permissions.ts`, `packages/core/tests/capture-provenance.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the paths that connect capture surfaces to storage, and the privacy rules that apply to all of them. Research: `../research/gap5-templates-clipping-capture-v2.md` section 11 (proposed design notes, not behavior) and `../research/obsidian-inventory-14-web-clipper.md` section 11 (troubleshooting notes, docs only).
 
 ### CAP-001 One capture pipeline for every surface

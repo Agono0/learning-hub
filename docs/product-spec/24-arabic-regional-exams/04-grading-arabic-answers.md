@@ -1,5 +1,7 @@
 # 24.4 Grading, scoring and Arabic answer rules (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/app/exam-sim/sitting/page.tsx`, `apps/web/tests/l9-route-identity-matrix.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md`. Grading always runs server-side on the saved answers; the client never grades. Arabic answer policy follows `../research/diacritics-keyboard-inventory-09.md` (per-deck and per-task policy, design-only).
 
 ## Why these baselines were wrong in the same direction

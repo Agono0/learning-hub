@@ -1,5 +1,7 @@
 # Platform: API handlers X (from-text mining, quick review, review stats, review undo, share import)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/cards/from-text/route.ts`, `apps/web/tests/review-undo-route.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{cards/from-text/route.ts,hud/quick-review/route.ts,review/stats/route.ts,review/undo/route.ts,share/import/route.ts}` (read this session).
 
 ### PLAT-1520 Cards from text route contract

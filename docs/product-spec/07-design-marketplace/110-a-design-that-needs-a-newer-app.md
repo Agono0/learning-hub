@@ -1,5 +1,7 @@
 # 07.110 Design marketplace: a design that needs a newer app
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Plugin loading is `apps/web/src/lib/plugins.ts` and the plugin contract is `packages/core/src/plugin.ts`. Installed designs are listed per the rule in MKT-10700.
 
 ### MKT-11000 A design built for a later app version

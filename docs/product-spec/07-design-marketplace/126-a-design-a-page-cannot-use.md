@@ -1,5 +1,7 @@
 # 07.126 Design marketplace: a design a page cannot use
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The plugin contract is `packages/core/src/plugin.ts`. An install is MKT-4000, a load failure is MKT-11600 and a design's settings are MKT-11900.
 
 ### MKT-12600 A design that names a block the app does not carry

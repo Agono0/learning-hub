@@ -1,5 +1,7 @@
 # Database repositories: exam prep, circadian, commitments, dialectic, GKT
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/circadian.ts`, `packages/db/tests/natural-key-goals-commitments.test.ts`
+
 Grounded in `packages/db/src/repos/{exam-prep,circadian,commitments,dialectic,gkt}.ts` (headers and interfaces read this session).
 
 ### DISC-409 Exam prep planning pipeline

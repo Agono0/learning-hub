@@ -1,5 +1,7 @@
 # 09.144 Schedule replay after merge
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab by reading the replay steps at the end of mergeBackup in packages/db/src/sync.ts. Folder 26 owns the merge engine; this file states only what a member sees about schedules. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1470 Which cards get a new schedule after a merge

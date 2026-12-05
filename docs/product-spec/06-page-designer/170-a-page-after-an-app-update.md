@@ -1,5 +1,7 @@
 # 06.170 Page designer: a page after an app update
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that fails to render is DSG-7300 and page history is DSG-2200. Pages are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17000 A page after an app update

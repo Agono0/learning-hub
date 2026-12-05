@@ -1,5 +1,7 @@
 # 27.117 Voice notes in the vault
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/stt-client.ts`, `apps/web/tests/stt-client.test.ts`
+
 A recording holds a voice and often a place. These entries say how a recording is kept.
 
 ### ENC-1132 A recording is encrypted as it is made

@@ -1,5 +1,7 @@
 # 15.109 What counts toward a quota
 
+**Status:** done - wired and working; evidence: `packages/core/src/usage/start-line.ts`, `packages/core/tests/quota-start-line.test.ts`
+
 Header: repo read at branch head `0efface9` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the question behind every usage dispute, sketched as PLN-021 in `01-plan-limits-admin-export.md`: when the meter ticks, and specifically whether failed work costs the workspace. The sketch stays where it is and keeps its id; this file states the counting edges in full. The meter contract is `03-usage-metering.md` (USE-001's family); automation failure handling is `../14-forms-sites-automations/05-automation-engine.md` (AUE-005); API quota visibility is API-022's family; the limit table is `02-entitlements-and-plan-limits.md` (ENT-001's family).
 
 - USE-001 rule 2 already requires each meter's counting rule as prose and a function checked against each other; this file fixes the answers for the edges where a person would feel cheated, so the prose is written once and the function matches it.

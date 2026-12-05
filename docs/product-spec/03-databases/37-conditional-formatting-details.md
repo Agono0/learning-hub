@@ -1,5 +1,7 @@
 # 03.37 Conditional formatting details (full template entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens.ts`, `packages/core/tests/design-tokens-harness.test.ts`
+
 Header: repo checked at commit 48995ae. Repo anchor: `packages/core/src/design-tokens.ts` (verified). Template: `../00-entry-template.md`. Research: `../research/airtable-inventory-01-views-automations-interfaces.md` (record coloring by conditions, ideas), `../research/appflowy-inventory-02-databases-views.md` (view configuration concepts, ideas).
 
 New theme: conditional formatting (record and cell coloring by rules). No existing full entry covers it; it composes the filter engine (DBS-270 family, pinned) with the view rendering.

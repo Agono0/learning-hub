@@ -1,5 +1,7 @@
 # Platform persistence: db repositories E (goals, guilds, habits, ideas, images)
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/goals.ts`, `packages/db/tests/natural-key-goals-commitments.test.ts`
+
 Grounded in `packages/db/src/repos/{goals,guilds,habits,ideas,images}.ts` (read this session).
 
 ### PLAT-1306 Goals repository contract

@@ -1,5 +1,7 @@
 # 27.18 Keys the service holds
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/backup/health/route.ts`, `packages/core/tests/auth-member-sessions.test.ts`
+
 The service holds keys of its own. These entries keep them separate from user keys and make their custody reviewable.
 
 ### ENC-170 What the service holds

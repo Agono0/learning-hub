@@ -1,5 +1,7 @@
 # 07.338 Design marketplace: a listing sold in a limited run
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A publisher who changes a listing is MKT-26000, a listing's own price is MKT-25600, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-33800 A listing sold in a limited run

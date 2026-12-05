@@ -1,5 +1,7 @@
 # 08.169 Ambient focus: marking a habit from the journal
 
+**Status:** done - wired and working; evidence: `packages/core/src/habits.ts`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A habit day left unmarked is AMB-11900 and the journal beside the record is AMB-11000. Habits are read through `packages/db/src/repos/habits.ts`.
 
 ### AMB-16900 Marking a habit from the journal

@@ -1,5 +1,7 @@
 # 08.248 Ambient focus: a focus session with a friend nearby
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user plays for a short nap is AMB-23300, the audio engine is `apps/web/src/lib/audio-engine.ts`, and soundscapes live in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-24800 A focus session with a friend nearby

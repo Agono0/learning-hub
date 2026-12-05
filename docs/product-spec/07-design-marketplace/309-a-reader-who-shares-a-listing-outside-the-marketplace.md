@@ -1,5 +1,7 @@
 # 07.309 Design marketplace: a reader who shares a listing outside the marketplace
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a reader reaches from a search engine is MKT-28900, an item page shared is MKT-9800, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-30900 A reader who shares a listing outside the marketplace

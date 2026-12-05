@@ -1,5 +1,7 @@
 # 16.17 Battery, thermal and background execution limits
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `apps/web/tests/device-state.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what the app does when the device is hot, low on battery, or refuses to run it in the background. Performance budgets are 16.4 (PRF-001 to PRF-012); this file is about the operating system pushing back. Verified anchors: `apps/web/public/sw.js` for the service worker and `apps/native/src-tauri/capabilities/default.json` for the native side, which has no background task plugin. Research: `research/gap7-platform-accessibility-performance.md` (verified), `research/android-platform-07.md` (verified, provisional).
 
 ### BTH-001 Read the device state we are allowed to read

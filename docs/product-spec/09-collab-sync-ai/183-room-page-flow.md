@@ -1,5 +1,7 @@
 # 09.183 The room page flow
 
+**Status:** done - wired and working; evidence: `apps/web/app/online/page.tsx`, `apps/web/tests/online-socket-lifecycle.test.ts`
+
 Repo facts checked at commit 37105ab by reading apps/web/app/online/page.tsx lines 150 to 260 and apps/web/src/lib/online-socket.ts.
 
 ### COL-1860 Creating a room from the page

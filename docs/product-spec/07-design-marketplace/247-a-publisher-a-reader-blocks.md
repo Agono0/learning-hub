@@ -1,5 +1,7 @@
 # 07.247 Design marketplace: a publisher a reader blocks
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a reader hides from their own results is MKT-23300, reporting a listing is MKT-11200, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24700 A publisher a reader blocks

@@ -1,5 +1,7 @@
 # Device sync: mindmaps, notes, notification prefs, online identity
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/mindmaps/[id]/cards/route.ts`, `apps/web/tests/malformed-input-routes.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{mindmaps,mindmaps/[id]/cards,notes,notifications/prefs,online/identity}/route.ts` (read this session).
 
 ### DISC-1061 Mindmaps route contract

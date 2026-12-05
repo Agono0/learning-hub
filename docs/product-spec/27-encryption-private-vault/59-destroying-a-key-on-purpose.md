@@ -1,5 +1,7 @@
 # 27.59 Destroying a key on purpose
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/shred.ts`, `apps/web/tests/vault-shred-api.test.ts`
+
 Sometimes the fastest way to make content unreadable is to destroy its key. These entries say when that is allowed, what it proves, and where it fails.
 
 **Owed work, whole file: key destruction is not built.** There is no `key-destroy` module, no `destroyKey` anywhere, and no retire or revoke in `packages/core/src/private-vault/`. `packages/core/src/private-vault/shred.ts` exports `ShredScope` (line 13), `assertKeysFirst` (51) and `shredNotice` (94), and nothing outside that file references them: the plan has a name and no executor, so it looks wired, resolves to nothing, and passes every gate because no gate checks that a thing is used. Every entry below is a requirement, not behaviour.

@@ -1,5 +1,7 @@
 # 20.31 Duplicate exercises in a course
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/course-authoring/DuplicateDismissals.tsx`, `packages/core/tests/curriculum-duplicates-dismissals.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/curriculum/authoring/duplicates.ts` (235 lines, header and exports read): `DUPLICATE_THRESHOLD` 0.82 and `EXAM_OVERLAP_THRESHOLD` 0.7 (lines 15 and 16); `DuplicatePair` with two exercises, a score and `sameAnswer` (line 18); `DuplicateOptions` with `threshold` and `limit` (highest scores first); `findDuplicateExercises` line 41; `DUPLICATE_RULES` line 88; `duplicateFindings` line 148. Scores come from word shingles and a bigram similarity. The header says reworded duplicates can slip through and honest repetition for spaced review can match, so a match is a question for the author and never a verdict. A final exam item that copies a lesson item tests memory of the item, not of the skill.
 
 ### LMS-271 Finding near duplicates

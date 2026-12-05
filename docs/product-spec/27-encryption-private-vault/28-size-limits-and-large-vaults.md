@@ -1,5 +1,7 @@
 # 27.28 How big a vault may get
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/chunks.ts`, `packages/core/tests/local-sync-chunks.test.ts`
+
 Every encrypted structure has a size at which it stops being practical. These entries set the caps, what happens at the edge, and how the vault behaves when it is large.
 
 ### ENC-270 One record and one ciphertext

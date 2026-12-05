@@ -1,5 +1,7 @@
 # 13.14 Translation workflow and speech settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/speech-text.ts`, `apps/web/tests/speech-text.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Expands I18N-008 into per-feature entries and covers the speech-text helper settings. Anchors: `apps/web/src/lib/speech-text.ts` (verified to exist, the only file matching Arabic or Hijri terms). Research: `../research/crowdin-inventory-l10n-01.md` and `../research/weblate-inventory-l10n-02.md` (workflow behavior, ideas only).
 
 ### TWF-001 Product glossary

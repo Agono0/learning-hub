@@ -1,5 +1,7 @@
 # 13.7 Calendars and time (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/weekly.ts`, `packages/core/tests/ics-parse.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upgrades the short CAL entries from `01-settings-rtl-arabic-calendars.md` and `02-notifications-reminders-calendar-sync.md`. Anchors: `packages/core/src/ics.ts` (verified ICS import and export), `apps/web/src/lib/weekly.ts` (verified offset-in-minutes week window), notification-center `localDayBoundsIso`. Research: `../research/cldr-arabic-numbers-dates-bidi-04.md` (calendar variants, week data open items).
 
 ### CAL-001 Week start setting

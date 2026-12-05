@@ -1,5 +1,7 @@
 # 08.219 Ambient focus: a scene whose end chime the user turns off
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The chime at the end of a session is AMB-11100, a chime on a device with no sound is AMB-11103, and a scene's settings live in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-21900 A scene whose end chime the user turns off

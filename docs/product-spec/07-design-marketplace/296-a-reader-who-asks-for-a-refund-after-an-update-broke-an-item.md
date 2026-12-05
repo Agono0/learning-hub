@@ -1,5 +1,7 @@
 # 07.296 Design marketplace: a reader who asks for a refund after an update broke an item
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A publisher who withdraws an item is MKT-9900, a card that is refused is MKT-26600, and purchase records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29600 A reader who asks for a refund after an update broke an item

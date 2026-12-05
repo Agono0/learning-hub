@@ -1,5 +1,7 @@
 # 10.61 Reviewing ahead of schedule
 
+**Status:** done - wired and working; evidence: `packages/core/src/review/ahead.ts`, `packages/core/tests/review-ahead.test.ts`
+
 Header: repo read at branch head `d24e5a05` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns answering tomorrow's due cards today: early review of cards whose dates have not arrived. The review session is `04-review-session-and-card-state.md` (SES-001's family); why a card is due is `36-why-this-card-is-due.md`; the forecast is `12-readiness-forecast-and-stats.md` (STC-002's family); pausing is 35's file, the opposite gesture.
 
 Read in the tree before writing:

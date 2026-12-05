@@ -1,5 +1,7 @@
 # Device & Sync Spec Entries - Web Lib F
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `apps/web/tests/sp-project-bookmarks.test.ts`
+
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 153, file 1 of 3: apps/web/src/lib modules (plugins, project-bookmarks, query-keys, query-params, recent-searches). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

@@ -1,5 +1,7 @@
 # 36.2 Due reviews notifications
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/AppShell.tsx`, `packages/core/tests/notifications.test.ts`
+
 Header: derived from `packages/core/src/notifications.ts` and `apps/web/src/components/NotificationBell.tsx` on branch docs/product-spec-1. Boundary: reminder scheduling belongs to the reminders folder, delivery policy to folder 13.
 
 ### NTI-111 Due cards item in the bell

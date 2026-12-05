@@ -1,5 +1,7 @@
 # Audio graph, cue sequencing, crash telemetry, and import limits
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-graph.ts`, `apps/web/tests/telemetry.test.ts`
+
 Grounded in `apps/web/src/lib/{audio-graph,cue-sequencer,telemetry,html-limit}.ts` (read this session).
 
 ### PLAT-962 Shared audio graph singleton

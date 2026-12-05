@@ -1,5 +1,7 @@
 # 27.106 Wrong passphrase attempts
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/private-vault-controller.ts`, `apps/web/tests/private-vault-controller.test.ts`
+
 A passphrase can be guessed by hand or by a program. These entries say how failed tries are counted and what the vault does.
 
 ### ENC-1044 Failed tries slow down

@@ -1,5 +1,7 @@
 # 07.182 Design marketplace: an item withdrawn while another depends on it
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Withdrawing a published item is MKT-9900 and declaring what an item needs is MKT-2500. Item needs are declared in `packages/core/src/plugin.ts`.
 
 ### MKT-18200 An item withdrawn while another depends on it

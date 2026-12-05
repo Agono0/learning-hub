@@ -1,5 +1,7 @@
 # 04.10 Page creation flow and date pages
 
+**Status:** done - wired and working; evidence: `apps/web/app/journal/page.tsx`, `packages/core/tests/page-slug.test.ts`
+
 How a page comes into existence: from the tree, from the palette, from a link that points at nothing, from a database row, and from a date. PGS-001 owns the page entity, PGS-005 duplicate and move, PGS-006 templates, PGS-122 new page rules and PGS-149 the mobile tree. This file specifies the creation flow itself, the untitled and draft states, the date page family, and the failure paths.
 
 Research: `../research/obsidian-inventory-09-daily-notes.md` (daily and periodic notes, date formats and templates), `../research/obsidian-inventory-13-templates.md` (template application on create), `../research/logseq-inventory-03-journals-graph-search.md` (journals as the default landing page), `../research/notion-inventory-01-databases.md` (row pages created from a view). Behavior sources only.

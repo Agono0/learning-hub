@@ -1,5 +1,7 @@
 # Platform: core modules I (epistemic, equilibrium, exam prep, explanation, exposure)
 
+**Status:** done - wired and working; evidence: `packages/core/src/exposure.ts`, `packages/core/tests/exposure-observed.test.ts`
+
 Grounded in `packages/core/src/{epistemic/index.ts,equilibrium/index.ts,exam-prep/index.ts,explanation/index.ts,exposure.ts}` (read this session).
 
 ### PLAT-1625 Epistemic engine contract

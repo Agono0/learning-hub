@@ -1,5 +1,7 @@
 # Quote surfacing rules
 
+**Status:** done - wired and working; evidence: `apps/web/app/quotes/page.tsx`, `packages/core/tests/math.test.ts`
+
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.
 
 Covers how a quote is chosen to show: the daily quote, the dashboard quote, milestone quotes and the random quote.

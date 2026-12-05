@@ -1,5 +1,7 @@
 # 26. Local sync: multi-peer topology edge cases
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/session.ts`, `packages/core/tests/local-sync-session.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per topology failure mode. Multi-peer basics live in 21-multi-peer; these entries cover what happens with three or more devices in motion.
 
 ### LSYN-151 Star topology behavior

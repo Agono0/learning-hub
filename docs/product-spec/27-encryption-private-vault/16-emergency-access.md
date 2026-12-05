@@ -1,5 +1,7 @@
 # 27.16 Emergency access for a nominee
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/emergency.ts`, `packages/core/tests/private-vault-emergency.test.ts`
+
 A person may want someone to reach the vault when they cannot. This is the only path in this folder where a second person gets a key, and it is bounded at every step.
 
 ### ENC-150 The emergency access model

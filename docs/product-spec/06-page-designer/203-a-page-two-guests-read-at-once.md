@@ -1,5 +1,7 @@
 # 06.203 Page designer: a page two guests read at once
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/query-keys.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Guest access is DSG-4200 and an expired guest link is DSG-18100. Block state is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-20300 A page two guests read at once

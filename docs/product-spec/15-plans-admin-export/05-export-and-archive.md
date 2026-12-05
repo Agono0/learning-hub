@@ -1,5 +1,7 @@
 # 15.5 Export and archive
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/export/route.ts`, `packages/core/tests/export-filename-cap.test.ts`
+
 Header: repo read at branch head `6f866e58` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the export side: what an export contains, the two formats, the async job and its link, the readable formats and what they lose, and the restore test that proves an export is usable. The rules sketched in `01-plan-limits-admin-export.md` (EXP-001 to EXP-007, EXP-020, EXP-021) stay there; this file states the mechanism.
 
 Read in the tree before writing:

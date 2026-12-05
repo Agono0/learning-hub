@@ -1,5 +1,7 @@
 # 06.322 Page designer: a block whose words the user colours
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Text formatting in a block is DSG-8700, a block whose text contrast the user checks is DSG-9300, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-32200 A block whose words the user colours

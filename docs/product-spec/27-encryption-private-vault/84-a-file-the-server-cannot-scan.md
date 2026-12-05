@@ -1,5 +1,7 @@
 # 27.84 A file the server cannot scan
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `packages/core/tests/capture-import-limits.test.ts`
+
 End to end encryption means the store holds bytes it cannot read. These entries say what scanning can and cannot do, and what the product tells people instead.
 
 ### ENC-830 A server side scan cannot see encrypted content

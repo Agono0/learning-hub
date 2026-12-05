@@ -1,5 +1,7 @@
 # 19.9 Deadlines, slippage and recovery
 
+**Status:** done - wired and working; evidence: `packages/core/src/exam-prep/model.ts`, `packages/core/tests/planner-deadlines.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..177 and CAL-001..006. Deadline handling rests on the existing block and task model; the exam-prep plan limits in `packages/core/src/exam-prep/model.ts` (perDay 30, maxPerDay 500, minGain 0.01, maxReviewsPerCard 3, maxHorizonDays 366) are the numbers used where a plan is rebuilt. Nothing here promises a grade or a guaranteed finish date.
 
 ### PLN-180 Deadlines: hard, soft and the difference

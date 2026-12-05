@@ -1,5 +1,7 @@
 # 26. Local sync: peer failure modes
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/pairing.ts`, `packages/core/tests/local-sync-pairing-qr.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per way a peer can fail or misbehave. Pairing trust lives in 06-pairing-trust; protocol versioning in 19-protocol-versioning. These entries cover crashes, disappearances, mismatches and hostile input.
 
 ### DISC-102 Peer crash mid-pairing

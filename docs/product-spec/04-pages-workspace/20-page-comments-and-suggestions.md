@@ -1,5 +1,7 @@
 # 04.20 Page comments and suggestions
 
+**Status:** done - wired and working; evidence: `packages/core/src/comments/anchor.ts`, `packages/core/tests/comments-anchor.test.ts`
+
 Discussion attached to a page: comment threads on text, page level comments, suggestion mode, resolve rules, and how comments behave when text changes. Realtime sync is lane 09 and permissions lane 11; this file owns the page surface and the lifecycle rules.
 
 Research: `../research/notion-inventory-04-sharing.md` (comment and share levels), `../research/appflowy-inventory-07-collaboration-sharing.md` (comments), `../research/craft-inventory-01-documents-sharing-dailynotes.md` (comment threads). Behavior sources only.

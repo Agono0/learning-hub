@@ -1,5 +1,7 @@
 # 07.291 Design marketplace: an answer a reader cannot read in their own language
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing written in another language is MKT-9200, an item whose publisher answers with a file is MKT-28500, and questions live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29100 An answer a reader cannot read in their own language

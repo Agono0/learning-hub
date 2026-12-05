@@ -1,5 +1,7 @@
 # Platform: API handlers E (curiosity, curriculum courses, dashboard, deck by id, deliberate)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/curiosity/route.ts`, `apps/web/tests/curiosity-route-hardening.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{curiosity/route.ts,curriculum/courses/route.ts,dashboard/route.ts,decks/[id]/route.ts,deliberate/route.ts}` (read this session).
 
 ### PLAT-1470 Curiosity route contract

@@ -1,5 +1,7 @@
 # 07.44 Design marketplace: an item's states from draft to withdrawn
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and the publisher console code. Everything below is our design unless a Sources line says otherwise. The review queue itself is MKT-3100s; this covers the states an item passes through.
 
 ### MKT-4300 The six states of an item

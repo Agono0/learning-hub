@@ -1,5 +1,7 @@
 # 14.3 Form publishing, responses and abuse control
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/export/route.ts`, `packages/core/tests/forms-publish.test.ts`
+
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what happens after a form is built: publishing, who can submit, what the owner sees, how responses are exported and how abuse is handled. The builder is in `02-form-builder-and-fields.md`; public page publishing for documents is in `04-public-sites-and-wikis.md`.
 
 Read in the tree before writing:

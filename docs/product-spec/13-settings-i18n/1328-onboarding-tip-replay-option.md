@@ -1,5 +1,7 @@
 # 13.1328 Onboarding tip replay option (detailed entries)
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/sections/OnboardingTipsSection.tsx`, `packages/core/tests/tips-prefs.test.ts`
+
 Header: repo checked at commit bc3ab5a8. Template: `../00-entry-template.md`. Entry ids: VOC-001+.
 
 This file details the VOC block: whether tips can be shown again. Every entry follows the entry template.

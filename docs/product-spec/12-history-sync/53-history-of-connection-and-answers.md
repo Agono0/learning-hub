@@ -1,5 +1,7 @@
 # 12.53 History of connection events and saved answers
 
+**Status:** done - wired and working; evidence: `packages/core/src/collab-merge/session.ts`, `packages/db/tests/backup-checksum.test.ts`
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `presenceBeats` (`packages/db/src/schema.ts:6330`) and `presenceSessions` (`:8663`), the study-room worker (`apps/worker/src/study-room.ts`), the absence of any saved-answer table across `packages` and `apps`, and the sync lists (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded about COL-710 states and COL-720 answers.
 
 ### HIS-590 Connection event log

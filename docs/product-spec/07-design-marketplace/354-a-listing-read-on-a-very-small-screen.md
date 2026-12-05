@@ -1,5 +1,7 @@
 # 07.354 Design marketplace: a listing read on a very small screen
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item with a very long name is MKT-8800, looking at an item's screenshots is MKT-8400, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-35400 A listing read on a very small screen

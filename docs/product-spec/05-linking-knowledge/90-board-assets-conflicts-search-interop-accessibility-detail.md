@@ -1,5 +1,7 @@
 # 05.90 State and error detail for board assets, board conflicts, board search and board interop accessibility
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/search.ts`, `packages/db/tests/search-scoped.test.ts`
+
 Per state and per error detail that deepens KNW-227, KNW-228, KNW-229 and KNW-230. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: ../research/obsidian-inventory-02-canvas.md. Behavior sources only.

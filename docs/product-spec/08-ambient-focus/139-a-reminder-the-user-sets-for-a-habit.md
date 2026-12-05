@@ -1,5 +1,7 @@
 # 08.139 Ambient focus: a reminder the user sets for a habit
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/widgets.tsx`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Habits and their thresholds live in `packages/core/src/habits.ts` and a habit's mark is AMB-11300. The widget grid is `apps/web/src/components/dashboard/widgets.tsx`.
 
 ### AMB-13900 A habit with a time the user picks

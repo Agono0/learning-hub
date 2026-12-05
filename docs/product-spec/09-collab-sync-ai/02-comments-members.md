@@ -1,5 +1,7 @@
 # 09.02 Comments, mentions, notifications, members
 
+**Status:** done - wired and working; evidence: `apps/web/app/comments/page.tsx`, `packages/core/tests/approvals.test.ts`
+
 Baseline checked at commit 37105ab: `packages/core/src/notification-center/index.ts` (channels, categories `reviews`, `focus`, `curriculum`, `system`, prefs and delivery decisions), `apps/web/src/server/handlers/notifications/{log,prefs}`, `packages/core/src/tasks/mentions.ts` (task mentions only), `packages/core/src/share-channels/` (invite tokens) and `packages/db/src/schema.ts`. There are no comment tables, no comment handler and no collaboration notification category.
 
 ### COL-020 Comments and threads

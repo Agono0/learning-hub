@@ -1,5 +1,7 @@
 # 08.218 Ambient focus: a scene the user hears through a television
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene heard in a car is AMB-21300, the end chime is AMB-11100, and the app's own volume is AMB-21200.
 
 ### AMB-21800 A scene the user hears through a television

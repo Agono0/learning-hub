@@ -1,5 +1,7 @@
 # 02.04 Block types
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `apps/web/tests/code-runner-stop.test.ts`
+
 Each type below is one registration (BLK-003). Props are the typed `props` JSON. Text-holding types also carry `text` runs (BLK-020). "AppFlowy evidence" lines carry the research labels (verified, proposal, unknown) and describe behavior only. No code or schema from AppFlowy is used.
 
 Numbering: 040 to 049 text and structure, 050 to 059 media and embeds, 060 to 069 layout, 070 to 079 reference and navigation, 080 to 089 learning blocks (Learning HUB originals).

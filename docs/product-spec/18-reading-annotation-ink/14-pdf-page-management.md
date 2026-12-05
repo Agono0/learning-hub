@@ -1,5 +1,7 @@
 # 18.14 PDF page management
 
+**Status:** done - wired and working; evidence: `packages/core/src/reading.ts`, `packages/core/tests/reading-extractor.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover changing a PDF's pages inside the app: looking at them, reordering, rotating, deleting, inserting, extracting, cropping and numbering. Every operation here is anchored to the original page identity, so annotations and highlights survive it. Verified anchors: `packages/core/src/anchored/` (anchored engine), `packages/core/src/reading.ts` (highlight rows and positions). Research: `research/audit-learning-ink.md` (verified).
 
 ### PGM-001 Page grid with thumbnails

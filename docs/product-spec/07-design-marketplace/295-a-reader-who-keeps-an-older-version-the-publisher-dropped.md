@@ -1,5 +1,7 @@
 # 07.295 Design marketplace: a reader who keeps an older version the publisher dropped
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item whose publisher asks readers to try a new version is MKT-26800, an item withdrawn while another depends on it is MKT-18200, and item records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29500 A reader who keeps an older version the publisher dropped

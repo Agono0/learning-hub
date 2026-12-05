@@ -1,5 +1,7 @@
 # 07.211 Design marketplace: a collection with no items
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item in someone else's collection is MKT-20200, a collection the publisher hides is MKT-20500, and a collection is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21100 A collection with no items

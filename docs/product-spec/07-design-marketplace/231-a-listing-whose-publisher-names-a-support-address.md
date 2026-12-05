@@ -1,5 +1,7 @@
 # 07.231 Design marketplace: a listing whose publisher names a support address
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Publisher support is MKT-2100, who published an item is MKT-9000, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-23100 A listing whose publisher names a support address

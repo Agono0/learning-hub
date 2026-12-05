@@ -1,5 +1,7 @@
 # Platform Spec Entries - DB Repositories B
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Platform-specific entries for the platform-specific lane. Batch 146, file 3 of 3: packages/db repositories (canvas, cards, circadian, cognitive-telemetry, cognitive-trials). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

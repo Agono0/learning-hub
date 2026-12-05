@@ -1,5 +1,7 @@
 # Core contracts: anki export and connect (formats, protocol, sync modes)
 
+**Status:** done - wired and working; evidence: `packages/core/src/anki-connect/index.ts`, `packages/core/tests/anki-export-math.test.ts`
+
 Grounded in `packages/core/src/anki-export.ts` and `packages/core/src/anki-connect/index.ts` (read this session).
 
 ### DISC-837 Anki export format contract

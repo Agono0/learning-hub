@@ -1,5 +1,7 @@
 # 12.73 History of block moves
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. A move changes parent and position only.
 
 ### HIS-790 History of block moves

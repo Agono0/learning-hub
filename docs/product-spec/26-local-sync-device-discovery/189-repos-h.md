@@ -1,5 +1,7 @@
 # Core contracts: db repositories H (visual, workload, world, XP)
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/visual.ts`, `packages/db/tests/world-ledger-integrity.test.ts`
+
 Grounded in `packages/db/src/repos/{visual,workload,world,xp}.ts` (read this session).
 
 ### DISC-829 Visual learning repository contract

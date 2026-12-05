@@ -1,5 +1,7 @@
 # 26. Local sync: conflict storms and concurrent editing
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/session.ts`, `packages/core/tests/local-sync-session.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per concurrency failure mode. Merge semantics live in 12-merge-rules; these entries cover the operational behavior when conflicts pile up.
 
 ### LSYN-103 Simultaneous edit convergence

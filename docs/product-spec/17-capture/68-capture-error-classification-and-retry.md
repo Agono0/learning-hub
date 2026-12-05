@@ -1,5 +1,7 @@
 # 17.68 Capture error classification and retry
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/api.ts`, `apps/web/tests/api-helpers.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how failed capture uploads are classified and retried, grounded in `packages/core/src/errors/index.ts`, `packages/core/tests/errors.test.ts` and `apps/web/src/lib/transport-retry.ts` (read). Offline capture is 17.41.
 
 ### RTY-001 Error classification for capture

@@ -1,5 +1,7 @@
 # 27.41 Notifications about encrypted things
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/notification-timing.ts`, `packages/core/tests/private-vault-notifications.test.ts`
+
 A push notification is the one place vault metadata leaves the device on purpose. These entries keep that from becoming the leak.
 
 ### ENC-400 What a notification may carry

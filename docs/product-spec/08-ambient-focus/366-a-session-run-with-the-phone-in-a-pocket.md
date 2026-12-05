@@ -1,5 +1,7 @@
 # 08.366 Ambient focus: a session run with the phone in a pocket
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session run while walking is AMB-35000, a session with one earphone in is AMB-34400, and timer state lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-36600 A session run with the phone in a pocket

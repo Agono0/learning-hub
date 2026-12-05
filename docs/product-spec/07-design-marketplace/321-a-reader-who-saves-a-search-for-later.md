@@ -1,5 +1,7 @@
 # 07.321 Design marketplace: a reader who saves a search for later
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who hides a category from their own results is MKT-23300, an item a reader hides from their saved list is MKT-13700, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-32100 A reader who saves a search for later

@@ -1,5 +1,7 @@
 # 06.392 Page designer: a board deleted and the sync key it leaves
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page deleted while it is open is 06.75, the page is gone on the next save is DSG-7500, and the delete is `deleteCanvas` in `packages/db/src/repos/canvas.ts` with `pendingTombstone` and `computeRecordNaturalKey` in `packages/db/src/sync.ts`.
 
 ### DSG-39200 Two boards with one title and scope

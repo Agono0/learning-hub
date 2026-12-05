@@ -1,5 +1,7 @@
 # Platform: core modules O (interference, interleaving, journal, knowledge graph, knowledge space)
 
+**Status:** done - wired and working; evidence: `packages/core/src/interleaving/index.ts`, `packages/core/tests/elo-xp-journal.test.ts`
+
 Grounded in `packages/core/src/{interference/index.ts,interleaving/index.ts,journal.ts,knowledge-graph/index.ts,knowledge-space/index.ts}` (read this session).
 
 ### PLAT-1640 Interference domain contract

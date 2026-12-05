@@ -1,5 +1,7 @@
 # 09.179 Same item across devices, more areas
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab by reading computeRecordNaturalKey in packages/db/src/sync.ts in full.
 
 ### COL-1820 Same review, xp or ledger event across devices

@@ -1,5 +1,7 @@
 # 06.209 Page designer: a page that is still loading
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/query-keys.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose blocks will not load is DSG-12800, opening a page with no connection is DSG-10500, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-20900 A page that is still loading

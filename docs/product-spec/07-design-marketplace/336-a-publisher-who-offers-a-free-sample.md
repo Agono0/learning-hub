@@ -1,5 +1,7 @@
 # 07.336 Design marketplace: a publisher who offers a free sample
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing whose own preview the reader plays is MKT-28200, a listing's own price is MKT-25600, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-33600 A publisher who offers a free sample

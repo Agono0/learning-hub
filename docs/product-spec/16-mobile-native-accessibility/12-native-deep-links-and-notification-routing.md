@@ -1,5 +1,7 @@
 # 16.12 Native deep links and notification routing
 
+**Status:** done - wired and working; evidence: `packages/core/src/deep-links/index.ts`, `packages/core/tests/deep-link-map.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what happens between a tap on a notification and the screen the user lands on, on iOS, Android, desktop and the browser. They build on the existing notification model in `packages/core/src/notification-center/index.ts` (verified: twelve channel ids, four categories, six delivery decisions with plain reasons) and `packages/core/src/reminders/index.ts` (verified: seven reminder kinds, quiet hours). Research: `research/gap6-notifications-reminders-calendar.md` (verified).
 
 ### DPL-001 One link format for every surface

@@ -1,5 +1,7 @@
 # 16.39 Study timers and sessions
 
+**Status:** done - wired and working; evidence: `packages/core/src/study-plan.ts`, `packages/core/tests/study-plan.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover timers, persistence, session log, breaks, timer chips, countdowns and time budgeting. Core mobile is 16.2.
 
 ### TMR-001 Study timer

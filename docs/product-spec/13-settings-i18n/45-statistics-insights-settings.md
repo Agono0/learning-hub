@@ -1,5 +1,7 @@
 # 13.45 Statistics and insights settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/insights.ts`, `packages/core/tests/learning-insights.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (INS block). Anchors: `packages/core/src/insights.ts` and `packages/core/src/metrics.ts` (verified to exist), weekly report rows (verified in `weekly.ts`).
 
 ### INS-001 Statistics date range default

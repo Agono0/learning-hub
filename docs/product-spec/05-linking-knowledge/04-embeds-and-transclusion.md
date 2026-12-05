@@ -1,5 +1,7 @@
 # 05.04 Embeds and transclusion
 
+**Status:** done - wired and working; evidence: `packages/core/src/embeds/cycle.ts`, `packages/core/tests/embeds-cycle.test.ts`
+
 An embed shows another page, section, block, view or file inside the current page, live and read only, with an action to edit at the source. This file specifies the embed surface in detail. KNW-005 states that transclusion exists and shares one implementation with the synced block (BLK-061); this file specifies the cases that surface has to handle.
 
 Research: `../research/obsidian-inventory-01-links.md` (embeds as a link modifier, embed targets, sizing parameters and canvas embed fidelity, fetched 2026-11-29) and `../research/obsidian-inventory-02-canvas.md` (canvas embeds show shapes without card text). Behavior sources only, no code copied.

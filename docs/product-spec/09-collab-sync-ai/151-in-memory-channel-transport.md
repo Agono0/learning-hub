@@ -1,5 +1,7 @@
 # 09.151 In memory channel transport
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/transport.ts`, `packages/core/tests/share-channels-transport-limits.test.ts`
+
 Repo facts checked at commit 37105ab by reading InMemoryChannelTransport in packages/core/src/share-channels/transport.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1540 In memory transport for tests

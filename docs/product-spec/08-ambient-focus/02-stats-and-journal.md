@@ -1,5 +1,7 @@
 # 08.02 Study stats and journal
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus/session-integrity.ts`, `packages/core/tests/focus-session-integrity.test.ts`
+
 Research: `../research/wonderspace-inventory-05-stats-journal.md` (account-gated, Journal mostly undocumented, Today chart a dated vendor description). The reporting and integrity ideas below are shared design proposals for Learning HUB, not WonderSpace parity. Sync and plan semantics there are unknown and are not assumed.
 
 ## What exists

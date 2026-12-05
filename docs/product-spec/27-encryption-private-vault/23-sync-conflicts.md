@@ -1,5 +1,7 @@
 # 27.23 Sync conflicts
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/vault/files/[id]/route.ts`, `packages/core/tests/design-systems-export-meta.test.ts`
+
 Two devices and one key means two writers. These entries fix how the vault decides what wins, and what it refuses to merge.
 
 ### ENC-220 A per-item version counter

@@ -1,5 +1,7 @@
 # Device sync: core modules K (soundscape, focus timer, friction gate, free recall, fresh start)
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer/index.ts`, `packages/core/tests/focus.test.ts`
+
 Grounded in `packages/core/src/{focus-soundscape.ts,focus-timer/index.ts,focus.ts,free-recall/index.ts,freshStart.ts}` (read this session).
 
 ### DISC-1116 Focus soundscape contract

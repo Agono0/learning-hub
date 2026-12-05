@@ -1,5 +1,7 @@
 # 10.10 Retrieval, spacing and interference
 
+**Status:** done - wired and working; evidence: `apps/web/app/review/page.tsx`, `packages/core/tests/cards.test.ts`
+
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the study techniques that change what a session does rather than what a card holds: retrieval practice, free recall, pretesting, generation, productive failure, successive relearning, interleaving, context variety, interference and retrieval-induced forgetting. Card formats are in `05-card-formats-and-authoring.md` and the session engine in `04-review-session-and-card-state.md`.
 
 The tree already holds one module per technique, each with its own constants, schemas and pure functions. The entries below make the contract of each one testable. A number quoted as a repo value was read in the tree; anything else is marked `proposal`.

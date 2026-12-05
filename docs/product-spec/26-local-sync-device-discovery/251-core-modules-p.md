@@ -1,5 +1,7 @@
 # Device sync: core modules P (language, leagues, learner profile, media, metacognition)
 
+**Status:** done - wired and working; evidence: `packages/core/src/language.ts`, `packages/core/tests/language.test.ts`
+
 Grounded in `packages/core/src/{language.ts,leagues/index.ts,learner-profile/index.ts,media.ts,metacognition/index.ts}` (read this session).
 
 ### DISC-1126 Language utilities contract

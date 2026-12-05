@@ -1,5 +1,7 @@
 # 09.03 AI assistant
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/stt-client.ts`, `apps/web/tests/stt-client.test.ts`
+
 Baseline checked at commit 37105ab: `packages/core/src/ai/{port,registry,transport,prompts,json,settings,manual}.ts`, `packages/ai-adapters/src/{providers,sdk-client,custom-endpoint,network}.ts`, handlers `apps/web/src/server/handlers/ai/{chat,generate,rubric,feynman,transport}`, the `chat_sessions` table and `docs/ai-providers.md`. Existing behavior that matters: a provider registry (`registerAIProvider`, `getAIClient`), a feature table `AI_FEATURES` with 14 named features, an envelope version `ENVELOPE_VERSION = 1`, and Zod validation of model JSON through `parseAIEnvelopeResult`. AI is optional and provider-agnostic. Numbers below marked proposal are ours.
 
 ### COL-040 AI actions in the editor

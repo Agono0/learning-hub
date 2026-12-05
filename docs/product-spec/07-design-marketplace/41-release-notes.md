@@ -1,5 +1,7 @@
 # 07.41 Design marketplace: release notes and what changed
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and `packages/core/src/plugin.ts`. Everything below is our design unless a Sources line says otherwise. Pack updates from the ambient side are AMB-3800; this covers the change notes a reader sees in the marketplace.
 
 ### MKT-4000 A change note for every version

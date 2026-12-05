@@ -1,5 +1,7 @@
 # 04.73 Error and state detail for new page rules, template variables, template gallery and template packs
 
+**Status:** done - wired and working; evidence: `packages/core/src/templates/variables.ts`, `packages/core/tests/template-variables.test.ts`
+
 Per state and per error detail that deepens PGS-122, PGS-123, PGS-124 and PGS-125. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/notion-inventory-03-templates.md`. Behavior sources only.

@@ -1,5 +1,7 @@
 # 19.4 Study sessions, daily targets and the study day
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/catch-up.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..127. Session selection exists in `packages/core/src/study-session/`; the daily target and the study day close-out are new. Constants quoted as repo values were read in the tree.
 
 ### PLN-130 Daily study target from the weekly template

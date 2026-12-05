@@ -1,5 +1,7 @@
 # 43-05 Anchored instruction route
 
+**Status:** done - wired and working; evidence: `apps/web/app/anchored/page.tsx`, `packages/core/tests/anchored-engine.test.ts`
+
 ### CLO-108 AS-BUILT: an empty anchored POST scores as a correct solution
 
 - **Parent / sub-features:** Parent: area 43. Related: DISC-609, DISC-949, PLAT-1077.

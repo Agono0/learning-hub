@@ -1,5 +1,7 @@
 # 07.242 Design marketplace: an item's own system requirements before install
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The install control is MKT-5700, what an installed item contains is MKT-3000, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24200 An item's own system requirements before install

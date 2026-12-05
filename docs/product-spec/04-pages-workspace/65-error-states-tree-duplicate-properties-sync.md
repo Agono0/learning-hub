@@ -1,5 +1,7 @@
 # 04.65 Error and state detail for the page tree, duplicate and move, properties and sync status
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/use-windowed-list.ts`, `packages/core/tests/pages-duplicate.test.ts`
+
 Per state and per error detail that deepens PGS-002, PGS-005, PGS-010 and PGS-031. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/gap2a-notion-airtable-recovery-conflict-offline.md`. Behavior sources only.

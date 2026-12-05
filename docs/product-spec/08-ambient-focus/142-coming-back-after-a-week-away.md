@@ -1,5 +1,7 @@
 # 08.142 Ambient focus: coming back after a week away
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/widgets.tsx`, `packages/core/tests/habits.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The record is AMB-9100 and the week's total is AMB-13700. Habits are counted in `packages/core/src/habits.ts` and the screen before a session is AMB-12700.
 
 ### AMB-14200 The app opened after a week away

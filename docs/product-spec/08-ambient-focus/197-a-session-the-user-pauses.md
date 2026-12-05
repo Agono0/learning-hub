@@ -1,5 +1,7 @@
 # 08.197 Ambient focus: a session the user pauses
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-graph.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The session's clock lives in `packages/core/src/focus-timer.ts`, the running timer in `apps/web/src/lib/use-global-timer.tsx`, and the record in `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-19700 A session the user pauses

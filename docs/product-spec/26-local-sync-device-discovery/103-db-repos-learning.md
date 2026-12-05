@@ -1,5 +1,7 @@
 # Database repositories: ideas, goals, reading, study sessions, stats
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/goals.ts`, `packages/db/tests/natural-key-goals-commitments.test.ts`
+
 Grounded in `packages/db/src/repos/{ideas,goals,reading,study-session,stats}.ts` (headers and interfaces read this session).
 
 ### DISC-394 Ideas incubator repository

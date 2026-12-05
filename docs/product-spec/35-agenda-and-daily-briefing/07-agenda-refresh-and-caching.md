@@ -1,5 +1,7 @@
 # 35-07 Agenda refresh and caching
 
+**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `apps/web/tests/api-helpers.test.ts`
+
 ### AGD-112 Polling, focus refresh and invalidation
 
 - **Parent / sub-features:** Parent: area 35. Children: none.

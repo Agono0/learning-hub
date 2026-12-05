@@ -1,5 +1,7 @@
 # 06.306 Page designer: a block the user locks against a guest
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A checklist a guest ticks is DSG-19400, a page the user takes back from readers is DSG-29900, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-30600 A block the user locks against a guest

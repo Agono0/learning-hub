@@ -1,5 +1,7 @@
 # Device & Sync Spec Entries - Web Lib H
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/speech.ts`, `apps/web/tests/stt-client.test.ts`
+
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 153, file 3 of 3: apps/web/src/lib modules (speech, stt-client, task-trash, task-view-settings, telemetry). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

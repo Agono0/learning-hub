@@ -1,5 +1,7 @@
 # Database domain services: mastery, review, seed, starter catalog
 
+**Status:** done - wired and working; evidence: `packages/db/src/mastery-service.ts`, `packages/db/tests/mastery-service.test.ts`
+
 Grounded in `packages/db/src/mastery-service.ts`, `packages/db/src/review-service.ts`, `packages/db/src/seed.ts`, and `packages/db/src/starter-catalog.ts` (headers and interfaces read this session).
 
 ### DISC-375 Single canonical mastery update path

@@ -1,5 +1,7 @@
 # 18.23 Bookmarks, goals and reading layout
 
+**Status:** done - wired and working; evidence: `packages/core/src/reading.ts`, `packages/core/tests/reading-extractor.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover bookmarks, outline, resume, goals, statistics and page layout. Annotation review is 18.22.
 
 ### BMK-001 Bookmarks and reading marks

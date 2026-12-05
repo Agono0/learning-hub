@@ -1,5 +1,7 @@
 # 08.11 Ambient focus: what the ambient screen shows
 
+**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/ambient-clock.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/components/focus/SoundscapeBar.tsx`, `packages/core/src/focus-soundscape.ts` and `packages/core/src/circadian` (dimming helpers). Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-1100 Content sources for the ambient screen

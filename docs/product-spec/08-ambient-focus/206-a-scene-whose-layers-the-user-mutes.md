@@ -1,5 +1,7 @@
 # 08.206 Ambient focus: a scene whose layers the user mutes one by one
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-graph.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene's volume is AMB-9600 and its layers are described in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-20600 A scene whose layers the user mutes one by one

@@ -1,5 +1,7 @@
 # 27.87 Printing a key on paper
 
+**Status:** done - wired and working; evidence: `packages/core/src/device-discovery/pairing-code.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 Paper is sometimes the only backup left. These entries say what printing produces and what it leaves behind.
 
 ### ENC-860 Printing makes a sheet with a readable key

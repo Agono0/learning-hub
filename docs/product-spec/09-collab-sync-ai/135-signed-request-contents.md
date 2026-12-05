@@ -1,5 +1,7 @@
 # 09.135 Signed request contents
 
+**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/core/src/identity-crypto.ts (requestSigningPayload, digestHex, identityChallenge, key functions). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1380 What a signed request says

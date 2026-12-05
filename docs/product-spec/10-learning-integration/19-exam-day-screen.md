@@ -1,5 +1,7 @@
 # 10.19 The exam-day screen
 
+**Status:** done - wired and working; evidence: `apps/web/app/exam-prep/page.tsx`, `packages/core/tests/exam-day.test.ts`
+
 Header: repo read at branch head `6bc922d1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the screen a learner opens on the day of an exam: what it shows, what it refuses to let them start, and where a wrong time or a cancelled exam is fixed. The exam row is XPR-001; the prep sprint is XPR-002; the cram warning is XPR-004; the mock exam is XPR-005 and XPR-006; the retrospective is XPR-008. The countdown on the planner side is PLN-120.
 
 Read in the tree before writing:

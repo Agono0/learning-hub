@@ -1,5 +1,7 @@
 # Database path resolution and runtime DDL
 
+**Status:** done - wired and working; evidence: `packages/db/src/index.ts`, `packages/db/tests/link-index-resolution.test.ts`
+
 Grounded in `packages/db/src/paths.ts`, `packages/db/src/schema-ddl.ts`, and `packages/db/src/transaction.ts` (all read in full this session).
 
 ### DISC-371 Database path resolution contract

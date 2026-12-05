@@ -1,5 +1,7 @@
 # 07.359 Design marketplace: a buyer who downloads again a year later
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A buyer's own library is MKT-31000, an item whose publisher account closes is MKT-34500, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-35900 A buyer who downloads again a year later

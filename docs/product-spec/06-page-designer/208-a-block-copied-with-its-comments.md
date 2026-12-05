@@ -1,5 +1,7 @@
 # 06.208 Page designer: a block copied with its comments
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A comment a user resolves is DSG-18000, copying a block onto another page is DSG-9400, and the page's history is DSG-2200.
 
 ### DSG-20800 A block copied with its comments

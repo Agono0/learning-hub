@@ -1,5 +1,7 @@
 # 12.68 History named versions
 
+**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. Members label states of a page so they can return to them.
 
 ### HIS-740 Named version

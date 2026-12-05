@@ -1,5 +1,7 @@
 # 05.55 Heading links and section anchors
 
+**Status:** done - wired and working; evidence: `packages/core/src/knowledge/anchors.ts`, `packages/core/tests/anchors.test.ts`
+
 Links to a heading inside a note.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

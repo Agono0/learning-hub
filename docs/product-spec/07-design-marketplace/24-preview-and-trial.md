@@ -1,5 +1,7 @@
 # 07.24 Design marketplace: preview and trying before install
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts`, `packages/core/src/plugin.ts` and `apps/web/app/globals.css`. Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-2300 Previewing a theme on your own content

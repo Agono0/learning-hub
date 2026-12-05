@@ -1,5 +1,7 @@
 # Motion system: lazy GSAP, clay springs and the reduced-motion gates
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/gsap.ts`, `apps/web/tests/motion-tokens.test.ts`
+
 Grounded in `apps/web/src/lib/{gsap.ts,motion.tsx,useReducedMotion.ts,useGsapReveal.ts,useGsapCountUp.ts}` (headers and bodies read this session).
 
 ### PLAT-986 Lazy GSAP loader contract

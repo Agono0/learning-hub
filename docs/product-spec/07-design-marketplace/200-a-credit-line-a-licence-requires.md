@@ -1,5 +1,7 @@
 # 07.200 Design marketplace: a credit line a licence requires
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin-loader.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The licence line is MKT-9100, a theme's own package format is MKT-700, and a licence the reader accepts before installing is MKT-16200.
 
 ### MKT-20000 A credit line a licence requires

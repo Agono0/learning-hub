@@ -1,5 +1,7 @@
 # 16.26 Offline experience
 
+**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/core/tests/queue-drain.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover offline status, pins, queue, storage, data saver, time and sessions. Core mobile is 16.2.
 
 ### ONM-001 Offline mode status

@@ -1,5 +1,7 @@
 # 12.61 History of app versions and first run
 
+**Status:** done - wired and working; evidence: `packages/core/src/history/version-export.ts`, `packages/db/tests/context-variability-sync.test.ts`
+
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and HIS-130 to HIS-133 (migrations and versions). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-870 version tags and COL-880 first-run state sync and age.
 
 ### HIS-670 Version tags in history

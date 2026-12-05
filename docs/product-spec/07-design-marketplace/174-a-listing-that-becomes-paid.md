@@ -1,5 +1,7 @@
 # 07.174 Design marketplace: a listing that becomes paid
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Declaring what an item needs is MKT-2500 and the licence line is MKT-9100. Item declarations live in `packages/core/src/plugin.ts`.
 
 ### MKT-17400 A listing that becomes paid

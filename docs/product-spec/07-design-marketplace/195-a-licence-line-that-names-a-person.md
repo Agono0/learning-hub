@@ -1,5 +1,7 @@
 # 07.195 Design marketplace: a licence line that names a person
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin-loader.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing is held in `packages/core/src/plugin.ts` and the licence line a reader sees is MKT-9100. A licence the reader accepts before installing is MKT-16200.
 
 ### MKT-19500 A licence line that names a person

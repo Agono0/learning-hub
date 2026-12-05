@@ -1,5 +1,7 @@
 # 06.301 Page designer: a block that holds a file a reader can download
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that holds a picture is DSG-11700, a page the user exports as a set of pictures is DSG-27800, and file data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-30100 A block that holds a file a reader can download

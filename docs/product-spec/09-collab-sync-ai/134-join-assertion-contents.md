@@ -1,5 +1,7 @@
 # 09.134 Join assertion contents
 
+**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+
 Repo facts checked at commit 37105ab by reading packages/core/src/identity-crypto.ts (joinAssertionPayload, JOIN_ASSERTION_MAX_TTL_MS, verifyIdentityPayload) and the join codes in apps/worker/src/study-room.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1370 What a join assertion says

@@ -1,5 +1,7 @@
 # 17.43 Import from other apps
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/calendar/import/route.ts`, `packages/core/tests/anki-io.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover importing notes and bookmarks from open or exported formats, never from quarantined products. Core capture is 17.1 to 17.16.
 
 ### SPT-001 Import from plain files

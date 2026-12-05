@@ -1,5 +1,7 @@
 # 08.214 Ambient focus: a scene the user rates
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user has heard too often is AMB-20700, the order scenes are listed in is AMB-13300, and a scene is described in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-21400 A scene the user rates

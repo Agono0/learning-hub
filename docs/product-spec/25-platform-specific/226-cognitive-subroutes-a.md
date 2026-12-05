@@ -1,5 +1,7 @@
 # Platform: occlusion cards and cognitive sub-routes A
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/cards/occlusion/route.ts`, `apps/web/tests/malformed-input-routes.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{cards/occlusion,cognitive/dual-coding,cognitive/feynman-eval,cognitive/flow-state,cognitive/generation}/route.ts` (read this session).
 
 ### PLAT-1540 Occlusion cards route contract

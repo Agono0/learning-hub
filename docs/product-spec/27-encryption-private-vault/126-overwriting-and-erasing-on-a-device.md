@@ -1,5 +1,7 @@
 # 27.126 Overwriting and erasing on a device
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/private-vault-controller.ts`, `apps/web/tests/private-vault-controller.test.ts`
+
 Deleting a secret should leave as little behind as the platform allows. These entries say what is done and what is not.
 
 ### ENC-1204 Erasing a key is the main act

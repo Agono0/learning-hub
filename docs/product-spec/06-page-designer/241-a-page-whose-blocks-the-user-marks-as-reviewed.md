@@ -1,5 +1,7 @@
 # 06.241 Page designer: a page whose blocks the user marks as reviewed
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A comment a user resolves is DSG-18000, a person who may comment but not edit is DSG-18700, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-24100 A page whose blocks the user marks as reviewed

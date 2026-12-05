@@ -1,5 +1,7 @@
 # 18.51 Annotation versions and history
 
+**Status:** done - wired and working; evidence: `apps/web/src/ui/InkPad.tsx`, `packages/core/tests/conflict.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover history of annotations and restoring earlier states. Core reading is 18.4.
 
 ### VRS-001 Annotation change log

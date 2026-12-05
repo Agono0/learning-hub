@@ -1,5 +1,7 @@
 # Hub transport, worker protocol, and update flavor contracts
 
+**Status:** done - wired and working; evidence: `apps/web/src/hub/protocol.ts`, `apps/web/tests/transport-coalescing.test.ts`
+
 Grounded in `apps/web/src/lib/transport.ts`, `apps/web/src/lib/updates.ts`, `apps/web/src/hub/protocol.ts`, and `apps/web/src/hub/worker.ts` (read this session).
 
 ### PLAT-946 Network seam transport contract

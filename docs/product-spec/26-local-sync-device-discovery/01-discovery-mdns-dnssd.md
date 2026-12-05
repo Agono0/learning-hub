@@ -1,5 +1,7 @@
 # 26. Local sync: discovery over mDNS and DNS-SD
 
+**Status:** done - wired and working; evidence: `apps/web/app/nearby/page.tsx`, `packages/core/tests/discovery-probe-announce.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/local-discovery-sync-08.md` (RFC 6762 and RFC 6763 sourced; platform docs summarized). No discovery or transport code exists in the repo today (search for bluetooth, wifi direct, mDNS, zeroconf, webrtc, nearby across `apps` and `packages` found no implementation). Every entry here is new design unless its Baseline line says otherwise. Protocol behavior is sourced from the RFCs; our timers, names and limits are proposals and are marked `proposal`.
 
 ### DISC-001 Local discovery service model

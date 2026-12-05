@@ -1,5 +1,7 @@
 # 20. Courses and LMS: assessment, grading, gradebook, completion
 
+**Status:** done - wired and working; evidence: `packages/core/src/argumentation/cer-engine.ts`, `packages/core/tests/cer-engine.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sources are research files only (GPL and AGPL products, ideas only, docs read, nothing executed). Every schema and API here is our design, not a claim about another product's internals. The repo has courses, course exam attempts, course path and exam prep today, and no assignment, submission, grade or gradebook tables (checked in `packages/db/src/schema.ts`). Google Classroom concepts overlap and earn no extra credit, see `../research/classroom-inventory-01-api-contract.md` (default-state doc conflict unresolved).
 
 ### LMS-001 Assignment with three separate dates

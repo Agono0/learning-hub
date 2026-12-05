@@ -1,5 +1,7 @@
 # 46.03 Sleep and targeted memory reactivation (TMR)
 
+**Status:** done - wired and working; evidence: `apps/web/app/api/audio/tmr/cues/route.ts`, `apps/web/tests/cognitive-expansion-routes.test.ts`
+
 Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `../00-entry-template.md`. This file owns the TMR cue queue, the night playback screen at `/sleep-tmr`, the earcon generator and the tonight plan builder. Sleep hours logging is 41.02 and is not repeated. Sound level limits for earcons are stated here because the code states them.
 
 ### MTC-301 TMR cue table and minting from reviewed cards

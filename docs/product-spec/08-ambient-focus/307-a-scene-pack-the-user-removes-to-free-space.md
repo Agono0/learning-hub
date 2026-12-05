@@ -1,5 +1,7 @@
 # 08.307 Ambient focus: a scene pack the user removes to free space
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene pack that needs an update is AMB-26800, a scene the user keeps but never plays is AMB-27800, and the pack's own files live in `packages/db/src/repos/audio.ts`.
 
 ### AMB-30700 A scene pack the user removes to free space

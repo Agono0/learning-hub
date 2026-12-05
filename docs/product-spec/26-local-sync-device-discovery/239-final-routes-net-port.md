@@ -1,5 +1,7 @@
 # Device sync: final handler routes and the outbound network port
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/bounded-fetch.ts`, `apps/web/tests/bounded-fetch-address-classes.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{curriculum/stages/[id],social/leaderboard/sync,social/seasons}/route.ts` and `apps/web/src/server/{net.ts,bounded-fetch.ts}` (read this session).
 
 ### DISC-1066 Stage checklist route contract

@@ -1,5 +1,7 @@
 # 06.07 Page designer: widget settings panels
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/widgets.tsx`, `packages/core/tests/designer-config-io.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/components/dashboard/widgets.tsx` (widgets have no settings panel today) and `apps/web/src/ui/index.ts` (shared form controls: toggle, select, text field). Entries below are our design unless a Sources line says otherwise.
 
 ### DSG-600 Settings form generated from a schema

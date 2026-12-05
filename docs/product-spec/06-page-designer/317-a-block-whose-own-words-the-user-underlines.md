@@ -1,5 +1,7 @@
 # 06.317 Page designer: a block whose own words the user underlines
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Text formatting in a block is DSG-8700, a block whose picture the user describes is DSG-29000, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-31700 A block whose own words the user underlines

@@ -1,5 +1,7 @@
 # 06.316 Page designer: blocks the user groups so they move together
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Blocks the user drags with a finger are DSG-28700, a block copied to another page is DSG-9400, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-31600 Blocks the user groups so they move together

@@ -1,5 +1,7 @@
 # 09.16 Performance and scale in shared surfaces
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/bounded-body.ts`, `packages/core/tests/share-channels-bounded-body.test.ts`
+
 Repo facts checked at commit 37105ab against `apps/worker/src/validation.ts` (`ROOM_MAX_PARTICIPANTS = 50`, `WS_MAX_MESSAGE_CHARS = 4096`), `packages/core/src/share-channels/bounded-body.ts` (`MAX_ITEMS_PER_VERSION`, `MAX_ITEM_CONTENT_BYTES`) and COL-013 (collaboration rate limits and backpressure). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Scale in a shared surface is not one number. A page with 40 members, a comment thread with 900 replies, a deck with 10 000 cards and a room with 50 sockets all break in different places. These entries fix the bounds per surface, so a limit is stated before a learner hits it.

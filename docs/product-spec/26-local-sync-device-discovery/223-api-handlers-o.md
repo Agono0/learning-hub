@@ -1,5 +1,7 @@
 # Device sync: API handlers O (quotes, readiness, reading by id, reciprocal teaching, reminders click)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/quotes/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{quotes/route.ts,readiness/route.ts,reading/[id]/route.ts,reciprocal-teaching/route.ts,reminders/click/route.ts}` (read this session).
 
 ### DISC-986 Quotes route contract

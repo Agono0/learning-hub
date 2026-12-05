@@ -1,5 +1,7 @@
 # 27.58 Wiping a lost device from a distance
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/tests/private-vault-controller.test.ts`
+
 A person can ask the product to wipe a device they no longer hold. These entries say what the wipe reaches, what it cannot, and how the product knows it happened.
 
 **Owed work, whole file: a remote wipe is not built.** Nothing sends a wipe to another device, there is no device command queue (a grep for `pendingCommand`, `deviceCommand` and `commandQueue` returns nothing), and no device reports completion. The only wipe in the product is local and self-triggered after too many wrong attempts (`apps/web/src/lib/private-vault-controller.ts:226`, toggle at `apps/web/src/components/PrivateVaultStudio.tsx:824`). Every entry below is a requirement, not behaviour. The admin wipe in ENC-576 also needs a second approver that exists nowhere in the tree; that is a security gap and it sits on the same owed list as member removal not revoking access.

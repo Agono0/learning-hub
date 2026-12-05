@@ -1,5 +1,7 @@
 # 27.15 Support without keys
 
+**Status:** done - wired and working; evidence: `apps/web/app/vault-health/page.tsx`, `packages/core/tests/support-log-scrub.test.ts`
+
 Support helps people with encrypted data every day. These entries define what support can see, what it must never ask for, and how a guided recovery works when nobody can read the data.
 
 ### ENC-140 Support never holds a key

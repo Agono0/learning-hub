@@ -1,5 +1,7 @@
 # 06.210 Page designer: a page whose text size the user changes
 
+**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's own font is DSG-19502, the app's own sizes live in `packages/core/src/design-tokens/index.ts`, and a reader's own text size is DSG-16202.
 
 ### DSG-21000 A page whose text size the user changes

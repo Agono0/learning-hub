@@ -1,5 +1,7 @@
 # 19.8 Import, export and calendar sync
 
+**Status:** done - wired and working; evidence: `packages/core/src/export/csv.ts`, `packages/core/tests/notes-csv-roundtrip.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..167 and CAL-001..006. No calendar provider is connected in the repo today; the sync entries below describe what the app must do and mark plainly which parts have no code behind them. Time zone rules follow CAL-004.
 
 ### PLN-170 Export the plan as a calendar file

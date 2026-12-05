@@ -1,5 +1,7 @@
 # 13.43 Media and image settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/media.ts`, `packages/core/tests/media.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (MED block). Anchors: media pipeline (`packages/core/src/media.ts`, verified to exist), storage settings (BAK-005, DGN block).
 
 ### MED-001 Upload compression

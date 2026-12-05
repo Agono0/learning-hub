@@ -1,5 +1,7 @@
 # Device sync: images, insights, journal, leagues routes
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/images/route.ts`, `apps/web/tests/journal-route.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{images,insights/untested,journal,journal/weekly,leagues}/route.ts` (read this session).
 
 ### DISC-1056 Images upload route contract

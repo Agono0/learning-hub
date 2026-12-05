@@ -1,5 +1,7 @@
 # 11.53 Aggregates that cannot identify a person
 
+**Status:** done - wired and working; evidence: `packages/core/src/review.ts`, `packages/core/tests/review.test.ts`
+
 A count is data. These entries keep dashboards and reports from becoming a way to see one person's activity.
 
 ### PRM-570 The smallest group a number may describe

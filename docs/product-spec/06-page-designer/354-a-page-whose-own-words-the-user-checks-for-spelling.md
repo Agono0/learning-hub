@@ -1,5 +1,7 @@
 # 06.354 Page designer: a page whose own words the user checks for spelling
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Formatting inside a text block is DSG-31700, replacing words everywhere is DSG-33000, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-35400 A page whose own words the user checks for spelling

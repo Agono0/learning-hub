@@ -1,5 +1,7 @@
 # 06.379 Page designer: a table whose rows the user marks done
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A table a reader adds rows to is DSG-37100, a table the user filters down is DSG-35600, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-37900 A table whose rows the user marks done

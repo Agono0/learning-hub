@@ -1,5 +1,7 @@
 # 06.186 Page designer: a block the user locks
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page locked against edits is DSG-13802 and one block that will not draw is DSG-7300. Block state is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-18600 A block the user locks

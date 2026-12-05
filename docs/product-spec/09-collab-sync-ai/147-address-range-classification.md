@@ -1,5 +1,7 @@
 # 09.147 Address range classification
 
+**Status:** done - wired and working; evidence: `packages/core/src/share-channels/host-policy.ts`, `packages/core/tests/share-channels-host-policy-translated.test.ts`
+
 Repo facts checked at commit 37105ab by reading classifyIp and ipv4Reason in packages/core/src/share-channels/host-policy.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1500 Private IPv4 ranges

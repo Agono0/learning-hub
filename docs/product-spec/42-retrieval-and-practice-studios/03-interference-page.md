@@ -1,5 +1,7 @@
 # 42.3 Interference and Lookalikes page
 
+**Status:** done - wired and working; evidence: `apps/web/app/interference/page.tsx`, `apps/web/tests/dom/interference-page-locale.test.tsx`
+
 Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/app/interference/page.tsx` (276 lines, read in full) and the handler header of `apps/web/src/server/handlers/interference/route.ts`. The route is contracted in PLAT-1486, the core module in DISC-662, and the technique framing in TEC-009; this file covers only the page surface, which no existing entry describes.
 
 ### RPR-109 Audit load, summary panel and the empty state

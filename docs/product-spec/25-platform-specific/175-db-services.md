@@ -1,5 +1,7 @@
 # Platform contracts: database services (cloud sync, mastery, review, seed, channel sync)
 
+**Status:** done - wired and working; evidence: `packages/db/src/cloud-sync.ts`, `packages/db/tests/cloud-sync-no-credentials.test.ts`
+
 Grounded in `packages/db/src/{cloud-sync.ts,mastery-service.ts,review-service.ts,seed.ts,starter-catalog.ts,share-channel-sync.ts}` (read this session).
 
 ### PLAT-1281 Cloud sync engine contract

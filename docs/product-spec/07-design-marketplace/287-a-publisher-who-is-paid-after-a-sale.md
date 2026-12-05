@@ -1,5 +1,7 @@
 # 07.287 Design marketplace: a publisher who is paid after a sale
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A price the publisher changes after a sale is MKT-25600, a reader who asks for a refund is MKT-25200, and sales records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-28700 A publisher who is paid after a sale

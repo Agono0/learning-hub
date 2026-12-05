@@ -1,5 +1,7 @@
 # 07.335 Design marketplace: a price that includes tax in some regions
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing's own price is MKT-25600, a buyer's own currency at checkout is MKT-26200, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-33500 A price that includes tax in some regions

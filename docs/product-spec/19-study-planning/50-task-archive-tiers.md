@@ -1,5 +1,7 @@
 # 19.50 Task archive tiers
 
+**Status:** done - wired and working; evidence: `packages/core/src/tasks/archive.ts`, `packages/core/tests/tasks-archive.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/tasks/archive.ts` (142 lines, fully read): two tiers (young, old), defaults of 14 days to young and 60 more to old with a master switch, `desiredTier` from age since done, `planArchivePass` returning toArchive, toPromote and toRestore (idempotent, tiers only cool down), and `restoreFromArchive` which reopens a task and clears its done time. Findings: the header says restore keeps original timestamps but the code clears the done time; settings have no bounds; an unparseable date ages as infinite. How the handler saves rows (S3-16) was not read.
 
 ### PLN-475 Two archive tiers

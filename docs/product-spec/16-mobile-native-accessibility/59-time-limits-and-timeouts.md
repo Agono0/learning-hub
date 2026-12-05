@@ -1,5 +1,7 @@
 # 16.59 Time limits and timeouts
 
+**Status:** done - wired and working; evidence: `apps/web/src/ui/OfflineBanner.tsx`, `packages/core/tests/privacy-lock.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover sessions, toasts and timers so users get enough time. Core accessibility is 16.1.
 
 ### TMP-001 Time limit inventory

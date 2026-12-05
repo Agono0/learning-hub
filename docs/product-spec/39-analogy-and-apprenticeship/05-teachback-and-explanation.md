@@ -1,5 +1,7 @@
 # 39-05 Teach-back grading, its reward, and explanation inside apprenticeship
 
+**Status:** done - wired and working; evidence: `apps/web/app/feynman/page.tsx`, `packages/core/tests/cognitive-apprenticeship-engine.test.ts`
+
 Scope: the teach-back (Feynman) grading route and its XP reward, plus the one place the apprenticeship studio asks for the learner's own words. Source files: `apps/web/src/server/handlers/ai/feynman/grade/route.ts`, `packages/core/src/xp.ts`, `packages/db/src/repos/xp.ts`, `packages/core/src/motivation.ts`, `apps/web/app/feynman/page.tsx`, `apps/web/src/components/CognitiveApprenticeshipStudio.tsx`. Entry IDs APT-501 to APT-506. Verified against branch `docs/product-spec-1`.
 
 Boundary: spec 28 owns protege explanation (explaining to the simulated peer in the dialectic arena, `respondAsProtege`). Spec 21 owns tutoring. This file covers only the teach-back grading call and its reward. A learner explaining to a simulated peer is not described here.

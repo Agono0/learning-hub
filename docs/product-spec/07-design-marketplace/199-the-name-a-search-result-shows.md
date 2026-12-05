@@ -1,5 +1,7 @@
 # 07.199 Design marketplace: the name a search result shows
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Search results are ordered by MKT-9400, the search box's suggestions are MKT-13500, and a rename is MKT-11700.
 
 ### MKT-19900 The name a search result shows

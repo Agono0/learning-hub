@@ -1,5 +1,7 @@
 # 16.110 Mastery estimate and fresh start
 
+**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `packages/core/tests/bkt.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries add observed edge behavior for the mastery estimate (bkt.ts) and the fresh start nudge (freshStart.ts), by running copies of the real code. Observed defects: an estimate of exactly 1 can not fall, NaN and out of range values spread, an invalid date throws, the day flips at 02:00 or 03:00 in Cairo, Infinity window counts every old streak.
 
 ### BKX-001 Mastery estimate: what the update does at the edges

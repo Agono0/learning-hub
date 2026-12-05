@@ -1,5 +1,7 @@
 # 07.267 Design marketplace: a listing whose own price the reader pays in two parts
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The price a reader sees before paying is MKT-6000, an item whose publisher sets a refund window is MKT-22600, and purchases live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-26700 A listing whose own price the reader pays in two parts

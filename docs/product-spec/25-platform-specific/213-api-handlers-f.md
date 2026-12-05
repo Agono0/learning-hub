@@ -1,5 +1,7 @@
 # Platform: API handlers F (dialectic arena, distractions, dual process, elaborative interrogation bank, embeddings index)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/dialectic/arena/route.ts`, `apps/web/tests/dual-process-route.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{dialectic/arena/route.ts,distractions/route.ts,dual-process/route.ts,elaborative-interrogation/bank/route.ts,embeddings/index/route.ts}` (read this session).
 
 ### PLAT-1475 Dialectic arena route contract

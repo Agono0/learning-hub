@@ -1,5 +1,7 @@
 # 07.297 Design marketplace: an item a reader installs on a tablet and a phone at once
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a reader moves to another device is MKT-25900, a device with two accounts is MKT-26300, and install records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29700 An item a reader installs on a tablet and a phone at once

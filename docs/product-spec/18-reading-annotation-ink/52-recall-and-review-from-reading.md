@@ -1,5 +1,7 @@
 # 18.52 Recall from reading
 
+**Status:** done - wired and working; evidence: `packages/core/src/reading.ts`, `packages/core/tests/reading-extractor.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover turning highlights into review items with plain, original tools. Core reading is 18.4.
 
 ### RCV-001 Highlight to review item

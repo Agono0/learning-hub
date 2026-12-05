@@ -1,5 +1,7 @@
 # 16.54 Haptics and sound feedback
 
+**Status:** done - wired and working; evidence: `apps/web/app/settings/page.tsx`, `apps/web/tests/settings-page-anchors.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover haptic and sound cues and their settings. Core accessibility is 16.1.
 
 ### HGT-001 Haptic cue set

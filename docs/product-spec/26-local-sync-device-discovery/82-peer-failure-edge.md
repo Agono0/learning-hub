@@ -1,5 +1,7 @@
 # 26. Local sync: peer failure edge cases
 
+**Status:** done - wired and working; evidence: `packages/core/src/local-sync/trust.ts`, `packages/core/tests/local-sync-trust.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per peer-failure mode beyond the basics. Basics live in 44-peer-failure-modes (DISC-102..109); these entries cover crash timing, disappearance detection, version drift, malformed input and impersonation response.
 
 ### DISC-284 Peer crash at pairing milestones

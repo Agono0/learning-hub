@@ -1,5 +1,7 @@
 # 06.150 Page designer: a block the user locks in place
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page the user locks is DSG-13800 and a block the user hides is DSG-14100. Blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-15000 A block the user locks in place

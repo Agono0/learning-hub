@@ -1,5 +1,7 @@
 # 04.29 Spaces and top level organization
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/AppShell.tsx`, `packages/core/tests/tasks-trash.test.ts`
+
 Spaces group pages at the top of the tree: kinds of space, membership, defaults, moving pages across spaces, and archiving. PGS-050 and PGS-130 own the tree and workspace settings; this file owns space level rules and the checks on moves.
 
 Research: `../research/notion-inventory-04-sharing.md` (teamspaces), `../research/anytype-inventory-03-collaboration-sharing.md` (spaces and members), `../research/appflowy-inventory-07-collaboration-sharing.md` (workspaces and members). Behavior sources only.

@@ -1,5 +1,7 @@
 # 27.49 Shipping a change to the crypto code
 
+**Status:** done - wired and working; evidence: `packages/core/src/crypto-sync.ts`, `packages/core/tests/crypto-sync.test.ts`
+
 Crypto changes fail quietly. These entries make a change prove itself before it reaches a person's vault.
 
 ### ENC-480 What counts as a crypto change

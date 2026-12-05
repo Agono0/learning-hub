@@ -1,5 +1,7 @@
 # 27.31 What lives in memory while the vault is open
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/private-vault-controller.ts`, `apps/web/tests/private-vault-controller.test.ts`
+
 Encryption at rest says nothing about an unlocked vault. These entries set what is in memory, how long it stays, and what the app does and does not claim about clearing it.
 
 ### ENC-300 What an unlocked vault holds in memory

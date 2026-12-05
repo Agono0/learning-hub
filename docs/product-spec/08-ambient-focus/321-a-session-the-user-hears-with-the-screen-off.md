@@ -1,5 +1,7 @@
 # 08.321 Ambient focus: a session the user hears with the screen off
 
+**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user runs with the screen dark is AMB-20400, a sound that keeps playing when the window closes is AMB-21300, and the audio engine lives in `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-32100 A session the user hears with the screen off

@@ -1,5 +1,7 @@
 # 06.207 Page designer: blocks the user groups together
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block kinds are DSG-8800 and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-20700 Blocks the user groups together

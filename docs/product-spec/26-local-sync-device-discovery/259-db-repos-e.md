@@ -1,5 +1,7 @@
 # Device & Sync Spec Entries - DB Repositories E
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/focus-lock.ts`, `packages/db/tests/fsrs-repo.test.ts`
+
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 147, file 3 of 3: packages/db repositories (focus-lock, fsrs, gkt, goals, guilds). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

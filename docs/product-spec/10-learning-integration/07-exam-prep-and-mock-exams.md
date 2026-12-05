@@ -1,5 +1,7 @@
 # 10.7 Exam preparation and mock exams
 
+**Status:** done - wired and working; evidence: `apps/web/app/exam-prep/page.tsx`, `packages/core/tests/pedagogy.test.ts`
+
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. Area 19 owns the planner side of exams: countdown rows, coverage pace against a syllabus and readiness-gated planning (`PLN-120` and after). This file owns the learning side: the exam row as study data, the prep sprint over real card state, the cram warning, the mock exam built from cards, and the exam simulation run. Where an entry touches a planner rule it names the area 19 id instead of restating it.
 
 Read in the tree before writing:

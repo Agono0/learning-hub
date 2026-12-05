@@ -1,5 +1,7 @@
 # 13.21 Permissions and privacy settings (detailed entries)
 
+**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (PER block). Anchors: `packages/core/src/permissions/index.ts` (verified: PERMISSION_IDS = notifications, push, exact_alarms, battery_optimization; PERMISSION_STATUSES = granted, denied, undetermined, manual, unsupported; PERMISSION_DECISIONS = ask_now, later, never; PERMISSION_CATALOG with per-permission title, summary, deniedImpact, platforms, canQuery, canRequest, per-platform grantSteps; denied is never re-prompted automatically, the UI links to OS settings).
 
 ### PER-001 Permission center

@@ -1,5 +1,7 @@
 # 16.50 Toolbars and menus
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/ui/tooltip.tsx`, `packages/core/tests/a11y-wcag.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover toolbar layout, overflow menus, context menus and menu bars across devices. Core accessibility is 16.1.
 
 ### TBR-001 Toolbar roles and keyboard model

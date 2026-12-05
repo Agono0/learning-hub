@@ -1,5 +1,7 @@
 # 27.124 A vault two people use together
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/admin/members/remove/route.ts`, `packages/core/tests/tasks-time-tracking.test.ts`
+
 Two people may share one vault, such as a couple. These entries say how keys and rights work for two.
 
 ### ENC-1188 A shared vault has its own key

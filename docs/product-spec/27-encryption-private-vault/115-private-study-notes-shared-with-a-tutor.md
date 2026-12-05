@@ -1,5 +1,7 @@
 # 27.115 Private study notes shared with a tutor
 
+**Status:** done - wired and working; evidence: `packages/core/src/private-vault/key-ring.ts`, `packages/core/tests/sync-crypto.test.ts`
+
 A learner may keep private notes and show some to a tutor. These entries say how a note moves from private to shared.
 
 ### ENC-1116 A note starts private and is shared by copy of the key

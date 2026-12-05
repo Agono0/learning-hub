@@ -1,5 +1,7 @@
 # 09.156 Web handler for channels
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/share-channels/route.ts`, `apps/web/tests/share-channels-manifest-route.test.ts`
+
 Repo facts checked at commit 37105ab by reading apps/web/src/server/handlers/share-channels/route.ts in full. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1590 One web endpoint with actions

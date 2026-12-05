@@ -1,5 +1,7 @@
 # 18.70 Idle handling for reading sessions
 
+**Status:** done - wired and working; evidence: `packages/core/src/tasks/idle.ts`, `packages/core/tests/tasks-idle.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover idle classification and its use in reading sessions, grounded in `packages/core/src/tasks/idle.ts`, `packages/core/tests/tasks-idle.test.ts` and `apps/native/src-tauri/src/idle.rs` (read). Core reading is 18.4.
 
 ### IDG-001 Idle gap classification

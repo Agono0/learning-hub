@@ -1,5 +1,7 @@
 # Platform: API handlers D (collaborative, commitments, complex problem solving, context variability, contrasting)
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/collaborative/route.ts`, `apps/web/tests/contrasting-route.test.ts`
+
 Grounded in `apps/web/src/server/handlers/{collaborative/route.ts,commitments/route.ts,complex-problem-solving/route.ts,context-variability/route.ts,contrasting/route.ts}` (read this session).
 
 ### PLAT-1465 Collaborative route contract

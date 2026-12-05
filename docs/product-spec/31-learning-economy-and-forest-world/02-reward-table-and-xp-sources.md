@@ -1,5 +1,7 @@
 # 31.02 Reward table and experience sources
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/dialectic/arena/route.ts`, `packages/core/tests/elo-xp-journal.test.ts`
+
 Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `XP_REWARDS` in `packages/core/src/xp.ts`, the award call sites in the arena handler and the quest handler, and the experience writer.
 
 ### ECO-201 Fourteen named sources, each with a fixed amount

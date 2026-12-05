@@ -1,5 +1,7 @@
 # 06.144 Page designer: a block that holds a short code
 
+**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block model is DSG-4000 and blocks are stored through `packages/db/src/repos/canvas.ts`. A link inside a block is DSG-10600 and a page's width is DSG-13500.
 
 ### DSG-14400 A block that holds a short piece of code

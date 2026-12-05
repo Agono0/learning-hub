@@ -1,5 +1,7 @@
 # 08.20 Ambient focus: audio interruptions and output devices
 
+**Status:** done - wired and working; evidence: `apps/web/src/components/ambient/SceneAudioControl.tsx`, `packages/core/tests/audio-context-recovery.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts`, `apps/web/src/components/ambient/SceneAudioControl.tsx` and `packages/core/src/focus-soundscape.ts`. Corrected 2026-12-02: the `SoundscapeBar.tsx` this header used to name does not exist in this repo and never did. Everything below is our design unless a Sources line says otherwise. Platform behavior for audio focus and output routing is marked unverified where it depends on the platform.
 
 ### AMB-2000 Audio focus and interruptions

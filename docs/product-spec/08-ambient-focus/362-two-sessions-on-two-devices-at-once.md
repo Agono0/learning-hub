@@ -1,5 +1,7 @@
 # 08.362 Ambient focus: two sessions on two devices at once
 
+**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session on a second device is AMB-32700, a session the user hears with someone else is AMB-34100, and timer state lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-36200 Two sessions on two devices at once

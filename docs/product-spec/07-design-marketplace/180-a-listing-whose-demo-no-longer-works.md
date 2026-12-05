@@ -1,5 +1,7 @@
 # 07.180 Design marketplace: a listing whose demo no longer works
 
+**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What the item page states is MKT-6400 and sharing a link to an item is MKT-8600. Item fields are declared in `packages/core/src/plugin.ts`.
 
 ### MKT-18000 A listing whose demo no longer works

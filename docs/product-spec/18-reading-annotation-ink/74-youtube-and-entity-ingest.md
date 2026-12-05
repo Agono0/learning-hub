@@ -1,5 +1,7 @@
 # 18.74 YouTube and entity ingest
 
+**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reading/ingest/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the HTML entity decoder and the YouTube address, track and transcript functions in `ingest.ts`. Outputs were observed by running copies of the functions, not the repo test runner. Observed defects: one oversize numeric entity throws, double encoded captions keep their entities, any 11 letter word is taken as a video id, and a non English caption track is used with no notice. All four are fixed in `feat/L7i`: the code point is range-checked, caption text is decoded twice at most, a bare id needs a digit or a symbol, and the chosen track's language and kind are returned so the item can say what it imported.
 
 ### YTV-001 HTML entity decoding: double encoding and a crash
