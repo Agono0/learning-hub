@@ -13,7 +13,6 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { teachingRoleKey, type TeachingLine, type TeachingRole } from '@learning-hub/core/courses'
 import { Badge, Button, Panel } from '@/ui'
-import { SelectField, TextField } from '@/ui/Field'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -112,7 +111,7 @@ export function teachingErrorKey(code: unknown): string {
 
 export function CourseTeachingLine({
   courseId,
-  locale,
+  locale = 'en',
 }: {
   courseId: number | null
   locale?: string
@@ -194,28 +193,34 @@ export function CourseTeachingLine({
                 )
               }}
             >
-              <TextField
-                label={t.t('l9.teach.account')}
-                className="field-grow"
-                value={teacherId}
-                onChange={(e) => setTeacherId(e.target.value)}
-              />
-              <TextField
-                label={t.t('l9.teach.name')}
-                className="field-grow"
-                value={teacherName}
-                onChange={(e) => setTeacherName(e.target.value)}
-              />
-              <SelectField
-                label={t.t('l9.teach.role')}
-                className="min-w-0"
-                value={role}
-                onChange={(e) => setRole(e.target.value as TeachingRole)}
-              >
-                <option value="owner">{t.t('l9.teach.role.owner')}</option>
-                <option value="co_teacher">{t.t('l9.teach.role.coTeacher')}</option>
-                <option value="assistant">{t.t('l9.teach.role.assistant')}</option>
-              </SelectField>
+              <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                {t.t('l9.teach.account')}
+                <input
+                  value={teacherId}
+                  onChange={(e) => setTeacherId(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11"
+                />
+              </label>
+              <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                {t.t('l9.teach.name')}
+                <input
+                  value={teacherName}
+                  onChange={(e) => setTeacherName(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11"
+                />
+              </label>
+              <label className="space-y-1 text-xs text-faint">
+                {t.t('l9.teach.role')}
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as TeachingRole)}
+                  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11"
+                >
+                  <option value="owner">{t.t('l9.teach.role.owner')}</option>
+                  <option value="co_teacher">{t.t('l9.teach.role.coTeacher')}</option>
+                  <option value="assistant">{t.t('l9.teach.role.assistant')}</option>
+                </select>
+              </label>
               <Button type="submit" disabled={busy}>
                 {t.t('l9.teach.add')}
               </Button>
@@ -230,10 +235,6 @@ export function CourseTeachingLine({
                     key={member.teacherId}
                     type="button"
                     variant="ghost"
-                    // A real name is long: the label wraps inside the card instead of pushing the
-                    // page sideways (measured at 390: 20px of horizontal scroll with a 32-character
-                    // name, because a shrink-to-fit flex button never wraps its own text).
-                    className="max-w-full whitespace-normal text-start"
                     disabled={busy}
                     onClick={() =>
                       void post(

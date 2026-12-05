@@ -46,6 +46,9 @@ export function ExamDisputeQueue() {
   const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [error, setError] = useState('')
+  const [reason, setReason] = useState('')
+  const [outcome, setOutcome] = useState<'upheld' | 'rejected' | 'partially_upheld'>('upheld')
+  const [credit, setCredit] = useState('1')
 
   const q = useQuery({
     queryKey: ['exam-dispute-queue'],
@@ -54,22 +57,17 @@ export function ExamDisputeQueue() {
   })
 
   const act = useMutation({
-    mutationFn: (input: {
-      id: number
-      action: 'begin_review' | 'decide'
-      outcome: DecisionOutcome
-      credit: number
-      reason: string
-    }) =>
+    mutationFn: (input: { id: number; action: 'begin_review' | 'decide' }) =>
       apiSend<{ dispute: Dispute }>(`/api/exam-attempts/disputes/${input.id}`, 'POST', {
         action: input.action,
         as: 'grader',
-        outcome: input.outcome,
-        reason: input.reason,
-        credit: input.credit,
+        outcome,
+        reason,
+        credit: Number(credit),
       }),
     onSuccess: () => {
       setError('')
+      setReason('')
       void queryClient.invalidateQueries({ queryKey: ['exam-dispute-queue'] })
     },
     onError: (err: unknown) => setError(refusalKey(err)),
@@ -110,14 +108,72 @@ export function ExamDisputeQueue() {
       {header}
       {error && <Callout tone="warning">{t(error)}</Callout>}
       {rows.map((row) => (
-        <DisputeRow
-          // Keyed on state as well, so a row remounts when its dispute moves and the typed reason
-          // does not outlive the decision it was written for.
-          key={`${row.dispute.id}-${row.dispute.state}`}
-          row={row}
-          pending={act.isPending}
-          onAct={(input) => act.mutate({ id: row.dispute.id, ...input })}
-        />
+        <Panel key={row.dispute.id} className="space-y-2 p-4" data-testid="exam-dispute-queue-row">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium">
+              {t('exam.disputeQueue.row', {
+                attempt: row.attemptId,
+                question: row.cardId,
+              })}
+            </p>
+            <span className="text-xs font-semibold">{t(STATE_KEY[row.dispute.state])}</span>
+          </div>
+          <p className="text-sm text-secondary">{row.dispute.reason}</p>
+          <p className="text-xs text-tertiary">
+            {t('exam.disputeQueue.openedByLearner', {
+              date: new Date(row.dispute.openedAt).toISOString().slice(0, 10),
+            })}
+          </p>
+          {row.dispute.decisions.length > 0 && (
+            <p className="text-xs text-tertiary">
+              {t('exam.disputeQueue.firstDecision', {
+                who: row.dispute.decisions[0]!.decidedBy,
+                outcome: row.dispute.decisions[0]!.outcome,
+              })}
+            </p>
+          )}
+          <div className="grid gap-2 sm:grid-cols-3">
+            <SelectField
+              label={t('exam.disputeQueue.outcome')}
+              value={outcome}
+              onChange={(e) => setOutcome(e.target.value as typeof outcome)}
+            >
+              <option value="upheld">{t('exam.dispute.outcome.upheld')}</option>
+              <option value="partially_upheld">{t('exam.dispute.outcome.partiallyUpheld')}</option>
+              <option value="rejected">{t('exam.dispute.outcome.rejected')}</option>
+            </SelectField>
+            <TextField
+              label={t('exam.disputeQueue.credit')}
+              type="number"
+              min={0}
+              max={1}
+              step={0.5}
+              value={credit}
+              onChange={(e) => setCredit(e.target.value)}
+            />
+            <div className="flex items-end">
+              <Button
+                variant="secondary"
+                onClick={() => act.mutate({ id: row.dispute.id, action: 'begin_review' })}
+                disabled={act.isPending || row.dispute.state !== 'open'}
+              >
+                {t('exam.disputeQueue.claim')}
+              </Button>
+            </div>
+          </div>
+          <TextArea
+            label={t('exam.disputeQueue.reason')}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            rows={2}
+          />
+          <Button
+            onClick={() => act.mutate({ id: row.dispute.id, action: 'decide' })}
+            disabled={act.isPending || reason.trim() === ''}
+          >
+            {t('exam.disputeQueue.decide')}
+          </Button>
+        </Panel>
       ))}
     </div>
   )
@@ -137,103 +193,4 @@ function refusalKey(err: unknown): string {
     'bad_credit',
   ]
   return known.includes(code) ? `exam.dispute.code.${code}` : 'exam.disputeQueue.failed'
-}
-
-type DecisionOutcome = 'upheld' | 'rejected' | 'partially_upheld'
-
-/**
- * One dispute's decision form, with its own answer.
- *
- * The reason, outcome and credit used to live on the queue, so every row on screen shared them: a
- * grader who typed a reason on the second row was typing it into the first row's form, and a decision
- * could be filed with another dispute's credit. Per-row state is the fix, and it is the whole fix -
- * the rows, the mutation and the refusal copy are unchanged.
- */
-function DisputeRow({
-  row,
-  pending,
-  onAct,
-}: {
-  row: QueueRow
-  pending: boolean
-  onAct: (input: {
-    action: 'begin_review' | 'decide'
-    outcome: DecisionOutcome
-    credit: number
-    reason: string
-  }) => void
-}) {
-  const locale = useStoredSetting<string>('language.locale')
-  const { t } = useAppTranslator(locale)
-  const [outcome, setOutcome] = useState<DecisionOutcome>('upheld')
-  const [credit, setCredit] = useState('1')
-  const [reason, setReason] = useState('')
-  const send = (action: 'begin_review' | 'decide') =>
-    onAct({ action, outcome, credit: Number(credit), reason })
-
-  return (
-    <Panel className="space-y-2 p-4" data-testid="exam-dispute-queue-row">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium">
-          {t('exam.disputeQueue.row', {
-            attempt: row.attemptId,
-            question: row.cardId,
-          })}
-        </p>
-        <span className="text-xs font-semibold">{t(STATE_KEY[row.dispute.state])}</span>
-      </div>
-      <p className="text-sm text-secondary">{row.dispute.reason}</p>
-      <p className="text-xs text-tertiary">
-        {t('exam.disputeQueue.openedByLearner', {
-          date: new Date(row.dispute.openedAt).toISOString().slice(0, 10),
-        })}
-      </p>
-      {row.dispute.decisions.length > 0 && (
-        <p className="text-xs text-tertiary">
-          {t('exam.disputeQueue.firstDecision', {
-            who: row.dispute.decisions[0]!.decidedBy,
-            outcome: row.dispute.decisions[0]!.outcome,
-          })}
-        </p>
-      )}
-      <div className="grid gap-2 sm:grid-cols-3">
-        <SelectField
-          label={t('exam.disputeQueue.outcome')}
-          value={outcome}
-          onChange={(e) => setOutcome(e.target.value as DecisionOutcome)}
-        >
-          <option value="upheld">{t('exam.dispute.outcome.upheld')}</option>
-          <option value="partially_upheld">{t('exam.dispute.outcome.partiallyUpheld')}</option>
-          <option value="rejected">{t('exam.dispute.outcome.rejected')}</option>
-        </SelectField>
-        <TextField
-          label={t('exam.disputeQueue.credit')}
-          type="number"
-          min={0}
-          max={1}
-          step={0.5}
-          value={credit}
-          onChange={(e) => setCredit(e.target.value)}
-        />
-        <div className="flex items-end">
-          <Button
-            variant="secondary"
-            onClick={() => send('begin_review')}
-            disabled={pending || row.dispute.state !== 'open'}
-          >
-            {t('exam.disputeQueue.claim')}
-          </Button>
-        </div>
-      </div>
-      <TextArea
-        label={t('exam.disputeQueue.reason')}
-        value={reason}
-        onChange={(e) => setReason(e.target.value)}
-        rows={2}
-      />
-      <Button onClick={() => send('decide')} disabled={pending || reason.trim() === ''}>
-        {t('exam.disputeQueue.decide')}
-      </Button>
-    </Panel>
-  )
 }

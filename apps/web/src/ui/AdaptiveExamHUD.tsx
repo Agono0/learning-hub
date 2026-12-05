@@ -11,7 +11,6 @@ import {
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import './lane-catalogs/s54-hud-keys'
 
 export interface AdaptiveExamHUDProps {
   currentTheta: number

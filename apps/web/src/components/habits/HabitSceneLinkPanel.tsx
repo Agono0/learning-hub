@@ -17,6 +17,7 @@ import {
   BUILTIN_PRESETS,
   BUILTIN_SCENES,
   EMPTY_HABIT_LINK,
+  formatNumber,
   getHabitLink,
   setHabitLink,
   type HabitSceneLink,
@@ -106,7 +107,7 @@ export function HabitSceneLinkPanel({ habitId, locale }: { habitId: number; loca
       <p className="text-xs text-tertiary">{t('habits.link.help')}</p>
       {seconds !== null && (
         <p className="text-sm text-secondary">
-          {t('habits.time.last30', { minutes: Math.round(seconds / 60) })}
+          {t('habits.time.last30', { minutes: formatNumber(Math.round(seconds / 60), locale) })}
         </p>
       )}
       <p className="text-xs text-tertiary">{t('habits.time.privateNote')}</p>

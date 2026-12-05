@@ -1,7 +1,5 @@
 # 12.91 History of domain state merges
 
-**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading the mutable table branches of mergeBackup and rowTimestamp in packages/db/src/sync.ts. Folder 26 owns the merge engine; this file states what a member sees. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-970 Dream cue counters keep the higher number

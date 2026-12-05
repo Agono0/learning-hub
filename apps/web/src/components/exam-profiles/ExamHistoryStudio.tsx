@@ -18,8 +18,6 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { formatAppNumber } from '@/lib/format'
-import { isolate } from '@learning-hub/core/i18n/isolate'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { ExamResumeBanner } from './ExamResumeBanner'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -178,14 +176,7 @@ export function ExamHistoryView({
                   <span className="flex items-center gap-3">
                     <span className="tabular-nums text-tertiary">
                       {e.day}
-                      {e.fraction !== null && Number.isFinite(e.fraction)
-                        ? ` · ${isolate(
-                            formatAppNumber(e.fraction, {
-                              style: 'percent',
-                              maximumFractionDigits: 0,
-                            }),
-                          )}`
-                        : ''}
+                      {e.fraction !== null ? ` · ${Math.round(e.fraction * 100)}%` : ''}
                     </span>
                     {actions && e.kind !== 'started' && (
                       <Button

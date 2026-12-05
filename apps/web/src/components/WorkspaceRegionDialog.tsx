@@ -44,7 +44,7 @@ interface Props {
   onClose: () => void
 }
 
-export function WorkspaceRegionDialog({ locale, onCreated, onClose }: Props) {
+export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Props) {
   const { t } = useAppTranslator(locale)
   const [name, setName] = useState('')
   const [region, setRegion] = useState<string>(DEFAULT_REGION)

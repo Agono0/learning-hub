@@ -6,7 +6,6 @@ import { Badge } from './Feedback'
 import { Button } from './Button'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
 
 export interface SleepConsolidationHUDProps {
   /** Total cues in the night queue */

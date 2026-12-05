@@ -280,10 +280,6 @@ export function CoursePathStudio() {
   const [loaded, setLoaded] = useState(false)
   const [unreadable, setUnreadable] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
-  // Two controls on this panel throw work away: Clear wipes the course, the levels and the done
-  // lessons, and the example loader resets the levels and the done lessons under a new course.
-  // Both ask first once there is something to lose.
-  const [pending, setPending] = useState<null | 'clear' | 'example'>(null)
   const [today, setToday] = useState('')
 
   useEffect(() => {
@@ -359,68 +355,18 @@ export function CoursePathStudio() {
         <div className="mt-2 flex flex-wrap gap-2">
           <Button
             variant="secondary"
-            onClick={() => {
-              const losing =
-                Object.keys(prefs.levels).length > 0 || Object.keys(prefs.status).length > 0
-              if (losing) setPending('example')
-              else
-                update({
-                  source: JSON.stringify(EXAMPLE_COURSE, null, 2),
-                  levels: {},
-                  status: {},
-                })
-            }}
+            onClick={() =>
+              update({ source: JSON.stringify(EXAMPLE_COURSE, null, 2), levels: {}, status: {} })
+            }
           >
             Load example course
           </Button>
           {prefs.source && (
-            <Button
-              variant="danger"
-              data-testid="course-path-clear"
-              onClick={() => setPending('clear')}
-            >
+            <Button variant="ghost" onClick={() => update({ source: '', levels: {}, status: {} })}>
               Clear
             </Button>
           )}
         </div>
-        {pending && (
-          <Callout
-            tone="warning"
-            title={
-              pending === 'clear'
-                ? 'Clear the course, the levels and the done lessons?'
-                : 'Load the example over the levels you set?'
-            }
-          >
-            <p className="mt-1" data-testid="course-path-confirm-body">
-              {pending === 'clear'
-                ? 'This removes everything you typed on this page from this browser, and it cannot be undone.'
-                : 'The example course replaces the source and resets every skill level and done lesson.'}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => setPending(null)}>
-                Keep what I have
-              </Button>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  update(
-                    pending === 'clear'
-                      ? { source: '', levels: {}, status: {} }
-                      : {
-                          source: JSON.stringify(EXAMPLE_COURSE, null, 2),
-                          levels: {},
-                          status: {},
-                        },
-                  )
-                  setPending(null)
-                }}
-              >
-                {pending === 'clear' ? 'Clear it' : 'Load the example'}
-              </Button>
-            </div>
-          </Callout>
-        )}
         <p className="mt-2 text-xs opacity-80">
           Everything stays in this browser. Skill levels and done lessons are what you enter here.
         </p>

@@ -48,8 +48,6 @@ import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
-import { RoomHostPanel, type RoomHostAction } from '@/components/rooms/RoomHostPanel'
-import { hostRefusalKey, mayUseHostTools } from '@/lib/rooms-host-view'
 import {
   BundleImportPanel,
   GovernanceChecklistPanel,
@@ -133,7 +131,6 @@ interface IdentityResponse {
 
 export default function OnlinePage() {
   const [activeTab, setActiveTab] = useState<OnlineTab>('rooms')
-  const { t } = useAppTranslator()
 
   const identityQuery = useQuery<IdentityResponse>({
     queryKey: ['online-identity'],
@@ -145,8 +142,8 @@ export default function OnlinePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={t('shell.nav.online')}
-        subtitle={t('online.hub.subtitle')}
+        title="Online Hub"
+        subtitle="Live study rooms, multiplayer boss raids, community deck & course library, and accountability buddies."
         actions={
           <div className="flex items-center gap-2">
             <Badge
@@ -159,40 +156,26 @@ export default function OnlinePage() {
               }
             >
               {identity?.mode === 'device_key'
-                ? t('online.hub.identity.devicekey')
+                ? 'Device Key'
                 : identity?.mode === 'offline'
-                  ? t('settings.online.mode.offline.title')
-                  : t('settings.online.badge.magicLink')}
+                  ? 'Offline Mode'
+                  : 'Magic Link'}
             </Badge>
-            <span className="text-xs text-tertiary font-mono">
-              {identity?.alias ?? t('settings.online.defaultAlias')}
-            </span>
+            <span className="text-xs text-tertiary font-mono">{identity?.alias ?? 'Learner'}</span>
           </div>
         }
       />
 
       <Tabs<OnlineTab>
-        label={t('online.hub.tabs.label')}
+        label="Online hub modes"
         value={activeTab}
         onChange={setActiveTab}
         items={[
-          { key: 'rooms', label: t('online.hub.tab.rooms'), icon: <Radio className="h-4 w-4" /> },
-          { key: 'raids', label: t('online.hub.tab.raids'), icon: <Swords className="h-4 w-4" /> },
-          {
-            key: 'guilds',
-            label: t('online.hub.tab.guilds'),
-            icon: <Shield className="h-4 w-4" />,
-          },
-          {
-            key: 'library',
-            label: t('online.hub.tab.library'),
-            icon: <BookOpen className="h-4 w-4" />,
-          },
-          {
-            key: 'buddies',
-            label: t('online.hub.tab.buddies'),
-            icon: <Users className="h-4 w-4" />,
-          },
+          { key: 'rooms', label: 'Study Rooms', icon: <Radio className="h-4 w-4" /> },
+          { key: 'raids', label: 'Party Raids', icon: <Swords className="h-4 w-4" /> },
+          { key: 'guilds', label: 'Study Clans', icon: <Shield className="h-4 w-4" /> },
+          { key: 'library', label: 'Community Library', icon: <BookOpen className="h-4 w-4" /> },
+          { key: 'buddies', label: 'Buddies & Inbox', icon: <Users className="h-4 w-4" /> },
         ]}
       />
 
@@ -210,12 +193,8 @@ export default function OnlinePage() {
 /* ========================================================================= */
 
 function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity'] }) {
-  const locale = useStoredSetting<string>('language.locale')
-  const { t } = useAppTranslator(locale)
   const [joinCode, setJoinCode] = useState('')
-  // The room title starts empty and falls back to the translated default on create: a value
-  // captured in state at first paint keeps whichever language the first render resolved.
-  const [roomTitle, setRoomTitle] = useState('')
+  const [roomTitle, setRoomTitle] = useState('Deep Work Session')
   const [workMinutes, setWorkMinutes] = useState(25)
   const [activeRoom, setActiveRoom] = useState<StudyRoomState | null>(null)
   const [joinRefused, setJoinRefused] = useState<string | null>(null)
@@ -234,8 +213,8 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   // Server clock minus this device's clock, measured on every join.
   const [serverOffsetMs, setServerOffsetMs] = useState(0)
   const [timerNotice, setTimerNotice] = useState<string | null>(null)
-  // A host action the room refused, said in the reader's language (spec SOC-1303).
-  const [hostNotice, setHostNotice] = useState<string | null>(null)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
 
   const createRoomMutation = useMutation({
     mutationFn: (data: { title: string; pomodoroWorkMinutes: number }) =>
@@ -301,7 +280,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
         setServerOffsetMs(welcome.serverNowMs - Date.now())
       },
       onTimerRefused: (code) => setTimerNotice(t(timerRefusalKey(code))),
-      onHostRefused: (code) => setHostNotice(t(hostRefusalKey(code))),
       onRefused: (code) => {
         setJoinRefused(t(joinRefusalKey(code)))
         setOwnId(null)
@@ -329,7 +307,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     setChatMessages([])
     setOwnId(null)
     setTimerNotice(null)
-    setHostNotice(null)
   }
 
   const handleSendChat = (e: React.FormEvent) => {
@@ -359,12 +336,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   ) => {
     setTimerNotice(null)
     socketRef.current?.send(isBreak === undefined ? { type } : { type, isBreak })
-  }
-
-  /** Host tools ask the room object, which applies the rule and broadcasts: nothing is local. */
-  const sendHostAction = (action: RoomHostAction) => {
-    setHostNotice(null)
-    socketRef.current?.send({ type: 'host_action', ...action })
   }
 
   const roomTimer = activeRoom ? timerFromRoom(activeRoom) : null
@@ -403,10 +374,10 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
               <Button
                 variant="primary"
                 className="w-full"
-                disabled={createRoomMutation.isPending}
+                disabled={!roomTitle.trim() || createRoomMutation.isPending}
                 onClick={() =>
                   createRoomMutation.mutate({
-                    title: roomTitle.trim() || t('online.hub.rooms.defaultTitle'),
+                    title: roomTitle.trim(),
                     pomodoroWorkMinutes: workMinutes,
                   })
                 }
@@ -574,20 +545,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
             </div>
           </Panel>
 
-          {/* The host tools (SOC-1301 to SOC-1304): seats, the lock, the roster with mute, remove
-              and co-host, and the people waiting for a seat. A room created here used to have no
-              way into them: the panel was only reachable through the study session page. */}
-          {mayUseHostTools(activeRoom, ownId) ? (
-            <div className="space-y-2">
-              {hostNotice ? (
-                <p role="status" className="text-xs text-danger-text">
-                  {hostNotice}
-                </p>
-              ) : null}
-              <RoomHostPanel room={activeRoom} ownId={ownId} t={t} onAction={sendHostAction} />
-            </div>
-          ) : null}
-
           {/* Room Chat & Activity */}
           <Panel className="space-y-4">
             <h3 className="font-bold text-sm flex items-center gap-2">
@@ -645,7 +602,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
 /* ========================================================================= */
 
 function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity'] }) {
-  const { t } = useAppTranslator()
   const [selectedBoss, setSelectedBoss] = useState('chronos')
   const [activeRaid, setActiveRaid] = useState<PartyRaidState | null>(null)
   const [raidLive, setRaidLive] = useState(false)
@@ -654,7 +610,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
   const [raidAttempt, setRaidAttempt] = useState<{ n: number; max: number } | null>(null)
 
   const createRaidMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.onlineAction'),
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (bossKey: string) =>
       apiSend<{
         ok: boolean
@@ -689,8 +645,8 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
             },
           ],
           combatLog: [
-            t('online.hub.raid.offlineNotice'),
-            t('online.hub.raid.log.localStart', { boss: boss.name }),
+            `OFFLINE SIMULATION — the engagement worker is unreachable. Launch it with \`npm run worker:deploy\` for real multiplayer.`,
+            `Local raid against ${boss.name} started.`,
           ],
         }
         setActiveRaid(initial)
@@ -733,7 +689,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
           partyMaxHp: 500,
           status: 'waiting',
           members: [],
-          combatLog: [t('online.hub.raid.log.created', { id: res.raidId })],
+          combatLog: [`Raid ${res.raidId} created on the live worker.`],
         } as PartyRaidState)
       setActiveRaid(seeded)
     },
@@ -782,8 +738,8 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
       ),
       combatLog: [
         ...activeRaid.combatLog,
-        t('online.hub.raid.log.crit', { who: identity?.alias ?? t('online.hub.you'), damage }),
-        ...(isVictory ? [t('online.hub.raid.log.victory', { boss: activeRaid.bossName })] : []),
+        `${identity?.alias ?? 'You'} scored critical reviews dealing ${damage} damage!`,
+        ...(isVictory ? [`🏆 Victory! The party vanquished ${activeRaid.bossName}!`] : []),
       ].slice(-20),
     })
   }
@@ -794,17 +750,20 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
         <div className="space-y-4">
           <Panel className="space-y-3">
             <h3 className="font-bold flex items-center gap-2">
-              <Swords className="h-4 w-4" /> {t('online.hub.raid.title')}
+              <Swords className="h-4 w-4" /> Cooperative Party Boss Raids
             </h3>
-            <p className="text-xs text-tertiary">{t('online.hub.raid.subtitle')}</p>
+            <p className="text-xs text-tertiary">
+              Form a party of learners to take down massive world bosses. Every card reviewed by
+              party members deals combined damage to the boss!
+            </p>
 
             <div className="pt-2">
               <ChipPicker<string>
-                label={t('online.hub.raid.boss.label')}
+                label="Raid boss"
                 items={Object.values(BOSS_ROSTER).map((boss) => ({
                   value: boss.key,
                   label: boss.name,
-                  hint: t('online.hub.raid.bossMeta', { title: boss.title, hp: boss.maxHp * 3 }),
+                  hint: `${boss.title} · ${boss.maxHp * 3} HP`,
                   icon: (
                     <span className="text-lg leading-none" aria-hidden="true">
                       {boss.avatar}
@@ -822,7 +781,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
               disabled={createRaidMutation.isPending}
               onClick={() => createRaidMutation.mutate(selectedBoss)}
             >
-              <Swords className="h-4 w-4" /> {t('online.hub.raid.launch')}
+              <Swords className="h-4 w-4" /> Launch Party Raid
             </Button>
           </Panel>
         </div>
@@ -836,7 +795,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
               </h2>
               <p className="text-xs text-tertiary">
                 Multiplayer encounter: coordinate review sprints with party members.
-                {raidLive ? t('online.hub.raid.live') : t('online.hub.raid.offline')}
+                {raidLive ? ' · LIVE (real worker)' : ' · OFFLINE SIMULATION'}
               </p>
             </div>
 
@@ -861,11 +820,11 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
               </Badge>
               {activeRaid.status === 'fighting' && (
                 <Button variant="primary" onClick={handleSyncPartyDamage}>
-                  <RefreshCw className="h-4 w-4" /> {t('online.hub.raid.deal')}
+                  <RefreshCw className="h-4 w-4" /> Deal Review Damage
                 </Button>
               )}
               <Button variant="ghost" onClick={handleEndRaid}>
-                {t('online.hub.raid.end')}
+                End Raid
               </Button>
             </div>
           </div>
@@ -875,7 +834,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
             <div className="space-y-1.5 rounded-lg border border-rose-500/20 bg-rose-500/5 p-3">
               <div className="flex justify-between text-xs font-medium text-danger-text">
                 <span className="flex items-center gap-1">
-                  <Swords className="h-3.5 w-3.5" /> {t('online.hub.raid.bossHp')}
+                  <Swords className="h-3.5 w-3.5" /> Colossus Boss HP
                 </span>
                 <span>
                   <bdi dir="ltr">
@@ -893,7 +852,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
             <div className="space-y-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
               <div className="flex justify-between text-xs font-medium text-status-success-text">
                 <span className="flex items-center gap-1">
-                  <Heart className="h-3.5 w-3.5" /> {t('online.hub.raid.partyHp')}
+                  <Heart className="h-3.5 w-3.5" /> Party Shared Health
                 </span>
                 <span>
                   <bdi dir="ltr">
@@ -911,7 +870,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
 
           {/* Members */}
           <div className="space-y-2">
-            <div className="label">{t('online.hub.raid.members')}</div>
+            <div className="label">Party Members</div>
             <div className="grid gap-2 sm:grid-cols-4">
               {activeRaid.members.map((m) => (
                 <div
@@ -919,9 +878,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
                   className="flex items-center justify-between rounded-lg bg-neutral-100 p-2.5 text-xs dark:bg-(--hub-panel)"
                 >
                   <OnlineIdentityLabel alias={m.alias} />
-                  <span className="text-status-warning-text font-mono">
-                    {t('online.hub.raid.dmg', { n: m.damageDealt })}
-                  </span>
+                  <span className="text-status-warning-text font-mono">+{m.damageDealt} dmg</span>
                 </div>
               ))}
             </div>
@@ -929,7 +886,7 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
 
           {/* Combat Log */}
           <div className="space-y-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-            <div className="label">{t('online.hub.raid.log')}</div>
+            <div className="label">Raid Combat Log</div>
             <div className="max-h-36 overflow-y-auto space-y-1 text-xs text-faint">
               {activeRaid.combatLog.map((log, i) => (
                 <div key={i} className="rounded bg-neutral-100 p-1.5 dark:bg-(--hub-sunken)">
@@ -949,7 +906,6 @@ function PartyRaidsSection({ identity }: { identity?: IdentityResponse['identity
 /* ========================================================================= */
 
 function CommunityLibrarySection() {
-  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [search, setSearch] = useState('')
   const [filterType, setFilterType] = useState<string>('')
@@ -966,7 +922,7 @@ function CommunityLibrarySection() {
   })
 
   const importMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.onlineAction'),
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (item: CommunityItem) =>
       apiSend('/api/share/import', 'POST', { payload: item.shareString }),
     onSuccess: (_data, item) => {
@@ -984,28 +940,31 @@ function CommunityLibrarySection() {
       <Panel className="space-y-4">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h3 className="font-bold">{t('online.hub.tab.library')}</h3>
-            <p className="text-xs text-tertiary">{t('online.hub.library.subtitle')}</p>
+            <h3 className="font-bold">Community Library</h3>
+            <p className="text-xs text-tertiary">
+              Discover, download, and share community-curated decks and LHCF courses with 1-click
+              import.
+            </p>
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <TextField
-              label={t('online.hub.library.search.label')}
+              label="Search library"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={t('online.hub.library.search.placeholder')}
+              placeholder="Search by title, subject, or tag..."
             />
           </div>
           <SelectField
-            label={t('online.hub.library.filter.label')}
+            label="Type Filter"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
           >
-            <option value="">{t('online.hub.library.filter.all')}</option>
-            <option value="deck">{t('online.hub.library.filter.deck')}</option>
-            <option value="course">{t('online.hub.library.filter.course')}</option>
+            <option value="">All Materials</option>
+            <option value="deck">Flashcard Decks</option>
+            <option value="course">LHCF Curricula / Courses</option>
           </SelectField>
         </div>
       </Panel>
@@ -1031,15 +990,13 @@ function CommunityLibrarySection() {
           <Skeleton className="h-44 w-full" />
         </div>
       ) : libraryQuery.isError ? (
-        <Callout tone="danger" title={t('online.hub.library.unavailable.title')}>
-          {t('online.hub.library.unavailable.body')}
+        <Callout tone="danger" title="Library unavailable">
+          The community library could not be reached. Try refining your search or come back later.
         </Callout>
       ) : items.length === 0 ? (
-        <EmptyState
-          icon={<BookOpen className="h-8 w-8" />}
-          title={t('online.hub.library.empty.title')}
-        >
-          {t('online.hub.library.empty.body')}
+        <EmptyState icon={<BookOpen className="h-8 w-8" />} title="Nothing in the library yet">
+          No community materials match. Clear the search or share your own deck from the Library
+          share panel.
         </EmptyState>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -1064,7 +1021,7 @@ function CommunityLibrarySection() {
                 </div>
                 <h4 className="mt-2 text-base font-bold">{item.title}</h4>
                 <p className="mt-1 text-xs text-faint line-clamp-2">
-                  {item.description || t('online.hub.library.noDescription')}
+                  {item.description || 'No description provided.'}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1">
                   {item.tags.map((t) => (
@@ -1086,8 +1043,7 @@ function CommunityLibrarySection() {
                 />
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1 text-xs text-tertiary">
-                    <Download className="h-3.5 w-3.5" />{' '}
-                    {t('online.hub.library.downloads', { n: item.downloads })}
+                    <Download className="h-3.5 w-3.5" /> {item.downloads} downloads
                   </span>
                   <Button
                     variant={importedId === item.id ? 'ghost' : 'primary'}
@@ -1096,12 +1052,11 @@ function CommunityLibrarySection() {
                   >
                     {importedId === item.id ? (
                       <>
-                        <Check className="h-4 w-4 text-status-success-text" />{' '}
-                        {t('online.hub.library.imported')}
+                        <Check className="h-4 w-4 text-status-success-text" /> Imported!
                       </>
                     ) : (
                       <>
-                        <Download className="h-4 w-4" /> {t('online.hub.library.import')}
+                        <Download className="h-4 w-4" /> Import to Library
                       </>
                     )}
                   </Button>
@@ -1124,7 +1079,6 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
   const [targetAlias, setTargetAlias] = useState('')
   const [customMsg, setCustomMsg] = useState('')
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useAppTranslator(locale)
 
   const inboxQuery = useQuery<{
     ok: boolean
@@ -1142,7 +1096,7 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
   })
 
   const sendNudgeMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.onlineAction'),
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (data: { action: 'nudge' | 'invite'; targetAlias: string; message: string }) =>
       apiSend('/api/online/buddies', 'POST', data),
     onSuccess: () => {
@@ -1153,7 +1107,7 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
   })
 
   const markReadMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.onlineAction'),
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (id: number) => apiSend('/api/online/buddies', 'POST', { action: 'mark_read', id }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['online-inbox'] })
@@ -1167,9 +1121,11 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
       {/* Send Nudge Form */}
       <Panel className="space-y-4">
         <h3 className="font-bold flex items-center gap-2">
-          <UserCheck className="h-4 w-4" /> {t('online.hub.buddies.title')}
+          <UserCheck className="h-4 w-4" /> Accountability Buddy Nudges
         </h3>
-        <p className="text-xs text-tertiary">{t('online.hub.buddies.subtitle')}</p>
+        <p className="text-xs text-tertiary">
+          Support your study partners with friendly streak reminders or room study invites.
+        </p>
 
         <form
           className="grid gap-3 sm:grid-cols-3"
@@ -1184,16 +1140,16 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
           }}
         >
           <TextField
-            label={t('online.hub.buddies.alias.label')}
+            label="Buddy Alias"
             value={targetAlias}
             onChange={(e) => setTargetAlias(e.target.value)}
-            placeholder={t('online.hub.buddies.alias.placeholder')}
+            placeholder="e.g. Alice"
           />
           <TextField
-            label={t('online.hub.buddies.cheer.label')}
+            label="Custom Cheer / Note (Optional)"
             value={customMsg}
             onChange={(e) => setCustomMsg(e.target.value)}
-            placeholder={t('online.hub.buddies.cheer.placeholder')}
+            placeholder="Keep your daily streak going!"
           />
           <div className="flex items-end">
             <Button
@@ -1201,7 +1157,7 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
               className="w-full"
               disabled={!targetAlias.trim() || sendNudgeMutation.isPending}
             >
-              <Send className="h-4 w-4" /> {t('online.hub.buddies.send')}
+              <Send className="h-4 w-4" /> Send Study Nudge
             </Button>
           </div>
         </form>
@@ -1210,7 +1166,7 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
       {/* Inbox */}
       <Panel className="space-y-3">
         <h4 className="font-bold text-sm flex items-center gap-2">
-          <Bell className="h-4 w-4" /> {t('online.hub.inbox.title')}
+          <Bell className="h-4 w-4" /> Inbox & Study Nudges
         </h4>
 
         {inboxQuery.isPending ? (
@@ -1219,12 +1175,12 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
             <Skeleton className="h-14 w-full" />
           </div>
         ) : inboxQuery.isError ? (
-          <Callout tone="danger" title={t('online.hub.inbox.unavailable.title')}>
-            {t('online.hub.inbox.unavailable.body')}
+          <Callout tone="danger" title="Inbox unavailable">
+            Nudges and invitations could not be loaded.
           </Callout>
         ) : messages.length === 0 ? (
-          <EmptyState icon={<Bell className="h-8 w-8" />} title={t('online.hub.inbox.empty.title')}>
-            {t('online.hub.inbox.empty.body')}
+          <EmptyState icon={<Bell className="h-8 w-8" />} title="Inbox zero">
+            No nudges or invitations received yet. Send a study nudge to a buddy above.
           </EmptyState>
         ) : (
           <div className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
@@ -1245,7 +1201,7 @@ function BuddiesInboxSection(_props: { identity?: IdentityResponse['identity'] }
 
                 {!msg.read && (
                   <Button variant="ghost" onClick={() => markReadMutation.mutate(msg.id)}>
-                    {t('online.hub.inbox.markRead')}
+                    Mark Read
                   </Button>
                 )}
               </div>
@@ -1297,7 +1253,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
   })
 
   const createMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.onlineAction'),
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: () =>
       apiSend('/api/social/guilds', 'POST', {
         action: 'create',
@@ -1316,7 +1272,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
   })
 
   const joinMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.onlineAction'),
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (guildId: number) =>
       apiSend('/api/social/guilds', 'POST', {
         action: 'join',
@@ -1330,7 +1286,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
   })
 
   const contributeMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.onlineAction'),
+    onError: (err) => reportWriteFailure(err, 'your online action'),
     mutationFn: (guildId: number) =>
       apiSend('/api/social/guilds', 'POST', {
         action: 'contribute',
@@ -1355,37 +1311,39 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <Panel className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold">{t('online.hub.clans.title')}</h2>
-            <p className="text-xs text-faint">{t('online.hub.clans.subtitle')}</p>
+            <h2 className="text-base font-semibold">Study Clans & Guild Houses</h2>
+            <p className="text-xs text-faint">
+              Form or join a study clan. Pool recall XP to level up your clan and unlock
+              collaborative study perks.
+            </p>
           </div>
           <Button onClick={() => setShowCreate(!showCreate)}>
-            <Plus className="h-4 w-4" />{' '}
-            {showCreate ? t('online.hub.clans.closeForm') : t('online.hub.clans.foundAction')}
+            <Plus className="h-4 w-4" /> {showCreate ? 'Close Form' : 'Found New Clan'}
           </Button>
         </div>
 
         {showCreate && (
           <div className="space-y-3 rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
-              {t('online.hub.clans.found')}
+              Found a Study Clan
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField
-                label={t('online.hub.clans.name.label')}
-                placeholder={t('online.hub.clans.name.placeholder')}
+                label="Clan Name"
+                placeholder="e.g. Oxford Scholars"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
               <TextField
-                label={t('online.hub.clans.tag.label')}
-                placeholder={t('online.hub.clans.tag.placeholder')}
+                label="Clan Tag (2-6 letters)"
+                placeholder="e.g. OXF"
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
               />
             </div>
             <TextField
-              label={t('online.hub.clans.mission.label')}
-              placeholder={t('online.hub.clans.mission.placeholder')}
+              label="Mission Description"
+              placeholder="Daily deliberate recall practice in STEM & literature"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -1393,7 +1351,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
               disabled={!name.trim() || !tag.trim() || createMutation.isPending}
               onClick={() => createMutation.mutate()}
             >
-              {t('online.hub.clans.foundAction')}
+              Found Clan
             </Button>
           </div>
         )}
@@ -1406,15 +1364,13 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
             <Skeleton className="h-32 w-full" />
           </div>
         ) : guildsQuery.isError ? (
-          <Callout tone="danger" title={t('online.hub.clans.unavailable.title')}>
-            {t('online.hub.clans.unavailable.body')}
+          <Callout tone="danger" title="Clans unavailable">
+            The clan roster could not be loaded. Founding a clan still works once the service is
+            back.
           </Callout>
         ) : guilds.length === 0 ? (
-          <EmptyState
-            icon={<Shield className="h-8 w-8" />}
-            title={t('online.hub.clans.empty.title')}
-          >
-            {t('online.hub.clans.empty.body')}
+          <EmptyState icon={<Shield className="h-8 w-8" />} title="No clans yet">
+            Found the first study clan and invite your buddies to pool XP.
           </EmptyState>
         ) : (
           <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -1438,12 +1394,10 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                           [{g.tag}]
                         </span>
                       </div>
-                      <div className="text-xs text-faint">
-                        {t('online.hub.clans.level', { level: g.level })}
-                      </div>
+                      <div className="text-xs text-faint">Level {g.level} Clan</div>
                     </div>
                   </div>
-                  <Badge tone="accent">{t('online.hub.clans.xpBonus', { pct: g.level * 2 })}</Badge>
+                  <Badge tone="accent">+{g.level * 2}% XP</Badge>
                 </div>
 
                 {g.description && (
@@ -1462,7 +1416,6 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
 
       <GuildInvitesPanel
         guildId={selectedGuildId}
-        locale={locale}
         alias={identity?.alias || 'Learner'}
         canManage={(guildDetailQuery.data?.members ?? []).some(
           (m) =>
@@ -1471,7 +1424,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} />
 
       <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
@@ -1642,14 +1595,13 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 onClick={() => contributeMutation.mutate(selectedGuildId)}
                 disabled={contributeMutation.isPending}
               >
-                <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
-                {t('online.hub.clans.contribute')}
+                <Zap className="h-3.5 w-3.5 text-status-warning-text" /> Contribute 100 XP
               </Button>
               <Button
                 onClick={() => joinMutation.mutate(selectedGuildId)}
                 disabled={joinMutation.isPending}
               >
-                <Shield className="h-3.5 w-3.5" /> {t('online.hub.clans.join')}
+                <Shield className="h-3.5 w-3.5" /> Join Clan
               </Button>
             </div>
           </div>

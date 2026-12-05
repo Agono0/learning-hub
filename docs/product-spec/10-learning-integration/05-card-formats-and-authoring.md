@@ -1,7 +1,5 @@
 # 10.5 Card formats and authoring
 
-**Status:** reachable - `apps/web/app/review/page.tsx` exists and the import graph reaches it; `packages/core/tests/cards.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the card formats themselves: what each format stores, how it is authored, how an answer is graded, and what a client may render. Session flow is in `04-review-session-and-card-state.md`; scheduling is in `02-scheduling-comparison.md`; import of foreign card types is in `03-import-tts-card-stats.md`.
 
 Verified in the tree before writing:

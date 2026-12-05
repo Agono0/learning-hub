@@ -1,7 +1,5 @@
 # 16.89 Prerequisite check panel
 
-**Status:** reachable - `apps/web/app/api/curriculum/graph/remedial/route.ts` exists and the import graph reaches it; `apps/web/tests/routes-smoke.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the prerequisite check on the curriculum page, read from `RemedialPanel.tsx`, the remedial route handler and the core engine. No test file for the engine or panel was found by name. Claims about learning benefit in code comments are unverified.
 
 ### RMP-001 Prerequisite verdict rules

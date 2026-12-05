@@ -11,9 +11,9 @@
 import React from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Flame } from 'lucide-react'
+import { Flame } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { Button, Callout, PageHeader, Skeleton } from '@/ui'
+import { LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { ConsistencyView, type ConsistencyReport } from '@/components/consistency/ConsistencyView'
 import { useConsistencyCopy } from '@/components/consistency/copy'
 import { MotionSurface } from '@/motion'
@@ -37,17 +37,13 @@ export default function ConsistencyPage() {
           title={t('consistency.title')}
           subtitle={t('consistency.subtitle')}
         />
-        <Callout tone="danger" title={t('consistency.error')}>
-          <div className="mt-1 flex items-center gap-3">
-            <span>{(q.error as Error).message}</span>
-            <Button variant="secondary" onClick={() => void q.refetch()}>
-              {t('consistency.retry')}
-            </Button>
-          </div>
-        </Callout>
+        <LoadFailure
+          error={q.error}
+          what={t('consistency.title')}
+          onRetry={() => void q.refetch()}
+        />
         <Link href="/metrics" className="btn-ghost w-fit">
-          <ArrowLeft aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
-          Back to Metrics
+          Metrics
         </Link>
       </div>
     )

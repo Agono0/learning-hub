@@ -27,7 +27,7 @@ interface PolicyBody {
   reviewKey: string
 }
 
-export function LogRedactionAudit({ locale }: { locale?: string }) {
+export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<PolicyBody | null>(null)
   const [failed, setFailed] = useState(false)

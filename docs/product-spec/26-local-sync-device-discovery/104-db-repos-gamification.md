@@ -1,7 +1,5 @@
 # Database repositories: quests, memory, study plan, world, arena
 
-**Status:** reachable - `packages/db/src/repos/arena.ts` exists and the import graph reaches it; `packages/db/tests/arena-settlement.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/db/src/repos/{quests,memory,study-plan,world,arena}.ts` (headers and interfaces read this session).
 
 ### DISC-399 Quests and achievements repository

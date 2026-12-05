@@ -250,7 +250,6 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const [integrity, setIntegrity] = useState<IntegrityResponse | null>(null)
   const [consentBusy, setConsentBusy] = useState(false)
   const [oral, setOral] = useState<OralResponse | null>(null)
-  const [oralGradeError, setOralGradeError] = useState(false)
   const [oralDraft, setOralDraft] = useState<{
     transcript: string
     retention: 'keep' | 'after_grading' | 'days'
@@ -510,9 +509,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           : prev,
       )
     } catch {
-      // The mark was not recorded. Say so: the panel would otherwise keep showing the
-      // previous mark, and the grader would read that as their own decision.
-      setOralGradeError(true)
+      /* nothing changed, and the panel still shows the previous mark */
     }
   }
 
@@ -597,14 +594,9 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
 
   useEffect(
     () => () => {
-      if (!saveTimer.current) return
-      clearTimeout(saveTimer.current)
-      saveTimer.current = null
-      // Navigation must not discard the last stretch of typing: the debounce is flushed on
-      // the way out instead of only cancelled, so the save that was waiting still goes.
-      saveRef.current(decorate(Object.values(answersRef.current)))
+      if (saveTimer.current) clearTimeout(saveTimer.current)
     },
-    [decorate],
+    [],
   )
 
   const setAnswer = (cardId: number, value: string | number | null) => {
@@ -973,19 +965,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
         {attemptId !== null && <ExamReviewPanel attemptId={attemptId} />}
 
         {oral && oral.answers.length > 0 && (
-          <>
-            <OralGradingPanel
-              answers={oral.answers}
-              rubric={oral.defaultRubric}
-              sectionName={sectionName}
-              onGrade={(cardId, picks, comment) => void gradeOralAnswer(cardId, picks, comment)}
-            />
-            {oralGradeError && (
-              <p role="alert" className="text-sm text-status-danger-text">
-                {t('exam.oral.grading.failed')}
-              </p>
-            )}
-          </>
+          <OralGradingPanel
+            answers={oral.answers}
+            rubric={oral.defaultRubric}
+            sectionName={sectionName}
+            onGrade={(cardId, picks, comment) => void gradeOralAnswer(cardId, picks, comment)}
+          />
         )}
 
         {integrity && integrity.mode !== 'allow' && (

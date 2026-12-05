@@ -1,7 +1,5 @@
 # 06.192 Page designer: a page pasted from another app
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pasting a link into a block is DSG-10000 and the list of block kinds is DSG-8800. Blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-19200 A page pasted from another app

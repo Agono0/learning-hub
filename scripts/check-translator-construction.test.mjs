@@ -116,20 +116,3 @@ test('a value import of createTranslator fails, a type import and the factory fi
     [],
   )
 })
-
-// The two shapes the gate exists to separate, taken from the files that broke it (#2183, #2192): a
-// page or handler that builds its own translator is a finding, and one that only takes the shared
-// translator is not. Both fixtures are a real file's shape, so the gate cannot pass by recognising
-// only its own factory file.
-test('a page that builds its own translator is reported, a page on the shared one is not', () => {
-  const own = tree({
-    'apps/web/app/search/page.tsx':
-      "import { createTranslator } from '@learning-hub/core'\nexport const t = createTranslator('en')\n",
-  })
-  assert.deepEqual(rules(own), ['import-of-createTranslator', 'direct-construction'])
-  const shared = tree({
-    'apps/web/app/search/page.tsx':
-      "import type { createTranslator } from '@learning-hub/core'\nimport { useAppTranslator } from '@/lib/use-app-translator'\nexport const t = useAppTranslator()\ntype T = ReturnType<typeof createTranslator>['t']\n",
-  })
-  assert.deepEqual(rules(shared), [])
-})

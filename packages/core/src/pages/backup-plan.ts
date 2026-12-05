@@ -171,21 +171,6 @@ export function nextRunDay(
   return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }
 }
 
-/**
- * The next run after `now`, as an epoch millisecond: the next `freq` step from today's date at
- * `hour` local, which is the rule the schedule route has always used. One definition, so a PUT that
- * sets the stored next run and a finished run that advances it cannot drift apart.
- */
-export function nextBackupRunAt(freq: Frequency, hour: number, now: number): number {
-  const today = new Date(now)
-  const next = nextRunDay(
-    freq,
-    { y: today.getFullYear(), m: today.getMonth() + 1, d: today.getDate() },
-    today.getDate(),
-  )
-  return new Date(next.y, next.m - 1, next.d, hour, 0, 0, 0).getTime()
-}
-
 export interface ScheduleState {
   failures: number
   paused: boolean

@@ -1,7 +1,5 @@
 # 06.311 Page designer: a block the user copies out as plain text
 
-**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block copied to another page is DSG-9400, a block whose pasted text keeps its formatting is DSG-28800, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-31100 A block the user copies out as plain text

@@ -1,7 +1,5 @@
 # 12.11 Syncing comments and membership
 
-**Status:** reachable - `packages/core/src/comments/anchor.ts` exists and the import graph reaches it; `packages/core/tests/comments-anchor.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (no comment or membership tables; `online_inbox` and `online_prefs` hold online state today), `packages/db/src/sync.ts` (whole-snapshot merge, no per-row conflict handling) and `packages/core/src/share-channels/engine.ts` (learner state protected, channel content replaced where undiverged). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Comments and membership are the two kinds of shared state that cannot be merged by union or by last writer without losing meaning: a union of members is an access bug, and last-writer-wins on a thread's resolved state loses the argument. These entries state how each syncs.

@@ -19,7 +19,7 @@ interface JournalPrivacyState {
   noticeSeen: boolean
 }
 
-export function JournalSearchNotice({ locale }: { locale?: string }) {
+export function JournalSearchNotice({ locale = 'en' }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const query = useQuery<JournalPrivacyState>({

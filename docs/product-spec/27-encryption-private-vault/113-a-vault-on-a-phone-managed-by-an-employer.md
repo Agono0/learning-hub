@@ -1,7 +1,5 @@
 # 27.113 A vault on a phone managed by an employer
 
-**Status:** reachable - `packages/core/src/platform-deep-dives/index.ts` exists and the import graph reaches it; `packages/core/tests/platform-policy-rules.test.ts` imports it; not driven in a browser.
-
 A work phone can be controlled by someone else. These entries say what the vault does and what it cannot do there.
 
 ### ENC-1100 The vault tells the person the device is managed

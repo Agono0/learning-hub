@@ -135,11 +135,6 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
   },
-  'cards.bulk-bar': {
-    purpose: 'confirm interaction',
-    cue: 'content-in-place',
-    note: 'The bar lands when a card is selected, so the selection is visibly answered by the controls it unlocked; it rises 12px on the settle curve and is instant under reduced motion.',
-  },
   'cards.note': {
     purpose: 'static',
     note: 'A note is text the learner is writing about a card; moving it would pull the eye off the words, so it does not move.',

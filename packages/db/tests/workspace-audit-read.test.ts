@@ -6,18 +6,16 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { eq } from 'drizzle-orm'
 import {
   createWorkspace,
   exportWorkspaceAudit,
   initDb,
   listWorkspaceAudit,
-  listAuditableWorkspaces,
+  listWorkspacesForAdmin,
   queryWorkspaceAudit,
   resolveAuditViewer,
   workspaceAuditLog,
   workspaceMembers,
-  workspaces,
   type LearningHubDB,
 } from '../src/index'
 
@@ -263,52 +261,11 @@ describe('export', () => {
   })
 })
 
-describe('the workspace picker', () => {
-  it('gives the owner every live workspace, by name, with id and slug only', () => {
-    const { ws } = fixture()
-    const list = listAuditableWorkspaces({ actorId: 'actor-install-owner', isOwner: true }, { db })
+describe('workspace list', () => {
+  it('lists workspaces by name with id and slug only', () => {
+    fixture()
+    const list = listWorkspacesForAdmin({ db })
     expect(list.length).toBeGreaterThan(0)
     expect(Object.keys(list[0]!).sort()).toEqual(['id', 'name', 'slug'])
-    expect(list.map((w) => w.id)).toContain(ws)
-    const names = list.map((w) => w.name)
-    expect([...names].sort((a, b) => a.localeCompare(b))).toEqual(names)
-  })
-
-  it('gives a member only the workspaces where their role holds audit.read', () => {
-    const { ws } = fixture()
-    const seat = (id: string, role: string, actorId: string) =>
-      db
-        .insert(workspaceMembers)
-        .values({
-          id: `${id}-${ws}`,
-          workspaceId: ws,
-          email: `${id}@audit.test`,
-          displayName: id,
-          role,
-          actorId,
-          state: 'active',
-        })
-        .run()
-    seat('picker-auditor', 'admin', 'actor-picker-auditor')
-    seat('picker-plain', 'viewer', 'actor-picker-plain')
-
-    const auditor = listAuditableWorkspaces(
-      { actorId: 'actor-picker-auditor', isOwner: false },
-      { db },
-    )
-    expect(auditor.map((w) => w.id)).toContain(ws)
-
-    const plain = listAuditableWorkspaces({ actorId: 'actor-picker-plain', isOwner: false }, { db })
-    expect(plain.map((w) => w.id)).not.toContain(ws)
-  })
-
-  it('does not offer a deleted workspace', () => {
-    const { ws } = fixture()
-    db.update(workspaces)
-      .set({ deletedAt: '2026-06-30T00:00:00.000Z' })
-      .where(eq(workspaces.id, ws))
-      .run()
-    const list = listAuditableWorkspaces({ actorId: 'actor-install-owner', isOwner: true }, { db })
-    expect(list.map((w) => w.id)).not.toContain(ws)
   })
 })

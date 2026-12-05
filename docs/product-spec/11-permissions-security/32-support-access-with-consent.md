@@ -1,7 +1,5 @@
 # 11.32 When support needs to see what the person sees
 
-**Status:** reachable - `packages/core/src/permissions/index.ts` exists and the import graph reaches it; `packages/core/tests/support-session.test.ts` imports it; not driven in a browser.
-
 Support cannot fix a screen it cannot see. These entries set how a support person gets temporary access, what that access reaches, and how the person keeps control of it.
 
 ### PRM-360 Access starts with the person's agreement

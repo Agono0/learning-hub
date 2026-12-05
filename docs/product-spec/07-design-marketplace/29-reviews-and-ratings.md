@@ -1,7 +1,5 @@
 # 07.29 Design marketplace: reviews and ratings
 
-**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts`, `packages/core/src/plugin.ts` and `packages/core/src/design-tokens/index.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-2800 Who can review an item

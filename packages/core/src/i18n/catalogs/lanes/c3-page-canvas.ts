@@ -87,5 +87,4 @@ export const en: Record<string, string> = {
   'pageCanvas.type.date': 'Date',
   'pageCanvas.type.links': 'Link list',
   'publish.reader.widget': 'This part of the page is not shown to visitors.',
-  'publish.reader.cardEmbedMissing': 'Card embed (card not loaded)',
 }

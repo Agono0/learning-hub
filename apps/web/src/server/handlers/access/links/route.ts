@@ -2,11 +2,6 @@
  * /api/access/links (PRM-010, PRM-011, PRM-017, PRM-018): share links for one page. A link
  * carries viewer or commenter and an expiry chosen from a short list. The token is in the
  * response of the create call only; it is not stored and cannot be listed again.
- *
- * The acting member is the signed-in person's own seat in the workspace, read from the principal
- * (`memberIdForActor`), never from the request. A body or query field that names a member is
- * ignored: nothing here needs to act as somebody else, and the capability the repo checks below
- * (in `createAccessLink` and `revokeAccessLink`) is asked of the acting member.
  */
 import { z } from 'zod'
 import {
@@ -14,7 +9,6 @@ import {
   createAccessLink,
   listAccessLinks,
   loadMemberCapabilities,
-  memberIdForActor,
   revokeAccessLink,
 } from '@learning-hub/db'
 import { LINK_EXPIRY_CHOICES } from '@learning-hub/core/access/index'
@@ -24,11 +18,13 @@ import { requirePrincipal } from '@/lib/auth'
 const id = z.string().trim().min(1).max(200)
 const querySchema = z.object({
   workspaceId: id,
+  viewerMemberId: id,
   pageId: id.optional(),
   linkId: id.optional(),
 })
 const bodySchema = z.object({
   workspaceId: id,
+  viewerMemberId: id,
   pageId: id,
   role: z.string().trim().min(1).max(40).default('viewer'),
   expiry: z.enum(LINK_EXPIRY_CHOICES).default('7d'),
@@ -40,21 +36,11 @@ function refuse(e: unknown): never {
   throw e
 }
 
-/**
- * The member row the caller acts as in this workspace. A caller with no live seat has no member to
- * act as, so it is refused rather than given a member id from the request.
- */
-function actingMemberId(actorId: string, workspaceId: string): string {
-  const memberId = memberIdForActor(workspaceId, actorId)
-  if (memberId === null) throw new ApiError(403, 'Not allowed', undefined, 'no_seat')
-  return memberId
-}
-
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   if (!q.pageId) throw new ApiError(400, 'pageId is required')
-  const who = loadMemberCapabilities(q.workspaceId, actingMemberId(principal.actorId, q.workspaceId))
+  const who = loadMemberCapabilities(q.workspaceId, q.viewerMemberId)
   if (!who.active || !who.capabilities.includes('sharing.invite')) {
     return Response.json({ links: [] })
   }
@@ -62,13 +48,12 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const b = await readJson(req, bodySchema)
-  const actorId = actingMemberId(principal.actorId, b.workspaceId)
   try {
     const { link, token } = await createAccessLink({
       workspaceId: b.workspaceId,
-      actorId,
+      actorId: b.viewerMemberId,
       pageId: b.pageId,
       role: b.role,
       expiry: b.expiry,
@@ -81,15 +66,14 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   if (!q.linkId) throw new ApiError(400, 'linkId is required')
-  const actorId = actingMemberId(principal.actorId, q.workspaceId)
   try {
     return Response.json({
       revoked: revokeAccessLink({
         workspaceId: q.workspaceId,
-        actorId,
+        actorId: q.viewerMemberId,
         linkId: q.linkId,
       }),
     })

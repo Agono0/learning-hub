@@ -1,7 +1,5 @@
 # 06.09 Page designer: layout packs for each screen
 
-**Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `packages/core/tests/designer-regions.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/page.tsx` (Today), `apps/web/app/courses`, `apps/web/app/decks`, `apps/web/app/exam-prep`, `apps/web/app/study-session`, `apps/web/app/reading` (routes exist as folders) and `apps/web/src/components/dashboard/widgets.tsx`. Entries below are our design unless a Sources line says otherwise.
 
 ### DSG-800 Today screen layout contract

@@ -1,7 +1,5 @@
 # 06.183 Page designer: a page whose owner's account is removed
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Who owns a page is DSG-3100 and archiving a page is DSG-9600. Ownership is read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-18300 A page whose owner's account is removed

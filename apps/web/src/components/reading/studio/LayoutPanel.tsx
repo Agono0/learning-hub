@@ -16,7 +16,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Panel, SelectField, Slider, TextArea, TextField, Toggle } from '@/ui'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
-import { formatAppNumber } from '@/lib/format'
 import { createAnchor, type TextAnchor } from '@learning-hub/core/anchors'
 import {
   focusAfterClose,
@@ -358,7 +357,7 @@ export function LayoutPanel({
           max={MAX_ZOOM}
           step={0.1}
           onChange={(next) => setZoom(spreadZoom(next))}
-          format={(value) => `${formatAppNumber(Math.round(value * 100))}%`}
+          format={(value) => `${Math.round(value * 100)}%`}
         />
       </section>
 
@@ -414,8 +413,7 @@ export function LayoutPanel({
                   </span>
                   <span className="text-tertiary">
                     {' '}
-                    {t(colorLabelKey(mark.color))} ·{' '}
-                    {formatAppNumber(Math.round(mark.percent * 100))}%
+                    {t(colorLabelKey(mark.color))} · {Math.round(mark.percent * 100)}%
                     {position?.kind === 'estimated' ? ` · ${t('l6.bookmark.estimated')}` : ''}
                   </span>
                 </button>

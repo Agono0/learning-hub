@@ -224,13 +224,6 @@ and `docs/curriculum/`. New exercise type = schema + `grade()` in
   never orphaned).
 - Calm by default: one primary action per screen, honest empty states, no dark patterns.
 
-### Add an interface language
-
-`npm run new-locale -- <code> <English name> <native name> <ltr|rtl>`, then translate keys into the
-new catalog and watch `npm run check:i18n-coverage`. The manifest
-(`packages/core/src/i18n/locales.ts`) is the only list of languages; the pre-paint script is
-generated from it. Guide: [docs/adding-a-language.md](docs/adding-a-language.md).
-
 ## 6. Commands
 
 | Purpose                     | Command                                                                                               |

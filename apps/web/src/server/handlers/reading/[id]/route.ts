@@ -5,9 +5,7 @@
  * `positionWord` is the exact character offset the reader stopped at. It is saved with the
  * rounded `position` percent and wins on the next read, so "continue reading" lands on the word
  * the reader left, not on the start of the paragraph that percent rounds to (spec 18.75).
- * Every handler calls `requirePrincipal(req)` first. A bare gate only refuses a caller with no
- * principal, so it cannot tell a narrow key from a wide one: each method names the capability it
- * needs, and a key's scopes are translated through `SCOPE_CAPABILITIES` before the answer.
+ * Every handler calls `requirePrincipal(req)` first: the family has no authorizer yet.
  */
 import { z } from 'zod'
 import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
@@ -31,7 +29,7 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const detail = getSourceDetail(sourceId)
@@ -40,7 +38,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const body = await readJson(req, patchSourceSchema)
@@ -51,7 +49,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = parseId(id)
   deleteSource(sourceId)

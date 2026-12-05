@@ -144,17 +144,15 @@ export function A11yPanel({
         )}
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {onPublish && (
-            <button
-              type="button"
-              onClick={onPublish}
-              disabled={blocked}
-              aria-describedby={blocked ? 'a11y-publish-blocked' : undefined}
-              className="rounded-xl bg-neutral-900 px-3 py-1.5 text-xs text-white disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-900"
-            >
-              {t('designerPanels.publish')}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onPublish}
+            disabled={blocked}
+            aria-describedby={blocked ? 'a11y-publish-blocked' : undefined}
+            className="rounded-xl bg-neutral-900 px-3 py-1.5 text-xs text-white disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          >
+            {t('designerPanels.publish')}
+          </button>
           {blocked && (
             <p id="a11y-publish-blocked" role="status" className="text-xs text-danger-text">
               {t('designerPanels.publishBlocked', { count: report.blocking })}

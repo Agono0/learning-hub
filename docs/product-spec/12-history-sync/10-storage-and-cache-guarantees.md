@@ -1,7 +1,5 @@
 # 12.10 Storage and cache guarantees
 
-**Status:** reachable - `packages/core/src/share-channels/transport.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-transport-limits.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against `packages/db/src/migrations/runner.ts` (one transaction per run, `schema_migrations` record, two drivers: better-sqlite3 on Node and sqlite-wasm in the webview), `packages/db/src/sync.ts` and `packages/core/src/share-channels/transport.ts`. Research used, in my own words and with raw credit only: `../research/sqlite-storage-guarantees-20.md` and `../research/http-conditional-caching-22.md`, both docs-derived summaries marked not independently tested, with reuse conditions unresolved. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 These entries state what the local database and the pull path may assume. They are deliberately narrow: they fix the guarantees we rely on and the ones we do not, so a later change does not quietly depend on behavior nobody checked.

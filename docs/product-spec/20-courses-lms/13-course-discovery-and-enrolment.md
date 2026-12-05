@@ -1,7 +1,5 @@
 # 20.13 Course discovery, preview and enrolment
 
-**Status:** reachable - `apps/web/app/courses/course/page.tsx` exists and the import graph reaches it; `packages/core/tests/course-path-frontier.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-020..027. Grounded in the `courses` table (`packages/db/src/schema.ts` line 446: `title`, `description`, `subtitle`, `emoji`, `level` beginner or intermediate or advanced, `language`, `estHours`, `slug` as the upsert key, `spec` holding the validated LHCF document, `deckId`, `updatedAt`), the `units` and `lessons` tables under it (line 507 onward), and the `course-path` module (`packages/core/src/course-path.ts`). There is no enrolment table in the repo, so enrolment is new here. Nothing in this file ranks courses by popularity or ranks learners against each other.
 
 ### LMS-140 Finding a course with filters that are facts

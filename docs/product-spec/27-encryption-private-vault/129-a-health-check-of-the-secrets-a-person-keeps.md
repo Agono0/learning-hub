@@ -1,7 +1,5 @@
 # 27.129 A health check of the secrets a person keeps
 
-**Status:** reachable - `apps/web/src/components/VaultHealthStudio.tsx` exists and the import graph reaches it; `apps/web/tests/vault-health-controller.test.ts` imports it; not driven in a browser.
-
 A check can point out weak or reused secrets. These entries say how it runs without sending secrets anywhere.
 
 ### ENC-1228 The check runs on the device

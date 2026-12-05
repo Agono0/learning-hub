@@ -1,7 +1,5 @@
 # 06.371 Page designer: a table a reader adds rows to
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A table the user filters down is DSG-35600, a page whose blocks the user orders by a value is DSG-35200, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-37100 A table a reader adds rows to

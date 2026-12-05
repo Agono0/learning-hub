@@ -25,10 +25,6 @@ const SCREENS = [
   'app/reading/lists/page.tsx',
   'app/reading/split/page.tsx',
   'app/reading/tools/page.tsx',
-  // Pen settings was reachable by typing `/reading/pen` and by nothing else; highlights by one card
-  // at the foot of the shelf. Both are screens of the surface, so both are held to the same rule.
-  'app/reading/pen/page.tsx',
-  'app/reading/highlights/page.tsx',
 ]
 
 /** The route a page file serves, which is also what it passes to the nav. */

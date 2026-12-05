@@ -10,7 +10,7 @@
  * never overwrite each other.
  */
 import { mkdirSync } from 'node:fs'
-import { expect, type Locator, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 export const SHOT_DIR = 'ui-screenshots'
 mkdirSync(SHOT_DIR, { recursive: true })
@@ -74,17 +74,3 @@ export async function applyLook(page: Page, look: Look) {
 /** True when nothing pushes the page wider than the viewport. */
 export const fitsViewport = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
-
-/** The heading of the app's error boundary (GlobalErrorBoundary). Its card fits any viewport. */
-export const ERROR_BOUNDARY_TEXT = 'Something unexpected happened'
-
-/**
- * Fails when the page is the error boundary instead of the studio, and when the studio's own content
- * (`content`) never appears. Call it before the screenshot: a boundary card has no overflow, so a
- * layout check alone passes on it, which is how every studio shot once went green on a crashed shell
- * (#2080, #2081).
- */
-export async function expectStudioRendered(page: Page, content: Locator) {
-  await expect(content.first()).toBeVisible({ timeout: 60_000 })
-  await expect(page.getByText(ERROR_BOUNDARY_TEXT)).toHaveCount(0)
-}

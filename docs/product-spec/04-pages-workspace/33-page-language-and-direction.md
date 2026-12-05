@@ -1,7 +1,5 @@
 # 04.33 Page language and text direction
 
-**Status:** reachable - `packages/core/src/pages/direction.ts` exists and the import graph reaches it; `packages/core/tests/pages-direction.test.ts` imports it; not driven in a browser.
-
 Per page language and direction: how a page decides right to left or left to right, mixed text, numerals, spellcheck and hyphenation. Lane 13 owns interface language and lane 24 regional content; this file owns the page level settings and detection rules.
 
 Research: `../research/obsidian-inventory-11-editing-syntax.md` (text direction setting), `../research/notion-inventory-02-blocks.md` (text blocks), `../research/appflowy-inventory-11-settings.md` (document direction setting). Behavior sources only.

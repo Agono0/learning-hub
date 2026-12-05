@@ -12,8 +12,6 @@ type Props = {
   state: DatabaseState
   groups: DuplicateGroup[]
   busy: boolean
-  /** The last Apply came back as a plan again: nothing was written. */
-  notApplied?: boolean
   t: Translate
   onMerge: (survivorId: string, absorbedIds: string[], picks: Record<string, string>) => void
   onClose: () => void
@@ -31,7 +29,7 @@ function text(value: CellValue | undefined): string {
  * DBS-469 compare screen: one survivor per group, a value per property that defaults to the
  * survivor's own, and multi-value properties shown as combined rather than pickable.
  */
-export function DatabaseMergePanel({ state, groups, busy, notApplied, t, onMerge, onClose }: Props) {
+export function DatabaseMergePanel({ state, groups, busy, t, onMerge, onClose }: Props) {
   const properties = state.properties.filter((p) => p.deletedAt === null)
   const [survivors, setSurvivors] = useState<Record<number, string>>({})
   const [picks, setPicks] = useState<Record<string, string>>({})
@@ -54,11 +52,6 @@ export function DatabaseMergePanel({ state, groups, busy, notApplied, t, onMerge
           {t('database.merge.close')}
         </button>
       </div>
-      {notApplied && (
-        <p role="status" className="rounded-lg border border-amber-500/40 p-2 text-sm">
-          {t('database.merge.notApplied')}
-        </p>
-      )}
       {groups.map((group, index) => {
         const survivor = survivors[index] ?? group.rowIds[0]
         const rows = group.rowIds

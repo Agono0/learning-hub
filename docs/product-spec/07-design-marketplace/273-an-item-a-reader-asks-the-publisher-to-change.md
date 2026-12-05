@@ -1,7 +1,5 @@
 # 07.273 Design marketplace: an item a reader asks the publisher to change
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing with a changelog is MKT-20700, an item the publisher renames is MKT-24000, and requests live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-27300 An item a reader asks the publisher to change

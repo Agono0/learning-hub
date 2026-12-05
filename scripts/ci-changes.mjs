@@ -203,14 +203,8 @@ export function plan(files, opts = {}) {
   const render =
     full || nonDocs.some((f) => f.startsWith('apps/web/app/') || f.startsWith('apps/web/src/'))
 
-  // `empty` means the plan verified nothing: no file changed, so every path-gated job skips. It is
-  // distinct from docs_only, which is a real diff that only touches documentation. A full run is
-  // never empty - it verifies everything by construction.
-  const empty = !full && changed.length === 0
   return {
     a11y_dev: String(a11yDev),
-    empty: String(empty),
-    changed_count: String(changed.length),
     docs_only: String(!code),
     code: String(code),
     full: String(full),

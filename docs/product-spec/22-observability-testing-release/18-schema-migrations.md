@@ -1,7 +1,5 @@
 # 22.18 Schema migrations and the database a person already has
 
-**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-1001..1008 and REL-1801..1808. Grounded in `packages/db/src/migrations/runner.ts` (the `Migration` and `MigrationReport` shapes, `createMigrationContext` with `hasTable`, `hasColumn`, `addColumn`, `createIndex`, and the module comment that `schema.ts` is the source of truth and every step must be idempotent), `packages/db/src/migrations/` (39 files, `001-baseline.ts` through `037-arena-session-drill-of.ts`, plus `index.ts` and `runner.ts`), `packages/db/src/push.ts` (the `db:push` script prints the table count and `SELECT coalesce(max(id), 0) AS version FROM schema_migrations`), `packages/db/src/schema.ts:1387` (`schemaMigrations`), `packages/db/src/schema-ddl.ts` (tables, then migrations, then indexes, then views), and `packages/db/tests/migrations.test.ts` (a runner test and per-migration idempotence tests). This file also corrects a finding recorded earlier in this folder: `packages/db/src/seed.ts` does exist, and REL-1802 now says so.
 
 ### REL-2001 One runner, two drivers, one rule

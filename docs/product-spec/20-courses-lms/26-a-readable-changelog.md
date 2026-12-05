@@ -1,7 +1,5 @@
 # 20.26 A readable changelog for a course
 
-**Status:** reachable - `packages/core/src/courses/release-note.ts` exists and the import graph reaches it; `packages/core/tests/courses-release-note.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/curriculum/authoring/diff.ts` `describeChange` (line 434) and `diffToMarkdown` (line 454): one line per change (Added, Removed, Moved with detail, Reordered, Changed with before and after clipped to 60 characters and an arrow), then a markdown document with a title, a counts line, and sections by entity in a fixed order (course, skill, module, lesson, exercise, project, stage, exam). An identical diff produces a No changes document. The text is English only in the code as read, a finding.
 
 ### LMS-241 One line per change

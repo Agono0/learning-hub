@@ -386,11 +386,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
       const props = b.props as { cardId?: unknown; displayText?: unknown }
       if (typeof props.displayText === 'string' && props.displayText.trim() !== '')
         return props.displayText.trim()
-      // A card id is an identity, not a name. Printing it on paper hands the reader something like
-      // `k7Xq2mP0` where a card belongs, which reads as a bug. A fixed word is used instead of a
-      // translated one because this is a pure serializer with no locale, and threading a locale in
-      // for a single word is a bigger change than the fix it serves.
-      return 'Card'
+      return typeof props.cardId === 'string' ? props.cardId : ''
     },
   },
 ]

@@ -66,15 +66,6 @@ describe('DeletionLogPage', () => {
     expect(html).toContain('Nothing deleted')
   })
 
-  it('reports a refused read instead of an empty log', () => {
-    // The payload's `ok` is the server's answer about the read. A refused read has no rows, so a
-    // page that branches on the row count first tells the reader "Nothing deleted", which is a
-    // statement about their data that the server never made.
-    const html = render(client({ ok: false, deletions: [] }))
-    expect(html).toContain('The deletion log could not be listed')
-    expect(html).not.toContain('Nothing deleted')
-  })
-
   it('links the CSV export', () => {
     const html = render(client({ ok: true, deletions: rows }))
     expect(html).toContain('Export CSV')

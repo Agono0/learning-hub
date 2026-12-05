@@ -1,7 +1,5 @@
 # 15.44 Backup schedule and restore drills
 
-**Status:** reachable - `packages/core/src/admin/backups.ts` exists and the import graph reaches it; `packages/core/tests/admin-backups.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the difference between having backups and knowing they work: a stated schedule for automatic workspace backups, and a drill that proves a restore before anyone needs it. Export on demand is `05-export-and-archive.md` (XAR-001); retention is RET-001; `packages/db/src/backup.ts` (`backupAll`/`restoreAll`, `BACKUP_VERSION = 1`) is the machinery, read in the tree.
 
 Read in the tree before writing:

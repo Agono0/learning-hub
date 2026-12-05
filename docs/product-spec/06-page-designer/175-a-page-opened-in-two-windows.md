@@ -1,7 +1,5 @@
 # 06.175 Page designer: a page opened in two windows
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Editing text in place is DSG-3400 and the history is DSG-2200. A page is read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17500 A page opened in two windows

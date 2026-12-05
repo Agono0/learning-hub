@@ -1,7 +1,5 @@
 # Platform Spec Entries - Core Modules S
 
-**Status:** reachable - `packages/core/src/physio.ts` exists and the import graph reaches it; `packages/core/tests/physio.test.ts` imports it; not driven in a browser.
-
 Platform-specific entries for the platform-specific lane. Batch 144, file 1 of 3: five core modules continuing the packages/core vein. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

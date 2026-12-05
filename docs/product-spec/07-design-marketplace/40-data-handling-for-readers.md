@@ -1,7 +1,5 @@
 # 07.40 Design marketplace: data handling a reader can check
 
-**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and `apps/web/src/lib/signed-request.ts`. Everything below is our design unless a Sources line says otherwise. The install sheet that declares data kinds is MKT-3000; this covers what happens to a reader's data around it.
 
 ### MKT-3900 What the marketplace itself records about a reader

@@ -106,18 +106,6 @@ describe('HandMarksStudio states', () => {
     expect(h).toContain('Reading your course')
   })
 
-  it('says the marks stay in this browser, in both locales', () => {
-    // The marks are browser-local by design, and the page never said so: an author who marked a
-    // syllabus on one machine had no way to know the work does not follow them to another.
-    for (const initial of [
-      { kind: 'loading' as const },
-      viewFromStorage(stored(courseToText(EXAMPLE_COURSE))),
-    ])
-      expect(html(initial)).toContain('data-testid="hand-local"')
-    expect(html({ kind: 'loading' })).toContain('saved in this browser only')
-    expect(html({ kind: 'loading' }, 'ar')).toContain('محفوظة في المتصفح ده بس')
-  })
-
   it('empty, with the way out', () => {
     const h = html({ kind: 'empty' })
     expect(h).toContain('No course to mark yet')

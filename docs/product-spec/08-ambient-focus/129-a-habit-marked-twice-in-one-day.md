@@ -1,7 +1,5 @@
 # 08.129 Ambient focus: a habit marked twice in one day
 
-**Status:** reachable - `packages/core/src/habits.ts` exists and the import graph reaches it; `packages/core/tests/habits.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. `packages/core/src/habits.ts` carries `solidifying(logDates, today)`, which reads a list of marked days. A habit's mark is AMB-10103 and a missed day is AMB-11900.
 
 ### AMB-12900 A second mark on the same day

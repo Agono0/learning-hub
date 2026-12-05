@@ -41,7 +41,7 @@ export const en: Record<string, string> = {
   'l6.closeOut.error': 'Could not save this. Try again in a moment.',
   'l6.catchUp.title': 'Catch up on missed days',
   'l6.catchUp.body': '{min} planned lesson minutes are behind, from {days} days.',
-  'l6.catchUp.older': 'Days older than {days} are left out. They are history, not work.',
+  'l6.catchUp.older': 'Days older than 14 are left out. They are history, not work.',
   'l6.catchUp.clearNow': 'At {min} min a day it clears on {date}.',
   'l6.catchUp.clearRaised': 'At {min} min a day it clears on {date}.',
   'l6.catchUp.noDate': 'no day within a year',
@@ -72,7 +72,7 @@ export const en: Record<string, string> = {
   'l6.savedSearch.saveThis': 'Save this search',
   'l6.savedSearch.alreadySaved': 'Saved as {name}',
   'l6.savedSearch.nameLabel': 'Name for this saved search',
-  'l6.savedSearch.namePlaceholder': 'Name, up to {max} characters',
+  'l6.savedSearch.namePlaceholder': 'Name, up to 60 characters',
   'l6.savedSearch.save': 'Save',
   'l6.savedSearch.cancel': 'Cancel',
   'l6.savedSearch.remove': 'Remove saved search {name}',
@@ -86,7 +86,7 @@ export const en: Record<string, string> = {
   'l6.savedSearch.errEmptyName': 'Give the saved search a name.',
   'l6.savedSearch.errNameLong': 'Use at most {max} characters for the name.',
   'l6.savedSearch.errEmptyQuery': 'Type a search first.',
-  'l6.savedSearch.errQueryLong': 'This search is too long to save ({max} characters at most).',
+  'l6.savedSearch.errQueryLong': 'This search is too long to save (200 characters at most).',
   'l6.savedSearch.errDuplicate': 'You already have a saved search with that name.',
   'l6.savedSearch.errLimit': 'You have reached the limit of saved searches. Remove one first.',
   'l6.savedSearch.errStorage': 'This device could not store the change. Try again.',
@@ -94,7 +94,7 @@ export const en: Record<string, string> = {
   'l6.pace.dayLength': 'Today is {h} hours long.',
   'l6.pace.title': 'Pace to your exam',
   'l6.pace.capacity': 'Minutes you can study per day',
-  'l6.pace.capacityError': 'Enter whole minutes from {min} to {max}.',
+  'l6.pace.capacityError': 'Enter whole minutes from 0 to 1440.',
   'l6.pace.inDays': 'Exam in {n} days',
   'l6.pace.today': 'Exam is today',
   'l6.pace.past': 'Exam was {n} days ago',
@@ -125,18 +125,18 @@ export const en: Record<string, string> = {
     'Off by default: new cards wait until tomorrow once the limit is reached.',
   'l6.deckOptions.maxInterval': 'Longest gap between reviews (days)',
   'l6.deckOptions.maxIntervalHint':
-    'Caps how far a card can be pushed out. At least {days} days, or empty for no ceiling.',
+    'Caps how far a card can be pushed out. At least 4 days, or empty for no ceiling.',
   'l6.deckOptions.order': 'New card order',
   'l6.deckOptions.orderAdded': 'In the order they were added',
   'l6.deckOptions.orderRandom': 'Random',
   'l6.deckOptions.hold': 'Hold back sibling cards (days)',
   'l6.deckOptions.holdHint':
-    'After you see one card from a note, its siblings wait this long. {off} turns it off.',
+    'After you see one card from a note, its siblings wait this long. 0 turns it off.',
   'l6.deckOptions.easyDays': 'Easy days',
   'l6.deckOptions.easyDaysHint':
     'Reviews that would land on these days move to a nearby normal day when possible.',
-  'l6.deckOptions.errCap': 'Enter a whole number from {min} to {max}, or leave it empty.',
-  'l6.deckOptions.errInterval': 'Enter at least {days} days, or leave it empty.',
+  'l6.deckOptions.errCap': 'Enter a whole number from 1 to 9999, or leave it empty.',
+  'l6.deckOptions.errInterval': 'Enter at least 4 days, or leave it empty.',
   'l6.deckOptions.errHold': 'Enter a whole number from 0 to {max}.',
   'l6.deckOptions.errEasy': 'Keep at least one weekday normal.',
   'l6.deckOptions.saveFailed': 'Could not save the options. Try again.',
@@ -226,8 +226,8 @@ export const en: Record<string, string> = {
   'l6.rules.undoDone': 'Reverted {n} captures.',
   'l6.rules.undoEmpty': 'Nothing to undo.',
   'l6.rules.conflict': 'Two rules file to different courses and can match the same capture.',
-  'l6.rules.preview': 'Preview on the last {count} captures',
-  'l6.rules.previewNone': 'No rule would touch the last {count} captures.',
+  'l6.rules.preview': 'Preview on the last 20 captures',
+  'l6.rules.previewNone': 'No rule would touch the last 20 captures.',
   'l6.rules.previewHit': '{n} captures',
   'l6.rules.stopOnFirst': 'Stop on the first matching rule',
   'l6.rules.enabled': 'Rule enabled',
@@ -235,14 +235,14 @@ export const en: Record<string, string> = {
   'l6.rules.loadError': 'Could not load your rules.',
   'l6.rules.retry': 'Try again',
   'l6.rules.errEmpty': 'Enter a value.',
-  'l6.rules.errTooLong': 'Keep values under {max} characters.',
+  'l6.rules.errTooLong': 'Keep values under 200 characters.',
   'l6.rules.errDuplicate': 'This rule already exists.',
-  'l6.rules.errLimit': 'You have reached the {limit}-rule limit.',
+  'l6.rules.errLimit': 'You have reached the 100-rule limit.',
   'l6.rules.errGeneric': 'Could not save this. Try again in a moment.',
   'l6.idle.sessionTitle': 'this reading session',
   'l6.idle.summary': 'Counted {counted} min, removed {removed} min',
   'l6.idle.summaryNoRemoved': 'Counted {counted} min',
-  'l6.idle.autoEnded': 'This session ended itself after {minutes} minutes without an answer.',
+  'l6.idle.autoEnded': 'This session ended itself after 30 minutes without an answer.',
   'l6.ink.subtitleSynced':
     'Write or sketch with a pen. Strokes stay editable and are saved to your database, so every device you sync sees them.',
   'l6.ink.presets': 'Pen presets',
@@ -347,7 +347,7 @@ export const en: Record<string, string> = {
   'l6.importUndo.done': 'Import undone. {n, plural, one {# card} other {# cards}} removed.',
   'l6.importUndo.doneKept':
     'Import undone. {n, plural, one {# card} other {# cards}} removed, {k} kept in “Kept from import”.',
-  'l6.importUndo.errClosed': 'The {days}-day undo window for this import has closed.',
+  'l6.importUndo.errClosed': 'The 7-day undo window for this import has closed.',
   'l6.importUndo.errEdited': 'This deck was changed after the import, so it cannot be undone here.',
   'l6.importUndo.errGone': 'This deck no longer exists.',
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
@@ -435,8 +435,6 @@ export const en: Record<string, string> = {
     'Work in intervals with short breaks. Break time is never counted as study time.',
   'l6.studyTimer.workField': 'Work minutes',
   'l6.studyTimer.breakField': 'Break minutes',
-  'l6.studyTimer.breakHelp':
-    'Sets the length of every break this session runs. It is not saved with the session.',
   'l6.studyTimer.start': 'Start session',
   'l6.studyTimer.end': 'End session',
   'l6.studyTimer.skipBreak': 'Skip break',
@@ -457,16 +455,6 @@ export const en: Record<string, string> = {
   'l6.studyTimer.corrected': 'Includes corrected sessions: {n} min.',
   'l6.studyTimer.minutes': '{n} min',
   'l6.studyTimer.edited': 'edited',
-  'l6.studyTimer.stillOpen.title': 'A session is still open',
-  'l6.studyTimer.stillOpen.body':
-    'It was opened at {when} and has been open for {duration}. No timer is running, so none of that time is being counted.',
-  'l6.studyTimer.stillOpen.endNote':
-    'Ending it records the session with no tracked work minutes, because the timer was lost.',
-  'l6.studyTimer.stillOpen.end': 'End it now',
-  'l6.studyTimer.stillOpen.fresh': 'Start fresh from here',
-  'l6.studyTimer.openFor.minutes': '{n} min',
-  'l6.studyTimer.openFor.hours': '{n} hours',
-  'l6.studyTimer.openFor.days': '{n} days',
   // Inbox automation: auto tags, usage and weekly review (spec 17.25 RLS-003, RLS-004, RLS-005)
   'l6.automation.title': 'Inbox automation',
   'l6.automation.subtitle': 'Auto tags, capture limits and your weekly review.',
@@ -904,11 +892,6 @@ export const en: Record<string, string> = {
   'l6.rpage.surveyHint':
     'Scan the structural outline first so your brain builds hooks before diving into prose. Click any heading to turn it into a guiding question.',
   'l6.rpage.surveyHeading': 'Survey heading.',
-  'l6.rpage.guidingQuestion': 'How or why does “{heading}” work, and what is its key takeaway?',
-  'l6.rpage.addQuestion': 'Add question',
-  'l6.rpage.noQuestions':
-    'No guiding questions yet — add one above or use “{add}” on a {heading}',
-  'l6.rpage.cancel': 'Cancel',
   'l6.rpage.answerQuestions': 'Answer your guiding questions as you read:',
   'l6.rpage.reciteHint':
     'Lock in long-term retention: convert your answered SQ3R questions directly into FSRS-6 flashcards in one click.',
@@ -923,7 +906,7 @@ export const en: Record<string, string> = {
   'l6.rpage.webHint':
     'Strips navigation, ads, and scripts into clean Markdown headings & paragraphs.',
   'l6.rpage.youtubeHint':
-    'Imports caption tracks grouped into timestamped {minutes}-minute sections ready for SQ3R.',
+    'Imports caption tracks grouped into timestamped 1-minute sections ready for SQ3R.',
   'l6.rtools.back': 'Back to Reading',
   'l6.rtools.seeEmpty': 'See the empty state',
   'l6.rtools.seeContent': 'See it with content',
@@ -946,8 +929,8 @@ export const en: Record<string, string> = {
   // Entity-bearing reading copy, now real characters (slice S15, READ-2).
   'l6.rpage.ambientTitle': 'Ambient Vocabulary & Incidental Exposure Ledger',
   'l6.rpage.ambientNote':
-    "Grounded in Krashen's comprehensible input (1985) and incidental vocabulary research (Nation 2001, Webb 2007). Words encountered naturally across {encounters}+ spaced sessions over ≥{days} distinct days acquire deep conceptual anchoring.",
-  'l6.rpage.threshold': 'Threshold: ≥{encounters} encounters across ≥{days} days',
+    "Grounded in Krashen's comprehensible input (1985) and incidental vocabulary research (Nation 2001, Webb 2007). Words encountered naturally across 5+ spaced sessions over ≥3 distinct days acquire deep conceptual anchoring.",
+  'l6.rpage.threshold': 'Threshold: ≥5 encounters across ≥3 days',
   'l6.rtools.inkTitle': 'Ink regions, in reading order',
   'l6.rtools.inkCaption':
     'Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic pages start at the right edge, so the order is mirrored.',
@@ -979,8 +962,7 @@ export const en: Record<string, string> = {
   'l6.rcopy.hlCopyBlocked': 'Copy is blocked in this browser.',
   'l6.rcopy.hlCopied': 'Copied {count}.',
   'l6.rcopy.hlSkippedLinked': '{count} already have a card.',
-  'l6.rcopy.hlSkippedCap':
-    '{count} left out: at most {cap, plural, one {# draft} other {# drafts}} per action.',
+  'l6.rcopy.hlSkippedCap': '{count} left out: at most 50 drafts per action.',
   'l6.rcopy.hlDraftNote':
     'The quote becomes the back. Choose a deck and write a front for each card you want.',
   'l6.rcopy.srcCleanFail': 'The cleanup could not finish.',
@@ -992,18 +974,18 @@ export const en: Record<string, string> = {
   'l6.rcopy.srcPart': 'part of the item',
   'l6.rcopy.srcRemoveThem': 'Remove them',
   'l6.rcopy.srcReview': 'Review and remove',
-  'l6.rpage.coverageOptimal': 'Optimal Krashen i+1 ({low}–{high}%)',
-  'l6.rpage.coverageFrustration': 'Frustration (<{max}% - gloss recommended)',
-  'l6.rpage.coverageEffortless': 'Effortless (>{min}%)',
+  'l6.rpage.coverageOptimal': 'Optimal Krashen i+1 (95–98%)',
+  'l6.rpage.coverageFrustration': 'Frustration (<95% - gloss recommended)',
+  'l6.rpage.coverageEffortless': 'Effortless (>98%)',
   'l6.rpage.coverageLabel': 'Lexical Coverage:',
   'l6.rpage.coverageBand': '{percent}% ({band})',
   'l6.rpage.wordsYouKeepMeeting': 'Words You Keep Meeting ({count})',
   'l6.rpage.zoneOptimalNote':
-    'Optimal Krashen i+1 band ({low}–{high}% known): reading flows smoothly while unfamiliar words are inferred from context.',
+    'Optimal Krashen i+1 band (95–98% known): reading flows smoothly while unfamiliar words are inferred from context.',
   'l6.rpage.zoneFrustrationNote':
-    'Frustration band (<{max}% known): density of novel terms may hinder comprehension. Consider checking gloss definitions.',
+    'Frustration band (<95% known): density of novel terms may hinder comprehension. Consider checking gloss definitions.',
   'l6.rpage.zoneEffortlessNote':
-    'Fluency band (>{min}% known): effortless extensive reading for consolidation.',
+    'Fluency band (>98% known): effortless extensive reading for consolidation.',
   'l6.rtools.noInkHint':
     'Draw or highlight in the reader and the regions appear here in reading order.',
   'l6.rcopy.hlKept': 'Highlights kept: {count}.',
@@ -1027,8 +1009,7 @@ export const en: Record<string, string> = {
   'l6.data.category.cachedImages': 'Cached images',
   'l6.rcopy.srcStores': 'What this item stores',
   'l6.rcopy.srcNothingStored': 'nothing stored',
-  'l6.rcopy.srcFieldCount':
-    '{count, plural, zero {no stored fields} one {# stored field} other {# stored fields}}',
+  'l6.rcopy.srcFieldCount': '{count} stored fields',
   'l6.rcopy.srcEmpty': 'empty',
   'l6.rcopy.srcSizeKb': '{size} KB',
   'l6.rcopy.srcMarks': 'This document’s marks',

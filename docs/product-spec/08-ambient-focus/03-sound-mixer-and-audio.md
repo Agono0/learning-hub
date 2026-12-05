@@ -1,7 +1,5 @@
 # 08.03 Ambient focus: sound mixer and audio
 
-**Status:** reachable - `apps/web/app/settings/storage/page.tsx` exists and the import graph reaches it; `apps/web/tests/audio-duck.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/audio/generators/` (generated noise and tone presets), `packages/core/src/audio/mixer.ts`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/ambient/SceneAudioControl.tsx`. Corrected 2026-12-02: the `SoundscapeBar.tsx` this header used to name does not exist in this repo and never did. Entries below are our design unless a Sources line says otherwise.
 
 ## Channels

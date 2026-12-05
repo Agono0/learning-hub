@@ -1,7 +1,5 @@
 # 18.65 Fragments library
 
-**Status:** reachable - `packages/core/src/fragments/diagram.ts` exists and the import graph reaches it; `packages/core/tests/sync.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover a personal library of excerpts, formulas and diagrams reused across notes. Core reading is 18.4.
 
 ### FRG-001 Save a fragment

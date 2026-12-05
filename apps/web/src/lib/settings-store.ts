@@ -21,7 +21,6 @@
 import { useEffect, useState } from 'react'
 import { SETTINGS_REGISTRY, loadSetting } from '@learning-hub/core/settings/registry'
 import type { SettingValue } from '@learning-hub/core'
-import { deviceLocale } from '@learning-hub/core/i18n/locales'
 
 /** Custom event name broadcast on every write (same-tab storage events). */
 export const SETTINGS_CHANGED_EVENT = 'lh-settings-changed'
@@ -90,19 +89,7 @@ export function settingStorageFailure(id?: string): SettingStorageFailure | null
  */
 const readSoFar = new Map<string, SettingValue>()
 
-const LANGUAGE_SETTING_ID = 'language.locale'
-
-/** The shipped locale the device's language list asks for, or `fallback` when there is no list. */
-function deviceDefaultLanguage(fallback: SettingValue): SettingValue {
-  if (typeof navigator === 'undefined') return fallback
-  const languages = navigator.languages?.length ? navigator.languages : [navigator.language]
-  return deviceLocale(languages.filter(Boolean))
-}
-
-/**
- * Reads one setting, falling back to the registry default when unset or invalid. Unset
- * `language.locale` falls back to the device language instead (see below).
- */
+/** Reads one setting, falling back to the registry default when unset or invalid. */
 export function readStoredSetting<T extends SettingValue = SettingValue>(id: string): T {
   const def = SETTINGS_REGISTRY.get(id)
   if (!def) throw new Error(`unknown setting id: ${id}`)
@@ -116,12 +103,8 @@ export function readStoredSetting<T extends SettingValue = SettingValue>(id: str
     return def.default as T
   }
   if (raw === null) {
-    // Nothing stored. The interface language is the one setting whose default is the device's:
-    // a person who never chose gets the language the device asks for when it is shipped, and
-    // English otherwise. The value is not written, so a later choice or a changed device wins.
-    const fallback = id === LANGUAGE_SETTING_ID ? deviceDefaultLanguage(def.default) : def.default
-    readSoFar.set(id, fallback)
-    return fallback as T
+    readSoFar.set(id, def.default)
+    return def.default as T
   }
   let parsed: unknown
   try {

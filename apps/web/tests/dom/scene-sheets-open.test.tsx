@@ -57,9 +57,6 @@ vi.mock('@/lib/transport', async () => {
 })
 
 let Page: typeof import('../../app/scene/page').default
-// Imported after the mocks are registered: the provider's module graph reaches the mocked
-// transport, and a static import of it lands before the mock factories can run.
-let GlobalTimerProvider: typeof import('../../src/lib/use-global-timer').GlobalTimerProvider
 
 beforeEach(async () => {
   window.localStorage.clear()
@@ -73,7 +70,6 @@ beforeEach(async () => {
         removeEventListener() {},
       }) as never)
   Page = (await import('../../app/scene/page')).default
-  GlobalTimerProvider = (await import('../../src/lib/use-global-timer')).GlobalTimerProvider
 })
 
 afterEach(cleanup)
@@ -82,9 +78,7 @@ function renderRoute() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
   return render(
     <QueryClientProvider client={client}>
-      <GlobalTimerProvider>
-        <Page />
-      </GlobalTimerProvider>
+      <Page />
     </QueryClientProvider>,
   )
 }

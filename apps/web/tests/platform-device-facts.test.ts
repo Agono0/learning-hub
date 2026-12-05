@@ -18,7 +18,6 @@ const base: DeviceSignals = {
   memoryGb: 4,
   cores: 8,
   freeBytes: 10 * 1024 * 1024 * 1024,
-  quotaBytes: 12 * 1024 * 1024 * 1024,
   viewportPx: 1280,
   pointerFine: true,
   textScalePercent: 100,

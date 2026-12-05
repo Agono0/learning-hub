@@ -1,7 +1,5 @@
 # 12.110 Merge matching and insert rules
 
-**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts lines 780 to 1100.
 
 ### HIS-1160 Order of matching in a merge

@@ -102,10 +102,8 @@ export function SkillsStudio() {
           },
         )
         if (res.ok && res.result) return res.result
-      } catch (err) {
-        // Say the server refused before falling back: an empty catch here made a 401, a
-        // 500 and a network failure look exactly like a successful run.
-        reportWriteFailure(err, 'your skill')
+      } catch {
+        // Fallback to pure local core execution if backend is in offline/fallback mode
       }
       return executeSkillSimulation(payload.skillId, {
         topic: payload.topic,

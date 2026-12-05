@@ -14,8 +14,7 @@
 import { z } from 'zod'
 import { memberSessionSummaries, workspaceRoleOf } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
-import { ApiError } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -23,20 +22,14 @@ const querySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   /* Anonymous first: a route that answers an unauthenticated caller with a validation error has
-     told them the route exists and what it wants, which is not a refusal. Then the seat, then the
-     role: this is the admin console's session panel, so a workspace admin reads it and a member
-     without an admin seat does not. The role check below used to sit under a gate that refused
-     every member before it ran, which made the console's panel refuse the one reader it was
-     written for. */
-  const principal = requirePrincipal(req, { allowMember: true })
+     told them the route exists and what it wants, which is not a refusal. */
+  const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
-  requireWorkspaceMember(principal, q.workspaceId)
+  requirePrincipal(req, { workspaceId: q.workspaceId })
   // Whether the viewer may end sessions is decided here, from their own seat, and sent with the
   // counts so the console can show the control with its refusal next to it rather than hide it.
   // It is not the gate: the POST route decides again for itself before anything is ended.
   const role = workspaceRoleOf(q.workspaceId, principal.actorId)
-  if (!principal.isOwner && role !== 'owner' && role !== 'admin')
-    throw new ApiError(403, 'Not allowed', undefined, 'admin_required')
   const canEndSessions = principal.isOwner || role === 'owner' || role === 'admin'
   return Response.json(
     { members: memberSessionSummaries(q.workspaceId), viewer: { canEndSessions } },

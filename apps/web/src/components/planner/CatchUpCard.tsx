@@ -12,7 +12,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { LifeBuoy } from 'lucide-react'
 import {
-  BACKLOG_WINDOW_DAYS,
   backlogMinutes,
   clearingPlan,
   missedDaysInARow,
@@ -120,9 +119,7 @@ export function CatchUpCard({ blocks, weeklyMinutes, restDay }: Props) {
         {t('l6.catchUp.body', { min: view.backlog.minutes, days: view.backlog.days })}
       </p>
       {view.backlog.excludedOlder && (
-        <p className="mb-2 text-xs text-tertiary">
-          {t('l6.catchUp.older', { days: BACKLOG_WINDOW_DAYS })}
-        </p>
+        <p className="mb-2 text-xs text-tertiary">{t('l6.catchUp.older')}</p>
       )}
       <ul className="mb-3 space-y-1 text-sm">
         <li>{t('l6.catchUp.clearNow', { min: view.capacity, date: fmt(view.now.clearDate) })}</li>

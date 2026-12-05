@@ -1,7 +1,5 @@
 # 27.19 Sending an encrypted item to one person
 
-**Status:** reachable - `apps/web/src/components/PairedDevicesPanel.tsx` exists and the import graph reaches it; `packages/core/tests/auth-member-sessions.test.ts` imports it; not driven in a browser.
-
 Sometimes a secret has to reach one other person. These entries keep that path end to end encrypted and make the limits visible.
 
 ### ENC-180 An item can be wrapped for one recipient

@@ -13,7 +13,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award } from 'lucide-react'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton,
+  LoadFailure,
+} from '@/ui'
 import { staggerDelay } from '@/lib/motion'
 import { PartyPopper } from 'lucide-react'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -40,13 +42,13 @@ function Certificate() {
   // Rule 7 of the print check: the acknowledgement belongs to this copy, so it is
   // component state and never a stored setting.
   const [acknowledged, setAcknowledged] = useState(false)
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.certificate(id ?? 0),
     queryFn: () => curriculumApi.certificate(id!),
     enabled: id !== null,
   })
   const claim = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.certificate'),
+    onError: (err) => reportWriteFailure(err, 'your certificate'),
     mutationFn: () => curriculumApi.issueCertificate(id!),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
   })
@@ -77,7 +79,9 @@ function Certificate() {
         <Skeleton className="h-64 w-full" />
       </div>
     )
-  if (error || !data) return <Callout tone="danger">{error?.message ?? 'Course not found'}</Callout>
+  if (error)
+    return <LoadFailure error={error} what="this course" onRetry={() => void refetch()} />
+  if (!data) return <Callout tone="danger">Course not found</Callout>
 
   const issued = data.issued ?? claim.data?.issued ?? null
   const snap = (issued?.snapshot ?? {}) as SheetSnapshot
@@ -152,6 +156,7 @@ function Certificate() {
             >
               Claim certificate
             </Button>
+            {claim.error && <Callout tone="danger">{claim.error.message}</Callout>}
           </Panel>
         </MotionSurface>
       )}

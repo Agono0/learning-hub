@@ -87,7 +87,7 @@ export function FeedbackCard({ feedback, t }: { feedback: FeedbackView; t: Trans
 export function CourseGradingPanel({
   submissionId,
   courseId,
-  locale,
+  locale = 'en',
 }: {
   submissionId: number | null
   courseId: number | null
@@ -188,7 +188,7 @@ export function CourseGradingPanel({
           >
             {picks.map((pick, index) => (
               <div key={pick.criterionId} className="flex flex-wrap items-end gap-2">
-                <label className="field-grow space-y-1 text-xs text-faint">
+                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                   {t.t('l9.grade.criterion')}
                   <input
                     value={pick.criterionId}
@@ -232,7 +232,7 @@ export function CourseGradingPanel({
                     className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   />
                 </label>
-                <label className="field-grow space-y-1 text-xs text-faint">
+                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                   {t.t('l9.grade.note')}
                   <input
                     value={
@@ -313,7 +313,7 @@ export function CourseGradingPanel({
                 className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
-            <label className="field-grow space-y-1 text-xs text-faint">
+            <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
               {t.t('l9.grade.reason')}
               <input
                 value={reason}

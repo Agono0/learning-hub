@@ -1,7 +1,5 @@
 # 08.39 Ambient focus: storage and pack size
 
-**Status:** reachable - `apps/web/src/components/marketplace/MarketplaceDetail.tsx` exists and the import graph reaches it; `packages/core/tests/audio-pack-import.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `packages/core/src/focus-soundscape.ts`, `apps/web/src/lib/plugins.ts`, `packages/core/src/platform-storage/quota.ts` and `apps/web/src/platform/storage-health.ts`. Corrected 2026-12-02: the six baselines below named no code; each now names the rule that exists, or says that nothing does. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-3700 What a scene or sound pack costs on disk

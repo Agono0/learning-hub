@@ -1,7 +1,5 @@
 # Platform: API handlers X (from-text mining, quick review, review stats, review undo, share import)
 
-**Status:** reachable - `apps/web/src/server/handlers/cards/from-text/route.ts` exists and the import graph reaches it; `apps/web/tests/review-undo-route.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/server/handlers/{cards/from-text/route.ts,hud/quick-review/route.ts,review/stats/route.ts,review/undo/route.ts,share/import/route.ts}` (read this session).
 
 ### PLAT-1520 Cards from text route contract

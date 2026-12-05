@@ -1,7 +1,5 @@
 # 15.58 An invoice's due date and overdue state
 
-**Status:** reachable - `packages/core/src/billing/invoice-state.ts` exists and the import graph reaches it; `packages/core/tests/invoice-state.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `5d3fef7d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the invoice's own clock: when payment is due, when it is late, and what the owner sees at each point. Issuing is BIL-001's family in `07-billing-hygiene-and-support.md`; BIL-004 is the rule that a failed payment never locks anyone out of their data; the mail discipline is MLG-001's family; dunning retries ride the provider, with BIL-004 bounding what we do ourselves.
 
 Read in the tree before writing:

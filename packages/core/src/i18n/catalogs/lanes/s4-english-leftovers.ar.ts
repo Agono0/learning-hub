@@ -42,32 +42,6 @@ export const ar: Record<string, string> = {
   's4.el.analytics.heatmap.cell':
     '⁨{date}⁩: {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
   's4.el.analytics.heatmap.empty': 'لا مراجعات مسجلة بعد.',
-
-  // ---- /analytics review heatmap, year / month / week (RH-001) ----
-  's4.el.rh.title': 'نشاط المراجعة',
-  's4.el.rh.subtitle': 'كل يوم راجعت فيه، مظلل بقدر ما راجعت — أعداد حقيقية من سجل المراجعات.',
-  's4.el.rh.range.label': 'نطاق الخريطة',
-  's4.el.rh.range.year': 'سنة',
-  's4.el.rh.range.month': 'شهر',
-  's4.el.rh.range.week': 'أسبوع',
-  's4.el.rh.count': '{count}',
-  's4.el.rh.cell':
-    '⁨{date}⁩: {count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
-  's4.el.rh.summary.total':
-    '{count, plural, zero {لا مراجعات في هذا النطاق} one {مراجعة واحدة في هذا النطاق} two {مراجعتان في هذا النطاق} few {# مراجعات في هذا النطاق} many {# مراجعة في هذا النطاق} other {# مراجعة في هذا النطاق}}',
-  's4.el.rh.summary.activeDays':
-    '{count, plural, zero {لا أيام فيها مراجعات} one {يوم واحد فيه مراجعات} two {يومان فيهما مراجعات} few {# أيام فيها مراجعات} many {# يومًا فيه مراجعات} other {# يوم فيه مراجعات}}',
-  's4.el.rh.summary.longestRun':
-    '{count, plural, zero {لا سلسلة بعد} one {أطول سلسلة يوم واحد} two {أطول سلسلة يومان} few {أطول سلسلة # أيام} many {أطول سلسلة # يومًا} other {أطول سلسلة # يوم}}',
-  's4.el.rh.summary.busiest':
-    'أكثر يوم ازدحامًا ⁨{date}⁩ — {count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
-  's4.el.rh.summary.busiestNone': 'لا يوم مزدحم بعد',
-  's4.el.rh.legend.less': 'أقل',
-  's4.el.rh.legend.more': 'أكثر',
-  's4.el.rh.empty': 'لا مراجعات في هذا النطاق بعد. تبقى الخلايا فارغة بدل تظليل نشاط لم يحدث.',
-  's4.el.rh.aria.year': 'نشاط المراجعة في آخر 53 أسبوعًا، عمود لكل أسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
-  's4.el.rh.aria.month': 'نشاط المراجعة في الشهر، من ⁨{from}⁩ إلى ⁨{to}⁩',
-  's4.el.rh.aria.week': 'نشاط المراجعة في الأسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.analytics.calibration.title': 'المعايرة فوق المعرفية ومخطط الموثوقية',
   's4.el.analytics.calibration.subtitle':
     'ميرفي (1973) وليختنشتاين (1982): يقيس مدى تطابق توقعك لاستبقاء ذاكرتك مع الواقع.',
@@ -501,7 +475,7 @@ export const ar: Record<string, string> = {
   's4.el.failure.recovery.offline':
     'نعرض ما جرى تحميله سابقًا. أعد الاتصال ثم أعد المحاولة، فلم يضِع شيء.',
   's4.el.failure.recovery.server':
-    'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فأعد المحاولة بعد بضع دقائق.',
+    'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فعادةً يزول من تلقاء نفسه خلال دقائق.',
   's4.el.failure.recovery.not_found': 'ارجع وحدّث القائمة، فقد يكون الرابط قديمًا.',
   's4.el.failure.recovery.validation': 'راجع الحقول المحدَّدة ثم أعد المحاولة.',
   's4.el.failure.recovery.unauthorized': 'سجّل الدخول من جديد ثم تابع من حيث توقفت.',

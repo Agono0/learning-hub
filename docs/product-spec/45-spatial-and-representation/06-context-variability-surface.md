@@ -1,7 +1,5 @@
 # 45.06 Context variability: session API, goals and audit page
 
-**Status:** reachable - `apps/web/app/api/context-variability/route.ts` exists and the import graph reaches it; `apps/web/tests/context-variability-integration.test.ts` imports it; not driven in a browser.
-
 Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b70dfbe5e2dd07ff91421b29. Template: `../00-entry-template.md`. The study idea (reviewing in more than one place and mood helps recall travel) is listed in 10-learning-integration/10-techniques-retrieval-and-spacing.md as TEC-008, which names the API as new (`POST /api/context/attribute`, `GET /api/context/report`) and the UI as not built. AS-BUILT: TEC-008. The shipped surface is `/api/context-variability` and the `/context-variability` page, described here. Numbers marked "by calculation" were worked out from the code, not run. Test files exist but their contents were not read.
 
 ### SPR-601 Context sessions on POST /api/context-variability

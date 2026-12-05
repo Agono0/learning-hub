@@ -23,18 +23,13 @@ const deleteSchema = z.object({ patternKey: z.string().min(1).max(64) })
 
 const notFound = () => Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
 
-// Auto-tagging is what rules do, so these handlers take the rules grant rather than a name of their
-// own: no capture.auto-tags capability exists in the catalogue, and a name nothing can be granted
-// would lock every auto-tag endpoint out. Reusing capture.rules is tighter than no guard at all and
-// gives a principal nothing beyond what writing rules already gives it. A dedicated capability is the
-// better long-term answer once the catalogue can learn a value and grant it.
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.rules' })
+  requirePrincipal(req)
   return Response.json({ patterns: captureAutoTagsRepo.listPatterns() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.rules' })
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   const result = captureAutoTagsRepo.addPattern(body)
   if (!result.ok) return Response.json({ error: result.error, code: result.error }, { status: 400 })
@@ -42,14 +37,14 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.rules' })
+  requirePrincipal(req)
   const body = await readJson(req, patchSchema)
   if (!captureAutoTagsRepo.setPatternEnabled(body.patternKey, body.enabled)) return notFound()
   return Response.json({ ok: true })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.rules' })
+  requirePrincipal(req)
   const body = await readJson(req, deleteSchema)
   if (!captureAutoTagsRepo.removePattern(body.patternKey)) return notFound()
   return Response.json({ ok: true })

@@ -13,7 +13,6 @@ import React, { useMemo } from 'react'
  * the Hijri calendar option (LAN-004).
  */
 
-import { LOCALES, LOCALE_CODES } from '@learning-hub/core/i18n/locales'
 import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -73,7 +72,7 @@ export function LanguageSection() {
   // grouped, so an unset preference reads as the Latin default the app formats with ("5,000").
   // It takes the factory's grouping option rather than the bare hook, which leaves grouping off.
   const shown = numerals === 'arab' ? 'arab' : 'latn'
-  const { t, has } = useMemo(
+  const { t } = useMemo(
     () => createAppTranslator(locale, shown, { grouping: true }),
     [locale, shown],
   )
@@ -91,14 +90,8 @@ export function LanguageSection() {
         id="language-locale"
         labelKey="settings.language.locale.label"
         descriptionKey="settings.language.locale.description"
-        options={LOCALE_CODES}
-        // A language with a translated label (en, ar) keeps it; any other shipped language is
-        // named in its own script from the manifest, so a new locale needs no catalog key here.
-        optionLabel={(opt) =>
-          has(`settings.language.option.${opt}`)
-            ? t(`settings.language.option.${opt}`)
-            : (LOCALES.find((l) => l.code === opt)?.nativeName ?? opt)
-        }
+        options={['en', 'ar']}
+        optionLabel={(opt) => t(`settings.language.option.${opt}`)}
         value={locale}
         onChange={(next) => writeStoredSetting('language.locale', next)}
         t={t}

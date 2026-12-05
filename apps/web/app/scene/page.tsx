@@ -3,14 +3,8 @@
 /**
  * Immersive scene route (AMB-002.1). Shows the current scene full-viewport;
  * the switcher (installed scenes only, AMB-046) sits behind one control.
- *
- * The screen is a view of the app's one focus session, not a second one: the timer it shows, the
- * pause it takes, the extension it adds and the block it ends all belong to the global focus timer
- * (`@/lib/use-global-timer`), which is the same session the Focus Time page starts, pauses and
- * records. With no block running it offers to start one instead of counting on its own.
- *
- * The current scene id is device-local (`@/lib/current-scene`), and the Focus Time page reads the
- * same value, so the two screens name one scene.
+ * The current scene id persists in localStorage until scene-session state
+ * lands with the focus-session slice (5e).
  */
 
 import { useEffect, useState } from 'react'
@@ -27,11 +21,12 @@ import { AmbientFace } from '@/components/ambient/AmbientFace'
 import { RoomScenePanel } from '@/components/ambient/RoomScenePanel'
 import { SceneQualityNotice } from '@/components/ambient/SceneQualityNotice'
 import { useStoredSetting } from '@/lib/settings-store'
-import { readCurrentScene, writeCurrentScene } from '@/lib/current-scene'
-import { useGlobalTimer } from '@/lib/use-global-timer'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useSceneLayout } from '@/components/ambient/useSceneLayout'
 import './scene-lane-catalogs'
+
+const CURRENT_SCENE_KEY = 'ambient.current-scene'
 
 // Both sheets are opened by a click and never on first paint (the rule in
 // `packages/core/src/perf/heavy-modules.json`), so each is its own chunk. The page mounts one only
@@ -76,8 +71,6 @@ export default function ScenePage() {
   // has explicitly enabled online scenes in settings.
   const onlineScenesEnabled = useStoredSetting<boolean>('ambient.online-scenes')
   const { t } = useAppTranslator()
-  // The one focus session, shared with the Focus Time page.
-  const timer = useGlobalTimer()
 
   const list = useQuery({
     queryKey: ['scenes'],
@@ -97,7 +90,7 @@ export default function ScenePage() {
   // Restore the last scene (or fall back to the first installed one).
   useEffect(() => {
     if (current || scenes.length === 0) return
-    const restored = restoreScene(readCurrentScene(), scenes)
+    const restored = restoreScene(window.localStorage.getItem(CURRENT_SCENE_KEY), scenes)
     if (restored.kind === 'saved' || restored.kind === 'first') setCurrent(restored.row.document)
     else if (restored.kind === 'saved-missing') setSavedMissing(true)
   }, [scenes, current])
@@ -120,27 +113,9 @@ export default function ScenePage() {
   const select = (scene: Scene) => {
     setCurrent(scene)
     setSavedMissing(false)
-    writeCurrentScene(scene.id)
+    writeDeviceStorage(CURRENT_SCENE_KEY, scene.id)
     setSwitching(false)
   }
-
-  /**
-   * What this screen shows of the running block. A focus block and the pause inside it are the
-   * session; a break is shown too, because the timer is running, but a break cannot be extended or
-   * ended here (the extension rules are the focus block's, and ending a break is not ending a
-   * session).
-   */
-  const phase = timer.state.phase
-  const sessionView =
-    phase === 'focusing' || phase === 'paused' || phase === 'breaking'
-      ? {
-          remaining: timer.remaining,
-          plannedMinutes: timer.plannedMinutes,
-          paused: phase === 'paused',
-          inBreak: phase === 'breaking',
-          task: timer.task,
-        }
-      : null
 
   if (!current) {
     return (
@@ -203,12 +178,6 @@ export default function ScenePage() {
         onExit={() => router.push('/focus')}
         moreOpen={moreOpen}
         onToggleMore={() => setMoreOpen((open) => !open)}
-        session={sessionView}
-        onStartSession={(minutes) => void timer.start({ plannedMinutes: minutes })}
-        onPauseSession={timer.pause}
-        onResumeSession={timer.resume}
-        onExtendSession={timer.extend}
-        onEndSession={() => void timer.end({ completed: false })}
       />
       {/* A list that fails to load while a session runs changes nothing on this screen: the session
           keeps playing the scene it started with, and the failure shows only in the switcher's own

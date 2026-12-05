@@ -1,7 +1,5 @@
 # 06.337 Page designer: a page the user reads with no network
 
-**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page the user opens on a phone held sideways is DSG-27000, a page that keeps its own text readable is DSG-9300, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-33700 A page the user reads with no network

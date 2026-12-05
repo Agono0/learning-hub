@@ -7,7 +7,6 @@
  */
 import React, { useState } from 'react'
 import { HubApiError, apiSend } from '@/lib/transport'
-import { Button, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pair-lane-catalogs'
 
@@ -52,31 +51,41 @@ export default function PairPage() {
       <p className="text-sm opacity-80">{t('l5auth.subtitle')}</p>
       <p className="text-sm">{t('l5auth.reassure')}</p>
       <form onSubmit={submit} className="space-y-4">
-        <TextField
-          label={t('l5auth.field.label')}
-          value={secret}
-          onChange={(e) => setSecret(e.target.value)}
-          autoComplete="off"
-          spellCheck={false}
-          dir="ltr"
-          required
-        />
-        <TextField
-          label={t('l5auth.field.device')}
-          value={device}
-          onChange={(e) => setDevice(e.target.value)}
-          placeholder={t('l5auth.field.devicePlaceholder')}
-          maxLength={120}
-        />
+        <label className="block space-y-1">
+          <span className="text-sm">{t('l5auth.field.label')}</span>
+          <input
+            className="w-full rounded border px-3 py-2 font-mono"
+            value={secret}
+            onChange={(e) => setSecret(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            dir="ltr"
+            required
+          />
+        </label>
+        <label className="block space-y-1">
+          <span className="text-sm">{t('l5auth.field.device')}</span>
+          <input
+            className="w-full rounded border px-3 py-2"
+            value={device}
+            onChange={(e) => setDevice(e.target.value)}
+            placeholder={t('l5auth.field.devicePlaceholder')}
+            maxLength={120}
+          />
+        </label>
         {message ? (
           <p role="alert" className="text-sm text-rose-600">
             {message}
           </p>
         ) : null}
         {done ? <p role="status">{t('l5auth.done')}</p> : null}
-        <Button type="submit" disabled={busy || secret.trim().length < 10}>
+        <button
+          type="submit"
+          disabled={busy || secret.trim().length < 10}
+          className="rounded border px-4 py-2"
+        >
           {busy ? t('l5auth.submitting') : t('l5auth.submit')}
-        </Button>
+        </button>
       </form>
       <p className="text-xs opacity-70">{t('l5auth.help.first')}</p>
       <p className="text-xs opacity-70">{t('l5auth.help.more')}</p>

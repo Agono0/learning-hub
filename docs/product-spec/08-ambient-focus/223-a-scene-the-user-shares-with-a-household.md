@@ -1,7 +1,5 @@
 # 08.223 Ambient focus: a scene the user shares with a household
 
-**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene shared by a link is AMB-16700, two people in one room is AMB-17900, and a scene's layers live in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-22300 A scene the user shares with a household

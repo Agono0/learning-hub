@@ -1,7 +1,5 @@
 # 43-06 Threshold concepts route
 
-**Status:** reachable - `apps/web/app/threshold/page.tsx` exists and the import graph reaches it; `packages/core/tests/threshold-engine.test.ts` imports it; not driven in a browser.
-
 ### CLO-109 Liminal phase, oscillation and curriculum bridge as built
 
 - **Parent / sub-features:** Parent: area 43. Related: DISC-731, PLAT-1510.

@@ -13,7 +13,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type ExamResult } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton,
+  LoadFailure,
+} from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { ExerciseInput, defaultAnswer, isAnswerReady, type AnswerValue } from '@/ui/exercises'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
@@ -45,7 +47,7 @@ function ExamSkeleton() {
 function Exam() {
   const id = useIdParam()
   const qc = useQueryClient()
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.exam(id ?? 0),
     queryFn: () => curriculumApi.exam(id!),
     enabled: id !== null,
@@ -53,7 +55,7 @@ function Exam() {
   const [answers, setAnswers] = useState<(AnswerValue | undefined)[]>([])
   const [result, setResult] = useState<ExamResult | null>(null)
   const submit = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.exam'),
+    onError: (err) => reportWriteFailure(err, 'your exam'),
     mutationFn: () =>
       curriculumApi.submitExam(
         id!,
@@ -96,8 +98,10 @@ function Exam() {
       />
     )
   if (isLoading) return <ExamSkeleton />
-  if (error || !data)
-    return <Callout tone="danger">{error?.message ?? 'This course has no final exam.'}</Callout>
+  if (error)
+    return <LoadFailure error={error} what="this exam" onRetry={() => void refetch()} />
+  if (!data)
+    return <Callout tone="danger">This course has no final exam.</Callout>
 
   const unanswered = data.exercises.filter(
     (e, i) => !isAnswerReady(e, answers[i] ?? defaultAnswer(e)),
@@ -221,8 +225,8 @@ function Exam() {
                   {r.feedback.map((f, j) => (
                     <p key={j}>{f}</p>
                   ))}
-                  {r.explanation && (
-                    <Markdown className="text-secondary">{r.explanation}</Markdown>
+                  {exercise.explanation && (
+                    <Markdown className="text-secondary">{exercise.explanation}</Markdown>
                   )}
                   {data.itemKeys?.[i] ? <ReportMarkedAnswer itemId={data.itemKeys[i]!} /> : null}
                 </div>
@@ -242,6 +246,7 @@ function Exam() {
               {unanswered} question(s) unanswered — they count as wrong.
             </span>
           )}
+          {submit.error && <Callout tone="danger">{submit.error.message}</Callout>}
         </div>
       ) : (
         <Button

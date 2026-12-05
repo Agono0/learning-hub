@@ -1,7 +1,5 @@
 # 16.106 Language core: one new word check, grammar cards, number chunks
 
-**Status:** reachable - `packages/core/src/language.ts` exists and the import graph reaches it; `packages/core/tests/language.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the language module in core, observed by running a copy of it, not the repo test runner. Observed defects: apostrophes, French elision and Arabic articles and marks defeat the one new word check, grammar cards accept an empty target and substring matches, and number chunking drops signs and decimal points and ignores Arabic Indic digits.
 
 ### ITC-001 The one new word check: what counts as a word in French, Arabic and Turkish

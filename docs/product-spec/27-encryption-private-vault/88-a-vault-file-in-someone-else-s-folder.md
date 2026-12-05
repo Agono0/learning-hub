@@ -1,7 +1,5 @@
 # 27.88 A vault file in someone else's folder
 
-**Status:** reachable - `packages/core/src/platform-files/index.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
-
 People put a vault file in a folder service they already pay for. These entries say what the file looks like there and what the service can learn.
 
 ### ENC-870 The vault file is opaque to the folder service

@@ -1,7 +1,5 @@
 # 15.28 Requiring two-factor sign-in
 
-**Status:** reachable - `packages/core/src/admin/two-factor.ts` exists and the import graph reaches it; `packages/core/tests/admin-two-factor.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `dd8654fe` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the workspace rule that every member must use a second factor: turning it on, the grace period for members without one, and the break-glass case when someone loses their factor. Roles are `04-admin-and-workspace-controls.md` (ADX-002); invitations are `14-invitations-and-joining.md` (INV-001); break-glass access is `18-break-glass-access.md` (BGL-001 to BGL-003); audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:

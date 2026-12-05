@@ -1,7 +1,5 @@
 # 08.297 Ambient focus: a session the user runs in a library
 
-**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene a neighbour can hear is AMB-20000, a session in a waiting room is AMB-28900, and volume limits are AMB-2400.
 
 ### AMB-29700 A session the user runs in a library

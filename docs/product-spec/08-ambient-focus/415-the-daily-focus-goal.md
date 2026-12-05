@@ -1,7 +1,5 @@
 # 415. The daily focus goal
 
-**Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 572e14a584e9cf30cfd2dc7d26286a2ad4c149fa. Template: `../00-entry-template.md`.
 
 ### AMB-903.4 The daily focus goal

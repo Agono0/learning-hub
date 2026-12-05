@@ -1,7 +1,5 @@
 # 09.153 Stored channel items
 
-**Status:** reachable - `packages/db/src/repos/share-channels.ts` exists and the import graph reaches it; `packages/db/tests/share-channels-repo.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading packages/db/src/repos/share-channels.ts (rowToItem, itemKeyOf, stableItemFingerprint, saveLocalItems, getLocalItems). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1560 Stored item row

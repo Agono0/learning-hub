@@ -114,7 +114,6 @@ const FILES = [
   'src/components/tasks/TaskRemindersDialog.tsx',
   'src/components/tasks/TrackingReminderDialog.tsx',
   'src/components/template-studio/ReleasePanel.tsx',
-  'src/components/UniversalIngestStudio.tsx',
   'src/components/workspace-admin/AnnouncementsPanel.tsx',
   'src/components/workspace-admin/DomainPanel.tsx',
   'src/components/workspace-admin/HandoverPanel.tsx',

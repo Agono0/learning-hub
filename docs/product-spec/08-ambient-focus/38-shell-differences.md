@@ -1,7 +1,5 @@
 # 08.38 Ambient focus: browser tab, installed app and phone shell
 
-**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/shells-parity-statement.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/lib/audio-engine.ts` and `apps/web/src/lib/shortcut-overrides.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-3600 One session, three shells

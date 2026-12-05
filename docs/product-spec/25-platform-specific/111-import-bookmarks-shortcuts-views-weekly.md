@@ -1,7 +1,5 @@
 # Import summary, project bookmarks, shortcut overrides, task views and weekly review
 
-**Status:** reachable - `apps/web/src/lib/import-summary.ts` exists and the import graph reaches it; `apps/web/tests/import-summary.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/lib/{import-summary,project-bookmarks,shortcut-overrides,task-view-settings,weekly}.ts` (headers and schemas read this session).
 
 ### PLAT-971 Import summary contract

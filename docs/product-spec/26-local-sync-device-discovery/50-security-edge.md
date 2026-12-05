@@ -1,7 +1,5 @@
 # 26. Local sync: security edge cases on the LAN
 
-**Status:** reachable - `packages/core/src/local-sync/pairing.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-pairing-qr.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per LAN threat scenario. Trust foundations live in 06-pairing-trust; these entries cover attacks and abuses beyond ordinary failures.
 
 ### DISC-136 Rogue access point (evil twin)

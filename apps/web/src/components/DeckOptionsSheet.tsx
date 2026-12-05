@@ -10,9 +10,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import {
   DEFAULT_DECK_OPTIONS,
-  MAX_REVIEW_CAP,
   MAX_SIBLING_HOLD_DAYS,
-  MIN_MAX_INTERVAL_DAYS,
   mergeDeckOptions,
   toggleEasyWeekday,
   weekdayDisplayOrder,
@@ -96,19 +94,9 @@ export function DeckOptionsSheet({
     const m = num(maxInterval)
     const h = num(hold)
     if (c === undefined)
-      return {
-        bad: {
-          field: 'maxReviewsPerDay',
-          message: t('l6.deckOptions.errCap', { min: 1, max: MAX_REVIEW_CAP }),
-        },
-      }
+      return { bad: { field: 'maxReviewsPerDay', message: t('l6.deckOptions.errCap') } }
     if (m === undefined)
-      return {
-        bad: {
-          field: 'maxIntervalDays',
-          message: t('l6.deckOptions.errInterval', { days: MIN_MAX_INTERVAL_DAYS }),
-        },
-      }
+      return { bad: { field: 'maxIntervalDays', message: t('l6.deckOptions.errInterval') } }
     if (h === undefined || h === null)
       return {
         bad: {
@@ -145,8 +133,10 @@ export function DeckOptionsSheet({
       await apiSend(`/api/decks/${deckId}`, 'PATCH', { options: checked.options })
       onSaved()
       onClose()
-    } catch {
-      setError({ message: t('l6.deckOptions.saveFailed') })
+    } catch (e) {
+      setError({
+        message: e instanceof Error && e.message ? e.message : t('l6.deckOptions.saveFailed'),
+      })
     } finally {
       setSaving(false)
     }
@@ -200,7 +190,7 @@ export function DeckOptionsSheet({
 
         <TextField
           label={t('l6.deckOptions.maxInterval')}
-          hint={t('l6.deckOptions.maxIntervalHint', { days: MIN_MAX_INTERVAL_DAYS })}
+          hint={t('l6.deckOptions.maxIntervalHint')}
           error={err('maxIntervalDays')}
           inputMode="numeric"
           placeholder={t('l6.deckOptions.noLimit')}
@@ -219,7 +209,7 @@ export function DeckOptionsSheet({
 
         <TextField
           label={t('l6.deckOptions.hold')}
-          hint={t('l6.deckOptions.holdHint', { off: 0 })}
+          hint={t('l6.deckOptions.holdHint')}
           error={err('siblingHoldDays')}
           inputMode="numeric"
           value={hold}
@@ -298,10 +288,8 @@ function fieldMessage(
   t: (k: string, p?: Record<string, string | number>) => string,
   fallback: string,
 ): string {
-  if (field === 'maxReviewsPerDay')
-    return t('l6.deckOptions.errCap', { min: 1, max: MAX_REVIEW_CAP })
-  if (field === 'maxIntervalDays')
-    return t('l6.deckOptions.errInterval', { days: MIN_MAX_INTERVAL_DAYS })
+  if (field === 'maxReviewsPerDay') return t('l6.deckOptions.errCap')
+  if (field === 'maxIntervalDays') return t('l6.deckOptions.errInterval')
   if (field === 'siblingHoldDays')
     return t('l6.deckOptions.errHold', { max: MAX_SIBLING_HOLD_DAYS })
   if (field === 'easyWeekdays') return t('l6.deckOptions.errEasy')

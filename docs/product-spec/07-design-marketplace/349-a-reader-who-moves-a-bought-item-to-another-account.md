@@ -1,7 +1,5 @@
 # 07.349 Design marketplace: a reader who moves a bought item to another account
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who cannot find an item they bought is MKT-31500, a licence a buyer upgrades is MKT-32900, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-34900 A reader who moves a bought item to another account

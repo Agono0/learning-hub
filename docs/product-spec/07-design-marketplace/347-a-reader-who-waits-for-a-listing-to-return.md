@@ -1,7 +1,5 @@
 # 07.347 Design marketplace: a reader who waits for a listing to return
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a publisher pauses is MKT-32000, a listing a publisher retires is MKT-34000, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-34700 A reader who waits for a listing to return

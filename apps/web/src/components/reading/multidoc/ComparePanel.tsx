@@ -56,21 +56,6 @@ export function ComparePanel({
   return (
     <Panel className={className} title={t('l6m.compare.title')} data-testid="compare-panel">
       <p className="text-xs text-tertiary">{t('l6m.compare.intro')}</p>
-      {beforeText.error || afterText.error ? (
-        <div className="flex items-center gap-2 text-xs text-status-warning-text" role="alert">
-          <span>{t('l6m.split.textFailed')}</span>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              if (beforeText.error) beforeText.retry()
-              if (afterText.error) afterText.retry()
-            }}
-          >
-            {t('l6m.split.retry')}
-          </Button>
-        </div>
-      ) : null}
       <div className="flex flex-wrap items-end gap-2">
         <SelectField
           label={t('l6m.compare.before')}

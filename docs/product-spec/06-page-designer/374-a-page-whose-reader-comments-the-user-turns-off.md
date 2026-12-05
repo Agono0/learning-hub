@@ -1,7 +1,5 @@
 # 06.374 Page designer: a page whose reader comments the user turns off
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user marks so a reader notices is DSG-34500, a table a reader adds rows to is DSG-37100, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-37400 A page whose reader comments the user turns off

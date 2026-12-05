@@ -1,4 +1,3 @@
-import type { Translator } from '@learning-hub/core/i18n'
 import { SEARCH_KIND_LABELS } from './search-kinds'
 
 /** The selector's words (QRY-006 rule 5): the scope names the group, not a kind. */
@@ -8,18 +7,6 @@ export const SCOPE_LABELS: Record<string, string> = {
   notes: 'Notes',
   reading: 'Reading',
   cards: 'Cards',
-}
-
-/**
- * Scope → message key. The English map above stays the fallback for callers with no translator
- * (the palette and the server read it), so a scope with no key here still reads as it always did.
- */
-export const SCOPE_LABEL_KEYS: Record<string, string> = {
-  all: 'search.scope.all',
-  captures: 'search.scope.captures',
-  notes: 'search.scope.notes',
-  reading: 'search.scope.reading',
-  cards: 'search.scope.cards',
 }
 
 /** Hits a scoped page holds. Mirrors SCOPE_PAGE_SIZE in core (one number, kept in step by test). */
@@ -80,16 +67,10 @@ export interface SearchPageState {
 export function searchKey(query: string, scope: string): string {
   return JSON.stringify([query.trim().slice(0, 200), scope])
 }
-export function scopeLabel(scope: string, t?: Translator['t']): string {
-  const key = SCOPE_LABEL_KEYS[scope]
-  if (t && key) return t(key)
-  return SCOPE_LABELS[scope] ?? scope
-}
-export function searchScopeLabel(scope: string, t?: Translator['t']): string {
-  if (scope === 'all') return t ? t('search.scope.all-kinds') : 'All kinds overview'
-  const key = SCOPE_LABEL_KEYS[scope]
-  if (t && key) return t(key)
-  return SCOPE_LABELS[scope] ?? SEARCH_KIND_LABELS[scope] ?? scope
+export function searchScopeLabel(scope: string): string {
+  return scope === 'all'
+    ? 'All kinds overview'
+    : (SCOPE_LABELS[scope] ?? SEARCH_KIND_LABELS[scope] ?? scope)
 }
 /**
  * A scoped request (QRY-006 rule 6): the scope names a group of kinds, the server answers 25 hits a

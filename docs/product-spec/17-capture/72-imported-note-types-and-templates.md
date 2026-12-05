@@ -1,7 +1,5 @@
 # 17.72 Imported note types and templates
 
-**Status:** reachable - `packages/core/src/anki-import/map.ts` exists and the import graph reaches it; `packages/core/tests/anki-io.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how the importer reads note types and card templates it does not know by name, grounded in `packages/core/src/anki-import/template.ts`, `notetype.ts`, `map.ts` and the test files under `packages/core/tests/anki-import/` (read).
 
 ### NTY-001 Card template subset and refusals

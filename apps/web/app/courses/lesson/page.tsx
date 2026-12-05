@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type LessonView } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, LoadFailure, Panel, Skeleton } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { ExercisePractice } from '@/ui/exercises'
 import { ContentBlock, ContentText } from '@/components/ContentText'
@@ -192,28 +192,16 @@ function Lesson() {
   const [answered, setAnswered] = useState(0)
   const [pretestOpen, setPretestOpen] = useState(false)
   const [pretestDone, setPretestDone] = useState(false)
-  // Whether the reflection answers are on the server, said next to the fields they belong to.
-  const [reflectState, setReflectState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.lesson(id ?? 0),
     queryFn: () => curriculumApi.lesson(id!),
     enabled: id !== null,
   })
 
   const complete = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.lessonProgress'),
+    onError: (err) => reportWriteFailure(err, 'your lesson progress'),
     mutationFn: () => curriculumApi.lessonAction(id!, { action: 'complete', reflections }),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
-  })
-
-  // A reflection is the only durable thing a learner writes on this page, so it is saved when the
-  // field is left rather than only when the lesson is marked complete three sections further down.
-  const saveReflections = useMutation({
-    onMutate: () => setReflectState('saving'),
-    mutationFn: (values: string[]) =>
-      curriculumApi.lessonAction(id!, { action: 'reflect', reflections: values }),
-    onSuccess: () => setReflectState('saved'),
-    onError: () => setReflectState('error'),
   })
 
   if (id === null)
@@ -235,11 +223,12 @@ function Lesson() {
         <Skeleton className="h-40 w-full" />
       </div>
     )
-  if (error || !data) return <Callout tone="danger">{error?.message ?? 'Lesson not found'}</Callout>
+  if (error)
+    return <LoadFailure error={error} what="this lesson" onRetry={() => void refetch()} />
+  if (!data) return <Callout tone="danger">Lesson not found</Callout>
 
   const { lesson, course, module, exercises } = data
   const content = lesson.content ?? { body: '' }
-  const prompts = content.reflection ?? []
   const done = data.status === 'completed' || complete.isSuccess
 
   return (
@@ -263,11 +252,6 @@ function Lesson() {
           final state server-side and animates client-side only when motionOK(). */}
       <MotionSurface id="courses.lesson.page">
         <header className="space-y-2">
-          {data.position.total > 0 && (
-            <p className="text-xs text-tertiary">
-              Lesson {data.position.index} of {data.position.total}
-            </p>
-          )}
           <h1 dir="auto" className="text-2xl font-bold tracking-tight">
             {lesson.title}
           </h1>
@@ -406,14 +390,14 @@ function Lesson() {
         />
       )}
 
-      {prompts.length > 0 && (
+      {content.reflection && content.reflection.length > 0 && (
         <MotionSurface id="courses.lesson.page" delayS={staggerDelay(1)}>
           <Panel title="Reflect">
             <p className="text-xs text-tertiary">
               Explaining in your own words is one of the strongest ways to understand
               (self-explanation).
             </p>
-            {prompts.map((q, i) => (
+            {content.reflection.map((q, i) => (
               <label key={i} className="block space-y-1">
                 <span className="text-sm font-medium">{q}</span>
                 <textarea
@@ -426,24 +410,9 @@ function Lesson() {
                       return next
                     })
                   }
-                  onBlur={() => {
-                    const values = prompts.map(
-                      (_, j) => reflections[j] ?? data.progress?.reflections?.[j] ?? '',
-                    )
-                    if (values.some((v) => v.trim().length > 0)) saveReflections.mutate(values)
-                  }}
                 />
               </label>
             ))}
-            <p role="status" className="text-xs text-tertiary">
-              {reflectState === 'saving'
-                ? 'Saving your answer…'
-                : reflectState === 'saved'
-                  ? 'Saved. Your answer is kept with this lesson.'
-                  : reflectState === 'error'
-                    ? 'Not saved. This answer is only in this tab, so copy it before you leave.'
-                    : 'Your answer is saved when you leave the field.'}
-            </p>
           </Panel>
         </MotionSurface>
       )}

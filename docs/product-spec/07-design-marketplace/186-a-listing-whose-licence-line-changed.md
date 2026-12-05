@@ -1,7 +1,5 @@
 # 07.186 Design marketplace: a listing whose licence line changed
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The licence line on an item is MKT-9100 and declaring what an item needs is MKT-2500. Licence fields are declared in `packages/core/src/plugin.ts`.
 
 ### MKT-18600 A listing whose licence line changed

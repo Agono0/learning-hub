@@ -7,7 +7,6 @@
  * read-specific framing.
  */
 import { classifyError } from '@learning-hub/core/errors'
-import { englishWhat, localizedFailureWords } from '@/lib/failure-words'
 
 export interface LoadFailureNotice {
   /** One sentence naming what did not load. */
@@ -27,19 +26,9 @@ export function loadFailureNotice(
   err: unknown,
   opts: { what: string; online?: boolean } = { what: 'this page' },
 ): LoadFailureNotice {
-  const online = opts.online ?? true
-  const words = localizedFailureWords('load', err, opts.what, online)
-  if (words) {
-    return {
-      title: words.title,
-      description: words.recovery,
-      canRetry: words.canRetry,
-      tone: 'danger',
-    }
-  }
-  const classified = classifyError(err, { online })
+  const classified = classifyError(err, { online: opts.online ?? true })
   return {
-    title: `Couldn't load ${englishWhat(opts.what)}.`,
+    title: `Couldn't load ${opts.what}.`,
     description: classified.recovery,
     canRetry: classified.canRetry,
     tone: 'danger',

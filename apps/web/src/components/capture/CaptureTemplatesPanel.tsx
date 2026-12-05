@@ -63,8 +63,6 @@ import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { SelectField, TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
-import { useAppTranslator } from '@/lib/use-app-translator'
-import './capture-lane-catalogs'
 
 const GALLERY: GalleryEntry[] = [
   {
@@ -89,9 +87,6 @@ const KNOWN = TEMPLATE_VARIABLES.map((variable) => variable.name)
 const DESTINATIONS = ['inbox', 'deck', 'course']
 
 export function CaptureTemplatesPanel() {
-  const { t } = useAppTranslator()
-  const k = (key: string, values?: Record<string, string | number>) =>
-    t(`capture.i18n.templates.${key}`, values)
   const [installed, setInstalled] = useState<InstalledTemplate[]>([])
   const [name, setName] = useState('Lecture note')
   const [body, setBody] = useState('# {{title}}\n\nFrom {{site}} on {{date}}.')
@@ -123,12 +118,6 @@ export function CaptureTemplatesPanel() {
     [name],
   )
 
-  const destLabel =
-    destination === 'inbox'
-      ? k('destInbox')
-      : destination === 'deck'
-        ? k('destDeck')
-        : k('destCourse')
   const offered = templatesForDestination([template], destination)
   const preselected = preselectedTemplate({ [destination]: template.id }, destination)
   const unknown = unknownVariables(body)
@@ -152,14 +141,14 @@ export function CaptureTemplatesPanel() {
     if (refusal.refused) {
       setStatus(
         refusal.reason === 'capture.template.paidDependency'
-          ? k('statusPaid', { name: entry.name })
-          : k('statusUnknownVar', { name: entry.name }),
+          ? `${entry.name} needs a paid pack, so it was not installed.`
+          : `${entry.name} uses a variable this app does not know, so it was not installed.`,
       )
       return
     }
     const result = installTemplate(entry, 'gallery', Date.now())
     setInstalled((prev) => [...prev.filter((t) => t.galleryId !== entry.id), result.template])
-    setStatus(k('installed', { name: entry.name }))
+    setStatus(`${entry.name} installed as a copy; a later gallery change will not reach it.`)
   }
 
   const exportFile = () => {
@@ -174,20 +163,22 @@ export function CaptureTemplatesPanel() {
     anchor.download = `${name.replace(/\s+/g, '-').toLowerCase()}.template.json`
     anchor.click()
     URL.revokeObjectURL(href)
-    setStatus(k('exported'))
+    setStatus('Exported. The file names its schema and carries nothing about you.')
   }
 
   const importFromFile = async (file: File) => {
     const size = fileTooLarge(file.size)
     if (size.refused) {
-      setStatus(k('tooBig', { kb: Math.round(TEMPLATE_FILE_MAX_BYTES / 1024) }))
+      setStatus(
+        `That file is over ${Math.round(TEMPLATE_FILE_MAX_BYTES / 1024)} KB, so it was refused.`,
+      )
       return
     }
     try {
       const parsed = JSON.parse(await file.text()) as TemplateFile
       if (parsed.version !== TEMPLATE_FILE_VERSION) {
         setStatus(
-          k('badVersion', { found: String(parsed.version), expected: TEMPLATE_FILE_VERSION }),
+          `The file is version ${parsed.version}; this app reads version ${TEMPLATE_FILE_VERSION}.`,
         )
         return
       }
@@ -196,28 +187,24 @@ export function CaptureTemplatesPanel() {
       setImported(parsed)
       const collision = nameCollision(parsed, installedNames)
       setStatus(
-        k('imported', {
-          name: parsed.name,
-          mapped: result.mapped.length,
-          unmapped: result.unmapped.length,
-        }) +
+        `Imported ${parsed.name}: ${result.mapped.length} properties mapped, ${result.unmapped.length} could not be mapped.` +
           (collision.collision
-            ? k('collision', {
-                name: parsed.name,
-                renamed: renamedCopy(parsed.name, installedNames),
-              })
+            ? ` A template called ${parsed.name} exists; rename to ${renamedCopy(
+                parsed.name,
+                installedNames,
+              )} or replace it.`
             : ''),
       )
     } catch {
-      setStatus(k('badFile'))
+      setStatus('That file is not a template file this app can read.')
     }
   }
 
   return (
-    <Panel title={k('title')} actions={<FileText className="h-4 w-4 text-indigo-400" />}>
+    <Panel title="Capture templates" actions={<FileText className="h-4 w-4 text-indigo-400" />}>
       <div className="space-y-3">
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('gallery')}</p>
+          <p className="text-sm font-medium">Gallery</p>
           <ul className="space-y-2 text-sm">
             {GALLERY.map((entry) => {
               const copy = installed.find((t) => t.galleryId === entry.id)
@@ -226,21 +213,25 @@ export function CaptureTemplatesPanel() {
                 <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span>
                     {entry.name} · v{entry.version}
-                    {entry.paidDependency !== null ? k('needsPaid') : ''}
+                    {entry.paidDependency !== null ? ' · needs a paid pack' : ''}
                   </span>
                   <div className="flex gap-2">
                     <Button variant="secondary" onClick={() => install(entry)}>
-                      {copy === undefined ? k('install') : k('reinstall')}
+                      {copy === undefined ? 'Install' : 'Reinstall'}
                     </Button>
                     {update !== null && update.offered && (
                       <Button
                         variant="ghost"
                         onClick={() => {
                           install(entry)
-                          setStatus(galleryChangeReachesInstalled(true) ? k('updated') : k('stays'))
+                          setStatus(
+                            galleryChangeReachesInstalled(true)
+                              ? 'Updated to the gallery version.'
+                              : 'The installed copy stays as it was.',
+                          )
                         }}
                       >
-                        {update.bodyChanged ? k('updateBody') : k('update')}
+                        Update{update.bodyChanged ? ' (body changed)' : ''}
                       </Button>
                     )}
                     {copy !== undefined && (
@@ -249,10 +240,14 @@ export function CaptureTemplatesPanel() {
                         onClick={() => {
                           const removed = removeTemplate()
                           setInstalled((prev) => prev.filter((t) => t.galleryId !== entry.id))
-                          setStatus(removed.removesItems ? k('removedItems') : k('removedKeep'))
+                          setStatus(
+                            removed.removesItems
+                              ? 'Removed, and the items it made were removed too.'
+                              : 'Removed. Items already made from it are untouched.',
+                          )
                         }}
                       >
-                        {k('remove')}
+                        Remove
                       </Button>
                     )}
                   </div>
@@ -263,47 +258,37 @@ export function CaptureTemplatesPanel() {
         </div>
 
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('write')}</p>
-          <TextField label={k('name')} value={name} onChange={(e) => setName(e.target.value)} />
-          <TextArea
-            label={k('bodyLabel')}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            rows={4}
-          />
+          <p className="text-sm font-medium">Write a template</p>
+          <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} />
+          <TextArea label="Body" value={body} onChange={(e) => setBody(e.target.value)} rows={4} />
           <p className="text-xs text-tertiary">
-            {k('variables', { list: TEMPLATE_VARIABLES.map((v) => `{{${v.name}}}`).join(', ') })}
+            Variables: {TEMPLATE_VARIABLES.map((v) => `{{${v.name}}}`).join(', ')}. An unknown one
+            stays visible instead of turning blank.
           </p>
           {unknown.length > 0 && (
             <Callout tone="warning">
-              {k('unknown', {
-                count: unknown.length,
-                list: unknown
-                  .map((u) => k('unknownAt', { name: u.name, index: u.index }))
-                  .join(', '),
-              })}
+              Unknown variable{unknown.length === 1 ? '' : 's'}:{' '}
+              {unknown.map((u) => `${u.name} at ${u.index}`).join(', ')}.
             </Callout>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={preview.cut ? 'warning' : 'neutral'}>
-              {k('preview')}{' '}
+              preview{' '}
               <bdi dir="ltr">
                 {preview.text.length} / {previewCutParams().count}
               </bdi>
             </Badge>
             <span className="text-xs text-tertiary">
               {previewClock.render
-                ? k('previewFresh')
-                : k('previewWait', { ms: previewClock.waitMs })}
+                ? 'Preview is up to date.'
+                : `Next preview in ${previewClock.waitMs} ms.`}
             </span>
             <Button
               variant="ghost"
               onClick={() => setContentDirection(contentDirection === null ? 'ltr' : null)}
             >
-              {k('direction', {
-                direction: direction.direction === 'rtl' ? k('dirRtl') : k('dirLtr'),
-                source: direction.overridden ? k('overridden') : k('fromInterface'),
-              })}
+              Content direction: {direction.direction}
+              {direction.overridden ? ' (overridden)' : ' (interface)'}
             </Button>
           </div>
           <pre
@@ -313,30 +298,32 @@ export function CaptureTemplatesPanel() {
             {preview.text}
           </pre>
           {preview.cut && (
-            <Callout tone="warning">{k('previewStops', { count: PREVIEW_CHAR_LIMIT })}</Callout>
+            <Callout tone="warning">
+              The preview stops at {PREVIEW_CHAR_LIMIT} characters; the template itself is not cut.
+            </Callout>
           )}
         </div>
 
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('apply')}</p>
+          <p className="text-sm font-medium">Apply it to a capture</p>
           <SelectField
-            label={k('destination')}
+            label="Destination"
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
           >
             {DESTINATIONS.map((d) => (
               <option key={d} value={d}>
-                {d === 'inbox' ? k('destInbox') : d === 'deck' ? k('destDeck') : k('destCourse')}
+                {d}
               </option>
             ))}
           </SelectField>
           <p className="text-xs text-tertiary">
-            {preselected !== null
-              ? k('offeredPre', { count: offered.length, destination: destLabel, name })
-              : k('offered', { count: offered.length, destination: destLabel })}
+            {offered.length} template{offered.length === 1 ? '' : 's'} can be applied to{' '}
+            {destination}
+            {preselected !== null ? `, and ${name} is preselected from last time.` : '.'}
           </p>
           <TextField
-            label={k('titleLabel')}
+            label="Title"
             value={typed.find((f) => f.name === 'title')?.value ?? ''}
             onChange={(e) =>
               setTyped([
@@ -344,11 +331,11 @@ export function CaptureTemplatesPanel() {
                 ...typed.filter((f) => f.name !== 'title'),
               ])
             }
-            hint={k('titleHint')}
+            hint="A field you typed keeps its value; a template only fills what is empty."
           />
           {blockers.blocked && (
             <Callout tone="warning">
-              {k('saveBlocked', { list: blockers.missing.join(', ') })}
+              The save is blocked until {blockers.missing.join(', ')} has a value.
             </Callout>
           )}
           <pre className="whitespace-pre-wrap rounded-[12px] border border-white/10 p-3 text-xs">
@@ -356,24 +343,26 @@ export function CaptureTemplatesPanel() {
           </pre>
           {rendered.missing.length > 0 && (
             <p className="text-xs text-tertiary">
-              {k('missingAtCapture', {
-                list: missingFieldNote(rendered.missing).fields.join(', '),
-              })}
+              Missing at capture time: {missingFieldNote(rendered.missing).fields.join(', ')} — the
+              item will carry that note.
             </p>
           )}
-          <Button disabled={blockers.blocked} onClick={() => setStatus(k('applied'))}>
-            {k('applyBtn')}
+          <Button
+            disabled={blockers.blocked}
+            onClick={() => setStatus('Template applied to the capture.')}
+          >
+            Apply template
           </Button>
         </div>
 
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('move')}</p>
+          <p className="text-sm font-medium">Move it between workspaces</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={exportFile}>
-              {k('export')}
+              Export as a file
             </Button>
             <Button variant="ghost" onClick={() => fileInput.current?.click()}>
-              {k('import')}
+              Import a file
             </Button>
             <input
               ref={fileInput}
@@ -388,11 +377,8 @@ export function CaptureTemplatesPanel() {
           </div>
           {imported !== null && (
             <p className="text-xs text-tertiary">
-              {k('lastImported', {
-                name: imported.name,
-                schema: imported.schemaName,
-                version: String(imported.version),
-              })}
+              Last imported: {imported.name}, schema {imported.schemaName}, version{' '}
+              {imported.version}.
             </p>
           )}
         </div>

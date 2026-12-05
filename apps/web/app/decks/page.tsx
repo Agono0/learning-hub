@@ -60,9 +60,9 @@ import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import {
   Button,
-  Callout,
   IconButton,
   LeitnerProgression,
+  LoadFailure,
   Menu,
   PageHeader,
   SelectField,
@@ -308,7 +308,7 @@ export default function DecksPage() {
   }, [cards.data?.cards, selectedBox])
 
   const createDeck = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: () => apiSend('/api/decks', 'POST', { name: newDeckName }),
     onSuccess: () => {
       setNewDeckName('')
@@ -325,7 +325,7 @@ export default function DecksPage() {
   const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
   const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (payload: {
       id: number
       desiredRetention?: number | null
@@ -340,7 +340,7 @@ export default function DecksPage() {
     },
   })
   const optimizeDeck = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (payload: { deckId: number; mode: 'optimize' | 'reset' }) =>
       apiSend<{
         ok: boolean
@@ -369,7 +369,7 @@ export default function DecksPage() {
     [decks.data, activeDeck],
   )
   const deleteDeck = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (id: number) => apiSend(`/api/decks/${id}`, 'DELETE'),
     onSuccess: () => {
       setActiveDeck(null)
@@ -377,7 +377,7 @@ export default function DecksPage() {
     },
   })
   const deleteCard = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (id: number) => apiSend(`/api/cards/${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['cards'] }),
   })
@@ -413,14 +413,11 @@ export default function DecksPage() {
     return (
       <div className="space-y-4">
         <PageHeader title={t('l7.decks.title')} />
-        <Callout tone="danger" title={t('l7.decks.loadError')}>
-          <div className="mt-1 flex items-center gap-3">
-            <span>{(decks.error as Error).message}</span>
-            <Button variant="secondary" onClick={() => void decks.refetch()}>
-              {t('l7.decks.retry')}
-            </Button>
-          </div>
-        </Callout>
+        <LoadFailure
+          error={decks.error}
+          what={t('l7.decks.title')}
+          onRetry={() => void decks.refetch()}
+        />
       </div>
     )
   }
@@ -1118,7 +1115,7 @@ function CardEditorModal({
   }, [storageKey, savedState, type, draft, tags, source])
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: async () => {
       const payload = {
         deckId,
@@ -1908,7 +1905,7 @@ function BulkImportModal({
   }, [text])
 
   const importMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: () =>
       apiSend<{ ok?: boolean; created?: number; rejected?: { index: number; issues: string[] }[] }>(
         '/api/cards?bulk=1',
@@ -2020,7 +2017,7 @@ function AiGenerateModal({
       setError(null)
       onGenerated()
     },
-    onError: (e) => setError(writeFailureText(e, 'failure.what.deckChange')),
+    onError: (e) => setError(writeFailureText(e, 'that deck change')),
   })
 
   const generate = useMutation({

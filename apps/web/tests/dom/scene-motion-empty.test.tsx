@@ -11,7 +11,6 @@
  */
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { GlobalTimerProvider } from '../../src/lib/use-global-timer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { readMotionCapability, prefersStillness } from '@/motion/capability'
@@ -85,9 +84,7 @@ describe('/scene empty state', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
     return render(
       <QueryClientProvider client={client}>
-        <GlobalTimerProvider>
-          <Page />
-        </GlobalTimerProvider>
+        <Page />
       </QueryClientProvider>,
     )
   }

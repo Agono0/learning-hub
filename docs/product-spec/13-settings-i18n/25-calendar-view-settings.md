@@ -1,7 +1,5 @@
 # 13.25 Calendar view settings (detailed entries)
 
-**Status:** reachable - `packages/core/src/ics.ts` exists and the import graph reaches it; `packages/core/tests/ics-parse.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from `07-calendars-detailed.md` (CAL block, next CAL-025). Anchors: `packages/core/src/ics.ts` (verified), `packages/core/src/weekly.ts` (verified: WeeklyReportRaw, WeeklyDayRow and related report rows).
 
 ### CAL-025 Default calendar view
