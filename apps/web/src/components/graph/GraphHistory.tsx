@@ -108,12 +108,9 @@ export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: Grap
         const statsRes = await pagesRequest<{ points: GrowthPointRow[] }>('graph/history/stats', id)
         if (!live) return null
         setStats(statsRes.points)
-        // The slider spans the first stored page to today (KNW-371 rule 1).
-        const graph = await pagesRequest<{ nodes: { id: string }[] }>('pages/graph', id)
-        void graph
         return id
       })
-      .catch(() => setFailed(false))
+      .catch(() => setFailed(true))
     return () => {
       live = false
     }
