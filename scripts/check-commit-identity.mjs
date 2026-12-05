@@ -23,8 +23,8 @@
  *
  * `.husky/pre-commit` runs it before a commit, and `.husky/pre-push` runs it with `--range
  * origin/main..HEAD`, because a pre-commit hook is bypassed by `git commit --no-verify`, by a tool
- * that commits without hooks, and by a clone where husky was never installed - and this repo has no
- * CI to catch what the hook misses.
+ * that commits without hooks, and by a clone where husky was never installed - so the `static` job
+ * in `.github/workflows/ci.yml` runs it too, over the commits a pull request adds.
  *
  * In range mode it also refuses a merge commit: merges into main are squash-only, and a merge commit
  * is how a branch's identities reach main unsquashed.

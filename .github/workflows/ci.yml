@@ -199,6 +199,16 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The pre-commit and pre-push hooks are the first line; this is the one a clone without husky or
+      # a push with --no-verify cannot skip (issue #3812). It checks the commits the PR adds, by head
+      # sha: the checkout of a pull_request run is a merge commit, and the script refuses merges.
+      - name: Commit identity of the PR's commits
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-commit-identity.mjs --range "$BASE_SHA..$HEAD_SHA"
+
       - name: Setup Node 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
