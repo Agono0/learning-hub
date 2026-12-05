@@ -1605,7 +1605,7 @@ export const ar: Record<string, string> = {
   'settings.theme.eink': 'E-Ink Zen',
   'settings.appearance.palette': 'لوحة الألوان',
   'settings.appearance.paletteHint':
-    'تلوّن الواجهة كلها — وسماء الغابة ثلاثية الأبعاد وإضاءتها. الهادئة هي الافتراضية.',
+    'تلوّن الواجهة كلها — وسماء الغابة ثلاثية الأبعاد وإضاءتها. اللوحة المعلّمة هي الافتراضية.',
   'settings.appearance.paletteDefault': 'افتراضية',
   'settings.haptics.label': 'الاهتزاز',
   'settings.haptics.description': 'ملاحظات اهتزازية عند التقييم وحدود الجلسات. إيقاف = صمت تام.',
