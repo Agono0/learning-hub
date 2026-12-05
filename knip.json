@@ -4,7 +4,9 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/*.{mjs,ts}!"],
-      "project": ["scripts/**!"]
+      "project": ["scripts/**!"],
+      "ignoreDependencies": ["@playwright/test", "playwright", "postcss", "@tailwindcss/postcss", "tailwindcss", "better-sqlite3", "fflate"],
+      "ignoreBinaries": ["google-chrome", "pdfinfo", "pdftotext", "pdftoppm"]
     },
     "apps/web": {
       "entry": [
@@ -14,7 +16,8 @@
         "proxy.ts!",
         "next.config.ts!"
       ],
-      "project": ["src/**!", "app/**!", "proxy.ts!"]
+      "project": ["src/**!", "app/**!", "proxy.ts!"],
+      "ignore": ["**/*-lanes.ts"]
     },
     "apps/server": { "entry": ["src/index.ts!", "src/digest.ts!"], "project": ["src/**!"] },
     "apps/mcp": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
@@ -25,9 +28,8 @@
       "project": ["src/**!", "build.mjs!"]
     },
     "packages/core": {
-      "entry": ["src/index.ts!"],
-      "project": ["src/**!"],
-      "includeEntryExports": true
+      "entry": ["src/**/*.ts!"],
+      "project": ["src/**!"]
     },
     "packages/db": { "entry": ["src/push.ts!", "src/seed.ts!"], "project": ["src/**!"] },
     "packages/ai-adapters": { "entry": [], "project": ["src/**!"] }
