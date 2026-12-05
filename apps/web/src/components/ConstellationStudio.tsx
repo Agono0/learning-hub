@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Compass,
@@ -165,6 +166,7 @@ export function ConstellationStudio({
   onStartPractice,
   className,
 }: ConstellationStudioProps) {
+  const { t } = useAppTranslator()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -632,7 +634,7 @@ export function ConstellationStudio({
             </div>
             <div>
               <h2 className="text-sm font-bold text-white tracking-tight">
-                Concept Constellation Workbench
+                {t('s4m.constellation.01')}
               </h2>
               <p className="text-11 text-faint">
                 Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal
@@ -710,7 +712,7 @@ export function ConstellationStudio({
               title="Configure Physics Parameters"
             >
               <Sliders className="h-3.5 w-3.5" />
-              <span>Tuning</span>
+              <span>{t('s4m.chrome.tuning')}</span>
             </button>
 
             {/* Sound Toggle */}
@@ -786,7 +788,7 @@ export function ConstellationStudio({
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between text-11 text-faint">
-                  <span>Repulsion</span>
+                  <span>{t('s4m.chrome.repulsion')}</span>
                   <span className="font-mono text-slate-200">
                     {physicsConfig.repulsionConstant}
                   </span>
@@ -808,7 +810,7 @@ export function ConstellationStudio({
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between text-11 text-faint">
-                  <span>Spring Tension</span>
+                  <span>{t('s4m.chrome.springTension')}</span>
                   <span className="font-mono text-slate-200">
                     {physicsConfig.springStiffness.toFixed(3)}
                   </span>
@@ -830,7 +832,7 @@ export function ConstellationStudio({
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between text-11 text-faint">
-                  <span>Friction Damping</span>
+                  <span>{t('s4m.chrome.frictionDamping')}</span>
                   <span className="font-mono text-slate-200">
                     {physicsConfig.dampingRatio.toFixed(2)}
                   </span>
@@ -901,13 +903,16 @@ export function ConstellationStudio({
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 bg-slate-950/80 px-6 py-3 text-xs text-tertiary">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-sky-400" /> Mastered (&gt;80%)
+              <span className="h-2 w-2 rounded-full bg-sky-400" />{' '}
+              {t('s4m.chrome.masteredBand', { threshold: 80 })}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" /> Learning (60-80%)
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />{' '}
+              {t('s4m.chrome.learningBand', { low: 60, high: 80 })}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-rose-400" /> Prerequisite Gap (&lt;60%)
+              <span className="h-2 w-2 rounded-full bg-rose-400" />{' '}
+              {t('s4m.chrome.prerequisiteGap', { threshold: 60 })}
             </span>
           </div>
 
@@ -922,9 +927,7 @@ export function ConstellationStudio({
           ) : bottlenecks.length > 0 ? (
             <div className="flex items-center gap-1.5 text-danger-text font-medium">
               <Zap className="h-3.5 w-3.5 text-danger-text" />
-              <span>
-                Top Foundation Bottleneck: <strong>{bottlenecks[0]!.title}</strong>
-              </span>
+              <span>{t('s4m.chrome.topBottleneck', { name: bottlenecks[0]!.title })}</span>
             </div>
           ) : null}
         </div>

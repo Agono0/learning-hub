@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState, useMemo } from 'react'
 import {
   listMicroWorldScenarios,
@@ -33,6 +34,7 @@ import {
 import { MotionSurface } from '@/motion'
 
 export function ComplexProblemSolvingStudio() {
+  const { t } = useAppTranslator()
   const scenarios = useMemo(() => listMicroWorldScenarios(), [])
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(scenarios[0]!.id)
 
@@ -135,7 +137,7 @@ export function ComplexProblemSolvingStudio() {
               Dietrich Dörner Complex Problem Solving (CPS) Micro-World Studio
             </div>
             <h1 className="text-2xl font-extrabold text-strong mt-1">
-              Micro-World Simulation & Systemic Failure Remediation
+              {t('s4m.complexproblemsolving.01')}
             </h1>
             <p className="text-xs text-secondary mt-1">
               Grounded in Dörner (1996 <i>The Logic of Failure</i>) and Jens Rasmussen (1983 SRK
@@ -147,7 +149,7 @@ export function ComplexProblemSolvingStudio() {
           <div className="flex flex-wrap items-center gap-2 max-w-full">
             <Button variant="secondary" onClick={handleReset} className="flex items-center gap-1.5">
               <RotateCcw className="h-4 w-4" />
-              Reset Simulation
+              {t('s4m.chrome.resetSimulation')}
             </Button>
           </div>
         </div>
@@ -302,7 +304,7 @@ export function ComplexProblemSolvingStudio() {
                           onClick={() => handleInspectVariable(variable.id)}
                           className="text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"
                         >
-                          Inspect Variable
+                          {t('s4m.chrome.inspectVariable')}
                         </button>
                       )}
                     </div>
@@ -333,7 +335,7 @@ export function ComplexProblemSolvingStudio() {
                 className="flex items-center gap-1.5 self-start sm:self-auto"
               >
                 <Play className="h-4 w-4" />
-                Advance Decision Cycle
+                {t('s4m.complexproblemsolving.02')}
               </Button>
             </div>
 
@@ -474,7 +476,7 @@ export function ComplexProblemSolvingStudio() {
                 className="text-xs flex items-center gap-1"
               >
                 <Sparkles className="h-3.5 w-3.5 text-ac-text" />
-                Generate
+                {t('s4m.chrome.generate')}
               </Button>
             </div>
             <p className="text-xs text-tertiary">
