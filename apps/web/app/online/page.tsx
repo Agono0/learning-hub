@@ -1508,9 +1508,9 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <TutorStatementsNote />
       <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />
 
-      <TutorsPanel alias={identity?.alias || 'Learner'} />
+      <TutorsPanel alias={identity?.alias || 'Learner'} locale={locale} />
 
-      <TutorSessionsPanel alias={identity?.alias || 'Learner'} />
+      <TutorSessionsPanel alias={identity?.alias || 'Learner'} locale={locale} />
 
       <TutorAttendancePanel alias={identity?.alias || 'Learner'} />
 
@@ -1518,7 +1518,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
 
       <SafeguardingPanel alias={identity?.alias || 'Learner'} />
 
-      <TutorRequestsPanel alias={identity?.alias || 'Learner'} />
+      <TutorRequestsPanel alias={identity?.alias || 'Learner'} locale={locale} />
 
       <ModerationLogPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
@@ -1542,7 +1542,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <CourseEnrolmentPanel courseId={null} />
+      <CourseEnrolmentPanel courseId={null} locale={locale} />
       <CourseAssignmentPanel courseId={null} />
       <CourseSubmissionPanel assignmentId={null} />
       <CourseTeacherSubmissionsPanel assignmentId={null} courseId={null} />
@@ -1551,7 +1551,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <CourseModerationPanel submissionId={null} assignmentId={null} />
       <CourseResultPanel submissionId={null} />
       <CourseGradebookPanel courseId={null} />
-      <CourseAccommodationsPanel courseId={null} />
+      <CourseAccommodationsPanel courseId={null} locale={locale} />
       <CourseLifecyclePanel courseId={null} />
       <GuildLeavePanel
         guildId={selectedGuildId}
