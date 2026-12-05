@@ -191,7 +191,7 @@ export default function WeeklyPage() {
       />
 
       {q.isError ? (
-        <LoadFailure error={q.error} what="your week" onRetry={() => void q.refetch()} />
+        <LoadFailure error={q.error} what="failure.what.week" onRetry={() => void q.refetch()} />
       ) : null}
 
       {/* metric tiles */}

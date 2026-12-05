@@ -380,7 +380,7 @@ export default function TutorPage() {
       {contextLoadError ? (
         <LoadFailure
           error={contextLoadError}
-          what="the tutor context lists"
+          what="failure.what.tutorContextLists"
           onRetry={retryContextLoad}
         />
       ) : null}

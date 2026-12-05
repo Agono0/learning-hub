@@ -183,7 +183,7 @@ export default function ElaborativeInterrogationPage() {
       {loadError ? (
         <LoadFailure
           error={loadError}
-          what="the question queue"
+          what="failure.what.questionQueue"
           onRetry={() => setQueueAttempt((n) => n + 1)}
         />
       ) : null}
@@ -237,7 +237,7 @@ export default function ElaborativeInterrogationPage() {
       {issuesError ? (
         <LoadFailure
           error={issuesError}
-          what="the fact bank checks"
+          what="failure.what.factBankChecks"
           onRetry={() => setQueueAttempt((n) => n + 1)}
         />
       ) : null}

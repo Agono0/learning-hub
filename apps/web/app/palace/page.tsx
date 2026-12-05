@@ -208,7 +208,7 @@ export default function MemoryPalacePage() {
             body, so a non-JSON 5xx used to print a fragment of the server's error page here. */}
         <LoadFailure
           error={list.error}
-          what="your memory palaces"
+          what="failure.what.memoryPalaces"
           onRetry={() => void list.refetch()}
         />
       </div>

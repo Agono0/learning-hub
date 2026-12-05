@@ -206,7 +206,7 @@ export default function RetrievalForgettingPage() {
       </Panel>
 
       {loadError ? (
-        <LoadFailure error={loadError} what="the forgetting audit" onRetry={() => void load()} />
+        <LoadFailure error={loadError} what="failure.what.forgettingAudit" onRetry={() => void load()} />
       ) : null}
       {error ? (
         <p dir="auto" role="alert" className="text-sm text-rose-600">
