@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -55,7 +56,7 @@ export function gradebookErrorKey(code: unknown): string {
 
 /** The weights line: the sum, and the warning with the rule the total still uses. */
 export function WeightsLine({ view }: { view: GradebookView }) {
-  const t = useAppTranslator('en')
+  const t = useAppTranslator(useStoredSetting<string>('language.locale'))
   return (
     <div className="space-y-1" data-testid="weights-line">
       <p className="text-sm">

@@ -8,11 +8,13 @@ import React from 'react'
  * exam countdown + mock exam runner (expressive writing BEFORE the timer,
  * format-matched questions, cram warning < 7 days), mastery bars.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCurriculumT } from './use-curriculum-t'
+import { formatMockClock, mockClock, worryDumpShortfall } from '@/lib/mock-clock'
 import { CalendarClock, GraduationCap, Lock, Sparkles, Timer, Unlock, Wand2 } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
-import { BLOOM_VERBS, CRAM_WARNING, EXPRESSIVE_WRITING_PROMPT } from '@learning-hub/core/curriculum'
+import { BLOOM_VERBS } from '@learning-hub/core/curriculum'
 import type { PublicMockExam } from '@learning-hub/core/curriculum'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
@@ -112,6 +114,7 @@ interface BuilderUnit {
 export default function CurriculumPage() {
   const qc = useQueryClient()
   const { toast } = useToast()
+  const t = useCurriculumT()
   const { data: aiStatus } = useAiStatus()
   const aiConfigured = aiStatus?.configured === true
   const [preferManual, setPreferManual] = useState(false) // user toggle when AI is available
@@ -160,7 +163,19 @@ export default function CurriculumPage() {
   const [worryDump, setWorryDump] = useState('')
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [answers, setAnswers] = useState<Record<number, string>>({})
-  const [mockResult, setMockResult] = useState<string | null>(null)
+  const [mockResult, setMockResult] = useState<{
+    correct: number
+    scored: number
+    pKnownPct: number
+  } | null>(null)
+  // The clock ticks on its own: it was read at render time only, so it froze between keystrokes.
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (startedAt === null) return
+    setNow(Date.now())
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [startedAt])
 
   const course = useMemo(
     () => tree?.tracks.flatMap((t) => t.courses).find((c) => c.id === courseId) ?? null,
@@ -189,7 +204,7 @@ export default function CurriculumPage() {
       void qc.invalidateQueries({ queryKey: ['skills'] })
       setGenOpen(false)
       setCourseId(r.courseId)
-      toast({ title: 'Course generated', tone: 'success' })
+      toast({ title: t.t('cls.mock.toastGenerated'), tone: 'success' })
     },
     onError: (e: Error) => {
       if (planLimitRefusal(e)) {
@@ -238,7 +253,7 @@ export default function CurriculumPage() {
       void qc.invalidateQueries({ queryKey: ['skills'] })
       setGenOpen(false)
       setCourseId(r.courseId)
-      toast({ title: 'Course created', tone: 'success' })
+      toast({ title: t.t('cls.mock.toastCreated'), tone: 'success' })
     },
     onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
@@ -288,7 +303,7 @@ export default function CurriculumPage() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['exam'] })
       setExamTitle('')
-      toast({ title: 'Exam target saved', tone: 'success' })
+      toast({ title: t.t('cls.mock.toastSaved'), tone: 'success' })
     },
     onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
@@ -323,24 +338,28 @@ export default function CurriculumPage() {
       const body = await apiSend<{
         ok: boolean
         graded?: { pKnownAfter: number }[]
+        scored?: number
+        correct?: number
         error?: string
       }>('/api/curriculum/exam', 'POST', { action: 'submit', results })
       if (!body.ok) throw new Error(body.error ?? 'failed')
-      return body as { graded: { pKnownAfter: number }[] }
+      return body as { graded: { pKnownAfter: number }[]; scored: number; correct: number }
     },
     onSuccess: (r) => {
       const avg =
         r?.graded
           .filter((g) => g.pKnownAfter > 0)
           .reduce((acc, g, _i, arr) => acc + g.pKnownAfter / arr.length, 0) ?? 0
-      setMockResult(
-        `Submitted. Average skill pKnown after this mock: ${(avg * 100).toFixed(0)}%. Mastery + Elo updated.`,
-      )
+      setMockResult({
+        correct: r?.correct ?? 0,
+        scored: r?.scored ?? 0,
+        pKnownPct: Math.round(avg * 100),
+      })
       void qc.invalidateQueries({ queryKey: ['skills'] })
       setMock(null)
       setStartedAt(null)
       setAnswers({})
-      toast({ title: 'Mock exam graded', tone: 'success' })
+      toast({ title: t.t('cls.mock.toastGraded'), tone: 'success' })
     },
     onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
@@ -349,8 +368,7 @@ export default function CurriculumPage() {
   // stagger when they scroll into view (rows are not framer-animated; the
   // page beats are ClayIn's — one animation owner per element).
   const recommendationsRevealRef = useGsapReveal<HTMLUListElement>()
-  const elapsedMin = startedAt ? Math.floor((Date.now() - startedAt) / 60_000) : 0
-  const remaining = mock ? Math.max(0, mock.minutes - elapsedMin) : 0
+  const clock = mock && startedAt !== null ? mockClock(mock.minutes, startedAt, now) : null
 
   return (
     // Entrance choreography: header and remedial strip rise in on the clay
@@ -362,15 +380,15 @@ export default function CurriculumPage() {
     <MotionSurface id="curriculum.overview" className="space-y-5">
       <MotionSurface id="curriculum.page">
         <PageHeader
-          title="Curriculum"
-          subtitle="Backward-designed courses, a gated skill DAG, and exam mode."
+          title={t.t('cls.mock.pageTitle')}
+          subtitle={t.t('cls.mock.pageSubtitle')}
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <Link href="/skill-graph" className="btn">
                 {skillGraphText(skillGraphLocale(storedLocale), 'title')}
               </Link>
               <button className="btn" onClick={() => setGenOpen(true)}>
-                <Wand2 className="h-4 w-4" /> Generate course
+                <Wand2 className="h-4 w-4" /> {t.t('cls.mock.generate')}
               </button>
             </div>
           }
@@ -390,11 +408,11 @@ export default function CurriculumPage() {
           {genLimit !== null && <PlanLimitNotice error={genLimit} />}
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">
-              {manualBuild ? 'Manual curriculum builder (no AI)' : 'AI course generation'}
+              {manualBuild ? t.t('cls.mock.genManualTitle') : t.t('cls.mock.genAiTitle')}
             </h2>
             {aiConfigured && (
               <button className="btn-ghost text-xs" onClick={() => setPreferManual((v) => !v)}>
-                {manualBuild ? 'Use AI instead' : 'Build manually instead'}
+                {manualBuild ? t.t('cls.mock.useAi') : t.t('cls.mock.buildManual')}
               </button>
             )}
           </div>
@@ -404,13 +422,13 @@ export default function CurriculumPage() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <input
                   className="input sm:col-span-2"
-                  placeholder="Course title"
+                  placeholder={t.t('cls.mock.courseTitle')}
                   value={buildTitle}
                   onChange={(e) => setBuildTitle(e.target.value)}
                 />
                 <input
                   className="input"
-                  placeholder="Description (optional)"
+                  placeholder={t.t('cls.mock.descOpt')}
                   value={buildDesc}
                   onChange={(e) => setBuildDesc(e.target.value)}
                 />
@@ -423,7 +441,7 @@ export default function CurriculumPage() {
                   <div className="flex gap-2">
                     <input
                       className="input flex-1"
-                      placeholder={`Unit ${ui + 1} title`}
+                      placeholder={t.t('cls.mock.unitTitle', { n: ui + 1 })}
                       value={u.title}
                       onChange={(e) => updateUnit(ui, { title: e.target.value })}
                     />
@@ -432,20 +450,20 @@ export default function CurriculumPage() {
                       disabled={buildUnits.length <= 1}
                       onClick={() => setBuildUnits((units) => units.filter((_, i) => i !== ui))}
                     >
-                      remove unit
+                      {t.t('cls.mock.removeUnit')}
                     </button>
                   </div>
                   {u.lessons.map((l, li) => (
                     <div key={li} className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
                       <input
                         className="input"
-                        placeholder="Lesson title"
+                        placeholder={t.t('cls.mock.lessonTitle')}
                         value={l.title}
                         onChange={(e) => updateLesson(ui, li, { title: e.target.value })}
                       />
                       <input
                         className="input"
-                        placeholder="Objective — starts with ONE Bloom verb"
+                        placeholder={t.t('cls.mock.objectiveHint')}
                         value={l.objective}
                         onChange={(e) => updateLesson(ui, li, { objective: e.target.value })}
                       />
@@ -463,6 +481,7 @@ export default function CurriculumPage() {
                         </select>
                         <button
                           className="btn-ghost text-xs"
+                          aria-label={t.t('cls.mock.removeLesson')}
                           disabled={u.lessons.length <= 1}
                           onClick={() =>
                             updateUnit(ui, { lessons: u.lessons.filter((_, j) => j !== li) })
@@ -481,7 +500,7 @@ export default function CurriculumPage() {
                       })
                     }
                   >
-                    + lesson
+                    {t.t('cls.mock.addLesson')}
                   </button>
                 </div>
               ))}
@@ -501,13 +520,9 @@ export default function CurriculumPage() {
                 onClick={() => buildManual.mutate()}
                 disabled={!builderValid || buildManual.isPending}
               >
-                {buildManual.isPending ? 'Creating…' : 'Create course'}
+                {buildManual.isPending ? t.t('cls.mock.creating') : t.t('cls.mock.create')}
               </button>
-              <p className="text-xs text-tertiary">
-                Backward design, by hand: every lesson gets one measurable Bloom-verb objective —
-                the same rule the AI path is validated against. Retrieval cards can be added per
-                lesson afterwards from the Decks page.
-              </p>
+              <p className="text-xs text-tertiary">{t.t('cls.mock.manualNote')}</p>
               <TransportPanel
                 feature="course-generator"
                 params={{ topic: buildTitle || genTopic || undefined, depth: 'standard' }}
@@ -519,7 +534,7 @@ export default function CurriculumPage() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <input
                   className="input sm:col-span-2"
-                  placeholder="Topic (or pick a source)"
+                  placeholder={t.t('cls.mock.topic')}
                   value={genTopic}
                   onChange={(e) => setGenTopic(e.target.value)}
                 />
@@ -528,7 +543,7 @@ export default function CurriculumPage() {
                   value={genPdfId}
                   onChange={(e) => setGenPdfId(Number(e.target.value) || '')}
                 >
-                  <option value="">…or from an imported source</option>
+                  <option value="">{t.t('cls.mock.fromSource')}</option>
                   {(sourcesData?.sources ?? []).map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.title}
@@ -540,22 +555,19 @@ export default function CurriculumPage() {
                   value={genDepth}
                   onChange={(e) => setGenDepth(e.target.value)}
                 >
-                  <option value="light">Light (2 units)</option>
-                  <option value="standard">Standard</option>
-                  <option value="deep">Deep</option>
+                  <option value="light">{t.t('cls.mock.depthLight')}</option>
+                  <option value="standard">{t.t('cls.mock.depthStandard')}</option>
+                  <option value="deep">{t.t('cls.mock.depthDeep')}</option>
                 </select>
                 <button
                   className="btn"
                   onClick={() => generate.mutate()}
                   disabled={generate.isPending || (!genTopic && !genPdfId)}
                 >
-                  {generate.isPending ? 'Designing…' : 'Generate'}
+                  {generate.isPending ? t.t('cls.mock.designing') : t.t('cls.mock.generateBtn')}
                 </button>
               </div>
-              <p className="text-xs text-tertiary">
-                Requires AI configured in Settings. Every lesson gets one measurable Bloom-verb
-                objective.
-              </p>
+              <p className="text-xs text-tertiary">{t.t('cls.mock.aiNote')}</p>
             </>
           )}
         </MotionSurface>
@@ -567,7 +579,7 @@ export default function CurriculumPage() {
         className="grid gap-4 lg:grid-cols-[280px_1fr]"
       >
         <aside className="space-y-2">
-          <div className="label px-1">Tracks</div>
+          <div className="label px-1">{t.t('cls.mock.tracks')}</div>
           {(tree?.tracks ?? []).map((t) => (
             <div key={t.id} className="panel">
               <div className="text-sm font-semibold">
@@ -585,7 +597,7 @@ export default function CurriculumPage() {
             </div>
           ))}
           {tree && tree.tracks.length === 0 && (
-            <p className="px-1 text-sm text-tertiary">No courses yet — generate one.</p>
+            <p className="px-1 text-sm text-tertiary">{t.t('cls.mock.noCourses')}</p>
           )}
           {!tree && (
             <div className="space-y-2" aria-hidden>
@@ -640,7 +652,7 @@ export default function CurriculumPage() {
           {/* Learning-path recommendations (skill DAG) */}
           {skillData?.recommendations && skillData.recommendations.length > 0 && (
             <div className="panel space-y-2">
-              <h2 className="text-sm font-semibold">Study next</h2>
+              <h2 className="text-sm font-semibold">{t.t('cls.mock.studyNext')}</h2>
               <ul ref={recommendationsRevealRef} className="space-y-1.5 text-sm">
                 {skillData.recommendations.map((r) => (
                   <li key={r.skillId} className="flex items-baseline gap-2">
@@ -658,7 +670,7 @@ export default function CurriculumPage() {
           {skillData?.radar &&
             (skillData.radar.skills.length > 0 || skillData.radar.leeches.length > 0) && (
               <div className="panel space-y-2">
-                <h2 className="text-sm font-semibold">Weakness radar</h2>
+                <h2 className="text-sm font-semibold">{t.t('cls.mock.weakness')}</h2>
                 <p className="text-xs text-tertiary">{skillData.radar.summary}</p>
                 {skillData.radar.skills.length > 0 && (
                   <div className="space-y-1.5">
@@ -682,7 +694,7 @@ export default function CurriculumPage() {
                 )}
                 {skillData.radar.leeches.length > 0 && (
                   <div>
-                    <p className="label mt-2">Leeches — cards that keep slipping</p>
+                    <p className="label mt-2">{t.t('cls.mock.leeches')}</p>
                     <ul className="space-y-1 text-xs">
                       {skillData.radar.leeches.map((l) => (
                         <li key={l.cardId} className="flex items-center gap-2">
@@ -690,7 +702,7 @@ export default function CurriculumPage() {
                             {l.preview ?? `card #${l.cardId}`}
                           </span>
                           <span className="shrink-0 text-status-warning-text">
-                            ×{l.lapses} lapses
+                            {t.t('cls.mock.lapses', { count: l.lapses })}
                           </span>
                         </li>
                       ))}
@@ -699,9 +711,9 @@ export default function CurriculumPage() {
                 )}
                 {skillData.radar.overconfidentCards > 0 && (
                   <p className="text-xs text-status-warning-text">
-                    {skillData.radar.overconfidentCards} card(s) you marked “sure” but failed —{' '}
+                    {t.t('cls.mock.overconf', { count: skillData.radar.overconfidentCards })}{' '}
                     <a href="/analytics" className="underline underline-offset-2">
-                      drill them on Analytics
+                      {t.t('cls.mock.drill')}
                     </a>
                     .
                   </p>
@@ -711,11 +723,9 @@ export default function CurriculumPage() {
 
           {/* Skill tree */}
           <div className="panel">
-            <h2 className="mb-3 text-sm font-semibold">
-              Skill tree (unlock when prerequisites reach mastery)
-            </h2>
+            <h2 className="mb-3 text-sm font-semibold">{t.t('cls.mock.skillTree')}</h2>
             {skills.length === 0 && (
-              <p className="text-sm text-tertiary">Skills appear when courses generate them.</p>
+              <p className="text-sm text-tertiary">{t.t('cls.mock.skillsAppear')}</p>
             )}
             <div className="relative h-auto min-h-40">
               {skills.map((s, i) => {
@@ -751,7 +761,7 @@ export default function CurriculumPage() {
                       <span>
                         {s.masteryLabel} · {Math.round(s.pKnown * 100)}%
                       </span>
-                      <span>elo {Math.round(s.elo)}</span>
+                      <span>{t.t('cls.mock.eloN', { n: Math.round(s.elo) })}</span>
                     </div>
                   </div>
                 )
@@ -762,26 +772,24 @@ export default function CurriculumPage() {
           {/* Exam countdown + mock runner */}
           <div className="panel space-y-3">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <CalendarClock className="h-4 w-4" /> Exam mode
+              <CalendarClock className="h-4 w-4" /> {t.t('cls.mock.examMode')}
             </h2>
             {plan?.cramWarning && (
               <div className="rounded-lg bg-rose-500/10 px-3 py-2 text-xs whitespace-pre-wrap text-danger-text">
-                {plan.warning ?? CRAM_WARNING}
+                {plan.warning ?? t.t('cls.mock.cram')}
               </div>
             )}
             {plan ? (
               <div>
-                <div className="text-sm">
-                  Countdown: <strong>{plan.daysLeft} day(s)</strong>
-                </div>
+                <div className="text-sm">{t.t('cls.mock.countdown', { count: plan.daysLeft })}</div>
                 {plan.optimalGap && (
                   <p className="mt-1 text-xs text-tertiary">
-                    Cepeda window: space reviews every{' '}
-                    <strong>
-                      {plan.optimalGap.minDays}–{plan.optimalGap.maxDays}
-                    </strong>{' '}
-                    days (10–20% of the {plan.daysLeft}-day interval) — every{' '}
-                    {plan.optimalGap.recommendedDays} days is a good default.
+                    {t.t('cls.mock.cepeda', {
+                      min: plan.optimalGap.minDays,
+                      max: plan.optimalGap.maxDays,
+                      days: plan.daysLeft,
+                      rec: plan.optimalGap.recommendedDays,
+                    })}
                   </p>
                 )}
                 <div className="mt-2 space-y-1">
@@ -790,17 +798,17 @@ export default function CurriculumPage() {
                       <span className="w-24 text-tertiary">{d.date}</span>
                       {d.mockExam && (
                         <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-status-warning-text">
-                          mock exam
+                          {t.t('cls.mock.chipMock')}
                         </span>
                       )}
                       {d.expressiveWriting && (
                         <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-indigo-300">
-                          worry dump
+                          {t.t('cls.mock.chipWorry')}
                         </span>
                       )}
                       <span className="flex-1 truncate">
                         {d.focusSkills.map((fs) => `${fs.name} (${fs.minutes}m)`).join(' · ') ||
-                          'rest'}
+                          t.t('cls.mock.rest')}
                       </span>
                     </div>
                   ))}
@@ -810,13 +818,15 @@ export default function CurriculumPage() {
               <div className="flex flex-wrap items-end gap-2">
                 <input
                   className="input w-44"
-                  placeholder="Exam title"
+                  placeholder={t.t('cls.mock.examTitle')}
+                  aria-label={t.t('cls.mock.examTitle')}
                   value={examTitle}
                   onChange={(e) => setExamTitle(e.target.value)}
                 />
                 <input
                   className="input w-40"
                   type="date"
+                  aria-label={t.t('cls.mock.examDate')}
                   value={examDate}
                   onChange={(e) => setExamDate(e.target.value)}
                 />
@@ -825,7 +835,7 @@ export default function CurriculumPage() {
                   onClick={() => setExam.mutate()}
                   disabled={!examTitle || !examDate}
                 >
-                  Set exam date
+                  {t.t('cls.mock.setDate')}
                 </button>
               </div>
             )}
@@ -836,7 +846,7 @@ export default function CurriculumPage() {
                 onClick={() => startMock.mutate()}
                 disabled={startMock.isPending}
               >
-                <Timer className="h-4 w-4" /> Start mock exam (20 min)
+                <Timer className="h-4 w-4" /> {t.t('cls.mock.start', { n: 20 })}
               </button>
             )}
 
@@ -846,21 +856,32 @@ export default function CurriculumPage() {
                 id="curriculum.page"
                 className="space-y-2 rounded-lg border border-indigo-500/40 p-3"
               >
-                <div className="text-sm font-medium">Before you start — 10-minute worry dump</div>
-                <p className="text-xs text-faint">{EXPRESSIVE_WRITING_PROMPT}</p>
+                <div className="text-sm font-medium">{t.t('cls.mock.worryTitle')}</div>
+                <p className="text-xs text-faint">{t.t('cls.mock.worryPrompt')}</p>
                 <textarea
                   className="input min-h-28"
                   value={worryDump}
                   onChange={(e) => setWorryDump(e.target.value)}
-                  placeholder="Write freely about your worries…"
+                  placeholder={t.t('cls.mock.worryPlaceholder')}
+                  aria-label={t.t('cls.mock.worryTitle')}
+                  aria-describedby="mock-worry-reason"
                 />
+                {/* The reason is text on the page, not a tooltip: a touch screen never shows a title. */}
+                <p
+                  id="mock-worry-reason"
+                  className="text-xs text-tertiary"
+                  data-testid="worry-reason"
+                >
+                  {worryDumpShortfall(worryDump) > 0
+                    ? t.t('cls.mock.worryMore', { n: worryDumpShortfall(worryDump) })
+                    : t.t('cls.mock.worryReady')}
+                </p>
                 <button
                   className="btn"
-                  disabled={worryDump.trim().length < 40}
-                  title="Write at least a few sentences — the intervention needs the worries on the page."
+                  disabled={worryDumpShortfall(worryDump) > 0}
                   onClick={() => setStartedAt(Date.now())}
                 >
-                  <Sparkles className="h-4 w-4" /> Dump done — start the timer
+                  <Sparkles className="h-4 w-4" /> {t.t('cls.mock.worryStart')}
                 </button>
               </MotionSurface>
             )}
@@ -870,15 +891,21 @@ export default function CurriculumPage() {
               <MotionSurface id="curriculum.page" className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="font-semibold">
-                    {mock.title} — {mock.questions.length} questions
+                    {t.t('cls.mock.paperTitle', {
+                      title: mock.title,
+                      count: mock.questions.length,
+                    })}
                   </div>
-                  <div className={`font-mono text-lg ${remaining <= 2 ? 'text-danger-text' : ''}`}>
-                    {remaining}:
-                    {String(60 - (Math.floor((Date.now() - startedAt) / 1000) % 60)).padStart(
-                      2,
-                      '0',
-                    )}
-                  </div>
+                  {clock && (
+                    <div
+                      className={`font-mono text-lg ${clock.low ? 'text-danger-text' : ''}`}
+                      role="timer"
+                      aria-label={t.t('cls.mock.timeLeft')}
+                      data-testid="mock-clock"
+                    >
+                      <bdi dir="ltr">{formatMockClock(clock)}</bdi>
+                    </div>
+                  )}
                 </div>
                 {mock.questions.map((q) => (
                   <div
@@ -900,7 +927,10 @@ export default function CurriculumPage() {
                     )}
                     <input
                       className="input mt-2 text-xs"
-                      placeholder={q.options ? 'answer letter (a/b/c…)' : 'your answer…'}
+                      placeholder={
+                        q.options ? t.t('cls.mock.answerLetter') : t.t('cls.mock.answerText')
+                      }
+                      aria-label={t.t('cls.mock.question', { n: q.index + 1 })}
                       value={answers[q.index] ?? ''}
                       onChange={(e) => setAnswers((a) => ({ ...a, [q.index]: e.target.value }))}
                     />
@@ -911,7 +941,7 @@ export default function CurriculumPage() {
                   onClick={() => submitMock.mutate()}
                   disabled={submitMock.isPending}
                 >
-                  Submit paper
+                  {t.t('cls.mock.submit')}
                 </button>
               </MotionSurface>
             )}
@@ -922,7 +952,11 @@ export default function CurriculumPage() {
               // `motionOK` (see ClayPop below).
               <MotionSurface id="curriculum.client-state">
                 <div className="celebrate rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-status-success-text">
-                  {mockResult}
+                  {t.t('cls.mock.result', {
+                    correct: mockResult.correct,
+                    scored: mockResult.scored,
+                    pKnown: mockResult.pKnownPct,
+                  })}
                 </div>
               </MotionSurface>
             )}

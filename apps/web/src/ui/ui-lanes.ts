@@ -25,4 +25,5 @@ export const UI_SURFACE_LANES = [
   's57-hud-keys',
   's58-hud-states',
   's5ink-layers',
+  'ui-exercises',
 ] as const

@@ -97,6 +97,8 @@ import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_courses_learner } from './courses-learner'
+import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_ext_render } from './ext-render'
@@ -289,6 +291,7 @@ import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
+import { en as en_ui_exercises } from './ui-exercises'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
@@ -388,6 +391,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_cap_provenance,
   en_cap_settings,
   en_cognitive_prefs_S6_U,
+  en_courses_learner,
+  en_curriculum_mock,
   en_editor_mixed_S6_V,
   en_editor_prefs_S6_C,
   en_ext_render,
@@ -580,6 +585,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_tch_teaching,
   en_transport_panel,
   en_tutor_page,
+  en_ui_exercises,
   en_vault_items,
   en_vlt_epoch,
   en_w2_diagnostics_space,

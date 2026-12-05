@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -128,7 +129,7 @@ export function TrackOrderPanel({ view, t }: { view: TrackOrderView; t: Translat
  * waits on the other. A refusal is a plain line, never an empty list pretending to be real.
  */
 export function CourseDependencyPanels({ deckId, trackId }: { deckId?: number; trackId?: number }) {
-  const t = useAppTranslator('en')
+  const t = useAppTranslator(useStoredSetting<string>('language.locale'))
   const [reach, setReach] = useState<DeckReachView | null>(null)
   const [order, setOrder] = useState<TrackOrderView | null>(null)
   const [error, setError] = useState(false)

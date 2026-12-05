@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { resultFile, type LearnerResult } from '@learning-hub/core/grading'
 import { Button, Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -19,7 +20,7 @@ export function resultErrorKey(code: unknown): string {
 }
 
 export function ResultCard({ result }: { result: LearnerResult }) {
-  const t = useAppTranslator('en')
+  const t = useAppTranslator(useStoredSetting<string>('language.locale'))
   return (
     <div className="space-y-2" data-testid="result-card">
       <p className="text-sm">
