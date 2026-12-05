@@ -1207,6 +1207,7 @@ export const ar: Record<string, string> = {
   'l9.acc.percent25': 'ربع وقت إضافي',
   'l9.acc.percent50': 'نصف وقت إضافي',
   'l9.acc.minutes': 'دقائق',
+  'l9.acc.minutesCount': '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l9.acc.grant': 'امنح وقتًا إضافيًا',
   'l9.acc.granted': 'الوقت الإضافي سارٍ لهذا المتعلم.',
   'l9.acc.withdraw': 'اسحب',

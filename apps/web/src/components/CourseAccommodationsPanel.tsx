@@ -475,7 +475,7 @@ export function CourseAccommodationsPanel({
                       {row.userId} ·{' '}
                       {row.factor.kind === 'percent'
                         ? t.t(`l9.acc.percent${row.factor.percent}`)
-                        : `${row.factor.minutes} ${t.t('l9.acc.minutes')}`}
+                        : t.t('l9.acc.minutesCount', { n: row.factor.minutes })}
                       {row.withdrawnAt === null ? '' : ` · ${t.t('l9.ext.withdrawn')}`}
                     </span>
                     {row.withdrawnAt === null ? (
