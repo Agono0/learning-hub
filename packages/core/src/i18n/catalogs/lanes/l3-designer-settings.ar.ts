@@ -503,6 +503,8 @@ export const ar: Record<string, string> = {
   'diagnostics.duplicates.unchecked.body':
     'ما لم تستطع هذه الشاشة فحصه، ولماذا. لا شيء هنا يعني النجاح.',
   'diagnostics.duplicates.unchecked.index': 'فهرس تفرد بلا فحص خلفه: {index}',
+  'diagnostics.duplicates.unchecked.reason.acceptedAnswer':
+    'مفيش جدول بيحفظ إجابة لكل سؤال: البند بيحتفظ بإجابته جوه مستند التمرين',
   'diagnostics.duplicates.reachedLimit':
     'قراءة وصلت إلى حد الصفوف، فالعدد في هذه الشاشة حد أدنى لا مجموع.',
   'diagnostics.duplicates.why': 'لا شيء هنا يحذف شيئا: أي صف هو الصحيح قرار، وليس إصلاحا.',

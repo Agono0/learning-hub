@@ -914,7 +914,7 @@ function ReviewPageInner() {
     async (card: CardRow) => {
       if (!card) return
       setIsListening(false)
-      setSpeechFeedback(t('m1.review.speech.reading'))
+      setSpeechFeedback(keys.t('l7.review.voice.reading'))
       try {
         // Hands-free review reads the card aloud, so a formula must be spoken as its source and not
         // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
@@ -923,17 +923,17 @@ function ReviewPageInner() {
 
         playChime('listen')
         setIsListening(true)
-        setSpeechFeedback(t('m1.review.speech.listening'))
+        setSpeechFeedback(keys.t('l7.review.voice.listening'))
 
         const spoken = await listenForSpeech(6000)
         setIsListening(false)
 
         if (!spoken || spoken.trim().length === 0) {
-          setSpeechFeedback(t('m1.review.speech.noAnswer'))
+          setSpeechFeedback(keys.t('l7.review.voice.noAnswer'))
           return
         }
 
-        setSpeechFeedback(t('m1.review.speech.heard', { spoken }))
+        setSpeechFeedback(keys.t('l7.review.voice.heard', { answer: spoken }))
         const expectedText = getCardVoiceAnswer(card) || 'done'
 
         const evalRes = await apiSend<{
@@ -950,7 +950,11 @@ function ReviewPageInner() {
         if (evalRes.ok) {
           playChime(evalRes.pass ? 'success' : 'fail')
           setSpeechFeedback(evalRes.feedback)
-          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${plainMathText(expectedText)}`)
+          await speakText(
+            evalRes.pass
+              ? keys.t('l7.review.voice.correct')
+              : keys.t('l7.review.voice.answerIs', { answer: plainMathText(expectedText) }),
+          )
           gradeMutation.mutate({
             cardId: card.id,
             grade: evalRes.grade,
@@ -959,12 +963,12 @@ function ReviewPageInner() {
         }
       } catch {
         setIsListening(false)
-        setSpeechFeedback(t('m1.review.speech.error'))
+        setSpeechFeedback(keys.t('l7.review.voice.error'))
       }
     },
-    // Every line the loop speaks or shows comes from `t`, so the callback has to rebuild when the
-    // language does. Without it the feedback stayed in whatever language the loop started in.
-    [gradeMutation, t],
+    // Every line the loop speaks or shows comes from `keys.t`, so the callback has to rebuild when
+    // the language does. Without it the feedback stayed in whatever language the loop started in.
+    [gradeMutation, keys],
   )
 
   useEffect(() => {
