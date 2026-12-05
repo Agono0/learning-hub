@@ -36,6 +36,7 @@ import { createPackImportAdapters, readInstalledPacks, writeInstalledPacks } fro
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { VaultAtRestPanel } from '@/components/VaultAtRestPanel'
 import { StorageSizePanel } from '@/components/settings/StorageSizePanel'
 import { disableAtRest, enableAtRest, readAtRestState, resumeAtRest } from '@/lib/vault-at-rest'
@@ -183,6 +184,13 @@ export default function StorageSettingsPage() {
 
   return (
     <div className="w-full space-y-4">
+      {atRest.isError && (
+        <LocalizedLoadFailure
+          error={atRest.error}
+          what={t('failure.what.encryptionSetting')}
+          onRetry={() => void atRest.refetch()}
+        />
+      )}
       {atRest.data && (
         <VaultAtRestPanel
           mode={atRest.data.mode}

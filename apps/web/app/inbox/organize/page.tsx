@@ -25,6 +25,7 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { tagKey } from '@learning-hub/core/capture/folders-tags'
 import {
   TAG_COUNT_REFRESH_MS,
@@ -706,6 +707,13 @@ export default function InboxOrganizePage() {
         <h2 className="flex items-center gap-2 text-sm font-medium">
           <FolderTree className="h-4 w-4" aria-hidden /> {t('caporg.foldersTitle')}
         </h2>
+        {foldersQuery.isError && (
+          <LocalizedLoadFailure
+            error={foldersQuery.error}
+            what={t('failure.what.folders')}
+            onRetry={() => void foldersQuery.refetch()}
+          />
+        )}
         {foldersQuery.data && (
           <p className="text-xs text-tertiary">
             {t('caporg.unfiled')}: {foldersQuery.data.unfiled}

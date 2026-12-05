@@ -106,4 +106,8 @@ export const en: Record<string, string> = {
   'failure.what.consistency': 'your consistency data',
   'failure.what.analytics': 'your analytics',
   'failure.what.deckList': 'your decks',
+  'failure.what.folders': 'your folders',
+  'failure.what.encryptionSetting': 'your encryption setting',
+  'failure.what.drillSource': 'your drill',
+  'failure.what.copiedPlans': 'your copied plans',
 }
