@@ -2293,9 +2293,9 @@ function SessionRecap({
 /**
  * Session energy meter. Accessibility (audit R-energy): the icon+dots meter
  * previously announced nothing (title-only tooltip). The container is now
- * `role="meter"` with its value range and an explicit "Energy: N of M" aria-label (plus the drain
- * explanation), and the word "Energy" sits beside it on screen, while the icon and dots are
- * aria-hidden presentation — assistive tech gets the state, not a row of unnamed dots.
+ * `role="img"` with an explicit "Energy: N of M" aria-label (plus the drain
+ * explanation), while the icon and dots are aria-hidden presentation —
+ * assistive tech gets the state, not a row of unnamed dots.
  */
 function EnergyBar({ energy }: { energy: number }) {
   const t = useT()
