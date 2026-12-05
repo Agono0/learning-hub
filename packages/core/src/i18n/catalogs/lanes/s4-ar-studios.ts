@@ -915,8 +915,10 @@ export const en: Record<string, string> = {
   's4m.inquirystudio.11': 'Independent Variables Calibration (VOTAT Parameter Control):',
   's4m.inquirystudio.12': 'Vary ONE variable at a time relative to prior run',
   's4m.inquirystudio.13': 'Articulate Your Causal Hypothesis (Before Executing Trial):',
-  's4m.inquirystudio.14': 'State expected causal dependency between independent variable and observed output...',
-  's4m.inquirystudio.15': 'This trial is explicitly designed as a Popperian falsification probe (stress-testing boundaries).',
+  's4m.inquirystudio.14':
+    'State expected causal dependency between independent variable and observed output...',
+  's4m.inquirystudio.15':
+    'This trial is explicitly designed as a Popperian falsification probe (stress-testing boundaries).',
   's4m.inquirystudio.16': 'Execute Simulation Trial #{n}',
   's4m.inquirystudio.17': 'Step {n}: Experiment Space Search ({cite})',
   's4m.inquirystudio.18': 'Empirical Trial History & Variable Isolation Audit',
@@ -948,14 +950,16 @@ export const en: Record<string, string> = {
   's4m.inquirystudio.43': 'Reject Data as Error',
   's4m.inquirystudio.44': 'Dismiss the data as faulty instrument or experimental noise.',
   's4m.inquirystudio.45': 'Articulate Your Revised Causal Explanation:',
-  's4m.inquirystudio.46': 'Explain why the anomalous observation occurred using physical or mechanistic principles...',
+  's4m.inquirystudio.46':
+    'Explain why the anomalous observation occurred using physical or mechanistic principles...',
   's4m.inquirystudio.47': 'Submit Epistemic Resolution & View Synthesis',
   's4m.inquirystudio.48': 'Step {n}: Canonical Consolidation & FSRS Scheduling',
   's4m.inquirystudio.49': 'Canonical Physical Invariant Law',
   's4m.inquirystudio.50': 'Discovery Validated',
   's4m.inquirystudio.51': 'Universal Structural Invariant:',
   's4m.inquirystudio.52': 'Calibrated FSRS-6 Review Cards ({n})',
-  's4m.inquirystudio.53': 'Initial stability and difficulty scaled by Scientific Discovery Index ({n} SDI)',
+  's4m.inquirystudio.53':
+    'Initial stability and difficulty scaled by Scientific Discovery Index ({n} SDI)',
   's4m.inquirystudio.54': 'Deck Synchronized',
   's4m.inquirystudio.55': 'Export to Spaced Repetition',
   's4m.inquirystudio.56': 'Front:',

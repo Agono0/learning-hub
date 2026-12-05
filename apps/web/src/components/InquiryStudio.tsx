@@ -156,9 +156,7 @@ export function InquiryStudio() {
             <span className="p-1.5 rounded-lg bg-teal-500/10 text-status-success-text dark:text-status-success-text">
               <FlaskConical className="w-5 h-5" />
             </span>
-            <h1 className="text-xl font-bold text-strong">
-              {t('s4m.inquirystudio.01')}
-            </h1>
+            <h1 className="text-xl font-bold text-strong">{t('s4m.inquirystudio.01')}</h1>
           </div>
           <p className="text-xs text-secondary mt-1">
             Klahr &amp; Dunbar (1988) SDDS · Chen &amp; Klahr (1999) VOTAT · Chinn &amp; Brewer
@@ -264,9 +262,7 @@ export function InquiryStudio() {
                   <Target className="w-3.5 h-3.5 text-status-success-text" />
                   {t('s4m.inquirystudio.11')}
                 </span>
-                <span className="text-11 text-tertiary">
-                  {t('s4m.inquirystudio.12')}
-                </span>
+                <span className="text-11 text-tertiary">{t('s4m.inquirystudio.12')}</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -352,9 +348,7 @@ export function InquiryStudio() {
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
                   {t('s4m.inquirystudio.17', { n: 2, cite: 'Chen & Klahr 1999' })}
                 </span>
-                <h2 className="text-base font-bold text-strong">
-                  {t('s4m.inquirystudio.18')}
-                </h2>
+                <h2 className="text-base font-bold text-strong">{t('s4m.inquirystudio.18')}</h2>
               </div>
               <Badge
                 tone={metrics.votatRigorIndex >= 0.8 ? 'success' : 'warning'}
@@ -408,7 +402,9 @@ export function InquiryStudio() {
                             ) : (
                               <>
                                 <AlertTriangle className="w-3.5 h-3.5" />
-                                {t('s4m.inquirystudio.24', { n: trial.confoundingVariableIds.length })}
+                                {t('s4m.inquirystudio.24', {
+                                  n: trial.confoundingVariableIds.length,
+                                })}
                               </>
                             )}
                           </span>
@@ -599,9 +595,7 @@ export function InquiryStudio() {
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
                   {t('s4m.inquirystudio.48', { n: 4 })}
                 </span>
-                <h2 className="text-base font-bold text-strong">
-                  {t('s4m.inquirystudio.49')}
-                </h2>
+                <h2 className="text-base font-bold text-strong">{t('s4m.inquirystudio.49')}</h2>
               </div>
               <Badge tone="success" className="text-xs">
                 {t('s4m.inquirystudio.50')}
@@ -660,12 +654,16 @@ export function InquiryStudio() {
                     </div>
 
                     <div className="space-y-1">
-                      <span className="text-10 font-bold uppercase text-secondary">{t('s4m.inquirystudio.56')}</span>
+                      <span className="text-10 font-bold uppercase text-secondary">
+                        {t('s4m.inquirystudio.56')}
+                      </span>
                       <p className="text-strong font-medium leading-relaxed">{card.front}</p>
                     </div>
 
                     <div className="space-y-1 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                      <span className="text-10 font-bold uppercase text-secondary">{t('s4m.inquirystudio.57')}</span>
+                      <span className="text-10 font-bold uppercase text-secondary">
+                        {t('s4m.inquirystudio.57')}
+                      </span>
                       <p className="text-secondary leading-relaxed">{card.back}</p>
                     </div>
 
