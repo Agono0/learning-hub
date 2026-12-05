@@ -89,6 +89,8 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import { useDirectionParam, useSourceParam } from '@/lib/direction-preview'
+import { ReadingDirections } from '@/components/reading/ReadingDirections'
 
 interface Source {
   id: number
@@ -274,6 +276,11 @@ export default function ReadingPage() {
   }
 
   const [activeId, setActiveId] = useState<number | null>(null)
+  // `?source=<id>` opens the shelf on that source, so a reading session can be linked to.
+  const linkedSource = useSourceParam()
+  useEffect(() => {
+    if (linkedSource !== null) setActiveId(linkedSource)
+  }, [linkedSource])
   const [studyMode, setStudyMode] = useState<StudyMode>('incremental')
   const [sq3rStep, setSq3rStep] = useState<Sq3rStep>('survey')
   const [peekDuringRecite, setPeekDuringRecite] = useState(false)
@@ -692,6 +699,32 @@ export default function ReadingPage() {
   const source = detail?.source
   const fragment = detail?.fragment
   const surveyHeadings = sq3rQuery.data?.session.surveyHeadings ?? []
+
+  // `?direction=a|b|c` renders a redesign direction in place of the shipped body. Absent, nothing
+  // below this line changes: the page a reader sees is the one that ships.
+  const direction = useDirectionParam()
+  if (direction) {
+    return (
+      <ReadingDirections
+        variant={direction}
+        lang={locale === 'ar' ? 'ar' : 'en'}
+        sources={librarySources}
+        activeId={activeId}
+        detail={source && fragment ? { source, fragment } : undefined}
+        mode={studyMode}
+        onSelect={setActiveId}
+        onMode={setStudyMode}
+        onContinue={() =>
+          patchSource.mutate({ position: fragment?.nextPosition ?? source?.position ?? 0 })
+        }
+        onAddSource={() => {
+          setFeedback(null)
+          setIngestOpen(true)
+        }}
+        t={tIdle}
+      />
+    )
+  }
 
   return (
     <div className="space-y-5">
