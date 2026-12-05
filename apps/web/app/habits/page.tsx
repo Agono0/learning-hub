@@ -447,9 +447,7 @@ export default function HabitsPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this habit?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {HABIT_DELETE_BODY}
-            </AlertDialogDescription>
+            <AlertDialogDescription>{HABIT_DELETE_BODY}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep habit</AlertDialogCancel>
