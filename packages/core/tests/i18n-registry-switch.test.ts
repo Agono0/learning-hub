@@ -21,7 +21,18 @@ const imports = (file: string): string[] =>
 
 describe('English registry switch', () => {
   it('has no static edge from the registry or the core to the whole catalog or the lane table', () => {
-    expect(imports('registry.ts')).toEqual(['./en-core'])
+    // The English core and the locale manifest are the only static edges this file may have. The
+    // manifest (`i18n/locales.ts`) is the list of language codes, not catalog text, so it carries no
+    // keys into the graph; everything that does - the whole English catalog, the lane table and the
+    // Arabic half - has to stay behind the dynamic import asserted below. Pinned by name rather than
+    // as the exact import list, which failed on any legitimate addition without saying anything
+    // about the bytes.
+    const registryImports = imports('registry.ts')
+    expect(registryImports).toContain('./en-core')
+    expect(
+      registryImports.filter((spec) => spec !== './en-core' && spec !== '../locales'),
+      'catalogs/registry.ts may only import the English core and the locale manifest',
+    ).toEqual([])
     for (const file of ['en-core.ts', 'legacy-en.ts']) {
       for (const spec of imports(file)) {
         expect(spec).not.toMatch(/(^\.\/en$|lanes$|lanes\/index|en-lanes|lane-loaders|\.ar)/)
