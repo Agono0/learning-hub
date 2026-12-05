@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server'
 import React from 'react'
 import { BreathingCoherenceStudio } from '../src/components/coherence/BreathingCoherenceStudio'
 import { SleepConsolidationStudio } from '../src/components/SleepConsolidationStudio'
-import { AudioCommuteStudio } from '../src/components/AudioCommuteStudio'
+import { AudioCommuteStudio } from '../src/components/audio-commute/AudioCommuteStudio'
 
 describe('Coherence, Audio Commute & Sleep TMR Integration Surfaces', () => {
   describe('BreathingCoherenceStudio Component', () => {
