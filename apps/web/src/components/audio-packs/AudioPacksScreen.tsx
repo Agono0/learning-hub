@@ -19,7 +19,8 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { createPackImportAdapters, readInstalledPacks } from '@/lib/pack-store'
 import { importPackZip } from '@/lib/pack-import'
 import { useConfirm } from '@/components/ui/use-confirm'
-import { Badge, Button, Callout, EmptyState, PageHeader, Panel, TextArea } from '@/ui'
+import { Badge, Button, Callout, EmptyState, PageHeader, Panel } from '@/ui'
+import { AudioPackSubmitForm } from '@/components/audio-packs/AudioPackSubmitForm'
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_audio_packs_S6_AC } from '@learning-hub/core/i18n/catalogs/lanes/audio-packs-S6-AC'
 import {
@@ -63,7 +64,7 @@ export function AudioPacksScreen() {
   const queryClient = useQueryClient()
   const { ask, confirmDialog } = useConfirm()
   const [installed, setInstalled] = useState<InstalledPackRecord[] | null>(null)
-  const [text, setText] = useState('')
+
   const [lines, setLines] = useState<RefusalLine[]>([])
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
   /** The row whose install button opened the file picker, so a file can be checked against it. */
@@ -134,19 +135,6 @@ export function AudioPacksScreen() {
       setNotice({ tone: 'danger', text: t('audioPacks.submit.failed') })
     },
   })
-
-  const onSubmit = () => {
-    setNotice(null)
-    setLines([])
-    let body: unknown
-    try {
-      body = JSON.parse(text)
-    } catch {
-      setNotice({ tone: 'danger', text: t('audioPacks.submit.invalidJson') })
-      return
-    }
-    submit.mutate(body)
-  }
 
   const onWithdraw = async (listing: Listing, safety: boolean) => {
     const ok = await ask({
@@ -332,12 +320,14 @@ export function AudioPacksScreen() {
       </Panel>
 
       <Panel title={t('audioPacks.submit.title')} description={t('audioPacks.submit.help')}>
-        <TextArea
-          label={t('audioPacks.submit.label')}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          dir="ltr"
-          className="font-mono"
+        <AudioPackSubmitForm
+          t={t}
+          busy={submit.isPending}
+          onSubmit={(body) => {
+            setNotice(null)
+            setLines([])
+            submit.mutate(body)
+          }}
         />
         {lines.length > 0 && (
           <ul className="mt-3 list-disc space-y-1 ps-5 text-sm" role="alert">
@@ -346,16 +336,6 @@ export function AudioPacksScreen() {
             ))}
           </ul>
         )}
-        <div className="mt-3">
-          <Button
-            variant="primary"
-            loading={submit.isPending}
-            disabled={text.trim() === ''}
-            onClick={onSubmit}
-          >
-            {t('audioPacks.submit.action')}
-          </Button>
-        </div>
       </Panel>
       {confirmDialog}
     </div>
