@@ -71,6 +71,19 @@ test('firstLines names the finding, not the runner that wrapped it', () => {
   assert.match(picked.join(' '), /more lines/)
 })
 
+test('firstLines keeps a verdict line and the finding it counts', () => {
+  // The shape check:perf prints: the finding is marked in the list, and the FAIL line counts it. A
+  // reader needs both - the count alone is what made "1 finding(s) are not in the baseline" a
+  // sentence that named nothing.
+  const out =
+    'eager heavy packages: 287 pages scanned, 288 entries\n  ! zod (direct, 3 routes) via apps/web/app/courses/catalogue/page.tsx\nFAIL 1 finding(s) are not in the baseline.\n'
+  assert.deepEqual(firstLines(out, 8), [
+    'FAIL 1 finding(s) are not in the baseline.',
+    'eager heavy packages: 287 pages scanned, 288 entries',
+    '  ! zod (direct, 3 routes) via apps/web/app/courses/catalogue/page.tsx',
+  ])
+})
+
 test('check:members is the runner, so the chain cannot come back', () => {
   assert.equal(pkg.scripts['check:members'], 'node scripts/run-checks.mjs')
 })
