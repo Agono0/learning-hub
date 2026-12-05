@@ -28,6 +28,7 @@ import { apiSend } from '@/lib/transport'
 import { ArgumentationHUD, Badge, Button, Panel, Tabs } from '@/ui'
 import { FileCheck, Flame, Layers, RotateCcw, Scale, Sparkles, Swords, Target } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
 
 /**
@@ -50,6 +51,7 @@ function startStateFor(debate: ScientificDebateCase) {
 }
 
 export function ArgumentationStudio() {
+  const { t } = useAppTranslator()
   const debates = CANONICAL_SCIENTIFIC_DEBATES
   const initial = startStateFor(debates[0]!)
   const [selectedDebateId, setSelectedDebateId] = useState<string>(debates[0]!.id)
@@ -82,6 +84,7 @@ export function ArgumentationStudio() {
 
   // Calibrated Deck State
   const [calibratedDeck, setCalibratedDeck] = useState<CalibratedCERDeck | null>(null)
+  const [deckBuiltLocally, setDeckBuiltLocally] = useState(false)
   const [isGeneratingDeck, setIsGeneratingDeck] = useState(false)
 
   // Current Submission Object
@@ -161,18 +164,22 @@ export function ArgumentationStudio() {
         action: 'generate_deck',
         debateId: currentDebate.id,
         submission: currentSubmission,
-      }).catch(() => null)
+      })
 
       if (res && res.cards) {
         setCalibratedDeck(res)
+        setDeckBuiltLocally(false)
       } else {
+        // No deck came back: the local generator stands in, and the reader is told so.
         const localDeck = generateCERFSRSDeck(currentDebate, currentSubmission, evaluation)
         setCalibratedDeck(localDeck)
+        setDeckBuiltLocally(true)
       }
       setActiveTab('synthesis')
     } catch {
       const localDeck = generateCERFSRSDeck(currentDebate, currentSubmission, evaluation)
       setCalibratedDeck(localDeck)
+      setDeckBuiltLocally(true)
       setActiveTab('synthesis')
     } finally {
       setIsGeneratingDeck(false)
@@ -627,6 +634,12 @@ export function ArgumentationStudio() {
                 {calibratedDeck ? 'Regenerate Deck' : 'Generate Cards'}
               </Button>
             </div>
+
+            {deckBuiltLocally && (
+              <p className="text-11 text-status-warning-text">
+                {t('s4m.argumentation.deck.builtLocally')}
+              </p>
+            )}
 
             {calibratedDeck ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
