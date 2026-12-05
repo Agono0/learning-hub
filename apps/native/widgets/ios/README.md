@@ -6,7 +6,7 @@ opened in Xcode: this repository has no Xcode project at all (`apps/native/src-t
 machines can produce one. Treat every line here as a starting point that a person with a Mac must
 build, fix and verify on a device.
 
-What *is* verified is the data contract: the snapshot and config JSON these files decode are the
+What _is_ verified is the data contract: the snapshot and config JSON these files decode are the
 exact objects the web layer publishes (`apps/web/src/platform/widget-snapshot.ts`,
 `widget-config.ts`), and the row/empty/stale rules mirror the Android renderer that ships.
 

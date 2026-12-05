@@ -1,14 +1,15 @@
 /**
  * The widget snapshot: the numbers the widget paints, and the two rules that keep it honest.
  *
- *  1. A section the dashboard could not read is `unavailable`, not zero. "0 due" and "we could not
- *     count" are different facts, and the widget prints a dash for the second.
- *  2. The "next up" row carries the learner's own words only. App copy from the agenda is dropped
+ *  1. A section the dashboard could not read is reported as not readable, not zero. "0 due" and
+ *     "we could not count" are different facts, and the widget prints a dash for the second.
+ *  2. The next-up row carries the learner's own words only. App copy from the agenda is dropped
  *     so the Android renderer can supply it in the device language (Arabic included) instead of
  *     printing an English sentence inside an Arabic widget.
  */
 import { describe, expect, it } from 'vitest'
 import {
+  DEGRADED_SECTION,
   WIDGET_SNAPSHOT_VERSION,
   buildWidgetSnapshot,
   isWidgetSnapshot,
@@ -29,7 +30,7 @@ function source(overrides: Partial<WidgetSnapshotSource> = {}): WidgetSnapshotSo
     focusMinutesToday: 25,
     agenda: [
       { kind: 'lesson', title: 'Cell respiration' },
-      { kind: 'review', title: 'Review 12 due cards' },
+      { kind: 'journal', title: 'Review 12 due cards' },
     ],
     ...overrides,
   }
@@ -54,7 +55,7 @@ describe('buildWidgetSnapshot', () => {
   })
 
   it('marks a section the dashboard could not read as unavailable, not zero', () => {
-    const snapshot = buildWidgetSnapshot(source({ degraded: ['reviews'] }), NOW)
+    const snapshot = buildWidgetSnapshot(source({ degraded: [DEGRADED_SECTION.due] }), NOW)
     expect(snapshot.unavailable).toEqual(['due'])
   })
 
@@ -104,8 +105,8 @@ describe('pickWidgetNext', () => {
   })
 
   it('drops app copy, so the widget can translate the row itself', () => {
-    expect(pickWidgetNext([{ kind: 'review', title: 'Review 12 due cards' }])).toEqual({
-      kind: 'review',
+    expect(pickWidgetNext([{ kind: 'journal', title: 'Review 12 due cards' }])).toEqual({
+      kind: 'journal',
       title: null,
     })
   })

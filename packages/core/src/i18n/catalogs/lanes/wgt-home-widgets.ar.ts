@@ -16,7 +16,8 @@ export const ar: Record<string, string> = {
   'widgets.content.nextHint': 'أول شيء في أجندة اليوم.',
   'widgets.content.focus': 'تركيز اليوم',
   'widgets.content.focusHint': 'دقائق التركيز التي أكملتها اليوم.',
-  'widgets.content.limit': 'يعرض الودجت {max} صفوف كحد أقصى. أوقف صفًا لتشغيل آخر.',
+  'widgets.content.limit':
+    'يعرض الودجت {max, plural, zero {لا صفوف} one {صفًا واحدًا} two {صفين} few {# صفوف} many {# صفًا} other {# صفًا}} كحد أقصى. أوقف صفًا لتشغيل آخر.',
 
   'widgets.look.title': 'الشكل',
   'widgets.look.accent': 'لون التمييز',
@@ -56,7 +57,8 @@ export const ar: Record<string, string> = {
     'هذا المشغّل لا يسمح للتطبيق بوضع ودجت. أضفه من الشاشة الرئيسية بدلًا من ذلك.',
   'widgets.action.addFailed': 'تعذّر سؤال المشغّل. أضف الودجت من الشاشة الرئيسية بدلًا من ذلك.',
 
-  'widgets.status.placed': '{count} على هذه الشاشة الرئيسية',
+  'widgets.status.placed':
+    '{count, plural, zero {لا ودجت على هذه الشاشة الرئيسية} one {ودجت واحد على هذه الشاشة الرئيسية} two {ودجتان على هذه الشاشة الرئيسية} few {# ودجات على هذه الشاشة الرئيسية} many {# ودجتًا على هذه الشاشة الرئيسية} other {# ودجت على هذه الشاشة الرئيسية}}',
   'widgets.status.placedNone': 'ليس على الشاشة الرئيسية بعد',
   'widgets.status.lastSynced': 'آخر مزامنة {when}',
   'widgets.status.neverSynced': 'لم تتم مزامنة بعد',

@@ -19,6 +19,9 @@
 import type { AgendaItem } from '@learning-hub/core'
 import type { WidgetContentId } from './widget-config'
 
+/** The dashboard section names that arrive in `degraded`, mapped to the rows they feed. */
+export const DEGRADED_SECTION = { due: 'reviews', streak: 'streak', next: 'agenda' } as const
+
 /** Bumped when the snapshot's shape changes in a way the Android renderer must notice. */
 export const WIDGET_SNAPSHOT_VERSION = 1
 
@@ -99,9 +102,9 @@ export function pickWidgetNext(agenda: WidgetSnapshotSource['agenda']): WidgetNe
 export function buildWidgetSnapshot(source: WidgetSnapshotSource, now: Date): WidgetSnapshot {
   const degraded = new Set(source.degraded ?? [])
   const unavailable: WidgetContentId[] = []
-  if (degraded.has('reviews')) unavailable.push('due')
-  if (degraded.has('streak')) unavailable.push('streak')
-  if (degraded.has('agenda')) unavailable.push('next')
+  if (degraded.has(DEGRADED_SECTION.due)) unavailable.push('due')
+  if (degraded.has(DEGRADED_SECTION.streak)) unavailable.push('streak')
+  if (degraded.has(DEGRADED_SECTION.next)) unavailable.push('next')
   return {
     version: WIDGET_SNAPSHOT_VERSION,
     publishedAt: now.toISOString(),

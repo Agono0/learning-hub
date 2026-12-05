@@ -45,7 +45,7 @@ describe('normalizeWidgetConfig', () => {
   })
 
   it('snaps an unknown accent, theme or density back to the default', () => {
-    const config = normalizeWidgetConfig({ accent: 'teal', theme: 'sepia', density: 'huge' })
+    const config = normalizeWidgetConfig({ accent: 'ultraviolet', theme: 'sepia', density: 'huge' })
     expect(config.accent).toBe(DEFAULT_WIDGET_CONFIG.accent)
     expect(config.theme).toBe(DEFAULT_WIDGET_CONFIG.theme)
     expect(config.density).toBe(DEFAULT_WIDGET_CONFIG.density)
@@ -86,7 +86,7 @@ describe('widgetConfigsEqual', () => {
     const a = normalizeWidgetConfig({ content: ['due', 'next'] })
     const b = normalizeWidgetConfig({ content: ['next', 'due'] })
     expect(widgetConfigsEqual(a, b)).toBe(true)
-    expect(widgetConfigsEqual(a, { ...b, accent: 'rose' })).toBe(false)
+    expect(widgetConfigsEqual(a, { ...b, accent: WIDGET_ACCENTS[1] })).toBe(false)
     expect(widgetConfigsEqual(a, { ...b, content: ['due'] })).toBe(false)
   })
 })

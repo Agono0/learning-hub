@@ -456,7 +456,7 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
       </Panel>
 
       <Panel title={t('widgets.steps.title')}>
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-secondary">
+        <ol className="list-decimal space-y-1 ps-5 text-sm text-secondary">
           <li>{t('widgets.steps.one')}</li>
           <li>{t('widgets.steps.two')}</li>
           <li>{t('widgets.steps.three')}</li>

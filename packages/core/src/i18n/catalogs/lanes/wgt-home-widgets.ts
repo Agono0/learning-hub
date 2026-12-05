@@ -24,7 +24,8 @@ export const en: Record<string, string> = {
   'widgets.content.nextHint': 'The first thing on today’s agenda.',
   'widgets.content.focus': 'Focus today',
   'widgets.content.focusHint': 'Minutes of focus you have completed today.',
-  'widgets.content.limit': 'A widget shows {max} rows at most. Turn one off to turn another on.',
+  'widgets.content.limit':
+    'A widget shows {max, plural, one {# row} other {# rows}} at most. Turn one off to turn another on.',
 
   'widgets.look.title': 'How it looks',
   'widgets.look.accent': 'Accent',
@@ -67,7 +68,7 @@ export const en: Record<string, string> = {
   'widgets.action.addFailed':
     'Could not ask the launcher. Add the widget from the home screen instead.',
 
-  'widgets.status.placed': '{count} on this home screen',
+  'widgets.status.placed': '{count, plural, one {On this home screen} other {# on this home screen}}',
   'widgets.status.placedNone': 'Not on the home screen yet',
   'widgets.status.lastSynced': 'Last synced {when}',
   'widgets.status.neverSynced': 'Never synced',
