@@ -42,7 +42,8 @@ export const ar: Record<string, string> = {
   'planShare.panel.inviteRevoke': 'ألغِ',
   'planShare.panel.inviteAccepted': 'مقبولة',
   'planShare.panel.error': 'لم ينجح ذلك. حاول مرة أخرى.',
-  'planShare.action.failed': 'لم ينجح ذلك. لم يتغيّر شيء - تحقّق من قائمة المشاركات قبل المحاولة مرة أخرى.',
+  'planShare.action.failed':
+    'لم ينجح ذلك. لم يتغيّر شيء - تحقّق من قائمة المشاركات قبل المحاولة مرة أخرى.',
   'planShare.panel.loadFailed': 'تعذّرت قراءة مشاركاتك.',
   'planShare.panel.open': 'افتح الصفحة المشتركة',
 
@@ -99,7 +100,8 @@ export const ar: Record<string, string> = {
   'planShare.accept.wrongAccount': 'هذه الدعوة لحساب آخر. سجّل الدخول بالحساب الذي خُصصت له الدعوة.',
   'planShare.accept.expired': 'انتهت صلاحية هذه الدعوة. اطلب من المالك دعوة جديدة.',
   'planShare.accept.notFound': 'هذه الدعوة غير متاحة.',
-  'planShare.accept.notPending': 'هذه الدعوة لم تعد مفتوحة: قد تكون انتهت صلاحيتها أو سُحبت أو قُبلت بالفعل.',
+  'planShare.accept.notPending':
+    'هذه الدعوة لم تعد مفتوحة: قد تكون انتهت صلاحيتها أو سُحبت أو قُبلت بالفعل.',
   'planShare.accept.failed': 'لم نتمكن من قبول هذه الدعوة. حاول مرة أخرى.',
 
   // ── الترحيب بمساحة عمل مشتركة (LIB-2) ──────────────────────────────────────────────────────

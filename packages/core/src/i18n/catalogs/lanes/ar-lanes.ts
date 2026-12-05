@@ -45,6 +45,7 @@ import { ar as ar_a16_support_surface } from './a16-support-surface.ar'
 import { ar as ar_a16_time_limits } from './a16-time-limits.ar'
 import { ar as ar_a16_watched_folders } from './a16-watched-folders.ar'
 import { ar as ar_a16b_cognitive_forms } from './a16b-cognitive-forms.ar'
+import { ar as ar_a17_route_planner } from './a17-route-planner.ar'
 import { ar as ar_a17_shell_mobile } from './a17-shell-mobile.ar'
 import { ar as ar_a18_footnotes } from './a18-footnotes.ar'
 import { ar as ar_a18_fragments } from './a18-fragments.ar'
@@ -52,6 +53,7 @@ import { ar as ar_a18_install_affordance } from './a18-install-affordance.ar'
 import { ar as ar_a18_outline } from './a18-outline.ar'
 import { ar as ar_a18_quotes } from './a18-quotes.ar'
 import { ar as ar_a18_resume } from './a18-resume.ar'
+import { ar as ar_a18_route_motivation } from './a18-route-motivation.ar'
 import { ar as ar_a18b_sw_update } from './a18b-sw-update.ar'
 import { ar as ar_a28_notes_transfer } from './a28-notes-transfer.ar'
 import { ar as ar_a3_pages_workspace } from './a3-pages-workspace.ar'
@@ -230,10 +232,12 @@ import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
+import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
+import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
@@ -336,6 +340,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a16_time_limits,
   ar_a16_watched_folders,
   ar_a16b_cognitive_forms,
+  ar_a17_route_planner,
   ar_a17_shell_mobile,
   ar_a18_footnotes,
   ar_a18_fragments,
@@ -343,6 +348,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a18_outline,
   ar_a18_quotes,
   ar_a18_resume,
+  ar_a18_route_motivation,
   ar_a18b_sw_update,
   ar_a28_notes_transfer,
   ar_a3_pages_workspace,
@@ -521,10 +527,12 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l9c_tutor_counter,
   ar_l9d_tutor_lifecycle,
   ar_lms_discussion,
+  ar_m1_state_messages,
   ar_onboarding_tips_S6_G,
   ar_online_hub,
   ar_p1_designer_panels,
   ar_p2_page_building,
+  ar_pln_page,
   ar_pln_workload,
   ar_pro_guest_reader,
   ar_quotes_library,

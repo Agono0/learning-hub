@@ -8,10 +8,12 @@
  * with no cron still runs its schedules. Nothing in this file cares how the call is scheduled.
  */
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
 import { runDueBackups } from '../../../backup-due'
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const results = await runDueBackups({ workspaceId })
   return Response.json({

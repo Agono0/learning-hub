@@ -67,7 +67,9 @@ describe('readiness components', () => {
     )
     expect(html).toContain('width:33%')
     expect(html).toContain('width:100%')
-    expect(html).toContain('left:90%')
+    // The marker moved from a physical `left` to the logical inset: in an RTL page a physical
+    // `left` put the target at the wrong end of the bar.
+    expect(html).toContain('inset-inline-start:90%')
   })
 
   it('table renders one row per group and nothing when empty', () => {

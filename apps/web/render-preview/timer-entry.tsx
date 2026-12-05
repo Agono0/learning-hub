@@ -86,7 +86,8 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       correctedMinutes: 0,
     })
   }
-  if (/^\/api\/study-sessions\/[^/]+\/end$/.test(path)) return json({ session: { id: 'sess-open' } })
+  if (/^\/api\/study-sessions\/[^/]+\/end$/.test(path))
+    return json({ session: { id: 'sess-open' } })
   if (path.startsWith('/api/settings')) return json({ settings: {} })
 
   console.warn('[timer-harness] unhandled', method, path)

@@ -24,6 +24,7 @@
 export const READING_LANES = [
   'l6-learning-capture',
   'l6-reading-literals',
+  'l6-source-trash',
   'l6b-reading-panels',
   'l6d-reading-studio',
   'l6m-multidoc',

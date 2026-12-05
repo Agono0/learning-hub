@@ -82,6 +82,8 @@ export const en: Record<string, string> = {
   'cards.browser.preview.typeWord': 'Type {word} to confirm.',
   'cards.browser.applied': '{n, plural, one {Changed # card.} other {Changed # cards.}}',
   'cards.browser.undo': 'Undo',
+  'cards.browser.pagePrev': 'Previous page',
+  'cards.browser.pageNext': 'Next page',
   'cards.browser.undone': '{n, plural, one {Put # card back.} other {Put # cards back.}}',
   'cards.browser.undo.refused.reviewed-since':
     'A card here was reviewed after the change, so its new schedule would be lost. Undo refused.',

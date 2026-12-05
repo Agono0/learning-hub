@@ -163,9 +163,10 @@ export function WrapUpPanel({
   const { t } = useAppTranslator(locale)
   const [note, setNote] = useState('')
   const [noteSaved, setNoteSaved] = useState(false)
-  const minutes = (s: number) => formatNumber(Math.round(s / 60), locale)
-  // A plural argument is a number: the message formats it with the locale's digits itself.
-  const minuteCount = (s: number) => Math.round(s / 60)
+  // A plural message formats its own argument, so a count goes in as a number; a plain
+  // placeholder takes the formatted string.
+  const minutesCount = (s: number) => Math.round(s / 60)
+  const minutes = (s: number) => formatNumber(minutesCount(s), locale)
   const view = wrapUpView({
     focusedSeconds: wrapUp.focusedSeconds,
     plannedMinutes: wrapUp.plannedMinutes,
@@ -194,9 +195,9 @@ export function WrapUpPanel({
 
   const value = (label: string): string => {
     if (label === 'Length')
-      return t('focus.wrapup.minutesValue', { n: minuteCount(wrapUp.focusedSeconds) })
+      return t('focus.wrapup.minutesValue', { n: minutesCount(wrapUp.focusedSeconds) })
     if (label === 'Today')
-      return t('focus.wrapup.minutesValue', { n: minuteCount(wrapUp.todayTotalSeconds) })
+      return t('focus.wrapup.minutesValue', { n: minutesCount(wrapUp.todayTotalSeconds) })
     return ''
   }
 
@@ -253,9 +254,7 @@ export function WrapUpPanel({
 
       {continueMinutes !== null && onContinue && (
         <div className="space-y-2" data-continue-offer="">
-          <p className="text-sm">
-            {t('focEnd.offer.line', { n: continueMinutes })}
-          </p>
+          <p className="text-sm">{t('focEnd.offer.line', { n: continueMinutes })}</p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"

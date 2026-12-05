@@ -9,6 +9,7 @@
  * comment above them said left, and a screen that can only be checked by hand is a screen nobody checks.
  */
 import React from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import {
   turnEdge,
@@ -161,7 +162,8 @@ export interface ReaderSettingsLabels {
   title: string
   font: string
   size: string
-  lineHeight: (value: string) => string
+  /** The current line spacing as a number; the label decides how many decimals it shows. */
+  lineHeight: (value: number) => string
   direction: string
   directionChoices: Record<DirectionPreference, string>
   directionNote: string
@@ -285,14 +287,14 @@ export function ReaderSettingsSheet({
                     data-size-level={step}
                     data-size-px={size}
                   >
-                    {size}
+                    {formatAppNumber(size)}
                   </button>
                 ))}
               </div>
             </div>
 
             <label className="block">
-              {labels.lineHeight(settings.lineHeight.toFixed(1))}
+              {labels.lineHeight(settings.lineHeight)}
               <input
                 className="mt-1 w-full"
                 type="range"

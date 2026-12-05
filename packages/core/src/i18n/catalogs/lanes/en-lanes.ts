@@ -46,6 +46,7 @@ import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
+import { en as en_a17_route_planner } from './a17-route-planner'
 import { en as en_a17_shell_mobile } from './a17-shell-mobile'
 import { en as en_a18_footnotes } from './a18-footnotes'
 import { en as en_a18_fragments } from './a18-fragments'
@@ -53,6 +54,7 @@ import { en as en_a18_install_affordance } from './a18-install-affordance'
 import { en as en_a18_outline } from './a18-outline'
 import { en as en_a18_quotes } from './a18-quotes'
 import { en as en_a18_resume } from './a18-resume'
+import { en as en_a18_route_motivation } from './a18-route-motivation'
 import { en as en_a18b_sw_update } from './a18b-sw-update'
 import { en as en_a28_notes_transfer } from './a28-notes-transfer'
 import { en as en_a3_pages_workspace } from './a3-pages-workspace'
@@ -231,10 +233,12 @@ import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
+import { en as en_m1_state_messages } from './m1-state-messages'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
+import { en as en_pln_page } from './pln-page'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
@@ -337,6 +341,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_time_limits,
   en_a16_watched_folders,
   en_a16b_cognitive_forms,
+  en_a17_route_planner,
   en_a17_shell_mobile,
   en_a18_footnotes,
   en_a18_fragments,
@@ -344,6 +349,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a18_outline,
   en_a18_quotes,
   en_a18_resume,
+  en_a18_route_motivation,
   en_a18b_sw_update,
   en_a28_notes_transfer,
   en_a3_pages_workspace,
@@ -522,10 +528,12 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l9c_tutor_counter,
   en_l9d_tutor_lifecycle,
   en_lms_discussion,
+  en_m1_state_messages,
   en_onboarding_tips_S6_G,
   en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
+  en_pln_page,
   en_pln_workload,
   en_pro_guest_reader,
   en_quotes_library,

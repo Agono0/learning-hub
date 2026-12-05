@@ -672,7 +672,12 @@ export function FocusLifecycle({
 
   const minutesLabel = useCallback(
     (seconds: number) =>
-      t('focus.wrapup.minutesValue', { n: Math.max(1, Math.ceil(seconds / 60)) }),
+      t('focus.wrapup.minutesValue', {
+        // The count, not a formatted string: the Arabic entry is an ICU plural and needs a number.
+        n: Math.max(1, Math.ceil(seconds / 60)),
+      }),
+    // `locale` is not read here: `t` is the translator built from it, so listing both asked for a
+    // rebuild the label did not need.
     [t],
   )
 

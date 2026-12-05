@@ -108,7 +108,7 @@ export function SessionHistory({ locale }: { locale: string }) {
     }
     if (
       !(await ask({
-        title: t('focus.history.confirmRange', { count: n(count) }),
+        title: t('focus.history.confirmRange', { count }),
         confirmLabel: t('focus.history.deleteRange'),
         cancelLabel: t('focus.confirm.cancel'),
         destructive: true,
@@ -118,7 +118,7 @@ export function SessionHistory({ locale }: { locale: string }) {
     try {
       await apiSend(`/api/sessions?from=${from}&to=${to}&count=${count}`, 'DELETE')
     } catch (err) {
-      setMessage(writeFailureText(err, 'that change'))
+      setMessage(writeFailureText(err, 'failure.what.change'))
     }
     await load()
   }
@@ -144,7 +144,7 @@ export function SessionHistory({ locale }: { locale: string }) {
             ? t('focus.history.weekEmpty')
             : t('focus.history.week', {
                 minutes: n(minutesOf(week.focusedSeconds)),
-                count: n(week.sessions),
+                count: week.sessions,
               })}
         </p>
       )}
