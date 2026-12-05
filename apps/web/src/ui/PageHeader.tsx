@@ -19,7 +19,11 @@ export function PageHeader({ title, subtitle, actions, icon }: PageHeaderProps) 
           {icon}
           {title}
         </h1>
-        {subtitle && <p className="mt-1.5 max-w-prose text-sm text-secondary">{subtitle}</p>}
+        {subtitle && (
+          <p dir="auto" className="mt-1.5 max-w-prose text-sm text-secondary">
+            {subtitle}
+          </p>
+        )}
       </div>
       {actions && (
         <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>

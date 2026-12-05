@@ -56,7 +56,7 @@ export default function AnalogyPage() {
             <GitCompare className="h-4 w-4" />
             <span>{t('s4m.analogy.02')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
+          <p dir="auto" className="mt-2 text-xs leading-relaxed text-secondary">
             Analogies map systems of relational predicates (especially higher-order causal chains
             like `CAUSE` and `PREVENTS`) rather than superficial entity attributes (color, size,
             domain vocabulary).
@@ -68,7 +68,7 @@ export default function AnalogyPage() {
             <Brain className="h-4 w-4" />
             <span>{t('s4m.analogy.03')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
+          <p dir="auto" className="mt-2 text-xs leading-relaxed text-secondary">
             A single analog yields only ~30% spontaneous transfer. Juxtaposing two structurally
             isomorphic base stories with an explicit convergence schema surges spontaneous solution
             transfer to over 80%.
@@ -80,7 +80,7 @@ export default function AnalogyPage() {
             <Sparkles className="h-4 w-4" />
             <span>{t('s4m.analogy.04')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
+          <p dir="auto" className="mt-2 text-xs leading-relaxed text-secondary">
             Transferring solutions across disparate contexts de-biases memory from local retrieval
             cues, conferring up to a 2.50x initial stability bonus in FSRS spaced repetition
             scheduling.

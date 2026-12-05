@@ -768,7 +768,7 @@ export function CognitiveApprenticeshipStudio() {
                 <Brain className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 Collins-Brown Method 4: Articulation
               </span>
-              <p className="text-tertiary">
+              <p dir="auto" className="text-tertiary">
                 Verbalize and isolate the implicit heuristics witnessed during expert modeling.
                 Choosing the deep diagnostic rationale unlocks permanent tacit principles in your
                 mastery ledger.
@@ -884,7 +884,7 @@ export function CognitiveApprenticeshipStudio() {
                 <Compass className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 Collins-Brown Method 5: Reflection
               </span>
-              <p className="text-secondary">
+              <p dir="auto" className="text-secondary">
                 Compare your mental models directly against those of the expert. Notice the shift
                 from operational procedural execution to invariant structural reasoning.
               </p>
@@ -1011,7 +1011,7 @@ export function CognitiveApprenticeshipStudio() {
                   <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                   FSRS-6 Tacit Heuristic Flashcards ({exportedCards.length} Cards)
                 </h3>
-                <p className="text-xs text-secondary">
+                <p dir="auto" className="text-xs text-secondary">
                   Spaced repetition prompts engineered to consolidate expert tacit models into
                   durable long-term schemas.
                 </p>
