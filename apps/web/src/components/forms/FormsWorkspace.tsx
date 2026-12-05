@@ -73,6 +73,8 @@ export function FormsWorkspace() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     const wanted = new URLSearchParams(window.location.search)
     if (wanted.get('form')) setFormId(wanted.get('form') ?? '')
     // A notice links here with `?form=<id>&tab=responses`.
@@ -88,6 +90,8 @@ export function FormsWorkspace() {
   }, [attempt])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     setDatabases([])
     setDatabaseId('')
     setDatabasesError(null)
