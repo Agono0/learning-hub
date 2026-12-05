@@ -10,8 +10,11 @@ import { useState } from 'react'
 import { Clipboard } from 'lucide-react'
 import { formatRunShareText, type ShareRunInput } from '@learning-hub/core'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
 export function CopyRunSummary({ run }: { run: ShareRunInput }): React.ReactElement {
+  const { t } = useAppTranslator()
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
 
   async function copy(): Promise<void> {
@@ -27,7 +30,11 @@ export function CopyRunSummary({ run }: { run: ShareRunInput }): React.ReactElem
   return (
     <Button variant="secondary" data-testid="arena-copy-summary" onClick={() => void copy()}>
       <Clipboard className="me-2 h-4 w-4" aria-hidden="true" />
-      {state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy run summary'}
+      {state === 'copied'
+        ? t('arena.copy.copied')
+        : state === 'failed'
+          ? t('arena.copy.failed')
+          : t('arena.copy.summary')}
     </Button>
   )
 }
