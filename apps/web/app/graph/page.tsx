@@ -25,7 +25,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, PageHeader, Skeleton, Bidi } from '@/ui'
+import { Callout, EmptyState, LoadFailure, PageHeader, Skeleton, Bidi } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -211,10 +211,11 @@ export default function GraphPage() {
   }, [])
 
   // Full graph data
-  const { data } = useQuery<{ nodes: GraphNode[]; edges: GraphEdge[] }>({
+  const graphQuery = useQuery<{ nodes: GraphNode[]; edges: GraphEdge[] }>({
     queryKey: ['graph'],
     queryFn: () => apiGet<{ nodes: GraphNode[]; edges: GraphEdge[] }>('/api/graph'),
   })
+  const data = graphQuery.data
 
   // Prerequisite dependencies data
   const prereqQuery = useQuery<{ ok: boolean; dependencies: ConceptDependency[] }>({
@@ -357,7 +358,18 @@ export default function GraphPage() {
           </div>
 
           <div className="panel h-[65vh] overflow-hidden">
-            {data === undefined ? (
+            {graphQuery.isError ? (
+              // A failed read is not "still loading" (#2347). It used to sit on the skeleton branch
+              // forever, inside an aria-hidden wrapper, so the page said nothing and offered no way
+              // back.
+              <div className="grid h-full place-items-center p-6">
+                <LoadFailure
+                  error={graphQuery.error}
+                  what={t('graph.what')}
+                  onRetry={() => void graphQuery.refetch()}
+                />
+              </div>
+            ) : data === undefined ? (
               <div className="grid h-full place-items-center" aria-hidden="true">
                 <Skeleton className="h-full w-full" />
               </div>
@@ -458,6 +470,15 @@ export default function GraphPage() {
                   <Skeleton className="h-12 w-full" />
                   <Skeleton className="h-12 w-full" />
                 </div>
+              ) : prereqQuery.isError ? (
+                // "No prerequisites" is an answer, and a failed read is not one (#2347). On the one
+                // view whose job is to say what must come first, this used to tell a learner that a
+                // concept had none whenever the read failed.
+                <LoadFailure
+                  error={prereqQuery.error}
+                  what={t('graph.prereq.what')}
+                  onRetry={() => void prereqQuery.refetch()}
+                />
               ) : deps.length === 0 ? (
                 <EmptyState title="No prerequisite chains yet">
                   Add dependencies above to enable remedial pauses.
