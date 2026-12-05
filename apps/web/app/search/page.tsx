@@ -29,7 +29,7 @@ import {
   shouldOfferSeeAll,
 } from '@learning-hub/core/capture/global-search'
 import {
-  SCOPE_LABELS,
+  scopeLabel,
   beginSearch,
   finishSearch,
   failSearch,
@@ -442,10 +442,10 @@ function SearchPageInner() {
           {mode === 'everything' && (
             <ChipPicker
               className="mt-3"
-              label="Search in"
+              label={t('search.scope.label')}
               items={SEARCH_SCOPES.map((scope) => ({
                 value: scope,
-                label: SCOPE_LABELS[scope] ?? scope,
+                label: scopeLabel(scope, t),
               }))}
               value={activeScope}
               onChange={(scope) => {
@@ -510,7 +510,7 @@ function SearchPageInner() {
                         <section key={group} className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
-                              {SCOPE_LABELS[group]} {count ? `· ${count}` : ''}
+                              {scopeLabel(group, t)} {count ? `· ${count}` : ''}
                             </h3>
                             {count &&
                               count !== '0' &&
@@ -520,7 +520,10 @@ function SearchPageInner() {
                                   className="text-xs underline text-tertiary"
                                   onClick={() => setActiveScope(group)}
                                 >
-                                  See all {count} in {SCOPE_LABELS[group]}
+                                  {t('search.results.see-all', {
+                                    count,
+                                    scope: scopeLabel(group, t),
+                                  })}
                                 </button>
                               )}
                           </div>
@@ -581,7 +584,7 @@ function SearchPageInner() {
                 )}
                 {search.more && (
                   <button type="button" className="btn-secondary" onClick={search.loadMore}>
-                    Load more in {SCOPE_LABELS[activeScope] ?? activeScope}
+                    {t('search.results.load-more', { scope: scopeLabel(activeScope, t) })}
                   </button>
                 )}
               </div>
