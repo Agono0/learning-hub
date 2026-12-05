@@ -15,8 +15,13 @@ export function currentLocale(): string {
   return readStoredSetting<string>('language.locale')
 }
 
-/** Active numeral preference from `language.numerals` ('auto' | 'latn' | 'arab'). */
-function currentNumerals(): string {
+/**
+ * Active numeral preference from `language.numerals` ('auto' | 'latn' | 'arab').
+ *
+ * Exported for `lib/count-format`, which formats a count for a reader whose locale is passed in
+ * rather than read from the store: the numerals still belong to the reader.
+ */
+export function currentNumerals(): string {
   return readStoredSetting<string>('language.numerals')
 }
 
