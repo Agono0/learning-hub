@@ -121,14 +121,19 @@ test('unit legs: one per workspace, a mode each, and no legs when there is nothi
     legs.map((l) => l.workspace),
     JSON.parse(r.unit_full).concat(JSON.parse(r.unit_changed)),
   )
-  assert.deepEqual(legs, [{ workspace: '@learning-hub/extension', mode: 'changed' }])
+  assert.deepEqual(legs, [
+    { workspace: '@learning-hub/extension', mode: 'changed', wall_seconds: 300 },
+  ])
   assert.equal(r.unit, 'true')
 
   // A push to main runs every suite whole, so no leg is on the changed selection.
   const full = run([], { full: true })
   const fullLegs = JSON.parse(full.unit_legs)
   assert.ok(fullLegs.length > 0, 'a full run must produce legs')
-  assert.deepEqual(fullLegs.map((l) => l.mode), fullLegs.map(() => 'all'))
+  assert.deepEqual(
+    fullLegs.map((l) => l.mode),
+    fullLegs.map(() => 'all'),
+  )
 
   // Docs only: nothing to test, so no leg - and `unit` says so instead of leaving the job to build a
   // matrix from an empty list, which would run no job and read as a pass.
@@ -283,4 +288,23 @@ test('web is sharded, and its shards cover the suite exactly once', () => {
     webMain.map((l) => `${l.mode} ${l.shard}`),
     ['all 1/3', 'all 2/3', 'all 3/3'],
   )
+})
+
+test('every unit leg carries a wall taken from its own measurement', () => {
+  // A wall set with room to spare hides the size of the suite instead of reporting it, so the wall
+  // is twice the measured step of that leg, and never below five minutes for a leg that finishes in
+  // seconds. Run 47539887661 measured them; web's slowest shard was 483s.
+  const legs = JSON.parse(run([], { full: true }).unit_legs)
+  for (const leg of legs) {
+    assert.ok(leg.wall_seconds >= 300, `${leg.workspace} has no usable wall`)
+    assert.ok(leg.wall_seconds < 1800, `${leg.workspace}'s wall reaches the job's backstop`)
+  }
+  const web = legs.find((l) => l.workspace === '@learning-hub/web')
+  assert.equal(
+    web.wall_seconds,
+    1020,
+    'web: twice its slowest measured shard, rounded up to a minute',
+  )
+  const core = legs.find((l) => l.workspace === '@learning-hub/core')
+  assert.equal(core.wall_seconds, 1140)
 })

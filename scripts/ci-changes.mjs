@@ -38,14 +38,51 @@ export const UI_SHARDS = 4
 export const UNIT_SHARDS = { '@learning-hub/web': 3 }
 
 /**
+ * How long each unit leg's test step took, in seconds, measured in run 47539887661 on 2026-12-05,
+ * the first sharded run: ten legs, and every one of them finished. A leg's wall is twice its own
+ * measurement, rounded up to the next minute. A leg that doubles its cost is a regression worth
+ * failing on, and a wall with more room than that hides the size of the suite instead of reporting
+ * it. The job's 30-minute timeout stays above every one of these as a backstop, because a job
+ * stopped by its own wall concludes `cancelled`, which says nothing about whether the tests passed:
+ * that is how eight unit jobs in a row produced no verdict.
+ */
+export const UNIT_WALL_BASIS_SECONDS = {
+  '@learning-hub/web': 483, // the slowest of the three shards, 8m03s
+  '@learning-hub/core': 564, // 9m24s
+  '@learning-hub/db': 637, // 10m37s
+  '@learning-hub/cli': 7,
+  '@learning-hub/extension': 2,
+  '@learning-hub/mcp': 11,
+  '@learning-hub/server': 5,
+  '@learning-hub/worker': 6,
+}
+
+/**
+ * The wall a leg runs under: twice its measured step, never below five minutes. A workspace with no
+ * measurement gets the job's backstop minus a minute, which marks a leg nothing has ever timed.
+ */
+export function unitWallSeconds(workspace) {
+  const measured = UNIT_WALL_BASIS_SECONDS[workspace]
+  if (!measured) return 1740
+  return Math.max(300, Math.ceil((measured * 2) / 60) * 60)
+}
+
+/**
  * The legs one workspace contributes: one per shard, or a single unsharded leg.
  * `shard` is vitest's own `n/m` form, so the leg passes it through unchanged.
  */
 function legsFor(workspace, mode) {
   const shards = UNIT_SHARDS[workspace] ?? 1
-  if (shards <= 1) return [{ workspace, mode }]
-  return Array.from({ length: shards }, (_, i) => ({ workspace, mode, shard: `${i + 1}/${shards}` }))
+  const wall_seconds = unitWallSeconds(workspace)
+  if (shards <= 1) return [{ workspace, mode, wall_seconds }]
+  return Array.from({ length: shards }, (_, i) => ({
+    workspace,
+    mode,
+    shard: `${i + 1}/${shards}`,
+    wall_seconds,
+  }))
 }
+
 const UI_BASE_PORT = 3100
 
 const DOC_RE = /^docs\/|\.md$/i
