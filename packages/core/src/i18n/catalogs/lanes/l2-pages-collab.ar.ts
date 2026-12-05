@@ -565,11 +565,13 @@ export const ar: Record<string, string> = {
   'template.gallery.failed-save': 'لم تُحفظ تلك الصفحة كقالب.',
   'template.gallery.editor.page': 'عنوان الصفحة',
   'template.gallery.editor.person': 'اسم الشخص',
-  'template.save.too-large': 'هذه الصفحة تحتها {count} صفحة، أكثر من {limit} وهي حد القالب.',
+  'template.save.too-large':
+    '{count, plural, zero {لا صفحات تحت هذه الصفحة} one {تحت هذه الصفحة صفحة واحدة} two {تحت هذه الصفحة صفحتان} few {تحت هذه الصفحة # صفحات} many {تحت هذه الصفحة # صفحةً} other {تحت هذه الصفحة # صفحة}}، أكثر من {limit} وهي حد القالب.',
   'template.create.required': 'املأ الحقول المطلوبة: {fields}.',
   'template.pack.title': 'استيراد حزمة',
   'template.pack.file': 'ملف الحزمة',
-  'template.pack.summary': '{name}، {count} قالب، {size}',
+  'template.pack.summary':
+    '{name}، {count, plural, zero {لا قوالب} one {قالب واحد} two {قالبان} few {# قوالب} many {# قالبًا} other {# قالب}}، {size}',
   'template.pack.no-license': 'لا يوجد ترخيص مذكور، فشروطها غير معروفة.',
   'template.pack.problems': 'رُفضت هذه الحزمة',
   'template.pack.import': 'استورد الحزمة',
