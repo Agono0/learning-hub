@@ -29,7 +29,7 @@ import {
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui'
 
 export interface SkillsHUDProps {
   skill: SkillDefinition

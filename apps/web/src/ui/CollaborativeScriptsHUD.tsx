@@ -14,7 +14,7 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui'
 
 export interface CollaborativeScriptsHUDProps {
   evaluation: CollaborativeEvaluation
