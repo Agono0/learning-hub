@@ -5218,7 +5218,7 @@ export const formResponseIdentities = table(
     responseId: text('response_id').notNull(),
     createdAt: text('created_at').notNull(),
   },
-  (t) => [index('form_response_identities_key_idx').on(t.formId, t.identityKey)],
+  (t) => [uniqueIndex('form_response_identities_key_idx').on(t.formId, t.identityKey)],
 )
 export type FormResponseIdentityRow = typeof formResponseIdentities.$inferSelect
 
@@ -5287,7 +5287,7 @@ export const formSubmissionKeys = table(
     formVersionId: text('form_version_id'),
     createdAt: text('created_at').notNull(),
   },
-  (t) => [index('form_submission_keys_unique_idx').on(t.formId, t.keyHash)],
+  (t) => [uniqueIndex('form_submission_keys_unique_idx').on(t.formId, t.keyHash)],
 )
 export type FormSubmissionKeyRow = typeof formSubmissionKeys.$inferSelect
 
