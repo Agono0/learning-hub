@@ -27,6 +27,12 @@ const messages: Record<string, string> = {
 const t = (key: string, values?: Record<string, string | number>) =>
   (messages[key] ?? key).replace(/\{(\w+)\}/g, (_, k: string) => String(values?.[k] ?? ''))
 
+// Class attributes are matched by token, not by the whole string: `Button` composes the variant
+// class with a size class (`btn btn-md`), so `class="btn"` pinned a markup shape rather than the
+// design. Tokens are exact, so `btn-secondary` never counts as a primary.
+const withToken = (html: string, token: string) =>
+  [...html.matchAll(/class="([^"]*)"/g)].filter((m) => m[1].split(/\s+/).includes(token)).length
+
 const mention = (n: number) => ({
   pageId: `p${n}`,
   blockId: `b${n}`,
@@ -63,14 +69,14 @@ describe('mentions section design', () => {
 
   it('puts exactly one primary action on the section: Link all', () => {
     const html = render()
-    expect(html.match(/class="btn"/g) ?? []).toHaveLength(1)
+    expect(withToken(html, 'btn')).toBe(1)
     expect(html).toContain('Link all 3')
   })
 
   it('keeps link it as the row action and both ignore actions quiet', () => {
     const html = render()
-    expect(html.match(/class="btn-secondary"/g) ?? []).toHaveLength(3)
-    expect(html.match(/class="btn-ghost/g) ?? []).toHaveLength(6)
+    expect(withToken(html, 'btn-secondary')).toBe(3)
+    expect(withToken(html, 'btn-ghost')).toBe(6)
     // The rare, wide-scope ignore is the smallest thing in the row and sits away from the
     // two row actions, so it never outshouts "Link it".
     expect(html.match(/<span class="text-xs font-normal text-tertiary">/g) ?? []).toHaveLength(3)
