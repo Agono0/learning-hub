@@ -27,5 +27,7 @@ export const en: Record<string, string> = {
   'diagnostics.prune.confirm.yes': 'Remove the rows',
   'diagnostics.prune.confirm.no': 'Cancel',
   'diagnostics.no-workspace': 'Open a page first. The link index belongs to a workspace.',
+  'diagnostics.load-failed': 'The link index could not be loaded. The workspace list did not answer.',
+  'diagnostics.retry': 'Try again',
   'diagnostics.member-note': 'Only the workspace owner or an admin can open the link index.',
 }
