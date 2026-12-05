@@ -43,6 +43,7 @@ import {
   Images,
   Import,
   Inbox,
+  Keyboard,
   KeyRound,
   Layers,
   LayoutDashboard,
@@ -621,6 +622,8 @@ export const NAV: NavGroup[] = [
       { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
       { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
+      // The shortcuts screen was a registered page with no way in: no entry here and no link.
+      { href: '/settings/shortcuts', label: 'Keyboard shortcuts', icon: Keyboard },
       { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
       {
