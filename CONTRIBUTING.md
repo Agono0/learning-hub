@@ -18,20 +18,20 @@ npm run db:seed    # quotes + achievements + defaults (idempotent)
 npm run dev        # http://localhost:3000
 ```
 
-Before opening a PR, verify what you can and say what you ran. **There is no CI on a pull
-request**: `ci.yml` triggers on a push to `main` and on manual dispatch only, so nothing checks
-your branch for you and `main`'s run after the merge is the first one. The commands:
+Before opening a PR, verify what you can and say what you ran. A pull request gets part of CI, not
+all of it: `pr-checks.yml` runs `check:route-bytes`, `check:plural` and `check:render-manifest` against
+the merge base, and `ci.yml` runs a scoped typecheck, lint, format, commitlint and the tests for the
+workspaces the change touches. The `check:members` list, the production build and the browser suites
+run on the push to `main` only. The commands:
 
 ```bash
 npm run typecheck          # every workspace's tsc --noEmit
 npm run lint               # ESLint
 npm run format:check       # Prettier
-npm test                   # every workspace's unit suite, the same set the local gate allows
+npm test                   # every workspace's unit suite; the root script, slow
 ```
 
-`npm test` is the whole unit set and takes a while; while you iterate, run the workspace and file
-you touched instead, which is also in the gate. Either form satisfies it, and CI is not going to run
-the other one for you:
+While you iterate, run the workspace and file you touched instead of the whole set:
 
 ```bash
 npm run test --workspace @learning-hub/web -- tests/<file>.test.ts
