@@ -9,7 +9,7 @@
   "apps/web/src/components/AnalogicalTransferStudio.tsx": 1,
   "apps/web/src/components/AnchoredInstructionStudio.tsx": 2,
   "apps/web/src/components/AppShell.tsx": 1,
-  "apps/web/src/components/AudioCommuteStudio.tsx": 1,
+  "apps/web/src/components/audio-commute/AudioCommuteStudio.tsx": 1,
   "apps/web/src/components/CollaborativeScriptsStudio.tsx": 4,
   "apps/web/src/components/collections/CollectionDetail.tsx": 3,
   "apps/web/src/components/collections/CollectionsIndex.tsx": 1,
