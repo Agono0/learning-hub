@@ -4,7 +4,7 @@
  */
 import { and, eq, desc, inArray, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, withTransaction, MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db'
+import { db, cards, decks, withTransaction, MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db'
 import { eventBus } from '@learning-hub/core'
 import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
 import { cardPreviewText, sortCardsByText } from '@learning-hub/core'
@@ -160,6 +160,17 @@ export const POST = withRoute(async (req: Request) => {
   return Response.json({ ok: true, card, lint }, { status: 201 })
 })
 
+/**
+ * A foreign-key refusal from a bulk insert means the deck went away between the existence check
+ * and the write. It is a refusal the caller can act on, never a 500 (#2215).
+ */
+export function deckRefusal(err: unknown): ApiError | null {
+  const code = String((err as { code?: unknown })?.code ?? '')
+  return code.includes('FOREIGNKEY')
+    ? new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+    : null
+}
+
 /** Bulk create (paste import) — POST /api/cards?bulk=1 with { deckId, items: [...] }. */
 export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req)
@@ -168,34 +179,45 @@ export const PUT = withRoute(async (req: Request) => {
     throw new ApiError(400, 'unsupported')
   }
   const body = await readJson(req, bulkSchema)
+  // The deck is checked before the transaction. `bulkSchema` only says the id is a positive
+  // integer, so without this the first check is the insert's foreign key, which threw out of the
+  // transaction and surfaced as `{"error":"Internal error"}` with a 500 (#2215).
+  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   const created: number[] = []
   const rejected: { index: number; issues: string[] }[] = []
   const due = new Date().toISOString()
 
   // One atomic paste-import: either every valid item lands or none does.
-  withTransaction((tx) => {
-    for (let i = 0; i < body.items.length; i++) {
-      const item = body.items[i]!
-      const validated = validateCardContent(item.type ?? 'basic', item.content)
-      if (!validated.ok) {
-        rejected.push({ index: i, issues: validated.errors })
-        continue
+  try {
+    withTransaction((tx) => {
+      for (let i = 0; i < body.items.length; i++) {
+        const item = body.items[i]!
+        const validated = validateCardContent(item.type ?? 'basic', item.content)
+        if (!validated.ok) {
+          rejected.push({ index: i, issues: validated.errors })
+          continue
+        }
+        const [card] = tx
+          .insert(cards)
+          .values({
+            deckId: body.deckId,
+            type: item.type ?? 'basic',
+            content: validated.data,
+            tags: item.tags ?? [],
+            source: item.source ?? 'paste',
+            due,
+          })
+          .returning()
+          .all()
+        created.push(card!.id)
       }
-      const [card] = tx
-        .insert(cards)
-        .values({
-          deckId: body.deckId,
-          type: item.type ?? 'basic',
-          content: validated.data,
-          tags: item.tags ?? [],
-          source: item.source ?? 'paste',
-          due,
-        })
-        .returning()
-        .all()
-      created.push(card!.id)
-    }
-  })
+    })
+  } catch (err) {
+    const refusal = deckRefusal(err)
+    if (refusal) throw refusal
+    throw err
+  }
 
   if (created.length > 0) {
     eventBus.emit('card.created', { deckId: body.deckId, count: created.length })
