@@ -69,9 +69,7 @@ describe('a failed read in an admin panel is not a refusal', () => {
   for (const { name, node } of cases) {
     it(`${name} states what could not be read and offers the read again`, async () => {
       render(node)
-      await waitFor(() =>
-        expect(screen.getByText(securityEn['security.readFailed'])).toBeTruthy(),
-      )
+      await waitFor(() => expect(screen.getByText(securityEn['security.readFailed'])).toBeTruthy())
       expect(screen.getByText(securityEn['security.readFailed.retry'])).toBeTruthy()
       expect(screen.queryByText(securityEn['security.adminOnly'])).toBeNull()
     })
