@@ -18,8 +18,9 @@ import {
   evaluateStudentRepresentation,
   generatePFFSRSCards,
   getCanonicalPFScenarios,
-  getPFScenarioById,
   ImpasseAnalysisSchema,
+  resolvePFRequest,
+  resolvePFScenario,
   StudentGeneratedRepresentationSchema,
 } from '@learning-hub/core/productive-failure'
 import { readJson, withRoute } from '@/lib/api'
@@ -70,7 +71,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, PFActionSchema)
-  const scenario = getPFScenarioById(body.scenarioId) || getCanonicalPFScenarios()[0]
+  const { scenario, scenarioFallback } = resolvePFScenario(body.scenarioId)
 
   if (body.action === 'evaluate_representation') {
     const input = body.representationInput || {
@@ -86,39 +87,13 @@ export const POST = withRoute(async (req: Request) => {
       success: true,
       action: body.action,
       representation: evaluation,
+      scenarioId: scenario.id,
+      scenarioFallback,
     })
   }
 
-  const representations =
-    body.representations && body.representations.length > 0
-      ? body.representations
-      : scenario.exemplarStudentRepresentations.slice(0, 2)
-
-  const impasse = body.impasse || {
-    impasseEncountered: true,
-    failureModeIdentified: 'Boundary distribution breakdown',
-    boundaryConditionsTested: ['Outliers', 'Zeros'],
-    knowledgeGapArticulated: 'Need canonical invariant mapping',
-    affectiveImpasseRating: 4,
-    impasseDepthScore: 75,
-  }
-
-  const consolidationRatings = body.consolidationRatings || {
-    featureAlignment: 80,
-    parameterMapping: 80,
-    invariantGrasp: 80,
-  }
-
-  const transferResults = body.transferResults || [
-    { probeId: scenario.transferProbes[0].probeId, isCorrect: true, confidence: 4 },
-  ]
-
-  const metrics = calculatePFMetrics({
-    representations,
-    impasse,
-    consolidationRatings,
-    transferResults,
-  })
+  const { params, substituted } = resolvePFRequest(body.scenarioId, body)
+  const metrics = calculatePFMetrics(params)
 
   if (body.action === 'generate_deck') {
     const deck = generatePFFSRSCards(scenario, metrics)
@@ -126,6 +101,8 @@ export const POST = withRoute(async (req: Request) => {
       success: true,
       action: body.action,
       scenarioId: scenario.id,
+      scenarioFallback,
+      substituted,
       metrics,
       deck,
     })
@@ -135,6 +112,8 @@ export const POST = withRoute(async (req: Request) => {
     success: true,
     action: body.action,
     scenarioId: scenario.id,
+    scenarioFallback,
+    substituted,
     metrics,
   })
 })

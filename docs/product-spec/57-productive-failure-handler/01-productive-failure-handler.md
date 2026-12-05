@@ -22,9 +22,9 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/src/server/handlers/productive-failure/route.ts` (schema lines 27 to 58, GET lines 60 to 66, POST lines 68 to end).
 - **Dependencies:** PFM-102; `@learning-hub/core/productive-failure`; folder 25 file 157 (component owner).
 - **Acceptance:**
-  - [ ] A POST with no action computes metrics for the default scenario.
-  - [ ] An unknown scenarioId falls back to the first scenario.
-  - [ ] `evaluate_representation` with no input returns the placeholder evaluation.
+  - [x] A POST with no action computes metrics for the default scenario (`apps/web/tests/pf-handler.test.ts`).
+  - [x] An unknown scenarioId falls back to the first scenario, and the response now carries `scenarioFallback: true`.
+  - [x] `evaluate_representation` with no input returns the placeholder evaluation (`pf-handler.test.ts`).
 - **Test plan:** handler tests over the schema defaults and the scenario fallback.
 - **Sources:** repo verified at 6324989: `apps/web/src/server/handlers/productive-failure/route.ts` (read in full).
 - **Baseline:** [x] implemented: the handler ships.
@@ -41,14 +41,15 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
   4. The result is that a bare POST returns meaningful-looking metrics computed entirely from scenario exemplars and constants; callers must not present those as a real learner's scores.
   5. `generate_deck` feeds the computed metrics to `generatePFFSRSCards(scenario, metrics)` and returns `{ success, action, scenarioId, metrics, deck }`; plain `calculate_metrics` returns the same without `deck`.
   6. Provided inputs pass through untouched; the substitutions apply per field, not all-or-nothing.
+  7. The chain lives in `packages/core/src/productive-failure/request-defaults.ts` (`resolvePFRequest`). The metrics and deck responses add `substituted` (the inputs the caller did not supply, in the order representations, impasse, consolidationRatings, transferResults) and `scenarioFallback`, so a client can refuse to present stand-in numbers as a learner's scores. The evaluate response adds `scenarioId` and `scenarioFallback`. Both fields are additive.
 - **Data:** the PF metrics bundle (PFI, GDI, ISS, CIG, ATS) and the FSRS deck.
 - **API and events:** `POST /api/productive-failure` actions `calculate_metrics`, `generate_deck`.
 - **UI:** none directly.
 - **Repo placement:** `apps/web/src/server/handlers/productive-failure/route.ts` (default chain lines 89 to 118, deck branch lines 120 to 130).
 - **Dependencies:** PFM-101.
 - **Acceptance:**
-  - [ ] A metrics request with some fields provided substitutes only the missing ones.
-  - [ ] `generate_deck` includes the metrics alongside the deck in one response.
+  - [x] A metrics request with some fields provided substitutes only the missing ones, and the response lists them in `substituted` (`packages/core/tests/pf-request-defaults.test.ts`, `pf-handler.test.ts`).
+  - [x] `generate_deck` includes the metrics alongside the deck in one response (`pf-handler.test.ts`).
 - **Test plan:** handler tests for the per-field substitution and the deck response shape.
 - **Sources:** repo verified at 6324989: `apps/web/src/server/handlers/productive-failure/route.ts` (read in full).
 - **Baseline:** [x] implemented: both actions ship.
