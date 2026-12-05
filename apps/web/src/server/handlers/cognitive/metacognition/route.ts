@@ -21,13 +21,15 @@
 import { z } from 'zod'
 import { inArray } from 'drizzle-orm'
 import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine'
-import { evaluateMetacognitiveProfile, judgmentOfLearningSchema } from '@learning-hub/core/metacognition'
+import { evaluateMetacognitiveProfile } from '@learning-hub/core/metacognition'
+
 import { toTrialMetacognitiveRecords } from '@learning-hub/core/metacognition/correction-crucible'
 import { getRevlogTrialRows } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 
 const metacognitionInputSchema = z.object({
   trials: z.array(judgmentOfLearningSchema),
