@@ -36,7 +36,7 @@
  */
 /// <reference lib="webworker" />
 import { getRawDb, initDb } from '@learning-hub/db'
-import { initSqliteWasm } from '@learning-hub/db/src/driver/sqlite-wasm'
+import { initSqliteWasm } from '@learning-hub/db/driver/sqlite-wasm'
 import { matchRoute } from './handlers-registry'
 import type { HubFromWorker, HubInitMessage, HubRequestMessage, HubToWorker } from './protocol'
 import { ensureCatalog } from '@learning-hub/core/i18n/catalogs/registry'

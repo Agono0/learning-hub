@@ -9,7 +9,8 @@
       "@/*": ["./src/*"],
       "@learning-hub/core": ["../../packages/core/src/index.ts"],
       "@learning-hub/core/*": ["../../packages/core/src/*"],
-      "@learning-hub/db": ["../../packages/db/src/index.ts"]
+      "@learning-hub/db": ["../../packages/db/src/index.ts"],
+      "@learning-hub/db/*": ["../../packages/db/src/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
