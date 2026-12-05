@@ -50,6 +50,14 @@ on:
 permissions:
   contents: read
 
+# A run's concurrency group is its ref, plus `-title` when the event is a pull_request `edited`
+# action. A title or body edit plans no files by design (CI_BASE is github.sha for it), so that run
+# re-validates the squash title and nothing else. While it shared the ref's group it cancelled the run
+# that was verifying the code: measured on 2026-12-05 over a 107-minute window, 15 of the 39 CI runs
+# that repeated an unchanged head ran only the plan and the title check, and 12 of those 39 were
+# cancelled with no job started at all. A cancelled run's gate never reports, so a pull request edited
+# mid-run was left with no verdict while its checks looked like they had run. The `-title` group lets
+# the title check report without cancelling, or queueing behind, the run that measures the code.
 concurrency:
   # Every push to main is its own group, keyed by the commit it runs on, so no main run can cancel
   # another one: not the run in progress, and not a run that is waiting. Until 2026-12-05 the group
