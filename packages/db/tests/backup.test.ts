@@ -9,7 +9,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import Database from 'better-sqlite3'
 import { initDb, type RawSqliteHandle } from '../src/index'
-import { backupAll, restoreAll, BACKUP_VERSION, type BackupFile } from '../src/backup'
+import { backupAll, restoreAll, BACKUP_EXCLUDED_TABLES, BACKUP_VERSION, KNOWN_TABLES, type BackupFile } from '../src/backup'
 import { ValidationError } from '../src/review-service'
 
 // Hermetic DDL source: the canonical schema bootstrapped in memory through the
@@ -43,9 +43,17 @@ function createTestDb(): Database.Database {
 const TABLES = (db: Database.Database): string[] =>
   (
     db
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'fts_%'",
+      )
       .all() as { name: string }[]
   ).map((r) => r.name)
+
+/** Every table in the database except the ones backups deliberately leave out. */
+const BACKED_UP_TABLES = (db: Database.Database): string[] =>
+  TABLES(db)
+    .filter((name) => !BACKUP_EXCLUDED_TABLES.includes(name))
+    .sort()
 
 /** Seed a representative slice: content tables, FK chain, append-only events. */
 function seed(db: Database.Database): void {
@@ -108,7 +116,7 @@ describe('backupAll', () => {
     const backup = backupAll(db)
     expect(backup.version).toBe(BACKUP_VERSION)
     expect(new Date(backup.exportedAt).toString()).not.toBe('Invalid Date')
-    expect(Object.keys(backup.tables).sort()).toEqual(TABLES(db).sort())
+    expect(Object.keys(backup.tables).sort()).toEqual(BACKED_UP_TABLES(db))
     expect(backup.tables['decks']).toHaveLength(1)
     expect(backup.tables['cards']).toHaveLength(2)
     // JSON columns come back as their stored TEXT — lossless for reinsertion
@@ -122,8 +130,27 @@ describe('backupAll', () => {
   it('works on an empty database (all tables present, all empty)', () => {
     const db = createTestDb()
     const backup = backupAll(db)
-    expect(Object.keys(backup.tables).sort()).toEqual(TABLES(db).sort())
+    expect(Object.keys(backup.tables).sort()).toEqual(BACKED_UP_TABLES(db))
     expect(Object.values(backup.tables).every((rows) => rows.length === 0)).toBe(true)
+    db.close()
+  })
+
+  it('leaves out exactly the tables it names as bookkeeping, and nothing else', () => {
+    const db = createTestDb()
+    const backedUp = Object.keys(backupAll(db).tables)
+    const absent = TABLES(db)
+      .filter((name) => !backedUp.includes(name))
+      .sort()
+    expect(absent).toEqual([...BACKUP_EXCLUDED_TABLES].sort())
+    // Naming a schema table as bookkeeping would drop user data from every backup.
+    expect([...BACKUP_EXCLUDED_TABLES].filter((name) => KNOWN_TABLES.has(name))).toEqual([])
+    db.close()
+  })
+
+  it('refuses a database with a runtime table nothing classifies, instead of backing it up short', () => {
+    const db = createTestDb()
+    db.exec('CREATE TABLE runtime_only_thing (id integer primary key)')
+    expect(() => backupAll(db)).toThrow(/not classified for backup|nothing classifies/)
     db.close()
   })
 })
