@@ -45,6 +45,7 @@ export const MEMBERS = [
   'check:parses',
   'check:dupe-keys',
   'check:stray-python',
+  'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
   'check:duplicate-exports',
