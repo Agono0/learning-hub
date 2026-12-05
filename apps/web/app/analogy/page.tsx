@@ -20,7 +20,6 @@ import { AnalogicalTransferStudio } from '@/components/AnalogicalTransferStudio'
 import { MotionSurface } from '@/motion'
 
 export default function AnalogyPage() {
-  const { t } = useAppTranslator()
   // GSAP moment for this page: the studio workbench rises in with a capped
   // stagger when it scrolls into view (a different node from the ClayIn
   // container — one animation owner per element).
