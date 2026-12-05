@@ -251,5 +251,11 @@
   "related.show-all": "a count in parentheses after a label (\"show all ({count})\"); no counted noun in the sentence",
   "pagesWs.backlinks": "a count in parentheses after a label (\"backlinks ({count})\"); no counted noun in the sentence",
   "pagesWs.snapCreated": "a partitive: \"{count} من لقطات الملاحظات\"; the count is a subset of a definite phrase, not a bare count of it",
-  "pagesWs.trashCount": "a count in parentheses after a label (\"trash ({count})\"); no counted noun in the sentence"
+  "pagesWs.trashCount": "a count in parentheses after a label (\"trash ({count})\"); no counted noun in the sentence",
+  "chunks.highlights.group": "a count in parentheses after a {name} label (\"{name} ({count})\"); no counted noun in the sentence",
+  "chunks.highlights.heading": "a count in parentheses after a label (\"highlights ({count})\"); no counted noun in the sentence",
+  "s5.reading-callers.epub.notes": "the count follows a colon; no counted noun in the sentence, so no category changes it",
+  "s5.rv5a.position": "a position label: result {current} of {total}; no counted noun agrees with either number",
+  "s5.rv5a.tooShort": "a minimum-length threshold (\"type at least {count} characters to search\"), not a count of things",
+  "notes.transfer.undone.kept": "a partitive after بعدد: \"{count} من الملاحظات\" counts a subset of a definite phrase, not the phrase itself"
 }

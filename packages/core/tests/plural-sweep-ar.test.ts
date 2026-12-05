@@ -301,7 +301,17 @@ const SWEPT = [
   'path.skipped',
   'path.steps',
   'related.duplicates',
-  'related.reason.tags-more',
+  'design.fixed',
+  'chunks.progress.files',
+  'chunks.progress.line',
+  'l6u.export.preview',
+  'l6u.lists.missingCount',
+  'l6u.lists.pages',
+  'l6u.next.skippedCount',
+  'notes.paths.deeper',
+  'notes.transfer.preview.issues',
+  'notes.transfer.preview.unrepresentable',
+  's5.reading-callers.epub.losses',
 ]
 
 const arabic = (key: string): string => {
@@ -972,5 +982,69 @@ describe('swept Arabic duration messages', () => {
     expect(say('related.reason.tags-more', 3)).toBe('تشترك في 7 و3 وسوم أخرى')
     expect(say('related.reason.tags-more', 11)).toBe('تشترك في 7 و11 وسمًا آخر')
     expect(say('related.reason.tags-more', 100)).toBe('تشترك في 7 و100 وسم آخر')
+  })
+
+
+  it('agrees the noun in the reading and notes capture lanes', () => {
+    expect(say('chunks.progress.files', 0)).toBe('لا ملفات: 7')
+    expect(say('chunks.progress.files', 1)).toBe('ملف واحد: 7')
+    expect(say('chunks.progress.files', 2)).toBe('ملفان: 7')
+    expect(say('chunks.progress.files', 3)).toBe('3 ملفات: 7')
+    expect(say('chunks.progress.files', 11)).toBe('11 ملفًا: 7')
+    expect(say('chunks.progress.files', 100)).toBe('100 ملف: 7')
+    expect(say('chunks.progress.line', 0)).toBe('لم يكتمل أي جزء، وقُرئ 7% من الصفحات')
+    expect(say('chunks.progress.line', 1)).toBe('اكتمل 7 من جزء واحد، وقُرئ 7% من الصفحات')
+    expect(say('chunks.progress.line', 2)).toBe('اكتمل 7 من جزأين، وقُرئ 7% من الصفحات')
+    expect(say('chunks.progress.line', 3)).toBe('اكتمل 7 من 3 أجزاء، وقُرئ 7% من الصفحات')
+    expect(say('chunks.progress.line', 11)).toBe('اكتمل 7 من 11 جزءًا، وقُرئ 7% من الصفحات')
+    expect(say('chunks.progress.line', 100)).toBe('اكتمل 7 من 100 جزء، وقُرئ 7% من الصفحات')
+    expect(say('l6u.export.preview', 0)).toBe('لا مستندات، تُحفظ باسم 7')
+    expect(say('l6u.export.preview', 1)).toBe('مستند واحد، تُحفظ باسم 7')
+    expect(say('l6u.export.preview', 2)).toBe('مستندان، تُحفظ باسم 7')
+    expect(say('l6u.export.preview', 3)).toBe('3 مستندات، تُحفظ باسم 7')
+    expect(say('l6u.export.preview', 11)).toBe('11 مستندًا، تُحفظ باسم 7')
+    expect(say('l6u.export.preview', 100)).toBe('100 مستند، تُحفظ باسم 7')
+    expect(say('l6u.lists.missingCount', 0)).toBe('لا مستندات في هذه القائمة لم تعد على الرف.')
+    expect(say('l6u.lists.missingCount', 1)).toBe('مستند واحد في هذه القائمة لم يعد على الرف.')
+    expect(say('l6u.lists.missingCount', 2)).toBe('مستندان في هذه القائمة لم يعودا على الرف.')
+    expect(say('l6u.lists.missingCount', 3)).toBe('3 مستندات في هذه القائمة لم تعد على الرف.')
+    expect(say('l6u.lists.missingCount', 11)).toBe('11 مستندًا في هذه القائمة لم يعد على الرف.')
+    expect(say('l6u.lists.missingCount', 100)).toBe('100 مستند في هذه القائمة لم يعد على الرف.')
+    expect(say('l6u.lists.pages', 0)).toBe('لا صفحات في هذه القائمة')
+    expect(say('l6u.lists.pages', 1)).toBe('7 من صفحة واحدة')
+    expect(say('l6u.lists.pages', 2)).toBe('7 من صفحتين')
+    expect(say('l6u.lists.pages', 3)).toBe('7 من 3 صفحات')
+    expect(say('l6u.lists.pages', 11)).toBe('7 من 11 صفحةً')
+    expect(say('l6u.lists.pages', 100)).toBe('7 من 100 صفحة')
+    expect(say('l6u.next.skippedCount', 0)).toBe('لا شيء متخطى. التخطي لا يمسّ القائمة.')
+    expect(say('l6u.next.skippedCount', 1)).toBe('صفحة واحدة متخطّاة. التخطي لا يمسّ القائمة.')
+    expect(say('l6u.next.skippedCount', 2)).toBe('صفحتان متخطّاتان. التخطي لا يمسّ القائمة.')
+    expect(say('l6u.next.skippedCount', 3)).toBe('3 صفحات متخطّاة. التخطي لا يمسّ القائمة.')
+    expect(say('l6u.next.skippedCount', 11)).toBe('11 صفحةً متخطّاة. التخطي لا يمسّ القائمة.')
+    expect(say('l6u.next.skippedCount', 100)).toBe('100 صفحة متخطّاة. التخطي لا يمسّ القائمة.')
+    expect(say('notes.paths.deeper', 0)).toBe('لا ملاحظات أعمق')
+    expect(say('notes.paths.deeper', 1)).toBe('ملاحظة واحدة أعمق')
+    expect(say('notes.paths.deeper', 2)).toBe('ملاحظتان أعمق')
+    expect(say('notes.paths.deeper', 3)).toBe('3 ملاحظات أعمق')
+    expect(say('notes.paths.deeper', 11)).toBe('11 ملاحظةً أعمق')
+    expect(say('notes.paths.deeper', 100)).toBe('100 ملاحظة أعمق')
+    expect(say('notes.transfer.preview.issues', 0)).toBe('لا أمور تحتاج انتباهك')
+    expect(say('notes.transfer.preview.issues', 1)).toBe('أمر واحد يحتاج انتباهك')
+    expect(say('notes.transfer.preview.issues', 2)).toBe('أمران يحتاجان انتباهك')
+    expect(say('notes.transfer.preview.issues', 3)).toBe('3 أمور تحتاج انتباهك')
+    expect(say('notes.transfer.preview.issues', 11)).toBe('11 أمرًا يحتاج انتباهك')
+    expect(say('notes.transfer.preview.issues', 100)).toBe('100 أمر يحتاج انتباهك')
+    expect(say('notes.transfer.preview.unrepresentable', 0)).toBe('لا أمور في الملف لا يمكن الاحتفاظ بها')
+    expect(say('notes.transfer.preview.unrepresentable', 1)).toBe('أمر واحد في الملف لا يمكن الاحتفاظ به')
+    expect(say('notes.transfer.preview.unrepresentable', 2)).toBe('أمران في الملف لا يمكن الاحتفاظ بهما')
+    expect(say('notes.transfer.preview.unrepresentable', 3)).toBe('3 أمور في الملف لا يمكن الاحتفاظ بها')
+    expect(say('notes.transfer.preview.unrepresentable', 11)).toBe('11 أمرًا في الملف لا يمكن الاحتفاظ به')
+    expect(say('notes.transfer.preview.unrepresentable', 100)).toBe('100 أمر في الملف لا يمكن الاحتفاظ به')
+    expect(say('s5.reading-callers.epub.losses', 0)).toBe('لم تُفقد أي ملاحظة نصّها في هذا الكتاب')
+    expect(say('s5.reading-callers.epub.losses', 1)).toBe('فقدت ملاحظة واحدة نصّها في هذا الكتاب')
+    expect(say('s5.reading-callers.epub.losses', 2)).toBe('فقدت ملاحظتان نصّهما في هذا الكتاب')
+    expect(say('s5.reading-callers.epub.losses', 3)).toBe('فقدت 3 ملاحظات نصّها في هذا الكتاب')
+    expect(say('s5.reading-callers.epub.losses', 11)).toBe('فقدت 11 ملاحظةً نصّها في هذا الكتاب')
+    expect(say('s5.reading-callers.epub.losses', 100)).toBe('فقدت 100 ملاحظة نصّها في هذا الكتاب')
   })
 })
