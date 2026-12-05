@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  formatMockClock,
-  mockClock,
-} from '../src/lib/mock-clock'
+import { formatMockClock, mockClock } from '../src/lib/mock-clock'
 
 const T0 = 1_700_000_000_000
 
