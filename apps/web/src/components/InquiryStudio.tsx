@@ -81,9 +81,6 @@ export function InquiryStudio() {
     'Inertial mass exactly balances gravitational mass in the equation of motion a = g sin(θ), making the period strictly invariant to bob mass.',
   )
 
-  // FSRS Export Status
-  const [isExported, setIsExported] = useState<boolean>(false)
-
   // Handle Lab Switch
   const handleSelectLab = (labId: string) => {
     setSelectedLabId(labId)
@@ -95,7 +92,6 @@ export function InquiryStudio() {
     setVariableSettings(initial)
     setTrials([])
     setAnomalousSubmissions([])
-    setIsExported(false)
     setActiveTab('hypothesis_design')
   }
 
@@ -630,15 +626,24 @@ export function InquiryStudio() {
                     {t('s4m.inquirystudio.53', { n: metrics.scientificDiscoveryIndex })}
                   </p>
                 </div>
-                <Button
-                  variant="primary"
-                  onClick={() => setIsExported(true)}
-                  disabled={isExported}
-                  className="text-xs px-3 py-1.5 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
-                >
-                  <Download className="w-3 h-3" />
-                  {isExported ? t('s4m.inquirystudio.54') : t('s4m.inquirystudio.55')}
-                </Button>
+                <div className="flex max-w-56 flex-col items-end gap-1">
+                  {/* Nothing is sent anywhere (#2480): this studio has no request of its own and
+                      there is no inquiry export endpoint, so the button used to flip its own label
+                      to "Deck Synchronized" and claim a sync that never happened. It stays off and
+                      says why until there is something behind it. */}
+                  <Button
+                    variant="primary"
+                    disabled
+                    aria-describedby="inquiry-export-note"
+                    className="text-xs px-3 py-1.5 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
+                  >
+                    <Download className="w-3 h-3" />
+                    {t('s4m.inquirystudio.55')}
+                  </Button>
+                  <p id="inquiry-export-note" className="text-10 text-secondary text-end">
+                    {t('s4m.inquirystudio.export-unavailable')}
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

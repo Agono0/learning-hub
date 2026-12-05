@@ -955,6 +955,7 @@ export const ar: Record<string, string> = {
   's4m.inquirystudio.53': 'الثبات والصعوبة الابتدائيان مقيسان بمؤشر الاكتشاف العلمي ({n} SDI)',
   's4m.inquirystudio.54': 'تمت مزامنة الحزمة',
   's4m.inquirystudio.55': 'صدّر إلى التكرار المتباعد',
+  's4m.inquirystudio.export-unavailable': 'غير متاح بعد: لا شيء هنا يصل إلى حزم المراجعة، لذا يبقى معطلا بدل أن يدّعي مزامنة.',
   's4m.inquirystudio.56': 'الوجه:',
   's4m.inquirystudio.57': 'الظهر:',
   's4m.inquirystudio.58':
