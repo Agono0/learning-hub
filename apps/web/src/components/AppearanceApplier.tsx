@@ -48,6 +48,15 @@ export function AppearanceApplier() {
           reducedMotion: readStoredSetting('appearance.reduced-motion'),
           reducedTransparency: readStoredSetting('appearance.reduced-transparency'),
           increasedContrast: readStoredSetting('appearance.increased-contrast'),
+          // Reading typography (settings > study) and the text floor: the same resolver writes
+          // them, so one pass keeps every custom property on <html> in step.
+          readingLeading: readStoredSetting('study.reading-leading'),
+          readingMeasure: readStoredSetting('study.reading-measure'),
+          readingAlign: readStoredSetting('study.reading-align'),
+          letterSpacing: readStoredSetting('study.letter-spacing-setting'),
+          paragraphSpacing: readStoredSetting('study.paragraph-spacing-setting'),
+          hyphenation: readStoredSetting('study.hyphenation-preference'),
+          minTextFloorPx: readStoredSetting('appearance.minimum-text-size-floor'),
         },
         readOs(),
       )
