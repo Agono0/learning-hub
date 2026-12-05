@@ -8,6 +8,7 @@ import {
   planLimitMessage,
   type PermissionMessageId,
 } from '../src/pages/permission-messages'
+import { placeholders } from '../../../scripts/i18n-placeholders.mjs'
 
 describe('permission messages', () => {
   const ids = Object.keys(PERMISSION_MESSAGES) as PermissionMessageId[]
@@ -21,8 +22,6 @@ describe('permission messages', () => {
         expect(text.reason.length, `${id} ${language} reason`).toBeGreaterThan(0)
         expect(text.nextStep.length, `${id} ${language} next step`).toBeGreaterThan(0)
       }
-      const placeholders = (value: string): string[] =>
-        [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1] ?? '').sort()
       expect(placeholders(message.en.nextStep), `${id} placeholders`).toEqual(
         placeholders(message.ar.nextStep),
       )

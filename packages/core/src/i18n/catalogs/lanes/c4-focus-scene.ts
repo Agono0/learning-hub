@@ -108,4 +108,7 @@ export const en: Record<string, string> = {
   'settings.focus.scene.window-night.label': 'Night starts at',
   'settings.focus.scene.window-night.description':
     'The local hour the night window begins, wrapping past midnight. A display setting only: it changes nothing about the session.',
+  // The scene the Focus Time page names and opens (spec 08 file 46): one scene for both screens.
+  'focScene.handoff.current': 'Scene: {name}',
+  'focScene.handoff.none': 'No scene chosen on this device yet.',
 }

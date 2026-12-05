@@ -1,5 +1,7 @@
 # 06.307 Page designer: a page whose own headings carry numbers
 
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A numbered list inside a block is DSG-29600, a block whose words link to a heading is DSG-30400, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-30700 A page whose own headings carry numbers

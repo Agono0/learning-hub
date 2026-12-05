@@ -1,5 +1,7 @@
 # 04.01 Pages, tree and workspace
 
+**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
+
 Pages are the unit of organization. Notes, database rows, dashboards and templates are all pages with a body of blocks (`../02-editor-blocks/`) and metadata. Research labels refer to `../research/appflowy-inventory-07-collaboration-sharing.md` and `../research/appflowy-inventory-09-offline-sync.md`; both are source-described and not security tested. No AppFlowy code is used.
 
 ## What exists

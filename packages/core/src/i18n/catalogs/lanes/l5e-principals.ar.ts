@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'account.title': 'الحساب',
   'principal.handle.label': 'المعرّف',
   'principal.handle.help': 'من ٣ إلى ٣٢ حرفًا أو رقمًا أو شرطة سفلية. فريد داخل مساحة العمل.',
   'principal.handle.checking': 'جارٍ التحقق من الإتاحة…',
@@ -10,6 +11,7 @@ export const ar: Record<string, string> = {
   'principal.email.label': 'البريد الإلكتروني',
   'principal.email.help': 'تغييره يحفظ سجلك. العنوان الجديد يبدأ غير موثّق.',
   'principal.email.save': 'حفظ البريد',
+  'principal.save.failed': 'تعذّر الحفظ. حاول مرة أخرى.',
   'principal.email.unverified': 'غير موثّق',
   'principal.save.failed': 'لم يُحفظ هذا التغيير. رفضه الخادم ولم يتغيّر شيء.',
   'principal.state.pending': 'بانتظار القبول',

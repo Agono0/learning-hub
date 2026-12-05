@@ -8,6 +8,9 @@
 
 mod focus;
 mod discovery;
+// GPU acceleration for the Android WebView (Settings → Appearance): the two
+// per-view levers that are real at runtime, plus the Kotlin plugin behind them.
+mod gpu;
 mod idle;
 mod lan_listen;
 mod loopback_http;
@@ -92,9 +95,11 @@ fn percent_decode(input: &str) -> String {
 }
 
 /// Serves assets for the webview: checks the ACTIVE slot first (for delta-OTA
-/// hot updates), falling back to the bundled `.next-tauri` assets via
-/// `app.asset_resolver()` when the slot does not have the file (first run,
-/// empty slot, or untouched asset).
+/// hot updates). The bundled `.next-tauri` export (`app.asset_resolver()`) is
+/// the fallback ONLY while no complete slot is active — first run, no pointer
+/// file, or a slot whose manifest never landed. Once a slot is complete it is
+/// the current export, so a miss means this build deleted the file and the
+/// handler answers 404 rather than resurrecting the old copy from the bundle.
 ///
 /// Origin-safe: By registering this protocol handler for the standard `"tauri"`
 /// scheme, the webview origin stays strictly at `tauri://localhost` (or
@@ -200,6 +205,7 @@ pub fn run() {
             focus::focus_session_apply,
             focus::focus_session_status,
             focus::focus_session_release,
+            gpu::gpu_android_apply,
         ])
         .plugin(
             tauri_plugin_log::Builder::new()
@@ -212,8 +218,9 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_notification::init())
         // Delta-OTA A/B slots (origin-safe): serve the active slot's payload first,
-        // falling back to the bundled assets via asset_resolver() when no
-        // slot has been promoted yet (first run) or the file is not in the slot.
+        // falling back to the bundled assets via asset_resolver() only while no
+        // complete slot is active (first run / no promoted payload); a miss in a
+        // complete slot is a 404, never a bundle fallback (see serve_slot_protocol).
         // We register "tauri" so the webview origin stays strictly at
         // tauri://localhost / http://tauri.localhost (preserving OPFS & storage scope).
         // We also keep "lhslot" for backward-compatibility.
@@ -224,11 +231,31 @@ pub fn run() {
             serve_slot_protocol(ctx.app_handle(), request)
         })
         .setup(|app| {
+            let updates_dir = update::slot_updates_dir(app.handle());
+
+            // Slot ownership: a payload staged by a PREVIOUS app version must
+            // not outlive it. An APK install or an installer run replaces the
+            // shell and its bundled export but keeps app data, so a slot left in
+            // `<app_data_dir>/updates/` would keep shadowing the bundle the user
+            // just installed (the app updates and still renders the old build).
+            // Runs before the boot counter so a discarded payload can never be
+            // "rolled back" into.
+            match update::reconcile_slot_owner(
+                &updates_dir,
+                &update::shell_identity(app.handle()),
+            ) {
+                Ok(update::SlotReconcile::Discarded(reason)) => {
+                    log::warn!("update: dropped a stored OTA payload — {reason}")
+                }
+                Ok(_) => {}
+                Err(e) => log::warn!("update: slot ownership check failed: {e}"),
+            }
+
             // Delta-OTA boot reconcile (O1-05): runs on every platform before
             // the webview loads — counts this boot against the active slot and
             // rolls the pointer back after MAX_BOOT_MISSES unconfirmed boots.
             // The webview invokes `update_confirm_boot_ready` when it is up.
-            if let Err(e) = update::boot_reconcile(&update::slot_updates_dir(app.handle())) {
+            if let Err(e) = update::boot_reconcile(&updates_dir) {
                 log::warn!("update boot reconcile failed: {e}");
             }
 
@@ -250,6 +277,11 @@ pub fn run() {
         // Device Owner status for Max Focus Tier 1 (M2-10): registers the
         // Kotlin `MaxFocusAndroidPlugin`; M2-11 (Lock Task) extends it.
         .plugin(focus::focus_android_plugin());
+
+    // GPU acceleration for the WebView (Settings → Appearance): registers the
+    // Kotlin `GpuAccelerationPlugin` (offscreen pre-rasterisation + layer type).
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(gpu::gpu_acceleration_plugin());
 
     // Desktop: one running instance (focus it on relaunch) + remembered window geometry.
     #[cfg(desktop)]

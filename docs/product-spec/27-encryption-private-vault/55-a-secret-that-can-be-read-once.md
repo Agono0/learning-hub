@@ -1,5 +1,7 @@
 # 27.55 A secret that can be read once
 
+**Status:** reachable - `packages/core/src/private-vault/one-time.ts` exists and the import graph reaches it; `packages/core/tests/one-time-rules.test.ts` imports it; not driven in a browser.
+
 The vault can hold something meant for one reading, such as a password handed to a colleague. These entries say how a one time secret is stored, opened, and what happens when the reader opens it twice.
 
 ### ENC-540 What a one time secret is

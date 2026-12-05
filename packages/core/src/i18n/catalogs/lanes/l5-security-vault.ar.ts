@@ -204,6 +204,12 @@ export const ar: Record<string, string> = {
   'sessions.field.staySignedIn': 'ابقَ مسجّلًا على هذا الجهاز',
   'sessions.warn.minutes': 'تنتهي هذه الجلسة بعد {n} دقيقة إن لم تُستخدم.',
   'sessions.end.action': 'إنهاء الجلسة',
+  'sessions.end.confirmTitle': 'أنهِ هذه الجلسة؟',
+  'sessions.end.confirm':
+    'سيتم تسجيل خروج {device} عند طلبه التالي. لا شيء هنا يتراجع عن ذلك؛ الطريقة الوحيدة للعودة هي تسجيل الدخول من جديد.',
+  'sessions.end.confirmAction': 'أنهِها',
+  'sessions.end.cancel': 'أبقِها',
+  'sessions.authority.note': 'من يحق له إنهاء جلسة يقرره الخادم، لا هذه الشاشة.',
   'sessions.endAll.action': 'إنهاء الجلسات الأخرى ({n})',
   'sessions.endAll.confirmTitle': 'إنهاء الجلسات الأخرى؟',
   'sessions.endAll.confirm':
@@ -253,6 +259,12 @@ export const ar: Record<string, string> = {
     'كل ملفات مساحة العمل هذه أنهت فحصها. تظهر الملفات الجديدة هنا حتى تنتهي.',
   'quarantine.error.title': 'لم تُحمَّل الملفات المحتجزة',
   'quarantine.error.body': 'لم يتغيّر شيء. جرّب مرة أخرى.',
+  'quarantine.error.action': 'لم يتغيّر هذا الملف',
+  'health.marks.unknown.retry': 'أعد تحميل العلامات',
+  'health.marks.unknown.title': 'لم تُحمَّل العلامات المقبولة سابقًا',
+  'health.marks.unknown.body':
+    'لا تستطيع الصفحة معرفة المجموعات التي قبلتها سابقًا، لذا لن تقبل مرة أخرى حتى تُحمَّل القائمة. أعد التحميل للمحاولة.',
+  'health.error.marks': 'لم تُحمَّل العلامات المقبولة. أعد التحميل قبل القبول.',
   'quarantine.error.retry': 'أعد المحاولة',
   'quarantine.error.load': 'لم تُحمَّل الملفات المحتجزة.',
   'quarantine.scope.note':
@@ -295,6 +307,8 @@ export const ar: Record<string, string> = {
   'stepup.error.code': 'لم يتطابق. جرّب مرة أخرى.',
   'stepup.error.session': 'ألصق معرّف الجلسة أولًا.',
   'stepup.error.server': 'لم يُسجَّل الإثبات. جرّب مرة أخرى.',
+  'stepup.unavailable':
+    'إثبات الهوية غير متاح في هذا الإصدار بعد، فلم يُسجَّل شيء ولم تُحسب أي محاولة.',
   'stepup.error.load': 'لم تُحمَّل حالة الإثبات.',
   'stepup.error.title': 'لم يُحمَّل شيء',
   'stepup.error.body': 'تعذّرت قراءة قائمة الإجراءات. لم يتغيّر شيء.',
@@ -342,6 +356,7 @@ export const ar: Record<string, string> = {
   'region.historyNone': 'لا فحوص حتى الآن.',
   'region.policy': 'تُحفظ المنطقة {days} يومًا ثم تُحذف. الفحص غير المجاب ينتظر {minutes} دقيقة.',
   'region.answer.me': 'كنت أنا',
+  'region.answer.closed': 'الفحص ده مش مستني إجابة خلاص، فمفيش حاجة تدوسها هنا.',
   'region.answer.notMe': 'لست أنا',
   'region.answer.kept': 'تم التأكيد. تستمر الجلسة من هنا.',
   'region.answer.ended': 'تنتهي الجلسة الآن، وتُعلَّم مشبوهة.',

@@ -30,7 +30,7 @@ import { HIGHLIGHT_COLORS, type HighlightColor } from '@learning-hub/core/annota
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './ui-lane-catalogs'
+import './lane-catalogs/l6-learning-capture'
 
 interface Highlight {
   key: string

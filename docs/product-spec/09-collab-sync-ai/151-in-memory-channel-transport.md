@@ -1,5 +1,7 @@
 # 09.151 In memory channel transport
 
+**Status:** reachable - `packages/core/src/share-channels/transport.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-transport-limits.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab by reading InMemoryChannelTransport in packages/core/src/share-channels/transport.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### COL-1540 In memory transport for tests

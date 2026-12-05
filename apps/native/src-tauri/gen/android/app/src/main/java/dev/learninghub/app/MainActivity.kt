@@ -4,12 +4,27 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 import android.os.Bundle
+import android.R as AndroidR
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    // Edge-to-edge draws the WebView behind the status and navigation bars, and the WebView
+    // reports env(safe-area-inset-*) as 0 here, so the header and the last rows of a sheet sat
+    // under system chrome. Pad the root by the bars and the cutout once, here, and consume the
+    // insets so the page never has to know about them (and cannot apply them twice).
+    val root = findViewById<android.view.View>(AndroidR.id.content)
+    ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+      val bars = insets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+      )
+      view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+      WindowInsetsCompat.CONSUMED
+    }
     handleInstallStatusIntent(intent)
   }
 

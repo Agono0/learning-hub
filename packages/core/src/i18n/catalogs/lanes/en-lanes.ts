@@ -100,6 +100,7 @@ import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_ext_render } from './ext-render'
+import { en as en_failure_what } from './failure-what'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -231,6 +232,7 @@ import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
+import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_pln_workload } from './pln-workload'
@@ -264,6 +266,7 @@ import { en as en_s57_hud_keys } from './s57-hud-keys'
 import { en as en_s58_hud_states } from './s58-hud-states'
 import { en as en_s5ink_layers } from './s5ink-layers'
 import { en as en_s60_metrics } from './s60-metrics'
+import { en as en_s61_coherence_studio } from './s61-coherence-studio'
 import { en as en_s6a_settings } from './s6a-settings'
 import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6aj_home_links } from './s6aj-home-links'
@@ -283,6 +286,7 @@ import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
+import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_vault_items } from './vault-items'
@@ -387,6 +391,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_editor_mixed_S6_V,
   en_editor_prefs_S6_C,
   en_ext_render,
+  en_failure_what,
   en_foc_block_start,
   en_foc_end,
   en_foc_notes,
@@ -518,6 +523,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l9d_tutor_lifecycle,
   en_lms_discussion,
   en_onboarding_tips_S6_G,
+  en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
   en_pln_workload,
@@ -551,6 +557,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s58_hud_states,
   en_s5ink_layers,
   en_s60_metrics,
+  en_s61_coherence_studio,
   en_s6a_settings,
   en_s6ad_library_copy,
   en_s6aj_home_links,
@@ -570,6 +577,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_t4_reachability,
   en_t5_platform_edges,
   en_t7_ambient_resurface,
+  en_tch_teaching,
   en_transport_panel,
   en_tutor_page,
   en_vault_items,

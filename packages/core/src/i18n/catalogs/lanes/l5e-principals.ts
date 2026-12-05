@@ -10,6 +10,7 @@
  * template so Arabic word order decides, not English word order.
  */
 export const en: Record<string, string> = {
+  'account.title': 'Account',
   // Account settings: the handle (PRM-101 rule 2).
   'principal.handle.label': 'Handle',
   'principal.handle.help': '3 to 32 letters, digits or underscore. Unique in this workspace.',
@@ -22,6 +23,7 @@ export const en: Record<string, string> = {
   'principal.email.label': 'Email address',
   'principal.email.help': 'Changing it keeps your history. The new address starts unverified.',
   'principal.email.save': 'Save email',
+  'principal.save.failed': 'Couldn\'t save that. Try again.',
   'principal.email.unverified': 'Unverified',
   // States (PRM-108).
   'principal.save.failed': 'That change was not saved. The server refused it and nothing changed.',

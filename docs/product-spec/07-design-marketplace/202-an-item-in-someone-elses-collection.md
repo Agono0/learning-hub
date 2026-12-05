@@ -1,5 +1,7 @@
 # 07.202 Design marketplace: an item in someone else's collection
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What a collection is is MKT-1400 and its pages and sharing are MKT-1402. A listing is held in `packages/core/src/plugin.ts`.
 
 ### MKT-20200 An item in someone else's collection

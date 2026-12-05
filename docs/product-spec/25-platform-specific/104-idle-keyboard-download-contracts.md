@@ -1,5 +1,7 @@
 # Idle reporting, keyboard suppression, and update download contracts
 
+**Status:** reachable - `packages/core/src/tasks/idle.ts` exists and the import graph reaches it; `packages/core/tests/tasks-idle.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/native/src-tauri/src/idle.rs`, `lock_win.rs`, and `update.rs` (read this session).
 
 ### PLAT-942 System idle reporting contract

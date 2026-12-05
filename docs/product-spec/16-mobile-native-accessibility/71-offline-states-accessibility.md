@@ -1,5 +1,7 @@
 # 16.71 Offline use across the app
 
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/core/tests/downloads.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what works offline in each area and how the interface says so. Core accessibility is 16.1.
 
 ### OFS-001 Offline capability table

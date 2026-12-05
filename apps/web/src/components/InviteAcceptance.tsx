@@ -124,20 +124,20 @@ export function InviteAcceptance({ token }: { token: string }) {
         <section data-testid="invite-state-expired">
           <h1>{t('invite.expired.title')}</h1>
           <p>{t('invite.expired.body', params)}</p>
-          <Button>{t('invite.expired.action')}</Button>
+          <Button onClick={() => router.push('/')}>{t('invite.expired.action')}</Button>
         </section>
       )}
       {view.state === 'revoked' && (
         <section data-testid="invite-state-revoked">
           <h1>{t('invite.revoked.title')}</h1>
           <p>{t('invite.revoked.body', params)}</p>
-          <Button>{t('invite.revoked.action')}</Button>
+          <Button onClick={() => router.push('/')}>{t('invite.revoked.action')}</Button>
         </section>
       )}
       {view.state === 'accepted' && (
         <section data-testid="invite-state-accepted">
           <h1>{t('invite.accepted.title')}</h1>
-          <Button>{t('invite.accepted.action', params)}</Button>
+          <Button onClick={() => router.push('/')}>{t('invite.accepted.action', params)}</Button>
         </section>
       )}
     </MotionSurface>

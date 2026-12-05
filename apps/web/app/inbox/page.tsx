@@ -153,7 +153,7 @@ function CaptureRow({
         toast({ title: t('s6m.inbox.toastDeferred'), tone: 'success' })
       onChanged()
     },
-    onError: (e) => setError(writeFailureText(e, 'that capture')),
+    onError: (e) => setError(writeFailureText(e, 'failure.what.capture')),
   })
 
   const open = item.state === 'new' || item.state === 'deferred'
@@ -384,7 +384,7 @@ export default function InboxPage() {
   })
 
   const undo = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that restore'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.restore'),
     mutationFn: (id: number) =>
       apiSend(`/api/capture/items/${id}/restore`, 'POST', { today: localDate() }),
     onSuccess: () => {

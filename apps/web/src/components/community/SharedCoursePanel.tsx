@@ -9,6 +9,9 @@
  * nothing while the enrolments made through it stand.
  */
 import React from 'react'
+import Link from 'next/link'
+
+import { Button } from '@/ui'
 import './community-lane-catalogs'
 
 export interface SharedCoursePreview {
@@ -74,18 +77,18 @@ export function SharedCoursePanel({
       </section>
 
       {enrolled ? (
-        <p className="mt-6" role="status">
-          {t.t('l9.shared.enrolled')}
-        </p>
+        <div className="mt-6" role="status">
+          <p>{t.t('l9.shared.enrolled')}</p>
+          {/* The link is the point: enrolling from a shared link used to leave the person with a
+              sentence and no way to the course it was talking about. */}
+          <Link className="mt-2 inline-block underline" href="/courses">
+            {t.t('l9.shared.browse')}
+          </Link>
+        </div>
       ) : access.canEnrol ? (
-        <button
-          type="button"
-          className="mt-6 rounded bg-emerald-700 px-4 py-2 text-white disabled:opacity-50"
-          onClick={onEnrol}
-          disabled={busy}
-        >
+        <Button className="mt-6" variant="primary" loading={busy} onClick={onEnrol} disabled={busy}>
           {t.t('l9.shared.enrol')}
-        </button>
+        </Button>
       ) : (
         <p className="mt-6 text-sm opacity-70">
           {access.needsInvite ? t.t('l9.shared.needsInvite') : t.t('l9.shared.needsAccount')}

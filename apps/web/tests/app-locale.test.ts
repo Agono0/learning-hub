@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { appLocaleFrom, formatMoment } from '../src/lib/app-locale'
+import { appLocaleFrom, formatCalendarDay, formatMoment } from '../src/lib/app-locale'
 
 const moment = new Date(Date.UTC(2026, 2, 10, 18, 30))
 
@@ -105,5 +105,44 @@ describe('a screen that already decided its shape gets exactly that shape', () =
       format: { weekday: 'long', year: undefined, month: undefined, day: undefined },
     })
     expect(weekday).not.toBe('Tuesday')
+  })
+})
+
+/**
+ * A calendar day is not an instant, and in Arabic it is not a plain number sequence either.
+ *
+ * `Intl` puts a right-to-left mark (U+200F) after the day and after the month. The marks are
+ * invisible, which makes them exactly what a later tidy-up, a lint rule or a "strip control
+ * characters" pass deletes. Strip them and the whole `05/12/2026` becomes one left-to-right
+ * island: inside the app's RTL paragraph its leftmost group is then the year, so an Arabic reader
+ * reads ISO order and sees the wrong date. These cases assert on code points, so the day order
+ * cannot drift without CI saying so.
+ */
+describe('a calendar day keeps the Arabic order and the marks that hold it', () => {
+  const RLM = '\u200f'
+
+  it('writes day, mark, month, mark, year for Arabic in Latin digits', () => {
+    expect(formatCalendarDay('2026-12-05', 'ar', 'latn')).toBe(`05${RLM}/12${RLM}/2026`)
+  })
+
+  it('keeps that order in Arabic-Indic digits', () => {
+    expect(formatCalendarDay('2026-12-05', 'ar', 'arab')).toBe(`٠٥${RLM}/١٢${RLM}/٢٠٢٦`)
+  })
+
+  it('carries exactly two marks, one after the day and one after the month', () => {
+    // The mark sits between the number and the slash that follows it, not around the slash.
+    expect(formatCalendarDay('2026-12-05', 'ar', 'latn').split(RLM)).toEqual(['05', '/12', '/2026'])
+  })
+
+  it('leaves English alone: same day, no marks', () => {
+    const english = formatCalendarDay('2026-12-05', 'en', 'latn')
+    expect(english).toBe('Dec 5, 2026')
+    expect(english).not.toContain(RLM)
+  })
+
+  it('reads the key in UTC, so a reader west of UTC keeps the day the key names', () => {
+    expect(formatCalendarDay('2026-12-05', 'en', 'latn')).toBe('Dec 5, 2026')
+    expect(formatCalendarDay('2026-12-05T00:00:00Z', 'en', 'latn')).toBe('Dec 5, 2026')
+    expect(formatCalendarDay(null, 'en', 'latn')).toBe('')
   })
 })

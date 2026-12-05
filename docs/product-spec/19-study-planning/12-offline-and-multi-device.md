@@ -1,5 +1,7 @@
 # 19.12 The plan offline, and across devices
 
+**Status:** reachable - `apps/web/app/settings/storage/page.tsx` exists and the import graph reaches it; `packages/core/tests/planner-conflicts.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..207 and REL-104. Grounded in the session and plan model in `packages/core/src/study-session/model.ts` and the block and task tables in `packages/db/src/schema.ts`. Offline support does not exist in the repo; the entries state what is missing. The rule across this file is that the device never invents a server state, and a conflict is shown to the user rather than resolved by a guess.
 
 ### PLN-210 Reading the plan with no connection
