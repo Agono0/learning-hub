@@ -10,7 +10,7 @@ export const ar: Record<string, string> = {
   'graph.local.filter.type.template': 'قالب',
   'graph.local.filter.from': 'حُدِّثت في أو بعد',
   'graph.local.filter.to': 'حُدِّثت في أو قبل',
-  'graph.local.filter.matchCount': '{matched} من {total} ملاحظة مطابقة',
+  'graph.local.filter.matchCount': '{total, plural, zero {لا ملاحظات مطابقة} one {{matched} من ملاحظة واحدة مطابقة} two {{matched} من ملاحظتين مطابقتين} few {{matched} من # ملاحظات مطابقة} many {{matched} من # ملاحظةً مطابقة} other {{matched} من # ملاحظة مطابقة}}',
   'graph.local.filter.dimmed': 'تبقى بقية الملاحظات على الرسم بخفوت.',
   'graph.local.filter.none': 'لا توجد ملاحظة حول هذه تطابق التصفية.',
   'graph.local.filter.pin': 'أبقِ هذه التصفية عند فتح ملاحظة أخرى',

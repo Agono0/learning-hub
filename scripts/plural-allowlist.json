@@ -280,6 +280,8 @@
   "tutorChat.ladder.nudge": "a rung label (\"{n} · Nudge me\"); the number names the step, not a count of nudges",
   "tutorChat.ladder.solution": "a rung label (\"{n} · Reveal solution\"); the number names the step, not a count of solutions",
   "tutorChat.ladder.workedExample": "a rung label (\"{n} · Worked example\"); the number names the step, not a count of examples",
-  "caporg.tagConfirmRemove": "the count sits in a sentence that also carries a literal # before a tag name (#{tag}); in this renderer a bare # inside a plural block is the number placeholder, so a block here would print the count into the tag label. Needs the sentence rebuilt or the hash escaped, which is a copy change",
-  "caporg.tagConfirmRename": "the count sits in a sentence that also carries two literal # signs before tag names (#{from}, #{to}); a bare # inside a plural block is the number placeholder in this renderer, so a block here would print the count into the tag labels. Needs the sentence rebuilt or the hashes escaped, which is a copy change"
+  "caporg.tagConfirmRemove": "the count sits in a sentence that also carries a literal # before a tag name (#{tag}); in this renderer a bare # inside a plural block is the number placeholder, so a block here would print the count into the tag label. Framework bug tracked in #2987",
+  "caporg.tagConfirmRename": "the count sits in a sentence that also carries two literal # signs before tag names (#{from}, #{to}); a bare # inside a plural block is the number placeholder in this renderer, so a block here would print the count into the tag labels. Framework bug tracked in #2987",
+  "report.capped": "a bare fraction (\"showing the first {shown} of {total}\"); the sentence names no counted noun, the same class as the a11y panel truncation notice",
+  "share.rows.count": "the count sits in parentheses after a label (\"People with access ({count})\"); no counted noun in the sentence"
 }
