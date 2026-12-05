@@ -60,6 +60,14 @@ const EXT = /\.(ts|tsx|js|jsx|mjs)$/
 // scanned anyway, and 41 of the 48 new violations on main at 6bf81c30 were test files that read a
 // lane's copy to assert on it, which no surface manifest can or should name.
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
+/**
+ * Tests are not surfaces, and a whole test directory is test-only even when its files are not named
+ * like tests (`tests/helpers/...`). The walk covers all of `apps`, so a `t('k')` inside an assertion
+ * or a helper was read as a call site: on 2026-12-05 fifteen of the gate's entries were one test
+ * file asserting a translation exists, and no route renders it. The manifest suite
+ * (`apps/web/tests/surface-lane-manifests.test.ts`) already scans only `src/` and `app/`.
+ */
+const TEST_DIRS = new Set(['tests', '__tests__'])
 const MANIFEST = /-lanes\.ts$/
 const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
@@ -77,8 +85,10 @@ function* walk(dir) {
     if (path.endsWith(join('render-preview', 'sweep', 'gen'))) continue
     const stat = statSync(path, { throwIfNoEntry: false })
     if (!stat) continue
-    if (stat.isDirectory()) yield* walk(path)
-    else if (EXT.test(name) && !TEST_FILE.test(name)) yield path
+    if (stat.isDirectory()) {
+      if (TEST_DIRS.has(name)) continue
+      yield* walk(path)
+    } else if (EXT.test(name) && !TEST_FILE.test(name)) yield path
   }
 }
 

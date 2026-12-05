@@ -20,3 +20,8 @@ export const COMPONENT_DESIGNER_LANES = [
   'p1-designer-panels',
   't5-platform-edges',
 ] as const
+export const COMPONENT_DESIGNER_LANES = [
+  'l3-designer-settings',
+  'p1-designer-panels',
+  't5-platform-edges',
+] as const
