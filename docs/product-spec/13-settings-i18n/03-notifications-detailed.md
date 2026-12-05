@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/gap6-notifications-reminders-calendar.md` and `../research/gap6b-notifications-calendar-timezones.md` (docs only, provisional, vendor timing not measured). This file upgrades NTF-001, NTF-003, NTF-004 and RMD-001..005 from `02-notifications-reminders-calendar-sync.md` to the full template. The older short versions stay there as the id list.
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### NTF-001 Single delivery gate with fixed precedence
 
 - **Parent / sub-features:** NTF (notification center). Children: NTF-002 history feed, NTF-003 quiet hours, NTF-004 daily cap.
@@ -26,7 +28,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The history feed shows the reason text for every non-deliver decision.
 - **Test plan:** unit table test in `notification-center.test.ts`; handler test for prefs round trip; manual: turn on DND and trigger a review reminder, expect a history row with the DND reason.
 - **Sources:** repo code (verified); Capacities and Craft reminder docs in gap6b, unverified for delivery timing.
-- **Baseline:** [~] gate and reasons exist in `notification-center/index.ts`; precedence table test missing.
+- **Baseline:** [~] at 68a0b66a `apps/web/src/server/handlers/notifications/prefs/route.ts`, `apps/web/app/notifications/page.tsx`, `packages/core/src/notification-center/index.ts` exist; the entry cites its own test `packages/core/tests/notification-center.test.ts`, not run. (kept from the 37105ab pass)
 - **Arabic and RTL:** reasons and channel names are user-facing strings and need Arabic translations (LAN-001). The feed lays out in RTL with logical properties (LAN-002). Times shown follow the numeral setting (LAN-006).
 
 ### NTF-003 Quiet hours across midnight and time zone changes
@@ -50,7 +52,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A decision recorded on which of the two stored quiet-hour sources wins.
 - **Test plan:** unit; manual: set quiet hours to now plus 1 minute and check suppression.
 - **Sources:** repo code (verified).
-- **Baseline:** [~] function and defaults exist, tests for edge days missing. Two parallel sources of quiet hours exist in storage.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/reminders/index.ts`, `packages/core/src/notification-center/index.ts`, `packages/core/tests/reminders.test.ts` exist; the entry cites its own test `packages/core/tests/reminders.test.ts`, not run. (kept from the 37105ab pass)
 - **Arabic and RTL:** time input uses the chosen numerals; no direction-specific logic.
 
 ### NTF-004 Daily cap with a summary item
@@ -74,7 +76,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Day rollover test across a daylight change.
 - **Test plan:** unit and handler; manual: set cap to 1, trigger two reminders.
 - **Sources:** repo code (verified, conflicting defaults found in `schema.ts` line 1311 and `notification-center/index.ts`).
-- **Baseline:** [~].
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `packages/db/src/repos/notification-center.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** numerals per LAN-006.
 
 ### RMD-010 Reminder lifecycle follows its task or date
@@ -99,7 +101,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Restore from trash restores the reminder.
 - **Test plan:** unit per rule; handler test for complete and reopen; manual script on a device with the app closed.
 - **Sources:** Capacities reminders https://docs.capacities.io/reference/reminders and Craft reminders https://support.craft.do/en/plan-and-do/reminders (provisional, vendor-described, not tested); repo code verified.
-- **Baseline:** [~] task reminders exist, lifecycle coverage not verified.
+- **Baseline:** [~] at 68a0b66a `apps/web/src/server/handlers/reminders`, `apps/web/tests/task-reminders-dialog.test.ts`, `packages/core/src/tasks` exist; the entry cites its own test `apps/web/tests/task-reminders-dialog.test.ts`, not run. (kept from the 37105ab pass)
 - **Arabic and RTL:** date pickers honor week start and optional Hijri display (CAL-003); reminder text uses `dir="auto"`.
 
 ### RMD-011 Reminder is separate from a deadline
@@ -120,7 +122,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] The offer is visible and dismissible.
 - **Test plan:** UI test, manual.
 - **Sources:** Capacities https://docs.capacities.io/reference/reminders and Craft https://support.craft.do/en/plan-and-do/reminders, both say deadlines do not notify. Provisional.
-- **Baseline:** [ ] unverified for our app.
+- **Baseline:** [~] at 68a0b66a `apps/web/src/components` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** no direction-specific behavior beyond date picker rules.
 
 ### CAL-030 Document and account time zones
@@ -142,5 +144,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] All-day date shows the same calendar day in zones behind and ahead of UTC.
 - **Test plan:** unit with fixed instants; manual with a device zone change.
 - **Sources:** gap6b section on Coda time zones (provisional, vendor-described): see the research file. Not adopted as our behavior.
-- **Baseline:** [~] weekly report uses an offset in minutes, not a named zone.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/ics.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Hijri secondary calendar display (CAL-003), numerals (LAN-006).

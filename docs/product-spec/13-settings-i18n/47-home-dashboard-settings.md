@@ -1,6 +1,7 @@
 # 13.47 Home and dashboard settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: weekly report (verified `weekly.ts`), insights module (verified `insights.ts`), streaks (verified `streaks.ts`).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: DSH-001, DSH-002, DSH-003, DSH-004, DSH-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### DSH-001 Home section order
 
