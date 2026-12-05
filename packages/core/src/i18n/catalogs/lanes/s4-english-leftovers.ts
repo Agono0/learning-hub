@@ -556,4 +556,33 @@ export const en: Record<string, string> = {
   's4.el.platformServer.reason.rejected-by-filter': 'rejected by its filter',
   's4.el.probe.push.reason.prune': 'the push service says this endpoint no longer exists',
   's4.el.probe.push.reason.keep': 'a failure that may pass, so the subscription stays',
+
+  // ---- /forms settings and fields editor ----
+  's4.el.forms.settings.notifications': 'Notifications and files',
+  's4.el.forms.settings.whenResponse': 'When a response arrives',
+  's4.el.forms.settings.digest': 'In a daily digest',
+  's4.el.forms.settings.asArrives': 'As each response arrives',
+  's4.el.forms.settings.deliveryNote':
+    'Delivery follows your Notification Center settings (channel: Form responses): quiet hours, do not disturb and the daily cap all apply.',
+  's4.el.forms.settings.uploads': 'File uploads',
+  's4.el.forms.settings.save': 'Save settings',
+  's4.el.forms.settings.digestHint':
+    'A digest is one note a day with the count. Notes never contain answers.',
+  's4.el.forms.settings.digestHour': 'Digest hour (0 to 23, your clock)',
+  's4.el.forms.settings.acceptFiles': 'Accept files',
+  's4.el.forms.settings.filesPerResponse': 'Files per response',
+  's4.el.forms.settings.largestFile': 'Largest file (MB)',
+  's4.el.forms.settings.dailyCap': 'Daily storage cap for this form (MB)',
+  's4.el.forms.fields.none': 'No fields yet. Add one below.',
+  's4.el.forms.fields.save': 'Save field',
+  's4.el.forms.fields.addOne': 'Add a field',
+  's4.el.forms.fields.allOnForm':
+    'Every writable property of this database is already on the form.',
+  's4.el.forms.fields.add': 'Add field',
+  's4.el.forms.fields.helpLabel': 'Help text',
+  's4.el.forms.fields.longest': 'Longest answer (characters)',
+  's4.el.forms.fields.smallest': 'Smallest value',
+  's4.el.forms.fields.largest': 'Largest value',
+  's4.el.forms.fields.mostOptions': 'Most options a person can choose',
+  's4.el.forms.fields.nameHint': 'Leave empty to use the property name.',
 }

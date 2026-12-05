@@ -160,7 +160,7 @@ export function FormFieldsEditor({
       {/* A read that failed is not a form with no fields: the list is empty
           because nothing arrived, and "add one below" would have the owner
           build on top of fields they never saw. */}
-      {!loadError && fields.length === 0 ? <p>No fields yet. Add one below.</p> : null}
+      {!loadError && fields.length === 0 ? <p>{tr.t('s4.el.forms.fields.none')}</p> : null}
       {loadError ? (
         <Button type="button" variant="secondary" onClick={() => void load()}>
           {tr.t('s4.failure.retry')}
@@ -279,7 +279,7 @@ export function FormFieldsEditor({
                     onChange={(e) => setLabel(e.target.value)}
                   />
                   <TextArea
-                    label="Help text"
+                    label={t('s4.el.forms.fields.helpLabel')}
                     rows={2}
                     maxLength={2000}
                     value={help}
@@ -314,7 +314,7 @@ export function FormFieldsEditor({
                   ) : null}
                   {f.propertyType === 'title' || f.propertyType === 'text' ? (
                     <TextField
-                      label="Longest answer (characters)"
+                      label={t('s4.el.forms.fields.longest')}
                       type="number"
                       min={1}
                       value={inputs.maxChars}
@@ -324,13 +324,13 @@ export function FormFieldsEditor({
                   {f.propertyType === 'number' ? (
                     <>
                       <TextField
-                        label="Smallest value"
+                        label={t('s4.el.forms.fields.smallest')}
                         type="number"
                         value={inputs.min}
                         onChange={(e) => setInputs({ ...inputs, min: e.target.value })}
                       />
                       <TextField
-                        label="Largest value"
+                        label={t('s4.el.forms.fields.largest')}
                         type="number"
                         value={inputs.max}
                         onChange={(e) => setInputs({ ...inputs, max: e.target.value })}
@@ -379,7 +379,7 @@ export function FormFieldsEditor({
                   ) : null}
                   {f.propertyType === 'multi_select' ? (
                     <TextField
-                      label="Most options a person can choose"
+                      label={t('s4.el.forms.fields.mostOptions')}
                       type="number"
                       min={1}
                       value={inputs.maxOptions}
@@ -387,7 +387,7 @@ export function FormFieldsEditor({
                     />
                   ) : null}
                   <Button type="submit" loading={busy}>
-                    Save field
+                    {t('s4.el.forms.fields.save')}
                   </Button>
                 </form>
               ) : null}
@@ -533,10 +533,10 @@ export function FormFieldsEditor({
         }}
       >
         <h3 id="fe-add" className="font-semibold">
-          Add a field
+          {t('s4.el.forms.fields.addOne')}
         </h3>
         {free.length === 0 ? (
-          <p>Every writable property of this database is already on the form.</p>
+          <p>{t('s4.el.forms.fields.allOnForm')}</p>
         ) : (
           <>
             <SelectField
@@ -559,11 +559,11 @@ export function FormFieldsEditor({
               placeholder={chosen?.name}
               maxLength={200}
               onChange={(e) => setNewLabel(e.target.value)}
-              hint="Leave empty to use the property name."
+              hint={t('s4.el.forms.fields.nameHint')}
             />
             <Toggle checked={newRequired} onChange={setNewRequired} label="Required" />
             <Button type="submit" loading={busy}>
-              Add field
+              {t('s4.el.forms.fields.add')}
             </Button>
           </>
         )}
