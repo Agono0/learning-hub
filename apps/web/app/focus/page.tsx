@@ -861,7 +861,7 @@ export default function FocusPage() {
               }`}
               onClick={() => setActiveTab('standard')}
             >
-              Standard Focus
+              {tShared('focPhone.tab.standard')}
             </motion.button>
             <motion.button
               type="button"
@@ -874,7 +874,7 @@ export default function FocusPage() {
               onClick={() => setActiveTab('max')}
             >
               <Shield className="h-3.5 w-3.5" />
-              Max Focus Mode
+              {tShared('focPhone.tab.max')}
               {isMaxFocusActive && (
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               )}

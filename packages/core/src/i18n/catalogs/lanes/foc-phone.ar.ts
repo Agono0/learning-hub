@@ -6,6 +6,8 @@ export const ar: Record<string, string> = {
   'focPhone.page.title': 'استوديو التركيز',
   'focPhone.page.subtitle':
     'عمل عميق محمي، وتتبع صادق للتشتت، وعهود التزام مسبق على طريقة أوليسيس.',
+  'focPhone.tab.standard': 'تركيز عادي',
+  'focPhone.tab.max': 'وضع التركيز الأقصى',
   'focPhone.draft.immersive': 'مشهد غامر',
   'focPhone.draft.pacer': 'منظّم التنفس',
   'focPhone.draft.taskPlaceholder': 'مهمة واحدة فقط (وضع مشغّل المهمة): ما الذي ستُنجزه؟',
