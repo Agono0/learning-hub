@@ -1369,9 +1369,7 @@ function ReviewPageInner() {
                         </option>
                       ))}
                     </SelectField>
-                    <p className="mt-2 text-xs text-tertiary">
-                      {t('l7.review.setup.successive')}
-                    </p>
+                    <p className="mt-2 text-xs text-tertiary">{t('l7.review.setup.successive')}</p>
                   </div>
                 </div>
                 {/* Speed Drill sub-panel (unchanged handlers) */}
@@ -1393,9 +1391,7 @@ function ReviewPageInner() {
                       {speedDrillActive ? t('l7.review.enabled') : t('l7.review.disabled')}
                     </button>
                   </div>
-                  <p className="text-xs text-tertiary mb-2">
-                    {t('l7.review.speedDrill.body')}
-                  </p>
+                  <p className="text-xs text-tertiary mb-2">{t('l7.review.speedDrill.body')}</p>
                   {speedDrillActive && (
                     <div className="flex items-center gap-2 pt-1 border-t border-neutral-200 dark:border-(--hub-border) text-xs">
                       <span className="text-faint">{t('l7.review.timePerCard')}</span>
