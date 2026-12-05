@@ -45,7 +45,9 @@ describe('a component that passes no locale follows the stored language', () => 
 
   it('renders the copyright panel in Arabic, right to left, when the store says Arabic', () => {
     setLanguage('ar')
-    const { container } = render(<CopyrightPanel guildId={1} alias="sweep-guild" canModerate={false} />)
+    const { container } = render(
+      <CopyrightPanel guildId={1} alias="sweep-guild" canModerate={false} />,
+    )
     const text = container.textContent ?? ''
     expect(text).toContain('المشاركة وحقوق النشر')
     expect(text).not.toContain('Sharing and copyright')

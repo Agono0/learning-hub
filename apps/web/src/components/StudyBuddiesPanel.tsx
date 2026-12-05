@@ -261,7 +261,13 @@ function PairingDetail({
   )
 }
 
-export function StudyBuddiesPanel({ alias, locale: requestedLocale }: { alias: string; locale?: string }) {
+export function StudyBuddiesPanel({
+  alias,
+  locale: requestedLocale,
+}: {
+  alias: string
+  locale?: string
+}) {
   const t = useAppTranslator(requestedLocale)
   const locale = t.locale
   const [rows, setRows] = useState<BuddyPairingView[] | null>(null)

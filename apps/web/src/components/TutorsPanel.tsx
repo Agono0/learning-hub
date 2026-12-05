@@ -195,7 +195,13 @@ export function TutorCandidateRow({
   )
 }
 
-export function TutorsPanel({ alias, locale: requestedLocale }: { alias: string; locale?: string }) {
+export function TutorsPanel({
+  alias,
+  locale: requestedLocale,
+}: {
+  alias: string
+  locale?: string
+}) {
   const t = useAppTranslator(requestedLocale)
   const locale = t.locale
   const [profile, setProfile] = useState<TutorProfileView | null>(null)
