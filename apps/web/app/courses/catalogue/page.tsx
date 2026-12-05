@@ -94,6 +94,9 @@ function Catalogue() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // `attempt` is the retry trigger, not a value this reads: bumping it is how the error line
+    // asks for the catalogue again.
+    void attempt
     let alive = true
     setStatus('loading')
     const query: Record<string, string> = {}
