@@ -13,6 +13,7 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { en as readingEn } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5y-reading'
 
 const apiGet = vi.fn(async (path: string) => {
   if (path.startsWith('/api/capture/organize/items'))
@@ -27,7 +28,7 @@ const apiGet = vi.fn(async (path: string) => {
           createdAt: '2026-01-01T00:00:00.000Z',
           course: null,
           folder: null,
-          state: 'new' as const,
+          state: readingEn['s5rv5y.hl.stateNew'],
           archivedAt: null,
         },
       ],
