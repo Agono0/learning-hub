@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MountOnOpen } from '../../src/components/MountOnOpen'
+import { MountOnOpen, useInDisclosure } from '../../src/components/MountOnOpen'
 
 const fetches = vi.fn()
 
@@ -58,6 +58,40 @@ describe('MountOnOpen', () => {
     fireEvent.click(button)
     expect(fetches).toHaveBeenCalledTimes(1)
   })
+})
+
+/** A panel shaped like the three: it prints its own title unless a disclosure already carries it. */
+function Titled() {
+  const inDisclosure = useInDisclosure()
+  return <div>{inDisclosure ? null : <h2>Course outline</h2>}</div>
+}
+
+describe('the title is printed once', () => {
+  it('a panel on its own keeps its heading', () => {
+    render(<Titled />)
+    expect(screen.getAllByText('Course outline')).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: 'Course outline' })).toBeTruthy()
+  })
+
+  it('inside the disclosure the button carries it and the heading is gone', () => {
+    render(
+      <MountOnOpen label="Course outline">
+        <Titled />
+      </MountOnOpen>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Course outline' }))
+    expect(screen.getAllByText('Course outline')).toHaveLength(1)
+    expect(screen.queryByRole('heading', { name: 'Course outline' })).toBeNull()
+  })
+
+  it.each(['CourseOutlinePanel', 'LearnerExportPanel', 'AuthoringLogPanel'])(
+    '%s drops its own title inside a disclosure',
+    (name) => {
+      const panel = readFileSync(join(__dirname, '../../src/components', `${name}.tsx`), 'utf8')
+      expect(panel).toContain('useInDisclosure()')
+      expect(panel).toMatch(/inDisclosure \? (undefined|null)/)
+    },
+  )
 })
 
 describe('the course page', () => {
