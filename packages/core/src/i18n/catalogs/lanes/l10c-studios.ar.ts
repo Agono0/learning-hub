@@ -531,4 +531,17 @@ export const ar: Record<string, string> = {
   'studios.quickhud.hintNoModel':
     'النموذج الدلالي غير متاح على هذا الجهاز — ابنِ الفهرس من الإعدادات.',
   'studios.quickhud.hintFailed': 'فشل التضمين — حاول مجددًا.,',
+
+  // ---- Hosting panel ----
+  'studios.hosting.loading': 'جارٍ تحميل القنوات المستضافة…',
+  'studios.hosting.none':
+    'لا شيء مستضاف هنا بعد. انشر حزمة من «مشاركة» فتظهر هنا مع رابطها وروابط الدعوة وأدوات التحديث.',
+  'studios.hosting.publishUpdate': 'انشر تحديثًا',
+  'studios.hosting.stop': 'أوقف الاستضافة',
+  'studios.hosting.noProposals': 'لا مقترحات بعد.',
+  'studios.hosting.noAnalytics': 'لا تحليلات بعد.',
+  'studios.hosting.changedPlaceholder': 'ما الذي تغيّر؟',
+  'studios.hosting.noteLabel': 'ملاحظة للمشتركين (اختياري، سطر واحد)',
+  'studios.hosting.noteHint': 'حتى ١٤٠ حرفًا، بلا روابط. تظهر في سجل تحديثاتهم فوق الأعداد.',
+  'studios.hosting.notePlaceholder': 'أصلحت اثني عشر خطأً مطبعيًا في الحزمة الإسبانية',
 }

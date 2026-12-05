@@ -557,4 +557,18 @@ export const en: Record<string, string> = {
   'studios.quickhud.hintNoModel':
     'Semantic model unavailable on this device — build the index from Settings.',
   'studios.quickhud.hintFailed': 'Embedding failed — try again.,',
+
+  // ---- Hosting panel ----
+  'studios.hosting.loading': 'Loading hosted channels…',
+  'studios.hosting.none':
+    'Nothing is hosted here yet. Publish a deck from Share and it appears here, with its link, invite links and update controls.',
+  'studios.hosting.publishUpdate': 'Publish update',
+  'studios.hosting.stop': 'Stop hosting',
+  'studios.hosting.noProposals': 'No proposals yet.',
+  'studios.hosting.noAnalytics': 'No analytics yet.',
+  'studios.hosting.changedPlaceholder': 'What changed?',
+  'studios.hosting.noteLabel': 'Note for subscribers (optional, one line)',
+  'studios.hosting.noteHint':
+    'Up to 140 characters, no links. It shows in their update log above the counts.',
+  'studios.hosting.notePlaceholder': 'Fixed twelve typos in the Spanish deck',
 }
