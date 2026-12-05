@@ -44,9 +44,11 @@ export default tseslint.config(
     // apps/web/src/lib/use-global-timer.tsx), so it suppressed nothing and the lint step found out
     // by erroring on it rather than by reporting it as unused.
     //
-    // Warn, not error: an unused directive is reported in the lint output beside everything else,
-    // so one stale comment cannot end the job and hide the rest of the report.
-    linterOptions: { reportUnusedDisableDirectives: 'warn' },
+    // ESLint tracks these by default at "warn"; this sets "error" so a stale directive fails the
+    // lint step instead of joining a warning list nobody reads, which is the same silent
+    // protection one level quieter. Safe to be an error now: a full-repo `eslint .` with the option
+    // on reports zero unused directives across the 32 files that carry one.
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
   },
   // TypeScript files: typescript-eslint recommended (syntax-level rules only —
   // no type-aware linting, which keeps lint fast and independent of the compiler).
