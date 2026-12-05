@@ -175,7 +175,7 @@ export function HostingPanel() {
     setError(null)
     try {
       await shareAction({ action: 'host-unhost', channelId })
-      setNotice('This hub no longer hosts that channel. Existing subscribers keep their copies.')
+      setNotice(t.t('m1.share.channelUnhosted'))
       setOpenId(null)
       setMode(null)
       await load()
@@ -195,7 +195,7 @@ export function HostingPanel() {
         channelId: channel.channelId,
       })
       if (!hostedCopy.ok || !hostedCopy.manifest) {
-        setError('Could not read the hosted channel.')
+        setError(t.t('m1.share.hostedChannelUnreadable'))
         return
       }
       const res = await shareAction<{

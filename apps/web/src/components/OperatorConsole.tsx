@@ -85,7 +85,7 @@ export function OperatorConsole() {
         setWorkspaces(body.workspaces ?? [])
         setWorkspaceId((current) => current || body.workspaces?.[0]?.id || '')
       })
-      .catch(() => setError('The workspace list could not be read.'))
+      .catch(() => setError(t('m1.operator.workspaceListUnreadable')))
     return () => {
       live = false
     }
@@ -102,7 +102,7 @@ export function OperatorConsole() {
   }, [])
 
   useEffect(() => {
-    load(workspaceId).catch(() => setError('The console could not read this workspace.'))
+    load(workspaceId).catch(() => setError(t('m1.operator.workspaceUnreadable')))
   }, [workspaceId, load])
 
   const row = list?.rows.find((candidate) => candidate.name === selected)
