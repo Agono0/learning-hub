@@ -29,6 +29,8 @@
  * the sections it does not own, because the manifest test writes `literalOnlyLanes` there. A run
  * that finds baselined entries gone says so, so the ratchet gets lowered rather than forgotten.
  *
+ * Harness directories that ship no route are not scanned: see `scripts/surface-lane-exempt.mjs`.
+ *
  * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list] [--write-baseline]
  *   (run through tsx: npm run check:surface-lanes)
  */
@@ -39,6 +41,7 @@ import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
 import { execFileSync } from 'node:child_process'
+import { EXEMPT_ROOTS } from './surface-lane-exempt.mjs'
 
 const args = process.argv.slice(2)
 const rootArg = args.find((a) => a.startsWith('--root='))
@@ -104,7 +107,12 @@ function dropIgnored(paths) {
   }
 }
 
-const files = dropIgnored(ROOTS.flatMap((r) => [...walk(r)]))
+const isExempt = (path) =>
+  EXEMPT_ROOTS.some((root) => {
+    const rel = relative('.', path).split('\\').join('/')
+    return rel === root || rel.startsWith(`${root}/`)
+  })
+const files = dropIgnored(ROOTS.flatMap((r) => [...walk(r)])).filter((path) => !isExempt(path))
 const problems = []
 
 // Manifests: directory -> { file, lanes }.

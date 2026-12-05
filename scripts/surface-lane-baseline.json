@@ -1,25 +1,7 @@
 {
   "note": "Lane keys a surface paints without its manifest naming the lane, plus lane keys painted in a directory that holds no manifest at all. One-way ratchet: entries may only be removed. `node scripts/check-surface-lanes.mjs --write-baseline` records the current set; a run fails only on an entry that is not here. Remove the entries a fix earns and delete the file when it reaches zero.",
-  "occurrences": 17,
-  "entries": [
-    "orphan|apps/web/render-preview/nav-entry.tsx|shell.aria.allSections",
-    "orphan|apps/web/render-preview/nav-entry.tsx|shell.aria.main",
-    "orphan|apps/web/render-preview/nav-entry.tsx|shell.aria.primary",
-    "orphan|apps/web/render-preview/nav-entry.tsx|shell.more",
-    "orphan|apps/web/render-preview/reading-parts-entry.tsx|s5rv5y.palette.slotBlue",
-    "orphan|apps/web/render-preview/reading-parts-entry.tsx|s5rv5y.palette.slotGreen",
-    "orphan|apps/web/render-preview/reading-parts-entry.tsx|s5rv5y.palette.slotPink",
-    "orphan|apps/web/render-preview/reading-parts-entry.tsx|s5rv5y.palette.slotYellow",
-    "orphan|apps/web/render-preview/s60-metrics-entry.tsx|s4n.dyn.adlL",
-    "orphan|apps/web/render-preview/s60-metrics-entry.tsx|s60.radar.adl",
-    "orphan|apps/web/render-preview/s60-metrics-entry.tsx|s60.radar.overload",
-    "orphan|apps/web/render-preview/s60-metrics-entry.tsx|s60.radar.pdl",
-    "orphan|apps/web/render-preview/s60-metrics-entry.tsx|s60.radar.zpdActive",
-    "orphan|apps/web/render-preview/s60-metrics-entry.tsx|s60.unit.percent",
-    "orphan|apps/web/render-preview/wlc-entry.tsx|wlc.description",
-    "orphan|apps/web/render-preview/wlc-entry.tsx|wlc.title",
-    "orphan|apps/web/tests/browser/entries/property-type-options.tsx|database.workspace.propertyType"
-  ],
+  "occurrences": 0,
+  "entries": [],
   "literalOnlyLanes": {
     "app": [
       "c4-focus-scene",
