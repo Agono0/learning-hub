@@ -54,3 +54,23 @@ describe('CourseGradebookPanel', () => {
     expect(ar).toContain('dir="rtl"')
   })
 })
+
+describe('WeightsLine locale', () => {
+  it('takes the panel locale instead of a hardcoded English translator (#2542)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync(new URL('../src/components/CourseGradebookPanel.tsx', import.meta.url), 'utf8')
+    expect(src).not.toMatch(/useAppTranslator\('en'\)/)
+    expect(src).toContain('<WeightsLine view={view} locale={locale} />')
+    const out = html(React.createElement(WeightsLine, { view, locale: 'en' }))
+    expect(out).toContain(t.t('l9.gb.weights'))
+  })
+})
+
+describe('CourseGradebookPanel save', () => {
+  it('re-seeds the weight rows from the saved view, as a refresh does (#2542)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync(new URL('../src/components/CourseGradebookPanel.tsx', import.meta.url), 'utf8')
+    const act = src.slice(src.indexOf('const act = async'))
+    expect(act.slice(0, act.indexOf('finally'))).toContain('seedRows(res)')
+  })
+})
