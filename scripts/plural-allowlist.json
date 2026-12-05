@@ -147,5 +147,10 @@
   "collab.search.toolbar.rows": "a count that follows a colon after a label; no counted noun in the sentence",
   "s4m.chrome.step": "position in a sequence: Step {n}; the number is the step's position, not a quantity of anything",
   "s4m.chrome.analogN": "position in a sequence: Analog {n} of a set of named domains; the number labels the entry and no counted noun agrees with it",
-  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it"
+  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it",
+  "studios.dual.cardsCount": "a count in parentheses after a label (\"FSRS Cards ({count})\"); no counted noun in the sentence",
+  "studios.dual.logogenCount": "a count in parentheses after a label (\"Verbal Logogens ({count})\"); no counted noun in the sentence",
+  "studios.dual.tourStep": "position in a sequence: Step {step} of {total}",
+  "studios.notes.count": "a fraction: {count} / {max}; no counted noun",
+  "studios.repr.exploredCount": "a fraction: {count}/5 modalities explored; no counted noun"
 }
