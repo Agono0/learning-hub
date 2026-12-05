@@ -14,7 +14,7 @@ import { useCurriculumT } from './use-curriculum-t'
 import { Markdown } from '@/ui/Markdown'
 import { ExerciseInput, isAnswerReady, type AnswerValue } from '@/ui/exercises'
 import { mockAnswerString, mockQuestionExercise } from '@/lib/mock-exercise'
-import { formatMockClock, mockClock, worryDumpShortfall } from '@/lib/mock-clock'
+import { worryDumpShortfall } from '@/lib/mock-clock'
 import { CalendarClock, GraduationCap, Lock, Sparkles, Timer, Unlock, Wand2 } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import { BLOOM_VERBS } from '@learning-hub/core/curriculum'

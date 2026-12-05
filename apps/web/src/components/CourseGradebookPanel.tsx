@@ -8,7 +8,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 

@@ -103,7 +103,9 @@ describe('what the renderer emits, as the answer string the server grades', () =
   it('sends typed text as typed, and the server grader accepts any listed answer', () => {
     const pub = publicMockQuestion(typed())
     expect(mockAnswerString(pub, { text: 'Testing Effect ' })).toBe('Testing Effect ')
-    expect(gradeMockAnswer(typeinCard, mockAnswerString(pub, { text: 'Testing Effect ' }))).toBe(true)
+    expect(gradeMockAnswer(typeinCard, mockAnswerString(pub, { text: 'Testing Effect ' }))).toBe(
+      true,
+    )
     expect(gradeMockAnswer(typeinCard, mockAnswerString(pub, { text: 'retrieval practice' }))).toBe(
       true,
     )
