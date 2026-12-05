@@ -294,7 +294,7 @@ export function CardBrowser() {
       void queryClient.invalidateQueries({ queryKey: ['cards-browser'] })
       void queryClient.invalidateQueries({ queryKey: ['decks'] })
     },
-    onError: (err) => setAddIssues([writeFailureText(err, 'that card')]),
+    onError: (err) => setAddIssues([writeFailureText(err, 'failure.what.card')]),
   })
 
   /** The seven bulk actions in one place: the bar runs them on the selection, the row on the filter. */

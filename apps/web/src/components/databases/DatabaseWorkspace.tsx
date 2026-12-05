@@ -199,7 +199,7 @@ export function DatabaseWorkspace() {
       await fn()
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -245,7 +245,7 @@ export function DatabaseWorkspace() {
       setMergeUndo(outcome.result.undoToken)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'that change'))
+      setError(writeFailureText(failure, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -262,7 +262,7 @@ export function DatabaseWorkspace() {
       setMergeUndo(null)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'that change'))
+      setError(writeFailureText(failure, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -330,7 +330,7 @@ export function DatabaseWorkspace() {
       setOffset(0)
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
 

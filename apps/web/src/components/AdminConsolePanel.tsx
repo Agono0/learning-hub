@@ -275,7 +275,7 @@ export function AdminAgreementsPanel({ locale = 'en' }: { locale?: string }) {
       void client.invalidateQueries({ queryKey: ['admin-console', 'agreements'] })
     },
     onError: (error: unknown) => {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -369,7 +369,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
     },
     onError: (error: unknown) => {
       setDryRun(null)
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -382,7 +382,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
       setDryRun(null)
     },
     onError: (error: unknown) => {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -577,7 +577,7 @@ function EndSessionsControl({
       void client.invalidateQueries({ queryKey: ['admin-console', 'session-summary'] })
     },
     onError: (error: unknown) => {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
   return (

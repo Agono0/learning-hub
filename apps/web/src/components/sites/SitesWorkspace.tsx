@@ -661,7 +661,7 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
   const [refusal, setRefusal] = useState<string | null>(null)
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null)
   const reload = () => sitesApi.detail(site.id).then(onSaved, onError)
-  const fail = (err: unknown) => setRefusal(writeFailureText(err, 'that change'))
+  const fail = (err: unknown) => setRefusal(writeFailureText(err, 'failure.what.change'))
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-medium">{t('l7.sites.assets.label')}</h3>

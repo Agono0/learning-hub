@@ -216,7 +216,7 @@ export function OnboardingWizard() {
       setPendingAnki({ kind, payload, fileName })
       setAnkiPreview(res)
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const importAnkiMutation = useMutation({
@@ -241,7 +241,7 @@ export function OnboardingWizard() {
         ...(summary.warning ? { durationMs: 15000 } : {}),
       })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const ankiPreviewSummary = ankiPreview
@@ -274,7 +274,7 @@ export function OnboardingWizard() {
         tone: 'success',
       })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const markDismissedLocally = () => {
@@ -371,7 +371,7 @@ export function OnboardingWizard() {
       })
     },
     onError: (e: Error) => {
-      toast({ title: writeFailureText(e, 'that change'), tone: 'danger' })
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' })
     },
   })
 

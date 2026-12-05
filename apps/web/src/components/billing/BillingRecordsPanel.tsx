@@ -140,7 +140,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
       setConfirmed(false)
       await load()
     } catch (cause) {
-      setError(writeFailureText(cause, 'that change'))
+      setError(writeFailureText(cause, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -161,7 +161,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
       setNotice(t('billing.records.voided'))
       await load()
     } catch (cause) {
-      setError(writeFailureText(cause, 'that change'))
+      setError(writeFailureText(cause, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

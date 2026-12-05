@@ -84,7 +84,7 @@ export function FormFieldsEditor({
       setError('')
       setLoadError(false)
     } catch (e) {
-      setError(loadFailureText(e, 'this'))
+      setError(loadFailureText(e, 'failure.what.this'))
       setLoadError(true)
     } finally {
       setLoaded(true)
@@ -108,7 +108,7 @@ export function FormFieldsEditor({
       changed()
       return true
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
       return false
     } finally {
       setBusy(false)

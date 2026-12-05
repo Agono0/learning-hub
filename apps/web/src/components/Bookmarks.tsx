@@ -120,7 +120,7 @@ export function Bookmarks() {
       })
       .catch((err) => {
         if (!alive) return
-        setError(writeFailureText(err, 'that change'))
+        setError(writeFailureText(err, 'failure.what.change'))
         setLoading(false)
       })
     return () => {
@@ -154,7 +154,7 @@ export function Bookmarks() {
       await api(`/api/bookmarks/${encodeURIComponent(b.id)}`, 'DELETE')
       setRemoved({ id: b.id, title: b.title?.trim() || b.target })
     } catch (err) {
-      setError(writeFailureText(err, 'that bookmark'))
+      setError(writeFailureText(err, 'failure.what.bookmark'))
     }
   }
 
@@ -164,7 +164,7 @@ export function Bookmarks() {
       await api(`/api/bookmarks/${encodeURIComponent(removed.id)}`, 'PUT')
       setRemoved(null)
     } catch (err) {
-      setError(writeFailureText(err, 'that bookmark'))
+      setError(writeFailureText(err, 'failure.what.bookmark'))
     }
   }
 
