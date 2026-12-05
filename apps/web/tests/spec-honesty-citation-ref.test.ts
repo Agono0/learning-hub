@@ -22,3 +22,11 @@ describe('spec honesty citation links', () => {
     expect(page.match(/commit=\{data\.commit\}/g)?.length).toBe(2)
   })
 })
+
+describe('spec honesty duplicates list', () => {
+  it('is capped at 200 with the same showing-first note the dangling list has', () => {
+    expect(page).toContain('data.duplicates.slice(0, 200).map(')
+    expect(page).toContain('data.duplicates.length > 200')
+    expect(page).toContain('total: data.duplicates.length')
+  })
+})
