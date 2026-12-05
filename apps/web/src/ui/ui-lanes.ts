@@ -17,7 +17,7 @@ export const UI_SURFACE_LANES = [
   'a18-install-affordance',
   'a18b-sw-update',
   'l10c-studios',
-  'l3-designer-settings',
+  'l3-permission',
   'l6-learning-capture',
   's4-ar-studios',
   's5-rv5a-textsearch',

@@ -164,9 +164,20 @@ import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
 import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
+import { en as en_l3_ambient } from './l3-ambient'
+import { en as en_l3_dash } from './l3-dash'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
-import { en as en_l3_designer_settings } from './l3-designer-settings'
+import { en as en_l3_designer } from './l3-designer'
+import { en as en_l3_diagnostics } from './l3-diagnostics'
+import { en as en_l3_focus } from './l3-focus'
+import { en as en_l3_notifications } from './l3-notifications'
 import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
+import { en as en_l3_pages_ws } from './l3-pages-ws'
+import { en as en_l3_permission } from './l3-permission'
+import { en as en_l3_rooms } from './l3-rooms'
+import { en as en_l3_settings } from './l3-settings'
+import { en as en_l3_shell } from './l3-shell'
+import { en as en_l3_updates } from './l3-updates'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
@@ -449,9 +460,20 @@ import { ar as ar_l2_pages_graph } from './l2-pages-graph.ar'
 import { ar as ar_l20_billing } from './l20-billing.ar'
 import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
+import { ar as ar_l3_ambient } from './l3-ambient.ar'
+import { ar as ar_l3_dash } from './l3-dash.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
-import { ar as ar_l3_designer_settings } from './l3-designer-settings.ar'
+import { ar as ar_l3_designer } from './l3-designer.ar'
+import { ar as ar_l3_diagnostics } from './l3-diagnostics.ar'
+import { ar as ar_l3_focus } from './l3-focus.ar'
+import { ar as ar_l3_notifications } from './l3-notifications.ar'
 import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
+import { ar as ar_l3_pages_ws } from './l3-pages-ws.ar'
+import { ar as ar_l3_permission } from './l3-permission.ar'
+import { ar as ar_l3_rooms } from './l3-rooms.ar'
+import { ar as ar_l3_settings } from './l3-settings.ar'
+import { ar as ar_l3_shell } from './l3-shell.ar'
+import { ar as ar_l3_updates } from './l3-updates.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
@@ -745,9 +767,20 @@ export const LANE_FILES: Record<
   'l20-billing': { en: en_l20_billing, ar: ar_l20_billing },
   'l24-exam-profiles-S6-I': { en: en_l24_exam_profiles_S6_I, ar: ar_l24_exam_profiles_S6_I },
   'l26-timezone': { en: en_l26_timezone, ar: ar_l26_timezone },
+  'l3-ambient': { en: en_l3_ambient, ar: ar_l3_ambient },
+  'l3-dash': { en: en_l3_dash, ar: ar_l3_dash },
   'l3-design-marketplace': { en: en_l3_design_marketplace, ar: ar_l3_design_marketplace },
-  'l3-designer-settings': { en: en_l3_designer_settings, ar: ar_l3_designer_settings },
+  'l3-designer': { en: en_l3_designer, ar: ar_l3_designer },
+  'l3-diagnostics': { en: en_l3_diagnostics, ar: ar_l3_diagnostics },
+  'l3-focus': { en: en_l3_focus, ar: ar_l3_focus },
+  'l3-notifications': { en: en_l3_notifications, ar: ar_l3_notifications },
   'l3-page-designer-layout': { en: en_l3_page_designer_layout, ar: ar_l3_page_designer_layout },
+  'l3-pages-ws': { en: en_l3_pages_ws, ar: ar_l3_pages_ws },
+  'l3-permission': { en: en_l3_permission, ar: ar_l3_permission },
+  'l3-rooms': { en: en_l3_rooms, ar: ar_l3_rooms },
+  'l3-settings': { en: en_l3_settings, ar: ar_l3_settings },
+  'l3-shell': { en: en_l3_shell, ar: ar_l3_shell },
+  'l3-updates': { en: en_l3_updates, ar: ar_l3_updates },
   'l34-card-browser-bulk': { en: en_l34_card_browser_bulk, ar: ar_l34_card_browser_bulk },
   'l3p-page-designer-blocks': { en: en_l3p_page_designer_blocks, ar: ar_l3p_page_designer_blocks },
   'l4-sync-collab': { en: en_l4_sync_collab, ar: ar_l4_sync_collab },

@@ -1,0 +1,126 @@
+/**
+ * Message keys with the prefix permission, split out of l3-designer-settings so a surface
+ * that paints one of these families does not carry the other eleven. Keys are unchanged and keep
+ * their original text; the split is proven by packages/core/tests/i18n-lane-split.test.ts, which
+ * asserts that the union of the split lanes is exactly the old key set, with no key in two lanes.
+ */
+export const en: Record<string, string> = {
+  'permission.notifications.title': 'Notifications',
+  'permission.notifications.summary':
+    'Lets Learning HUB show review reminders, focus-timer completion and streak alerts outside the app.',
+  'permission.notifications.denied.0':
+    'Review reminders never appear while you are away from the app',
+  'permission.notifications.denied.1': 'No alert when a focus timer finishes in the background',
+  'permission.notifications.denied.2': 'Streak-saver nudges are limited to in-app banners',
+  'permission.notifications.step.web.0': 'Click the padlock icon left of the address bar',
+  'permission.notifications.step.web.1': 'Set "Notifications" to Allow',
+  'permission.notifications.step.web.2': 'Reload the page',
+  'permission.notifications.step.android.0': 'Open Android Settings → Apps → Learning HUB',
+  'permission.notifications.step.android.1': 'Tap Notifications and turn them on',
+  'permission.notifications.step.android.2':
+    'Return to Learning HUB — status updates automatically',
+  'permission.notifications.step.ios.0': 'Open iOS Settings → Notifications → Learning HUB',
+  'permission.notifications.step.ios.1': 'Turn on Allow Notifications',
+  'permission.notifications.step.ios.2': 'Return to Learning HUB',
+  'permission.notifications.step.desktop.0':
+    'Open your OS notification settings (Windows: System → Notifications)',
+  'permission.notifications.step.desktop.1': 'Enable notifications for Learning HUB',
+  'permission.notifications.step.desktop.2': 'Restart the app',
+  'permission.notifications.enable.0': 'Review reminders',
+  'permission.notifications.enable.1': 'Focus timer alerts',
+  'permission.notifications.enable.2': 'Streak saver',
+  'permission.notifications.enable.3': 'Exam countdown',
+  'permission.push.title': 'Web push (browser, app closed)',
+  'permission.push.summary':
+    'Delivers review reminders through the browser even when Learning HUB is not open (web installs only).',
+  'permission.push.denied.0': 'Browser reminders stop when the tab is closed',
+  'permission.push.denied.1': 'The in-app scheduler still works whenever you open Learning HUB',
+  'permission.push.step.web.0': 'Allow the browser permission prompt when it appears',
+  'permission.push.step.web.1': 'If previously blocked, open Site settings from the padlock icon',
+  'permission.push.step.web.2': 'Set "Notifications" to Allow, then reload',
+  'permission.push.enable.0': 'Offline reminder delivery',
+  'permission.push.enable.1': 'Reminders with the tab closed',
+  'permission.exact_alarms.title': 'Exact alarms (Android)',
+  'permission.exact_alarms.summary':
+    'Schedules break nudges and timer-completion alerts at the exact second, even in Doze mode.',
+  'permission.exact_alarms.denied.0': 'Timer alerts may arrive minutes late on stock Android',
+  'permission.exact_alarms.denied.1':
+    'Break nudges fire in approximate windows instead of exact times',
+  'permission.exact_alarms.step.android.0': 'Open Android Settings → Apps → Learning HUB',
+  'permission.exact_alarms.step.android.1': 'Tap "Alarms & reminders" (or "Special app access")',
+  'permission.exact_alarms.step.android.2': 'Allow "Alarms & reminders"',
+  'permission.exact_alarms.enable.0': 'Exact focus-timer alerts',
+  'permission.exact_alarms.enable.1': 'Exact break nudges',
+  'permission.battery_optimization.title': 'Unrestricted battery (Android)',
+  'permission.battery_optimization.summary':
+    'Exempts Learning HUB from battery optimization so long focus sessions keep running in the background.',
+  'permission.battery_optimization.denied.0':
+    'Android may freeze long focus timers when the screen is off',
+  'permission.battery_optimization.denied.1':
+    'Background reminders can be delayed by up to 15 minutes',
+  'permission.battery_optimization.step.android.0': 'Open Android Settings → Apps → Learning HUB',
+  'permission.battery_optimization.step.android.1': 'Tap Battery (or "App battery usage")',
+  'permission.battery_optimization.step.android.2': 'Choose "Unrestricted"',
+  'permission.battery_optimization.enable.0': 'Background focus sessions',
+  'permission.battery_optimization.enable.1': 'Reliable reminder timing',
+  'permission.status.granted': 'Granted',
+  'permission.status.denied': 'Denied',
+  'permission.status.undetermined': 'Not asked yet',
+  'permission.status.manual': 'Check in OS settings',
+  'permission.status.unsupported': 'Not on this platform',
+  'permission.platform.web': 'this browser',
+  'permission.platform.android': 'Android',
+  'permission.platform.ios': 'iOS',
+  'permission.platform.desktop': 'desktop',
+  'permission.page.title': 'Permissions',
+  'permission.page.subtitle':
+    'What Learning HUB may ask of this device, why, and what keeps working if you say no.',
+  'permission.center.loadError.title': "Couldn't read device permissions",
+  'permission.center.loadError.body':
+    'Your browser or webview blocked the permission query. Reload the page to try again. Your data is unaffected.',
+  'permission.center.readiness.title': 'Device readiness',
+  'permission.center.readiness.none': 'No permissions needed on this platform',
+  'permission.center.readiness.all': 'All permissions granted',
+  'permission.center.readiness.partial': '{granted} of {total} granted',
+  'permission.center.readiness.pending': '{granted} of {total} granted · {pending} pending',
+  'permission.center.readiness.progress': '{granted} of {total} permissions granted',
+  'permission.center.readiness.limited': 'Currently limited: {features}.',
+  'permission.center.needs': 'Needs {name}',
+  'permission.center.without': 'Without it:',
+  'permission.center.grant': 'Grant access',
+  'permission.center.sendTest': 'Send test notification',
+  'permission.center.howTo': 'How to allow',
+  'permission.center.askLater': 'Ask me later',
+  'permission.center.turnedOn': 'I turned it on',
+  'permission.center.claimed': 'Claimed, check again',
+  'permission.center.openOs': 'Open OS settings',
+  'permission.center.notAvailable': 'Not available on {platform}.',
+  'permission.center.never':
+    'You asked not to be prompted for this. Nothing will nag you. Grant it anytime from here.',
+  'permission.center.reset': 'Reset all guidance (allow prompts again)',
+  'permission.center.sheet.title': 'Allow {name}',
+  'permission.center.sheet.done': 'Done',
+  'permission.center.sheet.callout':
+    "This permission can't be requested from inside the app. It lives in your device settings.",
+  'permission.center.sheet.refresh': 'Status refreshes automatically when you return.',
+  'permission.center.announce.granted': '{name} granted.',
+  'permission.center.announce.now': '{name} is now {status}.',
+  'permission.center.announce.notGranted':
+    '{name} was not granted. You can allow it in your system settings.',
+  'permission.center.announce.needsGrant': '{name} needs to be granted in your system settings.',
+  'permission.center.announce.testSent': 'Test notification sent.',
+  'permission.center.announce.testFailed': 'Could not deliver the test notification.',
+  'permission.center.announce.claimed':
+    '{name}: recorded that you turned it on. We cannot check it from here, so the row keeps saying to check in OS settings.',
+  'permission.nudge.label': 'Permission suggestion',
+  'permission.nudge.without': 'Without it: {impact}. You can change this anytime in',
+  'permission.nudge.allow': 'Allow',
+  'permission.nudge.later': 'Later',
+  'permission.nudge.review': 'Review',
+  'permission.nudge.stop': 'Stop suggesting {name}',
+  'permission.gate.needed': '{name} needed for this to work',
+  'permission.gate.neededReason': '{name} needed for this to work: {reason}',
+  'permission.gate.manage': 'Manage this in',
+  'permission.gate.permissions': 'Permissions',
+  'permission.gate.grant': 'Grant access',
+}
