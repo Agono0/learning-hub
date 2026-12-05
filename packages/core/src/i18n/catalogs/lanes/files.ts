@@ -285,6 +285,7 @@ import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_transport_panel } from './transport-panel'
+import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
@@ -570,6 +571,7 @@ import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
+import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
@@ -866,6 +868,7 @@ export const LANE_FILES: Record<
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
+  'tch-teaching': { en: en_tch_teaching, ar: ar_tch_teaching },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
   'vault-items': { en: en_vault_items, ar: ar_vault_items },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },
