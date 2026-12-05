@@ -199,10 +199,7 @@ export default function PhysiologyPage() {
 
         <button
           type="button"
-          onClick={() => {
-            primingStartedAtRef.current = new Date().toISOString()
-            setActiveView('coherence')
-          }}
+          onClick={() => setActiveView('coherence')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeView === 'coherence'
               ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
