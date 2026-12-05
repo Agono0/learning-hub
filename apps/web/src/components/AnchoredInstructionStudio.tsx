@@ -108,6 +108,7 @@ export function AnchoredInstructionStudio() {
 
   // FSRS Deck State
   const [generatedDeck, setGeneratedDeck] = useState<CalibratedAnchoredDeck | null>(null)
+  const [deckBuiltLocally, setDeckBuiltLocally] = useState(false)
   const [isExporting, setIsExporting] = useState<boolean>(false)
 
   // Reset handler when switching cases
@@ -154,11 +155,15 @@ export function AnchoredInstructionStudio() {
       })
       if (result) {
         setGeneratedDeck(result)
+        setDeckBuiltLocally(false)
       } else {
+        // No deck came back: the local generator stands in, and the reader is told so.
         setGeneratedDeck(generateAnchoredFSRSDeck(activeCase, currentEvaluation))
+        setDeckBuiltLocally(true)
       }
     } catch {
       setGeneratedDeck(generateAnchoredFSRSDeck(activeCase, currentEvaluation))
+      setDeckBuiltLocally(true)
     } finally {
       setIsExporting(false)
     }
@@ -595,6 +600,11 @@ export function AnchoredInstructionStudio() {
                       Deck: {generatedDeck.caseTitle} (Stability scaled to{' '}
                       {generatedDeck.cards[0]?.fsrsParameters.stability}d)
                     </p>
+                    {deckBuiltLocally && (
+                      <p className="text-11 text-status-warning-text">
+                        {t('s4m.anchored.deck.builtLocally')}
+                      </p>
+                    )}
                     <div className="space-y-2 max-h-96 overflow-y-auto pe-1">
                       {generatedDeck.cards.map((card, idx) => (
                         <div

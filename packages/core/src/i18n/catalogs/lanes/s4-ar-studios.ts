@@ -341,6 +341,8 @@ export const en: Record<string, string> = {
     'Explain the mathematical operations (ratios, differences, thresholds) and why it works across edge cases...',
   's4m.contrastingcases.04':
     'Document discrepancies you noticed between surface properties and true behavior...',
+  's4m.anchored.deck.builtLocally': 'Built on this device. The server did not calibrate this deck.',
+  's4m.argumentation.deck.builtLocally': 'Built on this device. The server did not calibrate this deck.',
   's4m.contrastingcases.05': 'PFL Preparation for Future Learning',
   's4m.contrastingcases.06': '1. Contrasting Cases & Discrimination',
   's4m.contrastingcases.07': '2. Invent Metric / Rule',
