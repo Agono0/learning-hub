@@ -55,16 +55,18 @@ export function ContrastingCasesStudio() {
 
   // Learner input state
   const [selectedDimensionIds, setSelectedDimensionIds] = useState<string[]>([])
-  const [inventedMetricName, setInventedMetricName] = useState<string>('My Invented Rule')
+  const [inventedMetricName, setInventedMetricName] = useState<string>(
+    t('s4m.contrastingcases.prefill.metric'),
+  )
   const [formulaDescription, setFormulaDescription] = useState<string>(
-    'Divide mass by volume to see how tightly packed each unit of space is.',
+    t('s4m.contrastingcases.prefill.formula'),
   )
   const [orderedVariantIds, setOrderedVariantIds] = useState<string[]>(
     activeSet.variants.map((v) => v.id),
   )
   const [impasseEncountered, setImpasseEncountered] = useState<boolean>(true)
   const [reflectionNotes, setReflectionNotes] = useState<string>(
-    'Comparing the extremes shows that heavy objects like large oak blocks can float if they occupy enough volume, while tiny lead sinks instantly.',
+    t('s4m.contrastingcases.prefill.notes'),
   )
 
   // Evaluation & Deck states
@@ -90,7 +92,7 @@ export function ContrastingCasesStudio() {
     const nextSet =
       CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId) ?? CANONICAL_CONTRASTING_SETS[0]!
     setSelectedDimensionIds([])
-    setInventedMetricName('My Invariant Rule')
+    setInventedMetricName(t('s4m.contrastingcases.prefill.metric'))
     setFormulaDescription('')
     setOrderedVariantIds(nextSet.variants.map((v) => v.id))
     setTellingRevealed(false)

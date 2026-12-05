@@ -346,6 +346,11 @@ export const en: Record<string, string> = {
     'Built on this device. The server did not calibrate this deck.',
   's4m.deck.builtNotSaved': 'Built here, not saved',
   's4m.contrastingcases.05': 'PFL Preparation for Future Learning',
+  's4m.contrastingcases.prefill.metric': 'My Invented Rule',
+  's4m.contrastingcases.prefill.formula':
+    'Divide mass by volume to see how tightly packed each unit of space is.',
+  's4m.contrastingcases.prefill.notes':
+    'Comparing the extremes shows that heavy objects like large oak blocks can float if they occupy enough volume, while tiny lead sinks instantly.',
   's4m.contrastingcases.06': '1. Contrasting Cases & Discrimination',
   's4m.contrastingcases.07': '2. Invent Metric / Rule',
   's4m.contrastingcases.08': '4. Far Transfer & FSRS Deck',
