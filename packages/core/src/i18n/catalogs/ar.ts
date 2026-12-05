@@ -1344,6 +1344,9 @@ export const ar: Record<string, string> = {
   'vault.print.pick': 'اختر صفحة',
   'vault.print.subpages': 'تضمين الصفحات الفرعية',
   'vault.print.title': 'طباعة صفحة',
+  'vault.print.what': 'عرض الطباعة هذا',
+  'vault.print.blocksFailed':
+    '{count, plural, zero {تعذّرت قراءة # صفحة، فتُطبع أوراقها بلا محتواها.} one {تعذّرت قراءة صفحة واحدة، فتُطبع ورقتها بلا محتواها.} two {تعذّرت قراءة صفحتين، فتُطبع ورقتاهما بلا محتواهما.} few {تعذّرت قراءة # صفحات، فتُطبع أوراقها بلا محتواها.} many {تعذّرت قراءة # صفحة، فتُطبع أوراقها بلا محتواها.} other {تعذّرت قراءة # صفحة، فتُطبع أوراقها بلا محتواها.}}',
   'command.notes.periodic.weekly.open': 'فتح ملاحظة هذا الأسبوع',
   'command.notes.periodic.monthly.open': 'فتح ملاحظة هذا الشهر',
   'command.notes.periodic.quarterly.open': 'فتح ملاحظة هذا الربع',
