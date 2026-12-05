@@ -196,3 +196,29 @@ export function formatFileSize(bytes: number): string {
   }
   return `${v.toFixed(1)} ${units[u]}`
 }
+
+/**
+ * The kind of a video, audio, PDF or file carrier that has no usable address yet (a slash item
+ * writes one), or null. The live preview shows an address field for it instead of raw Markdown.
+ */
+export function emptyMediaKind(source: string): MediaKind | null {
+  const first = source.replace(/\r\n?/g, '\n').split('\n')[0] ?? ''
+  const c = carrierOf(first)
+  if (!c || !(MEDIA_CARRIER_TYPES as readonly string[]).includes(c.type)) return null
+  return safeMediaSrc(typeof c.props.src === 'string' ? c.props.src : '')
+    ? null
+    : (c.type as MediaKind)
+}
+
+/** Write an address into an empty media carrier, keeping its other props. Null when the address is unsafe. */
+export function mediaCarrierWithSrc(source: string, rawSrc: string): string | null {
+  const first = source.replace(/\r\n?/g, '\n').split('\n')[0] ?? ''
+  const c = carrierOf(first)
+  const src = safeMediaSrc(rawSrc)
+  if (!c || !src || !(MEDIA_CARRIER_TYPES as readonly string[]).includes(c.type)) return null
+  const json = JSON.stringify({ type: c.type, props: { ...c.props, src } }).replace(
+    /-->/g,
+    '--\\u003e',
+  )
+  return `<!--lh:block ${json}-->`
+}

@@ -18,6 +18,8 @@ import {
   parseColumns,
   parseDateLine,
   parseMedia,
+  emptyMediaKind,
+  isBookmarkLine,
   parseTable,
   parseTabs,
   parseToggle,
@@ -336,7 +338,30 @@ export function SegmentView(p: SegmentViewProps) {
     }
     case 'media': {
       const { kind: mediaKind, ...card } = parseMedia(s.text) ?? { kind: null }
-      if (mediaKind === null) return <div className={base}>{s.text}</div>
+      if (mediaKind === null) {
+        // A video, audio, PDF or file block a slash item just wrote has no address yet: the
+        // renderer shows a field for it, not the carrier line.
+        const empty = emptyMediaKind(s.text)
+        if (empty === null) return <div className={base}>{s.text}</div>
+        return (
+          plugged('media', {
+            kind: 'media',
+            mediaKind: empty,
+            src: '',
+            external: false,
+            host: '',
+            alt: '',
+            caption: '',
+            width: null,
+            align: 'center',
+            href: null,
+            startAt: null,
+            page: null,
+            name: '',
+            size: null,
+          }) ?? <div className={base}>{s.text}</div>
+        )
+      }
       return (
         plugged('media', { kind: 'media', mediaKind, ...(card as object) } as BlockMeta) ?? (
           <div className={base}>{s.text}</div>
@@ -352,7 +377,21 @@ export function SegmentView(p: SegmentViewProps) {
     }
     case 'bookmark': {
       const b = parseBookmark(s.text)
-      if (!b) return <div className={base}>{s.text}</div>
+      if (!b) {
+        // A bookmark a slash item just wrote has no address yet: show a field for it.
+        if (!isBookmarkLine(s.text.split('\n')[0] ?? ''))
+          return <div className={base}>{s.text}</div>
+        return (
+          plugged('bookmark', {
+            kind: 'bookmark',
+            url: '',
+            host: '',
+            title: '',
+            description: '',
+            fetched: false,
+          }) ?? <div className={base}>{s.text}</div>
+        )
+      }
       return (
         plugged('bookmark', { kind: 'bookmark', ...b }) ?? (
           <a href={b.url} rel="noopener noreferrer nofollow" className={base}>

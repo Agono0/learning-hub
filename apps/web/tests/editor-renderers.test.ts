@@ -416,3 +416,50 @@ describe('TabsBlock', () => {
     expect(html).toContain('dir="rtl"')
   })
 })
+
+describe('empty bookmark and media cards', () => {
+  const emptyBookmark: BlockRenderProps['meta'] = {
+    kind: 'bookmark',
+    url: '',
+    host: '',
+    title: '',
+    description: '',
+    fetched: false,
+  }
+  const emptyMedia: BlockRenderProps['meta'] = {
+    kind: 'media',
+    mediaKind: 'video',
+    src: '',
+    external: false,
+    host: '',
+    alt: '',
+    caption: '',
+    width: null,
+    align: 'center',
+    href: null,
+    startAt: null,
+    page: null,
+    name: '',
+    size: null,
+  }
+
+  it('show an address field instead of a dead card', () => {
+    for (const meta of [emptyBookmark, emptyMedia]) {
+      const html = render(meta)
+      expect(html).toContain('Web address')
+      expect(html).toContain('<input')
+      expect(html).not.toContain('<a ')
+    }
+  })
+
+  it('show no field on a read-only page', () => {
+    for (const meta of [emptyBookmark, emptyMedia]) {
+      const C = editorRenderers[meta.kind as 'bookmark' | 'media']!
+      const html = renderToStaticMarkup(
+        React.createElement(C, { source: '', dir: 'ltr', meta, activate: noop, readOnly: true }),
+      )
+      expect(html).not.toContain('<input')
+      expect(html).toContain('No address yet.')
+    }
+  })
+})

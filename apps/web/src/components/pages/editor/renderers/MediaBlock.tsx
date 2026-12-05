@@ -9,7 +9,13 @@
  */
 import React, { useEffect, useState } from 'react'
 import { FileText, Paperclip } from 'lucide-react'
-import { allowHost, formatFileSize, hostAllowed } from '@learning-hub/core/blocks/media'
+import {
+  allowHost,
+  formatFileSize,
+  hostAllowed,
+  mediaCarrierWithSrc,
+} from '@learning-hub/core/blocks/media'
+import { AddressForm } from './AddressForm'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import type { BlockRenderProps } from '../contract'
@@ -33,13 +39,27 @@ const ALIGN: Record<'start' | 'center' | 'end', string> = {
   end: 'ms-auto',
 }
 
-export function MediaBlock({ dir, meta }: BlockRenderProps) {
+export function MediaBlock({ dir, meta, source, readOnly, setSource }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const [hosts, setHosts] = useState<string[] | null>(null)
   useEffect(() => setHosts(readHosts()), [])
   if (meta.kind !== 'media') return null
   const m = meta
+  if (m.src === '') {
+    if (readOnly) return <p className="text-sm text-secondary">{t('editor.render.card.empty')}</p>
+    return (
+      <AddressForm
+        dir={dir}
+        onSubmit={(raw) => {
+          const next = mediaCarrierWithSrc(source, raw)
+          if (next === null) return false
+          setSource?.(next)
+          return true
+        }}
+      />
+    )
+  }
   const style: React.CSSProperties =
     m.width === 'full' ? { width: '100%' } : m.width !== null ? { maxWidth: m.width } : {}
   const caption = m.caption !== '' && (

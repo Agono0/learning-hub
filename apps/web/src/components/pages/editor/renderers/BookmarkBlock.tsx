@@ -9,16 +9,32 @@
  */
 import React from 'react'
 import { ExternalLink } from 'lucide-react'
+import { bookmarkMarkdown } from '@learning-hub/core/blocks/bookmark'
+import { AddressForm } from './AddressForm'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
 
-export function BookmarkBlock({ dir, meta }: BlockRenderProps) {
+export function BookmarkBlock({ dir, meta, readOnly, setSource }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   if (meta.kind !== 'bookmark') return null
+  if (meta.url === '') {
+    if (readOnly) return <p className="text-sm text-secondary">{t('editor.render.card.empty')}</p>
+    return (
+      <AddressForm
+        dir={dir}
+        onSubmit={(raw) => {
+          const next = bookmarkMarkdown(raw)
+          if (next === null) return false
+          setSource?.(next)
+          return true
+        }}
+      />
+    )
+  }
   return (
     <a
       href={meta.url}
