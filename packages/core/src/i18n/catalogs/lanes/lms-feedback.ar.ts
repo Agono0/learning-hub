@@ -63,7 +63,17 @@ export const ar: Record<string, string> = {
   'lmsfb.insight.check.answer-key': 'يمكنك مراجعة الإجابة المصححة والحقائق في هذه الوحدة.',
   'lmsfb.insight.check.example-or-order':
     'يمكنك النظر في أن مثالًا أو ترتيب الدروس يناسب ما اقترحه المتعلمون.',
-  'lmsfb.insight.items.none': 'محاولات العناصر لا تُقرأ في هذا العرض بعد، لذلك لا تظهر نسبة صعوبة.',
+  'lmsfb.insight.notes.title': 'الملاحظات حسب الوحدة',
+  'lmsfb.insight.medianBasis':
+    '{units, plural, zero {لم تُحسب على أي وحدة،} one {الوسيط على وحدة واحدة،} two {الوسيط على وحدتين،} few {الوسيط على # وحدات،} many {الوسيط على # وحدة،} other {الوسيط على # وحدة،}} و{withNotes} منها فيها ملاحظة واحدة على الأقل.',
+  'lmsfb.insight.medianZero': 'معظم وحداتك بلا ملاحظات، فأي ملاحظة تُعدّ فوق الوسيط.',
+  'lmsfb.insight.items.title': 'تحليل عناصر الاختبار',
+  'lmsfb.insight.items.connected':
+    'الأرقام من محاولات اختبار مصححة على نسخة البنك المثبتة لهذه الدورة الآن.',
+  'lmsfb.insight.items.empty': 'لا محاولة مصححة على البنك المثبت بعد.',
+  'lmsfb.insight.items.otherVersion':
+    '{count, plural, zero {لم تُستبعد أي محاولة.} one {استُبعدت محاولة واحدة صُححت على نسخة سابقة من البنك.} two {استُبعدت محاولتان صُححتا على نسخة سابقة من البنك.} few {استُبعدت # محاولات صُححت على نسخة سابقة من البنك.} many {استُبعدت # محاولة صُححت على نسخة سابقة من البنك.} other {استُبعدت # محاولة صُححت على نسخة سابقة من البنك.}}',
+  'lmsfb.insight.items.none': 'هذه الدورة لا تثبّت بنك أسئلة، فلا تظهر نسبة لعناصر اختبارها هنا.',
   'lmsfb.insight.item.notEnough': 'العنصر {item}: بيانات غير كافية ({attempts} من {floor} محاولات)',
   'lmsfb.insight.item.figure':
     'العنصر {item}: {percent}٪ صُحّح خطأً من {attempts, plural, zero {# محاولة} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}}',

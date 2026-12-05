@@ -78,7 +78,7 @@ describe('FeedbackInsightPanel', () => {
         locale: 'en',
       }),
     )
-    expect(out).toContain('Item attempts are not read in this view yet')
+    expect(out).toContain('This course pins no question bank')
     expect(out).not.toContain('marked wrong over')
   })
   it('renders in Arabic, right to left, with the Arabic words', () => {
@@ -150,5 +150,43 @@ describe('the lms-feedback lane', () => {
     expect(en1).toBe('1 character of 1000')
     const ar2 = createTranslator('ar').t('lmsfb.chars', { count: 2, max: 1000 })
     expect(ar2).toContain('حرفان')
+  })
+})
+
+describe('the exam item analysis beside the notes (LMS-052, LMS-222 rule 1)', () => {
+  const withItems = {
+    ...buildFeedbackInsight({
+      unitIds: ['u1', 'u2', 'u3'],
+      notes: [note('u1', 1)],
+      items: {},
+      examItems: [
+        { itemId: 'q1', attempts: 12, wrong: 3 },
+        { itemId: 'q2', attempts: 4, wrong: 1 },
+      ],
+      attemptsCounted: 12,
+      attemptsOtherVersion: 3,
+      windowDays: 90,
+      now: NOW,
+    }),
+    itemsConnected: true,
+  }
+
+  it('shows the exam figures, the floor and the attempts left out for their version', () => {
+    const out = html(
+      React.createElement(FeedbackInsightPanel, { insight: withItems, authorId: 'a', locale: 'en' }),
+    )
+    expect(out).toContain('Item analysis for the exam')
+    expect(out).toContain('Item q1: 25% marked wrong over 12 attempts')
+    expect(out).toContain('Item q2: not enough data (4 of 10 attempts)')
+    expect(out).toContain('3 attempts were graded against an earlier bank version')
+    expect(out).not.toContain('This course pins no question bank')
+  })
+
+  it('states the median basis, including a median of zero', () => {
+    const out = html(
+      React.createElement(FeedbackInsightPanel, { insight: withItems, authorId: 'a', locale: 'en' }),
+    )
+    expect(out).toContain('Median taken over 3 units, 1 with at least one note')
+    expect(out).toContain('Most of your units have no notes')
   })
 })

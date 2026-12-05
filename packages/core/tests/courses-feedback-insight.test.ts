@@ -110,7 +110,16 @@ describe('the flag (rules 3, 4, 7)', () => {
     })
     expect(noisy.median).toBe(insight.median)
     expect(noisy.units.map((u) => u.high)).toEqual(insight.units.map((u) => u.high))
-    expect(Object.keys(noisy)).toEqual(['windowDays', 'median', 'units'])
+    expect(Object.keys(noisy)).toEqual([
+      'windowDays',
+      'median',
+      'medianUnits',
+      'unitsWithNotes',
+      'examItems',
+      'attemptsCounted',
+      'attemptsOtherVersion',
+      'units',
+    ])
   })
   it('counts nothing outside the data window or withdrawn', () => {
     const r = buildFeedbackInsight({
@@ -192,5 +201,54 @@ describe('feedback is never a public score (LMS-220)', () => {
     expect(mayReceiveFeedbackText('local-queue')).toBe(true)
     expect(mayReceiveFeedbackText('model')).toBe(false)
     expect(mayReceiveFeedbackText('analytics-vendor')).toBe(false)
+  })
+})
+
+describe('the exam items and the median basis (LMS-222 rules 1, 2, 3)', () => {
+  const built = () =>
+    buildFeedbackInsight({
+      unitIds: ['u1', 'u2', 'u3'],
+      notes: [note('u1'), note('u1')],
+      items: {},
+      examItems: [{ itemId: 'q1', attempts: 12, wrong: 3 }],
+      attemptsCounted: 12,
+      attemptsOtherVersion: 2,
+      windowDays: 30,
+      now: NOW,
+    })
+
+  it('carries the exam items course-wide and says how the median was taken', () => {
+    const r = built()
+    expect(r.examItems).toEqual([{ itemId: 'q1', attempts: 12, enough: true, wrongPercent: 25 }])
+    expect(r.medianUnits).toBe(3)
+    expect(r.unitsWithNotes).toBe(1)
+    // Two of three units are silent, so the median is zero: the view has to say so.
+    expect(r.median).toBe(0)
+    expect(r.attemptsCounted).toBe(12)
+    expect(r.attemptsOtherVersion).toBe(2)
+  })
+
+  it('puts the exam items in the export only when the caller words them', () => {
+    const words = {
+      title: () => 'T',
+      unit: (u: string) => u,
+      item: (f: { itemId: string }) => f.itemId,
+      check: (c: string) => c,
+      medianBasis: (units: number, withNotes: number) => `over ${units}, ${withNotes} noted`,
+      itemsTitle: (n: number) => `items ${n}`,
+      otherVersion: (n: number) => `${n} older`,
+    }
+    const text = feedbackInsightText(built(), { id: 'a1', authorIds: ['a1'] }, words) ?? ''
+    expect(text).toContain('items 1')
+    expect(text).toContain('q1')
+    expect(text).toContain('2 older')
+    expect(text).toContain('over 3, 1 noted')
+    // Without the words the export stays the notes alone.
+    const notesOnly = feedbackInsightText(
+      built(),
+      { id: 'a1', authorIds: ['a1'] },
+      { title: () => 'T', unit: (u: string) => u, item: () => '', check: (c: string) => c },
+    )
+    expect(notesOnly).not.toContain('q1')
   })
 })

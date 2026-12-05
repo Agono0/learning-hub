@@ -64,8 +64,19 @@ export const en: Record<string, string> = {
   'lmsfb.insight.check.answer-key': 'You could check the marked answer and the facts in this unit.',
   'lmsfb.insight.check.example-or-order':
     'You could check whether an example or the order of the lessons fits what was suggested.',
+  'lmsfb.insight.notes.title': 'Notes by unit',
+  'lmsfb.insight.medianBasis':
+    'Median taken over {units, plural, one {# unit} other {# units}}, {withNotes} with at least one note.',
+  'lmsfb.insight.medianZero':
+    'Most of your units have no notes, so any note counts as above the median.',
+  'lmsfb.insight.items.title': 'Item analysis for the exam',
+  'lmsfb.insight.items.connected':
+    'Figures come from graded exam attempts against the bank version this course pins now.',
+  'lmsfb.insight.items.empty': 'No graded attempt against the pinned bank yet.',
+  'lmsfb.insight.items.otherVersion':
+    '{count, plural, one {# attempt was graded against an earlier bank version and is left out.} other {# attempts were graded against an earlier bank version and are left out.}}',
   'lmsfb.insight.items.none':
-    'Item attempts are not read in this view yet, so no difficulty figure is shown.',
+    'This course pins no question bank, so its exam items carry no figure here.',
   'lmsfb.insight.item.notEnough': 'Item {item}: not enough data ({attempts} of {floor} attempts)',
   'lmsfb.insight.item.figure':
     'Item {item}: {percent}% marked wrong over {attempts, plural, one {# attempt} other {# attempts}}',

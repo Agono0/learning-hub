@@ -79,6 +79,27 @@ function storedAttempts(courseId: number, db: LearningHubDB) {
     .all()
 }
 
+/**
+ * The per-question results of a course's exam attempts, for the item analysis (LMS-052). Each row
+ * carries the bank and version it was graded against, so a caller can leave out the attempts whose
+ * item wording has moved since.
+ */
+export function courseAttemptResults(
+  courseId: number,
+  database?: LearningHubDB,
+): { results: number[]; bankId: number | null; bankVersion: number | null }[] {
+  const db = database ?? getDb()
+  return db
+    .select({
+      results: courseExamAttempts.results,
+      bankId: courseExamAttempts.bankId,
+      bankVersion: courseExamAttempts.bankVersion,
+    })
+    .from(courseExamAttempts)
+    .where(eq(courseExamAttempts.courseId, courseId))
+    .all()
+}
+
 export interface AttemptSummary {
   id: number
   score: number

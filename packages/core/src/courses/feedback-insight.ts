@@ -9,6 +9,14 @@
  * names what the author could check and never what to change. The view states its data window in
  * days and exports as plain text for the author only.
  *
+ * The median is taken over every unit the author named, including the units nobody wrote a note
+ * about, so the insight also says how many units it covered and how many of them had a note: a
+ * median of zero means most units were silent, and the view says so instead of letting the flag
+ * read as if it were rare.
+ *
+ * An exam item belongs to the course, not to a unit, so the exam's figures sit beside the unit notes
+ * rather than under one unit. `item-analysis.ts` decides which attempts are attributable.
+ *
  * Pure: the caller passes the notes, the item counts and the author's units.
  */
 import type { Note, NoteKind } from './feedback'
@@ -64,6 +72,15 @@ export interface FeedbackInsight {
   windowDays: number
   /** The median note count across this author's units, so the flag can be explained. */
   median: number
+  /** How many of the author's units the median covered. */
+  medianUnits: number
+  /** How many of those units had at least one note, so a median of zero can be read honestly. */
+  unitsWithNotes: number
+  /** The exam's items, course-wide: an item is not tied to a unit, so it is not filed under one. */
+  examItems: FeedbackItemFigure[]
+  /** Attempts counted against the exam's pinned bank version, and those left out from another one. */
+  attemptsCounted: number
+  attemptsOtherVersion: number
   units: FeedbackUnitInsight[]
 }
 
@@ -81,6 +98,10 @@ export function buildFeedbackInsight(input: {
   unitIds: readonly string[]
   notes: readonly Note[]
   items: Readonly<Record<string, readonly FeedbackItemCount[]>>
+  /** The exam's item tallies, when the caller could attribute attempts to item keys. */
+  examItems?: readonly FeedbackItemCount[]
+  attemptsCounted?: number
+  attemptsOtherVersion?: number
   windowDays: number
   now: number
 }): FeedbackInsight {
@@ -109,7 +130,16 @@ export function buildFeedbackInsight(input: {
       checks: kinds.map((k) => FEEDBACK_CHECKS[k]),
     }
   })
-  return { windowDays: input.windowDays, median, units }
+  return {
+    windowDays: input.windowDays,
+    median,
+    medianUnits: per.length,
+    unitsWithNotes: per.filter((p) => p.notes.length > 0).length,
+    examItems: (input.examItems ?? []).map(feedbackItemFigure),
+    attemptsCounted: input.attemptsCounted ?? 0,
+    attemptsOtherVersion: input.attemptsOtherVersion ?? 0,
+    units,
+  }
 }
 
 /** The plain-text export. It is the author's: anyone else gets nothing back, not a partial copy. */
@@ -121,10 +151,26 @@ export function feedbackInsightText(
     unit: (unitId: string, count: number, high: boolean) => string
     item: (figure: FeedbackItemFigure) => string
     check: (code: FeedbackCheckCode) => string
+    /** The median's basis, so the copy carries what the screen says about it. */
+    medianBasis?: (units: number, withNotes: number) => string
+    /** The exam items' heading. Left out, the export is the notes alone, as it was before them. */
+    itemsTitle?: (count: number) => string
+    /** The attempts left out for being graded against another bank version. */
+    otherVersion?: (count: number) => string
   },
 ): string | null {
   if (!viewer.authorIds.includes(viewer.id)) return null
   const lines = [words.title(insight.windowDays)]
+  if (words.medianBasis) {
+    lines.push(words.medianBasis(insight.medianUnits, insight.unitsWithNotes))
+  }
+  if (words.itemsTitle && insight.examItems.length > 0) {
+    lines.push('', words.itemsTitle(insight.examItems.length))
+    for (const f of insight.examItems) lines.push(`  ${words.item(f)}`)
+    if (words.otherVersion && insight.attemptsOtherVersion > 0) {
+      lines.push(`  ${words.otherVersion(insight.attemptsOtherVersion)}`)
+    }
+  }
   for (const u of insight.units) {
     lines.push('', words.unit(u.unitId, u.noteCount, u.high))
     for (const f of u.items) lines.push(`  ${words.item(f)}`)

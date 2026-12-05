@@ -41,8 +41,10 @@ import {
   authoredCourses,
   bankOfItem,
   closeCourseFeedbackIssue,
+  courseAttemptResults,
   declineItemReport,
   editCourseReleaseNote,
+  examItemsForCourse,
   getCourseFeedbackNote,
   getCourseFeedbackReply,
   getCourseReleaseNote,
@@ -73,6 +75,8 @@ import {
   type Issue,
 } from '@learning-hub/core/courses/feedback'
 import { buildFeedbackInsight } from '@learning-hub/core/courses/feedback-insight'
+import { itemAnalysis } from '@learning-hub/core/courses/item-analysis'
+import { examEligible } from '@learning-hub/core/courses/placement'
 import { isClientId, storeFeedbackOnce } from '@learning-hub/core/courses/feedback-queue'
 import {
   createNote as createReleaseNote,
@@ -408,6 +412,22 @@ export const GET = withRoute(async (req: Request) => {
       return reply ? [{ noteId: note.id, reply }] : []
     }),
   )
+  // Item analysis (LMS-052) for the same view (LMS-222). Only the attempts graded against the bank
+  // version this course pins now are attributable to an item key, and an item belongs to the course
+  // rather than to a unit, so its figure sits beside the unit notes instead of under one unit. The
+  // items are filtered exactly as the exam draws them: a placement item is left out of the graded
+  // exam, and counting it here would shift every later item onto the wrong key.
+  const courseRowId = Number(courseId)
+  const pinned =
+    Number.isSafeInteger(courseRowId) && courseRowId > 0 ? examItemsForCourse(courseRowId) : null
+  const analysis = pinned
+    ? itemAnalysis({
+        items: examEligible(pinned.items),
+        attempts: courseAttemptResults(courseRowId),
+        bankId: pinned.bankId,
+        bankVersion: pinned.bankVersion,
+      })
+    : null
   return Response.json({
     courseId,
     edition,
@@ -421,17 +441,19 @@ export const GET = withRoute(async (req: Request) => {
     issues: listCourseFeedbackIssues(workspaceId, courseId),
     replies,
     noteCounts: noteCounts(notes),
-    // Notes side of the unit view (LMS-222). No item attempts are read here yet, so the items are
-    // empty and the screen says so rather than showing a figure it does not have.
     insight: {
       ...buildFeedbackInsight({
         unitIds: [...new Set(notes.map((n) => n.unitId))],
         notes,
         items: {},
+        examItems: analysis?.items ?? [],
+        attemptsCounted: analysis?.counted ?? 0,
+        attemptsOtherVersion: analysis?.otherVersion ?? 0,
         windowDays: INSIGHT_WINDOW_DAYS,
         now: Date.now(),
       }),
-      itemsConnected: false,
+      // True only when this course pins a bank, so the view never claims figures it cannot attribute.
+      itemsConnected: analysis !== null,
     },
     locale,
   })
