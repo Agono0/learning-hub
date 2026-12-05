@@ -532,6 +532,10 @@ export const ar: Record<string, string> = {
   'l7.inbound.created.once': 'انسخ هذا العنوان الآن. يُعرض مرة واحدة فقط.',
   'l7.inbound.rotated.once': 'العنوان الجديد، يُعرض مرة واحدة.',
   'l7.inbound.rotated.warn': 'العنوان القديم توقف عن العمل. حدّث المُرسِل الآن.',
+  'l7.inbound.copy': 'انسخ العنوان',
+  'l7.inbound.copied': 'تم النسخ',
+  'l7.inbound.once.hint':
+    'العنوان الكامل مع الأصل. يُعرض مرة واحدة: لا يحتفظ التطبيق إلا ببصمة منه.',
   'l7.inbound.enabled': 'مفعَّلة',
   'l7.inbound.test': 'أرسل نداءً تجريبيًا',
   'l7.inbound.rotate': 'دوّر العنوان',
