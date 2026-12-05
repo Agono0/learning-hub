@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Callout, TextField } from '@/ui'
+import { localizedFailureText } from '@/lib/localized-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -77,8 +78,15 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
     try {
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, handle })
       setSaved('handle')
-    } catch {
-      setError(t('principal.handle.taken'))
+    } catch (e) {
+      // Only the server's own refusal means the handle is taken. Anything else is the save not
+      // landing, and saying "taken" for it would be a false claim about the person's own account.
+      const refused = e as { code?: string; status?: number }
+      setError(
+        refused.status === 409 || refused.code === 'handle_taken'
+          ? t('principal.handle.taken')
+          : localizedFailureText('write', e, t('s4.el.failure.what.change'), t),
+      )
     }
   }
 
@@ -87,8 +95,8 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
     try {
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, email })
       setSaved('email')
-    } catch {
-      setError(t('principal.email.help'))
+    } catch (e) {
+      setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
     }
   }
 
