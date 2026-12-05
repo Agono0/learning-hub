@@ -22,9 +22,10 @@
  * The export guard is the end-to-end check and needs a full `next build` export; this is the part
  * that holds without one, and it fails on the exact edit that would silently undo the fix.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { transformSync } from 'esbuild'
 import { describe, expect, it } from 'vitest'
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -110,5 +111,55 @@ describe.each(SURFACES)('$route carries its lane catalog statically', (surface) 
         `${surface.file} does not register lane ${tag}`,
       ).toBe(true)
     }
+  })
+})
+
+/**
+ * A registration is only worth anything in a file that parses. `#2190` shipped a registration pasted
+ * inside a named-import block: esbuild refused the file at `23:8`, the page could not build, and the
+ * text-matching assertions above passed anyway because they never parsed it. This is the check that
+ * makes the rest of the file mean something.
+ */
+const parseError = (file: string, source: string): string | null => {
+  const loader = file.endsWith('.tsx') ? 'tsx' : 'ts'
+  try {
+    transformSync(source, { loader, jsx: 'automatic' })
+    return null
+  } catch (error) {
+    const first = (
+      error as { errors?: Array<{ location?: { line: number; column: number }; text: string }> }
+    ).errors?.[0]
+    if (!first) return String(error)
+    const at = first.location ? ` at ${first.location.line}:${first.location.column + 1}` : ''
+    return `${first.text}${at}`
+  }
+}
+
+describe.each(SURFACES)('$route parses', (surface) => {
+  it('parses, so its registration is code and not text', () => {
+    const failure = parseError(surface.file, read(surface.file))
+    expect(failure, `${surface.file} does not parse: ${failure}`).toBeNull()
+  })
+})
+
+describe('every file that registers a lane catalog parses', () => {
+  const roots = ['app', 'src']
+  const files: string[] = []
+  for (const root of roots) {
+    for (const entry of readdirSync(join(WEB, root), { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile() || !/\.(ts|tsx)$/.test(entry.name)) continue
+      const path = join(entry.parentPath ?? (entry as unknown as { path: string }).path, entry.name)
+      const relative = path.slice(WEB.length + 1)
+      if (read(relative).includes('registerLaneCatalogs(')) files.push(relative)
+    }
+  }
+
+  it('finds the registrations at all', () => {
+    expect(files.length).toBeGreaterThan(0)
+  })
+
+  it.each(files)('%s', (file) => {
+    const failure = parseError(file, read(file))
+    expect(failure, `${file} does not parse: ${failure}`).toBeNull()
   })
 })
