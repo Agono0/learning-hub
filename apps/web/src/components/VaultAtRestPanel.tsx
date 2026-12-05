@@ -16,6 +16,7 @@ import {
 } from '@learning-hub/core'
 import { Badge, Button, Callout, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { currentAppLocale } from '@/lib/app-locale'
 import { createAppTranslator } from '@/lib/app-translator'
 import './shared-lane-catalogs'
 
@@ -23,7 +24,7 @@ import './shared-lane-catalogs'
 export const AT_REST_DISABLE_WORD_AR = 'غير_مشفّر'
 
 /** True when the typed word names the exposure in the active language. English is always accepted. */
-export function canDisableAtRest(typed: string, locale = 'en'): boolean {
+export function canDisableAtRest(typed: string, locale = currentAppLocale()): boolean {
   const word = typed.trim()
   if (word.toLowerCase() === AT_REST_DISABLE_WORD) return true
   return createAppTranslator(locale, 'latn').locale === 'ar' && word === AT_REST_DISABLE_WORD_AR
@@ -52,12 +53,13 @@ export interface VaultAtRestPanelProps {
 export function VaultAtRestPanel({
   mode,
   job,
-  locale = 'en',
+  locale: localeProp,
   onEnable,
   onDisable,
   busy = false,
 }: VaultAtRestPanelProps) {
-  const { t, dir } = useAppTranslator(locale)
+  const { t, dir } = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const state = effectiveMode(mode, job)
   const [pass, setPass] = useState('')
   const [confirm, setConfirm] = useState('')

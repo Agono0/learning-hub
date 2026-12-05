@@ -64,7 +64,7 @@ export function LogEntryRow({ row, t }: { row: LogRow; t: Translator }) {
 export function ModerationLogPanel({
   guildId,
   alias,
-  locale = 'en',
+  locale,
 }: {
   guildId: number | null
   alias: string

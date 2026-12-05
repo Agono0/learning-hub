@@ -19,6 +19,7 @@ import type { Translator } from '@learning-hub/core/i18n/index'
 import { formStateKey, formStateTone, type FormListSort } from '@learning-hub/core/forms'
 import { Badge, Button, EmptyState, SelectField, TextField } from '@/ui'
 import './forms-lane-catalogs'
+import { currentAppLocale } from '@/lib/app-locale'
 
 /** One row as the list route returns it. */
 export interface FormListRowView {
@@ -43,7 +44,7 @@ function whenText(value: string | undefined, locale: string): string {
 
 export function FormListSearch({
   t,
-  locale = 'en',
+  locale = currentAppLocale(),
   forms,
   total,
   query,

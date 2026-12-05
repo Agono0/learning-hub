@@ -150,8 +150,14 @@ export function IncomingRow({
   )
 }
 
-export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; locale?: string }) {
-  const t = useAppTranslator(locale)
+export function TutorRequestsPanel({
+  alias,
+  locale: localeProp,
+}: {
+  alias: string
+  locale?: string
+}) {
+  const t = useAppTranslator(localeProp)
   const [view, setView] = useState<RequestsView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [tutor, setTutor] = useState('')

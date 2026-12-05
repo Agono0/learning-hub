@@ -13,7 +13,7 @@ import './shared-lane-catalogs'
  */
 export function OutlineProgressView({
   progress,
-  locale = 'en',
+  locale,
   courseId,
 }: {
   progress: OutlineProgress

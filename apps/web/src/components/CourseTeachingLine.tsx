@@ -111,7 +111,7 @@ export function teachingErrorKey(code: unknown): string {
 
 export function CourseTeachingLine({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number | null
   locale?: string

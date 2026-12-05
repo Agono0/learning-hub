@@ -28,7 +28,7 @@ export function FormWelcomePanel({
   formId,
   settings,
   saved,
-  locale = 'en',
+  locale,
 }: {
   formId: string
   settings: Record<string, unknown>
