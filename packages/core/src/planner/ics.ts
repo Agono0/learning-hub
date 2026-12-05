@@ -21,7 +21,14 @@
  *
  * Pure module: the caller supplies the clock and the rows, and the file is never stored.
  */
-import { icsContentLine, icsEscapeText, icsUnescapeText, icsUnfoldLines, nextDay } from '../ics'
+import {
+  icsContentLine,
+  icsEscapeText,
+  icsFoldLine,
+  icsUnescapeText,
+  icsUnfoldLines,
+  nextDay,
+} from '../ics'
 import {
   addDaysToDayKey,
   dayKeyInZone,
@@ -109,35 +116,6 @@ export type BuildPlanIcsResult =
       suggestedRange: { from: string; to: string }
     }
   | { ok: false; reason: 'bad_zone' | 'bad_range' }
-
-const ENCODER = new TextEncoder()
-const octetsOf = (text: string): number => ENCODER.encode(text).length
-
-/**
- * Fold one content line at 75 octets (RFC 5545 section 3.1): the first line holds up to 75, each
- * continuation starts with one space and holds up to 74 more. Counted in UTF-8 octets and cut
- * only between code points, so Arabic text and surrogate pairs are never split.
- */
-export function foldPlanLine(line: string): string {
-  if (octetsOf(line) <= 75) return line
-  const parts: string[] = []
-  let current = ''
-  let octets = 0
-  let limit = 75
-  for (const ch of line) {
-    const n = octetsOf(ch)
-    if (octets + n > limit) {
-      parts.push(current)
-      current = ' '
-      octets = 1
-      limit = 75
-    }
-    current += ch
-    octets += n
-  }
-  parts.push(current)
-  return parts.join('\r\n')
-}
 
 const pad = (n: number, w = 2): string => String(n).padStart(w, '0')
 
@@ -431,7 +409,7 @@ export function buildPlanIcs(input: BuildPlanIcsInput): BuildPlanIcsResult {
   lines.push('END:VCALENDAR')
   return {
     ok: true,
-    text: lines.map(foldPlanLine).join('\r\n') + '\r\n',
+    text: lines.map(icsFoldLine).join('\r\n') + '\r\n',
     events: built.length,
     skipped,
     splitSeries,
