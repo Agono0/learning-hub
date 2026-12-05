@@ -92,6 +92,17 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { id: 'courses.staff', area: 'content', label: 'Teach a course: manage its roster and banks' },
   { id: 'collab.edit', area: 'content', label: 'Edit a page with other people in real time' },
   { id: 'study.state', area: 'content', label: "Read and write a learner's study state" },
+  // The ink routes asked for these two before the catalog knew them, so `hasCapability` could only
+  // answer them through the owner's wildcard: a key's scopes are translated through
+  // `SCOPE_CAPABILITIES`, which named neither, so the answer was always no for a key and the
+  // roles screen never showed the power. Catalogued here, an id a route asks for is answerable
+  // from one place.
+  { id: 'ink.read', area: 'content', label: 'Read handwriting search and its recognized text' },
+  {
+    id: 'ink.write',
+    area: 'content',
+    label: 'Opt a notebook into handwriting search and write its recognized text',
+  },
 ] as const
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
@@ -112,6 +123,8 @@ export const ROUTE_CAPABILITIES = {
   automationWrite: 'automation.write',
   examRead: 'exam.read',
   examSit: 'exam.sit',
+  inkRead: 'ink.read',
+  inkWrite: 'ink.write',
 } as const satisfies Record<string, CapabilityId>
 
 const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c.id))
