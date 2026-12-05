@@ -129,7 +129,7 @@ export function evaluatePublish(input: PublishInput): PublishEvaluation {
       code: 'dynamic-ref',
       severity: 'error',
       target: d.bindingId,
-      params: { source: d.sourceId },
+      params: { deckId: d.sourceId },
     })
 
   // Publishing with missing translations is allowed; the release lists what is incomplete.
@@ -149,7 +149,7 @@ export function evaluatePublish(input: PublishInput): PublishEvaluation {
     items.push({
       code: 'note-too-long',
       severity: 'error',
-      params: { length: note.length, max: CHANGE_NOTE_MAX },
+      params: { chars: note.length, limit: CHANGE_NOTE_MAX },
     })
   else if (input.hasPreviousRelease && note === '')
     items.push({ code: 'no-change-note', severity: 'warning', params: {} })

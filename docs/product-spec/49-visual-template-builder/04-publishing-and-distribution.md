@@ -207,3 +207,18 @@ Terms used here: a **draft** is the creator's working copy. A **release** is an 
 - **Sources:** our design. The rule 5 caveat is unverified and must be checked against `packages/db/src/sync.ts` before implementing.
 - **Baseline:** `[ ]`.
 - **Arabic and RTL:** No direction-specific behavior.
+
+## As built (branch feat/spec-49-visual-template-builder)
+
+Built and tested:
+- VTB-420 needs: `computeNeeds` derives what a release asks of the learner device (app version, decks, widgets); the manifest carries `needs`; `checkDeclaredNeeds` rejects a release whose declared needs do not match its content; `checkInstallable` refuses a copy that asks for a newer app. The install route answers 422 `update-the-app`, and `mergeUpdate` refuses with the same code and keeps recipient and mapping.
+- VTB-430 publish: `evaluatePublish` (checklist), `dryRunRelease`, `needsLinkConfirmation`, and the `PublishDialog` (checklist, dry run, rights confirmation, second confirmation for link visibility, change-note limit). The signature covers `rightsConfirmedAt`; older manifests without `needs` still verify.
+- VTB-440 install: `NeedsList`, `NeedsMapping` (map a content slot to one of the learner's decks, or skip), and the update-the-app callout in `InstallSheet`. The mapping is stored with the install and pruned when a deck goes away.
+- Arabic and English strings in lane `l11d-template-publish`.
+
+Not built, still open:
+- No server column or migration for `rightsConfirmedAt`; the confirmation is device-local and travels in the signed manifest only.
+- Link visibility applies when the channel is created; an existing channel keeps its visibility.
+- Blueprint mapping offers skip only.
+- VTB-332 audio, VTB-421 details page, VTB-300/340 registry and write-import lint tests, and the 5xx, 6xx, 7xx areas were not touched.
+- No DOM tests for PublishDialog, NeedsMapping, InstallSheet; no browser or visual check.

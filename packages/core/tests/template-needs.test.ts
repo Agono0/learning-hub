@@ -273,3 +273,12 @@ describe('manifest signatures with needs', () => {
     ).toBe(false)
   })
 })
+
+describe('TEMPLATE_APP_VERSION', () => {
+  it('equals the core package version, so a release asks for the app that exists', async () => {
+    const { readFileSync } = await import('node:fs')
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+    const { TEMPLATE_APP_VERSION } = await import('../src/template-package/needs')
+    expect(TEMPLATE_APP_VERSION).toBe(pkg.version)
+  })
+})

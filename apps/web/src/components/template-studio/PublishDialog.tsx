@@ -257,7 +257,7 @@ export function PublishDialog({
       />
       <TextField
         label={t('l11d.publish.noteLabel')}
-        hint={t('l11d.publish.noteHint', { count: note.length, max: CHANGE_NOTE_MAX })}
+        hint={t('l11d.publish.noteHint', { count: note.length, limit: CHANGE_NOTE_MAX })}
         value={note}
         disabled={busy}
         onChange={(e) => setNote(e.target.value)}

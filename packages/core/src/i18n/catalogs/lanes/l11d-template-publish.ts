@@ -20,7 +20,7 @@ export const en: Record<string, string> = {
   'l11d.publish.sizeValue': '{kb} KB in {files, plural, one {# file} other {# files}}',
   'l11d.publish.languages': 'Languages',
   'l11d.publish.noteLabel': 'What changed',
-  'l11d.publish.noteHint': '{count} of {max} characters. Learners read this in the change log.',
+  'l11d.publish.noteHint': '{count} of {limit} characters. Learners read this in the change log.',
   'l11d.publish.handle': 'Your handle',
   'l11d.publish.visibility': 'Who can install',
   'l11d.publish.visibility.invite': 'Only people with an invite can install.',
@@ -48,13 +48,13 @@ export const en: Record<string, string> = {
   'l11d.check.document-warning': 'Template note: {message}',
   'l11d.check.asset': 'Asset problem: {message}',
   'l11d.check.dynamic-ref':
-    'A binding on {source} picks its deck while the template runs. Learners cannot map that. Use a fixed deck name.',
+    'A binding on {deckId} picks its deck while the template runs. Learners cannot map that. Use a fixed deck name.',
   'l11d.check.incomplete-language':
     'Some text has no translation in {language}. It will show in the default language there.',
   'l11d.check.no-rtl-variant':
     'No right-to-left language is listed. Readers of Arabic will see the page mirrored but untuned.',
   'l11d.check.rights-unconfirmed': 'Confirm that you have the rights and that no personal data is inside.',
-  'l11d.check.note-too-long': 'The change note is {length} characters. The limit is {max}.',
+  'l11d.check.note-too-long': 'The change note is {chars} characters. The limit is {limit}.',
   'l11d.check.no-change-note': 'No change note. Learners will see a version with no explanation.',
   'l11d.check.not-installable': 'This app cannot draw these widgets: {widgets}.',
   'l11d.needs.title': 'What this template needs',

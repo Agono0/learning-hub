@@ -16,7 +16,7 @@ export const ar: Record<string, string> = {
     '{kb} ك.ب في {files, plural, zero {لا ملفات} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}}',
   'l11d.publish.languages': 'اللغات',
   'l11d.publish.noteLabel': 'ما الذي تغيّر',
-  'l11d.publish.noteHint': '{count} من {max} حرفًا. يقرأ المتعلّمون هذا في سجل التغييرات.',
+  'l11d.publish.noteHint': '{count} من {limit} حرفًا. يقرأ المتعلّمون هذا في سجل التغييرات.',
   'l11d.publish.handle': 'معرّفك',
   'l11d.publish.visibility': 'من يستطيع التثبيت',
   'l11d.publish.visibility.invite': 'يستطيع التثبيت من لديه دعوة فقط.',
@@ -42,13 +42,13 @@ export const ar: Record<string, string> = {
   'l11d.check.document-warning': 'ملاحظة على القالب: {message}',
   'l11d.check.asset': 'مشكلة في أحد الملفات: {message}',
   'l11d.check.dynamic-ref':
-    'يختار ربط على {source} مجموعته أثناء التشغيل، ولا يستطيع المتعلّم تحديدها. استخدم اسم مجموعة ثابتًا.',
+    'يختار ربط على {deckId} مجموعته أثناء التشغيل، ولا يستطيع المتعلّم تحديدها. استخدم اسم مجموعة ثابتًا.',
   'l11d.check.incomplete-language':
     'بعض النصوص بلا ترجمة إلى {language}. ستظهر هناك باللغة الافتراضية.',
   'l11d.check.no-rtl-variant':
     'لا توجد لغة تُكتب من اليمين إلى اليسار. سيرى قرّاء العربية الصفحة معكوسة لكن غير مضبوطة.',
   'l11d.check.rights-unconfirmed': 'أكّد أنك تملك الحقوق وأنه لا توجد بيانات شخصية بداخله.',
-  'l11d.check.note-too-long': 'ملاحظة التغيير {length} حرفًا والحد {max}.',
+  'l11d.check.note-too-long': 'ملاحظة التغيير {chars} حرفًا والحد {limit}.',
   'l11d.check.no-change-note': 'لا توجد ملاحظة تغيير. سيرى المتعلّمون إصدارًا بلا شرح.',
   'l11d.check.not-installable': 'لا يستطيع هذا التطبيق رسم هذه العناصر: {widgets}.',
   'l11d.needs.title': 'ما يحتاجه هذا القالب',
