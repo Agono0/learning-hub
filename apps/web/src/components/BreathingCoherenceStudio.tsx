@@ -474,7 +474,7 @@ export function BreathingCoherenceStudio({
                   <h3 className="text-sm font-bold text-white">
                     Pre-Study Resonance Priming Complete!
                   </h3>
-                  <p className="text-xs text-emerald-200/90 leading-relaxed">
+                  <p className="text-xs text-status-success-text/90 leading-relaxed">
                     Your vagal tone is activated and cardiac coherence is at{' '}
                     {Math.round(metrics.coherenceRatio * 100)}%. Your prefrontal working memory
                     bandwidth is primed.
