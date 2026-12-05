@@ -1084,7 +1084,9 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               </span>
             )}
             {saveState === 'failed' && (
-              <span className="text-danger-text">{t('exam.sitting.saveFailed')}</span>
+              <span role="alert" className="text-danger-text">
+                {t('exam.sitting.saveFailed')}
+              </span>
             )}
             <span>{t('exam.sitting.flagged', { count: flaggedCount })}</span>
           </div>

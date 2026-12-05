@@ -334,7 +334,9 @@ export default function SleepTmrPage() {
             </p>
           ) : null}
           {mintRecent.isError ? (
-            <p className="text-xs text-danger-text">Could not queue reviews — try again.</p>
+            <p role="alert" className="text-xs text-danger-text">
+              Could not queue reviews — try again.
+            </p>
           ) : null}
 
           {isLoading ? (

@@ -256,10 +256,7 @@ export function Bookmarks() {
             <AlertTriangle className="h-3 w-3" /> {t('bookmarks.broken')}
           </Badge>
         )}
-        <IconButton
-          label={t('bookmarks.remove')}
-          onClick={() => void removeOne(b)}
-        >
+        <IconButton label={t('bookmarks.remove')} onClick={() => void removeOne(b)}>
           <Trash2 className="h-4 w-4" />
         </IconButton>
       </li>
@@ -344,7 +341,11 @@ export function Bookmarks() {
             <Plus className="h-4 w-4" /> {t('bookmarks.add-link.button')}
           </button>
         </div>
-        {linkError && <p className="mt-1.5 text-xs text-danger-text">{linkError}</p>}
+        {linkError && (
+          <p role="alert" className="mt-1.5 text-xs text-danger-text">
+            {linkError}
+          </p>
+        )}
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">
           <select
             className="input flex-1"

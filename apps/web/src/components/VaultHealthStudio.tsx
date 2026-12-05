@@ -226,7 +226,11 @@ export function VaultHealthStudio() {
             </Button>
           ) : null}
         </div>
-        {error ? <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{t(error)}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+            {t(error)}
+          </p>
+        ) : null}
         {marksUnknown ? (
           <Callout tone="warning" title={t('health.marks.unknown.title')}>
             {t('health.marks.unknown.body')}

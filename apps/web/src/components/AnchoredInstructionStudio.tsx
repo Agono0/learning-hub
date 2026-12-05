@@ -512,7 +512,10 @@ export function AnchoredInstructionStudio() {
                       </div>
                       <p className="text-11 text-secondary">Margin: {imp.margin}</p>
                       {imp.warningMessage && (
-                        <p className="text-11 font-medium text-danger-text dark:text-danger-text">
+                        <p
+                          role="alert"
+                          className="text-11 font-medium text-danger-text dark:text-danger-text"
+                        >
                           {imp.warningMessage}
                         </p>
                       )}

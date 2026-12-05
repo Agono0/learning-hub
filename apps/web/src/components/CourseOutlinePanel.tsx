@@ -184,7 +184,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
       {status === 'loading' ? (
         <p className="text-sm text-tertiary">{t.t('l9.outline.loading')}</p>
       ) : status === 'error' || !data ? (
-        <p className="text-sm text-danger" data-testid="outline-error">
+        <p role="alert" className="text-sm text-danger" data-testid="outline-error">
           {t.t('l9.outline.error')}
         </p>
       ) : data.outline.lessonCount === 0 ? (
@@ -381,7 +381,9 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                 : t.t('l9.outline.preview.run')}
             </Button>
             {previewState === 'error' ? (
-              <p className="text-sm text-danger">{t.t('l9.outline.preview.error')}</p>
+              <p role="alert" className="text-sm text-danger">
+                {t.t('l9.outline.preview.error')}
+              </p>
             ) : null}
             {preview ? (
               <div className="space-y-1" data-testid="outline-preview-result">
