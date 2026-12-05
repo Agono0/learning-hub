@@ -2,7 +2,15 @@
 // loaded state. Writes resolve to a generic ok. Only for .render-preview renders.
 const FIXTURES: Record<string, unknown> = {
   '/api/workspaces': { workspaces: [{ id: 'ws-1', name: 'Personal workspace' }] },
-  '/api/sites': { sites: [] },
+  // The sites list is a bare array in the page, not `{ sites }`.
+  '/api/sites': [],
+  '/api/pages': {
+    pages: [
+      { id: 'page-1', title: 'Field notes' },
+      { id: 'page-2', title: 'Handbook' },
+      { id: 'page-3', title: 'Release log' },
+    ],
+  },
   '/api/active-workspace': { workspaceId: 'ws-1' },
   '/api/vault/metadata-policy': {
     learnable: [

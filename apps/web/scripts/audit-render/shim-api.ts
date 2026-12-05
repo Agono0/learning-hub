@@ -84,7 +84,32 @@ const THREE_SITES = [
   { id: 's-3', title: 'Release log', mode: 'play', publicId: 'release-log', publishedAt: 3,
     unpublishedAt: null, indexable: true, wiki: true, pageCount: 31, updatedAt: 3 },
 ]
+// One opened site, shaped like SiteView: the sheet reads editors, tree, databases and assets on
+// mount, so a bare `{}` throws before anything renders.
+const SITE_DETAIL = {
+  id: 's-1', workspaceId: 'ws-1', rootPageId: 'page-1', title: 'Field notes', description: '',
+  mode: 'view', theme: null, publicId: 'field-notes', publishedAt: 1, unpublishedAt: null,
+  indexable: false, wiki: false, pageCount: 12, updatedAt: 1, pages: [], tree: [], broken: [],
+  newPages: 0, editors: ['editor@example.com'], embedDomains: [], thirdParty: [],
+  databases: [], assets: [], review: [],
+}
 export const sitesApi: any = new Proxy(
-  { list: async () => (__SITES_FIXTURE__ === 'three' ? THREE_SITES : []) },
+  {
+    detail: async () => SITE_DETAIL,
+    // The sheet's panels read on mount; each needs its own empty shape or it throws.
+    nav: async () => ({ items: [] }),
+    redirects: async () => [],
+    notFoundText: async () => '',
+    languages: async () => ({ languages: ['en'], pages: [], gaps: [], missing: [] }),
+    update: async () => SITE_DETAIL,
+    rotate: async () => ({ site: SITE_DETAIL, link: '/s/field-notes' }),
+    publish: async () => SITE_DETAIL,
+    unpublish: async () => SITE_DETAIL,
+    list: async () => {
+      // `fail` photographs the list's own failure path (#2308): the callout and its retry.
+      if (__SITES_FIXTURE__ === 'fail') throw new Error('fixture: sites list failed')
+      return __SITES_FIXTURE__ === 'three' ? THREE_SITES : []
+    },
+  },
   { get: (target: any, key) => (key in target ? target[key] : async () => ({})) },
 )
