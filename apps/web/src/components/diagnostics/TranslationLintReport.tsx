@@ -9,8 +9,8 @@
  */
 import { Languages } from 'lucide-react'
 import { Badge, Callout, EmptyState, PageHeader } from '@/ui'
+import { counted } from './counted'
 import { useStoredSetting } from '@/lib/settings-store'
-import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 export interface LaneCoverage {
   lane: string
@@ -22,14 +22,6 @@ export interface LintFinding {
   key: string
   rule: string
   message: string
-}
-
-/** One count in a plural template, in the locale's own digits, with the locale's plural forms. */
-function counted(template: string, lang: 'en' | 'ar', n: number): string {
-  const locale = lang === 'ar' ? 'ar-EG' : 'en'
-  return formatMessage(template, { n }, locale, null, undefined, (v) =>
-    typeof v === 'number' ? v.toLocaleString(locale) : v,
-  )
 }
 
 const COPY = {
@@ -49,9 +41,14 @@ const COPY = {
     cleanBody: 'Every message parses. Warnings, if any, are listed in the build output.',
     listIntro: 'First errors, by message key:',
     arabicTitle: 'Arabic coverage',
-    arabicAll: (n: number) => `All ${n} lanes have every key in Arabic.`,
+    arabicAll: (n: number) =>
+      counted(
+        '{n, plural, one {The lane has every key in Arabic.} other {All # lanes have every key in Arabic.}}',
+        'en',
+        n,
+      ),
     arabicMissing: (lane: string, missing: number, keys: number) =>
-      `${lane}: ${missing} of ${keys} keys have no Arabic`,
+      `${lane}: ${counted('{missing} of {keys, plural, one {# key has} other {# keys have}} no Arabic', 'en', { missing, keys })}`,
   },
   ar: {
     title: 'الترجمات',
@@ -79,9 +76,13 @@ const COPY = {
     listIntro: 'أول الأخطاء بحسب مفتاح الرسالة:',
     arabicTitle: 'تغطية العربية',
     arabicAll: (n: number) =>
-      `كل المسارات (${n.toLocaleString('ar-EG')}) فيها كل المفاتيح بالعربية.`,
+      counted(
+        '{n, plural, zero {لا مسارات} one {المسار الوحيد فيه كل المفاتيح بالعربية.} two {كل المسارين فيهما كل المفاتيح بالعربية.} few {كل المسارات (#) فيها كل المفاتيح بالعربية.} many {كل المسارات (#) فيها كل المفاتيح بالعربية.} other {كل المسارات (#) فيها كل المفاتيح بالعربية.}}',
+        'ar',
+        n,
+      ),
     arabicMissing: (lane: string, missing: number, keys: number) =>
-      `${lane}: ${missing.toLocaleString('ar-EG')} من ${keys.toLocaleString('ar-EG')} مفتاحًا بلا ترجمة عربية`,
+      `${lane}: ${counted('{missing} من {keys, plural, zero {# مفاتيح} one {مفتاح واحد} two {مفتاحين} few {# مفاتيح} many {# مفتاحًا} other {# مفتاح}} بلا ترجمة عربية', 'ar', { missing, keys })}`,
   },
 } as const
 

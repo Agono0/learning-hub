@@ -5,6 +5,9 @@ import { TranslationLintReport } from '@/components/diagnostics/TranslationLintR
 
 function show(lang: 'en' | 'ar', errorCount: number, warningCount: number) {
   window.localStorage.setItem('language.locale', JSON.stringify(lang))
+  // The digits follow the stored numerals preference now, not a hardcoded locale, so the Arabic
+  // digit assertions below ask for them.
+  if (lang === 'ar') window.localStorage.setItem('language.numerals', JSON.stringify('arab'))
   return render(
     <TranslationLintReport
       total={1}
