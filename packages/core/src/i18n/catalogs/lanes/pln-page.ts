@@ -49,7 +49,7 @@ export const en: Record<string, string> = {
   'pln.mx.export': 'Export 8-Week .ICS',
   'pln.mx.remove': 'Remove Plan',
   'pln.mx.matrix': 'Weekly Schedule Matrix',
-  'pln.mx.matrixWeeks': '~{weeks} Weeks to Full Mastery',
+  'pln.mx.matrixWeeks': 'About {weeks, plural, one {# Week} other {# Weeks}} to Full Mastery',
   'pln.mx.matrixHint': 'Spaced and interleaved across active days',
   'pln.mx.rest': 'REST',
   'pln.mx.restNote': 'Cognitive rest & synaptic consolidation',

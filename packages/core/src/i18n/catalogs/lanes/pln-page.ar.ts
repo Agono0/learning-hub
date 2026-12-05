@@ -46,7 +46,7 @@ export const ar: Record<string, string> = {
   'pln.mx.remove': 'احذف الخطة',
   'pln.mx.matrix': 'مصفوفة الجدول الأسبوعي',
   'pln.mx.matrixWeeks':
-    '~{weeks, plural, zero {لا أسابيع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}} إلى الإتقان الكامل',
+    'نحو {weeks, plural, zero {لا أسابيع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}} للوصول إلى الإتقان الكامل',
   'pln.mx.matrixHint': 'موزّعة ومتداخلة على الأيام النشطة',
   'pln.mx.rest': 'راحة',
   'pln.mx.restNote': 'راحة معرفية وتثبيت مشبكي',
