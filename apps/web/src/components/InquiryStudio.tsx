@@ -42,8 +42,11 @@ import {
   Target,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '@/ui/lane-catalogs/s4-ar-studios'
 
 export function InquiryStudio() {
+  const { t } = useAppTranslator()
   const labs = getCanonicalInquiryLabs()
   const [selectedLabId, setSelectedLabId] = useState<string>(labs[0]!.id)
   const currentLab: InquiryLab = labs.find((l) => l.id === selectedLabId) ?? labs[0]!
@@ -154,7 +157,7 @@ export function InquiryStudio() {
               <FlaskConical className="w-5 h-5" />
             </span>
             <h1 className="text-xl font-bold text-strong">
-              Scientific Inquiry &amp; Dual-Space Discovery Studio
+              {t('s4m.inquirystudio.01')}
             </h1>
           </div>
           <p className="text-xs text-secondary mt-1">
@@ -166,7 +169,7 @@ export function InquiryStudio() {
         {/* Lab Selector Dropdown */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           <label className="text-xs font-semibold text-secondary whitespace-nowrap">
-            Inquiry Lab:
+            {t('s4m.inquirystudio.02')}
           </label>
           <select
             value={selectedLabId}
@@ -190,7 +193,7 @@ export function InquiryStudio() {
 
       {/* 4 Navigation Tabs */}
       <Tabs
-        label="Scientific Inquiry Phases"
+        label={t('s4m.inquirystudio.03')}
         value={activeTab}
         onChange={(k) =>
           setActiveTab(
@@ -200,19 +203,19 @@ export function InquiryStudio() {
         items={[
           {
             key: 'hypothesis_design',
-            label: '1. Hypothesis & Workbench',
+            label: t('s4m.inquirystudio.04'),
           },
           {
             key: 'empirical_trials',
-            label: `2. Empirical Trials (${trials.length})`,
+            label: t('s4m.inquirystudio.05', { n: trials.length }),
           },
           {
             key: 'anomalous_data',
-            label: '3. Anomalous Crucible',
+            label: t('s4m.inquirystudio.06'),
           },
           {
             key: 'causal_synthesis',
-            label: '4. Causal Law & Cards',
+            label: t('s4m.inquirystudio.07'),
           },
         ]}
       />
@@ -224,7 +227,7 @@ export function InquiryStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
-                  Step 1: Hypothesis Space Search (Klahr &amp; Dunbar 1988)
+                  {t('s4m.inquirystudio.08', { n: 1, cite: 'Klahr & Dunbar 1988' })}
                 </span>
                 <h2 className="text-base font-bold text-strong">{currentLab.title}</h2>
                 <p className="text-xs text-secondary">{currentLab.subtitle}</p>
@@ -238,7 +241,7 @@ export function InquiryStudio() {
             <div className="p-3.5 rounded-lg bg-teal-50/40 dark:bg-teal-950/20 border border-teal-200 dark:border-teal-900/40 text-xs space-y-1">
               <span className="font-semibold text-teal-800 dark:text-status-success-text flex items-center gap-1.5">
                 <HelpCircle className="w-3.5 h-3.5" />
-                Guiding Empirical Research Question:
+                {t('s4m.inquirystudio.09')}
               </span>
               <p className="text-strong font-medium leading-relaxed">
                 {currentLab.researchQuestion}
@@ -249,7 +252,7 @@ export function InquiryStudio() {
             <div className="panel-inset p-3.5 text-xs space-y-1">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-status-success-text" />
-                Theoretical Background &amp; Prior Model:
+                {t('s4m.inquirystudio.10')}
               </span>
               <p className="text-secondary leading-relaxed">{currentLab.theoreticalPremise}</p>
             </div>
@@ -259,10 +262,10 @@ export function InquiryStudio() {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-strong flex items-center gap-1.5">
                   <Target className="w-3.5 h-3.5 text-status-success-text" />
-                  Independent Variables Calibration (VOTAT Parameter Control):
+                  {t('s4m.inquirystudio.11')}
                 </span>
                 <span className="text-11 text-tertiary">
-                  Vary ONE variable at a time relative to prior run
+                  {t('s4m.inquirystudio.12')}
                 </span>
               </div>
 
@@ -299,14 +302,14 @@ export function InquiryStudio() {
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
               <label className="text-xs font-semibold text-strong flex items-center gap-1.5">
                 <Lightbulb className="w-3.5 h-3.5 text-status-warning-text" />
-                Articulate Your Causal Hypothesis (Before Executing Trial):
+                {t('s4m.inquirystudio.13')}
               </label>
               <textarea
                 value={hypothesisText}
                 onChange={(e) => setHypothesisText(e.target.value)}
                 rows={2}
                 className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
-                placeholder="State expected causal dependency between independent variable and observed output..."
+                placeholder={t('s4m.inquirystudio.14')}
               />
               <div className="flex items-center gap-2 pt-1">
                 <input
@@ -320,8 +323,7 @@ export function InquiryStudio() {
                   htmlFor="falsifyCheck"
                   className="text-xs text-secondary cursor-pointer select-none"
                 >
-                  This trial is explicitly designed as a Popperian falsification probe
-                  (stress-testing boundaries).
+                  {t('s4m.inquirystudio.15')}
                 </label>
               </div>
             </div>
@@ -334,7 +336,7 @@ export function InquiryStudio() {
                 className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
               >
                 <Play className="w-3.5 h-3.5" />
-                Execute Simulation Trial #{trials.length + 1}
+                {t('s4m.inquirystudio.16', { n: trials.length + 1 })}
               </Button>
             </div>
           </Panel>
@@ -348,30 +350,30 @@ export function InquiryStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
-                  Step 2: Experiment Space Search (Chen &amp; Klahr 1999)
+                  {t('s4m.inquirystudio.17', { n: 2, cite: 'Chen & Klahr 1999' })}
                 </span>
                 <h2 className="text-base font-bold text-strong">
-                  Empirical Trial History &amp; Variable Isolation Audit
+                  {t('s4m.inquirystudio.18')}
                 </h2>
               </div>
               <Badge
                 tone={metrics.votatRigorIndex >= 0.8 ? 'success' : 'warning'}
                 className="text-xs"
               >
-                VOTAT Rigor: {(metrics.votatRigorIndex * 100).toFixed(0)}%
+                {t('s4m.inquirystudio.19', { n: (metrics.votatRigorIndex * 100).toFixed(0) })}
               </Badge>
             </div>
 
             {trials.length === 0 ? (
               <div className="p-8 text-center text-xs text-secondary space-y-3">
                 <Microscope className="w-8 h-8 mx-auto text-tertiary" />
-                <p>No experimental trials executed yet.</p>
+                <p>{t('s4m.inquirystudio.20')}</p>
                 <Button
                   variant="secondary"
                   onClick={() => setActiveTab('hypothesis_design')}
                   className="text-xs"
                 >
-                  Go to Workbench &amp; Run Trial #1
+                  {t('s4m.inquirystudio.21', { n: 1 })}
                 </Button>
               </div>
             ) : (
@@ -388,7 +390,7 @@ export function InquiryStudio() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-bold px-2 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-strong">
-                          Trial #{trial.trialIndex + 1}
+                          {t('s4m.inquirystudio.22', { n: trial.trialIndex + 1 })}
                         </span>
                         {idx > 0 && (
                           <span
@@ -401,12 +403,12 @@ export function InquiryStudio() {
                             {trial.votatCompliantWithPrevious ? (
                               <>
                                 <CheckCircle2 className="w-3.5 h-3.5" />
-                                Strict VOTAT Isolated
+                                {t('s4m.inquirystudio.23')}
                               </>
                             ) : (
                               <>
                                 <AlertTriangle className="w-3.5 h-3.5" />
-                                Confounded ({trial.confoundingVariableIds.length} variables altered)
+                                {t('s4m.inquirystudio.24', { n: trial.confoundingVariableIds.length })}
                               </>
                             )}
                           </span>
@@ -454,14 +456,14 @@ export function InquiryStudio() {
                 onClick={() => setActiveTab('hypothesis_design')}
                 className="text-xs"
               >
-                + Run Another Parameter Trial
+                {t('s4m.inquirystudio.25')}
               </Button>
               <Button
                 variant="primary"
                 onClick={() => setActiveTab('anomalous_data')}
                 className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
               >
-                Advance to Anomalous Crucible
+                {t('s4m.inquirystudio.26')}
                 <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -476,14 +478,14 @@ export function InquiryStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
-                  Step 3: Anomalous Evidence Crucible (Chinn &amp; Brewer 1993)
+                  {t('s4m.inquirystudio.27', { n: 3, cite: 'Chinn & Brewer 1993' })}
                 </span>
                 <h2 className="text-base font-bold text-strong">
-                  {currentLab.anomalousScenarios[0]?.title ?? 'Contradictory Observation'}
+                  {currentLab.anomalousScenarios[0]?.title ?? t('s4m.inquirystudio.28')}
                 </h2>
               </div>
               <Badge tone="warning" className="text-xs">
-                Cognitive Dissonance
+                {t('s4m.inquirystudio.29')}
               </Badge>
             </div>
 
@@ -491,13 +493,13 @@ export function InquiryStudio() {
             <div className="p-4 rounded-xl bg-amber-50/40 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-2">
               <span className="text-xs font-bold text-amber-800 dark:text-status-warning-text flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-status-warning-text" />
-                Unanticipated Empirical Observation:
+                {t('s4m.inquirystudio.30')}
               </span>
               <p className="text-xs sm:text-sm font-medium text-strong leading-relaxed">
                 {currentLab.anomalousScenarios[0]?.counterEvidenceObservation}
               </p>
               <div className="pt-2 border-t border-amber-200/60 dark:border-amber-900/40 text-xs">
-                <span className="font-semibold text-secondary">Naive Intuition Refuted: </span>
+                <span className="font-semibold text-secondary">{t('s4m.inquirystudio.31')}</span>
                 <span className="text-strong">
                   {currentLab.anomalousScenarios[0]?.naiveMisconceptionRefuted}
                 </span>
@@ -508,40 +510,40 @@ export function InquiryStudio() {
             <div className="space-y-3 pt-2">
               <label className="text-xs font-bold text-strong flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-ac-text" />
-                Classify Your Epistemic Response (Chinn &amp; Brewer 1993 Taxonomy):
+                {t('s4m.inquirystudio.32', { cite: 'Chinn & Brewer 1993' })}
               </label>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {[
                   {
                     key: 'theory_revision' as AnomalousDataReaction,
-                    label: 'Theory / Model Revision (Recommended)',
-                    desc: 'Restructure core schema to integrate the invariant mechanism.',
+                    label: t('s4m.inquirystudio.33'),
+                    desc: t('s4m.inquirystudio.34'),
                   },
                   {
                     key: 'peripheral_change' as AnomalousDataReaction,
-                    label: 'Peripheral Auxiliary Change',
-                    desc: 'Tweak a minor assumption while keeping the core hypothesis intact.',
+                    label: t('s4m.inquirystudio.35'),
+                    desc: t('s4m.inquirystudio.36'),
                   },
                   {
                     key: 'reinterpretation' as AnomalousDataReaction,
-                    label: 'Data Reinterpretation',
-                    desc: 'Rationalize the observation as supporting your original idea.',
+                    label: t('s4m.inquirystudio.37'),
+                    desc: t('s4m.inquirystudio.38'),
                   },
                   {
                     key: 'hold_in_abeyance' as AnomalousDataReaction,
-                    label: 'Hold in Abeyance',
-                    desc: 'Acknowledge the contradiction but postpone revising the model.',
+                    label: t('s4m.inquirystudio.39'),
+                    desc: t('s4m.inquirystudio.40'),
                   },
                   {
                     key: 'exclude' as AnomalousDataReaction,
-                    label: 'Scope Exclusion',
-                    desc: 'Claim this observation lies outside the boundary of the theory.',
+                    label: t('s4m.inquirystudio.41'),
+                    desc: t('s4m.inquirystudio.42'),
                   },
                   {
                     key: 'reject' as AnomalousDataReaction,
-                    label: 'Reject Data as Error',
-                    desc: 'Dismiss the data as faulty instrument or experimental noise.',
+                    label: t('s4m.inquirystudio.43'),
+                    desc: t('s4m.inquirystudio.44'),
                   },
                 ].map((item) => (
                   <div
@@ -563,14 +565,14 @@ export function InquiryStudio() {
             {/* Epistemic Articulation Textarea */}
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
               <label className="text-xs font-semibold text-strong">
-                Articulate Your Revised Causal Explanation:
+                {t('s4m.inquirystudio.45')}
               </label>
               <textarea
                 value={reactionExplanation}
                 onChange={(e) => setReactionExplanation(e.target.value)}
                 rows={3}
                 className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
-                placeholder="Explain why the anomalous observation occurred using physical or mechanistic principles..."
+                placeholder={t('s4m.inquirystudio.46')}
               />
             </div>
 
@@ -580,7 +582,7 @@ export function InquiryStudio() {
                 onClick={handleSubmitAnomaly}
                 className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
               >
-                Submit Epistemic Resolution &amp; View Synthesis
+                {t('s4m.inquirystudio.47')}
                 <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -595,14 +597,14 @@ export function InquiryStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
-                  Step 4: Canonical Consolidation &amp; FSRS Scheduling
+                  {t('s4m.inquirystudio.48', { n: 4 })}
                 </span>
                 <h2 className="text-base font-bold text-strong">
-                  Canonical Physical Invariant Law
+                  {t('s4m.inquirystudio.49')}
                 </h2>
               </div>
               <Badge tone="success" className="text-xs">
-                Discovery Validated
+                {t('s4m.inquirystudio.50')}
               </Badge>
             </div>
 
@@ -611,7 +613,7 @@ export function InquiryStudio() {
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-status-success-text dark:text-status-success-text" />
                 <span className="text-xs font-bold text-teal-900 dark:text-teal-200">
-                  Universal Structural Invariant:
+                  {t('s4m.inquirystudio.51')}
                 </span>
               </div>
               <p className="text-xs sm:text-sm font-semibold text-strong leading-relaxed">
@@ -628,11 +630,10 @@ export function InquiryStudio() {
                 <div>
                   <h3 className="text-xs font-bold text-strong flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-status-success-text" />
-                    Calibrated FSRS-6 Review Cards ({calibratedCards.length})
+                    {t('s4m.inquirystudio.52', { n: calibratedCards.length })}
                   </h3>
                   <p className="text-11 text-secondary">
-                    Initial stability and difficulty scaled by Scientific Discovery Index (
-                    {metrics.scientificDiscoveryIndex} SDI)
+                    {t('s4m.inquirystudio.53', { n: metrics.scientificDiscoveryIndex })}
                   </p>
                 </div>
                 <Button
@@ -642,7 +643,7 @@ export function InquiryStudio() {
                   className="text-xs px-3 py-1.5 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
                 >
                   <Download className="w-3 h-3" />
-                  {isExported ? 'Deck Synchronized' : 'Export to Spaced Repetition'}
+                  {isExported ? t('s4m.inquirystudio.54') : t('s4m.inquirystudio.55')}
                 </Button>
               </div>
 
@@ -659,18 +660,18 @@ export function InquiryStudio() {
                     </div>
 
                     <div className="space-y-1">
-                      <span className="text-10 font-bold uppercase text-secondary">Front:</span>
+                      <span className="text-10 font-bold uppercase text-secondary">{t('s4m.inquirystudio.56')}</span>
                       <p className="text-strong font-medium leading-relaxed">{card.front}</p>
                     </div>
 
                     <div className="space-y-1 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                      <span className="text-10 font-bold uppercase text-secondary">Back:</span>
+                      <span className="text-10 font-bold uppercase text-secondary">{t('s4m.inquirystudio.57')}</span>
                       <p className="text-secondary leading-relaxed">{card.back}</p>
                     </div>
 
                     <div className="flex items-center justify-between text-10 text-tertiary pt-2 border-t border-neutral-200 dark:border-(--hub-border) font-mono">
-                      <span>Stability: {card.initialStabilityDays}d</span>
-                      <span>Difficulty: {card.initialDifficulty}</span>
+                      <span>{t('s4m.inquirystudio.58', { n: card.initialStabilityDays })}</span>
+                      <span>{t('s4m.inquirystudio.59', { n: card.initialDifficulty })}</span>
                     </div>
                   </div>
                 ))}
