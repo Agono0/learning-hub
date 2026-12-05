@@ -31,10 +31,11 @@
  *
  * SSR/hydration: the server and the first client render agree — `collapsed` arrives from the
  * caller (whose initial state matches the server constant), and nothing here reads
- * `matchMedia`, storage or `window` during render.
+ * `matchMedia`, storage or `window` during render (the touch row pitch is applied in a
+ * layout effect, before paint).
  */
 
-import React, { useEffect, useId, useLayoutEffect, useRef } from 'react'
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import {
@@ -53,7 +54,12 @@ import './nav-lane-catalogs'
 /** Geometry of the branch drawing, in CSS pixels. Constant so the SVG can be laid out
  * without measuring: the panel height follows from the row count, not from the DOM. */
 const PAD = 6
-const ROW = 34
+/** Row pitch on a fine pointer, and on a coarse one (the 44px touch target). The drawing and
+ * the rows must share one pitch: the rows carry `min-h-11` on touch, so a drawing laid out for
+ * 34px drifts 10px per row against them. */
+export const ROW_FINE = 34
+export const ROW_COARSE = 44
+const COARSE_QUERY = '(pointer: coarse)'
 const TRUNK = 10
 const INDENT = 28
 const RADIUS = 9
@@ -73,22 +79,40 @@ const DAILY_LEARN_HREFS = ['/', '/review', '/courses', '/decks', '/reading', '/p
 const useIsoLayoutEffect: typeof useLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-const rowY = (k: number) => PAD + k * ROW + ROW / 2
+const rowY = (k: number, row: number) => PAD + k * row + row / 2
 
 /** Horizontal branch from the trunk to one destination row. */
-const branchPath = (k: number) =>
-  `M ${TRUNK} ${rowY(k) - RADIUS} A ${RADIUS} ${RADIUS} 0 0 0 ${TRUNK + RADIUS} ${rowY(k)} H ${INDENT - 2}`
+const branchPath = (k: number, row: number) =>
+  `M ${TRUNK} ${rowY(k, row) - RADIUS} A ${RADIUS} ${RADIUS} 0 0 0 ${TRUNK + RADIUS} ${rowY(k, row)} H ${INDENT - 2}`
 
 /** Trunk from the top of the panel down to the last branch. */
-const trunkPath = (n: number) => `M ${TRUNK} 0 V ${rowY(n - 1) - RADIUS}`
+const trunkPath = (n: number, row: number) => `M ${TRUNK} 0 V ${rowY(n - 1, row) - RADIUS}`
 
 /** Trunk down to one row, then along its branch: the "you are here" stroke. */
-const reachPath = (k: number) =>
-  `M ${TRUNK} 0 V ${rowY(k) - RADIUS} A ${RADIUS} ${RADIUS} 0 0 0 ${TRUNK + RADIUS} ${rowY(k)} H ${INDENT - 2}`
+const reachPath = (k: number, row: number) =>
+  `M ${TRUNK} 0 V ${rowY(k, row) - RADIUS} A ${RADIUS} ${RADIUS} 0 0 0 ${TRUNK + RADIUS} ${rowY(k, row)} H ${INDENT - 2}`
 
 /** Path length of {@link reachPath}, for the dash-array that draws it. */
-const reachLength = (k: number) =>
-  rowY(k) - RADIUS + (Math.PI * RADIUS) / 2 + (INDENT - 2 - TRUNK - RADIUS)
+const reachLength = (k: number, row: number) =>
+  rowY(k, row) - RADIUS + (Math.PI * RADIUS) / 2 + (INDENT - 2 - TRUNK - RADIUS)
+
+/**
+ * The row pitch for the current pointer. The first render is always the fine pitch, so the
+ * server and the first client render agree; the layout effect switches to the coarse pitch
+ * before paint and follows later changes (a tablet docked to a keyboard).
+ */
+function useRowPitch(): number {
+  const [row, setRow] = useState(ROW_FINE)
+  useIsoLayoutEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia(COARSE_QUERY)
+    const sync = () => setRow(mq.matches ? ROW_COARSE : ROW_FINE)
+    sync()
+    mq.addEventListener?.('change', sync)
+    return () => mq.removeEventListener?.('change', sync)
+  }, [])
+  return row
+}
 
 export interface BranchedNavProps {
   /** Current route, for `aria-current` and the auto-expanded group. */
@@ -146,7 +170,8 @@ function BranchGroup({
   /** The optional disclosure holding the group's long tail (sidebar, Learn only). */
   fold?: { items: DestinationRow[] }
 }) {
-  const height = PAD * 2 + rows.length * ROW
+  const pitch = useRowPitch()
+  const height = PAD * 2 + rows.length * pitch
   const draw = reduced ? '0ms' : 'var(--duration-base)'
 
   return (
@@ -160,7 +185,7 @@ function BranchGroup({
         >
           <svg width={INDENT} height={height} className="overflow-visible" aria-hidden="true">
             <path
-              d={trunkPath(rows.length)}
+              d={trunkPath(rows.length, pitch)}
               fill="none"
               stroke="var(--hub-border-strong)"
               strokeWidth={LINE_W}
@@ -169,7 +194,7 @@ function BranchGroup({
             {rows.map((row, k) => (
               <path
                 key={`branch-${row.href}`}
-                d={branchPath(k)}
+                d={branchPath(k, pitch)}
                 fill="none"
                 stroke="var(--hub-border-strong)"
                 strokeWidth={LINE_W}
@@ -179,13 +204,13 @@ function BranchGroup({
             {rows.map((row, k) => (
               <path
                 key={`reach-${row.href}`}
-                d={reachPath(k)}
+                d={reachPath(k, pitch)}
                 fill="none"
                 stroke="var(--ac-mid)"
                 strokeWidth={LINE_W}
                 strokeLinecap="round"
-                strokeDasharray={reachLength(k)}
-                strokeDashoffset={k === activeRow ? 0 : reachLength(k)}
+                strokeDasharray={reachLength(k, pitch)}
+                strokeDashoffset={k === activeRow ? 0 : reachLength(k, pitch)}
                 style={{ transition: `stroke-dashoffset ${draw} var(--ease-enter)` }}
               />
             ))}
@@ -207,7 +232,7 @@ function BranchGroup({
                   ? 'font-medium text-ac-text dark:text-indigo-300'
                   : 'text-tertiary hover:bg-neutral-100 dark:text-faint dark:hover:bg-(--hub-panel-2)'
               }`}
-              style={{ height: ROW, paddingInlineStart: INDENT }}
+              style={{ height: pitch, paddingInlineStart: INDENT }}
             >
               <Icon className="h-4 w-4 shrink-0" />
               <span className="truncate">{row.label}</span>
