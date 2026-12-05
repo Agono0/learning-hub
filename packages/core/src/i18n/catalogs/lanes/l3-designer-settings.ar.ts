@@ -1148,9 +1148,12 @@ export const ar: Record<string, string> = {
   'designer.checklist.empty': 'لا شيء في هذه القائمة بعد.',
   'designer.checklist.addItem': 'إضافة عنصر',
   'designer.checklist.itemPlaceholder': 'عنصر',
-  'designer.checklist.itemLabel': 'العنصر {n}',
-  'designer.checklist.toggleLabel': 'تأشير العنصر {n}',
-  'designer.checklist.full': 'تحتوي قائمة التحقق على {max} عنصرًا كحد أقصى.',
+  'designer.checklist.itemLabel':
+    '{n, plural, zero {لا عنصر} one {العنصر} two {العنصران} few {العناصر #} many {العنصر #} other {العنصر #}}',
+  'designer.checklist.toggleLabel':
+    '{n, plural, zero {لا عنصر لتأشيره} one {تأشير العنصر} two {تأشير العنصرين} few {تأشير # عناصر} many {تأشير # عنصرًا} other {تأشير # عنصر}}',
+  'designer.checklist.full':
+    'تحتوي قائمة التحقق على {max, plural, zero {لا عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} كحد أقصى.',
   'designer.checklist.readOnly': 'هذه الصفحة للقراءة فقط، لذا لا تستجيب المربعات.',
   'designer.checklist.loadFailed': 'لم يتم تحميل القائمة.',
   'designer.checklist.writeFailed': 'لم يُحفظ هذا التغيير.',
@@ -1289,8 +1292,10 @@ export const ar: Record<string, string> = {
   'designer.inspector.export': 'حفظ في ملف',
   'designer.inspector.validate': 'تحقق',
   'designer.inspector.apply': 'تطبيق',
-  'designer.history.config': '{count, plural, zero {إعدادات {widget}، بلا حقول} one {إعدادات {widget}، حقل واحد} two {إعدادات {widget}، حقلان} few {إعدادات {widget}، # حقول} many {إعدادات {widget}، # حقلًا} other {إعدادات {widget}، # حقل}}',
-  'designer.history.undid': '{count, plural, zero {تم التراجع عن إعدادات {widget}، بلا حقول} one {تم التراجع عن إعدادات {widget}، حقل واحد} two {تم التراجع عن إعدادات {widget}، حقلان} few {تم التراجع عن إعدادات {widget}، # حقول} many {تم التراجع عن إعدادات {widget}، # حقلًا} other {تم التراجع عن إعدادات {widget}، # حقل}}',
+  'designer.history.config':
+    '{count, plural, zero {إعدادات {widget}، بلا حقول} one {إعدادات {widget}، حقل واحد} two {إعدادات {widget}، حقلان} few {إعدادات {widget}، # حقول} many {إعدادات {widget}، # حقلًا} other {إعدادات {widget}، # حقل}}',
+  'designer.history.undid':
+    '{count, plural, zero {تم التراجع عن إعدادات {widget}، بلا حقول} one {تم التراجع عن إعدادات {widget}، حقل واحد} two {تم التراجع عن إعدادات {widget}، حقلان} few {تم التراجع عن إعدادات {widget}، # حقول} many {تم التراجع عن إعدادات {widget}، # حقلًا} other {تم التراجع عن إعدادات {widget}، # حقل}}',
   'designer.history.undo': 'تراجع',
   'designer.history.redo': 'إعادة',
   'designer.move.up': 'نُقل {name} مكانًا واحدًا إلى أعلى',
@@ -1436,7 +1441,8 @@ export const ar: Record<string, string> = {
   'designer.validation.minAboveMax': 'يجب أن يبقى {other} عند هذه القيمة أو أقل.',
   'designer.validation.dateRangeReversed': 'يجب أن يأتي {other} قبل هذا التاريخ.',
   'designer.validation.server': 'لم يقبل الخادم هذه القيمة. تحقق منها وحاول مجددًا.',
-  'designer.validation.saveBlocked': '{count, plural, zero {لا إعدادات تحتاج إلى إصلاح قبل الحفظ.} one {يلزم إصلاح إعداد واحد قبل الحفظ.} two {يلزم إصلاح إعدادين قبل الحفظ.} few {يلزم إصلاح # إعدادات قبل الحفظ.} many {يلزم إصلاح # إعدادًا قبل الحفظ.} other {يلزم إصلاح # إعداد قبل الحفظ.}}',
+  'designer.validation.saveBlocked':
+    '{count, plural, zero {لا إعدادات تحتاج إلى إصلاح قبل الحفظ.} one {يلزم إصلاح إعداد واحد قبل الحفظ.} two {يلزم إصلاح إعدادين قبل الحفظ.} few {يلزم إصلاح # إعدادات قبل الحفظ.} many {يلزم إصلاح # إعدادًا قبل الحفظ.} other {يلزم إصلاح # إعداد قبل الحفظ.}}',
   'designer.print.imageMissing': 'الصورة غير متاحة.',
   'designer.print.help': 'تتم الطباعة عبر مربع حوار الطباعة في المتصفح. ولا يُنشئ التطبيق أي ملف.',
   'designer.print.comments': 'تبقى التعليقات خارج الورقة. افتح عرض المشاركة لطباعتها.',
@@ -1487,10 +1493,14 @@ export const ar: Record<string, string> = {
   'rooms.field.workInterval': 'مدة فترة العمل',
   'rooms.field.code': 'رمز الغرفة',
   'rooms.field.codePlaceholder': 'مثال: 7K4W9M',
-  'rooms.option.minutes': '{count} دقيقة',
-  'rooms.option.minutesStandard': '{count} دقيقة (بومودورو قياسي)',
-  'rooms.option.minutesDeep': '{count} دقيقة (عمل عميق)',
-  'rooms.option.minutesIntensive': '{count} دقيقة (مكثّفة)',
+  'rooms.option.minutes':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'rooms.option.minutesStandard':
+    '{count, plural, zero {لا دقائق (بومودورو قياسي)} one {دقيقة واحدة (بومودورو قياسي)} two {دقيقتان (بومودورو قياسي)} few {# دقائق (بومودورو قياسي)} many {# دقيقة (بومودورو قياسي)} other {# دقيقة (بومودورو قياسي)}}',
+  'rooms.option.minutesDeep':
+    '{count, plural, zero {لا دقائق (عمل عميق)} one {دقيقة واحدة (عمل عميق)} two {دقيقتان (عمل عميق)} few {# دقائق (عمل عميق)} many {# دقيقة (عمل عميق)} other {# دقيقة (عمل عميق)}}',
+  'rooms.option.minutesIntensive':
+    '{count, plural, zero {لا دقائق (مكثّفة)} one {دقيقة واحدة (مكثّفة)} two {دقيقتان (مكثّفة)} few {# دقائق (مكثّفة)} many {# دقيقة (مكثّفة)} other {# دقيقة (مكثّفة)}}',
   'rooms.create.action': 'إنشاء الغرفة',
   'rooms.join.title': 'الانضمام إلى غرفة قائمة',
   'rooms.join.description': 'أدخل رمز الغرفة المكوّن من ست خانات من زميل الدراسة أو المجموعة.',
@@ -1979,10 +1989,13 @@ export const ar: Record<string, string> = {
   'dash.timeline.empty':
     'لا نشاط مسجّلًا خلال آخر {days} أيام. ستظهر هنا مراجعاتك وجلسات تركيزك وأشجارك المزروعة.',
   'dash.timeline.showLess': 'عرض أقل',
-  'dash.timeline.showAll': 'عرض الكل ({count})',
+  'dash.timeline.showAll':
+    'عرض الكل ({count, plural, zero {لا شيء} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}})',
   'dash.time.justNow': 'الآن',
-  'dash.time.minAgo': 'منذ {count} د',
-  'dash.time.hourAgo': 'منذ {count} س',
+  'dash.time.minAgo':
+    '{count, plural, zero {منذ لحظات} one {منذ دقيقة} two {منذ دقيقتين} few {منذ # دقائق} many {منذ # دقيقة} other {منذ # دقيقة}}',
+  'dash.time.hourAgo':
+    '{count, plural, zero {منذ لحظات} one {منذ ساعة} two {منذ ساعتين} few {منذ # ساعات} many {منذ # ساعة} other {منذ # ساعة}}',
   'dash.time.minutesAgo':
     '{count, plural, zero {منذ # دقيقة} one {منذ دقيقة} two {منذ دقيقتين} few {منذ # دقائق} many {منذ # دقيقة} other {منذ # دقيقة}}',
   'dash.time.hoursAgo':
@@ -2056,7 +2069,8 @@ export const ar: Record<string, string> = {
   'dash.glimpse.today': 'اليوم',
   'dash.glimpse.plus7': '+{days} أيام',
   'dash.quick.title': 'مراجعة في {seconds} ثانية',
-  'dash.quick.graded': 'تم تقييم {count}',
+  'dash.quick.graded':
+    'تم تقييم {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'dash.quick.error': 'تعذّر تحميل البطاقات المستحقة.',
   'dash.quick.allDone': 'انتهيت من هذه الدقيقة. عُد بعد جلستك القادمة.',
   'dash.quick.clear': 'لا شيء مستحق، والقائمة فارغة. عُد بعد جلستك القادمة.',
