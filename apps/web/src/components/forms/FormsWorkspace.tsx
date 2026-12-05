@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { databaseRequest } from '@/lib/databases-api'
 import { publicLink } from '@/lib/form-owner'
-import { Badge, Callout, SelectField, Tabs } from '@/ui'
+import { Badge, Callout, LoadingStatus, SelectField, Tabs } from '@/ui'
 import type { FormListSort } from '@learning-hub/core/forms'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import type { SnapshotProperty } from '@/lib/form-editor'
@@ -71,6 +71,10 @@ export function FormsWorkspace() {
   const target = useRef<{ workspaceId: string; databaseId: string } | null>(null)
   const [pinnedForm, setPinnedForm] = useState<string | null>(null)
   const [formMissing, setFormMissing] = useState<string | null>(null)
+  // Before the first answer the page has no form, and "No forms on this database
+  // yet" is a different fact from "still asking". The empty sentence waits for
+  // the load to finish, so a slow load is not read as an empty database.
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search)
@@ -118,8 +122,10 @@ export function FormsWorkspace() {
   const loadForms = useCallback(async () => {
     if (!databaseId) {
       setForms([])
+      setLoading(false)
       return
     }
+    setLoading(true)
     try {
       const r = await apiGet<{ forms: FormSummary[]; total?: number }>(
         `/api/forms?databaseId=${encodeURIComponent(databaseId)}&q=${encodeURIComponent(query.trim())}&sort=${sort}`,
@@ -134,6 +140,8 @@ export function FormsWorkspace() {
       }
     } catch (e) {
       setError(localizedFailureText('load', e, t('s4.el.failure.what.this'), t))
+    } finally {
+      setLoading(false)
     }
   }, [databaseId, query, sort, pinnedForm])
   useEffect(() => {
@@ -214,7 +222,9 @@ export function FormsWorkspace() {
       {formMissing ? (
         <Callout tone="warning">{t('s4.el.forms.missing', { id: formMissing })}</Callout>
       ) : null}
-      {!form ? (
+      {!form && loading ? (
+        <LoadingStatus label={t('l7.common.loading')} />
+      ) : !form ? (
         <p>{t('s4.el.forms.empty')}</p>
       ) : (
         <>
