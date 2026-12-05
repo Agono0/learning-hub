@@ -13,7 +13,9 @@
 import { chromium } from 'playwright'
 const page_ = process.argv[2]
 const theme = process.argv[3] || 'light'
-const b = await chromium.launch({ executablePath: process.env.BROWSER_RENDER_CHROME || '/usr/bin/google-chrome' })
+const b = await chromium.launch({
+  executablePath: process.env.BROWSER_RENDER_CHROME || '/usr/bin/google-chrome',
+})
 const ctx = await b.newContext({ viewport: { width: 360, height: 1200 }, deviceScaleFactor: 2 })
 const p = await ctx.newPage()
 await p.goto('file:///tmp/lh/apps/web/render-preview/' + page_)
@@ -26,7 +28,15 @@ await p.waitForTimeout(150)
 const boxes = await p.evaluate(() =>
   [...document.querySelectorAll('button')].map((el, i) => {
     const r = el.getBoundingClientRect()
-    return { i, text: el.textContent, disabled: el.disabled, x: r.x, y: r.y, w: r.width, h: r.height }
+    return {
+      i,
+      text: el.textContent,
+      disabled: el.disabled,
+      x: r.x,
+      y: r.y,
+      w: r.width,
+      h: r.height,
+    }
   }),
 )
 console.log(JSON.stringify(boxes))
