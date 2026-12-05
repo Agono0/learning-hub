@@ -256,6 +256,12 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'l6b.nav.slot.marks',
+  'l6b.notes.notice.exported',
+  'l6b.progress.notice.exported',
+  'l6b.retention.skipped',
+  'l6b.selection.characters',
+  'l6b.selection.pieces',
 ]
 
 const arabic = (key: string): string => {
@@ -403,5 +409,37 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+  it('agrees the noun in the l6b reading panels', () => {
+    expect(say('l6b.notes.notice.exported', 0)).toBe('لم تُصدَّر أي ملاحظة.')
+    expect(say('l6b.notes.notice.exported', 1)).toBe('صُدّرت ملاحظة واحدة.')
+    expect(say('l6b.notes.notice.exported', 2)).toBe('صُدّرت ملاحظتان.')
+    expect(say('l6b.notes.notice.exported', 11)).toBe('صُدّرت 11 ملاحظةً.')
+    expect(say('l6b.notes.notice.exported', 100)).toBe('صُدّرت 100 ملاحظة.')
+    expect(say('l6b.progress.notice.exported', 0)).toBe('لم يُصدَّر أي مصدر إلى 7.')
+    expect(say('l6b.progress.notice.exported', 2)).toBe('صُدّر مصدران إلى 7.')
+    expect(say('l6b.progress.notice.exported', 3)).toBe('صُدّرت 3 مصادر إلى 7.')
+    expect(say('l6b.progress.notice.exported', 11)).toBe('صُدّر 11 مصدرًا إلى 7.')
+    expect(say('l6b.progress.notice.exported', 100)).toBe('صُدّر 100 مصدر إلى 7.')
+    expect(say('l6b.retention.skipped', 0)).toBe('لم يُتجاوز أي عنصر لأن كتابة ما زالت معلّقة.')
+    expect(say('l6b.retention.skipped', 2)).toBe('تم تجاوز عنصرين لأن كتابة ما زالت معلّقة.')
+    expect(say('l6b.retention.skipped', 11)).toBe('تم تجاوز 11 عنصرًا لأن كتابة ما زالت معلّقة.')
+    expect(say('l6b.retention.skipped', 100)).toBe('تم تجاوز 100 عنصر لأن كتابة ما زالت معلّقة.')
+    expect(say('l6b.nav.slot.marks', 0)).toBe('الموضع 0: لا علامات')
+    expect(say('l6b.nav.slot.marks', 1)).toBe('الموضع 1: علامة واحدة، أغلبها 7')
+    expect(say('l6b.nav.slot.marks', 2)).toBe('الموضع 2: علامتان، أغلبهما 7')
+    expect(say('l6b.nav.slot.marks', 11)).toBe('الموضع 11: 11 علامةً، أغلبها 7')
+    expect(say('l6b.nav.slot.marks', 100)).toBe('الموضع 100: 100 علامة، أغلبها 7')
+    expect(say('l6b.selection.characters', 0)).toBe('لا أحرف')
+    expect(say('l6b.selection.characters', 1)).toBe('حرف واحد')
+    expect(say('l6b.selection.characters', 2)).toBe('حرفان')
+    expect(say('l6b.selection.characters', 3)).toBe('3 أحرف')
+    expect(say('l6b.selection.characters', 11)).toBe('11 حرفًا')
+    expect(say('l6b.selection.characters', 100)).toBe('100 حرف')
+    expect(say('l6b.selection.pieces', 0)).toBe('لا قطع')
+    expect(say('l6b.selection.pieces', 1)).toBe('قطعة واحدة')
+    expect(say('l6b.selection.pieces', 2)).toBe('قطعتان')
+    expect(say('l6b.selection.pieces', 11)).toBe('11 قطعةً')
+    expect(say('l6b.selection.pieces', 100)).toBe('100 قطعة')
   })
 })
