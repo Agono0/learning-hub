@@ -16,38 +16,6 @@
     "method": "GET"
   },
   {
-    "file": "automations/[id]/backfill/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "automations/[id]/backfill/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "automations/[id]/enable/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "automations/[id]/route.ts",
-    "method": "DELETE"
-  },
-  {
-    "file": "automations/[id]/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "automations/[id]/route.ts",
-    "method": "PATCH"
-  },
-  {
-    "file": "automations/[id]/runs/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "automations/[id]/upcoming/route.ts",
-    "method": "GET"
-  },
-  {
     "file": "automations/date-sources/route.ts",
     "method": "GET"
   },
