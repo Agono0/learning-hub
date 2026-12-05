@@ -32,3 +32,12 @@ test('a planner that did not succeed fails the gate', () => {
   assert.equal(verdict.ok, false)
   assert.match(verdict.reason, /planner/)
 })
+
+test('a cancelled planner is reported as cancelled, not as a code failure', () => {
+  const results = { changes: 'cancelled', static: 'cancelled', unit: 'cancelled', dom: 'cancelled' }
+  const verdict = gateVerdict({ results, empty: false })
+  assert.equal(verdict.ok, false)
+  assert.match(verdict.reason, /cancelled/)
+  assert.match(verdict.reason, /not a code failure/)
+  assert.doesNotMatch(verdict.reason, /nothing can be trusted/)
+})

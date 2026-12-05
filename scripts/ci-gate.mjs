@@ -29,6 +29,20 @@ export function gateVerdict({ results, empty }) {
         'It is skipped rather than failed - a title edit verifies the title, not the code.',
     }
   }
+  const cancelled = Object.entries(results)
+    .filter(([, result]) => result === 'cancelled')
+    .map(([job]) => job)
+  if (results.changes === 'cancelled') {
+    // A cancelled planner means a newer event superseded this run before it planned anything: no
+    // compiler and no test ran. It still cannot pass, but it must not read as a defect in the code.
+    return {
+      ok: false,
+      reason:
+        'the planner was cancelled (a newer run superseded this one), so no check ran on this head. ' +
+        'This is not a code failure: read the newest run for this commit, or re-run this one. ' +
+        `cancelled: ${cancelled.join(', ')}`,
+    }
+  }
   if (results.changes !== 'success') {
     return { ok: false, reason: 'the planner did not succeed, so nothing can be trusted as skipped' }
   }
