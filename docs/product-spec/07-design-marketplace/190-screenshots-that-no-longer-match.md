@@ -1,5 +1,7 @@
 # 07.190 Design marketplace: screenshots that no longer match the item
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing is held in `packages/core/src/plugin.ts` and an installed item is loaded by `packages/core/src/plugin-loader.ts`.
 
 ### MKT-19000 Screenshots that no longer match the item

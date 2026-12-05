@@ -42,7 +42,7 @@ export function ExportInfoBody({ info, t }: { info: ExportInfo; t: Translator })
   )
 }
 
-export function LearnerExportPanel({ locale = 'en' }: { locale?: string }) {
+export function LearnerExportPanel({ locale }: { locale?: string }) {
   const t = useAppTranslator(locale)
   const [info, setInfo] = useState<ExportInfo | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')

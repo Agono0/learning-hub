@@ -1,5 +1,7 @@
 # 08.203 Ambient focus: a device with two outputs at once
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An output change is AMB-2001, a scene's layers are `packages/core/src/focus-soundscape.ts`, and the session's record is stored through `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-20300 A device with two outputs at once

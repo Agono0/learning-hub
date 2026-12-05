@@ -52,3 +52,29 @@ export function isMuted(room: StudyRoomState, participantId: string | null): boo
 export function isRemoved(room: StudyRoomState, participantId: string | null): boolean {
   return participantId !== null && room.removedIds.includes(participantId)
 }
+
+/**
+ * The catalog key for a `host_refused` code (spec SOC-1303). Both screens that send host actions
+ * map the refusal here, so the same refusal reads the same on either one.
+ */
+export function hostRefusalKey(refused: string): string {
+  switch (refused) {
+    case 'not_allowed':
+      return 'rooms.host.notAllowed'
+    case 'capacity_out_of_range':
+      return 'rooms.host.refusedCapacity'
+    case 'not_a_participant':
+    case 'cannot_target_host':
+      return 'rooms.host.refusedTarget'
+    case 'co_host_limit':
+      return 'rooms.host.refusedCoHostLimit'
+    case 'no_change':
+      return 'rooms.host.refusedNoChange'
+    case 'room_full':
+      return 'rooms.host.refusedFull'
+    case 'removed_by_host':
+      return 'rooms.host.refusedRemoved'
+    default:
+      return 'rooms.host.refusedGeneric'
+  }
+}

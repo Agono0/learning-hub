@@ -58,7 +58,7 @@ export function SavedMixes({
           ? t('l6.mix.refused.emptyName')
           : result.reason === 'no-channels'
             ? t('l6.mix.refused.noChannels')
-            : t('l6.mix.refused.atCap', { max: formatNumber(MAX_SAVED_MIXES, locale) }),
+            : t('l6.mix.refused.atCap', { max: MAX_SAVED_MIXES }),
       )
       return
     }

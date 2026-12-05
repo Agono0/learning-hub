@@ -1,5 +1,7 @@
 # 13.5 Settings registry and individual settings (detailed entries)
 
+**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. This file upgrades the short SET-001..007 from `01-settings-rtl-arabic-calendars.md` and adds per-setting entries. The older short entries stay as the id list. Baseline facts: `apps/web/app/settings/page.tsx` is one page; `DEVICE_LOCAL_TABLES` exists; there is no typed settings registry.
 
 ### SET-001 Settings sections and routing

@@ -1,5 +1,7 @@
 # 08.360 Ambient focus: a session that keeps running when the screen locks
 
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session paused overnight is AMB-34900, a session that survives a dropped connection is AMB-35000, and timer state lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-36000 A session that keeps running when the screen locks

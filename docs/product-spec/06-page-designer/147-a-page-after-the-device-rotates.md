@@ -1,5 +1,7 @@
 # 06.147 Page designer: a page after the device rotates
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's width is DSG-13500 and a page on a small screen is DSG-12800. Page rows are read and written in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-14700 A page turned from upright to sideways

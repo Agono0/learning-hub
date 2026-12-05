@@ -1,5 +1,7 @@
 # 04.12 Search experience in detail
 
+**Status:** reachable - `apps/web/app/search/page.tsx` exists and the import graph reaches it; `apps/web/tests/dom/search-page-marks.test.tsx` imports it; not driven in a browser.
+
 The search surface a person actually uses: typing, filtering, reading results, refining, and what happens when the answer is not there. PGS-040 owns the search contract across kinds, PGS-041 the operator grammar and saved searches, PGS-042 search with meaning, and PGS-060 the command palette. This file specifies the result page and the query experience around them.
 
 Research: `../research/obsidian-inventory-08-search.md` (search operators, result ordering and context display), `../research/logseq-inventory-03-journals-graph-search.md` (search surfaces and filters), `../research/capacities-inventory-03-search-queries.md` (query and filter surfaces), `../research/tana-inventory-02-live-search.md` (live search and result refinement). Behavior sources only.

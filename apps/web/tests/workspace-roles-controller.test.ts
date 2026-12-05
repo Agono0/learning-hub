@@ -48,7 +48,9 @@ describe('draft', () => {
     const editor = initialDraft('editor')
     const viewer = withBaseRole(editor, 'viewer')
     expect(viewer.baseRole).toBe('viewer')
-    expect(viewer.capabilities).toEqual(['content.read'])
+    // The viewer base now holds two: `reading.read` joined `content.read` when the catalog learned
+    // the reader family's capability (see packages/core/src/workspace/capabilities.ts).
+    expect(viewer.capabilities).toEqual(['content.read', 'reading.read'])
   })
 })
 
@@ -114,7 +116,9 @@ describe('stored roles', () => {
   it('narrows a stored set by the current base, so a removed capability grants nothing', () => {
     const role = { baseRole: 'viewer', capabilities: ['content.read', 'content.edit'] }
     expect(effectiveCapabilities(role)).toEqual(['content.read'])
-    expect(countCapabilities(role)).toEqual({ granted: 1, base: 1 })
+    // One granted of two the viewer base now holds: `content.edit` is dropped because the base does
+    // not hold it, and `reading.read` is not in the stored list either, so it grants nothing.
+    expect(countCapabilities(role)).toEqual({ granted: 1, base: 2 })
   })
 
   it('ignores a role whose base is not a built-in any more', () => {
