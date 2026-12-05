@@ -16,6 +16,11 @@
  *
  * Three limits, because the next person will assume it covers more:
  * - Inline component copy is invisible. This only sees strings that match a catalog entry.
+ * - A single lowercase word is exempt as a status value (`'failed'`, `'failing'`), so a one-word
+ *   button label is invisible to this gate too. That is the deliberate cost: the alternative is a
+ *   ratchet that fires on enum values and JSDoc prose, and a gate that fires on noise gets muted,
+ *   after which it protects nothing. If one-word copy starts mattering, the exemption is the place
+ *   to tighten, and `isCopyShaped` is where it lives.
  * - A tie between two templates that share a token set is not a finding.
  * - Class 1 (a test literal that is a prefix of, or embedded in, a catalog string) is out of scope.
  *
