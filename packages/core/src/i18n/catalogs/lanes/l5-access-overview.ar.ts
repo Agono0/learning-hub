@@ -4,7 +4,7 @@ export const ar: Record<string, string> = {
     'كل مساحة أنت عضو فيها، ودورك فيها، والعناصر التي يمكنك قراءتها. الأعداد محسوبة من صلاحياتك، لا من العناصر التي فتحتها.',
   'access.overview.error.load': 'تعذّر تحميل صلاحياتك. حاول مرة أخرى.',
   'access.overview.rows.label': 'مساحاتك',
-  'access.overview.row.items': '{count} عنصر يمكنك قراءته',
+  'access.overview.row.items': '{count, plural, zero {لا عناصر يمكنك قراءتها} one {عنصر واحد يمكنك قراءته} two {عنصران يمكنك قراءتهما} few {# عناصر يمكنك قراءتها} many {# عنصرًا يمكنك قراءته} other {# عنصر يمكنك قراءته}}',
   'access.overview.row.items.hidden': 'الوصول هنا موقوف، لذلك لا يُعرض العدد',
   'access.overview.row.open': 'اعرض العناصر',
   'access.overview.row.close': 'أخفِ العناصر',

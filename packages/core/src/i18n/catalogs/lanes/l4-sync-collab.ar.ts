@@ -11,7 +11,7 @@ export const ar: Record<string, string> = {
   'deletions.error.title': 'سجل الحذف غير متاح',
   'deletions.error.body': 'تعذّر تحميل سجل الحذف. حاول مرة أخرى.',
   'deletions.permanent': 'حُذف نهائيًا',
-  'deletions.daysLeft': 'بقي {n} يومًا',
+  'deletions.daysLeft': 'بقي {n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'deletions.retention':
     'الأحدث أولًا. كل عنصر قابل للاستعادة يبيّن الأيام المتبقية في نافذة الثلاثين يومًا.',
   'deletions.restorable': 'قابل للاستعادة',

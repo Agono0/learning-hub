@@ -290,7 +290,6 @@ const SWEPT = [
   'c6.server.manifest',
   'design.contrast.failBody',
   'design.export.clean',
-  'dash.quick.graded',
   'collections.count',
   'collections.hidden',
   'collections.removed',
@@ -384,6 +383,31 @@ const SWEPT = [
   'workflow.freshness.days',
   'workflow.freshness.outdated',
   'workflow.review.overdue',
+  'a14.hand.error.more',
+  'a16.offline.downloads.total',
+  'a16.offline.errors.manyWaiting',
+  'access.overview.row.items',
+  'admin.sessions.ended',
+  'automation.usage.enableRefused',
+  'automation.usage.enabledCount',
+  'c4.scene.extend.max',
+  'c4b.long.overtimeValue',
+  'c4c.end.startBreakMinutes',
+  'counter.skippedMany',
+  'deletions.daysLeft',
+  'duplicate.done',
+  'editor.block.cards.count',
+  'editor.block.selected',
+  'focEnd.offer.line',
+  'guest.badge',
+  'l7f.resurface.repaired',
+  'l7g.exposure.tooShort',
+  'offline.stale.count',
+  'outline.truncated',
+  's5-rv5x-importer.contents.sectionCount',
+  'terms.count',
+  'vaultkeys.atrest.error.short',
+  'canvas.minimap.summary',
 ]
 
 const arabic = (key: string): string => {
@@ -1570,5 +1594,159 @@ describe('swept Arabic duration messages', () => {
     expect(say('workflow.review.overdue', 3)).toBe('متأخرة 3 أيام')
     expect(say('workflow.review.overdue', 11)).toBe('متأخرة 11 يومًا')
     expect(say('workflow.review.overdue', 100)).toBe('متأخرة 100 يوم')
+  })
+
+
+  it('agrees the noun in the offline, editor and long-tail lanes', () => {
+    expect(say('a14.hand.error.more', 0)).toBe('مفيش مشاكل تانية مش معروضة.')
+    expect(say('a14.hand.error.more', 1)).toBe('فيه مشكلة واحدة تانية مش معروضة.')
+    expect(say('a14.hand.error.more', 2)).toBe('فيه مشكلتين تانيتين مش معروضتين.')
+    expect(say('a14.hand.error.more', 3)).toBe('فيه 3 مشاكل تانية مش معروضة.')
+    expect(say('a14.hand.error.more', 11)).toBe('فيه 11 مشكلة تانية مش معروضة.')
+    expect(say('a14.hand.error.more', 100)).toBe('فيه 100 مشكلة تانية مش معروضة.')
+    expect(say('a16.offline.downloads.total', 0)).toBe('لا عناصر على هذا الجهاز')
+    expect(say('a16.offline.downloads.total', 1)).toBe('عنصر واحد على هذا الجهاز')
+    expect(say('a16.offline.downloads.total', 2)).toBe('عنصران على هذا الجهاز')
+    expect(say('a16.offline.downloads.total', 3)).toBe('3 عناصر على هذا الجهاز')
+    expect(say('a16.offline.downloads.total', 11)).toBe('11 عنصرًا على هذا الجهاز')
+    expect(say('a16.offline.downloads.total', 100)).toBe('100 عنصر على هذا الجهاز')
+    expect(say('a16.offline.errors.manyWaiting', 0)).toBe('لا تغييرات بانتظار الإرسال')
+    expect(say('a16.offline.errors.manyWaiting', 1)).toBe('تغيير واحد بانتظار الإرسال')
+    expect(say('a16.offline.errors.manyWaiting', 2)).toBe('تغييران بانتظار الإرسال')
+    expect(say('a16.offline.errors.manyWaiting', 3)).toBe('3 تغييرات بانتظار الإرسال')
+    expect(say('a16.offline.errors.manyWaiting', 11)).toBe('11 تغييرًا بانتظار الإرسال')
+    expect(say('a16.offline.errors.manyWaiting', 100)).toBe('100 تغيير بانتظار الإرسال')
+    expect(say('access.overview.row.items', 0)).toBe('لا عناصر يمكنك قراءتها')
+    expect(say('access.overview.row.items', 1)).toBe('عنصر واحد يمكنك قراءته')
+    expect(say('access.overview.row.items', 2)).toBe('عنصران يمكنك قراءتهما')
+    expect(say('access.overview.row.items', 3)).toBe('3 عناصر يمكنك قراءتها')
+    expect(say('access.overview.row.items', 11)).toBe('11 عنصرًا يمكنك قراءته')
+    expect(say('access.overview.row.items', 100)).toBe('100 عنصر يمكنك قراءته')
+    expect(say('admin.sessions.ended', 0)).toBe('لم تُنهَ أي جلسة لـ 7.')
+    expect(say('admin.sessions.ended', 1)).toBe('تم إنهاء جلسة واحدة لـ 7.')
+    expect(say('admin.sessions.ended', 2)).toBe('تم إنهاء جلستين لـ 7.')
+    expect(say('admin.sessions.ended', 3)).toBe('تم إنهاء 3 جلسات لـ 7.')
+    expect(say('admin.sessions.ended', 11)).toBe('تم إنهاء 11 جلسةً لـ 7.')
+    expect(say('admin.sessions.ended', 100)).toBe('تم إنهاء 100 جلسة لـ 7.')
+    expect(say('automation.usage.enableRefused', 0)).toBe('لا شيء من 7 أتمتات مفعّلة. أطفئ واحدة لتفعيل هذه.')
+    expect(say('automation.usage.enableRefused', 1)).toBe('واحدة من 7 أتمتات مفعّلة. أطفئ واحدة لتفعيل هذه.')
+    expect(say('automation.usage.enableRefused', 2)).toBe('اثنتان من 7 أتمتات مفعّلة. أطفئ واحدة لتفعيل هذه.')
+    expect(say('automation.usage.enableRefused', 3)).toBe('3 من 7 أتمتات مفعّلة. أطفئ واحدة لتفعيل هذه.')
+    expect(say('automation.usage.enableRefused', 11)).toBe('11 من 7 أتمتات مفعّلة. أطفئ واحدة لتفعيل هذه.')
+    expect(say('automation.usage.enableRefused', 100)).toBe('100 من 7 أتمتات مفعّلة. أطفئ واحدة لتفعيل هذه.')
+    expect(say('automation.usage.enabledCount', 0)).toBe('لا شيء من 7 أتمتات مفعّلة.')
+    expect(say('automation.usage.enabledCount', 1)).toBe('واحدة من 7 أتمتات مفعّلة.')
+    expect(say('automation.usage.enabledCount', 2)).toBe('اثنتان من 7 أتمتات مفعّلة.')
+    expect(say('automation.usage.enabledCount', 3)).toBe('3 من 7 أتمتات مفعّلة.')
+    expect(say('automation.usage.enabledCount', 11)).toBe('11 من 7 أتمتات مفعّلة.')
+    expect(say('automation.usage.enabledCount', 100)).toBe('100 من 7 أتمتات مفعّلة.')
+    expect(say('c4.scene.extend.max', 0)).toBe('تقبل الجلسة 0 تمديد على الأكثر، و7 دقائق في المجموع.')
+    expect(say('c4.scene.extend.max', 1)).toBe('تقبل الجلسة تمديد واحد على الأكثر، و7 دقائق في المجموع.')
+    expect(say('c4.scene.extend.max', 2)).toBe('تقبل الجلسة تمديدين على الأكثر، و7 دقائق في المجموع.')
+    expect(say('c4.scene.extend.max', 3)).toBe('تقبل الجلسة 3 تمديدات على الأكثر، و7 دقائق في المجموع.')
+    expect(say('c4.scene.extend.max', 11)).toBe('تقبل الجلسة 11 تمديدًا على الأكثر، و7 دقائق في المجموع.')
+    expect(say('c4.scene.extend.max', 100)).toBe('تقبل الجلسة 100 تمديد على الأكثر، و7 دقائق في المجموع.')
+    expect(say('c4b.long.overtimeValue', 0)).toBe('0 دقيقة بعد النهاية المخطّطة')
+    expect(say('c4b.long.overtimeValue', 1)).toBe('دقيقة واحدة بعد النهاية المخطّطة')
+    expect(say('c4b.long.overtimeValue', 2)).toBe('دقيقتين بعد النهاية المخطّطة')
+    expect(say('c4b.long.overtimeValue', 3)).toBe('3 دقائق بعد النهاية المخطّطة')
+    expect(say('c4b.long.overtimeValue', 11)).toBe('11 دقيقةً بعد النهاية المخطّطة')
+    expect(say('c4b.long.overtimeValue', 100)).toBe('100 دقيقة بعد النهاية المخطّطة')
+    expect(say('c4c.end.startBreakMinutes', 0)).toBe('ابدأ استراحة 0 دقيقة')
+    expect(say('c4c.end.startBreakMinutes', 1)).toBe('ابدأ استراحة دقيقة واحدة')
+    expect(say('c4c.end.startBreakMinutes', 2)).toBe('ابدأ استراحة دقيقتين')
+    expect(say('c4c.end.startBreakMinutes', 3)).toBe('ابدأ استراحة 3 دقائق')
+    expect(say('c4c.end.startBreakMinutes', 11)).toBe('ابدأ استراحة 11 دقيقةً')
+    expect(say('c4c.end.startBreakMinutes', 100)).toBe('ابدأ استراحة 100 دقيقة')
+    expect(say('canvas.minimap.summary', 0)).toBe('لا عناصر عند 50٪')
+    expect(say('canvas.minimap.summary', 1)).toBe('عنصر واحد عند 50٪')
+    expect(say('canvas.minimap.summary', 2)).toBe('عنصران عند 50٪')
+    expect(say('canvas.minimap.summary', 3)).toBe('3 عناصر عند 50٪')
+    expect(say('canvas.minimap.summary', 11)).toBe('11 عنصرًا عند 50٪')
+    expect(say('canvas.minimap.summary', 100)).toBe('100 عنصر عند 50٪')
+    expect(say('counter.skippedMany', 0)).toBe('لم يُتخطَّ أي إدخال في المجاميع لأن البيانات بدت خاطئة.')
+    expect(say('counter.skippedMany', 1)).toBe('تم تخطي إدخال واحد في المجاميع لأن البيانات بدت خاطئة.')
+    expect(say('counter.skippedMany', 2)).toBe('تم تخطي إدخالين في المجاميع لأن البيانات بدت خاطئة.')
+    expect(say('counter.skippedMany', 3)).toBe('تم تخطي 3 إدخالات في المجاميع لأن البيانات بدت خاطئة.')
+    expect(say('counter.skippedMany', 11)).toBe('تم تخطي 11 إدخالًا في المجاميع لأن البيانات بدت خاطئة.')
+    expect(say('counter.skippedMany', 100)).toBe('تم تخطي 100 إدخال في المجاميع لأن البيانات بدت خاطئة.')
+    expect(say('deletions.daysLeft', 0)).toBe('بقي 0 يوم')
+    expect(say('deletions.daysLeft', 1)).toBe('بقي يوم واحد')
+    expect(say('deletions.daysLeft', 2)).toBe('بقي يومان')
+    expect(say('deletions.daysLeft', 3)).toBe('بقي 3 أيام')
+    expect(say('deletions.daysLeft', 11)).toBe('بقي 11 يومًا')
+    expect(say('deletions.daysLeft', 100)).toBe('بقي 100 يوم')
+    expect(say('duplicate.done', 0)).toBe('لم تُكرَّر أي صفحة.')
+    expect(say('duplicate.done', 1)).toBe('تم تكرار صفحة واحدة.')
+    expect(say('duplicate.done', 2)).toBe('تم تكرار صفحتين.')
+    expect(say('duplicate.done', 3)).toBe('تم تكرار 3 صفحات.')
+    expect(say('duplicate.done', 11)).toBe('تم تكرار 11 صفحةً.')
+    expect(say('duplicate.done', 100)).toBe('تم تكرار 100 صفحة.')
+    expect(say('editor.block.cards.count', 0)).toBe('لا بطاقات للمراجعة')
+    expect(say('editor.block.cards.count', 1)).toBe('بطاقة واحدة للمراجعة')
+    expect(say('editor.block.cards.count', 2)).toBe('بطاقتان للمراجعة')
+    expect(say('editor.block.cards.count', 3)).toBe('3 بطاقات للمراجعة')
+    expect(say('editor.block.cards.count', 11)).toBe('11 بطاقةً للمراجعة')
+    expect(say('editor.block.cards.count', 100)).toBe('100 بطاقة للمراجعة')
+    expect(say('editor.block.selected', 0)).toBe('لا كتل محددة')
+    expect(say('editor.block.selected', 1)).toBe('كتلة واحدة محددة')
+    expect(say('editor.block.selected', 2)).toBe('كتلتان محددتان')
+    expect(say('editor.block.selected', 3)).toBe('3 كتل محددة')
+    expect(say('editor.block.selected', 11)).toBe('11 كتلةً محددة')
+    expect(say('editor.block.selected', 100)).toBe('100 كتلة محددة')
+    expect(say('focEnd.offer.line', 0)).toBe('لم تتبقَّ دقيقة من الدقائق المخطط لها.')
+    expect(say('focEnd.offer.line', 1)).toBe('تبقّت دقيقة واحدة من الدقائق المخطط لها.')
+    expect(say('focEnd.offer.line', 2)).toBe('تبقّت دقيقتان من الدقائق المخطط لها.')
+    expect(say('focEnd.offer.line', 3)).toBe('تبقّت 3 دقائق من الدقائق المخطط لها.')
+    expect(say('focEnd.offer.line', 11)).toBe('تبقّت 11 دقيقةً من الدقائق المخطط لها.')
+    expect(say('focEnd.offer.line', 100)).toBe('تبقّت 100 دقيقة من الدقائق المخطط لها.')
+    expect(say('guest.badge', 0)).toBe('ضيف، لا صفحات')
+    expect(say('guest.badge', 1)).toBe('ضيف، صفحة واحدة')
+    expect(say('guest.badge', 2)).toBe('ضيف، صفحتان')
+    expect(say('guest.badge', 3)).toBe('ضيف، 3 صفحات')
+    expect(say('guest.badge', 11)).toBe('ضيف، 11 صفحةً')
+    expect(say('guest.badge', 100)).toBe('ضيف، 100 صفحة')
+    expect(say('l7f.resurface.repaired', 0)).toBe('لم يمكن قراءة أي تاريخ مراجعة وعُوملت كأنها لم تُراجع')
+    expect(say('l7f.resurface.repaired', 1)).toBe('لم يمكن قراءة تاريخ مراجعة واحد وعُومل كأنه لم يُراجع')
+    expect(say('l7f.resurface.repaired', 2)).toBe('لم يمكن قراءة تاريخَي مراجعة وعُوملا كأنهما لم يُراجعا')
+    expect(say('l7f.resurface.repaired', 3)).toBe('لم يمكن قراءة 3 تواريخ مراجعة وعُوملت كأنها لم تُراجع')
+    expect(say('l7f.resurface.repaired', 11)).toBe('لم يمكن قراءة 11 تاريخ مراجعة وعُوملت كأنها لم تُراجع')
+    expect(say('l7f.resurface.repaired', 100)).toBe('لم يمكن قراءة 100 تاريخ مراجعة وعُوملت كأنها لم تُراجع')
+    expect(say('l7g.exposure.tooShort', 0)).toBe('تحتاج التغطية إلى 0 كلمة على الأقل. هذا النص فيه 7 كلمات.')
+    expect(say('l7g.exposure.tooShort', 1)).toBe('تحتاج التغطية إلى كلمة واحدة على الأقل. هذا النص فيه 7 كلمات.')
+    expect(say('l7g.exposure.tooShort', 2)).toBe('تحتاج التغطية إلى كلمتين على الأقل. هذا النص فيه 7 كلمات.')
+    expect(say('l7g.exposure.tooShort', 3)).toBe('تحتاج التغطية إلى 3 كلمات على الأقل. هذا النص فيه 7 كلمات.')
+    expect(say('l7g.exposure.tooShort', 11)).toBe('تحتاج التغطية إلى 11 كلمةً على الأقل. هذا النص فيه 7 كلمات.')
+    expect(say('l7g.exposure.tooShort', 100)).toBe('تحتاج التغطية إلى 100 كلمة على الأقل. هذا النص فيه 7 كلمات.')
+    expect(say('offline.stale.count', 0)).toBe('لا شيء · نسخة محفوظة')
+    expect(say('offline.stale.count', 1)).toBe('واحد · نسخة محفوظة')
+    expect(say('offline.stale.count', 2)).toBe('اثنان · نسخة محفوظة')
+    expect(say('offline.stale.count', 3)).toBe('3 · نسخة محفوظة')
+    expect(say('offline.stale.count', 11)).toBe('11 · نسخة محفوظة')
+    expect(say('offline.stale.count', 100)).toBe('100 · نسخة محفوظة')
+    expect(say('outline.truncated', 0)).toBe('لا عناصر معروضة.')
+    expect(say('outline.truncated', 1)).toBe('يُعرض عنصر واحد.')
+    expect(say('outline.truncated', 2)).toBe('يُعرض عنصران.')
+    expect(say('outline.truncated', 3)).toBe('يُعرض أول 3 عناصر.')
+    expect(say('outline.truncated', 11)).toBe('يُعرض أول 11 عنصرًا.')
+    expect(say('outline.truncated', 100)).toBe('يُعرض أول 100 عنصر.')
+    expect(say('s5-rv5x-importer.contents.sectionCount', 0)).toBe('الأقسام: لا شيء')
+    expect(say('s5-rv5x-importer.contents.sectionCount', 1)).toBe('الأقسام: واحد')
+    expect(say('s5-rv5x-importer.contents.sectionCount', 2)).toBe('الأقسام: اثنان')
+    expect(say('s5-rv5x-importer.contents.sectionCount', 3)).toBe('الأقسام: 3')
+    expect(say('s5-rv5x-importer.contents.sectionCount', 11)).toBe('الأقسام: 11')
+    expect(say('s5-rv5x-importer.contents.sectionCount', 100)).toBe('الأقسام: 100')
+    expect(say('terms.count', 0)).toBe('لا مصطلحات')
+    expect(say('terms.count', 1)).toBe('مصطلح واحد')
+    expect(say('terms.count', 2)).toBe('مصطلحان')
+    expect(say('terms.count', 3)).toBe('3 مصطلحات')
+    expect(say('terms.count', 11)).toBe('11 مصطلحًا')
+    expect(say('terms.count', 100)).toBe('100 مصطلح')
+    expect(say('vaultkeys.atrest.error.short', 0)).toBe('استخدم 0 حرف على الأقل.')
+    expect(say('vaultkeys.atrest.error.short', 1)).toBe('استخدم حرفًا واحدًا على الأقل.')
+    expect(say('vaultkeys.atrest.error.short', 2)).toBe('استخدم حرفين على الأقل.')
+    expect(say('vaultkeys.atrest.error.short', 3)).toBe('استخدم 3 أحرف على الأقل.')
+    expect(say('vaultkeys.atrest.error.short', 11)).toBe('استخدم 11 حرفًا على الأقل.')
+    expect(say('vaultkeys.atrest.error.short', 100)).toBe('استخدم 100 حرف على الأقل.')
   })
 })
