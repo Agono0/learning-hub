@@ -84,7 +84,6 @@ import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
-import { en as en_online_hub } from './online-hub'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
@@ -102,6 +101,7 @@ import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_ext_render } from './ext-render'
+import { en as en_failure_what } from './failure-what'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -233,6 +233,7 @@ import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
+import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_pln_workload } from './pln-workload'
@@ -285,8 +286,8 @@ import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
-import { en as en_transport_panel } from './transport-panel'
 import { en as en_tch_teaching } from './tch-teaching'
+import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
@@ -371,7 +372,6 @@ import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
 import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_bulk_share_S6_U } from './bulk-share-S6-U.ar'
-import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
@@ -389,6 +389,7 @@ import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_ext_render } from './ext-render.ar'
+import { ar as ar_failure_what } from './failure-what.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -520,6 +521,7 @@ import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
+import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
@@ -572,8 +574,8 @@ import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
-import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
+import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
@@ -669,7 +671,6 @@ export const LANE_FILES: Record<
   'bil-documents': { en: en_bil_documents, ar: ar_bil_documents },
   'bil-integrity': { en: en_bil_integrity, ar: ar_bil_integrity },
   'bulk-share-S6-U': { en: en_bulk_share_S6_U, ar: ar_bulk_share_S6_U },
-  'online-hub': { en: en_online_hub, ar: ar_online_hub },
   'c1-capture-intake': { en: en_c1_capture_intake, ar: ar_c1_capture_intake },
   'c3-page-canvas': { en: en_c3_page_canvas, ar: ar_c3_page_canvas },
   'c4-focus-scene': { en: en_c4_focus_scene, ar: ar_c4_focus_scene },
@@ -687,6 +688,7 @@ export const LANE_FILES: Record<
   'editor-mixed-S6-V': { en: en_editor_mixed_S6_V, ar: ar_editor_mixed_S6_V },
   'editor-prefs-S6-C': { en: en_editor_prefs_S6_C, ar: ar_editor_prefs_S6_C },
   'ext-render': { en: en_ext_render, ar: ar_ext_render },
+  'failure-what': { en: en_failure_what, ar: ar_failure_what },
   'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },
   'foc-end': { en: en_foc_end, ar: ar_foc_end },
   'foc-notes': { en: en_foc_notes, ar: ar_foc_notes },
@@ -818,6 +820,7 @@ export const LANE_FILES: Record<
   'l9d-tutor-lifecycle': { en: en_l9d_tutor_lifecycle, ar: ar_l9d_tutor_lifecycle },
   'lms-discussion': { en: en_lms_discussion, ar: ar_lms_discussion },
   'onboarding-tips-S6-G': { en: en_onboarding_tips_S6_G, ar: ar_onboarding_tips_S6_G },
+  'online-hub': { en: en_online_hub, ar: ar_online_hub },
   'p1-designer-panels': { en: en_p1_designer_panels, ar: ar_p1_designer_panels },
   'p2-page-building': { en: en_p2_page_building, ar: ar_p2_page_building },
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },
@@ -870,8 +873,8 @@ export const LANE_FILES: Record<
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },
-  'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tch-teaching': { en: en_tch_teaching, ar: ar_tch_teaching },
+  'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
   'vault-items': { en: en_vault_items, ar: ar_vault_items },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },

@@ -177,7 +177,7 @@ export default function ExamSimulatorPage() {
     onError: (err) => {
       toast({
         title: 'Failed to assemble exam',
-        description: writeFailureText(err, 'that change'),
+        description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
     },
@@ -221,7 +221,7 @@ export default function ExamSimulatorPage() {
     onError: (err) => {
       toast({
         title: 'Grading failed',
-        description: writeFailureText(err, 'that change'),
+        description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
     },
@@ -271,7 +271,7 @@ export default function ExamSimulatorPage() {
       }
       toast({
         title: 'Choose a deck first',
-        description: writeFailureText(err, 'that change'),
+        description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
     },

@@ -156,7 +156,7 @@ export default function MotivationPage() {
   })
 
   const logActivity = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your motivation entry'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.motivationEntry'),
     mutationFn: () => apiSend('/api/streaks', 'POST'),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['streaks'] })
@@ -165,7 +165,7 @@ export default function MotivationPage() {
   })
 
   const completeQuest = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your motivation entry'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.motivationEntry'),
     mutationFn: (index: number) =>
       apiSend('/api/quests', 'POST', { index, tzOffset: new Date().getTimezoneOffset() }),
     onSuccess: () => {
@@ -189,23 +189,23 @@ export default function MotivationPage() {
       setGoalError(null)
       void qc.invalidateQueries({ queryKey: ['goals'] })
     },
-    onError: (e) => setGoalError(writeFailureText(e, 'that change')),
+    onError: (e) => setGoalError(writeFailureText(e, 'failure.what.change')),
   })
 
   const updateGoal = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your motivation entry'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.motivationEntry'),
     mutationFn: ({ id, body }: { id: number; body: Record<string, unknown> }) =>
       apiSend(`/api/goals/${id}`, 'PATCH', body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['goals'] }),
   })
   const deleteGoal = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your motivation entry'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.motivationEntry'),
     mutationFn: (id: number) => apiSend(`/api/goals/${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['goals'] }),
   })
 
   const createCommitment = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your motivation entry'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.motivationEntry'),
     mutationFn: () => apiSend('/api/commitments', 'POST', commitForm),
     onSuccess: () => {
       setCommitForm({ title: '', metric: 'reviews', threshold: 50, stakes: '' })
@@ -764,7 +764,7 @@ function SeasonalStudyPassSection() {
   })
 
   const claimMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your motivation entry'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.motivationEntry'),
     mutationFn: (tier: number) =>
       apiSend('/api/social/seasons', 'POST', {
         action: 'claim_reward',

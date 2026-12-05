@@ -289,7 +289,7 @@ function DistractionAppsPanel() {
     },
   })
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your focus session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.focusSession'),
     mutationFn: (id: number) => apiSend(`/api/distractions?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['distractions'] }),
   })
@@ -621,7 +621,7 @@ export default function FocusPage() {
           type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
           task: start.task ?? null,
         })
-        .catch((err: unknown) => reportWriteFailure(err, 'your focus session'))
+        .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
     },
     isPending: false,
   }
@@ -684,7 +684,7 @@ export default function FocusPage() {
       void qc.invalidateQueries({ queryKey: queryKeys.focus })
     },
     onError: (err: Error) => {
-      toast({ title: writeFailureText(err, 'that change'), tone: 'danger' })
+      toast({ title: writeFailureText(err, 'failure.what.change'), tone: 'danger' })
     },
   })
 
@@ -769,7 +769,7 @@ export default function FocusPage() {
   })
 
   const detoxStep = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your focus session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.focusSession'),
     mutationFn: (step: string) =>
       apiSend<{ state: Record<string, boolean> }>('/api/onboarding/detox', 'POST', {
         step,
@@ -1560,7 +1560,7 @@ export default function FocusPage() {
             </div>
           ) : history.isError ? (
             <Callout tone="danger" title="Couldn't load session history">
-              {loadFailureText(history.error, 'your history')}
+              {loadFailureText(history.error, 'failure.what.history')}
             </Callout>
           ) : sessions.length === 0 ? (
             <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title="No sessions yet">
