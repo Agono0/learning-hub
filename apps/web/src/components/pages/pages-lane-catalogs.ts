@@ -40,6 +40,7 @@ import { en as en_relation_edges_S6_X } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_relations_S6_X } from '@learning-hub/core/i18n/catalogs/lanes/relations-S6-X'
 import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import { en as en_s6aj_home_links } from '@learning-hub/core/i18n/catalogs/lanes/s6aj-home-links'
+import { en as en_p4_page_trash } from '@learning-hub/core/i18n/catalogs/lanes/p4-page-trash'
 import { en as en_s6am_surgery_prefs } from '@learning-hub/core/i18n/catalogs/lanes/s6am-surgery-prefs'
 import { en as en_s6d_page_shell } from '@learning-hub/core/i18n/catalogs/lanes/s6d-page-shell'
 import { en as en_a3_pages_workspace } from '@learning-hub/core/i18n/catalogs/lanes/a3-pages-workspace'
@@ -68,6 +69,7 @@ registerLaneCatalogs({
   'relation-edges-S6-X': en_relation_edges_S6_X,
   'relations-S6-X': en_relations_S6_X,
   's6aj-home-links': en_s6aj_home_links,
+  'p4-page-trash': en_p4_page_trash,
   's6am-surgery-prefs': en_s6am_surgery_prefs,
   's4-english-leftovers': en_s4_english_leftovers,
   's6d-page-shell': en_s6d_page_shell,
