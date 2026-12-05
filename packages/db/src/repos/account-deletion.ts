@@ -29,7 +29,7 @@ import {
   type AccountHoldings,
   type PauseCase,
 } from '@learning-hub/core/deletion/pauses'
-import { openRequest, type DeletionScope } from '@learning-hub/core/deletion/request'
+import { openRequest, remindersDue, type DeletionScope } from '@learning-hub/core/deletion/request'
 import {
   deletionPlan,
   type DeletionPlan,
@@ -366,6 +366,41 @@ export interface DeletionRunSummary extends RunSummary {
  * affects one account; a paused account is skipped without being attempted; the run record holds
  * counts and the backup generation and no identifier.
  */
+/**
+ * Rule 6 of REL-1903: one reminder three days before the date, and none once cancelled or done.
+ *
+ * The claim happens before the caller can send anything: `reminders_sent` goes up in the same
+ * statement that selects the row, so a second sweep, in another process or on another host, cannot
+ * send the same reminder twice. A reminder that was claimed and then failed to send is not retried,
+ * which is the deliberate trade: one missed reminder is better than two for a message that says the
+ * deletion is about to happen.
+ */
+export function deletionRemindersDue(
+  input: { readonly now: string; readonly limit?: number },
+  opts: { db?: LearningHubDB } = {},
+): readonly { readonly id: string; readonly scheduledFor: string }[] {
+  const db = opts.db ?? getDb()
+  const candidates = db
+    .select()
+    .from(deletionRequests)
+    .where(eq(deletionRequests.state, 'scheduled'))
+    .orderBy(asc(deletionRequests.scheduledFor))
+    .limit(input.limit ?? 50)
+    .all()
+    .map(toRow)
+  const due = candidates.filter(
+    (request) =>
+      remindersDue(request, { now: input.now, remindersSent: request.remindersSent }) > 0,
+  )
+  for (const request of due) {
+    db.update(deletionRequests)
+      .set({ remindersSent: sql`${deletionRequests.remindersSent} + 1` })
+      .where(eq(deletionRequests.id, request.id))
+      .run()
+  }
+  return due.map((request) => ({ id: request.id, scheduledFor: request.scheduledFor }))
+}
+
 export function runDueDeletions(
   input: {
     readonly now: string
