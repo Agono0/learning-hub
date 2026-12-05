@@ -22,12 +22,10 @@ import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_lms_discussion } from '@learning-hub/core/i18n/catalogs/lanes/lms-discussion'
 import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/s6an-placement'
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'l9-courses-social': en_l9_courses_social,
   'lms-discussion': en_lms_discussion,
   's6an-placement': en_s6an_placement,
   's6j-product-areas': en_s6j_product_areas,
-  'failure-what': en_failure_what,
 })

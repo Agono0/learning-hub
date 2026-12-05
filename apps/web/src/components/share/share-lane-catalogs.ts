@@ -27,7 +27,6 @@ import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'l10c-studios': en_l10c_studios,
@@ -39,5 +38,4 @@ registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
   's6ad-library-copy': en_s6ad_library_copy,
   's6j-product-areas': en_s6j_product_areas,
-  'failure-what': en_failure_what,
 })

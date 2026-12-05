@@ -27,7 +27,6 @@ import { en as en_l6_reading_sq3r } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_s5_reading_pen } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-pen'
 import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
 import { en as en_s5_rv5y_reading } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5y-reading'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
@@ -39,5 +38,4 @@ registerLaneCatalogs({
   's5-reading-pen': en_s5_reading_pen,
   's5-reading-welcome': en_s5_reading_welcome,
   's5-rv5y-reading': en_s5_rv5y_reading,
-  'failure-what': en_failure_what,
 })

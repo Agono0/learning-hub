@@ -46,7 +46,6 @@ import { en as en_a3_pages_workspace } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_c3_page_canvas } from '@learning-hub/core/i18n/catalogs/lanes/c3-page-canvas'
 import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'm1-state-messages': en_m1_state_messages,
@@ -77,5 +76,4 @@ registerLaneCatalogs({
   'a3-pages-workspace': en_a3_pages_workspace,
   'c3-page-canvas': en_c3_page_canvas,
   'l7-forms-export': en_l7_forms_export,
-  'failure-what': en_failure_what,
 })

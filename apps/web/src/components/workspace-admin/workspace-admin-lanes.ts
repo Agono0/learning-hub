@@ -15,7 +15,6 @@
  */
 export const COMPONENT_WORKSPACE_ADMIN_LANES = [
   'bil-documents',
-  'failure-what',
   'l15-security-settings',
   'l15c-c8-workspace-admin',
   'l7-forms-export',

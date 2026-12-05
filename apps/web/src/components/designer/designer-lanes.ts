@@ -15,7 +15,6 @@
  */
 export const COMPONENT_DESIGNER_LANES = [
   'a15-route-focus',
-  'failure-what',
   'l3-designer-settings',
   'p1-designer-panels',
   't5-platform-edges',

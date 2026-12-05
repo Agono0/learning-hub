@@ -15,7 +15,6 @@
  */
 export const COMPONENT_BILLING_LANES = [
   'bil-documents',
-  'failure-what',
   'l20-billing',
   'l3-designer-settings',
   's6al-pause-notes',

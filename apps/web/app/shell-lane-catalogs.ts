@@ -36,7 +36,6 @@ import { en as en_foc_week } from '@learning-hub/core/i18n/catalogs/lanes/foc-we
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_tutor_page } from '@learning-hub/core/i18n/catalogs/lanes/tutor-page'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'a15-route-focus': en_a15_route_focus,
@@ -57,5 +56,4 @@ registerLaneCatalogs({
   'foc-week': en_foc_week,
   'l6-learning-capture': en_l6_learning_capture,
   'tutor-page': en_tutor_page,
-  'failure-what': en_failure_what,
 })

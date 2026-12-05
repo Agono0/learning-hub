@@ -5,10 +5,8 @@
  * manifest's list one for one.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_online_hub } from '@learning-hub/core/i18n/catalogs/lanes/online-hub'
 
 registerLaneCatalogs({
-  'failure-what': en_failure_what,
   'online-hub': en_online_hub,
 })

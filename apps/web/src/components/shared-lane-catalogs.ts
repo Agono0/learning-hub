@@ -97,7 +97,6 @@ import { en as en_s61_coherence_studio } from '@learning-hub/core/i18n/catalogs/
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/s6an-placement'
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'm1-state-messages': en_m1_state_messages,
@@ -179,5 +178,4 @@ registerLaneCatalogs({
   's6ad-library-copy': en_s6ad_library_copy,
   's6an-placement': en_s6an_placement,
   't2-plan-sharing': en_t2_plan_sharing,
-  'failure-what': en_failure_what,
 })

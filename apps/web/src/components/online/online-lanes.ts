@@ -9,4 +9,4 @@
  *
  * `npm run check:surface-lanes` fails a call site whose key is in a lane this list does not name.
  */
-export const COMPONENT_ONLINE_LANES = ['failure-what', 'online-hub'] as const
+export const COMPONENT_ONLINE_LANES = ['online-hub'] as const

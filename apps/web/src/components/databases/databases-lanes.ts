@@ -14,7 +14,6 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_DATABASES_LANES = [
-  'failure-what',
   'l1-editor-databases',
   'l13-a2-databases',
   's4-english-leftovers',

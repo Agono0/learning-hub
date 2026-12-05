@@ -19,7 +19,6 @@ export const APP_SHELL_LANES = [
   'a6f-focus-goal',
   'bulk-share-S6-U',
   'c1-capture-intake',
-  'failure-what',
   'foc-week',
   'interference-page',
   'l3-designer-settings',

@@ -23,7 +23,6 @@ import { en as en_l20_billing } from '@learning-hub/core/i18n/catalogs/lanes/l20
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
 import { en as en_s6al_pause_notes } from '@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'bil-documents': en_bil_documents,
@@ -31,5 +30,4 @@ registerLaneCatalogs({
   'l3-designer-settings': en_l3_designer_settings,
   's6l-billing-snapshot': en_s6l_billing_snapshot,
   's6al-pause-notes': en_s6al_pause_notes,
-  'failure-what': en_failure_what,
 })

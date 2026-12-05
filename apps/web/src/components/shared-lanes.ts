@@ -29,7 +29,6 @@ export const SHARED_COMPONENT_LANES = [
   'c6-platform-server',
   'cognitive-prefs-S6-U',
   'editor-prefs-S6-C',
-  'failure-what',
   'insights-method',
   'l10a-arena-economy',
   'l10b-inbox-insights',

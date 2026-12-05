@@ -25,7 +25,6 @@ import { en as en_l34_card_browser_bulk } from '@learning-hub/core/i18n/catalogs
 import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
 import { en as en_l11b_daily_goal } from '@learning-hub/core/i18n/catalogs/lanes/l11b-daily-goal'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'l11b-card-replace': en_l11b_card_replace,
@@ -35,5 +34,4 @@ registerLaneCatalogs({
   'l7-review-flow': en_l7_review_flow,
   'l11b-daily-goal': en_l11b_daily_goal,
   'l6-learning-capture': en_l6_learning_capture,
-  'failure-what': en_failure_what,
 })
