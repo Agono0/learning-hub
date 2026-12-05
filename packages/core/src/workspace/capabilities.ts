@@ -103,6 +103,12 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
     area: 'content',
     label: 'Opt a notebook into handwriting search and write its recognized text',
   },
+  // `reading.read` was the same shape and one step worse: the reader family asks for it at eight
+  // call sites and the catalog did not know it, so a route could require a power that no role held
+  // and the roles screen could never show or grant it. It sits in `content` beside the reading
+  // siblings for the same reason as the seven above: it is a name for content work, not a new kind
+  // of power.
+  { id: 'reading.read', area: 'content', label: 'Read book pages and reader documents' },
 ] as const
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
@@ -125,6 +131,7 @@ export const ROUTE_CAPABILITIES = {
   examSit: 'exam.sit',
   inkRead: 'ink.read',
   inkWrite: 'ink.write',
+  readingPage: 'reading.read',
 } as const satisfies Record<string, CapabilityId>
 
 const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c.id))
@@ -174,9 +181,15 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'content.edit',
     'content.delete',
     'sharing.invite',
+    'reading.read',
   ),
-  commenter: caps('content.read', 'content.comment'),
-  viewer: caps('content.read'),
+  commenter: caps('content.read', 'content.comment', 'reading.read'),
+  // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
+  // it mirrors the family's read capability rather than deciding who should be able to read a
+  // book. No reader route admits a member session anyway (`requirePrincipal` without
+  // `allowMember` refuses one first), so the grant keeps the catalog honest without widening a
+  // single route's reach.
+  viewer: caps('content.read', 'reading.read'),
 }
 
 /** Role names ordered widest to narrowest; the narrowing walk for rule 4. */
