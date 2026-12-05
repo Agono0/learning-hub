@@ -144,11 +144,16 @@ States are part of the preset, not the flag list. `billing-screen` is
    `oklch()`), with element `opacity` composited in. A class string says what someone meant; the
    computed value says what a reader sees.
 
-Mode note: dark is the app's real default (`class="dark" data-theme="atelier"`, as `app/layout.tsx`
-sets it). Light here means no `.dark` and no `data-theme`, which falls back to the `calm` palette -
-and every palette in `theme-palettes.css` defines dark surfaces, so a "light" shot is still a dark
-surface unless the shell sets its own. Colour work for a light theme has to come after a light palette
-exists.
+Mode note: the app's default is `class="dark" data-theme="atelier"` (`app/layout.tsx:117-120`), and
+the palette is a separate axis from light and dark. `THEME_INIT_SCRIPT` (`app/layout.tsx:112`) and
+`applyThemePreference` (`src/components/ThemeSync.tsx:51-64`) write only the `dark` class,
+`theme-e-ink` and `color-scheme`; `data-theme` is set from the stored palette with `atelier` as the
+fallback (`ThemeSync.tsx:146`, `DEFAULT_PALETTE` in `src/lib/palettes.ts:14`), and nothing in the app
+removes it. So the app's light mode is the user's palette on a light surface: atelier is cream with
+the terracotta accent (`#a9583e`) in both modes. A frame with no `data-theme` is the `calm` palette,
+which a person only sees if they pick it, so `--theme-mode none` and `--theme-mode class` render
+light frames the app's default never shows. Use `--theme-mode both` (or `palette`) for anything that
+will be compared against the app.
 
 ### /settings/operator, the areas and the break-glass panel (S6-AK)
 
