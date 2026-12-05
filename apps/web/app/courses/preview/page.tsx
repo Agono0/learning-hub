@@ -146,7 +146,7 @@ function Preview() {
           <p className="text-xs text-tertiary">{t.t('l9.preview.bodies')}</p>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/login?next=${encodeURIComponent(`/courses/preview?slug=${slug}`)}`}>
+            <Link href="/pair">
               <Button data-testid="preview-enrol">{t.t('l9.preview.enrol')}</Button>
             </Link>
             <span className="text-xs text-tertiary">{t.t('l9.preview.enrol.hint')}</span>
