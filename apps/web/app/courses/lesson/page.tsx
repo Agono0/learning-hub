@@ -21,6 +21,7 @@ import {
   ChevronRight,
   ExternalLink,
   Eye,
+  GraduationCap,
   Lock,
   PartyPopper,
   Sparkles,
@@ -247,20 +248,58 @@ function Lesson() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <nav
-        className="flex flex-wrap items-center gap-1 text-sm text-tertiary"
+        className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-tertiary"
         aria-label={t.t('cls.lesson.breadcrumb')}
       >
         <Link
           href={`/courses/course?id=${course.id}`}
-          className="inline-flex items-center [@media(pointer:coarse)]:min-h-11 hover:underline"
+          className="inline-flex min-w-0 max-w-full items-center truncate [@media(pointer:coarse)]:min-h-11 hover:underline"
         >
           {course.emoji} {course.title}
         </Link>
         <span aria-hidden>/</span>
-        <span dir="auto" className="truncate">
+        <span dir="auto" className="min-w-0 truncate">
           {module.title}
         </span>
       </nav>
+
+      {/* Where the learner is, in the course: a segmented track of the course's own lessons (one
+          segment per lesson, done ones filled, this one ringed). It stays on screen while the
+          lesson scrolls, and each segment links to its lesson. */}
+      <div className="sticky top-0 z-10 space-y-2 bg-surface/95 py-2 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tertiary">
+          {data.position.total > 0 && (
+            <span>
+              {t.t('cls.lesson.position', { n: data.position.index, total: data.position.total })}
+            </span>
+          )}
+          <span>
+            {t.t('cls.lesson.courseProgress', {
+              done: data.courseProgress.completed,
+              total: data.courseProgress.total,
+            })}
+          </span>
+        </div>
+        {data.track.length > 0 && (
+          <ol aria-label={t.t('cls.lesson.trackLabel')} className="flex gap-1">
+            {data.track.map((step) => (
+              <li key={step.id} className="min-w-0 flex-1">
+                <Link
+                  href={`/courses/lesson?id=${step.id}`}
+                  title={step.title}
+                  aria-label={`${step.title} · ${t.t(STATUS_KEY[step.status])}`}
+                  aria-current={step.current ? 'step' : undefined}
+                  className={`block h-2 rounded-full [@media(pointer:coarse)]:h-3 ${
+                    step.status === 'completed'
+                      ? 'bg-indigo-500 dark:bg-indigo-400'
+                      : 'bg-surface-elevated'
+                  } ${step.current ? 'ring-2 ring-ac-text ring-offset-1 ring-offset-surface' : ''}`}
+                />
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
 
       {/* Lesson rhythm: header is the first beat, then the step sections rise in
           sequence. The pretest and practice areas stay instant (they hold the
@@ -268,11 +307,6 @@ function Lesson() {
           final state server-side and animates client-side only when motionOK(). */}
       <MotionSurface id="courses.lesson.page">
         <header className="space-y-2">
-          {data.position.total > 0 && (
-            <p className="text-xs text-tertiary">
-              {t.t('cls.lesson.position', { n: data.position.index, total: data.position.total })}
-            </p>
-          )}
           <h1 dir="auto" className="text-2xl font-bold tracking-tight">
             {lesson.title}
           </h1>
@@ -319,7 +353,7 @@ function Lesson() {
       )}
 
       {exercises.length > 0 && !done && (
-        <section className="space-y-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-4 dark:border-indigo-500/30">
+        <section className="space-y-3 rounded-2xl border border-dashed border-line p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-ac-text flex items-center gap-1.5 dark:text-indigo-300">
@@ -472,23 +506,33 @@ function Lesson() {
         </MotionSurface>
       )}
 
-      <Panel>
+      <Panel title={t.t('cls.lesson.nextStep')}>
         {complete.isSuccess ? (
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-sm" role="status">
             <PartyPopper className="h-5 w-5 text-status-warning-text" />
             {complete.data.xpEarned
               ? t.t('cls.lesson.completeXp', { xp: complete.data.xpEarned })
               : t.t('cls.lesson.complete')}
           </div>
         ) : !done ? (
-          <Button
-            icon={<CheckCircle2 className="h-4 w-4" />}
-            loading={complete.isPending}
-            onClick={() => complete.mutate()}
-          >
-            {t.t('cls.lesson.markComplete')}
-          </Button>
+          <div className="space-y-2">
+            <p className="text-sm text-faint">{t.t('cls.lesson.nextMark')}</p>
+            <Button
+              icon={<CheckCircle2 className="h-4 w-4" />}
+              loading={complete.isPending}
+              onClick={() => complete.mutate()}
+            >
+              {t.t('cls.lesson.markComplete')}
+            </Button>
+          </div>
         ) : null}
+        {done && (
+          <p className="text-sm">
+            {data.neighbours.next
+              ? t.t('cls.lesson.upNext', { title: data.neighbours.next.title })
+              : t.t('cls.lesson.nextLastLesson')}
+          </p>
+        )}
         <div className="flex items-center justify-between gap-2">
           {data.prevLessonId ? (
             <Link href={`/courses/lesson?id=${data.prevLessonId}`} className="btn-ghost">
@@ -509,11 +553,53 @@ function Lesson() {
         </div>
       </Panel>
 
+      {data.exam && (
+        <Panel
+          title={t.t('cls.lesson.examTitle')}
+          icon={<GraduationCap className="h-5 w-5 text-ac-text dark:text-indigo-300" />}
+          className="border-indigo-500/30"
+        >
+          <p className="text-xs text-faint">
+            {t.t('cls.exam.subtitle', {
+              count: data.exam.questions,
+              pass: Math.round(data.exam.passScore * 100),
+            })}
+            {data.exam.minutes ? ` · ${t.t('cls.exam.aboutMinutes', { n: data.exam.minutes })}` : ''}
+          </p>
+          <p className="text-sm">
+            {data.courseProgress.total > 0 &&
+            data.courseProgress.completed >= data.courseProgress.total
+              ? t.t('cls.lesson.examReady')
+              : t.t('cls.lesson.examLater')}
+          </p>
+          <p className="text-xs text-faint">
+            {t.t('cls.lesson.courseProgress', {
+              done: data.courseProgress.completed,
+              total: data.courseProgress.total,
+            })}
+            {data.exam.bestScore !== null
+              ? ` · ${t.t('cls.lesson.examBest', { best: Math.round(data.exam.bestScore * 100) })}`
+              : ''}
+          </p>
+          <div className="flex justify-end">
+            <Link href={`/courses/exam?id=${course.id}`} className="btn">
+              {t.t('cls.lesson.examOpen')} <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+            </Link>
+          </div>
+        </Panel>
+      )}
+
       {/* Questions under the lesson (spec 20.9): the panel reads the threads the server lets this
           viewer read, and every action is checked again there. */}
       <LessonDiscussion courseId={course.id} lessonId={lesson.id} locale={locale} />
     </div>
   )
+}
+
+const STATUS_KEY: Record<string, string> = {
+  completed: 'cls.course.status.completed',
+  in_progress: 'cls.course.status.in_progress',
+  not_started: 'cls.course.status.not_started',
 }
 
 const LESSON_TYPE_KEY: Record<string, string> = {
