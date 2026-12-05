@@ -111,7 +111,6 @@ export function DocTextSearch({ documentId, t, dir, onJump, fetchSearch }: DocTe
       clearTimeout(timer)
     }
     // The fetcher is a prop that can change identity per render; the query and document decide a search.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, documentId, attempt])
 
   const flat = useMemo<Flat[]>(() => {
