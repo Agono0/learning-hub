@@ -1561,7 +1561,7 @@ export default function FocusPage() {
         <div className="panel space-y-3">
           <SectionHeader
             icon={Timer}
-            title="Session history"
+            title={tShared('focus.history.title')}
             count={history.data?.sessions.length}
           />
           {history.isLoading ? (
@@ -1571,13 +1571,15 @@ export default function FocusPage() {
               <Skeleton className="h-12" />
             </div>
           ) : history.isError ? (
-            <Callout tone="danger" title="Couldn't load session history">
+            <Callout tone="danger" title={tShared('focus.history.failed')}>
               {loadFailureText(history.error, 'failure.what.history')}
             </Callout>
           ) : sessions.length === 0 ? (
-            <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title="No sessions yet">
-              Start your first protected block above — completed blocks and honest leak counts land
-              here.
+            <EmptyState
+              icon={<Timer className="h-6 w-6" aria-hidden />}
+              title={tShared('focus.history.empty')}
+            >
+              {tShared('focus.history.emptyBody')}
             </EmptyState>
           ) : (
             <>

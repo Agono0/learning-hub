@@ -49,6 +49,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'a16-time-limits': () => import('./a16-time-limits'),
   'a16-watched-folders': () => import('./a16-watched-folders'),
   'a16b-cognitive-forms': () => import('./a16b-cognitive-forms'),
+  'a17-route-planner': () => import('./a17-route-planner'),
   'a17-shell-mobile': () => import('./a17-shell-mobile'),
   'a18-footnotes': () => import('./a18-footnotes'),
   'a18-fragments': () => import('./a18-fragments'),
