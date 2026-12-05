@@ -95,6 +95,75 @@ skipped counts as passed. A failed or cancelled job, or a failed planner, fails
 the gate. It is safe to make it the single required status check. Main has no
 branch protection today, so nothing is required yet.
 
+## Prove a gate fails on the thing it exists to catch
+
+A gate is proven by the artifact it actually produces: the job log, the step summary, the check's
+own output. Not by a green run, and not by a reproduction of the artifact that someone typed by
+hand. For every gate, write down the defect it exists to catch, then point at the run where it
+caught that defect.
+
+Three gates were green while blind on 2026-12-05, and a fourth green would have authorised a merge
+while verifying nothing. Each was found by reading the artifact rather than the verdict:
+
+1. **The reporter kept a line by its shape and dropped the finding.** `check:members` reported
+   eleven FAILs on main and named a finding for two, because the filter matched bun's own
+   `error: script ... exited with code 1` wrapper first and discarded the line that said what was
+   wrong. The nine silent findings had been in the output all along (#3348).
+2. **The format gate parsed nothing.** Prettier colours the word `warn` when it writes to a
+   terminal, so the log carries `[` ESC[33m `warn` ESC[39m `] apps/web/package.json`. The parser
+   matched only the plain `[warn] ` shape, found no files, and printed `format: 1 file(s) clean`
+   directly under a line saying a file was dirty (run 47527619135). Both paths were blind: the
+   changed-files path on a pull request, and the `--all` path on a push, which would have called
+   every tracked file clean while 128 were dirty (#3308).
+3. **The Latin-only sweep counted 7 of a panel's 12 strings.** The sweep mounted each capture
+   panel in Arabic and collected the Latin-only text nodes, but its filter wanted two Latin words in
+   a text node. The scan-to-cards panel held twelve visible English strings and the sweep counted
+   seven; the five it did not count were a single word or sat inside braces (`Deck`, `Page id`,
+   `Make a card`, `Make a cloze`, `Not this one`). The panel was then fixed from the full list
+   rather than from the sweep's seven (localization lane, 2026-12-05).
+4. **A run that could not be a verdict cancelled the one that could.** A title edit to a pull
+   request started its own CI run: the plan resolved to zero changed files, every path-gated job
+   reported skipped, and the run concluded success. One second earlier that same title-edit run had
+   taken the pull request's concurrency group and cancelled the code run for the same commit. The
+   only green left on that pull request was the run that checked nothing, and it would have been
+   read as the verdict for a merge. A run that cannot be a verdict must never cancel one that can:
+   title edits now have a group of their own, and the plan job says "verified nothing" in the name
+   a reader sees beside the green.
+
+The pattern is the same in all four: the gate could not see what it was gating, or could not be a verdict, and the verdict
+stayed green. So a gate's own test is a case that must fail, read back from the artifact; and a
+gate that meets output it cannot parse must fail and say so, never report that there was nothing to
+check. `scripts/format-check-changed.mjs` exits 2 when prettier reports issues and names no file it
+can read, and `scripts/format-check-changed.test.mjs` pins the coloured line exactly as the log
+produced it.
+
+## Before you build it, find out whether it exists
+
+Three lanes built something that already existed on 2026-12-05. The wasted work was the smaller
+cost: a duplicate route, a duplicate component and a second set of lane keys are permanent. They get
+maintained, translated and kept in sync for as long as the code lives, and nobody remembers why there
+are two.
+
+- **The review lane** built a duplicate heatmap: a component, a route, a card wrapper and six lane
+  keys. `apps/web/src/components/analytics/ReviewHeatmap.tsx` had shipped on /analytics that morning
+  in #2345, with the same three ranges (year, month, week) and the same route.
+- **The reading lane** cut a patch against #2498 at `87aeadc75` and checked that it applied cleanly.
+  It did. #2498 had been closed five hours earlier and superseded by #3209, which re-cuts the same
+  design on main.
+- **The localization lane** started to design a date formatter before finding `formatAppDate`,
+  `formatAppTime`, `formatAppDateTime` and `useAppFormatters` in `apps/web/src/lib/format.ts`. They
+  already resolve the active locale, the numeral preference and the Hijri calendar choice from the
+  settings store, and most call sites still format dates by hand.
+
+The check is three greps and it takes about a minute: the component or route by name, the string in
+the catalogs, and the issue tracker for the feature. Before cutting a patch against a pull request
+head, confirm the pull request is still open. A patch that applies perfectly to a dead branch is the
+most convincing wrong thing there is.
+
+This is a habit, not a gate. It is worth a minute before you start writing, not an hour of searching
+before you are allowed to, and it should never become a check: a gate would only teach people to run
+the grep and ignore the answer.
+
 ## Reading a failed job
 
 A failed job's log is behind a redirect, and the obvious way to read it fails
