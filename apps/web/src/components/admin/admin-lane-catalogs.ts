@@ -27,5 +27,4 @@ registerLaneCatalogs({
   'l15-security-settings': en_l15_security_settings,
   'l15c-c8-workspace-admin': en_l15c_c8_workspace_admin,
   's6e-workspace-rules': en_s6e_workspace_rules,
-  'l15-security-settings': en_l15_security_settings,
 })
