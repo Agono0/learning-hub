@@ -18,7 +18,7 @@ import {
   findCategorySet,
   generateCategorizationDeck,
   planDiscriminatingBlock,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar'
 import { prototypeExemplarRouteJson } from '../../../apps/server/src/routes'
 import { prototypeExemplarTools } from '../../../apps/mcp/src/tools/prototype-exemplar'
 

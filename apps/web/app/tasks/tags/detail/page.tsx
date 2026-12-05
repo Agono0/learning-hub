@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import { workContextTotals } from '@learning-hub/core'
+import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
@@ -140,8 +140,7 @@ function TagDetailPageInner() {
 
   const loading = tagQ.isLoading
   const failed = tagId > 0 && !tagQ.isLoading && tagQ.data === undefined && tagQ.error !== null
-  const missing =
-    tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
+  const missing = tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
 
   if (failed) {
     return (

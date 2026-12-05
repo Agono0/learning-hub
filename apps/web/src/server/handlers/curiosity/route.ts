@@ -40,7 +40,7 @@ import {
   InformationGapSession,
   type CuriosityGapMystery,
   type CuriosityMetrics,
-} from '@learning-hub/core'
+} from '@learning-hub/core/curiosity'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

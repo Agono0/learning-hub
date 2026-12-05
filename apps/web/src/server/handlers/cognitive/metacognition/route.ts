@@ -25,7 +25,7 @@ import {
   evaluateMetacognitiveProfile,
   judgmentOfLearningSchema,
   toTrialMetacognitiveRecords,
-} from '@learning-hub/core'
+} from '@learning-hub/core/metacognition'
 import { getRevlogTrialRows } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db'

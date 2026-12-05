@@ -16,7 +16,7 @@ import {
   normalizeCombo,
   comboFromEvent,
   type ShortcutOverrides,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tasks'
 import { loadShortcutOverrides, saveShortcutOverrides } from '@/lib/shortcut-overrides'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui'

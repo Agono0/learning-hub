@@ -16,7 +16,7 @@ import {
   type DiscoveredPeer,
   type DiscoveryPacketTransport,
   type DiscoveryState,
-} from '@learning-hub/core'
+} from '@learning-hub/core/discovery'
 import { createMdnsTransport } from './mdns-transport'
 
 export interface DiscoveryView {

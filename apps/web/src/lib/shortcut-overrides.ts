@@ -4,7 +4,7 @@
  * preferences, the audit L7a family). zod-validated on every read;
  * conflicts surface in the UI via core `detectConflicts`.
  */
-import { shortcutOverridesSchema, type ShortcutOverrides } from '@learning-hub/core'
+import { shortcutOverridesSchema, type ShortcutOverrides } from '@learning-hub/core/tasks'
 
 const KEY = 'lh:shortcut-overrides'
 

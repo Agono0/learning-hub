@@ -19,7 +19,7 @@ import {
   relearnPrioritySchema,
   type RelearnCandidate,
   type RelearnPriorityItem,
-} from '@learning-hub/core'
+} from '@learning-hub/core/metacognition'
 import { getRevlogTrialRows, reconstructCorrectionTrials } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

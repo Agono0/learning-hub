@@ -22,8 +22,6 @@ import {
   createGenerationLadder,
   evaluateGenerationTrial,
   evaluateFeynmanExplanation,
-  evaluateHypercorrection,
-  evaluateMetacognitiveProfile,
   generationTierEnum,
   generationTrialInputSchema,
   feynmanEvaluationInputSchema,
@@ -32,27 +30,15 @@ import {
   auditInterleaving,
   auditSpacing,
   SELF_REPORT_PROMPTS,
-  prioritizeRelearningQueue,
   sessionTelemetrySchema,
   sleepProfileSchema,
   toConsolidationCandidates,
   fragilityScore,
-  judgmentOfLearningFromRevlogRows,
   buildPretestQuestion,
-  CALIBRATED_FLEXIBILITY_SUITES,
-  evaluateCognitiveFlexibility,
-  exportFlexibilityToFSRSCards,
-  CALIBRATED_INTERACTIVITY_SUITES,
   CALIBRATED_COGNITIVE_LOAD_SCENARIOS,
   evaluateComprehensiveCognitiveLoad,
   evaluateFlowState,
-  CALIBRATED_EQUILIBRIUM_SUITES,
-  evaluateReflectiveEquilibrium,
-  exportEquilibriumToFSRSCards,
   analyzeDualCoding,
-  analyzeElementInteractivity,
-  calculateInstructionalEfficiency,
-  judgmentOfLearningSchema,
   pretestRelatedness,
   selectPretestCandidates,
   propagateGktBelief,
@@ -61,6 +47,28 @@ import {
   type GktEdge,
   type GktNode,
 } from '@learning-hub/core'
+import {
+  CALIBRATED_EQUILIBRIUM_SUITES,
+  evaluateReflectiveEquilibrium,
+  exportEquilibriumToFSRSCards,
+} from '@learning-hub/core/equilibrium'
+import {
+  CALIBRATED_FLEXIBILITY_SUITES,
+  evaluateCognitiveFlexibility,
+  exportFlexibilityToFSRSCards,
+} from '@learning-hub/core/flexibility'
+import {
+  CALIBRATED_INTERACTIVITY_SUITES,
+  analyzeElementInteractivity,
+  calculateInstructionalEfficiency,
+} from '@learning-hub/core/interactivity'
+import {
+  evaluateHypercorrection,
+  evaluateMetacognitiveProfile,
+  prioritizeRelearningQueue,
+  judgmentOfLearningFromRevlogRows,
+  judgmentOfLearningSchema,
+} from '@learning-hub/core/metacognition'
 import {
   CALIBRATED_ANALOGICAL_SUITES,
   analogyEvaluateInputSchema,

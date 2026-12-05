@@ -47,9 +47,9 @@ import {
   resolveReadingGap,
   startReadingSession,
   tickReadingSession,
-  type IdleClassification,
   type ReadingSession,
 } from '@learning-hub/core'
+import { type IdleClassification } from '@learning-hub/core/tasks'
 import {
   COVERAGE_ZONE_HIGH,
   COVERAGE_ZONE_LOW,

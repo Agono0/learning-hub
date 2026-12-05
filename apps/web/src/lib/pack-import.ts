@@ -15,7 +15,7 @@ import {
   importPackFromFiles,
   type InstalledPackRecord,
   type PackImportReport,
-} from '@learning-hub/core'
+} from '@learning-hub/core/audio'
 
 export type PackImportEvent = 'soundpack.imported'
 

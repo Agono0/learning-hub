@@ -9,7 +9,7 @@ import {
   computeInterleavingSchedule,
   interleavingItemSchema,
   interleavingScheduleOptionsSchema,
-} from '@learning-hub/core'
+} from '@learning-hub/core/interleaving'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

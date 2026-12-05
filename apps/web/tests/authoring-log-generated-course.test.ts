@@ -10,7 +10,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { parseGeneratedCourse } from '@learning-hub/core'
+import { parseGeneratedCourse } from '@learning-hub/core/curriculum'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-genlog-')), 'r.db')
 

@@ -4,15 +4,13 @@
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db'
+import { LEECH_LAPSE_THRESHOLD, cardPreviewText, weaknessRadar } from '@learning-hub/core'
 import {
-  LEECH_LAPSE_THRESHOLD,
-  cardPreviewText,
   masteryLevel,
   recommendNextSkills,
   unlockedSkills,
-  weaknessRadar,
   type MasteryInput,
-} from '@learning-hub/core'
+} from '@learning-hub/core/curriculum'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

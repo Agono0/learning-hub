@@ -24,7 +24,7 @@ import {
   type EnvironmentArchetype,
   type SpatialLocus,
   type SpatialVector3,
-} from '@learning-hub/core'
+} from '@learning-hub/core/spatial'
 import {
   ArrowDown,
   ArrowLeft,

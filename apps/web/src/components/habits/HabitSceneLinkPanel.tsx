@@ -14,13 +14,13 @@
  */
 import { useEffect, useState } from 'react'
 import {
-  BUILTIN_PRESETS,
   BUILTIN_SCENES,
   EMPTY_HABIT_LINK,
   getHabitLink,
   setHabitLink,
   type HabitSceneLink,
 } from '@learning-hub/core'
+import { BUILTIN_PRESETS } from '@learning-hub/core/audio'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shared-lane-catalogs'

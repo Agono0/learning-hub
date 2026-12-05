@@ -17,7 +17,8 @@ import {
   withTransaction,
   applySkillResponse,
 } from '@learning-hub/db'
-import { buildMockExam, examCountdownPlan, outcomeFrom, type MockCard } from '@learning-hub/core'
+import { outcomeFrom } from '@learning-hub/core'
+import { buildMockExam, examCountdownPlan, type MockCard } from '@learning-hub/core/curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

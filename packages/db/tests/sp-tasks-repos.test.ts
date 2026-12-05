@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEFAULT_ARCHIVE_CONFIG } from '@learning-hub/core'
+import { DEFAULT_ARCHIVE_CONFIG } from '@learning-hub/core/tasks'
 import {
   archiveTaskItem,
   archiveTaskProjectRow,
