@@ -269,5 +269,10 @@
   "s39.dfp.rule": "a numbered label (\"rule {n}\"); the number identifies the rule, it does not count rules",
   "s39.dfp.v.cores": "the value is a bare number with no noun at all; the label beside it supplies the meaning",
   "s39.dfp.v.prompts": "a bare fraction (\"{n} of {total} can be asked\"); no counted noun in the sentence, same class as the bulk progress fraction",
-  "s39.pw.fail.reuse-horizon": "the unit is missing in both English and Arabic (\"in your last {n}\"); adding a noun would invent the unit, so this needs a copy fix, not a plural rewrite"
+  "s39.pw.fail.reuse-horizon": "needs a copy fix rather than a plural one: the unit is missing in both languages (\"in your last {n}\"); tracked in #2982",
+  "a11.weakness.tab.forecast": "the count sits in parentheses after a tab label (\"Retention Forecasts ({count})\"); no counted noun in the sentence",
+  "a11.weakness.tab.leeches": "the count sits in parentheses after a tab label (\"Leech Decomposer ({count})\"); no counted noun in the sentence",
+  "a11.weakness.tab.pairs": "the count sits in parentheses after a tab label (\"Confusion Pairs ({count})\"); no counted noun in the sentence",
+  "note-graph.alt.alternate": "a numbered label (\"Alternate {n}\"); the number names which alternate route, it does not count routes",
+  "notifications.dismissed.show": "the count sits in parentheses after a button label (\"Show dismissed ({n})\"); no counted noun in the sentence"
 }

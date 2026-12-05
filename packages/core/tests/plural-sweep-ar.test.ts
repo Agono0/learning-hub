@@ -333,6 +333,25 @@ const SWEPT = [
   'nearby.pair.mismatch',
   'nearby.sync.resumed',
   's39.pw.fail.min-length',
+  'l6y.shelf.deleteWarning',
+  'l6y.shelf.duplicates',
+  'l6y.shelf.results',
+  'mtc.real.empty.body',
+  'mtc.real.sample',
+  'mtc.realData.sample',
+  'note-graph.alt.hops',
+  'note-graph.alt.reason.limit',
+  'notifications.label.count',
+  'notifications.streak.title',
+  'platform.device.find.count',
+  'platform.device.section.rows',
+  'platform.intake.resume.body',
+  's4l.weekly.dueTip',
+  's4l.weekly.mature',
+  's4l.weekly.passed',
+  't5.edges.fact.rows',
+  't5.edges.find.count',
+  't5.edges.find.idle',
 ]
 
 const arabic = (key: string): string => {
@@ -1201,5 +1220,123 @@ describe('swept Arabic duration messages', () => {
     expect(say('s39.pw.fail.min-length', 3)).toBe('استخدم 3 أحرف على الأقل.')
     expect(say('s39.pw.fail.min-length', 11)).toBe('استخدم 11 حرفًا على الأقل.')
     expect(say('s39.pw.fail.min-length', 100)).toBe('استخدم 100 حرف على الأقل.')
+  })
+
+
+  it('agrees the noun in the platform, a11y, shelf and weekly lanes', () => {
+    expect(say('l6y.shelf.deleteWarning', 0)).toBe('لا مستندات لإزالتها. تُحفظ 7 ملاحظات لمدة ٣٠ يومًا.')
+    expect(say('l6y.shelf.deleteWarning', 1)).toBe('إزالة مستند واحد (7 بايت)؟ تُحفظ 7 ملاحظات لمدة ٣٠ يومًا.')
+    expect(say('l6y.shelf.deleteWarning', 2)).toBe('إزالة مستندان (7 بايت)؟ تُحفظ 7 ملاحظات لمدة ٣٠ يومًا.')
+    expect(say('l6y.shelf.deleteWarning', 3)).toBe('إزالة 3 مستندات (7 بايت)؟ تُحفظ 7 ملاحظات لمدة ٣٠ يومًا.')
+    expect(say('l6y.shelf.deleteWarning', 11)).toBe('إزالة 11 مستندًا (7 بايت)؟ تُحفظ 7 ملاحظات لمدة ٣٠ يومًا.')
+    expect(say('l6y.shelf.deleteWarning', 100)).toBe('إزالة 100 مستند (7 بايت)؟ تُحفظ 7 ملاحظات لمدة ٣٠ يومًا.')
+    expect(say('l6y.shelf.duplicates', 0)).toBe('لا نسخ من الملف نفسه، و7 ملاحظات بينها.')
+    expect(say('l6y.shelf.duplicates', 1)).toBe('نسخة واحدة من الملف نفسه، و7 ملاحظات بينها.')
+    expect(say('l6y.shelf.duplicates', 2)).toBe('نسختان من الملف نفسه، و7 ملاحظات بينها.')
+    expect(say('l6y.shelf.duplicates', 3)).toBe('3 نسخ من الملف نفسه، و7 ملاحظات بينها.')
+    expect(say('l6y.shelf.duplicates', 11)).toBe('11 نسخةً من الملف نفسه، و7 ملاحظات بينها.')
+    expect(say('l6y.shelf.duplicates', 100)).toBe('100 نسخة من الملف نفسه، و7 ملاحظات بينها.')
+    expect(say('l6y.shelf.results', 0)).toBe('لا نتائج')
+    expect(say('l6y.shelf.results', 1)).toBe('نتيجة واحدة')
+    expect(say('l6y.shelf.results', 2)).toBe('نتيجتان')
+    expect(say('l6y.shelf.results', 3)).toBe('3 نتائج')
+    expect(say('l6y.shelf.results', 11)).toBe('11 نتيجةً')
+    expect(say('l6y.shelf.results', 100)).toBe('100 نتيجة')
+    expect(say('mtc.real.empty.body', 0)).toBe('راجع البطاقات وحدّد مدى تأكدك. عند 7 مراجعات مقيَّمة أو أكثر تعرض هذه اللوحة معايرتك. لم تُقيَّم أي مراجعة بعد.')
+    expect(say('mtc.real.empty.body', 1)).toBe('راجع البطاقات وحدّد مدى تأكدك. عند 7 مراجعات مقيَّمة أو أكثر تعرض هذه اللوحة معايرتك. لديك مراجعة مقيَّمة واحدة.')
+    expect(say('mtc.real.empty.body', 2)).toBe('راجع البطاقات وحدّد مدى تأكدك. عند 7 مراجعات مقيَّمة أو أكثر تعرض هذه اللوحة معايرتك. لديك مراجعتان مقيَّمتان.')
+    expect(say('mtc.real.empty.body', 3)).toBe('راجع البطاقات وحدّد مدى تأكدك. عند 7 مراجعات مقيَّمة أو أكثر تعرض هذه اللوحة معايرتك. لديك 3 مراجعات مقيَّمة.')
+    expect(say('mtc.real.empty.body', 11)).toBe('راجع البطاقات وحدّد مدى تأكدك. عند 7 مراجعات مقيَّمة أو أكثر تعرض هذه اللوحة معايرتك. لديك 11 مراجعةً مقيَّمة.')
+    expect(say('mtc.real.empty.body', 100)).toBe('راجع البطاقات وحدّد مدى تأكدك. عند 7 مراجعات مقيَّمة أو أكثر تعرض هذه اللوحة معايرتك. لديك 100 مراجعة مقيَّمة.')
+    expect(say('mtc.real.sample', 0)).toBe('عدد المراجعات المستخدمة: لا شيء')
+    expect(say('mtc.real.sample', 1)).toBe('عدد المراجعات المستخدمة: واحدة')
+    expect(say('mtc.real.sample', 2)).toBe('عدد المراجعات المستخدمة: اثنتان')
+    expect(say('mtc.real.sample', 3)).toBe('عدد المراجعات المستخدمة: 3')
+    expect(say('mtc.real.sample', 11)).toBe('عدد المراجعات المستخدمة: 11')
+    expect(say('mtc.real.sample', 100)).toBe('عدد المراجعات المستخدمة: 100')
+    expect(say('mtc.realData.sample', 0)).toBe('لم تُستخدم أي مراجعة بعد.')
+    expect(say('mtc.realData.sample', 1)).toBe('بناءً على مراجعة واحدة.')
+    expect(say('mtc.realData.sample', 2)).toBe('بناءً على مراجعتين.')
+    expect(say('mtc.realData.sample', 3)).toBe('بناءً على 3 مراجعات.')
+    expect(say('mtc.realData.sample', 11)).toBe('بناءً على 11 مراجعةً.')
+    expect(say('mtc.realData.sample', 100)).toBe('بناءً على 100 مراجعة.')
+    expect(say('note-graph.alt.hops', 0)).toBe('لا خطوات')
+    expect(say('note-graph.alt.hops', 1)).toBe('خطوة واحدة')
+    expect(say('note-graph.alt.hops', 2)).toBe('خطوتان')
+    expect(say('note-graph.alt.hops', 3)).toBe('3 خطوات')
+    expect(say('note-graph.alt.hops', 11)).toBe('11 خطوةً')
+    expect(say('note-graph.alt.hops', 100)).toBe('100 خطوة')
+    expect(say('note-graph.alt.reason.limit', 0)).toBe('لم يمر البحث بأي ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.')
+    expect(say('note-graph.alt.reason.limit', 1)).toBe('توقف البحث بعد ملاحظة واحدة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.')
+    expect(say('note-graph.alt.reason.limit', 2)).toBe('توقف البحث بعد ملاحظتين قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.')
+    expect(say('note-graph.alt.reason.limit', 3)).toBe('توقف البحث بعد 3 ملاحظات قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.')
+    expect(say('note-graph.alt.reason.limit', 11)).toBe('توقف البحث بعد 11 ملاحظةً قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.')
+    expect(say('note-graph.alt.reason.limit', 100)).toBe('توقف البحث بعد 100 ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.')
+    expect(say('notifications.label.count', 0)).toBe('(لا شيء يحتاج انتباهك)')
+    expect(say('notifications.label.count', 1)).toBe('(واحد يحتاج انتباهك)')
+    expect(say('notifications.label.count', 2)).toBe('(اثنان يحتاجان انتباهك)')
+    expect(say('notifications.label.count', 3)).toBe('(3 تحتاج انتباهك)')
+    expect(say('notifications.label.count', 11)).toBe('(11 تحتاج انتباهك)')
+    expect(say('notifications.label.count', 100)).toBe('(100 تحتاج انتباهك)')
+    expect(say('notifications.streak.title', 0)).toBe('سلسلة 0 يوم معرّضة للانقطاع')
+    expect(say('notifications.streak.title', 1)).toBe('سلسلة يوم واحد معرّضة للانقطاع')
+    expect(say('notifications.streak.title', 2)).toBe('سلسلة يومين معرّضة للانقطاع')
+    expect(say('notifications.streak.title', 3)).toBe('سلسلة 3 أيام معرّضة للانقطاع')
+    expect(say('notifications.streak.title', 11)).toBe('سلسلة 11 يومًا معرّضة للانقطاع')
+    expect(say('notifications.streak.title', 100)).toBe('سلسلة 100 يوم معرّضة للانقطاع')
+    expect(say('platform.device.find.count', 0)).toBe('لا نتائج')
+    expect(say('platform.device.find.count', 1)).toBe('نتيجة واحدة')
+    expect(say('platform.device.find.count', 2)).toBe('نتيجتان')
+    expect(say('platform.device.find.count', 3)).toBe('3 نتائج')
+    expect(say('platform.device.find.count', 11)).toBe('11 نتيجةً')
+    expect(say('platform.device.find.count', 100)).toBe('100 نتيجة')
+    expect(say('platform.device.section.rows', 0)).toBe('لا قواعد')
+    expect(say('platform.device.section.rows', 1)).toBe('قاعدة واحدة')
+    expect(say('platform.device.section.rows', 2)).toBe('قاعدتان')
+    expect(say('platform.device.section.rows', 3)).toBe('3 قواعد')
+    expect(say('platform.device.section.rows', 11)).toBe('11 قاعدةً')
+    expect(say('platform.device.section.rows', 100)).toBe('100 قاعدة')
+    expect(say('platform.intake.resume.body', 0)).toBe('لا ملفات في الانتظار. لن يُستورد المنتهي منها مرة أخرى.')
+    expect(say('platform.intake.resume.body', 1)).toBe('ما زال 7 من ملف واحد ينتظر. لن يُستورد المنتهي منها مرة أخرى.')
+    expect(say('platform.intake.resume.body', 2)).toBe('ما زال 7 من ملفين ينتظران. لن يُستورد المنتهي منها مرة أخرى.')
+    expect(say('platform.intake.resume.body', 3)).toBe('ما زال 7 من 3 ملفات ينتظر. لن يُستورد المنتهي منها مرة أخرى.')
+    expect(say('platform.intake.resume.body', 11)).toBe('ما زال 7 من 11 ملفًا ينتظر. لن يُستورد المنتهي منها مرة أخرى.')
+    expect(say('platform.intake.resume.body', 100)).toBe('ما زال 7 من 100 ملف ينتظر. لن يُستورد المنتهي منها مرة أخرى.')
+    expect(say('s4l.weekly.dueTip', 0)).toBe('7: لا بطاقات مستحقة')
+    expect(say('s4l.weekly.dueTip', 1)).toBe('7: بطاقة واحدة مستحقة')
+    expect(say('s4l.weekly.dueTip', 2)).toBe('7: بطاقتان مستحقتان')
+    expect(say('s4l.weekly.dueTip', 3)).toBe('7: 3 بطاقات مستحقة')
+    expect(say('s4l.weekly.dueTip', 11)).toBe('7: 11 بطاقةً مستحقة')
+    expect(say('s4l.weekly.dueTip', 100)).toBe('7: 100 بطاقة مستحقة')
+    expect(say('s4l.weekly.mature', 0)).toBe('لا مراجعات لبطاقات راسخة · الهدف 90٪')
+    expect(say('s4l.weekly.mature', 1)).toBe('مراجعة واحدة لبطاقات راسخة · الهدف 90٪')
+    expect(say('s4l.weekly.mature', 2)).toBe('مراجعتان لبطاقات راسخة · الهدف 90٪')
+    expect(say('s4l.weekly.mature', 3)).toBe('3 مراجعات لبطاقات راسخة · الهدف 90٪')
+    expect(say('s4l.weekly.mature', 11)).toBe('11 مراجعةً لبطاقات راسخة · الهدف 90٪')
+    expect(say('s4l.weekly.mature', 100)).toBe('100 مراجعة لبطاقات راسخة · الهدف 90٪')
+    expect(say('s4l.weekly.passed', 0)).toBe('لا إجابات صحيحة')
+    expect(say('s4l.weekly.passed', 1)).toBe('إجابة واحدة صحيحة')
+    expect(say('s4l.weekly.passed', 2)).toBe('إجابتان صحيحتان')
+    expect(say('s4l.weekly.passed', 3)).toBe('3 إجابات صحيحة')
+    expect(say('s4l.weekly.passed', 11)).toBe('11 إجابةً صحيحة')
+    expect(say('s4l.weekly.passed', 100)).toBe('100 إجابة صحيحة')
+    expect(say('t5.edges.fact.rows', 0)).toBe('لا قواعد')
+    expect(say('t5.edges.fact.rows', 1)).toBe('قاعدة واحدة')
+    expect(say('t5.edges.fact.rows', 2)).toBe('قاعدتان')
+    expect(say('t5.edges.fact.rows', 3)).toBe('3 قواعد')
+    expect(say('t5.edges.fact.rows', 11)).toBe('11 قاعدةً')
+    expect(say('t5.edges.fact.rows', 100)).toBe('100 قاعدة')
+    expect(say('t5.edges.find.count', 0)).toBe('لا صفوف تطابق')
+    expect(say('t5.edges.find.count', 1)).toBe('صف واحد يطابق')
+    expect(say('t5.edges.find.count', 2)).toBe('صفان يطابقان')
+    expect(say('t5.edges.find.count', 3)).toBe('3 صفوف تطابق')
+    expect(say('t5.edges.find.count', 11)).toBe('11 صفًا يطابق')
+    expect(say('t5.edges.find.count', 100)).toBe('100 صف يطابق')
+    expect(say('t5.edges.find.idle', 0)).toBe('لا صفوف في التقرير')
+    expect(say('t5.edges.find.idle', 1)).toBe('صف واحد في التقرير')
+    expect(say('t5.edges.find.idle', 2)).toBe('صفان في التقرير')
+    expect(say('t5.edges.find.idle', 3)).toBe('3 صفوف في التقرير')
+    expect(say('t5.edges.find.idle', 11)).toBe('11 صفًا في التقرير')
+    expect(say('t5.edges.find.idle', 100)).toBe('100 صف في التقرير')
   })
 })

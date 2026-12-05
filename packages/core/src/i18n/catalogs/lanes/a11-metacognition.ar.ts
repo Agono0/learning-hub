@@ -21,7 +21,7 @@ export const ar: Record<string, string> = {
   'mtc.realData.mci': 'مؤشر المعايرة المعرفية',
   'mtc.realData.overconfidence': 'تحيز الثقة الزائدة',
   'mtc.realData.resolution': 'قدرة التمييز (غاما)',
-  'mtc.realData.sample': 'بناءً على {count} مراجعة.',
+  'mtc.realData.sample': '{count, plural, zero {لم تُستخدم أي مراجعة بعد.} one {بناءً على مراجعة واحدة.} two {بناءً على مراجعتين.} few {بناءً على # مراجعات.} many {بناءً على # مراجعةً.} other {بناءً على # مراجعة.}}',
   'mtc.realData.drills.title': 'تدرّب على أخطائك الواثقة',
   'mtc.realData.drills.empty': 'لا توجد أخطاء واثقة الآن. هذه علامة جيدة.',
   'mtc.realData.drills.body': 'البطاقة التي أخطأت فيها وأنت واثق هي الأولى بإعادة الاختبار.',
