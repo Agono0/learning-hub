@@ -46,7 +46,8 @@ export const en: Record<string, string> = {
   'chunks.progress.next': 'The next part to read is {name} (pages {start} to {end}).',
   'chunks.progress.first': 'First part',
   'chunks.progress.planText': 'Plan as text',
-  'chunks.progress.files': '{count} files: {names}',
+  'chunks.progress.files':
+    '{count, plural, zero {no files} one {# file} two {# files} few {# files} many {# files} other {# files}}: {names}',
   'chunks.part.pages': 'pages {start} to {end}',
   'chunks.part.due': 'due {day}',
   'chunks.part.late': 'late',
@@ -56,7 +57,8 @@ export const en: Record<string, string> = {
   'chunks.part.noSummary': 'No summary yet.',
   'chunks.part.highlights':
     '{count, plural, one {# highlight} other {# highlights}}, export name {file}',
-  'chunks.highlights.heading': 'Highlights ({count})',
+  'chunks.highlights.heading':
+    'Highlights ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'chunks.highlights.page': 'Page',
   'chunks.highlights.passage': 'Passage',
   'chunks.highlights.passagePlaceholder': 'What you want to keep',
@@ -93,7 +95,8 @@ export const en: Record<string, string> = {
   'resurface.discard': 'Discard',
   'resurface.suggest.label': '{label}: {count}',
   'resurface.suggest.keep': 'Keep: {text}',
-  'resurface.suggest.ticked': '{count} ticked',
+  'resurface.suggest.ticked':
+    '{count, plural, zero {none ticked} one {# ticked} two {# ticked} few {# ticked} many {# ticked} other {# ticked}}',
   'resurface.suggest.save': 'Save ticked',
   'resurface.suggest.nothing': 'Nothing ticked, so nothing was saved.',
   'resurface.suggest.saved':
