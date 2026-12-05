@@ -262,8 +262,8 @@ export const POST = withRoute(async (req: Request) => {
     // belongs to the client, exactly as the weekly digest run does it.
     logNotification({
       channel: 'billing_renewal',
-      title: t.t('s6l.billing.noticeTitle'),
-      body: t.t(notice.key, { date: notice.date }),
+      title: t('s6l.billing.noticeTitle'),
+      body: t(notice.key, { date: notice.date }),
       actionUrl: '/billing',
       // The daily cap counts OS deliveries already made today; the stored prefs carry that count,
       // the same field the platform reminder run reads.
