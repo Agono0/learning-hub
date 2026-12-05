@@ -234,9 +234,27 @@ export function ReviewHeatmap() {
         ? 's4.el.rh.aria.month'
         : 's4.el.rh.aria.week'
 
+  // One block per range. The year grid is a fixed 53 columns, so the card hugs its graph and the
+  // legend lands on the grid's right edge rather than the far edge of a wide card. Month and week
+  // are seven fluid columns, so they take a ceiling instead of a hug — a hug would size them by
+  // the digits inside the cells.
+  const widthClass =
+    range === 'year'
+      ? 'w-fit max-w-full'
+      : range === 'month'
+        ? 'w-full max-w-sm'
+        : 'w-full max-w-xl'
+  // The width of the year graph itself: 53 columns, the weekday axis, the gap between them and the
+  // room the last month's label needs. The card hugs its graph, so the cap goes on the stats line
+  // instead. Unclamped, that line is wider than the graph, it stretches the card, and the legend
+  // ends up at the far edge of the panel instead of under the grid it explains. Capping it also
+  // keeps the card off the scroll path, so the first column keeps its month label.
+  const graphWidth =
+    grid?.range === 'year' ? grid.columns * PITCH - GAP + 32 + 6 + MONTH_AXIS : undefined
+
   return (
     <section
-      className="panel space-y-3"
+      className={cx('panel space-y-3', widthClass)}
       aria-label={t('s4.el.rh.title')}
       data-testid="review-heatmap"
     >
@@ -431,7 +449,10 @@ export function ReviewHeatmap() {
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            className="flex flex-wrap items-center justify-between gap-2"
+            style={graphWidth ? { maxWidth: graphWidth } : undefined}
+          >
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
               <li>{t('s4.el.rh.summary.total', { count: summary.total })}</li>
               <li>{t('s4.el.rh.summary.activeDays', { count: summary.activeDays })}</li>
