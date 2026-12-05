@@ -354,6 +354,10 @@ export const en: Record<string, string> = {
   'diagnostics.links.bullets.body': 'The bullet prints a card number that opens nothing.',
   'diagnostics.links.why':
     'Clearing a link never deletes a card or a note. It removes the pointer, so the row stops claiming something that is not there. Deleting a note, a card or a deck now clears the other side itself; this screen is for the rows that were left behind before that.',
+  'diagnostics.links.confirm.title': 'Clear the dead links?',
+  'diagnostics.links.confirm.body':
+    'This clears {cards} card pointers and {bullets} bullet pointers. The notes and cards stay; only the pointer goes, and it cannot be undone.',
+  'diagnostics.links.confirm.action': 'Clear the pointers',
   'diagnostics.links.fix': 'Clear the dead links',
   'diagnostics.links.fixing': 'Clearing',
   'diagnostics.links.recheck': 'Check again',
@@ -386,6 +390,12 @@ export const en: Record<string, string> = {
   'diagnostics.integrity.repairable': 'Can be repaired',
   'diagnostics.integrity.reported': 'Reported only',
   'diagnostics.integrity.bytes': 'Disk they hold',
+  'diagnostics.integrity.confirm.title': 'Repair these rows?',
+  'diagnostics.integrity.confirm.all':
+    'This runs {checks} repairs in one go and changes stored rows. It cannot be undone.',
+  'diagnostics.integrity.confirm.one':
+    'This repairs the {count} rows this check found: {check}. It cannot be undone.',
+  'diagnostics.integrity.confirm.action': 'Repair',
   'diagnostics.integrity.fix': 'Repair',
   'diagnostics.integrity.fixing': 'Repairing',
   'diagnostics.integrity.fixAll': 'Repair everything that can be repaired',
