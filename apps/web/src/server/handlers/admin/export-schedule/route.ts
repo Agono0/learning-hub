@@ -5,7 +5,7 @@
 import { z } from 'zod'
 import { exportBundlesRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 const idPart = z.string().trim().min(1).max(200)
@@ -22,10 +22,11 @@ export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { workspaceId, actorId } = readQuery(req, querySchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
-  // claim and must match the principal; the principal must also belong to this workspace.
+  // claim, and it names a workspace MEMBER row (the id the repo checks), so the session must be the
+  // actor that row is linked to; the principal must also belong to this workspace.
   const principal = requirePrincipal(req)
   requirePrincipal(req, { workspaceId: workspaceId })
-  assertClaim(principal, actorId)
+  assertMemberClaim(principal, workspaceId, actorId)
   const out = l7Guard(() => ({
     schedule: exportBundlesRepo.getSchedule(workspaceId, actorId),
     runs: exportBundlesRepo.listScheduleRuns(workspaceId, actorId),
@@ -37,10 +38,11 @@ export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { workspaceId, actorId, ...spec } = await readJson(req, putSchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
-  // claim and must match the principal; the principal must also belong to this workspace.
+  // claim, and it names a workspace MEMBER row (the id the repo checks), so the session must be the
+  // actor that row is linked to; the principal must also belong to this workspace.
   const principal = requirePrincipal(req)
   requirePrincipal(req, { workspaceId: workspaceId })
-  assertClaim(principal, actorId)
+  assertMemberClaim(principal, workspaceId, actorId)
   const schedule = l7Guard(() => exportBundlesRepo.setSchedule(workspaceId, actorId, spec))
   return Response.json({ schedule })
 })
@@ -49,10 +51,11 @@ export const DELETE = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { workspaceId, actorId } = readQuery(req, querySchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
-  // claim and must match the principal; the principal must also belong to this workspace.
+  // claim, and it names a workspace MEMBER row (the id the repo checks), so the session must be the
+  // actor that row is linked to; the principal must also belong to this workspace.
   const principal = requirePrincipal(req)
   requirePrincipal(req, { workspaceId: workspaceId })
-  assertClaim(principal, actorId)
+  assertMemberClaim(principal, workspaceId, actorId)
   const cleared = l7Guard(() => exportBundlesRepo.clearSchedule(workspaceId, actorId))
   return Response.json({ cleared })
 })
