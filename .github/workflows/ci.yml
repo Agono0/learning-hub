@@ -330,23 +330,59 @@ jobs:
           FULL_SET: ${{ github.event_name == 'push' && needs.changes.outputs.unit_all || needs.changes.outputs.unit_full }}
           CHANGED_SET: ${{ github.event_name == 'push' && '[]' || needs.changes.outputs.unit_changed }}
         run: |
-          for w in $(echo "$FULL_SET" | jq -r '.[]'); do
-            echo "::group::$w (all tests)"
-            bun run --filter "$w" test
+          # Every workspace runs even when an earlier one fails. A step that stops at the first
+          # failure reports a partial red list and leaves the rest of the tree unmeasured: on
+          # 2026-12-05 this job aborted at @learning-hub/core, so four core test files took every
+          # look while a duplicate case label in PrintBlocks.tsx and a no-op eslint-disable in
+          # use-global-timer.tsx stayed invisible for hours. Each failure is named here, the table
+          # goes to the job summary, and one exit at the end decides the job.
+          failed=0
+          failures=""
+          table=/tmp/unit-results.md
+          : > "$table"
+
+          run_one() { # $1 = set label, $2 = workspace, rest = extra args for the test script
+            label="$1"; workspace="$2"; shift 2
+            echo "::group::$workspace ($label)"
+            set +e
+            bun run --filter "$workspace" test "$@"
+            code=$?
+            set -e
             echo "::endgroup::"
+            if [ "$code" -eq 0 ]; then
+              printf '| %s | `%s` | pass |\n' "$label" "$workspace" >> "$table"
+            else
+              printf '| %s | `%s` | **FAIL** (exit %s) |\n' "$label" "$workspace" "$code" >> "$table"
+              failed=1
+              failures="$failures $workspace ($label)"
+            fi
+          }
+
+          for w in $(echo "$FULL_SET" | jq -r '.[]'); do
+            run_one all "$w"
           done
           for w in $(echo "$CHANGED_SET" | jq -r '.[]'); do
-            echo "::group::$w (tests affected by the change)"
-            bun run --filter "$w" test --changed "$CI_BASE" --passWithNoTests
-            echo "::endgroup::"
+            run_one changed "$w" --changed "$CI_BASE" --passWithNoTests
           done
-          # architecture.test.ts scans the source tree instead of importing it, so
-          # --changed never selects it. Run it whenever core was only partly tested.
+          # architecture.test.ts scans the source tree instead of importing it, so --changed never
+          # selects it. Run it whenever core was only partly tested.
           if echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
-            echo "::group::@learning-hub/core (architecture guard, always run)"
-            bun run --filter @learning-hub/core test tests/architecture.test.ts
-            echo "::endgroup::"
+            run_one "architecture guard" @learning-hub/core tests/architecture.test.ts
           fi
+
+          {
+            echo "### Unit tests: every workspace, every result"
+            echo
+            echo "| set | workspace | result |"
+            echo "| --- | --- | --- |"
+            cat "$table"
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$table"
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::unit tests failed in:$failures"
+            exit 1
+          fi
+          echo "unit tests: every workspace passed"
 
   # DOM tests (tests/**/*.test.tsx under happy-dom) are collected only by vitest.dom.config.ts, never
   # by the node `vitest run` that the workspace `test` script uses, so no earlier job ever ran them.
