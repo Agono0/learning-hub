@@ -124,6 +124,11 @@ const nextConfig: NextConfig = {
     LH_APP_VERSION: appVersion(),
   },
   turbopack: { resolveAlias: browserAliases },
+  experimental: {
+    // CI builds start on a fresh runner and never read the Turbopack build cache back, so writing
+    // it is memory and time for nothing. Local and release builds keep the default (on).
+    turbopackFileSystemCacheForBuild: !process.env.CI,
+  },
   ...(isTauri
     ? {}
     : {
