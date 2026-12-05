@@ -57,4 +57,7 @@ export const en: Record<string, string> = {
   'capture.a11y.audit.navigation': 'Recording a blocked visit for friction capture',
   'capture.a11y.audit.lostScripting': 'Flashcards from a selection lose tables and code lines.',
   'capture.a11y.audit.lostNavigation': 'Blocked visits are not recorded.',
+  'shell.nav.bookmarks': 'Bookmarks',
+  'shell.nav.themes-harness': 'Theme check',
+  'shell.navShort.themes-harness': 'Themes',
 }

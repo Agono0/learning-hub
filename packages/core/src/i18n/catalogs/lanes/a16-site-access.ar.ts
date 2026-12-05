@@ -46,4 +46,7 @@ export const ar: Record<string, string> = {
   'capture.a11y.audit.navigation': 'تسجيل الزيارة المحجوبة لالتقاط الاحتكاك',
   'capture.a11y.audit.lostScripting': 'تفقد البطاقات المأخوذة من تحديد الجداول وأسطر الشيفرة.',
   'capture.a11y.audit.lostNavigation': 'لا تُسجَّل الزيارات المحجوبة.',
+  'shell.nav.bookmarks': 'العلامات المرجعية',
+  'shell.nav.themes-harness': 'فحص القالب',
+  'shell.navShort.themes-harness': 'القوالب',
 }
