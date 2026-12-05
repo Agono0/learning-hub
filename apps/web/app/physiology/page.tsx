@@ -18,6 +18,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
 import { localizedFailureText } from '@/lib/localized-failure'
+import { motionOK } from '@/lib/motion'
 
 interface PhysioLog {
   id: number
@@ -84,7 +85,7 @@ export default function PhysiologyPage() {
   const focusStudio = useCallback(() => {
     const el = studioRef.current
     if (!el) return
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    el.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto', block: 'start' })
     const begin = el.querySelector<HTMLButtonElement>('button')
     window.setTimeout(() => begin?.focus(), 350)
   }, [])
