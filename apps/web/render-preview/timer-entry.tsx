@@ -11,6 +11,12 @@
  *
  * The still-open panel is new UI, so this exists to have it laid out at 390 in both languages and
  * both themes: jsdom tests prove what the page does, not what it looks like.
+ *
+ * The stub holds rows, not replies: starting a session appends a row, ending one merges by id, and
+ * a later read returns what the write left behind. `window.__timer.sessions()` hands the probe the
+ * same rows the page reads, so a proof can assert the row changed rather than that the UI accepted
+ * a response. Two sessions must be distinguishable by id for "the session that ended is the one
+ * that started" to mean anything. See docs/browser-render.md, "What a mutation proof must assert".
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
@@ -34,17 +40,25 @@ document.body.className =
 
 const MIN = 60_000
 
-function rowAgo(ms: number, id = 'sess-open') {
+type SessionRow = {
+  id: string
+  startedAt: string
+  endedAt: string | null
+  minutes: number
+  corrected: boolean
+}
+
+function rowAgo(ms: number, id = 'sess-open'): SessionRow {
   return {
     id,
     startedAt: new Date(Date.now() - ms).toISOString(),
-    endedAt: null as string | null,
+    endedAt: null,
     minutes: 0,
     corrected: false,
   }
 }
 
-const endedEarlier = {
+const endedEarlier: SessionRow = {
   id: 'sess-done',
   startedAt: new Date(Date.now() - 4 * 60 * MIN).toISOString(),
   endedAt: new Date(Date.now() - 3.5 * 60 * MIN).toISOString(),
@@ -52,48 +66,95 @@ const endedEarlier = {
   corrected: false,
 }
 
-const sessions =
+const seeded: SessionRow[] =
   state === 'resume'
     ? [rowAgo(5 * MIN)]
     : state === 'stale'
       ? [rowAgo(3 * 24 * 60 * MIN)]
       : [endedEarlier]
 
-const totalMinutes = sessions.reduce((n, s) => n + (s.endedAt ? s.minutes : 0), 0)
+/** Rows the page reads. Every write below mutates this, so a read after a write sees the change. */
+const store: SessionRow[] = seeded.map((s) => ({ ...s }))
+const calls: Array<{ method: string; path: string; body: unknown }> = []
+let nextId = 1
 
-function json(body: unknown) {
+;(window as unknown as { __timer: unknown }).__timer = {
+  sessions: () => store,
+  calls: () => calls,
+}
+
+function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
-    status: 200,
+    status,
     headers: { 'content-type': 'application/json' },
   })
+}
+
+function readBody(init?: RequestInit): Record<string, unknown> | null {
+  if (!init?.body) return null
+  try {
+    return JSON.parse(String(init.body)) as Record<string, unknown>
+  } catch {
+    return null
+  }
+}
+
+function minutesBetween(startedAt: string, endedAt: string): number {
+  const span = new Date(endedAt).getTime() - new Date(startedAt).getTime()
+  return Math.max(1, Math.round(span / MIN))
 }
 
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const path = url.replace(/^https?:\/\/[^/]+/, '')
   const method = (init?.method ?? 'GET').toUpperCase()
+  const body = readBody(init)
+  calls.push({ method, path, body })
 
   if (path.startsWith('/api/study-sessions?') || path === '/api/study-sessions') {
-    if (method === 'POST') return json({ session: { id: 'sess-new' } })
+    if (method === 'POST') {
+      const startedAt =
+        typeof body?.startedAt === 'string' ? body.startedAt : new Date().toISOString()
+      const row: SessionRow = {
+        id: `sess-${nextId++}`,
+        startedAt,
+        endedAt: null,
+        minutes: 0,
+        corrected: false,
+      }
+      store.push(row)
+      return json({ session: row }, 201)
+    }
     // Answer the range that was asked for, the way the route does: the page makes two queries, one
     // for today's list and one wider one for a session that is still open.
     const from = new URL(url, 'http://x').searchParams.get('from')
     const fromMs = from ? new Date(from).getTime() : 0
-    const inRange = sessions.filter((s) => new Date(s.startedAt).getTime() >= fromMs)
+    const inRange = store.filter((s) => new Date(s.startedAt).getTime() >= fromMs)
     return json({
       sessions: inRange,
       totalMinutes: inRange.reduce((n, s) => n + (s.endedAt ? s.minutes : 0), 0),
       correctedMinutes: 0,
     })
   }
-  if (/^\/api\/study-sessions\/[^/]+\/end$/.test(path)) return json({ session: { id: 'sess-open' } })
+
+  const endMatch = path.match(/^\/api\/study-sessions\/([^/]+)\/end$/)
+  if (endMatch) {
+    const row = store.find((s) => s.id === endMatch[1])
+    if (!row) return json({ error: `harness: no session ${endMatch[1]}` }, 404)
+    if (!row.endedAt) {
+      row.endedAt = new Date().toISOString()
+      row.minutes =
+        typeof body?.minutes === 'number'
+          ? body.minutes
+          : minutesBetween(row.startedAt, row.endedAt)
+    }
+    return json({ session: row })
+  }
+
   if (path.startsWith('/api/settings')) return json({ settings: {} })
 
   console.warn('[timer-harness] unhandled', method, path)
-  return new Response(JSON.stringify({ error: 'harness: no server' }), {
-    status: 404,
-    headers: { 'content-type': 'application/json' },
-  })
+  return json({ error: 'harness: no server' }, 404)
 }
 
 const client = new QueryClient({
