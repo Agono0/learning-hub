@@ -24,6 +24,8 @@ import {
 } from 'lucide-react'
 import { Badge, Button, IconButton, Panel } from '@/ui'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface PlannerCourse {
   courseId: number
@@ -68,6 +70,17 @@ export interface StudyPlannerMatrixProps {
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
+/** The same seven days as catalog keys: `DAYS` stays the stable index, this is what a reader sees. */
+const DAY_KEYS = [
+  'pln.day.sun',
+  'pln.day.mon',
+  'pln.day.tue',
+  'pln.day.wed',
+  'pln.day.thu',
+  'pln.day.fri',
+  'pln.day.sat',
+]
+
 /** Calculate days between today and an ISO target date */
 function calculateDaysUntil(dateString: string): number {
   const target = new Date(dateString)
@@ -77,12 +90,13 @@ function calculateDaysUntil(dateString: string): number {
 }
 
 /** Optimal spacing gap calculation based on Cepeda et al. (2006/2008) */
-function calculateOptimalReviewGap(daysUntilExam: number): string {
-  if (daysUntilExam <= 1) return 'Immediate final retrieval'
-  if (daysUntilExam <= 7) return 'Review every 1–2 days'
-  if (daysUntilExam <= 30) return 'Review every 3–5 days'
-  if (daysUntilExam <= 90) return 'Review every 7–12 days'
-  return 'Review every 14–21 days'
+/** The spacing advice as a catalog key: the card is read in the learner's language, not in English. */
+function optimalReviewGapKey(daysUntilExam: number): string {
+  if (daysUntilExam <= 1) return 'pln.mx.gap.immediate'
+  if (daysUntilExam <= 7) return 'pln.mx.gap.d1'
+  if (daysUntilExam <= 30) return 'pln.mx.gap.d7'
+  if (daysUntilExam <= 90) return 'pln.mx.gap.d30'
+  return 'pln.mx.gap.d90'
 }
 
 export function StudyPlannerMatrix({
@@ -97,6 +111,7 @@ export function StudyPlannerMatrix({
   onRemovePlan,
   isRebuilding,
 }: StudyPlannerMatrixProps) {
+  const { t } = useAppTranslator()
   const [activeDayAdjustment, setActiveDayAdjustment] = useState<Record<number, number>>({})
 
   const adjustDayMinutes = (day: number, delta: number) => {
@@ -118,7 +133,7 @@ export function StudyPlannerMatrix({
                 htmlFor="planner-weekly-minutes"
                 className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1"
               >
-                Target Minutes / Week
+                {t('pln.mx.target')}
               </label>
               <div className="flex items-center gap-1">
                 <input
@@ -131,7 +146,7 @@ export function StudyPlannerMatrix({
                   onChange={(e) => onUpdateWeeklyMinutes(Number(e.target.value))}
                   className="w-32 [@media(pointer:coarse)]:min-h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm font-mono text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
                 />
-                <span className="text-xs text-tertiary font-mono">
+                <span className="inline-block font-mono text-xs text-tertiary" dir="ltr">
                   (~{Math.round((weeklyMinutes / 60) * 10) / 10}h)
                 </span>
               </div>
@@ -142,7 +157,7 @@ export function StudyPlannerMatrix({
                 htmlFor="planner-rest-day"
                 className="block text-xs font-semibold text-neutral-600 dark:text-faint mb-1"
               >
-                Designated Rest Day
+                {t('pln.mx.restDay')}
               </label>
               <select
                 id="planner-rest-day"
@@ -152,10 +167,10 @@ export function StudyPlannerMatrix({
                 }
                 className="[@media(pointer:coarse)]:min-h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
               >
-                <option value="">None (7 active days)</option>
+                <option value="">{t('pln.mx.restNone')}</option>
                 {DAYS.map((d, i) => (
                   <option key={d} value={i}>
-                    {d} (Full Rest)
+                    {t('pln.mx.restOption', { day: t(DAY_KEYS[i]) })}
                   </option>
                 ))}
               </select>
@@ -166,7 +181,7 @@ export function StudyPlannerMatrix({
               loading={isRebuilding}
               onClick={onRebuildPlan}
             >
-              {plan ? 'Recompute Optimal Pacing' : 'Build Study Plan'}
+              {plan ? t('pln.mx.recompute') : t('pln.mx.build')}
             </Button>
           </div>
 
@@ -178,10 +193,10 @@ export function StudyPlannerMatrix({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-xs font-medium text-ac-text dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition"
               >
                 <Download className="h-3.5 w-3.5" />
-                Export 8-Week .ICS
+                {t('pln.mx.export')}
               </a>
               <IconButton
-                label="Remove Plan"
+                label={t('pln.mx.remove')}
                 onClick={onRemovePlan}
                 className="rounded-lg hover:bg-rose-50 hover:text-danger-text dark:hover:bg-rose-950/30 dark:hover:text-danger-text"
               >
@@ -198,12 +213,10 @@ export function StudyPlannerMatrix({
           title={
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
-                <span>Weekly Schedule Matrix</span>
-                <Badge tone="accent">~{plan.weeks} Weeks to Full Mastery</Badge>
+                <span>{t('pln.mx.matrix')}</span>
+                <Badge tone="accent">{t('pln.mx.matrixWeeks', { weeks: plan.weeks })}</Badge>
               </div>
-              <span className="text-xs text-tertiary font-normal">
-                Spaced and interleaved across active days
-              </span>
+              <span className="text-xs text-tertiary font-normal">{t('pln.mx.matrixHint')}</span>
             </div>
           }
         >
@@ -229,10 +242,10 @@ export function StudyPlannerMatrix({
                       <span
                         className={`text-xs font-bold ${isRest ? 'text-faint' : 'text-neutral-900 dark:text-neutral-100'}`}
                       >
-                        {dayName}
+                        {t(DAY_KEYS[dayIndex])}
                       </span>
                       {isRest ? (
-                        <Badge tone="neutral">REST</Badge>
+                        <Badge tone="neutral">{t('pln.mx.rest')}</Badge>
                       ) : (
                         <span className="text-10 font-mono font-semibold text-ac-text dark:text-indigo-400">
                           {effectiveMinutes}m
@@ -243,7 +256,7 @@ export function StudyPlannerMatrix({
                     <div className="mt-2.5 space-y-1.5">
                       {isRest ? (
                         <div className="text-center py-6 text-11 text-faint italic">
-                          Cognitive rest & synaptic consolidation
+                          {t('pln.mx.restNote')}
                         </div>
                       ) : blocks.length > 0 ? (
                         blocks.map((block, bIdx) => (
@@ -257,24 +270,26 @@ export function StudyPlannerMatrix({
                             <div className="flex items-center justify-between mt-1 text-10 text-ac-text dark:text-indigo-400 font-mono">
                               <span className="flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
-                                {block.minutes} min
+                                {t('pln.mx.minutes', { n: block.minutes })}
                               </span>
-                              <span>Block #{bIdx + 1}</span>
+                              <span>{t('pln.mx.block', { n: bIdx + 1 })}</span>
                             </div>
                           </div>
                         ))
                       ) : (
-                        <div className="text-center py-6 text-11 text-faint">Free Day</div>
+                        <div className="text-center py-6 text-11 text-faint">
+                          {t('pln.mx.free')}
+                        </div>
                       )}
                     </div>
                   </div>
 
                   {!isRest ? (
                     <div className="pt-2 mt-2 border-t border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between text-10 text-tertiary">
-                      <span>Tune day:</span>
+                      <span>{t('pln.mx.tune')}</span>
                       <div className="flex items-center gap-1">
                         <IconButton
-                          label="-15 mins"
+                          label={t('pln.mx.minus')}
                           size="sm"
                           variant="bare"
                           onClick={() => adjustDayMinutes(dayIndex, -15)}
@@ -283,7 +298,7 @@ export function StudyPlannerMatrix({
                           <Minus className="h-3 w-3" />
                         </IconButton>
                         <IconButton
-                          label="+15 mins"
+                          label={t('pln.mx.plus')}
                           size="sm"
                           variant="bare"
                           onClick={() => adjustDayMinutes(dayIndex, 15)}
@@ -307,8 +322,8 @@ export function StudyPlannerMatrix({
           title={
             <div className="flex items-center gap-2">
               <Target className="h-4 w-4 text-danger-text" />
-              <span>Exam Pressure & Countdown Radar</span>
-              <Badge tone="danger">{exams.length} Upcoming</Badge>
+              <span>{t('pln.mx.exams')}</span>
+              <Badge tone="danger">{t('pln.mx.upcoming', { n: exams.length })}</Badge>
             </div>
           }
         >
@@ -317,7 +332,7 @@ export function StudyPlannerMatrix({
               const daysLeft = calculateDaysUntil(exam.date)
               const isUrgent = daysLeft >= 0 && daysLeft <= 7
               const isModerate = daysLeft > 7 && daysLeft <= 30
-              const optimalGap = calculateOptimalReviewGap(daysLeft)
+              const optimalGap = t(optimalReviewGapKey(daysLeft))
 
               return (
                 <div
@@ -337,24 +352,24 @@ export function StudyPlannerMatrix({
                         {exam.title}
                       </h4>
                       <p className="text-xs text-tertiary font-mono mt-0.5">
-                        Scheduled for: {exam.date}
+                        {t('pln.mx.scheduled', { date: exam.date })}
                       </p>
                     </div>
 
                     <Badge tone={isUrgent ? 'danger' : isModerate ? 'warning' : 'success'}>
                       {daysLeft < 0
-                        ? 'Completed'
+                        ? t('pln.mx.completed')
                         : daysLeft === 0
-                          ? 'Today'
+                          ? t('pln.mx.today')
                           : daysLeft === 1
-                            ? 'Tomorrow'
-                            : `${daysLeft} Days Left`}
+                            ? t('pln.mx.tomorrow')
+                            : t('pln.mx.daysLeft', { n: daysLeft })}
                     </Badge>
                   </div>
 
                   <div className="space-y-1.5 text-xs text-neutral-600 dark:text-secondary border-t border-neutral-100 dark:border-neutral-800/80 pt-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-tertiary">Optimal Review Spacing:</span>
+                      <span className="font-medium text-tertiary">{t('pln.mx.spacing')}</span>
                       <span className="font-semibold text-ac-text dark:text-indigo-400">
                         {optimalGap}
                       </span>
@@ -363,12 +378,9 @@ export function StudyPlannerMatrix({
                     {isUrgent ? (
                       <div className="mt-2 rounded-lg bg-rose-100/60 dark:bg-rose-900/30 p-2.5 text-11 text-rose-800 dark:text-rose-200 space-y-1">
                         <div className="flex items-center gap-1 font-bold">
-                          <AlertTriangle className="h-3.5 w-3.5" /> High Stakes Phase (Final Week)
+                          <AlertTriangle className="h-3.5 w-3.5" /> {t('pln.mx.stakes')}
                         </div>
-                        <p>
-                          Avoid massed cramming. Take a timed mock exam and complete a 10-minute
-                          expressive writing bout to offload test anxiety (Ramirez & Beilock).
-                        </p>
+                        <p>{t('pln.mx.stakesBody')}</p>
                       </div>
                     ) : null}
                   </div>
@@ -385,8 +397,8 @@ export function StudyPlannerMatrix({
           title={
             <div className="flex items-center gap-2">
               <CalendarCheck className="h-4 w-4 text-status-success-text" />
-              <span>Enrolled Course Workloads</span>
-              <Badge tone="neutral">{courses.length} Active</Badge>
+              <span>{t('pln.mx.courses')}</span>
+              <Badge tone="neutral">{t('pln.mx.active', { n: courses.length })}</Badge>
             </div>
           }
         >
@@ -397,8 +409,8 @@ export function StudyPlannerMatrix({
                   {c.title}
                 </div>
                 <div className="flex items-center justify-between text-tertiary font-mono text-11">
-                  <span>Workload: ~{c.estHours}h</span>
-                  <span>{Math.round(c.progressFraction * 100)}% done</span>
+                  <span>{t('pln.mx.workload', { h: c.estHours })}</span>
+                  <span>{t('pln.mx.done', { pct: Math.round(c.progressFraction * 100) })}</span>
                 </div>
                 <div className="w-full bg-neutral-200 dark:bg-neutral-800 rounded-full h-1.5 overflow-hidden">
                   <div

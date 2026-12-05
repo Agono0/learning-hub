@@ -98,8 +98,10 @@ import { en as en_s61_coherence_studio } from '@learning-hub/core/i18n/catalogs/
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/s6an-placement'
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
+import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
 
 registerLaneCatalogs({
+  'pln-page': en_pln_page,
   'm1-state-messages': en_m1_state_messages,
   'a11-calibration-panel': en_a11_calibration_panel,
   'a16-capture-quick': en_a16_capture_quick,
