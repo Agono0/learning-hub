@@ -670,4 +670,18 @@ describe('swept Arabic count messages', () => {
     expect(say('s4l.audio-commute.tmrQueued', 1)).toBe('أُضيفت بطاقة واحدة إلى إعادة النوم الليلة')
     expect(say('s4l.audio-commute.tmrQueued', 100)).toBe('أُضيفت 100 بطاقة إلى إعادة النوم الليلة')
   })
+  it('agrees the count in the capture tag confirms, which carry a literal # in the tag', () => {
+    expect(say('caporg.tagConfirmRemove', 2, { tag: 'x' })).toBe(
+      'إزالة #x من لقطتين؟ لن تُحذف أي لقطة.',
+    )
+    expect(say('caporg.tagConfirmRemove', 11, { tag: 'x' })).toBe(
+      'إزالة #x من 11 لقطة؟ لن تُحذف أي لقطة.',
+    )
+    expect(say('caporg.tagConfirmRename', 2, { from: 'a', to: 'b' })).toBe(
+      'إعادة تسمية #a إلى #b في لقطتين؟',
+    )
+    expect(say('caporg.tagConfirmRename', 100, { from: 'a', to: 'b' })).toBe(
+      'إعادة تسمية #a إلى #b في 100 لقطة؟',
+    )
+  })
 })
