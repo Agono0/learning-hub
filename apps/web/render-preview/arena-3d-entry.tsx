@@ -9,7 +9,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import Arena3DPage from '../app/arena-3d/page'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
-import { guardianConfig } from '@learning-hub/core'
+import { guardianConfig } from '@learning-hub/core/arena'
 
 const params = new URLSearchParams(window.location.search)
 const lang = params.get('lang') === 'ar' ? 'ar' : 'en'

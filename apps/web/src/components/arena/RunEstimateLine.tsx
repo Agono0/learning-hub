@@ -7,7 +7,8 @@
  * otherwise a stated default. Flags boss-length runs. It is a planning aid:
  * the real queue can be shorter when fewer cards are due.
  */
-import { BOSS_CHALLENGE_THRESHOLD, estimateRunMinutes, type PaceStats } from '@learning-hub/core'
+import { BOSS_CHALLENGE_THRESHOLD } from '@learning-hub/core/arena'
+import { estimateRunMinutes, type PaceStats } from '@learning-hub/core/arena/progression'
 
 export function runEstimateText(cards: number, pace: PaceStats): string {
   const e = estimateRunMinutes(cards, pace, BOSS_CHALLENGE_THRESHOLD)

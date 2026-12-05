@@ -19,7 +19,7 @@
  *                          one transaction; a ruling survives the append.
  */
 import { z } from 'zod'
-import { XP_REWARDS } from '@learning-hub/core'
+import { XP_REWARDS } from '@learning-hub/core/xp'
 import {
   DEBATE_CASE_LIBRARY,
   FALLACY_DEFINITIONS,

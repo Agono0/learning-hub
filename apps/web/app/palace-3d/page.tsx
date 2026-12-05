@@ -18,13 +18,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { PalaceWalkHandle } from '@/lib/three/palace-walk-scene'
-import {
-  calculateSpatialAudioAttenuation,
-  moveAlongYaw,
-  type EnvironmentArchetype,
-  type SpatialLocus,
-  type SpatialVector3,
-} from '@learning-hub/core'
+import { calculateSpatialAudioAttenuation, moveAlongYaw } from '@learning-hub/core/spatial'
+import { type EnvironmentArchetype, type SpatialLocus, type SpatialVector3 } from '@learning-hub/core/spatial/types'
 import {
   ArrowDown,
   ArrowLeft,

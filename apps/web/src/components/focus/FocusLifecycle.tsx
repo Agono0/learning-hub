@@ -23,29 +23,12 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Coffee, Trash2 } from 'lucide-react'
 import { elapsed as backgroundTabElapsed } from '@learning-hub/core/shells/background-tab'
-import {
-  FocusSession,
-  InterruptionTracker,
-  CUE_VISUAL_KEYS,
-  DEFAULT_CUE_SETTINGS,
-  NO_ALLOWANCE,
-  STATE_WRITE_INTERVAL_SECONDS,
-  dayKey,
-  decideCue,
-  decideRestore,
-  defaultSessionDraft,
-  formatNumber,
-  grantAllowance,
-  isBreakStale,
-  milestoneDue,
-  shouldAutoResume,
-  speakerSilenced,
-  type AppCueId,
-  type CueSettings,
-  type SessionDraft,
-  type SessionOutcome,
-  type WrapUpSummary,
-} from '@learning-hub/core'
+import { FocusSession, defaultSessionDraft, type SessionDraft, type SessionOutcome, type WrapUpSummary } from '@learning-hub/core/focus/session'
+import { InterruptionTracker, STATE_WRITE_INTERVAL_SECONDS, isBreakStale, shouldAutoResume } from '@learning-hub/core/focus/interruption'
+import { CUE_VISUAL_KEYS, DEFAULT_CUE_SETTINGS, NO_ALLOWANCE, decideCue, grantAllowance, milestoneDue, speakerSilenced, type AppCueId, type CueSettings } from '@learning-hub/core/focus/app-sounds'
+import { dayKey } from '@learning-hub/core/streaks'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { decideRestore } from '@learning-hub/core'
 import { minuteOfDay } from '@/lib/notice-policy'
 import {
   noticeOnReturn,

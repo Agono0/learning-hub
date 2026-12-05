@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { Button, Panel, Badge, EpistemicNetworkHUD } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import type { EpistemicDiscourseModel, DiscourseUtterance } from '@learning-hub/core'
+import { type EpistemicDiscourseModel, type DiscourseUtterance } from '@learning-hub/core/epistemic/ena-engine'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**

@@ -10,7 +10,7 @@
 import React, { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { ListPlus, Plus } from 'lucide-react'
-import { parseShortSyntax } from '@learning-hub/core'
+import { parseShortSyntax } from '@learning-hub/core/tasks/short-syntax'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'

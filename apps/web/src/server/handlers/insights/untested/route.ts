@@ -12,7 +12,7 @@
  * the whole response is zod-validated at the boundary before returning, the
  * same contract as /api/weekly.
  */
-import { untestedMaterialResponseSchema } from '@learning-hub/core'
+import { untestedMaterialResponseSchema } from '@learning-hub/core/retrieval'
 import { listUntestedMaterial } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

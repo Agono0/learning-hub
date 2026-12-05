@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import type { CollaborativeEvaluation } from '@learning-hub/core'
+import { type CollaborativeEvaluation } from '@learning-hub/core/collaborative/collaborative-engine'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'

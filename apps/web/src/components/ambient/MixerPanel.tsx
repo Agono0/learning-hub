@@ -45,7 +45,10 @@ import {
   volumeForOutput,
 } from '@learning-hub/core/audio/volume-safety'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
-import type { MixerState, OutputKind, OutputProfiles, SoundFamily } from '@learning-hub/core'
+import { type MixerState } from '@learning-hub/core/audio/mixer'
+import { type OutputProfiles } from '@learning-hub/core/audio/volume-safety'
+import { type SoundFamily } from '@learning-hub/core/audio/generators/types'
+import type { type OutputKind } from '@learning-hub/core'
 import { ambientEngine } from '@/lib/ambient-engine'
 import {
   detectOutputKind,

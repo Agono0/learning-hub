@@ -30,20 +30,9 @@ import {
   Send,
   ShieldAlert,
 } from 'lucide-react'
-import {
-  EXAM_AIDS,
-  announceEvent,
-  carriesTashkeel,
-  examKeyAction,
-  mapStateSummary,
-  navigationAnnouncement,
-  resolveExamAids,
-  submitControl,
-  tashkeelView,
-  timerView,
-  type ExamAid,
-  type TashkeelMode,
-} from '@learning-hub/core'
+import { EXAM_AIDS, announceEvent, examKeyAction, mapStateSummary, navigationAnnouncement, resolveExamAids, submitControl, type ExamAid } from '@learning-hub/core/exam-sim/accessibility'
+import { carriesTashkeel, tashkeelView, type TashkeelMode } from '@learning-hub/core/exam-sim/tashkeel'
+import { timerView } from '@learning-hub/core/exam-sim/timing'
 import * as examRules from '@learning-hub/core/exam-rules'
 import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profiles'
 import { plainMathText } from '@learning-hub/core/notation'

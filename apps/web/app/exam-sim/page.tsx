@@ -3,7 +3,7 @@
 import React from 'react'
 
 import { useEffect, useRef, useState } from 'react'
-import { timerView } from '@learning-hub/core'
+import { timerView } from '@learning-hub/core/exam-sim/timing'
 import { useStoredSetting } from '@/lib/settings-store'
 import Link from 'next/link'
 import { useMutation, useQuery } from '@tanstack/react-query'

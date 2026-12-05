@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { buildAgenda } from '@learning-hub/core'
+import { buildAgenda } from '@learning-hub/core/agenda'
 import { CATALOGS } from '@learning-hub/core/i18n/index'
 import { makeDashCopy } from '../src/lib/dashboard-copy'
 import { nextAction } from '../src/components/dashboard/TodayHero'

@@ -20,12 +20,9 @@
  */
 import { z } from 'zod'
 import { inArray } from 'drizzle-orm'
-import {
-  evaluateMetacognitiveCalibrationProfile,
-  evaluateMetacognitiveProfile,
-  judgmentOfLearningSchema,
-  toTrialMetacognitiveRecords,
-} from '@learning-hub/core'
+import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine'
+import { evaluateMetacognitiveProfile, judgmentOfLearningSchema } from '@learning-hub/core/metacognition'
+import { toTrialMetacognitiveRecords } from '@learning-hub/core/metacognition/correction-crucible'
 import { getRevlogTrialRows } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db'

@@ -93,7 +93,7 @@ import {
   shareLoopbackDevGate,
 } from '@learning-hub/core/share-channels'
 import { prepareUpdateNote } from '@learning-hub/core/share-channels/update-note'
-import { subscriberView } from '@learning-hub/core'
+import { subscriberView } from '@learning-hub/core/share/card-reports'
 
 /**
  * The db sync helpers take the DOM fetch shape (`string | URL | Request`);

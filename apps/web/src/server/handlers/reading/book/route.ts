@@ -9,13 +9,8 @@
  * detected value, so a later import can detect again.
  */
 import { z } from 'zod'
-import {
-  buildBook,
-  detectBookDirection,
-  resolveBookDirection,
-  storedToPreference,
-  type Book,
-} from '@learning-hub/core'
+import { buildBook, type Book } from '@learning-hub/core/reading/reader-book'
+import { detectBookDirection, resolveBookDirection, storedToPreference } from '@learning-hub/core/reading/reader-direction'
 import {
   getBook,
   getReaderSettings,

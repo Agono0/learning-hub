@@ -19,7 +19,7 @@ import {
   type BundledAsset,
 } from '@learning-hub/core/assets/bundled'
 import type { NoticeRow } from '@learning-hub/core/assets/licences'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import './settings-lane-catalogs'
 
 export interface CreditsData {

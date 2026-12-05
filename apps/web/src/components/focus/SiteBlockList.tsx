@@ -14,7 +14,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ban, Globe, Plus, Trash2 } from 'lucide-react'
-import { BLOCKLIST_LIMITS } from '@learning-hub/core'
+import { BLOCKLIST_LIMITS } from '@learning-hub/core/focus-lock/blocklist'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'

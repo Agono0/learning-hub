@@ -8,7 +8,7 @@
  *
  * Access: requirePrincipal is the first call, as in every other route.
  */
-import { cardPreviewText } from '@learning-hub/core'
+import { cardPreviewText } from '@learning-hub/core/cards'
 import {
   describeFilter,
   filterKey,

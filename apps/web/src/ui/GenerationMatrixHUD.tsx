@@ -2,7 +2,7 @@
 
 import { lit } from '../lib/lane-literal'
 import { useState } from 'react'
-import type { GenerationEvaluationResult, GenerationLadder } from '@learning-hub/core'
+import { type GenerationEvaluationResult, type GenerationLadder } from '@learning-hub/core/generation'
 import { ArrowRight, Brain, CheckCircle2, HelpCircle, RotateCcw, Sparkles, Zap } from 'lucide-react'
 import { Badge } from './Feedback'
 import { StatCard } from './StatCard'

@@ -13,14 +13,7 @@
  *        risk, spacing/interleaving verdicts, substitution plan, composite.
  */
 import { z } from 'zod'
-import {
-  auditDesirableDifficulty,
-  auditInterleaving,
-  auditSpacing,
-  measuredBehaviorSchema,
-  selfReportedBehaviorSchema,
-  SELF_REPORT_PROMPTS,
-} from '@learning-hub/core'
+import { auditDesirableDifficulty, auditInterleaving, auditSpacing, measuredBehaviorSchema, selfReportedBehaviorSchema, SELF_REPORT_PROMPTS } from '@learning-hub/core/difficulty-audit'
 import { deriveMeasuredBehavior, AUDIT_WINDOW_DAYS } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

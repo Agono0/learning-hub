@@ -27,7 +27,7 @@ import {
   createFrictionGate,
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
-import { parseHabitStartQuery } from '@learning-hub/core'
+import { parseHabitStartQuery } from '@learning-hub/core/habits/scene-link'
 import {
   parseBlockStartQuery,
   plannerBlockFromRow,

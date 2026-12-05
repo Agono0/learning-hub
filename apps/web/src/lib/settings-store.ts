@@ -20,7 +20,7 @@
 
 import { useEffect, useState } from 'react'
 import { SETTINGS_REGISTRY, loadSetting } from '@learning-hub/core/settings/registry'
-import type { SettingValue } from '@learning-hub/core'
+import { type SettingValue } from '@learning-hub/core/settings/registry'
 import { deviceLocale } from '@learning-hub/core/i18n/locales'
 
 /** Custom event name broadcast on every write (same-tab storage events). */

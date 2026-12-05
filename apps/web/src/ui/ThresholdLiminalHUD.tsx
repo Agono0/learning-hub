@@ -3,7 +3,7 @@
 import React from 'react'
 import { Sparkles, KeyRound, AlertTriangle, CheckCircle2, Compass, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
-import type { LiminalPhase } from '@learning-hub/core'
+import { type LiminalPhase } from '@learning-hub/core/threshold/threshold-engine'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './lane-catalogs/subsets/src-ui--s57-hud-keys'

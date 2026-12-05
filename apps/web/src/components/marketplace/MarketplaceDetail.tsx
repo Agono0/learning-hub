@@ -35,7 +35,7 @@ import { offlineCopy, type OfflineLang } from '@/lib/marketplace-offline-copy'
 import { clearQueuedUpdate } from '@/lib/marketplace-update-queue'
 import { UPDATES_CHANGED_EVENT } from './UpdateQueuePanel'
 import { QUEUE_CHANGED_EVENT, QUEUE_FLUSHED_EVENT } from './InstallQueuePanel'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import './marketplace-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 

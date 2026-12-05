@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import { FocusGoalToday, FocusGoalWeek } from '@/components/focus/FocusGoalCard'
 import type { DayGoalProgress, WeekGoalProgress } from '@learning-hub/core/focus-goal'

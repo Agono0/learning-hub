@@ -40,16 +40,9 @@ import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
 import { useReadingAppearance } from '@/components/reading/use-reading-appearance'
 import { ReadingDeviceData } from '@/components/reading/ReadingDeviceData'
 
-import {
-  IDLE_ANSWER_TIMEOUT_MS,
-  noteReaderActivity,
-  readingSessionSummary,
-  resolveReadingGap,
-  startReadingSession,
-  tickReadingSession,
-  type IdleClassification,
-  type ReadingSession,
-} from '@learning-hub/core'
+import { IDLE_ANSWER_TIMEOUT_MS, noteReaderActivity, readingSessionSummary, resolveReadingGap, startReadingSession, tickReadingSession } from '@learning-hub/core/reading-session'
+import { type IdleClassification } from '@learning-hub/core/tasks/idle'
+import { type ReadingSession } from '@learning-hub/core'
 import {
   COVERAGE_ZONE_HIGH,
   COVERAGE_ZONE_LOW,

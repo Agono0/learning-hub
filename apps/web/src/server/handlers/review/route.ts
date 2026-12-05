@@ -34,16 +34,11 @@ import {
   type DelayedFeedbackCorrection,
   type ReviewPayload,
 } from '@learning-hub/db'
-import {
-  buildSession,
-  checkHypercorrection,
-  dayKey,
-  interleaveBy,
-  interleaveBySemanticDistance,
-  previewGrades,
-  type Grade,
-  type SessionMode,
-} from '@learning-hub/core'
+import { buildSession, interleaveBy } from '@learning-hub/core/review'
+import { checkHypercorrection, interleaveBySemanticDistance } from '@learning-hub/core/cognitive-load'
+import { dayKey } from '@learning-hub/core/streaks'
+import { type Grade } from '@learning-hub/core/types'
+import { previewGrades, type SessionMode } from '@learning-hub/core'
 import {
   describeResolution,
   resolveTeachingConfig,

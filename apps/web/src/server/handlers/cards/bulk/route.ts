@@ -13,7 +13,8 @@
  * action word typed in the reader's language (rule 4). Both are enforced here, not only in the UI.
  */
 import { z } from 'zod'
-import { cardPreviewText, eventBus } from '@learning-hub/core'
+import { cardPreviewText } from '@learning-hub/core/cards'
+import { eventBus } from '@learning-hub/core/events'
 import {
   BROWSER_READ_CEILING,
   CONFIRM_WORDS,

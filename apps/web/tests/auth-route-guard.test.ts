@@ -16,7 +16,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PUBLIC_ROUTES } from '@learning-hub/core'
+import { PUBLIC_ROUTES } from '@learning-hub/core/permissions/guard'
 
 const SRC = resolve(__dirname, '../src')
 const ROOT = join(SRC, 'server/handlers')

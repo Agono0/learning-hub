@@ -12,7 +12,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import {
   weekView,

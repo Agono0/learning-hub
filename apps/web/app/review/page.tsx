@@ -52,15 +52,9 @@ import {
   hapticWarning,
   hapticHypercorrection,
 } from '@/platform/haptics'
-import {
-  applyMistake,
-  evaluateMetacognitiveProfile,
-  evaluateSpokenAnswer,
-  initialEnergy,
-  MAX_ENERGY,
-  stepsToShow,
-  workedExampleFade,
-} from '@learning-hub/core'
+import { applyMistake, initialEnergy, MAX_ENERGY, stepsToShow, workedExampleFade } from '@learning-hub/core/review'
+import { evaluateMetacognitiveProfile } from '@learning-hub/core/metacognition'
+import { evaluateSpokenAnswer } from '@learning-hub/core/audio'
 import {
   DEFAULT_SR_CRITERION,
   initialSrState,

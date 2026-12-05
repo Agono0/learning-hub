@@ -5,7 +5,7 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { AboutCredits, type CreditsData } from '../src/components/settings/AboutCredits'
 import credits from '../public/credits.json'
 
