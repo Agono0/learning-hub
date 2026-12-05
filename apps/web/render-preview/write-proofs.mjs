@@ -23,7 +23,8 @@
  */
 
 /** A control or a claim that means the preset is about a write. */
-const WRITE_CONTROL = /(apply|save|delete|remove|add (a )?card|add task|send|submit|create|confirm|accept|suspend|reopen|complete)/i
+const WRITE_CONTROL =
+  /(apply|save|delete|remove|add (a )?card|add task|send|submit|create|confirm|accept|suspend|reopen|complete)/i
 const WRITE_CLAIM = /(saved|applied|deleted|removed|created|accepted|added|suspended|confirmed)/i
 
 /** Where the page's recorded requests live, in the page. Runs in the browser. */
@@ -88,8 +89,14 @@ function matches(w, c) {
  * The undeclared check runs for any preset that declares `writes` or `readOnly: true`; a `readOnly`
  * preset that sends any non-GET request fails here too.
  */
-export function unbackedWrites(preset, state, calls) {
+export function unbackedWrites(preset, state, recordedCalls, wire = []) {
   const failures = []
+  // The page's own recorder, plus any write the browser sent that the recorder did not list.
+  const extra = wire.filter(
+    (x) => !(recordedCalls || []).some((c) => c.method === x.method && c.path === x.path),
+  )
+  const calls =
+    recordedCalls === null && extra.length === 0 ? null : [...(recordedCalls || []), ...extra]
   const declared = (preset.writes || []).filter((w) => !w.state || w.state === state)
   for (const w of declared) {
     if (calls === null) {
@@ -100,12 +107,16 @@ export function unbackedWrites(preset, state, calls) {
     }
     const sent = calls.filter((c) => matches(w, c))
     if (sent.length === 0)
-      failures.push(`write ${w.method} ${w.path}: no matching request was sent (${calls.length} recorded)`)
+      failures.push(
+        `write ${w.method} ${w.path}: no matching request was sent (${calls.length} recorded)`,
+      )
     else if (!sent.some((c) => c.status === undefined || c.status < 400))
-      failures.push(`write ${w.method} ${w.path}: every matching request was refused (${sent.map((c) => c.status)})`)
+      failures.push(
+        `write ${w.method} ${w.path}: every matching request was refused (${sent.map((c) => c.status)})`,
+      )
   }
-  const checked = (preset.writes && preset.writes.length > 0) || preset.readOnly === true
-  if (checked && calls !== null) {
+  // Every preset is checked, declared or not: one that declares nothing and still sends a write fails.
+  if (calls !== null) {
     for (const c of calls) {
       if (c.method === 'GET') continue
       if (!declared.some((w) => matches(w, c)))

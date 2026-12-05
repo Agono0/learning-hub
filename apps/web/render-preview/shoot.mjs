@@ -74,10 +74,7 @@ function commonProbe() {
         x: rect.left + rect.width / 2 + window.scrollX,
         y: rect.top + rect.height / 2 + window.scrollY,
         visible:
-          rect.width > 0 &&
-          rect.height > 0 &&
-          rect.bottom > 0 &&
-          rect.top < window.innerHeight,
+          rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight,
       }
     })(),
     text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 200),
@@ -157,7 +154,11 @@ async function sampleFrame(page, png, panelBox, fullPage) {
         panel,
       }
     },
-    { dataUrl: `data:image/png;base64,${png.toString('base64')}`, box: panelBox, whole: Boolean(fullPage) },
+    {
+      dataUrl: `data:image/png;base64,${png.toString('base64')}`,
+      box: panelBox,
+      whole: Boolean(fullPage),
+    },
   )
 }
 
@@ -219,6 +220,19 @@ async function shootOne(browser, job, preset, state, size, theme) {
     ...(job.storageState ? { storageState: job.storageState } : {}),
   })
   const page = await context.newPage()
+  // Every non-GET request the browser itself sends, whatever the page records: a fixture that
+  // answers inside the page never reaches here (its own recorder covers it), but a page that really
+  // sends a write does, and a preset that declared nothing cannot hide it.
+  const wire = []
+  page.on('request', (request) => {
+    const method = request.method()
+    if (method === 'GET' || method === 'HEAD' || request.url().startsWith('data:')) return
+    let pathname = request.url()
+    try {
+      pathname = new URL(request.url()).pathname
+    } catch {}
+    wire.push({ method, path: pathname })
+  })
   page.setDefaultTimeout(job.timeout)
   const errors = []
   // An uncaught exception is not console noise: the page broke while it was being driven. It is kept
@@ -299,7 +313,7 @@ async function shootOne(browser, job, preset, state, size, theme) {
   const failures = []
   if (pageErrors.length) failures.push(...pageErrors)
   if (afterFailure) failures.push(afterFailure)
-  failures.push(...unbackedWrites(preset, state.label, recorded))
+  failures.push(...unbackedWrites(preset, state.label, recorded, wire))
   if (probe.overflow > 1) failures.push(`sideways scroll: ${probe.overflow}px`)
   if (preset.check) failures.push(...((await preset.check(probe, ctx)) || []))
 
