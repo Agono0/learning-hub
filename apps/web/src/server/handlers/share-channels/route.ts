@@ -319,7 +319,13 @@ const postSchema = z.discriminatedUnion('action', [
     note: z.string().max(280).optional(),
   }),
   z.object({ action: z.literal('report-mine'), channelId: z.string().min(1) }),
-  z.object({ action: z.literal('report-queue'), channelId: z.string().min(1) }),
+  z.object({
+    action: z.literal('report-queue'),
+    channelId: z.string().min(1),
+    // One page of open reports, with the channel's real total beside it.
+    limit: z.number().int().min(1).max(200).optional(),
+    offset: z.number().int().min(0).max(5000).optional(),
+  }),
   z.object({ action: z.literal('report-dismiss'), reportId: z.string().min(1) }),
 ])
 
@@ -778,8 +784,20 @@ export const POST = withRoute(async (req: Request) => {
         reports: subscriberView(listCardReports(body.channelId), body.channelId, principal.actorId),
       })
     }
-    case 'report-queue':
-      return Response.json({ ok: true, queue: publisherQueueForChannel(body.channelId) })
+    case 'report-queue': {
+      const page = publisherQueueForChannel(body.channelId, {
+        limit: body.limit,
+        offset: body.offset,
+      })
+      return Response.json({
+        ok: true,
+        queue: page.groups,
+        total: page.total,
+        reportTotal: page.reportTotal,
+        limit: page.limit,
+        offset: page.offset,
+      })
+    }
     case 'report-dismiss':
       return Response.json({ ok: true, dismissed: dismissCardReport(body.reportId) })
   }
