@@ -141,6 +141,8 @@ function TaskImportScreen() {
         </div>
       ) : null}
       <PlanImportPanel
+        keyPrefix="s4l.tasks-import"
+        showHeader={false}
         preview={preview}
         batches={batches}
         busy={busy}

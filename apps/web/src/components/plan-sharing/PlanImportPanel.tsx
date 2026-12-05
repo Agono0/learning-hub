@@ -44,6 +44,13 @@ export interface PlanImportPanelProps {
   onCommit: () => void
   onUndo: (batchId: string) => void
   t: { t: (key: string, vars?: Record<string, string>) => string }
+  /**
+   * Catalog prefix for this panel's own copy. A route from another lane passes its own, so the words
+   * on that route belong to that lane's catalog and this component stays one implementation.
+   */
+  keyPrefix?: string
+  /** False when the route already renders its own page title above the panel. */
+  showHeader?: boolean
 }
 
 const date = (ms: number, lang: 'en' | 'ar') =>
@@ -60,19 +67,24 @@ export function PlanImportPanel({
   onCommit,
   onUndo,
   t,
+  keyPrefix = 'planShare.import',
+  showHeader = true,
 }: PlanImportPanelProps) {
   const [csv, setCsv] = useState('')
+  const k = (suffix: string) => `${keyPrefix}.${suffix}`
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold">{t.t('planShare.import.title')}</h1>
-        <p className="mt-1 text-sm opacity-70">{t.t('planShare.import.intro')}</p>
-      </header>
+      {showHeader ? (
+        <header>
+          <h1 className="text-2xl font-semibold">{t.t(k('title'))}</h1>
+          <p className="mt-1 text-sm opacity-70">{t.t(k('intro'))}</p>
+        </header>
+      ) : null}
 
       <section className="space-y-2">
         <label className="text-sm opacity-70" htmlFor="import-csv">
-          {t.t('planShare.import.paste')}
+          {t.t(k('paste'))}
         </label>
         <textarea
           id="import-csv"
@@ -87,14 +99,14 @@ export function PlanImportPanel({
           disabled={busy || csv.trim() === ''}
           onClick={() => onPreview(csv)}
         >
-          {t.t('planShare.import.preview')}
+          {t.t(k('preview'))}
         </button>
       </section>
 
       {preview ? (
         <section className="space-y-3">
           <p className="text-sm">
-            {t.t('planShare.import.counts', {
+            {t.t(k('counts'), {
               create: String(preview.counts.create),
               merge: String(preview.counts.merge),
               skip: String(preview.counts.skip),
@@ -105,9 +117,9 @@ export function PlanImportPanel({
               <thead>
                 <tr className="text-start opacity-70">
                   <th className="py-1 pe-2">#</th>
-                  <th className="py-1 pe-2">{t.t('planShare.import.col.title')}</th>
-                  <th className="py-1 pe-2">{t.t('planShare.import.col.due')}</th>
-                  <th className="py-1">{t.t('planShare.import.col.action')}</th>
+                  <th className="py-1 pe-2">{t.t(k('col.title'))}</th>
+                  <th className="py-1 pe-2">{t.t(k('col.due'))}</th>
+                  <th className="py-1">{t.t(k('col.action'))}</th>
                 </tr>
               </thead>
               <tbody>
@@ -117,9 +129,9 @@ export function PlanImportPanel({
                     <td className="py-1 pe-2">{row.title ?? '—'}</td>
                     <td className="py-1 pe-2">{row.dueDate ?? '—'}</td>
                     <td className="py-1">
-                      {t.t(`planShare.import.action.${row.action}`)}
-                      {row.reason ? ` · ${t.t(`planShare.import.reason.${row.reason}`)}` : ''}
-                      {row.minutesIgnored ? ` · ${t.t('planShare.import.minutesIgnored')}` : ''}
+                      {t.t(k(`action.${row.action}`))}
+                      {row.reason ? ` · ${t.t(k(`reason.${row.reason}`))}` : ''}
+                      {row.minutesIgnored ? ` · ${t.t(k('minutesIgnored'))}` : ''}
                     </td>
                   </tr>
                 ))}
@@ -132,16 +144,14 @@ export function PlanImportPanel({
             disabled={busy || preview.counts.create + preview.counts.merge === 0}
             onClick={onCommit}
           >
-            {t.t('planShare.import.commit')}
+            {t.t(k('commit'))}
           </button>
         </section>
       ) : null}
 
       <section className="space-y-2">
-        <h2 className="font-medium">{t.t('planShare.import.batches')}</h2>
-        {batches.length === 0 ? (
-          <p className="text-sm opacity-70">{t.t('planShare.import.noBatches')}</p>
-        ) : null}
+        <h2 className="font-medium">{t.t(k('batches'))}</h2>
+        {batches.length === 0 ? <p className="text-sm opacity-70">{t.t(k('noBatches'))}</p> : null}
         <ul className="space-y-2">
           {batches.map((batch) => (
             <li
@@ -150,7 +160,7 @@ export function PlanImportPanel({
             >
               <span className="opacity-60">{date(batch.createdAt, lang)}</span>
               <span>
-                {t.t('planShare.import.batchLine', {
+                {t.t(k('batchLine'), {
                   rows: String(batch.rowCount),
                   created: String(batch.created),
                   filled: String(batch.filled),
@@ -163,10 +173,10 @@ export function PlanImportPanel({
                   disabled={busy}
                   onClick={() => onUndo(batch.id)}
                 >
-                  {t.t('planShare.import.undo')}
+                  {t.t(k('undo'))}
                 </button>
               ) : (
-                <span className="text-xs opacity-60">{t.t('planShare.import.undone')}</span>
+                <span className="text-xs opacity-60">{t.t(k('undone'))}</span>
               )}
             </li>
           ))}
