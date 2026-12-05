@@ -93,6 +93,7 @@ export function Bookmarks() {
   const [groupDraft, setGroupDraft] = useState('')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [confirmDeleteGroup, setConfirmDeleteGroup] = useState<string | null>(null)
+  const [groupDeleteError, setGroupDeleteError] = useState<string | null>(null)
   const [removed, setRemoved] = useState<{ id: string; title: string } | null>(null)
   const dragId = useRef<string | null>(null)
 
@@ -174,8 +175,24 @@ export function Bookmarks() {
       return
     }
     setLinkError(null)
-    setLinkDraft('')
-    await api('/api/bookmarks', 'POST', { kind: 'url', target })
+    try {
+      await api('/api/bookmarks', 'POST', { kind: 'url', target })
+      setLinkDraft('')
+    } catch (err) {
+      // The typed link stays so the person can retry it, and the refusal is said.
+      setLinkError(writeFailureText(err, 'that link'))
+    }
+  }
+
+  async function deleteGroup(id: string, keep: boolean) {
+    setGroupDeleteError(null)
+    try {
+      await api(`/api/bookmarks/groups/${encodeURIComponent(id)}${keep ? '?keep=1' : ''}`, 'DELETE')
+      setConfirmDeleteGroup(null)
+    } catch (err) {
+      // The confirm stays open: closing it would leave the group in place with no word.
+      setGroupDeleteError(writeFailureText(err, 'that group'))
+    }
   }
 
   async function addPage() {
@@ -470,7 +487,10 @@ export function Bookmarks() {
                     </IconButton>
                     <IconButton
                       label={t('bookmarks.group.delete')}
-                      onClick={() => setConfirmDeleteGroup(group.id)}
+                      onClick={() => {
+                        setGroupDeleteError(null)
+                        setConfirmDeleteGroup(group.id)
+                      }}
                     >
                       <Trash2 className="h-4 w-4" />
                     </IconButton>
@@ -481,36 +501,32 @@ export function Bookmarks() {
                 <div className="mb-2">
                   <Callout tone="neutral">
                     <p className="text-sm">{t('bookmarks.group.delete.prompt')}</p>
+                    {groupDeleteError && (
+                      <p role="alert" className="mt-1 text-sm text-danger-text">
+                        {groupDeleteError}
+                      </p>
+                    )}
                     <div className="mt-2 flex flex-wrap gap-2">
                       <button
                         type="button"
                         className="btn-secondary"
-                        onClick={() => {
-                          setConfirmDeleteGroup(null)
-                          void api(
-                            `/api/bookmarks/groups/${encodeURIComponent(group.id)}?keep=1`,
-                            'DELETE',
-                          )
-                        }}
+                        onClick={() => void deleteGroup(group.id, true)}
                       >
                         {t('bookmarks.group.delete.keep')}
                       </button>
                       <Button
                         variant="danger"
-                        onClick={() => {
-                          setConfirmDeleteGroup(null)
-                          void api(
-                            `/api/bookmarks/groups/${encodeURIComponent(group.id)}`,
-                            'DELETE',
-                          )
-                        }}
+                        onClick={() => void deleteGroup(group.id, false)}
                       >
                         {t('bookmarks.group.delete.all')}
                       </Button>
                       <button
                         type="button"
                         className="btn-ghost"
-                        onClick={() => setConfirmDeleteGroup(null)}
+                        onClick={() => {
+                          setConfirmDeleteGroup(null)
+                          setGroupDeleteError(null)
+                        }}
                       >
                         {t('bookmarks.group.delete.cancel')}
                       </button>
