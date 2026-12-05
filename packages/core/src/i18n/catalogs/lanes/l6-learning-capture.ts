@@ -455,6 +455,12 @@ export const en: Record<string, string> = {
   'l6.studyTimer.corrected': 'Includes corrected sessions: {n} min.',
   'l6.studyTimer.minutes': '{n} min',
   'l6.studyTimer.edited': 'edited',
+  'l6.studyTimer.openTitle': 'A session is already open',
+  'l6.studyTimer.openBody':
+    'It started at {time}. The timer stops while this page is closed, so the minutes before now were not tracked. Resuming keeps this session and counts only the time from now.',
+  'l6.studyTimer.resumeOpen': 'Resume this session',
+  'l6.studyTimer.endOpen': 'End it now',
+  'l6.studyTimer.openRow': 'still open',
   // Inbox automation: auto tags, usage and weekly review (spec 17.25 RLS-003, RLS-004, RLS-005)
   'l6.automation.title': 'Inbox automation',
   'l6.automation.subtitle': 'Auto tags, capture limits and your weekly review.',
