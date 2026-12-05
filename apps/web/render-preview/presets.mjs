@@ -177,6 +177,20 @@ const SCREEN_CHECK = (probe) => [
 ]
 
 export const PRESETS = {
+  'share-reader': {
+    page: 'share-reader.html',
+    states: [
+      { label: 'viewer', query: 'lang=en&role=viewer' },
+      { label: 'viewer-ar', query: 'lang=ar&role=viewer' },
+      { label: 'commenter', query: 'lang=en&role=commenter' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 600,
+    name: 'share-reader-{state}-{width}-{theme}.png',
+  },
+
   discussion: {
     page: 'discussion.html',
     states: [
