@@ -10,6 +10,8 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 
 import { ArgumentationStudio } from '../../src/components/ArgumentationStudio'
 import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios.ar'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
+import { createAppTranslator } from '@/lib/app-translator'
 
 beforeEach(() => {
   window.localStorage.setItem('language.locale', JSON.stringify('ar'))
@@ -33,8 +35,16 @@ it('renders the tab strip accessible name from the Arabic catalog', () => {
 })
 
 it('leaves no English step heading on the first tab', () => {
-  render(<ArgumentationStudio />)
+  const { container } = render(<ArgumentationStudio />)
 
-  expect(screen.queryByText('Claim Articulation (McNeill CER Step 1)')).toBeNull()
-  expect(screen.queryByText('Focal Scientific Question')).toBeNull()
+  // The English sentences come from the lane catalog, not from strings typed here, so editing the
+  // copy moves the assertion with it - a typed string would keep passing while testing nothing.
+  // Both sides are compared with the bidi isolates stripped, because the translator wraps a filled
+  // value in U+2068/U+2069 (the shape #3501 fixed).
+  const strip = (v: string) => v.replace(/[\u2066-\u2069]/g, '')
+  const english = createAppTranslator('en', 'auto', { catalogs: { en: s4En } })
+  const text = strip(container.textContent ?? '')
+
+  expect(text).not.toContain(strip(english.t('s4m.argumentation.02')))
+  expect(text).not.toContain(strip(english.t('s4m.argumentation.05')))
 })
