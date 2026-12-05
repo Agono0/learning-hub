@@ -10,6 +10,7 @@
  * template so Arabic word order decides, not English word order.
  */
 export const en: Record<string, string> = {
+  'account.title': 'Account',
   // Account settings: the handle (PRM-101 rule 2).
   'principal.handle.label': 'Handle',
   'principal.handle.help': '3 to 32 letters, digits or underscore. Unique in this workspace.',
