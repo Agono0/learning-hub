@@ -12,11 +12,10 @@
  * second sends it, so a refusal is never one stray click away. A row that is already decided or
  * withdrawn says so instead of offering the button, and a queue that did not load can be asked again.
  */
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Dispute, DisputeOutcome } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
-import { formatAppDate } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -189,6 +188,12 @@ function DisputeRow({
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  // Intl directly, as the sibling exam components do. '@/lib/format' imports the whole core barrel,
+  // which put ~1 MB on this route's eager path.
+  const dateFormat = useMemo(
+    () => new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', { dateStyle: 'medium' }),
+    [locale],
+  )
   const [outcome, setOutcome] = useState<DecisionOutcome>('upheld')
   const [credit, setCredit] = useState('1')
   const [reason, setReason] = useState('')
@@ -211,7 +216,7 @@ function DisputeRow({
       <p className="text-sm text-secondary">{row.dispute.reason}</p>
       <p className="text-xs text-tertiary">
         {t('exam.disputeQueue.openedByLearner', {
-          date: formatAppDate(new Date(row.dispute.openedAt)),
+          date: dateFormat.format(new Date(row.dispute.openedAt)),
         })}
       </p>
       {row.dispute.decisions.length > 0 && (
