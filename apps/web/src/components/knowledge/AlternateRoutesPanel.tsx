@@ -24,7 +24,8 @@ import {
   type AlternateReason,
 } from '@learning-hub/core/knowledge-graph/path-alt'
 import type { LinkGraph } from '@learning-hub/core/pages/link-graph'
-import { apiGet } from '@/lib/transport'
+import { pagesRequest } from '@/lib/pages-api'
+import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pageLink } from '@/lib/page-navigation'
 import { Panel } from '@/ui'
@@ -74,6 +75,8 @@ export function routeSummary(
   }
 }
 
+const WORKSPACE_KEY = 'pages-active-workspace'
+
 export function AlternateRoutesPanel({
   graph,
   initialFrom = '',
@@ -91,9 +94,18 @@ export function AlternateRoutesPanel({
     [translator],
   )
 
+  // /api/pages refuses a request with no workspace, so the list waits for the id the pages screens
+  // resolve the same way (the stored one, else the first workspace).
+  const workspaceQ = useQuery({
+    queryKey: ['pages-workspace'],
+    queryFn: () =>
+      resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY)),
+  })
+  const workspaceId = workspaceQ.data ?? null
   const pagesQ = useQuery({
-    queryKey: ['pages'],
-    queryFn: () => apiGet<{ pages: PageRow[] }>('/api/pages'),
+    queryKey: ['pages', workspaceId],
+    queryFn: () => pagesRequest<{ pages: PageRow[] }>('pages', workspaceId ?? undefined),
+    enabled: workspaceId !== null,
   })
   const updatedAt = useMemo(() => {
     const map = new Map<string, number>()
