@@ -5,7 +5,7 @@ import { formatMessage, hasPlural, validateMessage } from '../src/i18n/plural'
 
 /**
  * Arabic count messages that were frozen in one grammatical form and now select on the count
- * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes; batch 3: l7 forms and site-nav; batch 4: l6 learning capture and reading lists; batch 5: the nine lanes planner, l11b, l6b, designer, designerPanels, focus, studios, template, vault). Each batch adds its keys here.
+ * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes; batch 3: l7 forms and site-nav; batch 4: l6 learning capture and reading lists; batch 5: the nine lanes planner, l11b, l6b, designer, designerPanels, focus, studios, template, vault; batch 6: the l5 security-vault lane). Each batch adds its keys here.
  */
 const SWEPT = [
   'l6.chunks.overdue',
@@ -391,6 +391,9 @@ const SWEPT = [
   'index.build.progress',
   'backup.workspace.restored',
   'a11y.panel.total',
+  // Batch 6: the l5 security-vault lane, whose timing sentence shipped with a bare dual noun
+  // after an interpolated number.
+  'metadata.timing.line',
 ]
 
 const arabic = (key: string): string => {
