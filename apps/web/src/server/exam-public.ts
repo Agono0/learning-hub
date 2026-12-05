@@ -14,6 +14,7 @@
  * the shuffled payload, so the page also sends the text it placed, and `restoreAnswer` turns that
  * back into positions in the stored row before grading.
  */
+import { createHmac } from 'node:crypto'
 import type { Exercise, ExerciseType } from '@learning-hub/core/practice'
 
 type Row = Record<string, unknown>
@@ -79,6 +80,32 @@ export function secureRandom(): number {
   return buf[0]! / 4294967296
 }
 
+/**
+ * A generator keyed by the install's secret. The same key and context give the same sequence on
+ * every request, so a refetch does not move the items under an answer already placed; without the
+ * key the sequence cannot be rebuilt. `context` should name the learner and the question.
+ */
+export function keyedRandom(key: string, context: string): Random {
+  let n = 0
+  return () => {
+    const digest = createHmac('sha256', key).update(`${context}:${n++}`).digest()
+    return digest.readUInt32BE(0) / 4294967296
+  }
+}
+
+/**
+ * Where the question is shown. A final exam withholds every key. A lesson is practice: its
+ * free-text model answer and code solution are the self-check the learner compares against, and
+ * their score is the learner's own, so they stay. Everything else is held back on both.
+ */
+export type Surface = 'exam' | 'lesson'
+
+/** Withheld on an exam, shown in a lesson, because the self-check UI reads them. */
+export const LESSON_REVEALS = {
+  freetext: ['modelAnswer'],
+  code: ['solution'],
+} as const
+
 function shuffle<T>(items: readonly T[], rand: Random, notIdentity = true): T[] {
   const out = [...items]
   const original = [...items]
@@ -106,12 +133,21 @@ function derangement(n: number, rand: Random): number[] {
 
 const BLANK = /\{\{[^{}]+\}\}/g
 
-export function publicExercise(exercise: Exercise, rand: Random = secureRandom): Exercise {
+export function publicExercise(
+  exercise: Exercise,
+  rand: Random = secureRandom,
+  surface: Surface = 'exam',
+): Exercise {
   const row = exercise as unknown as Row
   const type = exercise.type
   const out: Row = {}
   for (const key of COMMON_PUBLIC_FIELDS) if (row[key] !== undefined) out[key] = row[key]
   for (const key of PUBLIC_FIELDS[type]) if (row[key] !== undefined) out[key] = row[key]
+
+  if (surface === 'lesson') {
+    const reveals = (LESSON_REVEALS as Record<string, readonly string[]>)[type] ?? []
+    for (const key of reveals) if (row[key] !== undefined) out[key] = row[key]
+  }
 
   switch (exercise.type) {
     case 'cloze':
