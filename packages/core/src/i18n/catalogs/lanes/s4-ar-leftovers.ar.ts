@@ -235,5 +235,6 @@ export const ar: Record<string, string> = {
   's4l.worklog.keep': 'إبقاء',
   's4l.worklog.deleteAria': 'احذف جلسة {duration} في {day}',
   's4l.worklog.deleteFailed': 'لم يثبت التصحيح. حاول مرة أخرى.',
+  's4l.worklog.retry': 'أعد المحاولة',
   's4l.worklog.started': 'بدأ {time}',
 }

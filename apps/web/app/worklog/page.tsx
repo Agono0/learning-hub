@@ -21,7 +21,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Download, History, Trash2 } from 'lucide-react'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
+import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/ui'
 import { useAppFormatters } from '@/lib/format'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
@@ -78,6 +78,8 @@ export default function WorklogPage() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [confirmingId, setConfirmingId] = useState<number | null>(null)
+  // The session whose delete failed, so the retry button has something to retry.
+  const [failedId, setFailedId] = useState<number | null>(null)
   const [exporting, setExporting] = useState(false)
 
   // Hydration-safe: ranges are computed after mount so server markup (the
@@ -109,12 +111,16 @@ export default function WorklogPage() {
   }, [rollup.data])
 
   const deleteSession = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your work log'),
+    onError: (err, id) => {
+      reportWriteFailure(err, 'your work log')
+      setFailedId(id)
+    },
     mutationFn: async (id: number) => {
       await apiSend(`/api/tasks-time/${id}`, 'DELETE')
     },
     onSuccess: () => {
       setConfirmingId(null)
+      setFailedId(null)
       void qc.invalidateQueries({ queryKey: ['tasks-worklog'] })
       void qc.invalidateQueries({ queryKey: ['tasks-time'] })
     },
@@ -177,7 +183,11 @@ export default function WorklogPage() {
       </div>
 
       {rollup.isLoading || sessions.isLoading ? (
-        <p className="text-sm text-tertiary">{t('s4l.worklog.loading')}</p>
+        <div className="space-y-4">
+          <p className="sr-only">{t('s4l.worklog.loading')}</p>
+          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
       ) : !hasActivity ? (
         <EmptyState
           icon={<CalendarDays className="h-8 w-8" aria-hidden />}
@@ -187,7 +197,7 @@ export default function WorklogPage() {
         </EmptyState>
       ) : (
         <>
-          <section className="panel space-y-4" aria-label={t('s4l.worklog.rollupsLabel')}>
+          <Panel title={t('s4l.worklog.rollupsLabel')}>
             <div className="flex flex-wrap items-baseline gap-2">
               <p className="text-2xl font-semibold text-strong">{formatMs(data?.totalMs ?? 0)}</p>
               <Badge tone="neutral">
@@ -240,13 +250,12 @@ export default function WorklogPage() {
                 </ul>
               </div>
             ) : null}
-          </section>
+          </Panel>
 
-          <section className="panel space-y-3" aria-label={t('s4l.worklog.sessionsLabel')}>
-            <h2 className="text-sm font-semibold text-strong">
-              {t('s4l.worklog.sessions.title', { n: String(sessions.data?.logs.length ?? 0) })}
-            </h2>
-            <p className="text-xs text-tertiary">{t('s4l.worklog.sessions.hint')}</p>
+          <Panel
+            title={t('s4l.worklog.sessions.title', { n: String(sessions.data?.logs.length ?? 0) })}
+            description={t('s4l.worklog.sessions.hint')}
+          >
             <ul className="space-y-2">
               {sessions.data?.logs.map((log) => (
                 <li
@@ -294,11 +303,24 @@ export default function WorklogPage() {
               ))}
             </ul>
             {deleteSession.isError ? (
-              <p role="alert" className="text-sm text-secondary">
-                {t('s4l.worklog.deleteFailed')}
-              </p>
+              <div
+                role="alert"
+                className="flex flex-wrap items-center gap-3 text-sm text-secondary"
+              >
+                <span>{t('s4l.worklog.deleteFailed')}</span>
+                {failedId !== null ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    loading={deleteSession.isPending}
+                    onClick={() => deleteSession.mutate(failedId)}
+                  >
+                    {t('s4l.worklog.retry')}
+                  </Button>
+                ) : null}
+              </div>
             ) : null}
-          </section>
+          </Panel>
         </>
       )}
     </div>
