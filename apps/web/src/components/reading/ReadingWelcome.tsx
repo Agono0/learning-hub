@@ -20,7 +20,6 @@ import {
 } from '@/components/reading/use-reading-appearance'
 import { FirstHint } from '@/components/reading/FirstHint'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
-import { readingErrorMessage } from '@/components/reading/reading-errors'
 import { ReadingTour } from '@/components/reading/ReadingTour'
 import {
   CONTRASTS,
@@ -78,7 +77,6 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
   const [state, setState] = useState<FirstReadState | null>(null)
   const [tour, setTour] = useState<TourState>(TOUR_IDLE)
   const [error, setError] = useState<OpenError | null>(null)
-  const [keepFailed, setKeepFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [added, setAdded] = useState(false)
   const [link, setLink] = useState('')
@@ -163,7 +161,6 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
 
   const keepSample = async () => {
     setBusy(true)
-    setKeepFailed(null)
     try {
       await apiSend('/api/reading/ingest', 'POST', {
         mode: 'markdown',
@@ -172,10 +169,6 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       })
       await qc.invalidateQueries()
       setAdded(true)
-    } catch (e) {
-      // A write that fails says so. Without this the button re-enabled and the reader could not tell
-      // whether the sample had been kept.
-      setKeepFailed(readingErrorMessage(e, t, 'wlc.sample.keepFailed'))
     } finally {
       setBusy(false)
     }
@@ -259,19 +252,6 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
             {t('wlc.hint.reset')}
           </button>
         </div>
-        {keepFailed ? (
-          <div role="alert" className="mt-2 text-sm text-danger-text" data-testid="welcome-keep-failed">
-            <p>{keepFailed}</p>
-            <button
-              type="button"
-              className="mt-1 min-h-11 px-2 underline"
-              disabled={busy}
-              onClick={() => void keepSample()}
-            >
-              {t('wlc.sample.keepRetry')}
-            </button>
-          </div>
-        ) : null}
         {added ? (
           <p role="status" className="mt-2 text-sm">
             {t('wlc.added')}{' '}

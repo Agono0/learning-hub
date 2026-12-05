@@ -163,21 +163,6 @@ describe('welcome page', () => {
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).tourFinished).toBe(true)
   })
 
-  it('says when the sample could not be kept, and retries it', async () => {
-    send.mockRejectedValueOnce({})
-    page()
-    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keep'] }))
-    const alert = await screen.findByTestId('welcome-keep-failed')
-    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.sample.keepFailed'])
-    expect(screen.queryByText(/Added to your library/)).toBeNull()
-    fireEvent.click(
-      within(alert).getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keepRetry'] }),
-    )
-    expect(await screen.findByText(/Added to your library/)).toBeTruthy()
-    expect(screen.queryByTestId('welcome-keep-failed')).toBeNull()
-    expect(send).toHaveBeenCalledTimes(2)
-  })
-
   it('renders in Arabic, right to left, with the Arabic sample', () => {
     lang.current = 'ar'
     const { container } = page()

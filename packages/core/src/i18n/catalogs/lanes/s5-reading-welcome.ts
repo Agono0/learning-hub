@@ -10,8 +10,6 @@ export const en: Record<string, string> = {
   'wlc.sample.title': 'Try it on a sample',
   'wlc.sample.note': 'Our own short text, kept in the app. It works offline.',
   'wlc.sample.keep': 'Keep a copy in my library',
-  'wlc.sample.keepFailed': 'The sample could not be added. Nothing was saved.',
-  'wlc.sample.keepRetry': 'Try again',
   'wlc.hint.select': 'Select a sentence to highlight it.',
   'wlc.hint.note': 'Add a note to say why a passage matters.',
   'wlc.hint.bookmark': 'Bookmark a place to come back to.',

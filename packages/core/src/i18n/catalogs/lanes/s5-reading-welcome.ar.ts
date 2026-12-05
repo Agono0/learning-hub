@@ -10,8 +10,6 @@ export const ar: Record<string, string> = {
   'wlc.sample.title': 'جرّب على عيّنة',
   'wlc.sample.note': 'نص قصير من عندنا، محفوظ في التطبيق. يعمل دون اتصال بالإنترنت.',
   'wlc.sample.keep': 'احتفظ بنسخة في مكتبتي',
-  'wlc.sample.keepFailed': 'تعذّر إضافة العيّنة. لم يُحفظ شيء.',
-  'wlc.sample.keepRetry': 'حاول مجددًا',
   'wlc.hint.select': 'حدّد جملة لتظليلها.',
   'wlc.hint.note': 'أضف ملاحظة توضح سبب أهمية الفقرة.',
   'wlc.hint.bookmark': 'ضع علامة على موضع تريد العودة إليه.',
