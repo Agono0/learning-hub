@@ -1334,6 +1334,274 @@ export default function FocusPage() {
         </div>
       </details>
 
+      {activeTab === 'max' && (
+        <MotionSurface id="focus.page" when="view">
+          <div className="space-y-4">
+            {isMaxFocusActive && activeLock ? (
+              /* Active Max Focus Screen */
+              <div className="panel space-y-6 border-indigo-500/40 bg-gradient-to-b from-indigo-950/20 to-white dark:to-(--hub-panel) p-6 text-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-400">
+                  <Shield className="h-4 w-4" />
+                  Max Focus Lockdown Active
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-bold tracking-tight text-white">
+                    {activeLock.task || 'Deep Learning Lockdown'}
+                  </h2>
+                  <p className="text-sm text-secondary mt-1">
+                    Committed until{' '}
+                    {formatMoment(new Date(activeLock.endsAt ?? ''), currentAppLocale(), 'time') ??
+                      ''}
+                  </p>
+                </div>
+
+                {/* Allowlist Snapshot Notice */}
+                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) p-3.5 text-start text-xs">
+                  <div className="font-semibold text-secondary mb-1 flex items-center gap-1.5">
+                    <Globe className="h-3.5 w-3.5 text-indigo-400" />
+                    Allowed Destinations:
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    <span className="rounded bg-hub-accent/10 px-2 py-0.5 text-ac-text border border-hub-accent/20">
+                      All of YouTube (learn & research)
+                    </span>
+                    {activeLock.allowlist.domains
+                      .filter(
+                        (d) =>
+                          !d.includes('youtube') &&
+                          !d.includes('youtu.be') &&
+                          !d.includes('ytimg') &&
+                          !d.includes('googlevideo'),
+                      )
+                      .map((d) => (
+                        <span
+                          key={d}
+                          className="rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
+                        >
+                          {d}
+                        </span>
+                      ))}
+                    {activeLock.allowlist.apps.map((a) => (
+                      <span
+                        key={a}
+                        className="rounded bg-emerald-500/10 px-2 py-0.5 text-status-success-text border border-emerald-500/30"
+                      >
+                        app: {a}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Early Exit Gate — request, 60s reflection, PIN + reason (M2-18) */}
+                <MaxFocusExitGate
+                  lock={activeLock}
+                  onChanged={exitGateChanged}
+                  onExited={exitGateExited}
+                />
+              </div>
+            ) : (
+              /* Max Focus Session Configurator */
+              <div className="space-y-4">
+                <div className="panel space-y-4">
+                  <div className="flex items-start gap-3">
+                    <IconTile icon={Shield} tone="accent" />
+                    <div>
+                      <h2 className="text-base font-bold text-strong">
+                        Precommitment Ulysses Lockdown
+                      </h2>
+                      <p className="text-xs text-tertiary mt-0.5">
+                        Chrome opens only allowlisted domains and learning video on YouTube. Windows
+                        watchdog minimizes all other desktop apps.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Duration Picker */}
+                  <div>
+                    <label className="label mb-1.5 block">Committed Duration</label>
+                    <ChipPicker
+                      label="Committed duration"
+                      items={MAX_MINUTE_OPTIONS.map((m) => ({
+                        value: String(m),
+                        label: `${m} min`,
+                      }))}
+                      value={String(maxMinutes)}
+                      onChange={(v) => setMaxMinutes(Number(v))}
+                    />
+                  </div>
+
+                  {/* Task Input */}
+                  <div>
+                    <label className="label mb-1.5 block">Dedicated Study Task</label>
+                    <input
+                      className="input"
+                      placeholder="e.g. Master Neural Network Backprop & Math Exercises"
+                      value={maxTask}
+                      onChange={(e) => setMaxTask(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Allowlist Preset Picker */}
+                  <SelectField
+                    label="Allowlist preset"
+                    value={selectedPresetId ?? ''}
+                    onChange={(e) =>
+                      setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
+                    }
+                  >
+                    {allowlists.data?.allowlists.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.domains.length} domains, {p.apps.length} apps)
+                        {p.isDefault ? ' — Default' : ''}
+                      </option>
+                    ))}
+                  </SelectField>
+
+                  {/* Extra Domains */}
+                  <div>
+                    <label className="label mb-1.5 block">Extra Allowed Websites</label>
+                    <div className="flex gap-2">
+                      <input
+                        className="input text-xs"
+                        placeholder="e.g. github.com, stackoverflow.com"
+                        value={newDomain}
+                        onChange={(e) => setNewDomain(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addDomain())}
+                      />
+                      <Button variant="ghost" className="text-xs" onClick={addDomain}>
+                        <Plus className="h-3.5 w-3.5" /> Add
+                      </Button>
+                    </div>
+                    {extraDomains.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {extraDomains.map((d) => (
+                          <span
+                            key={d}
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                          >
+                            {d}
+                            <IconButton
+                              label={`Remove allowed domain ${d}`}
+                              onClick={() => setExtraDomains(extraDomains.filter((x) => x !== d))}
+                              className="hover:text-danger-text"
+                            >
+                              <X className="h-3 w-3" />
+                            </IconButton>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Extra Apps */}
+                  <div>
+                    <label className="label mb-1.5 block">
+                      Extra Allowed Desktop Apps (Windows only)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        className="input text-xs"
+                        placeholder="e.g. Code.exe, Anki.exe"
+                        value={newApp}
+                        onChange={(e) => setNewApp(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApp())}
+                      />
+                      <Button variant="ghost" className="text-xs" onClick={addApp}>
+                        <Plus className="h-3.5 w-3.5" /> Add
+                      </Button>
+                    </div>
+                    {extraApps.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {extraApps.map((a) => (
+                          <span
+                            key={a}
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                          >
+                            {a}
+                            <IconButton
+                              label={`Remove allowed app ${a}`}
+                              onClick={() => setExtraApps(extraApps.filter((x) => x !== a))}
+                              className="hover:text-danger-text"
+                            >
+                              <X className="h-3 w-3" />
+                            </IconButton>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Pre-session checklist (M2-16): permission audit + what
+                      will be blocked + the explicit confirm. */}
+                  <MaxFocusPrecheck
+                    allowedDomains={precheckDomains}
+                    allowedApps={precheckApps}
+                    confirmed={precheckConfirmed}
+                    onConfirmedChange={setPrecheckConfirmed}
+                  />
+
+                  {/* Start Button — gated on the explicit confirm */}
+                  <Button
+                    variant="primary"
+                    className="w-full py-2.5 text-sm font-bold shadow-lg"
+                    disabled={startMaxSessionMutation.isPending || !precheckConfirmed}
+                    onClick={() => startMaxSessionMutation.mutate()}
+                  >
+                    <Shield className="h-4 w-4 me-1.5" />
+                    Engage Max Focus ({maxMinutes} min)
+                  </Button>
+                </div>
+
+                {/* Allowlist editor (M2-22): presets CRUD — a preset chosen
+                    at start is frozen into the lock snapshot. */}
+                <MaxFocusAllowlistEditor />
+
+                {/* Site block list (spec 37): what blocks outside a session. */}
+                <SiteBlockList />
+
+                {/* Companion Chrome Extension Bridge Card */}
+                <div className="panel space-y-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <div className="font-semibold text-strong flex items-center gap-2">
+                      <Monitor className="h-4 w-4 text-indigo-400" />
+                      Chrome Extension Companion Status
+                    </div>
+                    {bridge.data?.lastHeartbeatAt ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-status-success-text border border-emerald-500/30">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        Extension Connected
+                      </span>
+                    ) : (
+                      <span className="text-tertiary text-xs">Awaiting Extension Heartbeat</span>
+                    )}
+                  </div>
+                  <p className="text-tertiary text-xs leading-relaxed">
+                    Install the Learning HUB companion extension in Chrome from{' '}
+                    <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
+                      apps/extension/dist
+                    </code>
+                    . Paste this pairing token into the extension popup:
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="password"
+                      readOnly
+                      className="input text-xs font-mono"
+                      value={bridge.data?.pairingToken ?? 'Loading token…'}
+                    />
+                    <Button variant="ghost" className="shrink-0 text-xs" onClick={copyToken}>
+                      <Copy className="h-3.5 w-3.5 me-1" />
+                      {copiedToken ? 'Copied' : 'Copy'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </MotionSurface>
+      )}
+
       {/* ─── SESSION HISTORY (Shared) ─────────────────────────────────────── */}
       <MotionSurface id="focus.page" when="view">
         <div className="panel space-y-3">
