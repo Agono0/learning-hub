@@ -48,12 +48,17 @@ test('every workspace a plan names exists', () => {
     ['packages/core/src/index.ts'],
     ['scripts/ci-changes.mjs'],
   ]) {
-    for (const n of allNames(plan(files, { workspaces }))) assert.ok(names.has(n), `${n} is not a workspace`)
+    for (const n of allNames(plan(files, { workspaces })))
+      assert.ok(names.has(n), `${n} is not a workspace`)
   }
 })
 
 test('unit true names at least one workspace to run', () => {
-  for (const files of [['apps/web/src/lib/auth.ts'], ['packages/core/src/index.ts'], ['scripts/ci-changes.mjs']]) {
+  for (const files of [
+    ['apps/web/src/lib/auth.ts'],
+    ['packages/core/src/index.ts'],
+    ['scripts/ci-changes.mjs'],
+  ]) {
     const p = plan(files, { workspaces })
     if (p.unit === 'true') assert.ok(list(p.unit_full).length + list(p.unit_changed).length > 0)
   }
@@ -72,7 +77,8 @@ test('a db change reaches db and the workspaces that depend on it', () => {
   const reached = new Set(allNames(p))
   assert.ok(reached.has('@learning-hub/db') || p.unit === 'false', 'db is not reached')
   const dependents = workspaces.filter((w) => w.deps.includes('@learning-hub/db') && w.hasTest)
-  for (const w of dependents) assert.ok(reached.has(w.name), `${w.name} depends on db and was not reached`)
+  for (const w of dependents)
+    assert.ok(reached.has(w.name), `${w.name} depends on db and was not reached`)
 })
 
 test('the same files plan the same way twice', () => {

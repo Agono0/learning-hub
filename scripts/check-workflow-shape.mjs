@@ -48,7 +48,13 @@ function readJobs(lines) {
     const header = /^ {2}([A-Za-z_][\w-]*):\s*$/.exec(line)
     if (ind === 2 && header) {
       if (current) current.end = i
-      current = { name: header[1], start: i, end: lines.length, outputs: new Set(), steps: new Set() }
+      current = {
+        name: header[1],
+        start: i,
+        end: lines.length,
+        outputs: new Set(),
+        steps: new Set(),
+      }
       jobs.push(current)
       continue
     }
@@ -126,18 +132,30 @@ export function scanWorkflow(text, known = {}) {
   lines.forEach((line, i) => {
     for (const expr of expressionsIn(line)) {
       // 1 and 2: needs.<job> and needs.<job>.outputs.<name>
-      for (const m of expr.matchAll(/\bneeds\.([A-Za-z_][\w-]*)(?:\.outputs\.([A-Za-z_][\w-]*))?/g)) {
+      for (const m of expr.matchAll(
+        /\bneeds\.([A-Za-z_][\w-]*)(?:\.outputs\.([A-Za-z_][\w-]*))?/g,
+      )) {
         const job = byName.get(m[1])
         if (!job) add(i, 'needs-unknown-job', `needs.${m[1]} names a job this file does not define`)
         else if (m[2] && !job.outputs.has(m[2])) {
-          add(i, 'needs-unknown-output', `needs.${m[1]}.outputs.${m[2]} is not declared under that job's outputs`)
+          add(
+            i,
+            'needs-unknown-output',
+            `needs.${m[1]}.outputs.${m[2]} is not declared under that job's outputs`,
+          )
         }
       }
       // 3: steps.<id>.outputs.<name> against the step ids of the job the line sits in
       const here = jobAt(i)
-      for (const m of expr.matchAll(/\bsteps\.([A-Za-z_][\w-]*)\.(?:outputs|outcome|conclusion)\b/g)) {
+      for (const m of expr.matchAll(
+        /\bsteps\.([A-Za-z_][\w-]*)\.(?:outputs|outcome|conclusion)\b/g,
+      )) {
         if (here && !here.steps.has(m[1])) {
-          add(i, 'steps-unknown-id', `steps.${m[1]} names a step id that job "${here.name}" does not have`)
+          add(
+            i,
+            'steps-unknown-id',
+            `steps.${m[1]} names a step id that job "${here.name}" does not have`,
+          )
         }
       }
     }
@@ -179,7 +197,11 @@ export function scanWorkflow(text, known = {}) {
       if (scripts.has(name)) continue
       // npm run only ever runs a script. The others fall back to a binary, so a dependency name is one.
       if (tool !== 'npm' && deps.has(name)) continue
-      add(i, 'run-unknown-script', `${tool} run ${name}: no package.json defines a script named "${name}"`)
+      add(
+        i,
+        'run-unknown-script',
+        `${tool} run ${name}: no package.json defines a script named "${name}"`,
+      )
     }
   }
 
@@ -209,7 +231,9 @@ function main() {
   const dir = join(ROOT, '.github', 'workflows')
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)) : []
   if (files.length === 0) {
-    console.error('check-workflow-shape: no workflow files found under .github/workflows, so nothing was checked.')
+    console.error(
+      'check-workflow-shape: no workflow files found under .github/workflows, so nothing was checked.',
+    )
     process.exit(1)
   }
   const known = readKnown()

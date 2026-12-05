@@ -31,7 +31,10 @@ test('a well-formed workflow passes', () => {
 })
 
 test('class 1: needs.<job> naming a job the file does not define', () => {
-  const text = GOOD.replace("needs.changes.outputs.code == 'true'", "needs.chnages.outputs.code == 'true'")
+  const text = GOOD.replace(
+    "needs.changes.outputs.code == 'true'",
+    "needs.chnages.outputs.code == 'true'",
+  )
   assert.deepEqual(rules(text), ['needs-unknown-job'])
 })
 
@@ -71,7 +74,9 @@ test('a dependency name is a binary, not a missing script', () => {
   const text = GOOD.replace('npm run check:members', 'bun run next build')
   assert.deepEqual(scanWorkflow(text, known), [])
   // npm run only runs scripts, so the same name through npm is a missing script.
-  assert.deepEqual(rules(GOOD.replace('npm run check:members', 'npm run next')), ['run-unknown-script'])
+  assert.deepEqual(rules(GOOD.replace('npm run check:members', 'npm run next')), [
+    'run-unknown-script',
+  ])
 })
 
 test('a comment that mentions a run line or a bad reference is not scanned', () => {
