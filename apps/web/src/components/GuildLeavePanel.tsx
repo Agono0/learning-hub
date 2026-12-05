@@ -48,7 +48,7 @@ export function ClosureNotice({ closure, t }: { closure: ClosureView; t: Transla
 export function GuildLeavePanel({
   guildId,
   canModerate,
-  locale = 'en',
+  locale,
 }: {
   guildId: number | null
   /** Not sent: the server derives the handle from the session. Kept so callers need no change. */

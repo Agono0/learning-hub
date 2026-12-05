@@ -60,7 +60,7 @@ const input =
 export function CourseMarkScalePanel({
   courseId,
   assignmentId = null,
-  locale = 'en',
+  locale,
 }: {
   courseId: number | null
   assignmentId?: number | null
