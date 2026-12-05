@@ -155,6 +155,18 @@ export default tseslint.config(
     files: ['apps/web/src/server/handlers/backup/safety-store.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
+  // The capacity console's free-space figure (`freeBytesOnDisk`, spec 22.19). `statfsSync` measures
+  // the volume the database file sits on, which has no webview equivalent, so it cannot be replaced
+  // by an injected port or a browser call. The route is in the hub worker's graph
+  // (`diagnostics/capacity` is in handlers-registry.ts), and #2135 added the shim export that lets
+  // the worker bundle at all: the shim refuses loudly only if it is EXECUTED, freeBytesOnDisk()
+  // catches that and returns null, and the console renders null as "could not be measured". The
+  // import stays static because making it a dynamic one would make spaceView() async for a figure
+  // the console already treats as optional. Same shape of exemption as safety-store.ts above.
+  {
+    files: ['apps/web/src/server/handlers/diagnostics/capacity/space-view.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
   // AGENTS.md rule 1: No raw fetch in UI code.
   // Raw fetch silently breaks native apps — use apiGet/apiSend/apiUpload/apiStream/apiDownload from @/lib/transport.
   {
