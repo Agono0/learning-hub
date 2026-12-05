@@ -290,7 +290,7 @@ export function CognitiveFlexibilityStudio({
           <Compass className="h-4 w-4" />
           <span>{t('s4m.cognitiveflexibility.04')}</span>
           <Badge tone="neutral" className="text-10">
-            {activeHat.replace('_', ' ')}
+            {t(`s4q.hat.${activeHat}`)}
           </Badge>
         </button>
 
@@ -462,7 +462,7 @@ export function CognitiveFlexibilityStudio({
                     {/* Active Lens Interpretation Context */}
                     <div className="rounded-lg border border-sky-500/20 bg-sky-50 dark:bg-sky-950/20 p-3 text-xs text-sky-800 dark:text-sky-200 leading-relaxed">
                       <strong className="text-status-info-text">
-                        Systemic Lens Angle ({activeLens}):
+                        {t('s4q.cf.lensAngle', { l: t(`s4q.lens.${activeLens}`) })}
                       </strong>{' '}
                       {activeLensText}
                     </div>
@@ -501,8 +501,10 @@ export function CognitiveFlexibilityStudio({
                 {/* Student Analysis Workbench Input */}
                 <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                    Your Cognitive Analysis ({activeHat.replace('_', ' ')} ×{' '}
-                    {activeLens.replace('_', ' ')})
+                    {t('s4q.cf.analysisHeading', {
+                      h: t(`s4q.hat.${activeHat}`),
+                      l: t(`s4q.lens.${activeLens}`),
+                    })}
                   </span>
                   <textarea
                     rows={4}
@@ -656,7 +658,7 @@ export function CognitiveFlexibilityStudio({
                 >
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between">
-                      <Badge tone="cyan">{card.hat.replace('_', ' ').toUpperCase()}</Badge>
+                      <Badge tone="cyan">{t(`s4q.hat.${card.hat}`)}</Badge>
                       <span className="text-10 font-mono text-status-success-text">
                         {t('s4q.stab', { n: card.fsrsStabilityMultiplier })}
                       </span>

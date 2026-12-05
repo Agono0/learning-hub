@@ -324,7 +324,7 @@ export function DeliberatePracticeStudio() {
     if (opt.isCorrect) {
       hapticLight()
       playTone('success')
-      triggerToast('Flawless deliberate execution! Sub-skill invariant verified.')
+      triggerToast(t('s4q.dp.toast.flawless'))
     } else {
       hapticHeavy()
       playTone('alert')
@@ -334,13 +334,9 @@ export function DeliberatePracticeStudio() {
         const matchedImpasse = suite.impasseCheckpoints.find((c) => c.bugClass === opt.bugClass)
         if (matchedImpasse) {
           setActiveImpasseId(matchedImpasse.id)
-          triggerToast(
-            `Cognitive Impasse triggered: ${opt.bugClass.replace('_', ' ')}! Opening repair crucible.`,
-          )
+          triggerToast(t('s4q.dp.toast.impasse', { c: t(`s4q.dp.bug.${opt.bugClass}`) }))
         } else {
-          triggerToast(
-            `Error detected: ${opt.bugClass.replace('_', ' ')}. Inspect diagnostic feedback.`,
-          )
+          triggerToast(t('s4q.dp.toast.error', { c: t(`s4q.dp.bug.${opt.bugClass}`) }))
         }
       }
     }
@@ -351,7 +347,7 @@ export function DeliberatePracticeStudio() {
     setRepairedImpasses((prev) => new Set([...prev, impasseId]))
     hapticMedium()
     playTone('repair')
-    triggerToast('Cognitive impasse repaired! Invariant schema consolidated.')
+    triggerToast(t('s4q.dp.toast.repaired'))
   }
 
   // Reset progress
@@ -362,12 +358,12 @@ export function DeliberatePracticeStudio() {
     setRepairedImpasses(new Set())
     setActiveImpasseId(null)
     setTargetedDeficitReps(0)
-    triggerToast('Deliberate practice session reset.')
+    triggerToast(t('s4q.dp.toast.reset'))
   }
 
   const handleCopyDeck = () => {
     navigator.clipboard?.writeText(JSON.stringify(exportedCards, null, 2))
-    triggerToast('Copied FSRS micro-repair cards to clipboard!')
+    triggerToast(t('s4q.dp.toast.copied'))
   }
 
   return (
@@ -485,7 +481,7 @@ export function DeliberatePracticeStudio() {
                   <p className="text-xs text-secondary">
                     Immediate informative feedback with deliberate deficit targeting. Current Tier:{' '}
                     <span className="font-semibold text-strong capitalize">
-                      {currentTier.replace('_', ' ')}
+                      {t(`s4q.dp.tier.${currentTier}`)}
                     </span>
                   </p>
                 </div>
@@ -508,7 +504,7 @@ export function DeliberatePracticeStudio() {
                           <Badge tone={answer.isCorrect ? 'success' : 'danger'}>
                             {answer.isCorrect
                               ? 'Mastered'
-                              : `Impasse: ${answer.bugClass?.replace('_', ' ')}`}
+                              : t('s4q.dp.impasseBadge', { c: t(`s4q.dp.bug.${answer.bugClass}`) })}
                           </Badge>
                         )}
                       </div>
@@ -625,7 +621,7 @@ export function DeliberatePracticeStudio() {
                         <div className="flex items-center gap-2">
                           <AlertTriangle className="h-4 w-4 text-status-warning-text" />
                           <span className="font-bold text-strong text-sm">{checkpoint.title}</span>
-                          <Badge tone="danger">{checkpoint.bugClass.replace('_', ' ')}</Badge>
+                          <Badge tone="danger">{t(`s4q.dp.bug.${checkpoint.bugClass}`)}</Badge>
                         </div>
                         <Badge tone={isRepaired ? 'success' : 'neutral'}>
                           {isRepaired ? t('s4q.delib.015') : t('s4q.delib.016')}
@@ -761,7 +757,7 @@ export function DeliberatePracticeStudio() {
               <div className="border-t border-neutral-200 dark:border-(--hub-border) pt-3 text-xs text-secondary flex justify-between">
                 <span>{t('s4m.deliberatepractice.23')}</span>
                 <span className="font-bold text-strong capitalize">
-                  {errorTaxonomy.predominantBugClass.replace('_', ' ')}
+                  {t(`s4q.dp.bug.${errorTaxonomy.predominantBugClass}`)}
                 </span>
               </div>
             </Panel>
@@ -833,7 +829,7 @@ export function DeliberatePracticeStudio() {
                               : 'accent'
                         }
                       >
-                        {card.bugClass.replace('_', ' ')}
+                        {t(`s4q.dp.bug.${card.bugClass}`)}
                       </Badge>
                       <span className="font-bold text-strong">
                         S₀ ×{card.recommendedStabilityMultiplier.toFixed(2)}
