@@ -135,6 +135,13 @@ thing costs the next person the same hour.
 Main runs the same path-aware tests against the commit before the push. It does
 not build the apps and it does not trigger any release.
 
+Every push gets a run of its own. A main run is the record of that commit, so it
+is never cancelled and never replaces another push's run; the runs queue instead.
+On 2026-12-05 between 13:26 and 15:15 EET main tested one commit and silently
+discarded eight, because each merge replaced the one waiting behind the run in
+progress. That is the failure this rule exists to prevent, and it is why the
+group is keyed by the commit rather than by the ref.
+
 ## Releases
 
 - `native.yml` (Windows installer, Android APKs): version tag `v*` or manual run.
