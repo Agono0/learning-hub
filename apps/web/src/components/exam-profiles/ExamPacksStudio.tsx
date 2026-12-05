@@ -120,7 +120,7 @@ export function ExamPacksStudio() {
       {packsQ.isError ? (
         <LoadFailure
           error={packsQ.error}
-          what="your exam packs"
+          what="failure.what.examPacks"
           onRetry={() => void packsQ.refetch()}
         />
       ) : packs.length === 0 ? (

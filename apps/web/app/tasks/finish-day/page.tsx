@@ -148,7 +148,7 @@ export default function FinishDayPage() {
         // they already closed, or one whose tasks we never read.
         <LoadFailure
           error={tasksQ.error}
-          what="today's tasks"
+          what="failure.what.todayTasks"
           onRetry={() => void tasksQ.refetch()}
         />
       ) : result === null ? (

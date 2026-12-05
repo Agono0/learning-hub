@@ -223,7 +223,7 @@ export default function MetricsPage() {
       {sessions.isError || reviews.isError || metricDaysQ.isError ? (
         <LoadFailure
           error={sessions.error ?? reviews.error ?? metricDaysQ.error}
-          what="your metrics"
+          what="failure.what.metrics"
           onRetry={() => {
             void sessions.refetch()
             void reviews.refetch()

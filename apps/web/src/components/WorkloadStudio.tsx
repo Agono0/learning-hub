@@ -401,7 +401,7 @@ export function WorkloadStudio() {
             // looking for a problem in their own data.
             <LoadFailure
               error={workloadQ.error}
-              what="your workload forecast"
+              what="failure.what.workloadForecast"
               onRetry={() => void workloadQ.refetch()}
             />
           ) : (

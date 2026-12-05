@@ -1651,7 +1651,7 @@ function ReviewPageInner() {
     return (
       <LoadFailure
         error={session.error}
-        what="this review session"
+        what="failure.what.reviewSession"
         onRetry={() => void session.refetch()}
       />
     )

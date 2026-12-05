@@ -367,7 +367,7 @@ export default function SchedulePage() {
         // tell someone their schedule is clear.
         <LoadFailure
           error={scheduleQ.error ?? tasksQ.error}
-          what="your schedule"
+          what="failure.what.schedule"
           onRetry={() => {
             void scheduleQ.refetch()
             void tasksQ.refetch()

@@ -289,7 +289,7 @@ export default function PlannerPage() {
       )}
 
       {isError && (
-        <LoadFailure error={error} what="your study plan" onRetry={() => void refetch()} />
+        <LoadFailure error={error} what="failure.what.studyPlan" onRetry={() => void refetch()} />
       )}
 
       {!isError && (

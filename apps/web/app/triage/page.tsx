@@ -149,7 +149,7 @@ export default function HighlightTriagePage() {
         <div className="mt-4">
           <LoadFailure
             error={loadError}
-            what="your highlights"
+            what="failure.what.highlights"
             onRetry={() => setAttempt((n) => n + 1)}
           />
         </div>
