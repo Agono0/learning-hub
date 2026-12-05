@@ -18,6 +18,7 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
 import { en as en_l11b_card_reports } from '@learning-hub/core/i18n/catalogs/lanes/l11b-card-reports'
 import { en as en_l11b_channel_close } from '@learning-hub/core/i18n/catalogs/lanes/l11b-channel-close'
 import { en as en_l11b_share_reach } from '@learning-hub/core/i18n/catalogs/lanes/l11b-share-reach'
@@ -27,6 +28,7 @@ import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
 
 registerLaneCatalogs({
+  'l10c-studios': en_l10c_studios,
   'l11b-card-reports': en_l11b_card_reports,
   'l11b-channel-close': en_l11b_channel_close,
   'l11b-share-reach': en_l11b_share_reach,
