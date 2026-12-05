@@ -53,7 +53,11 @@ describe('live announcements (4.1.3)', () => {
       expect(laneEn[key], `en ${key}`).toBeTruthy()
       expect(laneAr[key], `ar ${key}`).toBeTruthy()
       // The Arabic must carry the same placeholders as the English, or the line throws when spoken.
-      const placeholders = (text: string) => (text.match(/\{[a-zA-Z]+\}/g) ?? []).sort()
+      // A simple `{count}` and an ICU plural `{count, plural, ...}` name the same argument, and
+      // Arabic needs the plural form (six categories) where English can use one sentence, so the
+      // extractor has to read the argument name, not the whole brace.
+      const placeholders = (text: string) =>
+        [...text.matchAll(/\{([a-zA-Z]+)(?=[,}])/g)].map((m) => m[1]!).sort()
       expect(placeholders(laneAr[key]!), `ar ${key}`).toEqual(placeholders(laneEn[key]!))
     }
   })
