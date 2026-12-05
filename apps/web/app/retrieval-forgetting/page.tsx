@@ -113,6 +113,10 @@ export default function RetrievalForgettingPage() {
   useEffect(() => {
     void load()
   }, [load])
+  // A saved note belongs to the window and deck it was written for.
+  useEffect(() => {
+    setSaved(false)
+  }, [windowDays, deckId])
   const loadDecks = useCallback(() => {
     setDecksFailed(false)
     apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
@@ -129,8 +133,11 @@ export default function RetrievalForgettingPage() {
     setError(null)
     try {
       await apiSend(API, 'POST', body)
+      // Every write reloads, so the saved-audits panel shows the row that was just written. A
+      // dismiss or restore changes the report, so the "saved" note stops describing it.
       if (body['action'] === 'save') setSaved(true)
-      else await load()
+      else setSaved(false)
+      await load()
     } catch (e) {
       // Fixed copy, never e.message: the transport builds that from the response body, which can
       // be a fragment of the server's HTML error page.
@@ -194,7 +201,7 @@ export default function RetrievalForgettingPage() {
           <button
             type="button"
             className={btn}
-            disabled={busy || !data}
+            disabled={busy || !data || saved}
             onClick={() =>
               void act({ action: 'save', windowDays, ...(deckId === '' ? {} : { deckId }) })
             }
