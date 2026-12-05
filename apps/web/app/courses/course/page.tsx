@@ -40,6 +40,7 @@ import { CertificatePanel } from '@/components/CertificatePanel'
 import { RecertificationPanel } from '@/components/RecertificationPanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
 import { CourseOutlinePanel } from '@/components/CourseOutlinePanel'
+import { MountOnOpen } from '@/components/MountOnOpen'
 import { PlacementLink } from '@/components/PlacementLink'
 import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
@@ -571,17 +572,23 @@ function Course() {
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
-      <CourseOutlinePanel courseId={course.id} locale={locale} />
+      <MountOnOpen label={t.t('l9.outline.title')} testId="course-outline-disclosure">
+        <CourseOutlinePanel courseId={course.id} locale={locale} />
+      </MountOnOpen>
       <CourseBankPinPanel courseId={course.id} locale={locale} />
       <PassMarkPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />
       <CertificatePanel courseId={course.id} locale={locale} />
       <RecertificationPanel locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />
-      <LearnerExportPanel locale={locale} />
+      <MountOnOpen label={t.t('l9.exp.title')} testId="learner-export-disclosure">
+        <LearnerExportPanel locale={locale} />
+      </MountOnOpen>
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <CourseLifecyclePanel courseId={course.id} locale={locale} />
-      <AuthoringLogSection courseId={course.id} />
+      <MountOnOpen label={t.t('l9.log.title')} testId="authoring-log-disclosure">
+        <AuthoringLogSection courseId={course.id} />
+      </MountOnOpen>
       <ImproveSheet courseId={course.id} open={improveOpen} onClose={() => setImproveOpen(false)} />
     </div>
   )
