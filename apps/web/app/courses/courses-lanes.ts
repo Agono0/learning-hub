@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_COURSES_LANES = [
+  'courses-index',
   'courses-learner',
   'failure-what',
   'l9-courses-social',
