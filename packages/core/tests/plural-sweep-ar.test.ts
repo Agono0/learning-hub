@@ -221,6 +221,32 @@ const SWEPT = [
   'marketplace.queue.takedown.confirmBody',
   'marketplace.queue.takedown.noteHint',
   'marketplace.results.count',
+  's57.interleavinghud.10',
+  's57.interleavinghud.12',
+  's57.toulminhud.30',
+  's4.el.analytics.heatmap.cell',
+  's4.el.analytics.hour.rate',
+  's4.el.analytics.hour.sparse',
+  's4.el.analytics.timeOfDay.cell',
+  's4.el.backup.feedback.mergeSummary.rescheduled',
+  's4.el.backup.restore.mergeDone.rescheduled',
+  'cards.browser.applied',
+  'cards.browser.preview.coverage',
+  'cards.browser.preview.missing',
+  'cards.browser.preview.skipped',
+  'cards.browser.preview.title',
+  'cards.browser.preview.unchanged',
+  'cards.browser.total',
+  'cards.browser.totalFloor',
+  'cards.browser.undo.skipped',
+  'cards.browser.undone',
+  'collab.find.count',
+  'collab.find.countCollapsed',
+  'collab.presence.devices',
+  'collab.presence.stack-label',
+  'collab.presence.tabs',
+  'collab.search.export.left-out',
+  'collab.search.export.too-many',
 ]
 
 const arabic = (key: string): string => {
@@ -314,5 +340,13 @@ describe('swept Arabic count messages', () => {
     expect(say('capture.ext.options.clips', 3)).toBe('3 مقتطفات')
     expect(say('marketplace.queue.reports', 2)).toBe('إبلاغان')
     expect(say('marketplace.queue.takedown.noteHint', 2)).toBe('الإنزال يحتاج حرفين على الأقل.')
+  })
+  it('agrees the noun in the s57, s4, cards and collab lanes', () => {
+    expect(say('s57.toulminhud.30', 2)).toBe('ثغرتان جدليتان مكتشفتان')
+    expect(say('cards.browser.applied', 2)).toBe('تم تغيير بطاقتين.')
+    expect(say('cards.browser.undone', 11)).toBe('أُعيدت 11 بطاقة.')
+    expect(say('cards.browser.preview.coverage', 2)).toBe('سيتغيّر 7 من بطاقتين تشملهما هذه العملية.')
+    expect(say('collab.presence.tabs', 2)).toBe('علامتا تبويب')
+    expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
   })
 })
