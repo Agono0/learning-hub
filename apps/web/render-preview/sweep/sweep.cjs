@@ -356,7 +356,10 @@ async function shoot(browser, slug, params) {
                 const caps =
                   (/^[A-Z0-9 &'.\-]+$/.test(shown) && shown.length >= 6) ||
                   getComputedStyle(el).textTransform === 'uppercase'
-                if (!chrome.has(el.tagName) && !(caps && (el.tagName === 'DIV' || el.tagName === 'SPAN')))
+                if (
+                  !chrome.has(el.tagName) &&
+                  !(caps && (el.tagName === 'DIV' || el.tagName === 'SPAN'))
+                )
                   continue
                 out.push(`${el.tagName.toLowerCase()}: ${shown.slice(0, 48)}`)
               }
