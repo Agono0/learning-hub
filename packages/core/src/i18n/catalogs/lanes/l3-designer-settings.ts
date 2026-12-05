@@ -360,6 +360,7 @@ export const en: Record<string, string> = {
   'diagnostics.links.confirm.undo': 'The pointers are not recoverable afterwards.',
   'diagnostics.links.confirm.yes': 'Clear them now',
   'diagnostics.links.confirm.cancel': 'Cancel',
+  'diagnostics.links.recordMore': 'and {count} more',
   'diagnostics.links.fixing': 'Clearing',
   'diagnostics.links.recheck': 'Check again',
   'diagnostics.links.fixed': 'What the fix did',

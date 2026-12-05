@@ -351,6 +351,7 @@ export const ar: Record<string, string> = {
   'diagnostics.links.confirm.undo': 'لا يمكن استرجاع هذه الروابط بعد ذلك.',
   'diagnostics.links.confirm.yes': 'امسحها الآن',
   'diagnostics.links.confirm.cancel': 'إلغاء',
+  'diagnostics.links.recordMore': 'و{count} غيرها',
   'diagnostics.links.fixing': 'جار المسح',
   'diagnostics.links.recheck': 'افحص مرة أخرى',
   'diagnostics.links.fixed': 'ما فعله الإصلاح',

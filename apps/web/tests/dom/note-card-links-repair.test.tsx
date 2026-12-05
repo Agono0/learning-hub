@@ -72,3 +72,15 @@ describe('the repair', () => {
     expect(send).not.toHaveBeenCalled()
   })
 })
+
+describe('the receipt', () => {
+  it('says how many lines it did not show', async () => {
+    get.mockResolvedValue(report)
+    send.mockResolvedValue(repairResult(25))
+    page()
+    fireEvent.click(await screen.findByTestId('note-card-links-fix'))
+    fireEvent.click(screen.getByTestId('note-card-links-fix-confirm'))
+    const more = await screen.findByTestId('note-card-links-record-more')
+    expect(more.textContent).toContain('5')
+  })
+})

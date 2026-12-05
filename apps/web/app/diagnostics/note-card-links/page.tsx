@@ -206,6 +206,11 @@ export default function NoteCardLinksPage() {
                   {fixed.record.slice(0, 20).map((line) => (
                     <li key={line}>{line}</li>
                   ))}
+                  {fixed.record.length > 20 && (
+                    <li className="text-secondary" data-testid="note-card-links-record-more">
+                      {t('diagnostics.links.recordMore', { count: fixed.record.length - 20 })}
+                    </li>
+                  )}
                 </ul>
               )}
             </section>
