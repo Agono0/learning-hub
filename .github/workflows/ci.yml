@@ -156,16 +156,27 @@ jobs:
         env:
           EMPTY: ${{ steps.plan.outputs.empty }}
           CHANGED: ${{ steps.plan.outputs.changed_count }}
+          ACTION: ${{ github.event.action }}
         run: |
           if [ "$EMPTY" = "true" ]; then
             {
               echo "### This run verified nothing"
               echo
-              echo "The plan resolved to **zero changed files**, so every path-gated job skipped. The"
-              echo "gate is skipped rather than passed: nothing here is evidence that the code is sound."
-              echo "A title or body edit is the usual cause - it re-validates the squash title only."
+              echo "The plan resolved to **zero changed files**, so every path-gated job skipped. Nothing"
+              echo "here is evidence that the code is sound."
             } | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "::warning title=Nothing verified::The plan resolved to zero changed files; the gate is skipped, not passed"
+            # One exemption, and it is by design: a PR `edited` event re-validates the squash title
+            # only, and CI_BASE is github.sha for it, so the diff is empty on purpose. Failing that
+            # run would make every title or body edit red without verifying anything more.
+            if [ "$ACTION" = "edited" ]; then
+              echo "::warning title=Nothing verified::A title or body edit plans no files by design; this run re-validated the squash title only"
+              exit 0
+            fi
+            # Every other empty plan is a run that checked nothing while looking like a check: an
+            # opened or synchronize event with no readable diff, or a diff read that came back
+            # empty. It must fail, because a skipped gate reads as a pass from the pull request.
+            echo "::error title=Nothing verified::The plan resolved to zero changed files; this run verified nothing"
+            exit 1
           else
             echo "### This run planned a diff: ${CHANGED:-unknown} changed file(s)" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "::notice title=Planned a diff::${CHANGED:-unknown} changed file(s) - this run's gate is a verdict"
