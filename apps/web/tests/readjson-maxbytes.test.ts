@@ -1,12 +1,13 @@
 /**
- * The body cap has to match the schema the route declares. Two routes declared a cap larger than
+ * The body cap has to match the schema the route declares. Six routes declared a cap larger than
  * the 1 MiB `readJson` default and passed nothing, so the reader refused a body the schema accepted:
- * a workspace backup over 1 MiB could not be verified or restored, and an EPUB import 413'd on its
- * own 50 MiB limit before the archive was ever looked at.
+ * a workspace backup over 1 MiB could not be verified or restored, an EPUB import 413'd on its own
+ * 50 MiB limit before the archive was ever looked at, and the reader's page text, OCR text layers
+ * and the task CSV import were each cut off at a tenth of what their schemas allow.
  *
- * Two-sided on purpose, for each route: a body over 1 MiB is now read, and a body over the declared
- * cap is still refused. The fix moves the cap to the number the schema states; it does not remove it.
- * The bodies are generated, so the suite carries no fixture files.
+ * Two-sided on purpose, for every route: a body over 1 MiB is now read and its content lands, and a
+ * body over the declared cap is still refused. The fix moves each cap to the number its schema
+ * states; it does not remove any cap. The bodies are generated, so the suite carries no fixtures.
  */
 import { randomBytes } from 'node:crypto'
 import { mkdtempSync } from 'node:fs'
@@ -24,6 +25,10 @@ let H: {
   backup: typeof import('@/server/handlers/backup/workspace/route')
   workspaces: typeof import('@/server/handlers/workspaces/route')
   pages: typeof import('@/server/handlers/pages/route')
+  readerPages: typeof import('@/server/handlers/reader/documents/[id]/pages/route')
+  textLayers: typeof import('@/server/handlers/reader/documents/[id]/text-layers/route')
+  tasksImport: typeof import('@/server/handlers/tasks/import/route')
+  tasksCommit: typeof import('@/server/handlers/tasks/import/commit/route')
 }
 
 beforeAll(async () => {
@@ -32,6 +37,10 @@ beforeAll(async () => {
     backup: await import('@/server/handlers/backup/workspace/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
     pages: await import('@/server/handlers/pages/route'),
+    readerPages: await import('@/server/handlers/reader/documents/[id]/pages/route'),
+    textLayers: await import('@/server/handlers/reader/documents/[id]/text-layers/route'),
+    tasksImport: await import('@/server/handlers/tasks/import/route'),
+    tasksCommit: await import('@/server/handlers/tasks/import/commit/route'),
   }
 })
 
@@ -196,5 +205,109 @@ describe('POST /api/backup/workspace body cap', () => {
       new Request(`http://localhost/api/backup/workspace?workspaceId=${target}`),
     )
     expect(after.headers.get('x-backup-pages')).toBe('0')
+  })
+})
+
+describe('PUT /api/reader/documents/:id/pages body cap', () => {
+  const ctx = { params: Promise.resolve({ id: '7' }) }
+  const url = 'http://localhost/api/reader/documents/7/pages'
+
+  it('stores a page batch of more than 1 MiB', async () => {
+    const text = noise(400_000)
+    const body = { pages: [1, 2, 3].map((page) => ({ page, text })) }
+    expect(enc.encode(JSON.stringify(body)).length).toBeGreaterThan(1.1 * MiB)
+    const res = await H.readerPages.PUT(json(url, body), ctx)
+    expect(res.status).toBe(200)
+    const list = await (
+      await H.readerPages.GET(new Request('http://localhost/api/reader/documents/7/pages'), ctx)
+    ).json()
+    expect(list.pages.map((p: { page: number }) => p.page)).toEqual([1, 2, 3])
+    expect(list.pages[0].text).toBe(text)
+  })
+
+  it('still refuses a body past the cap its page text implies', async () => {
+    const probe: Probe = { pulls: 0, cancelled: false }
+    const res = await H.readerPages.PUT(
+      streamed(url, megabyteChunks(10, probe, '{"pages":[{"page":1,"text":"')),
+      ctx,
+    )
+    expect(res.status).toBe(413)
+    expect(probe.cancelled).toBe(true)
+  })
+})
+
+describe('PUT /api/reader/documents/:id/text-layers body cap', () => {
+  const ctx = { params: Promise.resolve({ id: '7' }) }
+  const url = 'http://localhost/api/reader/documents/7/text-layers'
+
+  it('stores a text-layer batch of more than 1 MiB', async () => {
+    const text = noise(400_000)
+    const body = {
+      language: 'eng',
+      modelVersion: 'test-1',
+      pages: [1, 2, 3].map((page) => ({ page, text, boxes: [], confidence: 1 })),
+    }
+    expect(enc.encode(JSON.stringify(body)).length).toBeGreaterThan(1.1 * MiB)
+    const res = await H.textLayers.PUT(json(url, body), ctx)
+    expect(res.status).toBe(200)
+  })
+
+  it('still refuses a body past the cap its page text implies', async () => {
+    const probe: Probe = { pulls: 0, cancelled: false }
+    const res = await H.textLayers.PUT(
+      streamed(url, megabyteChunks(10, probe, '{"language":"eng","modelVersion":"x","pages":[')),
+      ctx,
+    )
+    expect(res.status).toBe(413)
+    expect(probe.cancelled).toBe(true)
+  })
+})
+
+describe('task import body cap', () => {
+  /** A CSV over 1 MiB that is still under the importer's 5,000-row cap. */
+  function bigCsv(rows = 2_400): string {
+    const lines = ['title,due date']
+    for (let i = 0; i < rows; i += 1) lines.push(`${noise(480)}-${i},2027-01-20`)
+    return `${lines.join('\n')}\n`
+  }
+
+  it('previews a CSV of more than 1 MiB and counts every row', async () => {
+    const csv = bigCsv()
+    expect(enc.encode(JSON.stringify({ csv })).length).toBeGreaterThan(1.1 * MiB)
+    const res = await H.tasksImport.POST(json('http://localhost/api/tasks/import', { csv }))
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.preview.ok).toBe(true)
+    expect(body.preview.counts.create).toBe(2_400)
+  })
+
+  it('commits a CSV of more than 1 MiB and creates the tasks', async () => {
+    const csv = bigCsv()
+    const res = await H.tasksCommit.POST(
+      json('http://localhost/api/tasks/import/commit', {
+        csv,
+        counts: { create: 2_400, merge: 0, skip: 0 },
+      }),
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.created).toBe(2_400)
+  })
+
+  it('still refuses a body past the cap its csv column implies', async () => {
+    for (const [name, post] of [
+      ['preview', H.tasksImport.POST],
+      ['commit', H.tasksCommit.POST],
+    ] as const) {
+      const probe: Probe = { pulls: 0, cancelled: false }
+      const res = await post(
+        streamed(
+          `http://localhost/api/tasks/import${name === 'commit' ? '/commit' : ''}`,
+          megabyteChunks(10, probe, '{"csv":"'),
+        ),
+      )
+      expect(res.status, name).toBe(413)
+      expect(probe.cancelled, name).toBe(true)
+    }
   })
 })
