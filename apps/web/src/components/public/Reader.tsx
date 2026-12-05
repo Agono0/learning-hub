@@ -559,6 +559,21 @@ export function ReaderRefusal({ t }: { t: (key: string) => string }) {
   )
 }
 
+/**
+ * Which answer a failed load gets. A 403 is a denial and a 404 is a page that is not there; both
+ * keep their neutral answers, so a visitor cannot tell a hidden page from a missing one. A 429, a
+ * 5xx, a deadline, an offline device or any other failure that did not reach the server is about
+ * the connection or the server, so it is the only one that says so and offers a retry.
+ */
+function refusalFor(failure: unknown): 'denied' | 'gone' | 'retry' {
+  if (!(failure instanceof HubApiError)) return 'retry'
+  if (failure.status === 403) return 'denied'
+  if (failure.status === 404) return 'gone'
+  if (failure.status === 0 || failure.status === 429 || failure.status >= 500) return 'retry'
+  if (failure.code === 'timeout') return 'retry'
+  return 'gone'
+}
+
 /** The reader. `t` is the translator the public layout provides. */
 export function PublicReader({
   token,
@@ -571,8 +586,11 @@ export function PublicReader({
 }) {
   const [data, setData] = useState<ReaderPayload | null>(null)
   // `refused` keeps the reason: a page the visitor may not open is not the same as a page that is
-  // gone, and the refusal names the action, the reason and the next step (PGS-325).
-  const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | null>(null)
+  // gone, and the refusal names the action, the reason and the next step (PGS-325). `retry` is a
+  // failure that says nothing about the page (a 5xx, a 429, an offline device or a timeout), so it
+  // is the only refusal that offers to try again (#2840).
+  const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | 'retry' | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [theme, setTheme] = useState<Theme>('light')
   const [finding, setFinding] = useState(false)
   const [reporting, setReporting] = useState(false)
@@ -651,13 +669,13 @@ export function PublicReader({
         meta.setAttribute('content', payload.meta.robots)
       } catch (failure) {
         if (cancelled) return
-        setRefused(failure instanceof HubApiError && failure.status === 403 ? 'denied' : 'gone')
+        setRefused(refusalFor(failure))
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, attempt])
 
   const submitReport = useCallback(async () => {
     setReported(null)
@@ -745,9 +763,11 @@ export function PublicReader({
   }, [address, data, t])
 
   if (refused) {
-    if (refused === 'gone') return <ReaderRefusal t={t} />
+    // A page that is gone, or one that failed the leak check, gets the neutral answer: a denial
+    // would tell the visitor they lack access to a page that may not even exist for them.
+    if (refused === 'gone' || refused === 'leak') return <ReaderRefusal t={t} />
     const message = messageFor({
-      id: refused === 'denied' ? 'page.denied.view' : 'page.denied.view',
+      id: refused === 'retry' ? 'page.unavailable.retry' : 'page.denied.view',
       language: locale === 'ar' ? 'ar' : 'en',
     })
     return (
@@ -755,6 +775,18 @@ export function PublicReader({
         <h1 className="text-xl font-semibold">{message.action}</h1>
         <p className="mt-2 text-sm">{message.reason}</p>
         <p className="mt-1 text-sm opacity-70">{message.nextStep}</p>
+        {refused === 'retry' ? (
+          <button
+            type="button"
+            className="btn btn-secondary mt-4"
+            onClick={() => {
+              setRefused(null)
+              setAttempt((count) => count + 1)
+            }}
+          >
+            {t('publish.reader.retry')}
+          </button>
+        ) : null}
         <p role="status" aria-live={message.announce} className="sr-only">
           {`${message.action}. ${message.reason} ${message.nextStep}`}
         </p>
