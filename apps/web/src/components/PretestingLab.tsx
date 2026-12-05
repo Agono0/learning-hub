@@ -28,7 +28,6 @@ import {
 } from '@learning-hub/core'
 import { cx } from '../ui/cx'
 import { hapticHeavy, hapticLight, hapticWarning } from '../platform/haptics'
-import { retestMatches } from '../lib/pretest-retest'
 
 export interface PretestCandidate {
   cardId: number
@@ -270,7 +269,8 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                   type="button"
                   onClick={() =>
                     submitRetest(
-                      retestMatches(retestInput, candidate.target),
+                      retestInput.trim().length > 0 &&
+                        retestInput.trim().toLowerCase() === candidate.target.trim().toLowerCase(),
                     )
                   }
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600/90 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500"
