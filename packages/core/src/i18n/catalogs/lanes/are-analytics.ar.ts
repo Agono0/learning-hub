@@ -6,6 +6,7 @@ export const ar: Record<string, string> = {
   'exam.statistics.title': 'إحصاءات الاختبار',
   'exam.statistics.subtitle': 'ما تقوله جلساتك عن مواضيعك الضعيفة',
   'exam.statistics.profile': 'الاختبار',
+  'exam.statistics.retry': 'حاول مرة أخرى',
   'exam.statistics.failed': 'لم نستطع قراءة إحصاءاتك. حاول مرة أخرى.',
   'exam.statistics.empty.title': 'لا جلسات مغلقة بعد',
   'exam.statistics.empty.body':

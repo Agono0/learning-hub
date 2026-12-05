@@ -6,6 +6,7 @@ export const en: Record<string, string> = {
   'exam.statistics.title': 'Exam statistics',
   'exam.statistics.subtitle': 'What your sittings say about your weak topics',
   'exam.statistics.profile': 'Exam',
+  'exam.statistics.retry': 'Try again',
   'exam.statistics.failed': "We couldn't read your statistics. Try again.",
   'exam.statistics.empty.title': 'No closed sittings yet',
   'exam.statistics.empty.body':
