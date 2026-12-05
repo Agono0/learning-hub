@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOGS } from '../src/i18n'
 import {
+import { en as l9En } from '../src/i18n/catalogs/lanes/l9-courses-social'
   A11Y_EXCEPTION_CAP,
   ARABIC_FIXTURES,
   CONTRAST_TARGET,
@@ -151,7 +152,7 @@ describe('localisation coverage (REL-705)', () => {
   })
 
   it('counts an argument that a plural branch carries, and no branch word', () => {
-    const en = { c: '{count} cards, version {version}' }
+    const en = { c: l9En['l9.decks.cards'] }
     const ar = {
       c: '{count, plural, one {بطاقة، الإصدار {version}} other {# بطاقة، الإصدار {version}}}',
     }
