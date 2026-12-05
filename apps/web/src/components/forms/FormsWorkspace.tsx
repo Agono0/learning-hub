@@ -111,6 +111,9 @@ export function FormsWorkspace() {
       )
       setForms(r.forms)
       setTotal(r.total ?? r.forms.length)
+      // The failure line is about the last read. A read that landed replaces it,
+      // otherwise a transient failure leaves a red sentence over a working list.
+      setError('')
       // Searching never moves the selection; only an empty search picks a default.
       if (query.trim() === '') {
         setFormId((cur) => (r.forms.some((f) => f.id === cur) ? cur : (r.forms[0]?.id ?? '')))
