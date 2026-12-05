@@ -14,6 +14,7 @@ const HANDLERS = join(__dirname, '..', 'src', 'server', 'handlers')
 
 /** Routes allowed to read a body larger than the default, with the reason. */
 const MAX_BYTES_EXCEPTIONS = [
+  'backup/workspace/route.ts', // a workspace archive as base64, capped at 64 MiB of payload
   'capture/attachments/route.ts', // the photo a capture keeps, as base64: 8 MiB of image is about 11 MiB of JSON, and the CAP-012 table caps an image at 25 MiB
   'import/route.ts', // Anki .apkg arrives as base64, capped at 50 MiB of payload
   'curriculum/import/bundle/route.ts', // a course folder as text, capped at 20 MiB of files plus JSON overhead
@@ -23,6 +24,7 @@ const MAX_BYTES_EXCEPTIONS = [
   'ingest/multimodal/route.ts', // transcript or paper up to 500k characters, any script
   'f/[publicId]/upload/route.ts', // a form file as base64, capped at 15 MiB of payload (10 MiB file)
   'notes/import/route.ts', // a Markdown/Obsidian folder, CSV or archive as base64, capped at 32 MiB of payload
+  'reading/ingest/route.ts', // an EPUB arrives as base64, capped at 50 MiB of payload
   'databases/import/route.ts', // a whole-database JSON file or Trello board export, capped at 4M characters
   'vault/import/route.ts', // a zipped Markdown vault as base64, capped at 32 MiB of payload
   'vault/files/route.ts', // one attachment as base64, capped at 12 MiB of file bytes
