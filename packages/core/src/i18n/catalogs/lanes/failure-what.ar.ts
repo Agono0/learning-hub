@@ -62,4 +62,7 @@ export const ar: Record<string, string> = {
   'failure.what.card': 'هذه البطاقة',
   'failure.what.capture': 'هذا الالتقاط',
   'failure.what.backupSetting': 'هذا الإعداد للنسخ الاحتياطي',
+  'failure.what.savedView': 'العرض المحفوظ',
+  'failure.what.archive': 'أرشيفك',
+  'failure.what.planTomorrow': 'خطة الغد',
 }

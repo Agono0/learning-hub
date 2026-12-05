@@ -18,8 +18,14 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
+import { en as en_tasks_panels } from '@learning-hub/core/i18n/catalogs/lanes/tasks-panels'
+import { en as en_tasks_plan_tomorrow } from '@learning-hub/core/i18n/catalogs/lanes/tasks-plan-tomorrow'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
+  'tasks-panels': en_tasks_panels,
+  'tasks-plan-tomorrow': en_tasks_plan_tomorrow,
   'l8-platform-a11y': en_l8_platform_a11y,
 })
