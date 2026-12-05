@@ -810,6 +810,168 @@ pub fn confirm_boot_ready(base_dir: &Path) -> Result<(), UpdateError> {
     Ok(())
 }
 
+// ─── Slot ownership (a payload never outlives the app version that staged it) ─
+
+/// Identity of the app version that wrote the A/B slots: the running shell plus
+/// the web export packed inside it.
+///
+/// Why this exists. An APK install (or an installer run on Windows) replaces the
+/// shell and its bundled `.next-tauri` export, but the OS keeps app data across
+/// that update, so `<app_data_dir>/updates/slots/` survives it. The serving seam
+/// prefers a complete slot over the bundled export (`serve_slot_protocol` in
+/// `lib.rs`), so without this check a payload downloaded by the PREVIOUS app
+/// version keeps shadowing the bundle the user just installed: the app updates
+/// and still renders the old build. Stamping the payload with the app version
+/// that staged it — and discarding it when the running version differs — is what
+/// closes that hole.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SlotOwner {
+    /// Shell version — `tauri.conf.json` `version`, which CI bakes per build.
+    pub shell_version: String,
+    /// `version` from the bundled `version.json` (stamped per build by
+    /// `scripts/tauri-web.mjs`). `None` on a build that never got the stamp.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bundle_version: Option<String>,
+    /// sha256 of the bundled `index.html` — the export's entry point, which
+    /// names every content-hashed chunk. Catches a changed bundle even when
+    /// `version.json` is missing or was never rewritten.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bundle_fingerprint: Option<String>,
+}
+
+/// What {@link reconcile_slot_owner} found on disk.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SlotReconcile {
+    /// No slot content at all — the bundled export is what runs.
+    NoPayload,
+    /// A stamped payload that belongs to this app version: keep serving it.
+    Kept,
+    /// Slot content that cannot belong to this app version: it was cleared.
+    Discarded(String),
+}
+
+/// `<base>/slot-owner.json` — which app version staged the payload in `slots/`.
+pub fn slot_owner_path(base_dir: &Path) -> PathBuf {
+    base_dir.join("slot-owner.json")
+}
+
+/// Reads the slot owner stamp. `None` when it is absent or unparseable — both
+/// mean "cannot prove this payload belongs to the running build".
+pub fn read_slot_owner(base_dir: &Path) -> Option<SlotOwner> {
+    let json = fs::read_to_string(slot_owner_path(base_dir)).ok()?;
+    serde_json::from_str(&json).ok()
+}
+
+/// Atomically writes the slot owner stamp (tmp + rename, the same discipline as
+/// the pointer: a torn stamp would read as "no owner" and cost a payload).
+pub fn write_slot_owner(base_dir: &Path, owner: &SlotOwner) -> Result<(), UpdateError> {
+    let json = serde_json::to_string_pretty(owner)
+        .map_err(|e| UpdateError::Parse(format!("serialize slot owner: {e}")))?;
+    fs::create_dir_all(base_dir)
+        .map_err(|e| UpdateError::Network(format!("creating updates dir: {e}")))?;
+    let path = slot_owner_path(base_dir);
+    let tmp = path.with_extension("json.tmp");
+    fs::write(&tmp, json.as_bytes())
+        .map_err(|e| UpdateError::Network(format!("writing slot owner tmp: {e}")))?;
+    fs::rename(&tmp, &path)
+        .map_err(|e| UpdateError::Network(format!("renaming slot owner into place: {e}")))?;
+    Ok(())
+}
+
+/// True when a payload stamped by `recorded` may be served by `current`.
+///
+/// Every component must agree: a new shell, or a new bundled export, means the
+/// payload was staged for a different app version and is no longer the newest
+/// code on the device. `None` on both sides (a build without `version.json`)
+/// still counts as agreement — the fingerprint carries the comparison then.
+pub fn slot_owner_matches(recorded: &SlotOwner, current: &SlotOwner) -> bool {
+    recorded.shell_version == current.shell_version
+        && recorded.bundle_version == current.bundle_version
+        && recorded.bundle_fingerprint == current.bundle_fingerprint
+}
+
+/// Drops every stored payload: both slot directories, the atomic pointer and
+/// the owner stamp. Used when the payload cannot belong to this app version.
+///
+/// Downloaded APKs (`android-update-*.apk`) and patch zips are left alone: they
+/// are never served, and an install the user already started may still hold the
+/// APK file open.
+pub fn clear_slots(base_dir: &Path) -> Result<(), UpdateError> {
+    let slots = slots_root(base_dir);
+    if slots.exists() {
+        fs::remove_dir_all(&slots)
+            .map_err(|e| UpdateError::Network(format!("clearing slots: {e}")))?;
+    }
+    let pointer = pointer_path(base_dir);
+    let _ = fs::remove_file(&pointer);
+    let _ = fs::remove_file(pointer.with_extension("json.tmp"));
+    let _ = fs::remove_file(slot_owner_path(base_dir));
+    Ok(())
+}
+
+/// Promotes the inactive slot AND stamps the payload with the identity of the
+/// app version that staged it. The stamp is written first: if the promote then
+/// fails, the staged payload is already owned by this build and the next boot
+/// keeps it instead of throwing it away.
+pub fn promote_inactive_slot_owned(
+    base_dir: &Path,
+    owner: &SlotOwner,
+) -> Result<SlotId, UpdateError> {
+    write_slot_owner(base_dir, owner)?;
+    promote_inactive_slot(base_dir)
+}
+
+/// Boot-time guard (called before {@link boot_reconcile}, before the webview
+/// loads): a stored payload survives only while it belongs to the app version
+/// that staged it.
+///
+/// - stamped payload whose owner matches this build → `Kept`, served as usual;
+/// - stamped payload whose owner differs → this is an APK/installer update over
+///   app data that still holds the previous build's payload → `Discarded`;
+/// - payload with NO stamp → `Discarded` too: this check only exists in builds
+///   newer than an unstamped payload, so such a payload was staged by an older
+///   app version (that is exactly the install-over-November-build case), or the
+///   download never finished. Either way the bundled export is the correct
+///   payload for this build.
+///
+/// Discarding is deliberately not a crash path: an unreadable directory or a
+/// failed delete is logged by the caller and the bundled export still serves,
+/// because `active_slot_is_complete` is false once the pointer is gone.
+pub fn reconcile_slot_owner(
+    base_dir: &Path,
+    current: &SlotOwner,
+) -> Result<SlotReconcile, UpdateError> {
+    let has_payload =
+        slot_dir(base_dir, SlotId::A).exists() || slot_dir(base_dir, SlotId::B).exists();
+    if !has_payload {
+        // Nothing staged: drop a stamp left behind by an interrupted clear.
+        let _ = fs::remove_file(slot_owner_path(base_dir));
+        return Ok(SlotReconcile::NoPayload);
+    }
+
+    match read_slot_owner(base_dir) {
+        Some(recorded) if slot_owner_matches(&recorded, current) => Ok(SlotReconcile::Kept),
+        Some(recorded) => {
+            let reason = format!(
+                "payload staged by app {} (bundle {:?}), running app {} (bundle {:?})",
+                recorded.shell_version,
+                recorded.bundle_version,
+                current.shell_version,
+                current.bundle_version
+            );
+            clear_slots(base_dir)?;
+            Ok(SlotReconcile::Discarded(reason))
+        }
+        None => {
+            clear_slots(base_dir)?;
+            Ok(SlotReconcile::Discarded(
+                "payload has no owner stamp (staged by an older app version)".to_string(),
+            ))
+        }
+    }
+}
+
 // ─── Never-apply-during-Max-Focus (O1-06) ────────────────────────────────────
 
 /// Whether a pending update may be applied (promote + restart) right now.
@@ -1436,6 +1598,36 @@ pub fn slot_updates_dir(app: &tauri::AppHandle) -> PathBuf {
         .unwrap_or_else(|_| std::env::temp_dir().join("learning-hub-updates"))
 }
 
+/// The running app's slot identity: shell version plus the web export bundled
+/// INTO it — read through the asset resolver, never from a slot, because the
+/// whole point is to describe what this build shipped, not what it inherited.
+///
+/// Both halves are cheap: `version.json` is a few bytes, `index.html` is the
+/// export's entry point. Together they change on every CI build (the stamp in
+/// `version.json`) and on any export whose entry point changed (the
+/// fingerprint), so an APK that ships a different bundle can never match a
+/// payload stamped by the build it replaced.
+pub fn shell_identity(app: &tauri::AppHandle) -> SlotOwner {
+    use tauri::Manager;
+    let resolver = app.asset_resolver();
+    let bundle_version = resolver
+        .get("version.json".to_string())
+        .and_then(|asset| serde_json::from_slice::<serde_json::Value>(asset.bytes()).ok())
+        .and_then(|doc| {
+            doc.get("version")
+                .and_then(|v| v.as_str())
+                .map(|v| v.to_string())
+        });
+    let bundle_fingerprint = resolver
+        .get("index.html".to_string())
+        .map(|asset| hash_hex(asset.bytes()));
+    SlotOwner {
+        shell_version: app.package_info().version.to_string(),
+        bundle_version,
+        bundle_fingerprint,
+    }
+}
+
 // ─── Android sideload bridge (O1-13) ────────────────────────────────────────
 //
 // The Rust side of the Android OTA path: the webview's client service
@@ -1764,8 +1956,11 @@ pub fn update_apply_delta_patch(
     )
     .map_err(|e| format!("apply patch bundle: {e}"))?;
 
-    // Promote the inactive slot to active!
-    promote_inactive_slot(&base).map_err(|e| format!("promote slot: {e}"))?;
+    // Promote the inactive slot to active, stamped with the app version that
+    // staged it (slot ownership): a later APK/installer update then knows this
+    // payload is not its own and drops it instead of serving it forever.
+    promote_inactive_slot_owned(&base, &shell_identity(&app))
+        .map_err(|e| format!("promote slot: {e}"))?;
 
     // Clean up temporary patch zip
     let _ = fs::remove_file(&patch_path);
@@ -2431,6 +2626,190 @@ mod slot_tests {
         )
         .unwrap();
         assert_eq!(read_pointer(&base).unwrap().active, SlotId::A);
+        fs::remove_dir_all(&base).ok();
+    }
+
+    // ─── Slot ownership: a payload never outlives the app version that staged it ──
+
+    fn owner(shell: &str, bundle: Option<&str>, fingerprint: Option<&str>) -> SlotOwner {
+        SlotOwner {
+            shell_version: shell.to_string(),
+            bundle_version: bundle.map(str::to_string),
+            bundle_fingerprint: fingerprint.map(str::to_string),
+        }
+    }
+
+    /// Fills the inactive slot with a one-file payload and promotes it — the
+    /// state a device is in right after it applied a hot update.
+    fn staged_payload(base: &Path, stamp: Option<&SlotOwner>) {
+        let (manifest, bytes) = test_manifest(vec![file_entry("index.html", b"slotted")]);
+        download_to_inactive_slot(base, &manifest, &bytes, "https://example.com/rel", |_| {
+            Ok(b"slotted".to_vec())
+        })
+        .expect("stage payload");
+        match stamp {
+            Some(owner) => promote_inactive_slot_owned(base, owner).expect("stamp + promote"),
+            None => promote_inactive_slot(base).expect("promote"),
+        };
+    }
+
+    #[test]
+    fn owner_matches_only_when_shell_and_bundle_agree() {
+        let me = owner("0.1.261205", Some("0.1.261205"), Some("aa"));
+        assert!(slot_owner_matches(&me, &me.clone()));
+        // A new shell build (APK/installer update).
+        assert!(!slot_owner_matches(
+            &me,
+            &owner("0.1.261210", Some("0.1.261205"), Some("aa"))
+        ));
+        // Same shell, different bundled export.
+        assert!(!slot_owner_matches(
+            &me,
+            &owner("0.1.261205", Some("0.1.261210"), Some("aa"))
+        ));
+        // Same version.json, different entry point.
+        assert!(!slot_owner_matches(
+            &me,
+            &owner("0.1.261205", Some("0.1.261205"), Some("bb"))
+        ));
+        // A build with no version.json still compares by fingerprint.
+        let unstamped = owner("0.1.0", None, Some("aa"));
+        assert!(slot_owner_matches(&unstamped, &owner("0.1.0", None, Some("aa"))));
+        assert!(!slot_owner_matches(&unstamped, &owner("0.1.0", Some("x"), Some("aa"))));
+    }
+
+    #[test]
+    fn an_empty_updates_dir_is_not_an_error() {
+        let base = temp_base();
+        assert_eq!(
+            reconcile_slot_owner(&base, &owner("0.1.261205", Some("a"), Some("b"))).unwrap(),
+            SlotReconcile::NoPayload
+        );
+        // A stamp with no payload behind it is meaningless — dropped.
+        write_slot_owner(&base, &owner("0.1.1", Some("a"), Some("b"))).unwrap();
+        assert_eq!(
+            reconcile_slot_owner(&base, &owner("0.1.261205", Some("a"), Some("b"))).unwrap(),
+            SlotReconcile::NoPayload
+        );
+        assert!(!slot_owner_path(&base).exists());
+        fs::remove_dir_all(&base).ok();
+    }
+
+    #[test]
+    fn a_stamped_payload_survives_the_same_app_version() {
+        let base = temp_base();
+        let me = owner("0.1.261205", Some("0.1.261205"), Some("aa"));
+        staged_payload(&base, Some(&me));
+        // Two ordinary boots of the build that staged it: kept and served.
+        for _ in 0..2 {
+            assert_eq!(reconcile_slot_owner(&base, &me).unwrap(), SlotReconcile::Kept);
+            boot_reconcile(&base).unwrap();
+            confirm_boot_ready(&base).unwrap();
+        }
+        assert!(active_slot_is_complete(&base));
+        assert_eq!(
+            lookup_in_active_slot(&base, "index.html"),
+            Some(b"slotted".to_vec())
+        );
+        fs::remove_dir_all(&base).ok();
+    }
+
+    #[test]
+    fn a_payload_staged_by_another_app_version_is_discarded() {
+        let base = temp_base();
+        // A hot update applied by the November build…
+        let november = owner("0.1.261125", Some("0.1.261125"), Some("nov"));
+        staged_payload(&base, Some(&november));
+        assert!(active_slot_is_complete(&base));
+
+        // …then the user installs today's APK over it: same app data, new shell.
+        let today = owner("0.1.261205", Some("0.1.261205"), Some("dec"));
+        match reconcile_slot_owner(&base, &today).unwrap() {
+            SlotReconcile::Discarded(reason) => {
+                assert!(reason.contains("0.1.261125"), "reason names the old build: {reason}");
+            }
+            other => panic!("expected Discarded, got {other:?}"),
+        }
+
+        // Nothing of the old payload survives, so the new APK's bundled export
+        // is what the webview serves on this boot.
+        assert!(!slots_root(&base).exists());
+        assert!(!pointer_path(&base).exists());
+        assert!(!slot_owner_path(&base).exists());
+        assert!(!active_slot_is_complete(&base));
+        assert_eq!(lookup_in_active_slot(&base, "index.html"), None);
+        assert_eq!(list_current(&base).unwrap().active_version, None);
+
+        // And the app boots cleanly from the bundle afterwards.
+        assert_eq!(boot_reconcile(&base).unwrap(), SlotId::A);
+        confirm_boot_ready(&base).unwrap();
+        fs::remove_dir_all(&base).ok();
+    }
+
+    #[test]
+    fn an_unstamped_payload_is_discarded() {
+        // The state every device that already has a hot update is in when it
+        // installs the build that ships this check: the payload predates the
+        // stamp, so it cannot be proven to belong to the running version — and
+        // by construction it was staged by an older shell. It is dropped, which
+        // is what makes an install-over heal itself without an uninstall.
+        let base = temp_base();
+        staged_payload(&base, None);
+        assert!(active_slot_is_complete(&base));
+        match reconcile_slot_owner(&base, &owner("0.1.261205", Some("a"), Some("b"))).unwrap() {
+            SlotReconcile::Discarded(reason) => assert!(reason.contains("no owner stamp")),
+            other => panic!("expected Discarded, got {other:?}"),
+        }
+        assert!(!active_slot_is_complete(&base));
+        assert_eq!(lookup_in_active_slot(&base, "index.html"), None);
+        fs::remove_dir_all(&base).ok();
+    }
+
+    #[test]
+    fn a_half_downloaded_slot_is_discarded() {
+        // Mid-download when the APK was replaced: files but no slot manifest,
+        // and no stamp (the download never reached a promote).
+        let base = temp_base();
+        let dir = slot_dir(&base, SlotId::B);
+        fs::create_dir_all(dir.join("_next/static")).unwrap();
+        fs::write(dir.join("index.html"), b"partial").unwrap();
+        assert!(!active_slot_is_complete(&base));
+        assert!(matches!(
+            reconcile_slot_owner(&base, &owner("0.1.261205", Some("a"), Some("b"))).unwrap(),
+            SlotReconcile::Discarded(_)
+        ));
+        assert!(!slots_root(&base).exists());
+        fs::remove_dir_all(&base).ok();
+    }
+
+    #[test]
+    fn discarding_never_touches_downloaded_installers() {
+        // A downloaded APK the user may still be installing is left on disk:
+        // the discard only owns `slots/`, the pointer and the stamp.
+        let base = temp_base();
+        staged_payload(&base, None);
+        let apk = base.join("android-update-arm64-v8a.apk");
+        fs::write(&apk, b"apk-bytes").unwrap();
+        reconcile_slot_owner(&base, &owner("0.1.261205", Some("a"), Some("b"))).unwrap();
+        assert!(apk.exists());
+        fs::remove_dir_all(&base).ok();
+    }
+
+    #[test]
+    fn a_fresh_update_after_a_discard_is_stamped_and_kept() {
+        // Self-heal: once the new build runs, its own OTA path stages and stamps
+        // a payload that survives the following boots.
+        let base = temp_base();
+        staged_payload(&base, Some(&owner("0.1.261125", Some("n"), Some("n"))));
+        let today = owner("0.1.261205", Some("0.1.261205"), Some("dec"));
+        reconcile_slot_owner(&base, &today).unwrap();
+
+        staged_payload(&base, Some(&today));
+        assert_eq!(reconcile_slot_owner(&base, &today).unwrap(), SlotReconcile::Kept);
+        assert_eq!(
+            lookup_in_active_slot(&base, "index.html"),
+            Some(b"slotted".to_vec())
+        );
         fs::remove_dir_all(&base).ok();
     }
 }
