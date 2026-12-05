@@ -29,6 +29,8 @@ import { liveStreak } from '@learning-hub/core/streaks'
 import { getOpenFocusSession } from './focus-lock'
 import { reminderSettingsSchema } from '@learning-hub/core/reminders/reminders.schema'
 
+
+
 export function getOrCreateUserSettings(conn: LearningHubDB): typeof userSettings.$inferSelect {
   const existing = conn.select().from(userSettings).where(eq(userSettings.id, 'default')).get()
   if (existing) return existing

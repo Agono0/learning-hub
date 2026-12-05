@@ -30,6 +30,8 @@ import { ApiError, sendJson, jsonError, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 
+
+
 const generationChallengeSchema = z.object({
   concept: z.string().min(1),
   explanation: z.string().optional(),

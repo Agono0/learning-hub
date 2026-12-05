@@ -33,6 +33,8 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { debateTurnSchema, logicalFallacySchema } from '@learning-hub/core/dialectic/dialectic.schema'
 
+
+
 /** Minimum verdict score (0–100) that earns XP — rewards a real synthesis, not "ok". */
 const VERDICT_XP_THRESHOLD = 40
 
