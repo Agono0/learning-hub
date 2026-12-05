@@ -29,14 +29,13 @@ import { apiGet, apiSend } from '@/lib/transport'
 import {
   BentoTile,
   Badge,
-  Callout,
   EmptyState,
+  LoadFailure,
   PageHeader,
   Panel,
   ProgressRing,
   Sheet,
   Skeleton,
-  Bidi,
 } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
@@ -279,6 +278,7 @@ export default function CoursesPage() {
     data: courses,
     isLoading,
     error,
+    refetch,
   } = useQuery({ queryKey: curriculumKeys.courses(), queryFn: curriculumApi.courses })
 
   const starterQuery = useQuery<StarterStatusResponse>({
@@ -345,11 +345,10 @@ export default function CoursesPage() {
         />
       </MotionSurface>
 
-      {error && (
-        <Callout tone="danger" title="Could not load courses">
-          <Bidi>{error.message}</Bidi>
-        </Callout>
-      )}
+      {/* The transport builds `error.message` from the response body, so a non-JSON 5xx would
+          print a fragment of the server's error page here. LoadFailure classifies the failure
+          instead, and never renders the error's own words. */}
+      {error && <LoadFailure error={error} what="courses" onRetry={() => void refetch()} />}
       {isLoading && <CatalogSkeleton />}
 
       {courses && courses.length === 0 && (
