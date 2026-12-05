@@ -61,6 +61,8 @@ export const en: Record<string, string> = {
     'Deletes the cards and their review history. This cannot be undone from here.',
   'cards.browser.preview.title':
     '{n, plural, one {This will change # card} other {This will change # cards}}',
+  'cards.browser.preview.titleOne': 'This will change “{title}”',
+  'cards.browser.preview.names': 'Selected: {names}',
   'cards.browser.preview.unchanged':
     '{n, plural, one {# already looks like that and will not be touched.} other {# already look like that and will not be touched.}}',
   'cards.browser.preview.skipped':

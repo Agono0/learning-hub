@@ -1693,17 +1693,39 @@ export const PRESETS = {
           .getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
           .getByRole('button', { name: 'Suspend', exact: true })
           .click()
-        const preview = page.getByText('This will change 1 card', { exact: true })
-        await preview.waitFor()
-        probe.preview = (await preview.innerText()).trim()
+        const panel = page.locator('section[aria-live="polite"]')
+        await panel.waitFor()
+        // What the confirm says is the subject here, not only that it appeared: it used to give a
+        // count and no name, which left a person at 390 unable to tell which card was changing.
+        probe.preview = (await panel.innerText()).replace(/\s+/g, ' ').trim()
         await page.screenshot({
           path: ctx.shotPath('cards/preview-{width}-{theme}.png'),
           fullPage: false,
         })
-        // The shot that answers "can a person see that they ticked it": the checked row in frame,
-        // not the bar's own sentence about it. The element is scrolled to first because at 390 the
-        // bulk bar sits between the filters and the list.
-        await page.getByRole('checkbox', { name: 'Select this card' }).first().scrollIntoViewIfNeeded()
+        // Scroll the ticked row above the pinned bar, then measure instead of trusting the scroll: a
+        // confirm that covers the row it is confirming is the defect this shot exists to catch, so it
+        // is an assertion and not only a picture.
+        await page.evaluate(() => {
+          const row = document.querySelector('tbody tr')
+          if (row) window.scrollBy(0, row.getBoundingClientRect().top - 96)
+        })
+        await page.waitForTimeout(200)
+        Object.assign(
+          probe,
+          await page.evaluate(() => {
+            const row = document.querySelector('tbody tr')
+            const bar = document.querySelector('[role="toolbar"]')
+            const said = document.querySelector('section[aria-live="polite"]')?.textContent || ''
+            if (!row || !bar) return { tickedRowVisible: false, previewNamesCard: false }
+            const r = row.getBoundingClientRect()
+            const b = bar.getBoundingClientRect()
+            return {
+              tickedRowVisible: r.top >= 0 && r.bottom <= b.top,
+              tickedRowGap: Math.round(b.top - r.bottom),
+              previewNamesCard: said.includes('What does the mitochondrion make?'),
+            }
+          }),
+        )
         await page.screenshot({ path: ctx.shotPath('cards/ticked-row-{width}-{theme}.png') })
       }
       if (ctx.state.label === 'delete') {
@@ -1762,8 +1784,14 @@ export const PRESETS = {
         if (probe.bulkBar && !/1 card/.test(probe.bulkBar))
           problems.push(`the bulk bar did not name the one selected card: ${probe.bulkBar}`)
       }
-      if (ctx.state.label === 'list' && probe.preview !== 'This will change 1 card')
-        problems.push(`the bulk action opened no count-first preview: ${probe.preview}`)
+      if (ctx.state.label === 'list') {
+        if (probe.previewNamesCard !== true)
+          problems.push('the confirm gives a count without naming the card')
+        if (probe.tickedRowVisible !== true)
+          problems.push(
+            `the confirm covers the ticked row it is confirming (gap ${probe.tickedRowGap}px)`,
+          )
+      }
       if (probe.rawKeys > 0) problems.push('a raw catalog key is on screen')
       if (probe.checkboxOverlapsTitle) problems.push('the row checkbox runs under the card text')
       if (typeof probe.checkboxGap === 'number' && probe.checkboxGap < 8)
