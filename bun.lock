@@ -9,6 +9,7 @@
         "@commitlint/cli": "^21.2.4",
         "@commitlint/config-conventional": "^21.2.4",
         "@tauri-apps/cli": "^2.12.4",
+        "better-sqlite3": "^13.2.0",
         "commander": "15.0.0",
         "dependency-cruiser": "^18.9.0",
         "esbuild": "^0.28.2",
@@ -182,6 +183,12 @@
         "fast-check": "^4.10.2",
         "vitest": "^5.1.0",
       },
+      "peerDependencies": {
+        "better-sqlite3": "^13.2.0",
+      },
+      "optionalPeers": [
+        "better-sqlite3",
+      ],
     },
     "packages/db": {
       "name": "@learning-hub/db",
