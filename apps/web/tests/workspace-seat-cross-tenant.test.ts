@@ -140,8 +140,8 @@ async function endpointInB(): Promise<string> {
     url: 'https://example.com/hook',
     events: core.subscribableEvents().slice(0, 1),
     ownHosts: ['localhost'],
-  } as never) as { id: string }
-  return made.id
+  } as never) as { endpoint: { id: string } }
+  return made.endpoint.id
 }
 
 it('webhooks create refuses to mint an endpoint, and its secret, in another workspace', async () => {
