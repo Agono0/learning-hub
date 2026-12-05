@@ -806,4 +806,7 @@ export const en: Record<string, string> = {
   's4m.categorization.02': 'Categorization Studio',
   's4m.collaborative.01': 'Collaborative Scripts & Transactive Discourse Studio',
   's4m.collaborative.02': 'CSCL Collaborative Scripts Studio',
+  's4m.complexproblemsolving.01': 'Micro-World Simulation & Systemic Failure Remediation',
+  's4m.constellation.01': 'Concept Constellation Workbench',
+  's4m.constellation.02': 'Knowledge Constellation',
 }

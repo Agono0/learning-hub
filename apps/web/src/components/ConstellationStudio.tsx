@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Compass,
@@ -165,6 +166,7 @@ export function ConstellationStudio({
   onStartPractice,
   className,
 }: ConstellationStudioProps) {
+  const { t } = useAppTranslator()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -632,7 +634,7 @@ export function ConstellationStudio({
             </div>
             <div>
               <h2 className="text-sm font-bold text-white tracking-tight">
-                Concept Constellation Workbench
+                {t('s4m.constellation.01')}
               </h2>
               <p className="text-11 text-faint">
                 Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal

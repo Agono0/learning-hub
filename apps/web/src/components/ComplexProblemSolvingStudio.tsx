@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState, useMemo } from 'react'
 import {
   listMicroWorldScenarios,
@@ -33,6 +34,7 @@ import {
 import { MotionSurface } from '@/motion'
 
 export function ComplexProblemSolvingStudio() {
+  const { t } = useAppTranslator()
   const scenarios = useMemo(() => listMicroWorldScenarios(), [])
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(scenarios[0]!.id)
 
@@ -135,7 +137,7 @@ export function ComplexProblemSolvingStudio() {
               Dietrich Dörner Complex Problem Solving (CPS) Micro-World Studio
             </div>
             <h1 className="text-2xl font-extrabold text-strong mt-1">
-              Micro-World Simulation & Systemic Failure Remediation
+              {t('s4m.complexproblemsolving.01')}
             </h1>
             <p className="text-xs text-secondary mt-1">
               Grounded in Dörner (1996 <i>The Logic of Failure</i>) and Jens Rasmussen (1983 SRK

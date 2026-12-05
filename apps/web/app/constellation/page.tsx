@@ -33,6 +33,7 @@ import {
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface GktNodeData {
   id: string
@@ -98,6 +99,7 @@ function radiusOf(p: { mastery: number }): number {
 }
 
 export default function ConstellationPage() {
+  const { t } = useAppTranslator()
   const queryClient = useQueryClient()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const particlesRef = useRef<Map<string, Particle>>(new Map())
@@ -369,7 +371,7 @@ export default function ConstellationPage() {
     <div ref={pageRef} className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <PageHeader
-          title="Knowledge Constellation"
+          title={t('s4m.constellation.02')}
           subtitle="Your concepts and their prerequisites. Record how you did on a concept and the graph tells you which foundation to shore up first."
           icon={<Sparkles className="h-5 w-5" />}
         />

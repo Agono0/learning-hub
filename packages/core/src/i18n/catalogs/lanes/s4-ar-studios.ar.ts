@@ -805,4 +805,7 @@ export const ar: Record<string, string> = {
   's4m.categorization.02': 'استوديو التصنيف',
   's4m.collaborative.01': 'استوديو النصوص التعاونية والخطاب التبادلي',
   's4m.collaborative.02': 'استوديو نصوص CSCL التعاونية',
+  's4m.complexproblemsolving.01': 'محاكاة العوالم المصغّرة ومعالجة الفشل المنظومي',
+  's4m.constellation.01': 'ورشة كوكبة المفاهيم',
+  's4m.constellation.02': 'كوكبة المعرفة',
 }
