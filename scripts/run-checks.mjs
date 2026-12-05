@@ -67,6 +67,7 @@ export const MEMBERS = [
   'check:scope-order',
   'check:numbers',
   'check:plural-args',
+  'check:plural-args:test',
   'check:arabic',
   'check:client-graph',
   'check:shim-exports',
