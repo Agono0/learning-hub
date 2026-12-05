@@ -559,6 +559,19 @@ export function ReaderRefusal({ t }: { t: (key: string) => string }) {
   )
 }
 
+/**
+ * What a failed load means to the visitor. Only a 403 is a refusal and only a missing or
+ * withdrawn page is "gone". A 5xx, a 429, a timeout or a device with no network says nothing about
+ * the page, so it must not tell the visitor the address was taken down (#2840).
+ */
+export function refusalFor(failure: unknown): 'denied' | 'gone' | 'unavailable' {
+  if (!(failure instanceof HubApiError)) return 'unavailable'
+  if (failure.status === 403) return 'denied'
+  if (failure.status >= 500 || failure.status === 429 || failure.status === 408)
+    return 'unavailable'
+  return 'gone'
+}
+
 /** The reader. `t` is the translator the public layout provides. */
 export function PublicReader({
   token,
@@ -572,7 +585,9 @@ export function PublicReader({
   const [data, setData] = useState<ReaderPayload | null>(null)
   // `refused` keeps the reason: a page the visitor may not open is not the same as a page that is
   // gone, and the refusal names the action, the reason and the next step (PGS-325).
-  const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | null>(null)
+  const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | 'unavailable' | null>(null)
+  // Bumped by "Try again" so the load runs once more without a page reload (#2840).
+  const [attempt, setAttempt] = useState(0)
   const [theme, setTheme] = useState<Theme>('light')
   const [finding, setFinding] = useState(false)
   const [reporting, setReporting] = useState(false)
@@ -651,13 +666,13 @@ export function PublicReader({
         meta.setAttribute('content', payload.meta.robots)
       } catch (failure) {
         if (cancelled) return
-        setRefused(failure instanceof HubApiError && failure.status === 403 ? 'denied' : 'gone')
+        setRefused(refusalFor(failure))
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, attempt])
 
   const submitReport = useCallback(async () => {
     setReported(null)
@@ -748,6 +763,24 @@ export function PublicReader({
 
   if (refused) {
     if (refused === 'gone') return <ReaderRefusal t={t} />
+    if (refused === 'unavailable') {
+      return (
+        <div className="mx-auto max-w-lg px-6 py-24 text-center" data-public-unavailable="true">
+          <h1 className="text-xl font-semibold">{t('publish.reader.unavailable')}</h1>
+          <p className="mt-2 text-sm text-tertiary">{t('publish.reader.unavailableHint')}</p>
+          <button
+            type="button"
+            className="mt-4 min-h-11 rounded-md border border-current px-4 text-sm"
+            onClick={() => {
+              setRefused(null)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            {t('publish.reader.retry')}
+          </button>
+        </div>
+      )
+    }
     // A permission denial and a payload refused by the render-side check are different causes, so
     // they never share copy: the leak notice says what happened and that the owner can be told.
     const denied = messageFor({

@@ -59,6 +59,10 @@ export const en: Record<string, string> = {
   'publish.reader.children': 'Pages inside this one',
   'publish.reader.gone': 'This page is not available',
   'publish.reader.goneHint': 'The address may have been taken down, or it may never have existed.',
+  'publish.reader.unavailable': 'This page did not load',
+  'publish.reader.unavailableHint':
+    'The page may be fine. The connection or the server did not answer, so try again.',
+  'publish.reader.retry': 'Try again',
   'publish.reader.themeLight': 'Light',
   'publish.reader.themeDark': 'Dark',
   'publish.reader.print': 'Print',
