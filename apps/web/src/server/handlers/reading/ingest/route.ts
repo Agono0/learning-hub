@@ -17,6 +17,7 @@ import {
 import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
 import {
   persistImportedBook,
@@ -102,7 +103,7 @@ function youtubeFetchFailure(err: unknown, what: 'page' | 'captions'): Response 
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const body = await readJson(req, ingestSchema)
   const priority = body.priority ?? 50
 
@@ -163,6 +164,7 @@ export const POST = withRoute(async (req: Request) => {
     }
 
     const source = createSource({
+      workspaceId,
       kind: 'article',
       title: body.title || extracted.title,
       url: body.url,
@@ -260,6 +262,7 @@ export const POST = withRoute(async (req: Request) => {
     }
 
     const source = createSource({
+      workspaceId,
       kind: 'youtube',
       title: body.title || pageTitle,
       url: canonicalUrl,
@@ -288,6 +291,7 @@ export const POST = withRoute(async (req: Request) => {
     // An over-bound page plan is refused before anything is written, so a refused book leaves no half-import behind.
     refuseOversizedPagePlan(extracted)
     const source = createSource({
+      workspaceId,
       kind: 'epub',
       title: body.title || extracted.title,
       content: extracted.content,
@@ -330,6 +334,7 @@ export const POST = withRoute(async (req: Request) => {
   // navigation work for a pasted or imported document the way they already work for an EPUB.
   const split = splitMarkdownBook(body.content)
   const source = createSource({
+    workspaceId,
     kind: 'markdown',
     title: body.title,
     url: body.url || null,

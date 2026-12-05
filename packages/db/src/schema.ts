@@ -428,6 +428,9 @@ export const sources = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
     lastReadAt: text('last_read_at'),
+    // The workspace the source belongs to (migration 716). 'local' is the install's own workspace,
+    // the value the other workspace_id columns default to; no foreign key, as for those.
+    workspaceId: text('workspace_id').notNull().default('local'),
   },
   (t) => [index('sources_priority_idx').on(t.priority)],
 )
