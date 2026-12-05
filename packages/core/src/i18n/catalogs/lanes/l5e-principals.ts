@@ -16,6 +16,7 @@ export const en: Record<string, string> = {
   'principal.handle.checking': 'Checking availability…',
   'principal.handle.available': 'Available',
   'principal.handle.taken': 'That handle is taken',
+  'principal.handle.invalid': 'That handle is not valid. 3 to 32 letters, digits or underscore.',
   'principal.handle.save': 'Save handle',
   'principal.handle.saved': 'Handle saved',
   'principal.email.label': 'Email address',
@@ -23,6 +24,7 @@ export const en: Record<string, string> = {
   'principal.email.save': 'Save email',
   'principal.email.unverified': 'Unverified',
   // States (PRM-108).
+  'principal.save.failed': 'That change was not saved. The server refused it and nothing changed.',
   'principal.state.pending': 'Pending',
   'principal.state.active': 'Active',
   'principal.state.suspended': 'Suspended',
