@@ -461,3 +461,24 @@ export function a11yInputsFor(
       }
     })
 }
+
+/**
+ * The two counts the safe-mode repair preview is built from (#2604).
+ *
+ * The preview says how much a repair removes - "N widget(s) this version cannot render", "settings
+ * for N widget(s), back to defaults" - so the numbers have to come off the document. They were
+ * literals `0` in the designer, which promised a repair would remove nothing without anything
+ * having looked at the layout.
+ */
+export function repairCounts(
+  items: readonly { widget: string; config?: Record<string, unknown> }[],
+): { unsupported: number; nonDefault: number } {
+  const known = new Set(WIDGET_CATALOG.map((entry) => entry.id))
+  let unsupported = 0
+  let nonDefault = 0
+  for (const item of items) {
+    if (!known.has(item.widget)) unsupported += 1
+    if (Object.keys(item.config ?? {}).length > 0) nonDefault += 1
+  }
+  return { unsupported, nonDefault }
+}
