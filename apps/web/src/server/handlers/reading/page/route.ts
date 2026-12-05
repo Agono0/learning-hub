@@ -13,9 +13,10 @@
  * (`reader/highlights`, `reader/documents/:id/outline`), so a principal without it is refused before
  * any row is read.
  */
-import { readBookPage } from '@learning-hub/db'
+import { getSource, readBookPage } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 
 function parseId(id: string): number {
   const sourceId = Number(id)
@@ -33,9 +34,14 @@ function parseOrdinal(ordinal: string): number {
 
 export const GET = withRoute(
   async (req: Request, ctx: { params: Promise<{ id: string; ordinal: string }> }) => {
-    requirePrincipal(req, { capability: 'reading.read' })
+    const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'reading.read' }))
     const { id, ordinal } = await ctx.params
-    const page = readBookPage(parseId(id), parseOrdinal(ordinal))
+    const sourceId = parseId(id)
+    // The book's source must be in the caller's workspace before any page bytes are read. A source
+    // outside it answers like a missing page, so the id does not reveal that the source exists.
+    if (!getSource(sourceId, { workspaceId }))
+      throw new ApiError(404, 'no such page', undefined, 'page_not_found')
+    const page = readBookPage(sourceId, parseOrdinal(ordinal))
     if (!page) throw new ApiError(404, 'no such page', undefined, 'page_not_found')
 
     // `page.bytes` is a view over a buffer that may be shared; a body takes an ArrayBuffer, and
