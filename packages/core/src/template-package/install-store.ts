@@ -55,6 +55,17 @@ function readRecipient(v: unknown): RecipientChoice | undefined {
   return licence.ok ? { level: level as RecipientLevel, licence: licence.licence } : undefined
 }
 
+/** A stored content mapping keeps only string or null values; anything else is dropped. */
+function readMapping(v: unknown): Record<string, string | null> | undefined {
+  if (!isRecord(v)) return undefined
+  const out: Record<string, string | null> = {}
+  for (const [k, x] of Object.entries(v).slice(0, 200)) {
+    if (k.length > 120) continue
+    if (x === null || (typeof x === 'string' && x.length <= 120)) out[k] = x
+  }
+  return out
+}
+
 function readInstall(raw: unknown): StoredInstall | null {
   if (!isRecord(raw) || typeof raw.id !== 'string' || typeof raw.installedAt !== 'number')
     return null
@@ -68,6 +79,7 @@ function readInstall(raw: unknown): StoredInstall | null {
     if (!isRecord(i[k])) return null
   if (!Array.isArray(i.backups) || !Array.isArray(i.movedByUpdate)) return null
   const recipient = readRecipient(i.recipient)
+  const contentMapping = readMapping(i.contentMapping)
   const updates = Array.isArray(raw.updates)
     ? raw.updates
         .filter(
@@ -95,6 +107,7 @@ function readInstall(raw: unknown): StoredInstall | null {
       backups: i.backups as InstalledTemplate['backups'],
       movedByUpdate: i.movedByUpdate as string[],
       ...(recipient ? { recipient } : {}),
+      ...(contentMapping ? { contentMapping } : {}),
     },
   }
 }
