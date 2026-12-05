@@ -179,6 +179,24 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
 }
 
 /**
+ * The seat the request is about to act in, checked: the one call a route makes when it takes a
+ * workspace id from the query, the body or the path.
+ *
+ * The id proves which workspace the caller is naming, not that the caller belongs to it. A key
+ * carries a pin, and `requirePrincipal` only uses that pin when the route hands the id over; a
+ * session carries no pin at all. The seat lookup is the one check that answers for both, so a
+ * route that reads or writes in a workspace it named calls this first.
+ *
+ * The refusal is 403 `wrong_workspace`, not 404: a workspace id is not a secret, and a listing
+ * route that answered "not found" for a workspace the caller can see in their own switcher would
+ * be a lie. Id-addressed resources keep their own 404, where "not yours" and "does not exist"
+ * should be indistinguishable.
+ */
+export function requireSeat(principal: Principal, workspaceId: string): Principal {
+  return requireWorkspaceMember(principal, workspaceId)
+}
+
+/**
  * For handlers that are not wrapped in `withRoute` (a bare `export async function GET`): the same
  * check as `requirePrincipal`, answered as a 401/403 Response instead of a throw, so the handler
  * keeps its shape. Returns null when a principal is present.

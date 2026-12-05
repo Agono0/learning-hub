@@ -11,7 +11,7 @@
 import { z } from 'zod'
 import { listOperatorActions, operatorActionCounts } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200).optional(),
@@ -19,8 +19,9 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const query = readQuery(req, querySchema)
+  requireSeat(principal, query.workspaceId)
   const rows = listOperatorActions({ target: query.workspaceId, limit: query.limit })
   return Response.json(
     {

@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import { webhooksRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 import { emitWebhookManageEvent } from '../../manage-events'
 
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
@@ -17,6 +17,7 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
   requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = await readJson(req, schema)
+  requireSeat(principal, workspaceId)
   const out = webhooksRepo.rotateEndpointSecretAudited(id, workspaceId, {
     actor: principal.actorId,
   })
