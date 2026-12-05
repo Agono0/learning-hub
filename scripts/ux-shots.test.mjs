@@ -13,6 +13,7 @@ import {
   THEMES,
   STATES,
   FIXTURES,
+  pageProblem,
   discoverRoutes,
   routeSegments,
   selectRoutes,
@@ -186,7 +187,9 @@ test('state shots use their own context for media features and name files for th
                   return { status: 200 }
                 },
                 async waitForTimeout() {},
-                async evaluate() {},
+                async evaluate(fn) {
+                  return String(fn).includes('innerText') ? 'page text' : undefined
+                },
                 async screenshot({ path }) {
                   shots.push(path)
                 },
@@ -250,7 +253,9 @@ test('a theme-overriding state shoots once per width, not once per theme', async
                   return { status: 200 }
                 },
                 async waitForTimeout() {},
-                async evaluate() {},
+                async evaluate(fn) {
+                  return String(fn).includes('innerText') ? 'page text' : undefined
+                },
                 async screenshot({ path }) {
                   shots.push(path)
                 },
@@ -393,7 +398,9 @@ test('capture writes outside repo, sets each theme and closes every resource on 
                   return { status: 200 }
                 },
                 async waitForTimeout() {},
-                async evaluate() {},
+                async evaluate(fn) {
+                  return String(fn).includes('innerText') ? 'page text' : undefined
+                },
                 async screenshot({ path }) {
                   events.push(['screenshot', path])
                 },
@@ -551,7 +558,9 @@ test('a pdf state writes a PDF under print media next to the PNG, and a path sta
                   return { status: 200 }
                 },
                 async waitForTimeout() {},
-                async evaluate() {},
+                async evaluate(fn) {
+                  return String(fn).includes('innerText') ? 'page text' : undefined
+                },
                 async emulateMedia({ media: m }) {
                   media.push(m)
                 },
@@ -642,4 +651,63 @@ test('the lesson player is shot with a seeded lesson, not the empty no-id page',
   const rule = FIXTURES['courses-lesson'].fetch[0]
   assert.equal(rule.match, '/api/curriculum/lessons/')
   assert.ok(rule.body.lesson.title && rule.body.course.title && rule.body.position.total > 0)
+})
+
+test('a shot of the pairing gate or an empty state is a problem, not a capture', () => {
+  assert.match(pageProblem('Pair this browser\nPairing code'), /Pair this browser/)
+  assert.match(pageProblem('   '), /empty/)
+  assert.match(
+    pageProblem('Lessons\nNo lesson selected', ['No lesson selected']),
+    /No lesson selected/,
+  )
+  assert.equal(pageProblem('Newton first law\nLesson 1 of 11', ['No lesson selected']), null)
+  assert.deepEqual(STATES['courses-lesson'][0].forbid, ['No lesson selected'])
+})
+
+function fakeChromium(bodyText, seen = {}) {
+  const page = {
+    goto: async () => ({ status: 200 }),
+    evaluate: async (fn) => {
+      const src = String(fn)
+      return src.includes('innerText') ? bodyText : undefined
+    },
+    waitForTimeout: async () => {},
+    screenshot: async ({ path }) => {
+      seen.shots = (seen.shots ?? 0) + 1
+      seen.last = path
+    },
+  }
+  return {
+    launch: async () => ({
+      newContext: async (options) => {
+        seen.storageState = options.storageState
+        return { addInitScript: async () => {}, newPage: async () => page, close: async () => {} }
+      },
+      close: async () => {},
+    }),
+  }
+}
+
+test('a run whose every page is the pairing gate fails its routes, and a real page captures', async () => {
+  const routes = [['courses', 'courses']]
+  const base = {
+    routes,
+    widths: [360],
+    themes: ['dark'],
+    statesTable: {},
+    fixtures: {},
+    waitForServer: async () => {},
+    validateRoutes: false,
+    out: '/tmp/ux-shots-gate-test',
+  }
+  const gate = await captureUxShots({ ...base, chromiumImpl: fakeChromium('Pair this browser') })
+  assert.equal(gate.results.courses, 'failed')
+  const seen = {}
+  const page = await captureUxShots({
+    ...base,
+    chromiumImpl: fakeChromium('Courses\nPhysics 101', seen),
+    storageState: '/tmp/owner.json',
+  })
+  assert.equal(page.results.courses, 'captured')
+  assert.equal(seen.storageState, '/tmp/owner.json')
 })

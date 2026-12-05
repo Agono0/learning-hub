@@ -11,7 +11,8 @@
 #         (for example: courses,courses/course,courses/lesson,curriculum)
 #
 # The shot script itself always comes from the commit this workflow was dispatched from, copied over
-# the checked-out ref, so a branch that predates a fixture still gets that fixture. The routes it
+# the checked-out ref, so a branch that predates a fixture still gets that fixture. pair-owner.ts
+# comes from there too. The routes it
 # shoots are the ref's own. The shots and the manifest it rewrote are uploaded as artifacts.
 name: Route shots
 
@@ -62,7 +63,9 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: harness
-          sparse-checkout: scripts/ux-shots.mjs
+          sparse-checkout: |
+            scripts/ux-shots.mjs
+            apps/web/tests/ui/setup/pair-owner.ts
           sparse-checkout-cone-mode: false
 
       - name: Use the dispatching commit's shot script
@@ -70,6 +73,9 @@ jobs:
           set -euo pipefail
           test -s harness/scripts/ux-shots.mjs
           cp harness/scripts/ux-shots.mjs scripts/ux-shots.mjs
+          test -s harness/apps/web/tests/ui/setup/pair-owner.ts
+          mkdir -p apps/web/tests/ui/setup
+          cp harness/apps/web/tests/ui/setup/pair-owner.ts apps/web/tests/ui/setup/pair-owner.ts
           node scripts/ux-shots.mjs --list --only "$SHOT_ONLY"
 
       - name: Setup Node 24
@@ -90,6 +96,18 @@ jobs:
         run: |
           npm run db:push
           npm run db:seed
+
+      # The production build answers every route with "Pair this browser" until the browser holds an
+      # owner session. This pairs one through the real pairing code, into the DB the server will
+      # read, and writes a Playwright storage state that the shots load. Run 47568988935 was green
+      # and showed that gate in all 24 shots.
+      - name: Pair an owner session
+        run: |
+          set -euo pipefail
+          cd apps/web
+          node "$(node -p "require.resolve('tsx/cli')")" tests/ui/setup/pair-owner.ts "$RUNNER_TEMP/owner.json"
+          test -s "$RUNNER_TEMP/owner.json"
+          grep -q lh_session "$RUNNER_TEMP/owner.json"
 
       - name: Install Playwright browsers
         run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
@@ -120,8 +138,23 @@ jobs:
           done
           curl -fsS http://localhost:3105 >/dev/null || { cat "$RUNNER_TEMP/next-start.log"; exit 1; }
 
-      - name: Shoot the named routes
-        run: node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/route-shots" --only "$SHOT_ONLY"
+      # The guard has to be seen failing. Shooting one route with no session must exit non-zero and
+      # say why; if it passes, the guard cannot tell a gate from a page and the run stops here.
+      - name: Prove the gate guard fails on an unpaired session
+        run: |
+          set +e
+          node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/unpaired-proof" --only courses --strict --manifest "$RUNNER_TEMP/unpaired-manifest.json" > "$RUNNER_TEMP/unpaired.log" 2>&1
+          code=$?
+          set -e
+          tail -n 12 "$RUNNER_TEMP/unpaired.log"
+          if [ "$code" -eq 0 ]; then echo "the guard passed an unpaired session" >&2; exit 1; fi
+          grep -q 'Pair this browser' "$RUNNER_TEMP/unpaired.log" || { echo "the unpaired run failed, but not on the pairing gate" >&2; exit 1; }
+          echo "guard fired on the unpaired session, as it must"
+
+      - name: Shoot the named routes (paired owner, strict)
+        run: |
+          node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/route-shots" \
+            --only "$SHOT_ONLY" --strict --storage-state "$RUNNER_TEMP/owner.json"
 
       - name: Upload the shots
         if: always()
