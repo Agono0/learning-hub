@@ -221,7 +221,7 @@ export function CourseTeachingSystemPanel({
   if (failed) {
     return (
       <Panel className="space-y-3 rounded-3xl" dir={t.dir}>
-        <p className="text-sm text-danger-text">{t.t('tch.error')}</p>
+        <p role="alert" className="text-sm text-danger-text">{t.t('tch.error')}</p>
         <Button onClick={() => void load()}>{t.t('tch.error')}</Button>
       </Panel>
     )

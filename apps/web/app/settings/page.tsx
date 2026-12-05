@@ -758,6 +758,7 @@ export default function SettingsPage() {
               <a
                 href="https://github.com/Agono0/learning-hub/blob/main/docs/ai-providers.md"
                 target="_blank"
+                rel="noreferrer"
                 className="underline"
               >
                 {t('settings.ai.endpoint.contract')}
@@ -1645,7 +1646,11 @@ function LearnerProfileSection() {
         </EmptyState>
       )}
 
-      {message && <p className="text-xs text-danger-text">{message}</p>}
+      {message && (
+        <p role="alert" className="text-xs text-danger-text">
+          {message}
+        </p>
+      )}
       {presetSheet}
       {confirmDialog}
     </section>
