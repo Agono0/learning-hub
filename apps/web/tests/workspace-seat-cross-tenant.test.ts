@@ -244,3 +244,67 @@ it('the operator console refuses to run an action against another workspace', as
   )
   expect(res.status).toBe(403)
 })
+
+it('webhooks disable refuses to switch off another workspace endpoint', async () => {
+  const id = await endpointInB()
+  const route = await import('@/server/handlers/webhooks/[id]/disable/route')
+  const res = await route.POST(post(`/api/webhooks/${id}/disable`, { workspaceId: B }), {
+    params: Promise.resolve({ id }),
+  } as never)
+  expect(res.status).toBe(404)
+})
+
+it('webhooks replay refuses to replay another workspace delivery', async () => {
+  const id = await endpointInB()
+  const route = await import('@/server/handlers/webhooks/[id]/deliveries/[deliveryId]/replay/route')
+  const res = await route.POST(
+    post(`/api/webhooks/${id}/deliveries/dlv_1/replay`, { workspaceId: B }),
+    { params: Promise.resolve({ id, deliveryId: 'dlv_1' }) } as never,
+  )
+  expect(res.status).toBe(404)
+})
+
+it('admin audit verify refuses to walk another workspace chain', async () => {
+  const route = await import('@/server/handlers/admin/audit/verify/route')
+  const res = await route.POST(
+    post('/api/admin/audit/verify', { workspaceId: B, viewerMemberId: 'someone' }),
+  )
+  expect(res.status).toBe(403)
+})
+
+it('operator grants refuse to open a grant in another workspace', async () => {
+  const route = await import('@/server/handlers/operator/grants/route')
+  const res = await route.POST(
+    post('/api/operator/grants', {
+      workspaceId: B,
+      reason: 'support',
+      hours: 1,
+      approverId: 'someone',
+    }),
+  )
+  expect(res.status).toBe(403)
+})
+
+it('operator grant reads refuse to record a read in another workspace', async () => {
+  const route = await import('@/server/handlers/operator/grants/reads/route')
+  const res = await route.POST(
+    post('/api/operator/grants/reads', {
+      workspaceId: B,
+      grantId: 'grt_1',
+      kind: 'content',
+      count: 1,
+    }),
+  )
+  expect(res.status).toBe(403)
+})
+
+it('library governance refuses to record answers in another workspace', async () => {
+  const route = await import('@/server/handlers/online/library/governance/route')
+  const res = await route.POST(
+    post('/api/online/library/governance', {
+      workspaceId: B,
+      answers: { memberThemeDecided: true, contrastMinimumChosen: true, exitPlanStated: true },
+    }),
+  )
+  expect(res.status).toBe(403)
+})
