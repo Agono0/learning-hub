@@ -105,6 +105,7 @@ export const en: Record<string, string> = {
   'route.title.reading.pen': 'Pen settings',
   'route.title.reading.welcome': 'Welcome to reading',
   'route.title.settings.accessibility': 'Accessibility settings',
+  'route.title.settings.account': 'Account settings',
   'route.title.settings.embeds': 'Embed hosts',
   'route.title.settings.operator': 'Operator console',
   'route.title.share.plan.accept': 'Accept a plan invite',

@@ -108,3 +108,22 @@ describe('title formatting and precedence', () => {
     expect(shouldWriteTitle('Review | Learning HUB', 'Review | Learning HUB')).toBe(true)
   })
 })
+
+describe('a settings screen names its tab', () => {
+  it('localizes every settings title, the account screen included', () => {
+    const en = createTranslator('en').t
+    const ar = createTranslator('ar').t
+    const settingsRoutes = Object.keys(ROUTE_TITLE_KEYS).filter((r) => r.startsWith('/settings'))
+    expect(settingsRoutes.length).toBeGreaterThan(20)
+    for (const route of settingsRoutes) {
+      const key = ROUTE_TITLE_KEYS[route]!
+      expect(ar(key), route).not.toBe(en(key))
+    }
+    // The account screen kept its own English `metadata` export until the aside on #2897 was acted
+    // on: its visible header was already a catalog key, its tab title was not. The two assertions
+    // are one change - the guard above refuses a route that is on OWN_METADATA_ROUTES and in
+    // ROUTE_TITLE_KEYS at the same time.
+    expect(ROUTE_TITLE_KEYS['/settings/account']).toBe('route.title.settings.account')
+    expect(OWN_METADATA_ROUTES).not.toContain('/settings/account')
+  })
+})
