@@ -15,6 +15,7 @@
  * touches window/localStorage at render time (mirrors /boards).
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { readerToday } from '@/lib/reader-day'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListChecks } from 'lucide-react'
@@ -82,7 +83,7 @@ export default function TasksPage() {
   const [pageError, setPageError] = useState<string | null>(null)
 
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
+    setToday(readerToday())
   }, [])
 
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good

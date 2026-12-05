@@ -14,6 +14,7 @@
  * (SSR renders the skeleton — no clock/storage reads at render).
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { readerToday } from '@/lib/reader-day'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, FolderKanban, Plus } from 'lucide-react'
@@ -54,7 +55,7 @@ export default function ProjectsPage() {
   const [pageError, setPageError] = useState<string | null>(null)
 
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
+    setToday(readerToday())
   }, [])
 
   const projectsQ = useQuery({

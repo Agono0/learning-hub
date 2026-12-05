@@ -11,6 +11,7 @@
  * palette row at the top.
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { readerToday } from '@/lib/reader-day'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Tags as TagsIcon, Trash2 } from 'lucide-react'
@@ -55,7 +56,7 @@ export default function TagsPage() {
   const [pageError, setPageError] = useState<string | null>(null)
 
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
+    setToday(readerToday())
   }, [])
 
   const tagsQ = useQuery({

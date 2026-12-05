@@ -5,10 +5,11 @@
  *   task-views [list | add "<name>" [--kind kanban|eisenhower|custom] | rm <id>]
  *   worklog    [--from YYYY-MM-DD] [--to YYYY-MM-DD]        (default: last 7 days)
  *   task-metrics [list [--from d] [--to d] | set <day> [--impact 1-4] [--energy 1-3] [--note text]]
- *   finish-day [YYYY-MM-DD]                                  (applies the auto-archive pass)
+ *   finish-day [YYYY-MM-DD] [--zone ZONE]                    (applies the auto-archive pass)
  *
  * Usage errors exit 2, unknown ids exit 1.
  */
+import { dayKeyInZone, isValidZone } from '@learning-hub/core/time-prefs/zone'
 import {
   createTaskViewRow,
   deleteTaskViewRow,
@@ -76,6 +77,8 @@ function run(name: string, args: string[], fn: (args: string[]) => void): void {
 }
 
 const today = () => new Date().toISOString().slice(0, 10)
+/** The zone this process runs in: the CLI's day is the machine's day unless `--zone` says otherwise. */
+const processZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 const minutes = (ms: number) => `${Math.round(ms / 60_000)} min`
 
 function viewsDispatch(args: string[]): void {
@@ -171,8 +174,15 @@ function metricsDispatch(args: string[]): void {
 }
 
 function finishDayDispatch(args: string[]): void {
-  const day = args[0] === undefined ? today() : realDay(args[0], 'day')
-  const r = finishDay(day)
+  // One zone for both halves of the pass: the day being closed and the completions that count as
+  // landing on it (#3143). The default is the process zone, never UTC: a reader in Cairo closing
+  // their day at 23:30 is already on the next UTC day for two hours every evening.
+  const zone = flagValue(args, '--zone') ?? processZone()
+  if (!isValidZone(zone)) usage('--zone must be an IANA zone, such as Africa/Cairo')
+  const first = args[0]
+  const named = first !== undefined && !first.startsWith('--') ? first : undefined
+  const day = named === undefined ? dayKeyInZone(new Date(), zone) : realDay(named, 'day')
+  const r = finishDay(day, { zone })
   console.log(
     panel(`FINISH DAY ${r.day}`, [
       `Done: ${r.completedThatDay.length}`,
@@ -208,7 +218,7 @@ export const tasksReportCommands: RegisteredCommand[] = [
     name: 'finish-day',
     description:
       'end-of-day pass: done, tracked, still due; also runs the auto-archive pass (writes)',
-    usage: '[YYYY-MM-DD]',
+    usage: '[YYYY-MM-DD] [--zone ZONE]',
     run: (a) => run('finish-day', a, finishDayDispatch),
   },
 ]

@@ -16,6 +16,7 @@
  * SSR-safe: the clock is an effect read; queries pending → skeleton.
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { readerToday, readerZone } from '@/lib/reader-day'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, CalendarCheck, PartyPopper } from 'lucide-react'
 import { formatTracked } from '@learning-hub/core'
@@ -51,7 +52,7 @@ export default function FinishDayPage() {
   const [pageError, setPageError] = useState<string | null>(null)
 
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
+    setToday(readerToday())
   }, [])
 
   const tasksQ = useQuery({
@@ -71,7 +72,7 @@ export default function FinishDayPage() {
 
   const finishM = useMutation({
     mutationFn: (day: string) =>
-      apiSend<FinishDayResponse>('/api/tasks-finish-day', 'POST', { day }),
+      apiSend<FinishDayResponse>('/api/tasks-finish-day', 'POST', { day, zone: readerZone() }),
     onSuccess: (res) => {
       setResult(res)
       invalidate()

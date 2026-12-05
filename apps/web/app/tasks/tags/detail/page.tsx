@@ -8,6 +8,7 @@
  * (unlinking every task — the repo owns that cascade).
  */
 import React, { Suspense, useEffect, useMemo, useState } from 'react'
+import { readerToday } from '@/lib/reader-day'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
@@ -78,7 +79,7 @@ function TagDetailPageInner() {
   const [pageError, setPageError] = useState<string | null>(null)
 
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
+    setToday(readerToday())
   }, [])
 
   const tagQ = useQuery({

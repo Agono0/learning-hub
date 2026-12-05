@@ -10,6 +10,7 @@
  * footer row; delete moves the tasks to the inbox (SP semantics).
  */
 import React, { Suspense, useEffect, useMemo, useState } from 'react'
+import { readerToday } from '@/lib/reader-day'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
@@ -103,7 +104,7 @@ function ProjectDetailPageInner() {
   const [pageError, setPageError] = useState<string | null>(null)
 
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
+    setToday(readerToday())
   }, [])
 
   // S3-74: bookmarks are device-local (no project-attachment table yet).
