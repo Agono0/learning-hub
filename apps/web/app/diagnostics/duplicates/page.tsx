@@ -18,6 +18,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, RefreshCw } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { uncheckedReasonKey } from '@/lib/failure-reason-keys'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -61,15 +62,6 @@ const SET_COPY: Record<string, { title: string; body: string }> = {
     title: 'diagnostics.duplicates.set.guild.title',
     body: 'diagnostics.duplicates.set.guild.body',
   },
-}
-
-/**
- * The server states why a set could not be checked as one English sentence. The key is the stable
- * part, so the reason is read from the catalog by key and an unknown key gets a generic line, never
- * the server's sentence.
- */
-const UNCHECKED_REASON: Record<string, string> = {
-  'accepted-answer-per-question': 'diagnostics.duplicates.unchecked.reason.acceptedAnswer',
 }
 
 export default function DuplicatesPage() {
@@ -185,7 +177,8 @@ export default function DuplicatesPage() {
             <ul className="flex flex-col gap-1 text-xs text-secondary">
               {report.data.unchecked.map((entry) => (
                 <li key={entry.key}>
-                  <span className="font-mono text-tertiary">{entry.key}</span> — {t(UNCHECKED_REASON[entry.key] ?? 'diagnostics.duplicates.unchecked.reason.unknown')}
+                  <span className="font-mono text-tertiary">{entry.key}</span> —{' '}
+                  {t(uncheckedReasonKey(entry.key))}
                 </li>
               ))}
               {report.data.uncheckedIndexes.map((index) => (

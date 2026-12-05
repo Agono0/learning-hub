@@ -1,5 +1,7 @@
 'use client'
 
+import { syncFailureText } from '@/lib/failure-reason-keys'
+
 import React from 'react'
 
 /**
@@ -125,23 +127,6 @@ interface DuelResult {
     player1: { previous: number; next: number }
     player2: { previous: number; next: number }
   }
-}
-
-/**
- * The sync route reports why a friend's stats could not be read as the sentence its parser threw.
- * Those are developer words ("not an lh-stats/v1 envelope"), so a known one is shown as a plain
- * line and any other one as a generic line, never as it came.
- */
-const SYNC_FAILURE_TEXT: Record<string, string> = {
-  'unrecognized gist url': 'the gist link is not one we can read',
-  'gist fetch failed': 'the gist could not be fetched',
-  'gist fetch refused': 'the gist could not be fetched',
-  'gist has no files': 'the gist has no files',
-  'gist is not JSON': 'the gist is not stats data',
-  'not an lh-stats/v1 envelope': 'the gist is not stats data',
-}
-function syncFailureText(reason: string): string {
-  return SYNC_FAILURE_TEXT[reason] ?? 'the stats could not be read'
 }
 
 export default function GamesPage() {

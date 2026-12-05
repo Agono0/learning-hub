@@ -25,6 +25,7 @@ import { WorkspaceRulesPanel } from './admin/WorkspaceRulesPanel'
 import { LimitWarningsPanel } from './admin/LimitWarningsPanel'
 import { InviteMailPanel } from './admin/InviteMailPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { importFailureKey } from '@/lib/failure-reason-keys'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
@@ -330,14 +331,6 @@ interface DryRunPayload {
   defaultRole: string
 }
 
-/** The catalog key for why one invite in a bulk import was not sent. Unknown codes read as refused. */
-export function importFailureKey(code: string): string {
-  if (code === 'no_seat') return 'admin.import.failed.noSeat'
-  if (code === 'rate_limited') return 'admin.import.failed.rateLimited'
-  if (code === 'invalid') return 'admin.import.failed.invalid'
-  return 'admin.import.failedRefused'
-}
-
 interface CommitPayload {
   sent: { address: string; invitationId: string; link: string | null }[]
   failed: { address: string; reason: string }[]
@@ -506,8 +499,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               <ul className="list-disc space-y-1 ps-5 text-sm">
                 {committed.failed.map((row) => (
                   <li key={row.address}>
-                    {row.address} —{' '}
-                    {t(importFailureKey(row.reason))}
+                    {row.address} — {t(importFailureKey(row.reason))}
                   </li>
                 ))}
               </ul>

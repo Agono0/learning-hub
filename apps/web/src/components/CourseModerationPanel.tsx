@@ -62,6 +62,31 @@ export function blockerKey(code: string): string {
   return 'l9.mod.blocker.unknown'
 }
 
+/** What is still outstanding on a mark, worded by the catalog and never by the server's line. */
+export function OutstandingNote({
+  view,
+  t,
+}: {
+  view: Pick<ModerationView, 'outstanding' | 'final'>
+  t: ReturnType<typeof useAppTranslator>
+}) {
+  if (!view.outstanding) return null
+  return <p className="text-xs text-faint">{t.t(outstandingKey(view.final.blocked))}</p>
+}
+
+/** Why a release is refused, from the blocker codes; an empty list gets the generic line. */
+export function ReleaseRefusal({
+  release,
+  t,
+}: {
+  release: Pick<ReleaseView, 'refusal' | 'refusalBlockers'>
+  t: ReturnType<typeof useAppTranslator>
+}) {
+  if (!release.refusal) return null
+  const words = (release.refusalBlockers ?? []).map((code) => t.t(blockerKey(code))).join(', ')
+  return <p className="text-xs text-faint">{words || t.t('l9.mod.blocker.unknown')}</p>
+}
+
 /** One plain line for a refusal. */
 export function moderationErrorKey(code: unknown): string {
   if (code === 'self_marking') return 'l9.mod.err.self'
@@ -211,9 +236,7 @@ export function CourseModerationPanel({
                 {t.t('l9.mod.final')}: {view.final.value ?? t.t('l9.mod.pending')}
                 {view.final.source ? ` · ${t.t(`l9.mod.source.${view.final.source}`)}` : ''}
               </p>
-              {view.outstanding ? (
-                <p className="text-xs text-faint">{t.t(outstandingKey(view.final.blocked))}</p>
-              ) : null}
+              <OutstandingNote view={view} t={t} />
               {view.disagreement?.required ? (
                 <p className="text-xs text-faint">{view.disagreement.sentence}</p>
               ) : null}
@@ -348,12 +371,7 @@ export function CourseModerationPanel({
                 {t.t('l9.mod.release')}: {t.t(`l9.mod.status.${release.status}`)}
                 {release.learnerDate ? ` · ${release.learnerDate}` : ''} · {release.zone}
               </p>
-              {release.refusal ? (
-                <p className="text-xs text-faint">
-                  {(release.refusalBlockers ?? []).map((code) => t.t(blockerKey(code))).join(', ') ||
-                    t.t('l9.mod.blocker.unknown')}
-                </p>
-              ) : null}
+              <ReleaseRefusal release={release} t={t} />
               {/* No release is scheduled: nothing runs a schedule, so the only release is this one. */}
               <div className="flex flex-wrap items-end gap-2">
                 <Button
