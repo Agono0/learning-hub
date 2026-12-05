@@ -80,6 +80,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
   const [tour, setTour] = useState<TourState>(TOUR_IDLE)
   const [error, setError] = useState<OpenError | null>(null)
   const [keepFailed, setKeepFailed] = useState<string | null>(null)
+  const [requestFailed, setRequestFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [added, setAdded] = useState(false)
   const [link, setLink] = useState('')
@@ -130,8 +131,12 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
 
   const addFile = async (file: File) => {
     const verdict = checkFile(file.name, file.size)
-    if (!verdict.ok) return setError(verdict.error)
+    if (!verdict.ok) {
+      setRequestFailed(null)
+      return setError(verdict.error)
+    }
     setError(null)
+    setRequestFailed(null)
     setBusy(true)
     try {
       const form = new FormData()
@@ -139,8 +144,10 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       await apiUpload('/api/reading', form)
       await qc.invalidateQueries()
       setAdded(true)
-    } catch {
-      setError('type')
+    } catch (e) {
+      // The file passed the check; what failed is the request. Saying "wrong file type" here sends
+      // the reader to fix a file that was never the problem.
+      setRequestFailed(readingErrorMessage(e, t, 'wlc.open.error.request'))
     } finally {
       setBusy(false)
     }
@@ -148,15 +155,19 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
 
   const addLink = async () => {
     const verdict = checkLink(link)
-    if (!verdict.ok) return setError(verdict.error)
+    if (!verdict.ok) {
+      setRequestFailed(null)
+      return setError(verdict.error)
+    }
     setError(null)
+    setRequestFailed(null)
     setBusy(true)
     try {
       await apiSend('/api/reading/ingest', 'POST', { mode: 'url', url: link.trim() })
       await qc.invalidateQueries()
       setAdded(true)
-    } catch {
-      setError('url')
+    } catch (e) {
+      setRequestFailed(readingErrorMessage(e, t, 'wlc.open.error.request'))
     } finally {
       setBusy(false)
     }
@@ -364,6 +375,11 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
           {error ? (
             <p role="alert" className="mt-2 text-sm text-danger-text">
               {t(errorKey(error))}
+            </p>
+          ) : null}
+          {requestFailed ? (
+            <p role="alert" className="mt-2 text-sm text-danger-text" data-testid="welcome-request-failed">
+              {requestFailed}
             </p>
           ) : null}
         </div>
