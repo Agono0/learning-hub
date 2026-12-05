@@ -27,6 +27,7 @@ import {
 import {
   formatNumber,
   INVALID_NUMBER_DASH,
+  resolveNumberingSystem,
   withNumberingSystem,
   type NumeralPreference,
 } from './format-options'
@@ -264,7 +265,7 @@ export function formatPercent(
   numerals?: NumeralPreference | string | null,
 ): string {
   const digits = Math.max(0, Math.round(options?.fractionDigits ?? 0))
-  return formatNumber(
+  const formatted = formatNumber(
     Number.isFinite(fraction) ? fraction : 0,
     locale,
     {
@@ -274,6 +275,14 @@ export function formatPercent(
     },
     numerals,
   )
+  // A percentage is one unit: the digits and the sign belong together, and a caller that drops this
+  // string into a sentence of its own should not have to keep them together itself. The unit is
+  // isolated here, once (LAN-003, `./isolate`), so no call site can leave the sign outside it.
+  // Arabic-Indic digits carry their own mark (U+061C) and already stay together, so only Latin
+  // digits in a right-to-left locale need the isolate.
+  return directionFor(locale) === 'rtl' && resolveNumberingSystem(locale, numerals) === 'latn'
+    ? isolate(formatted)
+    : formatted
 }
 
 /**
