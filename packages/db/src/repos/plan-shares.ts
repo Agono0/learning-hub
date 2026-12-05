@@ -238,10 +238,19 @@ export function createPlanShare(
   // PLN-233 rule 1: membership at the time of sharing. Read from the roster here rather than trusted
   // from the request, so a caller cannot claim membership it does not have.
   const groupId = input.groupId ?? null
+  // An install with no paired owner has no handle to check against the roster, and `ownerHandle`
+  // throws in that state. A throw here would be a 500 for a request that should be a refusal: no
+  // owner means no membership, so the core answers `not-group-member` like any other non-member.
+  let sharerHandle: string | null = null
+  if (groupId !== null) {
+    try {
+      sharerHandle = ownerHandle({ db })
+    } catch {
+      sharerHandle = null
+    }
+  }
   const actorIsGroupMember =
-    groupId === null
-      ? undefined
-      : (input.actorIsGroupMember ?? isGroupMemberOf(groupId, ownerHandle({ db }), { db }))
+    groupId === null ? undefined : (input.actorIsGroupMember ?? isGroupMemberOf(groupId, sharerHandle, { db }))
   const result = createShare(existing.map(toShare), {
     id: newShareId(),
     planId: String(input.planId),
