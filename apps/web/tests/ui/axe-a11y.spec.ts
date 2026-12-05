@@ -14,11 +14,9 @@
  * The axe results of every page are also written to ui-screenshots/a11y/ so CI uploads them with
  * the other screenshots, which makes a failure readable without re-running anything.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
+import { runAxe } from './axe-helper'
 
-const OUT = 'ui-screenshots/a11y'
 const PAGES = [
   ['dashboard', '/'],
   ['courses', '/courses'],
@@ -118,53 +116,9 @@ for (const [name, path] of PAGES) {
       if (name === 'settings') {
         await page.screenshot({ path: `ui-screenshots/a11y-settings-${theme}.png`, fullPage: true })
       }
-      // Dark paints a radial-gradient wash on <body> (`.dark body` in globals.css). axe cannot
-      // resolve a text colour against a gradient, so it files every element that sits on the bare
-      // page as `incomplete` (messageKey bgGradient, ratio 0) and never judges it. Only
-      // `violations` fail this test, so dark passed without those elements being measured at all
-      // (#3416: the first-run "Next" badge). The wash is decoration over the solid page colour, so
-      // the audit reads the solid colour: the same surface with the gradient off.
-      await page.addStyleTag({ content: '.dark body { background-image: none !important }' })
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze()
-      mkdirSync(OUT, { recursive: true })
-      // What axe could not judge is evidence too: keep it in the artifact and on the test report,
-      // so an element that was skipped is visible instead of reading as a pass.
-      const unjudged = results.incomplete
-        .filter((v) => v.id === 'color-contrast')
-        .flatMap((v) =>
-          v.nodes.map((n) => ({
-            target: n.target,
-            reason: n.any[0]?.data?.messageKey ?? n.any[0]?.message,
-            html: n.html.slice(0, 160),
-          })),
-        )
-      writeFileSync(`${OUT}/axe-${name}-${theme}-unjudged.json`, JSON.stringify(unjudged, null, 2))
-      test.info().annotations.push({
-        type: 'color-contrast not judged by axe',
-        description: `${unjudged.length} element(s), see ${OUT}/axe-${name}-${theme}-unjudged.json`,
-      })
-      writeFileSync(
-        `${OUT}/axe-${name}-${theme}.json`,
-        JSON.stringify(
-          results.violations.map((v) => ({
-            id: v.id,
-            impact: v.impact,
-            help: v.help,
-            nodes: v.nodes.slice(0, 6).map((n) => ({
-              target: n.target,
-              html: n.html.slice(0, 200),
-              why: n.any[0]?.message ?? n.all[0]?.message ?? n.none[0]?.message,
-            })),
-          })),
-          null,
-          2,
-        ),
-      )
-      const blocking = results.violations.filter(
-        (v) => v.impact === 'serious' || v.impact === 'critical',
-      )
+      // runAxe flattens the dark body wash and records what axe could not judge (#3416).
+      const { violations } = await runAxe(page, { name, theme })
+      const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
       const summary = blocking.map(
         (v) =>
           `${v.id} x${v.nodes.length} (${v.help})\n` +
