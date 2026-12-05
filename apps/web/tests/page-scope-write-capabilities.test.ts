@@ -30,6 +30,8 @@ let H: {
   backupSchedule: typeof import('@/server/handlers/backup/schedule/route')
   pages: typeof import('@/server/handlers/pages/route')
   accessRequests: typeof import('@/server/handlers/pages/[id]/access-requests/route')
+  vaultFiles: typeof import('@/server/handlers/vault/files/route')
+  vaultFile: typeof import('@/server/handlers/vault/files/[id]/route')
 }
 
 beforeAll(async () => {
@@ -41,6 +43,8 @@ beforeAll(async () => {
     backupSchedule: await import('@/server/handlers/backup/schedule/route'),
     pages: await import('@/server/handlers/pages/route'),
     accessRequests: await import('@/server/handlers/pages/[id]/access-requests/route'),
+    vaultFiles: await import('@/server/handlers/vault/files/route'),
+    vaultFile: await import('@/server/handlers/vault/files/[id]/route'),
   }
 })
 
@@ -157,4 +161,23 @@ it('an access request is refused to a viewer seat', async () => {
       (await H.accessRequests.POST(memberReq(editor, path, 'POST', body), ctx(pageId))).status,
     ),
   ).toBe(true)
+})
+
+it('a vault file delete is a content.delete write: a viewer seat is refused, an editor is not', async () => {
+  const { workspaceId, viewer, editor } = await seats()
+  const upload = await H.vaultFiles.POST(
+    ownerReq(`vault/files?workspaceId=${workspaceId}`, 'POST', {
+      name: 'note.txt',
+      dataBase64: Buffer.from('hello').toString('base64'),
+    }),
+  )
+  expect(upload.status).toBe(201)
+  const fileId = ((await upload.json()).file as { id: string }).id
+
+  expect(
+    (await H.vaultFile.DELETE(memberReq(viewer, `vault/files/${fileId}?workspaceId=${workspaceId}`, 'DELETE'), ctx(fileId))).status,
+  ).toBe(404)
+  expect(
+    (await H.vaultFile.DELETE(memberReq(editor, `vault/files/${fileId}?workspaceId=${workspaceId}`, 'DELETE'), ctx(fileId))).status,
+  ).toBe(200)
 })
