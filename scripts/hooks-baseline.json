@@ -45,8 +45,6 @@
   "apps/web/app/voice-tutor/page.tsx|lint/correctness/useExhaustiveDependencies|This hook specifies more dependencies than necessary: turns.": 1,
   "apps/web/app/world/page.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on handleSessionComplete.": 1,
   "apps/web/app/world/page.tsx|lint/correctness/useExhaustiveDependencies|This hook specifies more dependencies than necessary: reloadKey.": 1,
-  "apps/web/src/components/AccountPrincipalSection.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on scope.": 1,
-  "apps/web/src/components/AccountPrincipalSection.tsx|lint/correctness/useExhaustiveDependencies|This hook specifies more dependencies than necessary: workspaceId.": 1,
   "apps/web/src/components/AdaptiveExamStudio.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on handleFinishExam.": 1,
   "apps/web/src/components/AnalogicalTransferStudio.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on initialSuites.": 1,
   "apps/web/src/components/AnalogicalTransferStudio.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on session.selectSuite.": 1,
