@@ -273,10 +273,7 @@ export function Bookmarks() {
             <AlertTriangle className="h-3 w-3" /> {t('bookmarks.broken')}
           </Badge>
         )}
-        <IconButton
-          label={t('bookmarks.remove')}
-          onClick={() => void removeOne(b)}
-        >
+        <IconButton label={t('bookmarks.remove')} onClick={() => void removeOne(b)}>
           <Trash2 className="h-4 w-4" />
         </IconButton>
       </li>
@@ -514,10 +511,7 @@ export function Bookmarks() {
                       >
                         {t('bookmarks.group.delete.keep')}
                       </button>
-                      <Button
-                        variant="danger"
-                        onClick={() => void deleteGroup(group.id, false)}
-                      >
+                      <Button variant="danger" onClick={() => void deleteGroup(group.id, false)}>
                         {t('bookmarks.group.delete.all')}
                       </Button>
                       <button
