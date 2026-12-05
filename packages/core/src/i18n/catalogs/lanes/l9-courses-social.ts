@@ -1195,6 +1195,7 @@ export const en: Record<string, string> = {
   'l9.acc.percent25': 'A quarter more time',
   'l9.acc.percent50': 'Half more time',
   'l9.acc.minutes': 'Minutes',
+  'l9.acc.minutesCount': '{n, plural, one {# minute} other {# minutes}}',
   'l9.acc.grant': 'Grant extra time',
   'l9.acc.granted': 'Extra time is in place for that learner.',
   'l9.acc.withdraw': 'Withdraw',
