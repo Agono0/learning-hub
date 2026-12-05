@@ -5,7 +5,7 @@
  * accessible (labels, roles, keyboard), dark-mode aware. Prefer these over
  * hand-rolled markup; add a component here when a pattern repeats twice.
  */
-export { Button, type ButtonProps } from './Button'
+export { Button, ButtonLink, type ButtonProps, type ButtonLinkProps } from './Button'
 export { IconButton, type IconButtonProps } from './IconButton'
 export { InfoHint, type InfoHintProps } from './InfoHint'
 export { Menu, type MenuItem, type MenuProps } from './Menu'

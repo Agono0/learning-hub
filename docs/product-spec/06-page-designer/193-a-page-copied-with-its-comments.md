@@ -1,5 +1,7 @@
 # 06.193 Page designer: a page copied with its comments
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Copying a page as the base is DSG-5200 and comment threads on blocks are DSG-2100. Copies are made through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-19300 A page copied with its comments

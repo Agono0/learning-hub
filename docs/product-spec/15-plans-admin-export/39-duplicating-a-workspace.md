@@ -1,5 +1,7 @@
 # 15.39 Duplicating a workspace
 
+**Status:** reachable - `packages/core/src/admin/duplicate-workspace.ts` exists and the import graph reaches it; `packages/core/tests/admin-duplicate-workspace.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `5f815567` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns "another one like this one": a new workspace stamped from an existing one's structure. Workspace creation and defaults are `12-workspace-creation-and-defaults.md` (WCR-001's family); export is `05-export-and-archive.md` (XAR-001); members and roles are `04-admin-and-workspace-controls.md` (ADX-001); limits are ENT-001.
 
 Read in the tree before writing:

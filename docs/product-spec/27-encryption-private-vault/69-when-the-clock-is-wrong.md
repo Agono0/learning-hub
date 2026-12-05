@@ -1,5 +1,7 @@
 # 27.69 When the clock is wrong
 
+**Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
+
 Keys have lifetimes, and lifetimes need a clock. These entries say what the vault does when a device's clock disagrees with the rest.
 
 ### ENC-680 A key window that a wrong clock breaks

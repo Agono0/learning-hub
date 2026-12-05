@@ -106,7 +106,7 @@ export default function NotesPage() {
     setDeleteId(null)
   }
   const createNote = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your note'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.note'),
     mutationFn: () => apiSend<{ note: Note }>('/api/notes', 'POST', { title: 'Untitled note' }),
     onSuccess: (result) => {
       void qc.invalidateQueries({ queryKey: queryKeys.notes })
@@ -156,7 +156,7 @@ export default function NotesPage() {
   }, [activeId, !!editor.state.baseline])
 
   const deleteNote = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your note'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.note'),
     mutationFn: (id: number) => apiSend(`/api/notes/${id}`, 'DELETE'),
     onSuccess: (_result, id) => {
       editor.clearIfSelected(id)
@@ -166,7 +166,7 @@ export default function NotesPage() {
   })
 
   const bulletToCard = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your note'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.note'),
     mutationFn: (bullet: Bullet) =>
       apiSend('/api/cards/bullet', 'POST', {
         noteId: bullet.noteId,

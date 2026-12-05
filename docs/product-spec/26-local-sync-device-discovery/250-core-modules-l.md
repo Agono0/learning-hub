@@ -1,5 +1,7 @@
 # Device sync: core modules L (games, generation, GKT, guilds, habits)
 
+**Status:** reachable - `packages/core/src/games.ts` exists and the import graph reaches it; `packages/core/tests/games.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/core/src/{games.ts,generation/index.ts,gkt/index.ts,guilds/index.ts,habits.ts}` (read this session).
 
 ### DISC-1121 Games generation contract

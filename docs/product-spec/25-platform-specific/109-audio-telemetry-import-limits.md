@@ -1,5 +1,7 @@
 # Audio graph, cue sequencing, crash telemetry, and import limits
 
+**Status:** reachable - `apps/web/src/lib/audio-graph.ts` exists and the import graph reaches it; `apps/web/tests/telemetry.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/lib/{audio-graph,cue-sequencer,telemetry,html-limit}.ts` (read this session).
 
 ### PLAT-962 Shared audio graph singleton

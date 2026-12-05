@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Callout, EmptyState, PageHeader, Panel } from '@/ui'
 import {
   compareSources,
@@ -53,6 +53,17 @@ export function CourseAuthoringStudio() {
   const [saveFailed, setSaveFailed] = useState(false)
   const [ready, setReady] = useState(false)
   const [lastApplied, setLastApplied] = useState<string | null>(null)
+  // Clear drops the pasted source on one click, and every panel on the page reads it, so it asks
+  // first: the work behind Review, Alignment, Restructure and Export goes with it.
+  const [confirmClear, setConfirmClear] = useState(false)
+  const tabListRef = useRef<HTMLDivElement>(null)
+
+  // Keep the selected tab visible in the one-row strip, the way the kit's Tabs does.
+  useEffect(() => {
+    document
+      .getElementById(`authoring-tab-${state.tab}`)
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [state.tab])
 
   useEffect(() => {
     try {
@@ -138,11 +149,37 @@ export function CourseAuthoringStudio() {
             Load example course
           </Button>
           {state.source && (
-            <Button variant="ghost" onClick={() => update({ source: '' })}>
+            <Button
+              variant="danger"
+              data-testid="course-authoring-clear"
+              onClick={() => setConfirmClear(true)}
+            >
               Clear
             </Button>
           )}
         </div>
+        {confirmClear && (
+          <Callout tone="warning" title="Clear the course source?">
+            <p className="mt-1" data-testid="course-authoring-clear-body">
+              This removes the pasted course from this browser. Review, alignment, restructure and
+              export all read it, so what they showed goes with it. It cannot be undone.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => setConfirmClear(false)}>
+                Keep it
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  update({ source: '' })
+                  setConfirmClear(false)
+                }}
+              >
+                Clear the source
+              </Button>
+            </div>
+          </Callout>
+        )}
         <p className="mt-2 text-xs opacity-80">
           Everything stays in this browser. Nothing is uploaded or published from this page.
         </p>
@@ -160,11 +197,14 @@ export function CourseAuthoringStudio() {
         </EmptyState>
       )}
 
+      {/* One row, scrolled rather than wrapped: a five-item set that wraps costs two rows of height
+          and hides that anything sits past the first row. */}
       <div
+        ref={tabListRef}
         role="tablist"
         aria-label="Authoring tools"
         data-testid="authoring-tabs"
-        className="flex flex-wrap gap-1 rounded-xl p-1"
+        className="flex gap-1 overflow-x-auto rounded-xl p-1 [scrollbar-width:none]"
         onKeyDown={(e) => {
           const i = TAB_ITEMS.findIndex((t) => t.key === state.tab)
           const next =
@@ -193,7 +233,7 @@ export function CourseAuthoringStudio() {
             aria-selected={state.tab === t.key}
             tabIndex={state.tab === t.key ? 0 : -1}
             onClick={() => update({ tab: t.key })}
-            className={`rounded-lg px-3 py-1.5 text-sm [@media(pointer:coarse)]:min-h-11 ${state.tab === t.key ? 'bg-white dark:bg-(--hub-panel) font-semibold ring-1 ring-border-subtle' : 'opacity-80'}`}
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm whitespace-nowrap [@media(pointer:coarse)]:min-h-11 ${state.tab === t.key ? 'bg-white dark:bg-(--hub-panel) font-semibold ring-1 ring-border-subtle' : 'opacity-80'}`}
           >
             {t.label}
           </button>

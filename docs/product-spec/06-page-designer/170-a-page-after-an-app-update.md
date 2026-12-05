@@ -1,5 +1,7 @@
 # 06.170 Page designer: a page after an app update
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that fails to render is DSG-7300 and page history is DSG-2200. Pages are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17000 A page after an app update

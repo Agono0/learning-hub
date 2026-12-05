@@ -345,6 +345,17 @@ export default function CapacityPage() {
               </table>
             </Scroller>
           </section>
+          {/* A missing measurement is said out loud: the space group used to vanish, on the page
+              whose job is to say what is missing. */}
+          {!data.space && (
+            <section className="flex flex-col gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
+                <HardDrive className="h-4 w-4 text-tertiary" aria-hidden />
+                {t('diagnostics.space.title')}
+              </h2>
+              <Callout tone="warning">{t('diagnostics.space.unmeasured')}</Callout>
+            </section>
+          )}
           {data.space && (
             <section className="flex flex-col gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">

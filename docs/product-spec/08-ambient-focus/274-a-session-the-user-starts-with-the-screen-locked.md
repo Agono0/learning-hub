@@ -1,5 +1,7 @@
 # 08.274 Ambient focus: a session the user starts with the screen locked
 
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session started from a dashboard widget is AMB-12100, the app's notifications turned off is AMB-7000, and the session state lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-27400 A session the user starts with the screen locked

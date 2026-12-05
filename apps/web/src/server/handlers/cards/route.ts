@@ -55,6 +55,13 @@ export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
+  // ?ids=1,2,3 - the same list form the bulk delete below takes. A screen that holds card ids but
+  // not the page of cards they came from (the palace builder's attached cards) can ask for exactly
+  // those cards instead of showing an id in place of the card's own text.
+  const ids = (url.searchParams.get('ids') ?? '')
+    .split(',')
+    .map((v) => Number(v.trim()))
+    .filter((v) => Number.isInteger(v) && v > 0)
   const tags = url.searchParams.get('tags') // comma-separated; card must contain all
   const state = url.searchParams.get('state') // 0 new | 1 learning | 2 review | 3 relearning
   // Text order (spec 10.40 LCL-001): `sort=text` orders by the card's own text under the
@@ -72,6 +79,7 @@ export const GET = withRoute(async (req: Request) => {
 
   const filters: SQL[] = []
   if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
+  if (ids.length > 0) filters.push(inArray(cards.id, ids))
   if (state !== null && state !== '') filters.push(eq(cards.state, Number(state)))
   // Tag filtering happens in SQL, not after the limit: filtering the fetched page in memory
   // meant a tag search only ever looked at the newest `limit` cards, so a matching card older
@@ -226,6 +234,15 @@ export const PUT = withRoute(async (req: Request) => {
     const refusal = deckRefusal(err)
     if (refusal) throw refusal
     throw err
+  }
+
+  // A paste where every item failed validation wrote nothing, so it must not answer 201: a caller
+  // that checks only the status records a success for a write that never happened (#2215).
+  if (created.length === 0 && rejected.length > 0) {
+    return Response.json(
+      { error: 'nothing was created', created: 0, cardIds: [], rejected },
+      { status: 400 },
+    )
   }
 
   if (created.length > 0) {

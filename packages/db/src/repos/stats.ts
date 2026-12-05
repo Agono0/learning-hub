@@ -142,20 +142,42 @@ const DAY_MS = 86_400_000
 export function dailyReviewsSeries(
   options: StatsQueryOptions & { days?: number } = {},
 ): DailyReviewsPoint[] {
-  const db = options.database ?? getDb()
   const now = options.now ?? new Date()
   const days = Math.max(1, options.days ?? 7)
   const endDay = dayKey(now)
   const startDay = dayKey(new Date(Date.parse(endDay + 'T00:00:00Z') - (days - 1) * DAY_MS))
-  const rows = db.all<{
-    day: string
-    reviews: number
-    correct: number
-    avg_time_ms: number | null
-  }>(
+  return dailyReviewsBetween({ ...options, fromDay: startDay, toDay: endDay }).slice(0, days)
+}
+
+/** A `YYYY-MM-DD` day key, the only window bound this module accepts. */
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
+
+/** Raw row shape of one `v_daily_reviews` read. */
+interface DailyReviewsRawRow {
+  day: string
+  reviews: number
+  correct: number
+  avg_time_ms: number | null
+}
+
+/**
+ * The review series over an INCLUSIVE day window (`day BETWEEN fromDay AND toDay`),
+ * ascending — the range-parameterized read behind the year/month/week review
+ * heatmap. The caller supplies the window (core `reviewHeatmapWindow`), so a
+ * 53-week year is one bounded query instead of every review ever fetched and
+ * filtered in the browser. Bad or reversed bounds answer [] rather than an
+ * unbounded scan.
+ */
+export function dailyReviewsBetween(
+  options: StatsQueryOptions & { fromDay: string; toDay: string },
+): DailyReviewsPoint[] {
+  const db = options.database ?? getDb()
+  const { fromDay, toDay } = options
+  if (!DAY_KEY.test(fromDay) || !DAY_KEY.test(toDay) || fromDay > toDay) return []
+  const rows = db.all<DailyReviewsRawRow>(
     sql`SELECT day, reviews, correct, avg_time_ms FROM v_daily_reviews
-        WHERE day BETWEEN ${startDay} AND ${endDay}
-        ORDER BY day ASC LIMIT ${days}`,
+        WHERE day BETWEEN ${fromDay} AND ${toDay}
+        ORDER BY day ASC`,
   )
   return rows.map((r) => ({
     day: r.day,
@@ -163,6 +185,23 @@ export function dailyReviewsSeries(
     correct: Number(r.correct),
     avgTimeMs: r.avg_time_ms ?? null,
   }))
+}
+
+/**
+ * How deep the review history goes: the first day with a logged review, and how
+ * many days carry one. The heatmap reports it so an empty grid reads as "no
+ * history yet" instead of "nothing happened", and so a screenshot can say which
+ * of those it is looking at.
+ */
+export function reviewHistoryDepth(options: StatsQueryOptions = {}): {
+  firstDay: string | null
+  daysWithReviews: number
+} {
+  const db = options.database ?? getDb()
+  const row = db.all<{ first_day: string | null; days: number }>(
+    sql`SELECT min(day) AS first_day, count(*) AS days FROM v_daily_reviews`,
+  )[0]
+  return { firstDay: row?.first_day ?? null, daysWithReviews: Number(row?.days ?? 0) }
 }
 
 /** XP totals: lifetime sum and today's sum (UTC day bucket). */

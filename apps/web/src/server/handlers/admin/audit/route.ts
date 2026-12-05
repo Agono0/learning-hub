@@ -16,7 +16,7 @@ import {
   AUDIT_PAGE_MAX,
   type AuditFilter,
 } from '@learning-hub/core/access/index'
-import { queryWorkspaceAudit } from '@learning-hub/db'
+import { memberIdForActor, queryWorkspaceAudit } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -31,7 +31,6 @@ const csv = (v: string | undefined) =>
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  viewerMemberId: z.string().trim().max(200).optional(),
   actors: z.string().max(2000).optional(),
   actions: z.string().max(2000).optional(),
   target: z.string().trim().max(200).optional(),
@@ -48,7 +47,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const filter: AuditFilter = {
     actors: csv(q.actors),
@@ -59,7 +58,9 @@ export const GET = withRoute(async (req: Request) => {
   }
   const result = queryWorkspaceAudit({
     workspaceId: q.workspaceId,
-    viewerMemberId: q.viewerMemberId ?? null,
+    // The reader is the caller's own seat: the view's reach (all rows or only its own) is decided
+    // from the principal, so a query that names a member cannot widen or narrow it.
+    viewerMemberId: memberIdForActor(q.workspaceId, principal.actorId),
     filter,
     cursor: q.cursor,
     limit: q.limit,
