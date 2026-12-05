@@ -1399,6 +1399,16 @@ export const xpEvents = table(
   'xp_events',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /**
+     * Who earned it. NULL means the award belongs to no person: every row written before XP was
+     * attributed (the column did not exist, and `meta` carries a lesson id, a date or a key, never a
+     * person, so no existing row can be assigned one) and the system awards - boss bounties,
+     * achievements, league round wins - whose producers have no learner in scope at all.
+     *
+     * A NULL row is still part of the instance ledger and still counts for nothing personal: no
+     * learner's total includes it.
+     */
+    userId: text('user_id'),
     source: text('source').$type<XPSource>().notNull(),
     amount: integer('amount').notNull(),
     meta: text('meta', { mode: 'json' }).$type<Record<string, unknown>>(),
@@ -1406,7 +1416,7 @@ export const xpEvents = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('xp_created_idx').on(t.createdAt)],
+  (t) => [index('xp_created_idx').on(t.createdAt), index('xp_events_user_idx').on(t.userId)],
 )
 
 /** Daily gamified quest list (one row per day, XP reward on completion). */
