@@ -98,7 +98,7 @@ export const en: Record<string, string> = {
   'planShare.accept.body':
     'Accepting adds you to the plan this link shows. Nothing is copied until the owner allows it.',
   'planShare.accept.action': 'Accept the invite',
-  'planShare.accept.done': 'Accepted. You can open the shared page now.',
+  'planShare.accept.done': 'Accepted.',
   'planShare.accept.wrongAccount':
     'This invite is for another account. Sign in as the person it names.',
   'planShare.accept.expired': 'This invite has expired. Ask the owner for a new one.',

@@ -94,7 +94,7 @@ export const ar: Record<string, string> = {
   'planShare.accept.body':
     'القبول يضيفك إلى الخطة التي يعرضها هذا الرابط. لا يُنسخ شيء حتى يسمح المالك.',
   'planShare.accept.action': 'اقبل الدعوة',
-  'planShare.accept.done': 'تم القبول. يمكنك فتح الصفحة المشتركة الآن.',
+  'planShare.accept.done': 'تم القبول.',
   'planShare.accept.wrongAccount': 'هذه الدعوة لحساب آخر. سجّل الدخول بالحساب الذي خُصصت له الدعوة.',
   'planShare.accept.expired': 'انتهت صلاحية هذه الدعوة. اطلب من المالك دعوة جديدة.',
   'planShare.accept.notFound': 'هذه الدعوة غير متاحة.',
