@@ -627,7 +627,9 @@ describe('the block kinds a page reaches on paper and on the public link', () =>
       )
       expect(paper, `the printed sheet has no branch for ${type}`).toContain(`case '${type}':`)
     }
-    expect(kinds).toHaveLength(18)
+    // 19 with `card_embed` (KNW-320): a page can hold a card reference, and both renderers must
+    // carry a branch for it like any other kind.
+    expect(kinds).toHaveLength(19)
   })
 
   it('keeps the plain paragraph as the one kind drawn by the fallback', () => {

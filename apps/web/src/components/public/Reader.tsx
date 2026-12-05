@@ -404,6 +404,19 @@ export function ReaderBlocks({
             </ul>
           )
         }
+        if (block.type === 'card_embed') {
+          // A reference to a card by its id. The block carries no card text of its own (KNW-320), so
+          // the public reader can only show the author's own words; with none set there is nothing to
+          // show, and nothing from a deck the visitor may not be able to open leaks into the page.
+          const text =
+            typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+          if (!text) return null
+          return (
+            <p id={block.id} key={block.id} className="my-2" dir="auto">
+              {text}
+            </p>
+          )
+        }
         if (block.type === 'date') {
           // One day, drawn in the page's language; an empty date block shows nothing (DSG-14300).
           const day =
