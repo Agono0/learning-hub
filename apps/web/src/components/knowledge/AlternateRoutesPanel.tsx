@@ -24,7 +24,8 @@ import {
   type AlternateReason,
 } from '@learning-hub/core/knowledge-graph/path-alt'
 import type { LinkGraph } from '@learning-hub/core/pages/link-graph'
-import { apiGet } from '@/lib/transport'
+import { resolveWorkspaceId } from '@/lib/notes-actions'
+import { pagesRequest } from '@/lib/pages-api'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pageLink } from '@/lib/page-navigation'
 import { Panel } from '@/ui'
@@ -91,9 +92,16 @@ export function AlternateRoutesPanel({
     [translator],
   )
 
+  const workspaceQ = useQuery({
+    queryKey: ['pages-workspace'],
+    queryFn: () =>
+      resolveWorkspaceId(pagesRequest, window.localStorage.getItem('pages-active-workspace')),
+  })
+  const workspaceId = workspaceQ.data ?? null
   const pagesQ = useQuery({
-    queryKey: ['pages'],
-    queryFn: () => apiGet<{ pages: PageRow[] }>('/api/pages'),
+    queryKey: ['pages', workspaceId],
+    queryFn: () => pagesRequest<{ pages: PageRow[] }>('pages', workspaceId ?? undefined),
+    enabled: !!workspaceId,
   })
   const updatedAt = useMemo(() => {
     const map = new Map<string, number>()
