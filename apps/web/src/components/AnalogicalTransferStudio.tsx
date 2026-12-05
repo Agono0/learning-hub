@@ -495,7 +495,7 @@ export function AnalogicalTransferStudio({
               <Network className="h-4 w-4 text-status-info-text" />
               <span>{t('s4m.chrome.gentnerPreservation')}</span>
             </h4>
-            <p className="mt-1 text-xs text-faint">
+            <p dir="auto" className="mt-1 text-xs text-faint">
               True analogies preserve systems of relational predicates (causal results, threshold
               boundaries) rather than isolated objects.
             </p>
@@ -648,7 +648,7 @@ export function AnalogicalTransferStudio({
               <Layers className="h-4 w-4 text-indigo-400" />
               <span>Multi-Analog Convergence Schema Synthesis (Gick & Holyoak 1983)</span>
             </h3>
-            <p className="mt-1 text-xs text-faint leading-relaxed">
+            <p dir="auto" className="mt-1 text-xs text-faint leading-relaxed">
               When learners examine only ONE analog, spontaneous transfer occurs in only 30% of
               cases. When comparing TWO diverse analogs, spontaneous transfer surges to over 80% as
               superficial narratives drop away and the abstract relational schema crystallizes.
@@ -754,7 +754,7 @@ export function AnalogicalTransferStudio({
               <AlertTriangle className="h-4 w-4 text-danger-text" />
               <span>False Analogy Decoy Inspector (Novick 1988 Negative Transfer)</span>
             </h3>
-            <p className="mt-1 text-xs text-faint leading-relaxed">
+            <p dir="auto" className="mt-1 text-xs text-faint leading-relaxed">
               Novices frequently fall for surface traps (e.g. matching words like
               &apos;stomach&apos;, &apos;doctor&apos;, &apos;tissue&apos;) even when the relational
               causal structure is completely broken. Inspect the negative transfer trap below:
@@ -818,7 +818,7 @@ export function AnalogicalTransferStudio({
                 <Sparkles className="h-4 w-4 text-status-warning-text" />
                 <span>{t('s4m.chrome.fsrsReviewDeck')}</span>
               </h3>
-              <p className="mt-1 text-xs text-faint">
+              <p dir="auto" className="mt-1 text-xs text-faint">
                 Cross-domain flashcards created from structure-mapping sessions. Memory stability is
                 multiplied by your Gentner Systematicity score.
               </p>
@@ -854,7 +854,7 @@ export function AnalogicalTransferStudio({
             <div className="mt-8 flex flex-col items-center justify-center p-8 text-center text-faint">
               <BookOpen className="h-10 w-10 text-slate-600 mb-3" />
               <p className="text-sm font-semibold text-secondary">No Evaluated Suites Yet</p>
-              <p className="mt-1 text-xs text-tertiary max-w-sm">
+              <p dir="auto" className="mt-1 text-xs text-tertiary max-w-sm">
                 Perform structure mapping in the Isomorphic Mapping stage to synthesize cross-domain
                 transfer flashcards with elevated initial memory stability.
               </p>

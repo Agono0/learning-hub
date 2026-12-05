@@ -473,7 +473,9 @@ export default function ConstellationPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-1 text-tertiary">Nothing depends on this yet.</p>
+                <p dir="auto" className="mt-1 text-tertiary">
+                  Nothing depends on this yet.
+                </p>
               )}
             </div>
           </div>
@@ -507,7 +509,9 @@ export default function ConstellationPage() {
               </span>
             </Callout>
           ) : evaluate.isSuccess ? (
-            <p className="text-xs text-tertiary">Recorded — the graph has been updated.</p>
+            <p dir="auto" className="text-xs text-tertiary">
+              Recorded — the graph has been updated.
+            </p>
           ) : null}
         </Panel>
       ) : null}

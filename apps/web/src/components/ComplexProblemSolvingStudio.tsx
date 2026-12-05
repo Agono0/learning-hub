@@ -225,7 +225,7 @@ export function ComplexProblemSolvingStudio() {
                   <Activity className="h-4 w-4 text-cyan-500" />
                   System State Variables & Safety Envelopes
                 </h3>
-                <p className="text-xs text-tertiary">
+                <p dir="auto" className="text-xs text-tertiary">
                   Observable parameters monitored across decision cycles. Breaching critical bounds
                   triggers immediate systemic collapse.
                 </p>
@@ -322,7 +322,7 @@ export function ComplexProblemSolvingStudio() {
                   <Layers className="h-4 w-4 text-cyan-500" />
                   Policy Interventions (Select for Cycle #{state.currentCycle})
                 </h3>
-                <p className="text-xs text-tertiary">
+                <p dir="auto" className="text-xs text-tertiary">
                   Interventions have direct primary impacts and trigger delayed second-order side
                   effects that cascade across subsequent cycles.
                 </p>
@@ -479,7 +479,7 @@ export function ComplexProblemSolvingStudio() {
                 {t('s4m.chrome.generate')}
               </Button>
             </div>
-            <p className="text-xs text-tertiary">
+            <p dir="auto" className="text-xs text-tertiary">
               Converts micro-world failures and systemic insights into calibrated FSRS spaced
               repetition cards.
             </p>

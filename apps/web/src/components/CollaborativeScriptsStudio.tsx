@@ -232,7 +232,7 @@ export function CollaborativeScriptsStudio() {
           </div>
         </div>
 
-        <p className="text-xs text-secondary leading-relaxed">
+        <p dir="auto" className="text-xs text-secondary leading-relaxed">
           Unscripted collaboration frequently degrades into superficial consensus or parallel
           individualism. This studio implements an external CSCL script structured across 4 phases:
           individual cognitive formulation, transactive reciprocal dialogue using Alison King
@@ -362,7 +362,7 @@ export function CollaborativeScriptsStudio() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-tertiary">
               Your Initial Individual Position (Pre-Collaboration Anchor)
             </h3>
-            <p className="text-xs text-secondary">
+            <p dir="auto" className="text-xs text-secondary">
               Formulate your initial hypothesis before entering peer discourse. Individual framing
               prevents premature conformity and provides the cognitive anchor for transactive
               critique.
@@ -523,7 +523,7 @@ export function CollaborativeScriptsStudio() {
               <GitMerge className="h-4 w-4 text-ac-text" />
               Dialectical Invariant Reconciliation
             </h3>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p dir="auto" className="text-xs text-secondary leading-relaxed">
               Synthesize an overarching conceptual model that explains how both competing mechanisms
               operate without contradiction. Inspect the target invariants below for theoretical
               inspiration.
@@ -576,7 +576,7 @@ export function CollaborativeScriptsStudio() {
               <Sparkles className="h-4 w-4 text-ac-text" />
               Individual Far Transfer &amp; Internalization
             </h3>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p dir="auto" className="text-xs text-secondary leading-relaxed">
               Internalization Verification (Vygotsky 1978): Demonstrate that the collaborative
               interaction has transitioned into your internal cognitive schema by applying the
               synthesized invariant to a novel domain.
@@ -586,7 +586,7 @@ export function CollaborativeScriptsStudio() {
               <span className="font-semibold text-strong">
                 Transfer Prompt: Novel Domain Generalization
               </span>
-              <p className="text-secondary">
+              <p dir="auto" className="text-secondary">
                 How does the reconciled principle from &quot;{activeScenario.title}&quot; govern an
                 analogous complex adaptive system under severe disturbance or edge scale?
               </p>
@@ -628,7 +628,7 @@ export function CollaborativeScriptsStudio() {
                   <FileCheck className="h-4 w-4 text-ac-text" />
                   Calibrated FSRS-6 Collaborative Dialectic Deck
                 </h4>
-                <p className="text-xs text-secondary">
+                <p dir="auto" className="text-xs text-secondary">
                   Generates spaced repetition cards with stability parameters scaled by the
                   Collaborative Epistemic Index (CEI).
                 </p>
