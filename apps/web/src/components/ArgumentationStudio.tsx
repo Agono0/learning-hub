@@ -291,9 +291,7 @@ export function ArgumentationStudio() {
 
               {/* Competing Claims Selector */}
               <div className="space-y-3 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-                <h4 className="text-xs font-semibold text-strong">
-                  {t('s4m.argumentation.04')}
-                </h4>
+                <h4 className="text-xs font-semibold text-strong">{t('s4m.argumentation.04')}</h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {currentDebate.competingClaims.map((claim) => {
                     const isSelected = selectedClaimId === claim.id
@@ -332,9 +330,7 @@ export function ArgumentationStudio() {
                   <FileCheck className="h-4 w-4 text-(--hub-primary,#2563eb)" />
                   {t('s4m.argumentation.05')}
                 </h4>
-                <p className="text-xs text-secondary mt-1">
-                  {t('s4m.argumentation.06')}
-                </p>
+                <p className="text-xs text-secondary mt-1">{t('s4m.argumentation.06')}</p>
               </div>
 
               <div className="space-y-2">
@@ -372,9 +368,7 @@ export function ArgumentationStudio() {
                   <Target className="h-4 w-4 text-(--hub-primary,#2563eb)" />
                   {t('s4m.argumentation.09')}
                 </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  {t('s4m.argumentation.10')}
-                </p>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.argumentation.10')}</p>
               </div>
               <Badge tone={selectedEvidenceIds.length > 0 ? 'success' : 'warning'}>
                 {selectedEvidenceIds.length} Selected
@@ -442,9 +436,7 @@ export function ArgumentationStudio() {
 
             {/* Evidence Synthesis Textarea */}
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-              <label className="text-xs font-medium text-strong">
-                {t('s4m.argumentation.11')}
-              </label>
+              <label className="text-xs font-medium text-strong">{t('s4m.argumentation.11')}</label>
               <textarea
                 rows={3}
                 value={userEvidenceSynthesis}
@@ -476,16 +468,12 @@ export function ArgumentationStudio() {
                 <Flame className="h-4 w-4 text-(--hub-warning,#f59e0b)" />
                 {t('s4m.argumentation.13')}
               </h3>
-              <p className="text-xs text-secondary mt-0.5">
-                {t('s4m.argumentation.14')}
-              </p>
+              <p className="text-xs text-secondary mt-0.5">{t('s4m.argumentation.14')}</p>
             </div>
 
             {/* Scientific Principles Selector */}
             <div className="space-y-2">
-              <div className="text-xs font-medium text-strong">
-                {t('s4m.argumentation.15')}
-              </div>
+              <div className="text-xs font-medium text-strong">{t('s4m.argumentation.15')}</div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {currentDebate.scientificPrinciples.map((pr) => {
                   const isSelected = selectedPrincipleIds.includes(pr.id)
@@ -518,9 +506,7 @@ export function ArgumentationStudio() {
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-strong">{t('s4m.argumentation.17')}</span>
-                <span className="text-secondary text-11">
-                  {t('s4m.argumentation.18')}
-                </span>
+                <span className="text-secondary text-11">{t('s4m.argumentation.18')}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[
@@ -546,9 +532,7 @@ export function ArgumentationStudio() {
 
             {/* Reasoning Textarea */}
             <div className="space-y-2">
-              <label className="text-xs font-medium text-strong">
-                {t('s4m.argumentation.19')}
-              </label>
+              <label className="text-xs font-medium text-strong">{t('s4m.argumentation.19')}</label>
               <textarea
                 rows={3}
                 value={userReasoningStatement}
@@ -670,9 +654,7 @@ export function ArgumentationStudio() {
             ) : (
               <div className="rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center space-y-3">
                 <Layers className="h-8 w-8 text-secondary mx-auto" />
-                <div className="text-sm font-semibold text-strong">
-                  {t('s4m.argumentation.24')}
-                </div>
+                <div className="text-sm font-semibold text-strong">{t('s4m.argumentation.24')}</div>
                 <p className="text-xs text-secondary max-w-md mx-auto">
                   {t('s4m.argumentation.25')}
                 </p>

@@ -897,15 +897,18 @@ export const en: Record<string, string> = {
   's4m.argumentation.03': 'Phenomenon Context:',
   's4m.argumentation.04': 'Select Theoretical Position to Champion:',
   's4m.argumentation.05': 'Claim Articulation (McNeill CER Step 1)',
-  's4m.argumentation.06': 'Ensure your claim directly answers the focal scientific question without vague assertions.',
+  's4m.argumentation.06':
+    'Ensure your claim directly answers the focal scientific question without vague assertions.',
   's4m.argumentation.07': 'Your Focal Claim Statement:',
   's4m.argumentation.08': 'Proceed to Evidence Pool',
   's4m.argumentation.09': 'Evidence Pool & Epistemic Discrimination (Kuhn 1991)',
-  's4m.argumentation.10': 'Select genuine empirical and statistical evidence to support your claim. Avoid anecdotal assertions or pseudo-evidence that degrade your Evidence Quality Index (EQI).',
+  's4m.argumentation.10':
+    'Select genuine empirical and statistical evidence to support your claim. Avoid anecdotal assertions or pseudo-evidence that degrade your Evidence Quality Index (EQI).',
   's4m.argumentation.11': 'Evidence Synthesis & Multi-Source Triangulation:',
   's4m.argumentation.12': 'Proceed to Causal Reasoning & Rebuttal',
   's4m.argumentation.13': 'Mechanistic Reasoning & Scientific Warrants (McNeill CER Step 3)',
-  's4m.argumentation.14': 'Connect your empirical evidence to the claim by explicitly invoking governing scientific principles and causal laws.',
+  's4m.argumentation.14':
+    'Connect your empirical evidence to the claim by explicitly invoking governing scientific principles and causal laws.',
   's4m.argumentation.15': 'Select Scientific Principles / Warrants:',
   's4m.argumentation.16': 'Active Warrant',
   's4m.argumentation.17': 'Causal Connectors:',
@@ -916,14 +919,17 @@ export const en: Record<string, string> = {
   's4m.argumentation.22': 'Evaluate Argument & View Deck',
   's4m.argumentation.23': 'Calibrated FSRS-6 Spaced Repetition Deck',
   's4m.argumentation.24': 'No Calibrated Cards Generated Yet',
-  's4m.argumentation.25': 'Complete your Claim, Evidence, Reasoning, and Rebuttal articulation, then click below to generate your calibrated FSRS-6 review deck.',
+  's4m.argumentation.25':
+    'Complete your Claim, Evidence, Reasoning, and Rebuttal articulation, then click below to generate your calibrated FSRS-6 review deck.',
   's4m.argumentation.26': 'Generate FSRS Deck Now',
   's4m.argumentation.27': 'Scientific Argumentation Phases',
   's4m.argumentation.28': 'Select Scientific Debate Case',
   's4m.argumentation.29': 'Articulate your precise scientific claim...',
-  's4m.argumentation.30': 'Synthesize how your selected evidence sources triangulate and substantiate the claim...',
+  's4m.argumentation.30':
+    'Synthesize how your selected evidence sources triangulate and substantiate the claim...',
   's4m.argumentation.31': 'Explain the causal mechanism linking your evidence to the claim...',
-  's4m.argumentation.32': 'Dismantle the counter-argument by explaining why their evidence is flawed, limited, or explained by an alternate mechanism...',
+  's4m.argumentation.32':
+    'Dismantle the counter-argument by explaining why their evidence is flawed, limited, or explained by an alternate mechanism...',
   's4m.apprenticeship.03': 'Domain Modeling Suite:',
   's4m.chrome.evaluateSession': 'Evaluate Session',
   's4m.chrome.analyzing': 'Analyzing…',
