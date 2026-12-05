@@ -224,11 +224,31 @@ pub fn run() {
             serve_slot_protocol(ctx.app_handle(), request)
         })
         .setup(|app| {
+            let updates_dir = update::slot_updates_dir(app.handle());
+
+            // Slot ownership: a payload staged by a PREVIOUS app version must
+            // not outlive it. An APK install or an installer run replaces the
+            // shell and its bundled export but keeps app data, so a slot left in
+            // `<app_data_dir>/updates/` would keep shadowing the bundle the user
+            // just installed (the app updates and still renders the old build).
+            // Runs before the boot counter so a discarded payload can never be
+            // "rolled back" into.
+            match update::reconcile_slot_owner(
+                &updates_dir,
+                &update::shell_identity(app.handle()),
+            ) {
+                Ok(update::SlotReconcile::Discarded(reason)) => {
+                    log::warn!("update: dropped a stored OTA payload — {reason}")
+                }
+                Ok(_) => {}
+                Err(e) => log::warn!("update: slot ownership check failed: {e}"),
+            }
+
             // Delta-OTA boot reconcile (O1-05): runs on every platform before
             // the webview loads — counts this boot against the active slot and
             // rolls the pointer back after MAX_BOOT_MISSES unconfirmed boots.
             // The webview invokes `update_confirm_boot_ready` when it is up.
-            if let Err(e) = update::boot_reconcile(&update::slot_updates_dir(app.handle())) {
+            if let Err(e) = update::boot_reconcile(&updates_dir) {
                 log::warn!("update boot reconcile failed: {e}");
             }
 

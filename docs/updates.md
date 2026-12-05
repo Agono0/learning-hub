@@ -171,6 +171,59 @@ lhslot.localhost` (slot) are different origins, which relocates the
   copy OPFS data before the first slot promotion. Tracked here until O1-05's
   boot-confirm flow lands.
 
+## Slot ownership — an app update drops the payload (O1-31)
+
+**The bug this closes.** An APK install or an installer run replaces the shell and the
+`.next-tauri` export bundled inside it, but the OS keeps app data across that update. So
+`<app_data_dir>/updates/slots/` survives it — and because the serving seam prefers a
+complete slot over the bundled export, a payload downloaded by the *previous* app version
+kept shadowing the bundle the user had just installed. Symptom: install the new APK over
+an older one and the app still renders the old build (fresh install looks correct, because
+there is no app data to inherit).
+
+**The rule.** A payload is only served by the app version that staged it. Every promote
+writes `<app_data_dir>/updates/slot-owner.json`:
+
+```json
+{ "shellVersion": "0.1.261205", "bundleVersion": "0.1.261205", "bundleFingerprint": "<sha256 of the bundled index.html>" }
+```
+
+- `shellVersion` — `tauri.conf.json` `version`, which CI bakes per build.
+- `bundleVersion` — `version` from the bundled `version.json` (stamped per build by
+  `scripts/tauri-web.mjs`).
+- `bundleFingerprint` — sha256 of the bundled `index.html`, the export's entry point, which
+  names every content-hashed chunk. It catches a changed bundle even when `version.json`
+  is absent (a local `tauri build` without `LH_APP_VERSION`).
+
+Both halves are read through the asset resolver, never from a slot: the stamp describes
+what *this* build shipped. At boot, `reconcile_slot_owner` (`update.rs`, called from the
+setup hook in `lib.rs` **before** `boot_reconcile`) compares the stamp with the running
+build and, on any difference, clears `slots/`, the pointer and the stamp, so the webview
+falls back to the bundled export for that launch. The boot counter then starts from a
+clean pointer, so a discarded payload can never be "rolled back" into.
+
+**Payloads that predate the stamp.** A payload with no `slot-owner.json` is discarded too.
+That is not a guess: this check only exists in builds newer than such a payload, so the
+payload was staged by an older shell — exactly the install-over-an-old-version case — or
+the download never reached a promote. It is also what lets an affected device heal itself:
+installing the next APK drops the stale payload on first boot, no uninstall needed. Devices
+that never install a build containing this check keep their payload and see no change.
+
+**Not a crash path.** Every failure is logged and falls through to the bundled export:
+`active_slot_is_complete` is false once the pointer is gone, so `serve_slot_protocol`
+serves the APK's own assets. Downloaded APKs (`android-update-*.apk`) and patch zips are
+left on disk — they are never served, and an install the user already started may still
+hold the APK open.
+
+**Version skew it also removes.** While a stale payload served, `getInstalledVersion()`
+(`apps/web/src/lib/updates.ts`) reported the *slot's* version, not the installed shell's, so
+the updater kept offering an update the app could not visibly take, and `pickPatch` matched
+patches against a version the device was not actually running. The payload also carries its
+own build-time gates — `LH_UPDATE_CHANNEL` decides `SELF_UPDATE_ENABLED` in the web bundle
+(O1-12) — so a sideload payload running on a Play shell would re-enable self-update the
+store build is supposed to switch off. After this check the running payload and the shell
+are always from the same build.
+
 ## Android signing — keystore persistence (O1-22)
 
 **Problem.** `scripts/tauri-android.mjs` signs release APKs from
