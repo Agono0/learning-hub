@@ -19,6 +19,13 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        // Some app files import the core package by its source path (`@learning-hub/core/src/x`),
+        // which Node resolves through the package's exports map and this alias chain would otherwise
+        // send to `src/src/x`. Next does the same thing, so the test config has to agree with it.
+        find: /^@learning-hub\/core\/src\/(.*)$/,
+        replacement: resolve(here, '../../packages/core/src/$1'),
+      },
+      {
         find: /^@learning-hub\/core\/(.*)$/,
         replacement: resolve(here, '../../packages/core/src/$1'),
       },
