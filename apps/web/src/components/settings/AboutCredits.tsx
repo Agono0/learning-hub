@@ -32,6 +32,27 @@ export interface AboutCreditsProps {
   data: CreditsData
   locale: string
   t: (key: string, params?: Record<string, string | number>) => string
+  /**
+   * The reader's `language.numerals` preference. Digits come from this, not from the locale's own
+   * CLDR choice, so an Arabic page with Latin numerals prints Latin digits and an English page
+   * with Arabic numerals prints Arabic-Indic ones. Absent means the locale decides.
+   */
+  numerals?: string
+}
+
+/** The two scopes the manifest generator emits, and the words the catalogs carry for them. */
+const NOTICE_SCOPE_KEYS: Record<string, string> = {
+  prod: 'about.notices.scope.prod',
+  dev: 'about.notices.scope.dev',
+}
+
+/**
+ * The scope word for a notice row. A scope the catalogs do not carry is the manifest's own token,
+ * isolated so it cannot reorder the sentence around it - never a key path printed on screen.
+ */
+function scopeLabel(scope: string, t: AboutCreditsProps['t']): React.ReactNode {
+  const key = NOTICE_SCOPE_KEYS[scope]
+  return key ? t(key) : <bdi dir="ltr">{scope}</bdi>
 }
 
 function LicenceLink({
@@ -65,9 +86,14 @@ function LicenceLink({
   )
 }
 
-export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.ReactElement {
+export function AboutCredits({
+  data,
+  locale,
+  t,
+  numerals,
+}: AboutCreditsProps): React.ReactElement {
   const groups = creditGroups(data.assets)
-  const count = (n: number) => formatNumber(n, locale)
+  const count = (n: number) => formatNumber(n, locale, undefined, numerals)
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 p-4 sm:p-6" data-testid="about-credits">
@@ -155,7 +181,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
               <p className="text-xs text-tertiary">
                 <bdi dir="ltr">{t('about.notices.version', { version: row.version })}</bdi>
                 {' · '}
-                {t(`about.notices.scope.${row.scope}`)}
+                {scopeLabel(row.scope, t)}
               </p>
               <p className="text-xs">
                 <bdi dir="ltr" className="break-words">
