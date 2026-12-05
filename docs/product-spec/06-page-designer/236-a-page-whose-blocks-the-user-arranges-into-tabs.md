@@ -1,5 +1,7 @@
 # 06.236 Page designer: a page whose blocks the user arranges into tabs
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page in a narrow window is DSG-12200, the block order is DSG-21101, and the page's styles are in `apps/web/app/globals.css`.
 
 ### DSG-23600 A page whose blocks the user arranges into tabs

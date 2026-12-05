@@ -1,5 +1,7 @@
 # 13.17 Sync and device settings (detailed entries)
 
+**Status:** reachable - `packages/core/src/crypto-sync.ts` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (SYN block). Anchors: `packages/db/src/backup.ts` (verified: `DEVICE_LOCAL_TABLES` = sync_configs, focus_bridge, online_identity, push_subscriptions; AI endpoint settings are device-local and never restored from snapshots, verified comment), `packages/db/src/cloud-sync.ts`, `packages/db/src/sync.ts`, `packages/core/src/crypto-sync.ts` (verified: sha256, hmacSha256, canonicalJson, constantTimeEqual helpers). Folder 26 owns sync mechanics; this file covers the user-facing settings surface only.
 
 ### SYN-001 Sync on or off per account

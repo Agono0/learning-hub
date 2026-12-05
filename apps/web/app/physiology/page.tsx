@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BedDouble, Coffee, Dumbbell, Gauge, Sun, Wind } from 'lucide-react'
@@ -70,6 +70,18 @@ export default function PhysiologyPage() {
   const qc = useQueryClient()
   const router = useRouter()
   const [activeView, setActiveView] = useState<'circadian' | 'coherence' | 'log'>('circadian')
+  // The studio is the page's own surface; the HUD's "open studio" action scrolls to it.
+  const studioRef = useRef<HTMLDivElement | null>(null)
+
+  /** The HUD's "open studio" action: bring the page's own studio into view and focus its start. */
+  const focusStudio = useCallback(() => {
+    const el = studioRef.current
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const begin = el.querySelector<HTMLButtonElement>('button')
+    window.setTimeout(() => begin?.focus(), 350)
+  }, [])
+
   const [form, setForm] = useState({
     sleepHours: '',
     sleepQuality: '',
@@ -154,7 +166,7 @@ export default function PhysiologyPage() {
       <PageHeader
         icon={<Activity className="h-6 w-6 text-indigo-400" />}
         title="Physiology & Autonomic Resonance"
-        subtitle="Cardiac coherence, 0.1 Hz baroreflex breathing, sleep, and physiological readiness."
+        subtitle="Paced breathing at 0.1 Hz, sleep, and the physiology you log yourself."
       />
 
       {/* A log that failed to load is not an empty log: every panel below would read
@@ -219,8 +231,10 @@ export default function PhysiologyPage() {
         />
       ) : activeView === 'coherence' ? (
         <div className="space-y-4">
-          <CardiacCoherenceHUD onOpenStudio={() => {}} isBreathingActive={true} />
-          <BreathingCoherenceStudio onNavigateToReview={() => router.push('/review')} />
+          <CardiacCoherenceHUD onOpenStudio={focusStudio} isBreathingActive={true} />
+          <div ref={studioRef}>
+            <BreathingCoherenceStudio onNavigateToReview={() => router.push('/review')} />
+          </div>
         </div>
       ) : (
         <>

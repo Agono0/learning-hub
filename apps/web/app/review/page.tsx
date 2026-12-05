@@ -472,6 +472,9 @@ function ReviewPageInner() {
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
   const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
 
+  /** Open the priming studio. The studio runs the pacer; nothing is stored from it. */
+  const openPriming = useCallback(() => setCoherenceModalOpen(true), [])
+
   useEffect(() => {
     try {
       setKeyHintsDismissed(window.localStorage.getItem(KEY_HINT_KEY) === '1')
@@ -2014,7 +2017,7 @@ function ReviewPageInner() {
         )}
         <Button
           variant="ghost"
-          onClick={() => setCoherenceModalOpen(true)}
+          onClick={openPriming}
           className="flex items-center gap-1.5 text-xs text-status-info-text hover:text-status-info-text"
           title={t('l7.review.breathing.title')}
         >
@@ -2062,10 +2065,7 @@ function ReviewPageInner() {
           description={t('l7.review.breathing.dialogDesc')}
           className="max-w-2xl"
         >
-          <BreathingCoherenceStudio
-            onCompleteSession={() => {}}
-            onNavigateToReview={() => setCoherenceModalOpen(false)}
-          />
+          <BreathingCoherenceStudio onNavigateToReview={() => setCoherenceModalOpen(false)} />
           <DialogFooter>
             <Button variant="secondary" onClick={() => setCoherenceModalOpen(false)}>
               {t('l7.review.breathing.close')}

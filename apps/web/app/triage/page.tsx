@@ -42,6 +42,10 @@ export default function HighlightTriagePage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<unknown>(null)
   const busy = useRef(false)
+  // A decision pressed while one is still saving. Held rather than dropped: the reader
+  // pressed it, so it is applied as soon as the save in flight settles.
+  const pending = useRef<TriageDecision | null>(null)
+  const [settled, setSettled] = useState(0)
 
   const [attempt, setAttempt] = useState(0)
 
@@ -68,7 +72,11 @@ export default function HighlightTriagePage() {
   const decide = useCallback(
     async (action: TriageDecision) => {
       const item = currentItem(queue, index)
-      if (!item || busy.current) return
+      if (!item) return
+      if (busy.current) {
+        pending.current = action
+        return
+      }
       if (action === 'skip') {
         const step = applyDecision(queue, index, decided, 'skip')
         setIndex(step.index)
@@ -88,10 +96,22 @@ export default function HighlightTriagePage() {
         })
       } finally {
         busy.current = false
+        setSettled((n) => n + 1)
       }
     },
     [decided, index, queue, toast],
   )
+
+  // Drain the held decision once the save in flight has settled and the index has moved.
+  // The effect, not the request's `finally`, is what applies it: `decide` closes over the
+  // queue and the index, and those only change on the next render.
+  useEffect(() => {
+    if (busy.current) return
+    const next = pending.current
+    if (next === null) return
+    pending.current = null
+    void decide(next)
+  }, [settled, decide])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

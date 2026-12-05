@@ -33,18 +33,27 @@ interface RegionBody {
   movePath: boolean
 }
 
-export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
+export function ResidencyPanel({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<RegionBody | null>(null)
   const [failed, setFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
+  // Whether the workspace read has answered at all. Without it, "no workspace yet" and "still
+  // loading" look the same, and the page showed a skeleton that could never resolve.
+  const [workspacesRead, setWorkspacesRead] = useState(false)
   const [creating, setCreating] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     apiGet<{ workspaces?: { id: string }[] }>('/api/workspaces')
-      .then((res) => setWorkspaceId(res.workspaces?.[0]?.id ?? null))
-      .catch(() => setFailed(true))
+      .then((res) => {
+        setWorkspaceId(res.workspaces?.[0]?.id ?? null)
+        setWorkspacesRead(true)
+      })
+      .catch(() => {
+        setFailed(true)
+        setWorkspacesRead(true)
+      })
   }, [])
 
   useEffect(() => {
@@ -79,6 +88,12 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
 
       {failed ? (
         <EmptyState title={t('residency.error.title')}>{t('residency.error.body')}</EmptyState>
+      ) : workspacesRead && !workspaceId ? (
+        // The region request never runs without a workspace, so this page used to sit on the
+        // skeleton for as long as it was open. An empty answer is an answer.
+        <EmptyState title={t('residency.noWorkspace.title')}>
+          {t('residency.noWorkspace.body')}
+        </EmptyState>
       ) : !body ? (
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (

@@ -3,7 +3,9 @@
  * The commit identity a clone must carry before it commits, and the one every commit in a range
  * must already carry.
  *
- * Every lane commits as `Agono-TOKENMAXXING <Agono0@users.noreply.github.com>`. Two different things
+ * Every lane commits as the repository owner, `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>`,
+ * the identity on the owner's own commits. Any other identity, including the sandbox ones such as
+ * `agent@instinct.local`, is refused. Two different things
  * get that wrong, and they need different answers:
  *
  * - a clone that never ran `git config` picks up the box's system identity, so `user.name` and
@@ -32,8 +34,8 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 export const REQUIRED = {
-  name: 'Agono-TOKENMAXXING',
-  email: 'Agono0@users.noreply.github.com',
+  name: 'Abdelrhman Mohamed',
+  email: '100796146+Agono0@users.noreply.github.com',
 }
 
 /** The variables git reads before the config, per identity. */

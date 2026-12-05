@@ -26,11 +26,25 @@ name: CI
 # publishes anything. Release builds live in native.yml and nightly.yml and run
 # on a version tag or a manual dispatch only.
 on:
-  # Main only, and nothing else, by the owner's instruction on 2026-12-02 at 01:47 EET: if CI runs
-  # at all, it runs on main. So there is deliberately no pull_request trigger. Do not add one
-  # without asking.
+  # Main pushes, and pull requests: two separate owner decisions, kept here together so the next
+  # person to read this file sees the rule, when it was set, and exactly what changed it.
+  #
+  # 2026-12-02 at 01:47 EET the owner said: if CI runs at all, it runs on main. The full run -
+  # build, e2e, the Playwright shards, the check:members list - is still main-only, and the release
+  # workflows stay tag/dispatch-only.
+  #
+  # 2026-12-05 the owner lifted the "no pull_request trigger" rule for three checks, not for this
+  # pipeline. They run on pull requests from pr-checks.yml: check:route-bytes, check:plural and
+  # check:render-manifest, in delta mode against the merge base. The check:members list stays
+  # main-only, so a PR still does not pay half an hour for it.
+  #
+  # This file also carries a pull_request trigger of its own (#2968: a scoped typecheck and the
+  # changed-file tests), so a PR does get those two from here. That is separate from, and was not
+  # part of, the three-check decision above.
   push:
     branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
 
 permissions:
@@ -171,7 +185,7 @@ jobs:
             bun run typecheck
           else
             for w in $(echo "$WORKSPACES" | jq -r '.[]'); do
-              bun run typecheck --workspace "$w"
+              bun run --filter "$w" typecheck
             done
             if [ "$E2E_TYPES" = "true" ]; then bunx tsc -p tests/e2e/tsconfig.json; fi
           fi
@@ -319,6 +333,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # --changed diffs against the PR base, which a shallow checkout does not have.
+          fetch-depth: 0
 
       - name: Setup Node 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -332,11 +349,21 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: DOM tests
-        run: bun run test:dom
+      # Scoped like the unit job: a pull request pays only for the DOM tests its changed files
+      # reach (vitest --changed selects by import graph; a change nothing covers passes with a
+      # note), while a push to main and a manual run still run the whole happy-dom suite.
+      - name: DOM tests (all on main, changed-only on a PR)
+        env:
+          PR_SCOPE: ${{ github.event_name == 'pull_request' && 'changed' || 'all' }}
+        run: |
+          if [ "$PR_SCOPE" = "changed" ]; then
+            bun run --filter @learning-hub/web test:dom --changed "$CI_BASE" --passWithNoTests
+          else
+            bun run test:dom
+          fi
 
   gate:
-    name: Typecheck, lint, repo checks, unit and DOM tests (main)
+    name: Typecheck, lint, repo checks, unit and DOM tests
     if: always()
     needs: [changes, static, unit, dom]
     runs-on: ubuntu-latest

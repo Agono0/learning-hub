@@ -16,7 +16,7 @@ import { Check, ChevronDown, Copy, LayoutTemplate, Pencil, RotateCcw, Trash2 } f
 import { focusAfterDeletion } from '@learning-hub/core/platform-accessibility'
 import { Button, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
-import { duplicateName, templateChoices, type LayoutSummaryRow } from '@/lib/layout-switcher'
+import { duplicateName, freeName, templateChoices, type LayoutSummaryRow } from '@/lib/layout-switcher'
 import '../dashboard-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -236,7 +236,7 @@ export function LayoutSwitcher({
             key={template.id}
             type="button"
             onClick={() => {
-              onTemplate(template.id, duplicateName(template.label, names))
+              onTemplate(template.id, freeName(template.label, names))
               close(false)
             }}
             className="rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"

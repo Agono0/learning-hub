@@ -53,6 +53,7 @@ export const en: Record<string, string> = {
   'arena.record.defeat': 'Defeat',
   'arena.record.correct': '{correct}/{rounds} correct',
   'arena.record.score': 'score {score}',
+  'arena.record.log': 'the round log',
   'arena.record.loadingLog': 'Loading the round log…',
   'arena.record.noLog': 'No round log recorded for this run.',
   'arena.hud.yourHp': 'Your HP',

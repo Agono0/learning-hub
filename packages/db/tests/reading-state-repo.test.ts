@@ -90,10 +90,10 @@ describe('bookmarks', () => {
   it('adds one, keeps its label trimmed, and is a no-op for the same key', () => {
     const first = mark('b1', 4, 0.2, '  Chapter 2  ')
     expect(first.created).toBe(true)
-    expect(first.bookmark.label).toBe('Chapter 2')
+    expect(first.bookmark?.label).toBe('Chapter 2')
     expect(mark('b1', 9).created).toBe(false)
-    expect(readingStateRepo.listBookmarks(1)).toHaveLength(1)
-    expect(readingStateRepo.listBookmarks(1)[0]?.page).toBe(4)
+    expect(readingStateRepo.listBookmarks(1, 'u1')).toHaveLength(1)
+    expect(readingStateRepo.listBookmarks(1, 'u1')[0]?.page).toBe(4)
   })
 
   it('lists bookmarks in reading order and hides other documents', () => {
@@ -101,21 +101,42 @@ describe('bookmarks', () => {
     mark('b2', 2, 0.5)
     mark('b3', 2, 0.1)
     readingStateRepo.addBookmark({ key: 'b9', documentId: 2, page: 1, authorId: 'u1' }, { now })
-    expect(readingStateRepo.listBookmarks(1).map((b) => b.page)).toEqual([2, 2, 5])
-    expect(readingStateRepo.listBookmarks(2)).toHaveLength(1)
+    expect(readingStateRepo.listBookmarks(1, 'u1').map((b) => b.page)).toEqual([2, 2, 5])
+    expect(readingStateRepo.listBookmarks(2, 'u1')).toHaveLength(1)
   })
 
   it('removes once, then reports the key as gone, and keeps the tombstone out of the list', () => {
     mark('b1', 5)
-    expect(readingStateRepo.removeBookmark('b1', { now: later(1) })).toBe(true)
-    expect(readingStateRepo.listBookmarks(1)).toHaveLength(0)
-    expect(readingStateRepo.removeBookmark('b1')).toBe(false)
+    expect(readingStateRepo.removeBookmark('b1', 'u1', { now: later(1) })).toBe(true)
+    expect(readingStateRepo.listBookmarks(1, 'u1')).toHaveLength(0)
+    expect(readingStateRepo.removeBookmark('b1', 'u1')).toBe(false)
+  })
+
+  it('does not list or remove a mark another reader made', () => {
+    mark('b1', 5)
+    readingStateRepo.addBookmark({ key: 'b2', documentId: 1, page: 7, authorId: 'u2' }, { now })
+    expect(readingStateRepo.listBookmarks(1, 'u1').map((b) => b.page)).toEqual([5])
+    expect(readingStateRepo.listBookmarks(1, 'u2').map((b) => b.page)).toEqual([7])
+    expect(readingStateRepo.removeBookmark('b2', 'u1')).toBe(false)
+    expect(readingStateRepo.listBookmarks(1, 'u2')).toHaveLength(1)
+  })
+
+  it('refuses a key another reader already holds instead of answering with their mark', () => {
+    mark('b1', 4, 0.2, 'mine')
+    const clash = readingStateRepo.addBookmark(
+      { key: 'b1', documentId: 1, page: 9, label: 'theirs', authorId: 'u2' },
+      { now },
+    )
+    expect(clash.conflict).toBe(true)
+    expect(clash.bookmark).toBeNull()
+    expect(readingStateRepo.listBookmarks(1, 'u1').map((b) => b.label)).toEqual(['mine'])
+    expect(readingStateRepo.listBookmarks(1, 'u2')).toHaveLength(0)
   })
 
   it('clamps a page and a fraction that make no sense', () => {
     const b = mark('b1', -3, 4)
-    expect(b.bookmark.page).toBe(1)
-    expect(b.bookmark.fraction).toBe(1)
+    expect(b.bookmark?.page).toBe(1)
+    expect(b.bookmark?.fraction).toBe(1)
   })
 })
 

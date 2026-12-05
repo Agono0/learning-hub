@@ -55,6 +55,7 @@ export function DashboardCustomizer({
   bp,
   rtl,
   t,
+  renderPreview,
   onSave,
   onClose,
 }: {
@@ -63,6 +64,12 @@ export function DashboardCustomizer({
   bp: Breakpoint
   rtl: boolean
   t: T
+  /**
+   * The widget's own body, drawn read-only inside its cell. A cell that showed only a title and a
+   * grid size read as a broken widget rather than as a moveable one, so the editor shows what the
+   * learner is arranging. The body is inert: the grip, the corner and the keyboard own the cell.
+   */
+  renderPreview?: (widgetId: string) => React.ReactNode
   onSave: (doc: LayoutDoc) => Promise<void>
   onClose: () => void
 }) {
@@ -73,13 +80,23 @@ export function DashboardCustomizer({
   const [query, setQuery] = useState('')
   const [saving, setSaving] = useState(false)
   const [draft, setDraft] = useState<LayoutDoc | null>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
   const meta = useMemo(() => new Map(widgets.map((w) => [w.id, w])), [widgets])
 
+  // The editor opens where the learner is looking: on a phone the page above it is taller than the
+  // viewport, so a tap that opened it looked like it did nothing.
+  useEffect(() => {
+    rootRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [])
+
+  // The draft is offered once, against the document the editor opened with: `initial` is rebuilt on
+  // every parent render, and re-reading localStorage per render would fight the learner's edits.
+  const initialRef = useRef(initial)
   useEffect(() => {
     const d = readDraft()
-    if (d && JSON.stringify(d) !== JSON.stringify(initial)) setDraft(d)
-  }, [initial])
+    if (d && JSON.stringify(d) !== JSON.stringify(initialRef.current)) setDraft(d)
+  }, [])
 
   const doc = session.present
   const visible = doc.items.filter((p) => !p.hidden)
@@ -227,7 +244,7 @@ export function DashboardCustomizer({
   const rows = slots.reduce((m, s) => Math.max(m, s.box.y + s.box.h), 4)
 
   return (
-    <div className="space-y-4">
+    <div ref={rootRef} className="space-y-4">
       <div
         className="panel flex flex-wrap items-center gap-2"
         role="toolbar"
@@ -362,9 +379,25 @@ export function DashboardCustomizer({
                     <X size={16} aria-hidden />
                   </button>
                 </div>
-                <span className="text-xs text-secondary">
-                  {t('designer.layout.size', { w: s.box.w, h: s.box.h })}
-                </span>
+                {renderPreview ? (
+                  <div
+                    className="pointer-events-none mt-2 min-h-0 flex-1 select-none overflow-hidden opacity-90"
+                    aria-hidden="true"
+                    inert
+                  >
+                    {renderPreview(p.widget)}
+                  </div>
+                ) : null}
+                {/* The grid size is a live readout for the move or resize in progress, not a label
+                    every cell wears: digits and a multiplication sign, so no locale needs it. */}
+                {isHeld ? (
+                  <span
+                    className="pointer-events-none absolute bottom-1.5 start-3 rounded-full bg-neutral-900/80 px-2 py-0.5 text-11 font-medium text-white"
+                    aria-hidden="true"
+                  >
+                    {s.box.w} × {s.box.h}
+                  </span>
+                ) : null}
                 <span
                   role="presentation"
                   onPointerDown={(e) => startPointer(e, s.id, 'resize')}

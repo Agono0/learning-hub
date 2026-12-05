@@ -137,10 +137,23 @@ export default function CanvasPage() {
     panRef.current = null
   }
 
+  // What is on screen against what is stored: the only thing that can tell the reader they have
+  // unsaved work, and the only thing that can stop a refetch from throwing it away.
+  const dirty =
+    active !== null &&
+    (JSON.stringify(items) !== JSON.stringify(active.items ?? []) ||
+      JSON.stringify(edges) !== JSON.stringify(active.edges ?? []))
+  const dirtyRef = useRef(false)
+  dirtyRef.current = dirty
+  const loadedIdRef = useRef<number | null>(null)
+
   useEffect(() => {
     if (!active) return
+    // A refetch of the same canvas must not overwrite unsaved work; opening a different canvas must.
+    if (loadedIdRef.current === active.id && dirtyRef.current) return
     setItems(active.items ?? [])
     setEdges(active.edges ?? [])
+    loadedIdRef.current = active.id
   }, [active])
 
   const createCanvas = useMutation({
@@ -261,6 +274,11 @@ export default function CanvasPage() {
             <button className="btn-ghost" onClick={() => addItem('excerpt')} disabled={!activeId}>
               + Excerpt
             </button>
+            {dirty ? (
+              <span className="text-xs text-status-warning-text" role="status">
+                Unsaved changes
+              </span>
+            ) : null}
             <button
               className="btn"
               onClick={() => save.mutate()}

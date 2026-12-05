@@ -1,5 +1,7 @@
 # 27.65 When a person deletes their account
 
+**Status:** reachable - `packages/core/src/private-vault/recovery-key.ts` exists and the import graph reaches it; `apps/web/tests/vault-shred-api.test.ts` imports it; not driven in a browser.
+
 Deleting an account destroys key material that other things depend on. These entries say what is destroyed, in what order, and what the workspace keeps.
 
 ### ENC-640 Account deletion is a key destruction event

@@ -7,7 +7,7 @@
  *   the app data folder is refused with the reason rather than saved and failing later.
  */
 import { z } from 'zod'
-import { nextRunDay, validateDestinationPath, validateKeep } from '@learning-hub/core/pages/index'
+import { nextBackupRunAt, validateDestinationPath, validateKeep } from '@learning-hub/core/pages/index'
 import { getBackupSchedule, setBackupSchedule } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
@@ -43,14 +43,8 @@ export const PUT = withRoute(async (req: Request) => {
   const current = getBackupSchedule(workspaceId)
   const merged = { ...current, ...input, workspaceId }
   // The next run follows the chosen frequency from today, so the panel can show when it will happen.
-  const today = new Date()
-  const next = nextRunDay(
-    merged.frequency,
-    { y: today.getFullYear(), m: today.getMonth() + 1, d: today.getDate() },
-    today.getDate(),
-  )
   const nextRunAt = merged.enabled
-    ? new Date(next.y, next.m - 1, next.d, merged.hour, 0, 0, 0).getTime()
+    ? nextBackupRunAt(merged.frequency, merged.hour, Date.now())
     : null
   const schedule = setBackupSchedule({ ...input, workspaceId, nextRunAt })
   return Response.json({ schedule })

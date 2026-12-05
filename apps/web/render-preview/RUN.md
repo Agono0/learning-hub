@@ -77,9 +77,16 @@ Flags that describe a shot: `--page`, `--state` (comma-separated), `--query` (te
 `--palette`, `--json`.
 
 Every shot prints what decides the layout, the same numbers the old runners printed: whether the
-document scrolls sideways, the width of each table, the `--hub-bg`/`--hub-panel` the palette resolved
-to, the preset's own probe, and any console or page error. It exits non-zero on a sideways scroll or
-a failed check, so a shot can gate a lane.
+document scrolls sideways, the width of each table, the frame's own `bg=` and `panel=` pixels, the
+preset's own probe, and any console or page error. It exits non-zero on a sideways scroll or a
+failed check, so a shot can gate a lane.
+
+`bg=` and `panel=` are read back from the PNG the shot just wrote: `bg` is the most common pixel of
+the picture and `panel` the pixel at the centre of the first `.panel` box (no `.panel`, no `panel=`).
+They used to print `--hub-bg`/`--hub-panel`, which are tokens: `--hub-bg` resolves on `:root` in both
+modes, so a light frame that painted cream `rgb(253, 253, 251)` was reported as `bg=#181715`, and a
+lane read that as a palette that did not invert. A field that says `bg=` has to come from the pixels
+the frame ends up with.
 
 ### The port table
 
@@ -110,6 +117,15 @@ works. `node render-preview/shoot.mjs --preset <name>` is the equivalent invocat
 | — (missing until RV-10)    | `schedule`       | `/schedule` and its overdue "Move to today" pill     |
 
 `shoot-focus-plan.cjs` is not ported: section 2 owns the focus-plan entry and shell.
+
+### A stub is a claim about the app
+
+An entry that answers `fetch` is asserting an app state. Answer a body the real handler can produce,
+or say in the preset which state it is faking. Three of the four harness defects this tree has had
+came from a stub answering something the app never sends: `{}` where a snapshot belongs (drawn as a
+failed read, so `billing-screen`'s `empty` shot carried a red banner the app never showed), a missing
+answer where a shape belongs, and a body shape that only the populated state returns. The frame looks
+the same either way, which is exactly why the stub cannot be the source of the claim.
 
 States are part of the preset, not the flag list. `billing-screen` is
 `?screen=billing&state=empty|populated|refused` and `?screen=settings&state=locked|editable`;
@@ -262,3 +278,31 @@ section 6 (`87e025b6`).
 above (entry `s5-rv5a-search-entry.tsx`, outfile `render-preview/s5-rv5a-search-bundle.js`, which is not
 committed), then `node render-preview/shoot-s5-rv5a.cjs`. It writes 360 and 1280 shots in both themes and
 both languages to /downloads, clicks a hit, and exits non-zero on a raw key, a page error or overflow.
+
+## A shooter whose theme looks stuck in dark
+
+Symptom: you ask for light and dark, you get two images, and both are dark. Or both are the same
+palette with the accent from the other one. The frames are the evidence here, so `md5sum` the pair
+before you send it: two identical files mean one theme, whatever the run printed.
+
+Cause, most of the time: the theme was set before the bundle ran. `page.addInitScript` runs at
+document start, the harness bundle mounts React afterwards and re-asserts its own class on the
+document element, and the theme you set is overwritten before anything paints. Nothing errors, and
+the script happily reports the theme it asked for.
+
+Fix: set the mode and the palette after first paint, the way `shoot.mjs` does it.
+
+```js
+await page.goto(url)
+await page.waitForTimeout(500)
+await page.evaluate((t) => {
+  document.documentElement.classList.toggle('dark', t === 'dark')
+  document.documentElement.setAttribute('data-theme', 'atelier')
+  document.documentElement.style.colorScheme = t === 'dark' ? 'dark' : 'light'
+}, theme)
+```
+
+Related traps, same family, all found the hard way: a harness page with no `data-theme` loses the
+palette entirely, because `--ac-strong` is declared per palette and not on `:root`, so buttons fall
+back to Tailwind's literal indigo; and a bundle rebuilt from the wrong source photographs the wrong
+page, so a "before" and "after" pair can come out identical while the run itself looks clean.

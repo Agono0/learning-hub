@@ -1,5 +1,7 @@
 # 04.21 Page permissions surface
 
+**Status:** reachable - `packages/core/src/pages/permission-messages.ts` exists and the import graph reaches it; `packages/core/tests/pages-permission-messages.test.ts` imports it; not driven in a browser.
+
 The part of sharing a person sees on a page: the share dialog, levels, inheritance, link access, request access, and the plain language messages. The permission model and enforcement are lane 11; this file owns what the dialog shows and the rules for each state.
 
 Research: `../research/notion-inventory-04-sharing.md` (share levels and inheritance), `../research/anytype-inventory-03-collaboration-sharing.md` (member roles), `../research/appflowy-inventory-07-collaboration-sharing.md` (share dialog). Behavior sources only.

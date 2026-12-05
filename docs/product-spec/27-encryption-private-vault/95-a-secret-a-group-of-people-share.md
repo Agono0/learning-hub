@@ -1,5 +1,7 @@
 # 27.95 A secret a group of people share
 
+**Status:** reachable - `packages/core/src/groups/invites.ts` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
+
 A team credential is one secret several people use. These entries say how it is held, rotated, and taken back.
 
 ### ENC-940 A group secret is one item with a member list

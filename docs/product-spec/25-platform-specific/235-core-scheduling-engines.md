@@ -1,5 +1,7 @@
 # Platform: core scheduling engines (FSRS bridge, optimizer, BKT, Elo, XP)
 
+**Status:** reachable - `packages/core/src/bkt.ts` exists and the import graph reaches it; `packages/core/tests/bkt.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/core/src/{fsrs.ts,fsrs-optimizer.ts,bkt.ts,elo.ts,xp.ts}` (read this session).
 
 ### PLAT-1585 FSRS scheduling bridge contract

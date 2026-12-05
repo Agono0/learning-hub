@@ -1,5 +1,7 @@
 # 22.24 The update contract
 
+**Status:** reachable - `apps/web/src/lib/updates.ts` exists and the import graph reaches it; `apps/web/tests/updates-settings.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/update/index.ts` (header comment lines 1 to 49 read, plus lines 51 to 460 by grep): channels `nightly`, `beta`, `stable` (`updateChannelSchema` line 51), `assertHttps` at line 85, `updateManifestSchema` line 164, `updatePointerSchema` line 218, `compareVersions` line 300, patch lookup at line 417, `updateSettingsSchema` line 451 with `autoApply` as `z.literal(false)`. The header says signatures are checked in the native layer and never disabled, updates go to an inactive A/B slot, and Play builds disable self-update in `apps/web/src/lib/updates.ts`. The spec file only states test and release rules for these shapes. Release hosting uses GitHub Releases, which are not paid services here.
 
 ### REL-2601 Every update URL is https
