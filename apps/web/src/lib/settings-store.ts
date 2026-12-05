@@ -135,6 +135,15 @@ export function readStoredSetting<T extends SettingValue = SettingValue>(id: str
 }
 
 /**
+ * How one write is announced. A caller that marks a write `quiet` is announcing the whole batch
+ * itself, once, with a count (a group reset, a profile applied in one press): listeners that speak
+ * for a single change stay silent for it, so twenty writes are one sentence rather than twenty.
+ */
+export interface SettingWriteOptions {
+  quiet?: boolean
+}
+
+/**
  * Writes one setting after registry validation and notifies listeners.
  * Returns false (and stores nothing) when the value fails validation - the
  * caller should treat that as a bug, since the UI is generated from the
@@ -142,7 +151,11 @@ export function readStoredSetting<T extends SettingValue = SettingValue>(id: str
  * which case the failure is recorded so the screen can say the choice lasts
  * for this visit only.
  */
-export function writeStoredSetting(id: string, value: SettingValue): boolean {
+export function writeStoredSetting(
+  id: string,
+  value: SettingValue,
+  options?: SettingWriteOptions,
+): boolean {
   const def = SETTINGS_REGISTRY.get(id)
   if (!def) throw new Error(`unknown setting id: ${id}`)
   if (loadSetting(def, value).fellBack) return false
@@ -152,7 +165,9 @@ export function writeStoredSetting(id: string, value: SettingValue): boolean {
     recordStorageFailure(id, 'write')
     return false
   }
-  window.dispatchEvent(new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: { id } }))
+  window.dispatchEvent(
+    new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: { id, quiet: options?.quiet === true } }),
+  )
   return true
 }
 
