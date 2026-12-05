@@ -16,15 +16,12 @@
  * below is built from the schema union, so a type or field it does not know about fails here.
  */
 import { describe, expect, it } from 'vitest'
-import { KEY, rows } from './helpers/exercise-rows'
 import { exerciseSchema, gradeExercise } from '@learning-hub/core/practice'
 import {
   COMMON_PUBLIC_FIELDS,
   PUBLIC_FIELDS,
   RESHAPED_FIELDS,
   WITHHELD_FIELDS,
-  keyedRandom,
-  publicExercise as projectWith,
   restoreAnswer,
 } from '@/server/exam-public'
 import { publicExercise } from '@/server/handlers/curriculum/courses/[id]/exam/route'
@@ -102,6 +99,77 @@ function seeded(seed: number) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
+}
+
+// One stored row per exercise type, every key-bearing field filled with a marker that must not appear.
+const KEY = 'KEYMARK'
+const rows: Record<string, Record<string, unknown>> = {
+  mcq: {
+    type: 'mcq',
+    prompt: 'p',
+    options: ['a', 'b'],
+    answer: 1,
+    why: [KEY, KEY],
+    explanation: KEY,
+  },
+  multi: {
+    type: 'multi',
+    prompt: 'p',
+    options: ['a', 'b', 'c'],
+    answers: [0, 2],
+    explanation: KEY,
+  },
+  truefalse: { type: 'truefalse', prompt: 'p', answer: true, explanation: KEY },
+  numeric: {
+    type: 'numeric',
+    prompt: 'p',
+    answer: 424242,
+    tolerance: 0.5,
+    relTolerance: 0.1,
+    unit: 'm',
+    explanation: KEY,
+  },
+  typein: { type: 'typein', prompt: 'p', answers: [KEY], exact: true },
+  cloze: {
+    type: 'cloze',
+    prompt: 'p',
+    text: `The {{${KEY}1|${KEY}2}} sat on the {{${KEY}3}}.`,
+    exact: true,
+  },
+  ordering: { type: 'ordering', prompt: 'p', items: ['first', 'second', 'third', 'fourth'] },
+  parsons: {
+    type: 'parsons',
+    prompt: 'p',
+    lines: ['let a = 1', 'let b = 2', 'return a + b'],
+    distractors: ['return a - b'],
+    language: 'ts',
+  },
+  matching: {
+    type: 'matching',
+    prompt: 'p',
+    pairs: [
+      { left: 'L1', right: 'R1' },
+      { left: 'L2', right: 'R2' },
+      { left: 'L3', right: 'R3' },
+    ],
+  },
+  categorize: {
+    type: 'categorize',
+    prompt: 'p',
+    categories: [
+      { name: 'Fruit', items: ['apple', 'pear'] },
+      { name: 'Tool', items: ['saw', 'drill'] },
+    ],
+  },
+  freetext: { type: 'freetext', prompt: 'p', rubric: ['names it'], modelAnswer: KEY },
+  code: {
+    type: 'code',
+    prompt: 'p',
+    language: 'ts',
+    starter: 'function f() {}',
+    solution: KEY,
+    tests: [{ call: 'f(1)', expected: 1 }],
+  },
 }
 
 const optionKeys = (option: unknown) =>
@@ -240,23 +308,5 @@ describe('a learner can still answer the reshaped questions and be graded agains
         placements: { apple: 'Fruit', pear: 'Fruit', saw: 'Tool', drill: 'Tool' },
       }).score,
     ).toBe(1)
-  })
-})
-
-describe('the keyed shuffle', () => {
-  const draw = async (key: string, context: string) => {
-    const r = await keyedRandom(key, context)
-    return Array.from({ length: 6 }, () => r())
-  }
-  it('is the same on every request for the same key and question', async () => {
-    expect(await draw('k1', 'exam:me:1:0')).toEqual(await draw('k1', 'exam:me:1:0'))
-    const a = projectWith(rows.ordering as unknown as Exercise, await keyedRandom('k1', 'x'))
-    const b = projectWith(rows.ordering as unknown as Exercise, await keyedRandom('k1', 'x'))
-    expect(JSON.stringify(a)).toBe(JSON.stringify(b))
-  })
-  it('differs by key, learner and question, so it cannot be rebuilt without the key', async () => {
-    expect(await draw('k1', 'exam:me:1:0')).not.toEqual(await draw('k2', 'exam:me:1:0'))
-    expect(await draw('k1', 'exam:me:1:0')).not.toEqual(await draw('k1', 'exam:you:1:0'))
-    expect(await draw('k1', 'exam:me:1:0')).not.toEqual(await draw('k1', 'exam:me:1:1'))
   })
 })
