@@ -24,7 +24,13 @@ const DOC: LayoutDoc = layoutFromLegacyOrder(['stats', 'quote'], WIDGETS)
 const t = (key: string, params?: Record<string, string | number>) =>
   params ? `${key}|${JSON.stringify(params)}` : key
 
-function mount(onSave = vi.fn(async () => undefined)) {
+/**
+ * Typed, so the saved document can be read back off the mock. An untyped `vi.fn()` made
+ * `mock.calls[0]` a zero-length tuple, which the web typecheck rejects (TS2493/TS2352).
+ */
+const saveMock = () => vi.fn(async (_doc: LayoutDoc) => undefined)
+
+function mount(onSave = saveMock()) {
   const utils = render(
     <DashboardCustomizer
       initial={DOC}
