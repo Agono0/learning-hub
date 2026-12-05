@@ -135,7 +135,7 @@ const cards = [
         back: 'It forces you to choose a method, which is the skill the exam asks for.',
       },
     },
-    lapses: 4,
+    lapses: 9,
     reps: 11,
     state: 3,
   },
