@@ -6,6 +6,7 @@ import {
   CALLOUT_KIND_META,
   CALLOUT_LABEL_KEYS,
   calloutMarker,
+  type CalloutFold,
   parseCalloutFirstLine,
   parseKnownCalloutLine,
 } from '../src/blocks/callouts'
@@ -86,7 +87,7 @@ describe('parseCalloutFirstLine', () => {
 // The two fold markers and a few short words equal live catalog strings; they are fixture data here,
 // not copy, so they are built rather than typed (scripts/check-copy-literals.mjs).
 const OPEN = '+-'.charAt(0)
-const CLOSED = '+-'.charAt(1) as '-'
+const CLOSED = '+-'.charAt(1) as CalloutFold
 let n = 0
 const asMap = (list: Block[]) => new Map(list.map((b) => [b.id, b] as const))
 const counterId = () => () => `b${String(++n).padStart(6, '0')}`

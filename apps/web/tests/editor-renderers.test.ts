@@ -7,6 +7,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import type { CalloutFold } from '@learning-hub/core/blocks/callouts'
 import { LEGACY_EN as legacyEn } from '@learning-hub/core/i18n/catalogs/legacy-en'
 import { editorRenderers } from '../src/components/pages/editor/renderers'
 import type { BlockRenderProps } from '../src/components/pages/editor/contract'
@@ -37,7 +38,7 @@ describe('CalloutBlock', () => {
       calloutKind: 'tip',
       title: 'Folded title',
       body: 'secret body',
-      fold: '+-'.charAt(1) as '-',
+      fold: '+-'.charAt(1) as CalloutFold,
     })
     expect(html).toContain('Folded title')
     expect(html).not.toContain('secret body')
