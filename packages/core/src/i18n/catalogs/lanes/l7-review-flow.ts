@@ -28,6 +28,7 @@ export const en: Record<string, string> = {
   'l7.review.speedDrill.body':
     'Timed retrieval sprints (Kornell 2009): forces rapid active recall before surface cues take over.',
   'l7.review.speedDrill.banner': 'Speed drill sprint',
+  'l7.review.speedDrill.seconds': '{secs}s',
   'l7.review.workload': 'Workload & easy days',
   'l7.review.commute.speak': 'Speak',
   'l7.review.format.basic': 'Question & answer',
@@ -305,8 +306,7 @@ export const en: Record<string, string> = {
   'l7.study.chooseCards': 'Choose cards',
   'l7.study.deck': 'Deck',
   'l7.study.allDecks': 'All decks',
-  'l7.study.decks.failed':
-    'The deck list did not load, so this session can only search all decks.',
+  'l7.study.decks.failed': 'The deck list did not load, so this session can only search all decks.',
   'l7.study.decks.retry': 'Try again',
   'l7.study.decks.none': 'You have no decks yet, so this session can only search every card.',
   'l7.study.decks.manage': 'Make a deck',
