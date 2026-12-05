@@ -14,10 +14,12 @@ export default defineConfig({
   resolve: {
     // mirror apps/web/tsconfig.json paths so route modules resolve in vitest.
     // Regex aliases first: any @learning-hub/core/<domain> subpath works
+    // (and @learning-hub/core/src/<domain>, which packages/core/package.json exports as `./src/*`
+    // and six app pages import; without the optional `src/` it resolved to src/src/<domain>)
     // without listing it here (same rules as vitest.e2e.config.mjs).
     alias: [
       {
-        find: /^@learning-hub\/core\/(.*)$/,
+        find: /^@learning-hub\/core\/(?:src\/)?(.*)$/,
         replacement: resolve(here, '../../packages/core/src/$1'),
       },
       {
@@ -54,7 +56,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'dom',
-          include: ['tests/dom/**/*.test.tsx'],
+          include: ['tests/**/*.test.tsx'],
           globals: true,
           environment: 'happy-dom',
           testTimeout: 120000,

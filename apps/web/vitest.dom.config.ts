@@ -19,7 +19,7 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@learning-hub\/core\/(.*)$/,
+        find: /^@learning-hub\/core\/(?:src\/)?(.*)$/,
         replacement: resolve(here, '../../packages/core/src/$1'),
       },
       {

@@ -18,7 +18,7 @@ export default defineConfig({
     alias: [
       { find: /^@\/(.*)$/, replacement: path.resolve(__dirname, 'apps/web/src/$1') },
       {
-        find: /^@learning-hub\/core\/(.*)$/,
+        find: /^@learning-hub\/core\/(?:src\/)?(.*)$/,
         replacement: path.resolve(__dirname, 'packages/core/src/$1'),
       },
       {
