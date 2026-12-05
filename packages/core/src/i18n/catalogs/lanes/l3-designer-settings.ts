@@ -2199,6 +2199,11 @@ export const en: Record<string, string> = {
     'How the home page presents your day. Each way keeps its own arrangement.',
   'dash.system.title': 'Ways to see today',
   'dash.system.close': 'Close',
+  'settings.dashboard.system.option.choose': 'Choose what is next',
+  'settings.dashboard.system.option.rail': 'Today in order',
+  'settings.dashboard.system.option.deck': 'One thing at a time',
+  'settings.dashboard.system.option.grid': 'Everything at once',
+  'dash.system.notSaved': 'That choice could not be saved. Your current way is unchanged.',
   'dash.system.keeps':
     'Each way of seeing today keeps its own arrangement. Switching never changes the others.',
   'dash.sys.choose.label': 'Choose what is next',
