@@ -30,7 +30,7 @@
  * .artifacts/browser-render) whether the step passed or failed.
  */
 import { createServer } from 'node:http'
-import { mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -61,7 +61,7 @@ const MIME = {
 }
 
 /** Bundles the spec's entry and serves it, so the page is a real origin and modules load. */
-async function serve(entry) {
+async function serve(entry, spec) {
   const dir = mkdtempSync(path.join(tmpdir(), 'browser-render-'))
   await build({
     entryPoints: [path.resolve(repoRoot, entry)],
@@ -74,8 +74,18 @@ async function serve(entry) {
     logLevel: 'warning',
   })
   // The entry renders into #root; this page is the smallest thing that can host it.
+  // A spec may name stylesheets to link. Without one the entry renders as unstyled DOM: the
+  // component classes are all Tailwind and tokens from app/globals.css, and a bundle of a
+  // component on its own carries none of them.
+  const links = (spec?.css ?? [])
+    .map((cssPath, index) => {
+      const name = `style-${index}.css`
+      copyFileSync(path.resolve(repoRoot, cssPath), path.join(dir, name))
+      return `<link rel="stylesheet" href="/${name}">`
+    })
+    .join('')
   const html =
-    '<!doctype html><html><head><meta charset="utf-8"><title>browser-render</title></head>' +
+    '<!doctype html><html><head><meta charset="utf-8"><title>browser-render</title>' + links + '</head>' +
     '<body style="margin:0"><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>'
   const server = createServer((req, res) => {
     const name = (req.url ?? '/').split('?')[0]
@@ -128,7 +138,7 @@ try {
     const name = path.basename(specPath).replace(/\.mjs$/, '')
     const outDir = path.join(outRoot, name)
     mkdirSync(outDir, { recursive: true })
-    const site = await serve(spec.entry)
+    const site = await serve(spec.entry, spec)
     const page = await browser.newPage({ viewport: spec.viewport ?? { width: 1000, height: 900 } })
     const consoleErrors = []
     page.on('console', (m) => {
