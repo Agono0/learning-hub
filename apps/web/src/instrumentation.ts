@@ -82,9 +82,7 @@ function startBackupTicker(runDueBackups: RunDueBackups): void {
             )
         }
       })
-      .catch((e) =>
-        console.error('[backup] schedule tick failed:', e instanceof Error ? e.message : e),
-      )
+      .catch((e) => console.error('[backup] schedule tick failed:', e instanceof Error ? e.message : e))
       .finally(() => {
         running = false
       })

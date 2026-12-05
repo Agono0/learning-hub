@@ -209,14 +209,8 @@ that presses a write control or checks for "saved", "applied", "deleted", "added
 declare the requests it asserts (`write-proofs.mjs`):
 
 ```js
-writes: [
-  {
-    state: 'delete',
-    method: 'POST',
-    path: '/api/cards/bulk',
-    where: (body) => body.mode === 'apply' && body.action?.action === 'delete',
-  },
-]
+writes: [{ state: 'delete', method: 'POST', path: '/api/cards/bulk',
+           where: (body) => body.mode === 'apply' && body.action?.action === 'delete' }]
 ```
 
 `shoot.mjs` reads the page's recorded requests after the shot and fails the run when a declared write
@@ -225,11 +219,11 @@ no `writes` is refused before it shoots; one that makes no write claim says `rea
 
 Say in a report only what the stub behind it can back:
 
-| the fixture behind the page      | the run can claim                                                             |
-| -------------------------------- | ----------------------------------------------------------------------------- |
-| answers every request one body   | the page rendered. Nothing about any request                                  |
-| records requests, holds no state | "the page sent `POST /api/x` with this body". Not that anything changed       |
-| records and holds state          | the above, and "the next read showed the change" for the collections it holds |
+| the fixture behind the page      | the run can claim                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| answers every request one body   | the page rendered. Nothing about any request                                   |
+| records requests, holds no state | "the page sent `POST /api/x` with this body". Not that anything changed        |
+| records and holds state          | the above, and "the next read showed the change" for the collections it holds  |
 
 The two sweep transports follow this. `stub-transport-full` holds `POST` (append), `PATCH`/`PUT` (merge
 by id) and `DELETE` (remove) and records every call; a write for an id it does not hold is a 404 and an

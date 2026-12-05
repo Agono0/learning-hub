@@ -69,8 +69,7 @@ export function useConsoleWorkspace() {
   const workspaces = query.data?.workspaces ?? []
   const candidate = selection ?? rememberedWorkspaceId()
   const workspaceId =
-    (candidate !== null && workspaces.some((w) => w.id === candidate)
-      ? candidate
-      : workspaces[0]?.id) ?? null
+    (candidate !== null && workspaces.some((w) => w.id === candidate) ? candidate : workspaces[0]?.id) ??
+    null
   return { query, workspaceId, workspaces, select: choose }
 }

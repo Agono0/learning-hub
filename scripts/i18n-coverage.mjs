@@ -38,8 +38,7 @@ for (const l of LOCALES) {
   }
 }
 for (const code of Object.keys(CATALOG_LOADERS)) {
-  if (!codes.includes(code))
-    errors.push(`registry: loader for ${code}, which is not in the manifest`)
+  if (!codes.includes(code)) errors.push(`registry: loader for ${code}, which is not in the manifest`)
 }
 
 const total = Object.keys(en).length

@@ -332,8 +332,7 @@ export const ar: Record<string, string> = {
   'focus.summary.recordsOn': 'يُحفظ: المدة والمهمة والاستراحات فقط',
   'focus.summary.recordsOff': 'لا يُحفظ لهذه الجلسة',
   'focus.countdown.skip': 'المس أو اضغط أي زر للبدء الآن',
-  'focus.countdown.aria':
-    '{n, plural, zero {يبدأ الآن} one {يبدأ بعد ثانية واحدة} two {يبدأ بعد ثانيتين} few {يبدأ بعد # ثوانٍ} many {يبدأ بعد # ثانية} other {يبدأ بعد # ثانية}}',
+  'focus.countdown.aria': '{n, plural, zero {يبدأ الآن} one {يبدأ بعد ثانية واحدة} two {يبدأ بعد ثانيتين} few {يبدأ بعد # ثوانٍ} many {يبدأ بعد # ثانية} other {يبدأ بعد # ثانية}}',
   'focus.break.title': 'استراحة',
   'focus.break.openEnded': 'استراحة - استأنف عندما تكون جاهزاً',
   'focus.break.lengthReached': 'انتهى وقت الاستراحة - استأنف عندما تكون جاهزاً',
@@ -341,13 +340,11 @@ export const ar: Record<string, string> = {
   'focus.wrapup.title': 'خاتمة الجلسة',
   'focus.wrapup.short': 'انتهت الجلسة.',
   'focus.wrapup.length': 'تركيز',
-  'focus.wrapup.minutesValue':
-    '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'focus.wrapup.minutesValue': '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'focus.wrapup.todayTotal': 'اليوم',
   'focus.wrapup.task': 'المهمة',
   'focus.wrapup.scene': 'المشهد',
-  'focus.wrapup.breaksLine':
-    '{count, plural, zero {لا استراحات} one {استراحة واحدة، {minutes} دقيقة} two {استراحتان، {minutes} دقيقة} few {# استراحات، {minutes} دقيقة} many {# استراحة، {minutes} دقيقة} other {# استراحة، {minutes} دقيقة}}',
+  'focus.wrapup.breaksLine': '{count, plural, zero {لا استراحات} one {استراحة واحدة، {minutes} دقيقة} two {استراحتان، {minutes} دقيقة} few {# استراحات، {minutes} دقيقة} many {# استراحة، {minutes} دقيقة} other {# استراحة، {minutes} دقيقة}}',
   'focus.wrapup.notePrompt': 'سطر واحد عن الجلسة (اختياري)',
   'focus.wrapup.saveNote': 'احفظ الملاحظة',
   'focus.wrapup.noteSaved': 'حُفظت الملاحظة',
@@ -366,8 +363,7 @@ export const ar: Record<string, string> = {
   'focus.restore.offer': 'كانت جلستك لا تزال مفتوحة. غبت {time}. هل تتابعها؟',
   'focus.restore.continue': 'متابعة',
   'focus.restore.dismiss': 'إنهاء الجلسة',
-  'focus.wrapup.away':
-    '{count, plural, zero {لا غياب} one {غياب مرة واحدة، {time} إجمالًا} two {غياب مرتين، {time} إجمالًا} few {غياب # مرات، {time} إجمالًا} many {غياب # مرة، {time} إجمالًا} other {غياب # مرة، {time} إجمالًا}}',
+  'focus.wrapup.away': '{count, plural, zero {لا غياب} one {غياب مرة واحدة، {time} إجمالًا} two {غياب مرتين، {time} إجمالًا} few {غياب # مرات، {time} إجمالًا} many {غياب # مرة، {time} إجمالًا} other {غياب # مرة، {time} إجمالًا}}',
   'focus.wrapup.restored': 'استُعيدت بعد إغلاق التطبيق.',
   'focus.wrapup.untracked': 'لم تُتتبَّع المقاطعات في هذه الجلسة.',
   'focus.notes.add': 'ملاحظة',
@@ -397,14 +393,12 @@ export const ar: Record<string, string> = {
   'focus.notesList.edited': 'عُدّلت {time}',
   'focus.history.title': 'السجل',
   'focus.history.statement': 'هذا سجل لما حدث، وليس تقييمًا.',
-  'focus.history.week':
-    '{count, plural, zero {هذا الأسبوع: {minutes} دقيقة دون جلسات} one {هذا الأسبوع: {minutes} دقيقة في جلسة واحدة} two {هذا الأسبوع: {minutes} دقيقة في جلستين} few {هذا الأسبوع: {minutes} دقيقة في # جلسات} many {هذا الأسبوع: {minutes} دقيقة في # جلسة} other {هذا الأسبوع: {minutes} دقيقة في # جلسة}}',
+  'focus.history.week': '{count, plural, zero {هذا الأسبوع: {minutes} دقيقة دون جلسات} one {هذا الأسبوع: {minutes} دقيقة في جلسة واحدة} two {هذا الأسبوع: {minutes} دقيقة في جلستين} few {هذا الأسبوع: {minutes} دقيقة في # جلسات} many {هذا الأسبوع: {minutes} دقيقة في # جلسة} other {هذا الأسبوع: {minutes} دقيقة في # جلسة}}',
   'focus.history.weekEmpty': 'لا جلسات هذا الأسبوع.',
   'focus.history.empty': 'لا توجد جلسات مسجلة.',
   'focus.history.scene': 'المشهد',
   'focus.history.allScenes': 'كل المشاهد',
-  'focus.history.minutes':
-    '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'focus.history.minutes': '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'focus.history.endedEarly': 'انتهت مبكرًا',
   'focus.history.delete': 'حذف',
   'focus.history.prev': 'السابق',
@@ -1066,8 +1060,7 @@ export const ar: Record<string, string> = {
   'vault.import.skip': 'تخطّيها',
   'vault.import.topLevel': 'المستوى الأعلى',
   'vault.import.under': 'استيراد تحت',
-  'vault.import.unresolved':
-    '{count, plural, zero {لا روابط بلا وجهة.} one {رابط واحد بلا وجهة.} two {رابطان بلا وجهة.} few {# روابط بلا وجهة.} many {# رابطًا بلا وجهة.} other {# رابط بلا وجهة.}}',
+  'vault.import.unresolved': '{count, plural, zero {لا روابط بلا وجهة.} one {رابط واحد بلا وجهة.} two {رابطان بلا وجهة.} few {# روابط بلا وجهة.} many {# رابطًا بلا وجهة.} other {# رابط بلا وجهة.}}',
   'vault.panel.title': 'المخزن والملفات واللوحات',
   'vault.undo.body':
     'ستنتقل الصفحات التي أنشأها إلى سلة المهملات، وتُحذف الملفات واللوحات التي أضافها.',
@@ -1311,17 +1304,14 @@ export const ar: Record<string, string> = {
   'vault.export.layout': 'تخطيط التصدير',
   'vault.export.onlyPage': '{title} وصفحاته الفرعية فقط',
   'vault.export.scope': 'ما الذي سيُصدَّر',
-  'vault.file.deleteUsed':
-    '{count, plural, zero {لا يُستخدم في أي موضع.} one {يُستخدم في موضع واحد، وستعرض ملاحظة ملف مفقود.} two {يُستخدم في موضعين، وستعرض ملاحظة ملف مفقود.} few {يُستخدم في # مواضع، وستعرض ملاحظة ملف مفقود.} many {يُستخدم في # موضعًا، وستعرض ملاحظة ملف مفقود.} other {يُستخدم في # موضع، وستعرض ملاحظة ملف مفقود.}}',
+  'vault.file.deleteUsed': '{count, plural, zero {لا يُستخدم في أي موضع.} one {يُستخدم في موضع واحد، وستعرض ملاحظة ملف مفقود.} two {يُستخدم في موضعين، وستعرض ملاحظة ملف مفقود.} few {يُستخدم في # مواضع، وستعرض ملاحظة ملف مفقود.} many {يُستخدم في # موضعًا، وستعرض ملاحظة ملف مفقود.} other {يُستخدم في # موضع، وستعرض ملاحظة ملف مفقود.}}',
   'vault.files.cancel': 'إلغاء',
   'vault.files.dropHint': 'أو أفلت الملفات هنا.',
   'vault.files.nameLabel': 'اسم الملف',
   'vault.files.orphansBody': 'لا توجد صفحة ولا لوحة تستخدمها.',
-  'vault.files.orphansButton':
-    '{count, plural, zero {لا ملفات غير مستخدمة} one {حذف ملف واحد غير مستخدم} two {حذف ملفين غير مستخدمين} few {حذف # ملفات غير مستخدمة} many {حذف # ملفًا غير مستخدم} other {حذف # ملف غير مستخدم}}',
+  'vault.files.orphansButton': '{count, plural, zero {لا ملفات غير مستخدمة} one {حذف ملف واحد غير مستخدم} two {حذف ملفين غير مستخدمين} few {حذف # ملفات غير مستخدمة} many {حذف # ملفًا غير مستخدم} other {حذف # ملف غير مستخدم}}',
   'vault.files.orphansConfirm': 'حذف الملفات غير المستخدمة',
-  'vault.files.orphansTitle':
-    '{count, plural, zero {لا ملفات غير مستخدمة} one {حذف ملف واحد غير مستخدم؟} two {حذف ملفين غير مستخدمين؟} few {حذف # ملفات غير مستخدمة؟} many {حذف # ملفًا غير مستخدم؟} other {حذف # ملف غير مستخدم؟}}',
+  'vault.files.orphansTitle': '{count, plural, zero {لا ملفات غير مستخدمة} one {حذف ملف واحد غير مستخدم؟} two {حذف ملفين غير مستخدمين؟} few {حذف # ملفات غير مستخدمة؟} many {حذف # ملفًا غير مستخدم؟} other {حذف # ملف غير مستخدم؟}}',
   'vault.files.rename': 'إعادة التسمية',
   'vault.files.saveName': 'حفظ الاسم',
   'vault.files.unused': 'غير مستخدم في أي مكان',

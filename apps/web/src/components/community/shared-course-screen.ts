@@ -6,8 +6,7 @@
  * existed, a network failure and a server error. A withdrawn link and a mistyped one are the same
  * answer from the server (`not_found`), so the copy may not claim which happened.
  */
-export type SharedCourseState =
-  'loading' | 'ready' | 'invite' | 'notfound' | 'failed' | 'incomplete'
+export type SharedCourseState = 'loading' | 'ready' | 'invite' | 'notfound' | 'failed' | 'incomplete'
 
 /** A link with no token cannot open anything, so it is answered without a request. */
 export function initialState(token: string | null | undefined): SharedCourseState {

@@ -138,8 +138,7 @@ describe('GET /api/admin/workspaces', () => {
     const token = core.generateSessionToken()
     const now = new Date().toISOString()
     // A real session for a member of that workspace, with a role that holds no audit.read.
-    schema
-      .getRawDb()
+    schema.getRawDb()
       .prepare(
         `INSERT INTO user_sessions (id, actor_id, kind, device_label, created_at, last_seen_at, absolute_expires_at, revoked_at, persistent, token_hash)
          VALUES (?, ?, 'browser', 'x', ?, ?, '2999-01-01T00:00:00.000Z', NULL, 0, ?)`,
@@ -269,7 +268,9 @@ describe('GET /api/admin/audit/export', () => {
     // The seat the request acts as is an editor's, and no member it names can lend it audit.read.
     const { workspaceId, ownerId } = await makeWorkspace({ selfRole: 'editor' })
     const res = await H.auditExport.GET(
-      Req(url(`/api/admin/audit/export?workspaceId=${workspaceId}&viewerMemberId=${ownerId}`)),
+      Req(
+        url(`/api/admin/audit/export?workspaceId=${workspaceId}&viewerMemberId=${ownerId}`),
+      ),
     )
     expect(res.status).toBe(400)
     expect((await readJson(res)).error).toMatch(/audit\.read/)

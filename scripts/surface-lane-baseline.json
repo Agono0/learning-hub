@@ -1179,11 +1179,27 @@
     "uncovered|apps/web/src/ui/LoadFailure.tsx|s4.el.shared.loadFailure.tryAgain"
   ],
   "literalOnlyLanes": {
-    "app": ["c4-focus-scene", "foc-block-start", "foc-phone", "foc-room", "t2-plan-sharing"],
-    "app/reading": ["l6-reading-literals"],
-    "src/components/capture": ["a16-capture-clipper", "a16-capture-share"],
-    "src/components/focus": ["c4c-focus-wiring"],
-    "src/components/pages": ["l6-learning-capture", "p2-page-building"],
+    "app": [
+      "c4-focus-scene",
+      "foc-block-start",
+      "foc-phone",
+      "foc-room",
+      "t2-plan-sharing"
+    ],
+    "app/reading": [
+      "l6-reading-literals"
+    ],
+    "src/components/capture": [
+      "a16-capture-clipper",
+      "a16-capture-share"
+    ],
+    "src/components/focus": [
+      "c4c-focus-wiring"
+    ],
+    "src/components/pages": [
+      "l6-learning-capture",
+      "p2-page-building"
+    ],
     "src/lib": [
       "a6f-focus-goal",
       "bulk-share-S6-U",

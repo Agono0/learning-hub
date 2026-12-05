@@ -76,7 +76,8 @@ const COPY: Record<AppErrorCode, { title: string; recovery: string; canRetry: bo
   },
   server: {
     title: 'The server hit a problem',
-    recovery: 'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
+    recovery:
+      'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
     canRetry: true,
   },
   not_found: {

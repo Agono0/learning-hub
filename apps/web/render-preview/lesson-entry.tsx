@@ -44,12 +44,7 @@ const view = {
       ],
     },
   },
-  course: {
-    id: 1,
-    title: lang === 'ar' ? 'أساسيات علم التعلم' : 'Learning Science Essentials',
-    emoji: '📘',
-    language: lang,
-  },
+  course: { id: 1, title: lang === 'ar' ? 'أساسيات علم التعلم' : 'Learning Science Essentials', emoji: '📘', language: lang },
   module: { id: 1, title: lang === 'ar' ? 'الاسترجاع والاختبار' : 'Retrieval and testing' },
   position: { index: 3, total: 12 },
   status: 'in_progress',
@@ -95,9 +90,7 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       return asJson({ error: 'unsupported lesson action' }, 400, method, path, sent)
     }
     // The next read returns what was saved, the way the route does.
-    const progress = savedReflections
-      ? { ...(view.progress ?? {}), reflections: savedReflections }
-      : view.progress
+    const progress = savedReflections ? { ...(view.progress ?? {}), reflections: savedReflections } : view.progress
     return asJson({ ...view, progress }, 200, method, path)
   }
   if (url.includes('/discussion')) {
@@ -116,9 +109,7 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       { headers: { 'content-type': 'application/json' } },
     )
   }
-  return new Response(JSON.stringify({ ok: true }), {
-    headers: { 'content-type': 'application/json' },
-  })
+  return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json' } })
 }) as typeof window.fetch
 
 const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })

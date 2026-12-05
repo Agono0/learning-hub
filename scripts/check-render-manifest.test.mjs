@@ -27,30 +27,15 @@ test('the changed pages are counted from the later of the manifest commit and th
   const point = 'p'.repeat(40)
   // The manifest is older than the branch point: count from the branch point, so main (where the
   // point is HEAD) judges nothing and a branch judges only its own pages.
-  assert.equal(
-    baseOf(manifest, point, () => true),
-    point,
-  )
+  assert.equal(baseOf(manifest, point, () => true), point)
   // The manifest was refreshed on the branch: it is the later commit, so count from it.
-  assert.equal(
-    baseOf(manifest, point, () => false),
-    manifest,
-  )
+  assert.equal(baseOf(manifest, point, () => false), manifest)
   // No branch point (shallow clone, no origin/main): keep the manifest commit.
-  assert.equal(
-    baseOf(manifest, '', () => true),
-    manifest,
-  )
+  assert.equal(baseOf(manifest, '', () => true), manifest)
   // No manifest commit (never committed): count from the branch point.
-  assert.equal(
-    baseOf('', point, () => true),
-    point,
-  )
+  assert.equal(baseOf('', point, () => true), point)
   // The same commit twice is one commit.
-  assert.equal(
-    baseOf(point, point, () => true),
-    point,
-  )
+  assert.equal(baseOf(point, point, () => true), point)
 })
 
 test('isPageFile matches app page files only', () => {

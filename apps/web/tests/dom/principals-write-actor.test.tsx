@@ -33,13 +33,7 @@ const apiGet = vi.fn((url: string) => {
   if (url.startsWith('/api/workspace/principals'))
     return Promise.resolve({ principals: [member], selfMemberId: 'u9' })
   if (url.startsWith('/api/me/access'))
-    return Promise.resolve({
-      role: 'admin',
-      revision: 1,
-      canRead: true,
-      canWrite: true,
-      readOnly: false,
-    })
+    return Promise.resolve({ role: 'admin', revision: 1, canRead: true, canWrite: true, readOnly: false })
   return Promise.resolve({})
 })
 const apiSend = vi.fn((..._args: unknown[]) => Promise.resolve({}) as Promise<unknown>)

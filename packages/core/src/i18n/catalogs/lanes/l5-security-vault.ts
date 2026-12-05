@@ -227,7 +227,8 @@ export const en: Record<string, string> = {
     '{device} is signed out on its next request. Nothing here can undo it; signing in again is how it comes back.',
   'sessions.end.confirmAction': 'End it',
   'sessions.end.cancel': 'Keep it',
-  'sessions.authority.note': 'Who may end a session is decided by the server, not by this screen.',
+  'sessions.authority.note':
+    'Who may end a session is decided by the server, not by this screen.',
   'sessions.endAll.action': 'End other sessions ({n})',
   'sessions.endAll.confirmTitle': 'End the other sessions?',
   'sessions.endAll.confirm':

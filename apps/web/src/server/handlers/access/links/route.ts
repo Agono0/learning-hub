@@ -54,10 +54,7 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
   if (!q.pageId) throw new ApiError(400, 'pageId is required')
-  const who = loadMemberCapabilities(
-    q.workspaceId,
-    actingMemberId(principal.actorId, q.workspaceId),
-  )
+  const who = loadMemberCapabilities(q.workspaceId, actingMemberId(principal.actorId, q.workspaceId))
   if (!who.active || !who.capabilities.includes('sharing.invite')) {
     return Response.json({ links: [] })
   }

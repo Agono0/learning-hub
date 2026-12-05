@@ -25,6 +25,7 @@ const t = (key: string, params?: Record<string, string | number>) =>
   params ? `${key}|${JSON.stringify(params)}` : key
 
 function mount(onSave = vi.fn(async (_doc: LayoutDoc) => undefined)) {
+
   const utils = render(
     <DashboardCustomizer
       initial={DOC}

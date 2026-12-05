@@ -72,8 +72,7 @@ export const ar: Record<string, string> = {
   'audioPacks.form.movingLayers': 'الطبقات المتحركة',
   'audioPacks.form.frameBudget': 'ميزانية الإطار بالمللي ثانية',
   'audioPacks.form.measurements': 'قياسات أداة الاختبار (الصق مخرجاتها)',
-  'audioPacks.form.measurementsHint':
-    'تنتجها أداة الاختبار المحلية، ولا تستطيع هذه الشاشة إنتاجها. الصق JSON الخاص بها، ويجب أن يحمل peakDb و maxTransientDb.',
+  'audioPacks.form.measurementsHint': 'تنتجها أداة الاختبار المحلية، ولا تستطيع هذه الشاشة إنتاجها. الصق JSON الخاص بها، ويجب أن يحمل peakDb و maxTransientDb.',
   'audioPacks.form.errRequired': 'هذا مطلوب.',
   'audioPacks.form.errKebab': 'كلمات صغيرة تفصلها شرطات.',
   'audioPacks.form.errVersion': 'عدد صحيح 1 أو أكثر.',

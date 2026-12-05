@@ -10,11 +10,7 @@
  * where a bad write can sit quietly for months.
  */
 import { and, eq } from 'drizzle-orm'
-import {
-  mergeTeachingConfig,
-  DEFAULT_TEACHING_CONFIG,
-  type TeachingConfigPatch,
-} from '@learning-hub/core/teaching-systems/index'
+import { mergeTeachingConfig, DEFAULT_TEACHING_CONFIG, type TeachingConfigPatch } from '@learning-hub/core/teaching-systems/index'
 import { getDb } from '../client'
 import { courseTeachingAdaptations, courses } from '../schema'
 

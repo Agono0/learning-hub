@@ -59,8 +59,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
     apiGet<{ pages: { id: string; title?: string }[] }>(
       `/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`,
     ).then(
-      (r) =>
-        setPages(r.pages.map((page) => ({ id: page.id, title: page.title?.trim() || page.id }))),
+      (r) => setPages(r.pages.map((page) => ({ id: page.id, title: page.title?.trim() || page.id }))),
       () => setPagesFailed(true),
     )
   }, [workspaceId])
@@ -69,12 +68,9 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }, [creating, loadPages])
   // One confirmation surface for the sheet's irreversible actions (#2314): the copy already
   // shipped for each one, so the dialog only has to show it.
-  const [confirm, setConfirm] = useState<{
-    title: string
-    description: string
-    label: string
-    run: () => void
-  } | null>(null)
+  const [confirm, setConfirm] = useState<
+    { title: string; description: string; label: string; run: () => void } | null
+  >(null)
   // A switch from edit to view waits for the owner's confirmation (SIT-002 rule 5).
   const [pendingView, setPendingView] = useState(false)
   const [editorsText, setEditorsText] = useState('')

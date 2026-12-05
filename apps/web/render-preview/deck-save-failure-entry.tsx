@@ -30,10 +30,7 @@ if (state === 'error') {
         headers: { 'content-type': 'application/json' },
       })
     }
-    return new Response('{"ok":true}', {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    })
+    return new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } })
   }
 }
 

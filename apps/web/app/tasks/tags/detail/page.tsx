@@ -140,7 +140,8 @@ function TagDetailPageInner() {
 
   const loading = tagQ.isLoading
   const failed = tagId > 0 && !tagQ.isLoading && tagQ.data === undefined && tagQ.error !== null
-  const missing = tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
+  const missing =
+    tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
 
   if (failed) {
     return (

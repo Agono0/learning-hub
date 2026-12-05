@@ -46,8 +46,7 @@ export const en: Record<string, string> = {
   'planShare.panel.inviteRevoke': 'Revoke',
   'planShare.panel.inviteAccepted': 'Accepted',
   'planShare.panel.error': 'That did not work. Try again.',
-  'planShare.action.failed':
-    'That did not go through. Nothing changed - check the share list before trying again.',
+  'planShare.action.failed': 'That did not go through. Nothing changed - check the share list before trying again.',
   'planShare.panel.loadFailed': 'Your shares could not be read.',
   'planShare.panel.open': 'Open the shared page',
 

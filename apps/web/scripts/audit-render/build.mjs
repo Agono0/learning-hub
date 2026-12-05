@@ -81,9 +81,7 @@ const plugin = {
       loader: 'js',
     }))
     b.onResolve({ filter: /^next\/link$/ }, () => ({ path: path.join(here, 'shim-next-link.tsx') }))
-    b.onResolve({ filter: /^next\/image$/ }, () => ({
-      path: path.join(here, 'shim-next-link.tsx'),
-    }))
+    b.onResolve({ filter: /^next\/image$/ }, () => ({ path: path.join(here, 'shim-next-link.tsx') }))
     b.onResolve({ filter: /^next\/navigation$/ }, () => ({
       path: path.join(here, 'shim-next-nav.ts'),
     }))
@@ -96,7 +94,9 @@ const plugin = {
     // Relative imports of the transport (e.g. '@/lib/active-workspace' doing './transport') must
     // also hit the stub, or the real module is bundled and every page photographs a failed read.
     b.onResolve({ filter: /^\.\.?\/transport$/ }, (a) =>
-      a.importer.includes('/src/lib/') ? { path: path.join(here, 'shim-transport.ts') } : null,
+      a.importer.includes('/src/lib/')
+        ? { path: path.join(here, 'shim-transport.ts') }
+        : null,
     )
     b.onResolve({ filter: /^@\// }, (a) =>
       b.resolve(path.join(web, 'src', a.path.slice(2)), { resolveDir: web, kind: a.kind }),

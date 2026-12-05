@@ -30,10 +30,7 @@ export function gateVerdict({ results, empty }) {
     }
   }
   if (results.changes !== 'success') {
-    return {
-      ok: false,
-      reason: 'the planner did not succeed, so nothing can be trusted as skipped',
-    }
+    return { ok: false, reason: 'the planner did not succeed, so nothing can be trusted as skipped' }
   }
   const bad = Object.entries(results)
     .filter(([, result]) => !PASSING.has(result))
