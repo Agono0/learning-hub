@@ -2,9 +2,9 @@
  * The ratchet: no handler takes a workspace id from the request without passing it to something
  * that proves the caller belongs to that workspace.
  *
- * Thirty-four handlers reached main without that check (draft advisory GHSA-mpxf-qgx8-q94g,
- * finding 4), and none of them was a slip: the rule was not enforced anywhere. A list in a document
- * is enforced by people remembering, so this is the list, executable.
+ * Thirty-four handlers reached main reading a workspace id without a seat check, and none of them
+ * was a slip: the rule was not enforced anywhere. A list in a document is enforced by people
+ * remembering, so this is the list, executable.
  *
  * Baseline first: the tree as it stands is recorded in `fixtures/workspace-seat-baseline.json`, and
  * the test fails only on a violation that is not in it. A ratchet that cannot land until every old
