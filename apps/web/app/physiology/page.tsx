@@ -163,6 +163,7 @@ export default function PhysiologyPage() {
         <LocalizedLoadFailure
           error={data.error}
           what={t('s4.failure.what.physio')}
+          remedy={t('s4.failure.remedy.physiology')}
           onRetry={() => void data.refetch()}
         />
       ) : null}
