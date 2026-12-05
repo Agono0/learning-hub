@@ -215,6 +215,8 @@ export default function LeaguesPage() {
   const [detail, setDetail] = useState<Detail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // Closing a round is one-way, so the button asks once before it runs (#2607).
+  const [closeConfirm, setCloseConfirm] = useState(false)
 
   const refreshList = useCallback(async () => {
     const res = await apiGet<{ ok: boolean; leagues: LeagueRow[] }>('/api/leagues?view=list')
@@ -865,18 +867,39 @@ function StandingsTab({
                 division (you must score to advance) and relegates the bottom{' '}
                 {detail.league.relegationSlots}.
               </p>
-              <Button
-                variant="secondary"
-                data-testid="close-round"
-                onClick={() =>
-                  void act(
-                    { action: 'close-round', slug: selected },
-                    `Round closed for ${selected}.`,
-                  )
-                }
-              >
-                Close round {detail.league.currentRound}
-              </Button>
+              {closeConfirm ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    data-testid="close-round-confirm"
+                    onClick={() => {
+                      setCloseConfirm(false)
+                      void act(
+                        {
+                          action: 'close-round',
+                          slug: selected,
+                          // The round this screen is showing, so a repeat cannot close the next one.
+                          round: detail.league.currentRound,
+                        },
+                        `Round closed for ${selected}.`,
+                      )
+                    }}
+                  >
+                    Close round {detail.league.currentRound} for good
+                  </Button>
+                  <Button variant="ghost" onClick={() => setCloseConfirm(false)}>
+                    Keep it open
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  variant="secondary"
+                  data-testid="close-round"
+                  onClick={() => setCloseConfirm(true)}
+                >
+                  Close round {detail.league.currentRound}
+                </Button>
+              )}
               {detail.rounds.length > 0 && (
                 <ul className="mt-3 space-y-1" data-testid="round-history">
                   {detail.rounds.map((r) => (

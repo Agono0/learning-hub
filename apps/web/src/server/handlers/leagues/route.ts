@@ -208,7 +208,12 @@ const postSchema = z.discriminatedUnion('action', [
     slug: z.string().min(1),
     handle: z.string().min(1),
   }),
-  z.object({ action: z.literal('close-round'), slug: z.string().min(1) }),
+  z.object({
+    action: z.literal('close-round'),
+    slug: z.string().min(1),
+    /** The round the caller means to close; a repeat cannot close the next one (#2607). */
+    round: z.number().int().min(0),
+  }),
   z.object({ action: z.literal('import'), transfer: z.unknown() }),
   z.object({
     action: z.literal('duel-create'),
@@ -317,6 +322,17 @@ export const POST = withRoute(async (req: Request) => {
         return Response.json({ ok: true, ...result })
       }
       case 'close-round': {
+        const league = getLeagueBySlug(body.slug)
+        if (!league) return Response.json({ error: `no league: ${body.slug}` }, { status: 404 })
+        // Closing is one-way and moves people between divisions, so it happens for the round
+        // the caller was looking at or not at all: a second click would otherwise close the
+        // next round (#2607).
+        if (league.currentRound !== body.round) {
+          return Response.json(
+            { error: `round already closed: ${body.slug}`, currentRound: league.currentRound },
+            { status: 409 },
+          )
+        }
         const r = closeLeagueRound(body.slug)
         return Response.json({
           ok: true,
