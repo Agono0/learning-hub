@@ -107,6 +107,9 @@ export const ar: Record<string, string> = {
   'designerPanels.safe.confirm': 'هذا يحذف التخطيط ويحتاج تأكيدًا.',
   'designerPanels.safe.done': '{action}: {changed}',
   'designerPanels.safe.access': 'الوصول: {mode}',
+  'designerPanels.safe.accessUnverifiedTitle': 'من يمكنه التعديل',
+  'designerPanels.safe.accessUnverified':
+    'لا تستطيع هذه اللوحة التحقق من صلاحية تعديل هذا التخطيط؛ الخادم هو من يقرر عند كل حفظ.',
   'designerPanels.safe.locked': 'المالك قفل هذه الأداة.',
   'designerPanels.safe.regions': 'المناطق',
   'designerPanels.safe.header': 'أدوات الترويسة: {ids}',

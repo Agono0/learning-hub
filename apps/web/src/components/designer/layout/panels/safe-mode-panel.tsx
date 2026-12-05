@@ -40,6 +40,7 @@ export function SafeModePanel({
   layoutAccess,
   pageAccess,
   isOwner,
+  accessVerified = false,
   lockedWidgets,
   selectedWidgetId,
   placements,
@@ -51,9 +52,15 @@ export function SafeModePanel({
   unsupportedWidgets: number
   nonDefaultConfigs: number
   layoutName: string
-  layoutAccess: LayoutAccessMode | undefined
-  pageAccess: LayoutAccessMode
-  isOwner: boolean
+  layoutAccess?: LayoutAccessMode
+  pageAccess?: LayoutAccessMode
+  isOwner?: boolean
+  /**
+   * True only when the caller has a real source for the three access facts above. Defaults to
+   * false: with no source the panel says it cannot verify who may edit, rather than naming a mode
+   * and an owner the server never confirmed (DSG-403).
+   */
+  accessVerified?: boolean
   lockedWidgets: readonly string[]
   selectedWidgetId: string | null
   placements: readonly RegionPlacement[]
@@ -70,10 +77,12 @@ export function SafeModePanel({
     () => repairOptions({ unsupportedWidgets, nonDefaultConfigs, layoutName }),
     [unsupportedWidgets, nonDefaultConfigs, layoutName],
   )
-  const mode = effectiveAccess(layoutAccess, pageAccess)
+  // Only shown when the caller says it verified them; `view` and `false` here are the quietest
+  // values, not a claim, and the unverified branch renders a sentence instead of either.
+  const mode = effectiveAccess(layoutAccess, pageAccess ?? 'view')
   const write = canWrite(mode)
   const decision = selectedWidgetId
-    ? widgetWriteDecision({ mode, isOwner, lockedWidgets, widgetId: selectedWidgetId })
+    ? widgetWriteDecision({ mode, isOwner: isOwner ?? false, lockedWidgets, widgetId: selectedWidgetId })
     : null
   const regions = useMemo(() => planRegions(placements, { width }), [placements, width])
   const header = useMemo(() => planHeader(surface, requestedHeader), [surface, requestedHeader])
@@ -106,21 +115,32 @@ export function SafeModePanel({
         </p>
       </section>
 
-      <section className="panel rounded-2xl p-4">
-        <h3 className="text-sm font-medium text-body">
-          {t('designerPanels.safe.access', { mode })}
-        </h3>
-        <p className="mt-1 text-xs text-secondary">
-          {t(accessBadgeKey(mode))} · write {String(write)}
-          {saveDenied(mode) ? ` · ${t('designerPanels.readOnly')}` : ''}
-        </p>
-        {decision && (
+      {accessVerified ? (
+        <section className="panel rounded-2xl p-4">
+          <h3 className="text-sm font-medium text-body">
+            {t('designerPanels.safe.access', { mode })}
+          </h3>
           <p className="mt-1 text-xs text-secondary">
-            {selectedWidgetId}: {decision.allowed ? 'editable' : decision.reason}
-            {decision.reason === 'locked-widget' ? ` · ${t('designerPanels.safe.locked')}` : ''}
+            {t(accessBadgeKey(mode))} · write {String(write)}
+            {saveDenied(mode) ? ` · ${t('designerPanels.readOnly')}` : ''}
           </p>
-        )}
-      </section>
+          {decision && (
+            <p className="mt-1 text-xs text-secondary">
+              {selectedWidgetId}: {decision.allowed ? 'editable' : decision.reason}
+              {decision.reason === 'locked-widget' ? ` · ${t('designerPanels.safe.locked')}` : ''}
+            </p>
+          )}
+        </section>
+      ) : (
+        <section className="panel rounded-2xl p-4">
+          <h3 className="text-sm font-medium text-body">
+            {t('designerPanels.safe.accessUnverifiedTitle')}
+          </h3>
+          <p className="mt-1 text-xs text-secondary">
+            {t('designerPanels.safe.accessUnverified')}
+          </p>
+        </section>
+      )}
 
       <section className="panel rounded-2xl p-4 text-xs text-secondary">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.safe.regions')}</h3>

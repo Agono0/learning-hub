@@ -23,6 +23,7 @@ import {
   WIDGET_CATALOG,
   WIDGET_CONSTRAINTS,
   WIDGET_SETTINGS,
+  repairCounts,
   schemaFor,
   settingEntriesFor,
 } from './widget-settings'
@@ -389,12 +390,15 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
             {tab === 'safe' && (
               <SafeModePanel
                 search={typeof window === 'undefined' ? '' : window.location.search}
-                unsupportedWidgets={0}
-                nonDefaultConfigs={0}
+                // Counted off the document, never asserted (#2604).
+                unsupportedWidgets={repairCounts(doc?.items ?? []).unsupported}
+                nonDefaultConfigs={repairCounts(doc?.items ?? []).nonDefault}
                 layoutName={doc?.name ?? ''}
-                layoutAccess="edit"
-                pageAccess="edit"
-                isOwner
+                // There is no source for a layout's access here: /api/layouts returns the document,
+                // not who may write it, and the server decides that on every save. "edit" and
+                // "owner" were the page granting a permission it had never been given (#2604), so
+                // the panel is told the facts are unverified and refuses to name them.
+                accessVerified={false}
                 lockedWidgets={[]}
                 selectedWidgetId={selected}
                 placements={(doc?.items ?? []).map((item) => ({ id: item.id, region: 'grid' }))}
