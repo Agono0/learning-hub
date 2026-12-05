@@ -611,6 +611,14 @@ export function CardBrowser() {
         )}
       </div>
 
+      {/* What the server says this filter matched. It arrives on every read (`described`) and was
+          never shown, so a person looking at a five-control filter had to reconstruct the query from
+          the fields they typed. The server already words it, in the same shape the action preview
+          will run on. */}
+      {page.data?.described ? (
+        <p className="text-sm text-secondary">{page.data.described}</p>
+      ) : null}
+
       {/* The bulk bar: it appears when cards are selected and acts on that selection. With nothing
           selected the same controls sit under the list and act on the filter, the other scope this
           page has always had (CBR-003 rule 3), and the line above them names which one is in force. */}

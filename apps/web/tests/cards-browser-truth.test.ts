@@ -108,6 +108,13 @@ describe('card browser screen', () => {
     expect(screen.getByText(t('cards.browser.preview.title', { n: 12 }))).toBeTruthy()
   })
 
+  it('shows the query the server says it ran, instead of leaving it to be reconstructed', async () => {
+    mount()
+    await search()
+    // The read answers with `described`; it used to be received and thrown away.
+    expect(await screen.findByText(fx.page.described)).toBeTruthy()
+  })
+
   it('lists a card that has never been scheduled instead of dying on it', async () => {
     // The route hands `due` over exactly as the row has it, and a card nobody has reviewed yet has
     // none. The table used to call .slice on that null, which took the whole screen down.
