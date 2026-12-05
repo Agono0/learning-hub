@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useInDisclosure } from '@/components/MountOnOpen'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -41,8 +42,13 @@ export function AuthoringLogPanel({
   groups: AuthoringLogGroupView[]
   t: Translator
 }) {
+  const inDisclosure = useInDisclosure()
   return (
-    <Panel dir={t.dir} title={t.t('l9.log.title')} data-testid="authoring-log">
+    <Panel
+      dir={t.dir}
+      title={inDisclosure ? undefined : t.t('l9.log.title')}
+      data-testid="authoring-log"
+    >
       {groups.length === 0 ? (
         <p className="text-sm text-faint" data-testid="authoring-log-empty">
           {t.t('l9.log.empty')}

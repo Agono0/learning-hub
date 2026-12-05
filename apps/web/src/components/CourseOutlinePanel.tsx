@@ -21,6 +21,7 @@ import {
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
+import { useInDisclosure } from '@/components/MountOnOpen'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -47,6 +48,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
   const [copied, setCopied] = useState(false)
   const [query, setQuery] = useState('')
   const [weeklyMinutes, setWeeklyMinutes] = useState(120)
+  const inDisclosure = useInDisclosure()
   const [markdown, setMarkdown] = useState('')
   const [preview, setPreview] = useState<PreviewResponse | null>(null)
   const [previewState, setPreviewState] = useState<'idle' | 'running' | 'error'>('idle')
@@ -157,7 +159,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
 
   return (
     <Panel
-      title={t.t('l9.outline.title')}
+      title={inDisclosure ? undefined : t.t('l9.outline.title')}
       data-testid="course-outline"
       actions={
         status === 'ready' ? (
