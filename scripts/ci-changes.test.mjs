@@ -290,3 +290,21 @@ test('release plan: a cli change runs the e2e suite, not the browser suites', ()
   assert.equal(r.e2e, 'true')
   for (const job of ['ui', 'build', 'render', 'prod_checks']) assert.equal(r[job], 'false', job)
 })
+
+test('release plan: export-only turns off every job but the export guard', () => {
+  // What a push to main asks for (release-ci.yml, `on.push` -> the plan job's --export-only). The
+  // trigger's `paths:` filter already said the change can reach the static export, so the export
+  // job is the only one worth a runner. A second 'true' here means a main push quietly became a
+  // release run again.
+  const r = release(['apps/web/src/ui/Menu.tsx'], { exportOnly: true })
+  assert.equal(r.export, 'true')
+  assert.equal(r.scope, 'export-only')
+  assert.equal(r.ui_mode, 'none')
+  for (const job of RELEASE_JOBS.filter((j) => j !== 'export')) assert.equal(r[job], 'false', job)
+})
+
+test('release plan: export-only does not depend on what changed', () => {
+  for (const files of [[], ['docs/readme.md'], ['apps/web/src/ui/Menu.tsx']]) {
+    assert.equal(release(files, { exportOnly: true }).export, 'true')
+  }
+})

@@ -57,6 +57,22 @@ describe('workflow job lists', () => {
     ])
   })
 
+  it('release-ci.yml keeps the tag flow and adds a path-filtered main push', () => {
+    // Two triggers, two amounts of work. A version tag is the release path and must stay exactly as
+    // it is; a push to main exists to run the export guard (plan job -> --export-only) and must not
+    // fire on a docs or workflow-only change.
+    const src = read('release-ci.yml')
+    const on = src.slice(src.indexOf('\non:\n'), src.indexOf('\npermissions:'))
+    expect(on).toContain('workflow_dispatch:')
+    expect(on).toMatch(/tags: \['v\*'\]/)
+    expect(on).toContain('branches: [main]')
+    expect(on).toContain("'apps/web/**'")
+    expect(on).toContain("'bun.lock'")
+    expect(on).toContain("'scripts/check-prerender-raw-keys.mjs'")
+    expect(on).toContain("'.github/workflows/release-ci.yml'")
+    expect(on).not.toContain("'docs/**'")
+  })
+
   it.each(['ci.yml', 'release-ci.yml', 'native.yml', 'native-check.yml', 'ui-shots.yml'])(
     '%s has no arithmetic in an expression',
     (f) => {
