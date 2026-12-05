@@ -106,15 +106,13 @@ describe('card browser shell', () => {
   it('keeps the table and the toolbar on the page before a filter is chosen', async () => {
     mount()
     // No filter: the page says so instead of claiming nothing matched, and the list it is for is
-    // still on screen, with the actions it will offer once there is something to act on.
+    // still on screen. One message, not two: the filter-scope block exists only when the filter
+    // matched something, so "pick a filter" never sits beside "nothing matches".
     expect(await screen.findByText(t('cards.browser.awaitFilter'))).toBeTruthy()
     expect(screen.getByText(t('cards.browser.column.card'))).toBeTruthy()
     expect(screen.getByText(t('cards.browser.column.due'))).toBeTruthy()
-    expect(screen.getByText(t('cards.browser.bulkScopeNone'))).toBeTruthy()
-    expect(
-      (screen.getByRole('button', { name: t('cards.browser.action.suspend') }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true)
+    expect(screen.queryByText(t('cards.browser.bulkScopeNone'))).toBeNull()
+    expect(screen.queryByRole('button', { name: t('cards.browser.action.suspend') })).toBeNull()
   })
 
   it('keeps the list in place when the filter matches nothing', async () => {
@@ -124,6 +122,8 @@ describe('card browser shell', () => {
     // The message sits in the table, and the page still offers the one action that gets a card in.
     expect(await screen.findByText(t('cards.browser.empty'))).toBeTruthy()
     expect(screen.getByText(t('cards.browser.column.card'))).toBeTruthy()
+    // The contradictory second message is gone here too.
+    expect(screen.queryByText(t('cards.browser.bulkScopeNone'))).toBeNull()
     expect(
       screen.getAllByRole('button', { name: t('cards.browser.addCard') }).length,
     ).toBeGreaterThan(0)

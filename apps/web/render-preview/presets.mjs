@@ -73,7 +73,10 @@ function settingsPopulated(extra) {
       { width: 1280, height: 900 },
     ],
     themes: ['light', 'dark'],
-    themeMode: 'atelier',
+    // `both`, not `atelier`: the default drops `data-theme` for the light frame, which removes the
+    // palette block and leaves every primary button on Tailwind's literal indigo. The app always sets
+    // the attribute, so this is a harness-only fault, and it made every light frame lie about the accent.
+    themeMode: 'both',
     settle: 900,
     name: 'settings-populated-{state}-{width}-{theme}.png',
     ...extra,
@@ -1556,7 +1559,12 @@ export const PRESETS = {
     legacy: null,
     page: 'cards.html',
     states: [
-      { label: 'empty', query: 'state=empty', widths: [{ width: 390, height: 900 }] },
+      {
+        label: 'empty',
+        query: 'state=empty',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
       {
         label: 'list',
         query: 'state=list',
@@ -1564,8 +1572,40 @@ export const PRESETS = {
           { width: 390, height: 900 },
           { width: 1280, height: 900 },
         ],
+        // The selection bar is fixed to the bottom of the viewport; a full-page capture would paint it
+        // at the top of a 2000px image, in a place no one ever sees it.
+        fullPage: false,
       },
-      { label: 'add', query: 'state=add', widths: [{ width: 390, height: 900 }] },
+      {
+        // Scrolled to the very bottom with a selection: the state that proves the page's own padding
+        // clears the pinned bar instead of letting it sit on the last row.
+        label: 'bottom',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        // Two cards selected, Delete pressed: the destructive confirm, which has to name the count
+        // and ask for the word before it will run.
+        label: 'delete',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        // A filter with nothing selected: the state the add button's own position has to survive.
+        label: 'plain',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        label: 'add',
+        query: 'state=add',
+        widths: [{ width: 390, height: 900 }],
+        // The sheet's backdrop is fixed and inset-0, so the same rule applies: shoot the viewport.
+        fullPage: false,
+      },
     ],
     widths: [{ width: 390, height: 900 }],
     themes: ['light', 'dark'],
@@ -1580,16 +1620,57 @@ export const PRESETS = {
         await page.locator('select').first().selectOption({ label: 'Biology' })
         await page.getByText('What does the mitochondrion make?').first().waitFor()
       }
-      if (ctx.state.label === 'list') {
+      if (ctx.state.label === 'list' || ctx.state.label === 'bottom') {
         await page.getByRole('checkbox', { name: 'Select this card' }).first().check()
         const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
         await bar.waitFor()
+        // The bar enters with a fade; a shot taken the instant it mounts catches it half transparent
+        // and reads as a bar with the list showing through it.
+        await page.waitForTimeout(500)
         probe.bulkBar = (await bar.innerText()).replace(/\s+/g, ' ')
+        if (ctx.state.label === 'bottom') {
+          await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+          await page.waitForTimeout(300)
+          Object.assign(
+            probe,
+            await page.evaluate(() => {
+              const root = document.querySelector('[data-state] > div')
+              const bar = document.querySelector('[role="toolbar"]')
+              const lastRow = [...document.querySelectorAll('tbody tr')].pop()
+              const barTop = bar.getBoundingClientRect().top
+              const rowBottom = lastRow.getBoundingClientRect().bottom
+              return {
+                barTop: Math.round(barTop),
+                lastRowBottom: Math.round(rowBottom),
+                barClearsLastRow: rowBottom <= barTop,
+                paddingBottom: root ? getComputedStyle(root).paddingBottom : null,
+                scrollBottom: Math.round(window.scrollY + window.innerHeight),
+                docHeight: document.documentElement.scrollHeight,
+              }
+            }),
+          )
+        }
+      }
+      if (ctx.state.label === 'delete') {
+        await page.getByRole('checkbox', { name: 'Select this card' }).nth(0).check()
+        await page.getByRole('checkbox', { name: 'Select this card' }).nth(1).check()
+        await page
+          .getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+          .getByRole('button', { name: 'Delete', exact: true })
+          .click()
+        await page.getByText('This will change 2 cards', { exact: true }).waitFor()
+        await page.waitForTimeout(500)
+        probe.deleteConfirm = (
+          await page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' }).innerText()
+        ).replace(/\s+/g, ' ')
       }
       if (ctx.state.label === 'add') {
         await page.getByRole('button', { name: 'Add a card' }).first().click()
         const sheet = page.getByRole('dialog')
         await sheet.waitFor()
+        // Same for the sheet and its backdrop: both animate in, and the scrim is only the scrim at
+        // full opacity.
+        await page.waitForTimeout(500)
         await page
           .getByPlaceholder('The question or prompt')
           .fill('What does the mitochondrion make?')
@@ -1612,8 +1693,21 @@ export const PRESETS = {
         probe.preview = (await preview.innerText()).trim()
         await page.screenshot({
           path: ctx.shotPath('cards/preview-{width}-{theme}.png'),
-          fullPage: true,
+          fullPage: false,
         })
+      }
+      if (ctx.state.label === 'delete') {
+        await page.getByRole('checkbox', { name: 'Select this card' }).nth(0).check()
+        await page.getByRole('checkbox', { name: 'Select this card' }).nth(1).check()
+        await page
+          .getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+          .getByRole('button', { name: 'Delete', exact: true })
+          .click()
+        await page.getByText('This will change 2 cards', { exact: true }).waitFor()
+        await page.waitForTimeout(500)
+        probe.deleteConfirm = (
+          await page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' }).innerText()
+        ).replace(/\s+/g, ' ')
       }
       if (ctx.state.label === 'add') {
         await page.getByRole('dialog').getByRole('button', { name: 'Add card' }).click()
@@ -1621,7 +1715,7 @@ export const PRESETS = {
         probe.added = true
         await page.screenshot({
           path: ctx.shotPath('cards/added-{width}-{theme}.png'),
-          fullPage: true,
+          fullPage: false,
         })
       }
       return { probe }
