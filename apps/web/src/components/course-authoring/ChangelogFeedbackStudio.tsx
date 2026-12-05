@@ -30,6 +30,10 @@ import {
 } from '@/ui'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
+// The gate asks for two values and explains neither, so the pair the author last read is kept and
+// restored on arrival: a returning author lands on their edition instead of on an empty form.
+const COURSE_KEY = 'course-authoring-course'
+const EDITION_KEY = 'course-authoring-edition'
 
 type Locale = 'en' | 'ar'
 type Tab = 'changelog' | 'inbox' | 'release'
@@ -43,6 +47,11 @@ const COPY = {
     edition: 'Edition',
     load: 'Read',
     courseHint: 'The course id and the edition you are writing for, for example 2026-autumn.',
+    gateHint: 'Both are required before anything can be read. Enter the course id and the edition.',
+    loaded: 'Reading',
+    confirmRelease: 'Learners see this note as soon as it is saved. Save it?',
+    confirm: 'Save it',
+    cancel: 'Not yet',
     counts: 'Counts',
     changes: 'Changes',
     document: 'As the learner reads it',
@@ -88,6 +97,11 @@ const COPY = {
     edition: 'الطبعة',
     load: 'اقرأ',
     courseHint: 'معرّف المقرر والطبعة التي تكتب لها، مثل 2026-autumn.',
+    gateHint: 'الاثنان مطلوبان قبل قراءة أي شيء. أدخل معرّف المقرر والطبعة.',
+    loaded: 'قيد القراءة',
+    confirmRelease: 'يرى المتعلمون هذه الملاحظة فور حفظها. أحفظها؟',
+    confirm: 'احفظها',
+    cancel: 'ليس الآن',
     counts: 'الأعداد',
     changes: 'التغييرات',
     document: 'كما يقرأها المتعلم',
@@ -187,6 +201,12 @@ export function ChangelogFeedbackStudio() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // A release note reaches learners, so the write waits for a second, explicit click that shows the
+  // exact text going out: the button that saves is never the button that publishes.
+  const [pendingRelease, setPendingRelease] = useState<{
+    action: 'releaseNote.save' | 'releaseNote.edit'
+    body: string
+  } | null>(null)
 
   const [draft, setDraft] = useState({ kind: 'added', entity: 'lesson', key: '', label: '' })
   const [noteBody, setNoteBody] = useState('')
@@ -195,6 +215,8 @@ export function ChangelogFeedbackStudio() {
 
   useEffect(() => {
     setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setCourseId(window.localStorage.getItem(COURSE_KEY) ?? '')
+    setEdition(window.localStorage.getItem(EDITION_KEY) ?? '')
   }, [])
 
   const load = useCallback(async () => {
@@ -241,13 +263,21 @@ export function ChangelogFeedbackStudio() {
   )
 
   const totals = useMemo(() => {
-    const notes = (data?.inbox ?? []).reduce((sum, group) => sum + group.notes.length, 0)
+    // What the tab counts is work waiting for the author, so a note they already read is not in it.
+    const notes = (data?.inbox ?? []).reduce(
+      (sum, group) => sum + group.notes.filter((note) => note.state !== 'read').length,
+      0,
+    )
     return { notes }
   }, [data])
 
   const tabs = [
     { key: 'changelog' as const, label: copy.tabs.changelog, icon: <FileText size={14} /> },
-    { key: 'inbox' as const, label: copy.tabs.inbox, icon: <Inbox size={14} /> },
+    {
+      key: 'inbox' as const,
+      label: totals.notes > 0 ? `${copy.tabs.inbox} (${totals.notes})` : copy.tabs.inbox,
+      icon: <Inbox size={14} />,
+    },
     { key: 'release' as const, label: copy.tabs.release, icon: <MessageSquare size={14} /> },
   ]
 
@@ -262,14 +292,20 @@ export function ChangelogFeedbackStudio() {
             <TextField
               label={copy.course}
               value={courseId}
-              onChange={(event) => setCourseId(event.target.value.trim())}
+              onChange={(event) => {
+                setCourseId(event.target.value.trim())
+                window.localStorage.setItem(COURSE_KEY, event.target.value.trim())
+              }}
             />
           </div>
           <div className="min-w-40 flex-1">
             <TextField
               label={copy.edition}
               value={edition}
-              onChange={(event) => setEdition(event.target.value.trim())}
+              onChange={(event) => {
+                setEdition(event.target.value.trim())
+                window.localStorage.setItem(EDITION_KEY, event.target.value.trim())
+              }}
             />
           </div>
           <Button
@@ -280,6 +316,12 @@ export function ChangelogFeedbackStudio() {
             {copy.load}
           </Button>
         </div>
+        {(!courseId || !edition) && <p className="text-xs text-tertiary">{copy.gateHint}</p>}
+        {data && (
+          <p className="text-xs text-tertiary">
+            {copy.loaded}: {data.courseId} · {data.edition}
+          </p>
+        )}
       </Panel>
 
       {notice && <Callout tone="success">{notice}</Callout>}
@@ -431,10 +473,7 @@ export function ChangelogFeedbackStudio() {
                   <Button
                     disabled={busy || noteBody.trim() === ''}
                     onClick={() =>
-                      void post(
-                        { action: 'releaseNote.edit', courseId, edition, body: noteBody.trim() },
-                        copy.edited,
-                      ).then(() => setNoteBody(''))
+                      setPendingRelease({ action: 'releaseNote.edit', body: noteBody.trim() })
                     }
                   >
                     {copy.edit}
@@ -465,21 +504,46 @@ export function ChangelogFeedbackStudio() {
                   <Button
                     disabled={busy || noteBody.trim() === ''}
                     onClick={() =>
-                      void post(
-                        {
-                          action: 'releaseNote.save',
-                          courseId,
-                          edition,
-                          body: noteBody.trim(),
-                          locale,
-                        },
-                        copy.saved,
-                      ).then(() => setNoteBody(''))
+                      setPendingRelease({ action: 'releaseNote.save', body: noteBody.trim() })
                     }
                   >
                     {copy.save}
                   </Button>
                 </>
+              )}
+              {pendingRelease && (
+                <Callout tone="warning" title={copy.confirmRelease}>
+                  <p className="mt-1 whitespace-pre-wrap">{pendingRelease.body}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() => setPendingRelease(null)}
+                    >
+                      {copy.cancel}
+                    </Button>
+                    <Button
+                      disabled={busy}
+                      onClick={() =>
+                        void post(
+                          {
+                            action: pendingRelease.action,
+                            courseId,
+                            edition,
+                            body: pendingRelease.body,
+                            ...(pendingRelease.action === 'releaseNote.save' ? { locale } : {}),
+                          },
+                          pendingRelease.action === 'releaseNote.save' ? copy.saved : copy.edited,
+                        ).then(() => {
+                          setPendingRelease(null)
+                          setNoteBody('')
+                        })
+                      }
+                    >
+                      {copy.confirm}
+                    </Button>
+                  </div>
+                </Callout>
               )}
             </Panel>
           )}

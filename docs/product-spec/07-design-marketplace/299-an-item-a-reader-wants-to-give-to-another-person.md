@@ -1,5 +1,7 @@
 # 07.299 Design marketplace: an item a reader wants to give to another person
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a publisher hands to another person is MKT-28000, an item set up for a family member is MKT-27600, and purchase records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-29900 An item a reader wants to give to another person

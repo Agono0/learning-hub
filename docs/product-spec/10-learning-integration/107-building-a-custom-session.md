@@ -1,5 +1,7 @@
 # 10.107 Building a custom session
 
+**Status:** reachable - `packages/core/src/review.ts` exists and the import graph reaches it; `packages/core/tests/review.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `e13f1962` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the general custom session: the learner picks a source (decks, tags, a search result or a saved set) and reviews just those cards, with a stated answer to whether the grades count. Reviewing ahead is `61-reviewing-ahead-of-schedule.md`; the bookmarked set is `37-bookmarked-cards.md`; exam drills are `07-exam-prep-and-mock-exams.md`'s family; the ordinary session is `04-review-session-and-card-state.md` (SES-001's family).
 
 Read in the tree before writing:

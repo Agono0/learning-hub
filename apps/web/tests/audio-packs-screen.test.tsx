@@ -42,6 +42,7 @@ vi.mock('@/lib/pack-store', () => ({
 
 import { HubApiError } from '@/lib/transport'
 import { AudioPacksScreen } from '@/components/audio-packs/AudioPacksScreen'
+import { placeholders } from '../../../scripts/i18n-placeholders.mjs'
 
 const listing = {
   packId: 'rain-pack',
@@ -105,12 +106,48 @@ describe('AudioPacksScreen', () => {
     expect(screen.getByText(/audioPacks\.updates\.installed/)).toBeTruthy()
   })
 
+  /**
+   * Fill the submission form with one valid pack. The form replaced the JSON textarea the three
+   * submit tests used to drive, so they fill its fields and press its button instead.
+   */
+  function fillValidForm(measurements = '{"peakDb":-6,"maxTransientDb":-3}') {
+    fireEvent.change(screen.getByLabelText(/^audioPacks\.form\.id(audioPacks\.form\.idHint)?$/), {
+      target: { value: 'rain-pack' },
+    })
+    fireEvent.change(screen.getByLabelText(/^audioPacks\.form\.name$/), {
+      target: { value: 'Rain on a roof' },
+    })
+    fireEvent.change(
+      screen.getByLabelText(/^audioPacks\.form\.license(audioPacks\.form\.licenseHint)?$/),
+      {
+        target: { value: 'CC0' },
+      },
+    )
+    fireEvent.change(screen.getByLabelText(/^audioPacks\.form\.path$/), {
+      target: { value: 'rain.ogg' },
+    })
+    fireEvent.change(screen.getByLabelText(/^audioPacks\.form\.bytes$/), {
+      target: { value: '1024' },
+    })
+    fireEvent.change(screen.getByLabelText(/^audioPacks\.form\.sha256$/), {
+      target: { value: 'a'.repeat(64) },
+    })
+    fireEvent.change(
+      screen.getByLabelText(
+        /^audioPacks\.form\.measurements(audioPacks\.form\.measurementsHint)?$/,
+      ),
+      {
+        target: { value: measurements },
+      },
+    )
+  }
+
   it('refuses invalid JSON without calling the route', async () => {
     mountScreen()
     await screen.findByText(/audioPacks\.listings\.row/)
-    fireEvent.change(screen.getByLabelText('audioPacks.submit.label'), { target: { value: '{' } })
+    fillValidForm('{')
     fireEvent.click(screen.getByText('audioPacks.submit.action'))
-    await screen.findByText('audioPacks.submit.invalidJson')
+    await screen.findByText('audioPacks.form.errJson')
     expect(stub.send.mock.calls.some(([path]) => path === '/api/marketplace/sound-packs')).toBe(
       false,
     )
@@ -129,7 +166,7 @@ describe('AudioPacksScreen', () => {
     })
     mountScreen()
     await screen.findByText(/audioPacks\.listings\.row/)
-    fireEvent.change(screen.getByLabelText('audioPacks.submit.label'), { target: { value: '{}' } })
+    fillValidForm()
     fireEvent.click(screen.getByText('audioPacks.submit.action'))
     await screen.findByText(/audioPacks\.refuse\.nameTerms/)
     expect(screen.getByText(/audioPacks\.refuse\.audio/)).toBeTruthy()
@@ -145,7 +182,7 @@ describe('AudioPacksScreen', () => {
     })
     mountScreen()
     await screen.findByText(/audioPacks\.listings\.row/)
-    fireEvent.change(screen.getByLabelText('audioPacks.submit.label'), { target: { value: '{}' } })
+    fillValidForm()
     fireEvent.click(screen.getByText('audioPacks.submit.action'))
     await waitFor(() => expect(screen.getByText(/audioPacks\.submit\.published/)).toBeTruthy())
   })
@@ -155,6 +192,9 @@ describe('the catalog for the sound pack screen', () => {
   const root = join(__dirname, '..', '..', '..')
   const source = [
     'apps/web/src/components/audio-packs/AudioPacksScreen.tsx',
+    // The submit form moved out of the screen into its own component; it owns the
+    // `audioPacks.form.*` keys, so the scan has to read it too.
+    'apps/web/src/components/audio-packs/AudioPackSubmitForm.tsx',
     'apps/web/src/components/audio-packs/refusals.ts',
     'packages/core/src/audio/marketplace/review.ts',
   ]
@@ -162,7 +202,7 @@ describe('the catalog for the sound pack screen', () => {
     .join('\n')
 
   const literalKeys = new Set(
-    [...source.matchAll(/'(audioPacks\.[A-Za-z_.]+)'/g)].map((m) => m[1]!),
+    [...source.matchAll(/'(audioPacks\.[A-Za-z_.0-9]+)'/g)].map((m) => m[1]!),
   )
   const reviewCodes = [...source.matchAll(/refuse\('([A-Za-z]+)'/g)].map(
     (m) => `audioPacks.refuse.${m[1]}`,
@@ -206,7 +246,7 @@ describe('the catalog for the sound pack screen', () => {
   })
 
   it('keeps the placeholders the same in Arabic, and writes Arabic', () => {
-    const names = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort()
+    const names = placeholders
     for (const key of Object.keys(en)) {
       expect(names(ar[key]!), key).toEqual(names(en[key]!))
       expect(ar[key], key).toMatch(/[\u0600-\u06FF]/)

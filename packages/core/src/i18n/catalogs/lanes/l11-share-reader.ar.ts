@@ -9,5 +9,9 @@ export const ar: Record<string, string> = {
   'share.reader.onlyRead': 'يمكنك قراءة هذه الصفحة. لا شيء مما تفعله هنا يُحفظ.',
   'share.reader.error': 'لم تُحمَّل هذه الصفحة. تحقّق من اتصالك ثم حاول مرة أخرى.',
   'share.reader.retry': 'حاول مرة أخرى',
+  'share.reader.caps.title': 'ما يتيحه لك هذا الرابط',
+  'share.reader.caps.read': 'قراءة الصفحة',
+  'share.reader.caps.comment': 'التعليق',
+  'share.reader.caps.commentLocked': 'التعليق (سجّل الدخول أولًا)',
   'share.comment.signIn': 'سجّل الدخول للتعليق على هذه الصفحة',
 }

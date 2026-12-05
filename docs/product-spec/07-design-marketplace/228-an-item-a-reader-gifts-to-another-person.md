@@ -1,5 +1,7 @@
 # 07.228 Design marketplace: an item a reader gifts to another person
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a reader buys is MKT-20200, an item installed into a page is MKT-9300, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22800 An item a reader gifts to another person

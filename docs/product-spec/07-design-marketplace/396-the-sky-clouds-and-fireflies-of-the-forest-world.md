@@ -1,5 +1,7 @@
 # 07.396 Design marketplace: the sky, the clouds and the fireflies of the forest world
 
+**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The layer is `createAtmosphere` in `apps/web/src/lib/three/WorldAtmosphere.ts` (238 lines), built by `WorldSceneManager` in `apps/web/src/lib/three/SceneManager.ts` and fed by the mood presets in `WorldMood.ts`. The palette to mood pairing is MKT-39500, the quality profiles and the missing quality effect are MKT-39502 and its neighbors in `395-the-world-that-follows-the-app-palette.md`, and the contract line for this file is PLAT-1729 in the 25 lane. This file covers the behavior inside the layer that those do not.
 
 ### MKT-39600 Night that hides the stars and fireflies from the camera it cannot see

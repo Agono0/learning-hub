@@ -1,5 +1,7 @@
 # 10.25 Checking and repairing card data
 
+**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `e35a99f6` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the self-check a learner can run on their own library: whether the card state agrees with the review log, whether two cards claim the same source, and whether media references point at files that exist, plus the repair that fixes what it finds. The backup envelope is `../15-plans-admin-export/05-export-and-archive.md` (XAR-002) reading `packages/db/src/backup.ts`; the log merge is `20-review-log-sync.md` (RVS-001); import identity is `23-importing-from-other-apps.md` (OIM-001).
 
 Read in the tree before writing:

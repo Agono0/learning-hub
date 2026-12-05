@@ -635,6 +635,29 @@ html.theme-e-ink .panel-solid {
     transform: scale(0.97);
   }
 
+  /* DESIGN.md §6 "danger": unfilled. On a warm palette a filled destructive button cannot rely on
+     hue: terracotta and brick sit close enough that two filled buttons read as two accents and ask
+     the user to compare colours at the moment they are about to lose work. Shape carries the signal
+     instead, and the only filled button on the screen stays the primary. Label and border use the
+     mode-scoped --danger-text, which is already darker in light and lighter in dark. */
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold;
+    border-radius: var(--clay-radius-sm);
+    border: 1px solid var(--danger-text);
+    color: var(--danger-text);
+    background: transparent;
+    transition-property: background-color, color, border-color, transform;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn-danger:hover {
+    background: color-mix(in oklab, var(--danger-text) 10%, transparent);
+    transform: translateY(var(--state-hover-lift));
+  }
+  .btn-danger:active {
+    transform: translateY(0);
+  }
+
   /* Disabled is one rule for the family. The secondary variant had none, so a
      disabled secondary button looked exactly like an enabled one; the other two
      only carried the Tailwind opacity utility, which `variant="bare"` (no `.btn`
@@ -660,8 +683,10 @@ html.theme-e-ink .panel-solid {
   }
 
   .btn-secondary:disabled,
+  .btn-danger:disabled,
   .btn-ghost:disabled,
   .btn-secondary[aria-disabled='true'],
+  .btn-danger[aria-disabled='true'],
   .btn-ghost[aria-disabled='true'] {
     opacity: 1;
     color: var(--text-secondary);
@@ -721,6 +746,18 @@ html.theme-e-ink .panel-solid {
   .input-icon-start {
     padding-inline-start: 2.25rem;
     padding-inline-end: 2.25rem;
+  }
+
+  /* A labelled field that shares a wrapping row with a select and a button.
+     `flex-1` is `flex: 1 1 0%`, and a zero basis makes a wrapping row never wrap: line breaking
+     uses the hypothetical size, so every item "fits", and the free space left after the select and
+     the button is split between the fields. With `min-w-0` the field has no floor either, so its
+     label collapses to one character per line and stacks vertically (the Teaching card did this at
+     390: "Their name on this account" rendered as a column of letters behind the controls).
+     A 12rem basis gives the row something to wrap on and the field still grows to fill its line. */
+  .field-grow {
+    flex: 1 1 12rem;
+    min-width: 0;
   }
 }
 
@@ -916,10 +953,19 @@ html.theme-e-ink .panel-solid {
     flex-wrap: wrap;
     row-gap: 0.75rem;
   }
+  /* A label that fits stays on one line; a label that does not wraps inside the button instead of
+     spilling out of its card. This rule used to be `white-space: nowrap`, which stops a squeezed
+     button from breaking its text — so a long label (a teacher's name in a Remove action, an
+     "Install all 3 starter courses") drew past the card edge and took the page's horizontal scroll
+     with it: measured at 390, a 32-character name put 20px of sideways scroll on /courses/course.
+     No `whitespace-normal` utility could override it, because this block is unlayered and unlayered
+     CSS beats every utility. `text-wrap: balance` keeps a wrapped label from breaking one word off
+     on its own line. */
   .btn,
   .btn-ghost,
   .btn-secondary {
-    white-space: nowrap;
+    white-space: normal;
+    text-wrap: balance;
   }
   .panel:has(> table),
   .panel:has(> div > table) {
@@ -1570,27 +1616,44 @@ html.theme-e-ink .panel-elevated {
 }
 
 /* ── Touch devices: the glass budget ──────────────────────────────────────
-   A `backdrop-filter` is the most expensive thing a scrolling page can put on screen. A pane's
-   backdrop IS the page moving under it, so every frame the browser copies that region and re-runs
-   the filter chain (blur is a downsample/blur/upsample pass, `saturate` another pass over the
-   same pixels). One frosted pane costs little; a dashboard of them does not. Counted in the
-   source for the Today route: five panes in the bento block, about a dozen more in the widget
-   rows, plus the two shell bars. Up to seven of those surfaces fall inside one phone viewport,
-   each one a full-width blur at 16px sigma plus a saturate pass, re-run on every scroll frame.
+   A `backdrop-filter` is the most expensive thing a scrolling page can put on screen: the pane's
+   backdrop is the page moving under it, so every frame the browser copies that region and re-runs
+   the filter chain. The Today route mounts up to seven of those surfaces inside one phone viewport
+   (two shell bars, the hero, three stat tiles, the review card) and about a dozen more down the
+   page. Two of those kinds of surface are worth their cost and the rest are not.
 
-   On a touch device the panes stop blurring their backdrop. Everything that carries the look
-   stays: the same `--glass-bg` tint, the tinted hairline, the lit top edge, the shadow, the
-   decorative shapes and the fixed ambient wash they sit on. What the blur was doing behind a
-   card is softening the pane's own shape (the wash behind it is already blurred, and no other
-   content moves under a pane), so the shape now reads crisp through the tint instead of frosted
-   inside the pane box. The two shell bars keep their blur: content really does slide under them,
-   and they are two thin bands rather than a screenful. A mouse-driven desktop keeps the full
-   glass. */
+   Worth it: a pane that hosts its own shape. The shape hangs out of the pane and the pane's blur
+   is what frosts the part that crosses it (`.card-aura`, from <BentoTile> and <StatCard>).
+   Measured on these rules at 390px, 3x: removing that frost moves the card by mean dL 1.05, and up
+   to 26 levels on the shape's edge. That is the look the owner asked to keep.
+
+   Not worth it: every other pane. What sits behind those is the ambient wash, already blurred at
+   88px, plus the page-level scatter shapes at 60% opacity. Measured over a scatter shape, removing
+   the frost there moves the pane by mean dE 0.2-0.5 and at most 3.5 at the shape's edge, under the
+   just-noticeable difference: a per-frame blur re-filtering a flat surface into the same flat
+   surface.
+
+   So a touch device keeps the frost where a shape crosses a pane, without the `saturate` pass (a
+   second full-surface operation), and stops filtering everywhere else. Tint, hairline, lit edge,
+   shadow and shapes are untouched; a mouse-driven desktop keeps the full glass.
+
+   What dropping `saturate` costs, measured on the same card: no luminance change anywhere (mean
+   0.05, max 1.6 of 255), but the frosted part of the shape loses chroma by mean dE 0.96 / p95 8,
+   i.e. the frost reads slightly less vivid. Adding `saturate(var(--glass-saturate))` back to the
+   two lines below restores today's frost exactly.
+
+   Radius, measured against today's 16px + saturate on the same card (mean / p95 / max luminance
+   delta inside the pane): 16px without saturate 0.05 / 0.35 / 1.6, 8px 0.54 / 3.8 / 12.8, 4px
+   0.78 / 5.8 / 19.9, no filter 1.05 / 7.7 / 26.7. 16px is the rung with no visible change; 8px and
+   4px trade frost for a smaller kernel, which is a decision for the owner, not a default. */
 @media (pointer: coarse), (max-width: 767px) {
-  .panel,
-  .panel-elevated,
   .panel:has(> .card-aura)::after,
   .panel-elevated:has(> .card-aura)::after {
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+  }
+  .panel,
+  .panel-elevated {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
