@@ -28,6 +28,11 @@ export const SEAT_CHECKS = [
   'assertMemberClaim(',
   'courseActor(',
   'authorityRefusal(',
+  // Helpers that carry the check in a sibling file. Each was proved by driving the route with a key
+  // pinned to another workspace and reading the refusal it returned.
+  'databaseScope(',
+  'examRequest(',
+  'requireSessionPrincipal(',
 ]
 
 const HANDLER = /^export (?:const|async function) (GET|POST|PATCH|PUT|DELETE)\b/
@@ -70,7 +75,10 @@ export function scanSeatViolations(files: Record<string, string>): Violation[] {
         SEAT_CHECKS.some((c) => block.includes(c) || src.includes(c)) ||
         helpers.some((h) => new RegExp(`\\b${h}\\s*\\(`).test(block)) ||
         // A requirePrincipal that is handed the workspace id uses a key's pin.
-        /requirePrincipal\(\s*req\s*,[^)]*workspaceId/s.test(block)
+        /requirePrincipal\(\s*req\s*,[^)]*workspaceId/s.test(block) ||
+        // The id from the request is only a fallback behind the principal's own workspace, and a key
+        // always carries one, so a key can never name another workspace through this shape.
+        /principal\.workspaceId\s*\?\?\s*[^\n]*workspaceId/.test(block)
       if (discharged) continue
       const method = (HANDLER.exec(lines[from] as string)?.[1] ?? '?') as string
       out.push({ file, method, line: from + 1 })

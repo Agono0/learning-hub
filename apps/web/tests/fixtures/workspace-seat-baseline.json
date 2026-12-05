@@ -15,31 +15,6 @@
     "line": 43
   },
   {
-    "file": "api-keys/[id]/route.ts",
-    "method": "PATCH",
-    "line": 26
-  },
-  {
-    "file": "api-keys/[id]/route.ts",
-    "method": "POST",
-    "line": 38
-  },
-  {
-    "file": "api-keys/[id]/route.ts",
-    "method": "DELETE",
-    "line": 49
-  },
-  {
-    "file": "api-keys/route.ts",
-    "method": "GET",
-    "line": 27
-  },
-  {
-    "file": "api-keys/route.ts",
-    "method": "POST",
-    "line": 33
-  },
-  {
     "file": "automation-index/route.ts",
     "method": "GET",
     "line": 17
@@ -118,91 +93,6 @@
     "file": "cards/bulk/route.ts",
     "method": "POST",
     "line": 203
-  },
-  {
-    "file": "databases/[id]/import/rollback/route.ts",
-    "method": "POST",
-    "line": 22
-  },
-  {
-    "file": "databases/[id]/lock/route.ts",
-    "method": "POST",
-    "line": 18
-  },
-  {
-    "file": "databases/[id]/properties/convert/route.ts",
-    "method": "POST",
-    "line": 33
-  },
-  {
-    "file": "databases/[id]/relations/route.ts",
-    "method": "GET",
-    "line": 19
-  },
-  {
-    "file": "databases/[id]/relations/route.ts",
-    "method": "POST",
-    "line": 40
-  },
-  {
-    "file": "databases/[id]/relations/route.ts",
-    "method": "PUT",
-    "line": 68
-  },
-  {
-    "file": "databases/import/route.ts",
-    "method": "POST",
-    "line": 28
-  },
-  {
-    "file": "exam-attempts/[id]/integrity/route.ts",
-    "method": "POST",
-    "line": 118
-  },
-  {
-    "file": "exam-attempts/[id]/oral/route.ts",
-    "method": "POST",
-    "line": 175
-  },
-  {
-    "file": "exam-attempts/certificates/route.ts",
-    "method": "GET",
-    "line": 30
-  },
-  {
-    "file": "exam-attempts/certificates/route.ts",
-    "method": "POST",
-    "line": 40
-  },
-  {
-    "file": "exam-attempts/disputes/[id]/route.ts",
-    "method": "POST",
-    "line": 30
-  },
-  {
-    "file": "exam-attempts/disputes/route.ts",
-    "method": "POST",
-    "line": 73
-  },
-  {
-    "file": "exam-profiles/from-attempt/route.ts",
-    "method": "POST",
-    "line": 41
-  },
-  {
-    "file": "exam-profiles/import/route.ts",
-    "method": "POST",
-    "line": 44
-  },
-  {
-    "file": "exam-profiles/route.ts",
-    "method": "GET",
-    "line": 30
-  },
-  {
-    "file": "exam-profiles/route.ts",
-    "method": "POST",
-    "line": 61
   },
   {
     "file": "f/[publicId]/submit/route.ts",
@@ -305,11 +195,6 @@
     "line": 38
   },
   {
-    "file": "sites/route.ts",
-    "method": "POST",
-    "line": 31
-  },
-  {
     "file": "snapshots/route.ts",
     "method": "POST",
     "line": 94
@@ -368,16 +253,6 @@
     "file": "webhooks/events/route.ts",
     "method": "GET",
     "line": 17
-  },
-  {
-    "file": "webhooks/inbound/[id]/test/route.ts",
-    "method": "POST",
-    "line": 43
-  },
-  {
-    "file": "webhooks/inbound/route.ts",
-    "method": "POST",
-    "line": 27
   },
   {
     "file": "webhooks/route.ts",
