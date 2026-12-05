@@ -13,6 +13,7 @@ import { CloseDaySheet } from '../src/components/planner/CloseDaySheet'
 import { EnergyCurveCard } from '../src/components/planner/EnergyCurveCard'
 import { NightGuardSheet } from '../src/components/planner/NightGuardSheet'
 import { ConflictBanner, ExamWindowBanner } from '../src/components/planner/DayBanners'
+import { formatCalendarDay } from '../src/lib/app-locale'
 
 const TODAY = '2026-12-03'
 const en = createTranslator('en')
@@ -135,7 +136,12 @@ describe('ExamWindowBanner', () => {
       React.createElement(ExamWindowBanner, { windows, today: TODAY, dayMinutes: 200, items: [] }),
     )
     expect(out).toContain(en.t('planner.day.windowTitle'))
-    expect(out).toContain(en.t('planner.day.windowBadge', { name: 'Finals', date: '2026-12-10' }))
+    expect(out).toContain(
+      en.t('planner.day.windowBadge', {
+        name: 'Finals',
+        date: formatCalendarDay('2026-12-10', 'en'),
+      }),
+    )
     expect(out).toContain(en.t('planner.day.windowSplit', { exam: '140', other: '60' }))
   })
 

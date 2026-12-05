@@ -18,8 +18,6 @@ import {
   Clock,
   Download,
   GraduationCap,
-  Minus,
-  Plus,
   Sparkles,
   Target,
   Trash2,
@@ -148,8 +146,8 @@ export function StudyPlannerMatrix({
                   onChange={(e) => onUpdateWeeklyMinutes(Number(e.target.value))}
                   className="w-32 [@media(pointer:coarse)]:min-h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-3 py-1.5 text-sm font-mono text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
                 />
-                <span className="inline-block font-mono text-xs text-tertiary" dir="ltr">
-                  (~{Math.round((weeklyMinutes / 60) * 10) / 10}h)
+                <span className="inline-block text-xs text-tertiary">
+                  {t('pln.mx.hours', { hours: Math.round((weeklyMinutes / 60) * 10) / 10 })}
                 </span>
               </div>
             </div>
@@ -222,7 +220,7 @@ export function StudyPlannerMatrix({
             </div>
           }
         >
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-7">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
             {DAYS.map((dayName, dayIndex) => {
               const blocks = plan.blocks.filter((b) => b.day === dayIndex)
               const isRest = plan.restDay === dayIndex
@@ -249,8 +247,8 @@ export function StudyPlannerMatrix({
                       {isRest ? (
                         <Badge tone="neutral">{t('pln.mx.rest')}</Badge>
                       ) : (
-                        <span className="text-10 font-mono font-semibold text-ac-text dark:text-indigo-400">
-                          {effectiveMinutes}m
+                        <span className="text-10 font-semibold text-ac-text dark:text-indigo-400">
+                          {t('pln.mx.minutes', { n: effectiveMinutes })}
                         </span>
                       )}
                     </div>
@@ -266,15 +264,12 @@ export function StudyPlannerMatrix({
                             key={bIdx}
                             className="rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 p-2 text-xs"
                           >
-                            <div className="font-semibold text-indigo-950 dark:text-indigo-200 truncate">
+                            <div className="font-semibold text-indigo-950 dark:text-indigo-200 break-words">
                               {block.label}
                             </div>
-                            <div className="flex items-center justify-between mt-1 text-10 text-ac-text dark:text-indigo-400 font-mono">
-                              <span className="flex items-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                {t('pln.mx.minutes', { n: block.minutes })}
-                              </span>
-                              <span>{t('pln.mx.block', { n: bIdx + 1 })}</span>
+                            <div className="mt-1 flex items-center gap-1 text-10 text-ac-text dark:text-indigo-400">
+                              <Clock className="h-3 w-3 shrink-0" aria-hidden />
+                              <span>{t('pln.mx.blockMeta', { minutes: block.minutes, n: bIdx + 1 })}</span>
                             </div>
                           </div>
                         ))
@@ -287,27 +282,25 @@ export function StudyPlannerMatrix({
                   </div>
 
                   {!isRest ? (
-                    <div className="pt-2 mt-2 border-t border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between text-10 text-tertiary">
-                      <span>{t('pln.mx.tune')}</span>
-                      <div className="flex items-center gap-1">
-                        <IconButton
-                          label={t('pln.mx.minus')}
-                          size="sm"
-                          variant="bare"
+                    <div className="pt-2 mt-2 border-t border-neutral-100 dark:border-neutral-800/80 text-10 text-tertiary">
+                      <span className="block mb-1.5">{t('pln.mx.tune')}</span>
+                      <div className="flex items-stretch gap-1.5">
+                        <button
+                          type="button"
                           onClick={() => adjustDayMinutes(dayIndex, -15)}
-                          className="rounded hover:bg-neutral-100 text-neutral-600 dark:bg-transparent dark:hover:bg-neutral-800 dark:text-faint"
+                          aria-label={t('pln.mx.minus')}
+                          className="min-h-11 flex-1 whitespace-nowrap rounded-lg border border-neutral-200 dark:border-neutral-700 px-1 text-11 font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         >
-                          <Minus className="h-3 w-3" />
-                        </IconButton>
-                        <IconButton
-                          label={t('pln.mx.plus')}
-                          size="sm"
-                          variant="bare"
+                          <span dir="ltr">{t('pln.mx.minusShort')}</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => adjustDayMinutes(dayIndex, 15)}
-                          className="rounded hover:bg-neutral-100 text-neutral-600 dark:bg-transparent dark:hover:bg-neutral-800 dark:text-faint"
+                          aria-label={t('pln.mx.plus')}
+                          className="min-h-11 flex-1 whitespace-nowrap rounded-lg border border-neutral-200 dark:border-neutral-700 px-1 text-11 font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         >
-                          <Plus className="h-3 w-3" />
-                        </IconButton>
+                          <span dir="ltr">{t('pln.mx.plusShort')}</span>
+                        </button>
                       </div>
                     </div>
                   ) : null}
