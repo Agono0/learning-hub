@@ -119,7 +119,7 @@ export const RESURFACE_DIRECTION_COPY = {
     'c.queue': '{left} left today',
     'c.emptyTitle': 'No page to turn to today',
     'c.emptyBody':
-      'Kept excerpts come back here one day at a time. Today there is nothing waiting.',
+      'Kept excerpts come back here one day at a time. Today there is nothing waiting. To give it something to bring back, keep an excerpt while you read.',
     'c.firstTime': 'First time shown',
     'c.lastSeen': 'Last kept {date}',
   },
@@ -162,7 +162,7 @@ export const RESURFACE_DIRECTION_COPY = {
     'c.cloze': 'أخفِ كلمة',
     'c.queue': 'بقي {left} اليوم',
     'c.emptyTitle': 'لا صفحة اليوم',
-    'c.emptyBody': 'المقتطفات المحفوظة تعود هنا يوماً بيوم. اليوم لا شيء ينتظر.',
+    'c.emptyBody': 'المقتطفات المحفوظة تعود هنا يوماً بيوم. اليوم لا شيء ينتظر. ليكون له ما يعود به، احفظ مقتطفاً أثناء القراءة.',
     'c.firstTime': 'أول مرة يُعرض',
     'c.lastSeen': 'آخر احتفاظ {date}',
   },
