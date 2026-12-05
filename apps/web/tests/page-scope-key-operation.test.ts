@@ -183,6 +183,21 @@ describe('the guard itself: the declared need cannot lower the operation', () =>
     ).not.toThrow()
   })
 
+  it('TEMPORARY allowance: keys are judged on sharing, publish and settings routes as before need was required', () => {
+    for (const need of ['sharing.invite', 'sharing.publish', 'settings.workspace'] as const) {
+      // Same as before: a page:write key reaches them, a page:read key still cannot write.
+      expect(() =>
+        PAGES.requirePageAccess(principalFor(['page:write']), workspaceId, null, need, WRITE),
+      ).not.toThrow()
+      expect(() =>
+        PAGES.requirePageAccess(principalFor(['page:read']), workspaceId, null, need, READ),
+      ).not.toThrow()
+      expect(() =>
+        PAGES.requirePageAccess(principalFor(['page:read']), workspaceId, null, need, WRITE),
+      ).toThrow()
+    }
+  })
+
   it('refuses a page:read key the workspace write seat the collab routes use', () => {
     expect(() =>
       PAGES.requireWorkspaceWriteSeat(principalFor(['page:read']), workspaceId),

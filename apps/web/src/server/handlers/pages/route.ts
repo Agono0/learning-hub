@@ -189,6 +189,25 @@ export function requirePageAccess(
 }
 
 /**
+ * TEMPORARY, and it exists on purpose: it keeps API-key behavior exactly as it was before `need` became
+ * a required argument.
+ *
+ * Routes that used to leave `need` out were checked for a key as `content.read` plus the write floor.
+ * They now name `sharing.invite`, `sharing.publish` or `settings.workspace`, which no key scope carries
+ * (a `page:write` key holds `content.create` and `content.edit`), so a literal check would lock keys out
+ * of routes they reach today. This set says "for a KEY, judge these needs as they were judged before".
+ * Sessions are not affected: the page seat check below still uses the real need.
+ *
+ * This is a hole, not a design: a key scoped to create and edit content can change who opens a page,
+ * publish it, or restore a backup. Removing this set is its own PR (tracking issue #3975), and it deletes this constant and one line in `requireKeyCapability`.
+ */
+const LEGACY_KEY_NEED_FLOOR: ReadonlySet<PageNeed> = new Set<PageNeed>([
+  'sharing.invite',
+  'sharing.publish',
+  'settings.workspace',
+])
+
+/**
  * A key is bounded by the scopes it was minted with, not by its owner's role.
  *
  * `pageAccessFor` answers the role its OWNER holds in the workspace, and the install owner holds
@@ -219,9 +238,10 @@ function requireKeyCapability(
   // bound was the page's need alone, so a `page:read` key wrote through every route that left the
   // argument out - and the key's scopes are the only thing bounding it, its owner's role being the
   // owner's.
-  const missing = [need, ...(operation === 'write' ? [KEY_WRITE_CAPABILITY] : [])].filter(
-    (capability) => !hasCapability(principal, capability),
-  )
+  const missing = [
+    LEGACY_KEY_NEED_FLOOR.has(need) ? 'content.read' : need,
+    ...(operation === 'write' ? [KEY_WRITE_CAPABILITY] : []),
+  ].filter((capability) => !hasCapability(principal, capability))
   if (missing.length === 0) return
   const capability = missing[0]!
   const scopes = scopesGranting(capability)
