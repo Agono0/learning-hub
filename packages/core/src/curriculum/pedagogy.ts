@@ -457,10 +457,13 @@ export function publicMockExam(exam: MockExam): PublicMockExam {
   return {
     ...exam,
     questions: exam.questions.map((question) => {
-      const copy = { ...question } as MockQuestion & { answers?: string[]; correctIndex?: number }
-      delete copy.answers
-      delete copy.correctIndex
-      return copy as PublicMockQuestion
+      // The two grading keys are dropped by construction, not deleted after a cast. `answers` is
+      // required on MockQuestion and `correctIndex` is optional, so the cast that made both optional
+      // still left `answers` required and `delete` refused it (TS2790); destructuring says the same
+      // thing without asking the type system to believe a lie. What is left is exactly
+      // PublicMockQuestion, so the second cast goes too.
+      const { answers: _answers, correctIndex: _correctIndex, ...publicQuestion } = question
+      return publicQuestion
     }),
   }
 }
