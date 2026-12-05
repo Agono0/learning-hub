@@ -50,7 +50,7 @@ export const EXEMPTIONS = [
   ['apps/web/app/motivation/page.tsx', 'duration-number', 1],
   ['apps/web/app/review/page.tsx', 'duration-number', 1],
   ['apps/web/app/voice-tutor/page.tsx', 'duration-number', 1],
-  ['apps/web/src/components/BreathingCoherenceStudio.tsx', 'duration-number', 4],
+  ['apps/web/src/components/coherence/BreathingCoherenceStudio.tsx', 'duration-number', 4],
   ['apps/web/src/components/CommunityItemsPanel.tsx', 'duration-number', 3],
   ['apps/web/src/components/CopyrightPanel.tsx', 'duration-number', 1],
   ['apps/web/src/components/DeckOptionsSheet.tsx', 'duration-number', 1],
