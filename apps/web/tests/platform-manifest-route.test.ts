@@ -37,6 +37,30 @@ describe('the manifest route (PWS-002)', () => {
     expect(checkManifest(await body())).toEqual([])
   })
 
+  it('points the share target at the POST route that takes a file', async () => {
+    // The installed app posts to whatever this names. A GET target carries a link and nothing else,
+    // so the file half of a share had nowhere to go: the target has to be the multipart route.
+    const manifest = (await body()) as WebAppManifest & {
+      share_target?: {
+        action?: string
+        method?: string
+        enctype?: string
+        params?: { files?: { name?: string; accept?: string[] }[] }
+      }
+    }
+    const target = manifest.share_target
+    expect(target?.action).toBe('/capture/share-target')
+    expect(target?.method).toBe('POST')
+    expect(target?.enctype).toBe('multipart/form-data')
+    const files = target?.params?.files
+    expect(Array.isArray(files) && files.length > 0).toBe(true)
+    expect(files?.[0]?.name).toBe('file')
+    expect((files?.[0]?.accept ?? []).length).toBeGreaterThan(0)
+    // The path it names is the route that exists and answers a POST.
+    const route = await import('../app/capture/share-target/route')
+    expect(typeof route.POST).toBe('function')
+  })
+
   it('adds the language, the direction and the two shortcuts', async () => {
     const manifest = await body()
     expect(manifest.lang).toBe('en')
