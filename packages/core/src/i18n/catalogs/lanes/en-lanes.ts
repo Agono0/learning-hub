@@ -83,7 +83,6 @@ import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
-import { en as en_online_hub } from './online-hub'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
@@ -232,6 +231,7 @@ import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
+import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_pln_workload } from './pln-workload'
@@ -284,8 +284,8 @@ import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
-import { en as en_transport_panel } from './transport-panel'
 import { en as en_tch_teaching } from './tch-teaching'
+import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
@@ -372,7 +372,6 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_bil_documents,
   en_bil_integrity,
   en_bulk_share_S6_U,
-  en_online_hub,
   en_c1_capture_intake,
   en_c3_page_canvas,
   en_c4_focus_scene,
@@ -521,6 +520,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l9d_tutor_lifecycle,
   en_lms_discussion,
   en_onboarding_tips_S6_G,
+  en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
   en_pln_workload,
@@ -573,8 +573,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_t4_reachability,
   en_t5_platform_edges,
   en_t7_ambient_resurface,
-  en_transport_panel,
   en_tch_teaching,
+  en_transport_panel,
   en_tutor_page,
   en_vault_items,
   en_vlt_epoch,
