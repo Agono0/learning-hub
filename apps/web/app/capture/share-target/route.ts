@@ -222,7 +222,11 @@ export async function GET(request: Request): Promise<Response> {
     }
   }
   // The owner is a capability, so it is never handed back to whoever presented it.
-  const { savedAt: _savedAt, owner: _owner, ...rest } = meta as ShareHandoffMeta & {
+  const {
+    savedAt: _savedAt,
+    owner: _owner,
+    ...rest
+  } = meta as ShareHandoffMeta & {
     savedAt?: number
   }
   return Response.json(rest, { headers: { 'cache-control': 'no-store' } })
