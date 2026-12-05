@@ -36,7 +36,8 @@ export const ar: Record<string, string> = {
   's61.coherence.stat.cycles.hint': 'على الإيقاع',
   's61.coherence.stat.cycles.rate': '{n} في الدقيقة',
   's61.coherence.stat.time': 'وقت على الإيقاع',
-  's61.coherence.stat.time.hint': 'من {n} دقيقة',
+  's61.coherence.stat.time.hint':
+    'من {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   's61.coherence.stat.elapsed': 'الوقت المنقضي',
   's61.coherence.stat.elapsed.finished': 'الجلسة خلصت',
   's61.coherence.stat.elapsed.running': 'المنظم شغال',
