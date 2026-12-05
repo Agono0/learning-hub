@@ -96,12 +96,12 @@ export function DatabaseWorkspace() {
       .then((r) => {
         if (alive) {
           setWorkspaces(r.workspaces)
-          setScope(
-            r.workspaces.find((w) => w.id === localStorage.getItem('databases-active-workspace'))
-              ?.id ??
-              r.workspaces[0]?.id ??
-              '',
-          )
+          // A stored workspace that no longer exists must not silently become the first
+          // one: every request on this page is scoped by this id. Leave the picker empty
+          // so the reader chooses, and only default when nothing was ever stored.
+          const stored = localStorage.getItem('databases-active-workspace')
+          const remembered = stored ? r.workspaces.find((w) => w.id === stored)?.id : undefined
+          setScope(remembered ?? (stored ? '' : (r.workspaces[0]?.id ?? '')))
         }
       })
       .catch((e) => {
@@ -306,11 +306,25 @@ export function DatabaseWorkspace() {
         </p>
         <h1 className="mt-2 text-3xl font-semibold">{t('database.workspace.title')}</h1>
         <p className="mt-2 text-sm opacity-70">{t('database.workspace.subtitle')}</p>
+        {draft ? (
+          <p
+            role="status"
+            className="mt-2 inline-flex items-center rounded-full border border-amber-500/40 px-3 py-1 text-xs"
+          >
+            {t('database.views.modified')}
+          </p>
+        ) : null}
       </header>
       {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-rose-400 p-3">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-rose-400 p-3"
+        >
+          <span>{error}</span>
+          <button type="button" className={control} onClick={() => setRevision((r) => r + 1)}>
+            {t('s4.el.shared.loadFailure.tryAgain')}
+          </button>
+        </div>
       )}
       {loading &&
         (view === undefined || !['calendar', 'timeline', 'chart'].includes(view.layout)) && (
