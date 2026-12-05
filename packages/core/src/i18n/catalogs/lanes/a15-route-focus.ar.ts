@@ -1,11 +1,13 @@
 export const ar: Record<string, string> = {
   'shell.skipNav': 'تخطَّ إلى التنقل',
   'focusRoute.deviceOwner.title': 'تعيين مالك الجهاز — وضع التركيز الأقصى، المستوى 1 (أندرويد)',
-  'focusRoute.deviceOwner.body': 'إعداد لمرة واحدة من حاسوب عبر ADB، على جهاز لا يحتوي على حساب Google بعد. يفعّل هذا وضع قفل المهام؛ وتفعيل مسؤول الجهاز وحده لا يمنح شيئًا.',
+  'focusRoute.deviceOwner.body':
+    'إعداد لمرة واحدة من حاسوب عبر ADB، على جهاز لا يحتوي على حساب Google بعد. يفعّل هذا وضع قفل المهام؛ وتفعيل مسؤول الجهاز وحده لا يمنح شيئًا.',
   'focusRoute.deviceOwner.copy': 'نسخ الأمر',
   'focusRoute.deviceOwner.copied': 'تم النسخ',
   'focusRoute.deviceOwner.provisioned': 'تم تعيين مالك لهذا الجهاز — وضع قفل المهام متاح.',
-  'focusRoute.deviceOwner.notProvisioned': 'لم يتم التعيين بعد — نفّذ الأمر أعلاه ثم أعد فتح هذه الصفحة.',
+  'focusRoute.deviceOwner.notProvisioned':
+    'لم يتم التعيين بعد — نفّذ الأمر أعلاه ثم أعد فتح هذه الصفحة.',
   'focusRoute.deviceOwner.unknown': 'حالة التعيين غير معروفة حتى يبلّغ عنها التطبيق الأصلي.',
   'focusRoute.distraction.title': 'تطبيقات التشتيت',
   'focusRoute.distraction.body': 'تُسجَّل هذه عندما تضبطك جلسة تركيز وأنت تنتقل إليها.',

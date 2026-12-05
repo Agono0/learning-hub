@@ -243,9 +243,7 @@ function DeviceOwnerPanel() {
   return (
     <div className="panel space-y-3">
       <p className="label">{t('focusRoute.deviceOwner.title')}</p>
-      <p className="text-xs text-secondary">
-        {t('focusRoute.deviceOwner.body')}
-      </p>
+      <p className="text-xs text-secondary">{t('focusRoute.deviceOwner.body')}</p>
       <code className="scroll-x block rounded-lg bg-neutral-100 px-3 py-2 text-xs break-all text-neutral-800 dark:bg-(--hub-sunken) dark:text-neutral-200">
         {DEVICE_OWNER_ADB_COMMAND}
       </code>
@@ -299,9 +297,7 @@ function DistractionAppsPanel() {
   return (
     <div className="panel space-y-3">
       <p className="label">{t('focusRoute.distraction.title')}</p>
-      <p className="text-xs text-tertiary">
-        {t('focusRoute.distraction.body')}
-      </p>
+      <p className="text-xs text-tertiary">{t('focusRoute.distraction.body')}</p>
       <div className="flex gap-2">
         <input
           className="input h-9 flex-1 text-sm"
@@ -1573,7 +1569,10 @@ export default function FocusPage() {
               {loadFailureText(history.error, 'failure.what.history')}
             </Callout>
           ) : sessions.length === 0 ? (
-            <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title={tShared('focusRoute.history.empty')}>
+            <EmptyState
+              icon={<Timer className="h-6 w-6" aria-hidden />}
+              title={tShared('focusRoute.history.empty')}
+            >
               Start your first protected block above — completed blocks and honest leak counts land
               here.
             </EmptyState>
