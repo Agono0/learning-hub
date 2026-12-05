@@ -94,8 +94,14 @@ describe('bidi isolation stops at the text boundary', () => {
 
   it('tells a string in an attribute from a JSX element in an attribute', () => {
     // A string in an attribute: the isolate would reach a value code reads back.
-    expect(attributeCarriesRawCall(`href={t('a.b')}`)).toBe(true)
-    expect(attributeCarriesRawCall(`src={cond ? t('a.b') : t('a.c')}`)).toBe(true)
+    // The keys here are real catalog keys on purpose. `scripts/check-i18n-keys-used.mjs` reads the
+    // repo as text, so a sample holding `t('...')` reads as a call site and a made-up key in a
+    // sample reports as a key used but not defined (#3819). These samples assert the shape of an
+    // attribute, not the identity of a key, so a real key asserts exactly as much.
+    expect(attributeCarriesRawCall(`href={t('s4l.weekly.22')}`)).toBe(true)
+    expect(attributeCarriesRawCall(`src={cond ? t('s4l.weekly.22') : t('s4l.weekly.23')}`)).toBe(
+      true,
+    )
     // A JSX element in an attribute: a ReactNode, which is how a child is passed.
     expect(
       attributeCarriesRawCall(`action={<span className="x">{t('s4l.weekly.23')}</span>}`),
