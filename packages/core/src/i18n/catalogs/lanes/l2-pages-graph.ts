@@ -440,8 +440,7 @@ export const en: Record<string, string> = {
   'insights.health.none': 'Nothing found.',
   'insights.health.jump': 'Jump to',
   'insights.health.dismiss': 'Dismiss',
-  'insights.health.more':
-    '{count, plural, zero {nothing more not shown.} one {# more not shown.} two {# more not shown.} few {# more not shown.} many {# more not shown.} other {# more not shown.}}',
+  'insights.health.more': '{count} more not shown.',
   'collections.add-note.button': 'Add note',
   'collections.add-note.full': 'This collection is full ({limit} notes).',
   'collections.add-note.invalid': 'That note cannot be added: it is missing or in the trash.',

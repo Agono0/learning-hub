@@ -1189,12 +1189,9 @@ export const en: Record<string, string> = {
   'designer.checklist.empty': 'Nothing on this list yet.',
   'designer.checklist.addItem': 'Add an item',
   'designer.checklist.itemPlaceholder': 'Item',
-  'designer.checklist.itemLabel':
-    '{n, plural, zero {no item} one {Item #} two {Items #} few {Items #} many {Items #} other {Items #}}',
-  'designer.checklist.toggleLabel':
-    '{n, plural, zero {no item to tick} one {Tick item #} two {Tick items #} few {Tick items #} many {Tick items #} other {Tick items #}}',
-  'designer.checklist.full':
-    'A checklist holds at most {max, plural, zero {no items} one {# item} two {# items} few {# items} many {# items} other {# items}}.',
+  'designer.checklist.itemLabel': 'Item {n}',
+  'designer.checklist.toggleLabel': 'Tick item {n}',
+  'designer.checklist.full': 'A checklist holds at most {max} items.',
   'designer.checklist.readOnly': 'This page is read only, so the boxes do not respond.',
   'designer.checklist.loadFailed': 'The list did not load.',
   'designer.checklist.writeFailed': 'That change did not save.',
@@ -2018,10 +2015,8 @@ export const en: Record<string, string> = {
   'dash.loop.cardsDue': '{count, plural, one {# card due} other {# cards due}}',
   'dash.loop.allClearRing': 'All clear — no cards due right now',
   'dash.loop.reviewsToday': 'Reviews today',
-  'dash.loop.pastTarget':
-    '{count, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}} today, past the target of {target}',
-  'dash.loop.ofTarget':
-    '{count} of {target, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}} today',
+  'dash.loop.pastTarget': '{count} reviews today, past the target of {target}',
+  'dash.loop.ofTarget': '{count} of {target} reviews today',
   'dash.focusBadge.planned': 'Focus running · {minutes} min',
   'dash.focusBadge.overrun': 'Focus running · overrun',
   'dash.focusBadge.left': 'Focus running · {minutes} min left',
