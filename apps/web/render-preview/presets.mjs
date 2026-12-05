@@ -177,6 +177,9 @@ const SCREEN_CHECK = (probe) => [
 ]
 
 export const PRESETS = {
+  /** The two presets below shoot with `themeMode: 'both'`: `app/layout.tsx:117` sets `data-theme="atelier"`
+   * unconditionally, so a frame without the attribute is a palette the app never paints. The older
+   * note in RUN.md that a light shot should drop it is stale. */
   'online-hub': {
     page: 'online-hub.html',
     states: [
@@ -188,7 +191,7 @@ export const PRESETS = {
     ],
     widths: [{ width: 390, height: 900 }],
     themes: ['light', 'dark'],
-    themeMode: 'atelier',
+    themeMode: 'both',
     settle: 1400,
     name: 'online-hub-{state}-{width}-{theme}.png',
   },
@@ -202,7 +205,7 @@ export const PRESETS = {
     ],
     widths: [{ width: 390, height: 900 }],
     themes: ['light', 'dark'],
-    themeMode: 'atelier',
+    themeMode: 'both',
     settle: 600,
     name: 'share-reader-{state}-{width}-{theme}.png',
   },
