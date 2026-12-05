@@ -142,6 +142,7 @@ export const NAV: NavGroup[] = [
         icon: Route,
         shortLabel: 'Path',
       },
+      { href: '/verify', label: 'Verify a certificate', icon: FileCheck, shortLabel: 'Verify' },
       {
         href: '/course-authoring/changelog',
         label: 'Course changelog',
@@ -441,6 +442,7 @@ export const NAV: NavGroup[] = [
       { href: '/retrieval-forgetting', label: 'Retrieval Forgetting Guard', icon: Sparkles },
       { href: '/interference', label: 'Interference & Lookalikes', icon: Sparkles },
       { href: '/context-variability', label: 'Context Variability', icon: Sparkles },
+      { href: '/categorization', label: 'Categorization', icon: Sparkles },
     ],
   },
   {
