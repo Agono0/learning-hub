@@ -44,9 +44,11 @@ import {
   Wrench,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
 
 export function ReciprocalTeachingStudio() {
+  const { t } = useAppTranslator()
   const passages = CANONICAL_TEXT_PASSAGES
   const [selectedPassageId, setSelectedPassageId] = useState<string>(passages[0]!.id)
   const currentPassage: TextPassage =
@@ -246,7 +248,7 @@ export function ReciprocalTeachingStudio() {
       {/* Studio Navigation Tabs */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Tabs
-          label="Reciprocal Teaching Phases"
+          label={t('s4m.reciprocal.26')}
           value={activeTab}
           onChange={(val) => setActiveTab(val as 'passage' | 'stems' | 'dialogue' | 'synthesis')}
           items={[
@@ -276,7 +278,7 @@ export function ReciprocalTeachingStudio() {
             onClick={() => handlePassageChange(currentPassage.id)}
             className="flex items-center gap-1.5 text-xs py-1.5 px-3"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Reset Session
+            <RotateCcw className="h-3.5 w-3.5" /> {t('s4m.reciprocal.01')}
           </Button>
           <Button
             variant="primary"
@@ -307,7 +309,7 @@ export function ReciprocalTeachingStudio() {
 
                 {/* Passage Switcher */}
                 <select
-                  aria-label="Select Text Passage"
+                  aria-label={t('s4m.reciprocal.27')}
                   value={selectedPassageId}
                   onChange={(e) => handlePassageChange(e.target.value)}
                   className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
@@ -329,7 +331,7 @@ export function ReciprocalTeachingStudio() {
               <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface/60 p-3.5 space-y-1.5">
                 <div className="text-xs font-semibold text-strong flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
-                  Core Causal Thesis
+                  {t('s4m.reciprocal.02')}
                 </div>
                 <p className="text-xs text-secondary leading-relaxed">
                   {currentPassage.coreThesis}
@@ -339,7 +341,7 @@ export function ReciprocalTeachingStudio() {
               {/* Key Mechanisms Checklist */}
               <div className="space-y-2">
                 <div className="text-xs font-medium text-strong">
-                  Constituent Mechanisms (Palincsar Cognitive Pillars):
+                  {t('s4m.reciprocal.03')}
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {currentPassage.keyMechanisms.map((mech, i) => (
@@ -362,10 +364,10 @@ export function ReciprocalTeachingStudio() {
               <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                   <Users className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                  Select Your Reciprocal Role
+                  {t('s4m.reciprocal.04')}
                 </h4>
                 <p className="text-xs text-secondary mt-1">
-                  Rotate across all 4 roles to maximize the Strategy Balance Score (RSBS).
+                  {t('s4m.reciprocal.05')}
                 </p>
               </div>
 
@@ -398,7 +400,7 @@ export function ReciprocalTeachingStudio() {
               </div>
 
               <Button variant="primary" className="w-full" onClick={() => setActiveTab('dialogue')}>
-                Proceed to Dialogue Arena
+                {t('s4m.reciprocal.06')}
               </Button>
             </Panel>
           </div>
@@ -412,11 +414,10 @@ export function ReciprocalTeachingStudio() {
             <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                 <Lightbulb className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                Alison King (1990, 1999) Guided Thought-Provoking Stems
+                {t('s4m.reciprocal.07')}
               </h3>
               <p className="text-xs text-secondary mt-1">
-                Select a stem to preload into your dialogic response workbench. These stems scaffold
-                Constructive and Interactive cognitive engagement.
+                {t('s4m.reciprocal.08')}
               </p>
             </div>
 
@@ -449,7 +450,7 @@ export function ReciprocalTeachingStudio() {
                       setActiveTab('dialogue')
                     }}
                   >
-                    <Plus className="h-3 w-3" /> Adopt Stem into Dialogue
+                    <Plus className="h-3 w-3" /> {t('s4m.reciprocal.09')}
                   </Button>
                 </div>
               ))}
@@ -461,10 +462,10 @@ export function ReciprocalTeachingStudio() {
             <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                 <Wrench className="h-4 w-4 text-status-success-text" />
-                Target Misconceptions (Metacognitive Repair)
+                {t('s4m.reciprocal.10')}
               </h4>
               <p className="text-xs text-secondary mt-1">
-                Addressing these misconceptions increases your Metacognitive Repair Ratio (MRR).
+                {t('s4m.reciprocal.11')}
               </p>
             </div>
 
@@ -497,7 +498,7 @@ export function ReciprocalTeachingStudio() {
                       setActiveTab('dialogue')
                     }}
                   >
-                    Clarify in Dialogue
+                    {t('s4m.reciprocal.12')}
                   </Button>
                 </div>
               ))}
@@ -515,7 +516,7 @@ export function ReciprocalTeachingStudio() {
               <div className="flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-(--hub-primary,#2563eb)" />
                 <h3 className="text-sm font-semibold text-strong">
-                  Socratic Reciprocal Dialogue Arena
+                  {t('s4m.reciprocal.13')}
                 </h3>
               </div>
               <div className="flex items-center gap-1.5">
@@ -524,7 +525,7 @@ export function ReciprocalTeachingStudio() {
                   onClick={() => handleTriggerPeerResponse()}
                   className="text-xs py-1 px-2.5"
                 >
-                  Prompt Peer Response
+                  {t('s4m.reciprocal.14')}
                 </Button>
               </div>
             </div>
@@ -580,7 +581,7 @@ export function ReciprocalTeachingStudio() {
 
                     {turn.resolvedMisconceptionId && (
                       <div className="text-11 text-status-success-text dark:text-status-success-text flex items-center gap-1">
-                        <CheckCircle2 className="h-3 w-3" /> Resolved Domain Misconception
+                        <CheckCircle2 className="h-3 w-3" /> {t('s4m.reciprocal.15')}
                       </div>
                     )}
                   </div>
@@ -592,7 +593,7 @@ export function ReciprocalTeachingStudio() {
             <div className="space-y-3 border-t border-neutral-200 dark:border-(--hub-border) pt-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-secondary font-medium">Your Role:</span>
+                  <span className="text-xs text-secondary font-medium">{t('s4m.reciprocal.16')}</span>
                   <div className="flex items-center gap-1">
                     {(['questioner', 'clarifier', 'summarizer', 'predictor'] as const).map((r) => (
                       <button
@@ -611,7 +612,7 @@ export function ReciprocalTeachingStudio() {
                   </div>
                 </div>
 
-                {selectedMisconceptionId && <Badge tone="warning">Misconception Link Active</Badge>}
+                {selectedMisconceptionId && <Badge tone="warning">{t('s4m.reciprocal.17')}</Badge>}
               </div>
 
               <div className="relative">
@@ -631,8 +632,7 @@ export function ReciprocalTeachingStudio() {
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="text-11 text-secondary">
-                  Press <kbd className="rounded border px-1">Ctrl+Enter</kbd> to send
-                </div>
+                  {t('s4m.reciprocal.18')} <kbd className="rounded border px-1">Ctrl+Enter</kbd> {t('s4m.reciprocal.19')}                </div>
 
                 <div className="flex items-center gap-2">
                   <Button
@@ -640,7 +640,7 @@ export function ReciprocalTeachingStudio() {
                     onClick={() => setActiveTab('stems')}
                     className="text-xs py-1 px-2.5"
                   >
-                    Browse Stems
+                    {t('s4m.reciprocal.20')}
                   </Button>
                   <Button
                     variant="primary"
@@ -648,7 +648,7 @@ export function ReciprocalTeachingStudio() {
                     disabled={!inputText.trim()}
                     className="flex items-center gap-1.5 text-xs py-1.5 px-3"
                   >
-                    <Send className="h-3.5 w-3.5" /> Send Turn
+                    <Send className="h-3.5 w-3.5" /> {t('s4m.reciprocal.21')}
                   </Button>
                 </div>
               </div>
@@ -665,7 +665,7 @@ export function ReciprocalTeachingStudio() {
               <div>
                 <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                   <Sparkles className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                  Calibrated FSRS-6 Spaced Repetition Deck
+                  {t('s4m.reciprocal.22')}
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
                   Synthesized directly from your reciprocal dialogue. Card stability and difficulty
@@ -719,11 +719,10 @@ export function ReciprocalTeachingStudio() {
               <div className="rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center space-y-3">
                 <Layers className="h-8 w-8 text-secondary mx-auto" />
                 <div className="text-sm font-semibold text-strong">
-                  No Calibrated Cards Generated Yet
+                  {t('s4m.reciprocal.23')}
                 </div>
                 <p className="text-xs text-secondary max-w-md mx-auto">
-                  Engage in the reciprocal dialogue across Questioner, Clarifier, Summarizer, and
-                  Predictor roles, then click below to generate your FSRS-6 review deck.
+                  {t('s4m.reciprocal.24')}
                 </p>
                 <Button
                   variant="primary"
@@ -731,7 +730,7 @@ export function ReciprocalTeachingStudio() {
                   disabled={isGeneratingDeck}
                   className="text-xs py-1.5 px-3 mx-auto"
                 >
-                  Generate FSRS Deck Now
+                  {t('s4m.reciprocal.25')}
                 </Button>
               </div>
             )}
