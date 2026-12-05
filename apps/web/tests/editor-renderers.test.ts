@@ -96,3 +96,34 @@ describe('MermaidBlock', () => {
     expect(html).toContain('unicode-bidi:plaintext')
   })
 })
+
+describe('ToggleBlock', () => {
+  const meta = (open: boolean) =>
+    ({
+      kind: 'toggle',
+      open,
+      title: 'Why it works',
+      body: 'Body **bold**',
+      viewKey: '0:why it works',
+    }) as const
+
+  it('shows the body and an expanded chevron when open', () => {
+    const html = render(meta(true))
+    expect(html).toContain('aria-expanded="true"')
+    expect(html).toContain('Collapse this toggle')
+    expect(html).toContain('Why it works')
+    expect(html).toContain('<strong>bold</strong>')
+  })
+
+  it('hides the body but keeps the title when collapsed', () => {
+    const html = render(meta(false))
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).toContain('Expand this toggle')
+    expect(html).not.toContain('<strong>bold</strong>')
+  })
+
+  it('says so when an open toggle has no children', () => {
+    const html = render({ ...meta(true), body: '' })
+    expect(html).toContain('This toggle has nothing inside yet.')
+  })
+})

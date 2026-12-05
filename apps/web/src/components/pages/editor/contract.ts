@@ -16,7 +16,7 @@ import type { ComponentType, Ref } from 'react'
 import type { RefSpan } from './refLinks'
 
 /** Kinds that have a pluggable inactive rendering. Unknown kinds use the core renderer. */
-export type RenderableKind = 'callout' | 'math' | 'footnote' | 'mermaid'
+export type RenderableKind = 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle'
 
 export interface BlockRenderProps {
   /** Raw Markdown of this block, exactly as stored (no trailing newline). */
@@ -29,6 +29,8 @@ export interface BlockRenderProps {
   activate: () => void
   /** Read-only pages and locked pages set this; renderers must not offer edit controls. */
   readOnly: boolean
+  /** Replace this block's raw Markdown (the toggle writes its shared open state here). */
+  setSource?: (next: string) => void
 }
 
 export type BlockMeta =
@@ -36,6 +38,7 @@ export type BlockMeta =
   | { kind: 'math'; display: boolean; tex: string }
   | { kind: 'footnote'; label: string; body: string }
   | { kind: 'mermaid'; code: string }
+  | { kind: 'toggle'; open: boolean; title: string; body: string; viewKey: string }
 
 export type BlockRenderers = Partial<Record<RenderableKind, ComponentType<BlockRenderProps>>>
 

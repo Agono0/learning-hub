@@ -7,12 +7,14 @@ import { CalloutBlock } from './CalloutBlock'
 import { FootnoteBlock } from './FootnoteBlock'
 import { MathBlock } from './MathBlock'
 import { MermaidBlock } from './MermaidBlock'
+import { ToggleBlock } from './ToggleBlock'
 
 export const editorRenderers: BlockRenderers = {
   callout: CalloutBlock,
   math: MathBlock,
   footnote: FootnoteBlock,
   mermaid: MermaidBlock,
+  toggle: ToggleBlock,
 }
 
-export { CalloutBlock, FootnoteBlock, MathBlock, MermaidBlock }
+export { CalloutBlock, FootnoteBlock, MathBlock, MermaidBlock, ToggleBlock }

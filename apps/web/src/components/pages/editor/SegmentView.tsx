@@ -15,6 +15,8 @@ import {
   parseFootnote,
   parseMath,
   parseTable,
+  parseToggle,
+  toggleViewKey,
   splitSegments,
   type Run,
   type Segment,
@@ -194,15 +196,24 @@ export interface SegmentViewProps {
   activate: () => void
   /** Replace this segment's raw text (used by the task checkbox). */
   setText: (next: string) => void
+  /** How many toggles with the same title come earlier on the page (per-user view key). */
+  toggleOrdinal?: number
 }
 
 export function SegmentView(p: SegmentViewProps) {
   const { segment: s, dir } = p
   const base = 'min-h-[1.6em] whitespace-pre-wrap break-words'
-  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid', meta: BlockMeta) => {
+  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle', meta: BlockMeta) => {
     const R = p.renderers?.[kind]
     return R ? (
-      <R source={s.text} dir={dir} meta={meta} activate={p.activate} readOnly={p.readOnly} />
+      <R
+        source={s.text}
+        dir={dir}
+        meta={meta}
+        activate={p.activate}
+        readOnly={p.readOnly}
+        setSource={p.setText}
+      />
     ) : null
   }
   switch (s.kind) {
@@ -299,6 +310,23 @@ export function SegmentView(p: SegmentViewProps) {
           <div className={`${base} text-sm`}>
             <sup>{f.label}</sup> <InlineRuns text={f.body} />
           </div>
+        )
+      )
+    }
+    case 'toggle': {
+      const tg = parseToggle(s.text)
+      if (!tg) return <div className={base}>{s.text}</div>
+      const meta: BlockMeta = {
+        kind: 'toggle',
+        ...tg,
+        viewKey: toggleViewKey(tg.title, p.toggleOrdinal ?? 0),
+      }
+      return (
+        plugged('toggle', meta) ?? (
+          <details open={tg.open} dir={dir} className={base}>
+            <summary>{tg.title}</summary>
+            <InlineRuns text={tg.body} />
+          </details>
         )
       )
     }

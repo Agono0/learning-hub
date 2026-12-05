@@ -84,7 +84,7 @@ Acceptance:
 
 Source: Notion (toggle, toggle heading), AppFlowy (toggle list with revamped UI, toggle headings on mobile, verified)
 Priority: P1 Effort: M Depends on: BLK-040, BLK-041
-Existing code: none
+Existing code: `ToggleBlock` in `apps/web/src/components/pages/editor/renderers/ToggleBlock.tsx`; `splitSegments`, `parseToggle`, `setToggleOpen` in `packages/core/src/blocks/live-preview.ts`. Built in the toggle slice: carrier line plus indented children, chevron, shared `open` flip, per-user override on read-only pages (localStorage, keyed by title and ordinal, not by page id). Not built: toggle heading, auto-expand on find and permalink, animation, Cmd/Ctrl+Enter.
 Summary: A block whose children hide behind a chevron. Collapsed state is stored per block (shared) with an optional per-user override so reading another person's page does not change their view.
 Data model: `toggle.props = { collapsed: boolean }`; per-user `block_view_state(user_id, block_id, collapsed)` local table for overrides.
 UX: Click the chevron or press Cmd/Ctrl+Enter on the text. Collapsing animates height (skipped under reduced motion). Typing `> ` at the start of a paragraph creates a toggle.
@@ -94,9 +94,9 @@ Acceptance:
 - Per-user override survives reload and does not sync to others.
 - A link to a block inside a collapsed toggle expands its ancestors on open.
   Sub-features:
-- [ ] BLK-044.1 Toggle block and chevron.
+- [x] BLK-044.1 Toggle block and chevron.
 - [ ] BLK-044.2 Toggle heading (heading with `toggle: true`).
-- [ ] BLK-044.3 Per-user view state table.
+- [~] BLK-044.3 Per-user view state table (device-local override only; no table, not keyed by page).
 - [ ] BLK-044.4 Auto-expand on find and on permalink.
 
 ### BLK-045 [ ] Code block with languages and Mermaid
