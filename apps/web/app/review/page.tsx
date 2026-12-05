@@ -909,7 +909,7 @@ function ReviewPageInner() {
     async (card: CardRow) => {
       if (!card) return
       setIsListening(false)
-      setSpeechFeedback('Reading prompt…')
+      setSpeechFeedback(keys.t('l7.review.voice.reading'))
       try {
         // Hands-free review reads the card aloud, so a formula must be spoken as its source and not
         // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
@@ -918,17 +918,17 @@ function ReviewPageInner() {
 
         playChime('listen')
         setIsListening(true)
-        setSpeechFeedback('Listening for your answer…')
+        setSpeechFeedback(keys.t('l7.review.voice.listening'))
 
         const spoken = await listenForSpeech(6000)
         setIsListening(false)
 
         if (!spoken || spoken.trim().length === 0) {
-          setSpeechFeedback('No answer heard. Tap a grade or speak.')
+          setSpeechFeedback(keys.t('l7.review.voice.noAnswer'))
           return
         }
 
-        setSpeechFeedback(`Heard: "${spoken}". Evaluating…`)
+        setSpeechFeedback(keys.t('l7.review.voice.heard', { answer: spoken }))
         const expectedText = getCardVoiceAnswer(card) || 'done'
 
         const evalRes = await apiSend<{
@@ -945,7 +945,11 @@ function ReviewPageInner() {
         if (evalRes.ok) {
           playChime(evalRes.pass ? 'success' : 'fail')
           setSpeechFeedback(evalRes.feedback)
-          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${plainMathText(expectedText)}`)
+          await speakText(
+            evalRes.pass
+              ? keys.t('l7.review.voice.correct')
+              : keys.t('l7.review.voice.answerIs', { answer: plainMathText(expectedText) }),
+          )
           gradeMutation.mutate({
             cardId: card.id,
             grade: evalRes.grade,
@@ -954,10 +958,10 @@ function ReviewPageInner() {
         }
       } catch {
         setIsListening(false)
-        setSpeechFeedback('Voice recognition error. You can answer manually.')
+        setSpeechFeedback(keys.t('l7.review.voice.error'))
       }
     },
-    [gradeMutation],
+    [gradeMutation, keys],
   )
 
   useEffect(() => {
