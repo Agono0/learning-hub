@@ -12,6 +12,33 @@
  */
 export const COUNT_ARGS = new Set(['count', 'n', 'total', 'num'])
 
+/** Words ending in `s` that are not counted nouns, so a sentence with a copula is not a finding. */
+const STOP_WORDS = new Set([
+  'is',
+  'was',
+  'has',
+  'does',
+  'this',
+  'these',
+  'those',
+  'its',
+  'us',
+  'as',
+  'less',
+  'plus',
+  'yes',
+  'always',
+  'perhaps',
+  'unless',
+  'across',
+  'towards',
+  'ours',
+  'yours',
+  'hers',
+  'whose',
+  'his',
+])
+
 /** Index of the brace that closes the block opened at `open`. */
 function balancedEnd(s, open) {
   let depth = 0
@@ -65,27 +92,66 @@ export function analyse(message) {
   return { args: [...args], blocks }
 }
 
-/** Findings for one Arabic value, before the allowlist and the baseline. */
-export function scanValue(key, ar) {
+/**
+ * True when the English value puts a plural noun straight after the argument: " every {recommended}
+ * days" is a count whatever the argument is called. English marks the plural with a trailing `s`,
+ * which is why the shape is read from the English source and the Arabic value only decides whether
+ * the argument selects on itself.
+ */
+function besidePluralNoun(en, arg) {
+  if (typeof en !== 'string') return false
+  const re = new RegExp('\\{\\s*' + arg + '\\s*\\}([^{}]{0,32})', 'g')
+  let m
+  while ((m = re.exec(en))) {
+    // A word that reads as a plural noun: two or more characters, ending in `s`. Function words
+    // that end in s ("is", "was", "has", "this", "less") are not nouns and would make every sentence
+    // with a copula a finding.
+    const word = /^\s+([A-Za-z][A-Za-z'-]*s)(?:\s|[.,;:!?]|$)/.exec(m[1])
+    if (word && !STOP_WORDS.has(word[1].toLowerCase())) return true
+  }
+  return false
+}
+
+/**
+ * Findings for one value, before the allowlist and the baseline.
+ *
+ * The count is found by shape, not by the argument's name: a number argument beside a plural noun in
+ * either language. The name list stays as the second signal, because a message with no English (an
+ * Arabic-only key) has no noun to read.
+ */
+export function scanValue(key, ar, en) {
   if (typeof ar !== 'string') return []
   const { args, blocks } = analyse(ar)
+  // Every argument the English declares is checked too. An argument the Arabic value drops is
+  // invisible to a scan of the Arabic alone - a key with two counts was half-checked, and the half
+  // it missed looked green until the other one was fixed and the block scan found it by accident.
+  const declared = new Set([...args, ...analyse(typeof en === 'string' ? en : '').args])
   const found = []
-  for (const arg of args) {
-    if (!COUNT_ARGS.has(arg)) continue
+  for (const arg of declared) {
     const kind = blocks.get(arg)
     if (kind === 'plural' || kind === 'selectordinal') continue
+    const byName = COUNT_ARGS.has(arg)
+    const byShape = besidePluralNoun(en, arg)
+    if (!byName && !byShape) continue
+    // The wording is the baseline's key: keep it stable, or every baselined entry reads as a
+    // regression the moment this rule is reworded.
     found.push({ key, arg, why: `count-not-plural: {${arg}} reads as a fixed form` })
   }
   return found
 }
 
-/** Every finding across one Arabic catalog, keyed by key. */
-export function collectFindings(catalog) {
+/** Every finding across one Arabic catalog, keyed by key. `en` supplies the shape. */
+export function collectFindings(catalog, en = {}) {
   const out = {}
   for (const [key, ar] of Object.entries(catalog)) {
-    for (const f of scanValue(key, ar)) out[f.key] = f.why
+    for (const f of scanValue(key, ar, en[key])) out[f.key] = f.why
   }
   return out
+}
+
+/** How many values the rule actually looked at, so a run that scans nothing cannot pass quietly. */
+export function scannedCount(catalog) {
+  return Object.values(catalog).filter((v) => typeof v === 'string').length
 }
 
 /** How many keys select on a plural, and how many plural blocks those keys carry. */
