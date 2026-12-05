@@ -7,9 +7,9 @@
  * the body because a person is a principal per workspace.
  */
 import { z } from 'zod'
-import { changePrincipalEmail, setMemberHandle } from '@learning-hub/db'
+import { changePrincipalEmail, memberIdForActor, setMemberHandle } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const bodySchema = z
   .object({
@@ -23,14 +23,25 @@ const bodySchema = z
   })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  // A member holds a session and this route writes their own row, so the check is the seat, not
+  // the role: without `allowMember` the account screen was owner-only and a member could not set
+  // their own handle or address at all.
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
-  const memberId = body.memberId ?? principal.actorId
+  // The workspace id is what the caller names, not proof they belong to it. `requireWorkspaceMember`
+  // is that proof for a session, and it also refuses a key pointed outside its pinned workspace.
+  requireWorkspaceMember(principal, body.workspaceId)
+  // The member row this session holds a seat in. A session's actor id is an ACCOUNT, while the
+  // writes below name a member ROW, and the two are different ids (an invite mints the row, the
+  // accept binds the account to it). Resolving the row is what lets a member edit their own row;
+  // the fallback keeps the install-owner case, where the row id is the actor id, working as before.
+  const selfMemberId = memberIdForActor(body.workspaceId, principal.actorId) ?? principal.actorId
+  const memberId = body.memberId ?? selfMemberId
   const result: Record<string, unknown> = { memberId }
   if (body.handle !== undefined) {
     const handle = setMemberHandle({
       workspaceId: body.workspaceId,
-      actorId: principal.actorId,
+      actorId: selfMemberId,
       memberId,
       handle: body.handle,
     })
@@ -39,7 +50,7 @@ export const PATCH = withRoute(async (req: Request) => {
   if (body.email !== undefined) {
     const email = changePrincipalEmail({
       workspaceId: body.workspaceId,
-      actorId: principal.actorId,
+      actorId: selfMemberId,
       memberId,
       email: body.email,
     })

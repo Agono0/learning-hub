@@ -9,7 +9,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { getDb, workspaceMembers, workspaces } from '@learning-hub/db'
+import { createVerifiedSession, getDb, workspaceMembers, workspaces } from '@learning-hub/db'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-principals-api-')), 'api.db')
@@ -20,6 +20,7 @@ let GET_ACCESS: (req: Request) => Promise<Response>
 let GET_PRINCIPALS: (req: Request) => Promise<Response>
 let POST_SUSPEND: (req: Request) => Promise<Response>
 let POST_RESTORE: (req: Request) => Promise<Response>
+let GET_HANDLE_AVAILABLE: (req: Request) => Promise<Response>
 let POST_MERGE: (req: Request) => Promise<Response>
 
 const WS = 'w-principals'
@@ -31,6 +32,7 @@ beforeAll(async () => {
   GET_PRINCIPALS = (await import('@/server/handlers/workspace/principals/route')).GET
   POST_SUSPEND = (await import('@/server/handlers/workspace/principals/suspend/route')).POST
   POST_RESTORE = (await import('@/server/handlers/workspace/principals/restore/route')).POST
+  GET_HANDLE_AVAILABLE = (await import('@/server/handlers/me/handle-available/route')).GET
   POST_MERGE = (await import('@/server/handlers/workspace/principals/merge/route')).POST
   const db = getDb()
   const now = new Date().toISOString()
@@ -243,5 +245,131 @@ describe('POST /api/workspace/principals/merge', () => {
       status: 409,
       body: { code: 'stale_grant_list' },
     })
+  })
+})
+
+/**
+ * The account screen is the person's own: a member holding a session edits their own handle and
+ * address there. The route used to stop at `requirePrincipal`, which refuses anyone but the owner,
+ * so the one screen built to let a person set their own handle was closed to everyone but the
+ * install owner. Opening it is only safe with the seat check and with the row resolved from the
+ * session: the body may name a member row, and it must not be able to name someone else's.
+ */
+const MEMBER_ACTOR = 'actor-account-self'
+const NEIGHBOUR_ACTOR = 'actor-account-neighbour'
+const ELSEWHERE = 'w-elsewhere'
+
+function asMember(method: string, url: string, body?: unknown) {
+  const session = createVerifiedSession({
+    actorId: MEMBER_ACTOR,
+    kind: 'browser',
+    deviceLabel: 'test',
+  })
+  return new Request(url, {
+    method,
+    headers: {
+      cookie: `lh_session=${encodeURIComponent(session.token)}`,
+      host: 'localhost',
+      origin: 'http://localhost',
+      'sec-fetch-site': 'same-origin',
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+}
+
+describe('a member in their own account settings', () => {
+  it('sets their own handle and address, and cannot aim either write at another row', async () => {
+    const db = getDb()
+    const now = new Date().toISOString()
+    db.insert(workspaces)
+      .values({
+        id: ELSEWHERE,
+        name: 'Elsewhere',
+        slug: 'elsewhere-principals',
+        planId: 'free',
+        createdBy: owner.actorId,
+        createdWith: {},
+        createdAt: now,
+      })
+      .run()
+    db.insert(workspaceMembers)
+      .values([
+        {
+          id: 'm-self',
+          workspaceId: WS,
+          email: 'self@studio.test',
+          displayName: 'Self',
+          role: 'editor',
+          state: 'active',
+          joinedAt: now,
+          actorId: MEMBER_ACTOR,
+        },
+        {
+          id: 'm-neighbour',
+          workspaceId: WS,
+          email: 'neighbour@studio.test',
+          displayName: 'Neighbour',
+          role: 'editor',
+          state: 'active',
+          joinedAt: now,
+          actorId: NEIGHBOUR_ACTOR,
+        },
+      ])
+      .run()
+    const row = (id: string) =>
+      db
+        .select()
+        .from(workspaceMembers)
+        .all()
+        .find((m) => m.workspaceId === WS && m.id === id)!
+
+    const own = await PATCH_ME(
+      asMember('PATCH', 'http://localhost/api/me', { workspaceId: WS, handle: 'Ada_Member' }),
+    )
+    expect(own.status).toBe(200)
+    expect(await own.json()).toMatchObject({ memberId: 'm-self', handle: 'ada_member' })
+    expect(row('m-self').handle).toBe('ada_member')
+
+    const address = await PATCH_ME(
+      asMember('PATCH', 'http://localhost/api/me', {
+        workspaceId: WS,
+        email: 'ada@studio.test',
+      }),
+    )
+    expect(address.status).toBe(200)
+    expect(await address.json()).toMatchObject({
+      memberId: 'm-self',
+      email: 'ada@studio.test',
+      emailVerified: false,
+    })
+
+    // The same route, aimed at the row next door: the session's seat decides the row, and an
+    // editor holds no capability to write another member's.
+    const aimed = await PATCH_ME(
+      asMember('PATCH', 'http://localhost/api/me', {
+        workspaceId: WS,
+        memberId: 'm-neighbour',
+        handle: 'taken_over',
+      }),
+    )
+    expect(aimed.status).not.toBe(200)
+    expect(row('m-neighbour').handle ?? null).toBeNull()
+
+    // The availability check runs from the same screen, so it answers a member too, and only for
+    // a workspace they hold a seat in.
+    const check = await GET_HANDLE_AVAILABLE(
+      asMember('GET', `http://localhost/api/me/handle-available?workspaceId=${WS}&handle=ada`),
+    )
+    expect(check.status).toBe(200)
+    expect(await check.json()).toMatchObject({ available: true })
+    const elsewhere = await GET_HANDLE_AVAILABLE(
+      asMember(
+        'GET',
+        `http://localhost/api/me/handle-available?workspaceId=${ELSEWHERE}&handle=ada`,
+      ),
+    )
+    expect(elsewhere.status).toBe(403)
+    expect(await elsewhere.json()).toMatchObject({ code: 'wrong_workspace' })
   })
 })
