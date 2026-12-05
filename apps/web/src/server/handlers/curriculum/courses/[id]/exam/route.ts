@@ -22,6 +22,7 @@ import {
   examDates,
   examItemsForCourse,
   getCourseOverview,
+  examShuffleKey,
   getExamAttempts,
   recordExamAttempt,
 } from '@learning-hub/db'
@@ -30,7 +31,7 @@ import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
-import { publicExercise, restoreAnswer } from '@/server/exam-public'
+import { keyedRandom, publicExercise, restoreAnswer } from '@/server/exam-public'
 
 /** Exam-date row ids tied to a course, ascending. Empty when none were scheduled. */
 function examIdsOf(courseId: number): number[] {
@@ -75,8 +76,11 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
   const overview = getCourseOverview(id, actorId)
+  const shuffleKey = examShuffleKey()
   return Response.json({
-    exercises: exam.exercises.map(publicExercise),
+    exercises: exam.exercises.map((e, i) =>
+      publicExercise(e, keyedRandom(shuffleKey, `exam:${actorId}:${id}:${i}`)),
+    ),
     passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
     minutes: exam.minutes ?? null,
     bestScore: overview?.exam?.bestScore ?? null,
