@@ -43,8 +43,9 @@ interface CatalogueResponse extends CatalogueResult {
 function Catalogue() {
   const router = useRouter()
   const params = useSearchParams()
-  const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
-  const t = useAppTranslator(lang)
+  const langParam = params.get('lang')
+  // `?lang=` is an explicit override only; otherwise the reader's stored locale applies.
+  const t = useAppTranslator(langParam === 'ar' || langParam === 'en' ? langParam : undefined)
   const filters = useMemo(
     () => ({
       level: (params.get('level') as CourseLevel | null) ?? undefined,
