@@ -45,7 +45,11 @@ export function BulkSharePanel() {
   const [level, setLevel] = useState<'view' | 'comment'>('view')
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // A message key, not words: the words are looked up at render, so a lane that lands after the
+  // failure still shows a sentence and not the key.
+  const [error, setError] = useState<
+    'bulkShare.loadFailed' | 'bulkShare.needsConfirm' | 'bulkShare.failed' | null
+  >(null)
   const [result, setResult] = useState<BulkShareResponse | null>(null)
 
   useEffect(() => {
@@ -58,7 +62,7 @@ export function BulkSharePanel() {
         setWorkspaces(live)
         setWorkspaceId(live[0]?.id ?? '')
       } catch {
-        if (!cancelled) setError(t('bulkShare.loadFailed'))
+        if (!cancelled) setError('bulkShare.loadFailed')
       }
     })()
     return () => {
@@ -78,7 +82,7 @@ export function BulkSharePanel() {
         const res = await pagesRequest<{ pages: PageRow[] }>('pages', workspaceId)
         if (!cancelled) setPages((res.pages ?? []).filter((p) => p.deletedAt === null))
       } catch {
-        if (!cancelled) setError(t('bulkShare.loadFailed'))
+        if (!cancelled) setError('bulkShare.loadFailed')
       }
     })()
     return () => {
@@ -107,8 +111,8 @@ export function BulkSharePanel() {
     } catch (err) {
       setError(
         err instanceof HubApiError && err.code === 'confirm'
-          ? t('bulkShare.needsConfirm')
-          : t('bulkShare.failed'),
+          ? 'bulkShare.needsConfirm'
+          : 'bulkShare.failed',
       )
     } finally {
       setBusy(false)
@@ -123,7 +127,7 @@ export function BulkSharePanel() {
 
   return (
     <div className="space-y-4" data-testid="bulk-share">
-      {error ? <Callout tone="warning">{error}</Callout> : null}
+      {error ? <Callout tone="warning">{t(error)}</Callout> : null}
       {workspaces && workspaces.length > 1 ? (
         <SelectField
           label={t('bulkShare.workspace')}
