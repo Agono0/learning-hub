@@ -154,7 +154,6 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
  * KNOWN_EXCEPTIONS, which is a short capped list of accepted cases.
  */
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'app/canvas/page.tsx': { 'click-needs-keyboard': 1 },
   'app/decks/page.tsx': { 'error-text-needs-alert': 3 },
   'app/mindmap/page.tsx': { 'click-needs-keyboard': 1 },
   'app/online/page.tsx': { 'click-needs-keyboard': 1 },

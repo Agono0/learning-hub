@@ -205,6 +205,11 @@ export const ar: Record<string, string> = {
     '\u0645\u0644\u0627\u0621\u0645\u0629 \u0627\u0644\u0645\u062d\u062a\u0648\u0649',
   'canvas.find.placeholder': '\u0627\u0628\u062d\u062b \u0639\u0646 \u0639\u0646\u0635\u0631\u2026',
   'canvas.find.aria': '\u0627\u0628\u062d\u062b \u0639\u0646 \u0639\u0646\u0635\u0631',
+  'canvas.node.label':
+    '\u0639\u0646\u0635\u0631 \u0641\u064a \u0627\u0644\u0644\u0648\u062d\u0629: {text}',
+  'canvas.node.untitled': '\u0628\u0644\u0627 \u0646\u0635',
+  'canvas.node.hint':
+    '\u062d\u0631\u0651\u0643 \u0627\u0644\u0639\u0646\u0635\u0631 \u0628\u0645\u0641\u0627\u062a\u064a\u062d \u0627\u0644\u0623\u0633\u0647\u0645\u060c \u0648\u0645\u0639 \u0645\u0641\u062a\u0627\u062d \u0627\u0644\u062a\u062d\u0648\u064a\u0644 \u062e\u0637\u0648\u0629 \u0623\u0643\u0628\u0631.',
   'canvas.views.save': '\u062d\u0641\u0638 \u0627\u0644\u0639\u0631\u0636',
   'canvas.views.name-taken':
     '\u064a\u0648\u062c\u062f \u0639\u0631\u0636 \u0628\u0647\u0630\u0627 \u0627\u0644\u0627\u0633\u0645 \u0628\u0627\u0644\u0641\u0639\u0644.',
@@ -257,7 +262,8 @@ export const ar: Record<string, string> = {
   'search.scope.notes': 'ملاحظات',
   'search.scope.reading': 'قراءات',
   'search.scope.cards': 'بطاقات',
-  'search.results.see-all': '{count, plural, zero {لا نتائج في {scope}} one {عرض النتيجة الوحيدة في {scope}} two {عرض النتيجتين في {scope}} few {عرض كل # نتائج في {scope}} many {عرض كل # نتيجة في {scope}} other {عرض كل # نتيجة في {scope}}}',
+  'search.results.see-all':
+    '{count, plural, zero {لا نتائج في {scope}} one {عرض النتيجة الوحيدة في {scope}} two {عرض النتيجتين في {scope}} few {عرض كل # نتائج في {scope}} many {عرض كل # نتيجة في {scope}} other {عرض كل # نتيجة في {scope}}}',
   'search.results.load-more': 'تحميل المزيد في {scope}',
   'graph.stats.title': 'النمو',
   'graph.stats.chart': 'رسم',
