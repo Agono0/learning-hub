@@ -144,6 +144,9 @@ export function DatabaseWorkspace() {
     let alive = true
     const n = ++sequence.current
     setLoading(true)
+    // A new load supersedes the previous one's verdict: without this, a failed load leaves its
+    // alert up while the retry is in flight, and a successful retry leaves it up for good.
+    setError('')
     databaseRequest<{ database: DatabaseState }>(`databases/${id}`, scope)
       .then(async ({ database: d }) => {
         // A reply without a views list is a refused load, not a database to draw.
