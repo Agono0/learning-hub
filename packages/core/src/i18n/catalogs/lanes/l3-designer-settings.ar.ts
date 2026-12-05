@@ -476,6 +476,24 @@ export const ar: Record<string, string> = {
   'diagnostics.hub.outbound.title': 'الطلبات الصادرة',
   'diagnostics.hub.outbound.body':
     'الفحوص التي يجتازها أي طلب يخرج من التطبيق: عناوين مرفوضة، وإعادة توجيه لا تُتبع، ولا رجوع إلى مسار بديل.',
+  'diagnostics.hub.group.interface': 'الواجهة',
+  'diagnostics.hub.group.service': 'الخدمة والنشر',
+  'diagnostics.hub.direction.title': 'فحص الاتجاه',
+  'diagnostics.hub.direction.body':
+    'ألصق قائمة الفئات أو مصدر المكوّن، لترى أي جانب فيزيائي يحتاج إلى مقابله المنطقي في العربية.',
+  'diagnostics.hub.quality.title': 'فحوص الجودة',
+  'diagnostics.hub.quality.body': 'فحوص إمكانية الوصول والترجمة، تُجرى على ما يراه القارئ.',
+  'diagnostics.hub.translations.title': 'فحوص الترجمة',
+  'diagnostics.hub.translations.body':
+    'فحص الرسائل على كل رسالة إنجليزية، والمسارات التي ينقص نصها العربي مفاتيح يملكها النص الإنجليزي.',
+  'diagnostics.hub.flags.title': 'مفاتيح الميزات',
+  'diagnostics.hub.flags.body':
+    'مفاتيح الميزات التي يعلنها هذا الإصدار، وما تُفضي إليه هنا، ومفاتيح الإيقاف التي يمكن سحبها أثناء الحوادث.',
+  'diagnostics.hub.reliability.title': 'الموثوقية',
+  'diagnostics.hub.reliability.body': 'ميزانيات الأخطاء، وقواعد الانقطاع، والتشغيلات الليلية، والأهداف.',
+  'diagnostics.hub.platformServer.title': 'خادم المنصة',
+  'diagnostics.hub.platformServer.body':
+    'هل هذا النشر مكشوف: كيف يرتبط الخادم، وما الذي يحميه، ومساراته وسياسته.',
   'shell.navShort.diagnostics': 'تشخيص',
   'shell.nav.vault-health': 'سلامة الأسرار',
   'shell.nav.vault-erasure': 'محو الخزنة',
@@ -490,6 +508,7 @@ export const ar: Record<string, string> = {
   'shell.nav.settings-sub-processors': 'المعالجون الفرعيون',
   'shell.nav.settings-developer': 'أدوات المطوّرين',
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
+  'shell.nav.settings-compliance': 'قائمة الامتثال',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
   'shell.nav.settings-vault-metadata': 'بيانات الخزنة الوصفية',
   'shell.nav.settings-capture': 'إعدادات الالتقاط',
