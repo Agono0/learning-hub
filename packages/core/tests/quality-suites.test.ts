@@ -3,8 +3,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { CATALOGS } from '../src/i18n'
-import {
 import { en as l9En } from '../src/i18n/catalogs/lanes/l9-courses-social'
+import {
   A11Y_EXCEPTION_CAP,
   ARABIC_FIXTURES,
   CONTRAST_TARGET,
