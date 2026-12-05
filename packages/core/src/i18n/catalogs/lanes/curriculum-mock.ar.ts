@@ -3,17 +3,19 @@ export const ar: Record<string, string> = {
   'cls.mock.countdown':
     'العدّ التنازلي: {count, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'cls.mock.cepeda':
-    'نافذة سيبيدا: باعد بين المراجعات بمقدار {min}-{max} يومًا (10-20% من فترة {days} يومًا). كل {rec} يومًا اختيار افتراضي جيد.',
+    'نافذة سيبيدا: باعد بين المراجعات بمقدار {min}-{max} يومًا (10-20% من فترة {days} يومًا). كل {rec, plural, zero {أقل من يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} اختيار افتراضي جيد.',
   'cls.mock.chipMock': 'اختبار تجريبي',
   'cls.mock.chipWorry': 'تفريغ القلق',
   'cls.mock.rest': 'راحة',
   'cls.mock.examTitle': 'عنوان الاختبار',
   'cls.mock.examDate': 'تاريخ الاختبار',
   'cls.mock.setDate': 'حدّد تاريخ الاختبار',
-  'cls.mock.start': 'ابدأ اختبارًا تجريبيًا ({n} دقيقة)',
+  'cls.mock.start':
+    'ابدأ اختبارًا تجريبيًا ({n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}})',
   'cls.mock.worryTitle': 'قبل أن تبدأ: عشر دقائق لتفريغ القلق',
   'cls.mock.worryPlaceholder': 'اكتب بحرية عمّا يقلقك…',
-  'cls.mock.worryMore': 'اكتب {n} حرفًا إضافيًا لتبدأ المؤقت.',
+  'cls.mock.worryMore':
+    'اكتب {n, plural, zero {أقل من حرف} one {حرفًا واحدًا إضافيًا} two {حرفين إضافيين} few {# أحرف إضافية} many {# حرفًا إضافيًا} other {# حرف إضافي}} لتبدأ المؤقت.',
   'cls.mock.worryReady': 'جاهز. يبدأ المؤقت عند الضغط على الزر.',
   'cls.mock.worryStart': 'انتهى التفريغ، ابدأ المؤقت',
   'cls.mock.paperTitle':

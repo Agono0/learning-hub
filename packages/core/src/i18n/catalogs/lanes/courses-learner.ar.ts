@@ -11,14 +11,16 @@ export const ar: Record<string, string> = {
   'cls.exam.subtitle':
     '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}} · النجاح من {pass}%',
   'cls.exam.best': ' · أفضل نتيجة لك حتى الآن: {best}%',
-  'cls.exam.aboutMinutes': 'نحو {n} دقيقة',
+  'cls.exam.aboutMinutes':
+    '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة تقريبًا} two {دقيقتان تقريبًا} few {نحو # دقائق} many {نحو # دقيقة} other {نحو # دقيقة}}',
   'cls.exam.passed': 'نجحت بنسبة {score}%',
   'cls.exam.failed': '{score}% — المطلوب {need}%',
   'cls.exam.claim': 'احصل على شهادتك',
   'cls.exam.certMissing': 'للحصول على الشهادة: {missing}',
   'cls.exam.retryAdvice':
     'راجع الشروح أدناه، وتدرّب على الدروس الأضعف، ثم حاول مرة أخرى. إعادة الاختبار بعد التغذية الراجعة هي ما يثبّت التعلّم.',
-  'cls.exam.suggested': 'الوقت المقترح: نحو {n} دقيقة. لا يوجد عدّ تنازلي، فخذ الوقت الذي تحتاجه.',
+  'cls.exam.suggested':
+    'الوقت المقترح: {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}. لا يوجد عدّ تنازلي، فخذ الوقت الذي تحتاجه.',
   'cls.exam.question': 'السؤال {n}',
   'cls.exam.correct': 'صحيحة',
   'cls.exam.incorrect': 'خاطئة',
@@ -29,18 +31,22 @@ export const ar: Record<string, string> = {
   'cls.exam.retake': 'أعد الاختبار',
   'cls.lesson.workedExample': 'مثال محلول {n}',
   'cls.lesson.predict': 'توقّع الخطوة {n} في ذهنك أولًا، ثم تحقّق.',
-  'cls.lesson.showStep': 'أظهر الخطوة {n} من {total}',
+  'cls.lesson.showStep':
+    'أظهر الخطوة {n} من {total, plural, zero {لا خطوات} one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}}',
   'cls.lesson.answer': 'الإجابة',
   'cls.lesson.keyTerms': 'المصطلحات الأساسية: تذكّر أولًا ثم اضغط للتحقق',
   'cls.lesson.whatMeans': 'ماذا يعني؟',
   'cls.lesson.practice': 'التدريب',
-  'cls.lesson.answered': 'أُجيب عن {done} من {total} · كل سؤال يعود في مراجعاتك',
+  'cls.lesson.answered':
+    'أُجيب عن {done} من {total, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالين} few {# أسئلة} many {# سؤالًا} other {# سؤال}} · كل سؤال يعود في مراجعاتك',
   'cls.lesson.none': 'لم يُحدَّد درس',
   'cls.lesson.loading': 'جارٍ تحميل الدرس',
   'cls.lesson.notFound': 'الدرس غير موجود',
   'cls.lesson.breadcrumb': 'مسار التنقل',
-  'cls.lesson.position': 'الدرس {n} من {total}',
-  'cls.lesson.minutes': '{n} دقيقة',
+  'cls.lesson.position':
+    'الدرس {n} من {total, plural, zero {لا دروس} one {درس واحد} two {درسين} few {# دروس} many {# درسًا} other {# درس}}',
+  'cls.lesson.minutes':
+    '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'cls.lesson.completed': 'مكتمل',
   'cls.lesson.goal': 'الهدف:',
   'cls.lesson.lockedTitle': 'يبني على مهارات لم تُتقنها بعد',
@@ -72,19 +78,25 @@ export const ar: Record<string, string> = {
   'cls.courses.import': 'استيراد',
   'cls.courses.importLhcf': 'استيراد LHCF',
   'cls.courses.loadError': 'تعذّر تحميل الدورات',
-  'cls.courses.lessonsCount': '{done}/{total} دروس',
-  'cls.courses.hours': '~{n} س',
+  'cls.courses.lessonsCount':
+    '{done}/{total, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}}',
+  'cls.courses.hours':
+    '~{n, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'cls.courses.certified': 'حاصل على شهادة',
   'cls.courses.ringLabel': '{title}: اكتمل {pct}%',
   'cls.courses.continue': 'تابع التعلّم · {title}',
-  'cls.courses.lessonsDone': 'أُنجز {done} من {total} دروس',
+  'cls.courses.lessonsDone':
+    'أُنجز {done} من {total, plural, zero {لا دروس} one {درس واحد} two {درسين} few {# دروس} many {# درسًا} other {# درس}}',
   'cls.courses.resume': 'استئناف',
-  'cls.courses.starterCounts': '{lessons} دروس · {exercises} تمارين',
+  'cls.courses.starterCounts':
+    '{lessons, plural, zero {لا دروس} one {درس واحد} two {درسان} few {# دروس} many {# درسًا} other {# درس}} · {exercises, plural, zero {لا تمارين} one {تمرين واحد} two {تمرينان} few {# تمارين} many {# تمرينًا} other {# تمرين}}',
   'cls.courses.openCourse': 'افتح الدورة',
   'cls.courses.install': 'تثبيت',
   'cls.courses.installing': 'جارٍ التثبيت…',
-  'cls.courses.installAll': 'ثبّت كل الدورات التمهيدية ({n})',
-  'cls.courses.installAllShort': 'ثبّت الكل ({n})',
+  'cls.courses.installAll':
+    'ثبّت كل الدورات التمهيدية ({n, plural, zero {لا دورات} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}})',
+  'cls.courses.installAllShort':
+    'ثبّت الكل ({n, plural, zero {لا شيء} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}})',
   'cls.courses.starterTitle': 'ابدأ بنقرة واحدة من المكتبة التمهيدية المدمجة',
   'cls.courses.starterBody':
     'دورات تعمل دون اتصال ومبنية على الأبحاث، فيها تمارين تفاعلية وأمثلة محلولة وشهادات. لا حاجة إلى مفتاح ذكاء اصطناعي.',
@@ -94,7 +106,8 @@ export const ar: Record<string, string> = {
   'cls.courses.statDone': 'دروس منجزة',
   'cls.courses.statDoneDetail': 'في كل الدورات',
   'cls.courses.statProgress': 'قيد التقدّم',
-  'cls.courses.statProgressDetail': 'من {total} دورات · {certified} بشهادة',
+  'cls.courses.statProgressDetail':
+    'من {total, plural, zero {لا دورات} one {دورة واحدة} two {دورتين} few {# دورات} many {# دورة} other {# دورة}} · {certified} بشهادة',
   'cls.courses.skillsHint': 'شجرة المهارات والعدّ التنازلي للاختبار:',
   'cls.courses.skillsLink': 'المهارات والاختبارات',
   'cls.courses.sheetTitle': 'مكتبة الدورات التمهيدية المدمجة',
@@ -102,7 +115,8 @@ export const ar: Record<string, string> = {
     'تتضمن كل دورة تمهيدية نظرية وأمثلة محلولة وبطاقات تدريب مجدولة بخوارزمية FSRS ومرحلة مشروع واختبارًا نهائيًا، إضافةً إلى اقتباسات منتقاة في علم التعلّم وجداول Major/PAO للتذكّر.',
   'cls.course.loading': 'جارٍ تحميل الدورة',
   'cls.course.notFound': 'الدورة غير موجودة',
-  'cls.course.minutes': '{n} دقيقة',
+  'cls.course.minutes':
+    '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'cls.course.exercises':
     '{n, plural, zero {لا تمارين} one {تمرين واحد} two {تمرينان} few {# تمارين} many {# تمرينًا} other {# تمرين}}',
   'cls.course.recommendedAfter': 'يُنصح به بعد المهارات السابقة',
@@ -119,8 +133,10 @@ export const ar: Record<string, string> = {
   'cls.course.copied': 'تم النسخ. ألصقه في أي محادثة ذكاء اصطناعي.',
   'cls.course.copyPrompt': 'انسخ الطلب',
   'cls.course.promptLabel': 'طلب التحسين',
-  'cls.course.progress': '{done} من {total} دروس',
-  'cls.course.hoursTotal': '~{n} س إجمالًا',
+  'cls.course.progress':
+    '{done} من {total, plural, zero {لا دروس} one {درس واحد} two {درسين} few {# دروس} many {# درسًا} other {# درس}}',
+  'cls.course.hoursTotal':
+    '~{n, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}} إجمالًا',
   'cls.course.continue': 'تابع: {title}',
   'cls.course.start': 'ابدأ: {title}',
   'cls.course.mixedHint': 'امزج تمارين كل دروس هذه الدورة (روهرر: التدريب المختلط)',
