@@ -168,8 +168,11 @@ export function SplitPanel({
           {source === undefined ? (
             <span className="text-tertiary">{t('l6m.split.paneEmpty')}</span>
           ) : stateOf(side).error ? (
-            <span className="text-status-warning-text" role="alert">
+            <span className="flex flex-col items-start gap-2 text-status-warning-text" role="alert">
               {t('l6m.split.textFailed')}
+              <Button size="sm" variant="ghost" onClick={stateOf(side).retry}>
+                {t('l6m.split.retry')}
+              </Button>
             </span>
           ) : textOf(side) === '' ? (
             <span className="text-tertiary">

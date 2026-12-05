@@ -9,7 +9,7 @@
  * document's text and answers empty when the document has none stored, which is a real case for a
  * link with no captured text.
  */
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 
 export interface DocumentText {
@@ -17,10 +17,18 @@ export interface DocumentText {
   loading: boolean
   /** The load failed. A caller must say so rather than render the empty text as the document. */
   error: boolean
+  /** Ask again. A failed read is retryable: nothing in it depends on what the reader typed. */
+  retry: () => void
 }
 
 export function useDocumentText(documentId: string | null): DocumentText {
-  const [state, setState] = useState<DocumentText>({ text: '', loading: false, error: false })
+  const [attempt, setAttempt] = useState(0)
+  const [state, setState] = useState<Omit<DocumentText, 'retry'>>({
+    text: '',
+    loading: false,
+    error: false,
+  })
+  const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
   useEffect(() => {
     if (documentId === null || documentId === '') {
@@ -42,7 +50,7 @@ export function useDocumentText(documentId: string | null): DocumentText {
     return () => {
       live = false
     }
-  }, [documentId])
+  }, [documentId, attempt])
 
-  return state
+  return { ...state, retry }
 }

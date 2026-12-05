@@ -74,6 +74,9 @@ export function VaultHealthStudio() {
     setWorkspaceId((cur) => cur || (sharedWorkspaces[0]?.id ?? ''))
   }, [sharedWorkspaces])
 
+  const [marksAttempt, setMarksAttempt] = useState(0)
+  const reloadMarks = useCallback(() => setMarksAttempt((n) => n + 1), [])
+
   useEffect(() => {
     if (!workspaceId) return
     let alive = true
@@ -91,7 +94,7 @@ export function VaultHealthStudio() {
     return () => {
       alive = false
     }
-  }, [workspaceId])
+  }, [workspaceId, marksAttempt])
 
   const run = useCallback(async () => {
     const { items, bad } = parseLines(text)
@@ -227,6 +230,9 @@ export function VaultHealthStudio() {
         {marksUnknown ? (
           <Callout tone="warning" title={t('health.marks.unknown.title')}>
             {t('health.marks.unknown.body')}
+            <Button variant="ghost" size="sm" className="mt-2" onClick={reloadMarks}>
+              {t('health.marks.unknown.retry')}
+            </Button>
           </Callout>
         ) : null}
       </section>

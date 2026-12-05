@@ -274,6 +274,7 @@ export const en: Record<string, string> = {
   'quarantine.error.title': 'The held files did not load',
   'quarantine.error.body': 'Nothing changed. Try again.',
   'quarantine.error.action': 'That file was not changed',
+  'health.marks.unknown.retry': 'Load the marks again',
   'health.marks.unknown.title': 'What was already accepted did not load',
   'health.marks.unknown.body':
     'The page cannot tell which groups you accepted before, so it will not accept again until the list loads. Reload to try.',

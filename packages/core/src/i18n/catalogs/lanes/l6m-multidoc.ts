@@ -31,6 +31,7 @@ export const en: Record<string, string> = {
   'l6m.split.paneEmpty': 'Empty pane',
   'l6m.split.noText': 'This document has no stored text to show.',
   'l6m.split.textFailed': 'This document did not load. Its text is not shown, and it is not empty.',
+  'l6m.split.retry': 'Try again',
   'l6m.split.pairs': 'Pairs you kept',
   'l6m.split.reopen': 'Open again',
   'l6m.tabs.title': 'Open documents',
