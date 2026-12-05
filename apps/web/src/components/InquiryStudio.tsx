@@ -65,9 +65,7 @@ export function InquiryStudio() {
   })
 
   // Learner Hypothesis
-  const [hypothesisText, setHypothesisText] = useState<string>(
-    t('s4m.inquiry.32'),
-  )
+  const [hypothesisText, setHypothesisText] = useState<string>(t('s4m.inquiry.32'))
   const [isFalsificationProbe, setIsFalsificationProbe] = useState<boolean>(false)
 
   // Trials Execution History
@@ -76,9 +74,7 @@ export function InquiryStudio() {
   // Anomalous Data Submissions
   const [anomalousSubmissions, setAnomalousSubmissions] = useState<AnomalousDataSubmission[]>([])
   const [selectedReaction, setSelectedReaction] = useState<AnomalousDataReaction>('theory_revision')
-  const [reactionExplanation, setReactionExplanation] = useState<string>(
-    t('s4m.inquiry.33'),
-  )
+  const [reactionExplanation, setReactionExplanation] = useState<string>(t('s4m.inquiry.33'))
 
   // FSRS Export Status
   const [isExported, setIsExported] = useState<boolean>(false)
@@ -155,13 +151,9 @@ export function InquiryStudio() {
             <span className="p-1.5 rounded-lg bg-teal-500/10 text-status-success-text dark:text-status-success-text">
               <FlaskConical className="w-5 h-5" />
             </span>
-            <h1 className="text-xl font-bold text-strong">
-              {t('s4m.inquiry.01')}
-            </h1>
+            <h1 className="text-xl font-bold text-strong">{t('s4m.inquiry.01')}</h1>
           </div>
-          <p className="text-xs text-secondary mt-1">
-            {t('s4m.inquiry.02')}
-          </p>
+          <p className="text-xs text-secondary mt-1">{t('s4m.inquiry.02')}</p>
         </div>
 
         {/* Lab Selector Dropdown */}
@@ -262,9 +254,7 @@ export function InquiryStudio() {
                   <Target className="w-3.5 h-3.5 text-status-success-text" />
                   {t('s4m.inquiry.07')}
                 </span>
-                <span className="text-11 text-tertiary">
-                  {t('s4m.inquiry.08')}
-                </span>
+                <span className="text-11 text-tertiary">{t('s4m.inquiry.08')}</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -350,9 +340,7 @@ export function InquiryStudio() {
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
                   {t('s4m.inquiry.11')}
                 </span>
-                <h2 className="text-base font-bold text-strong">
-                  {t('s4m.inquiry.12')}
-                </h2>
+                <h2 className="text-base font-bold text-strong">{t('s4m.inquiry.12')}</h2>
               </div>
               <Badge
                 tone={metrics.votatRigorIndex >= 0.8 ? 'success' : 'warning'}
@@ -562,9 +550,7 @@ export function InquiryStudio() {
 
             {/* Epistemic Articulation Textarea */}
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-              <label className="text-xs font-semibold text-strong">
-                {t('s4m.inquiry.23')}
-              </label>
+              <label className="text-xs font-semibold text-strong">{t('s4m.inquiry.23')}</label>
               <textarea
                 value={reactionExplanation}
                 onChange={(e) => setReactionExplanation(e.target.value)}
@@ -597,9 +583,7 @@ export function InquiryStudio() {
                 <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
                   {t('s4m.inquiry.25')}
                 </span>
-                <h2 className="text-base font-bold text-strong">
-                  {t('s4m.inquiry.26')}
-                </h2>
+                <h2 className="text-base font-bold text-strong">{t('s4m.inquiry.26')}</h2>
               </div>
               <Badge tone="success" className="text-xs">
                 {t('s4m.inquiry.27')}

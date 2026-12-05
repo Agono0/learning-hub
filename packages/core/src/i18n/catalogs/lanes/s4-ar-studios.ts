@@ -342,7 +342,8 @@ export const en: Record<string, string> = {
   's4m.contrastingcases.04':
     'Document discrepancies you noticed between surface properties and true behavior...',
   's4m.anchored.deck.builtLocally': 'Built on this device. The server did not calibrate this deck.',
-  's4m.argumentation.deck.builtLocally': 'Built on this device. The server did not calibrate this deck.',
+  's4m.argumentation.deck.builtLocally':
+    'Built on this device. The server did not calibrate this deck.',
   's4m.contrastingcases.05': 'PFL Preparation for Future Learning',
   's4m.contrastingcases.06': '1. Contrasting Cases & Discrimination',
   's4m.contrastingcases.07': '2. Invent Metric / Rule',
@@ -846,13 +847,15 @@ export const en: Record<string, string> = {
   's4m.anchored.18': 'Your Operational Ruling:',
   's4m.anchored.19': 'Mathematical & Constraint Justification:',
   's4m.anchored.20': 'Calibrated Situated Review Cards',
-  's4m.anchored.21': 'Click "Generate Calibrated FSRS-6 Review Deck" above to generate situated transfer flashcards scaled by your IKRS score.',
+  's4m.anchored.21':
+    'Click "Generate Calibrated FSRS-6 Review Deck" above to generate situated transfer flashcards scaled by your IKRS score.',
   's4m.anchored.22': 'Anchored Instruction Studio Tabs',
   's4m.anchored.23': 'e.g. approve_mission, delay_departure, reroute_to_depot',
   's4m.anchored.24': 'Articulate how extracted parameters prove constraint satisfaction...',
   's4m.anchored.25': 'Analyzing situated constraints and sub-goal dependencies.',
   's4m.inquiry.01': 'Scientific Inquiry & Dual-Space Discovery Studio',
-  's4m.inquiry.02': 'Klahr & Dunbar (1988) SDDS · Chen & Klahr (1999) VOTAT · Chinn & Brewer (1993) Anomalous Data',
+  's4m.inquiry.02':
+    'Klahr & Dunbar (1988) SDDS · Chen & Klahr (1999) VOTAT · Chinn & Brewer (1993) Anomalous Data',
   's4m.inquiry.03': 'Inquiry Lab:',
   's4m.inquiry.04': 'Step 1: Hypothesis Space Search (Klahr & Dunbar 1988)',
   's4m.inquiry.05': 'Guiding Empirical Research Question:',
@@ -860,7 +863,8 @@ export const en: Record<string, string> = {
   's4m.inquiry.07': 'Independent Variables Calibration (VOTAT Parameter Control):',
   's4m.inquiry.08': 'Vary ONE variable at a time relative to prior run',
   's4m.inquiry.09': 'Articulate Your Causal Hypothesis (Before Executing Trial):',
-  's4m.inquiry.10': 'This trial is explicitly designed as a Popperian falsification probe (stress-testing boundaries).',
+  's4m.inquiry.10':
+    'This trial is explicitly designed as a Popperian falsification probe (stress-testing boundaries).',
   's4m.inquiry.11': 'Step 2: Experiment Space Search (Chen & Klahr 1999)',
   's4m.inquiry.12': 'Empirical Trial History & Variable Isolation Audit',
   's4m.inquiry.13': 'No experimental trials executed yet.',
@@ -880,10 +884,14 @@ export const en: Record<string, string> = {
   's4m.inquiry.27': 'Discovery Validated',
   's4m.inquiry.28': 'Universal Structural Invariant:',
   's4m.inquiry.29': 'Scientific Inquiry Phases',
-  's4m.inquiry.30': 'State expected causal dependency between independent variable and observed output...',
-  's4m.inquiry.31': 'Explain why the anomalous observation occurred using physical or mechanistic principles...',
-  's4m.inquiry.32': 'Increasing bob mass will increase downward gravitational acceleration and shorten the period.',
-  's4m.inquiry.33': 'Inertial mass exactly balances gravitational mass in the equation of motion a = g sin(θ), making the period strictly invariant to bob mass.',
+  's4m.inquiry.30':
+    'State expected causal dependency between independent variable and observed output...',
+  's4m.inquiry.31':
+    'Explain why the anomalous observation occurred using physical or mechanistic principles...',
+  's4m.inquiry.32':
+    'Increasing bob mass will increase downward gravitational acceleration and shorten the period.',
+  's4m.inquiry.33':
+    'Inertial mass exactly balances gravitational mass in the equation of motion a = g sin(θ), making the period strictly invariant to bob mass.',
   's4m.apprenticeship.03': 'Domain Modeling Suite:',
   's4m.chrome.evaluateSession': 'Evaluate Session',
   's4m.chrome.analyzing': 'Analyzing…',
