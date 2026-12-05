@@ -1558,7 +1558,7 @@ export const en: Record<string, string> = {
   'l9.exp.download': 'Download the file',
   'l9.exp.failed': 'The export could not be made. Nothing changed. Try again.',
   'l9.exp.ready':
-    'Ready. {courses} courses, {submissions} submissions, {certificates} certificates. Your account keeps everything.',
+    'Ready. {courses, plural, one {# course} other {# courses}}, {submissions, plural, one {# submission} other {# submissions}}, {certificates, plural, one {# certificate} other {# certificates}}. Your account keeps everything.',
   'l9.cert.title': 'Certificate',
   'l9.cert.loading': 'Loading the certificate',
   'l9.cert.loadError': 'Could not load the certificate. Try again in a moment.',

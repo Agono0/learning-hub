@@ -105,7 +105,13 @@ export function LearnerExportPanel({ locale }: { locale?: string }) {
         <>
           <ExportInfoBody info={info} t={t} />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" disabled={busy} onClick={() => void run()}>
+            {/* Once the file is ready the download is the main action; running again stays a quiet ghost. */}
+            <Button
+              type="button"
+              variant={done ? 'ghost' : 'primary'}
+              disabled={busy}
+              onClick={() => void run()}
+            >
               {busy ? t.t('l9.exp.working') : t.t('l9.exp.run')}
             </Button>
             {done ? (
