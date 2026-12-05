@@ -24,13 +24,15 @@ const translate: CopyTranslate = (key, params) => {
 
 describe('teachingCopy', () => {
   it('returns the translation when the key is in the catalog', () => {
-    expect(teachingCopy(translate, 'tch.sys.blocked.label', 'Blocked practice')).toBe('التدريب بالكتل')
+    expect(teachingCopy(translate, 'tch.sys.blocked.label', 'Blocked practice')).toBe(
+      'التدريب بالكتل',
+    )
   })
 
   it('returns the fallback when the translator hands the key back', () => {
-    expect(teachingCopy(translate, 'tch.sys.adaptive-new-dose.label', 'Adaptive new-card dose')).toBe(
-      'Adaptive new-card dose',
-    )
+    expect(
+      teachingCopy(translate, 'tch.sys.adaptive-new-dose.label', 'Adaptive new-card dose'),
+    ).toBe('Adaptive new-card dose')
   })
 
   it('returns the fallback when the translated value is empty', () => {

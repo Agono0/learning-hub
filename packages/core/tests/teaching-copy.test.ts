@@ -26,7 +26,10 @@ function registryCopy(): Array<{ key: string; english: string | null }> {
   for (const system of TEACHING_SYSTEMS) {
     for (const field of SYSTEM_COPY_FIELDS) {
       const value = system[field]
-      rows.push({ key: systemCopyKey(system.id, field), english: typeof value === 'string' ? value : null })
+      rows.push({
+        key: systemCopyKey(system.id, field),
+        english: typeof value === 'string' ? value : null,
+      })
     }
   }
   for (const approach of REJECTED_APPROACHES) {

@@ -85,8 +85,7 @@ export function CourseTeachingSystemPanel({
 }) {
   const t = useAppTranslator(locale)
   // Registry words are English data; the catalog holds the Arabic and English under keys.
-  const copy = (key: string, fallback: string) =>
-    teachingCopy((k, p) => t.t(k, p), key, fallback)
+  const copy = (key: string, fallback: string) => teachingCopy((k, p) => t.t(k, p), key, fallback)
   const valueText = (value: unknown) => {
     const key = resolvedValueKey(value)
     return key ? copy(key, String(value)) : String(value)

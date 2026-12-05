@@ -64,7 +64,8 @@ export const en: Record<string, string> = {
     'session order — groups cards back into deck (or lesson) blocks instead of interleaving',
   'tch.sys.blocked.evidence':
     'Brunmair & Richter (2019), Psychological Bulletin 145:1029 — g = 0.42 overall, g = 0.34 for maths, g = -0.39 for word materials; Rohrer & Taylor (2007); Rohrer et al. (2020) d = 0.83',
-  'tch.sys.blocked.caveat': 'Blocking is the better choice for vocabulary and word lists, and unclear for prose.',
+  'tch.sys.blocked.caveat':
+    'Blocking is the better choice for vocabulary and word lists, and unclear for prose.',
   'tch.sys.recall-formats.label': 'Recall formats only (no multiple choice)',
   'tch.sys.recall-formats.blurb':
     'Multiple-choice cards are left out of the session, so every answer is produced, not recognised.',
