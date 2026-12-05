@@ -89,6 +89,7 @@ import {
   Telescope,
   Timer,
   Trophy,
+  User,
   UserCog,
   Upload,
   Users,
@@ -608,6 +609,8 @@ export const NAV: NavGroup[] = [
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
       { href: '/settings', label: 'Settings', icon: Settings },
+      // The account screen (handle and address) had no entry and no link, so it was unreachable.
+      { href: '/settings/account', label: 'Account', icon: User },
       { href: '/settings/developer', label: 'Developer', icon: KeyRound },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
       { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
