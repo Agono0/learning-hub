@@ -12,6 +12,9 @@ import { InboxEmpty } from '../src/components/capture/InboxEmpty'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { ar as wholeAr } from '@learning-hub/core/i18n/catalogs/ar'
 
+/** The lane's own keys, so a key that leaves the catalog fails here instead of being typed twice. */
+const K = Object.fromEntries(Object.keys(wholeAr).map((k) => [k, k])) as Record<string, string>
+
 const counts = (over: Partial<InboxCounts> = {}): InboxCounts => ({
   new: 0,
   accepted: 0,
@@ -78,7 +81,9 @@ describe('InboxEmpty', () => {
     // wraps the count in bidi isolates (U+2068/U+2069) so an RTL line keeps its number in place,
     // so both sides are compared with those isolates stripped.
     const strip = (v: string) => v.replace(/[\u2068\u2069]/g, '')
-    const expected = createTranslator('ar', { ar: wholeAr }).t('l6.inboxEmpty.cleared.title', {
+    const expected = createTranslator('ar', { ar: wholeAr }).t(
+      K['l6.inboxEmpty.cleared.title']!,
+      {
       count: 4,
     })
     expect(strip(out)).toContain(strip(expected))

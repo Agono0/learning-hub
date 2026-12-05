@@ -52,8 +52,12 @@ import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { en as en_vlt_epoch } from '@learning-hub/core/i18n/catalogs/lanes/vlt-epoch'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
 
 registerLaneCatalogs({
+  'l5-owner-auth': en_l5_owner_auth,
+  's4-english-leftovers': en_s4_english_leftovers,
   'a15-settings-a11y': en_a15_settings_a11y,
   'a16-capture-accessibility': en_a16_capture_accessibility,
   'a16-capture-quick': en_a16_capture_quick,

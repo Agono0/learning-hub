@@ -35,8 +35,10 @@ import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wi
 import { en as en_foc_week } from '@learning-hub/core/i18n/catalogs/lanes/foc-week'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_tutor_page } from '@learning-hub/core/i18n/catalogs/lanes/tutor-page'
+import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
 
 registerLaneCatalogs({
+  'a15-route-focus': en_a15_route_focus,
   'interference-page': en_interference_page,
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,

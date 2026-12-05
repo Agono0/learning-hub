@@ -3,6 +3,8 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { ar as l9Ar } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social.ar'
+import { en as l9En } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
 import {
   CourseModerationPanel,
   ModerationBoundary,
@@ -87,8 +89,8 @@ describe('refusal copy reaches the page in the reader language', () => {
       refusalBlockers: ['second_mark', HELD],
     }
     const out = html(React.createElement(ReleaseRefusal, { release, t: tAr }))
-    expect(out).toContain(tAr.t('l9.mod.blocker.second_mark'))
-    expect(out).toContain(tAr.t('l9.mod.blocker.held'))
+    expect(out).toContain(l9Ar['l9.mod.blocker.second_mark'])
+    expect(out).toContain(l9Ar['l9.mod.blocker.held'])
     expect(out).not.toContain('Nothing released')
     const unknown = html(
       React.createElement(ReleaseRefusal, {
@@ -96,7 +98,7 @@ describe('refusal copy reaches the page in the reader language', () => {
         t: tAr,
       }),
     )
-    expect(unknown).toContain(tAr.t('l9.mod.blocker.unknown'))
+    expect(unknown).toContain(l9Ar['l9.mod.blocker.unknown'])
     expect(unknown).not.toContain('English sentence')
     expect(html(React.createElement(ReleaseRefusal, { release: { refusal: null }, t: tAr }))).toBe(
       '',
@@ -105,7 +107,7 @@ describe('refusal copy reaches the page in the reader language', () => {
 
   it('words what is outstanding on a mark without the server sentence', () => {
     const out = html(React.createElement(OutstandingNote, { view, t: tAr }))
-    expect(out).toContain(tAr.t('l9.mod.blocker.second_mark'))
-    expect(out).not.toContain(createTranslator('en').t('l9.mod.blocker.second_mark'))
+    expect(out).toContain(l9Ar['l9.mod.blocker.second_mark'])
+    expect(out).not.toContain(l9En['l9.mod.blocker.second_mark'])
   })
 })

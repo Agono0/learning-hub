@@ -50,6 +50,6 @@ it('leaves no English panel heading on the first tab', () => {
   const english = createAppTranslator('en', '', { catalogs: { en: s4En } })
   const text = strip(container.textContent ?? '')
 
-  expect(text).not.toContain(strip(english.t('s4m.anchored.02')))
-  expect(text).not.toContain(strip(english.t('s4m.anchored.05')))
+  expect(text).not.toContain(strip(s4En['s4m.anchored.02']))
+  expect(text).not.toContain(strip(s4En['s4m.anchored.05']))
 })
