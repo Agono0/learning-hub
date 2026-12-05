@@ -1878,7 +1878,9 @@ export const ar: Record<string, string> = {
   'settings.shortcuts.otherAction': 'إجراء آخر',
   'settings.shortcuts.recording': 'اضغط مفتاحًا…',
   'settings.shortcuts.off': 'متوقف',
-  'settings.shortcuts.rebind': '{key}. أعد ربط {action}',
+  // The key is Latin text in an Arabic sentence; the isolates keep its direction from deciding the
+  // sentence's, so the full stop stays after the key.
+  'settings.shortcuts.rebind': '\u2068{key}\u2069. أعد ربط {action}',
   'settings.shortcuts.turnOff': 'أوقف {action}',
   'settings.shortcuts.reset': 'أعد {action} إلى الافتراضي',
   'settings.shortcuts.binding.task.cursor-down': 'حرّك المؤشر للأسفل',

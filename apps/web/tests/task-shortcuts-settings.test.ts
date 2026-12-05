@@ -52,3 +52,12 @@ describe('ShortcutsSection accessible names', () => {
     }
   })
 })
+
+describe('ShortcutsSection Arabic rebind name', () => {
+  it('isolates the Latin key so it cannot reorder the Arabic sentence', async () => {
+    const { ar } = await import('@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar')
+    const value = (ar as Record<string, string>)['settings.shortcuts.rebind']!
+    expect(value.startsWith('\u2068{key}\u2069. ')).toBe(true)
+    expect(value).toContain('{action}')
+  })
+})
