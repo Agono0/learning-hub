@@ -135,6 +135,7 @@ export const ar: Record<string, string> = {
   'design.new': 'تصميم جديد',
   'design.newName': 'تصميمي',
   'design.copyName': 'نسخة من {name}',
+  'design.switchBlocked': 'احفظ تغييراتك أو أعد تعيينها قبل فتح تصميم آخر.',
   'design.copy': 'نسخ',
   'design.active': 'قيد الاستخدام',
   'design.editor.pick': 'اختر تصميمًا لتعديله أو ابدأ تصميمًا جديدًا.',

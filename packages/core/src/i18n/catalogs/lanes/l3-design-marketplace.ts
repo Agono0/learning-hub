@@ -141,6 +141,7 @@ export const en: Record<string, string> = {
   'design.new': 'New design',
   'design.newName': 'My design',
   'design.copyName': '{name} copy',
+  'design.switchBlocked': 'Save or reset your changes before opening another design.',
   'design.copy': 'Copy',
   'design.active': 'In use',
   'design.editor.pick': 'Pick a design to edit, or start a new one.',
