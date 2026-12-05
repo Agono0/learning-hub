@@ -146,10 +146,15 @@ export const POST = withRoute(async (req: Request) => {
       for (const card of rows) cardsById.set(card.id, card)
     }
     const graded = withTransaction((tx) => {
-      const out: { cardId: number; skillId: number | null; pKnownAfter: number }[] = []
+      const out: { cardId: number; skillId: number | null; pKnownAfter: number; correct: boolean }[] =
+        []
       for (const r of results) {
         const card = cardsById.get(r.cardId)
         if (!card) continue
+        // A card suspended while the paper was open is out of rotation. It is not scored and no
+        // mastery moves for it: the learner retired it, and grading it would keep a retired card's
+        // skill estimate moving on an answer they gave to a card the scheduler no longer shows.
+        if (card.suspended) continue
         // A submitted answer is scored here, from the stored card. The client's own `outcome` is
         // not consulted when it sent an answer: the browser does not decide a score.
         const outcome =
@@ -161,9 +166,14 @@ export const POST = withRoute(async (req: Request) => {
         const correct = outcome >= 0.5
         if (card.skillId) {
           const applied = applySkillResponse(tx, { skillId: card.skillId, outcome, correct })
-          out.push({ cardId: card.id, skillId: card.skillId, pKnownAfter: applied.pKnownAfter })
+          out.push({
+            cardId: card.id,
+            skillId: card.skillId,
+            pKnownAfter: applied.pKnownAfter,
+            correct,
+          })
         } else {
-          out.push({ cardId: card.id, skillId: null, pKnownAfter: 0 })
+          out.push({ cardId: card.id, skillId: null, pKnownAfter: 0, correct })
         }
       }
       return out
