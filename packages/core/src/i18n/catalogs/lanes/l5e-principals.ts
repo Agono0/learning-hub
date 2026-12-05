@@ -76,6 +76,9 @@ export const en: Record<string, string> = {
   'principals.role.confirm.ok': 'Change role',
   'principals.state.failed': 'That change did not go through. Try again.',
   'principals.remove.failed': 'The member was not removed. Try again.',
+  'principals.refused.lastOwner': 'This is the last owner. Transfer ownership first.',
+  'principals.refused.lastAdmin': 'This is the last admin. Another admin has to stay.',
+  'principals.refused.ownerRemoval': 'The owner cannot be removed. Transfer ownership first.',
   'principals.empty': 'No members yet',
   // Access changes (PRM-102).
   'access.downgrade.toast': 'Your role changed to {role}',

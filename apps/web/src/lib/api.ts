@@ -348,7 +348,10 @@ export function withRoute<C = unknown>(
       if (err instanceof ApiError)
         return finish(jsonError(err.status, err.message, err.detail, err.code))
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
-      if (err instanceof ValidationError) return finish(jsonError(400, err.message))
+      // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
+      // always did, and the two refusals a members screen has to explain now carry one.
+      if (err instanceof ValidationError)
+        return finish(jsonError(400, err.message, undefined, err.code))
       // A handler that parses a query with `schema.parse` throws this. It is the caller's input,
       // not a fault, so it answers 400 like `readJson` does (the message names fields, not values).
       if (err instanceof ZodError) return finish(jsonError(400, 'Invalid request'))

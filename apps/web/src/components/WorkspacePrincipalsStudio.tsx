@@ -191,9 +191,14 @@ export function WorkspacePrincipalsStudio() {
    * which is what every failure used to say.
    */
   const failureLine = (err: unknown, fallback: string): string => {
+    const code = apiFailureCode(err)
+    // The two refusals that most often stop a team being administered, in the reader's language
+    // rather than as the server's English sentence.
+    if (code === 'last_owner') return t('principals.refused.lastOwner')
+    if (code === 'last_admin') return t('principals.refused.lastAdmin')
+    if (code === 'owner_removal') return t('principals.refused.ownerRemoval')
     const status = apiFailureStatus(err)
     if (status !== 401 && status !== 403) return fallback
-    const code = apiFailureCode(err)
     return code === 'capability_missing'
       ? t('principals.refused.capability')
       : t('principals.refused.ownerOnly')
