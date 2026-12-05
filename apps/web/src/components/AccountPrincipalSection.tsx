@@ -137,7 +137,10 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveHandle()} disabled={busy !== null || handleState === 'taken' || !handle}>
+          <Button
+            onClick={() => void saveHandle()}
+            disabled={busy !== null || handleState === 'taken' || !handle}
+          >
             {t('principal.handle.save')}
           </Button>
           {saved === 'handle' ? <span role="status">{t('principal.handle.saved')}</span> : null}

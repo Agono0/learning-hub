@@ -124,7 +124,7 @@ describe('findSmallTouchTargets', () => {
   })
   it('still reads a small control that follows a commented one', () => {
     const src = [
-      "<button /* it's fine */ className=\"min-h-11\">a</button>",
+      '<button /* it\'s fine */ className="min-h-11">a</button>',
       '<button className="h-3 w-3">b</button>',
     ].join('\n')
     expect(findSmallTouchTargets(src).map((f) => f.line)).toEqual([2])

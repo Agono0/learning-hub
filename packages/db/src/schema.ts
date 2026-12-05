@@ -783,9 +783,7 @@ export const courseTeachingAdaptations = table(
       .references(() => courses.id, { onDelete: 'cascade' }),
     userId: text('user_id').notNull(),
     /** `{ teaching: TeachingConfigPatch, presentation: {...} }` — validated on write, never trusted. */
-    adaptations: text('adaptations', { mode: 'json' })
-      .$type<Record<string, unknown>>()
-      .notNull(),
+    adaptations: text('adaptations', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     /** The profile that produced it, for the learner's own "why" line. Never a diagnosis. */
     label: text('label'),
     updatedAt: text('updated_at').notNull(),

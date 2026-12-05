@@ -131,9 +131,7 @@ describe('share links', () => {
       await schema.resolveAccessLinkToken(made.token, { nowMs: Date.now() + 2 * 86_400_000 }),
     ).toEqual({ active: false })
     const list = await json(
-      await L.GET(
-        Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=p1`),
-      ),
+      await L.GET(Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=p1`)),
     )
     expect(list.links).toHaveLength(1)
     expect(JSON.stringify(list)).not.toContain(made.token)

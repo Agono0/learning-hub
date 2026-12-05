@@ -433,7 +433,8 @@ export function SleepConsolidationStudio({
             className="w-full accent-indigo-500"
           />
           <p className="text-10 text-faint">
-            Target cap under 42 dBA so playback stays in whisper range. Nothing on this device measures the room; the number is a target, not a reading.
+            Target cap under 42 dBA so playback stays in whisper range. Nothing on this device
+            measures the room; the number is a target, not a reading.
           </p>
         </div>
       </div>

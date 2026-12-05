@@ -25,7 +25,8 @@ const SPEC = join(ROOT, 'docs/product-spec')
 const implRe =
   /((?:apps\/(?:web|desktop|mobile)|packages\/[A-Za-z0-9_-]+)\/[A-Za-z0-9_./[\]@-]+?\.(?:tsx|jsx|ts|js))/g
 const testRe = /([A-Za-z0-9_./[\]@-]+\.(?:test|spec)\.(?:tsx|ts|jsx|js))/g
-const entryRe = /^apps\/web\/app\/.*\/(page|layout|route|template|error|not-found|loading)\.(tsx|ts)$/
+const entryRe =
+  /^apps\/web\/app\/.*\/(page|layout|route|template|error|not-found|loading)\.(tsx|ts)$/
 const impRe = /from\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]/g
 const EXT = ['', '.ts', '.tsx', '.js', '.jsx', '/index.ts', '/index.tsx']
 
@@ -127,7 +128,8 @@ function fixpath(p) {
   return normalize(p)
 }
 
-const excluded = (rp) => rp.startsWith('research/') || rp.includes('-as-built/') || !rp.includes('/')
+const excluded = (rp) =>
+  rp.startsWith('research/') || rp.includes('-as-built/') || !rp.includes('/')
 const stem = (p) => basename(stripExt(p))
 const uniq = (xs) => [...new Set(xs)].sort()
 

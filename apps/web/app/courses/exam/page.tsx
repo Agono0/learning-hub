@@ -221,9 +221,7 @@ function Exam() {
                   {r.feedback.map((f, j) => (
                     <p key={j}>{f}</p>
                   ))}
-                  {r.explanation && (
-                    <Markdown className="text-secondary">{r.explanation}</Markdown>
-                  )}
+                  {r.explanation && <Markdown className="text-secondary">{r.explanation}</Markdown>}
                   {data.itemKeys?.[i] ? <ReportMarkedAnswer itemId={data.itemKeys[i]!} /> : null}
                 </div>
               )}

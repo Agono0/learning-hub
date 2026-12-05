@@ -565,11 +565,13 @@ export const ar: Record<string, string> = {
   'template.gallery.failed-save': 'لم تُحفظ تلك الصفحة كقالب.',
   'template.gallery.editor.page': 'عنوان الصفحة',
   'template.gallery.editor.person': 'اسم الشخص',
-  'template.save.too-large': '{count, plural, zero {هذه الصفحة ليس تحتها صفحات.} one {هذه الصفحة تحتها صفحة واحدة، أكثر من {limit} وهي حد القالب.} two {هذه الصفحة تحتها صفحتان، أكثر من {limit} وهي حد القالب.} few {هذه الصفحة تحتها # صفحات، أكثر من {limit} وهي حد القالب.} many {هذه الصفحة تحتها # صفحة، أكثر من {limit} وهي حد القالب.} other {هذه الصفحة تحتها # صفحة، أكثر من {limit} وهي حد القالب.}}',
+  'template.save.too-large':
+    '{count, plural, zero {هذه الصفحة ليس تحتها صفحات.} one {هذه الصفحة تحتها صفحة واحدة، أكثر من {limit} وهي حد القالب.} two {هذه الصفحة تحتها صفحتان، أكثر من {limit} وهي حد القالب.} few {هذه الصفحة تحتها # صفحات، أكثر من {limit} وهي حد القالب.} many {هذه الصفحة تحتها # صفحة، أكثر من {limit} وهي حد القالب.} other {هذه الصفحة تحتها # صفحة، أكثر من {limit} وهي حد القالب.}}',
   'template.create.required': 'املأ الحقول المطلوبة: {fields}.',
   'template.pack.title': 'استيراد حزمة',
   'template.pack.file': 'ملف الحزمة',
-  'template.pack.summary': '{name}، {count, plural, zero {بلا قوالب} one {قالب واحد} two {قالبان} few {# قوالب} many {# قالبًا} other {# قالب}}، {size}',
+  'template.pack.summary':
+    '{name}، {count, plural, zero {بلا قوالب} one {قالب واحد} two {قالبان} few {# قوالب} many {# قالبًا} other {# قالب}}، {size}',
   'template.pack.no-license': 'لا يوجد ترخيص مذكور، فشروطها غير معروفة.',
   'template.pack.problems': 'رُفضت هذه الحزمة',
   'template.pack.import': 'استورد الحزمة',

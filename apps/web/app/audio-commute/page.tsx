@@ -334,7 +334,12 @@ export default function AudioCommutePage() {
     const durationSeconds = sessionStartRef.current
       ? (Date.now() - sessionStartRef.current) / 1000
       : 0
-    const body = partialRoundBody(inputsRef.current, sentCountRef.current, durationSeconds, binauralMode)
+    const body = partialRoundBody(
+      inputsRef.current,
+      sentCountRef.current,
+      durationSeconds,
+      binauralMode,
+    )
     if (!body) return
     flushingRef.current = true
     sentCountRef.current = inputsRef.current.length

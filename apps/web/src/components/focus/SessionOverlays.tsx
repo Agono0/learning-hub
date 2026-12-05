@@ -251,9 +251,7 @@ export function WrapUpPanel({
 
       {continueMinutes !== null && onContinue && (
         <div className="space-y-2" data-continue-offer="">
-          <p className="text-sm">
-            {t('focEnd.offer.line', { n: continueMinutes })}
-          </p>
+          <p className="text-sm">{t('focEnd.offer.line', { n: continueMinutes })}</p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"

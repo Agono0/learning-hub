@@ -554,9 +554,7 @@ describe('swept Arabic count messages', () => {
     expect(say('s4l.audio-commute.gradeFailed', 100)).toBe(
       'تعذّرت جدولة 100 بطاقة (ربما حُذفت البطاقة؟)',
     )
-    expect(say('s4l.audio-commute.tmrQueued', 1)).toBe(
-      'أُضيفت بطاقة واحدة إلى إعادة النوم الليلة',
-    )
+    expect(say('s4l.audio-commute.tmrQueued', 1)).toBe('أُضيفت بطاقة واحدة إلى إعادة النوم الليلة')
     expect(say('s4l.audio-commute.tmrQueued', 100)).toBe('أُضيفت 100 بطاقة إلى إعادة النوم الليلة')
   })
 })
