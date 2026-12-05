@@ -37,6 +37,9 @@ const MOTION_LIB_ALLOWED = [
   /^apps\/web\/src\/lib\/gsap\.ts$/,
   /^apps\/web\/src\/lib\/useGsap[A-Za-z]*\.ts$/,
   /^apps\/web\/src\/ui\//,
+  // Vendored React Bits copy-ins (docs/motion-blueprint.md 12.2). Rendered only by the preview
+  // harness today; they keep their own gsap imports, so they are named here, not baselined.
+  /^apps\/web\/src\/components\/reactbits\//,
 ]
 
 /** Files allowed to import the story module statically (it is the story module itself). */
@@ -125,7 +128,16 @@ for (const finding of fresh) {
   byRule.set(finding.rule, list)
 }
 
-const total = fresh.length
+// A baseline row whose file has no finding left is slack: it would let the same debt come back
+// unnoticed. Fix the file, then delete the row (or run --write-baseline).
+const found = new Set(findings.map((f) => f.path))
+const stale = baseline.files.filter((path) => !found.has(path))
+if (stale.length) {
+  console.log(`motion: ${stale.length} stale baseline row(s), the file no longer has a finding`)
+  for (const path of stale) console.log(`    ${path}`)
+}
+
+const total = fresh.length + stale.length
 console.log(`motion: ${total} new finding(s) outside the ${baseline.files.length}-file baseline`)
 for (const [rule, paths] of byRule) {
   console.log(`\n  ${rule} (${paths.length})`)

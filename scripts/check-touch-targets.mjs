@@ -43,6 +43,13 @@ export function regressions(counts, baseline) {
     .map(([f, n]) => ({ file: f, now: n, was: baseline[f] ?? 0 }))
 }
 
+/** Baseline rows above the real count. Slack lets the same debt return unnoticed. */
+export function staleRows(counts, baseline) {
+  return Object.entries(baseline)
+    .filter(([f, n]) => (counts[f] ?? 0) < n)
+    .map(([f, n]) => ({ file: f, now: counts[f] ?? 0, was: n }))
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = scan()
   const counts = Object.fromEntries(Object.entries(found).map(([f, l]) => [f, l.length]))
@@ -56,6 +63,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
   const bad = regressions(counts, baseline)
+  const slack = staleRows(counts, baseline)
+  if (slack.length) {
+    for (const r of slack)
+      console.error(
+        `${r.file}: baseline says ${r.was} small controls, found ${r.now}. Lower the row (run with --update).`,
+      )
+    process.exit(1)
+  }
   if (bad.length) {
     for (const r of bad) {
       console.error(`${r.file}: ${r.now} small controls (baseline ${r.was})`)
