@@ -249,7 +249,9 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-5">
+    // The corner aura hangs past its tile by design; clip it here so the page does not scroll
+    // sideways at 390 (#2288). Clip, not hidden, so dropdowns and sheets that hang out still show.
+    <div className="space-y-5 overflow-x-clip">
       {/* The install offer: this page is the only place it appears, so it is
           mounted here rather than in the shell and hidden there. */}
       <InstallAffordance />
@@ -259,7 +261,14 @@ export default function DashboardPage() {
         <PageHeader
           title={tr('dashboard.header.title')}
           subtitle={tr('dashboard.header.subtitle', {
-            date: d.dateKey,
+            // The key is a bare day (2026-12-05); show it as a date in the reader's locale. Noon so
+            // no timezone can roll the day back.
+            date: formatDate(new Date(`${d.dateKey}T12:00:00`), locale, {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+              year: undefined,
+            }),
             level,
             xp: d.xpToday,
           })}
