@@ -185,6 +185,42 @@ const SWEPT = [
   'diagnostics.quarantine',
   'diagnostics.table.caption',
 
+  'arena.bestiary.bossWins',
+  'arena.bestiary.runs',
+  'arena.record.deckRuns',
+  'arena.progress.heatmapAria',
+  'arena.settlement.badgesMany',
+  'arena.settlement.badgesOne',
+  'arena.setup.challengeCount',
+  'arena.setup.deckDue',
+  'history.cleanup-confirm',
+  'history.cleanup-done',
+  'history.cleanup-plan',
+  'history.company.waiting',
+  'history.repair-done',
+  'history.retention.confirm-body',
+  'history.retention.cost',
+  'history.retention.days',
+  'history.retention.last-purge',
+  'history.retention.saved-freed',
+  'history.retention.usage',
+  'capture.console.attempts',
+  'capture.ext.options.clips',
+  'capture.ext.options.removedAll',
+  'capture.ext.popup.staleMany',
+  'capture.mail.abuse',
+  'capture.mail.heldNotice',
+  'capture.mail.heldNoticeOne',
+  'capture.mail.ruleItems',
+  'capture.settings.resetConfirm',
+  'marketplace.preview.body',
+  'marketplace.queue.age',
+  'marketplace.queue.ageOne',
+  'marketplace.queue.intro',
+  'marketplace.queue.reports',
+  'marketplace.queue.takedown.confirmBody',
+  'marketplace.queue.takedown.noteHint',
+  'marketplace.results.count',
 ]
 
 const arabic = (key: string): string => {
@@ -267,5 +303,16 @@ describe('swept Arabic count messages', () => {
     expect(say('diagnostics.pruned', 11)).toBe('أزيل 11 صفًا')
     expect(say('diagnostics.corruption-foreign-key', 2)).toBe('صفان يفشلان في مفتاح خارجي')
     expect(say('diagnostics.estimate.rebuild', 2)).toBe('يبني صفحتين')
+  })
+  it('agrees the noun in the arena, history, capture and marketplace lanes', () => {
+    expect(say('arena.bestiary.runs', 2)).toBe('جولتان')
+    expect(say('arena.progress.heatmapAria', 2)).toBe('نشاط الساحة خلال آخر يومين')
+    expect(say('history.cleanup-done', 2)).toBe('حُذف إصداران قديمان.')
+    expect(say('history.cleanup-done', 11)).toBe('حُذف 11 إصدارًا قديمًا.')
+    expect(say('history.retention.days', 100)).toBe('احتفظ لمدة 100 يوم')
+    expect(say('capture.mail.abuse', 2)).toBe('رُفضت رسالتان في آخر يوم.')
+    expect(say('capture.ext.options.clips', 3)).toBe('3 مقتطفات')
+    expect(say('marketplace.queue.reports', 2)).toBe('إبلاغان')
+    expect(say('marketplace.queue.takedown.noteHint', 2)).toBe('الإنزال يحتاج حرفين على الأقل.')
   })
 })
