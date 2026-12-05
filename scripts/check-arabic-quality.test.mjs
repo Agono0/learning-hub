@@ -1,10 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  comparedCount,
   isIdentifierDigit,
   quantityDigits,
   regressions,
   scanValue,
+  unpairedKeys,
 } from './check-arabic-quality.mjs'
 
 test('flags Arabic copy that is really English prose', () => {
@@ -87,4 +89,22 @@ test('a numbered line inside sample input syntax is not a quantity', () => {
 test('a `.en` key is a deliberately English twin and is never scanned', () => {
   assert.deepEqual(scanValue('l7.forms.estimate.five.en', 'About 5 minutes', 'About 5 minutes'), [])
   assert.equal(scanValue('l7.forms.estimate.five', 'About 5 minutes', 'حوالي 5 دقائق').length, 1)
+})
+
+test('an Arabic value with no English string beside it is named, not skipped', () => {
+  const lanes = [
+    {
+      file: 'lanes/x.ts',
+      en: { 'k.ok': 'Fine' },
+      ar: { 'k.ok': 'بخير', 'k.gone': 'مفقود' },
+    },
+  ]
+  assert.deepEqual(unpairedKeys(lanes), ['lanes/x.ts:k.gone'])
+  assert.equal(comparedCount(lanes), 1)
+})
+
+test('a lane whose English map is empty fails instead of comparing nothing', () => {
+  const lanes = [{ file: 'lanes/y.ts', en: {}, ar: { 'k.one': 'واحد' } }]
+  assert.deepEqual(unpairedKeys(lanes), ['lanes/y.ts:k.one'])
+  assert.equal(comparedCount(lanes), 0)
 })

@@ -215,6 +215,36 @@ export async function loadLanes(dir = LANES) {
   return out
 }
 
+/**
+ * Keys an Arabic map holds that its lane's English map does not.
+ *
+ * A value with no English string beside it cannot be judged: the comparison needs both sides, and
+ * `scanValue` returns nothing for a pair it cannot form. That is how this gate reported zero findings
+ * for a day after ca08aed8a split the maps into separate modules, and a green line was the only thing
+ * anyone saw. So the count is now part of the answer: a key without its English twin fails the check
+ * instead of quietly leaving the comparison.
+ */
+export function unpairedKeys(lanes) {
+  const out = []
+  for (const lane of lanes ?? []) {
+    for (const key of Object.keys(lane.ar ?? {})) {
+      if (typeof (lane.en ?? {})[key] !== 'string') out.push(`${lane.file}:${key}`)
+    }
+  }
+  return out.sort()
+}
+
+/** How many Arabic values this run could actually compare against an English string. */
+export function comparedCount(lanes) {
+  let n = 0
+  for (const lane of lanes ?? []) {
+    for (const key of Object.keys(lane.ar ?? {})) {
+      if (typeof (lane.en ?? {})[key] === 'string') n += 1
+    }
+  }
+  return n
+}
+
 /** All findings, keyed `file:key`, value is the reason. */
 export async function collectFindings(lanes) {
   const rows = lanes ?? (await loadLanes())
@@ -235,8 +265,21 @@ export function regressions(current, baseline) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const current = await collectFindings()
+  const lanes = await loadLanes()
+  const current = await collectFindings(lanes)
   const ids = Object.keys(current)
+  const unpaired = unpairedKeys(lanes)
+  if (unpaired.length > 0) {
+    for (const id of unpaired.slice(0, 12)) {
+      console.error(`arabic: ${id}`)
+      console.error('  no English string beside this value, so nothing was compared')
+    }
+    if (unpaired.length > 12) console.error(`arabic: ... and ${unpaired.length - 12} more`)
+    console.error(
+      'Pair the value with its English twin in the same lane, or remove it. A value the check cannot compare is not a pass.',
+    )
+    process.exit(1)
+  }
   if (process.argv.includes('--update')) {
     const sorted = Object.fromEntries(
       Object.entries(current).sort(([a], [b]) => a.localeCompare(b)),
@@ -262,7 +305,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1)
     }
     console.log(
-      `arabic: ok (${Object.keys(baseline).length} baselined findings, none new or changed)`,
+      `arabic: ok (${comparedCount(lanes)} values compared, ${Object.keys(baseline).length} baselined findings, none new or changed)`,
     )
   }
 }

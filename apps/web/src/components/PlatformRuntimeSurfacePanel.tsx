@@ -80,6 +80,8 @@ function useBattery(): {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // `attempt` is the retry trigger, not a value this reads: bumping it reads the battery again.
+    void attempt
     const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryLike> }
     if (typeof nav.getBattery !== 'function') return
     let live = true

@@ -675,7 +675,7 @@ export function FocusLifecycle({
       t('focus.wrapup.minutesValue', {
         n: Math.max(1, Math.ceil(seconds / 60)),
       }),
-    [t, locale],
+    [t],
   )
 
   const buildController = useCallback(

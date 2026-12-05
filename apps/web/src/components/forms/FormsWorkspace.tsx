@@ -73,6 +73,8 @@ export function FormsWorkspace() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // `attempt` is the retry trigger, not a value this reads: bumping it re-reads the workspaces.
+    void attempt
     const wanted = new URLSearchParams(window.location.search)
     if (wanted.get('form')) setFormId(wanted.get('form') ?? '')
     // A notice links here with `?form=<id>&tab=responses`.
@@ -88,6 +90,8 @@ export function FormsWorkspace() {
   }, [attempt])
 
   useEffect(() => {
+    // `attempt` is the retry trigger, not a value this reads: bumping it re-reads the databases.
+    void attempt
     setDatabases([])
     setDatabaseId('')
     setDatabasesError(null)

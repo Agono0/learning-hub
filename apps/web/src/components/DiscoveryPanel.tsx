@@ -103,6 +103,8 @@ export function DiscoveryPanel({
   // The shell owns the socket; when it is there, this panel is its surface. Off the desktop build
   // there is no bridge, and the notice below is the whole truth about that.
   useEffect(() => {
+    // `bridgeAttempt` is the retry trigger, not a value this reads: bumping it reopens the bridge.
+    void bridgeAttempt
     if (discovery) return
     setBridgeError(null)
     let opened: NativeDiscovery | null = null

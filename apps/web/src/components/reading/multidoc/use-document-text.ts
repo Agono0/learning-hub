@@ -31,6 +31,8 @@ export function useDocumentText(documentId: string | null): DocumentText {
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
   useEffect(() => {
+    // `attempt` is the retry trigger, not a value this reads: bumping it fetches the document again.
+    void attempt
     if (documentId === null || documentId === '') {
       setState({ text: '', loading: false, error: false })
       return
