@@ -20,6 +20,7 @@ import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 interface TagResponse {
   tag: { id: number; name: string; color: string | null }
@@ -128,6 +129,21 @@ function TagDetailPageInner() {
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
+  // Delete unlinks every task carrying the tag. It used to do that on the first click, with no
+  // confirm and no undo; the question now comes first, the same gate the tags list uses.
+  const { ask, confirmDialog } = useConfirm()
+
+  async function confirmDelete() {
+    const ok = await ask({
+      title: t('s4r.tags.08', { name: draft?.name ?? '' }),
+      description: t('s4r.tags.09'),
+      confirmLabel: t('s4r.tags.10'),
+      cancelLabel: t('s4r.tags.11'),
+      destructive: true,
+    })
+    if (ok) deleteM.mutate()
+  }
+
   const tasks = useMemo(
     () => (tasksQ.data?.tasks ?? []).filter((task) => task.tagIds.includes(tagId)),
     [tasksQ.data, tagId],
@@ -140,8 +156,7 @@ function TagDetailPageInner() {
 
   const loading = tagQ.isLoading
   const failed = tagId > 0 && !tagQ.isLoading && tagQ.data === undefined && tagQ.error !== null
-  const missing =
-    tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
+  const missing = tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
 
   if (failed) {
     return (
@@ -227,7 +242,7 @@ function TagDetailPageInner() {
             <Button
               variant="danger"
               className="min-h-[44px]"
-              onClick={() => deleteM.mutate()}
+              onClick={() => void confirmDelete()}
               aria-label={t('s4r.tags.02')}
             >
               <Trash2 className="size-4" aria-hidden />
@@ -272,6 +287,8 @@ function TagDetailPageInner() {
           )}
         </>
       )}
+
+      {confirmDialog}
     </div>
   )
 }
