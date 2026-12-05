@@ -80,3 +80,23 @@ describe('NeverKeptList and panel', () => {
     expect(out).toContain('never-kept')
   })
 })
+
+describe('authored fields resolve their own direction (#3293)', () => {
+  it('puts dir="auto" on the title, submission text, file names and feedback note', () => {
+    const rec: CourseRecordRow = {
+      ...base,
+      submissions: [
+        {
+          ...base.submissions[0]!,
+          text: 'I spaced my reviews.',
+          files: [{ name: 'notes.pdf' } as CourseRecordRow['submissions'][number]['files'][number]],
+          feedback: { total: 8, overallNote: 'Good work.', releasedAt: 1 },
+        },
+      ],
+    }
+    const out = html(React.createElement(RecordBody, { rec, t: createTranslator('ar') }))
+    for (const text of ['Still life', 'I spaced my reviews.', 'notes.pdf', 'Good work.']) {
+      expect(out, text).toMatch(new RegExp(`dir="auto"[^>]*>${text.replace('.', '\\.')}<`))
+    }
+  })
+})
