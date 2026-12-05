@@ -257,26 +257,24 @@ describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
 })
 
 describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
-  it('saves and resumes a draft, and submitting deletes it', async () => {
+  it('saves a draft under the token the server issued, and submitting deletes it', async () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
-    await H.draft.POST(
-      Req(
-        url(`/api/forms/${formId}/draft`),
-        post({ token: 'draft-token-0001', answers: { [nameFieldId]: 'half' } }),
+    const saved = await readJson(
+      await H.draft.POST(
+        Req(url(`/api/forms/${formId}/draft`), post({ answers: { [nameFieldId]: 'half' } })),
       ),
     )
-    const resumed = await readJson(
-      await H.draftToken.GET(Req(url('/api/forms/draft/draft-token-0001'))),
-    )
-    expect((resumed.answers as Record<string, string>)[nameFieldId]).toBe('half')
+    const token = saved.token as string
+    const db = await import('@learning-hub/db')
+    const now = new Date().toISOString()
+    expect(db.getFormDraft(token, now)?.answers).toEqual({ [nameFieldId]: 'half' })
     await H.submit.POST(
       Req(
         url(`/api/f/${publicId}/submit`),
-        post({ answers: { [nameFieldId]: 'Done' }, draftToken: 'draft-token-0001' }),
+        post({ answers: { [nameFieldId]: 'Done' }, draftToken: token }),
       ),
     )
-    const after = await H.draftToken.GET(Req(url('/api/forms/draft/draft-token-0001')))
-    expect(after.status).toBe(404)
+    expect(db.getFormDraft(token, now)).toBeNull()
   })
 
   it('the submission token reads only its own confirmation; edits are off by default', async () => {
