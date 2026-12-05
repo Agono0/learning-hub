@@ -67,6 +67,16 @@ const SURFACES: Surface[] = [
       },
     ],
   },
+  {
+    route: '/diagnostics/platform-server',
+    file: 'app/diagnostics/platform-server/page.tsx',
+    lanes: [
+      {
+        tag: 's4-english-leftovers',
+        catalog: '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers',
+      },
+    ],
+  },
 ]
 
 const read = (file: string): string => readFileSync(join(WEB, file), 'utf8')
