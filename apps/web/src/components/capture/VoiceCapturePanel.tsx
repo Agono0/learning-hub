@@ -17,7 +17,7 @@
  * refused is noticed on the next press and says where it is turned back on, instead of a press that
  * does nothing.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Mic } from 'lucide-react'
 import {
   consentGate,
@@ -88,6 +88,7 @@ export function VoiceCapturePanel() {
   const [micRecord, setMicRecord] = useState<ConsentRecord | null>(null)
   const [asking, setAsking] = useState(false)
   const { t } = useAppTranslator()
+  const consentTitleId = useId()
   const k = (key: string, values?: Record<string, string | number>) =>
     t(`capture.i18n.voice.${key}`, values)
   const moveLabel = (target: string) =>
@@ -276,16 +277,17 @@ export function VoiceCapturePanel() {
             })}
           </Badge>
         </div>
-        {/* Our own question, once per device, before anything opens (CAP-23). */}
+        {/* Our own question, once per device, before anything opens (CAP-23). A card in this panel,
+            not an overlay: the panel stays usable, so it is a labelled group and not a dialog. */}
         {asking && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('capture.consent.title')}
+          <section
+            aria-labelledby={consentTitleId}
             data-testid="microphone-consent"
             className="space-y-2 rounded-[16px] border border-white/10 p-3"
           >
-            <p className="text-sm font-medium">{t('capture.consent.title')}</p>
+            <p id={consentTitleId} className="text-sm font-medium">
+              {t('capture.consent.title')}
+            </p>
             <p className="text-sm text-tertiary">{t(mic.line ?? 'capture.consent.microphone')}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={allowMicrophone}>{t('capture.consent.allow')}</Button>
@@ -293,7 +295,7 @@ export function VoiceCapturePanel() {
                 {t('capture.consent.notNow')}
               </Button>
             </div>
-          </div>
+          </section>
         )}
         {!asking && (mic.action === 'declined' || mic.action === 'reEnable') && (
           <div data-testid="microphone-off" className="flex flex-wrap items-center gap-2">

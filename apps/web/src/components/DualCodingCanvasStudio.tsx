@@ -9,7 +9,7 @@
  * Provides a responsive vector/sketch canvas, automatic Paivio retention boost
  * calculation (P = 1 - (1 - Rv)(1 - Rimg)), diagram presets, and 1-click card export.
  */
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useId, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Circle,
@@ -37,6 +37,11 @@ export interface DualCodingCanvasStudioProps {
   onCardSaved?: () => void
   onClose?: () => void
   isOpen?: boolean
+  /**
+   * Id for the studio's own heading, so an overlay that shows the studio can name itself with
+   * `aria-labelledby` instead of inventing a second title. Defaults to a generated id.
+   */
+  headingId?: string
 }
 
 type ToolType = 'pen' | 'rect' | 'circle' | 'arrow' | 'text'
@@ -72,8 +77,11 @@ export function DualCodingCanvasStudio({
   onCardSaved,
   onClose,
   isOpen = true,
+  headingId,
 }: DualCodingCanvasStudioProps) {
   const { t } = useAppTranslator()
+  const generatedHeadingId = useId()
+  const titleId = headingId ?? generatedHeadingId
   const [concept, setConcept] = useState(initialConcept)
   const [verbalText, setVerbalText] = useState(initialVerbalText)
   const [activeTool, setActiveTool] = useState<ToolType>('pen')
@@ -520,7 +528,11 @@ export function DualCodingCanvasStudio({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 dir="auto" className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+              <h3
+                id={titleId}
+                dir="auto"
+                className="text-base font-bold text-neutral-900 dark:text-neutral-100"
+              >
                 {t('s4m.dualcodingcanvas.14')}
               </h3>
               <Badge tone="accent">
