@@ -8,10 +8,12 @@
 import { getPartyRaid } from '@learning-hub/db'
 import { raidJoinRules, raidTargetPercent } from '@learning-hub/core/community'
 import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  await requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
+  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const { id } = await ctx.params
   const read = getPartyRaid(id)
   if (!read.ok) {

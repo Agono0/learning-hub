@@ -1,5 +1,7 @@
 # 06.202 Page designer: a heading the user turns into its own page
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pages and blocks are stored through `packages/db/src/repos/canvas.ts`, the heading outline is DSG-14500, and section numbering is DSG-19800.
 
 ### DSG-20200 A heading the user turns into its own page

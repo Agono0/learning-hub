@@ -1,5 +1,7 @@
 # 27.41 Notifications about encrypted things
 
+**Status:** reachable - `packages/core/src/private-vault/notification-timing.ts` exists and the import graph reaches it; `packages/core/tests/private-vault-notifications.test.ts` imports it; not driven in a browser.
+
 A push notification is the one place vault metadata leaves the device on purpose. These entries keep that from becoming the leak.
 
 ### ENC-400 What a notification may carry

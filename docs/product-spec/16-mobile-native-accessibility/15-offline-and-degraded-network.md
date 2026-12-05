@@ -1,5 +1,7 @@
 # 16.15 Offline and degraded network in the native shell
 
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `apps/web/tests/connectivity.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what the shell does when there is no network, a slow network, or a network that lies about being connected. Offline shell behaviour is also touched in 16/08 (UPD) for updates and in 17.8 (CRL) for the capture queue; this file owns the connection state itself. Verified anchors: `apps/web/public/sw.js` and `apps/web/public/offline.html` exist, and `apps/web/src/platform/` holds the shims this file extends. Research: `research/gap7-platform-accessibility-performance.md` (verified).
 
 ### ODN-001 One connection state, honestly derived

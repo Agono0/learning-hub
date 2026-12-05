@@ -17,7 +17,7 @@
  *   keep an undo buffer (see /api/review/undo).
  */
 import { queryLimit } from '@/lib/query-params'
-import { and, eq, inArray, lte, sql } from 'drizzle-orm'
+import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import {
   db,
@@ -28,6 +28,8 @@ import {
   executeReview,
   latestActiveRevlogByCard,
   listDelayedFeedbackCorrections,
+  courseTeaching,
+  teachingAdaptation,
   userSettings,
   type DelayedFeedbackCorrection,
   type ReviewPayload,
@@ -42,6 +44,14 @@ import {
   type Grade,
   type SessionMode,
 } from '@learning-hub/core'
+import {
+  describeResolution,
+  resolveTeachingConfig,
+  shapeTeachingSession,
+  teachingConfigValues,
+  teachingSystemById,
+  type TeachingMaterial,
+} from '@learning-hub/core/teaching-systems/index'
 import {
   CARD_NEW,
   CARD_REVIEW,
@@ -89,12 +99,12 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   const deckIdsParam = url.searchParams.get('deckIds')
   const courseId = url.searchParams.get('courseId')
-  const limit = queryLimit(url.searchParams, 20, 100)
+  let limit = queryLimit(url.searchParams, 20, 100)
   const mode = (url.searchParams.get('mode') ?? 'normal') as SessionMode
   const now = new Date()
 
@@ -130,6 +140,18 @@ export const GET = withRoute(async (req: Request) => {
   } else if (requestedDeckIds.length > 1) {
     filters.push(inArray(cards.deckId, requestedDeckIds))
   }
+  // Teaching system (packages/core/src/teaching-systems): the course's choice, the learner's
+  // profile record and the app default resolve into ONE config, once, here — every later step acts
+  // on the same config, and the response says which layer set each field.
+  const teaching = resolveSessionTeaching(course, principal.actorId)
+  const teachingConfig = teachingConfigValues(teaching.resolution)
+  // The session states its size; an explicit `limit` from the caller still wins, because that is
+  // the learner asking for a specific number right now.
+  if (!url.searchParams.has('limit')) limit = teachingConfig.sessionLimit
+  // Retrieval effort (Rowland 2014): a course may leave multiple-choice cards out entirely, which
+  // is a selection change rather than a presentation one, so it belongs in the query.
+  if (!teachingConfig.recognitionAllowed) filters.push(notInArray(cards.type, RECOGNITION_FORMATS))
+
   // Explicit card list (exam-prep days): the learner picked these cards, so the due window and
   // buildSession are skipped. Eligibility is NOT: the deck/course scope above, suspended and
   // buried cards all still apply, and every id must pass or the whole request is rejected.
@@ -278,9 +300,11 @@ export const GET = withRoute(async (req: Request) => {
   }
 
   // Contrastive semantic interleaving (Kornell & Bjork 2008): if card embeddings are indexed,
-  // interleave to avoid concept clumping; otherwise keep weak-first buildSession order.
+  // interleave to avoid concept clumping; otherwise keep weak-first buildSession order. It is
+  // handed to the shaper as an interleaver rather than applied here, because whether it runs at all
+  // is the teaching system's decision.
   const cardIds = ordered.map((c) => c.id)
-  let interleaved = ordered
+  let semanticInterleave: ((rows: typeof ordered) => typeof ordered) | undefined
   if (!course && cardIds.length > 2) {
     const embRows = await db
       .select({ cardId: cardEmbeddings.cardId, embedding: cardEmbeddings.embedding })
@@ -288,25 +312,56 @@ export const GET = withRoute(async (req: Request) => {
       .where(inArray(cardEmbeddings.cardId, cardIds))
     if (embRows.length > 0) {
       const embMap = new Map(embRows.map((r) => [r.cardId, r.embedding]))
-      const cardsWithEmb = ordered.map((c) => ({
-        ...c,
-        embedding: embMap.get(c.id),
-      }))
-      interleaved = interleaveBySemanticDistance(cardsWithEmb)
+      semanticInterleave = (rows) =>
+        interleaveBySemanticDistance(rows.map((c) => ({ ...c, embedding: embMap.get(c.id) })))
     }
   }
 
   // Mixed practice: alternate lessons while keeping the per-lesson priority
   // (weak-first) intact. sourceKey is `lhcf:<course>/<lesson>/<n>` for course
   // cards; anything else stays a single group.
-  const mixed = course
-    ? interleaveBy(ordered, (c) => {
-        const parts = (c.sourceKey ?? '').split('/')
-        return parts.length >= 2 && parts[0]!.startsWith('lhcf:') ? parts[1]! : ''
-      })
-    : interleaved
+  const lessonInterleave: ((rows: typeof ordered) => typeof ordered) | undefined = course
+    ? (rows) =>
+        interleaveBy(rows, (c) => {
+          const parts = (c.sourceKey ?? '').split('/')
+          return parts.length >= 2 && parts[0]!.startsWith('lhcf:') ? parts[1]! : ''
+        })
+    : undefined
 
-  const finalCards = explicitRows ?? mixed
+  // The shaper applies the teaching system: the order (blocked undoes the queue's own interleaving,
+  // `auto` follows the material), the session size, and the new-card dose. An explicit card list is
+  // the learner's own choice of cards and is never reordered or trimmed; the shape still reports
+  // what the config resolved to.
+  // Recent accuracy, for the adaptive new-card dose: the last 50 graded reviews on these decks,
+  // undone reviews excluded. Fewer than 10 reviews is no measurement, and the dose stays full —
+  // the app does not guess a learner's ability from two answers.
+  let recentAccuracy: number | null = null
+  if (teachingConfig.newItemPolicy === 'target-accuracy' && ordered.length > 0) {
+    const accuracyDeckIds = [...new Set(ordered.map((c) => c.deckId))]
+    const recentRatings = await db.all<{ rating: number }>(sql`
+      SELECT r.rating AS rating
+      FROM revlog r JOIN cards c ON c.id = r.card_id
+      WHERE c.deck_id IN (${sql.join(accuracyDeckIds.map((id) => sql`${id}`), sql`, `)})
+        AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+      ORDER BY r.reviewed_at DESC
+      LIMIT 50
+    `)
+    if (recentRatings.length >= 10) {
+      recentAccuracy =
+        recentRatings.filter((row) => Number(row.rating) >= 3).length / recentRatings.length
+    }
+  }
+
+  const shaped = shapeTeachingSession({
+    rows: ordered,
+    resolution: teaching.resolution,
+    courseSession: Boolean(course),
+    material: materialOf(ordered),
+    recentAccuracy,
+    interleavers: { lessons: lessonInterleave, decks: semanticInterleave },
+  })
+
+  const finalCards = explicitRows ?? shaped.rows
   const globalCfg = await globalFsrsConfig()
   const deckIds = [...new Set(finalCards.map((c) => c.deckId))]
   const deckRows = deckIds.length
@@ -360,6 +415,18 @@ export const GET = withRoute(async (req: Request) => {
     course: course ? { id: course.id, title: course.title } : null,
     retention: globalCfg.desiredRetention,
     corrections,
+    /**
+     * The teaching system this session ran under: the resolved config with the layer that set each
+     * field, what it did to the session, and the lines a screen shows ("session limit 20 — set by
+     * the learner profile"). This is what makes two courses provably different.
+     */
+    teaching: {
+      systemId: teaching.resolution.systemId,
+      systemLabel: teaching.resolution.systemLabel,
+      resolved: teaching.resolution.config,
+      shape: shaped.shape,
+      why: describeResolution(teaching.resolution),
+    },
     /** Due reviews held back today by deck review caps (they stay due, nothing is rewritten). */
     cappedRemainder,
   })
@@ -428,3 +495,55 @@ export const POST = withRoute(async (req: Request) => {
     day: dayKey(now, body.tzOffset),
   })
 })
+
+// ─── Teaching system helpers ────────────────────────────────────────────────
+
+/**
+ * Card formats that only ask the learner to recognise an answer. A course teaching with the
+ * `recall-formats` system has these excluded from its sessions entirely (Rowland 2014: recall
+ * formats beat recognition formats), which is a change to what is served, not to how it is shown.
+ */
+const RECOGNITION_FORMATS: ('mcq')[] = ['mcq']
+
+/** Formats whose cards are word-like, where the interleaving evidence reverses (Brunmair & Richter 2019). */
+const WORD_FORMATS = new Set(['basic', 'cloze', 'typein', 'grammar', 'matching'])
+
+/**
+ * What this session's cards are made of, which is what `order: 'auto'` follows. Majority wins, and
+ * a session with nothing recognisable reports `unknown` — which interleaves, because the overall
+ * effect favours interleaving.
+ */
+function materialOf(rows: { type?: string | null }[]): TeachingMaterial {
+  let words = 0
+  let problems = 0
+  for (const row of rows) {
+    const format = row.type ?? ''
+    if (WORD_FORMATS.has(format)) words += 1
+    else if (format) problems += 1
+  }
+  if (words === 0 && problems === 0) return 'unknown'
+  return words >= problems ? 'words' : 'problems'
+}
+
+/**
+ * Resolve the teaching config for this session: the course's chosen system, the course's own
+ * overrides, and the learner's own record for that course. The learner's record is written by the
+ * learner (a profile screen or their own edit), which is why it sits above the course — a course
+ * may not stretch an ADHD learner's session, and that is not a preference a course gets to hold.
+ */
+function resolveSessionTeaching(
+  course: { id: number; title: string } | null,
+  actorId: string,
+): { resolution: ReturnType<typeof resolveTeachingConfig> } {
+  const chosen = course ? courseTeaching(course.id) : null
+  const system = teachingSystemById(chosen?.systemId ?? null)
+  const adaptation = course ? teachingAdaptation(course.id, actorId) : null
+  return {
+    resolution: resolveTeachingConfig({
+      systemId: chosen?.systemId ?? null,
+      system,
+      course: course ? { title: course.title, patch: chosen?.patch ?? null } : null,
+      profile: adaptation ? { label: adaptation.label, patch: adaptation.teaching } : null,
+    }),
+  }
+}

@@ -1,5 +1,7 @@
 # 27.27 A vault that can show it was not edited behind your back
 
+**Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
+
 The service cannot read the vault, so it cannot prove the vault is unchanged. The device can prove that much to itself. These entries cover the local history chain, what it proves, and what it cannot.
 
 ### ENC-260 Why the vault keeps its own history

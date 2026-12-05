@@ -1,5 +1,7 @@
 # Quote surfacing rules
 
+**Status:** reachable - `apps/web/app/quotes/page.tsx` exists and the import graph reaches it; `packages/core/tests/math.test.ts` imports it; not driven in a browser.
+
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.
 
 Covers how a quote is chosen to show: the daily quote, the dashboard quote, milestone quotes and the random quote.

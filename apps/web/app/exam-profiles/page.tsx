@@ -64,7 +64,7 @@ export default function ExamProfilesPage() {
   })
 
   const create = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that exam profile'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examProfile'),
     mutationFn: (presetId: string) =>
       apiSend<{ profile: ExamProfileRow }>('/api/exam-profiles', 'POST', { presetId }),
     onSuccess: () => {
@@ -97,7 +97,7 @@ export default function ExamProfilesPage() {
       // and the message, so a report arrives under `detail.violations`.
       const detail = (err as { detail?: { violations?: ImportViolation[] } }).detail
       setReport(detail?.violations ?? [])
-      setMessage(writeFailureText(err, 'that change'))
+      setMessage(writeFailureText(err, 'failure.what.change'))
     },
   })
 

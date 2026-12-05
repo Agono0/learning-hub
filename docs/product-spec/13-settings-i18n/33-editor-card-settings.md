@@ -1,5 +1,7 @@
 # 13.33 Editor and card settings (detailed entries)
 
+**Status:** reachable - `packages/core/src/cards.ts` exists and the import graph reaches it; `packages/core/tests/cards.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (EDT block). Anchors: `packages/core/src/cards.ts` (verified: `validateCardContent`), `packages/core/src/html-scan.ts` (verified to exist), folder 02 owns the editor itself.
 
 ### EDT-001 Default card type

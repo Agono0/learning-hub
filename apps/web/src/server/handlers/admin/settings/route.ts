@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db'
 import { WORKSPACE_SETTINGS } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -25,8 +25,9 @@ const patchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireWorkspaceMember(principal, workspaceId)
   return Response.json({ registry: WORKSPACE_SETTINGS, values: getWorkspaceSettings(workspaceId) })
 })
 

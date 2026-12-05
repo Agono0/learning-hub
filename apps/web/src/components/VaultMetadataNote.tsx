@@ -33,7 +33,7 @@ interface PolicyBody {
   }
 }
 
-export function VaultMetadataNote({ locale = 'en' }: { locale?: string }) {
+export function VaultMetadataNote({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<PolicyBody | null>(null)
   const [failed, setFailed] = useState(false)

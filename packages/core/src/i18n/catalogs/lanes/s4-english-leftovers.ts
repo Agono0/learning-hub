@@ -42,6 +42,33 @@ export const en: Record<string, string> = {
   's4.el.analytics.heatmap.label': 'Review heatmap — last 30 days',
   's4.el.analytics.heatmap.cell': '⁨{date}⁩: {count} reviews',
   's4.el.analytics.heatmap.empty': 'No reviews logged yet.',
+
+  // ---- /analytics review heatmap, year / month / week (RH-001) ----
+  's4.el.rh.title': 'Review activity',
+  's4.el.rh.subtitle': 'Every day you reviewed, shaded by how much — real revlog counts.',
+  's4.el.rh.range.label': 'Heatmap range',
+  's4.el.rh.range.year': 'Year',
+  's4.el.rh.range.month': 'Month',
+  's4.el.rh.range.week': 'Week',
+  's4.el.rh.count': '{count}',
+  's4.el.rh.cell': '⁨{date}⁩: {count, plural, one {# review} other {# reviews}}',
+  's4.el.rh.summary.total':
+    '{count, plural, one {# review in this range} other {# reviews in this range}}',
+  's4.el.rh.summary.activeDays':
+    '{count, plural, one {# day with reviews} other {# days with reviews}}',
+  's4.el.rh.summary.longestRun':
+    '{count, plural, one {Longest run # day} other {Longest run # days}}',
+  's4.el.rh.summary.busiest':
+    'Busiest ⁨{date}⁩ — {count, plural, one {# review} other {# reviews}}',
+  's4.el.rh.summary.busiestNone': 'No busiest day yet',
+  's4.el.rh.legend.less': 'Less',
+  's4.el.rh.legend.more': 'More',
+  's4.el.rh.empty':
+    'No reviews in this range yet. The cells stay empty rather than shading activity that never happened.',
+  's4.el.rh.aria.year':
+    'Review activity for the last 53 weeks, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
+  's4.el.rh.aria.month': 'Review activity for the month, ⁨{from}⁩ to ⁨{to}⁩',
+  's4.el.rh.aria.week': 'Review activity for the week, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.analytics.calibration.title': 'Metacognitive Calibration & Reliability Diagram',
   's4.el.analytics.calibration.subtitle':
     'Murphy (1973) & Lichtenstein (1982): Measures whether your predicted memory retention matches reality.',
@@ -476,16 +503,14 @@ export const en: Record<string, string> = {
   's4.el.failure.recovery.offline':
     'Showing what was already loaded. Reconnect and retry — nothing was lost.',
   's4.el.failure.recovery.server':
-    'Wait a moment and try again. If it keeps failing, it usually fixes itself within minutes.',
+    'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
   's4.el.failure.recovery.not_found': 'Try again in a moment.',
   's4.failure.remedy.motivation':
     'Nothing on this page was changed, and nothing you typed was sent.',
   's4.failure.remedy.projects':
     'Your projects were not changed: nothing was created, renamed or deleted.',
-  's4.failure.remedy.difficulty':
-    'No numbers are shown until this loads, and nothing was changed.',
-  's4.failure.remedy.physiology':
-    'Nothing in your log was changed or lost.',
+  's4.failure.remedy.difficulty': 'No numbers are shown until this loads, and nothing was changed.',
+  's4.failure.remedy.physiology': 'Nothing in your log was changed or lost.',
   's4.el.failure.recovery.validation': 'Check the highlighted fields and try again.',
   's4.el.failure.recovery.unauthorized': 'Sign in again, then continue where you left off.',
   's4.el.failure.recovery.timeout': 'Try again — a retry is usually faster than the first attempt.',

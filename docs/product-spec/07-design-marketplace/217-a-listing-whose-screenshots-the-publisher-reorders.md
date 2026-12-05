@@ -1,5 +1,7 @@
 # 07.217 Design marketplace: a listing whose screenshots the publisher reorders
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing with more than one screenshot is MKT-11800, moving between screenshots is MKT-11801, and a screenshot a publisher replaces is MKT-18802.
 
 ### MKT-21700 A listing whose screenshots the publisher reorders

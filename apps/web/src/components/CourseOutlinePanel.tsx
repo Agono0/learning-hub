@@ -40,13 +40,7 @@ interface PreviewResponse {
   applies: false
 }
 
-export function CourseOutlinePanel({
-  courseId,
-  locale = 'en',
-}: {
-  courseId: number
-  locale?: string
-}) {
+export function CourseOutlinePanel({ courseId, locale }: { courseId: number; locale?: string }) {
   const t = useAppTranslator(locale)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<OutlineResponse | null>(null)
@@ -441,7 +435,7 @@ export function CourseOutlinePanel({
 export function OutlineListView({
   outline,
   query = '',
-  locale = 'en',
+  locale,
   progress,
 }: {
   outline: CourseOutline
