@@ -1,5 +1,7 @@
 # Platform: core modules G (design tokens, dialectic, difficulty audit, doctor, dual coding)
 
+**Status:** reachable - `packages/core/src/dialectic/index.ts` exists and the import graph reaches it; `packages/core/tests/doctor.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/core/src/{design-tokens.ts,dialectic/index.ts,difficulty-audit/index.ts,doctor.ts,dualcoding/index.ts}` (read this session).
 
 ### PLAT-1615 Design tokens contract

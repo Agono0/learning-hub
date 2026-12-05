@@ -158,7 +158,7 @@ export function SubjectReportPanel({
                   <option value="person">{t.t('l9.reports.subject.person')}</option>
                 </select>
               </label>
-              <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+              <label className="field-grow space-y-1 text-xs text-faint">
                 {t.t('l9.reports.subjectId')}
                 <input
                   value={subjectId}

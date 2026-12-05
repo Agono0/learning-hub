@@ -223,7 +223,7 @@ export function CourseModerationPanel({
                     className={input}
                   />
                 </label>
-                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                <label className="field-grow space-y-1 text-xs text-faint">
                   {t.t('l9.mod.comments')}
                   <input
                     value={comments}
@@ -278,7 +278,7 @@ export function CourseModerationPanel({
                       )}
                     </select>
                   </label>
-                  <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                  <label className="field-grow space-y-1 text-xs text-faint">
                     {t.t('l9.mod.correctNote')}
                     <input
                       value={correctionNote}
@@ -307,7 +307,7 @@ export function CourseModerationPanel({
                   }}
                   className="flex flex-wrap items-end gap-2"
                 >
-                  <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                  <label className="field-grow space-y-1 text-xs text-faint">
                     {t.t('l9.mod.reason')}
                     <input
                       value={reason}
@@ -357,7 +357,7 @@ export function CourseModerationPanel({
                     className={input}
                   />
                 </label>
-                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                <label className="field-grow space-y-1 text-xs text-faint">
                   {t.t('l9.mod.holdReason')}
                   <input
                     value={holdReason}

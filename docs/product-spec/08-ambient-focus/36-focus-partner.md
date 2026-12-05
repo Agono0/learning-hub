@@ -1,5 +1,7 @@
 # 08.36 Ambient focus: focusing alongside one other person
 
+**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/focus-pairing-claims.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `apps/web/app/focus/page.tsx` and `apps/worker/src/study-room.ts`. Everything below is our design unless a Sources line says otherwise. This is the two person case, not a room; the room rules stay in the room entries.
 
 ### AMB-3400 A pairing for two people

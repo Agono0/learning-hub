@@ -1,5 +1,7 @@
 # 15.29 Single sign-on for a workspace
 
+**Status:** reachable - `packages/core/src/admin/sso.ts` exists and the import graph reaches it; `packages/core/tests/admin-sso.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns workspace single sign-on: connecting the workspace to the members' own identity provider, what joining looks like under it, and how the workspace behaves when the provider has a bad day. Note: folder 15/01 (ADM-004) lists domain-restricted sign-up and SSO as a later item with unverified demand; this file specs the surface and marks every demand claim accordingly. Members and roles are `04-admin-and-workspace-controls.md` (ADX-001, ADX-002); invitations are `14-invitations-and-joining.md` (INV-001); sessions are `26-member-sessions-and-devices.md` (DVC-001); audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:

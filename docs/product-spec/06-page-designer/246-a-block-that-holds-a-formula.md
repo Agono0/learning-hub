@@ -1,5 +1,7 @@
 # 06.246 Page designer: a block that holds a formula
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Formatting inside a text block is DSG-8700, a block's own text is DSG-9200, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-24600 A block that holds a formula

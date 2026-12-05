@@ -1,5 +1,7 @@
 # Appendix: the restore default and what it overrides
 
+**Status:** reachable - `packages/db/src/backup-file.ts` exists and the import graph reaches it; `packages/db/tests/backup-file.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 **The claim.** `restoreAll` (`packages/db/src/backup.ts:313`) takes every table that is present and reinserts the file's rows: it deletes every non-device-local table in reverse dependency order and then inserts what the backup carries. Every decision about what must not travel, or must be re-evaluated rather than restored, therefore has to be written as an explicit exclusion, or the restore silently overrides it. One blanket export keeps producing defects that look unrelated.

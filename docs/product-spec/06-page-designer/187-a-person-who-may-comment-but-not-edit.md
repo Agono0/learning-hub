@@ -1,5 +1,7 @@
 # 06.187 Page designer: a person who may comment but not edit
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The three access states are DSG-4200 and comment threads on blocks are DSG-2100. Access is read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-18700 A person who may comment but not edit

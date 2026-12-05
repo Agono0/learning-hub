@@ -1,5 +1,7 @@
 # 12.55 History of session questions and sketches
 
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `dualCodingSketches` (`packages/db/src/schema.ts:5378`) and its skip-list entry (`packages/db/src/sync.ts:214`-`:215`), the room worker (`apps/worker/src/study-room.ts`), the absence of any question-queue or saved-question table, and the revision family that does exist nearby (`examQuestions` `:8465`, `examQuestionRevisions` `:8505`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-750 questions and COL-760 sketches sync.
 
 ### HIS-610 Question queue is live state

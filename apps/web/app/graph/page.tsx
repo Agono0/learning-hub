@@ -99,7 +99,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
   const router = useRouter()
   const [concept, setConcept] = useState('')
   const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your dependency change'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.dependencyChange'),
     mutationFn: (target: string) =>
       apiGet<RemedialResponse>(
         `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(target)}`,
@@ -242,12 +242,12 @@ export default function GraphPage() {
       }
     },
     onError: (err: unknown) => {
-      setEdgeError(writeFailureText(err, 'that change'))
+      setEdgeError(writeFailureText(err, 'failure.what.change'))
     },
   })
 
   const deleteEdgeMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your dependency change'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.dependencyChange'),
     mutationFn: async (id: number) =>
       apiSend<{ ok: boolean }>(`/api/curriculum/graph/dependencies?id=${id}`, 'DELETE'),
     onSuccess: () => {

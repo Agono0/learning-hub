@@ -153,7 +153,7 @@ export function SocialLimitsPanel({
                     autoComplete="off"
                   />
                 </label>
-                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
+                <label className="field-grow space-y-1 text-xs text-faint">
                   {t.t('l9.limits.reason')}
                   <input
                     value={reason}

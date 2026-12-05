@@ -22,7 +22,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { loadCachedRead, type CachedReadState } from '@/lib/offline-reads'
 import { StaleDataNotice } from '@/components/ui/stale-data-notice'
 import { Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Bidi } from '@/ui'
-import { Button, TextField } from '@/ui'
+import { Button, ButtonLink, TextField } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
 import { TaskRow, type TaskRowTask } from '@/components/tasks/TaskRow'
@@ -165,7 +165,7 @@ export default function TasksPage() {
       }
       invalidate()
     } catch (e) {
-      setPageError(writeFailureText(e, 'that change'))
+      setPageError(writeFailureText(e, 'failure.what.change'))
     }
   }
 
@@ -182,13 +182,13 @@ export default function TasksPage() {
       // The same entry the toast shows is the one Ctrl+Z reads (S3-13).
       remember({ op: { op: 'complete', taskId: id }, label: `Completed "${titleOf(id)}"` })
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const duplicateM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/duplicate`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const deleteM = useMutation({
@@ -208,7 +208,7 @@ export default function TasksPage() {
         })
       }
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const bulkM = useMutation({
@@ -227,14 +227,14 @@ export default function TasksPage() {
         )
       }
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const orderM = useMutation({
     mutationFn: (body: { id: number; targetIndex: number; listIds: number[] }) =>
       apiSend('/api/tasks/order', 'POST', body),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const sectionM = useMutation({
@@ -243,27 +243,27 @@ export default function TasksPage() {
       setSectionName('')
       void qc.invalidateQueries({ queryKey: ['tasks-sections'] })
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const sectionAssignM = useMutation({
     mutationFn: (args: { id: number; sectionId: number | null }) =>
       apiSend(`/api/tasks/${args.id}/section`, 'PUT', { sectionId: args.sectionId }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const archiveM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/archive`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const scheduleTodayM = useMutation({
     mutationFn: (id: number) =>
       apiSend(`/api/tasks/${id}`, 'PATCH', { due: today, dueWithTime: false }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const tasks = tasksQ.data?.tasks ?? []
@@ -422,13 +422,14 @@ export default function TasksPage() {
             Archive
           </Button>
         </div>
-        <Link
+        <ButtonLink
           href="/tasks/finish-day"
-          className="btn-ghost min-h-[44px] shrink-0 px-3 leading-[44px]"
+          variant="ghost"
+          className="shrink-0"
           aria-label="Open the finish-day flow"
         >
           Finish the day
-        </Link>
+        </ButtonLink>
       </div>
 
       {loadError !== null && (
@@ -458,7 +459,15 @@ export default function TasksPage() {
           ))}
         </ul>
       ) : tasks.length === 0 ? (
-        <EmptyState icon={<ListChecks className="size-8" aria-hidden />} title="Your list is empty">
+        <EmptyState
+          icon={<ListChecks className="size-8" aria-hidden />}
+          title="Your list is empty"
+          action={
+            <Link href="/tasks/import" className="text-sm font-medium text-ac-text underline">
+              Or import a list from a file
+            </Link>
+          }
+        >
           Add the first task above — #tags, +projects, 10m estimates and @due dates all work in one
           line.
         </EmptyState>

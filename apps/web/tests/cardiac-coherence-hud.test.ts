@@ -17,6 +17,15 @@ describe('CardiacCoherenceHUD Component', () => {
     expect(html).toContain('Autonomic Insight:')
   })
 
+  it('shows the gap instead of a heart rate when there is no pulse data', () => {
+    const html = renderToString(React.createElement(CardiacCoherenceHUD, {}))
+
+    expect(html).toContain('No heart-rate signal is connected on this page')
+    expect(html).not.toContain('BPM:')
+    expect(html).not.toContain('/100')
+    expect(html).not.toContain('Cognitive Readiness Score:')
+  })
+
   it('renders high coherence badge and styling for resonant pulse streams', () => {
     // Coherent sinusoidal intervals
     const resonantIbis = [

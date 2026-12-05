@@ -1,5 +1,7 @@
 # 03.21 Form details (full template entries)
 
+**Status:** reachable - `packages/core/src/forms/report.ts` exists and the import graph reaches it; `packages/core/tests/forms-report.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-01-databases.md` and `../research/airtable-inventory-01-views-automations-interfaces.md` (forms as a database surface, verified as concepts).
 
 These entries expand DBS-208 (form view details: settings shape, required validation, unsupported types, anonymous sharing, honeypot plus rate limit, states, per-type validation). The shared form renderer with the 14 lane is a coordinate point (DBS-208 children).

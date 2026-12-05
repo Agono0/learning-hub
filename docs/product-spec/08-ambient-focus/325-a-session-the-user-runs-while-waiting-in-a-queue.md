@@ -1,5 +1,7 @@
 # 08.325 Ambient focus: a session the user runs while waiting in a queue
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user starts from the menu bar is AMB-23200, a session the user hears with the screen off is AMB-32100, and the focus timer lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-32500 A session the user runs while waiting in a queue

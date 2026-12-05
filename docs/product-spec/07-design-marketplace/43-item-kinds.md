@@ -1,5 +1,7 @@
 # 07.43 Design marketplace: item kinds and how they differ
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `plugin-loader.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise. What an installed item contains is MKT-3000; this covers the kinds and what changes between them.
 
 ### MKT-4200 The four kinds of item

@@ -1,5 +1,7 @@
 # 02.01 Block model
 
+**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `apps/web/tests/task-trash-view.test.ts` imports it; not driven in a browser.
+
 The block model is the base of the workspace. Every page, note, dashboard section and database row body is a tree of blocks. If this file is wrong everything after it is rework, so it is specific about storage, ids, ordering and migration.
 
 Baseline: notes are a single Markdown string (`packages/core/src/notes.ts`, `apps/web/app/notes/page.tsx`). There is no block tree. Backlinks and bullets are derived from the string by parsing. See `../01-existing-baseline.md`.
