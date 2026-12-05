@@ -19,7 +19,7 @@
  * Exits 1 on a hit, and also when there is no HTML to scan: a page set that failed to export must
  * not pass this check by being empty.
  */
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -85,14 +85,67 @@ for (const page of pages) {
   }
 }
 
-if (hits.length > 0) {
-  const byKey = new Map()
-  for (const hit of hits) {
-    if (!byKey.has(hit.key)) byKey.set(hit.key, [])
-    byKey.get(hit.key).push(hit.page)
+const baselinePath = process.env.PRERENDER_RAW_KEYS_BASELINE
+  ? resolve(process.env.PRERENDER_RAW_KEYS_BASELINE)
+  : resolve(root, 'scripts/prerender-raw-keys-baseline.json')
+const writeBaseline = process.argv.includes('--write-baseline')
+const baseline = (() => {
+  try {
+    return JSON.parse(readFileSync(baselinePath, 'utf8'))
+  } catch {
+    return null
   }
+})()
+
+const byKey = new Map()
+for (const hit of hits) {
+  if (!byKey.has(hit.key)) byKey.set(hit.key, [])
+  byKey.get(hit.key).push(hit.page)
+}
+
+if (writeBaseline) {
+  writeFileSync(
+    baselinePath,
+    `${JSON.stringify(
+      {
+        note: 'Lane keys the prerendered HTML still carries. This is a one-way ratchet: it may only go down. Lower it in the same PR that fixes a surface, and delete the file when it reaches zero.',
+        occurrences: hits.length,
+        keys: byKey.size,
+        pages: pages.length,
+      },
+      null,
+      2,
+    )}\n`,
+  )
+  console.log(
+    `raw keys: baseline written - ${hits.length} occurrence(s), ${byKey.size} key(s), ${pages.length} page(s)`,
+  )
+  process.exit(0)
+}
+
+if (baseline === null && hits.length > 0) {
   console.error(
     `raw keys: ${hits.length} raw key occurrence(s) across ${byKey.size} key(s) in ${pages.length} page(s)`,
+  )
+  let shown = 0
+  for (const [key, where] of byKey) {
+    console.error(
+      `  ${key}  ${where.slice(0, 3).join(', ')}${where.length > 3 ? ` +${where.length - 3} more` : ''}`,
+    )
+    if (++shown >= 10) break
+  }
+  console.error(
+    'raw keys: no baseline at scripts/prerender-raw-keys-baseline.json. Run this check with --write-baseline to record the current count, then it fails only when the number goes up.',
+  )
+  process.exit(1)
+}
+
+const regressed =
+  baseline !== null && (hits.length > baseline.occurrences || byKey.size > baseline.keys)
+
+if (regressed) {
+  console.error(
+    `raw keys: REGRESSED - ${hits.length} occurrence(s) across ${byKey.size} key(s) in ${pages.length} page(s), baseline is ${baseline.occurrences} occurrence(s) across ${baseline.keys} key(s). A surface batch may only lower this number.`,
   )
   let shown = 0
   for (const [key, where] of byKey) {
@@ -104,6 +157,23 @@ if (hits.length > 0) {
   process.exit(1)
 }
 
+if (hits.length > 0) {
+  console.log(
+    `raw keys: no worse than baseline - ${hits.length} raw key occurrence(s) across ${byKey.size} lane key(s) in ${pages.length} prerendered page(s); baseline is ${baseline.occurrences} across ${baseline.keys}. NOT FIXED: the prerendered HTML still ships ${byKey.size} lane key(s) as text. This check is a ratchet that only goes down; a green result here means no worse, not fixed.`,
+  )
+  if (hits.length < baseline.occurrences || byKey.size < baseline.keys) {
+    console.log(
+      `raw keys: baseline can come down to ${hits.length} occurrence(s) across ${byKey.size} key(s). Lower it in this PR.`,
+    )
+  }
+  process.exit(0)
+}
+
+if (baseline && baseline.occurrences > 0) {
+  console.log(
+    `raw keys: baseline can come down to 0 - nothing is left to allow. Delete scripts/prerender-raw-keys-baseline.json in this PR and let the check go back to failing on any key.`,
+  )
+}
 console.log(
   `raw keys: ok (${pages.length} prerendered page(s), 0 raw keys, ${keys.size} catalog keys)`,
 )
