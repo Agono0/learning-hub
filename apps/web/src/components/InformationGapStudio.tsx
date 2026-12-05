@@ -38,7 +38,8 @@ import {
   type MysteryResolutionResult,
 } from '@learning-hub/core/curiosity'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, InformationGapHUD, Panel } from '@/ui'
+import { InformationGapHUD } from '@/ui/InformationGapHUD'
+import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {

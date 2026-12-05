@@ -27,7 +27,8 @@ import {
   generateReciprocalFSRSDeck,
 } from '@learning-hub/core/reciprocal-teaching'
 import { apiSend } from '@/lib/transport'
-import { Badge, Button, Panel, ReciprocalTeachingHUD, Tabs } from '@/ui'
+import { ReciprocalTeachingHUD } from '@/ui/ReciprocalTeachingHUD'
+import { Badge, Button, Panel, Tabs } from '@/ui'
 import {
   BookOpen,
   CheckCircle2,
