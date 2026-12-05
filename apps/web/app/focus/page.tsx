@@ -78,6 +78,7 @@ import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLif
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
+import { ImmersiveFocusScene } from '@/components/focus/ImmersiveFocusScene'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -897,6 +898,8 @@ export default function FocusPage() {
         />
         {/* The scene this device is in, named on the page that runs the block (AMB-046). */}
         <SceneHandoff />
+        {/* The immersive scene plays here during a block and can be turned off (AMB-046). */}
+        <ImmersiveFocusScene running={session !== null} />
       </div>
 
       {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and

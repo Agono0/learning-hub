@@ -419,6 +419,18 @@ export const SETTINGS_REGISTRY = defineRegistry(
       scope: 'device',
       apply: 'live',
     },
+    // The immersive scene behind the Focus Time page (AMB-046). Device scope: whether the screen
+    // in front of the person plays a scene is a property of that device, so it never syncs.
+    {
+      id: 'focus.scene.immersive',
+      section: 'study',
+      labelKey: 'settings.focus.scene.immersive.label',
+      descriptionKey: 'settings.focus.scene.immersive.description',
+      type: 'boolean',
+      default: true,
+      scope: 'device',
+      apply: 'live',
+    },
     {
       id: 'focus.scene.name',
       section: 'study',
