@@ -178,7 +178,6 @@ function ImproveSheet({
             />
           </div>
         )}
-        {build.error && <Callout tone="danger">{build.error.message}</Callout>}
       </div>
     </Sheet>
   )

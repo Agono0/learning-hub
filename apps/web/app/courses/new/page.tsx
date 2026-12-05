@@ -168,7 +168,6 @@ function PromptBuilder() {
         >
           Build my prompt
         </Button>
-        {build.error && <Callout tone="danger">{build.error.message}</Callout>}
       </form>
 
       {prompt && (
@@ -309,7 +308,6 @@ function CheckedPreview({
       >
         {checked.preview.updatesExisting ? 'Update course' : 'Import course'}
       </Button>
-      {doImport.error && <Callout tone="danger">{doImport.error.message}</Callout>}
     </div>
   )
 }
@@ -399,7 +397,6 @@ function ImportPanel({ step }: { step?: number }) {
           }}
         />
       </div>
-      {check.error && <Callout tone="danger">{check.error.message}</Callout>}
 
       {checked && !checked.ok && (
         <Callout
