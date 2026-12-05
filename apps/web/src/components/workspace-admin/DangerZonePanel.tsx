@@ -56,6 +56,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -65,8 +66,10 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
       ])
       setState(deleteState)
       setPages(pageList.workspaces ?? [])
+      setLoadFailed(false)
     } catch {
       setError(t('l7.admin.common.error'))
+      setLoadFailed(true)
       setState({})
       setPages([])
     }
@@ -93,6 +96,20 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
   }
 
   if (state === null || pages === null) return <Skeleton className="h-64 w-full" />
+
+  // A read that failed is not an empty workspace. The counts, the page list and the two delete
+  // controls all read from state that was never loaded, so none of them are drawn: an operator
+  // who cannot read the workspace is told so, and nothing offers to delete on that guess.
+  if (loadFailed) {
+    return (
+      <div className="space-y-4">
+        <Callout tone="danger">{error ?? t('l7.admin.common.error')}</Callout>
+        <Panel title={t('l7.admin.danger.workspace.title')}>
+          <Callout tone="warning">{t('l7.admin.danger.workspace.missing')}</Callout>
+        </Panel>
+      </div>
+    )
+  }
 
   const workspace = state.workspace ?? null
   const pending = state.pending ?? null
