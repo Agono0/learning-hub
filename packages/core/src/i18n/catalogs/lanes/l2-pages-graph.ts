@@ -428,7 +428,7 @@ export const en: Record<string, string> = {
   'insights.count.reading': 'Reading time',
   'insights.reading.under-1': 'Under 1 minute',
   'insights.reading.minutes':
-    '{count, plural, zero {no min} one {# min} two {# min} few {# min} many {# min} other {# min}}',
+    '{count, plural, zero {0 min} one {# min} two {# min} few {# min} many {# min} other {# min}}',
   'insights.code-note':
     'Code blocks count in characters ({count}) but not in words or reading time.',
   'insights.health.run': 'Run health checks',
