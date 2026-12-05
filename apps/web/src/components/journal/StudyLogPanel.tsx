@@ -139,6 +139,7 @@ export function StudyLogPanel() {
               value={fDate}
               onChange={(e) => setFDate(e.target.value)}
               aria-label="session date"
+              lang="en"
             />
             <input
               type="time"
@@ -146,6 +147,7 @@ export function StudyLogPanel() {
               value={fStart}
               onChange={(e) => setFStart(e.target.value)}
               aria-label="start time"
+              lang="en"
             />
             <input
               type="number"
@@ -155,6 +157,7 @@ export function StudyLogPanel() {
               value={fMinutes}
               onChange={(e) => setFMinutes(Number(e.target.value))}
               aria-label="minutes focused"
+              lang="en"
             />
             <input
               type="text"
@@ -213,7 +216,7 @@ export function StudyLogPanel() {
                 <th className="py-1 font-medium">Planned</th>
                 <th className="py-1 font-medium">Task</th>
                 <th className="py-1 font-medium">Rating</th>
-                <th className="py-1 font-medium" aria-label="actions" />
+                <th className="py-1 font-medium" aria-label="actions" lang="en" />
               </tr>
             </thead>
             <tbody>
@@ -260,6 +263,7 @@ export function StudyLogPanel() {
                       type="button"
                       className="btn-ghost p-1"
                       aria-label="edit rating"
+                      lang="en"
                       onClick={() => setEditingId(editingId === s.id ? null : s.id)}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -268,6 +272,7 @@ export function StudyLogPanel() {
                       type="button"
                       className="btn-ghost p-1 text-status-warning-text"
                       aria-label="delete session"
+                      lang="en"
                       onClick={() => remove.mutate(s.id)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

@@ -86,6 +86,20 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     )
   })
 
+  it('aria-label-needs-language fails an unmarked English name and passes the marked and translated forms', () => {
+    const r = rule('aria-label-needs-language')
+    expect(r.check('<div role="region" aria-label="Planner days" />')).toEqual([1])
+    expect(r.check('<div role="region" aria-label="Planner days" lang="en" />')).toEqual([])
+    expect(r.check('<div role="region" aria-label={t(\'planner.board.daysAria\')} />')).toEqual([])
+    expect(r.check('<div aria-label="12" />')).toEqual([])
+    expect(r.check('<div aria-label="Ctrl+Shift+Z" />')).toEqual([1])
+    expect(r.check('<div aria-label="Ctrl+Shift+Z" lang="en" />')).toEqual([])
+    expect(r.check('/**\n * `<IconButton aria-label="Close dialog" />`\n */\n<div />')).toEqual([])
+    expect(r.check('<div\n  role="group"\n  aria-label="Pen size"\n  className="x"\n/>')).toEqual([
+      1,
+    ])
+  })
+
   it('the app source has no finding beyond the ratchet baseline, and the baseline only shrinks', () => {
     const files = ROOTS.flatMap((r) => walk(r))
     expect(files.length).toBeGreaterThan(50)

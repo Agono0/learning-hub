@@ -177,6 +177,7 @@ export function VersionList({
   return (
     <section
       aria-label="Page history"
+      lang="en"
       className="mt-4 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
     >
       {confirmDialog}

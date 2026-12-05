@@ -476,6 +476,7 @@ function CalendarSubscriptionCard() {
           href={webcalUrl}
           className="btn min-h-[44px]"
           aria-label="Subscribe to the study calendar feed"
+          lang="en"
         >
           Subscribe
         </a>
@@ -484,6 +485,7 @@ function CalendarSubscriptionCard() {
           onClick={() => void copy()}
           className="btn-secondary min-h-[44px] border"
           aria-label="Copy URL for the calendar feed"
+          lang="en"
         >
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? 'Copied' : 'Copy URL'}

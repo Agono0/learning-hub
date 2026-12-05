@@ -32,6 +32,16 @@ function tagBlocks(source: string, tag: string): Array<{ text: string; index: nu
   return out
 }
 
+/** Ranges of comments in `source`, so a rule reads code and not the prose around it. */
+function commentRanges(source: string): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  for (const re of [/\/\*[\s\S]*?\*\//g, /\/\/[^\n]*/g]) {
+    let m: RegExpExecArray | null
+    while ((m = re.exec(source))) out.push([m.index, m.index + m[0].length])
+  }
+  return out
+}
+
 export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'img-alt',
@@ -130,6 +140,35 @@ export const A11Y_RULES: readonly A11yRule[] = [
       const re = /behavior\s*:\s*['"]smooth['"]/g
       let m: RegExpExecArray | null
       while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      return out
+    },
+  },
+  {
+    id: 'aria-label-needs-language',
+    summary:
+      'An aria-label written as an English literal carries lang="en" or is translated: on an Arabic page an unmarked English name is read in an Arabic voice.',
+    check: (s) => {
+      const comments = commentRanges(s)
+      const out: number[] = []
+      const tag = /<([A-Za-z][A-Za-z0-9.]*)\b/g
+      let m: RegExpExecArray | null
+      while ((m = tag.exec(s))) {
+        if (comments.some(([a, b]) => m!.index >= a && m!.index < b)) continue
+        let depth = 0
+        let i = m.index + m[0].length
+        for (; i < s.length; i++) {
+          const c = s[i]
+          if (c === '{') depth++
+          else if (c === '}') depth--
+          else if (c === '>' && depth === 0 && s[i - 1] !== '=') break
+        }
+        const text = s.slice(m.index, i + 1)
+        const label = /aria-label\s*=\s*"([^"]*)"/.exec(text)
+        if (!label) continue
+        if (!/[A-Za-z]{2,}/.test(label[1])) continue
+        if (/\blang\s*=/.test(text)) continue
+        out.push(lineOf(s, m.index))
+      }
       return out
     },
   },

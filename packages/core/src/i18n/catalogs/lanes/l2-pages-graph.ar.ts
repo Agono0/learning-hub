@@ -544,4 +544,8 @@ export const ar: Record<string, string> = {
   'search.empty.idle.title': 'ابحث في مكتبتك',
   'search.empty.idle.body':
     'كل ملاحظة وبطاقة ودرس وإبراز وفكرة ومدخل مفكرة واقتباس ومصدر ومشروع وخريطة ذهن ولوحة وقصر ذاكرة وهدف وعادة والتقاطة وجلسة SQ3R ومحادثة معلّم، في صندوق واحد.',
+  'canvas.zoomOut': 'تصغير',
+  'canvas.zoomIn': 'تكبير',
+  'pages.graph.canvasAria': 'الصفحات والروابط بينها',
+  'graph.remedial.conceptAria': 'المفهوم المطلوب فحصه',
 }

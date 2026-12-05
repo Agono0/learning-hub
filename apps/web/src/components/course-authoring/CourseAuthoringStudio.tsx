@@ -205,6 +205,7 @@ export function CourseAuthoringStudio() {
         ref={tabListRef}
         role="tablist"
         aria-label="Authoring tools"
+        lang="en"
         data-testid="authoring-tabs"
         className="flex flex-wrap gap-1 rounded-xl p-1"
         onKeyDown={(e) => {

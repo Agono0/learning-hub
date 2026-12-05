@@ -305,8 +305,7 @@ export const en: Record<string, string> = {
   'l7.study.chooseCards': 'Choose cards',
   'l7.study.deck': 'Deck',
   'l7.study.allDecks': 'All decks',
-  'l7.study.decks.failed':
-    'The deck list did not load, so this session can only search all decks.',
+  'l7.study.decks.failed': 'The deck list did not load, so this session can only search all decks.',
   'l7.study.decks.retry': 'Try again',
   'l7.study.decks.none': 'You have no decks yet, so this session can only search every card.',
   'l7.study.decks.manage': 'Make a deck',
@@ -361,4 +360,5 @@ export const en: Record<string, string> = {
   'l7.decks.error.network': "Couldn't reach the server. Check your connection and try again.",
   'l7.decks.error.generate': "Couldn't generate cards from that text. Try again.",
   'l7.decks.error.save': "The card wasn't saved. Try again.",
+  'focus.distraction.addAria': 'Add a distraction app or domain',
 }

@@ -1795,4 +1795,9 @@ export const ar: Record<string, string> = {
   'l9.mod.blocker.unmarked_criterion': 'هناك معيار بلا علامة.',
   'l9.mod.blocker.held': 'هذا المتعلم موقوف.',
   'l9.mod.blocker.unknown': 'ما زال هناك شيء معلّق قبل أن يمكن الإطلاق.',
+  'courses.improveAria': 'تحسين الطلب',
+  'courses.loadingAria': 'جارٍ تحميل الدورة',
+  'courses.syllabusAria': 'المنهج الدراسي',
+  'courses.projectsAria': 'المشاريع',
+  'courses.certificate.loadingAria': 'جارٍ تحميل الشهادة',
 }

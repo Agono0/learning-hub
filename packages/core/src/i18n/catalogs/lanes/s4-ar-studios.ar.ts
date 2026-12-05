@@ -947,4 +947,7 @@ export const ar: Record<string, string> = {
   's4l.audio-commute.tmrQueued':
     '{count, plural, zero {لم تُضف أي بطاقة إلى إعادة النوم الليلة} one {أُضيفت بطاقة واحدة إلى إعادة النوم الليلة} two {أُضيفت بطاقتان إلى إعادة النوم الليلة} few {أُضيفت # بطاقات إلى إعادة النوم الليلة} many {أُضيفت # بطاقةً إلى إعادة النوم الليلة} other {أُضيفت # بطاقة إلى إعادة النوم الليلة}}',
   's4l.audio-commute.warnings': 'تنبيهات إدارية: {list}',
+  'constellation.graphAria':
+    'مخطط المفاهيم. استخدم قائمة المفاهيم أدناه لاستعراض المفاهيم بلوحة المفاتيح.',
+  'constellation.closeDetailsAria': 'إغلاق تفاصيل المفهوم',
 }

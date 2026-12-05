@@ -88,7 +88,12 @@ export function CardTimeline({ cardId }: { cardId: number }): React.ReactElement
 
   return (
     <div className="mt-2 space-y-2" data-testid={`arena-card-timeline-${cardId}`}>
-      <div className="flex flex-wrap gap-1" role="img" aria-label="Attempt history, oldest first">
+      <div
+        className="flex flex-wrap gap-1"
+        role="img"
+        aria-label="Attempt history, oldest first"
+        lang="en"
+      >
         {data.attempts.map((a) => (
           <span
             key={a.attempt}

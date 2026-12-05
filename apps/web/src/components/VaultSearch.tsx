@@ -61,6 +61,7 @@ export function VaultSearch({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           aria-label="Search the vault"
+          lang="en"
         />
       </div>
       <label className="flex items-center gap-2 text-xs text-tertiary">

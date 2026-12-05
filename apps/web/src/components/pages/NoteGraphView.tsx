@@ -308,7 +308,7 @@ export function NoteGraphView() {
       {mode === 'workspace' && drawnNodes.length > 0 && !listView && (
         <svg
           role="group"
-          aria-label="Pages and the links between them"
+          aria-label={t('pages.graph.canvasAria')}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           className="mt-4 w-full rounded-xl border"
         >

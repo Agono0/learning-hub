@@ -182,6 +182,7 @@ export function MaxFocusAllowlistEditor() {
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           aria-label="New allowlist preset name"
+          lang="en"
         />
         <Button
           variant="primary"
@@ -212,6 +213,7 @@ export function MaxFocusAllowlistEditor() {
                 onChange={(e) => setDomainInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addDomain())}
                 aria-label="Add an allowed domain"
+                lang="en"
               />
               <Button variant="ghost" className="text-xs" onClick={addDomain}>
                 <Plus className="h-3.5 w-3.5" /> Add
@@ -251,6 +253,7 @@ export function MaxFocusAllowlistEditor() {
                 onChange={(e) => setAppInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApp())}
                 aria-label="Add an allowed desktop app"
+                lang="en"
               />
               <Button variant="ghost" className="text-xs" onClick={addApp}>
                 <Plus className="h-3.5 w-3.5" /> Add

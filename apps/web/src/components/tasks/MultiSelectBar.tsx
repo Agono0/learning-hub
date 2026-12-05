@@ -58,7 +58,13 @@ export function MultiSelectBar({
         <CheckCheck className="size-4" aria-hidden />
         Complete
       </Button>
-      <Button variant="ghost" onClick={onClear} disabled={busy} aria-label="Clear selection">
+      <Button
+        variant="ghost"
+        onClick={onClear}
+        disabled={busy}
+        aria-label="Clear selection"
+        lang="en"
+      >
         <X className="size-4" aria-hidden />
       </Button>
     </div>

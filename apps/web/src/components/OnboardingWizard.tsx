@@ -520,6 +520,7 @@ export function OnboardingWizard() {
             <div
               role="group"
               aria-label="How to set your profile"
+              lang="en"
               className="inline-flex w-full rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-(--hub-border) dark:bg-(--hub-sunken)"
             >
               {(

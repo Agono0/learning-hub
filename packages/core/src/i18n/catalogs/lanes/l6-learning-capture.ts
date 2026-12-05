@@ -906,8 +906,7 @@ export const en: Record<string, string> = {
   'l6.rpage.surveyHeading': 'Survey heading.',
   'l6.rpage.guidingQuestion': 'How or why does “{heading}” work, and what is its key takeaway?',
   'l6.rpage.addQuestion': 'Add question',
-  'l6.rpage.noQuestions':
-    'No guiding questions yet — add one above or use “{add}” on a {heading}',
+  'l6.rpage.noQuestions': 'No guiding questions yet — add one above or use “{add}” on a {heading}',
   'l6.rpage.cancel': 'Cancel',
   'l6.rpage.answerQuestions': 'Answer your guiding questions as you read:',
   'l6.rpage.reciteHint':
@@ -1055,4 +1054,5 @@ export const en: Record<string, string> = {
   'l6.rcopy.err.rateLimited': 'Too many requests. Wait a moment and try again.',
   'l6.rcopy.err.server': 'The server had a problem. Try again in a moment.',
   'l6.rcopy.err.unknown': 'Something went wrong. Try again.',
+  'l6.ink.penSize': 'Pen size',
 }

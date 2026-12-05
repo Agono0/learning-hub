@@ -121,6 +121,7 @@ function ImproveSheet({
   open: boolean
   onClose: () => void
 }) {
+  const { t } = useAppTranslator()
   const [request, setRequest] = useState('')
   const [copied, setCopied] = useState(false)
   const build = useMutation({
@@ -173,7 +174,7 @@ function ImproveSheet({
             </Button>
             <textarea
               readOnly
-              aria-label="Improve prompt"
+              aria-label={t('courses.improveAria')}
               className="input h-32 font-mono text-xs"
               value={build.data}
             />
@@ -220,7 +221,7 @@ function Course() {
     )
   if (isLoading)
     return (
-      <div className="space-y-4" aria-busy="true" aria-label="Loading course">
+      <div className="space-y-4" aria-busy="true" aria-label={t('courses.loadingAria')}>
         <Skeleton className="h-9 w-56" />
         <Skeleton className="h-4 w-80" />
         <Skeleton className="h-40 w-full" />
@@ -350,7 +351,11 @@ function Course() {
       )}
 
       <MotionSurface id="courses.course.page" when="view">
-        <section ref={syllabusRevealRef} className="space-y-3" aria-label="Syllabus">
+        <section
+          ref={syllabusRevealRef}
+          className="space-y-3"
+          aria-label={t('courses.syllabusAria')}
+        >
           <h2 className="text-lg font-semibold">Syllabus</h2>
           {modules.map((m, i) => {
             const done = m.lessons.filter((l) => l.status === 'completed').length
@@ -393,7 +398,7 @@ function Course() {
 
       {projects.length > 0 && (
         <MotionSurface id="courses.course.page" when="view">
-          <section className="space-y-3" aria-label="Projects">
+          <section className="space-y-3" aria-label={t('courses.projectsAria')}>
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Hammer className="h-5 w-5" /> Projects
             </h2>

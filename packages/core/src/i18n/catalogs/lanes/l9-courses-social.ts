@@ -1809,4 +1809,9 @@ export const en: Record<string, string> = {
   'l9.mod.blocker.unmarked_criterion': 'A criterion is unmarked.',
   'l9.mod.blocker.held': 'This learner is held.',
   'l9.mod.blocker.unknown': 'Something is still outstanding before this can be released.',
+  'courses.improveAria': 'Improve prompt',
+  'courses.loadingAria': 'Loading course',
+  'courses.syllabusAria': 'Syllabus',
+  'courses.projectsAria': 'Projects',
+  'courses.certificate.loadingAria': 'Loading certificate',
 }

@@ -258,6 +258,7 @@ export function ArgumentationStudio() {
                 {/* Case Switcher */}
                 <select
                   aria-label="Select Scientific Debate Case"
+                  lang="en"
                   value={selectedDebateId}
                   onChange={(e) => handleDebateChange(e.target.value)}
                   className="w-full min-w-0 sm:w-auto sm:max-w-[14rem] sm:shrink-0 truncate rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"

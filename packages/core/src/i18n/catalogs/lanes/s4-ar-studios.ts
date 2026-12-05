@@ -944,4 +944,7 @@ export const en: Record<string, string> = {
   's4l.audio-commute.gradeFailed': '{count} could not be graded (card removed?)',
   's4l.audio-commute.tmrQueued': '{count} queued for the sleep replay tonight',
   's4l.audio-commute.warnings': 'Bookkeeping warnings: {list}',
+  'constellation.graphAria':
+    'Concept graph. Use the concept list below to inspect concepts with a keyboard.',
+  'constellation.closeDetailsAria': 'Close concept details',
 }

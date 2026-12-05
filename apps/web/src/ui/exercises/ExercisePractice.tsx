@@ -151,6 +151,7 @@ export function ExercisePractice({
           <div
             role="radiogroup"
             aria-label="How sure are you?"
+            lang="en"
             className="flex items-center gap-1 text-xs"
           >
             <span className="me-1 text-tertiary">How sure?</span>

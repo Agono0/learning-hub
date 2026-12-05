@@ -83,7 +83,7 @@ export function FocusMetricsSection() {
   const cmp = data?.comparison
 
   return (
-    <section className="panel space-y-4" aria-label="Focus metrics">
+    <section className="panel space-y-4" aria-label="Focus metrics" lang="en">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
           <Timer className="h-4 w-4" aria-hidden /> Focus time
@@ -113,6 +113,7 @@ export function FocusMetricsSection() {
               className="flex h-24 items-end gap-1"
               role="img"
               aria-label="Focused minutes per day, last 7 days"
+              lang="en"
             >
               {(data?.series ?? []).map((p) => (
                 <div key={p.date} className="flex flex-1 flex-col items-center gap-1">

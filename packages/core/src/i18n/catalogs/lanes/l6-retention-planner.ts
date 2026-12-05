@@ -14,4 +14,5 @@ export const en: Record<string, string> = {
     '**Cards**: simulated {simulated, plural, one {# card} other {# cards}} of {eligible, plural, one {# eligible Review-state card} other {# eligible Review-state cards}} ({selection}). Not included: {excludedNew} new, {excludedLearning} learning, {excludedRelearning} relearning, {excludedSuspended} suspended, and {excludedOwnSettings} in decks with their own retention or weights (the global setting does not govern them).',
   'l6.retention.assume.calls':
     '**Scheduler calls**: {schedulerCalls, plural, one {# call} other {# calls}} made, limit {maxCalls, plural, one {# call} other {# calls}}.',
+  'retention.apply.confirmAria': 'Confirm change',
 }

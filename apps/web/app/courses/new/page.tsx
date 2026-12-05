@@ -190,6 +190,7 @@ function PromptBuilder() {
           <textarea
             readOnly
             aria-label="Generated prompt"
+            lang="en"
             className="input h-40 font-mono text-xs leading-5"
             value={prompt}
           />

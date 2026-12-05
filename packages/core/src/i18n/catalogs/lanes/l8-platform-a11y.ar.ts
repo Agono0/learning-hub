@@ -455,4 +455,7 @@ export const ar: Record<string, string> = {
   'notes.paths.custom.empty': 'لا يكون نص الرابط فارغا.',
   'notes.paths.renameLabel': 'اسم أو مسار جديد',
   'notes.paths.renameOk': 'تصبح هذه الملاحظة {path}',
+  'examSim.loadingAria': 'جارٍ تحميل محاكي الاختبار',
+  'examSim.remainingAria': 'الوقت المتبقي',
+  'examSim.questionsAria': 'أسئلة الاختبار',
 }

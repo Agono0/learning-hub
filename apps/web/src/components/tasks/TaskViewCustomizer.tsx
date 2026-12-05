@@ -107,6 +107,7 @@ export function TaskViewCustomizer({
                 onChange={(e) => setSaveName(e.target.value)}
                 placeholder={`${viewName} copy`}
                 aria-label="Saved view name"
+                lang="en"
               />
             </div>
             <Button

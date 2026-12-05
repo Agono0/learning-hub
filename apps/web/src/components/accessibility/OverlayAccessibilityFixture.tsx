@@ -30,7 +30,7 @@ export function OverlayAccessibilityFixture() {
       >
         Switch direction
       </button>
-      <section className="panel space-y-4" aria-label="Menu fixture">
+      <section className="panel space-y-4" aria-label="Menu fixture" lang="en">
         <button className="btn-ghost">Before menu</button>
         <Menu label="Fixture actions" items={empty ? [] : actions}>
           Actions / إجراءات

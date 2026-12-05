@@ -392,7 +392,12 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
         </p>
       )}
       {phrases.length > 0 && (
-        <div role="group" aria-label="Date suggestions" className="flex flex-wrap gap-2 text-sm">
+        <div
+          role="group"
+          aria-label="Date suggestions"
+          lang="en"
+          className="flex flex-wrap gap-2 text-sm"
+        >
           {phrases.map((m) => (
             <button
               key={`${m.start}-${m.end}`}
