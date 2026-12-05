@@ -124,8 +124,18 @@ jobs:
 
   build:
     name: Production build
-    # The one place a production build is expected to fit: ubuntu-latest has about 7 GB and
-    # `next build` of apps/web does not fit the 2 GB boxes agents work on.
+    # The one place a production build is expected to fit: `next build` of apps/web does not fit the
+    # 2 GB boxes agents work on. ubuntu-latest on a public repository is 4 CPU / 16 GB RAM / 14 GB
+    # disk (docs.github.com/en/actions/reference/runners/github-hosted-runners), not the 7 GB this
+    # comment used to claim, so the 6144 MB V8 heap cap below leaves roughly 10 GB for the OS, bun,
+    # Turbopack's native memory and the rest of the process tree.
+    #
+    # This job has been killed twice with no error of its own: 47448338787 at 23:43:42 and
+    # 47450338761 at 00:00:24 on 2026-12-04, both 5-6 minutes into `next build`, both printing
+    # nothing after "Creating an optimized production build ..." and then "terminated by signal
+    # SIGTERM", the runner's own shutdown message, and exit 143. The sampler in the build step is
+    # there so the next kill is diagnosable from the log: a kernel OOM kill shows memory climbing to
+    # the runner's total in the last minute, which is not what those two runs logged.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -142,7 +152,25 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Build (next build, the production target)
-        run: bun run build
+        # Memory is sampled every 15s straight into the job log, not into a file: if the runner VM
+        # goes away it takes any local file with it, and the last minute before a kill is the thing
+        # worth reading.
+        run: |
+          echo "runner: $(nproc) cpu, $(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo) MB ram, $(df -m --output=avail / | tail -1 | tr -d ' ') MB disk free"
+          echo "caps: $(ulimit -a | tr -s ' ' | tr '\n' ';')"
+          echo "node options: ${NODE_OPTIONS:-unset}"
+          (
+            while :; do
+              printf 'mem %s ' "$(date -u +%H:%M:%S)"
+              awk '/MemTotal|MemAvailable|SwapTotal|SwapFree/{n=$1; sub(":", "", n); printf "%s=%dM ", n, $2/1024}' /proc/meminfo
+              ps -eo rss=,comm= --sort=-rss | head -3 | awk '{printf "%s=%dM ", $2, $1/1024}'
+              echo
+              sleep 15
+            done
+          ) &
+          sampler=$!
+          trap 'kill "$sampler" 2>/dev/null || true' EXIT TERM INT
+          bun run build
         env:
           NODE_OPTIONS: --max-old-space-size=6144
       - name: Upload the production build
