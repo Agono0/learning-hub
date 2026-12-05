@@ -82,6 +82,7 @@ import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
 import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
 import { en as en_release_readiness } from '@learning-hub/core/i18n/catalogs/lanes/release-readiness'
+import { en as en_reliability_panel } from '@learning-hub/core/i18n/catalogs/lanes/reliability-panel'
 
 registerLaneCatalogs({
   'a11-calibration-panel': en_a11_calibration_panel,
@@ -148,6 +149,7 @@ registerLaneCatalogs({
   's6l-billing-snapshot': en_s6l_billing_snapshot,
   'wiring-S6-AE': en_wiring_S6_AE,
   'release-readiness': en_release_readiness,
+  'reliability-panel': en_reliability_panel,
 })
 
 // 'a15-route-focus' holds shell.skipNav, the skip link AppShell paints on every route. The

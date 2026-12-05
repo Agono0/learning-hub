@@ -2,7 +2,10 @@
 
 /**
  * Reliability: the budget, outage, nightly and target rules from core, answered for numbers the
- * person types in. Nothing is stored. The words are in `reliability-copy.ts`, English and Arabic.
+ * person types in. Nothing is stored. The words are in the `reliability-panel` lane catalog and every
+ * quantity goes through the app formatters, so it is written in the reader's numerals and isolated in
+ * an Arabic sentence instead of being pasted into the markup as Latin digits inside a forced-LTR
+ * island.
  *
  *   index    budgetState, budgetAction, isOutage, OUTAGE_DEFINITIONS, RELIABILITY_TARGETS
  *   outages  classifyFailure, CORE_ACTIONS
@@ -13,7 +16,9 @@ import { useMemo, useState } from 'react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppFormatters } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import {
   OUTAGE_DEFINITIONS,
   RELIABILITY_TARGETS,
@@ -37,7 +42,7 @@ import {
   type ReliabilityTarget,
   type TargetKind,
 } from '@learning-hub/core/reliability/targets'
-import { RELIABILITY_COPY, type ReliabilityCopyKey } from './reliability-copy'
+import type { ReliabilityPanelKey } from '@learning-hub/core/i18n/catalogs/lanes/reliability-panel'
 
 const FIELD = 'rounded border px-2 py-1'
 const DAY_MS = 86_400_000
@@ -48,9 +53,16 @@ function num(value: string): number {
 }
 
 export function ReliabilityPanel() {
-  const stored = useStoredSetting<string>('language.locale')
-  const lang: 'en' | 'ar' = stored === 'ar' ? 'ar' : 'en'
-  const t = (key: ReliabilityCopyKey) => RELIABILITY_COPY[lang][key]
+  const translator = useAppTranslator()
+  const t = (key: ReliabilityPanelKey, params?: Record<string, string | number>) =>
+    translator.t(key, params)
+  const dir = translator.dir
+  const fmt = useAppFormatters()
+  /** The panel has always shown the target and the affected share to one decimal place. */
+  const oneDecimal = (fraction: number) =>
+    fmt.number(fraction * 100, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  /** A share of the budget, or a threshold, as a whole percent. */
+  const percent = (fraction: number) => fmt.number(Math.round(fraction * 100))
 
   const [surface, setSurface] = useState<Surface>('web')
   const [total, setTotal] = useState('100000')
@@ -113,20 +125,23 @@ export function ReliabilityPanel() {
       changedReason: tReason || undefined,
     })
     if (!result.ok) {
-      setTMessage({ tone: 'warning', text: t(`refusal.${result.reason}` as ReliabilityCopyKey) })
+      setTMessage({
+        tone: 'warning',
+        text: t(`reliability.refusal.${result.reason}` as ReliabilityPanelKey),
+      })
       return
     }
     setTargets(result.targets)
-    setTMessage(result.loosened ? { tone: 'warning', text: t('loosened') } : null)
+    setTMessage(result.loosened ? { tone: 'warning', text: t('reliability.loosened') } : null)
   }
 
   return (
-    <Panel title={t('title')} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <p className="text-sm text-tertiary">{t('intro')}</p>
+    <Panel title={t('reliability.title')} dir={dir}>
+      <p className="text-sm text-tertiary">{t('reliability.intro')}</p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-4">
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">{t('surface')}</span>
+          <span className="text-tertiary">{t('reliability.surface')}</span>
           <select
             className={FIELD}
             value={surface}
@@ -140,46 +155,67 @@ export function ReliabilityPanel() {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">{t('total')}</span>
-          <input className={FIELD} type="number" min={0} dir="ltr" value={total} onChange={(e) => setTotal(e.target.value)} />
+          <span className="text-tertiary">{t('reliability.total')}</span>
+          <input
+            className={FIELD}
+            type="number"
+            min={0}
+            dir="ltr"
+            value={total}
+            onChange={(e) => setTotal(e.target.value)}
+          />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">{t('failed')}</span>
-          <input className={FIELD} type="number" min={0} dir="ltr" value={failed} onChange={(e) => setFailed(e.target.value)} />
+          <span className="text-tertiary">{t('reliability.failed')}</span>
+          <input
+            className={FIELD}
+            type="number"
+            min={0}
+            dir="ltr"
+            value={failed}
+            onChange={(e) => setFailed(e.target.value)}
+          />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">{t('minutes')}</span>
-          <input className={FIELD} type="number" min={0} dir="ltr" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+          <span className="text-tertiary">{t('reliability.minutes')}</span>
+          <input
+            className={FIELD}
+            type="number"
+            min={0}
+            dir="ltr"
+            value={minutes}
+            onChange={(e) => setMinutes(e.target.value)}
+          />
         </label>
       </div>
 
       <section className="space-y-2 text-sm">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          {t('budgetHeading')}
+          {t('reliability.budgetHeading')}
         </h3>
         <p>
-          {t('target')}: <bdi dir="ltr">{(budget.target * 100).toFixed(1)}%</bdi>. {t('allowance')}:{' '}
-          <bdi dir="ltr">{budget.allowance}</bdi>. {t('spent')}:{' '}
-          <bdi dir="ltr">{Math.round(budget.spent * 100)}%</bdi>.
+          {t('reliability.targetLine', { target: oneDecimal(budget.target) })}{' '}
+          {t('reliability.allowanceLine', { allowance: fmt.number(budget.allowance) })}{' '}
+          {t('reliability.spentLine', { spent: percent(budget.spent) })}
         </p>
         <Callout tone={decision.action === 'ship' ? 'success' : 'warning'}>
-          {t(decision.messageKey as ReliabilityCopyKey)}
+          {t(`reliability.${decision.messageKey}` as ReliabilityPanelKey)}
         </Callout>
       </section>
 
       <section className="space-y-2 text-sm">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          {t('outageHeading')}
+          {t('reliability.outageHeading')}
         </h3>
         <Callout tone={outage.outage ? 'warning' : 'neutral'}>
           {outage.outage
-            ? t('outageYes')
-            : `${t('outageNo')}: ${t(`reason.${outage.reason}` as ReliabilityCopyKey)}.`}
+            ? t('reliability.outageYes')
+            : `${t('reliability.outageNo')}: ${t(`reliability.reason.${outage.reason}` as ReliabilityPanelKey)}.`}
           {definition ? (
             <span className="block text-xs text-tertiary">
               <bdi dir="ltr">
-                {definition.minFailed} / {Math.round(definition.minShare * 100)}% /{' '}
-                {definition.forMinutes} min
+                {fmt.number(definition.minFailed)} / {percent(definition.minShare)}% /{' '}
+                {fmt.number(definition.forMinutes)} min
               </bdi>
             </span>
           ) : null}
@@ -188,66 +224,96 @@ export function ReliabilityPanel() {
 
       <section className="space-y-2 text-sm">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          {t('classifyHeading')}
+          {t('reliability.classifyHeading')}
         </h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
-            <span className="text-tertiary">{t('affected')}</span>
-            <input className={FIELD} type="number" min={0} dir="ltr" value={affected} onChange={(e) => setAffected(e.target.value)} />
+            <span className="text-tertiary">{t('reliability.affected')}</span>
+            <input
+              className={FIELD}
+              type="number"
+              min={0}
+              dir="ltr"
+              value={affected}
+              onChange={(e) => setAffected(e.target.value)}
+            />
           </label>
           <label className="flex items-center gap-2 self-end">
-            <input type="checkbox" checked={coreFailed} onChange={(e) => setCoreFailed(e.target.checked)} />
-            {t('coreFailed')}
+            <input
+              type="checkbox"
+              checked={coreFailed}
+              onChange={(e) => setCoreFailed(e.target.checked)}
+            />
+            {t('reliability.coreFailed')}
           </label>
         </div>
         <p className="text-xs text-tertiary">
-          {t('coreActions')}: <bdi dir="ltr">{CORE_ACTIONS.join(', ')}</bdi>
+          {t('reliability.coreActions')}: <bdi dir="ltr">{CORE_ACTIONS.join(', ')}</bdi>
         </p>
         <Callout tone={classified.verdict === 'outage' ? 'warning' : 'neutral'}>
-          {t(`verdict.${classified.verdict}` as ReliabilityCopyKey)} {t('reliability.share')}:{' '}
-          <bdi dir="ltr">{(classified.affectedShare * 100).toFixed(1)}%</bdi>.
+          {t(`reliability.verdict.${classified.verdict}` as ReliabilityPanelKey)}{' '}
+          {t('reliability.shareLine', { share: oneDecimal(classified.affectedShare) })}
         </Callout>
       </section>
 
       <section className="space-y-2 text-sm">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          {t('nightlyHeading')}
+          {t('reliability.nightlyHeading')}
         </h3>
         <div className="flex flex-wrap items-center gap-2">
           {runs.map((state, index) => (
             <span key={index} className="rounded border px-2 py-0.5">
-              {t(state === 'passed' ? 'nightlyPassed' : state === 'failed' ? 'nightlyFailed' : 'nightlyMissing')}
+              {t(
+                state === 'passed'
+                  ? 'reliability.nightlyPassed'
+                  : state === 'failed'
+                    ? 'reliability.nightlyFailed'
+                    : 'reliability.nightlyMissing',
+              )}
             </span>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
           {(['passed', 'failed', 'missing'] as const).map((state) => (
             <Button key={state} variant="secondary" onClick={() => setRuns((r) => [state, ...r])}>
-              {t('nightlyAdd')}: {t(state === 'passed' ? 'nightlyPassed' : state === 'failed' ? 'nightlyFailed' : 'nightlyMissing')}
+              {t('reliability.nightlyAdd')}:{' '}
+              {t(
+                state === 'passed'
+                  ? 'reliability.nightlyPassed'
+                  : state === 'failed'
+                    ? 'reliability.nightlyFailed'
+                    : 'reliability.nightlyMissing',
+              )}
             </Button>
           ))}
           <Button variant="secondary" onClick={() => setRuns([])}>
-            {t('nightlyClear')}
+            {t('reliability.nightlyClear')}
           </Button>
         </div>
         <p>
-          {t('nightlyFailures')}: <bdi dir="ltr">{nightly.consecutiveFailures}</bdi> /{' '}
-          <bdi dir="ltr">{NIGHTLY_ESCALATE_RUNS}</bdi>. {t('nightlyMissingCount')}:{' '}
-          <bdi dir="ltr">{nightly.missing}</bdi>.
+          {t('reliability.nightlyLine', {
+            failures: fmt.number(nightly.consecutiveFailures),
+            escalate: fmt.number(NIGHTLY_ESCALATE_RUNS),
+            missing: fmt.number(nightly.missing),
+          })}
         </p>
         <Callout tone={nightly.escalate ? 'warning' : 'success'}>
-          {nightly.escalate ? t('nightlyEscalate') : t('nightlyOk')}
+          {nightly.escalate ? t('reliability.nightlyEscalate') : t('reliability.nightlyOk')}
         </Callout>
       </section>
 
       <section className="space-y-2 text-sm">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          {t('targetsHeading')}
+          {t('reliability.targetsHeading')}
         </h3>
         <div className="grid gap-3 sm:grid-cols-4">
           <label className="flex flex-col gap-1">
-            <span className="text-tertiary">{t('surface')}</span>
-            <select className={FIELD} value={tSurface} onChange={(e) => setTSurface(e.target.value)}>
+            <span className="text-tertiary">{t('reliability.surface')}</span>
+            <select
+              className={FIELD}
+              value={tSurface}
+              onChange={(e) => setTSurface(e.target.value)}
+            >
               {RELIABILITY_SURFACES.map((id) => (
                 <option key={id} value={id}>
                   {id}
@@ -256,34 +322,43 @@ export function ReliabilityPanel() {
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-tertiary">{t('minutesBudget')}</span>
-            <input className={FIELD} type="number" min={0} dir="ltr" value={tMinutes} onChange={(e) => setTMinutes(e.target.value)} />
+            <span className="text-tertiary">{t('reliability.minutesBudget')}</span>
+            <input
+              className={FIELD}
+              type="number"
+              min={0}
+              dir="ltr"
+              value={tMinutes}
+              onChange={(e) => setTMinutes(e.target.value)}
+            />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-tertiary">{t('source')}</span>
+            <span className="text-tertiary">{t('reliability.source')}</span>
             <input className={FIELD} value={tSource} onChange={(e) => setTSource(e.target.value)} />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-tertiary">{t('reason')}</span>
+            <span className="text-tertiary">{t('reliability.reason')}</span>
             <input className={FIELD} value={tReason} onChange={(e) => setTReason(e.target.value)} />
           </label>
         </div>
         <Button variant="secondary" onClick={saveTarget}>
-          {t('addTarget')}
+          {t('reliability.addTarget')}
         </Button>
         {tMessage ? <Callout tone={tMessage.tone}>{tMessage.text}</Callout> : null}
         <ul className="text-xs text-tertiary">
           {targets.map((target) => (
             <li key={`${target.surface}-${target.kind}`}>
               <bdi dir="ltr">
-                {target.surface}: {target.allowedFailureMinutes} min, {target.source}
+                {target.surface}: {fmt.number(target.allowedFailureMinutes)} min, {target.source}
               </bdi>
             </li>
           ))}
         </ul>
         <p className="text-xs text-tertiary">
-          {t('untargeted')}:{' '}
-          <bdi dir="ltr">{review.untargeted.length ? review.untargeted.join(', ') : t('none')}</bdi>
+          {t('reliability.untargeted')}:{' '}
+          <bdi dir="ltr">
+            {review.untargeted.length ? review.untargeted.join(', ') : t('reliability.none')}
+          </bdi>
         </p>
       </section>
     </Panel>

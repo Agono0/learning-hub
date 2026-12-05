@@ -60,6 +60,7 @@ export const SHARED_COMPONENT_LANES = [
   "l9d-tutor-lifecycle",
   "onboarding-tips-S6-G",
   "release-readiness",
+  "reliability-panel",
   "remedial-panel",
   "s39-settings-states",
   "s4-ar-studios",

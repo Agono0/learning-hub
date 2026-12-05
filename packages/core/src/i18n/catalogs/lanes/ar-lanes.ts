@@ -238,6 +238,7 @@ import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
 import { ar as ar_release_readiness } from './release-readiness.ar'
+import { ar as ar_reliability_panel } from './reliability-panel.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
@@ -523,6 +524,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_relation_edges_S6_X,
   ar_relations_S6_X,
   ar_release_readiness,
+  ar_reliability_panel,
   ar_remedial_panel,
   ar_rfg_retrieval_page,
   ar_s39_settings_states,
