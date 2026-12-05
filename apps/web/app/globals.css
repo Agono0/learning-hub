@@ -958,14 +958,21 @@ html.theme-e-ink .panel-solid {
      button from breaking its text — so a long label (a teacher's name in a Remove action, an
      "Install all 3 starter courses") drew past the card edge and took the page's horizontal scroll
      with it: measured at 390, a 32-character name put 20px of sideways scroll on /courses/course.
-     No `whitespace-normal` utility could override it, because this block is unlayered and unlayered
-     CSS beats every utility. `text-wrap: balance` keeps a wrapped label from breaking one word off
-     on its own line. */
-  .btn,
-  .btn-ghost,
-  .btn-secondary {
-    white-space: normal;
-    text-wrap: balance;
+     No `whitespace-normal` utility could override it while the block sat unlayered, because
+     unlayered CSS beats every utility; the rule now lives in the components layer, where the button
+     family lives, so a utility can override it again. `text-wrap: balance` keeps a wrapped label
+     from breaking one word off on its own line, and `overflow-wrap: break-word` lets a single long
+     token with no space in it break rather than widen the page.
+     Both #2237 and #2253 describe this declaration: this keeps #2237's `text-wrap: balance`, adds
+     #2253's `overflow-wrap: break-word`, and moves the block into the layer #2253 names. */
+  @layer components {
+    .btn,
+    .btn-ghost,
+    .btn-secondary {
+      white-space: normal;
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
   }
   .panel:has(> table),
   .panel:has(> div > table) {

@@ -7,11 +7,16 @@
  * on the row. A decision needs a reason and a credit, and a second review of an appeal needs a
  * different person: both are refused by the state machine and the refusal is said on the row, so the
  * screen never silently drops a decision.
+ *
+ * The form belongs to the row it is drawn in, so words typed against one learner are never sent
+ * against another. A decision is taken in two presses, and a row that is already decided or
+ * withdrawn says so instead of offering the button.
  */
 import React, { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Dispute } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppDate } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -41,11 +46,25 @@ const STATE_KEY: Record<Dispute['state'], string> = {
   escalated: 'exam.dispute.state.escalated',
 }
 
+/** The stored token is a storage value; the row shows the words the same lookup gives the picker. */
+const OUTCOME_KEY: Record<DecisionOutcome, string> = {
+  upheld: 'exam.dispute.outcome.upheld',
+  partially_upheld: 'exam.dispute.outcome.partiallyUpheld',
+  rejected: 'exam.dispute.outcome.rejected',
+}
+
+/** A decided or withdrawn dispute is closed to the queue; the state machine refuses the rest. */
+function canDecide(state: Dispute['state']): boolean {
+  return state !== 'decided' && state !== 'withdrawn'
+}
+
 export function ExamDisputeQueue() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [error, setError] = useState('')
+  // The row whose decision is waiting for its second press; cleared when the write settles.
+  const [confirming, setConfirming] = useState<number | null>(null)
 
   const q = useQuery({
     queryKey: ['exam-dispute-queue'],
@@ -70,9 +89,13 @@ export function ExamDisputeQueue() {
       }),
     onSuccess: () => {
       setError('')
+      setConfirming(null)
       void queryClient.invalidateQueries({ queryKey: ['exam-dispute-queue'] })
     },
-    onError: (err: unknown) => setError(refusalKey(err)),
+    onError: (err: unknown) => {
+      setConfirming(null)
+      setError(refusalKey(err))
+    },
   })
 
   const header = <PageHeader title={t('exam.disputeQueue.title')} />
@@ -89,6 +112,14 @@ export function ExamDisputeQueue() {
       <div className="space-y-4">
         {header}
         <Callout tone="warning">{t('exam.disputeQueue.failed')}</Callout>
+        <Button
+          variant="secondary"
+          onClick={() => void q.refetch()}
+          disabled={q.isFetching}
+          data-testid="exam-dispute-queue-retry"
+        >
+          {t('exam.disputeQueue.retry')}
+        </Button>
       </div>
     )
   }
@@ -116,6 +147,8 @@ export function ExamDisputeQueue() {
           key={`${row.dispute.id}-${row.dispute.state}`}
           row={row}
           pending={act.isPending}
+          confirming={confirming === row.dispute.id}
+          onConfirm={(next) => setConfirming(next ? row.dispute.id : null)}
           onAct={(input) => act.mutate({ id: row.dispute.id, ...input })}
         />
       ))}
@@ -146,16 +179,20 @@ type DecisionOutcome = 'upheld' | 'rejected' | 'partially_upheld'
  *
  * The reason, outcome and credit used to live on the queue, so every row on screen shared them: a
  * grader who typed a reason on the second row was typing it into the first row's form, and a decision
- * could be filed with another dispute's credit. Per-row state is the fix, and it is the whole fix -
- * the rows, the mutation and the refusal copy are unchanged.
+ * could be filed with another dispute's credit. Per-row state is the fix for that: the row owns its
+ * answer, and the queue owns only which row is waiting for its second press.
  */
 function DisputeRow({
   row,
   pending,
+  confirming,
+  onConfirm,
   onAct,
 }: {
   row: QueueRow
   pending: boolean
+  confirming: boolean
+  onConfirm: (next: boolean) => void
   onAct: (input: {
     action: 'begin_review' | 'decide'
     outcome: DecisionOutcome
@@ -170,6 +207,7 @@ function DisputeRow({
   const [reason, setReason] = useState('')
   const send = (action: 'begin_review' | 'decide') =>
     onAct({ action, outcome, credit: Number(credit), reason })
+  const open = canDecide(row.dispute.state)
 
   return (
     <Panel className="space-y-2 p-4" data-testid="exam-dispute-queue-row">
@@ -185,14 +223,14 @@ function DisputeRow({
       <p className="text-sm text-secondary">{row.dispute.reason}</p>
       <p className="text-xs text-tertiary">
         {t('exam.disputeQueue.openedByLearner', {
-          date: new Date(row.dispute.openedAt).toISOString().slice(0, 10),
+          date: formatAppDate(new Date(row.dispute.openedAt)),
         })}
       </p>
       {row.dispute.decisions.length > 0 && (
         <p className="text-xs text-tertiary">
           {t('exam.disputeQueue.firstDecision', {
             who: row.dispute.decisions[0]!.decidedBy,
-            outcome: row.dispute.decisions[0]!.outcome,
+            outcome: t(OUTCOME_KEY[row.dispute.decisions[0]!.outcome]),
           })}
         </p>
       )}
@@ -231,9 +269,36 @@ function DisputeRow({
         onChange={(e) => setReason(e.target.value)}
         rows={2}
       />
-      <Button onClick={() => send('decide')} disabled={pending || reason.trim() === ''}>
-        {t('exam.disputeQueue.decide')}
-      </Button>
+      {!open && (
+        <p className="text-xs text-tertiary">
+          {t('exam.disputeQueue.closed', { state: t(STATE_KEY[row.dispute.state]) })}
+        </p>
+      )}
+      {confirming ? (
+        <div className="space-y-2" data-testid="exam-dispute-queue-confirm">
+          <Callout tone="warning">
+            {t('exam.disputeQueue.confirmBody', {
+              outcome: t(OUTCOME_KEY[outcome]),
+              credit,
+            })}
+          </Callout>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => send('decide')} disabled={pending || !open}>
+              {t('exam.disputeQueue.confirmDecide')}
+            </Button>
+            <Button variant="secondary" onClick={() => onConfirm(false)} disabled={pending}>
+              {t('exam.disputeQueue.cancelDecide')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button
+          onClick={() => onConfirm(true)}
+          disabled={pending || !open || reason.trim() === ''}
+        >
+          {t('exam.disputeQueue.decide')}
+        </Button>
+      )}
     </Panel>
   )
 }

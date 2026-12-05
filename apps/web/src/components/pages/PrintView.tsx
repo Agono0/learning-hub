@@ -44,6 +44,8 @@ export function PrintView() {
   const [loaded, setLoaded] = useState<Loaded[]>([])
   const [blockBodies, setBlockBodies] = useState<Record<string, Block[]>>({})
   const [error, setError] = useState('')
+  // Pages whose block read failed: the sheet still prints, and says what it is missing.
+  const [blocksFailed, setBlocksFailed] = useState<string[]>([])
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
@@ -66,13 +68,18 @@ export function PrintView() {
   useEffect(() => {
     let alive = true
     setError('')
+    setBlocksFailed([])
+    const blocksFailedIds: string[] = []
     Promise.all(
       ids.map(async (id) => {
         const [detail, blocks] = await Promise.all([
           pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId),
           // The sheet is built from the page's own blocks, so a page with blocks prints what the
           // canvas shows; a page that only has Markdown gets the planned sheet below.
-          fetchPageBlocks(id, workspaceId).catch(() => [] as Block[]),
+          fetchPageBlocks(id, workspaceId).catch(() => {
+            blocksFailedIds.push(id)
+            return [] as Block[]
+          }),
         ])
         return { detail: loadedFromStored(id, detail), blocks }
       }),
@@ -81,6 +88,7 @@ export function PrintView() {
         if (!alive) return
         setLoaded(all.map((entry) => entry.detail))
         setBlockBodies(Object.fromEntries(all.map((entry) => [entry.detail.id, entry.blocks])))
+        setBlocksFailed(blocksFailedIds)
       })
       .catch((e) => alive && setError(loadFailureText(e, 'the print view')))
     return () => {
@@ -150,6 +158,11 @@ export function PrintView() {
       {error && (
         <p dir="auto" role="alert" className="mb-3 text-rose-800 dark:text-rose-200">
           {error}
+        </p>
+      )}
+      {blocksFailed.length > 0 && (
+        <p dir="auto" role="alert" className="mb-3 text-amber-800 dark:text-amber-200">
+          {t('vault.print.blocksFailed', { count: blocksFailed.length })}
         </p>
       )}
       <PrintSheets pages={loaded} locale={locale} links={pages} numerals={numerals} />

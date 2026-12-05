@@ -359,6 +359,7 @@ export const en: Record<string, string> = {
     'This clears {cards} card pointers and {bullets} bullet pointers. The notes and cards stay; only the pointer goes, and it cannot be undone.',
   'diagnostics.links.confirm.action': 'Clear the pointers',
   'diagnostics.links.fix': 'Clear the dead links',
+  'diagnostics.links.recordMore': 'and {count} more',
   'diagnostics.links.fixing': 'Clearing',
   'diagnostics.links.recheck': 'Check again',
   'diagnostics.links.fixed': 'What the fix did',
