@@ -480,6 +480,12 @@ export const en: Record<string, string> = {
   's4.el.failure.recovery.not_found': 'Try again in a moment.',
   's4.failure.remedy.motivation':
     'Nothing on this page was changed, and nothing you typed was sent.',
+  's4.failure.remedy.projects':
+    'Your projects were not changed: nothing was created, renamed or deleted.',
+  's4.failure.remedy.difficulty':
+    'No numbers are shown until this loads, and nothing was changed.',
+  's4.failure.remedy.physiology':
+    'Nothing in your log was changed or lost.',
   's4.el.failure.recovery.validation': 'Check the highlighted fields and try again.',
   's4.el.failure.recovery.unauthorized': 'Sign in again, then continue where you left off.',
   's4.el.failure.recovery.timeout': 'Try again — a retry is usually faster than the first attempt.',
