@@ -54,6 +54,8 @@ export const en: Record<string, string> = {
   'settings.appearance.minTextFloor.description': 'No text is drawn smaller than this, whatever the text size setting says. Zero means no floor.',
 
   'shell.nav.home': 'Dashboard',
+  'shell.nav.tags': 'Tag registry',
+  'shell.navShort.tags': 'Registry',
   'shell.nav.review': 'Review',
   'shell.nav.courses': 'Courses',
   'shell.nav.reading': 'Reading',

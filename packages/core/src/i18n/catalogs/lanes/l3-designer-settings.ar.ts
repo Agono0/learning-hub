@@ -49,6 +49,8 @@ export const ar: Record<string, string> = {
   'settings.appearance.minTextFloor.description': 'لا يُرسم أي نص أصغر من هذا الحجم، مهما كان إعداد حجم النص. وصفر يعني بلا حد أدنى.',
 
   'shell.nav.home': 'لوحة التحكم',
+  'shell.nav.tags': 'سجل الوسوم',
+  'shell.navShort.tags': 'الوسوم',
   'shell.nav.review': 'المراجعة',
   'shell.nav.courses': 'المقررات',
   'shell.nav.reading': 'القراءة',
