@@ -456,12 +456,11 @@ export interface PublicMockExam extends Omit<MockExam, 'questions'> {
 export function publicMockExam(exam: MockExam): PublicMockExam {
   return {
     ...exam,
-    questions: exam.questions.map((question) => {
-      const copy = { ...question } as MockQuestion & { answers?: string[]; correctIndex?: number }
-      delete copy.answers
-      delete copy.correctIndex
-      return copy as PublicMockQuestion
-    }),
+    // Built without the grading keys rather than stripped afterwards: the copy is a
+    // PublicMockQuestion from the start, so nothing downstream can read an answer off it.
+    questions: exam.questions.map(
+      ({ answers: _answers, correctIndex: _correctIndex, ...rest }): PublicMockQuestion => rest,
+    ),
   }
 }
 
