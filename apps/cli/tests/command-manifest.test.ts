@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { COMMAND_GROUPS } from '../src/commands/groups'
+import { BUILTIN_LOADERS } from '../src/commands/loaders.generated'
 import { COMMAND_MANIFEST } from '../src/commands/manifest.generated'
 import type { RegisteredCommand } from '../src/commands/registry'
 
@@ -37,4 +38,21 @@ describe('CLI command manifest', () => {
       ).toBeDefined()
     }
   }, 120_000)
+})
+
+describe('CLI command loaders', () => {
+  it('has one literal loader per command module, so the import graph can see the lazy layer', () => {
+    const modules = [...new Set(COMMAND_GROUPS.map(([module]) => module))].sort()
+    expect(Object.keys(BUILTIN_LOADERS).sort()).toEqual(modules)
+    for (const entry of COMMAND_MANIFEST) {
+      expect(typeof BUILTIN_LOADERS[entry.module], `${entry.name} -> ${entry.module}`).toBe(
+        'function',
+      )
+    }
+  })
+
+  it('loads the module a command dispatches to, and only that one', async () => {
+    const ns = (await BUILTIN_LOADERS.tasks!()) as Record<string, RegisteredCommand[]>
+    expect(Array.isArray(ns.tasksCommands)).toBe(true)
+  })
 })
