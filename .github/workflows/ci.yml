@@ -579,6 +579,7 @@ jobs:
       - name: Unit tests
         env:
           WS: ${{ matrix.leg.workspace }}
+          MEMBERS: ${{ join(matrix.leg.members, ' ') }}
           MODE: ${{ matrix.leg.mode }}
           SHARD: ${{ matrix.leg.shard }}
           WALL_SECONDS: ${{ matrix.leg.wall_seconds || 1740 }}
@@ -588,6 +589,43 @@ jobs:
           mode_args=""
           if [ "$MODE" = "changed" ]; then mode_args="--changed $CI_BASE"; fi
           echo "workspace: $WS ($MODE${SHARD:+, shard $SHARD}) wall ${WALL_SECONDS}s"
+
+          # A grouped leg runs every member in turn and reports each one. It fails at the end with
+          # the list of members that failed, so one red cannot hide another - the reason there was a
+          # leg per workspace, kept without spending a runner per workspace.
+          if [ -n "${MEMBERS:-}" ]; then
+            echo "leg: $WS ($MODE), members: $MEMBERS, wall ${WALL_SECONDS}s"
+            failed=""
+            table="| workspace | result | seconds |\n| --- | --- | --- |"
+            for member in $MEMBERS; do
+              started=$(date +%s)
+              set +e
+              # A member of a group whose whole measured step is 31 seconds gets two minutes: past
+              # that it is a hung suite rather than a slow one, and the number is stated so it can
+              # be argued with.
+              timeout --kill-after=30s 120 bun run --filter "$member" test $mode_args 2>&1 \
+                | tee "/tmp/unit-$member.log"
+              code=${PIPESTATUS[0]}
+              set -e
+              took=$(($(date +%s) - started))
+              result=pass
+              if [ "$code" -eq 124 ] || [ "$code" -eq 137 ]; then
+                result="FAIL (its own 120s wall)"
+              elif [ "$code" -ne 0 ]; then
+                result="FAIL (exit $code)"
+              fi
+              if [ "$result" != pass ]; then failed="$failed $member"; fi
+              echo "--- $member: $result in ${took}s"
+              table="$table\n| \`$member\` | $result | ${took}s |"
+            done
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then printf '%b\n' "$table" >> "$GITHUB_STEP_SUMMARY"; fi
+            if [ -n "$failed" ]; then
+              echo "::error title=Unit tests::unit tests failed in:$failed"
+              exit 1
+            fi
+            echo "unit tests: every workspace in this leg passed"
+            exit 0
+          fi
 
           # A wall that fires is a failure with a reason, not a cancelled job without one.
           wall_hit() {
