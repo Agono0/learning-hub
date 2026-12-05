@@ -11,6 +11,8 @@ export const en: Record<string, string> = {
   'a14.hand.title': 'Hand marks',
   'a14.hand.intro':
     'The automatic checks read words, not meaning. Here you can overrule them on a course you are editing. Your value is kept next to the automatic one, and nothing in the course file changes.',
+  'a14.hand.local':
+    'These marks are saved in this browser only. They do not follow you to another device, and clearing this site\u2019s data removes them.',
   'a14.hand.loading': 'Reading your course…',
   'a14.hand.empty.title': 'No course to mark yet',
   'a14.hand.empty.body':
