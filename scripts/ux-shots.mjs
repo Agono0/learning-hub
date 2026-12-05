@@ -23,6 +23,24 @@ export const DEFAULT_OUT = resolve(tmpdir(), 'ux-shots')
 export const WIDTHS = [360, 1280]
 export const THEMES = ['dark', 'light']
 export const NOT_FOUND = ['definitely-not-a-route', '404']
+
+/**
+ * Text that means the shot is not of the page. An unpaired production build answers every route
+ * with the pairing screen, and a screenshot of that is a screenshot, not a render of the route.
+ * A state may add its own `forbid` strings (a lesson shot that says "No lesson selected" never
+ * reached the lesson).
+ */
+export const GATE_TEXTS = ['Pair this browser']
+
+/** The first gate or forbidden string found in the page text, or null when the page is the page. */
+export function pageProblem(text, forbid = []) {
+  const body = String(text ?? '')
+  if (body.trim() === '') return 'the page is empty'
+  for (const needle of [...GATE_TEXTS, ...forbid]) {
+    if (body.includes(needle)) return `the page shows "${needle}"`
+  }
+  return null
+}
 export const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../apps/web/app')
 export const MANIFEST_PATH = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -299,7 +317,7 @@ export const STATES = {
   'invite-detail': [{ state: 'with-token', query: 'token=sample' }],
   'courses-shared-detail': [{ state: 'with-token', query: 'token=sample' }],
   // The lesson player reads ?id=; a plain load has no id and shows only "No lesson selected".
-  'courses-lesson': [{ state: 'seeded', query: 'id=1' }],
+  'courses-lesson': [{ state: 'seeded', query: 'id=1', forbid: ['No lesson selected'] }],
   'community-raid-detail': [{ state: 'with-id', query: 'id=sample' }],
   settings: [
     { state: 'e-ink', theme: 'e-ink' },
@@ -505,7 +523,7 @@ export const FIXTURES = {
           lesson: {
             id: 1,
             unitId: 1,
-            title: 'Newton\'s first law',
+            title: "Newton's first law",
             type: 'concept',
             objective: 'Explain why a body keeps its motion unless a force acts on it.',
             bloomVerb: 'explain',
@@ -527,7 +545,8 @@ export const FIXTURES = {
               workedExamples: [
                 {
                   title: 'A puck on ice',
-                  problem: 'A puck slides on frictionless ice at 2 m/s. What is its speed 10 s later?',
+                  problem:
+                    'A puck slides on frictionless ice at 2 m/s. What is its speed 10 s later?',
                   steps: ['No net force acts on it.', 'So its velocity does not change.'],
                   answer: '2 m/s',
                 },
@@ -980,7 +999,7 @@ async function captureRoute(
   width,
   theme,
   count,
-  { query = '', state = '', dir, eInk = false, path, pdf = false, scroll } = {},
+  { query = '', state = '', dir, eInk = false, path, pdf = false, scroll, forbid = [] } = {},
 ) {
   const response = await page.goto(stateUrl(base, path ?? route, query), {
     waitUntil: 'load',
@@ -1017,6 +1036,9 @@ async function captureRoute(
   await page.waitForTimeout(600)
   const file = `${out}/${shotName(name, width, theme, state)}.png`
   await page.screenshot({ path: file, fullPage: !scrolled })
+  // The shot is kept as evidence, and a shot of a gate or an empty state is not a capture.
+  const problem = pageProblem(await page.evaluate(() => document.body?.innerText ?? ''), forbid)
+  if (problem) throw new Error(`${problem}, so this is not a render of ${route || '/'}`)
   if (pdf) {
     // The print layout, as paper sees it: print media, the sheet's own @page size.
     await page.emulateMedia({ media: 'print' })
@@ -1033,11 +1055,12 @@ async function captureRoute(
 /** One state shot: its own context, because the media feature is a context option. */
 async function captureStateShot(
   browser,
-  { base, out, route, name, width, theme, state, fixture, count },
+  { base, out, route, name, width, theme, state, fixture, count, storageState },
 ) {
   const effectiveTheme = state.theme ?? theme
   const context = await browser.newContext({
     viewport: { width, height: 900 },
+    ...(storageState ? { storageState } : {}),
     ...(state.media === 'reduce' ? { reducedMotion: 'reduce' } : {}),
   })
   try {
@@ -1052,6 +1075,7 @@ async function captureStateShot(
       path: state.path,
       pdf: state.pdf === true,
       scroll: state.scroll,
+      forbid: state.forbid ?? [],
     })
   } finally {
     await context.close()
@@ -1070,6 +1094,7 @@ export async function captureUxShots({
   waitForServer = waitUp,
   validateRoutes = true,
   appRoot = APP_ROOT,
+  storageState,
 } = {}) {
   const routeErrors = validateRoutes ? routeInventoryErrors(routes, appRoot) : []
   // The tables are checked against the full inventory, not the selected subset: --only settings
@@ -1098,7 +1123,10 @@ export async function captureUxShots({
   try {
     for (const theme of themes) {
       for (const width of widths) {
-        const context = await browser.newContext({ viewport: { width, height: 900 } })
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          ...(storageState ? { storageState } : {}),
+        })
         try {
           await context.addInitScript((value) => {
             localStorage.setItem('lh-theme', value)
@@ -1139,6 +1167,7 @@ export async function captureUxShots({
                 state,
                 fixture: fixtures[name],
                 count,
+                storageState,
               })
               if (!resultsStates[name]) resultsStates[name] = []
               if (!resultsStates[name].includes(state.state)) resultsStates[name].push(state.state)
@@ -1168,6 +1197,9 @@ function flag(argv, name) {
 
 /**
  * Usage: node scripts/ux-shots.mjs [BASE_URL] [OUT_DIR] [--only a,b] [--limit N] [--manifest PATH]
+ *          [--storage-state PATH] [--strict]
+ *        --storage-state loads a Playwright session (a paired owner) into every browser context.
+ *        --strict exits 1 when any shot failed, including a shot of a gate or an empty state.
  *        node scripts/ux-shots.mjs --list      prints "N routes, M shots" and exits
  *        node scripts/ux-shots.mjs --write-manifest   rewrites docs/render-shots.json, no browser
  */
@@ -1176,6 +1208,8 @@ export async function runCli(argv = process.argv.slice(2)) {
   const only = flag(args, '--only')?.split(',').filter(Boolean)
   const limit = Number(flag(args, '--limit')) || undefined
   const manifestPath = flag(args, '--manifest') ?? MANIFEST_PATH
+  const storageState = flag(args, '--storage-state')
+  const strict = args.includes('--strict')
   const list = args.includes('--list')
   const writeOnly = args.includes('--write-manifest')
   const positional = args.filter((a) => !a.startsWith('--'))
@@ -1197,8 +1231,20 @@ export async function runCli(argv = process.argv.slice(2)) {
       await save({})
       return null
     }
-    const { count, results, resultsStates } = await captureUxShots({ base, out, routes })
+    const { count, results, resultsStates } = await captureUxShots({
+      base,
+      out,
+      routes,
+      storageState,
+    })
     await save(results, resultsStates)
+    const failed = Object.entries(results).filter(([, verdict]) => verdict === 'failed')
+    if (strict && failed.length) {
+      console.error(
+        `STRICT: ${failed.length} route(s) failed: ${failed.map(([n]) => n).join(', ')}`,
+      )
+      process.exitCode = 1
+    }
     return count
   } catch (error) {
     console.error(error)
