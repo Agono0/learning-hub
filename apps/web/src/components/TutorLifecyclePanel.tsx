@@ -8,6 +8,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { Button, Panel } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -47,6 +48,8 @@ export function TutorLifecycle({
   declinedCount,
   busy,
   error,
+  loadError,
+  onRetryLoad,
   blocked,
   handle,
   onHandle,
@@ -60,6 +63,9 @@ export function TutorLifecycle({
   declinedCount?: number
   busy: boolean
   error: string | null
+  /** The lifecycle read failed. Unknown is not "not paused", so the panel says so instead. */
+  loadError?: unknown
+  onRetryLoad?: () => void
   blocked: string[]
   handle: string
   onHandle: (value: string) => void
@@ -73,7 +79,13 @@ export function TutorLifecycle({
     <Panel className="space-y-2 rounded-3xl" dir={t.dir} data-testid="tutor-lifecycle">
       <h2 className="text-base font-semibold">{t.t('l9.lifecycle.title')}</h2>
       <p className="text-xs text-faint">{t.t('l9.lifecycle.intro')}</p>
-      {paused ? (
+      {loadError ? (
+        <LocalizedLoadFailure
+          error={loadError}
+          what={t.t('l9.lifecycle.title')}
+          onRetry={onRetryLoad}
+        />
+      ) : paused ? (
         <>
           <p role="status" className="text-sm" data-testid="lifecycle-stopped">
             {t.t('l9.lifecycle.stopped', { count: declinedCount ?? 0 })}
@@ -141,12 +153,18 @@ export function TutorLifecyclePanel({ alias, locale }: { alias: string; locale?:
   const [error, setError] = useState<string | null>(null)
   const [blocked, setBlocked] = useState<string[]>([])
   const [handle, setHandle] = useState('')
+  const [loadError, setLoadError] = useState<unknown>(null)
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoadError(null)
     apiGet<{ profile: ProfileShape | null }>('/api/social/tutors')
       .then((r) => setPaused(Boolean(r.profile?.paused)))
-      .catch(() => setPaused(false))
+      .catch((e) => setLoadError(e))
   }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
 
   const act = useCallback(
     async (action: 'stop' | 'resume') => {
@@ -197,6 +215,8 @@ export function TutorLifecyclePanel({ alias, locale }: { alias: string; locale?:
       declinedCount={declinedCount}
       busy={busy}
       error={error}
+      loadError={loadError}
+      onRetryLoad={load}
       blocked={blocked}
       handle={handle}
       onHandle={setHandle}

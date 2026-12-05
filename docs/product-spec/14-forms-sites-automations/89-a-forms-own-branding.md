@@ -1,5 +1,7 @@
 # 14.89 A form's own branding
 
+**Status:** reachable - `packages/core/src/forms/publish.ts` exists and the import graph reaches it; `packages/core/tests/forms-publish.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `ddb9e9af` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the owner's logo and accent color on a published form, and the platform's own mark. Publishing is FRS-004's family; the confirmation page is 26's family; the platform-branding rule is SIT-004's.
 
 Read in the tree before writing:

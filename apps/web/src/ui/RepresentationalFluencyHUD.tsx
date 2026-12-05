@@ -31,7 +31,7 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './ui-lane-catalogs'
+import './lane-catalogs/l10c-studios'
 
 export interface RepresentationalFluencyHUDProps {
   readonly activeModality: RepresentationModality

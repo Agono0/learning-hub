@@ -19,7 +19,8 @@ name: Native apps
 on:
   # Release builds only: a version tag or a manual run. Pushes to main do not
   # build the apps any more (ci.yml tests the code; native-check.yml tests the
-  # Rust shell on pull requests that touch it).
+  # Rust shell on the main push that lands the change - it has no pull_request
+  # trigger).
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -265,6 +266,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LH_SKIP_WEB_BUILD: '1'
         run: npm run android:build -- --target ${{ matrix.tauri-target }}
+
+      # The home widget's rules (StudyWidgetModelTest: what it shows with no
+      # snapshot, stale data, failed sections, the row order) run on the JVM
+      # with no device. Once, on the arm64 job, so a red rule fails the lane.
+      # gradlew is tracked without the executable bit, so it runs through bash.
+      - name: Android unit tests (home widget rules)
+        if: matrix.abi == 'arm64-v8a'
+        working-directory: apps/native/src-tauri/gen/android
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest
 
       # Only this job's ABI APK is uploaded, so each artifact is a single
       # per-ABI download instead of one universal bundle.

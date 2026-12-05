@@ -1,5 +1,7 @@
 # 07.47 Design marketplace: what is stored about a publisher
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 321ebd0a. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and the publisher console code. Everything below is our design unless a Sources line says otherwise. What is stored about a reader is MKT-3900s.
 
 ### MKT-4700 The record a publisher account holds
