@@ -1,5 +1,7 @@
 # 04.88 State and error detail for search offline and denied states, result links and export, search accessibility and analytics
 
+**Status:** reachable - `packages/core/src/search/export.ts` exists and the import graph reaches it; `packages/core/tests/search-export.test.ts` imports it; not driven in a browser.
+
 Per state and per error detail that deepens PGS-208, PGS-209, PGS-210 and PGS-211. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/obsidian-inventory-08-search.md`. Behavior sources only.

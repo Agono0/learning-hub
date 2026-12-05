@@ -1,5 +1,7 @@
 # 12.50 History of the glossary and proposals
 
+**Status:** reachable - `apps/web/app/courses/course/page.tsx` exists and the import graph reaches it; `packages/db/tests/page-history-diff-cache.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the glossary route (`apps/web/src/server/handlers/curriculum/glossary/route.ts`), the only proposal table (`channelProposals`, `packages/db/src/schema.ts:2801`) and its one reader (`packages/db/src/repos/share-channel-analytics.ts`), the sync lists (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`) and `mergeBackup` (`:725`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-650 proposals and COL-660 terms sync, restore and age.
 
 ### HIS-560 Syncing a term

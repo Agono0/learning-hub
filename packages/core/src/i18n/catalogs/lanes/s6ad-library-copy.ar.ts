@@ -30,6 +30,7 @@ export const ar: Record<string, string> = {
   'grantPanel.level.edit': 'يمكنه التحرير',
   'grantPanel.level.comment': 'يمكنه التعليق',
   'grantPanel.level.view': 'يمكنه العرض',
+  'grantPanel.group': 'مجموعة',
   'grantPanel.deny': 'محظور',
   'grantPanel.tree': 'يشمل الصفحات الفرعية',
   'grantPanel.noEnd': 'بلا تاريخ انتهاء',

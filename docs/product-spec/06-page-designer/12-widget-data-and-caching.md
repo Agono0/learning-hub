@@ -1,5 +1,7 @@
 # 06.12 Page designer: widget data, refresh and caching
 
+**Status:** reachable - `apps/web/src/components/dashboard/widgets.tsx` exists and the import graph reaches it; `packages/core/tests/designer-refresh.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/components/dashboard/widgets.tsx` (widget registry and per widget data hooks), `apps/web/src/lib/plugins.ts` (declarative plugin widgets) and `packages/core/src/designer` (layout document types from DSG-002). Everything below is our design unless a Sources line says otherwise.
 
 ### DSG-1200 Refresh policy per widget

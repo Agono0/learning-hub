@@ -1,5 +1,7 @@
 # 18.71 Dictated notes and the speech client
 
+**Status:** reachable - `apps/web/src/lib/stt-client.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover dictation for notes and answers, grounded in `apps/web/src/lib/stt-client.ts` (read in full). Related: 18.69 speech language, 25.108 for the platform view of the same file (that entry says the model download is consent gated; this read found no consent check in the file).
 
 ### WHS-001 Dictated notes: what the speech client really does

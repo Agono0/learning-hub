@@ -1,5 +1,7 @@
 # Device & Sync Spec Entries - DB Repositories C
 
+**Status:** reachable - `packages/db/src/repos/commitments.ts` exists and the import graph reaches it; `packages/db/tests/natural-key-goals-commitments.test.ts` imports it; not driven in a browser.
+
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 147, file 1 of 3: packages/db repositories (commitments, context-variability, curriculum, delayed-feedback, dialectic). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---
