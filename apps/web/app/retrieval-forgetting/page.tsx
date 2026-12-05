@@ -7,7 +7,6 @@
  * @/lib/transport only; nothing here changes a card or a schedule.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { z } from 'zod'
 import { ShieldAlert } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -25,34 +24,6 @@ interface AuditResponse {
   dismissed: number[]
   history: { id: number; atRisk: number; watch: number; meanRisk: number; createdAt: string }[]
 }
-
-/**
- * The audit body, checked at the boundary (rule 5: zod at every boundary). `apiGet<T>` is a type
- * assertion, so a 200 was stored as an AuditResponse and the first render read `report.headline`,
- * `audit.scanned` and `report.advice`: a body without `report` or `audit` threw inside the page and
- * took the whole guard down instead of showing the load failure this page already has.
- *
- * Only the fields the page dereferences unconditionally are modelled. The cluster and rescue rows
- * are not: the defect is the top-level dereference, and a row contract that drifts is a different
- * failure with a different fix.
- */
-const auditResponseSchema = z.object({
-  audit: z.object({
-    scanned: z.number(),
-    clustered: z.number(),
-    meanRisk: z.number(),
-    truncatedScope: z.boolean(),
-    clusters: z.array(z.unknown()),
-  }),
-  report: z.object({
-    headline: z.string(),
-    advice: z.array(z.unknown()),
-    caveats: z.array(z.unknown()),
-  }),
-  rescue: z.array(z.unknown()),
-  dismissed: z.array(z.unknown()),
-  history: z.array(z.unknown()),
-})
 
 const BAND_STYLE: Record<string, string> = {
   high: 'bg-rose-100 text-rose-800',
@@ -85,6 +56,8 @@ export default function RetrievalForgettingPage() {
         windowDays,
         deckId: deckId === '' ? undefined : deckId,
       })
+      // zod loads after the response, so the route's first load does not carry it.
+      const { auditResponseSchema } = await import('./audit-schema')
       if (!auditResponseSchema.safeParse(res).success) {
         // A body the page cannot read is a failed load, not an empty audit: the reader sees the
         // retry this page already offers instead of a blank guard.
