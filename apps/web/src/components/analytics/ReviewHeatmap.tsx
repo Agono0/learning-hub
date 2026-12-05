@@ -25,6 +25,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useAppFormatters } from '@/lib/format'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx, LoadFailure, Skeleton, Tabs } from '@/ui'
@@ -76,6 +77,9 @@ function shadeStyle(level: ReviewHeatmapCell['level']): { backgroundColor: strin
 
 export function ReviewHeatmap() {
   const { t, locale } = useAppTranslator()
+  // Digits are a preference, not a locale: the counts inside `t()` already follow it because they
+  // are passed as numbers, and these two grids print a day number by hand.
+  const fmt = useAppFormatters()
   const [range, setRange] = useState<ReviewHeatmapRange>('year')
   const [restored, setRestored] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
@@ -280,7 +284,10 @@ export function ReviewHeatmap() {
                       )}
                       style={shadeStyle(cell.level)}
                     >
-                      {dayOfMonth(cell.day)}
+                      {fmt.number(Number(dayOfMonth(cell.day)), {
+                        minimumIntegerDigits: 2,
+                        useGrouping: false,
+                      })}
                     </div>
                   ))}
                 </div>
@@ -312,7 +319,10 @@ export function ReviewHeatmap() {
                       {weekdayName(cell.row)}
                     </span>
                     <span className="text-xs leading-none text-tertiary tabular-nums">
-                      {dayOfMonth(cell.day)}
+                      {fmt.number(Number(dayOfMonth(cell.day)), {
+                        minimumIntegerDigits: 2,
+                        useGrouping: false,
+                      })}
                     </span>
                     <span className="text-sm font-semibold leading-tight text-strong tabular-nums">
                       {cell.future ? '·' : t('s4.el.rh.count', { count: cell.value })}
