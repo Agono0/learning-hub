@@ -27,6 +27,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { reportSlack, slackEntries } from './lib/baseline-slack.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'arabic-quality-baseline.json')
@@ -234,6 +235,15 @@ export function regressions(current, baseline) {
     .map(([id, why]) => ({ id, why, was: baseline[id] }))
 }
 
+/**
+ * Baseline entries whose finding the tree no longer has. A baseline is a ceiling, so an entry that
+ * stopped being true is allowance a new finding can spend without this check noticing. It held 77
+ * of them on 2026-12-05, every one of them a finding that had been fixed and left in the file.
+ */
+export function slack(current, baseline) {
+  return slackEntries(Object.keys(baseline), Object.keys(current))
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const current = await collectFindings()
   const ids = Object.keys(current)
@@ -253,12 +263,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
     const bad = regressions(current, baseline)
+    const gone = slack(current, baseline)
     if (bad.length) {
       for (const b of bad) {
         console.error(`arabic: ${b.id}`)
         console.error(`  ${b.why}${b.was ? ` (baselined as: ${b.was})` : ' (not in the baseline)'}`)
       }
       console.error('Pass the number as a placeholder, or translate the value.')
+      process.exit(1)
+    }
+    if (
+      reportSlack({
+        gate: 'arabic',
+        entries: gone,
+        command: 'node scripts/check-arabic-quality.mjs --update',
+      })
+    ) {
       process.exit(1)
     }
     console.log(

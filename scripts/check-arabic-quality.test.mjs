@@ -5,6 +5,7 @@ import {
   quantityDigits,
   regressions,
   scanValue,
+  slack,
 } from './check-arabic-quality.mjs'
 
 test('flags Arabic copy that is really English prose', () => {
@@ -87,4 +88,12 @@ test('a numbered line inside sample input syntax is not a quantity', () => {
 test('a `.en` key is a deliberately English twin and is never scanned', () => {
   assert.deepEqual(scanValue('l7.forms.estimate.five.en', 'About 5 minutes', 'About 5 minutes'), [])
   assert.equal(scanValue('l7.forms.estimate.five', 'About 5 minutes', 'حوالي 5 دقائق').length, 1)
+})
+
+test('a baseline entry the tree no longer has is slack', () => {
+  const current = { 'a.one': 'no Arabic letters' }
+  assert.deepEqual(slack(current, { 'a.one': 'no Arabic letters' }), [])
+  assert.deepEqual(slack(current, { 'a.one': 'no Arabic letters', 'a.gone': 'no Arabic' }), [
+    'a.gone',
+  ])
 })

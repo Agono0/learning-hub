@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { regressions, scanText, totals, violations } from './check-number-formatting.mjs'
+import {
+  debt,
+  debtSlack,
+  regressions,
+  scanText,
+  totals,
+  violations,
+} from './check-number-formatting.mjs'
 
 test('flags a direct Intl.NumberFormat in a component', () => {
   const src = 'const s = new Intl.NumberFormat(locale).format(n)'
@@ -130,4 +137,28 @@ test('the count formatter on disk is clean', () => {
   const file = 'apps/web/src/lib/count-format.ts'
   const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
   assert.deepEqual(scanText(text, file), [])
+})
+
+test('debt is the count above the allowlist, and nothing else', () => {
+  const current = { 'apps/web/a.ts': { 'direct-intl': 3 }, 'apps/web/b.ts': { 'direct-intl': 1 } }
+  const allowlist = { 'apps/web/a.ts': { 'direct-intl': { max: 1 } } }
+  assert.deepEqual(debt(current, allowlist), {
+    'apps/web/a.ts': { 'direct-intl': 2 },
+    'apps/web/b.ts': { 'direct-intl': 1 },
+  })
+})
+
+test('an allowlisted site owes no debt, so --update cannot record it twice', () => {
+  const current = { 'apps/web/a.ts': { 'direct-intl': 1 } }
+  const allowlist = { 'apps/web/a.ts': { 'direct-intl': { max: 1 } } }
+  assert.deepEqual(debt(current, allowlist), {})
+})
+
+test('debt the tree no longer owes is slack', () => {
+  const current = { 'apps/web/a.ts': { 'direct-intl': 1 } }
+  const allowlist = { 'apps/web/a.ts': { 'direct-intl': { max: 1 } } }
+  assert.deepEqual(debtSlack(current, allowlist, { 'apps/web/a.ts': { 'direct-intl': 2 } }), [
+    'apps/web/a.ts direct-intl: baseline 2, now 0',
+  ])
+  assert.deepEqual(debtSlack(current, allowlist, {}), [])
 })

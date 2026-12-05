@@ -5,7 +5,8 @@
  * apps/web whose class list fixes a box under 44px and never grows it on a
  * coarse pointer. Compares per-file counts with
  * scripts/touch-targets-baseline.json: a file may not get worse, and a new file
- * starts at 0. Fewer is fine: run with --update to lower the baseline.
+ * starts at 0. Fewer is not silently fine: a file below its baseline fails too, because that
+ * difference is allowance the next small control would spend without this check noticing.
  * Rules live in scripts/touch-targets-rules.ts; the floors they apply are product code, at
  * packages/core/src/touch-targets.
  */
@@ -13,6 +14,7 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findSmallTouchTargets } from './touch-targets-rules.ts'
+import { reportSlack, slackCounts } from './lib/baseline-slack.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'touch-targets-baseline.json')
@@ -43,6 +45,11 @@ export function regressions(counts, baseline) {
     .map(([f, n]) => ({ file: f, now: n, was: baseline[f] ?? 0 }))
 }
 
+/** Files whose count fell below the baseline: allowance the tree no longer needs. */
+export function slack(counts, baseline) {
+  return slackCounts(baseline, counts)
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = scan()
   const counts = Object.fromEntries(Object.entries(found).map(([f, l]) => [f, l.length]))
@@ -65,6 +72,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error(
       'Add [@media(pointer:coarse)]:min-h-11 (and min-w-11 for icon-only controls) or use IconButton/Button.',
     )
+    process.exit(1)
+  }
+  if (
+    reportSlack({
+      gate: 'touch targets',
+      entries: slack(counts, baseline),
+      command: 'node scripts/check-touch-targets.mjs --update',
+      unit: 'baselined control(s)',
+    })
+  ) {
     process.exit(1)
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0)

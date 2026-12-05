@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Motion-adoption guard (advisory by default).
+ * Motion-adoption guard.
  *
  * Flags UI that bypasses the motion system — the four ways it happens in this repo:
  *
@@ -12,17 +12,19 @@
  *   4. a `.tsx` file that is not baselined and never touches `@/motion`: new UI that was not
  *      registered with the motion system.
  *
- * Advisory on purpose: the repo has 60+ PRs in flight and none of them should turn red for a
- * convention that landed today. `--strict` makes it a gate once the migration batches in
- * `docs/motion-blueprint.md` §11 are done, and `--write-baseline` regenerates the snapshot.
+ * It is a gate, not a report: `check:motion` in `check:members` runs it with `--strict`, so a
+ * finding outside the baseline fails the run. It used to be advisory while 60+ PRs were in flight,
+ * and that is how two findings and six stale baseline entries sat here unnoticed. Without
+ * `--strict` it still prints the report and exits 0, which is what a lane wants mid-fix.
  *
  *   node scripts/check-motion-adoption.mjs            # report, exit 0
- *   node scripts/check-motion-adoption.mjs --strict   # report, exit 1 on findings
+ *   node scripts/check-motion-adoption.mjs --strict   # gate, exit 1 on a finding or on slack
  *   node scripts/check-motion-adoption.mjs --write-baseline
  */
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { reportSlack, slackEntries } from './lib/baseline-slack.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const WEB = join(ROOT, 'apps/web')
@@ -118,6 +120,10 @@ if (writeBaseline) {
 
 const known = new Set(baseline.files)
 const fresh = findings.filter((f) => !known.has(f.path))
+const staleFiles = slackEntries(
+  known,
+  findings.map((f) => f.path),
+)
 const byRule = new Map()
 for (const finding of fresh) {
   const list = byRule.get(finding.rule) ?? []
@@ -134,7 +140,13 @@ for (const [rule, paths] of byRule) {
 }
 if (total === 0) console.log('  nothing to do — every scanned file is registered or baselined')
 
-if (strict && total > 0) {
+const slackFound = reportSlack({
+  gate: 'motion',
+  entries: staleFiles,
+  command: 'node scripts/check-motion-adoption.mjs --write-baseline',
+  unit: 'baselined file(s)',
+})
+if (strict && (total > 0 || slackFound)) {
   console.error('\nmotion: failing because --strict is on')
   process.exit(1)
 }

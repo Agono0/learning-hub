@@ -71,6 +71,7 @@ export const MEMBERS = [
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
+  'check:touch-targets:test',
   'check:route-bytes',
   'check:workflow-routing',
   'check:callers',

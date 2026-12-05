@@ -22,8 +22,9 @@
  *
  * Findings are reported one per line with a stable name, `file|key|arg`, so a run can be compared
  * with the base by name: an entry in scripts/plural-args-baseline.json is inherited debt and
- * passes, anything else fails. The baseline only shrinks; a run that finds a baselined entry gone
- * says so, and `--write-baseline` records the current set.
+ * passes, anything else fails. The baseline only shrinks, and a run that finds a baselined entry
+ * gone fails too: stale allowance is how a fixed call site kept its place in the file for months.
+ * Delete those entries by hand, or `--write-baseline` when the branch has no new findings either.
  *
  * Needs tsx: the catalogs are TypeScript modules.
  */
@@ -33,6 +34,7 @@ import { fileURLToPath } from 'node:url'
 import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
 import { en as englishCatalog } from '../packages/core/src/i18n/catalogs/en.ts'
 import { pluralArguments, scanText } from './plural-args-rules.mjs'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'plural-args-baseline.json')
@@ -91,16 +93,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `  ${baseline.has(f.name) ? 'inherited' : 'NEW'} ${f.where} ${f.key} ${f.arg}: ${f.value}`,
     )
   }
-  if (fixed.length > 0) {
-    console.log(
-      `\n${fixed.length} baselined finding(s) are gone; remove them so the ratchet stays down:`,
-    )
-    for (const name of fixed) console.log(`  ${name}`)
-  }
   if (fresh.length > 0) {
     console.error(
       `\n${fresh.length} plural argument(s) are not a number; a plural message throws on those at render`,
     )
+    process.exit(1)
+  }
+  if (
+    reportSlack({
+      gate: 'plural-args',
+      entries: fixed,
+      command: 'node scripts/check-plural-args.mjs --write-baseline',
+    })
+  ) {
     process.exit(1)
   }
   console.log('no new plural argument')

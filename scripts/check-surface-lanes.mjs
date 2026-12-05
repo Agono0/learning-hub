@@ -39,6 +39,7 @@ import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
 import { execFileSync } from 'node:child_process'
+import { reportSlack, slackEntries } from './lib/baseline-slack.mjs'
 
 const args = process.argv.slice(2)
 const rootArg = args.find((a) => a.startsWith('--root='))
@@ -212,7 +213,7 @@ try {
 }
 const known = new Set(baseline?.entries ?? [])
 const fresh = sorted.filter((entry) => !known.has(entry))
-const stale = [...known].filter((entry) => !violations.has(entry)).sort()
+const stale = slackEntries(known, violations)
 
 console.log(
   `surface lanes: ${surfaces.size} manifest(s), ${checked} lane key use(s) checked, ${sorted.length} violation(s) (${known.size} baselined, ${fresh.length} new)`,
@@ -225,9 +226,10 @@ for (const entry of fresh) {
       : `  NEW ${v.file}: t('${v.key}') is in lane ${v.lane}, and the surface's manifest does not name it`,
   )
 }
-if (stale.length > 0) {
-  console.log(
-    `surface lanes: ${stale.length} baselined violation(s) are gone - run with --write-baseline to lower the ratchet.`,
-  )
-}
-process.exit(fresh.length === 0 ? 0 : 1)
+const slackFound = reportSlack({
+  gate: 'surface lanes',
+  entries: stale,
+  command: 'node scripts/check-surface-lanes.mjs --write-baseline',
+  unit: 'baselined violation(s)',
+})
+process.exit(fresh.length === 0 && !slackFound ? 0 : 1)

@@ -73,7 +73,7 @@ hero, and no narrative marketing section anywhere in `apps/web`.
 | `Providers.tsx`                     | `<MotionConfig reducedMotion={stillness ? 'always' : 'user'}>` fed by `useStillness()` (OS query plus the in-app `appearance.reduced-motion` setting)                                                                                                                                                                                                          |
 | `scripts/check-motion-adoption.mjs` | The gate: direct motion imports outside the system, static imports of `@/motion/story`, `transition-all`, and new `.tsx` files that never touch `@/motion`                                                                                                                                                                                                     |
 | `scripts/motion-baseline.json`      | The 6-file snapshot the gate tolerates (all non-UI: route handlers and one vault page)                                                                                                                                                                                                                                                                         |
-| Tests                               | `motion-tokens` (CSS ↔ JS parity, ramp order), `motion-surface` (SSR renders the final state), `motion-audit` (every surface is still under `off`, every animated subtree is gated, sideways travel mirrors), `motion-section` (Settings → Motion), `reduced-motion-hook`, `motion-report`                                                                     |
+| Tests                               | `motion-tokens` (CSS ↔ JS parity, ramp order), `motion-surface` (SSR renders the final state), `motion-audit` (every surface is still under `off`, every animated subtree is gated, sideways travel mirrors), `motion-section` (Settings → Motion), `reduced-motion-hook`, `motion-report`                                                                    |
 
 ### 1.5 Measured state
 
@@ -776,9 +776,10 @@ the removal happens only after the blueprint is reviewed.
 
 ## 10. Guard, verification and budget
 
-- `npm run check:motion` (advisory) flags a direct motion import outside the system, a static
-  import of `@/motion/story`, any `transition-all`, and a new `.tsx` file that never touches
-  `@/motion`. `--strict` turns it into a gate; it is a gate for this branch.
+- `npm run check:motion` flags a direct motion import outside the system, a static import of
+  `@/motion/story`, any `transition-all`, and a new `.tsx` file that never touches `@/motion`. It
+  runs with `--strict` in `check:members`, so it is a gate, and its baseline may only shrink: an
+  entry the tree no longer has fails it, because stale allowance is what a new finding spends.
 - **Blocking tests:** `motion-tokens` (CSS ↔ token parity and ramp order), `motion-surface`
   (SSR renders the final state), `motion-audit` (every surface is still under `off`, every
   animated subtree is gated, sideways travel mirrors), `motion-coverage` (new: every
@@ -901,11 +902,11 @@ renders, and what the earlier refusals still forbid.
 
 #### 12.6.1 Sources and licences (verified, not assumed)
 
-| Source | Licence | How it arrives | Verified from |
-|---|---|---|---|
-| React Bits | MIT **+ Commons Clause License Condition v1.0** | copy-in registry: `npx shadcn@latest add @react-bits/<Name>-TS-TW`, or the registry JSON at `reactbits.dev/r/<Name>.json` | `reactbits.dev/get-started/introduction`; the Commons Clause forbids selling the software |
-| Magic UI | MIT | copy-in registry: `npx shadcn@latest add @magicui/<name>` | `magicuidesign/magicui` `LICENSE.md` |
-| Motion Primitives | MIT | CLI: `npx motion-primitives@latest add <name>`; needs the `motion` package | `ibelick/motion-primitives` `LICENSE.md` |
+| Source            | Licence                                         | How it arrives                                                                                                            | Verified from                                                                             |
+| ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| React Bits        | MIT **+ Commons Clause License Condition v1.0** | copy-in registry: `npx shadcn@latest add @react-bits/<Name>-TS-TW`, or the registry JSON at `reactbits.dev/r/<Name>.json` | `reactbits.dev/get-started/introduction`; the Commons Clause forbids selling the software |
+| Magic UI          | MIT                                             | copy-in registry: `npx shadcn@latest add @magicui/<name>`                                                                 | `magicuidesign/magicui` `LICENSE.md`                                                      |
+| Motion Primitives | MIT                                             | CLI: `npx motion-primitives@latest add <name>`; needs the `motion` package                                                | `ibelick/motion-primitives` `LICENSE.md`                                                  |
 
 The Commons Clause is the one that matters: React Bits code may ship in this app while the app
 is free, and the app cannot be sold while it is inside. That sentence is also in the commit that
@@ -913,10 +914,10 @@ added it.
 
 #### 12.6.2 What is installed, and where it renders
 
-| Component | Source | File | Renders on |
-|---|---|---|---|
+| Component           | Source     | File                                                        | Renders on                                                                          |
+| ------------------- | ---------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `SplitText` (TS-TW) | React Bits | `apps/web/src/components/reactbits/SplitText/SplitText.tsx` | the lesson title in the A direction render (`render-preview/directions2-entry.tsx`) |
-| `BlurFade` | Magic UI | `apps/web/src/components/magicui/blur-fade.tsx` | the C index shelf tiles in the same harness |
+| `BlurFade`          | Magic UI   | `apps/web/src/components/magicui/blur-fade.tsx`             | the C index shelf tiles in the same harness                                         |
 
 Supporting files added with them: `apps/web/components.json` (shadcn config so further
 components can be added by the same route) and `apps/web/src/lib/utils.ts`, which re-exports the
