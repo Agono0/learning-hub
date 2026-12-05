@@ -47,9 +47,31 @@ export const SHIPPED_MANIFEST: ShippedManifest = {
       purpose: 'any',
     },
   ],
+  // The share target the app implements: POST /capture/share-target takes a multipart body and
+  // writes the shared file into the handoff container (`apps/web/app/capture/share-target/route.ts`).
+  // A GET target can carry a link and nothing else, so the file half of a share had nowhere to go.
   share_target: {
-    action: '/capture/share',
-    method: 'GET',
-    params: { title: 'title', text: 'text', url: 'url' },
+    action: '/capture/share-target',
+    method: 'POST',
+    enctype: 'multipart/form-data',
+    params: {
+      title: 'title',
+      text: 'text',
+      url: 'url',
+      files: [
+        {
+          name: 'file',
+          accept: [
+            'image/*',
+            'application/pdf',
+            'application/*',
+            'text/plain',
+            '.pdf',
+            '.docx',
+            '.txt',
+          ],
+        },
+      ],
+    },
   },
 }
