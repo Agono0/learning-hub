@@ -123,6 +123,14 @@ function tagEnd(src: string, start: number): number {
       else if (c === quote) quote = ''
       continue
     }
+    // A block comment between attributes is prose: an apostrophe in it is not a quote, and a quote
+    // in it opens nothing. Skip it whole, or the "tag" runs on into whatever JSX follows.
+    if (c === '/' && src[i + 1] === '*') {
+      const close = src.indexOf('*/', i + 2)
+      if (close < 0) return -1
+      i = close + 1
+      continue
+    }
     if (c === '"' || c === "'" || c === '`') quote = c
     else if (c === '{') depth++
     else if (c === '}') depth--
