@@ -333,6 +333,7 @@ export const ar: Record<string, string> = {
   's4m.contrastingcases.04': 'دوّن التناقضات التي لاحظتها بين الخصائص السطحية والسلوك الحقيقي...',
   's4m.anchored.deck.builtLocally': 'بُنيت هذه المجموعة على هذا الجهاز. لم يعايرها الخادم.',
   's4m.argumentation.deck.builtLocally': 'بُنيت هذه المجموعة على هذا الجهاز. لم يعايرها الخادم.',
+  's4m.deck.builtNotSaved': 'جاهزة هنا، غير محفوظة',
   's4m.contrastingcases.05': 'التهيؤ للتعلم المستقبلي (PFL)',
   's4m.contrastingcases.06': '١. الحالات المتباينة والتمييز',
   's4m.contrastingcases.07': '٢. اخترع مقياسًا / قاعدة',

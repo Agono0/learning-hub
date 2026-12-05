@@ -344,6 +344,7 @@ export const en: Record<string, string> = {
   's4m.anchored.deck.builtLocally': 'Built on this device. The server did not calibrate this deck.',
   's4m.argumentation.deck.builtLocally':
     'Built on this device. The server did not calibrate this deck.',
+  's4m.deck.builtNotSaved': 'Built here, not saved',
   's4m.contrastingcases.05': 'PFL Preparation for Future Learning',
   's4m.contrastingcases.06': '1. Contrasting Cases & Discrimination',
   's4m.contrastingcases.07': '2. Invent Metric / Rule',
