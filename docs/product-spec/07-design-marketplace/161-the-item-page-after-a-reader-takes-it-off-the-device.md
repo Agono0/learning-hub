@@ -1,5 +1,7 @@
 # 07.161 Design marketplace: the item page after a reader takes it off the device
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The item page's installed state is MKT-8100 and taking a design off the device is MKT-11100. Items are read through `packages/db/src/repos/online.ts`.
 
 ### MKT-16100 The item page after a reader takes it off the device

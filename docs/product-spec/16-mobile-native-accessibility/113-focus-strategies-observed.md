@@ -1,5 +1,7 @@
 # 16.113 Focus strategies observed behavior
 
+**Status:** reachable - `packages/core/src/tasks/focus-modes.ts` exists and the import graph reaches it; `packages/core/tests/tasks-focus-modes.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record observed edge behavior of the pomodoro, flowtime and countdown machine (focus-modes.ts, run as a copy). Observed defects: a long absence needs one call per phase and inflates completed runs, early completion earns 285 minutes outside flowtime, no cap on the earned break, a long estimate fails the machine's own limit, a countdown repeats, a bad stored state throws every tick.
 
 ### FMD-001 Catching up after a closed tab: one phase per call and events for work that never happened

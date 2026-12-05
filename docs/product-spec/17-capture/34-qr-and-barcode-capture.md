@@ -1,5 +1,7 @@
 # 17.34 QR and barcode capture
 
+**Status:** reachable - `packages/core/src/capture/code-safety.ts` exists and the import graph reaches it; `packages/core/tests/code-safety.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover code scanning, link safety, QR creation, contact text, barcode notes, history and fixtures. Core capture is 17.1 to 17.16.
 
 ### QRS-001 QR and barcode scanning

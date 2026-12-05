@@ -1,5 +1,7 @@
 # Platform persistence: db repositories D (exposure, focus extras, focus lock, FSRS, GKT)
 
+**Status:** reachable - `packages/db/src/repos/exposure.ts` exists and the import graph reaches it; `packages/db/tests/fsrs-repo.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/repos/{exposure,focus-extras,focus-lock,fsrs,gkt}.ts` (read this session).
 
 ### PLAT-1301 Ambient exposure ledger contract

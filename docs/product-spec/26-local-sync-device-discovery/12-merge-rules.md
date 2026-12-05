@@ -1,5 +1,7 @@
 # 26. Local sync: merge rules per data type
 
+**Status:** reachable - `packages/core/src/local-sync/allowlist.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-allowlist.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per data type the LAN merge touches. Base merge behavior is LSYN-007 (field-level LWW, HLC comparison); these entries name the per-type exceptions and checks. Migration numbers are placeholders: new migration, number assigned at implementation.
 
 ### LSYN-029 Merge: lists and items

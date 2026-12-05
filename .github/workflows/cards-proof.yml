@@ -1,0 +1,89 @@
+# The /cards proof: drive the page at 390 and fail if it breaks while it is driven.
+#
+# This exists because a screenshot proves a page rendered, not that a person can use it. The claim
+# it is here to settle is narrow and it is the one that kept getting accepted on a render alone:
+# a person can tick a row, see that it is ticked, and run a bulk action on the selection. The
+# harness drives the real page (apps/web/render-preview/cards-entry.tsx, fixtures over the app's own
+# fetch paths), the preset asserts the state *after* the interaction, and the images land as an
+# artifact named with the head sha so the proof is a CI artifact instead of somebody's local run.
+#
+# Scoped on purpose: it runs only when the cards surface, its driver or the harness itself changes,
+# so it costs nothing on an unrelated PR. It fails the run on a page error, a sideways scroll, or any
+# assertion the preset makes; whether it becomes a required check is a repository setting, not this
+# file's decision.
+name: Cards proof at 390
+
+on:
+  # Dispatch needs this file on the default branch, and it is not there until this merges, so on a
+  # branch the trigger that actually fires is a push to the cards branch itself. A push always runs,
+  # because this branch is the cards work; the paths filter below scopes the pull_request runs.
+  push:
+    branches:
+      - 'fix/cards-selection-bulk-add'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/web/src/app/cards/**'
+      - 'apps/web/src/components/cards/**'
+      - 'apps/web/src/lib/database-selection.ts'
+      - 'apps/web/render-preview/cards-entry.tsx'
+      - 'apps/web/render-preview/cards.html'
+      - 'apps/web/render-preview/presets.mjs'
+      - 'apps/web/render-preview/shoot.mjs'
+      - 'apps/web/render-preview/build.mjs'
+      - 'apps/web/render-preview/build-css.mjs'
+      - '.github/workflows/cards-proof.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cards-proof-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    name: Tick a row, run the action, shoot both
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Install Playwright browsers
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+
+      # The entry is bundled by the harness's own builder, the same way a local run does it, so this
+      # job cannot pass on a build path a person never uses.
+      - name: Build the cards entry
+        working-directory: apps/web
+        run: node render-preview/build.mjs cards
+
+      # pipefail so the harness's exit code survives tee: the log is worth keeping, the exit code is
+      # the result. The preset shoots empty, list and add at 390 in both themes, checks the row,
+      # clicks Suspend, and takes the ticked-row and preview shots.
+      - name: Drive the page at 390
+        working-directory: apps/web
+        run: |
+          set -o pipefail
+          mkdir -p "$GITHUB_WORKSPACE/cards-proof"
+          node render-preview/shoot.mjs --preset cards --out "$GITHUB_WORKSPACE/cards-proof" \
+            2>&1 | tee "$GITHUB_WORKSPACE/cards-proof/probe.log"
+
+      - name: Upload the proof
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: cards-proof-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ github.workspace }}/cards-proof
+          if-no-files-found: error
+          retention-days: 14

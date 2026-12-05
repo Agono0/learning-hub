@@ -1,5 +1,7 @@
 # 08.188 Ambient focus: a session started from a habit
 
+**Status:** reachable - `packages/core/src/habits.ts` exists and the import graph reaches it; `packages/core/tests/habits.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session and a habit on one day is AMB-13200 and choosing a scene for a task is AMB-4200. Habits are held in `packages/core/src/habits.ts`.
 
 ### AMB-18800 A session started from a habit

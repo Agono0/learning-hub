@@ -1,6 +1,7 @@
 'use client'
 
-import React, { type ButtonHTMLAttributes, type ReactNode } from 'react'
+import React, { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import Link, { type LinkProps } from 'next/link'
 import { Loader2 } from 'lucide-react'
 import { cx } from './cx'
 
@@ -33,7 +34,7 @@ const VARIANT: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary: 'btn',
   secondary: 'btn-secondary',
   ghost: 'btn-ghost',
-  danger: 'btn bg-rose-600 hover:bg-rose-700',
+  danger: 'btn-danger',
   bare: 'inline-flex items-center gap-2 px-3 py-1.5 text-sm font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] [@media(pointer:coarse)]:min-h-11 active:scale-[0.97]',
   // bare keeps its caller-supplied radius via className; clay spring only
 }
@@ -82,5 +83,42 @@ export function Button({
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : icon}
       {children}
     </button>
+  )
+}
+
+export interface ButtonLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
+  /** Route to navigate to (a plain URL string or a `next/link` href object). */
+  href: LinkProps['href']
+  /** Same ladder as `Button`: `primary` is the one main action on screen. */
+  variant?: NonNullable<ButtonProps['variant']>
+  /** `md` everywhere unless the surface is a dense panel. */
+  size?: NonNullable<ButtonProps['size']>
+  /** Leading icon (lucide element). */
+  icon?: ReactNode
+}
+
+/**
+ * A navigation control that looks exactly like `Button`. Routes that need a link-shaped action were
+ * hand-building `className="btn-ghost min-h-[44px] px-3 leading-[44px]"`; this is the kit answer, so
+ * the variant ladder and the coarse-pointer touch target come from the same place as every button.
+ */
+export function ButtonLink({
+  href,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  className,
+  children,
+  ...rest
+}: ButtonLinkProps) {
+  return (
+    <Link
+      href={href}
+      className={cx(VARIANT[variant], variant === 'bare' ? undefined : SIZE[size], className)}
+      {...rest}
+    >
+      {icon}
+      {children}
+    </Link>
   )
 }

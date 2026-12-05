@@ -11,7 +11,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { switchingToViewWarns } from '@learning-hub/core/sites'
-import { Badge, Button, Callout, SelectField, Sheet, TextField, Toggle } from '@/ui'
+import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Toggle } from '@/ui'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { useHideAmbientShapes } from '@/motion/use-ambient-shapes'
 import { SiteNavPanel } from './SiteNavPanel'
 import { SiteReviewQueue } from './SiteReviewQueue'
@@ -23,7 +24,7 @@ import {
 } from '@/lib/sites-api'
 import { MagneticPress, MotionSurface } from '@/motion'
 import { SiteLanguagesPanel } from './SiteLanguagesPanel'
-import { HubApiError } from '@/lib/transport'
+import { HubApiError, apiGet } from '@/lib/transport'
 import './sites-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
@@ -51,11 +52,33 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   const [creating, setCreating] = useState(false)
   const [rootPageId, setRootPageId] = useState('')
   const [title, setTitle] = useState('')
+  const [pages, setPages] = useState<{ id: string; title: string }[] | null>(null)
+  const [pagesFailed, setPagesFailed] = useState(false)
+  // The create sheet picks the root page from the workspace tree. Nothing on this page lists page
+  // ids, so a typed id left the page's one action impossible to complete from the page (#2272).
+  const loadPages = useCallback(() => {
+    setPagesFailed(false)
+    apiGet<{ pages: { id: string; title?: string }[] }>(
+      `/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`,
+    ).then(
+      (r) => setPages(r.pages.map((page) => ({ id: page.id, title: page.title?.trim() || page.id }))),
+      () => setPagesFailed(true),
+    )
+  }, [workspaceId])
+  useEffect(() => {
+    if (creating) loadPages()
+  }, [creating, loadPages])
+  // One confirmation surface for the sheet's irreversible actions (#2314): the copy already
+  // shipped for each one, so the dialog only has to show it.
+  const [confirm, setConfirm] = useState<
+    { title: string; description: string; label: string; run: () => void } | null
+  >(null)
   // A switch from edit to view waits for the owner's confirmation (SIT-002 rule 5).
   const [pendingView, setPendingView] = useState(false)
   const [editorsText, setEditorsText] = useState('')
 
   const load = useCallback(() => {
+    setError(false)
     sitesApi.list(workspaceId).then(setList, () => setError(true))
   }, [workspaceId])
   useEffect(load, [load])
@@ -80,12 +103,17 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }
 
   return (
-    <div
-      // pb-28 (112px) clears the floating add action when the list is scrolled to its end: the
-      // button is 56px tall and sits 20px off the bottom, so it owns the last 76px of the window.
-      className="space-y-4 pb-28"
-    >
-      {error && <Callout tone="danger">{t('l7.common.error')}</Callout>}
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
+      </div>
+      {error && (
+        <Callout tone="danger" title={t('l7.sites.list.failed')}>
+          <div className="mt-2">
+            <Button onClick={load}>{t('l7.sites.retry')}</Button>
+          </div>
+        </Callout>
+      )}
       {list === null && !error && <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>}
       <ul className="space-y-2">
         {list !== null && list.length === 0 && (
@@ -119,7 +147,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   {site.title}
                 </span>
                 <span className="block text-xs text-tertiary">
-                  {site.publicId ? `/s/${site.publicId}` : t('l7.sites.unpublish')} ·{' '}
+                  {site.publicId ? `/s/${site.publicId}` : t('l7.sites.notPublished')} ·{' '}
                   {site.pageCount} {t('l7.sites.pages.label')}
                 </span>
               </span>
@@ -164,12 +192,27 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <TextField
-            label={t('l7.sites.root.label')}
-            hint={t('l7.sites.root.hint')}
-            value={rootPageId}
-            onChange={(e) => setRootPageId(e.target.value)}
-          />
+          {pagesFailed ? (
+            <Callout tone="danger" title={t('l7.sites.root.failed')}>
+              <div className="mt-2">
+                <Button onClick={loadPages}>{t('l7.sites.retry')}</Button>
+              </div>
+            </Callout>
+          ) : (
+            <SelectField
+              label={t('l7.sites.root.label')}
+              hint={t('l7.sites.root.hint')}
+              value={rootPageId}
+              onChange={(e) => setRootPageId(e.target.value)}
+            >
+              <option value="">{t('l7.sites.root.choose')}</option>
+              {(pages ?? []).map((page) => (
+                <option key={page.id} value={page.id}>
+                  {page.title}
+                </option>
+              ))}
+            </SelectField>
+          )}
         </div>
       </Sheet>
 
@@ -204,10 +247,28 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   <Button onClick={() => navigator.clipboard?.writeText(`/s/${open.publicId}`)}>
                     {t('l7.sites.link.copy')}
                   </Button>
-                  <Button onClick={() => sitesApi.rotate(open.id).then((r) => refresh(r.site))}>
+                  <Button
+                    onClick={() =>
+                      setConfirm({
+                        title: t('l7.sites.rotate'),
+                        description: t('l7.sites.rotate.warn'),
+                        label: t('l7.sites.rotate'),
+                        run: () => void sitesApi.rotate(open.id).then((r) => refresh(r.site)),
+                      })
+                    }
+                  >
                     {t('l7.sites.rotate')}
                   </Button>
-                  <Button onClick={() => sitesApi.unpublish(open.id).then(refresh)}>
+                  <Button
+                    onClick={() =>
+                      setConfirm({
+                        title: t('l7.sites.unpublish'),
+                        description: t('l7.sites.unpublish.confirm'),
+                        label: t('l7.sites.unpublish'),
+                        run: () => void sitesApi.unpublish(open.id).then(refresh),
+                      })
+                    }
+                  >
                     {t('l7.sites.unpublish')}
                   </Button>
                 </>
@@ -279,6 +340,9 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
               />
               <p className="text-xs text-tertiary">
                 {t('l7.sites.editors.hint')} {t('l7.sites.editors.format')}
+              </p>
+              <p className="text-xs text-secondary">
+                {t('l7.sites.editors.current')}: {open.editors.join(', ') || '—'}
               </p>
               <Button
                 onClick={() =>
@@ -399,22 +463,21 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
               }
             />
             <SiteLanguagesPanel t={t} siteId={open.id} />
-            <section className="space-y-2">
-              <h3 className="text-sm font-medium">{t('l7.sites.editors.label')}</h3>
-              <p className="text-xs text-tertiary">
-                {t('l7.sites.editors.hint')} {t('l7.sites.editors.format')}
-              </p>
-              <p className="text-xs text-secondary">{open.editors.join(', ') || '—'}</p>
-            </section>
             <DatabasesSection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
             <ThirdPartySection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
             <AssetsSection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
             <Button
               variant="danger"
               onClick={() =>
-                sitesApi.remove(open.id).then(() => {
-                  setOpen(null)
-                  load()
+                setConfirm({
+                  title: t('l7.sites.delete.title'),
+                  description: t('l7.sites.delete.body'),
+                  label: t('l7.common.delete'),
+                  run: () =>
+                    void sitesApi.remove(open.id).then(() => {
+                      setOpen(null)
+                      load()
+                    }),
                 })
               }
             >
@@ -424,6 +487,21 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
           </MotionSurface>
         )}
       </Sheet>
+
+      <ConfirmDialog
+        open={confirm !== null}
+        title={confirm?.title ?? ''}
+        description={confirm?.description ?? ''}
+        confirmLabel={confirm?.label ?? ''}
+        cancelLabel={t('l7.common.cancel')}
+        destructive
+        onConfirm={() => {
+          const run = confirm?.run
+          setConfirm(null)
+          run?.()
+        }}
+        onCancel={() => setConfirm(null)}
+      />
     </div>
   )
 }
@@ -498,6 +576,7 @@ function DatabaseSheetEditor({
   const [columns, setColumns] = useState<string[]>(
     sheet.published?.columns ?? sheet.columns.map((c) => c.id),
   )
+  const [confirmRemove, setConfirmRemove] = useState(false)
   useEffect(() => {
     setViewId(sheet.published?.viewId ?? sheet.views[0]?.id ?? '')
     setColumns(sheet.published?.columns ?? sheet.columns.map((c) => c.id))
@@ -549,14 +628,24 @@ function DatabaseSheetEditor({
           {sheet.published ? t('l7.sites.databases.update') : t('l7.sites.databases.publish')}
         </Button>
         {sheet.published && (
-          <Button
-            variant="ghost"
-            onClick={() => sitesApi.removeDatabase(siteId, sheet.databaseId).then(onSaved, onError)}
-          >
+          <Button variant="ghost" onClick={() => setConfirmRemove(true)}>
             {t('l7.sites.databases.unpublish')}
           </Button>
         )}
       </div>
+      <ConfirmDialog
+        open={confirmRemove}
+        title={t('l7.sites.databases.unpublish')}
+        description={t('l7.sites.databases.remove.confirm')}
+        confirmLabel={t('l7.sites.databases.unpublish')}
+        cancelLabel={t('l7.common.cancel')}
+        destructive
+        onConfirm={() => {
+          setConfirmRemove(false)
+          void sitesApi.removeDatabase(siteId, sheet.databaseId).then(onSaved, onError)
+        }}
+        onCancel={() => setConfirmRemove(false)}
+      />
     </div>
   )
 }
@@ -598,6 +687,7 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
   const [file, setFile] = useState<File | null>(null)
   const [licence, setLicence] = useState('')
   const [refusal, setRefusal] = useState<string | null>(null)
+  const [confirmRemove, setConfirmRemove] = useState<string | null>(null)
   const reload = () => sitesApi.detail(site.id).then(onSaved, onError)
   const fail = (err: unknown) => setRefusal(writeFailureText(err, 'that change'))
   return (
@@ -618,7 +708,7 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
                 variant="ghost"
                 onClick={() => {
                   setRefusal(null)
-                  sitesApi.removeAsset(site.id, asset.assetId).then(reload, fail)
+                  setConfirmRemove(asset.assetId)
                 }}
               >
                 {t('l7.common.delete')}
@@ -627,6 +717,20 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
           ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={confirmRemove !== null}
+        title={t('l7.common.delete')}
+        description={t('l7.sites.assets.remove.confirm')}
+        confirmLabel={t('l7.common.delete')}
+        cancelLabel={t('l7.common.cancel')}
+        destructive
+        onConfirm={() => {
+          const assetId = confirmRemove
+          setConfirmRemove(null)
+          if (assetId) void sitesApi.removeAsset(site.id, assetId).then(reload, fail)
+        }}
+        onCancel={() => setConfirmRemove(null)}
+      />
       <input
         type="file"
         className="text-xs text-secondary"

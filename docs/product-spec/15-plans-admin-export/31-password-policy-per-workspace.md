@@ -1,5 +1,7 @@
 # 15.31 Password policy per workspace
 
+**Status:** reachable - `packages/core/src/admin/password-policy.ts` exists and the import graph reaches it; `packages/core/tests/admin-password-policy.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the password rules a workspace can require of its members: the policy, when it bites, and the honest limits of what a password rule can buy. Two-factor is `28-requiring-two-factor-sign-in.md` (TWN-001); sessions are `26-member-sessions-and-devices.md` (DVC-001); audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:

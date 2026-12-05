@@ -1,5 +1,7 @@
 # 12.13 History of study progress
 
+**Status:** reachable - `packages/db/src/schema.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`decks` with `desiredRetention`, `delayedFeedback` and an optional 21-parameter FSRS-6 weight vector; card and review rows referenced from `noteBullets.cardId`), and HIS-041 (cards and review history merge by union). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Progress is the one kind of history that must never be rewritten by a merge: a review happened or it did not. These entries state what is recorded, what a merge does to it, and what a learner can do with the record later.

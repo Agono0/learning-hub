@@ -293,6 +293,12 @@ export const STATES = {
   // RV-4. The book reader on a numeric id; the plain sweep route uses 'sample' and shows only the
   // invalid-address alert (ReaderBookRoute.tsx). The fixture on this route answers /api/reading/.
   'reading-book-sample': [{ state: 'numeric-id', path: 'reading/book/1' }],
+  // The invite, shared-course and raid screens read their token or id from the query, not from a
+  // path segment (invite/detail, courses/shared/detail, community/raid/detail). Without it the page
+  // makes no request and the fixture is never used, so each gets one state that carries it.
+  'invite-detail': [{ state: 'with-token', query: 'token=sample' }],
+  'courses-shared-detail': [{ state: 'with-token', query: 'token=sample' }],
+  'community-raid-detail': [{ state: 'with-id', query: 'id=sample' }],
   settings: [
     { state: 'e-ink', theme: 'e-ink' },
     { state: 'reduced-motion', media: 'reduce' },
@@ -448,7 +454,7 @@ export const FIXTURES = {
       },
     ],
   },
-  'invite-sample': {
+  'invite-detail': {
     fetch: [
       {
         match: '/api/invites/',
@@ -463,7 +469,7 @@ export const FIXTURES = {
       },
     ],
   },
-  'courses-shared-sample': {
+  'courses-shared-detail': {
     fetch: [
       {
         match: '/api/courses/shared/',
@@ -527,7 +533,7 @@ export const FIXTURES = {
       },
     ],
   },
-  'community-raid-sample': {
+  'community-raid-detail': {
     fetch: [
       {
         match: '/api/raids/',

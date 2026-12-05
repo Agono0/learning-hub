@@ -1,5 +1,7 @@
 # 27.14 Shared devices and kiosk sessions
 
+**Status:** reachable - `apps/web/src/components/PairedDevicesPanel.tsx` exists and the import graph reaches it; `packages/core/tests/groups-roles.test.ts` imports it; not driven in a browser.
+
 Some devices belong to nobody. These entries cover what the vault does when the person using it will not be the person who owns the device.
 
 ### ENC-130 A shared-device session

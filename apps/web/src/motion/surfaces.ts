@@ -99,6 +99,10 @@ export const MOTION_SURFACES = {
   'sites.nav': {
     archetype: 'static',
   },
+  'cards.bulk-bar': {
+    archetype: 'entrance',
+    reduced: 'fade',
+  },
   'sites.empty': {
     archetype: 'entrance',
     reduced: 'fade',
