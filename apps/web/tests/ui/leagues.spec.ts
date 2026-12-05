@@ -17,7 +17,13 @@ const LEAGUE = 'spring-e2e'
 
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => {
-    window.localStorage.setItem('lh-onboarding-dismissed', '1')
+    // An init script also runs on about:blank and sandboxed frames, where reading localStorage
+    // throws SecurityError. The flag is only needed on the app's own documents.
+    try {
+      window.localStorage.setItem('lh-onboarding-dismissed', '1')
+    } catch {
+      // Opaque document: nothing to dismiss there.
+    }
   })
 })
 
