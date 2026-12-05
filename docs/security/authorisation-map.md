@@ -21,7 +21,7 @@ wrong here is reported, not changed.
   `courseActor`, `examRequest`, `requireSeat` or a re-exported `DELETE` gets credited to the function that
   actually refuses, rather than to whichever name happens to sit in the file.
 - Nothing was classified from a grep for `requirePrincipal`. There are 1521 call sites of it under
-  `apps/web/src`, and it is the deciding guard on 1331 of the 1679 methods; the rest are decided by another
+  `apps/web/src`, and it is the deciding guard on 1480 of the 1679 methods; the rest are decided by another
   function. A grep-based count of "unguarded" routes is wrong in both directions, which is why this map
   exists.
 
@@ -41,8 +41,8 @@ methods was left unclassified. The extra 625 rows over 1054 are paths that answe
 
 | Verdict                             | Methods  | What it means                                                                                  |
 | ----------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
-| owner-only                          | 1331     | the deciding guard refuses every principal but the install owner                               |
-| member-allowed                      | 308      | the deciding guard admits a member session, then checks a seat, a page role or a learner scope |
+| owner-only                          | 1447     | the deciding guard refuses every principal but the install owner                               |
+| member-allowed                      | 192      | the deciding guard admits a member session, then checks a seat, a page role or a learner scope |
 | unauthenticated-and-intended-public | 40       | no principal is asked for; the address, the token or a machine credential is the whole check   |
 | **total**                           | **1679** | over 1054 paths                                                                                |
 
@@ -109,14 +109,6 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 
 | Route                                                | Method | Guard              | Guard site                                                  |
 | ---------------------------------------------------- | ------ | ------------------ | ----------------------------------------------------------- |
-| `/api/admin/invite-mail`                             | GET    | `requireSeat`      | `admin/invite-mail/route.ts:35`                             |
-| `/api/admin/invite-mail`                             | POST   | `requireSeat`      | `admin/invite-mail/route.ts:47`                             |
-| `/api/admin/limit-warnings`                          | GET    | `requireSeat`      | `admin/limit-warnings/route.ts:36`                          |
-| `/api/admin/limit-warnings`                          | POST   | `requireSeat`      | `admin/limit-warnings/route.ts:48`                          |
-| `/api/ai/ask`                                        | POST   | `requirePrincipal` | `ai/ask/route.ts:53`                                        |
-| `/api/assignments/[id]/submissions`                  | GET    | `pageScope`        | `assignments/[id]/submissions/route.ts:82`                  |
-| `/api/assignments/[id]/submissions`                  | POST   | `pageScope`        | `assignments/[id]/submissions/route.ts:113`                 |
-| `/api/audit`                                         | GET    | `pageScope`        | `audit/route.ts:20`                                         |
 | `/api/backup/due`                                    | POST   | `pageScope`        | `backup/due/route.ts:15`                                    |
 | `/api/backup/health`                                 | GET    | `pageScope`        | `backup/health/route.ts:93`                                 |
 | `/api/backup/health`                                 | POST   | `pageScope`        | `backup/health/route.ts:100`                                |
@@ -125,9 +117,7 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/backup/run`                                    | POST   | `pageScope`        | `backup/run/route.ts:48`                                    |
 | `/api/backup/schedule`                               | GET    | `pageScope`        | `backup/schedule/route.ts:26`                               |
 | `/api/backup/schedule`                               | PUT    | `pageScope`        | `backup/schedule/route.ts:31`                               |
-| `/api/backup/workspace`                              | GET    | `pageScope`        | `backup/workspace/route.ts:42`                              |
 | `/api/backup/workspace`                              | POST   | `pageScope`        | `backup/workspace/route.ts:87`                              |
-| `/api/blocks/[id]`                                   | PATCH  | `pageScope`        | `blocks/[id]/route.ts:35`                                   |
 | `/api/bookmarks`                                     | GET    | `requirePrincipal` | `bookmarks/route.ts:36`                                     |
 | `/api/bookmarks`                                     | POST   | `requirePrincipal` | `bookmarks/route.ts:42`                                     |
 | `/api/bookmarks/[id]`                                | DELETE | `requirePrincipal` | `bookmarks/[id]/route.ts:40`                                |
@@ -142,18 +132,6 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/collab/presence`                               | GET    | `requirePrincipal` | `collab/presence/route.ts:110`                              |
 | `/api/collab/presence`                               | POST   | `requirePrincipal` | `collab/presence/route.ts:121`                              |
 | `/api/collaborative`                                 | GET    | `requirePrincipal` | `collaborative/route.ts:41`                                 |
-| `/api/collections`                                   | GET    | `pageScope`        | `collections/route.ts:29`                                   |
-| `/api/collections`                                   | POST   | `pageScope`        | `collections/route.ts:37`                                   |
-| `/api/collections/[id]`                              | DELETE | `pageScope`        | `collections/[id]/route.ts:60`                              |
-| `/api/collections/[id]`                              | GET    | `pageScope`        | `collections/[id]/route.ts:34`                              |
-| `/api/collections/[id]`                              | PATCH  | `pageScope`        | `collections/[id]/route.ts:43`                              |
-| `/api/collections/[id]/cleanup`                      | POST   | `pageScope`        | `collections/[id]/cleanup/route.ts:17`                      |
-| `/api/collections/[id]/items`                        | DELETE | `pageScope`        | `collections/[id]/items/route.ts:66`                        |
-| `/api/collections/[id]/items`                        | PATCH  | `pageScope`        | `collections/[id]/items/route.ts:51`                        |
-| `/api/collections/[id]/items`                        | POST   | `pageScope`        | `collections/[id]/items/route.ts:31`                        |
-| `/api/collections/[id]/share`                        | DELETE | `pageScope`        | `collections/[id]/share/route.ts:54`                        |
-| `/api/collections/[id]/share`                        | GET    | `pageScope`        | `collections/[id]/share/route.ts:27`                        |
-| `/api/collections/[id]/share`                        | PUT    | `pageScope`        | `collections/[id]/share/route.ts:37`                        |
 | `/api/comments/[id]`                                 | DELETE | `requirePrincipal` | `comments/[id]/route.ts:48`                                 |
 | `/api/comments/[id]`                                 | PATCH  | `requirePrincipal` | `comments/[id]/route.ts:36`                                 |
 | `/api/comments/[id]/hide`                            | DELETE | `requirePrincipal` | `comments/[id]/hide/route.ts:67`                            |
@@ -167,7 +145,6 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/comments/orphans`                              | POST   | `requirePrincipal` | `comments/orphans/route.ts:70`                              |
 | `/api/comments/orphans/candidates`                   | GET    | `requirePrincipal` | `comments/orphans/candidates/route.ts:15`                   |
 | `/api/course-authoring`                              | GET    | `requestScope`     | `course-authoring/route.ts:371`                             |
-| `/api/course-authoring`                              | POST   | `requestScope`     | `course-authoring/route.ts:450`                             |
 | `/api/graph/filters`                                 | GET    | `requirePrincipal` | `graph/filters/route.ts:22`                                 |
 | `/api/graph/filters`                                 | POST   | `requirePrincipal` | `graph/filters/route.ts:28`                                 |
 | `/api/graph/filters/[id]`                            | DELETE | `requirePrincipal` | `graph/filters/[id]/route.ts:13`                            |
@@ -187,18 +164,14 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/home/landing`                                  | GET    | `requirePrincipal` | `home/landing/route.ts:15`                                  |
 | `/api/home/layout`                                   | GET    | `requirePrincipal` | `home/layout/route.ts:50`                                   |
 | `/api/home/layout`                                   | PUT    | `requirePrincipal` | `home/layout/route.ts:62`                                   |
-| `/api/home/note`                                     | DELETE | `requirePrincipal` | `home/note/route.ts:56`                                     |
 | `/api/home/note`                                     | POST   | `requirePrincipal` | `home/note/route.ts:66`                                     |
-| `/api/home/note`                                     | PUT    | `requirePrincipal` | `home/note/route.ts:33`                                     |
 | `/api/invites/accept`                                | POST   | `requirePrincipal` | `invites/accept/route.ts:38`                                |
 | `/api/leagues`                                       | GET    | `requirePrincipal` | `leagues/route.ts:50`                                       |
 | `/api/link-index/diagnostics`                        | GET    | `pageScope`        | `link-index/diagnostics/route.ts:84`                        |
-| `/api/link-index/diagnostics`                        | POST   | `pageScope`        | `link-index/diagnostics/route.ts:157`                       |
 | `/api/links/ambiguous`                               | GET    | `requirePrincipal` | `links/ambiguous/route.ts:11`                               |
 | `/api/links/ambiguous/resolve`                       | POST   | `requirePrincipal` | `links/ambiguous/resolve/route.ts:24`                       |
 | `/api/links/backlinks`                               | GET    | `requirePrincipal` | `links/backlinks/route.ts:13`                               |
 | `/api/links/common`                                  | GET    | `requirePrincipal` | `links/common/route.ts:8`                                   |
-| `/api/links/counts`                                  | GET    | `pageScope`        | `links/counts/route.ts:14`                                  |
 | `/api/links/health`                                  | GET    | `requirePrincipal` | `links/health/route.ts:11`                                  |
 | `/api/links/query`                                   | GET    | `requirePrincipal` | `links/query/route.ts:15`                                   |
 | `/api/links/stats`                                   | GET    | `requirePrincipal` | `links/stats/route.ts:11`                                   |
@@ -217,15 +190,6 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/note-tags`                                     | POST   | `requirePrincipal` | `note-tags/route.ts:36`                                     |
 | `/api/note-templates`                                | GET    | `requirePrincipal` | `note-templates/route.ts:15`                                |
 | `/api/note-templates`                                | POST   | `requirePrincipal` | `note-templates/route.ts:25`                                |
-| `/api/note-templates/[id]`                           | GET    | `pageScope`        | `note-templates/[id]/route.ts:32`                           |
-| `/api/note-templates/[id]`                           | POST   | `pageScope`        | `note-templates/[id]/route.ts:47`                           |
-| `/api/notifications/digest`                          | GET    | `pageScope`        | `notifications/digest/route.ts:35`                          |
-| `/api/notifications/digest`                          | POST   | `pageScope`        | `notifications/digest/route.ts:43`                          |
-| `/api/notifications/digest/due`                      | POST   | `pageScope`        | `notifications/digest/due/route.ts:20`                      |
-| `/api/notifications/digest/settings`                 | GET    | `pageScope`        | `notifications/digest/settings/route.ts:35`                 |
-| `/api/notifications/digest/settings`                 | PUT    | `pageScope`        | `notifications/digest/settings/route.ts:42`                 |
-| `/api/notifications/prefs`                           | GET    | `pageScope`        | `notifications/prefs/route.ts:62`                           |
-| `/api/notifications/prefs`                           | POST   | `pageScope`        | `notifications/prefs/route.ts:86`                           |
 | `/api/online/library`                                | GET    | `requirePrincipal` | `online/library/route.ts:115`                               |
 | `/api/online/rooms`                                  | GET    | `requirePrincipal` | `online/rooms/route.ts:38`                                  |
 | `/api/pages`                                         | GET    | `requirePrincipal` | `pages/route.ts:284`                                        |
@@ -240,9 +204,6 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/pages/[id]/aliases`                            | GET    | `requirePrincipal` | `pages/[id]/aliases/route.ts:26`                            |
 | `/api/pages/[id]/aliases`                            | POST   | `requirePrincipal` | `pages/[id]/aliases/route.ts:36`                            |
 | `/api/pages/[id]/anchors`                            | GET    | `requirePrincipal` | `pages/[id]/anchors/route.ts:13`                            |
-| `/api/pages/[id]/apply-template`                     | POST   | `pageScope`        | `pages/[id]/apply-template/route.ts:37`                     |
-| `/api/pages/[id]/archive`                            | POST   | `pageScope`        | `pages/[id]/archive/route.ts:12`                            |
-| `/api/pages/[id]/audit`                              | GET    | `pageScope`        | `pages/[id]/audit/route.ts:24`                              |
 | `/api/pages/[id]/blocks`                             | GET    | `requirePrincipal` | `pages/[id]/blocks/route.ts:153`                            |
 | `/api/pages/[id]/blocks`                             | PATCH  | `requirePrincipal` | `pages/[id]/blocks/route.ts:346`                            |
 | `/api/pages/[id]/blocks`                             | POST   | `requirePrincipal` | `pages/[id]/blocks/route.ts:165`                            |
@@ -250,36 +211,15 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/pages/[id]/changes`                            | POST   | `requirePrincipal` | `pages/[id]/changes/route.ts:49`                            |
 | `/api/pages/[id]/comments`                           | GET    | `requirePrincipal` | `pages/[id]/comments/route.ts:66`                           |
 | `/api/pages/[id]/comments`                           | POST   | `requirePrincipal` | `pages/[id]/comments/route.ts:135`                          |
-| `/api/pages/[id]/copy`                               | POST   | `pageScope`        | `pages/[id]/copy/route.ts:46`                               |
-| `/api/pages/[id]/duplicate`                          | POST   | `pageScope`        | `pages/[id]/duplicate/route.ts:33`                          |
 | `/api/pages/[id]/external-links`                     | GET    | `requirePrincipal` | `pages/[id]/external-links/route.ts:133`                    |
 | `/api/pages/[id]/external-links`                     | POST   | `requirePrincipal` | `pages/[id]/external-links/route.ts:170`                    |
-| `/api/pages/[id]/freshness`                          | PUT    | `pageScope`        | `pages/[id]/freshness/route.ts:16`                          |
-| `/api/pages/[id]/grants`                             | DELETE | `pageScope`        | `pages/[id]/grants/route.ts:212`                            |
-| `/api/pages/[id]/grants`                             | GET    | `pageScope`        | `pages/[id]/grants/route.ts:93`                             |
-| `/api/pages/[id]/grants`                             | PATCH  | `pageScope`        | `pages/[id]/grants/route.ts:158`                            |
-| `/api/pages/[id]/grants`                             | POST   | `pageScope`        | `pages/[id]/grants/route.ts:104`                            |
 | `/api/pages/[id]/graph`                              | GET    | `requirePrincipal` | `pages/[id]/graph/route.ts:10`                              |
 | `/api/pages/[id]/guests`                             | GET    | `requirePrincipal` | `pages/[id]/guests/route.ts:28`                             |
 | `/api/pages/[id]/guests`                             | POST   | `requirePrincipal` | `pages/[id]/guests/route.ts:51`                             |
-| `/api/pages/[id]/guests/[guestId]`                   | DELETE | `pageScope`        | `pages/[id]/guests/[guestId]/route.ts:15`                   |
-| `/api/pages/[id]/guests/[guestId]/resend`            | POST   | `pageScope`        | `pages/[id]/guests/[guestId]/resend/route.ts:16`            |
 | `/api/pages/[id]/heading-anchors`                    | GET    | `requirePrincipal` | `pages/[id]/heading-anchors/route.ts:35`                    |
 | `/api/pages/[id]/heading-anchors`                    | POST   | `requirePrincipal` | `pages/[id]/heading-anchors/route.ts:59`                    |
-| `/api/pages/[id]/history`                            | GET    | `pageScope`        | `pages/[id]/history/route.ts:50`                            |
-| `/api/pages/[id]/history/[version]`                  | GET    | `pageScope`        | `pages/[id]/history/[version]/route.ts:14`                  |
-| `/api/pages/[id]/history/[version]/export`           | GET    | `pageScope`        | `pages/[id]/history/[version]/export/route.ts:16`           |
-| `/api/pages/[id]/history/[version]/pin`              | DELETE | `pageScope`        | `pages/[id]/history/[version]/pin/route.ts:27`              |
-| `/api/pages/[id]/history/[version]/pin`              | POST   | `pageScope`        | `pages/[id]/history/[version]/pin/route.ts:18`              |
-| `/api/pages/[id]/history/[version]/restore`          | POST   | `pageScope`        | `pages/[id]/history/[version]/restore/route.ts:31`          |
-| `/api/pages/[id]/history/company`                    | GET    | `pageScope`        | `pages/[id]/history/company/route.ts:18`                    |
-| `/api/pages/[id]/history/diff`                       | GET    | `pageScope`        | `pages/[id]/history/diff/route.ts:28`                       |
-| `/api/pages/[id]/history/repair`                     | POST   | `pageScope`        | `pages/[id]/history/repair/route.ts:15`                     |
 | `/api/pages/[id]/history/retention`                  | GET    | `pageScope`        | `pages/[id]/history/retention/route.ts:20`                  |
 | `/api/pages/[id]/history/retention`                  | POST   | `pageScope`        | `pages/[id]/history/retention/route.ts:27`                  |
-| `/api/pages/[id]/link-access`                        | GET    | `pageScope`        | `pages/[id]/link-access/route.ts:36`                        |
-| `/api/pages/[id]/link-access`                        | POST   | `pageScope`        | `pages/[id]/link-access/route.ts:57`                        |
-| `/api/pages/[id]/link-access/revoke`                 | POST   | `pageScope`        | `pages/[id]/link-access/revoke/route.ts:20`                 |
 | `/api/pages/[id]/link-annotations`                   | GET    | `requirePrincipal` | `pages/[id]/link-annotations/route.ts:27`                   |
 | `/api/pages/[id]/link-annotations`                   | PATCH  | `requirePrincipal` | `pages/[id]/link-annotations/route.ts:34`                   |
 | `/api/pages/[id]/links`                              | GET    | `requirePrincipal` | `pages/[id]/links/route.ts:10`                              |
@@ -287,45 +227,17 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/pages/[id]/mentions`                           | POST   | `requirePrincipal` | `pages/[id]/mentions/route.ts:22`                           |
 | `/api/pages/[id]/mentions/link-all`                  | POST   | `requirePrincipal` | `pages/[id]/mentions/link-all/route.ts:37`                  |
 | `/api/pages/[id]/mentions/scan`                      | POST   | `requirePrincipal` | `pages/[id]/mentions/scan/route.ts:15`                      |
-| `/api/pages/[id]/move`                               | POST   | `pageScope`        | `pages/[id]/move/route.ts:16`                               |
-| `/api/pages/[id]/peer-reviews`                       | GET    | `pageScope`        | `pages/[id]/peer-reviews/route.ts:170`                      |
-| `/api/pages/[id]/peer-reviews`                       | POST   | `pageScope`        | `pages/[id]/peer-reviews/route.ts:187`                      |
-| `/api/pages/[id]/permissions`                        | GET    | `pageScope`        | `pages/[id]/permissions/route.ts:40`                        |
-| `/api/pages/[id]/permissions`                        | POST   | `pageScope`        | `pages/[id]/permissions/route.ts:81`                        |
-| `/api/pages/[id]/preview`                            | GET    | `pageScope`        | `pages/[id]/preview/route.ts:32`                            |
-| `/api/pages/[id]/publish`                            | DELETE | `pageScope`        | `pages/[id]/publish/route.ts:332`                           |
-| `/api/pages/[id]/publish`                            | GET    | `pageScope`        | `pages/[id]/publish/route.ts:150`                           |
-| `/api/pages/[id]/publish`                            | PATCH  | `pageScope`        | `pages/[id]/publish/route.ts:302`                           |
-| `/api/pages/[id]/publish`                            | POST   | `pageScope`        | `pages/[id]/publish/route.ts:197`                           |
-| `/api/pages/[id]/related`                            | GET    | `pageScope`        | `pages/[id]/related/route.ts:17`                            |
-| `/api/pages/[id]/related/hidden`                     | DELETE | `pageScope`        | `pages/[id]/related/hidden/route.ts:39`                     |
-| `/api/pages/[id]/related/hidden`                     | GET    | `pageScope`        | `pages/[id]/related/hidden/route.ts:21`                     |
-| `/api/pages/[id]/related/hidden`                     | POST   | `pageScope`        | `pages/[id]/related/hidden/route.ts:30`                     |
-| `/api/pages/[id]/relations`                          | DELETE | `pageScope`        | `pages/[id]/relations/route.ts:46`                          |
-| `/api/pages/[id]/relations`                          | POST   | `pageScope`        | `pages/[id]/relations/route.ts:28`                          |
 | `/api/pages/[id]/relations-view`                     | GET    | `requirePrincipal` | `pages/[id]/relations-view/route.ts:14`                     |
-| `/api/pages/[id]/renew`                              | POST   | `pageScope`        | `pages/[id]/renew/route.ts:12`                              |
-| `/api/pages/[id]/restore`                            | POST   | `pageScope`        | `pages/[id]/restore/route.ts:9`                             |
-| `/api/pages/[id]/reviews`                            | POST   | `pageScope`        | `pages/[id]/reviews/route.ts:21`                            |
-| `/api/pages/[id]/reviews/[reviewId]`                 | DELETE | `pageScope`        | `pages/[id]/reviews/[reviewId]/route.ts:52`                 |
-| `/api/pages/[id]/reviews/[reviewId]`                 | POST   | `pageScope`        | `pages/[id]/reviews/[reviewId]/route.ts:32`                 |
 | `/api/pages/[id]/seen`                               | POST   | `requirePrincipal` | `pages/[id]/seen/route.ts:15`                               |
-| `/api/pages/[id]/slug`                               | GET    | `pageScope`        | `pages/[id]/slug/route.ts:19`                               |
-| `/api/pages/[id]/slug`                               | PUT    | `pageScope`        | `pages/[id]/slug/route.ts:26`                               |
-| `/api/pages/[id]/status`                             | PUT    | `pageScope`        | `pages/[id]/status/route.ts:18`                             |
 | `/api/pages/[id]/suggestions`                        | GET    | `requirePrincipal` | `pages/[id]/suggestions/route.ts:25`                        |
 | `/api/pages/[id]/suggestions`                        | POST   | `requirePrincipal` | `pages/[id]/suggestions/route.ts:59`                        |
 | `/api/pages/[id]/suggestions/[suggestionId]/accept`  | POST   | `requirePrincipal` | `pages/[id]/suggestions/[suggestionId]/accept/route.ts:25`  |
 | `/api/pages/[id]/suggestions/[suggestionId]/reject`  | POST   | `requirePrincipal` | `pages/[id]/suggestions/[suggestionId]/reject/route.ts:14`  |
 | `/api/pages/[id]/surgery`                            | GET    | `pageScope`        | `pages/[id]/surgery/route.ts:113`                           |
-| `/api/pages/[id]/surgery`                            | POST   | `pageScope`        | `pages/[id]/surgery/route.ts:161`                           |
 | `/api/pages/[id]/threads`                            | POST   | `requirePrincipal` | `pages/[id]/threads/route.ts:26`                            |
 | `/api/pages/[id]/threads/[threadId]/reopen`          | POST   | `requirePrincipal` | `pages/[id]/threads/[threadId]/reopen/route.ts:14`          |
 | `/api/pages/[id]/threads/[threadId]/resolve`         | POST   | `requirePrincipal` | `pages/[id]/threads/[threadId]/resolve/route.ts:27`         |
 | `/api/pages/[id]/unread`                             | GET    | `requirePrincipal` | `pages/[id]/unread/route.ts:27`                             |
-| `/api/pages/[id]/verify`                             | DELETE | `pageScope`        | `pages/[id]/verify/route.ts:33`                             |
-| `/api/pages/[id]/verify`                             | POST   | `pageScope`        | `pages/[id]/verify/route.ts:18`                             |
-| `/api/pages/[id]/workflow`                           | GET    | `pageScope`        | `pages/[id]/workflow/route.ts:13`                           |
 | `/api/pages/bulk`                                    | POST   | `requirePrincipal` | `pages/bulk/route.ts:57`                                    |
 | `/api/pages/daily`                                   | GET    | `requirePrincipal` | `pages/daily/route.ts:28`                                   |
 | `/api/pages/daily`                                   | POST   | `requirePrincipal` | `pages/daily/route.ts:36`                                   |
@@ -337,7 +249,6 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/pages/graph/broken-links`                      | GET    | `requirePrincipal` | `pages/graph/broken-links/route.ts:8`                       |
 | `/api/pages/graph/common`                            | GET    | `requirePrincipal` | `pages/graph/common/route.ts:93`                            |
 | `/api/pages/graph/common`                            | POST   | `requirePrincipal` | `pages/graph/common/route.ts:100`                           |
-| `/api/pages/graph/export`                            | GET    | `pageScope`        | `pages/graph/export/route.ts:27`                            |
 | `/api/pages/graph/insights`                          | GET    | `requirePrincipal` | `pages/graph/insights/route.ts:135`                         |
 | `/api/pages/graph/metrics`                           | GET    | `requirePrincipal` | `pages/graph/metrics/route.ts:33`                           |
 | `/api/pages/graph/orphans`                           | GET    | `requirePrincipal` | `pages/graph/orphans/route.ts:8`                            |
@@ -346,17 +257,9 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/pages/graph/syntheses`                         | GET    | `requirePrincipal` | `pages/graph/syntheses/route.ts:101`                        |
 | `/api/pages/graph/syntheses`                         | POST   | `requirePrincipal` | `pages/graph/syntheses/route.ts:108`                        |
 | `/api/pages/human-id`                                | GET    | `requirePrincipal` | `pages/human-id/route.ts:36`                                |
-| `/api/pages/human-id`                                | PUT    | `requirePrincipal` | `pages/human-id/route.ts:67`                                |
 | `/api/pages/learning-path`                           | GET    | `requirePrincipal` | `pages/learning-path/route.ts:97`                           |
 | `/api/pages/learning-path`                           | POST   | `requirePrincipal` | `pages/learning-path/route.ts:130`                          |
 | `/api/pages/learning-path/bottlenecks`               | GET    | `requirePrincipal` | `pages/learning-path/bottlenecks/route.ts:21`               |
-| `/api/pages/new-settings`                            | GET    | `pageScope`        | `pages/new-settings/route.ts:22`                            |
-| `/api/pages/new-settings`                            | PUT    | `pageScope`        | `pages/new-settings/route.ts:48`                            |
-| `/api/pages/outdated`                                | GET    | `pageScope`        | `pages/outdated/route.ts:11`                                |
-| `/api/pages/reviews`                                 | GET    | `pageScope`        | `pages/reviews/route.ts:12`                                 |
-| `/api/pages/slugs`                                   | GET    | `pageScope`        | `pages/slugs/route.ts:16`                                   |
-| `/api/pages/statuses`                                | GET    | `pageScope`        | `pages/statuses/route.ts:29`                                |
-| `/api/pages/statuses`                                | PUT    | `pageScope`        | `pages/statuses/route.ts:38`                                |
 | `/api/periodic-notes`                                | GET    | `pageScope`        | `periodic-notes/route.ts:45`                                |
 | `/api/periodic-notes`                                | POST   | `requirePrincipal` | `periodic-notes/route.ts:66`                                |
 | `/api/periodic-notes`                                | PUT    | `requirePrincipal` | `periodic-notes/route.ts:92`                                |
@@ -368,24 +271,10 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/resurface`                                     | PUT    | `requireLearner`   | `resurface/route.ts:19`                                     |
 | `/api/resurface/notes`                               | GET    | `pageScope`        | `resurface/notes/route.ts:62`                               |
 | `/api/resurface/notes`                               | PUT    | `pageScope`        | `resurface/notes/route.ts:103`                              |
-| `/api/reviews`                                       | GET    | `pageScope`        | `reviews/route.ts:23`                                       |
-| `/api/reviews`                                       | POST   | `pageScope`        | `reviews/route.ts:46`                                       |
-| `/api/reviews/[id]`                                  | PATCH  | `pageScope`        | `reviews/[id]/route.ts:22`                                  |
 | `/api/reviews/approvals`                             | GET    | `requirePrincipal` | `reviews/approvals/route.ts:26`                             |
 | `/api/reviews/approvals`                             | POST   | `requirePrincipal` | `reviews/approvals/route.ts:53`                             |
 | `/api/reviews/rules`                                 | GET    | `requirePrincipal` | `reviews/rules/route.ts:19`                                 |
-| `/api/reviews/rules`                                 | POST   | `pageScope`        | `reviews/rules/route.ts:46`                                 |
-| `/api/search/export`                                 | POST   | `scopedWorkspace`  | `search/export/route.ts:70`                                 |
-| `/api/search/index`                                  | GET    | `scopedWorkspace`  | `search/index/route.ts:60`                                  |
-| `/api/search/index`                                  | POST   | `scopedWorkspace`  | `search/index/route.ts:72`                                  |
-| `/api/search/result-link`                            | GET    | `scopedWorkspace`  | `search/result-link/route.ts:54`                            |
-| `/api/search/saved`                                  | DELETE | `scopedWorkspace`  | `search/saved/route.ts:80`                                  |
-| `/api/search/saved`                                  | GET    | `scopedWorkspace`  | `search/saved/route.ts:53`                                  |
-| `/api/search/saved`                                  | POST   | `scopedWorkspace`  | `search/saved/route.ts:63`                                  |
-| `/api/settings/history`                              | GET    | `pageScope`        | `settings/history/route.ts:49`                              |
-| `/api/settings/history`                              | PUT    | `pageScope`        | `settings/history/route.ts:59`                              |
 | `/api/share/bulk`                                    | POST   | `requirePrincipal` | `share/bulk/route.ts:44`                                    |
-| `/api/submissions/[id]/withdraw`                     | POST   | `pageScope`        | `submissions/[id]/withdraw/route.ts:18`                     |
 | `/api/templates`                                     | DELETE | `pageScope`        | `templates/route.ts:221`                                    |
 | `/api/templates`                                     | GET    | `pageScope`        | `templates/route.ts:119`                                    |
 | `/api/templates`                                     | POST   | `pageScope`        | `templates/route.ts:132`                                    |
@@ -400,16 +289,11 @@ one: `requirePrincipal(req, { allowMember: true })`, then `requireWorkspaceMembe
 | `/api/vault/canvases/[id]`                           | GET    | `pageScope`        | `vault/canvases/[id]/route.ts:14`                           |
 | `/api/vault/canvases/[id]`                           | PATCH  | `pageScope`        | `vault/canvases/[id]/route.ts:24`                           |
 | `/api/vault/canvases/[id]/export`                    | GET    | `pageScope`        | `vault/canvases/[id]/export/route.ts:11`                    |
-| `/api/vault/canvases/import`                         | POST   | `pageScope`        | `vault/canvases/import/route.ts:24`                         |
 | `/api/vault/epoch`                                   | GET    | `requirePrincipal` | `vault/epoch/route.ts:101`                                  |
 | `/api/vault/epoch`                                   | POST   | `requirePrincipal` | `vault/epoch/route.ts:142`                                  |
-| `/api/vault/export`                                  | GET    | `pageScope`        | `vault/export/route.ts:14`                                  |
 | `/api/vault/files`                                   | GET    | `pageScope`        | `vault/files/route.ts:25`                                   |
-| `/api/vault/files`                                   | POST   | `pageScope`        | `vault/files/route.ts:43`                                   |
 | `/api/vault/files/[id]`                              | DELETE | `pageScope`        | `vault/files/[id]/route.ts:49`                              |
 | `/api/vault/files/[id]`                              | GET    | `pageScope`        | `vault/files/[id]/route.ts:19`                              |
-| `/api/vault/files/[id]`                              | PATCH  | `pageScope`        | `vault/files/[id]/route.ts:62`                              |
-| `/api/vault/import`                                  | POST   | `pageScope`        | `vault/import/route.ts:78`                                  |
 | `/api/vault/runs`                                    | GET    | `pageScope`        | `vault/runs/route.ts:7`                                     |
 | `/api/vault/runs/[id]`                               | DELETE | `pageScope`        | `vault/runs/[id]/route.ts:14`                               |
 | `/api/workspace-welcome`                             | GET    | `requirePrincipal` | `workspace-welcome/route.ts:26`                             |
@@ -449,7 +333,7 @@ Grouped by the first segment of the path.
 | ------------------- | ------ | ------------------ | ------------------------- |
 | `/api/achievements` | GET    | `requirePrincipal` | `achievements/route.ts:8` |
 
-### admin (51)
+### admin (55)
 
 | Route                                     | Method | Guard              | Guard site                                       |
 | ----------------------------------------- | ------ | ------------------ | ------------------------------------------------ |
@@ -478,6 +362,10 @@ Grouped by the first segment of the path.
 | `/api/admin/flags`                        | GET    | `requirePrincipal` | `admin/flags/route.ts:24`                        |
 | `/api/admin/flags`                        | PATCH  | `requirePrincipal` | `admin/flags/route.ts:39`                        |
 | `/api/admin/health`                       | GET    | `requirePrincipal` | `admin/health/route.ts:24`                       |
+| `/api/admin/invite-mail`                  | GET    | `requirePrincipal` | `admin/invite-mail/route.ts:32`                  |
+| `/api/admin/invite-mail`                  | POST   | `requirePrincipal` | `admin/invite-mail/route.ts:41`                  |
+| `/api/admin/limit-warnings`               | GET    | `requirePrincipal` | `admin/limit-warnings/route.ts:33`               |
+| `/api/admin/limit-warnings`               | POST   | `requirePrincipal` | `admin/limit-warnings/route.ts:42`               |
 | `/api/admin/members`                      | GET    | `requirePrincipal` | `admin/members/route.ts:41`                      |
 | `/api/admin/members`                      | PATCH  | `requirePrincipal` | `admin/members/route.ts:59`                      |
 | `/api/admin/members-export`               | GET    | `requirePrincipal` | `admin/members-export/route.ts:18`               |
@@ -505,10 +393,11 @@ Grouped by the first segment of the path.
 | `/api/admin/workspace/identity`           | PATCH  | `requirePrincipal` | `admin/workspace/identity/route.ts:37`           |
 | `/api/admin/workspaces`                   | GET    | `requirePrincipal` | `admin/workspaces/route.ts:19`                   |
 
-### ai (9)
+### ai (10)
 
 | Route                   | Method | Guard              | Guard site                     |
 | ----------------------- | ------ | ------------------ | ------------------------------ |
+| `/api/ai/ask`           | POST   | `requireAI`        | `ai/ask/route.ts:104`          |
 | `/api/ai/chat`          | POST   | `requirePrincipal` | `ai/chat/route.ts:132`         |
 | `/api/ai/chat/sessions` | GET    | `requirePrincipal` | `ai/chat/sessions/route.ts:12` |
 | `/api/ai/chat/sessions` | POST   | `requirePrincipal` | `ai/chat/sessions/route.ts:37` |
@@ -594,6 +483,13 @@ Grouped by the first segment of the path.
 | `/api/argumentation` | GET    | `requirePrincipal` | `argumentation/route.ts:78` |
 | `/api/argumentation` | POST   | `requirePrincipal` | `argumentation/route.ts:86` |
 
+### assignments (2)
+
+| Route                               | Method | Guard              | Guard site                                  |
+| ----------------------------------- | ------ | ------------------ | ------------------------------------------- |
+| `/api/assignments/[id]/submissions` | GET    | `requirePrincipal` | `assignments/[id]/submissions/route.ts:80`  |
+| `/api/assignments/[id]/submissions` | POST   | `requirePrincipal` | `assignments/[id]/submissions/route.ts:111` |
+
 ### audio (6)
 
 | Route                          | Method | Guard              | Guard site                            |
@@ -604,6 +500,12 @@ Grouped by the first segment of the path.
 | `/api/audio/grade`             | POST   | `requirePrincipal` | `audio/grade/route.ts:15`             |
 | `/api/audio/tmr/cues`          | GET    | `requirePrincipal` | `audio/tmr/cues/route.ts:51`          |
 | `/api/audio/tmr/cues`          | POST   | `requirePrincipal` | `audio/tmr/cues/route.ts:57`          |
+
+### audit (1)
+
+| Route        | Method | Guard                   | Guard site          |
+| ------------ | ------ | ----------------------- | ------------------- |
+| `/api/audit` | GET    | `requireWorkspaceOwner` | `audit/route.ts:21` |
 
 ### auth (12)
 
@@ -662,16 +564,17 @@ Grouped by the first segment of the path.
 | `/api/automations/templates`     | GET    | `requirePrincipal` | `automations/templates/route.ts:19`     |
 | `/api/automations/usage`         | GET    | `requirePrincipal` | `automations/usage/route.ts:37`         |
 
-### backup (6)
+### backup (7)
 
-| Route                     | Method | Guard              | Guard site                       |
-| ------------------------- | ------ | ------------------ | -------------------------------- |
-| `/api/backup`             | GET    | `requirePrincipal` | `backup/route.ts:23`             |
-| `/api/backup`             | POST   | `requirePrincipal` | `backup/route.ts:41`             |
-| `/api/backup/legacy-scan` | GET    | `requirePrincipal` | `backup/legacy-scan/route.ts:20` |
-| `/api/backup/legacy-scan` | POST   | `requirePrincipal` | `backup/legacy-scan/route.ts:38` |
-| `/api/backup/safety`      | GET    | `requirePrincipal` | `backup/safety/route.ts:18`      |
-| `/api/backup/safety`      | POST   | `requirePrincipal` | `backup/safety/route.ts:23`      |
+| Route                     | Method | Guard                   | Guard site                       |
+| ------------------------- | ------ | ----------------------- | -------------------------------- |
+| `/api/backup`             | GET    | `requirePrincipal`      | `backup/route.ts:23`             |
+| `/api/backup`             | POST   | `requirePrincipal`      | `backup/route.ts:41`             |
+| `/api/backup/legacy-scan` | GET    | `requirePrincipal`      | `backup/legacy-scan/route.ts:20` |
+| `/api/backup/legacy-scan` | POST   | `requirePrincipal`      | `backup/legacy-scan/route.ts:38` |
+| `/api/backup/safety`      | GET    | `requirePrincipal`      | `backup/safety/route.ts:18`      |
+| `/api/backup/safety`      | POST   | `requirePrincipal`      | `backup/safety/route.ts:23`      |
+| `/api/backup/workspace`   | GET    | `requireWorkspaceOwner` | `backup/workspace/route.ts:43`   |
 
 ### billing (14)
 
@@ -691,6 +594,12 @@ Grouped by the first segment of the path.
 | `/api/billing/summary`                | GET    | `requirePrincipal` | `billing/summary/route.ts:46`                |
 | `/api/billing/tax-exemption`          | GET    | `requirePrincipal` | `billing/tax-exemption/route.ts:51`          |
 | `/api/billing/tax-exemption`          | POST   | `requirePrincipal` | `billing/tax-exemption/route.ts:60`          |
+
+### blocks (1)
+
+| Route              | Method | Guard              | Guard site                |
+| ------------------ | ------ | ------------------ | ------------------------- |
+| `/api/blocks/[id]` | PATCH  | `requirePrincipal` | `blocks/[id]/route.ts:33` |
 
 ### calendar (1)
 
@@ -902,6 +811,23 @@ Grouped by the first segment of the path.
 | -------------------- | ------ | ------------------ | --------------------------- |
 | `/api/collaborative` | POST   | `requirePrincipal` | `collaborative/route.ts:51` |
 
+### collections (12)
+
+| Route                           | Method | Guard              | Guard site                             |
+| ------------------------------- | ------ | ------------------ | -------------------------------------- |
+| `/api/collections`              | GET    | `requirePrincipal` | `collections/route.ts:30`              |
+| `/api/collections`              | POST   | `requirePrincipal` | `collections/route.ts:38`              |
+| `/api/collections/[id]`         | DELETE | `requirePrincipal` | `collections/[id]/route.ts:61`         |
+| `/api/collections/[id]`         | GET    | `requirePrincipal` | `collections/[id]/route.ts:35`         |
+| `/api/collections/[id]`         | PATCH  | `requirePrincipal` | `collections/[id]/route.ts:44`         |
+| `/api/collections/[id]/cleanup` | POST   | `requirePrincipal` | `collections/[id]/cleanup/route.ts:18` |
+| `/api/collections/[id]/items`   | DELETE | `requirePrincipal` | `collections/[id]/items/route.ts:67`   |
+| `/api/collections/[id]/items`   | PATCH  | `requirePrincipal` | `collections/[id]/items/route.ts:52`   |
+| `/api/collections/[id]/items`   | POST   | `requirePrincipal` | `collections/[id]/items/route.ts:32`   |
+| `/api/collections/[id]/share`   | DELETE | `requirePrincipal` | `collections/[id]/share/route.ts:55`   |
+| `/api/collections/[id]/share`   | GET    | `requirePrincipal` | `collections/[id]/share/route.ts:28`   |
+| `/api/collections/[id]/share`   | PUT    | `requirePrincipal` | `collections/[id]/share/route.ts:38`   |
+
 ### commitments (5)
 
 | Route                         | Method | Guard              | Guard site                           |
@@ -939,6 +865,12 @@ Grouped by the first segment of the path.
 | ------------------ | ------ | ------------------ | ------------------------- |
 | `/api/contrasting` | GET    | `requirePrincipal` | `contrasting/route.ts:39` |
 | `/api/contrasting` | POST   | `requirePrincipal` | `contrasting/route.ts:47` |
+
+### course-authoring (1)
+
+| Route                   | Method | Guard              | Guard site                      |
+| ----------------------- | ------ | ------------------ | ------------------------------- |
+| `/api/course-authoring` | POST   | `requirePrincipal` | `course-authoring/route.ts:423` |
 
 ### courses (6)
 
@@ -1470,6 +1402,13 @@ Grouped by the first segment of the path.
 | `/api/highlights/export` | GET    | `requirePrincipal` | `highlights/export/route.ts:14` |
 | `/api/highlights/search` | GET    | `requirePrincipal` | `highlights/search/route.ts:19` |
 
+### home (2)
+
+| Route            | Method | Guard                   | Guard site              |
+| ---------------- | ------ | ----------------------- | ----------------------- |
+| `/api/home/note` | DELETE | `requireWorkspaceOwner` | `home/note/route.ts:58` |
+| `/api/home/note` | PUT    | `requireWorkspaceOwner` | `home/note/route.ts:37` |
+
 ### hud (5)
 
 | Route                   | Method | Guard              | Guard site                     |
@@ -1599,6 +1538,18 @@ Grouped by the first segment of the path.
 | --------------------------- | ------ | ------------------ | ---------------------------------- |
 | `/api/legal/sub-processors` | GET    | `requirePrincipal` | `legal/sub-processors/route.ts:39` |
 
+### link-index (1)
+
+| Route                         | Method | Guard              | Guard site                            |
+| ----------------------------- | ------ | ------------------ | ------------------------------------- |
+| `/api/link-index/diagnostics` | POST   | `requirePrincipal` | `link-index/diagnostics/route.ts:156` |
+
+### links (1)
+
+| Route               | Method | Guard              | Guard site                 |
+| ------------------- | ------ | ------------------ | -------------------------- |
+| `/api/links/counts` | GET    | `requirePrincipal` | `links/counts/route.ts:13` |
+
 ### marketplace (12)
 
 | Route                                   | Method | Guard              | Guard site                                     |
@@ -1683,6 +1634,13 @@ Grouped by the first segment of the path.
 | `/api/nearby/session`        | GET    | `requirePrincipal` | `nearby/session/route.ts:350`       |
 | `/api/nearby/session`        | POST   | `requirePrincipal` | `nearby/session/route.ts:367`       |
 
+### note-templates (2)
+
+| Route                      | Method | Guard              | Guard site                        |
+| -------------------------- | ------ | ------------------ | --------------------------------- |
+| `/api/note-templates/[id]` | GET    | `requirePrincipal` | `note-templates/[id]/route.ts:29` |
+| `/api/note-templates/[id]` | POST   | `requirePrincipal` | `note-templates/[id]/route.ts:37` |
+
 ### notes (13)
 
 | Route                             | Method | Guard              | Guard site                               |
@@ -1701,20 +1659,27 @@ Grouped by the first segment of the path.
 | `/api/notes/import/mappings`      | GET    | `requirePrincipal` | `notes/import/mappings/route.ts:22`      |
 | `/api/notes/import/mappings`      | POST   | `requirePrincipal` | `notes/import/mappings/route.ts:37`      |
 
-### notifications (10)
+### notifications (17)
 
-| Route                       | Method | Guard              | Guard site                         |
-| --------------------------- | ------ | ------------------ | ---------------------------------- |
-| `/api/notifications/log`    | GET    | `requirePrincipal` | `notifications/log/route.ts:40`    |
-| `/api/notifications/log`    | POST   | `requirePrincipal` | `notifications/log/route.ts:96`    |
-| `/api/notifications/prefs`  | PUT    | `requirePrincipal` | `notifications/prefs/route.ts:67`  |
-| `/api/notifications/routes` | DELETE | `requirePrincipal` | `notifications/routes/route.ts:58` |
-| `/api/notifications/routes` | GET    | `requirePrincipal` | `notifications/routes/route.ts:32` |
-| `/api/notifications/routes` | PUT    | `requirePrincipal` | `notifications/routes/route.ts:46` |
-| `/api/notifications/snooze` | DELETE | `requirePrincipal` | `notifications/snooze/route.ts:63` |
-| `/api/notifications/snooze` | GET    | `requirePrincipal` | `notifications/snooze/route.ts:36` |
-| `/api/notifications/snooze` | PATCH  | `requirePrincipal` | `notifications/snooze/route.ts:57` |
-| `/api/notifications/snooze` | POST   | `requirePrincipal` | `notifications/snooze/route.ts:46` |
+| Route                                | Method | Guard              | Guard site                                  |
+| ------------------------------------ | ------ | ------------------ | ------------------------------------------- |
+| `/api/notifications/digest`          | GET    | `requirePrincipal` | `notifications/digest/route.ts:34`          |
+| `/api/notifications/digest`          | POST   | `requirePrincipal` | `notifications/digest/route.ts:42`          |
+| `/api/notifications/digest/due`      | POST   | `requirePrincipal` | `notifications/digest/due/route.ts:19`      |
+| `/api/notifications/digest/settings` | GET    | `requirePrincipal` | `notifications/digest/settings/route.ts:34` |
+| `/api/notifications/digest/settings` | PUT    | `requirePrincipal` | `notifications/digest/settings/route.ts:41` |
+| `/api/notifications/log`             | GET    | `requirePrincipal` | `notifications/log/route.ts:40`             |
+| `/api/notifications/log`             | POST   | `requirePrincipal` | `notifications/log/route.ts:96`             |
+| `/api/notifications/prefs`           | GET    | `requirePrincipal` | `notifications/prefs/route.ts:45`           |
+| `/api/notifications/prefs`           | POST   | `requirePrincipal` | `notifications/prefs/route.ts:84`           |
+| `/api/notifications/prefs`           | PUT    | `requirePrincipal` | `notifications/prefs/route.ts:67`           |
+| `/api/notifications/routes`          | DELETE | `requirePrincipal` | `notifications/routes/route.ts:58`          |
+| `/api/notifications/routes`          | GET    | `requirePrincipal` | `notifications/routes/route.ts:32`          |
+| `/api/notifications/routes`          | PUT    | `requirePrincipal` | `notifications/routes/route.ts:46`          |
+| `/api/notifications/snooze`          | DELETE | `requirePrincipal` | `notifications/snooze/route.ts:63`          |
+| `/api/notifications/snooze`          | GET    | `requirePrincipal` | `notifications/snooze/route.ts:36`          |
+| `/api/notifications/snooze`          | PATCH  | `requirePrincipal` | `notifications/snooze/route.ts:57`          |
+| `/api/notifications/snooze`          | POST   | `requirePrincipal` | `notifications/snooze/route.ts:46`          |
 
 ### onboarding (7)
 
@@ -1774,6 +1739,72 @@ Grouped by the first segment of the path.
 | `/api/operator/grants`       | GET    | `requirePrincipal` | `operator/grants/route.ts:75`       |
 | `/api/operator/grants`       | POST   | `requirePrincipal` | `operator/grants/route.ts:94`       |
 | `/api/operator/grants/reads` | POST   | `requirePrincipal` | `operator/grants/reads/route.ts:47` |
+
+### pages (61)
+
+| Route                                       | Method | Guard                   | Guard site                                         |
+| ------------------------------------------- | ------ | ----------------------- | -------------------------------------------------- |
+| `/api/pages/[id]/apply-template`            | POST   | `requirePrincipal`      | `pages/[id]/apply-template/route.ts:35`            |
+| `/api/pages/[id]/archive`                   | POST   | `requirePrincipal`      | `pages/[id]/archive/route.ts:8`                    |
+| `/api/pages/[id]/audit`                     | GET    | `requirePrincipal`      | `pages/[id]/audit/route.ts:22`                     |
+| `/api/pages/[id]/copy`                      | POST   | `requirePrincipal`      | `pages/[id]/copy/route.ts:47`                      |
+| `/api/pages/[id]/duplicate`                 | POST   | `requirePrincipal`      | `pages/[id]/duplicate/route.ts:34`                 |
+| `/api/pages/[id]/freshness`                 | PUT    | `requirePrincipal`      | `pages/[id]/freshness/route.ts:17`                 |
+| `/api/pages/[id]/grants`                    | DELETE | `requirePrincipal`      | `pages/[id]/grants/route.ts:210`                   |
+| `/api/pages/[id]/grants`                    | GET    | `requirePrincipal`      | `pages/[id]/grants/route.ts:91`                    |
+| `/api/pages/[id]/grants`                    | PATCH  | `requirePrincipal`      | `pages/[id]/grants/route.ts:156`                   |
+| `/api/pages/[id]/grants`                    | POST   | `requirePrincipal`      | `pages/[id]/grants/route.ts:102`                   |
+| `/api/pages/[id]/guests/[guestId]`          | DELETE | `requirePrincipal`      | `pages/[id]/guests/[guestId]/route.ts:13`          |
+| `/api/pages/[id]/guests/[guestId]/resend`   | POST   | `requirePrincipal`      | `pages/[id]/guests/[guestId]/resend/route.ts:14`   |
+| `/api/pages/[id]/history`                   | GET    | `requirePrincipal`      | `pages/[id]/history/route.ts:44`                   |
+| `/api/pages/[id]/history/[version]`         | GET    | `requirePrincipal`      | `pages/[id]/history/[version]/route.ts:9`          |
+| `/api/pages/[id]/history/[version]/export`  | GET    | `requirePrincipal`      | `pages/[id]/history/[version]/export/route.ts:12`  |
+| `/api/pages/[id]/history/[version]/pin`     | DELETE | `requirePrincipal`      | `pages/[id]/history/[version]/pin/route.ts:22`     |
+| `/api/pages/[id]/history/[version]/pin`     | POST   | `requirePrincipal`      | `pages/[id]/history/[version]/pin/route.ts:12`     |
+| `/api/pages/[id]/history/[version]/restore` | POST   | `requirePrincipal`      | `pages/[id]/history/[version]/restore/route.ts:21` |
+| `/api/pages/[id]/history/company`           | GET    | `requirePrincipal`      | `pages/[id]/history/company/route.ts:13`           |
+| `/api/pages/[id]/history/diff`              | GET    | `requirePrincipal`      | `pages/[id]/history/diff/route.ts:19`              |
+| `/api/pages/[id]/history/repair`            | POST   | `requirePrincipal`      | `pages/[id]/history/repair/route.ts:10`            |
+| `/api/pages/[id]/link-access`               | GET    | `requirePrincipal`      | `pages/[id]/link-access/route.ts:34`               |
+| `/api/pages/[id]/link-access`               | POST   | `requirePrincipal`      | `pages/[id]/link-access/route.ts:55`               |
+| `/api/pages/[id]/link-access/revoke`        | POST   | `requirePrincipal`      | `pages/[id]/link-access/revoke/route.ts:18`        |
+| `/api/pages/[id]/move`                      | POST   | `requirePrincipal`      | `pages/[id]/move/route.ts:7`                       |
+| `/api/pages/[id]/peer-reviews`              | GET    | `requirePrincipal`      | `pages/[id]/peer-reviews/route.ts:168`             |
+| `/api/pages/[id]/peer-reviews`              | POST   | `requirePrincipal`      | `pages/[id]/peer-reviews/route.ts:185`             |
+| `/api/pages/[id]/permissions`               | GET    | `requirePrincipal`      | `pages/[id]/permissions/route.ts:38`               |
+| `/api/pages/[id]/permissions`               | POST   | `requirePrincipal`      | `pages/[id]/permissions/route.ts:79`               |
+| `/api/pages/[id]/preview`                   | GET    | `requirePrincipal`      | `pages/[id]/preview/route.ts:31`                   |
+| `/api/pages/[id]/publish`                   | DELETE | `requirePrincipal`      | `pages/[id]/publish/route.ts:330`                  |
+| `/api/pages/[id]/publish`                   | GET    | `requirePrincipal`      | `pages/[id]/publish/route.ts:148`                  |
+| `/api/pages/[id]/publish`                   | PATCH  | `requirePrincipal`      | `pages/[id]/publish/route.ts:300`                  |
+| `/api/pages/[id]/publish`                   | POST   | `requirePrincipal`      | `pages/[id]/publish/route.ts:195`                  |
+| `/api/pages/[id]/related`                   | GET    | `requirePrincipal`      | `pages/[id]/related/route.ts:18`                   |
+| `/api/pages/[id]/related/hidden`            | DELETE | `requirePrincipal`      | `pages/[id]/related/hidden/route.ts:40`            |
+| `/api/pages/[id]/related/hidden`            | GET    | `requirePrincipal`      | `pages/[id]/related/hidden/route.ts:22`            |
+| `/api/pages/[id]/related/hidden`            | POST   | `requirePrincipal`      | `pages/[id]/related/hidden/route.ts:31`            |
+| `/api/pages/[id]/relations`                 | DELETE | `requirePrincipal`      | `pages/[id]/relations/route.ts:47`                 |
+| `/api/pages/[id]/relations`                 | POST   | `requirePrincipal`      | `pages/[id]/relations/route.ts:29`                 |
+| `/api/pages/[id]/renew`                     | POST   | `requirePrincipal`      | `pages/[id]/renew/route.ts:13`                     |
+| `/api/pages/[id]/restore`                   | POST   | `requirePrincipal`      | `pages/[id]/restore/route.ts:6`                    |
+| `/api/pages/[id]/reviews`                   | POST   | `requirePrincipal`      | `pages/[id]/reviews/route.ts:22`                   |
+| `/api/pages/[id]/reviews/[reviewId]`        | DELETE | `requirePrincipal`      | `pages/[id]/reviews/[reviewId]/route.ts:53`        |
+| `/api/pages/[id]/reviews/[reviewId]`        | POST   | `requirePrincipal`      | `pages/[id]/reviews/[reviewId]/route.ts:33`        |
+| `/api/pages/[id]/slug`                      | GET    | `requirePrincipal`      | `pages/[id]/slug/route.ts:17`                      |
+| `/api/pages/[id]/slug`                      | PUT    | `requirePrincipal`      | `pages/[id]/slug/route.ts:24`                      |
+| `/api/pages/[id]/status`                    | PUT    | `requirePrincipal`      | `pages/[id]/status/route.ts:19`                    |
+| `/api/pages/[id]/surgery`                   | POST   | `requirePrincipal`      | `pages/[id]/surgery/route.ts:165`                  |
+| `/api/pages/[id]/verify`                    | DELETE | `requirePrincipal`      | `pages/[id]/verify/route.ts:34`                    |
+| `/api/pages/[id]/verify`                    | POST   | `requirePrincipal`      | `pages/[id]/verify/route.ts:19`                    |
+| `/api/pages/[id]/workflow`                  | GET    | `requirePrincipal`      | `pages/[id]/workflow/route.ts:14`                  |
+| `/api/pages/graph/export`                   | GET    | `requirePrincipal`      | `pages/graph/export/route.ts:26`                   |
+| `/api/pages/human-id`                       | PUT    | `requireWorkspaceOwner` | `pages/human-id/route.ts:72`                       |
+| `/api/pages/new-settings`                   | GET    | `requirePrincipal`      | `pages/new-settings/route.ts:21`                   |
+| `/api/pages/new-settings`                   | PUT    | `requirePrincipal`      | `pages/new-settings/route.ts:47`                   |
+| `/api/pages/outdated`                       | GET    | `requirePrincipal`      | `pages/outdated/route.ts:12`                       |
+| `/api/pages/reviews`                        | GET    | `requirePrincipal`      | `pages/reviews/route.ts:13`                        |
+| `/api/pages/slugs`                          | GET    | `requirePrincipal`      | `pages/slugs/route.ts:15`                          |
+| `/api/pages/statuses`                       | GET    | `requirePrincipal`      | `pages/statuses/route.ts:30`                       |
+| `/api/pages/statuses`                       | PUT    | `requirePrincipal`      | `pages/statuses/route.ts:39`                       |
 
 ### palace (5)
 
@@ -2044,6 +2075,15 @@ Grouped by the first segment of the path.
 | `/api/review/stats`          | GET    | `requirePrincipal` | `review/stats/route.ts:16`          |
 | `/api/review/undo`           | POST   | `requirePrincipal` | `review/undo/route.ts:42`           |
 
+### reviews (4)
+
+| Route                | Method | Guard              | Guard site                  |
+| -------------------- | ------ | ------------------ | --------------------------- |
+| `/api/reviews`       | GET    | `requirePrincipal` | `reviews/route.ts:22`       |
+| `/api/reviews`       | POST   | `requirePrincipal` | `reviews/route.ts:45`       |
+| `/api/reviews/[id]`  | PATCH  | `requirePrincipal` | `reviews/[id]/route.ts:21`  |
+| `/api/reviews/rules` | POST   | `requirePrincipal` | `reviews/rules/route.ts:45` |
+
 ### saved-searches (4)
 
 | Route                        | Method | Guard              | Guard site                          |
@@ -2081,17 +2121,24 @@ Grouped by the first segment of the path.
 | ---------------------------- | ------ | ------------------ | ----------------------------------- |
 | `/api/schedule/next-session` | GET    | `requirePrincipal` | `schedule/next-session/route.ts:34` |
 
-### search (7)
+### search (14)
 
-| Route                 | Method | Guard              | Guard site                   |
-| --------------------- | ------ | ------------------ | ---------------------------- |
-| `/api/search`         | GET    | `requirePrincipal` | `search/route.ts:55`         |
-| `/api/search/ink`     | GET    | `requirePrincipal` | `search/ink/route.ts:36`     |
-| `/api/search/ink`     | POST   | `requirePrincipal` | `search/ink/route.ts:54`     |
-| `/api/search/ink`     | PUT    | `requirePrincipal` | `search/ink/route.ts:48`     |
-| `/api/search/library` | GET    | `requirePrincipal` | `search/library/route.ts:56` |
-| `/api/search/nl`      | POST   | `requirePrincipal` | `search/nl/route.ts:53`      |
-| `/api/search/shared`  | GET    | `requirePrincipal` | `search/shared/route.ts:46`  |
+| Route                     | Method | Guard              | Guard site                       |
+| ------------------------- | ------ | ------------------ | -------------------------------- |
+| `/api/search`             | GET    | `requirePrincipal` | `search/route.ts:55`             |
+| `/api/search/export`      | POST   | `requirePrincipal` | `search/export/route.ts:65`      |
+| `/api/search/index`       | GET    | `requirePrincipal` | `search/index/route.ts:56`       |
+| `/api/search/index`       | POST   | `requirePrincipal` | `search/index/route.ts:70`       |
+| `/api/search/ink`         | GET    | `requirePrincipal` | `search/ink/route.ts:36`         |
+| `/api/search/ink`         | POST   | `requirePrincipal` | `search/ink/route.ts:54`         |
+| `/api/search/ink`         | PUT    | `requirePrincipal` | `search/ink/route.ts:48`         |
+| `/api/search/library`     | GET    | `requirePrincipal` | `search/library/route.ts:56`     |
+| `/api/search/nl`          | POST   | `requirePrincipal` | `search/nl/route.ts:53`          |
+| `/api/search/result-link` | GET    | `requirePrincipal` | `search/result-link/route.ts:50` |
+| `/api/search/saved`       | DELETE | `requirePrincipal` | `search/saved/route.ts:75`       |
+| `/api/search/saved`       | GET    | `requirePrincipal` | `search/saved/route.ts:50`       |
+| `/api/search/saved`       | POST   | `requirePrincipal` | `search/saved/route.ts:61`       |
+| `/api/search/shared`      | GET    | `requirePrincipal` | `search/shared/route.ts:46`      |
 
 ### security (3)
 
@@ -2131,7 +2178,7 @@ Grouped by the first segment of the path.
 | `/api/sessions/[id]`   | PATCH  | `requirePrincipal` | `sessions/[id]/route.ts:32`   |
 | `/api/sessions/custom` | POST   | `requirePrincipal` | `sessions/custom/route.ts:31` |
 
-### settings (10)
+### settings (12)
 
 | Route                        | Method | Guard              | Guard site                          |
 | ---------------------------- | ------ | ------------------ | ----------------------------------- |
@@ -2142,6 +2189,8 @@ Grouped by the first segment of the path.
 | `/api/settings/at-rest`      | POST   | `requirePrincipal` | `settings/at-rest/route.ts:75`      |
 | `/api/settings/capacity`     | GET    | `requirePrincipal` | `settings/capacity/route.ts:45`     |
 | `/api/settings/capacity`     | PUT    | `requirePrincipal` | `settings/capacity/route.ts:52`     |
+| `/api/settings/history`      | GET    | `requirePrincipal` | `settings/history/route.ts:48`      |
+| `/api/settings/history`      | PUT    | `requirePrincipal` | `settings/history/route.ts:58`      |
 | `/api/settings/storage-size` | GET    | `requirePrincipal` | `settings/storage-size/route.ts:65` |
 | `/api/settings/sync`         | GET    | `requirePrincipal` | `settings/sync/route.ts:42`         |
 | `/api/settings/sync`         | POST   | `requirePrincipal` | `settings/sync/route.ts:56`         |
@@ -2349,6 +2398,12 @@ Grouped by the first segment of the path.
 | `/api/study-sessions/[id]`     | DELETE | `requirePrincipal` | `study-sessions/[id]/route.ts:70`     |
 | `/api/study-sessions/[id]`     | PATCH  | `requirePrincipal` | `study-sessions/[id]/route.ts:57`     |
 | `/api/study-sessions/[id]/end` | POST   | `requirePrincipal` | `study-sessions/[id]/end/route.ts:24` |
+
+### submissions (1)
+
+| Route                            | Method | Guard              | Guard site                              |
+| -------------------------------- | ------ | ------------------ | --------------------------------------- |
+| `/api/submissions/[id]/withdraw` | POST   | `requirePrincipal` | `submissions/[id]/withdraw/route.ts:16` |
 
 ### support (3)
 
@@ -2601,16 +2656,21 @@ Grouped by the first segment of the path.
 | `/api/vacation` | GET    | `requirePrincipal` | `vacation/route.ts:35` |
 | `/api/vacation` | POST   | `requirePrincipal` | `vacation/route.ts:40` |
 
-### vault (6)
+### vault (11)
 
-| Route                        | Method | Guard              | Guard site                          |
-| ---------------------------- | ------ | ------------------ | ----------------------------------- |
-| `/api/vault/health/marks`    | GET    | `requirePrincipal` | `vault/health/marks/route.ts:25`    |
-| `/api/vault/health/marks`    | POST   | `requirePrincipal` | `vault/health/marks/route.ts:31`    |
-| `/api/vault/log-policy`      | GET    | `requirePrincipal` | `vault/log-policy/route.ts:17`      |
-| `/api/vault/metadata-policy` | GET    | `requirePrincipal` | `vault/metadata-policy/route.ts:25` |
-| `/api/vault/shred`           | GET    | `requirePrincipal` | `vault/shred/route.ts:77`           |
-| `/api/vault/shred`           | POST   | `requirePrincipal` | `vault/shred/route.ts:100`          |
+| Route                        | Method | Guard                   | Guard site                          |
+| ---------------------------- | ------ | ----------------------- | ----------------------------------- |
+| `/api/vault/canvases/import` | POST   | `requirePrincipal`      | `vault/canvases/import/route.ts:22` |
+| `/api/vault/export`          | GET    | `requireWorkspaceOwner` | `vault/export/route.ts:15`          |
+| `/api/vault/files`           | POST   | `requirePrincipal`      | `vault/files/route.ts:35`           |
+| `/api/vault/files/[id]`      | PATCH  | `requirePrincipal`      | `vault/files/[id]/route.ts:58`      |
+| `/api/vault/health/marks`    | GET    | `requirePrincipal`      | `vault/health/marks/route.ts:25`    |
+| `/api/vault/health/marks`    | POST   | `requirePrincipal`      | `vault/health/marks/route.ts:31`    |
+| `/api/vault/import`          | POST   | `requirePrincipal`      | `vault/import/route.ts:76`          |
+| `/api/vault/log-policy`      | GET    | `requirePrincipal`      | `vault/log-policy/route.ts:17`      |
+| `/api/vault/metadata-policy` | GET    | `requirePrincipal`      | `vault/metadata-policy/route.ts:25` |
+| `/api/vault/shred`           | GET    | `requirePrincipal`      | `vault/shred/route.ts:77`           |
+| `/api/vault/shred`           | POST   | `requirePrincipal`      | `vault/shred/route.ts:100`          |
 
 ### webhooks (18)
 
