@@ -150,7 +150,11 @@ export function insertKeptQuotesIntoNote(
   const quotes = keptQuotesForSource(sourceId, { db }).filter((quote) =>
     opts.highlightIds ? opts.highlightIds.includes(quote.highlightId) : true,
   )
-  const merged = insertQuotes(detail.note.content, quotes, source?.title ?? fields.sourceTitle ?? '')
+  const merged = insertQuotes(
+    detail.note.content,
+    quotes,
+    source?.title ?? fields.sourceTitle ?? '',
+  )
   if (merged.inserted === 0) {
     return { inserted: 0, skipped: merged.skipped, content: detail.note.content }
   }

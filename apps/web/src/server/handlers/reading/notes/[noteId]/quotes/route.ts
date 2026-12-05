@@ -22,13 +22,15 @@ function parseId(raw: string): number {
   return id
 }
 
-export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ noteId: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
-  const { noteId } = await ctx.params
-  const body = await readJson(req, bodySchema)
-  const result = literatureNoteRepo.insertKeptQuotesIntoNote(parseId(noteId), {
-    highlightIds: body.highlightIds,
-  })
-  if (!result) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
-  return Response.json({ ok: true, inserted: result.inserted, skipped: result.skipped })
-})
+export const POST = withRoute(
+  async (req: Request, ctx: { params: Promise<{ noteId: string }> }) => {
+    requirePrincipal(req, { capability: 'content.edit' })
+    const { noteId } = await ctx.params
+    const body = await readJson(req, bodySchema)
+    const result = literatureNoteRepo.insertKeptQuotesIntoNote(parseId(noteId), {
+      highlightIds: body.highlightIds,
+    })
+    if (!result) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
+    return Response.json({ ok: true, inserted: result.inserted, skipped: result.skipped })
+  },
+)

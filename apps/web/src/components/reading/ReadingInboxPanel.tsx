@@ -77,8 +77,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
   }, [load])
 
   const visible = useMemo(
-    () =>
-      filter === 'all' ? items : items.filter((item) => (item.reason ?? null) === filter),
+    () => (filter === 'all' ? items : items.filter((item) => (item.reason ?? null) === filter)),
     [items, filter],
   )
 
@@ -202,8 +201,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
           <nav aria-label={t('l18.inbox.title')} className="mt-3 flex flex-wrap gap-1.5">
             {FILTERS.map((value) => {
               const active = value === filter
-              const label =
-                value === 'all' ? t('l18.inbox.filter.all') : t(reasonLabelKey(value))
+              const label = value === 'all' ? t('l18.inbox.filter.all') : t(reasonLabelKey(value))
               const count =
                 value === 'all'
                   ? (counts?.total ?? 0)

@@ -29,11 +29,11 @@ export const ar: Record<string, string> = {
   'l18.inbox.continue': 'تابع القراءة',
   'l18.inbox.folder': 'من {folder}',
   'l18.inbox.import.title': 'استيراد علامات المتصفح',
-  'l18.inbox.import.hint':
-    'اختر ملف HTML الذي صدّره متصفحك. المجلدات المسماة بسبب تأخذ ذلك السبب.',
+  'l18.inbox.import.hint': 'اختر ملف HTML الذي صدّره متصفحك. المجلدات المسماة بسبب تأخذ ذلك السبب.',
   'l18.inbox.import.choose': 'اختر ملف علامات',
   'l18.inbox.import.result': '{added} مضاف، {skipped} محفوظ سابقًا، {failed} متخطى',
-  'l18.inbox.import.truncated': 'كان في الملف روابط أكثر مما يستوعبه استيراد واحد، والباقي لم يدخل.',
+  'l18.inbox.import.truncated':
+    'كان في الملف روابط أكثر مما يستوعبه استيراد واحد، والباقي لم يدخل.',
   'l18.inbox.import.empty': 'هذا الملف لا يحتوي على علامات.',
   'l18.inbox.note.create': 'أنشئ مذكرة المصدر',
   'l18.inbox.note.open': 'افتح مذكرة المصدر',

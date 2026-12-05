@@ -678,7 +678,7 @@ export const readingPrefs = table('reading_prefs', {
 })
 
 /**
- * The reading inbox (spec 18/06 RWF-009, migration 717): what to read later, and why.
+ * The reading inbox (spec 18/06 RWF-009, migration 720): what to read later, and why.
  *
  * One row per thing saved. `url` is the address as the person saved it and `urlKey` is its normalized
  * form (CLP-007), which is what a duplicate is decided on; a row that points at a source carries
@@ -815,9 +815,7 @@ export const courseTeachingAdaptations = table(
       .references(() => courses.id, { onDelete: 'cascade' }),
     userId: text('user_id').notNull(),
     /** `{ teaching: TeachingConfigPatch, presentation: {...} }` — validated on write, never trusted. */
-    adaptations: text('adaptations', { mode: 'json' })
-      .$type<Record<string, unknown>>()
-      .notNull(),
+    adaptations: text('adaptations', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     /** The profile that produced it, for the learner's own "why" line. Never a diagnosis. */
     label: text('label'),
     updatedAt: text('updated_at').notNull(),

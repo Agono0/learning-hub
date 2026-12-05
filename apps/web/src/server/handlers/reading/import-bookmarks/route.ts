@@ -28,12 +28,7 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, importSchema)
   const parsed = parseBookmarksHtml(body.html)
   if (parsed.entries.length === 0 && parsed.skipped === 0) {
-    throw new ApiError(
-      422,
-      'no bookmarks found in the file',
-      undefined,
-      'no_bookmarks',
-    )
+    throw new ApiError(422, 'no bookmarks found in the file', undefined, 'no_bookmarks')
   }
   const plan = planBookmarksImport(parsed, readingQueueKeys(), {
     defaultReason: body.defaultReason ?? null,

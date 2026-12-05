@@ -38,7 +38,8 @@ export const en: Record<string, string> = {
     'Choose the HTML file your browser exported. Folders named like a reason become that reason.',
   'l18.inbox.import.choose': 'Choose a bookmarks file',
   'l18.inbox.import.result': '{added} added, {skipped} already saved, {failed} skipped',
-  'l18.inbox.import.truncated': 'The file had more links than one import takes; the rest were left out.',
+  'l18.inbox.import.truncated':
+    'The file had more links than one import takes; the rest were left out.',
   'l18.inbox.import.empty': 'That file has no bookmarks in it.',
   'l18.inbox.note.create': 'Create the literature note',
   'l18.inbox.note.open': 'Open the literature note',
@@ -47,7 +48,8 @@ export const en: Record<string, string> = {
   'l18.inbox.note.none': 'No kept highlights to insert yet.',
   'l18.inbox.note.citationChanged': 'The citation has changed since this note was written.',
   'l18.inbox.note.brokenSource': 'The source this note was written from has been deleted.',
-  'l18.inbox.note.deleteAsksCard': 'This note has a review card. Keep the card or delete it with the note?',
+  'l18.inbox.note.deleteAsksCard':
+    'This note has a review card. Keep the card or delete it with the note?',
   'l18.inbox.note.keepCard': 'Keep the card',
   'l18.inbox.note.deleteCard': 'Delete the card too',
   'l18.inbox.review.title': 'Review this note',

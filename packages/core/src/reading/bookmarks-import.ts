@@ -114,8 +114,10 @@ export function folderReason(folder: string | null): ReadingReason | null {
   const parts = folder.split('/')
   const last = (parts[parts.length - 1] ?? '').trim().toLowerCase()
   if (last === '') return null
+  const bare = last.startsWith('ال') ? last.slice(2) : last
   for (const reason of READING_REASONS) {
-    if (FOLDER_REASON_NAMES[reason].includes(last)) return reason
+    const names = FOLDER_REASON_NAMES[reason]
+    if (names.includes(last) || names.includes(bare)) return reason
   }
   return null
 }

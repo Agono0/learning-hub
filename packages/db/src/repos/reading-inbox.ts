@@ -76,8 +76,7 @@ export function listReadingQueue(opts: ListQueueOptions = {}): ReadingQueueItem[
 export function getReadingQueueItem(id: number, opts: Opts = {}): ReadingQueueItem | null {
   const db = opts.db ?? getDb()
   const row = db.select().from(readingQueue).where(eq(readingQueue.id, id)).all()[0] as
-    | QueueRow
-    | undefined
+    QueueRow | undefined
   return row ? toItem(row) : null
 }
 

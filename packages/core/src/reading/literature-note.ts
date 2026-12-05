@@ -93,7 +93,9 @@ export function quoteBlock(quote: LiteratureQuote, sourceTitle: string): string 
   const page = quote.pageLabel && quote.pageLabel.trim() !== '' ? `, ${quote.pageLabel.trim()}` : ''
   const body = lines.map((line) => `> ${line}`).join('\n')
   const note =
-    quote.note && quote.note.trim() !== '' ? `\n>\n> _${quote.note.trim().replace(/\n/g, ' ')}_` : ''
+    quote.note && quote.note.trim() !== ''
+      ? `\n>\n> _${quote.note.trim().replace(/\n/g, ' ')}_`
+      : ''
   return `${body}${note}\n>\n> — ${backlinkLabel(sourceTitle)}${page}`
 }
 
@@ -228,7 +230,10 @@ export function citationChange(
 /** Rule 4: a note whose source has been deleted keeps the note and says the link is broken. */
 export type SourceLinkState = 'linked' | 'broken'
 
-export function sourceLinkState(fields: Pick<LiteratureNoteFields, 'sourceId'>, exists: boolean): SourceLinkState {
+export function sourceLinkState(
+  fields: Pick<LiteratureNoteFields, 'sourceId'>,
+  exists: boolean,
+): SourceLinkState {
   return fields.sourceId.trim() === '' || !exists ? 'broken' : 'linked'
 }
 
