@@ -37,6 +37,7 @@ import {
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { clearFormDraft, readFormDraft, writeFormDraft } from '@/lib/course-form-draft'
 import {
   clearImportDraft,
   readImportDraft,
@@ -60,13 +61,26 @@ function PromptBuilder() {
   })
   const [prompt, setPrompt] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  // The answers outlive the tab switch that unmounts this panel, and the reload that remounts it.
+  // The prompt does not: it is the server's answer to these answers, and it is dropped the moment
+  // one of them changes.
+  useEffect(() => {
+    const saved = readFormDraft()
+    if (saved) setForm(saved)
+  }, [])
   const build = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.course'),
     mutationFn: () => curriculumApi.prompt(form),
-    onSuccess: setPrompt,
+    onSuccess: (built) => {
+      setPrompt(built)
+      // The form has done its job; keeping the answers would only outlive their use.
+      clearFormDraft()
+    },
   })
   const set = <K extends keyof PromptRequest>(key: K, value: PromptRequest[K]) => {
-    setForm((f) => ({ ...f, [key]: value }))
+    const next = { ...form, [key]: value }
+    setForm(next)
+    writeFormDraft(next)
     setPrompt(null)
   }
 
