@@ -62,6 +62,7 @@ const SETTINGS_POPULATED_ROUTES = [
 
 function settingsPopulated(extra) {
   return {
+    readOnly: true,
     page: 'settings-states.html',
     states: SETTINGS_POPULATED_ROUTES.flatMap((route) =>
       ['en', 'ar'].map((lang) => ({
@@ -185,6 +186,7 @@ export const PRESETS = {
    * unconditionally, so a frame without the attribute is a palette the app never paints. The older
    * note in RUN.md that a light shot should drop it is stale. */
   'online-hub': {
+    readOnly: true,
     page: 'online-hub.html',
     states: [
       { label: 'rooms-en', query: 'lang=en&tab=rooms' },
@@ -201,6 +203,7 @@ export const PRESETS = {
   },
 
   'share-reader': {
+    readOnly: true,
     page: 'share-reader.html',
     states: [
       { label: 'viewer', query: 'lang=en&role=viewer' },
@@ -215,6 +218,7 @@ export const PRESETS = {
   },
 
   discussion: {
+    readOnly: true,
     page: 'discussion.html',
     states: [
       { label: 'learner', query: 'as=learner&lang=en' },
@@ -267,6 +271,7 @@ export const PRESETS = {
   },
 
   diagnostics: {
+    readOnly: true,
     legacy: 'shoot.cjs',
     page: 'diagnostics-platform-server-en.html',
     states: DIAGNOSTIC_SHELLS,
@@ -298,6 +303,7 @@ export const PRESETS = {
   },
 
   admin: {
+    readOnly: true,
     legacy: 'shoot-admin.cjs',
     page: 'admin.html',
     // Was 390 and 1280; the phone width the app ships to is 360.
@@ -332,6 +338,7 @@ export const PRESETS = {
 
   // S40: the console in Arabic (`?lang=ar`), same stub answers, RTL.
   'admin-ar': {
+    readOnly: true,
     page: 'admin.html',
     states: [{ label: 'ar', query: 'lang=ar' }],
     // Was 390 and 1280; the phone width the app ships to is 360.
@@ -365,6 +372,7 @@ export const PRESETS = {
   },
 
   capacity: {
+    readOnly: true,
     legacy: 'shoot-capacity.cjs',
     page: 'capacity.html',
     widths: [
@@ -395,6 +403,7 @@ export const PRESETS = {
   },
 
   tax: {
+    readOnly: true,
     legacy: 'shoot-tax.cjs',
     page: 'tax.html',
     widths: [
@@ -421,6 +430,7 @@ export const PRESETS = {
   },
 
   'exam-a11y': {
+    readOnly: true,
     legacy: 'shoot-exam-a11y.cjs',
     page: 'exam-a11y.html',
     states: [
@@ -538,6 +548,7 @@ export const PRESETS = {
   },
 
   billing: {
+    readOnly: true,
     legacy: 'shoot-billing.cjs',
     page: 'billing.html',
     widths: [
@@ -579,6 +590,7 @@ export const PRESETS = {
 
   // RV-3: every /settings/* route's own default export, inside AppShell's content box.
   settings: {
+    readOnly: true,
     page: 'settings-503.html',
     states: [
       { label: 'about', query: 'route=about', vars: { route: 'about' } },
@@ -650,6 +662,7 @@ export const PRESETS = {
   // desktop width. English and Arabic are separate states because ?lang= seeds the stored locale
   // the way the app does. Not full-page: the point is the section a person lands on.
   'settings-appearance': {
+    readOnly: true,
     page: 'settings-main.html',
     states: [
       { label: 'en', query: 'lang=en&section=appearance.gpu-acceleration&center=1' },
@@ -687,6 +700,7 @@ export const PRESETS = {
     name: 'settings-populated-touch-{state}-{width}-{theme}.png',
   }),
   'billing-screen': {
+    readOnly: true,
     legacy: 'shoot-billing-screen.cjs',
     page: 'billing-screen.html',
     states: [
@@ -778,6 +792,7 @@ export const PRESETS = {
   },
 
   'public-reader': {
+    readOnly: true,
     legacy: 'shoot-public-reader.cjs',
     page: 'public-reader.html',
     states: ['guest-off', 'guest-live', 'guest-ended'].map((state) => ({
@@ -886,6 +901,7 @@ export const PRESETS = {
   },
 
   practice: {
+    readOnly: true,
     legacy: 'shoot-practice.cjs',
     page: 'practice.html',
     states: ['card', 'suspended', 'empty'].map((state) => ({
@@ -945,6 +961,7 @@ export const PRESETS = {
   },
 
   layering: {
+    readOnly: true,
     legacy: 'shoot-layering.cjs',
     page: 'layering.html',
     states: ['toolbar', 'dialog', 'settings'].map((state) => ({
@@ -1104,6 +1121,7 @@ export const PRESETS = {
   },
 
   usage: {
+    readOnly: true,
     legacy: 'shoot-usage.cjs',
     page: 'usage.html',
     widths: [
@@ -1135,6 +1153,7 @@ export const PRESETS = {
   },
 
   page: {
+    readOnly: true,
     legacy: 'shoot-page.cjs',
     page: 'page.html',
     widths: [
@@ -1257,6 +1276,7 @@ export const PRESETS = {
   },
 
   nav: {
+    readOnly: true,
     legacy: 'nav-shoot.cjs',
     states: [
       {
@@ -1337,6 +1357,7 @@ export const PRESETS = {
   },
 
   'page-sections': {
+    readOnly: true,
     legacy: 'page-shots.cjs',
     page: 'diagnostics-platform-server-en.html',
     widths: [
@@ -1373,6 +1394,7 @@ export const PRESETS = {
   },
 
   contrast: {
+    readOnly: true,
     legacy: 'measure-contrast.cjs',
     page: 'admin.html',
     states: [
@@ -1460,6 +1482,7 @@ export const PRESETS = {
   // people to "shoot with the same runner shape" had never been shot by its own harness. The pill is
   // the subject: it is the thing the rose-to-accent substitution (#1920, #1923) moved.
   schedule: {
+    readOnly: true,
     legacy: 'shoot-schedule.cjs',
     page: 'schedule.html',
     states: [{ label: '' }],
@@ -1689,14 +1712,54 @@ export const PRESETS = {
     // does not name fails as "sent but undeclared", and one that never sends a declared request, or
     // has it refused, fails too. check() below reads the same requests' bodies.
     writes: [
-      { state: 'list', method: 'POST', path: '/api/cards/bulk', where: (b) => b?.mode === 'preview' && b?.action?.action === 'suspend' },
-      { state: 'delete', method: 'POST', path: '/api/cards/bulk', where: (b) => b?.mode === 'preview' && b?.action?.action === 'delete' },
-      { state: 'delete', method: 'POST', path: '/api/cards/bulk', where: (b) => b?.mode === 'apply' && b?.action?.action === 'delete' },
-      { state: 'add', method: 'POST', path: '/api/cards', where: (b) => typeof b?.content?.basic?.front === 'string' },
-      { state: 'suspend', method: 'POST', path: '/api/cards/bulk', where: (b) => b?.mode === 'preview' && b?.action?.action === 'suspend' },
-      { state: 'suspend', method: 'POST', path: '/api/cards/bulk', where: (b) => b?.mode === 'apply' && b?.action?.action === 'suspend' },
-      { state: 'select-all', method: 'POST', path: '/api/cards/bulk', where: (b) => b?.mode === 'preview' && b?.action?.action === 'suspend' },
-      { state: 'select-all', method: 'POST', path: '/api/cards/bulk', where: (b) => b?.mode === 'apply' && b?.action?.action === 'suspend' },
+      {
+        state: 'list',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'preview' && b?.action?.action === 'suspend',
+      },
+      {
+        state: 'delete',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'preview' && b?.action?.action === 'delete',
+      },
+      {
+        state: 'delete',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'apply' && b?.action?.action === 'delete',
+      },
+      {
+        state: 'add',
+        method: 'POST',
+        path: '/api/cards',
+        where: (b) => typeof b?.content?.basic?.front === 'string',
+      },
+      {
+        state: 'suspend',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'preview' && b?.action?.action === 'suspend',
+      },
+      {
+        state: 'suspend',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'apply' && b?.action?.action === 'suspend',
+      },
+      {
+        state: 'select-all',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'preview' && b?.action?.action === 'suspend',
+      },
+      {
+        state: 'select-all',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (b) => b?.mode === 'apply' && b?.action?.action === 'suspend',
+      },
     ],
     widths: [{ width: 390, height: 900 }],
     themes: ['light', 'dark'],
@@ -1757,7 +1820,9 @@ export const PRESETS = {
         await page.getByText('This will change 2 cards', { exact: true }).waitFor()
         await page.waitForTimeout(500)
         probe.deleteConfirm = (
-          await page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' }).innerText()
+          await page
+            .getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+            .innerText()
         ).replace(/\s+/g, ' ')
       }
       if (ctx.state.label === 'suspend') {
@@ -1865,11 +1930,17 @@ export const PRESETS = {
         probe.applyCall = await page.evaluate(() =>
           window.cardsHarness
             .calls()
-            .filter((c) => c.method === 'POST' && c.path === '/api/cards/bulk' && c.body?.mode === 'apply')
+            .filter(
+              (c) =>
+                c.method === 'POST' && c.path === '/api/cards/bulk' && c.body?.mode === 'apply',
+            )
             .map((c) => ({ method: c.method, path: c.path, status: c.status, body: c.body })),
         )
         probe.unhandled = await page.evaluate(() =>
-          window.cardsHarness.calls().filter((c) => c.status === 404).map((c) => `${c.method} ${c.path}`),
+          window.cardsHarness
+            .calls()
+            .filter((c) => c.status === 404)
+            .map((c) => `${c.method} ${c.path}`),
         )
         probe.serverIds = await page.evaluate(() => window.cardsHarness.cards().map((c) => c.id))
         Object.assign(
@@ -1921,7 +1992,10 @@ export const PRESETS = {
         probe.suspendCall = await page.evaluate(() =>
           window.cardsHarness
             .calls()
-            .filter((c) => c.method === 'POST' && c.path === '/api/cards/bulk' && c.body?.mode === 'apply')
+            .filter(
+              (c) =>
+                c.method === 'POST' && c.path === '/api/cards/bulk' && c.body?.mode === 'apply',
+            )
             .map((c) => ({ status: c.status, action: c.body?.action?.action, ids: c.body?.ids })),
         )
         Object.assign(
@@ -1934,7 +2008,9 @@ export const PRESETS = {
               suspendedRows: flagged.filter(Boolean).length,
               firstRowSuspended: flagged[0] === true,
               otherRowsSuspended: flagged.slice(1).some(Boolean),
-              totalAfterSuspend: (document.querySelector('p[aria-live="polite"]')?.textContent || '').trim(),
+              totalAfterSuspend: (
+                document.querySelector('p[aria-live="polite"]')?.textContent || ''
+              ).trim(),
               bulkBarGone: document.querySelector('[role="toolbar"]') === null,
             }
           }),
@@ -1955,7 +2031,9 @@ export const PRESETS = {
             .map((c) => ({ status: c.status, body: c.body })),
         )
         probe.serverHasNewCard = await page.evaluate(() =>
-          window.cardsHarness.cards().some((c) => c.preview === 'What does the mitochondrion make?' && c.id > 12),
+          window.cardsHarness
+            .cards()
+            .some((c) => c.preview === 'What does the mitochondrion make?' && c.id > 12),
         )
         // The page's own number, not the fixture's: the list refetches after the create, so thirteen
         // cards is the count moving because of the add rather than because the fixture said so.
@@ -2021,23 +2099,28 @@ export const PRESETS = {
           problems.push('a card the delete confirmed is still on the page')
         if (probe.bulkBarGone !== true)
           problems.push('the bulk bar still names a selection after the delete landed')
-        if (probe.appliedNotice !== true)
-          problems.push('no notice said the two cards changed')
+        if (probe.appliedNotice !== true) problems.push('no notice said the two cards changed')
         // The request, not the picture: one apply, a POST to /api/cards/bulk, for the two ticked ids
         // (1 and 2, the first two rows), as a delete, carrying the typed word, and the server took it.
         const apply = probe.applyCall ?? []
-        if (apply.length !== 1) problems.push(`${apply.length} apply requests were sent, expected 1`)
+        if (apply.length !== 1)
+          problems.push(`${apply.length} apply requests were sent, expected 1`)
         else {
           const sent = apply[0]
           if (sent.status !== 200) problems.push(`the apply was refused with ${sent.status}`)
           if (JSON.stringify(sent.body.ids) !== '[1,2]')
             problems.push(`the apply carried ids ${JSON.stringify(sent.body.ids)}, expected [1,2]`)
           if (sent.body.action?.action !== 'delete')
-            problems.push(`the apply carried action ${JSON.stringify(sent.body.action)}, expected delete`)
-          if (sent.body.confirm !== 'delete') problems.push('the apply did not carry the typed word')
+            problems.push(
+              `the apply carried action ${JSON.stringify(sent.body.action)}, expected delete`,
+            )
+          if (sent.body.confirm !== 'delete')
+            problems.push('the apply did not carry the typed word')
         }
         if (JSON.stringify(probe.serverIds) !== JSON.stringify([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]))
-          problems.push(`the fixture server holds ids ${JSON.stringify(probe.serverIds)} after the delete`)
+          problems.push(
+            `the fixture server holds ids ${JSON.stringify(probe.serverIds)} after the delete`,
+          )
         if ((probe.unhandled ?? []).length)
           problems.push(`calls the fixture does not answer: ${probe.unhandled.join(', ')}`)
       }
@@ -2053,9 +2136,14 @@ export const PRESETS = {
           problems.push('a row that was never selected says suspended')
         if (probe.totalAfterSuspend !== '12 cards match')
           problems.push(`the total after a suspend read: ${probe.totalAfterSuspend}`)
-        if (probe.bulkBarGone !== true) problems.push('the bulk bar stayed after the suspend landed')
+        if (probe.bulkBarGone !== true)
+          problems.push('the bulk bar stayed after the suspend landed')
         const sent = probe.suspendCall ?? []
-        if (sent.length !== 1 || sent[0].action !== 'suspend' || JSON.stringify(sent[0].ids) !== '[1]')
+        if (
+          sent.length !== 1 ||
+          sent[0].action !== 'suspend' ||
+          JSON.stringify(sent[0].ids) !== '[1]'
+        )
           problems.push(`the apply sent ${JSON.stringify(sent)}, expected one suspend for [1]`)
       }
       if (ctx.state.label === 'select-all') {
@@ -2074,14 +2162,17 @@ export const PRESETS = {
           sent[0].action !== 'suspend' ||
           JSON.stringify(sent[0].ids) !== JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
         )
-          problems.push(`the apply sent ${JSON.stringify(sent)}, expected one suspend for all twelve`)
+          problems.push(
+            `the apply sent ${JSON.stringify(sent)}, expected one suspend for all twelve`,
+          )
       }
       if (ctx.state.label === 'add') {
         const made = probe.createCall ?? []
         if (made.length !== 1) problems.push(`${made.length} create requests were sent, expected 1`)
         else if (made[0].body?.content?.basic?.front !== 'What does the mitochondrion make?')
           problems.push(`the create carried ${JSON.stringify(made[0].body)}, not the typed card`)
-        if (probe.serverHasNewCard !== true) problems.push('the fixture server did not gain the new card')
+        if (probe.serverHasNewCard !== true)
+          problems.push('the fixture server did not gain the new card')
         if (probe.totalAfterAdd !== '13 cards match')
           problems.push(`the total after the add read: ${probe.totalAfterAdd}`)
       }
@@ -2105,6 +2196,7 @@ export const PRESETS = {
    * meets above the fold, and how tall the page is.
    */
   planner: {
+    readOnly: true,
     page: 'planner.html',
     states: ['baseline', 'a', 'b', 'c'].flatMap((variant) =>
       ['en', 'ar'].map((locale) => ({
