@@ -50,7 +50,7 @@ export function MediaBlock({ dir, meta }: BlockRenderProps) {
   if (m.mediaKind === 'image') {
     const allowed = !m.external || (hosts !== null && hostAllowed(hosts, m.host))
     const img = allowed ? (
-      // eslint-disable-next-line @next/next/no-img-element -- user content from any host
+      // A plain img: the source is user content from any host, so next/image cannot serve it.
       <img
         src={m.src}
         alt={m.alt}

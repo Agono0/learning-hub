@@ -1314,7 +1314,8 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.columns.empty': 'This column is empty.',
   'editor.render.bookmark.open': 'Open {title}',
   'editor.render.bookmark.plain': 'No preview available. This card links to the address.',
-  'editor.render.media.consent': 'This image is hosted on {host}. Loading it tells that site you opened this page.',
+  'editor.render.media.consent':
+    'This image is hosted on {host}. Loading it tells that site you opened this page.',
   'editor.render.media.consentAllow': 'Load images from this site',
   'editor.render.media.video': 'Video',
   'editor.render.media.audio': 'Audio',

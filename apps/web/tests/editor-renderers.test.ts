@@ -246,7 +246,12 @@ describe('MediaBlock', () => {
   })
 
   it('keeps an external image behind the host choice until it is allowed', () => {
-    const html = render({ ...base, src: 'https://cdn.example.com/a.png', external: true, host: 'cdn.example.com' })
+    const html = render({
+      ...base,
+      src: 'https://cdn.example.com/a.png',
+      external: true,
+      host: 'cdn.example.com',
+    })
     expect(html).not.toContain('<img')
     expect(html).toContain('cdn.example.com')
     expect(html).toContain('Load images from this site')
@@ -257,7 +262,13 @@ describe('MediaBlock', () => {
   })
 
   it('draws a file as a download link with its size, and a PDF at its page', () => {
-    const file = render({ ...base, mediaKind: 'file', src: 'assets/r.zip', name: 'r.zip', size: 1536 })
+    const file = render({
+      ...base,
+      mediaKind: 'file',
+      src: 'assets/r.zip',
+      name: 'r.zip',
+      size: 1536,
+    })
     expect(file).toContain('download="r.zip"')
     expect(file).toContain('1.5 KB')
     const pdf = render({ ...base, mediaKind: 'pdf', src: 'assets/d.pdf', name: 'd.pdf', page: 3 })
@@ -266,8 +277,12 @@ describe('MediaBlock', () => {
   })
 
   it('draws video with a start time and audio with controls', () => {
-    expect(render({ ...base, mediaKind: 'video', src: 'assets/v.mp4', startAt: 90 })).toContain('assets/v.mp4#t=90')
-    expect(render({ ...base, mediaKind: 'audio', src: 'assets/a.mp3' })).toMatch(/<audio[^>]*controls/)
+    expect(render({ ...base, mediaKind: 'video', src: 'assets/v.mp4', startAt: 90 })).toContain(
+      'assets/v.mp4#t=90',
+    )
+    expect(render({ ...base, mediaKind: 'audio', src: 'assets/a.mp3' })).toMatch(
+      /<audio[^>]*controls/,
+    )
   })
 })
 

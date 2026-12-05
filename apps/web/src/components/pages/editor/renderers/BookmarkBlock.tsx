@@ -39,9 +39,7 @@ export function BookmarkBlock({ dir, meta }: BlockRenderProps) {
       <bdi dir="ltr" className="mt-1 block truncate text-xs text-secondary">
         {meta.host}
       </bdi>
-      {!meta.fetched && (
-        <span className="sr-only">{t('editor.render.bookmark.plain')}</span>
-      )}
+      {!meta.fetched && <span className="sr-only">{t('editor.render.bookmark.plain')}</span>}
     </a>
   )
 }

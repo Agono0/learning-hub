@@ -241,7 +241,11 @@ describe('toggle strings (Arabic)', () => {
       default?: Record<string, string>
       ar?: Record<string, string>
     }
-    const cat = ar ?? ((await import('../src/i18n/catalogs/ar')) as never as Record<string, Record<string, string>>)['ar']!
+    const cat =
+      ar ??
+      (
+        (await import('../src/i18n/catalogs/ar')) as never as Record<string, Record<string, string>>
+      )['ar']!
     for (const k of ['expand', 'collapse', 'empty']) {
       expect(cat[`editor.render.toggle.${k}`]).toMatch(/[\u0600-\u06FF]/)
     }

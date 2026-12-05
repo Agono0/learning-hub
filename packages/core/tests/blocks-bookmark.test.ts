@@ -88,6 +88,7 @@ describe('link and bookmark conversion (BLK-051.3)', () => {
 
 describe('bookmark strings', () => {
   it('has Arabic text for both keys', () => {
-    for (const k of ['open', 'plain']) expect(ar[`editor.render.bookmark.${k}`]).toMatch(/[\u0600-\u06FF]/)
+    for (const k of ['open', 'plain'])
+      expect(ar[`editor.render.bookmark.${k}`]).toMatch(/[\u0600-\u06FF]/)
   })
 })

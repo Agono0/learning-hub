@@ -70,8 +70,16 @@ describe('column ratios', () => {
   it('rewrites only the ratio lines', () => {
     const out = setColumnRatios(doc, [0.25, 0.75])
     expect(parseColumns(out)!.columns.map((c) => c.ratio)).toEqual([0.25, 0.75])
-    expect(out.split('\n').filter((l) => !l.includes('column"')).join('\n')).toBe(
-      doc.split('\n').filter((l) => !l.includes('column"')).join('\n'),
+    expect(
+      out
+        .split('\n')
+        .filter((l) => !l.includes('column"'))
+        .join('\n'),
+    ).toBe(
+      doc
+        .split('\n')
+        .filter((l) => !l.includes('column"'))
+        .join('\n'),
     )
   })
 

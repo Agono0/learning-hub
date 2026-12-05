@@ -75,7 +75,9 @@ export function mediaHost(src: string): string {
   }
 }
 
-function carrierOf(line: string): { type: string; props: Record<string, unknown>; rest: string } | null {
+function carrierOf(
+  line: string,
+): { type: string; props: Record<string, unknown>; rest: string } | null {
   const m = CARRIER_RE.exec(line)
   if (!m) return null
   try {

@@ -10,11 +10,7 @@
  * ratios back through `setSource` and is absent on read-only pages.
  */
 import React, { useRef } from 'react'
-import {
-  COLUMN_MIN_RATIO,
-  resizeColumns,
-  setColumnRatios,
-} from '@learning-hub/core/blocks/columns'
+import { COLUMN_MIN_RATIO, resizeColumns, setColumnRatios } from '@learning-hub/core/blocks/columns'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Markdown } from '@/ui/Markdown'
 import type { BlockRenderProps } from '../contract'

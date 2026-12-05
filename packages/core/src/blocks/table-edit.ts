@@ -118,7 +118,13 @@ export function editGfmTable(source: string, edit: TableEdit): string {
 
 /** The next alignment when the person cycles a column's alignment control. */
 export function nextAlign(current: TableAlign): TableAlign {
-  return current === null ? 'start' : current === 'start' ? 'center' : current === 'center' ? 'end' : null
+  return current === null
+    ? 'start'
+    : current === 'start'
+      ? 'center'
+      : current === 'center'
+        ? 'end'
+        : null
 }
 
 /** Whether each structural edit is allowed for a table of this size, so a button can disable itself. */

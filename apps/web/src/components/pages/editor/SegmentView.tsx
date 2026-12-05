@@ -207,7 +207,20 @@ export interface SegmentViewProps {
 export function SegmentView(p: SegmentViewProps) {
   const { segment: s, dir } = p
   const base = 'min-h-[1.6em] whitespace-pre-wrap break-words'
-  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns' | 'bookmark' | 'date' | 'media' | 'table', meta: BlockMeta) => {
+  const plugged = (
+    kind:
+      | 'callout'
+      | 'math'
+      | 'footnote'
+      | 'mermaid'
+      | 'toggle'
+      | 'columns'
+      | 'bookmark'
+      | 'date'
+      | 'media'
+      | 'table',
+    meta: BlockMeta,
+  ) => {
     const R = p.renderers?.[kind]
     return R ? (
       <R
@@ -330,9 +343,7 @@ export function SegmentView(p: SegmentViewProps) {
       const d = parseDateLine(s.text)
       if (!d) return <div className={base}>{s.text}</div>
       return (
-        plugged('date', { kind: 'date', day: d.day }) ?? (
-          <div className={base}>{d.day ?? ''}</div>
-        )
+        plugged('date', { kind: 'date', day: d.day }) ?? <div className={base}>{d.day ?? ''}</div>
       )
     }
     case 'bookmark': {

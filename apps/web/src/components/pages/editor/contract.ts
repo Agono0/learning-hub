@@ -16,7 +16,17 @@ import type { ComponentType, Ref } from 'react'
 import type { RefSpan } from './refLinks'
 
 /** Kinds that have a pluggable inactive rendering. Unknown kinds use the core renderer. */
-export type RenderableKind = 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns' | 'bookmark' | 'date' | 'media' | 'table'
+export type RenderableKind =
+  | 'callout'
+  | 'math'
+  | 'footnote'
+  | 'mermaid'
+  | 'toggle'
+  | 'columns'
+  | 'bookmark'
+  | 'date'
+  | 'media'
+  | 'table'
 
 export interface BlockRenderProps {
   /** Raw Markdown of this block, exactly as stored (no trailing newline). */

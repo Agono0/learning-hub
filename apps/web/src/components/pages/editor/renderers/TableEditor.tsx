@@ -106,20 +106,53 @@ export function TableEditor({ dir, source, setSource }: BlockRenderProps) {
           </tbody>
         </table>
       </div>
-      <div role="toolbar" aria-label={t('editor.render.table.cell', { row: String(at.row + 1), col: String(at.col + 1) })} className="mt-1 flex flex-wrap gap-1">
-        <button type="button" className={BTN} disabled={!limits.canAddRow} onClick={() => apply({ op: 'insertRow', at: at.row + 1 })}>
+      <div
+        role="toolbar"
+        aria-label={t('editor.render.table.cell', {
+          row: String(at.row + 1),
+          col: String(at.col + 1),
+        })}
+        className="mt-1 flex flex-wrap gap-1"
+      >
+        <button
+          type="button"
+          className={BTN}
+          disabled={!limits.canAddRow}
+          onClick={() => apply({ op: 'insertRow', at: at.row + 1 })}
+        >
           {t('editor.render.table.addRow')}
         </button>
-        <button type="button" className={BTN} disabled={!limits.canAddCol} onClick={() => apply({ op: 'insertCol', at: at.col + 1 })}>
+        <button
+          type="button"
+          className={BTN}
+          disabled={!limits.canAddCol}
+          onClick={() => apply({ op: 'insertCol', at: at.col + 1 })}
+        >
           {t('editor.render.table.addCol')}
         </button>
-        <button type="button" className={BTN} disabled={!limits.canDeleteRow(at.row)} onClick={() => apply({ op: 'deleteRow', at: at.row })}>
+        <button
+          type="button"
+          className={BTN}
+          disabled={!limits.canDeleteRow(at.row)}
+          onClick={() => apply({ op: 'deleteRow', at: at.row })}
+        >
           {t('editor.render.table.deleteRow')}
         </button>
-        <button type="button" className={BTN} disabled={!limits.canDeleteCol} onClick={() => apply({ op: 'deleteCol', at: at.col })}>
+        <button
+          type="button"
+          className={BTN}
+          disabled={!limits.canDeleteCol}
+          onClick={() => apply({ op: 'deleteCol', at: at.col })}
+        >
           {t('editor.render.table.deleteCol')}
         </button>
-        <button type="button" className={BTN} onClick={() => apply({ op: 'align', col: at.col, align: nextAlign(table.align[at.col] ?? null) })}>
+        <button
+          type="button"
+          className={BTN}
+          onClick={() =>
+            apply({ op: 'align', col: at.col, align: nextAlign(table.align[at.col] ?? null) })
+          }
+        >
           {t('editor.render.table.align')}
         </button>
       </div>

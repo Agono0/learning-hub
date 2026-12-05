@@ -27,4 +27,15 @@ export const editorRenderers: BlockRenderers = {
   table: TableEditor,
 }
 
-export { BookmarkBlock, CalloutBlock, ColumnsBlock, EditorDateBlock, FootnoteBlock, MathBlock, MediaBlock, MermaidBlock, TableEditor, ToggleBlock }
+export {
+  BookmarkBlock,
+  CalloutBlock,
+  ColumnsBlock,
+  EditorDateBlock,
+  FootnoteBlock,
+  MathBlock,
+  MediaBlock,
+  MermaidBlock,
+  TableEditor,
+  ToggleBlock,
+}

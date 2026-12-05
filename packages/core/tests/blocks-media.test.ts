@@ -81,7 +81,9 @@ describe('parseMedia', () => {
   })
 
   it('marks external images with their host and drops an unsafe link target', () => {
-    const c = parseMedia(`${car('image', { href: 'javascript:alert(1)' })}\n![x](https://CDN.Example.com/a.png)`)!
+    const c = parseMedia(
+      `${car('image', { href: 'javascript:alert(1)' })}\n![x](https://CDN.Example.com/a.png)`,
+    )!
     expect(c.external).toBe(true)
     expect(c.host).toBe('cdn.example.com')
     expect(c.href).toBeNull()
