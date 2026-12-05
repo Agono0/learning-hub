@@ -226,10 +226,12 @@ export const ar: Record<string, string> = {
   'studios.chrome.label_25': 'قصة',
   'studios.spatial.historyLoading': 'جارٍ تحميل سجل التدريب...',
   'studios.spatial.historyEmpty': 'لا توجد محاولات محفوظة بعد. أجب عن تجربة دوران للبدء.',
-  'studios.spatial.historyCount': 'سجل التدريب: {count} محاولة',
+  'studios.spatial.historyCount':
+    'سجل التدريب: {count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولةً} other {# محاولة}}',
   'studios.dual.empty': 'لا تتوفر مخططات. أضف مخططًا للبدء.',
   'studios.dual.exportPending': 'جارٍ تصدير البطاقات...',
-  'studios.dual.exportSuccess': 'تم تصدير {count} بطاقة مزدوجة الترميز إلى محرك المراجعة.',
+  'studios.dual.exportSuccess':
+    '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقةً مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
   'studios.dual.cardsCount': 'بطاقات التكرار المتباعد ({count})',
   'studios.dual.logogenCount': 'الوحدات اللفظية ({count})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
@@ -242,7 +244,8 @@ export const ar: Record<string, string> = {
   'studios.repr.exploredCount': 'استكشاف {count}/5 من الأنماط',
   'studios.repr.latencyLabel': 'متوسط زمن التحويل:',
   'studios.repr.solvedLabel': 'تحديات التحويل المكتملة:',
-  'studios.repr.cardsCount': '{count} بطاقة',
+  'studios.repr.cardsCount':
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقةً} other {# بطاقة}}',
   'studios.repr.coreInvariant': 'الثابت الأساسي:',
   'studios.repr.sourceElement': 'العنصر المصدر:',
   'studios.repr.concretenessStep': 'مرحلة التجريد:',

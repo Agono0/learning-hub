@@ -256,6 +256,9 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'studios.dual.exportSuccess',
+  'studios.repr.cardsCount',
+  'studios.spatial.historyCount',
 ]
 
 const arabic = (key: string): string => {
@@ -403,5 +406,31 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+  it('agrees the noun in the studios lane', () => {
+    expect(say('studios.dual.exportSuccess', 0)).toBe(
+      'لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.',
+    )
+    expect(say('studios.dual.exportSuccess', 1)).toBe(
+      'تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.',
+    )
+    expect(say('studios.dual.exportSuccess', 2)).toBe(
+      'تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.',
+    )
+    expect(say('studios.dual.exportSuccess', 11)).toBe(
+      'تم تصدير 11 بطاقةً مزدوجة الترميز إلى محرك المراجعة.',
+    )
+    expect(say('studios.dual.exportSuccess', 100)).toBe(
+      'تم تصدير 100 بطاقة مزدوجة الترميز إلى محرك المراجعة.',
+    )
+    expect(say('studios.repr.cardsCount', 0)).toBe('لا بطاقات')
+    expect(say('studios.repr.cardsCount', 1)).toBe('بطاقة واحدة')
+    expect(say('studios.repr.cardsCount', 2)).toBe('بطاقتان')
+    expect(say('studios.repr.cardsCount', 11)).toBe('11 بطاقةً')
+    expect(say('studios.repr.cardsCount', 100)).toBe('100 بطاقة')
+    expect(say('studios.spatial.historyCount', 0)).toBe('سجل التدريب: لا محاولات')
+    expect(say('studios.spatial.historyCount', 2)).toBe('سجل التدريب: محاولتان')
+    expect(say('studios.spatial.historyCount', 11)).toBe('سجل التدريب: 11 محاولةً')
+    expect(say('studios.spatial.historyCount', 100)).toBe('سجل التدريب: 100 محاولة')
   })
 })
