@@ -20,6 +20,7 @@ import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { citationRef } from '@/lib/spec-honesty-ref'
 import '../diagnostics-lane-catalogs'
 
 interface SpecHonesty {
@@ -42,11 +43,21 @@ interface SpecHonesty {
 const GITHUB = 'https://github.com/Agono0/learning-hub/blob'
 
 /** A citation is a place someone can go to, so every row is a link rather than a label. */
-function CitationLink({ path, line, id }: { path: string; line: number; id: string }) {
+function CitationLink({
+  path,
+  line,
+  id,
+  commit,
+}: {
+  path: string
+  line: number
+  id: string
+  commit: string
+}) {
   return (
     <a
       className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-xl px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
-      href={`${GITHUB}/docs/product-spec/${path}#L${line}`}
+      href={`${GITHUB}/${citationRef(commit)}/docs/product-spec/${path}#L${line}`}
       rel="noreferrer"
       target="_blank"
     >
@@ -142,7 +153,7 @@ export default function SpecHonestyPage() {
                   <ul className="max-h-80 overflow-auto rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
                     {data.dangling.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink path={row.path} line={row.line} id={row.id} />
+                        <CitationLink path={row.path} line={row.line} id={row.id} commit={data.commit} />
                       </li>
                     ))}
                   </ul>
@@ -173,7 +184,7 @@ export default function SpecHonestyPage() {
                   <ul className="rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
                     {data.duplicates.map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink path={row.path} line={row.line} id={row.id} />
+                        <CitationLink path={row.path} line={row.line} id={row.id} commit={data.commit} />
                       </li>
                     ))}
                   </ul>
