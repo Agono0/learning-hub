@@ -710,6 +710,7 @@ export function CardBrowser() {
                   <tr
                     key={row.id}
                     role="row"
+                    data-suspended={row.suspended ? 'true' : 'false'}
                     className={`border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
                   >
                     <td role="cell" className="max-sm:pt-1">
@@ -730,6 +731,14 @@ export function CardBrowser() {
                       role="cell"
                       className="max-w-[36ch] truncate max-sm:col-start-2 max-sm:max-w-none max-sm:whitespace-normal max-sm:font-medium"
                     >
+                      {/* A suspended card stays in the list, so the row has to say so itself: the
+                          filter's "Suspended" option only tells a person who already suspected it,
+                          and a state nothing on screen shows is a write the learner cannot see. */}
+                      {row.suspended && (
+                        <span className="mr-2 inline-block rounded-full border border-current px-2 align-middle text-xs font-medium text-status-warning-text">
+                          {t('cards.browser.suspendedBadge')}
+                        </span>
+                      )}
                       {row.preview || `#${row.id}`}
                     </td>
                     <td

@@ -19,6 +19,7 @@ export const en: Record<string, string> = {
   'cards.browser.suspension': 'Suspension',
   'cards.browser.anySuspension': 'Any',
   'cards.browser.suspendedOnly': 'Suspended',
+  'cards.browser.suspendedBadge': 'Suspended',
   'cards.browser.activeOnly': 'Active',
   'cards.browser.tag': 'Tag',
   'cards.browser.search': 'Search',

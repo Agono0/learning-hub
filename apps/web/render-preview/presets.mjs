@@ -1606,6 +1606,22 @@ export const PRESETS = {
         // The sheet's backdrop is fixed and inset-0, so the same rule applies: shoot the viewport.
         fullPage: false,
       },
+      {
+        // One card suspended through the bar: it has to stay in the list and say so on its own row,
+        // which is the difference between a state the page shows and one only the store knows.
+        label: 'suspend',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        // Select this page, then act on every row it ticked: the control that exists so a person does
+        // not tick thirty rows by hand.
+        label: 'select-all',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
     ],
     widths: [{ width: 390, height: 900 }],
     themes: ['light', 'dark'],
@@ -1668,6 +1684,25 @@ export const PRESETS = {
         probe.deleteConfirm = (
           await page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' }).innerText()
         ).replace(/\s+/g, ' ')
+      }
+      if (ctx.state.label === 'suspend') {
+        await page.getByRole('checkbox', { name: 'Select this card' }).first().check()
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        await bar.waitFor()
+        await page.waitForTimeout(500)
+        await bar.getByRole('button', { name: 'Suspend', exact: true }).click()
+        await bar.locator('section[aria-live="polite"]').waitFor()
+        probe.suspendConfirm = (await bar.innerText()).replace(/\s+/g, ' ')
+      }
+      if (ctx.state.label === 'select-all') {
+        await page.getByRole('button', { name: 'Select this page' }).click()
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        await bar.waitFor()
+        await page.waitForTimeout(500)
+        probe.selectAllBar = (await bar.innerText()).replace(/\s+/g, ' ')
+        probe.selectedAfterSelectAll = await page
+          .locator('tbody input[type="checkbox"]:checked')
+          .count()
       }
       if (ctx.state.label === 'add') {
         await page.getByRole('button', { name: 'Add a card' }).first().click()
@@ -1781,6 +1816,51 @@ export const PRESETS = {
         )
         await page.screenshot({ path: ctx.shotPath('cards/deleted-{width}-{theme}.png') })
       }
+      if (ctx.state.label === 'suspend' || ctx.state.label === 'select-all') {
+        // Suspend is the action that has to leave the rows where they are and mark them, so what is
+        // read back is the rows themselves: how many there are, which of them say suspended, and the
+        // count above them. The request is read too, so a page that marked the right rows by accident
+        // still has to have sent the right ids.
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        const confirmPanel = bar.locator('section[aria-live="polite"]')
+        await confirmPanel.waitFor()
+        await confirmPanel.getByRole('button', { name: 'Apply', exact: true }).click()
+        // The list refetches after the apply, and the bar goes a render before the rows come back, so
+        // the wait is on the flag arriving rather than on the bar leaving.
+        const expected = ctx.state.label === 'select-all' ? 12 : 1
+        await page
+          .waitForFunction(
+            (n) => document.querySelectorAll('tbody tr[data-suspended="true"]').length === n,
+            expected,
+            { timeout: 15000 },
+          )
+          .catch(() => {})
+        probe.suspendCall = await page.evaluate(() =>
+          window.cardsHarness
+            .calls()
+            .filter((c) => c.method === 'POST' && c.path === '/api/cards/bulk' && c.body?.mode === 'apply')
+            .map((c) => ({ status: c.status, action: c.body?.action?.action, ids: c.body?.ids })),
+        )
+        Object.assign(
+          probe,
+          await page.evaluate(() => {
+            const rows = [...document.querySelectorAll('tbody tr')]
+            const flagged = rows.map((row) => row.getAttribute('data-suspended') === 'true')
+            return {
+              rowsAfterSuspend: rows.length,
+              suspendedRows: flagged.filter(Boolean).length,
+              firstRowSuspended: flagged[0] === true,
+              otherRowsSuspended: flagged.slice(1).some(Boolean),
+              totalAfterSuspend: (document.querySelector('p[aria-live="polite"]')?.textContent || '').trim(),
+              bulkBarGone: document.querySelector('[role="toolbar"]') === null,
+            }
+          }),
+        )
+        await page.screenshot({
+          path: ctx.shotPath(`cards/${ctx.state.label}-applied-{width}-{theme}.png`),
+          fullPage: false,
+        })
+      }
       if (ctx.state.label === 'add') {
         await page.getByRole('dialog').getByRole('button', { name: 'Add card' }).click()
         await page.getByText('Card added.').waitFor()
@@ -1794,6 +1874,12 @@ export const PRESETS = {
         probe.serverHasNewCard = await page.evaluate(() =>
           window.cardsHarness.cards().some((c) => c.preview === 'What does the mitochondrion make?' && c.id > 12),
         )
+        // The page's own number, not the fixture's: the list refetches after the create, so thirteen
+        // cards is the count moving because of the add rather than because the fixture said so.
+        await page.getByText('13 cards match', { exact: true }).waitFor()
+        probe.totalAfterAdd = (
+          await page.locator('p[aria-live="polite"]').first().innerText()
+        ).trim()
         await page.screenshot({
           path: ctx.shotPath('cards/added-{width}-{theme}.png'),
           fullPage: false,
@@ -1872,12 +1958,49 @@ export const PRESETS = {
         if ((probe.unhandled ?? []).length)
           problems.push(`calls the fixture does not answer: ${probe.unhandled.join(', ')}`)
       }
+      if (ctx.state.label === 'suspend') {
+        // Suspended, not removed: the row is still there and the row itself says so.
+        if (probe.rowsAfterSuspend !== 12)
+          problems.push(`${probe.rowsAfterSuspend} rows after suspending one, expected 12`)
+        if (probe.suspendedRows !== 1)
+          problems.push(`${probe.suspendedRows} rows say suspended, expected exactly 1`)
+        if (probe.firstRowSuspended !== true)
+          problems.push('the row that was ticked is not the row that says suspended')
+        if (probe.otherRowsSuspended !== false)
+          problems.push('a row that was never selected says suspended')
+        if (probe.totalAfterSuspend !== '12 cards match')
+          problems.push(`the total after a suspend read: ${probe.totalAfterSuspend}`)
+        if (probe.bulkBarGone !== true) problems.push('the bulk bar stayed after the suspend landed')
+        const sent = probe.suspendCall ?? []
+        if (sent.length !== 1 || sent[0].action !== 'suspend' || JSON.stringify(sent[0].ids) !== '[1]')
+          problems.push(`the apply sent ${JSON.stringify(sent)}, expected one suspend for [1]`)
+      }
+      if (ctx.state.label === 'select-all') {
+        if (probe.selectedAfterSelectAll !== 12)
+          problems.push(`Select this page ticked ${probe.selectedAfterSelectAll} of the 12 rows`)
+        if (!/12 cards/.test(probe.selectAllBar || ''))
+          problems.push(`the bar did not name all twelve: ${probe.selectAllBar}`)
+        if (probe.rowsAfterSuspend !== 12)
+          problems.push(`${probe.rowsAfterSuspend} rows after acting on all twelve, expected 12`)
+        if (probe.suspendedRows !== 12)
+          problems.push(`${probe.suspendedRows} rows say suspended after acting on all twelve`)
+        if (probe.bulkBarGone !== true) problems.push('the bulk bar stayed after the apply landed')
+        const sent = probe.suspendCall ?? []
+        if (
+          sent.length !== 1 ||
+          sent[0].action !== 'suspend' ||
+          JSON.stringify(sent[0].ids) !== JSON.stringify([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+        )
+          problems.push(`the apply sent ${JSON.stringify(sent)}, expected one suspend for all twelve`)
+      }
       if (ctx.state.label === 'add') {
         const made = probe.createCall ?? []
         if (made.length !== 1) problems.push(`${made.length} create requests were sent, expected 1`)
         else if (made[0].body?.content?.basic?.front !== 'What does the mitochondrion make?')
           problems.push(`the create carried ${JSON.stringify(made[0].body)}, not the typed card`)
         if (probe.serverHasNewCard !== true) problems.push('the fixture server did not gain the new card')
+        if (probe.totalAfterAdd !== '13 cards match')
+          problems.push(`the total after the add read: ${probe.totalAfterAdd}`)
       }
       if (probe.rawKeys > 0) problems.push('a raw catalog key is on screen')
       if (probe.checkboxOverlapsTitle) problems.push('the row checkbox runs under the card text')

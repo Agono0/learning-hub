@@ -13,6 +13,7 @@ export const ar: Record<string, string> = {
   'cards.browser.suspension': 'الإيقاف',
   'cards.browser.anySuspension': 'الكل',
   'cards.browser.suspendedOnly': 'موقوفة',
+  'cards.browser.suspendedBadge': 'موقوفة',
   'cards.browser.activeOnly': 'نشطة',
   'cards.browser.tag': 'الوسم',
   'cards.browser.search': 'بحث',
