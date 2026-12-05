@@ -51,6 +51,33 @@ const bulkSchema = z.object({
   items: z.array(bulkCardItemSchema).min(1, 'items required'),
 })
 
+/**
+ * Most card ids one request may name, on the read and the destructive path alike. The read already
+ * clamps its page to 500 rows, so a longer list could never be answered in full. The delete refuses
+ * it instead of deleting a prefix, because a silent cut on a delete leaves cards standing that the
+ * caller was told were gone.
+ */
+export const MAX_CARD_ID_LIST = 500
+
+/** The `?ids=` list both paths take: positive integers, junk dropped, duplicates collapsed. */
+function parseIdList(raw: string | null): number[] {
+  const ids = (raw ?? '')
+    .split(',')
+    .map((v) => Number(v.trim()))
+    .filter((v) => Number.isInteger(v) && v > 0)
+  return [...new Set(ids)]
+}
+
+/** Over the ceiling is a refusal that names the ceiling, never a quiet cut of the list. */
+function tooManyIds(): ApiError {
+  return new ApiError(
+    400,
+    `ids takes at most ${MAX_CARD_ID_LIST} cards`,
+    { limit: MAX_CARD_ID_LIST },
+    'too_many_ids',
+  )
+}
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)
@@ -58,10 +85,8 @@ export const GET = withRoute(async (req: Request) => {
   // ?ids=1,2,3 - the same list form the bulk delete below takes. A screen that holds card ids but
   // not the page of cards they came from (the palace builder's attached cards) can ask for exactly
   // those cards instead of showing an id in place of the card's own text.
-  const ids = (url.searchParams.get('ids') ?? '')
-    .split(',')
-    .map((v) => Number(v.trim()))
-    .filter((v) => Number.isInteger(v) && v > 0)
+  const ids = parseIdList(url.searchParams.get('ids'))
+  if (ids.length > MAX_CARD_ID_LIST) throw tooManyIds()
   const tags = url.searchParams.get('tags') // comma-separated; card must contain all
   const state = url.searchParams.get('state') // 0 new | 1 learning | 2 review | 3 relearning
   // Text order (spec 10.40 LCL-001): `sort=text` orders by the card's own text under the
@@ -246,15 +271,30 @@ export const PUT = withRoute(async (req: Request) => {
   )
 })
 
-/** DELETE /api/cards?ids=1,2,3 — bulk delete used by the browser view. */
+/**
+ * DELETE /api/cards?ids=1,2,3 — bulk delete used by the browser view.
+ *
+ * The answer counts the rows the delete produced, never the ids it was asked for. A selection held
+ * on screen can name cards that are already gone, and answering with `ids.length` told that caller
+ * it had removed rows it never touched, so the screen reported success over cards still there.
+ * `deleted` stays a number for the readers that already take it; `requested`, `deletedIds` and
+ * `missing` say which ids went and which named nothing.
+ */
 export const DELETE = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const url = new URL(req.url)
-  const ids = (url.searchParams.get('ids') ?? '')
-    .split(',')
-    .map((v) => Number(v.trim()))
-    .filter((v) => Number.isInteger(v) && v > 0)
+  const ids = parseIdList(new URL(req.url).searchParams.get('ids'))
   if (ids.length === 0) throw new ApiError(400, 'ids required')
-  await db.delete(cards).where(inArray(cards.id, ids))
-  return Response.json({ ok: true, deleted: ids.length })
+  if (ids.length > MAX_CARD_ID_LIST) throw tooManyIds()
+  // RETURNING is what makes the count honest: the driver reports the rows the statement removed,
+  // so an id that matched nothing cannot be counted as a deletion.
+  const removed = await db.delete(cards).where(inArray(cards.id, ids)).returning({ id: cards.id })
+  const deletedIds = removed.map((row) => row.id)
+  const gone = new Set(deletedIds)
+  return Response.json({
+    ok: true,
+    deleted: deletedIds.length,
+    requested: ids.length,
+    deletedIds,
+    missing: ids.filter((id) => !gone.has(id)),
+  })
 })
