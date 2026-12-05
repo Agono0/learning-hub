@@ -32,4 +32,11 @@ describe('formatTrackedDuration', () => {
     expect(formatTrackedDuration(Number.NaN, 'en')).toBe('0 minutes')
     expect(formatTrackedDuration(-5, 'en')).toBe('0 minutes')
   })
+
+  it('has a narrow form for badges that matches the old English "1h 30m"', () => {
+    expect(formatTrackedDuration(min(90), 'en', undefined, 'narrow')).toBe('1h 30m')
+    expect(formatTrackedDuration(min(45), 'en', undefined, 'narrow')).toBe('45m')
+    expect(formatTrackedDuration(min(120), 'en', undefined, 'narrow')).toBe('2h')
+    expect(formatTrackedDuration(min(90), 'ar', 'latn', 'narrow')).toBe('1 س و30 د')
+  })
 })

@@ -72,7 +72,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   const planned = today !== null ? tomorrowsTasks(tasks, today) : []
 
   const add = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your plan for tomorrow'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.planTomorrow'),
     mutationFn: async () => {
       if (!parsed || !tomorrow) return
       // #tag +project names are created on submit (SP behavior, S3-20).
@@ -108,7 +108,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   })
 
   const moveToToday = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your plan for tomorrow'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.planTomorrow'),
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}`, 'PATCH', { due: today }),
     onSuccess: onAdded,
   })
@@ -156,7 +156,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
       )}
       {add.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {writeFailureText(add.error, 'that change')}
+          {writeFailureText(add.error, 'failure.what.change')}
         </p>
       )}
 

@@ -291,6 +291,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   't5-platform-edges': () => import('./t5-platform-edges'),
   't7-ambient-resurface': () => import('./t7-ambient-resurface'),
   'tasks-page': () => import('./tasks-page'),
+  'tasks-panels': () => import('./tasks-panels'),
   'tasks-plan-tomorrow': () => import('./tasks-plan-tomorrow'),
   'tch-teaching': () => import('./tch-teaching'),
   'transport-panel': () => import('./transport-panel'),
