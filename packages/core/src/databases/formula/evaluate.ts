@@ -51,6 +51,7 @@ function optionsOf(ctx: FormulaContext): RuntimeOptions {
     timeZone: ctx.timeZone || 'UTC',
     weekStart: ctx.weekStart ?? 'monday',
     locale: ctx.locale ?? 'en',
+    row: ctx.row,
   }
 }
 
@@ -320,7 +321,8 @@ class Evaluator {
       name === 'filter' ||
       name === 'find' ||
       name === 'some' ||
-      name === 'every'
+      name === 'every' ||
+      name === 'countif'
     ) {
       return this.evaluateListLambda(name, node.args[0], node.args[1])
     }
@@ -337,7 +339,8 @@ class Evaluator {
       name === 'filter' ||
       name === 'find' ||
       name === 'some' ||
-      name === 'every'
+      name === 'every' ||
+      name === 'countif'
     ) {
       return this.evaluateListLambda(name, node.receiver, node.args[0])
     }
@@ -378,6 +381,8 @@ class Evaluator {
       return null
     }
     if (name === 'some') return source.some((item, index) => toBoolean(run(item, index)))
+    if (name === 'countif')
+      return source.filter((item, index) => toBoolean(run(item, index))).length
     return source.every((item, index) => toBoolean(run(item, index)))
   }
 }
