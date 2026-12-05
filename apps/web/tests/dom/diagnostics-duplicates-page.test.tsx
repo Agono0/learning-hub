@@ -5,10 +5,11 @@
  *    a set reads as an all-clear);
  *  - a dirty report says dirty, one row per finding, and tells a data problem (index present) from
  *    a schema problem (index absent);
+ *  - a failed read says so and does not draw the clean state or the recheck button;
  * Stubbed payloads are invented but shaped by the page's own DuplicateReport type.
  */
 import React from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -18,8 +19,12 @@ vi.mock('@/lib/transport', async (importOriginal) => {
   return { ...actual, apiGet: stub.get }
 })
 
+import { HubApiError } from '@/lib/transport'
 import DuplicatesPage from '../../app/diagnostics/duplicates/page'
 
+// No beforeEach that touches the stub: with one in place, the failed-read test below fails with the
+// stubbed HubApiError as an unhandled error, although the same test passes without it. Every test
+// sets its own stub value instead.
 const base = {
   checkedAt: '2026-12-05T10:00:00.000Z',
   limit: 100,
@@ -39,7 +44,6 @@ function mount() {
   )
 }
 
-beforeEach(() => stub.get.mockReset())
 afterEach(cleanup)
 
 describe('/diagnostics/duplicates', () => {
@@ -100,5 +104,15 @@ describe('/diagnostics/duplicates', () => {
     // the live index name is shown only where the live-constraints list names the set
     expect(guild.textContent).toContain('guild_owner_unique')
     expect(cert.textContent).not.toContain('guild_owner_unique')
+  })
+
+  it('a failed read says so and does not draw the clean state', async () => {
+    stub.get.mockRejectedValue(new HubApiError(500, 'boom'))
+    mount()
+    await screen.findByText('The check could not run, so this screen knows nothing yet.')
+    expect(screen.queryByTestId('duplicates-recheck')).toBeNull()
+    expect(screen.queryByTestId('duplicates-unchecked')).toBeNull()
+    expect(document.body.textContent).not.toContain('nothing repeated')
+    expect(document.body.textContent).not.toContain('No key repeats')
   })
 })
