@@ -118,11 +118,28 @@ describe('OI-T1 vocalization density (AC-01)', () => {
     const state = initialDensityState()
     const attempts = [
       recordDensityAttempt(
-        { cardId: 'c', learnerId: 'l', answerRaw: 'a', answerNormalized: 'a', correct: true, latencyMs: 1, ts: 't' },
+        {
+          cardId: 'c',
+          learnerId: 'l',
+          answerRaw: 'a',
+          answerNormalized: 'a',
+          correct: true,
+          latencyMs: 1,
+          ts: 't',
+        },
         state,
       ),
       recordDensityAttempt(
-        { cardId: 'c', learnerId: 'l', answerRaw: 'b', answerNormalized: 'b', correct: false, latencyMs: 1, ts: 't', density: 'core' },
+        {
+          cardId: 'c',
+          learnerId: 'l',
+          answerRaw: 'b',
+          answerNormalized: 'b',
+          correct: false,
+          latencyMs: 1,
+          ts: 't',
+          density: 'core',
+        },
         state,
       ),
     ]

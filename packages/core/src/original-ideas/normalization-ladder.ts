@@ -110,14 +110,14 @@ export interface LadderGrade {
 }
 
 const HAMZA_ALEF_FOLDS: Record<string, string> = {
-  'أ': 'ا',
-  'إ': 'ا',
-  'آ': 'ا',
-  'ٱ': 'ا',
-  'ؤ': 'و',
-  'ئ': 'ي',
+  أ: 'ا',
+  إ: 'ا',
+  آ: 'ا',
+  ٱ: 'ا',
+  ؤ: 'و',
+  ئ: 'ي',
 }
-const ORTHO_FOLDS: Record<string, string> = { 'ة': 'ه', 'ى': 'ي' }
+const ORTHO_FOLDS: Record<string, string> = { ة: 'ه', ى: 'ي' }
 const TATWEEL = 'ـ'
 
 function optionsForRung(rung: LadderRung): ArabicNormalizeOptions {
@@ -275,9 +275,7 @@ export function gradeWithLadder(
 }
 
 /** A per-learner orthography profile: which distinctions keep being folded. */
-export function orthographyProfile(
-  grades: readonly LadderGrade[],
-): Record<string, number> {
+export function orthographyProfile(grades: readonly LadderGrade[]): Record<string, number> {
   const counts: Record<string, number> = {}
   for (const grade of grades) {
     for (const fold of grade.folded) {

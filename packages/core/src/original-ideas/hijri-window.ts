@@ -96,7 +96,7 @@ export function gregorianToJdn(y: number, m: number, d: number): number {
 export function jdnToGregorian(jdn: number): { y: number; m: number; d: number } {
   const a = jdn + 32044
   const b = Math.floor((4 * a + 3) / 146097)
-  const c = a - Math.floor(146097 * b / 4)
+  const c = a - Math.floor((146097 * b) / 4)
   const dd = Math.floor((4 * c + 3) / 1461)
   const e = c - Math.floor((1461 * dd) / 4)
   const m = Math.floor((5 * e + 2) / 153)
@@ -208,12 +208,7 @@ export function changeHijriMethod(
   ts: string,
   sightingOffsetDays = 0,
 ): { object: HijriDatedObject; changes: HijriWindowChange[] } {
-  const next = createHijriAnchoredObject(
-    obj.id,
-    obj.hijriLabel,
-    newMethodId,
-    sightingOffsetDays,
-  )
+  const next = createHijriAnchoredObject(obj.id, obj.hijriLabel, newMethodId, sightingOffsetDays)
   next.confirmed = obj.confirmed
   const changes: HijriWindowChange[] = [
     { field: 'method', oldValue: obj.methodId, newValue: newMethodId, ts },

@@ -11,9 +11,33 @@ import {
 // AC-04 fixtures: one synthetic sound verb, one hollow, one defective, each
 // with a small hand-checked paradigm. No machine-only forms are graded.
 const VERBS: VerbLexEntry[] = [
-  { verbId: 'v-ktb-1', root: 'كتب', form: 1, weakness: 'sound', transitivity: 'transitive', gloss: 'to write', source: 'author' },
-  { verbId: 'v-qwl-1', root: 'قول', form: 1, weakness: 'hollow', transitivity: 'intransitive', gloss: 'to say', source: 'author' },
-  { verbId: 'v-dxw-1', root: 'دعو', form: 1, weakness: 'defective', transitivity: 'transitive', gloss: 'to call', source: 'author' },
+  {
+    verbId: 'v-ktb-1',
+    root: 'كتب',
+    form: 1,
+    weakness: 'sound',
+    transitivity: 'transitive',
+    gloss: 'to write',
+    source: 'author',
+  },
+  {
+    verbId: 'v-qwl-1',
+    root: 'قول',
+    form: 1,
+    weakness: 'hollow',
+    transitivity: 'intransitive',
+    gloss: 'to say',
+    source: 'author',
+  },
+  {
+    verbId: 'v-dxw-1',
+    root: 'دعو',
+    form: 1,
+    weakness: 'defective',
+    transitivity: 'transitive',
+    gloss: 'to call',
+    source: 'author',
+  },
 ]
 
 const form = (verbId: string, surface: string, verifiedBy: string | null): ParadigmForm => ({

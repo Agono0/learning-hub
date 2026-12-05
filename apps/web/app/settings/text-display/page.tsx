@@ -90,10 +90,7 @@ export default function TextDisplaySettingsPage() {
   const [markScale, setMarkScale] = useState(1.5)
   const [probeRun, setProbeRun] = useState(0)
 
-  const projection = useMemo(
-    () => projectVocalization(DEMO_BASE, DEMO_OVERLAY, density),
-    [density],
-  )
+  const projection = useMemo(() => projectVocalization(DEMO_BASE, DEMO_OVERLAY, density), [density])
 
   const layout = useMemo(
     () =>
@@ -170,7 +167,9 @@ export default function TextDisplaySettingsPage() {
         <p className="text-sm text-tertiary">
           {t('l23.marks.lineHeight')}: {Math.round(layout.lineHeightPx)}px
         </p>
-        <p className={`text-sm ${contrastOk ? 'text-tertiary' : 'text-danger-text dark:text-danger-text'}`}>
+        <p
+          className={`text-sm ${contrastOk ? 'text-tertiary' : 'text-danger-text dark:text-danger-text'}`}
+        >
           {contrastOk ? t('l23.marks.contrastOk') : t('l23.marks.contrastFail')}
         </p>
         <div className="flex gap-6 rounded border border-secondary p-4" lang="ar" dir="rtl">

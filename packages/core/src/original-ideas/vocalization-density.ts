@@ -68,9 +68,7 @@ export interface VocalizationProjection {
 }
 
 export function isVocalizationDensity(value: unknown): value is VocalizationDensity {
-  return (
-    typeof value === 'string' && (VOCALIZATION_DENSITIES as readonly string[]).includes(value)
-  )
+  return typeof value === 'string' && (VOCALIZATION_DENSITIES as readonly string[]).includes(value)
 }
 
 function markVisibleAt(mark: OverlayMark, density: VocalizationDensity): boolean {

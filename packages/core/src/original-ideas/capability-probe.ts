@@ -104,7 +104,11 @@ export function selectTextFallbacks(report: TextProbeReport): TextCapabilityFall
 export interface TextProbeDiagnostics {
   runtime: string
   capturedAt: string
-  rows: { capability: TextCapabilityId; state: 'supported' | 'missing' | 'unknown'; fallback?: string }[]
+  rows: {
+    capability: TextCapabilityId
+    state: 'supported' | 'missing' | 'unknown'
+    fallback?: string
+  }[]
 }
 
 /** The diagnostics payload: one row per capability, with the fallback in use. */

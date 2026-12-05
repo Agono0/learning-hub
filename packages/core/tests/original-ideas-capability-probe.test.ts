@@ -32,7 +32,8 @@ describe('OI-D4 capability probe (AC-07)', () => {
     expect(fallbacks).toEqual([
       {
         capability: 'bidi-isolates',
-        fallback: 'wrap segments in embeddings with explicit LRM/RLM boundaries instead of isolates',
+        fallback:
+          'wrap segments in embeddings with explicit LRM/RLM boundaries instead of isolates',
       },
     ])
     const diagnostics = textProbeDiagnostics(report)

@@ -159,7 +159,8 @@ export function spotTheBreakDrill(word: string): SpotTheBreakDrill {
   }
 }
 
-export type JoiningDrillError = 'wrong_connection' | 'presentation_form_input' | 'isolated_form_used'
+export type JoiningDrillError =
+  'wrong_connection' | 'presentation_form_input' | 'isolated_form_used'
 
 export interface SpotTheBreakResult {
   correct: boolean

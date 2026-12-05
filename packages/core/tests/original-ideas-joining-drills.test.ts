@@ -14,16 +14,16 @@ import {
 // alef, with the joining type ArabicShaping.txt lists for each (AC-03). This
 // table is held independently of the module under test, on purpose.
 const PINNED_REFERENCE: Record<string, 'D' | 'R'> = {
-  'ا': 'R', // U+0627 ALEF
-  'ب': 'D', // U+0628 BEH
-  'ت': 'D', // U+062A TEH
-  'د': 'R', // U+062F DAL
-  'ر': 'R', // U+0631 REH
-  'س': 'D', // U+0633 SEEN
-  'ع': 'D', // U+0639 AIN
-  'ل': 'D', // U+0644 LAM
-  'م': 'D', // U+0645 MEEM
-  'و': 'R', // U+0648 WAW
+  ا: 'R', // U+0627 ALEF
+  ب: 'D', // U+0628 BEH
+  ت: 'D', // U+062A TEH
+  د: 'R', // U+062F DAL
+  ر: 'R', // U+0631 REH
+  س: 'D', // U+0633 SEEN
+  ع: 'D', // U+0639 AIN
+  ل: 'D', // U+0644 LAM
+  م: 'D', // U+0645 MEEM
+  و: 'R', // U+0648 WAW
 }
 
 describe('OI-T3 joining drills (AC-03)', () => {

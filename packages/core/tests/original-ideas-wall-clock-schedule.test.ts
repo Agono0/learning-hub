@@ -50,7 +50,9 @@ describe('OI-C5 wall-clock schedules (AC-06)', () => {
 
   it('travel keeps wall times or instants per the one recorded choice', () => {
     const habit: ScheduleBlock = { id: 'h', localTime: '21:00', tzid: TZ, keepMode: 'wall' }
-    expect(relocateScheduleBlock(habit, 'Europe/London', 'wall', NORMAL_DAY).localTime).toBe('21:00')
+    expect(relocateScheduleBlock(habit, 'Europe/London', 'wall', NORMAL_DAY).localTime).toBe(
+      '21:00',
+    )
     const cls: ScheduleBlock = { id: 'c', localTime: '21:00', tzid: TZ, keepMode: 'instant' }
     const moved = relocateScheduleBlock(cls, 'Europe/London', 'instant', NORMAL_DAY)
     // 21:00 in Cairo (UTC+3 in DST) is 19:00 in London (UTC+1 in BST).

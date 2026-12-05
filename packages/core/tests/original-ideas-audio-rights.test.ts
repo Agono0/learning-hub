@@ -52,9 +52,9 @@ describe('OI-AU1 audio rights gate (AC-09)', () => {
     expect(
       checkAudioPublish({ ...RELEASED, expiresAt: '2026-01-01T00:00:00.000Z' }, 'class', NOW),
     ).toMatchObject({ missingField: 'expired' })
-    expect(
-      checkAudioPublish({ ...RELEASED, takedownContact: null }, 'class', NOW),
-    ).toMatchObject({ missingField: 'takedown_contact' })
+    expect(checkAudioPublish({ ...RELEASED, takedownContact: null }, 'class', NOW)).toMatchObject({
+      missingField: 'takedown_contact',
+    })
   })
 
   it('the deck-level check lists blocked clips with their blocking field', () => {

@@ -46,15 +46,10 @@ export interface AudioRightsChange {
 
 /** The fields a publish block can name. */
 export type AudioRightsMissingField =
-  | 'speaker_release'
-  | 'license_ref'
-  | 'allowed_use'
-  | 'expired'
-  | 'takedown_contact'
+  'speaker_release' | 'license_ref' | 'allowed_use' | 'expired' | 'takedown_contact'
 
 export type AudioPublishVerdict =
-  | { allowed: true }
-  | { allowed: false; missingField: AudioRightsMissingField; reason: string }
+  { allowed: true } | { allowed: false; missingField: AudioRightsMissingField; reason: string }
 
 /**
  * The publish gate (AC-09). Private use is never blocked - a teacher is not
@@ -124,7 +119,12 @@ export function audioPublishCheck(
   for (const clip of clips) {
     const verdict = checkAudioPublish(clip, use, now)
     if (verdict.allowed) allowed.push(clip.clipId)
-    else blocked.push({ clipId: clip.clipId, missingField: verdict.missingField, reason: verdict.reason })
+    else
+      blocked.push({
+        clipId: clip.clipId,
+        missingField: verdict.missingField,
+        reason: verdict.reason,
+      })
   }
   return { use, allowed, blocked }
 }
@@ -138,10 +138,7 @@ export function audioUseAllowed(rights: AudioRights, use: AudioUse, now: Date): 
  * The visible state of a clip that fails the publish check: usable privately,
  * labeled private-only so nobody mistakes it for shareable.
  */
-export function audioClipVisibility(
-  rights: AudioRights,
-  now: Date,
-): 'shareable' | 'private-only' {
+export function audioClipVisibility(rights: AudioRights, now: Date): 'shareable' | 'private-only' {
   const classVerdict = checkAudioPublish(rights, 'class', now)
   const publicVerdict = checkAudioPublish(rights, 'public', now)
   return classVerdict.allowed || publicVerdict.allowed ? 'shareable' : 'private-only'
