@@ -7,6 +7,7 @@
  * run on, and the rows that are already in the target state are named separately instead of being
  * counted as work. After an apply the undo stays on screen until it is used or the server refuses it.
  */
+import { nextOffset, previousOffset } from './pager'
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CONFIRM_WORDS, type CardBulkAction } from '@learning-hub/core/browser/index'
@@ -543,14 +544,14 @@ export function CardBrowser() {
         <button
           className="btn-ghost"
           disabled={offset === 0}
-          onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+          onClick={() => setOffset(previousOffset(offset, page.data?.pageSize ?? pageSize))}
         >
           ‹
         </button>
         <button
           className="btn-ghost"
-          disabled={(page.data?.total ?? 0) <= offset + PAGE_SIZE}
-          onClick={() => setOffset(offset + PAGE_SIZE)}
+          disabled={(page.data?.total ?? 0) <= nextOffset(offset, page.data?.pageSize ?? pageSize)}
+          onClick={() => setOffset(nextOffset(offset, page.data?.pageSize ?? pageSize))}
         >
           ›
         </button>
