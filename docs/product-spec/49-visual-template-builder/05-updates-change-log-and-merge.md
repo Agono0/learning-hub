@@ -138,7 +138,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [ ] History lists every applied update.
 - **Test plan:** unit (note rules, contradiction check), UI, handler.
 - **Sources:** our design. Rule 1 follows MKT-4000 in this spec.
-- **Baseline:** [~] rules and storage built: `template-package/change-log.ts` (note bounds, tagged entries, generated summary, contradiction warnings, manifest payload, translation fallback), the release columns and `repos/template-updates.ts`, `/api/templates/releases/[version]`, and 50 keys in both catalogues. `template-runtime/UpdateBanner.tsx` renders the banner state from core (version, level, note, learner-data warning, size, deferred while open); the update sheet, the change log tab and the creator's release list are not built, and the existing `ChannelUpdatesBanner` still shows channel updates only.
+- **Baseline:** [~] rules and storage built: `template-package/change-log.ts` (note bounds, tagged entries, generated summary, contradiction warnings, manifest payload, translation fallback), the release columns and `repos/template-updates.ts`, `/api/templates/releases/[version]`, and 50 keys in both catalogues. `template-runtime/UpdateBanner.tsx` renders the banner state from core (version, level, note, learner-data warning, size, deferred while open); the update sheet, the change log tab and the creator's release list are not built, and the existing `ChannelUpdatesBanner` still shows channel updates only. Gap: the manifest's `needs.appVersion` is not compared with the running app, so a release built for a newer app installs; the follow-up is to read the package version at build time and refuse in the install plan with a reason.
 - **Arabic and RTL:** Change log lines carry the language tag of the note.
 
 ### VTB-521 Update checking
@@ -163,7 +163,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [x] Stale host noted once.
 - **Test plan:** unit with fake clock, handler.
 - **Sources:** `docs/share-channels.md`. Our numbers are proposals.
-- **Baseline:** [x] core built: `template-package/update-check.ts` (six-hour interval, manual always honoured, save-data on a metered link, no background polling, exponential backoff, thirty-day staleness told once) with the state stored on `template_installs` and read through `/api/templates/installs/[id]`. 19 tests in `template-update-check.test.ts`.
+- **Baseline:** [x] core built: `template-package/update-check.ts` (six-hour interval, manual always honoured, save-data on a metered link, no background polling, exponential backoff, thirty-day staleness told once) with the state stored on `template_installs` and read through `/api/templates/installs/[id]`. 19 tests in `template-update-check.test.ts`. `autoApplySmall` defaults off, so a learner who never opted in cannot get a silent update; a learner who turns it on has chosen minor and patch updates without a tap, and that choice is theirs to make.
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### VTB-530 Backup and rollback
