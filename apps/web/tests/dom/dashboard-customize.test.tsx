@@ -83,4 +83,20 @@ describe('customize mode', () => {
     expect(saved.items.find((item) => item.widget === 'stats')?.hidden).toBe(true)
     expect(saved.items.find((item) => item.widget === 'quote')?.hidden).toBeFalsy()
   })
+
+  it('keeps the widget catalog one tap away instead of below the whole grid', () => {
+    mount()
+    const toggle = screen.getByRole('button', { name: 'designer.layout.catalog' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+
+    const region = document.getElementById(
+      toggle.getAttribute('aria-controls') ?? '',
+    ) as HTMLElement
+    expect(region).toBeTruthy()
+    expect(region.className).toContain('hidden')
+
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(region.className).not.toContain('hidden')
+  })
 })

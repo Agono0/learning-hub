@@ -7,8 +7,8 @@
  * "Save"; the draft is kept locally and offered back after a crash. Edit mode shows size cards instead of live
  * widgets so every cell lines up exactly while dragging.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { GripVertical, Plus, Redo2, Undo2, Wand2, X } from 'lucide-react'
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { ChevronDown, GripVertical, Plus, Redo2, Undo2, Wand2, X } from 'lucide-react'
 import {
   addPlacement,
   applySlots,
@@ -78,6 +78,11 @@ export function DashboardCustomizer({
   const [held, setHeld] = useState<{ id: string; slots: Slot[] } | null>(null)
   const [announce, setAnnounce] = useState('')
   const [query, setQuery] = useState('')
+  // On a phone the catalog is a disclosure at the top of the editor instead of a column under the
+  // whole grid (#2243): one tap opens the widget list where the learner already is, instead of four
+  // screens of scrolling past every cell.
+  const [catalogOpen, setCatalogOpen] = useState(false)
+  const catalogId = useId()
   const [saving, setSaving] = useState(false)
   const [draft, setDraft] = useState<LayoutDoc | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -408,38 +413,56 @@ export function DashboardCustomizer({
           })}
         </div>
 
-        <aside className="panel space-y-3" aria-label={t('designer.layout.catalog')}>
-          <h2 className="text-sm font-semibold">{t('designer.layout.catalog')}</h2>
-          <TextField
-            label={t('designer.layout.search')}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {catalog.length === 0 ? (
-            <p className="text-sm text-secondary">{t('designer.layout.catalog.empty')}</p>
-          ) : (
-            <ul className="space-y-1.5">
-              {catalog.map((w) => (
-                <li
-                  key={w.id}
-                  className="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-sm"
-                >
-                  <span dir="auto" className="truncate">
-                    {w.title}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    icon={<Plus size={14} aria-hidden />}
-                    onClick={() => addWidget(w)}
-                    aria-label={t('designer.layout.add', { name: w.title })}
+        <aside
+          className="panel order-first space-y-3 lg:order-none"
+          aria-label={t('designer.layout.catalog')}
+        >
+          <button
+            type="button"
+            className="flex w-full items-center justify-between gap-2 text-sm font-semibold lg:hidden"
+            aria-expanded={catalogOpen}
+            aria-controls={catalogId}
+            onClick={() => setCatalogOpen((open) => !open)}
+          >
+            <span>{t('designer.layout.catalog')}</span>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 opacity-60 transition-transform ${catalogOpen ? 'rotate-180' : ''}`}
+              aria-hidden
+            />
+          </button>
+          <h2 className="hidden text-sm font-semibold lg:block">{t('designer.layout.catalog')}</h2>
+          <div id={catalogId} className={`space-y-3 ${catalogOpen ? 'block' : 'hidden'} lg:block`}>
+            <TextField
+              label={t('designer.layout.search')}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {catalog.length === 0 ? (
+              <p className="text-sm text-secondary">{t('designer.layout.catalog.empty')}</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {catalog.map((w) => (
+                  <li
+                    key={w.id}
+                    className="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-sm"
                   >
-                    {t('designer.layout.addShort')}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+                    <span dir="auto" className="truncate">
+                      {w.title}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      icon={<Plus size={14} aria-hidden />}
+                      onClick={() => addWidget(w)}
+                      aria-label={t('designer.layout.add', { name: w.title })}
+                    >
+                      {t('designer.layout.addShort')}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </aside>
       </div>
     </div>
