@@ -20,5 +20,6 @@ export const COMPONENT_PLANNER_LANES = [
   'l11b-planner-day',
   'l6-learning-capture',
   'pln-export',
+  'pln-import',
   'pln-workload',
 ] as const

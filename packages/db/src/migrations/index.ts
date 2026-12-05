@@ -132,6 +132,7 @@ import { pageAliasesMigration } from './711-page-aliases'
 import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
+import { planImportSourceUidMigration } from './724-plan-import-source-uid'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
@@ -1009,6 +1010,10 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // The UID an imported plan block came from (spec 19.8 PLN-171). Number 724: 717-722 are held by
+  // the lanes in #3716 and #3741 and 723 by the account-deletion run, so this one takes the next
+  // free number rather than the number after 716.
+  planImportSourceUidMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -216,3 +216,106 @@ export function unassignedSecondsByDay(
     .orderBy(asc(focusSessionRecords.localDate))
     .all()
 }
+
+/** One entry an import decided on (`planImportFromIcs` in core), as the route hands it over. */
+export interface PlanImportWrite {
+  uid: string
+  day: string
+  startMinute: number
+  endMinute: number
+  minutes: number
+  title: string
+  action: 'add' | 'update' | 'skip' | 'refuse'
+}
+
+export interface PlanImportApplied {
+  added: number
+  updated: number
+  unchanged: number
+  refused: number
+}
+
+/**
+ * What the plan holds today, in the shape the import reads it: each block with the UID it was
+ * imported from (null when the app placed it). The import needs both halves: the UID decides
+ * update-versus-add, and the slot decides whether an item from a file would double-book a block.
+ */
+export function listPlanImportExisting(
+  opts: { db?: LearningHubDB } = {},
+): {
+  uid: string | null
+  day: string
+  startMinute: number | null
+  minutes: number | null
+  title: string
+}[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select({
+      uid: plannedBlocks.sourceUid,
+      day: plannedBlocks.date,
+      startMinute: plannedBlocks.startMinute,
+      minutes: plannedBlocks.minutes,
+      title: plannedBlocks.label,
+    })
+    .from(plannedBlocks)
+    .all()
+}
+
+/**
+ * Apply an import in one transaction (spec 19.8 PLN-171).
+ *
+ * `add` inserts a block marked `source: 'import'` with the file's UID on it; `update` rewrites the
+ * block that already carries that UID, wherever it sits, so an event edited upstream moves instead of
+ * duplicating; `skip` and `refuse` write nothing, and the caller has already shown the learner why.
+ * Importing the same file twice is therefore a no-op the second time: the second pass finds every UID
+ * and either skips it (unchanged) or updates it (changed).
+ */
+export function applyPlanImport(
+  writes: readonly PlanImportWrite[],
+  opts: { zone?: string | null; db?: LearningHubDB } = {},
+): PlanImportApplied {
+  const applied: PlanImportApplied = { added: 0, updated: 0, unchanged: 0, refused: 0 }
+  return withTransaction((tx) => {
+    for (const w of writes) {
+      if (w.action === 'refuse') {
+        applied.refused += 1
+        continue
+      }
+      if (w.action === 'skip') {
+        applied.unchanged += 1
+        continue
+      }
+      if (w.action === 'update') {
+        tx.update(plannedBlocks)
+          .set({
+            date: w.day,
+            startMinute: w.startMinute,
+            endMinute: w.endMinute,
+            minutes: w.minutes,
+            label: w.title,
+            planningZone: opts.zone ?? null,
+          })
+          .where(eq(plannedBlocks.sourceUid, w.uid))
+          .run()
+        applied.updated += 1
+        continue
+      }
+      tx.insert(plannedBlocks)
+        .values({
+          date: w.day,
+          startMinute: w.startMinute,
+          endMinute: w.endMinute,
+          minutes: w.minutes,
+          label: w.title,
+          courseId: null,
+          source: 'import',
+          sourceUid: w.uid,
+          planningZone: opts.zone ?? null,
+        })
+        .run()
+      applied.added += 1
+    }
+    return applied
+  }, opts.db)
+}

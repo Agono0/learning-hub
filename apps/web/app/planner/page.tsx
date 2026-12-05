@@ -50,6 +50,7 @@ import { TodayBlocksCard } from '@/components/planner/TodayBlocksCard'
 import { DeadlinesCard } from '@/components/planner/DeadlinesCard'
 import { WeekSuggestionsCard } from '@/components/planner/WeekSuggestionsCard'
 import { PlanExportCard } from '@/components/planner/PlanExportCard'
+import { PlanImportCard } from '@/components/planner/PlanImportCard'
 import { MonthCard } from '@/components/planner/MonthCard'
 import { RebalanceCard } from '@/components/planner/RebalanceCard'
 import { PlanHistoryCard } from '@/components/planner/PlanHistoryCard'
@@ -314,6 +315,7 @@ export default function PlannerPage() {
 
           <WeekSuggestionsCard />
           <PlanExportCard />
+          <PlanImportCard />
 
           <MonthCard />
 

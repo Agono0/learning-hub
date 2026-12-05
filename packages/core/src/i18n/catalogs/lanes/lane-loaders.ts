@@ -241,6 +241,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'p1-designer-panels': () => import('./p1-designer-panels'),
   'p2-page-building': () => import('./p2-page-building'),
   'pln-export': () => import('./pln-export'),
+  'pln-import': () => import('./pln-import'),
   'pln-workload': () => import('./pln-workload'),
   'pro-guest-reader': () => import('./pro-guest-reader'),
   'quotes-library': () => import('./quotes-library'),
