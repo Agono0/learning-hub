@@ -218,6 +218,22 @@ function Exam() {
               <p>{t.t('cls.exam.retryAdvice')}</p>
             )}
           </Callout>
+          <div className="mt-3 flex flex-wrap gap-2" data-testid="exam-next-steps">
+            <Link
+              href={`/courses/course?id=${id}`}
+              className="btn-ghost inline-flex items-center [@media(pointer:coarse)]:min-h-11"
+            >
+              {t.t('cls.exam.nextCourse')}
+            </Link>
+            {!result.passed && (
+              <Link
+                href={`/review?courseId=${id}`}
+                className="btn-ghost inline-flex items-center [@media(pointer:coarse)]:min-h-11"
+              >
+                {t.t('cls.exam.nextPractice')}
+              </Link>
+            )}
+          </div>
         </MotionSurface>
       )}
 

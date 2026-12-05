@@ -163,4 +163,6 @@ export const ar: Record<string, string> = {
   'cls.ltype.review': 'مراجعة',
   'cls.course.tools': 'أدوات الدورة',
   'cls.course.toolsHint': 'الإعدادات والفحوص والتغييرات لمن يدير هذه الدورة.',
+  'cls.exam.nextCourse': 'العودة إلى الدورة',
+  'cls.exam.nextPractice': 'تدرّب على بطاقات هذه الدورة',
 }
