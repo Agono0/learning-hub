@@ -45,6 +45,28 @@ test('accepts the repo identity', () => {
   assert.equal(identityProblem({ name: REQUIRED.name, email: REQUIRED.email }), null)
 })
 
+test('accepts the id-prefixed noreply form of the same account', () => {
+  // What main's own history carries, and what GitHub credits to the same account.
+  assert.equal(
+    identityProblem({ name: REQUIRED.name, email: '100796146+Agono0@users.noreply.github.com' }),
+    null,
+  )
+})
+
+test('still refuses another account, prefixed or not', () => {
+  assert.match(
+    identityProblem({
+      name: REQUIRED.name,
+      email: '100796146+agono-tokenmaxxing@users.noreply.github.com',
+    }),
+    /user\.email is/,
+  )
+  assert.match(
+    identityProblem({ name: REQUIRED.name, email: 'someone@users.noreply.github.com' }),
+    /user\.email is/,
+  )
+})
+
 test('names the field that is wrong, what it is set to, and what is required', () => {
   const problem = identityProblem({ name: 'Instinct Agent', email: REQUIRED.email })
   assert.match(problem, /user\.name is "Instinct Agent"/)
