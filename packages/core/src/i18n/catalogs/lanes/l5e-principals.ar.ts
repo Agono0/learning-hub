@@ -1,5 +1,7 @@
 export const ar: Record<string, string> = {
   'account.title': 'الحساب',
+  'account.workspace.label': 'مساحة العمل',
+  'account.noWorkspace': 'لست في مساحة عمل بعد، لذا لا يوجد معرّف أو بريد لتغييره.',
   'principal.handle.label': 'المعرّف',
   'principal.handle.help': 'من ٣ إلى ٣٢ حرفًا أو رقمًا أو شرطة سفلية. فريد داخل مساحة العمل.',
   'principal.handle.checking': 'جارٍ التحقق من الإتاحة…',
