@@ -20,6 +20,7 @@ export const COMPONENT_SHARE_LANES = [
   'l11b-channel-close',
   'l11b-share-reach',
   'l6-learning-capture',
+  'm1-state-messages',
   's6ad-library-copy',
   's6j-product-areas',
 ] as const

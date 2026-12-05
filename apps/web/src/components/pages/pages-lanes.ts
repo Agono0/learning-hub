@@ -35,6 +35,7 @@ export const COMPONENT_PAGES_LANES = [
   'l4d-p10-collab',
   'l5-security-vault',
   'l7-forms-export',
+  'm1-state-messages',
   'relation-edges-S6-X',
   'relations-S6-X',
   's4-english-leftovers',

@@ -47,7 +47,7 @@ export function JoinFlow({
     const host = hostBaseUrl ?? appOrigin()
     if (!host) {
       setStage('error')
-      setMessage('This window has no web address to fetch the channel from.')
+      setMessage(t.t('m1.share.noWebAddress'))
       return
     }
     try {
@@ -72,7 +72,7 @@ export function JoinFlow({
       const next = fetched.manifest
       if (!next) {
         setStage('error')
-        setMessage('That channel was not found on its host.')
+        setMessage(t.t('m1.share.channelNotFound'))
         return
       }
       const access = await shareAction<{ allowed: boolean; reason?: string }>({

@@ -92,6 +92,7 @@ import { en as en_cognitive_prefs_S6_U } from '@learning-hub/core/i18n/catalogs/
 import { en as en_l14_first_run } from '@learning-hub/core/i18n/catalogs/lanes/l14-first-run'
 import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
 import { en as en_l5c_permissions_audit } from '@learning-hub/core/i18n/catalogs/lanes/l5c-permissions-audit'
+import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
 import { en as en_s61_coherence_studio } from '@learning-hub/core/i18n/catalogs/lanes/s61-coherence-studio'
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
@@ -99,6 +100,7 @@ import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 
 registerLaneCatalogs({
+  'm1-state-messages': en_m1_state_messages,
   'a11-calibration-panel': en_a11_calibration_panel,
   'a16-capture-quick': en_a16_capture_quick,
   'a16-privacy-lock': en_a16_privacy_lock,

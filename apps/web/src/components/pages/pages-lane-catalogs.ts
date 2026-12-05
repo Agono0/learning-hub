@@ -45,8 +45,10 @@ import { en as en_s6d_page_shell } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_a3_pages_workspace } from '@learning-hub/core/i18n/catalogs/lanes/a3-pages-workspace'
 import { en as en_c3_page_canvas } from '@learning-hub/core/i18n/catalogs/lanes/c3-page-canvas'
 import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
+import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 
 registerLaneCatalogs({
+  'm1-state-messages': en_m1_state_messages,
   'a4-links-mentions': en_a4_links_mentions,
   'l1-editor-databases': en_l1_editor_databases,
   'l11-share-reader': en_l11_share_reader,

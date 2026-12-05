@@ -910,7 +910,7 @@ function ReviewPageInner() {
     async (card: CardRow) => {
       if (!card) return
       setIsListening(false)
-      setSpeechFeedback('Reading prompt…')
+      setSpeechFeedback(t('m1.review.speech.reading'))
       try {
         // Hands-free review reads the card aloud, so a formula must be spoken as its source and not
         // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
@@ -919,13 +919,13 @@ function ReviewPageInner() {
 
         playChime('listen')
         setIsListening(true)
-        setSpeechFeedback('Listening for your answer…')
+        setSpeechFeedback(t('m1.review.speech.listening'))
 
         const spoken = await listenForSpeech(6000)
         setIsListening(false)
 
         if (!spoken || spoken.trim().length === 0) {
-          setSpeechFeedback('No answer heard. Tap a grade or speak.')
+          setSpeechFeedback(t('m1.review.speech.noAnswer'))
           return
         }
 
@@ -955,7 +955,7 @@ function ReviewPageInner() {
         }
       } catch {
         setIsListening(false)
-        setSpeechFeedback('Voice recognition error. You can answer manually.')
+        setSpeechFeedback(t('m1.review.speech.error'))
       }
     },
     [gradeMutation],
