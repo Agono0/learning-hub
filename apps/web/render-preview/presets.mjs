@@ -1546,4 +1546,116 @@ export const PRESETS = {
     probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
     check: (probe) => SCREEN_CHECK(probe),
   },
+  /**
+   * /cards (issue #2231): the list keeps its toolbar and its structure in every state, the bulk bar
+   * appears on a selection and acts on it, and a card can be added from the page with the floating
+   * action button. 390 is the width he asked for; the list state is shot at 1280 too, because the
+   * table and the fixed button are the two things a desktop width can break.
+   */
+  cards: {
+    legacy: null,
+    page: 'cards.html',
+    states: [
+      { label: 'empty', query: 'state=empty', widths: [{ width: 390, height: 900 }] },
+      {
+        label: 'list',
+        query: 'state=list',
+        widths: [
+          { width: 390, height: 900 },
+          { width: 1280, height: 900 },
+        ],
+      },
+      { label: 'add', query: 'state=add', widths: [{ width: 390, height: 900 }] },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    name: 'cards/{state}-{width}-{theme}.png',
+    interact: async (page, ctx) => {
+      const probe = {}
+      if (ctx.state.label !== 'empty') {
+        // The browser reads nothing until a filter is set (CBR-002 rule 4), so the deck filter is
+        // the first control a person touches.
+        await page.locator('select').first().selectOption({ label: 'Biology' })
+        await page.getByText('What does the mitochondrion make?').first().waitFor()
+      }
+      if (ctx.state.label === 'list') {
+        await page.getByRole('checkbox', { name: 'Select this card' }).first().check()
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        await bar.waitFor()
+        probe.bulkBar = (await bar.innerText()).replace(/\s+/g, ' ')
+      }
+      if (ctx.state.label === 'add') {
+        await page.getByRole('button', { name: 'Add a card' }).first().click()
+        const sheet = page.getByRole('dialog')
+        await sheet.waitFor()
+        await page
+          .getByPlaceholder('The question or prompt')
+          .fill('What does the mitochondrion make?')
+        await page.getByPlaceholder('The answer').fill('ATP: it is the cell\u2019s power plant.')
+        probe.sheet = (await sheet.innerText()).replace(/\s+/g, ' ')
+      }
+      return { probe }
+    },
+    afterShot: async (page, ctx) => {
+      // The two things the page could not do before, done rather than described: the bar's action
+      // opening its count-first preview, and the sheet's button creating the card.
+      const probe = {}
+      if (ctx.state.label === 'list') {
+        await page
+          .getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+          .getByRole('button', { name: 'Suspend', exact: true })
+          .click()
+        const preview = page.getByText('This will change 1 card', { exact: true })
+        await preview.waitFor()
+        probe.preview = (await preview.innerText()).trim()
+        await page.screenshot({
+          path: ctx.shotPath('cards/preview-{width}-{theme}.png'),
+          fullPage: true,
+        })
+      }
+      if (ctx.state.label === 'add') {
+        await page.getByRole('dialog').getByRole('button', { name: 'Add card' }).click()
+        await page.getByText('Card added.').waitFor()
+        probe.added = true
+        await page.screenshot({
+          path: ctx.shotPath('cards/added-{width}-{theme}.png'),
+          fullPage: true,
+        })
+      }
+      return { probe }
+    },
+    probe: (page) =>
+      page.evaluate(() => {
+        const panel = document.querySelector('.panel.scroll-x')
+        const box = document.querySelector('tbody tr input[type="checkbox"]')
+        const title = document.querySelector('tbody tr td:nth-child(2)')
+        const boxRect = box ? box.getBoundingClientRect() : null
+        const titleRect = title ? title.getBoundingClientRect() : null
+        return {
+          rawKeys: (document.body.innerText.match(/cards\.browser\./g) || []).length,
+          rowCheckboxes: document.querySelectorAll('tbody input[type="checkbox"]').length,
+          // The measurement that matters at 390: a row is readable, so the checkbox keeps its own
+          // space (a real gap, nothing running under it) and the row never scrolls sideways.
+          checkboxGap: boxRect && titleRect ? Math.round(titleRect.left - boxRect.right) : null,
+          checkboxOverlapsTitle: boxRect && titleRect ? boxRect.right > titleRect.left + 0.5 : null,
+          rowOverflow: panel ? panel.scrollWidth - panel.clientWidth : null,
+          rowWidth: titleRect ? Math.round(titleRect.width) : null,
+          buttons: [...document.querySelectorAll('button')]
+            .map((b) => (b.textContent || '').trim() || b.getAttribute('aria-label') || '')
+            .filter(Boolean),
+        }
+      }),
+    check: (probe) => {
+      const problems = []
+      if (probe.rawKeys > 0) problems.push('a raw catalog key is on screen')
+      if (probe.checkboxOverlapsTitle) problems.push('the row checkbox runs under the card text')
+      if (typeof probe.checkboxGap === 'number' && probe.checkboxGap < 8)
+        problems.push(`only ${probe.checkboxGap}px between the checkbox and the card text`)
+      if (typeof probe.rowOverflow === 'number' && probe.rowOverflow > 1)
+        problems.push(`the row scrolls sideways by ${probe.rowOverflow}px`)
+      return problems
+    },
+  },
 }
