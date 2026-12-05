@@ -32,7 +32,6 @@ export function VoiceConsentDialog({ engine, onAnswer }: VoiceConsentDialogProps
   return (
     <div
       role="dialog"
-      aria-modal="true"
       aria-label={t('capture.dictation.consentTitle')}
       className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 text-start dark:border-(--hub-border) dark:bg-(--hub-panel)"
     >
