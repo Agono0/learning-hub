@@ -15,16 +15,11 @@ const endSessionSchema = z.object({
   completed: z.boolean().optional(),
   mood: z.number().int().min(1).max(5).optional(),
   notes: z.string().optional(),
-  // An extension changes the block's length or label without ending it.
-  plannedMinutes: z.number().int().min(1).max(600).optional(),
-  task: z.string().optional(),
 })
 
 /**
- * PATCH /api/focus/[id] { actualMinutes?, leaks?, completed?, mood?, notes?, plannedMinutes?, task? }
- * — update a session. A body that carries `actualMinutes` or `completed` ends
- * it; a body with only progress fields (an extension, mood, notes, leaks)
- * leaves it open. Completing pays XP (source 'focus') and records streak
+ * PATCH /api/focus/[id] { actualMinutes, leaks, completed, mood?, notes? }
+ * — end a session. Completing pays XP (source 'focus') and records streak
  * activity via the shared updateStreakInTx helper, all in one transaction so
  * the session state and its rewards commit atomically.
  */
@@ -43,20 +38,13 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
       ? Math.round(body.actualMinutes * 10) / 10
       : undefined
   const notes = body.notes !== undefined ? body.notes : existing.notes
-  // Only these two fields close a session. Anything else is progress on an open one.
-  const isEnding = body.actualMinutes !== undefined || body.completed !== undefined
 
   const result = withTransaction((tx) => {
     const [row] = tx
       .update(focusSessions)
       .set({
-        // Re-PATCHing an ended session (e.g. adding mood/notes) keeps its end time;
-        // a PATCH that does not end the session (an extension) leaves it open.
-        endedAt: existing.endedAt ?? (isEnding ? new Date().toISOString() : null),
-        plannedMinutes: existing.endedAt
-          ? existing.plannedMinutes
-          : (body.plannedMinutes ?? existing.plannedMinutes),
-        task: body.task !== undefined ? body.task : existing.task,
+        // Re-PATCHing an ended session (e.g. adding mood/notes) keeps its end time.
+        endedAt: existing.endedAt ?? new Date().toISOString(),
         actualMinutes: actualMinutes ?? existing.actualMinutes,
         leaks: body.leaks ?? existing.leaks,
         completed: existing.endedAt ? existing.completed : (body.completed ?? existing.completed),
