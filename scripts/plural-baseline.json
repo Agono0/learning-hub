@@ -245,7 +245,6 @@
   "placementCheck.meta": "count-not-plural: {count} reads as a fixed form",
   "placementCheck.result.count": "count-not-plural: {total} reads as a fixed form",
   "planShare.view.minutes": "count-not-plural: {n} reads as a fixed form",
-  "planner.day.blocksCountOne": "count-not-plural: {count} reads as a fixed form",
   "platform.device.find.count": "count-not-plural: {count} reads as a fixed form",
   "platform.device.section.rows": "count-not-plural: {count} reads as a fixed form",
   "platform.intake.resume.body": "count-not-plural: {total} reads as a fixed form",
