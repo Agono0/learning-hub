@@ -83,6 +83,7 @@ vi.stubGlobal('window', {
     getItem: (k: string) => localStore.get(k) ?? null,
     setItem: (k: string, v: string) => void localStore.set(k, v),
   },
+  dispatchEvent: () => true,
 })
 
 beforeEach(() => {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { CATALOGS, createTranslator } from '@learning-hub/core/i18n/index'
+import { ar as arL11TemplateBuilder } from '@learning-hub/core/i18n/catalogs/lanes/l11-template-builder.ar'
 import { defaultProps } from '@learning-hub/core/template-runtime'
 import { newNodeId, parseTemplateDocument } from '@learning-hub/core/template-doc'
 import { TemplateRender } from '../src/components/template-runtime/TemplateRender'
@@ -28,7 +29,8 @@ function page(kind: string, props: Record<string, unknown> = {}) {
   return r.doc
 }
 
-const ar = createTranslator('ar').t
+// The Arabic lane is loaded on demand in the app and nothing loads it in this test, so merge it here.
+const ar = createTranslator('ar', { ...CATALOGS, ar: { ...CATALOGS.ar, ...arL11TemplateBuilder } }).t
 function find(doc: ReturnType<typeof page>) {
   return Object.keys(doc.nodes).find((id) => doc.nodes[id].kind !== 'stack')!
 }
