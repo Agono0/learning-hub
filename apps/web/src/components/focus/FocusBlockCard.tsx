@@ -1,9 +1,9 @@
 'use client'
 
 /**
- * Direction 1, "One block" (docs/renders/focus-directions.md): the first screen of /focus is a
- * single card that answers the three questions a first-time reader asks — what is this page, what
- * do I do first, and what happens after I press it.
+ * "One block": the Standard tab of /focus opens with a single card that answers the three questions
+ * a first-time reader asks — what is this page, what do I do first, and what happens after I press
+ * it.
  *
  * The card owns no session state. The length and the task are the page's own draft — the same
  * values the timer, the record and the wrap-up read — and the one button runs the page's own start

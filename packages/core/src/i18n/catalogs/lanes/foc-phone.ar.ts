@@ -3,9 +3,11 @@
  * word for word copy of the English.
  */
 export const ar: Record<string, string> = {
-  'focPhone.page.title': 'استوديو التركيز',
-  'focPhone.page.subtitle':
-    'عمل عميق محمي، وتتبع صادق للتشتت، وعهود التزام مسبق على طريقة أوليسيس.',
+  'focPhone.page.title': 'التركيز',
+  'focPhone.page.hintStandard':
+    'العادي: بلوك واحد بوقت محدد. بعد أن يبدأ تتحول هذه الصفحة إلى ساعة.',
+  'focPhone.page.hintMax':
+    'الأقصى: وقت محدد لا تبقى مفتوحة فيه إلا المواقع والتطبيقات التي تسمح بها. الخروج المبكر يحتاج دقيقة انتظار وسببا مكتوبا ورمز PIN.',
   'focPhone.draft.immersive': 'مشهد غامر',
   'focPhone.draft.pacer': 'منظّم التنفس',
   'focPhone.draft.taskPlaceholder': 'مهمة واحدة فقط (وضع مشغّل المهمة): ما الذي ستُنجزه؟',
@@ -25,11 +27,10 @@ export const ar: Record<string, string> = {
   'focPhone.running.forest3d': 'الغابة ثلاثية الأبعاد',
   'focPhone.running.calm2d': 'هدوء ثنائي الأبعاد',
   'focPhone.running.sanctuary': 'الملاذ ثلاثي الأبعاد ←',
-  // الاتجاه الأول: بلوك واحد.
+  // البطاقة الأولى في التبويب العادي: بلوك واحد.
   'focPhone.block.title': 'التركيز',
-  'focPhone.block.subtitle':
-    'بلوك واحد في المرة: اكتب ما ستعمل عليه، اختر المدة، وبعدها تتحول الصفحة إلى ساعة.',
-  'focPhone.block.task': 'على ماذا ستعمل',
+  'focPhone.block.subtitle': 'اختر المدة وابدأ. تتحول هذه الصفحة إلى ساعة حتى ينتهي البلوك.',
+  'focPhone.block.task': 'على ماذا ستعمل (اختياري)',
   'focPhone.block.taskPlaceholder': 'مثال: تمارين الفصل الرابع',
   'focPhone.block.lengths': 'المدة',
   'focPhone.block.minutes':
@@ -37,13 +38,12 @@ export const ar: Record<string, string> = {
   'focPhone.block.start':
     'ابدأ {minutes, plural, zero {دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}',
   'focPhone.block.afterStart':
-    'بعدها تتحول الصفحة إلى ساعة وتُحسب مرات تبديل التبويب. الخروج المبكر يسألك عن السبب قبل أن يسمح لك بالخروج.',
-  'focPhone.block.more': 'كل ما تبقى في هذه الصفحة',
+    'أثناء البلوك تُحسب مرات تبديل التبويب. إذا خرجت مبكرا، يسألك التطبيق عن السبب أولا.',
+  'focPhone.block.more': 'المزيد: التدفق والمشهد والصوت وخطة اليوم والقفل',
   'focPhone.page.tabStandard': 'التركيز العادي',
   'focPhone.page.tabMax': 'وضع التركيز الأقصى',
   'focPhone.history.title': 'سجل الجلسات',
   'focPhone.history.errorTitle': 'تعذّر تحميل سجل الجلسات',
   'focPhone.history.emptyTitle': 'لا توجد جلسات بعد',
-  'focPhone.history.emptyBody':
-    'ابدأ أول بلوك محمي من الأعلى: البلوكات المكتملة وعدد مرات التشتت الصادق تظهر هنا.',
+  'focPhone.history.emptyBody': 'ستظهر هنا بلوكاتك المكتملة، مع عدد مرات تبديلك للتبويب.',
 }
