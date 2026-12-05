@@ -437,8 +437,14 @@ export function computeRecordNaturalKey(
       return `date:${str(row['date'])}`
     case 'mnemonic_tables':
       return `sys:${str(row['system'])}:code:${str(row['code'])}`
-    case 'sources':
-      return `title:${str(row['title'])}:created:${str(row['added_at'] || row['created_at'])}`
+    case 'sources': {
+      // A row with no workspace, or the 'local' default, keeps the key it always had, so existing
+      // tombstones and cross-device matches for local sources do not change. Only a row in another
+      // workspace gets the workspace prefix, so two workspaces' same-titled sources stay two rows.
+      const natural = `title:${str(row['title'])}:created:${str(row['added_at'] || row['created_at'])}`
+      const workspace = str(row['workspace_id'])
+      return workspace && workspace !== 'local' ? `ws:${workspace}:${natural}` : natural
+    }
     case 'sq3r_sessions':
       return `src:${str(row['source_id'])}`
     case 'highlights':
