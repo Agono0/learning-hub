@@ -65,3 +65,12 @@ describe('WeightsLine locale', () => {
     expect(out).toContain(t.t('l9.gb.weights'))
   })
 })
+
+describe('CourseGradebookPanel save', () => {
+  it('re-seeds the weight rows from the saved view, as a refresh does (#2542)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync(new URL('../src/components/CourseGradebookPanel.tsx', import.meta.url), 'utf8')
+    const act = src.slice(src.indexOf('const act = async'))
+    expect(act.slice(0, act.indexOf('finally'))).toContain('seedRows(res)')
+  })
+})
