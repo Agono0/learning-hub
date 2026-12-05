@@ -347,7 +347,7 @@ export function DashboardCustomizer({
                       tabIndex={-1}
                       aria-label={t('designer.layout.grip', { name: title(p.widget) })}
                       onPointerDown={(e) => startPointer(e, s.id, 'move')}
-                      className="cursor-grab touch-none rounded-md p-1 text-secondary hover:bg-black/5 dark:hover:bg-white/10"
+                      className="grid cursor-grab touch-none place-items-center rounded-md p-1 text-secondary hover:bg-black/5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 dark:hover:bg-white/10"
                     >
                       <GripVertical size={16} aria-hidden />
                     </button>
@@ -357,7 +357,7 @@ export function DashboardCustomizer({
                     type="button"
                     onClick={() => hideWidget(s.id)}
                     aria-label={t('designer.layout.remove', { name: title(p.widget) })}
-                    className="rounded-md p-1 text-secondary hover:bg-black/5 dark:hover:bg-white/10"
+                    className="grid place-items-center rounded-md p-1 text-secondary hover:bg-black/5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 dark:hover:bg-white/10"
                   >
                     <X size={16} aria-hidden />
                   </button>
@@ -368,14 +368,17 @@ export function DashboardCustomizer({
                 <span
                   role="presentation"
                   onPointerDown={(e) => startPointer(e, s.id, 'resize')}
-                  className="absolute bottom-0 h-5 w-5 cursor-nwse-resize touch-none end-0 rounded-ee-[16px] border-b-2 border-e-2 border-indigo-500/60"
+                  className="absolute bottom-0 h-5 w-5 cursor-nwse-resize touch-none end-0 rounded-ee-[16px] border-b-2 border-e-2 border-indigo-500/60 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
                 />
               </div>
             )
           })}
         </div>
 
-        <aside className="panel space-y-3" aria-label={t('designer.layout.catalog')}>
+        <aside
+          className="panel space-y-3 max-lg:order-first"
+          aria-label={t('designer.layout.catalog')}
+        >
           <h2 className="text-sm font-semibold">{t('designer.layout.catalog')}</h2>
           <TextField
             label={t('designer.layout.search')}
