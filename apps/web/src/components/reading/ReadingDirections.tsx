@@ -18,7 +18,7 @@
  *    queue keeps its shape, and the empty line sits inside that structure instead of replacing it.
  */
 import React, { useState } from 'react'
-import { BookOpen, ListChecks, Plus, Sparkles, ArrowRight } from 'lucide-react'
+import { BookOpen, ChevronDown, ListChecks, Plus, Sparkles, ArrowRight } from 'lucide-react'
 import { Button, PageHeader, ProgressBar, Tabs } from '@/ui'
 // The barrel does not re-export Markdown on purpose (src/ui/index.ts:119); it is imported directly.
 import { Markdown } from '@/ui/Markdown'
@@ -79,9 +79,18 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
   const { variant, lang, sources, detail, onSelect, onContinue, onAddSource, t } = props
   const c = directionCopy(READING_DIRECTION_COPY, lang)
   const [shelfOpen, setShelfOpen] = useState(false)
+  // Direction A opens the study modes from the action row; a permanent strip above the passage
+  // would compete with the passage for the top of the page, which is the thing A must not do.
+  const [modesOpen, setModesOpen] = useState(false)
 
   if (variant === 'a') {
     const source = detail?.source
+    const modes = [
+      { key: 'incremental', label: t('l6rs.studyTab.incremental'), icon: <BookOpen className="h-3.5 w-3.5" aria-hidden /> },
+      { key: 'sq3r', label: t('l6rs.studyTab.sq3r'), icon: <ListChecks className="h-3.5 w-3.5" aria-hidden /> },
+      { key: 'exposure', label: t('l6rs.studyTab.ledger'), icon: <Sparkles className="h-3.5 w-3.5" aria-hidden /> },
+    ]
+    const currentMode = modes.find((mode) => mode.key === props.mode) ?? modes[0]
     return (
       <MotionSurface id="reading.page" as="div" className="space-y-4">
         <PageHeader
@@ -95,7 +104,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
         />
 
         {detail && source ? (
-          <div className="panel p-4">
+          <div className="panel w-fit max-w-full p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h2 dir="auto" className="min-w-0 truncate text-lg font-semibold text-strong">
                 {source.title}
@@ -111,7 +120,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                 className="h-1"
               />
             </div>
-            <div className="mt-3 max-h-[52vh] overflow-y-auto text-sm leading-relaxed">
+            <div className="mt-3 max-h-[52vh] max-w-[62ch] overflow-y-auto text-sm leading-relaxed">
               <Markdown>{detail.fragment.text}</Markdown>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
@@ -123,13 +132,45 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                 <BookOpen className="h-4 w-4" aria-hidden /> {c('a.shelf')} ·{' '}
                 {c('a.sources', { count: sources.length })}
               </Button>
+              <Button
+                variant="ghost"
+                onClick={() => setModesOpen((open) => !open)}
+                aria-expanded={modesOpen}
+                aria-controls="reading-modes"
+              >
+                {currentMode.icon} {currentMode.label}
+                <ChevronDown className={`h-4 w-4 transition-transform ${modesOpen ? 'rotate-180' : ''}`} aria-hidden />
+              </Button>
             </div>
+            {modesOpen && (
+              <div id="reading-modes" className="mt-2 flex flex-wrap gap-2">
+                {modes.map((mode) => (
+                  <button
+                    key={mode.key}
+                    type="button"
+                    aria-pressed={props.mode === mode.key}
+                    onClick={() => {
+                      props.onMode(mode.key as typeof props.mode)
+                      setModesOpen(false)
+                    }}
+                    className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 text-xs ${
+                      props.mode === mode.key
+                        ? 'border-indigo-500 bg-indigo-500/10 text-body'
+                        : 'border-neutral-200 text-secondary dark:border-(--hub-border)'
+                    }`}
+                  >
+                    {mode.icon}
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
+            )}
             <p className="mt-2 text-xs text-tertiary">
               {c('a.words', { count: detail.fragment.words })}
             </p>
           </div>
         ) : (
-          <div className="panel p-4">
+          <div className="panel w-fit max-w-full p-4">
             <h2 className="text-base font-semibold text-strong">{c('a.emptyTitle')}</h2>
             <p className="mt-1 text-sm text-secondary">{c('a.emptyBody')}</p>
             <Button variant="primary" className="mt-3" onClick={onAddSource}>
@@ -174,6 +215,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
             </Button>
           }
         />
+        <div className="[&_button]:min-h-11">
         <Tabs
           label={c('b.mode')}
           value={props.mode}
@@ -196,6 +238,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
             },
           ]}
         />
+        </div>
         {detail ? (
           <div className="panel p-4">
             <div className="flex items-baseline justify-between gap-3">
@@ -213,11 +256,11 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                 className="h-1"
               />
             </div>
-            <div className="mt-3 max-h-[54vh] overflow-y-auto text-[15px] leading-7">
+            <div className="mt-3 max-h-[54vh] max-w-[68ch] overflow-y-auto text-[15px] leading-7">
               <Markdown>{detail.fragment.text}</Markdown>
             </div>
             <div className="mt-3 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-              <Button variant="primary" className="w-full" onClick={onContinue}>
+              <Button variant="primary" onClick={onContinue}>
                 {detail.fragment.done ? c('a.atEnd') : c('a.continue')}
                 <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
               </Button>
