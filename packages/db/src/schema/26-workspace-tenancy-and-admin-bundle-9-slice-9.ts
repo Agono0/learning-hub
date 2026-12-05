@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Workspace tenancy and admin (bundle 9 slice 9g, spec 15.4/15.12/15.14) ── */
 
-import { sqliteTable as table, index, integer, primaryKey, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 
 // ─── Workspace tenancy and admin (bundle 9 slice 9g, spec 15.4/15.12/15.14) ──
 //

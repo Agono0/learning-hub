@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ──────── */
 
-import { sqliteTable as table, index, integer, primaryKey, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 
 // ─── Automations, webhooks and API keys (lane L7, migrations 100-102) ────────
 // All of these are device-local (sync.ts SKIP_TABLES): rules and runs belong to the

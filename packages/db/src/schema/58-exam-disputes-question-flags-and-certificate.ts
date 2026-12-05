@@ -1,6 +1,14 @@
 /** Split from schema.ts — // ─── Exam disputes, question flags and certificates (spec 24/14 ARE-166..173, 24.38 ARE-330, */
 
-import { sqliteTable as table, index, integer, primaryKey, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { quickCaptures } from './15-desktop-mobile-power-tools-m12'
 import { databases } from './25-ambient-focus-bundle-5'
 import { examAttempts } from './51-exam-system-profiles-spec-24-01-are-001'

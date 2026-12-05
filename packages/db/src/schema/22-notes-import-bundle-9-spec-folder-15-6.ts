@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Notes import (bundle 9, spec folder 15.6) ────────────────────────────── */
 
-import { sqliteTable as table, index, integer, primaryKey, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { pageWorkspaces, workspacePages } from './24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
 import { tags } from './54-capture-inbox-rules-l6-spec-17-25-rls-001-00'
 

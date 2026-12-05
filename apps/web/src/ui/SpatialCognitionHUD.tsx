@@ -17,7 +17,8 @@ import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import { Activity, Info, Award, Check, Compass, Gauge, RotateCw, Zap } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './ui-lane-catalogs'
+import './lane-catalogs/l10c-studios'
+import './lane-catalogs/s57-hud-keys'
 
 export interface SpatialCognitionHUDProps {
   metrics: SpatialVisualizationMetrics

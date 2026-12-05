@@ -1,5 +1,7 @@
 # 27.18 Keys the service holds
 
+**Status:** reachable - `apps/web/src/server/handlers/backup/health/route.ts` exists and the import graph reaches it; `packages/core/tests/auth-member-sessions.test.ts` imports it; not driven in a browser.
+
 The service holds keys of its own. These entries keep them separate from user keys and make their custody reviewable.
 
 ### ENC-170 What the service holds

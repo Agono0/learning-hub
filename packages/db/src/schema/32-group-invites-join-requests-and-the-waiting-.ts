@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Group invites, join requests and the waiting list (lane L9, migration 113) ─ */
 
-import { sqliteTable as table, index, integer, primaryKey, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { guilds } from './17-multiplayer-guilds-1v1-duels-seasonal-progre'
 
 // ─── Group invites, join requests and the waiting list (lane L9, migration 113) ─

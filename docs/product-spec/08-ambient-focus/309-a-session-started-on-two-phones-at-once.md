@@ -1,5 +1,7 @@
 # 08.309 Ambient focus: a session started on two phones at once
 
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The app's own first session on a new phone is AMB-28100, the record when the phone is shared with a family member is AMB-26600, and the record lives in `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-30900 A session started on two phones at once

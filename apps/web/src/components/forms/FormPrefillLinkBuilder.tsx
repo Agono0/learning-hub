@@ -29,7 +29,7 @@ export function FormPrefillLinkBuilder({
   publicId,
   loading,
   error,
-  locale = 'en',
+  locale,
 }: {
   fields: EditorField[]
   properties: SnapshotProperty[]

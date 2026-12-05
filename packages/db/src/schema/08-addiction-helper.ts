@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Addiction helper ─────────────────────────────────────────────────────── */
 
-import { sqliteTable as table, index, integer, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { notes } from './01-content'
 
 // ─── Addiction helper ───────────────────────────────────────────────────────

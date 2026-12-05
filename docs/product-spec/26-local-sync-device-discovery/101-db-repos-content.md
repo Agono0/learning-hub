@@ -1,5 +1,7 @@
 # Database repositories: reminders, images, search, notes, tasks
 
+**Status:** reachable - `packages/db/src/repos/images.ts` exists and the import graph reaches it; `packages/db/tests/search-scoped.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/repos/{reminders,images,search,notes,tasks}.ts` (headers and interfaces read this session).
 
 ### DISC-384 Reminders repository and dispatch audit trail

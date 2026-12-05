@@ -1,5 +1,7 @@
 # 09.126 Room join refusal messages
 
+**Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab by reading apps/worker/src/study-room.ts (resolveJoinIdentity, reject) and JOIN_ASSERTION_MAX_TTL_MS in packages/core/src/identity-crypto.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. The server refuses with a code; these entries specify what the client says.
 
 ### COL-1290 Message for a malformed assertion

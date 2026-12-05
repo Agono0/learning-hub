@@ -1,6 +1,14 @@
 /** Split from schema.ts — // ─── Ultimate Cognitive Expansion (Phases 1–5) ───────────────────────────── */
 
-import { sqliteTable as table, index, integer, primaryKey, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { cards, decks, notes } from './01-content'
 import { palaces } from './02-memory-systems'
 import { courses } from './04-curriculum'

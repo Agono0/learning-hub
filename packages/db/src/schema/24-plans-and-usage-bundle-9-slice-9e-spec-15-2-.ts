@@ -1,6 +1,14 @@
 /** Split from schema.ts — // ─── Plans and usage (bundle 9 slice 9e, spec 15.2/15.3) ──────────────────── */
 
-import { sqliteTable as table, index, integer, primaryKey, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 
 // ─── Plans and usage (bundle 9 slice 9e, spec 15.2/15.3) ────────────────────
 // Device-local by design (sync.ts SKIP_TABLES): entitlement and meter state is

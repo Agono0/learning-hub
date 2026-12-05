@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Community library items (lane L9, migration 150) ─────────────────────── */
 
-import { sqliteTable as table, index, integer, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { notes } from './01-content'
 import { courses, tracks } from './04-curriculum'
 

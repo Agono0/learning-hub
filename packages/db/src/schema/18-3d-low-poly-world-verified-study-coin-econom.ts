@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── 3D Low-Poly World & Verified Study Coin Economy (M16) ──────────────── */
 
-import { sqliteTable as table, index, integer, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 
 // ─── 3D Low-Poly World & Verified Study Coin Economy (M16) ────────────────
 

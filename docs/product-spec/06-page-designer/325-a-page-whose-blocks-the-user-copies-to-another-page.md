@@ -1,5 +1,7 @@
 # 06.325 Page designer: a page whose own blocks the user copies to another page
 
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user duplicates on one page is DSG-31900, a page whose style the user takes from another page is DSG-28200, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-32500 A page whose own blocks the user copies to another page

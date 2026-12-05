@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Elaborative Interrogation (fact bank, adaptive state, attempt log) ───── */
 
-import { sqliteTable as table, index, integer, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { cards } from './01-content'
 import { tags } from './54-capture-inbox-rules-l6-spec-17-25-rls-001-00'
 

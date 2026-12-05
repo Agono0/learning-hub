@@ -1,6 +1,14 @@
 /** Split from schema.ts — // ─── Section 6 slice S6-AJ: page shell readers (spec 04.44, 05.17, 05.34, 05 KNW-510) ───────── */
 
-import { sqliteTable as table, index, integer, primaryKey, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
 import { courses, lessons } from './04-curriculum'
 

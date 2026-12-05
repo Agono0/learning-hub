@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Competitive Study Leagues (lh-leagues/v1) ──────────────────────────── */
 
-import { sqliteTable as table, index, integer, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 
 // ─── Competitive Study Leagues (lh-leagues/v1) ────────────────────────────
 // Seasonal leagues: five divisions, weekly rounds, promotion/relegation.

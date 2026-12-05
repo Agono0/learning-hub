@@ -1,6 +1,14 @@
 /** Split from schema.ts — // ─── Offline exam packs (spec 24/07 ARE-086 to ARE-090) ───────────────────── */
 
-import { sqliteTable as table, index, integer, primaryKey, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
 import { decks } from './01-content'
 import { courses } from './04-curriculum'

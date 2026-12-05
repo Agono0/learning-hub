@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Publishing a page to the web (PGS-290 to PGS-295, migration 427) ─────── */
 
-import { sqliteTable as table, index, integer, primaryKey, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { pageWorkspaces, workspacePages } from './24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
 
 // ─── Publishing a page to the web (PGS-290 to PGS-295, migration 427) ───────

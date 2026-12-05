@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Page learning plans (spec 05 KNW-204 to KNW-206, migrations 084-085) ─── */
 
-import { sqliteTable as table, index, integer, primaryKey, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 
 // ─── Page learning plans (spec 05 KNW-204 to KNW-206, migrations 084-085) ───
 

@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Ink: vector pages, strokes and pen presets (L6d, spec 18/01, migrations 385-386) ─── */
 
-import { sqliteTable as table, index, integer, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
 
 // ─── Ink: vector pages, strokes and pen presets (L6d, spec 18/01, migrations 385-386) ───

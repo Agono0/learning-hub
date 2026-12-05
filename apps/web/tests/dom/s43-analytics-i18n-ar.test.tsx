@@ -123,8 +123,10 @@ describe('/analytics in Arabic', () => {
     expect(Object.keys(laneAr).sort()).toEqual(Object.keys(laneEn).sort())
     for (const [key, value] of Object.entries(laneAr)) {
       expect(value.length, key).toBeGreaterThan(0)
-      // A value with no Latin letters (punctuation only) needs no translation.
-      if (/[A-Za-z]/.test(laneEn[key]!)) expect(value, key).not.toBe(laneEn[key])
+      // A value with no Latin letters (punctuation only) needs no translation. A placeholder name
+      // such as {count} is not an English word, so a message that is only a placeholder has none.
+      if (/[A-Za-z]/.test(laneEn[key]!.replace(/\{\w+\}/g, '')))
+        expect(value, key).not.toBe(laneEn[key])
     }
   })
 

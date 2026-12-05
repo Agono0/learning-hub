@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Courses that depend on each other (lane L9, migration 112) ────────────── */
 
-import { sqliteTable as table, index, integer, primaryKey, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { courses } from './04-curriculum'
 
 // ─── Courses that depend on each other (lane L9, migration 112) ──────────────

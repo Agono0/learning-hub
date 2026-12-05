@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Human systems ────────────────────────────────────────────────────────── */
 
-import { sqliteTable as table, index, integer, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { tags } from './54-capture-inbox-rules-l6-spec-17-25-rls-001-00'
 
 // ─── Human systems ──────────────────────────────────────────────────────────

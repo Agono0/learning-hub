@@ -1,6 +1,13 @@
 /** Split from schema.ts — // ─── Desktop & Mobile Power Tools (M12) ─────────────────────────────────────── */
 
-import { sqliteTable as table, index, integer, primaryKey, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import { cards } from './01-content'
 import { tags } from './54-capture-inbox-rules-l6-spec-17-25-rls-001-00'
 

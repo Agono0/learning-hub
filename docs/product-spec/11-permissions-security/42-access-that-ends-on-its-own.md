@@ -1,5 +1,7 @@
 # 11.42 Access that ends on its own
 
+**Status:** reachable - `packages/core/src/permissions/index.ts` exists and the import graph reaches it; `packages/core/tests/review.test.ts` imports it; not driven in a browser.
+
 Some access should not last. These entries define time bounded grants: who can give them, what they cover, and what happens to the work when the clock runs out.
 
 ### PRM-460 A grant with an end date

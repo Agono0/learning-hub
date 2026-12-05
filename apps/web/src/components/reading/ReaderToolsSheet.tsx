@@ -17,6 +17,7 @@
  *   record behind them.
  */
 import React from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { Sheet, Toggle } from '@/ui'
 import {
   MARGIN_STEPS,
@@ -192,7 +193,7 @@ export function ReaderToolsSheet({
                       : 'rounded-lg px-3 py-1 text-xs text-secondary'
                   }
                 >
-                  {step}%
+                  {formatAppNumber(step)}%
                 </button>
               ))}
             </div>

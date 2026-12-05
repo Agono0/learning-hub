@@ -1,5 +1,7 @@
 # 07.256 Design marketplace: a price the publisher changes after a sale
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The price on an item page is MKT-6000, a purchase is MKT-9300, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-25600 A price the publisher changes after a sale

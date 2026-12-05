@@ -1,5 +1,7 @@
 # 12.67 History batch rollback
 
+**Status:** reachable - `packages/core/src/share-channels/engine.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab against packages/db/src/sync.ts and packages/core/src/share-channels/engine.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. An owner can undo one bad sync batch.
 
 ### HIS-730 Roll back a sync batch

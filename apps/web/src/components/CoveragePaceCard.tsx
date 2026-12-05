@@ -11,6 +11,7 @@ import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock } from 'lucide-react'
 import { dayKeyInZone, dayLengthHours } from '@learning-hub/core/planning-zones/index'
+import { MINUTES_PER_DAY } from '@learning-hub/core/study-calendar/days'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
@@ -126,7 +127,11 @@ export function CoveragePaceCard({ courseId }: { courseId: number }) {
           className="w-44"
           inputMode="numeric"
           value={capacity}
-          error={cap === null || cap > 1440 ? t('l6.pace.capacityError') : undefined}
+          error={
+            cap === null || cap > MINUTES_PER_DAY
+              ? t('l6.pace.capacityError', { min: 0, max: MINUTES_PER_DAY })
+              : undefined
+          }
           onChange={(e) => setCapacity(e.target.value)}
         />
       </div>

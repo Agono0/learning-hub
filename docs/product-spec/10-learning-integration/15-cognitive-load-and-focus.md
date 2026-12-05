@@ -1,5 +1,7 @@
 # 10.15 Cognitive load, focus sessions and circadian timing
 
+**Status:** reachable - `packages/core/src/circadian/alertness.ts` exists and the import graph reaches it; `packages/core/tests/circadian-alertness.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `97d365d5` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the load and attention surfaces around study: the intrinsic/extraneous/germane decomposition the engine already computes, the flow balancer, the global focus timer, and the circadian alertness curve. The review session is `04-review-session-and-card-state.md`; readiness is `12-readiness-forecast-and-stats.md`.
 
 Read in the tree before writing:

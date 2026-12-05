@@ -1,5 +1,7 @@
 # 07.307 Design marketplace: a reader who buys the same item twice
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who gets two receipts is MKT-29300, a reader who buys again after a lapse is MKT-28100, and purchase records live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-30700 A reader who buys the same item twice

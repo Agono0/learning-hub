@@ -1,6 +1,14 @@
 /** Split from schema.ts — // ─── The kept cleaned source (SNAP-1, spec 17.09 CNV-008) ─────────────────────────────────── */
 
-import { sqliteTable as table, index, integer, primaryKey, real, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  real,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 
 // ─── The kept cleaned source (SNAP-1, spec 17.09 CNV-008) ───────────────────────────────────
 

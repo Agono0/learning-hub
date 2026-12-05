@@ -1,5 +1,7 @@
 # 48-03 Implementation intentions
 
+**Status:** reachable - `apps/web/src/lib/api.ts` exists and the import graph reaches it; `apps/web/tests/api-helpers.test.ts` imports it; not driven in a browser.
+
 Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template content), route and studio contracts in `25-platform-specific/214-api-handlers-j.md`, `199-web-components-n.md`, `244-core-modules-m.md` and `135-web-test-studio-ssr-b.md`. This file states the as-built scoring and projection rules.
 
 ### IMI-101 AS-BUILT: plan quality uses substring markers and cannot pass 93
