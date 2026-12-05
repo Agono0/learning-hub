@@ -17,6 +17,7 @@ import {
   siteMeta,
 } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
+import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
 
 function publicHeaders(
@@ -35,11 +36,34 @@ function publicHeaders(
   }
 }
 
+/**
+ * The same neutral shape for a caller reading too fast, as `/api/public/pages/[token]` answers.
+ * Nothing about the address is said either way.
+ */
+function throttled(): Response {
+  return Response.json(
+    { error: 'too_many_requests' },
+    {
+      status: 429,
+      headers: {
+        'x-robots-tag': 'noindex, nofollow',
+        'cache-control': 'no-store',
+        'referrer-policy': 'no-referrer',
+        'retry-after': '60',
+      },
+    },
+  )
+}
+
 export const GET = withRoute(async (req: Request) => {
   const publicId = publicSiteIdParam(req)
   const url = new URL(req.url)
   const path = url.searchParams.get('path')
   const now = Date.now()
+  // Every other public surface in this slice throttles before it looks anything up; this one did
+  // not, so an anonymous caller could drive the page read and its index refresh unthrottled
+  // (issue #2391). Counted before the lookup, so a wrong address costs the same as a live one.
+  if (!allowRead(clientKey(clientAddress(req)), now)) return throttled()
   // The visitor's language is a query, never a redirect: a page with no
   // counterpart in that language is served as it is and says it fell back.
   const language = url.searchParams.get('lang')
