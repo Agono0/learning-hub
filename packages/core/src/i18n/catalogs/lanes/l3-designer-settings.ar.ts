@@ -157,6 +157,8 @@ export const ar: Record<string, string> = {
   'shell.navShort.tasks-projects': 'المشاريع',
   'shell.nav.tasks-tags': 'الوسوم',
   'shell.navShort.tasks-tags': 'الوسوم',
+  'shell.nav.tags': 'سجل الوسوم',
+  'shell.navShort.tags': 'السجل',
   'shell.nav.habits': 'العادات',
   'shell.nav.motivation': 'الدافعية',
   'shell.nav.journal': 'اليوميات',
