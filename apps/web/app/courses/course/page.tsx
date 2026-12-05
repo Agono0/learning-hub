@@ -62,6 +62,7 @@ import {
   Sheet,
   Skeleton,
   TextArea,
+  LoadFailure,
 } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { staggerDelay } from '@/lib/motion'
@@ -178,7 +179,6 @@ function ImproveSheet({
             />
           </div>
         )}
-        {build.error && <Callout tone="danger">{build.error.message}</Callout>}
       </div>
     </Sheet>
   )
@@ -190,7 +190,7 @@ function Course() {
   const t = useAppTranslator(locale)
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.course(id ?? 0),
     queryFn: () => curriculumApi.course(id!),
     enabled: id !== null,
@@ -227,7 +227,9 @@ function Course() {
         <Skeleton className="h-40 w-full" />
       </div>
     )
-  if (error || !data) return <Callout tone="danger">{error?.message ?? 'Course not found'}</Callout>
+  if (error)
+    return <LoadFailure error={error} what="this course" onRetry={() => void refetch()} />
+  if (!data) return <Callout tone="danger">Course not found</Callout>
 
   const { course, modules, projects, exam, certificate } = data
   const next = course.nextLesson
