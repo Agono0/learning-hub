@@ -40,7 +40,7 @@ export function FormSettingsPanel({
   settings,
   timeLimitMinutes,
   saved,
-  locale = 'en',
+  locale: requestedLocale,
 }: {
   formId: string
   settings: Record<string, unknown>
@@ -50,7 +50,8 @@ export function FormSettingsPanel({
   /** The reader's locale for the timed copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = useAppTranslator(locale)
+  const tr = useAppTranslator(requestedLocale)
+  const locale = tr.locale
   // ORP-001: the limit the owner chose, held in the panel until saved with the
   // rest of the settings.
   const [oneResponsePer, setOneResponsePer] = useState<'off' | 'account' | 'email'>(
