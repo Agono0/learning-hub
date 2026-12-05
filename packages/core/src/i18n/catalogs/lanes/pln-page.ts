@@ -39,6 +39,7 @@ export const en: Record<string, string> = {
     'The weekly template and its calendar blocks are deleted. You can rebuild a new plan any time. Your courses and progress are not touched.',
   'pln.page.keep': 'Keep it',
   'pln.page.remove': 'Remove plan',
+  'pln.page.tasksTitle': 'Task planner — next 7 days',
   'pln.mx.target': 'Target Minutes / Week',
   'pln.mx.restDay': 'Designated Rest Day',
   'pln.mx.restNone': 'None (7 active days)',
