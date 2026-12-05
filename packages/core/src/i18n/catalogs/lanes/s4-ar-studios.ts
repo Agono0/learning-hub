@@ -869,4 +869,5 @@ export const en: Record<string, string> = {
   's4m.chrome.transactiveSynthesis': 'Transactive Synthesis',
   's4m.chrome.transactiveJustification': 'Transactive Justification',
   's4m.chrome.exportToReview': 'Export to Review Engine',
+  's4m.chrome.topBottleneck': 'Top Foundation Bottleneck: {name}',
 }

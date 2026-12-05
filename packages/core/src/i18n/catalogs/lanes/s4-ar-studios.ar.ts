@@ -868,4 +868,5 @@ export const ar: Record<string, string> = {
   's4m.chrome.transactiveSynthesis': 'تركيب تبادلي',
   's4m.chrome.transactiveJustification': 'تسويغ تبادلي',
   's4m.chrome.exportToReview': 'تصدير إلى محرك المراجعة',
+  's4m.chrome.topBottleneck': 'عنق الزجاجة الأساسي: {name}',
 }

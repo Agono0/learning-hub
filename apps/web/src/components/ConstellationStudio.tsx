@@ -925,9 +925,7 @@ export function ConstellationStudio({
           ) : bottlenecks.length > 0 ? (
             <div className="flex items-center gap-1.5 text-danger-text font-medium">
               <Zap className="h-3.5 w-3.5 text-danger-text" />
-              <span>
-                Top Foundation Bottleneck: <strong>{bottlenecks[0]!.title}</strong>
-              </span>
+              <span>{t('s4m.chrome.topBottleneck', { name: bottlenecks[0]!.title })}</span>
             </div>
           ) : null}
         </div>
