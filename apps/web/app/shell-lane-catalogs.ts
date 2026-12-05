@@ -32,8 +32,10 @@ import { en as en_a6f_focus_goal } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_bulk_share_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/bulk-share-S6-U'
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
 import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'interference-page': en_interference_page,
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import React from 'react'
-import { BreathingCoherenceStudio } from '../src/components/BreathingCoherenceStudio'
+import { BreathingCoherenceStudio } from '../src/components/coherence/BreathingCoherenceStudio'
 import { SleepConsolidationStudio } from '../src/components/SleepConsolidationStudio'
 import { AudioCommuteStudio } from '../src/components/AudioCommuteStudio'
 
