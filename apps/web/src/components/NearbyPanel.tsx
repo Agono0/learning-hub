@@ -1349,15 +1349,23 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
   const cancelSession = useCallback(async () => {
     if (session) {
-      await apiSend('/api/nearby/pairing', 'POST', {
-        action: 'cancel',
-        sessionId: session.sessionId,
-      }).catch(() => undefined)
+      try {
+        await apiSend('/api/nearby/pairing', 'POST', {
+          action: 'cancel',
+          sessionId: session.sessionId,
+        })
+      } catch {
+        // The cancel never reached the server, so the pairing is still open there. Clearing it
+        // here would leave the screen saying the pairing is gone while the other device still
+        // holds it: the session stays on screen and the sheet says what happened.
+        setPairError(t('nearby.pair.cancelFailed'))
+        return
+      }
     }
     setSession(null)
     setPairError(null)
     setSheet('closed')
-  }, [session])
+  }, [session, t])
 
   const confirmCode = useCallback(async () => {
     if (!session) return
