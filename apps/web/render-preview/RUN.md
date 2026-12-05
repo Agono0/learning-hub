@@ -77,9 +77,16 @@ Flags that describe a shot: `--page`, `--state` (comma-separated), `--query` (te
 `--palette`, `--json`.
 
 Every shot prints what decides the layout, the same numbers the old runners printed: whether the
-document scrolls sideways, the width of each table, the `--hub-bg`/`--hub-panel` the palette resolved
-to, the preset's own probe, and any console or page error. It exits non-zero on a sideways scroll or
-a failed check, so a shot can gate a lane.
+document scrolls sideways, the width of each table, the frame's own `bg=` and `panel=` pixels, the
+preset's own probe, and any console or page error. It exits non-zero on a sideways scroll or a
+failed check, so a shot can gate a lane.
+
+`bg=` and `panel=` are read back from the PNG the shot just wrote: `bg` is the most common pixel of
+the picture and `panel` the pixel at the centre of the first `.panel` box (no `.panel`, no `panel=`).
+They used to print `--hub-bg`/`--hub-panel`, which are tokens: `--hub-bg` resolves on `:root` in both
+modes, so a light frame that painted cream `rgb(253, 253, 251)` was reported as `bg=#181715`, and a
+lane read that as a palette that did not invert. A field that says `bg=` has to come from the pixels
+the frame ends up with.
 
 ### The port table
 
