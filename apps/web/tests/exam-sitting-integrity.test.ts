@@ -22,11 +22,30 @@ import {
   type OralAnswerView,
   type OralRubricView,
 } from '@/components/exam-profiles/ExamSittingStudio'
+import { en as sittingCatalog } from '../../../packages/core/src/i18n/catalogs/lanes/are-sitting'
 import {
   DEFAULT_ORAL_RUBRIC,
   NEVER_COLLECTED,
   COLLECTED_SIGNALS,
 } from '@learning-hub/core/exam-profiles'
+
+/**
+ * The component paints the catalog value for a key, not the key. The test names the key and
+ * looks the value up, so a reworded line does not turn it red and a missing key does. Text
+ * with a placeholder is matched up to the placeholder, and the markup escapes what a browser
+ * would.
+ */
+const say = (key: string): string => {
+  const value = sittingCatalog[key]
+  if (value === undefined) throw new Error(`no catalog value for ${key}`)
+  return value
+    .split('{')[0]
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+}
 
 const rubric: OralRubricView = {
   id: DEFAULT_ORAL_RUBRIC.id,
@@ -85,8 +104,8 @@ describe('the disclosure before a sitting (ARE-540)', () => {
 
   it('renders the sheet with both answers', () => {
     expect(html).toContain('data-testid="exam-integrity-sheet"')
-    expect(html).toContain('exam.integrity.consent.agree')
-    expect(html).toContain('exam.integrity.consent.decline')
+    expect(html).toContain(say('exam.integrity.consent.agree'))
+    expect(html).toContain(say('exam.integrity.consent.decline'))
   })
 
   it('itemises what is never collected, one line each (ARE-540 rule 2)', () => {
@@ -95,18 +114,18 @@ describe('the disclosure before a sitting (ARE-540)', () => {
       html.indexOf('</ul>', html.indexOf('data-testid="exam-integrity-never"')),
     )
     for (const signal of NEVER_COLLECTED) {
-      expect(list).toContain(signal.key)
+      expect(list).toContain(say(signal.key))
     }
     expect(list.match(/<li/g)?.length).toBe(NEVER_COLLECTED.length)
   })
 
   it('names the mode it is asking about', () => {
-    expect(html).toContain('exam.integrity.mode.warn')
-    expect(html).not.toContain('exam.integrity.mode.end')
+    expect(html).toContain(say('exam.integrity.mode.warn'))
+    expect(html).not.toContain(say('exam.integrity.mode.end'))
   })
 
   it('shows the statement only when the exam requires one', () => {
-    expect(html).not.toContain('exam.integrity.statement.default')
+    expect(html).not.toContain(say('exam.integrity.statement.default'))
     const required = renderToStaticMarkup(
       React.createElement(IntegrityConsentSheet, {
         disclosure: {
@@ -119,8 +138,8 @@ describe('the disclosure before a sitting (ARE-540)', () => {
         onAnswer: () => {},
       }),
     )
-    expect(required).toContain('exam.integrity.statement.default')
-    expect(required).toContain('exam.integrity.mode.end')
+    expect(required).toContain(say('exam.integrity.statement.default'))
+    expect(required).toContain(say('exam.integrity.mode.end'))
   })
 })
 
@@ -130,7 +149,7 @@ describe('what the sitting says once the learner answered (ARE-541)', () => {
       React.createElement(IntegrityNotice, { consent: 'declined', summary: null }),
     )
     expect(html).toContain('data-testid="exam-integrity-notice"')
-    expect(html).toContain('exam.integrity.declinedNotice')
+    expect(html).toContain(say('exam.integrity.declinedNotice'))
   })
 
   it('states the leave count and that signals are not proof', () => {
@@ -140,8 +159,8 @@ describe('what the sitting says once the learner answered (ARE-541)', () => {
         summary: { leaves: 2, totalAwayMs: 28_000 },
       }),
     )
-    expect(html).toContain('exam.integrity.notice.recording')
-    expect(html).toContain('exam.integrity.signalsNotProof')
+    expect(html).toContain(say('exam.integrity.notice.recording'))
+    expect(html).toContain(say('exam.integrity.signalsNotProof'))
   })
 
   it('says nothing at all when no disclosure was asked', () => {
@@ -174,32 +193,32 @@ describe('the recorder (ARE-174 rules 2 to 4)', () => {
 
   it('offers start, not stop, before anything is recorded', () => {
     const html = box()
-    expect(html).toContain('exam.oral.record')
-    expect(html).not.toContain('exam.oral.stop')
+    expect(html).toContain(say('exam.oral.record'))
+    expect(html).not.toContain(say('exam.oral.stop'))
   })
 
   it('offers stop while recording and a re-record once a take exists', () => {
-    expect(box({ state: 'recording' })).toContain('exam.oral.stop')
-    expect(box({ state: 'recorded', mediaAvailable: true })).toContain('exam.oral.rerecord')
+    expect(box({ state: 'recording' })).toContain(say('exam.oral.stop'))
+    expect(box({ state: 'recorded', mediaAvailable: true })).toContain(say('exam.oral.rerecord'))
   })
 
   it('says speech is unavailable and offers typing instead (ARE-174 rule 3)', () => {
     const html = box({ state: 'unavailable' })
     expect(html).toContain('data-testid="exam-oral-unavailable"')
-    expect(html).toContain('exam.oral.unavailable')
+    expect(html).toContain(say('exam.oral.unavailable'))
     // The transcript field is still there: that is the fallback.
-    expect(html).toContain('exam.oral.transcript')
+    expect(html).toContain(say('exam.oral.transcript'))
   })
 
   it('shows the retention choice before the first recording (ARE-178 rule 1)', () => {
     const html = box()
-    expect(html).toContain('exam.oral.retention.keep')
-    expect(html).toContain('exam.oral.retention.afterGrading')
+    expect(html).toContain(say('exam.oral.retention.keep'))
+    expect(html).toContain(say('exam.oral.retention.afterGrading'))
     expect(html).toContain('aria-pressed="true"')
   })
 
   it('says the audio stays on the device, never in the row', () => {
-    expect(box()).toContain('exam.oral.neverAudio')
+    expect(box()).toContain(say('exam.oral.neverAudio'))
   })
 })
 
@@ -219,13 +238,13 @@ describe('the grader (ARE-177, ARE-181)', () => {
     expect(html).toContain('data-testid="exam-oral-grading"')
     expect(html.match(/<select/g)?.length).toBe(rubric.criteria.length)
     expect(html).toContain('the answer, spoken')
-    expect(html).toContain('exam.oral.grading.save')
+    expect(html).toContain(say('exam.oral.grading.save'))
   })
 
   it('says so when the recording was deleted, and keeps the answer readable', () => {
     const html = panel([answer({ mediaRef: null, mediaDeletedAt: '2026-12-04T09:00:00.000Z' })])
     expect(html).toContain('data-testid="exam-oral-media-gone"')
-    expect(html).toContain('exam.oral.grading.mediaGone')
+    expect(html).toContain(say('exam.oral.grading.mediaGone'))
     expect(html).toContain('the answer, spoken')
   })
 
@@ -242,7 +261,7 @@ describe('the grader (ARE-177, ARE-181)', () => {
       }),
     ])
     expect(html).toContain('data-testid="exam-oral-mark"')
-    expect(html).toContain('exam.oral.grading.incomplete')
+    expect(html).toContain(say('exam.oral.grading.incomplete'))
   })
 
   it('renders nothing at all for a sitting with no oral answers', () => {
