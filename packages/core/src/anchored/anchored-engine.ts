@@ -1,3 +1,4 @@
+import { normalizeArabic } from '../i18n/arabic-text'
 import { z } from 'zod'
 /**
  * @file packages/core/src/anchored/anchored-engine.ts
@@ -195,6 +196,31 @@ export function decisionAgreesWithCase(optimalSummary: string, choice: string): 
 }
 
 /**
+ * Arabic words that name each shipped constraint, the twin of the English words taken from the
+ * constraint's name. A learner who writes the justification in Arabic and names the right concept
+ * scores the same constraint credit as the English one. Matching is by substring on text folded
+ * with `normalizeArabic` (marks and tatweel dropped, alef variants folded), exactly as the English
+ * match is by substring, so the definite article and common suffixes still match. A constraint with
+ * no entry here keeps English-only matching.
+ */
+export const ARABIC_CONSTRAINT_KEYWORDS: Record<string, readonly string[]> = {
+  'const-fuel-reserve': ['وقود', 'احتياطي', 'الهبوط'],
+  'const-daylight': ['غروب', 'الشمس', 'ضوء النهار', 'الظلام'],
+  'const-min-battery-reserve': ['بطارية', 'احتياطي', 'الشحن'],
+  'const-cryo-safety-floor': ['اكسجين', 'احتياطي', 'خزان'],
+  'const-re-suppression': ['التكاثر', 'الانقراض', 'عتبة', 'الانتشار'],
+  'const-max-transient-surge': ['العاكس', 'الحمل الزائد', 'التيار', 'الاندفاع'],
+}
+
+/** True when the folded justification contains any Arabic keyword for the constraint. */
+function mentionsArabicKeyword(constraintId: string, foldedJustification: string): boolean {
+  if (foldedJustification === '') return false
+  return (ARABIC_CONSTRAINT_KEYWORDS[constraintId] ?? []).some((k) =>
+    foldedJustification.includes(normalizeArabic(k)),
+  )
+}
+
+/**
  * Evaluates a learner's situated problem-solving trajectory inside an authentic macrocontext.
  */
 export function evaluateAnchoredSolution(
@@ -328,12 +354,13 @@ export function evaluateAnchoredSolution(
   // 3. Constraint Propagation Rigor (CPR)
   let constraintViolations = 0
   const justificationLower = (submission.decisionJustification ?? '').toLowerCase()
+  const justificationFolded = normalizeArabic(submission.decisionJustification ?? '')
   for (const c of macroCase.constraints) {
     // Check if decision acknowledges constraint
     const constraintNameWords = c.name.toLowerCase().split(/\s+/)
-    const mentioned = constraintNameWords.some(
-      (w) => w.length > 4 && justificationLower.includes(w),
-    )
+    const mentioned =
+      constraintNameWords.some((w) => w.length > 4 && justificationLower.includes(w)) ||
+      mentionsArabicKeyword(c.id, justificationFolded)
     if (!mentioned) {
       constraintViolations++
     }

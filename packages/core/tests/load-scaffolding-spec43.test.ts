@@ -19,6 +19,7 @@ import {
   generateAnchoredFSRSDeck,
   simulateAnchoredSensitivity,
   type AnchoredEvaluation,
+  ARABIC_CONSTRAINT_KEYWORDS,
 } from '../src/anchored/anchored-engine'
 import {
   bridgeThresholdToCurriculum,
@@ -279,5 +280,55 @@ describe('43 CLO-114 anchored deck', () => {
       const back = generateAnchoredFSRSDeck(withoutBounds, evalWith(50)).cards[2]!.back
       expect(back).not.toContain('undefined')
     }
+  })
+})
+
+describe('43 CLO-112 Arabic constraint keywords', () => {
+  const key = (c: (typeof CANONICAL_MACROCONTEXT_CASES)[number]) => ({
+    caseId: c.id,
+    extractedDataValues: {},
+    subGoalSequence: [],
+    calculatedSubGoalOutputs: {},
+    finalDecisionChoice: 'delay_departure',
+  })
+
+  it('scores an Arabic justification that names every constraint like its English twin', () => {
+    const c = CANONICAL_MACROCONTEXT_CASES[0]!
+    const en = evaluateAnchoredSolution(c, {
+      ...key(c),
+      decisionJustification:
+        'We should delay because the minimum touchdown reserve fuel and the sunset landing deadline cannot both be met with this headwind, so waiting for calmer air and a full refuel is the safer choice for everyone aboard the aircraft today.',
+    })
+    const ar = evaluateAnchoredSolution(c, {
+      ...key(c),
+      decisionJustification:
+        'يجب تأجيل الإقلاع لأن الوقود الاحتياطي عند الهبوط وموعد غروب الشمس لا يمكن تحقيقهما معا مع هذه الرياح المعاكسة، لذلك الانتظار هو الخيار الأكثر أمانا اليوم.',
+    })
+    expect(ar.cpr).toBe(en.cpr)
+    expect(ar.cpr).toBe(100)
+  })
+
+  it('matches through tashkeel and alef variants', () => {
+    const c = CANONICAL_MACROCONTEXT_CASES[0]!
+    const r = evaluateAnchoredSolution(c, {
+      ...key(c),
+      decisionJustification: 'الْوَقُودُ وَالْغُرُوبُ',
+    })
+    expect(r.cpr).toBeGreaterThanOrEqual(60)
+  })
+
+  it('does not credit an Arabic text that names neither constraint', () => {
+    const c = CANONICAL_MACROCONTEXT_CASES[0]!
+    const r = evaluateAnchoredSolution(c, {
+      ...key(c),
+      decisionJustification: 'نص عام لا يذكر أي قيد على الإطلاق في هذه الحالة',
+    })
+    expect(r.cpr).toBeLessThan(60)
+  })
+
+  it('has a keyword list for every shipped constraint', () => {
+    const ids = CANONICAL_MACROCONTEXT_CASES.flatMap((k) => k.constraints.map((x) => x.id))
+    expect(ids.length).toBeGreaterThan(0)
+    for (const id of ids) expect(ARABIC_CONSTRAINT_KEYWORDS[id]?.length ?? 0).toBeGreaterThan(0)
   })
 })
