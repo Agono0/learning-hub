@@ -12,6 +12,12 @@ It captures the shape **before** `workspace_id` is added to `sources` and its de
 - `bytes   7303168`
 - `pragma integrity_check` → `ok`; 1783 pages; 722 tables; 424 migrations applied, highest 713.
 
+The root `.gitignore` ignores `*.db` (line 8), so a plain `git add tests/fixtures/2353`
+silently omits this database and the branch looks fine while carrying nothing. The
+`tests/fixtures/2353/.gitignore` in this branch negates it with `!old-shape.db`; check with
+`git check-ignore -v tests/fixtures/2353/old-shape.db`, which should report the negation and
+not the root rule.
+
 ## Reproducing it (only possible at the head above)
 
 ```sh
