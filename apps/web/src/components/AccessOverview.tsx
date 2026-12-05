@@ -72,6 +72,7 @@ export function AccessOverview() {
       forMember={forMember}
       selected={selected}
       manageOnly={manageOnly}
+      onRetry={() => load(selected)}
       onSelect={setSelected}
       onToggleManage={() => setManageOnly((v) => !v)}
     />

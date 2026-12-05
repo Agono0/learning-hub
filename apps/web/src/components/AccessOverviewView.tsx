@@ -91,6 +91,7 @@ export interface AccessOverviewViewProps {
   manageOnly: boolean
   onSelect: (workspaceId: string | null) => void
   onToggleManage: () => void
+  onRetry?: () => void
 }
 
 const ROLE_KEYS: Record<string, string> = {
@@ -111,6 +112,7 @@ export function AccessOverviewView({
   manageOnly,
   onSelect,
   onToggleManage,
+  onRetry,
 }: AccessOverviewViewProps) {
   const translator = useAppTranslator(locale)
   const { t } = translator
@@ -151,7 +153,16 @@ export function AccessOverviewView({
         subtitle={t('access.overview.subtitle')}
       />
 
-      {failed && <Callout tone="danger">{t('access.overview.error.load')}</Callout>}
+      {failed && (
+        <div className="mt-4 flex flex-wrap items-center gap-2" data-testid="access-overview-failed">
+          <Callout tone="danger">{t('access.overview.error.load')}</Callout>
+          {onRetry && (
+            <Button variant="secondary" onClick={onRetry}>
+              {t('access.overview.retry')}
+            </Button>
+          )}
+        </div>
+      )}
 
       {forMember && (
         <Callout tone="info">{t('access.overview.admin.banner', { person: forMember })}</Callout>

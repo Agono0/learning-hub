@@ -101,3 +101,16 @@ describe('workspace switching', () => {
     expect(screen.queryByText('item-beta')).toBeNull()
   })
 })
+
+describe('a failed load', () => {
+  it('offers a retry that loads the same view again', async () => {
+    render(<AccessOverview />)
+    pending[0].reject({})
+    const failed = await screen.findByTestId('access-overview-failed')
+    fireEvent.click(within(failed).getByRole('button'))
+    expect(pending).toHaveLength(2)
+    pending[1].resolve(payload(null, 'none'))
+    expect(await screen.findByText('Alpha')).toBeTruthy()
+    expect(screen.queryByTestId('access-overview-failed')).toBeNull()
+  })
+})
