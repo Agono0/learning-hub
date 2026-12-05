@@ -5,6 +5,7 @@ export const ar: Record<string, string> = {
   'principal.handle.checking': 'جارٍ التحقق من الإتاحة…',
   'principal.handle.available': 'متاح',
   'principal.handle.taken': 'هذا المعرّف مستخدم',
+  'principal.handle.invalid': 'هذا المعرّف غير صالح. من ٣ إلى ٣٢ حرفًا أو رقمًا أو شرطة سفلية.',
   'principal.handle.save': 'حفظ المعرّف',
   'principal.handle.saved': 'تم حفظ المعرّف',
   'principal.email.label': 'البريد الإلكتروني',

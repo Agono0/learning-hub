@@ -18,7 +18,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import './shared-lane-catalogs'
 
-type HandleState = 'idle' | 'checking' | 'available' | 'taken'
+type HandleState = 'idle' | 'checking' | 'available' | 'taken' | 'invalid'
 
 /** A 409 is the uniqueness rule; every other failure is a save that did not land. */
 function isHandleTaken(err: unknown): boolean {
@@ -64,10 +64,21 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       setHandleState('checking')
       // A short debounce keeps a typed word from becoming five requests.
       timer.current = setTimeout(() => {
-        void apiGet<{ available?: boolean }>(
+        void apiGet<{ available?: boolean; reason?: string }>(
           `/api/me/handle-available?handle=${encodeURIComponent(value)}&workspaceId=${encodeURIComponent(scope)}`,
         )
-          .then((body) => setHandleState(body.available === false ? 'taken' : 'available'))
+          .then((body) =>
+            setHandleState(
+              // The route answers `reason: 'invalid'` for a handle that breaks the rules
+              // (`me/handle-available/route.ts:24`). That is not the same answer as "someone
+              // else has it": one asks for a different name, the other says the name is gone.
+              body.reason === 'invalid'
+                ? 'invalid'
+                : body.available === false
+                  ? 'taken'
+                  : 'available',
+            ),
+          )
           .catch((e) => {
             setHandleState('idle')
             setCheckError(e)
@@ -115,9 +126,11 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       ? t('principal.handle.checking')
       : handleState === 'taken'
         ? t('principal.handle.taken')
-        : handleState === 'available'
-          ? t('principal.handle.available')
-          : t('principal.handle.help')
+        : handleState === 'invalid'
+          ? t('principal.handle.invalid')
+          : handleState === 'available'
+            ? t('principal.handle.available')
+            : t('principal.handle.help')
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
@@ -137,7 +150,10 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveHandle()} disabled={busy !== null || handleState === 'taken' || !handle}>
+          <Button
+            onClick={() => void saveHandle()}
+            disabled={busy !== null || handleState === 'taken' || !handle}
+          >
             {t('principal.handle.save')}
           </Button>
           {saved === 'handle' ? <span role="status">{t('principal.handle.saved')}</span> : null}
