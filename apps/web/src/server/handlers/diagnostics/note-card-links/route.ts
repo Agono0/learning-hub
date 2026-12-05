@@ -14,7 +14,11 @@
  * screen, and the read is three indexed lookups capped at NOTE_CARD_LINK_LIMIT ids.
  */
 import { z } from 'zod'
-import { db, findDanglingNoteCardLinks, repairDanglingNoteCardLinks } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import {
+  findDanglingNoteCardLinks,
+  repairDanglingNoteCardLinks,
+} from '@learning-hub/db/repos/note-card-links'
 import { NOTE_CARD_LINK_LIMIT, summarizeNoteCardLinks } from '@learning-hub/core/integrity'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

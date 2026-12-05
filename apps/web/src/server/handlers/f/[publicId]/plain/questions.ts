@@ -3,7 +3,8 @@
  * page (NJS-001) and the embed page (EMB-001): same fields, same options,
  * same rules, so the two surfaces can never drift apart.
  */
-import { countSubmissions, listFormFields, type FormRow } from '@learning-hub/db'
+import { countSubmissions, listFormFields } from '@learning-hub/db/repos/forms'
+import type { type FormRow } from '@learning-hub/db/schema'
 import { formPhase } from '@learning-hub/core/forms'
 import type { PlainQuestion } from '@learning-hub/core/forms'
 

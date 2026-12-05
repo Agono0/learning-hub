@@ -19,8 +19,11 @@ import {
   relearnPrioritySchema,
   type RelearnCandidate,
   type RelearnPriorityItem,
-} from '@learning-hub/core'
-import { getRevlogTrialRows, reconstructCorrectionTrials } from '@learning-hub/db'
+} from '@learning-hub/core/metacognition/index'
+import {
+  getRevlogTrialRows,
+  reconstructCorrectionTrials,
+} from '@learning-hub/db/repos/cognitive-trials'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

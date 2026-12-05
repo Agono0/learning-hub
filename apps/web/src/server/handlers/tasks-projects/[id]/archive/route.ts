@@ -4,7 +4,7 @@
  * Shelving is idempotent; `archivedAt` records when (finish-day and the
  * trophy-reopen flow, S3-75, read it).
  */
-import { archiveTaskProjectRow } from '@learning-hub/db'
+import { archiveTaskProjectRow } from '@learning-hub/db/repos/tasks'
 import { withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'

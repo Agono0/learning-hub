@@ -6,7 +6,7 @@
 import { queryId } from '@/lib/query-params'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { cards, courses, lessons, units } from '@learning-hub/db'
+import { cards, courses, lessons, units } from '@learning-hub/db/schema'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -7,15 +7,11 @@
  */
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { diagnoseDeck, type DoctorCardInput, type DoctorDeckInput } from '@learning-hub/core'
-import {
-  cards,
-  computeRecordNaturalKey,
-  db,
-  decks,
-  recordDeletionTombstone,
-  withTransaction,
-} from '@learning-hub/db'
+import { diagnoseDeck, type DoctorCardInput, type DoctorDeckInput } from '@learning-hub/core/doctor'
+import { db } from '@learning-hub/db/client'
+import { cards, decks } from '@learning-hub/db/schema'
+import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/db/sync'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

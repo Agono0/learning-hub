@@ -16,7 +16,7 @@ import {
   AUDIT_PAGE_MAX,
   type AuditFilter,
 } from '@learning-hub/core/access/index'
-import { queryWorkspaceAudit } from '@learning-hub/db'
+import { queryWorkspaceAudit } from '@learning-hub/db/repos/workspace-audit-read'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -4,7 +4,7 @@
  * Reopens a done task or un-marks a won't-do task; reopening also clears
  * any archive tier row so the task is fully back on the active lists.
  */
-import { reopenTaskItem } from '@learning-hub/db'
+import { reopenTaskItem } from '@learning-hub/db/repos/tasks'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../_shared'

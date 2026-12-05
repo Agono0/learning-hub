@@ -4,7 +4,7 @@
  * the same numbers before a person hits them. Reading, reviews and study activity never count.
  */
 import { z } from 'zod'
-import { countersFor, liftLimit } from '@learning-hub/db'
+import { countersFor, liftLimit } from '@learning-hub/db/repos/social-limits'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 

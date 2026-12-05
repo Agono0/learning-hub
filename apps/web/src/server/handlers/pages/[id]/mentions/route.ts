@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { linkStoredMention, storedUnlinkedMentions } from '@learning-hub/db'
+import { linkStoredMention, storedUnlinkedMentions } from '@learning-hub/db/repos/page-graph'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'

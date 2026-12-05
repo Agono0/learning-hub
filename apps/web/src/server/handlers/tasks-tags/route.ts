@@ -7,7 +7,7 @@
  *      unique — a duplicate is a 409).
  */
 import { z } from 'zod'
-import { createTaskTag, listTaskTags } from '@learning-hub/db'
+import { createTaskTag, listTaskTags } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'

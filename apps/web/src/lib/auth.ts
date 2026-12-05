@@ -17,7 +17,8 @@ import {
   type PrincipalEvidence,
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
-import { memberActorId, principalLookup } from '@learning-hub/db'
+import { principalLookup } from '@learning-hub/db/repos/owner-auth'
+import { memberActorId } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
 

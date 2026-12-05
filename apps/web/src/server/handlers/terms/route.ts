@@ -25,18 +25,18 @@
  * `@learning-hub/core/terms`; this handler only reads the workspace and writes back what changed.
  */
 import { z } from 'zod'
+import { findOrCreateDeck } from '@learning-hub/db/repos/cards'
 import {
   addWorkspaceTerm,
   createCardsFromTerms,
   deleteWorkspaceTerm,
   editWorkspaceTerm,
-  findOrCreateDeck,
   findTerms,
   getTerm,
   linkWorkspaceTerms,
   listTerms,
   unlinkWorkspaceTerms,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/terms'
 import {
   csvToTerms,
   mergeCourseGlossary,

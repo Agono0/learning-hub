@@ -7,7 +7,7 @@
  * good as the profile it was saved from, so the profile says so until the author replaces the note.
  */
 import { z } from 'zod'
-import { createProfileFromBlueprint } from '@learning-hub/db'
+import { createProfileFromBlueprint } from '@learning-hub/db/repos/exam-blueprints'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { examRequest } from '../../../_shared'
 

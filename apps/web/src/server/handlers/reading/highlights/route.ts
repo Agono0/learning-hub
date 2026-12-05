@@ -42,8 +42,8 @@ import {
   snoozeHighlight,
   triageHighlight,
   updateHighlightLink,
-} from '@learning-hub/db'
-import { extractHighlightCandidates } from '@learning-hub/core'
+} from '@learning-hub/db/repos/reading'
+import { extractHighlightCandidates } from '@learning-hub/core/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

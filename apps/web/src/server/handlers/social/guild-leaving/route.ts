@@ -5,7 +5,7 @@
  * closed group stops messages, keeps its history readable for 30 days, and members are told once.
  */
 import { z } from 'zod'
-import { closureOf, leaveAsLeader, leavingState } from '@learning-hub/db'
+import { closureOf, leaveAsLeader, leavingState } from '@learning-hub/db/repos/guild-leaving'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, callerAlias, withSessionAlias } from '@/server/social/identity'
 import { suspensionRefusal } from '@/server/social/write-guard'

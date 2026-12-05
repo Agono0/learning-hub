@@ -19,7 +19,8 @@
  * added after the fact is not evidence.
  */
 import { and, asc, eq } from 'drizzle-orm'
-import { db, examAttempts, examIntegrityEvents } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { examAttempts, examIntegrityEvents } from '@learning-hub/db/schema'
 import { z } from 'zod'
 import {
   COLLECTED_SIGNALS,

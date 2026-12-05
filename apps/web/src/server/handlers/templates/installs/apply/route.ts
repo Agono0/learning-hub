@@ -7,7 +7,7 @@
  * (downgrade, different template) is a 400.
  */
 import { z } from 'zod'
-import { applyTemplateUpdate } from '@learning-hub/db'
+import { applyTemplateUpdate } from '@learning-hub/db/repos/template-builder'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

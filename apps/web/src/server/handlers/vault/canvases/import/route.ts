@@ -6,7 +6,7 @@
  * file is dropped, and the reader's skipped items come back in `issues`.
  */
 import { z } from 'zod'
-import { importStoredCanvas } from '@learning-hub/db'
+import { importStoredCanvas } from '@learning-hub/db/repos/vault'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../../pages/route'

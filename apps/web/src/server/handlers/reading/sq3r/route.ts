@@ -8,8 +8,8 @@ import {
   convertSq3rToCards,
   getOrCreateSq3rSession,
   upsertSq3rSession,
-  type Sq3rQuestionItem,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/reading'
+import type { type Sq3rQuestionItem } from '@learning-hub/db/schema'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

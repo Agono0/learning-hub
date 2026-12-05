@@ -10,7 +10,7 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { listTaskItems, runArchivePass, sumTimeLogs } from '@learning-hub/db'
+import { listTaskItems, runArchivePass, sumTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../tasks/_shared'

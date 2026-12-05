@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { acceptPlanInvite, ownerHandle } from '@learning-hub/db'
+import { acceptPlanInvite, ownerHandle } from '@learning-hub/db/repos/plan-shares'
 
 const bodySchema = z.object({ inviteId: z.string().min(1).max(120) })
 

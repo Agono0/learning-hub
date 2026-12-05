@@ -12,7 +12,7 @@
  * reason instead of producing a half-copied profile.
  */
 import { z } from 'zod'
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
 import { createAppTranslator } from '@/lib/app-translator'
 import { examRequest } from '../_shared'

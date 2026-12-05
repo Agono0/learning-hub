@@ -6,7 +6,7 @@
  * previous set is left untouched (the repo checks before writing).
  */
 import { z } from 'zod'
-import { getTaskItem, setTaskItemTags } from '@learning-hub/db'
+import { getTaskItem, setTaskItemTags } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../_shared'

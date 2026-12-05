@@ -4,7 +4,13 @@
  * grade rule. A weight change is recorded with who made it.
  */
 import { z } from 'zod'
-import { gradebookOf, setCategories, setItem, setMissingRule, setPeriods } from '@learning-hub/db'
+import {
+  gradebookOf,
+  setCategories,
+  setItem,
+  setMissingRule,
+  setPeriods,
+} from '@learning-hub/db/repos/gradebook'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 

@@ -5,7 +5,8 @@
  * wrong code never says whether a room once existed.
  */
 import { z } from 'zod'
-import { canReadLog, codeFor, issueCode, joinByCode, releaseCode } from '@learning-hub/db'
+import { canReadLog } from '@learning-hub/db/repos/moderation-log'
+import { codeFor, issueCode, joinByCode, releaseCode } from '@learning-hub/db/repos/room-codes'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, callerAlias, withSessionAlias } from '@/server/social/identity'
 

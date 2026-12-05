@@ -9,7 +9,7 @@ import {
   type AtRestJob,
   type AtRestMode,
   type AtRestParams,
-} from '@learning-hub/core'
+} from '@learning-hub/core/private-vault/at-rest'
 import { apiGet, apiSend } from './transport'
 
 export interface AtRestState {

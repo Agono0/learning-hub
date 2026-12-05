@@ -1,5 +1,5 @@
 /** GET /api/vault/runs?workspaceId=... : vault imports of this workspace, newest first. */
-import { listVaultImportRuns } from '@learning-hub/db'
+import { listVaultImportRuns } from '@learning-hub/db/repos/vault'
 import { withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
 

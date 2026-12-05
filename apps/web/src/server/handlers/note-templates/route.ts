@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { listStoredTemplates, saveStoredTemplate } from '@learning-hub/db'
+import { listStoredTemplates, saveStoredTemplate } from '@learning-hub/db/repos/note-system'
 import { MAX_TEMPLATE_LENGTH } from '@learning-hub/core/pages/index'
 import { NOTE_TEMPLATE_VARIABLES } from '@learning-hub/core/note-system/index'
 import { readJson, withRoute } from '@/lib/api'

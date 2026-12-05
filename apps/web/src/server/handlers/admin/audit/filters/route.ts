@@ -12,7 +12,7 @@ import {
   listSavedAuditFilters,
   loadMemberCapabilities,
   saveAuditFilter,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-audit-trail'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -1,4 +1,4 @@
-import { storedPageAnchors } from '@learning-hub/db'
+import { storedPageAnchors } from '@learning-hub/db/repos/pages'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'

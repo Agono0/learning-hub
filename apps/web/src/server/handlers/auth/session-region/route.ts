@@ -11,7 +11,7 @@ import {
   listRegionChallenges,
   noteSessionRegion,
   openRegionChallenge,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/session-regions'
 import { CHALLENGE_MINUTES, REGION_KEEP_DAYS } from '@learning-hub/core/auth/index'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -6,7 +6,7 @@
  * search hit for a project had nowhere to land. Owner session required.
  */
 import { z } from 'zod'
-import { listPromotedProjects } from '@learning-hub/db'
+import { listPromotedProjects } from '@learning-hub/db/repos/ideas'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

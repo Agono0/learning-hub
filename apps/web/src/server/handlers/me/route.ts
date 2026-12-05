@@ -7,7 +7,7 @@
  * the body because a person is a principal per workspace.
  */
 import { z } from 'zod'
-import { changePrincipalEmail, setMemberHandle } from '@learning-hub/db'
+import { changePrincipalEmail, setMemberHandle } from '@learning-hub/db/repos/principals'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

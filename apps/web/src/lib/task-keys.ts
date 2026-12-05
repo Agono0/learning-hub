@@ -4,7 +4,7 @@
  * page honors per-device overrides, an unassigned binding and non Latin
  * layouts (letters match by physical key).
  */
-import { resolveShortcut, type ShortcutOverrides } from '@learning-hub/core'
+import { resolveShortcut, type ShortcutOverrides } from '@learning-hub/core/tasks/index'
 
 export type TaskKeyAction =
   'cursor-down' | 'cursor-up' | 'select' | 'open' | 'complete' | 'cheat-sheet' | 'cancel'

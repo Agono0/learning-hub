@@ -13,7 +13,7 @@ import {
   listPageGrants,
   removePageGrant,
   setPageInheritance,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-permissions'
 import {
   brokenBadge,
   brokenLine,

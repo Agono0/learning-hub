@@ -4,7 +4,7 @@
  * DELETE revokes. Revocation applies on the next request: nothing caches a key.
  */
 import { z } from 'zod'
-import { apiKeysRepo } from '@learning-hub/db'
+import * as apiKeysRepo from '@learning-hub/db/repos/api-keys'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'

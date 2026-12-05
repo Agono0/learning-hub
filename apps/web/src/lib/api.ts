@@ -20,15 +20,13 @@ import { z, ZodError } from 'zod'
 // `src/server/register-catalogs.ts`, which the Node server loads from `instrumentation.ts`; the
 // worker loads the same chunk on demand instead (see hub/worker.ts).
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
+import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invites'
 import {
-  CardNotFoundError,
   EmailTakenError,
   HandleTakenError,
   MergeRefusedError,
-  NoSeatError,
-  RateLimitedError,
-  ValidationError,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/principals'
+import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-service'
 import { recordRouteTiming } from '@/server/route-timing'
 import {
   INVALID_BODY_CODE,

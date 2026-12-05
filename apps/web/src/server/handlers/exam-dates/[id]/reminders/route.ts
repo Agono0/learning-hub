@@ -8,7 +8,8 @@
  *      reschedule cleanly: pending rows move, removed milestones are
  *      cancelled, settled rows stay as history (ARE-426 rule 4).
  */
-import { examDatesRepo, examRemindersRepo } from '@learning-hub/db'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
+import * as examRemindersRepo from '@learning-hub/db/repos/exam-reminders'
 import { validateReminderSettings, type ExamReminderSettings } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

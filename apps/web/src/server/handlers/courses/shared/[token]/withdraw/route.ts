@@ -5,7 +5,7 @@
  * learners who enrolled through it keep their enrolment and their progress, and the record of where they
  * came from stays readable.
  */
-import { withdrawShareLink } from '@learning-hub/db'
+import { withdrawShareLink } from '@learning-hub/db/repos/course-share-links'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

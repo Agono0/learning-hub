@@ -22,7 +22,6 @@ import { z } from 'zod'
 import {
   DEBATE_CASE_LIBRARY,
   FALLACY_DEFINITIONS,
-  XP_REWARDS,
   assessDebateVerdict,
   debateCaseTranscript,
   debateTurnSchema,
@@ -34,14 +33,15 @@ import {
   respondAsProtege,
   type DebateCase,
   type DebateTurn,
-} from '@learning-hub/core'
+} from '@learning-hub/core/dialectic/index'
+import { XP_REWARDS } from '@learning-hub/core/xp'
 import {
   appendDialecticTurnSafely,
   getDialecticDebate,
   listDialecticDebates,
   recordDialecticDebate,
   submitDialecticVerdict,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/dialectic'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

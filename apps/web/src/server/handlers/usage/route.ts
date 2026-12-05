@@ -12,7 +12,7 @@
  */
 import { getLimit, serializeLimitValue } from '@learning-hub/core/plans'
 import { METERS, meterReading, windowFor } from '@learning-hub/core/usage'
-import { readMeter, resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { readMeter, resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

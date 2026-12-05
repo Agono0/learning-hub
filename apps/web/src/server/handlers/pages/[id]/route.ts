@@ -1,11 +1,7 @@
 import { z } from 'zod'
-import {
-  appendPageAudit,
-  changeStoredPageTree,
-  getStoredPage,
-  logDeletion,
-  updateStoredPage,
-} from '@learning-hub/db'
+import { logDeletion } from '@learning-hub/db/deletion-log'
+import { appendPageAudit } from '@learning-hub/db/repos/page-audit'
+import { changeStoredPageTree, getStoredPage, updateStoredPage } from '@learning-hub/db/repos/pages'
 import { auditActionFor } from '@learning-hub/core/pages/audit'
 import {
   COVER_KINDS,

@@ -4,7 +4,7 @@
  * person, never silent; the seat limit stops it with a stated reason.
  */
 import { z } from 'zod'
-import { joinViaDomain } from '@learning-hub/db'
+import { joinViaDomain } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

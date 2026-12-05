@@ -5,7 +5,7 @@ import {
   listCommitments,
   previewCommitmentAdjudications,
   updateCommitment,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/commitments'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

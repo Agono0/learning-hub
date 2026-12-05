@@ -13,7 +13,7 @@
 import { z } from 'zod'
 import { jsonError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { placementOffer, recordPlacement } from '@learning-hub/db'
+import { placementOffer, recordPlacement } from '@learning-hub/db/repos/placement'
 import { PLACEMENT_RESULT_NOTES, placementCompletedEvent } from '@learning-hub/core/courses'
 
 const querySchema = z.object({ courseId: z.coerce.number().int().positive() })

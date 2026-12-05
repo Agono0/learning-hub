@@ -5,7 +5,7 @@
  * from the caller, and the day pays once.
  */
 import { z } from 'zod'
-import { claimDailyStudyGoal, getCoinBalance } from '@learning-hub/db'
+import { claimDailyStudyGoal, getCoinBalance } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

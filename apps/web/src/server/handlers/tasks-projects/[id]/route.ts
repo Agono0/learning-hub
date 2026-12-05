@@ -7,7 +7,11 @@
  *        the project row is removed (their time logs and history stay).
  */
 import { z } from 'zod'
-import { deleteTaskProjectRow, getTaskProject, updateTaskProjectRow } from '@learning-hub/db'
+import {
+  deleteTaskProjectRow,
+  getTaskProject,
+  updateTaskProjectRow,
+} from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse, type IdContext, routeId } from '../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'

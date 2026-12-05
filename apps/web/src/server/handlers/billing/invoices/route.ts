@@ -17,13 +17,13 @@ import {
 } from '@learning-hub/core/billing/invoice-list'
 import { paymentState } from '@learning-hub/core/billing/invoice-state'
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
+import { handSettledDays } from '@learning-hub/db/repos/invoice-settlements'
 import {
   asListable,
-  getWorkspaceSettings,
-  handSettledDays,
   invoicesForYear,
   listInvoicesForWorkspace,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/invoices'
+import { getWorkspaceSettings } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'

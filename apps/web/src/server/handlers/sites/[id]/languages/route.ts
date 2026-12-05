@@ -11,7 +11,7 @@
  */
 import { z } from 'zod'
 import { SiteError } from '@learning-hub/core/sites'
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'

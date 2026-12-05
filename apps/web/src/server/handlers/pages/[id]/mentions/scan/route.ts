@@ -4,7 +4,7 @@
  * folding, names under 3 characters skipped, links and code skipped, 3 matches per target, two
  * candidates listed when a name is shared, ignored matches dropped and counted.
  */
-import { scanPageMentions } from '@learning-hub/db'
+import { scanPageMentions } from '@learning-hub/db/repos/link-analytics'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageScope } from '../../../../links/_shared'

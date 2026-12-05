@@ -13,7 +13,7 @@
  *        is never touched (rule 6).
  */
 import { z } from 'zod'
-import { collectionsRepo } from '@learning-hub/db'
+import * as collectionsRepo from '@learning-hub/db/repos/collections'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/route'

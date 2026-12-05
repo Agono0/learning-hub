@@ -10,7 +10,7 @@
  * item, 410 once the window has passed, 409 when the log entry has nothing left to restore.
  */
 import { z } from 'zod'
-import { captureIntakeRepo } from '@learning-hub/db'
+import * as captureIntakeRepo from '@learning-hub/db/repos/capture-intake'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

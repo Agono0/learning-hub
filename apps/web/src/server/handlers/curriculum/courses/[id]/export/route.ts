@@ -5,7 +5,7 @@
  */
 import { stringify } from 'yaml'
 import { slugify } from '@learning-hub/core/curriculum'
-import { exportCurriculum } from '@learning-hub/db'
+import { exportCurriculum } from '@learning-hub/db/repos/curriculum'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'

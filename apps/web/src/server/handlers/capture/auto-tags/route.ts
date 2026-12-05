@@ -10,7 +10,7 @@
  * Patterns are per user (the database is the user's own). No model service is called.
  */
 import { z } from 'zod'
-import { captureAutoTagsRepo } from '@learning-hub/db'
+import * as captureAutoTagsRepo from '@learning-hub/db/repos/capture-auto-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

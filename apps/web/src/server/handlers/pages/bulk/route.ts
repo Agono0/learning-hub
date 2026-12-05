@@ -11,12 +11,9 @@
  * one transaction over the planned ids (`bulkChangeStoredPageTree`).
  */
 import { z } from 'zod'
-import {
-  bulkChangeStoredPageTree,
-  listStoredPages,
-  pageAccessFor,
-  storedPageBacklinks,
-} from '@learning-hub/db'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import { storedPageBacklinks } from '@learning-hub/db/repos/page-links'
+import { bulkChangeStoredPageTree, listStoredPages } from '@learning-hub/db/repos/pages'
 import {
   BULK_UNDO_MS,
   SELECTION_LIMIT,

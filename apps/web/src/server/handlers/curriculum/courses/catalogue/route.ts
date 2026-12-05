@@ -9,7 +9,7 @@
  * page, and neither the URL nor this response carries a learner identifier: the order is the same for
  * everyone, and a learner's own progress never reorders the catalogue for anyone else.
  */
-import { listCourses } from '@learning-hub/db'
+import { listCourses } from '@learning-hub/db/repos/learning'
 import {
   COURSE_LEVELS,
   HOURS_BANDS,

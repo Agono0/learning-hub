@@ -8,14 +8,14 @@
  *
  * Access: requirePrincipal is the first call, as in every other route.
  */
-import { cardPreviewText } from '@learning-hub/core'
+import { cardPreviewText } from '@learning-hub/core/cards'
 import {
   describeFilter,
   filterKey,
   pageCandidates,
   parseBrowserFilter,
 } from '@learning-hub/core/browser/index'
-import { readBrowserCandidates } from '@learning-hub/db'
+import { readBrowserCandidates } from '@learning-hub/db/repos/card-browser'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

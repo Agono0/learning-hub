@@ -10,7 +10,7 @@ import {
   evaluateGenerationTrial,
   generationTierEnum,
   generationTrialInputSchema,
-} from '@learning-hub/core'
+} from '@learning-hub/core/generation/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { INVALID_BODY_MESSAGE } from '@learning-hub/core/platform-server/http'

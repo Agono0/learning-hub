@@ -25,8 +25,8 @@ import {
   listInstalledThemes,
   removeTheme,
   rollbackTheme,
-  type OnlineThemeRow,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/online-themes'
+import type { type OnlineThemeRow } from '@learning-hub/db/schema'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

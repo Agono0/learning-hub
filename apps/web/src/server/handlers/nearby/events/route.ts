@@ -11,7 +11,7 @@
  *                               has arrived is released, what has not stays held, and a gap is
  *                               reported. It does not run the history sweep.
  */
-import { syncEventsRepo } from '@learning-hub/db'
+import * as syncEventsRepo from '@learning-hub/db/repos/sync-events'
 import { ApiError, withRoute } from '@/lib/api'
 import { pollHeldEvents } from '@/server/nearby/held-event-listener'
 import { heldEventQueue } from '@/server/nearby/held-event-singleton'

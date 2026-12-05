@@ -11,7 +11,11 @@ import {
   AUDIT_RETENTION_MAX_DAYS,
   AUDIT_RETENTION_MIN_DAYS,
 } from '@learning-hub/core/access/index'
-import { auditRetentionDays, loadMemberCapabilities, runAuditRetention } from '@learning-hub/db'
+import {
+  auditRetentionDays,
+  loadMemberCapabilities,
+  runAuditRetention,
+} from '@learning-hub/db/repos/workspace-audit-trail'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

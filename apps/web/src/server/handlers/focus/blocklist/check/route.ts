@@ -11,11 +11,11 @@
 import { z } from 'zod'
 import { BLOCKLIST_LIMITS, decideNavigation, normalizeDomain } from '@learning-hub/core/focus-lock'
 import {
-  getActiveFocusLock,
   listBlockRules,
   recordBlockHit,
   recordNavigationDecision,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/focus-blocklist'
+import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

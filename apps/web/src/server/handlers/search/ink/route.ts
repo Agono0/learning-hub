@@ -11,7 +11,7 @@
  *         anything for a notebook the reader did not opt in, so no caller can index handwriting by accident.
  */
 import { z } from 'zod'
-import { inkSearchRepo } from '@learning-hub/db'
+import * as inkSearchRepo from '@learning-hub/db/repos/ink-search'
 import { MAX_OWNER_ID, isInkOwnerType } from '@learning-hub/core/ink/page'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

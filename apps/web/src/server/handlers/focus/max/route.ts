@@ -16,7 +16,11 @@ import {
   normalizeProofDomains,
   signLockProof,
 } from '@learning-hub/core/focus-lock'
-import { getActiveFocusLock, getFocusBridgeToken, startMaxFocusSession } from '@learning-hub/db'
+import {
+  getActiveFocusLock,
+  getFocusBridgeToken,
+  startMaxFocusSession,
+} from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

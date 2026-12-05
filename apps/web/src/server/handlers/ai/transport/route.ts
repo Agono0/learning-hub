@@ -13,7 +13,11 @@
  */
 import { z } from 'zod'
 import { eq, gte } from 'drizzle-orm'
-import { db, getChatSession, getIdea, getSource, journalEntries, notes } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { getChatSession } from '@learning-hub/db/repos/canvas'
+import { getIdea } from '@learning-hub/db/repos/ideas'
+import { getSource } from '@learning-hub/db/repos/reading'
+import { journalEntries, notes } from '@learning-hub/db/schema'
 import {
   AI_FEATURES,
   brainwritePrompt,
@@ -28,7 +32,7 @@ import {
   type AIEnvelope,
   type AIFeatureDef,
 } from '@learning-hub/core/ai'
-import { dayKey } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
 import { getAISettingsFromDb } from '@/lib/ai'
 import { jsonError, readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

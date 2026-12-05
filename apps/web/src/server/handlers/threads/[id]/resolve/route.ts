@@ -1,5 +1,5 @@
 /** POST /api/threads/[id]/resolve — resolve a thread and hide its marker (PGS-313). */
-import { findCommentThreadAnywhere, resolveCommentThread } from '@learning-hub/db'
+import { findCommentThreadAnywhere, resolveCommentThread } from '@learning-hub/db/repos/comments'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { notFound, routeId, type IdContext } from '../../../pages/_collab'

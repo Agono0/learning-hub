@@ -1,4 +1,4 @@
-import { storedOutgoingLinks } from '@learning-hub/db'
+import { storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'

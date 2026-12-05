@@ -9,7 +9,7 @@
  * render one answer instead of two guesses.
  */
 import { z } from 'zod'
-import { listPrincipals } from '@learning-hub/db'
+import { listPrincipals } from '@learning-hub/db/repos/principals'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

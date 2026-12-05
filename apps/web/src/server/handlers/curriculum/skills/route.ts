@@ -3,16 +3,16 @@
  * plus the weakness radar and learning-path recommendations.
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
-import { db } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cardPreviewText } from '@learning-hub/core/cards'
 import {
-  LEECH_LAPSE_THRESHOLD,
-  cardPreviewText,
   masteryLevel,
   recommendNextSkills,
   unlockedSkills,
-  weaknessRadar,
   type MasteryInput,
-} from '@learning-hub/core'
+} from '@learning-hub/core/curriculum/pedagogy'
+import { LEECH_LAPSE_THRESHOLD } from '@learning-hub/core/doctor'
+import { weaknessRadar } from '@learning-hub/core/weakness'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

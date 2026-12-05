@@ -18,7 +18,7 @@ import {
   deletePageTemplatesWithPrefix,
   listPageTemplates,
   savePageTemplate,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-templates'
 import {
   packImportRows,
   packReport,

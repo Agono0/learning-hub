@@ -3,7 +3,7 @@
  * (PRM-039 rule 5). Empty when read auditing is off or the member is not active.
  */
 import { z } from 'zod'
-import { listMyReads, loadMemberCapabilities } from '@learning-hub/db'
+import { listMyReads, loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

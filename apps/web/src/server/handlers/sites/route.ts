@@ -4,7 +4,7 @@
  * readable until it is published, so a create is never a disclosure.
  */
 import { z } from 'zod'
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guardSiteError } from './guard'

@@ -13,7 +13,7 @@
  * involved, and the language switcher is a row of plain links that lead only to what the page
  * really has (spec 14.121).
  */
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { createAppTranslator } from '@/lib/app-translator'
 import { plainSiteHtml, type PlainNavItem } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'

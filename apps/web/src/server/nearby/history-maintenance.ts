@@ -12,7 +12,7 @@
  * listener poll to fail, but it must be visible, so the outcome is returned and the caller puts it
  * in its response when it ran.
  */
-import { syncRetentionRepo } from '@learning-hub/db'
+import * as syncRetentionRepo from '@learning-hub/db/repos/sync-retention'
 
 /** Six hours between sweeps: far more often than anything can outgrow, far less than a poll storm. */
 export const HISTORY_SWEEP_INTERVAL_MS = 6 * 60 * 60 * 1000

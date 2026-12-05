@@ -22,7 +22,7 @@ import {
   countNotificationsOnDay,
   getNotificationPrefs,
   updateNotificationPrefs,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/notification-center'
 import { z } from 'zod'
 import { readJson, withRoute, tzOffsetFromQuery } from '@/lib/api'
 import { digestStatus, runDigest } from '@/server/digest-run'

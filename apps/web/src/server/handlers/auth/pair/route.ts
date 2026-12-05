@@ -9,7 +9,7 @@
  *         there is nothing to redeem.
  */
 import { z } from 'zod'
-import { getOwnerActorId, redeemPairing } from '@learning-hub/db'
+import { getOwnerActorId, redeemPairing } from '@learning-hub/db/repos/owner-auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { isSameOriginWrite, sessionCookie } from '@/lib/auth'
 

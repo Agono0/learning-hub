@@ -10,12 +10,9 @@
  *   the verify report.
  */
 import { z } from 'zod'
-import {
-  getStoredPage,
-  listStoredPages,
-  recordBackupRun,
-  storedOutgoingLinks,
-} from '@learning-hub/db'
+import { recordBackupRun } from '@learning-hub/db/repos/backup-schedule'
+import { storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
+import { getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
 import {
   buildBackupManifest,
   planParts,

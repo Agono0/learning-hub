@@ -6,16 +6,15 @@
  * Nothing here decides permission: every caller has already passed requirePrincipal.
  */
 import { eq } from 'drizzle-orm'
+import { getDb } from '@learning-hub/db/client'
+import { readMeter, resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
 import {
   createInvite,
-  getDb,
   listCustomRoles,
   listMembers,
   listWorkspaceInvites,
-  readMeter,
-  resolveWorkspaceEntitlements,
-  workspaces,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-admin'
+import { workspaces } from '@learning-hub/db/schema'
 import { BUILTIN_ROLES } from '@learning-hub/core/workspace'
 import { METERS, windowFor } from '@learning-hub/core/usage'
 import type { HealthRowKey } from '@learning-hub/core/reporting/health'

@@ -6,7 +6,7 @@
  * nothing the browser fetches here can render or run. Served by content
  * hash: knowing a file's hash means having its bytes.
  */
-import { getUploadBlob } from '@learning-hub/db'
+import { getUploadBlob } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
 import { notFound, segmentAfter } from '../../guard'
 

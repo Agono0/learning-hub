@@ -11,7 +11,7 @@
  * sessions ended and for whom, so the console can report what it did in the same surface.
  */
 import { z } from 'zod'
-import { endMemberSessions } from '@learning-hub/db'
+import { endMemberSessions } from '@learning-hub/db/repos/auth-sessions'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 

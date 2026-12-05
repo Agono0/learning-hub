@@ -32,7 +32,7 @@ import {
   getMaxFocusPinAttempts,
   recordMaxFocusPinFailure,
   requestMaxFocusEarlyExit,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/focus-lock'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

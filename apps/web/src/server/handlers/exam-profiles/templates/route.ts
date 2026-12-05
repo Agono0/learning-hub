@@ -13,9 +13,9 @@ import { z } from 'zod'
 import {
   createExamBlueprint,
   examBlueprintNameTaken,
-  examProfilesRepo,
   listExamBlueprints,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/exam-blueprints'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { examRequest } from '../_shared'
 

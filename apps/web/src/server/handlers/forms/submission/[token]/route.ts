@@ -6,7 +6,12 @@
  * refusal, and the edit re-validates like a new submission.
  */
 import { z } from 'zod'
-import { editSubmission, getForm, getSubmissionByToken, listFormFields } from '@learning-hub/db'
+import {
+  editSubmission,
+  getForm,
+  getSubmissionByToken,
+  listFormFields,
+} from '@learning-hub/db/repos/forms'
 import { validateSubmission } from '@learning-hub/core/forms'
 import type { FormField } from '@learning-hub/core/forms'
 import type { DatabaseProperty } from '@learning-hub/core/databases/types'

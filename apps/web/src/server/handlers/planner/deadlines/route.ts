@@ -10,10 +10,10 @@ import { z } from 'zod'
 import {
   bindingDeadline,
   deadlineStanding,
-  isValidZone,
   newDeadline,
   proposeDeadlineMove,
-} from '@learning-hub/core'
+} from '@learning-hub/core/planner/deadlines'
+import { isValidZone } from '@learning-hub/core/time-prefs/zone'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 

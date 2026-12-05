@@ -12,8 +12,8 @@
  * No analytics event is emitted with note text (AMB-2606).
  */
 import { z } from 'zod'
-import { NOTE_MAX_CHARS } from '@learning-hub/core'
-import { createSessionNote, listSessionNotes } from '@learning-hub/db'
+import { NOTE_MAX_CHARS } from '@learning-hub/core/focus/session-notes'
+import { createSessionNote, listSessionNotes } from '@learning-hub/db/repos/session-notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

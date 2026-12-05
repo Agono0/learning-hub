@@ -3,7 +3,7 @@
  * The address is cleared in the same write, so every path under it answers the same not-found as
  * a site that never existed. The include list is kept, so republishing restores it.
  */
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { recordPublishedPageLevel } from '@/server/plan-guard'
