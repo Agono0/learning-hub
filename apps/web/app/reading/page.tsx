@@ -486,7 +486,7 @@ export default function ReadingPage() {
         'POST',
         {
           mode: 'markdown',
-          title: titleInput.trim() || 'Untitled Note',
+          title: titleInput.trim() || tIdle('l6.rpage.untitledNote'),
           content: markdownInput.trim(),
           priority: priorityInput,
         },

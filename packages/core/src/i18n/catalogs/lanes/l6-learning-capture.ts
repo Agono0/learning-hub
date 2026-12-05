@@ -906,6 +906,7 @@ export const en: Record<string, string> = {
   'l6.rpage.surveyHeading': 'Survey heading.',
   'l6.rpage.guidingQuestion': 'How or why does “{heading}” work, and what is its key takeaway?',
   'l6.rpage.addQuestion': 'Add question',
+  'l6.rpage.untitledNote': 'Untitled Note',
   'l6.rpage.noQuestions':
     'No guiding questions yet — add one above or use “{add}” on a {heading}',
   'l6.rpage.cancel': 'Cancel',

@@ -610,6 +610,7 @@ export const NAV: NavGroup[] = [
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'Developer', icon: KeyRound },
+      { href: '/settings/security', label: 'Security', icon: ShieldCheck },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
       { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
