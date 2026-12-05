@@ -25,5 +25,7 @@ export const ar: Record<string, string> = {
   'diagnostics.prune.confirm.yes': 'احذف الصفوف',
   'diagnostics.prune.confirm.no': 'إلغاء',
   'diagnostics.no-workspace': 'افتح صفحة أولًا. فهرس الروابط يخص مساحة عمل.',
+  'diagnostics.load-failed': 'تعذّر تحميل فهرس الروابط لأن قائمة مساحات العمل لم تصل.',
+  'diagnostics.retry': 'حاول مرة أخرى',
   'diagnostics.member-note': 'يفتح فهرس الروابط مالك مساحة العمل أو المشرف فقط.',
 }
