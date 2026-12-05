@@ -151,44 +151,9 @@ const profiles = [
   },
 ]
 
-/**
- * The reminders panel of each date: what will fire and when, and what already settled.
- *
- * The dates above are fixtures with ids 1, 2 and 3, which the server has never had, so leaving this
- * endpoint to the real server answered 404 for every row on every load and the panel rendered an
- * error state no user ever sees. These rows are the shape the route returns: two pending milestones
- * and one that already settled (ARE-158 rule 2, ARE-426 rule 4).
- */
-async function mockReminders(page: Page) {
-  await page.route('**/api/exam-dates/*/reminders', (route) => {
-    const id = Number(new URL(route.request().url()).pathname.split('/').at(-2)) || 1
-    const row = (
-      n: number,
-      reminderKey: string,
-      kind: 'milestone' | 'morning_of',
-      daysBefore: number,
-      dueAt: string,
-      state: 'pending' | 'delivered',
-    ) => ({ id: id * 10 + n, reminderKey, kind, daysBefore, dueAt, state, decision: null })
-    return route.fulfill({
-      json: {
-        settings: null,
-        pending: [
-          row(1, `${id}:milestone:7`, 'milestone', 7, '2026-12-08T06:00:00.000Z', 'pending'),
-          row(2, `${id}:morning_of`, 'morning_of', 0, '2026-12-15T06:00:00.000Z', 'pending'),
-        ],
-        settled: [
-          row(3, `${id}:milestone:14`, 'milestone', 14, '2026-12-01T06:00:00.000Z', 'delivered'),
-        ],
-      },
-    })
-  })
-}
-
 async function mock(page: Page) {
   await page.route('**/api/exam-dates?*', (route) => route.fulfill({ json: { dates } }))
   await page.route('**/api/exam-dates', (route) => route.fulfill({ json: { dates } }))
-  await mockReminders(page)
   await page.route('**/api/academic-calendars', (route) => route.fulfill({ json: { calendars } }))
   await page.route('**/api/exam-profiles', (route) =>
     route.fulfill({

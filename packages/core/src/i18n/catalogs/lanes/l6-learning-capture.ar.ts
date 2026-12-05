@@ -467,6 +467,7 @@ export const ar: Record<string, string> = {
     'إنهاؤها يسجّل الجلسة بدون دقائق عمل، لأن المؤقت ضاع.',
   'l6.studyTimer.stillOpen.end': 'أنهِها الآن',
   'l6.studyTimer.stillOpen.fresh': 'ابدأ من جديد من هنا',
+  'l6.studyTimer.stillOpen.row': 'ما زالت مفتوحة',
   'l6.studyTimer.openFor.minutes': '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l6.studyTimer.openFor.hours': '{n, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l6.studyTimer.openFor.days': '{n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
