@@ -13,11 +13,12 @@
  *   tsx scripts/gen-surface-catalogs.mjs           # write
  *   tsx scripts/gen-surface-catalogs.mjs --check   # exit 1 when a committed subset is stale
  *
- *   npx tsx scripts/gen-surface-catalogs.mjs           # write
- *   npx tsx scripts/gen-surface-catalogs.mjs --check   # exit 1 when a committed subset is stale
+ *   bun run gen:surface-catalogs            # write
+ *   bun run check:surface-catalogs          # exit 1 when a committed subset is stale
  *
- * Run it through `tsx`: it imports LANE_FILES from the TypeScript catalog, which plain node cannot
- * resolve. CI proves the committed subsets are current by running the --check form.
+ * Run it through `tsx`, like the other catalog scripts: it imports LANE_FILES from the TypeScript
+ * catalog, which plain node cannot resolve. `check:surface-catalogs` is part of `check:i18n`, so CI
+ * proves the committed subsets under src/ui/lane-catalogs/subsets are current.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
