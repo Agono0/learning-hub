@@ -118,13 +118,13 @@ export function PlannedVersusDone() {
                 <div>
                   <dt className="text-xs text-tertiary">{t('focWeek.pvd.planned')}</dt>
                   <dd className="font-semibold text-strong">
-                    {t('focWeek.pvd.minutes', { minutes: nf.format(row.plannedMinutes) })}
+                    {t('focWeek.pvd.minutes', { minutes: row.plannedMinutes })}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-tertiary">{t('focWeek.pvd.focused')}</dt>
                   <dd className="font-semibold text-strong">
-                    {t('focWeek.pvd.minutes', { minutes: nf.format(row.focusedMinutes) })}
+                    {t('focWeek.pvd.minutes', { minutes: row.focusedMinutes })}
                   </dd>
                 </div>
                 <div>
@@ -134,7 +134,7 @@ export function PlannedVersusDone() {
               </dl>
               {row.unplannedMinutes > 0 ? (
                 <p className="mt-1 text-xs text-secondary">
-                  {t('focWeek.pvd.unplanned', { minutes: nf.format(row.unplannedMinutes) })}
+                  {t('focWeek.pvd.unplanned', { minutes: row.unplannedMinutes })}
                 </p>
               ) : null}
             </li>

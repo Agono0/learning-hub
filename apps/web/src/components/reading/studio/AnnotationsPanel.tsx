@@ -395,7 +395,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
                     {t('l6d.ann.withoutChip', {
                       chip:
                         entry.chip.labelKey === null ? entry.chip.label : t(entry.chip.labelKey),
-                      count: String(entry.count),
+                      count: entry.count,
                     })}
                   </li>
                 ))}
@@ -406,7 +406,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
           <p className="text-xs text-tertiary">
             {MARGIN_MARKERS_ARE_FOCUSABLE
               ? t('l6d.ann.markersFocusable')
-              : t('l6d.ann.markersNotFocusable', { count: String(stops.length) })}
+              : t('l6d.ann.markersNotFocusable', { count: stops.length })}
           </p>
           <p className="text-xs text-tertiary">
             {t('l6d.ann.quoteLimit', { chars: String(ANNOTATION_LIST_QUOTE_CHARS) })}

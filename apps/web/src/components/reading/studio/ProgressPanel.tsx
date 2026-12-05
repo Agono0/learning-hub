@@ -215,8 +215,8 @@ export function ProgressPanel({ className }: { className?: string }) {
           <>
             <span className="text-sm" role="status" aria-live="polite">
               {t('l6d.progress.counted', {
-                minutes: String(Math.floor(counted / 60)),
-                seconds: String(counted % 60),
+                minutes: Math.floor(counted / 60),
+                seconds: counted % 60,
               })}
             </span>
             <Button onClick={() => stop(false)}>{t('l6d.progress.stop')}</Button>

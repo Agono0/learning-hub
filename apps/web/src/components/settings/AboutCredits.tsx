@@ -82,7 +82,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
             {t('about.assets.title')}
           </h2>
           <p className="text-xs text-tertiary">
-            {t('about.assets.count', { count: count(data.assets.length) })}
+            {t('about.assets.count', { count: data.assets.length })}
           </p>
         </div>
         {groups.length === 0 && <p className="text-sm text-tertiary">{t('about.assets.empty')}</p>}
@@ -109,7 +109,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
                   </p>
                   {item.count > 1 && (
                     <p className="text-xs text-tertiary">
-                      {t('about.assets.folder', { count: count(item.count) })}
+                      {t('about.assets.folder', { count: item.count })}
                     </p>
                   )}
                   {item.row.attribution && (
@@ -139,7 +139,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
           {t('about.notices.title')}
         </h2>
         <p className="text-sm text-tertiary">
-          {t('about.notices.intro', { count: count(data.noticesEntryCount) })}
+          {t('about.notices.intro', { count: data.noticesEntryCount })}
         </p>
         {data.notices.length === 0 && (
           <p className="text-sm text-tertiary">{t('about.notices.empty')}</p>

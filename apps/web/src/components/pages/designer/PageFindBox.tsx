@@ -73,7 +73,7 @@ export function PageFindBox({
           ? ''
           : find.count === 0
             ? t('designer.find.none')
-            : t('designer.find.count', { n: String(at + 1), total: String(find.count) })}
+            : t('designer.find.count', { n: at + 1, total: find.count })}
       </span>
       <button
         type="button"

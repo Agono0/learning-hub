@@ -116,8 +116,8 @@ export function HabitRoutines({ locale }: { locale: string }) {
             <>
               <p className="text-sm">
                 {t('habits.routine.next', {
-                  n: formatNumber(run.next + 1, locale),
-                  minutes: formatNumber(active.steps[run.next]!.minutes, locale),
+                  n: run.next + 1,
+                  minutes: active.steps[run.next]!.minutes,
                 })}
               </p>
               <div className="flex flex-wrap gap-2">

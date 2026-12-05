@@ -113,7 +113,7 @@ export function DayBlockList({
                   {block.label?.trim() ? block.label : t('planner.day.blocksUntitled')}
                 </span>
                 <span className="text-xs text-tertiary">
-                  {t('planner.day.blocksMinutes', { minutes: String(blockMinutes(block)) })}
+                  {t('planner.day.blocksMinutes', { minutes: blockMinutes(block) })}
                 </span>
                 {mark?.kind === 'moved' ? (
                   <span

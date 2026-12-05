@@ -247,7 +247,7 @@ export function SceneScreen({
     if (!result) return
     if (result.ok) {
       setRefusal(null)
-      announce(t('ambient.screen.session.extended', { minutes: formatAppNumber(minutes) }))
+      announce(t('ambient.screen.session.extended', { minutes: minutes }))
       return
     }
     setRefusal(result.refused ?? null)
@@ -372,7 +372,7 @@ export function SceneScreen({
               }}
               className="min-h-11 rounded-full bg-white/15 px-4 py-2 text-sm font-medium text-white hover:bg-white/25"
             >
-              {t('ambient.screen.session.start', { minutes: formatAppNumber(startMinutes) })}
+              {t('ambient.screen.session.start', { minutes: startMinutes })}
             </button>
           </div>
         ) : (
@@ -463,7 +463,7 @@ export function SceneScreen({
               onClick={() => extend(minutes)}
               className="min-h-11 rounded-full bg-white/15 px-4 text-sm font-medium text-white hover:bg-white/25"
             >
-              {t('ambient.screen.session.extendBy', { minutes: formatAppNumber(minutes) })}
+              {t('ambient.screen.session.extendBy', { minutes: minutes })}
             </button>
           ))}
         </div>

@@ -224,7 +224,7 @@ export function WrapUpPanel({
           <div className="col-span-2 text-xs text-tertiary">
             {t('focus.wrapup.breaksLine', {
               count: wrapUp.breaks,
-              minutes: minutes(wrapUp.breakSeconds),
+              minutes: minutesCount(wrapUp.breakSeconds),
             })}
           </div>
         )}

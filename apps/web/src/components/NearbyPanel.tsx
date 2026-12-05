@@ -228,7 +228,7 @@ export function RecentSyncsList({
               <span className="text-(--ac-text)">{record.peerLabel}</span>
               <span className="text-xs text-secondary">
                 {record.state === 'done'
-                  ? t('nearby.history.done', { count: String(changes) })
+                  ? t('nearby.history.done', { count: changes })
                   : `${t('nearby.history.failed')} · ${'stageKey' in outcome ? t(outcome.stageKey) : ''}`}
                 {' · '}
                 {formatTime(record.endedAt)}
@@ -724,11 +724,10 @@ export function TrustedDevicesList({
                       : `${t('nearby.devices.lastSync', { time: formatTime(peer.lastSyncAt) })}${
                           peer.lastSession && peer.lastSession.state === 'done'
                             ? ` · ${t('nearby.devices.lastResult', {
-                                count: String(
+                                count:
                                   peer.lastSession.inserted +
-                                    peer.lastSession.updated +
-                                    peer.lastSession.tombstoned,
-                                ),
+                                  peer.lastSession.updated +
+                                  peer.lastSession.tombstoned,
                               })}`
                             : ''
                         }`
@@ -1209,7 +1208,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             tone: 'success',
             text:
               resumed > 0
-                ? t('nearby.sync.resumed', { count: String(resumed), ...counts })
+                ? t('nearby.sync.resumed', { count: resumed, ...counts })
                 : t('nearby.sync.done', counts),
           })
         } else {

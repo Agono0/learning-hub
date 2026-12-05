@@ -1261,7 +1261,7 @@ export function FocusLifecycle({
             {awayNotice.minutes === null
               ? t('focus.notice.sessionEndedShared')
               : t('focus.notice.sessionEnded', {
-                  minutes: formatNumber(awayNotice.minutes, locale),
+                  minutes: awayNotice.minutes,
                 })}{' '}
             <button
               type="button"
