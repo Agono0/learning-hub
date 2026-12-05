@@ -178,6 +178,29 @@ describe('welcome page', () => {
     expect(send).toHaveBeenCalledTimes(2)
   })
 
+  it('reports a failed request as a request failure, not as a wrong file type', async () => {
+    upload.mockRejectedValueOnce({})
+    page()
+    const input = screen
+      .getByTestId('welcome-open')
+      .querySelector('input[type="file"]') as HTMLInputElement
+    fireEvent.change(input, { target: { files: [new File(['hello'], 'notes.txt')] } })
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.open.error.request'])
+    expect(alert.textContent).not.toContain(en_s5_reading_welcome['wlc.open.error.type'])
+
+    send.mockRejectedValueOnce({})
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.capture'] }))
+    fireEvent.change(screen.getByLabelText(en_s5_reading_welcome['wlc.open.linkLabel']), {
+      target: { value: 'https://example.org/a' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.linkAdd'] }))
+    await waitFor(() => expect(screen.getByTestId('welcome-request-failed')).toBeTruthy())
+    expect(screen.getByTestId('welcome-request-failed').textContent).toContain(
+      en_s5_reading_welcome['wlc.open.error.request'],
+    )
+  })
+
   it('renders in Arabic, right to left, with the Arabic sample', () => {
     lang.current = 'ar'
     const { container } = page()
