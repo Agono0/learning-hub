@@ -21,7 +21,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Download, History, Trash2 } from 'lucide-react'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
+import { Badge, Button, EmptyState, LoadFailure, PageHeader, Tabs } from '@/ui'
 import { useAppFormatters } from '@/lib/format'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
@@ -171,7 +171,16 @@ export default function WorklogPage() {
         </Button>
       </div>
 
-      {rollup.isLoading || sessions.isLoading ? (
+      {rollup.isError || sessions.isError ? (
+        <LoadFailure
+          error={rollup.error ?? sessions.error}
+          what="your tracked time"
+          onRetry={() => {
+            void rollup.refetch()
+            void sessions.refetch()
+          }}
+        />
+      ) : rollup.isLoading || sessions.isLoading ? (
         <p className="text-sm text-tertiary">Loading your tracked time…</p>
       ) : !hasActivity ? (
         <EmptyState

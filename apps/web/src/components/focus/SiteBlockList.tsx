@@ -17,6 +17,7 @@ import { Ban, Globe, Plus, Trash2 } from 'lucide-react'
 import { BLOCKLIST_LIMITS } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { LoadFailure } from '@/ui'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
@@ -163,7 +164,9 @@ export function SiteBlockList() {
         </p>
       )}
 
-      {entries.length === 0 ? (
+      {list.isError ? (
+        <LoadFailure error={list.error} what={t('focus.block.title')} onRetry={refresh} />
+      ) : entries.length === 0 ? (
         <div className="rounded-md border border-dashed border-white/10 p-3">
           <p className="font-medium text-strong">{t('focus.block.empty.title')}</p>
           <p className="text-tertiary">{t('focus.block.empty.body')}</p>
