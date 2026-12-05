@@ -487,7 +487,9 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       ) : null}
       {confirming ? (
         <div className="flex flex-col gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-3">
-          <p className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.clear.title')}</p>
+          <p className="text-sm font-medium text-(--ac-text)">
+            {t('nearby.historyStorage.clear.title')}
+          </p>
           <p className="text-xs text-secondary">
             {t('nearby.historyStorage.clear.body', {
               events: storage.events.count,
@@ -1378,15 +1380,23 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
   const cancelSession = useCallback(async () => {
     if (session) {
-      await apiSend('/api/nearby/pairing', 'POST', {
-        action: 'cancel',
-        sessionId: session.sessionId,
-      }).catch(() => undefined)
+      setPairError(null)
+      try {
+        await apiSend('/api/nearby/pairing', 'POST', {
+          action: 'cancel',
+          sessionId: session.sessionId,
+        })
+      } catch {
+        // The cancel never reached the server, so the pairing is still open on the other device.
+        // Keep it on screen and say so, rather than closing the sheet over a live session.
+        setPairError(t('nearby.pair.cancelFailed'))
+        return
+      }
     }
     setSession(null)
     setPairError(null)
     setSheet('closed')
-  }, [session])
+  }, [session, t])
 
   const confirmCode = useCallback(async () => {
     if (!session) return
@@ -1534,7 +1544,9 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
       {activeSessions.length > 0 ? (
         <section className="flex flex-col gap-3" aria-label={t('nearby.session.active.title')}>
-          <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.session.active.title')}</h2>
+          <h2 className="text-sm font-medium text-(--ac-text)">
+            {t('nearby.session.active.title')}
+          </h2>
           {activeSessions.map((active) => (
             <SyncSessionCard
               key={active.id}

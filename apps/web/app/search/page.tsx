@@ -211,6 +211,14 @@ function SearchPageInner() {
   const { data, isFetching, error: searchError } = search
 
   const shown = data?.hits ?? []
+  // The All scope draws each hit once, in its group's section. A kind no group covers (project,
+  // mindmap, canvas, palace - the four the scope table leaves out) has no section there, so it is
+  // still drawn in the flat list below. Nothing is dropped for being ungrouped.
+  const overviewKinds = GROUP_ORDER.flatMap((group) => SCOPE_KINDS[group] as readonly string[])
+  const flatHits =
+    activeScope === 'all'
+      ? shown.filter((hit) => hit.kind !== 'task' && !overviewKinds.includes(hit.kind))
+      : shown
   const nlRequest = useRef(0)
 
   async function runNlSearch() {
@@ -538,16 +546,15 @@ function SearchPageInner() {
                     )}
                   </div>
                 )}
-                {/* The All scope already draws every hit in the grouped overview above; this flat
-                    list is the same results a second time. It is kept for the single-scope views,
-                    which have no overview. */}
-                {activeScope !== 'all' && (
+                {/* The All scope already draws the grouped hits above, so the flat list carries only
+                    the kinds with no group; every other scope has no overview and carries them all. */}
+                {flatHits.length > 0 && (
                   <MotionSurface
                     id="search.page.list"
                     key={`${debounced}|${activeScope}`}
                     className="space-y-2"
                   >
-                    {shown.map((hit, i) => (
+                    {flatHits.map((hit, i) => (
                       <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
                         <Link
                           // Every result is a route: a page of results would prefetch the lot.

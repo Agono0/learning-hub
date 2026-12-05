@@ -17,16 +17,19 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 import { InquiryStudio } from '../../src/components/InquiryStudio'
+import { en as studiosEn } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
 
 afterEach(cleanup)
 
 describe('the inquiry export button', () => {
   it('is off, says why, and never reports a sync', () => {
     render(<InquiryStudio />)
+    // The export sits on the last tab (Causal Synthesis); open it the way a reader would.
+    fireEvent.click(screen.getByText(studiosEn['s4m.inquirystudio.07']!, { exact: false }))
 
-    const button = screen.getByText('Export to Spaced Repetition').closest('button')!
+    const button = screen.getByText(studiosEn['s4m.inquirystudio.55']!).closest('button')!
     expect(button.disabled).toBe(true)
-    expect(screen.getByText(/nothing here reaches the review decks/)).toBeTruthy()
+    expect(screen.getByText(studiosEn['s4m.inquirystudio.export-unavailable']!)).toBeTruthy()
 
     fireEvent.click(button)
 

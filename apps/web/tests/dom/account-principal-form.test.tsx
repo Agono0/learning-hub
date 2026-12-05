@@ -37,7 +37,12 @@ vi.mock('@/lib/transport', () => {
     apiSend: async (path: string, method: string, body?: unknown) => {
       server.calls.push({ method, path, body })
       if (server.failPatch)
-        throw new HubApiError(server.failPatch.status, 'server said no', undefined, server.failPatch.code)
+        throw new HubApiError(
+          server.failPatch.status,
+          'server said no',
+          undefined,
+          server.failPatch.code,
+        )
       return { ok: true }
     },
   }
@@ -76,9 +81,9 @@ describe('AccountPrincipalSection', () => {
 
     await waitFor(
       () =>
-        expect(
-          server.calls.some((call) => call.path.startsWith('/api/me/handle-available')),
-        ).toBe(true),
+        expect(server.calls.some((call) => call.path.startsWith('/api/me/handle-available'))).toBe(
+          true,
+        ),
       { timeout: 2000 },
     )
     const check = server.calls.find((call) => call.path.startsWith('/api/me/handle-available'))!
@@ -89,6 +94,11 @@ describe('AccountPrincipalSection', () => {
   it('does not call a failed save a taken handle', async () => {
     server.failPatch = { status: 500 }
     const { container } = render(<AccountPrincipalSection />)
+    // Save stays closed until the workspace read lands, because a save without one has nowhere to
+    // go. Wait for it, then type and click.
+    await waitFor(() =>
+      expect(server.calls.some((call) => call.path.startsWith('/api/admin/workspaces'))).toBe(true),
+    )
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
     fireEvent.click(screen.getByText('principal.handle.save'))
 
@@ -99,6 +109,9 @@ describe('AccountPrincipalSection', () => {
   it('still says taken when the handle really is taken', async () => {
     server.failPatch = { status: 409, code: 'handle_taken' }
     const { container } = render(<AccountPrincipalSection />)
+    await waitFor(() =>
+      expect(server.calls.some((call) => call.path.startsWith('/api/admin/workspaces'))).toBe(true),
+    )
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
     fireEvent.click(screen.getByText('principal.handle.save'))
 

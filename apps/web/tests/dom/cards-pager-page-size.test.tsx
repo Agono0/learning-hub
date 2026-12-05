@@ -81,9 +81,11 @@ afterEach(() => {
 describe('CardBrowser paging', () => {
   it('steps by the page size the reader chose, not a fixed fifty', async () => {
     show()
-    fireEvent.change(await screen.findByRole('combobox', { name: en['cards.browser.deck'] }), {
-      target: { value: '1' },
-    })
+    const deck = await screen.findByRole('combobox', { name: en['cards.browser.deck'] })
+    // The deck options land with the /api/decks read; a change before they exist selects nothing,
+    // and a browser with no filter asks for no page at all.
+    await screen.findByRole('option', { name: 'Deck A' })
+    fireEvent.change(deck, { target: { value: '1' } })
     await waitFor(() => expect(browserCalls().length).toBeGreaterThan(0))
 
     fireEvent.change(screen.getByLabelText(en['cards.browser.pageSize']), {
@@ -98,9 +100,9 @@ describe('CardBrowser paging', () => {
   it('steps by the size the server served when it clamped the asked one', async () => {
     state.clampedTo = 25
     show()
-    fireEvent.change(await screen.findByRole('combobox', { name: en['cards.browser.deck'] }), {
-      target: { value: '1' },
-    })
+    const deck = await screen.findByRole('combobox', { name: en['cards.browser.deck'] })
+    await screen.findByRole('option', { name: 'Deck A' })
+    fireEvent.change(deck, { target: { value: '1' } })
     await waitFor(() => expect(browserCalls().length).toBeGreaterThan(0))
 
     fireEvent.change(screen.getByLabelText(en['cards.browser.pageSize']), {

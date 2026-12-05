@@ -215,8 +215,6 @@ export default function LeaguesPage() {
   const [detail, setDetail] = useState<Detail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  // Closing a round is one-way, so the button asks once before it runs (#2607).
-  const [closeConfirm, setCloseConfirm] = useState(false)
 
   const refreshList = useCallback(async () => {
     const res = await apiGet<{ ok: boolean; leagues: LeagueRow[] }>('/api/leagues?view=list')
@@ -698,6 +696,8 @@ function StandingsTab({
   const [focusMinutes, setFocusMinutes] = useState('')
   const [profileHandle, setProfileHandle] = useState<string | null>(null)
   const [divisionTier, setDivisionTier] = useState<string | null>(null)
+  // Closing a round is one-way, so the button asks once before it runs (#2607).
+  const [closeConfirm, setCloseConfirm] = useState(false)
 
   if (!selected) {
     return (

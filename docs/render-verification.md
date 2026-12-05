@@ -13,6 +13,10 @@ This is the checklist for looking at one.
   a verification result, a print layout).
 - **The pixels**, not the fact that a screenshot exists. Open the image and read it.
 
+**A pass is not a compile.** A captured render proves the page bundles and paints, not that it
+typechecks: `app/leagues/page.tsx` read captured in a 32-route sweep while a state variable declared
+in the wrong component made it fail `tsc`.
+
 ## Render inside the real shell
 
 `apps/web/src/components/AppShell.tsx` wraps page content in

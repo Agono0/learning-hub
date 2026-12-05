@@ -70,8 +70,15 @@ describe('InquiryStudio words come from the catalogs', () => {
     expect(keys.length).toBeGreaterThan(50)
     for (const k of keys) {
       expect(val(studiosAr, k), k).not.toBe('')
-      const ph = (s: string) => (s.match(/\{[a-z]+\}/g) ?? []).sort().join(',')
-      expect(ph(val(studiosAr, k)), k).toBe(ph(val(studiosEn, k)))
+      // An ICU plural (`{n, plural, ...}`) carries the same argument as a plain `{n}`; what has to
+      // match is the argument name, not the syntax around it. Arabic needs the plural for a
+      // counted noun, so requiring identical braces would force the wrong Arabic.
+      const args = (s: string) =>
+        Array.from(s.matchAll(/\{([a-z]+)[,}]/g))
+          .map((m) => m[1])
+          .sort()
+          .join(',')
+      expect(args(val(studiosAr, k)), k).toBe(args(val(studiosEn, k)))
     }
   })
 

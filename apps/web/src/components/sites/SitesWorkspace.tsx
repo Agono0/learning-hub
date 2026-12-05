@@ -59,7 +59,8 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
     apiGet<{ pages: { id: string; title?: string }[] }>(
       `/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`,
     ).then(
-      (r) => setPages(r.pages.map((page) => ({ id: page.id, title: page.title?.trim() || page.id }))),
+      (r) =>
+        setPages(r.pages.map((page) => ({ id: page.id, title: page.title?.trim() || page.id }))),
       () => setPagesFailed(true),
     )
   }, [workspaceId])
@@ -70,15 +71,13 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   // shipped for each one, so the dialog only has to show it.
   // `run` returns its request so the dialog can stay open until the answer lands (#2794): closing
   // on the click made a refused delete look exactly like a done one, and the rejection went nowhere.
-  const [confirm, setConfirm] = useState<
-    {
-      title: string
-      description: string
-      label: string
-      fail: string
-      run: () => Promise<unknown>
-    } | null
-  >(null)
+  const [confirm, setConfirm] = useState<{
+    title: string
+    description: string
+    label: string
+    fail: string
+    run: () => Promise<unknown>
+  } | null>(null)
   const [confirmPending, setConfirmPending] = useState(false)
   const [confirmError, setConfirmError] = useState<string | null>(null)
   // Every ask starts from the question, never from the previous action's failure.
@@ -372,7 +371,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
               label={t('l7.sites.index.label')}
               description={t(open.indexable ? 'l7.sites.index.on.warn' : 'l7.sites.index.off.note')}
               checked={open.indexable}
-              onChange={(next) => sitesApi.update(open.id, { indexable: next }).then(refresh)}
+              onChange={(next) =>
+                sitesApi
+                  .update(open.id, { indexable: next })
+                  .then(refresh, () => setSheetError(t('l7.sites.action.failed')))
+              }
             />
             <section className="space-y-2">
               <h3 className="text-sm font-medium">{t('l7.sites.pages.label')}</h3>
