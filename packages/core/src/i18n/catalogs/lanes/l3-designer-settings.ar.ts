@@ -1709,6 +1709,9 @@ export const ar: Record<string, string> = {
   'settings.profile.trait.noveltySeeking': 'البحث عن الجديد',
   'settings.profile.switchPreset': 'بدّل الإعداد الجاهز',
   'settings.profile.remove': 'أزل الملف',
+  'settings.profile.removeConfirm.title': 'أزل ملف المتعلّم؟',
+  'settings.profile.removeConfirm.body':
+    'تُمحى نافذة التركيز وأسلوب الانتباه والهدف، ويمكنك اختيار قالب من جديد. الإجابات التي أدخلتها لا تُحفظ.',
   'settings.profile.empty.title': 'لا ملف متعلم بعد',
   'settings.profile.empty.action': 'اختر إعدادًا جاهزًا',
   'settings.profile.empty.body':
