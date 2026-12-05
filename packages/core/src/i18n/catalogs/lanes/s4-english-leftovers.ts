@@ -69,6 +69,7 @@ export const en: Record<string, string> = {
     'Review activity for the last 53 weeks, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.month': 'Review activity for the month, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.week': 'Review activity for the week, ⁨{from}⁩ to ⁨{to}⁩',
+  's4.el.rh.scrollHint': 'Scroll sideways to see earlier weeks.',
   's4.el.analytics.calibration.title': 'Metacognitive Calibration & Reliability Diagram',
   's4.el.analytics.calibration.subtitle':
     'Murphy (1973) & Lichtenstein (1982): Measures whether your predicted memory retention matches reality.',
