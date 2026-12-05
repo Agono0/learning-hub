@@ -6,7 +6,7 @@ import { Badge } from './Feedback'
 import type { LiminalPhase } from '@learning-hub/core'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui'
 
 export interface ThresholdLiminalHUDProps {
   phase: LiminalPhase

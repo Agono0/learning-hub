@@ -7,7 +7,7 @@ import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { isolateFigure } from '@/lib/studio-a11y'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui'
 
 export interface TechniqueAuditHUDProps {
   report: DifficultyAuditReport

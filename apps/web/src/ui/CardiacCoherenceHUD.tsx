@@ -11,7 +11,7 @@ import {
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui'
 
 export interface CardiacCoherenceHUDProps {
   /** Inter-beat intervals stream (IBI in ms) */

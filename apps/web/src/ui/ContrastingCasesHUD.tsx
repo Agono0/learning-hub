@@ -30,7 +30,7 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react'
-import './lane-catalogs/s4-ar-studios'
+import './lane-catalogs/subsets/src-ui'
 
 export interface ContrastingCasesHUDProps {
   evaluation: ContrastingEvaluation
