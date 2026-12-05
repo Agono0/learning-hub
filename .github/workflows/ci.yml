@@ -43,6 +43,11 @@ on:
   # part of, the three-check decision above.
   push:
     branches: [main]
+  # `edited` stays for exactly one case: a pull request whose BASE changed, which re-validates the
+  # same commits against a different tree. Every other title or body edit fires the workflow and is
+  # then refused by the job condition below, because on an `edited` event CI_BASE is the head sha,
+  # the diff is empty by design, and the run evaluates nothing - while still appearing in the checks
+  # list as a completed run. Absent is not the same as exempt.
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
@@ -80,7 +85,7 @@ env:
   # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base. Empty on a
   # push to main and on manual runs, so both run everything: a push's diff is only its last merge, and a
   # docs-only merge at the end of a train would otherwise skip every job for the merges under it.
-  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && !github.event.changes.base && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
 
 jobs:
   # Job map:
@@ -98,6 +103,9 @@ jobs:
   #   gate          : single required check
   changes:
     name: Plan changed checks
+    # A title or body edit plans nothing and proves nothing, so it does not run at all. The one
+    # edited event that still runs is a base change, which is a real comparison.
+    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -185,7 +193,7 @@ jobs:
   static:
     name: Typecheck, lint, format, commitlint
     needs: changes
-    if: needs.changes.outputs.code == 'true' || github.event_name == 'pull_request'
+    if: (github.event.action != 'edited' || github.event.changes.base != null) && (needs.changes.outputs.code == 'true' || github.event_name == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -303,7 +311,7 @@ jobs:
   unit:
     name: Unit tests (affected workspaces)
     needs: changes
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
+    if: (github.event.action != 'edited' || github.event.changes.base != null) && needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -400,7 +408,7 @@ jobs:
   dom:
     name: DOM tests (apps/web, happy-dom)
     needs: changes
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
+    if: (github.event.action != 'edited' || github.event.changes.base != null) && needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -437,10 +445,12 @@ jobs:
 
   gate:
     name: Typecheck, lint, repo checks, unit and DOM tests
-    # Skipped - not passed - when the plan verified nothing. A skipped required check is not a
-    # success, so nothing downstream can read an empty run as a green PR. The decision itself lives
-    # in scripts/ci-gate.mjs, which is unit-tested against exactly this case.
-    if: always() && needs.changes.outputs.empty != 'true'
+    # This job now runs whenever the run itself was worth making, including when the plan verified
+    # nothing, so that an empty plan is a RED gate rather than a skipped one. A skipped required
+    # check still lets the run conclude successfully, and a run that concludes successfully after
+    # evaluating nothing is indistinguishable from proof to anyone reading the checks list later.
+    # The decision lives in scripts/ci-gate.mjs, which is unit-tested against exactly this case.
+    if: always() && (github.event.action != 'edited' || github.event.changes.base != null)
     needs: [changes, static, unit, dom]
     runs-on: ubuntu-latest
     steps:

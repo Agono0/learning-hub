@@ -26,7 +26,8 @@ export function gateVerdict({ results, empty }) {
       ok: false,
       reason:
         'the plan resolved to zero changed files, so nothing was verified: this run cannot pass. ' +
-        'It is skipped rather than failed - a title edit verifies the title, not the code.',
+        'A title or body edit no longer reaches here - it does not run at all - so an empty plan at ' +
+        'this point is a run that looked at nothing and would otherwise have looked like proof.',
     }
   }
   if (results.changes !== 'success') {
