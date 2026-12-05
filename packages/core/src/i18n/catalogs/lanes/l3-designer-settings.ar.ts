@@ -987,7 +987,7 @@ export const ar: Record<string, string> = {
   'settings.appearance.contrastMarks.summaryShared':
     'كل المظاهر لا تلبي {level} في الأمور نفسها: {areas}. هذا قرار لوحة ألوان، لا قرار مظهر بمظهر.',
   'settings.appearance.contrastMarks.summaryMixed':
-    'بعض المظاهر لا تلبي {level} في {count} فحصًا. التفاصيل أدناه.',
+    'بعض المظاهر لا تلبي {level} في {count, plural, zero {أي فحص} one {فحص واحد} two {فحصين} few {# فحوص} many {# فحصًا} other {# فحص}}. التفاصيل أدناه.',
   'settings.appearance.contrastMarks.details': 'اعرف أي الفحوص، وبأي مقدار',
   'settings.appearance.contrastMarks.heading': 'المظاهر عند هذا المستوى',
   'settings.appearance.contrastMarks.passes': 'يلبي {level}',
@@ -1478,7 +1478,7 @@ export const ar: Record<string, string> = {
   'rooms.code.copy': 'نسخ رمز الغرفة',
   'rooms.leave': 'مغادرة الغرفة',
   'rooms.participants': 'المشاركون النشطون ({count})',
-  'rooms.participants.cards': '{count} بطاقة',
+  'rooms.participants.cards': '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقةً} other {# بطاقة}}',
   'rooms.chat.title': 'دردشة الغرفة والتحفيز',
   'rooms.guild.totalXp': 'إجمالي نقاط الخبرة {xp}',
   'rooms.guild.memberXp': '{xp} نقطة خبرة',
@@ -1594,7 +1594,7 @@ export const ar: Record<string, string> = {
   'settings.scheduler.reviewTarget': 'هدف المراجعات اليومي',
   'settings.scheduler.reviewTargetHint': 'تمتلئ حلقة مراجعات اليوم حتى هذا العدد. الافتراضي 20.',
   'settings.scheduler.format.min': '{count} دقيقة',
-  'settings.scheduler.format.reviews': '{count} مراجعة',
+  'settings.scheduler.format.reviews': '{count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعةً} other {# مراجعة}}',
   'settings.appearance.heading': 'المظهر',
   'settings.appearance.theme': 'السمة',
   'settings.appearance.themeHint': 'داكنة أو فاتحة، أو تتبع نظام ألوان جهازك تلقائيًا.',
@@ -1632,14 +1632,14 @@ export const ar: Record<string, string> = {
     ' ستُعاد جدولة البطاقات المراجعة الحالية من سجل المراجعات.',
   'settings.fsrs.resetDialog.cancel': 'احتفظ بأوزاني',
   'settings.fsrs.msg.reset': 'أُعيد الضبط إلى افتراضيات FSRS-6{suffix}.',
-  'settings.fsrs.msg.rescheduled': ' (أُعيدت جدولة {count} بطاقة)',
+  'settings.fsrs.msg.rescheduled': '{count, plural, zero { (لم تُعَد جدولة أي بطاقة)} one { (أُعيدت جدولة بطاقة واحدة)} two { (أُعيدت جدولة بطاقتين)} few { (أُعيدت جدولة # بطاقات)} many { (أُعيدت جدولة # بطاقةً)} other { (أُعيدت جدولة # بطاقة)}}',
   'settings.fsrs.msg.saved': 'حُفظت 21 وزنًا مخصصًا{suffix}.',
   'settings.fsrs.msg.need':
     'يلزم {min} انتقالًا متباعدًا على الأقل لتخصيص الأوزان (حاليًا {current}).',
   'settings.fsrs.msg.alreadyOptimal':
     'أوزان FSRS-6 الافتراضية تطابق بالفعل الملاءمة المخصصة أو تتفوق عليها على سجلك الحالي.',
   'settings.fsrs.msg.personalized': 'خُصّصت 21 وزنًا لـFSRS-6{suffix}.',
-  'settings.fsrs.msg.personalizedRescheduled': ' وأُعيدت جدولة {count} بطاقة',
+  'settings.fsrs.msg.personalizedRescheduled': '{count, plural, zero { ولم تُعَد جدولة أي بطاقة} one { وأُعيدت جدولة بطاقة واحدة} two { وأُعيدت جدولة بطاقتين} few { وأُعيدت جدولة # بطاقات} many { وأُعيدت جدولة # بطاقةً} other { وأُعيدت جدولة # بطاقة}}',
   'settings.fsrs.msg.failed': 'فشل تحديث معاملات FSRS',
   'settings.reminders.heading': 'التذكيرات والإشعارات الفورية',
   'settings.reminders.openCenter': 'افتح مركز الإشعارات للتحكم بكل قناة',

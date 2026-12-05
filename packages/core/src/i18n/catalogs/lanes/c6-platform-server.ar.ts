@@ -62,7 +62,7 @@ export const ar: Record<string, string> = {
   'c6.server.guard.allow': 'مسموح',
   'c6.server.routes': 'مسارات النظام',
   'c6.server.routes.tier': 'المصادقة',
-  'c6.server.manifest': '{count} مسار في البيان، و{matcher} مسار مطابقة',
+  'c6.server.manifest': '{count, plural, zero {لا مسارات في البيان} one {مسار واحد في البيان} two {مساران في البيان} few {# مسارات في البيان} many {# مسارًا في البيان} other {# مسار في البيان}}، و{matcher, plural, zero {لا مسار مطابقة} one {مسار مطابقة واحد} two {مسارا مطابقة} few {# مسارات مطابقة} many {# مسارًا مطابقة} other {# مسار مطابقة}}',
   'c6.server.duplicates': 'مفاتيح مكرّرة: {count}',
   'c6.server.composition': 'ملف التركيب: {line}',
   'c6.server.parity': 'تكافؤ المضيفين: {gaps} فجوة، و{unique} عنصر يعلنه مضيف واحد',

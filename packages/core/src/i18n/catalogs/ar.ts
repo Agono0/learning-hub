@@ -515,10 +515,10 @@ export const ar: Record<string, string> = {
   'database.grid.cancel': 'إلغاء',
   'database.xlsx.file': 'ملف Excel (‎.xlsx)',
   'database.xlsx.sheet': 'الورقة',
-  'database.xlsx.warn.error_cell': 'تُركت {count} خلايا فيها أخطاء Excel فارغة.',
-  'database.xlsx.warn.merged': 'أُلغي دمج {count} نطاقات: تبقى القيمة في الخلية العلوية اليسرى.',
+  'database.xlsx.warn.error_cell': '{count, plural, zero {لم تُترك أي خلية فيها أخطاء Excel فارغة} one {تُركت خلية واحدة فيها أخطاء Excel فارغة} two {تُركت خليتان فيهما أخطاء Excel فارغة} few {تُركت # خلايا فيها أخطاء Excel فارغة} many {تُركت # خليةً فيها أخطاء Excel فارغة} other {تُركت # خلية فيها أخطاء Excel فارغة}}',
+  'database.xlsx.warn.merged': '{count, plural, zero {لم يُلغَ دمج أي نطاق} one {أُلغي دمج نطاق واحد} two {أُلغي دمج نطاقين} few {أُلغي دمج # نطاقات} many {أُلغي دمج # نطاقًا} other {أُلغي دمج # نطاق}}: تبقى القيمة في الخلية العلوية اليسرى.',
   'database.xlsx.warn.fake_leap_day':
-    '{count} خلايا تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كأرقام.',
+    '{count, plural, zero {لا خلايا تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel، فلم يُستورد شيء.} one {خلية واحدة تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كرقم.} two {خليتان تحملان 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردتا كرقمين.} few {# خلايا تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كأرقام.} many {# خليةً تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كأرقام.} other {# خلية تحمل 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردت كأرقام.}}',
   'database.xlsx.warn.truncated': 'قُرئت الصفوف والأعمدة الأولى فقط.',
   'database.mapping.remembered': 'تم تذكّر الربط من آخر استيراد بالأعمدة نفسها.',
   'database.mapping.stale':
@@ -561,7 +561,7 @@ export const ar: Record<string, string> = {
   'database.importNew.file': 'اختر ملفًا',
   'database.importNew.done': 'أُنشئت قاعدة بيانات فيها {rows} صفًا. وهي محددة الآن.',
   'database.importNew.warnings':
-    '{count} ملاحظات: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.',
+    '{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظةً} other {# ملاحظة}}: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.',
   'database.importNew.toolarge': 'هذا الملف أكبر من أن يُستورد.',
   'database.transfer.json': 'تصدير قاعدة البيانات كاملة بصيغة JSON',
   'database.transfer.jsonNote':
@@ -616,7 +616,7 @@ export const ar: Record<string, string> = {
   'database.transfer.column_count': 'عدد الأعمدة غير صحيح',
   'database.bulk.selection': 'تحديد الصفوف',
   'database.bulk.selectWindow': 'تحديد النافذة الحالية (حتى ١٠٠ صف)',
-  'database.bulk.counts': '{count} محدد ({hidden} خارج النافذة الحالية)',
+  'database.bulk.counts': '{count, plural, zero {لا صفوف محددة} one {صف واحد محدد} two {صفان محددان} few {# صفوف محددة} many {# صفًا محددًا} other {# صف محدد}} ({hidden, plural, zero {لا شيء خارج النافذة الحالية} one {صف واحد خارج النافذة الحالية} two {صفان خارج النافذة الحالية} few {# صفوف خارج النافذة الحالية} many {# صفًا خارج النافذة الحالية} other {# صف خارج النافذة الحالية}})',
   'database.bulk.limit': 'حتى ١٠٠ صف لكل إجراء. التحديد لقائمة صريحة لا لجميع الصفوف المطابقة.',
   'database.bulk.clearSelection': 'مسح التحديد',
   'database.bulk.exportCsv': 'تصدير الصفوف المحددة بصيغة CSV',
@@ -638,7 +638,7 @@ export const ar: Record<string, string> = {
   'database.bulk.undoNote':
     'التراجع محلي لهذه الجلسة حتى ٥٠ إجراءً. ينتهي بإعادة التشغيل أو انتهاء الصلاحية. تحفظ تعديلات الصفوف اللاحقة وتعرض كتعارضات.',
   'database.bulk.review':
-    'يمكن تغيير {count} صف، ورفض {refused}. تتأثر {pages} صفحة بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.',
+    '{count, plural, zero {لا صفوف قابلة للتغيير} one {صف واحد قابل للتغيير} two {صفان قابلان للتغيير} few {# صفوف قابلة للتغيير} many {# صفًا قابلًا للتغيير} other {# صف قابل للتغيير}}، و{refused, plural, zero {لم يُرفض أي صف} one {رُفض صف واحد} two {رُفض صفان} few {رُفض # صفوف} many {رُفض # صفًا} other {رُفض # صف}}. {pages, plural, zero {لا تتأثر أي صفحة} one {تتأثر صفحة واحدة} two {تتأثر صفحتان} few {تتأثر # صفحات} many {تتأثر # صفحةً} other {تتأثر # صفحة}} بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.',
   'database.bulk.refused': 'الصفوف المرفوضة',
   'database.bulk.applied': 'تم تطبيق التغييرات',
   'database.bulk.trashTitle': 'مهملات المجموعة (أول ١٠٠ صف)',
