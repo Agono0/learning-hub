@@ -12,18 +12,24 @@
  */
 import { useEffect, useState } from 'react'
 import { matchAcceptLanguage } from '@learning-hub/core/i18n/locale-negotiation'
+import { LOCALE_CODES, findLocale } from '@learning-hub/core/i18n/locales'
 import { Button } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 
-const SUPPORTED = ['en', 'ar'] as const
-type Lang = (typeof SUPPORTED)[number]
+const SUPPORTED = LOCALE_CODES
+type Lang = string
 
-const NAMES: Record<Lang, Record<Lang, string>> = {
+/**
+ * Language names written in each interface language this file has copy for. A shipped language
+ * with no entry here is named in its own script from the locale manifest, and a reader whose own
+ * language has no copy here reads the English sentence: both are the fallback, not a gap.
+ */
+const NAMES: Record<string, Record<string, string>> = {
   en: { en: 'English', ar: 'Arabic' },
   ar: { en: 'الإنجليزية', ar: 'العربية' },
 }
 
-const COPY: Record<Lang, { line: (name: string) => string; action: (name: string) => string }> = {
+const COPY: Record<string, { line: (name: string) => string; action: (name: string) => string }> = {
   en: {
     line: (name) => `Your browser asks for ${name}.`,
     action: (name) => `Switch to ${name}`,
@@ -42,7 +48,7 @@ export function browserLocale(languages: readonly string[]): Lang | null {
     .map((tag, i) => `${tag};q=${Math.max(0.1, 1 - i * 0.1).toFixed(1)}`)
     .join(',')
   const match = matchAcceptLanguage(header, SUPPORTED, 'en')
-  return (SUPPORTED as readonly string[]).includes(match) ? (match as Lang) : null
+  return SUPPORTED.includes(match as (typeof SUPPORTED)[number]) ? match : null
 }
 
 export function BrowserLanguageHint() {
@@ -53,10 +59,10 @@ export function BrowserLanguageHint() {
     setSuggested(browserLocale(typeof navigator === 'undefined' ? [] : (navigator.languages ?? [])))
   }, [])
 
-  const current: Lang = stored === 'ar' ? 'ar' : 'en'
+  const current: Lang = SUPPORTED.includes(stored as (typeof SUPPORTED)[number]) ? stored : 'en'
   if (suggested === null || suggested === current) return null
-  const name = NAMES[current][suggested]
-  const words = COPY[current]
+  const name = NAMES[current]?.[suggested] ?? findLocale(suggested)?.nativeName ?? suggested
+  const words = COPY[current] ?? COPY.en!
   return (
     <div
       data-testid="browser-language-hint"
