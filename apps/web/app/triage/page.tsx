@@ -15,7 +15,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, SkipForward, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, EmptyState, LoadFailure, PageHeader, Skeleton, useToast } from '@/ui'
+import { Button, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   applyDecision,
   buildTriageQueue,

@@ -63,8 +63,8 @@ import {
   Sheet,
   Skeleton,
   TextArea,
-  LoadFailure,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'

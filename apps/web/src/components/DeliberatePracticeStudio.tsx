@@ -29,7 +29,8 @@ import {
   type PracticeDifficultyTier,
   type ZPDFrontierState,
 } from '@learning-hub/core/deliberate'
-import { Badge, Button, DeliberatePracticeHUD, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { DeliberatePracticeHUD } from '@/ui/DeliberatePracticeHUD'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
