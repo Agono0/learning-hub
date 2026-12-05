@@ -25,7 +25,8 @@ function TaskImportScreen() {
   const queryLang = search.get('lang')
   // The query parameter wins when it names a language; otherwise the reader's stored locale decides,
   // so this page cannot render in English while the rest of the app is in Arabic.
-  const lang = queryLang === 'ar' || queryLang === 'en' ? queryLang : storedLocale === 'ar' ? 'ar' : 'en'
+  const lang =
+    queryLang === 'ar' || queryLang === 'en' ? queryLang : storedLocale === 'ar' ? 'ar' : 'en'
   const t = useAppTranslator(lang)
   const [preview, setPreview] = useState<PreviewView | null>(null)
   const [batches, setBatches] = useState<BatchView[]>([])

@@ -205,7 +205,7 @@ export function SimpleCounters({ today }: SimpleCountersProps) {
       setName('')
       invalidate()
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const counters = countersQ.data?.counters ?? []

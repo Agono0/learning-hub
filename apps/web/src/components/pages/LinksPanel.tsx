@@ -316,7 +316,7 @@ export function LinksPanel({
       setReload((n) => n + 1)
       onOpen(page.id)
     } catch {
-      setLinkError('That page could not be created. A page with that title may already exist.')
+      setLinkError(t('m1.links.pageNotCreated'))
       setReload((n) => n + 1)
     }
   }

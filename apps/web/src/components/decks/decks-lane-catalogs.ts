@@ -26,6 +26,8 @@ import { en as en_l11b_deck_reset } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_l11b_print } from '@learning-hub/core/i18n/catalogs/lanes/l11b-print'
 import { en as en_l11b_weekly_pattern } from '@learning-hub/core/i18n/catalogs/lanes/l11b-weekly-pattern'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
+import { en as en_l11b_deck_color } from '@learning-hub/core/i18n/catalogs/lanes/l11b-deck-color'
+import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 
 registerLaneCatalogs({
   'l11b-daily-goal': en_l11b_daily_goal,
@@ -36,4 +38,6 @@ registerLaneCatalogs({
   'l11b-print': en_l11b_print,
   'l11b-weekly-pattern': en_l11b_weekly_pattern,
   'l4c-collab': en_l4c_collab,
+  'l11b-deck-color': en_l11b_deck_color,
+  'l6-learning-capture': en_l6_learning_capture,
 })

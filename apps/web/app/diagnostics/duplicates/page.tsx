@@ -18,6 +18,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, RefreshCw } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { uncheckedReasonKey } from '@/lib/failure-reason-keys'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -176,7 +177,8 @@ export default function DuplicatesPage() {
             <ul className="flex flex-col gap-1 text-xs text-secondary">
               {report.data.unchecked.map((entry) => (
                 <li key={entry.key}>
-                  <span className="font-mono text-tertiary">{entry.key}</span> — {entry.reason}
+                  <span className="font-mono text-tertiary">{entry.key}</span> —{' '}
+                  {t(uncheckedReasonKey(entry.key))}
                 </li>
               ))}
               {report.data.uncheckedIndexes.map((index) => (

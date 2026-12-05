@@ -66,7 +66,7 @@ import {
   evaluateInviteRateLimit,
   inviteHourWindow,
 } from './invites'
-import { ValidationError } from '../review-service'
+import { ValidationError, refusalCodeFor } from '../review-service'
 import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
   pageShareGrants,
@@ -569,7 +569,7 @@ export function changeMemberRole(
         input.memberId,
       ),
     })
-    if (!decision.ok) throw new ValidationError(decision.reason)
+    if (!decision.ok) throw new ValidationError(decision.reason, refusalCodeFor(decision.reason))
     // PRM-105: lowering your OWN role has two extra guards the plain role change
     // does not carry — the last admin cannot step down, and an open ownership
     // transfer freezes the owner's role. The audit names the self case so the
@@ -586,7 +586,8 @@ export function changeMemberRole(
             transferPending: input.transferPending ?? false,
           })
         : null
-    if (selfDemotion && !selfDemotion.ok) throw new ValidationError(selfDemotion.reason)
+    if (selfDemotion && !selfDemotion.ok)
+      throw new ValidationError(selfDemotion.reason, refusalCodeFor(selfDemotion.reason))
     // PRM-107: nobody grants above their own role, and the owner role never
     // moves through a role change (it moves through a transfer).
     const ceiling = checkGrantCeiling({
@@ -752,13 +753,16 @@ export function removeMember(
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
       recipientIsMember: recipient ? !recipient.removedAt : undefined,
     })
-    if (!decision.ok) throw new ValidationError(decision.reason)
+    if (!decision.ok) throw new ValidationError(decision.reason, refusalCodeFor(decision.reason))
     // PRM-104 rule 5: the last admin cannot be removed, and the owner never can.
     if (
       target.role === 'admin' &&
       adminCount(tx as unknown as LearningHubDB, input.workspaceId) <= 1
     ) {
-      throw new ValidationError('this is the last admin; another admin must stay to restore access')
+      throw new ValidationError(
+        'this is the last admin; another admin must stay to restore access',
+        refusalCodeFor('this is the last admin; another admin must stay to restore access'),
+      )
     }
     // PRM-103: their content moves in the SAME transaction as the removal, so a
     // failure leaves nobody's pages owned by a principal without access. The

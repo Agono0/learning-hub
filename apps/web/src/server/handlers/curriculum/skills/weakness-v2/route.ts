@@ -247,6 +247,8 @@ export const POST = withRoute(async (req: Request) => {
     createdCount: fresh.length,
     // Named back to the caller so a second apply is visible, not silent.
     skippedDuplicateCount: duplicates.length,
-    originalSuspended: !!body.originalCardId,
+    // What happened, not what was asked: the original is only suspended when something fresh was
+    // inserted in its place (see the transaction above).
+    originalSuspended: !!body.originalCardId && fresh.length > 0,
   })
 })

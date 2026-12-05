@@ -42,6 +42,14 @@ export const REQUIRED = {
 }
 
 /**
+ * The addresses GitHub writes for the owner's account. GitHub credits both the bare
+ * `Agono0@users.noreply.github.com` and the numeric-id form in REQUIRED to the same account, so a
+ * commit carrying either is the owner's commit. The name is still checked: an address alone is not
+ * an identity.
+ */
+export const OWNER_EMAILS = [REQUIRED.email, 'Agono0@users.noreply.github.com']
+
+/**
  * What GitHub records as the committer when it squash-merges a pull request. A squashed commit on
  * main has the owner as author and this as committer, so a range that holds one must not fail on it.
  */
@@ -178,20 +186,21 @@ export function effectiveIdent(kind, cwd = process.cwd()) {
 
 /**
  * What is wrong with one commit already in a range, as a list of reasons (empty when it is fine).
- * The author must be the owner's exact name and email pair. The committer must be that same pair or
- * GitHub's own squash-merge committer. A placeholder email on either side is its own reason,
+ * The author must be the owner's exact name and one of the two addresses GitHub writes for the
+ * owner's account. The committer must be that same pair or GitHub's own squash-merge committer. A placeholder email on either side is its own reason,
  * checked on its own so it keeps failing if the accepted set ever grows.
  */
 export function commitProblems(commit) {
   const reasons = []
   const same = (a, b) => a.name === b.name && a.email === b.email
+  const isOwner = (who) => who.name === REQUIRED.name && OWNER_EMAILS.includes(who.email)
   for (const kind of ['author', 'committer']) {
     if (isPlaceholderEmail(commit[kind].email)) {
       reasons.push(`${kind} email ${JSON.stringify(commit[kind].email)} is a placeholder`)
     }
   }
-  if (!same(commit.author, REQUIRED)) reasons.push('author is not the owner')
-  if (!same(commit.committer, REQUIRED) && !same(commit.committer, GITHUB_COMMITTER)) {
+  if (!isOwner(commit.author)) reasons.push('author is not the owner')
+  if (!isOwner(commit.committer) && !same(commit.committer, GITHUB_COMMITTER)) {
     reasons.push(
       `committer is neither the owner nor "${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>"`,
     )

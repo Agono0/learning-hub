@@ -222,7 +222,7 @@ export function TaskPlannerBoard() {
     <div className="mt-8">
       <SectionHeader
         icon={CalendarDays}
-        title="Task planner — next 7 days"
+        title={t('pln.page.tasksTitle')}
         action={
           capacityMinutes !== null ? (
             <label className="flex items-center gap-1.5 text-xs text-tertiary">

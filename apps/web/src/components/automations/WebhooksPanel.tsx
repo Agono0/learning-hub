@@ -214,7 +214,7 @@ function EndpointSheet({
       const r = await l7.createEndpoint(workspaceId, url, picked)
       onCreated(r.secret)
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }
   return (
