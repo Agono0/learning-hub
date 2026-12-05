@@ -879,6 +879,10 @@ export const ar: Record<string, string> = {
   'l6.rpage.surveyHint':
     'امسح المخطط البنيوي أولًا ليبني دماغك خطافات قبل الغوص في النص. انقر أي عنوان لتحويله إلى سؤال موجِّه.',
   'l6.rpage.surveyHeading': 'عنوان المسح',
+  'l6.rpage.guidingQuestion': 'كيف أو لماذا يعمل «{heading}»، وما خلاصته الأساسية؟',
+  'l6.rpage.addQuestion': 'أضف سؤالًا',
+  'l6.rpage.noQuestions': 'لا أسئلة موجِّهة بعد — أضف سؤالًا أعلاه أو استخدم «{add}» على {heading}',
+  'l6.rpage.cancel': 'إلغاء',
   'l6.rpage.answerQuestions': 'أجب عن أسئلتك الموجِّهة أثناء القراءة:',
   'l6.rpage.reciteHint':
     'ثبّت الاحتفاظ طويل المدى: حوّل أسئلة SQ3R المُجابة مباشرة إلى بطاقات FSRS-6 بنقرة واحدة.',

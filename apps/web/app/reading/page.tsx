@@ -1060,11 +1060,11 @@ export default function ReadingPage() {
                                 className="px-2 py-1 text-xs"
                                 onClick={() =>
                                   addGuidingQuestion(
-                                    `How or why does "${h}" work, and what is its key takeaway?`,
+                                    tIdle('l6.rpage.guidingQuestion', { heading: h }),
                                   )
                                 }
                               >
-                                + Question
+                                {tIdle('l6.rpage.addQuestion')}
                               </Button>
                             </div>
                           ))}
@@ -1121,8 +1121,10 @@ export default function ReadingPage() {
                           ))}
                           {questions.length === 0 && (
                             <p className="text-xs text-tertiary">
-                              No guiding questions yet — add one above or click “+ Question” on a
-                              {tIdle('l6.rpage.surveyHeading')}
+                              {tIdle('l6.rpage.noQuestions', {
+                                add: tIdle('l6.rpage.addQuestion'),
+                                heading: tIdle('l6.rpage.surveyHeading'),
+                              })}
                             </p>
                           )}
                         </div>
@@ -1534,7 +1536,7 @@ export default function ReadingPage() {
 
       {/* 18/30 PRG-001 + PRG-008: how far each source got, and the progress export built from the
           same rows. 18/09 RDX-002 + RDX-005: the statistics and retention policies behind them. */}
-      <LibraryProgressPanel className="panel p-4" />
+      <LibraryProgressPanel className="panel p-4" variant="export" />
       <SourceTrashPanel className="panel p-4" onRestored={invalidate} />
       <ReadingPrivacyPanel className="panel p-4" />
 
@@ -1547,7 +1549,7 @@ export default function ReadingPage() {
           ingestTab !== 'file' ? (
             <>
               <Button variant="ghost" onClick={() => setIngestOpen(false)}>
-                Cancel
+                {tIdle('l6.rpage.cancel')}
               </Button>
               <Button
                 variant="primary"
