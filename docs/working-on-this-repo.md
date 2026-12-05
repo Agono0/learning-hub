@@ -179,6 +179,11 @@ npm test --workspace @learning-hub/web -- tests/route-access.test.ts
 
 Notes that save a wrong conclusion:
 
+- **A test that asserts Arabic text containing a number strips the isolates first.** The product
+  wraps every interpolated value in bidi isolate marks (U+2066–U+2069) so a digit run cannot reorder
+  the sentence around it; the marks are correct and invisible, so the literal without them is what
+  is wrong. Use `stripIsolates` from `@learning-hub/core/i18n/isolate` rather than a local
+  `.replace()`.
 - **A skipped test file is a failure.** A suite that cannot load reports its files as skipped,
   which reads as green at a glance and covers nothing. Say how many files failed to load.
 - **E2E runs one file at a time** (`fileParallelism: false` in `vitest.e2e.config.mjs`) so SQLite
