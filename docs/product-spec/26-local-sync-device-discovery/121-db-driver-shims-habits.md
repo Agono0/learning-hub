@@ -1,5 +1,7 @@
 # Database driver shims and remaining repo test contracts
 
+**Status:** reachable - `packages/db/src/driver/sqlite-wasm-drizzle.ts` exists and the import graph reaches it; `packages/db/tests/sqlite-wasm-driver.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/driver/{sqlite-wasm,sqlite-wasm-drizzle}.ts` and `packages/db/tests/{habits-commitments-repo,search}.test.ts` (headers and bodies read this session).
 
 ### DISC-483 sqlite-wasm Database shim surface

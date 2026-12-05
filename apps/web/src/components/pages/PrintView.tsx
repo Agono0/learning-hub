@@ -21,7 +21,8 @@ import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/write-failure'
+import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -36,7 +37,7 @@ export function PrintView() {
     useStoredSetting<string>('language.numerals'),
   )
   const { t } = useAppTranslator(locale)
-  const [workspaceId, setWorkspaceId] = useState('')
+  const { workspaceId, setWorkspaceId } = useActivePagesWorkspace()
   const [pages, setPages] = useState<Page[]>([])
   const [rootId, setRootId] = useState('')
   const [withSubpages, setWithSubpages] = useState(false)
@@ -46,7 +47,8 @@ export function PrintView() {
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    setWorkspaceId(q.get('workspaceId') || localStorage.getItem('pages-active-workspace') || '')
+    const fromUrl = q.get('workspaceId')
+    if (fromUrl) setWorkspaceId(fromUrl)
     setRootId(q.get('pageId') ?? '')
     setWithSubpages(q.get('subpages') === '1')
   }, [])
@@ -54,7 +56,7 @@ export function PrintView() {
     if (!workspaceId) return
     pagesRequest<{ pages: Page[] }>('pages', workspaceId)
       .then((r) => setPages(r.pages.filter((p) => p.deletedAt === null)))
-      .catch((e) => setError(writeFailureText(e, 'the print view')))
+      .catch((e) => setError(loadFailureText(e, 'the print view')))
   }, [workspaceId])
 
   const ids = useMemo(
@@ -80,7 +82,7 @@ export function PrintView() {
         setLoaded(all.map((entry) => entry.detail))
         setBlockBodies(Object.fromEntries(all.map((entry) => [entry.detail.id, entry.blocks])))
       })
-      .catch((e) => alive && setError(writeFailureText(e, 'the print view')))
+      .catch((e) => alive && setError(loadFailureText(e, 'the print view')))
     return () => {
       alive = false
     }

@@ -1,5 +1,7 @@
 # 11.40 Machine identities
 
+**Status:** reachable - `packages/core/src/permissions/index.ts` exists and the import graph reaches it; `packages/core/tests/review.test.ts` imports it; not driven in a browser.
+
 Scripts, integrations, and CI jobs act in a workspace without a person behind them. These entries treat them as their own kind of principal, with narrower powers and louder logging.
 
 ### PRM-440 A machine identity is its own principal

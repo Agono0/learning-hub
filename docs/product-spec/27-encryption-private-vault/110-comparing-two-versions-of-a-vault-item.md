@@ -1,5 +1,7 @@
 # 27.110 Comparing two versions of a vault item
 
+**Status:** reachable - `packages/core/src/history/retention.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-bounded-body.test.ts` imports it; not driven in a browser.
+
 A comparison needs both versions in plain form at once. These entries say how it is done safely.
 
 ### ENC-1076 A comparison runs only on the device

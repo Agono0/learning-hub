@@ -1,5 +1,7 @@
 # 26. Local sync: pairing UX failure modes
 
+**Status:** reachable - `packages/core/src/local-sync/pairing.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-pairing-qr.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per pairing interaction failure. The happy-path pairing UX lives in 13-pairing-ux and 33-pairing-link; trust mechanics in 06-pairing-trust. These entries cover everything that goes wrong between two people and two screens.
 
 ### DISC-120 QR scan failure recovery

@@ -1,5 +1,7 @@
 # 06.256 Page designer: a page the user compares with an earlier version
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The page's own history is DSG-4300, a page opened in two windows is DSG-17500, and versions are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-25600 A page the user compares with an earlier version

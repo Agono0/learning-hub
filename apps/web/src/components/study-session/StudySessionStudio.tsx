@@ -10,6 +10,7 @@
  * different set than the one you checked.
  */
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { SavedSelections } from './SavedSelections'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
@@ -131,6 +132,29 @@ export function StudySessionStudio() {
                 </option>
               ))}
             </SelectField>
+            {decks.isError && (
+              <p
+                className="text-xs text-status-warning-text sm:col-span-2"
+                data-testid="session-decks-failed"
+              >
+                {t('l7.study.decks.failed')}{' '}
+                <button
+                  type="button"
+                  className="underline underline-offset-2"
+                  onClick={() => void decks.refetch()}
+                >
+                  {t('l7.study.decks.retry')}
+                </button>
+              </p>
+            )}
+            {decks.isSuccess && (decks.data?.decks.length ?? 0) === 0 && (
+              <p className="text-xs text-tertiary sm:col-span-2" data-testid="session-decks-none">
+                {t('l7.study.decks.none')}{' '}
+                <Link href="/decks" className="underline underline-offset-2">
+                  {t('l7.study.decks.manage')}
+                </Link>
+              </p>
+            )}
             <TextField
               label={t('l7.study.tags')}
               value={form.tags}

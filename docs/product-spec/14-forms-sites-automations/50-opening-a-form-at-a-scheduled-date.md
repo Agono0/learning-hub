@@ -1,5 +1,7 @@
 # 14.50 Opening a form at a scheduled date
 
+**Status:** reachable - `packages/core/src/forms/schedule.ts` exists and the import graph reaches it; `packages/core/tests/forms-schedule.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `aed0a1e3` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the form that opens itself: published now, accepting responses from a stated moment. Closing by switch, date or count is FRS-008 in `03-form-publishing-and-responses.md`; the publishing states are FRS-001; the waitlist on a closed form is `25-a-waitlist-on-a-closed-form.md`, whose early-interest discipline this file borrows for the not-yet-open form.
 
 Read in the tree before writing:

@@ -7,6 +7,7 @@ import {
   pluralisedCounts,
   regressions,
   scanValue,
+  scannedCount,
 } from './plural-rules.mjs'
 
 const AR =
@@ -92,5 +93,29 @@ describe('catalog', () => {
     // Copied from lanes/l8-platform-a11y.ts; the gate reports the live key.
     const found = scanValue('exam.review.practice', 'تدرّب على {count} سؤالا أخطأت فيه')
     assert.equal(found.length, 1)
+  })
+})
+
+describe('the shape rule', () => {
+  it('finds a count whose argument is not named count, n, total or num', () => {
+    const found = scanValue(
+      'fixture.recommended',
+      'باعد بين المراجعات كل {recommended} أيام.',
+      'space reviews every {recommended} days is a good default.',
+    )
+    assert.equal(found.length, 1)
+    assert.match(found[0].why, /count-not-plural/)
+  })
+
+  it('does not fire on a copula that ends in s', () => {
+    assert.deepEqual(
+      scanValue('fixture.copula', 'مغلق لأن {parent} مغلق', 'Off because {parent} is off'),
+      [],
+    )
+  })
+
+  it('counts what it scanned, so an empty run cannot pass quietly', () => {
+    assert.equal(scannedCount({}), 0)
+    assert.equal(scannedCount({ 'a.b': 'نص', 'c.d': 3 }), 1)
   })
 })

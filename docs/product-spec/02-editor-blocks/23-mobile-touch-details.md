@@ -1,5 +1,7 @@
 # 02.23 Mobile and touch editing (full template entries)
 
+**Status:** reachable - `packages/core/src/design-tokens.ts` exists and the import graph reaches it; `packages/core/tests/design-tokens-harness.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/obsidian-inventory-16-commands-hotkeys.md` (command model, ideas), `../research/appflowy-inventory-01-editor-blocks.md` (editor concepts, ideas).
 
 These entries specify editing on touch devices (phones, tablets, touch laptops). Desktop keyboard rules live in their own entries; this file owns where touch changes the interaction.

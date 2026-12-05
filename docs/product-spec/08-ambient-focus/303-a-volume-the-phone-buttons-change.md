@@ -1,5 +1,7 @@
 # 08.303 Ambient focus: a volume the phone buttons change
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user plays at a volume they set once is AMB-25900, a scene whose own volume the user sets is AMB-9700, and the audio engine lives in `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-30300 A volume the phone buttons change

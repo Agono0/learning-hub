@@ -1,5 +1,7 @@
 # 07.232 Design marketplace: a trial the reader can pause
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A trial's own length is MKT-15300, a trial a reader already used is MKT-22501, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-23200 A trial the reader can pause

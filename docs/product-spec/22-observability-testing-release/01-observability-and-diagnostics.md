@@ -1,5 +1,7 @@
 # 22.1 Observability, crash reporting and diagnostics
 
+**Status:** reachable - `apps/web/src/lib/device.ts` exists and the import graph reaches it; `apps/web/tests/device.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. This is a new folder. ID prefix: `REL`, chosen here because LANES.md names no prefix for area 22; sub-ranges are 1xx observability and diagnostics, 2xx performance, 3xx testing, 4xx CI and gates, 5xx release channels, 6xx flags and experiments. The client telemetry module, the worker crash route and the deck doctor were read in the tree. Every claim about what the app does today is marked with the file that proves it.
 
 ### REL-101 Crash report path from client to worker

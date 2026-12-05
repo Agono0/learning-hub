@@ -1,5 +1,7 @@
 # 26. Local sync: mDNS querier behavior
 
+**Status:** reachable - `packages/core/src/discovery/browse.ts` exists and the import graph reaches it; `packages/core/tests/discovery-cache.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/local-discovery-sync-08.md` section 3 (RFC 6762, verified). The browsing side of discovery: how queries go out, how often they repeat, and how answers are trusted.
 
 ### DISC-037 Query transmission and repetition

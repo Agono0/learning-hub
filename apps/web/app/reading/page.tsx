@@ -13,6 +13,7 @@ import React from 'react'
  * CLIENT component — uses `@/lib/transport` and `<Markdown>` exclusively (Hard Rules #1, #11).
  */
 import Link from 'next/link'
+import { formatAppNumber } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -40,6 +41,7 @@ import { useReadingAppearance } from '@/components/reading/use-reading-appearanc
 import { ReadingDeviceData } from '@/components/reading/ReadingDeviceData'
 
 import {
+  IDLE_ANSWER_TIMEOUT_MS,
   noteReaderActivity,
   readingSessionSummary,
   resolveReadingGap,
@@ -48,7 +50,14 @@ import {
   type IdleClassification,
   type ReadingSession,
 } from '@learning-hub/core'
-import { tokenizeText } from '@learning-hub/core/exposure'
+import {
+  COVERAGE_ZONE_HIGH,
+  COVERAGE_ZONE_LOW,
+  PROMOTION_MIN_DAYS,
+  PROMOTION_MIN_ENCOUNTERS,
+  tokenizeText,
+} from '@learning-hub/core/exposure'
+import { YOUTUBE_SECTION_SECONDS } from '@learning-hub/core/ingest'
 import { useAiStatus } from '@/components/TransportPanel'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import { IdleClassifyDialog } from '@/components/tasks/IdleClassifyDialog'
@@ -502,7 +511,7 @@ export default function ReadingPage() {
   })
 
   const patchSource = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingSession'),
     mutationFn: (patch: Record<string, unknown>) =>
       apiSend(`/api/reading/${activeId}`, 'PATCH', patch),
     onSuccess: invalidate,
@@ -550,7 +559,7 @@ export default function ReadingPage() {
   })
 
   const triage = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingSession'),
     mutationFn: async ({ id, action }: { id: number; action: 'keep' | 'discard' }) => {
       if (id < 0) return { action }
       return apiSend(`/api/reading/highlights`, 'PATCH', { id, action })
@@ -559,7 +568,7 @@ export default function ReadingPage() {
   })
 
   const markSeen = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingSession'),
     mutationFn: async (ids: number[]) => {
       if (ids.length === 0) return { ok: true, seen: [] as number[] }
       return apiSend<{ ok: boolean; seen?: number[]; error?: string }>(
@@ -572,7 +581,7 @@ export default function ReadingPage() {
   })
 
   const saveSq3r = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingSession'),
     mutationFn: (patch: {
       questions?: Sq3rQuestion[]
       reciteNotes?: string
@@ -746,7 +755,9 @@ export default function ReadingPage() {
       ) : null}
       {idleSummary && (idleSummary.countedMin > 0 || idleSummary.removedMin > 0) && (
         <p className="text-xs text-tertiary">
-          {readingSession?.autoEnded ? `${tIdle('l6.idle.autoEnded')} ` : ''}
+          {readingSession?.autoEnded
+            ? `${tIdle('l6.idle.autoEnded', { minutes: IDLE_ANSWER_TIMEOUT_MS / 60_000 })} `
+            : ''}
           {idleSummary.removedMin > 0
             ? tIdle('l6.idle.summary', {
                 counted: idleSummary.countedMin,
@@ -895,7 +906,7 @@ export default function ReadingPage() {
                         max={100}
                         value={Math.round(source.position)}
                         onChange={(position) => patchSource.mutate({ position })}
-                        format={(v) => `${v}%`}
+                        format={(v) => `${formatAppNumber(v)}%`}
                       />
                     </div>
                     {exposureQuery.data?.coverageAnalysis && (
@@ -914,10 +925,17 @@ export default function ReadingPage() {
                             percent: exposureQuery.data.coverageAnalysis.coveragePercent,
                             band:
                               exposureQuery.data.coverageAnalysis.zone === 'optimal'
-                                ? tIdle('l6.rpage.coverageOptimal')
+                                ? tIdle('l6.rpage.coverageOptimal', {
+                                    low: COVERAGE_ZONE_LOW,
+                                    high: COVERAGE_ZONE_HIGH,
+                                  })
                                 : exposureQuery.data.coverageAnalysis.zone === 'frustration'
-                                  ? tIdle('l6.rpage.coverageFrustration')
-                                  : tIdle('l6.rpage.coverageEffortless'),
+                                  ? tIdle('l6.rpage.coverageFrustration', {
+                                      max: COVERAGE_ZONE_LOW,
+                                    })
+                                  : tIdle('l6.rpage.coverageEffortless', {
+                                      min: COVERAGE_ZONE_HIGH,
+                                    }),
                           })}
                         </span>
                       </div>
@@ -1060,11 +1078,11 @@ export default function ReadingPage() {
                                 className="px-2 py-1 text-xs"
                                 onClick={() =>
                                   addGuidingQuestion(
-                                    `How or why does "${h}" work, and what is its key takeaway?`,
+                                    tIdle('l6.rpage.guidingQuestion', { heading: h }),
                                   )
                                 }
                               >
-                                + Question
+                                {tIdle('l6.rpage.addQuestion')}
                               </Button>
                             </div>
                           ))}
@@ -1121,8 +1139,10 @@ export default function ReadingPage() {
                           ))}
                           {questions.length === 0 && (
                             <p className="text-xs text-tertiary">
-                              No guiding questions yet — add one above or click “+ Question” on a
-                              {tIdle('l6.rpage.surveyHeading')}
+                              {tIdle('l6.rpage.noQuestions', {
+                                add: tIdle('l6.rpage.addQuestion'),
+                                heading: tIdle('l6.rpage.surveyHeading'),
+                              })}
                             </p>
                           )}
                         </div>
@@ -1150,7 +1170,7 @@ export default function ReadingPage() {
                             max={100}
                             value={Math.round(source.position)}
                             onChange={(position) => patchSource.mutate({ position })}
-                            format={(v) => `${v}%`}
+                            format={(v) => `${formatAppNumber(v)}%`}
                           />
                         </div>
                         <div className="max-h-[42vh] overflow-y-auto rounded-xl border border-neutral-200 p-3 text-sm leading-relaxed dark:border-(--hub-border)">
@@ -1318,7 +1338,12 @@ export default function ReadingPage() {
                         <Sparkles className="h-4 w-4 text-status-warning-text" />
                         {tIdle('l6.rpage.ambientTitle')}
                       </h2>
-                      <p className="mt-1 text-xs text-faint">{tIdle('l6.rpage.ambientNote')}</p>
+                      <p className="mt-1 text-xs text-faint">
+                        {tIdle('l6.rpage.ambientNote', {
+                          encounters: PROMOTION_MIN_ENCOUNTERS,
+                          days: PROMOTION_MIN_DAYS,
+                        })}
+                      </p>
                     </div>
 
                     {exposureQuery.data?.coverageAnalysis && (
@@ -1328,7 +1353,7 @@ export default function ReadingPage() {
                             {tIdle('l6.rpage.lexicalCoverage')}
                           </span>
                           <span className="font-bold text-strong">
-                            {exposureQuery.data.coverageAnalysis.coveragePercent}%
+                            {formatAppNumber(exposureQuery.data.coverageAnalysis.coveragePercent)}%
                           </span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-neutral-200 overflow-hidden dark:bg-(--hub-border)">
@@ -1347,10 +1372,13 @@ export default function ReadingPage() {
                         </div>
                         <p className="text-xs text-faint">
                           {exposureQuery.data.coverageAnalysis.zone === 'optimal'
-                            ? tIdle('l6.rpage.zoneOptimalNote')
+                            ? tIdle('l6.rpage.zoneOptimalNote', {
+                                low: COVERAGE_ZONE_LOW,
+                                high: COVERAGE_ZONE_HIGH,
+                              })
                             : exposureQuery.data.coverageAnalysis.zone === 'frustration'
-                              ? tIdle('l6.rpage.zoneFrustrationNote')
-                              : tIdle('l6.rpage.zoneEffortlessNote')}
+                              ? tIdle('l6.rpage.zoneFrustrationNote', { max: COVERAGE_ZONE_LOW })
+                              : tIdle('l6.rpage.zoneEffortlessNote', { min: COVERAGE_ZONE_HIGH })}
                         </p>
                       </div>
                     )}
@@ -1362,7 +1390,12 @@ export default function ReadingPage() {
                             count: exposureQuery.data?.words?.length ?? 0,
                           })}
                         </span>
-                        <span className="text-xs text-tertiary">{tIdle('l6.rpage.threshold')}</span>
+                        <span className="text-xs text-tertiary">
+                          {tIdle('l6.rpage.threshold', {
+                            encounters: PROMOTION_MIN_ENCOUNTERS,
+                            days: PROMOTION_MIN_DAYS,
+                          })}
+                        </span>
                       </div>
 
                       {(exposureQuery.data?.words ?? []).length === 0 ? (
@@ -1534,7 +1567,7 @@ export default function ReadingPage() {
 
       {/* 18/30 PRG-001 + PRG-008: how far each source got, and the progress export built from the
           same rows. 18/09 RDX-002 + RDX-005: the statistics and retention policies behind them. */}
-      <LibraryProgressPanel className="panel p-4" />
+      <LibraryProgressPanel className="panel p-4" variant="export" />
       <SourceTrashPanel className="panel p-4" onRestored={invalidate} />
       <ReadingPrivacyPanel className="panel p-4" />
 
@@ -1547,7 +1580,7 @@ export default function ReadingPage() {
           ingestTab !== 'file' ? (
             <>
               <Button variant="ghost" onClick={() => setIngestOpen(false)}>
-                Cancel
+                {tIdle('l6.rpage.cancel')}
               </Button>
               <Button
                 variant="primary"
@@ -1647,7 +1680,9 @@ export default function ReadingPage() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
               />
-              <span className="block text-xs text-tertiary">{tIdle('l6.rpage.youtubeHint')}</span>
+              <span className="block text-xs text-tertiary">
+                {tIdle('l6.rpage.youtubeHint', { minutes: YOUTUBE_SECTION_SECONDS / 60 })}
+              </span>
             </label>
           )}
 

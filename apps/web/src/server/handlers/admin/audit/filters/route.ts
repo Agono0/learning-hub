@@ -11,6 +11,7 @@ import {
   deleteAuditFilter,
   listSavedAuditFilters,
   loadMemberCapabilities,
+  memberIdForActor,
   saveAuditFilter,
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
@@ -18,18 +19,17 @@ import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  viewerMemberId: z.string().trim().min(1).max(200),
   id: z.string().trim().min(1).max(100).optional(),
 })
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  viewerMemberId: z.string().trim().min(1).max(200),
   name: z.string().trim().min(1).max(80),
   filter: z.record(z.string(), z.unknown()),
 })
 
-function reader(workspaceId: string, memberId: string): string {
-  const who = loadMemberCapabilities(workspaceId, memberId)
+/** The caller's own seat, refused unless it holds audit.read. A named member is never read. */
+function reader(workspaceId: string, actorId: string): string {
+  const who = loadMemberCapabilities(workspaceId, memberIdForActor(workspaceId, actorId))
   if (!who.memberId || !who.capabilities.includes('audit.read')) {
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }
@@ -37,9 +37,9 @@ function reader(workspaceId: string, memberId: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
-  const me = reader(q.workspaceId, q.viewerMemberId)
+  const me = reader(q.workspaceId, principal.actorId)
   const filters = listSavedAuditFilters(q.workspaceId, me).map((f) => ({
     id: f.id,
     name: f.name,
@@ -49,9 +49,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  const me = reader(body.workspaceId, body.viewerMemberId)
+  const me = reader(body.workspaceId, principal.actorId)
   return Response.json(
     saveAuditFilter({
       workspaceId: body.workspaceId,
@@ -63,10 +63,10 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
   if (!q.id) throw new ApiError(400, 'id is required')
-  const me = reader(q.workspaceId, q.viewerMemberId)
+  const me = reader(q.workspaceId, principal.actorId)
   const removed = deleteAuditFilter({ workspaceId: q.workspaceId, principalId: me, id: q.id })
   return Response.json({ removed })
 })

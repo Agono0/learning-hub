@@ -152,7 +152,7 @@ export default function ConstellationPage() {
   }, [edges])
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY })
-  const errorText = (e: unknown) => writeFailureText(e, 'that change')
+  const errorText = (e: unknown) => writeFailureText(e, 'failure.what.change')
 
   const addConcept = useMutation({
     mutationFn: (title: string) =>
@@ -186,7 +186,7 @@ export default function ConstellationPage() {
   })
 
   const evaluate = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your answer'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.answer'),
     mutationFn: (v: { nodeId: string; passed: boolean }) =>
       apiSend<{ ok: boolean; rootCauseAlert?: RootCauseAlert }>('/api/cognitive/gkt', 'POST', {
         action: 'evaluate_review',

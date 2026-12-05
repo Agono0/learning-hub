@@ -1,5 +1,7 @@
 # 25. Platform-specific: Android
 
+**Status:** reachable - `apps/web/src/lib/back-handler.ts` exists and the import graph reaches it; `apps/web/tests/back-handler.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The Android shell is the Tauri mobile target (`apps/native`, `minSdkVersion 26` in `apps/native/src-tauri/tauri.conf.json`, capability `mobile.json` grants `haptics:default` for android and iOS). Webview-side bridges live in `apps/web/src/platform/`. Existing code is cited per entry; new design is marked.
 
 ### PLAT-001 Android platform detection and capability gating

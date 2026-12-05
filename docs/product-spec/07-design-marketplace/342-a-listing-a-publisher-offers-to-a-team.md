@@ -1,5 +1,7 @@
 # 07.342 Design marketplace: a listing a publisher offers to a team
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A licence a buyer upgrades is MKT-32900, a listing sent to a colleague is MKT-32300, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-34200 A listing a publisher offers to a team
