@@ -24,6 +24,7 @@ let keyA: string
 let AUDIT: typeof import('../src/server/handlers/admin/audit/route')
 let DELETE_WS: typeof import('../src/server/handlers/admin/workspace/delete/route')
 let GOVERNANCE: typeof import('../src/server/handlers/online/library/governance/route')
+let INVITES: typeof import('../src/server/handlers/workspaces/invites/route')
 
 const asKey = (key: string, path: string, init: RequestInit = {}): Request =>
   new Request(`http://localhost:3000${path}`, {
@@ -44,6 +45,7 @@ beforeAll(async () => {
   AUDIT = await import('../src/server/handlers/admin/audit/route')
   DELETE_WS = await import('../src/server/handlers/admin/workspace/delete/route')
   GOVERNANCE = await import('../src/server/handlers/online/library/governance/route')
+  INVITES = await import('../src/server/handlers/workspaces/invites/route')
   owner = await makeTestOwner()
   const make = (name: string) =>
     db.createWorkspace({
@@ -102,5 +104,36 @@ describe('what the seam leaves alone', () => {
     // be refused for a value it never sent.
     const res = await GOVERNANCE.POST(asKey(keyA, '/api/online/library/governance', post({})))
     expect(await codeOf(res)).not.toBe('wrong_workspace')
+  })
+})
+
+describe('workspaces/invites GET, which parsed its query by hand before it went through readQuery', () => {
+  // viewerId names a workspace MEMBER row, so each workspace gets the owner's own row id.
+  let viewerA: string
+  let viewerB: string
+  const list = async (who: 'key' | 'owner', ws: string, viewer: string) => {
+    const path = `/api/workspaces/invites?workspaceId=${ws}&viewerId=${viewer}`
+    return INVITES.GET(who === 'key' ? asKey(keyA, path) : owner.request(path))
+  }
+
+  beforeAll(async () => {
+    const { memberIdForActor } = await import('@learning-hub/db')
+    viewerA = memberIdForActor(wsA, owner.actorId) as string
+    viewerB = memberIdForActor(wsB, owner.actorId) as string
+  })
+
+  it('refuses a key pinned to A that names B, though the owner actor holds a seat in B', async () => {
+    expect(viewerB).toBeTruthy()
+    const res = await list('key', wsB, viewerB)
+    expect(res.status).toBe(403)
+    expect(await codeOf(res)).toBe('wrong_workspace')
+  })
+
+  it('answers the same key for its own workspace', async () => {
+    expect((await list('key', wsA, viewerA)).status).toBe(200)
+  })
+
+  it('answers the owner session for the other workspace', async () => {
+    expect((await list('owner', wsB, viewerB)).status).toBe(200)
   })
 })
