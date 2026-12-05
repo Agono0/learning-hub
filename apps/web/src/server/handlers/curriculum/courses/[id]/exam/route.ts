@@ -66,20 +66,9 @@ function examOf(courseId: number) {
   return spec ? { ...spec, bank: null, itemKeys: null } : null
 }
 
-/**
- * What a learner may see of a question before answering it.
- *
- * The graded answer, the model answer and the worked explanation are all removed here. Grading
- * reads the stored row again in POST, so nothing the client holds decides a score, and the
- * explanation travels back with the graded result instead of riding along with the question.
- */
-const ANSWER_KEYS = ['answer', 'answers', 'solution', 'modelAnswer', 'why', 'explanation'] as const
+import { publicExercise } from '@/server/exam-public'
 
-export function publicExercise(exercise: Exercise): Exercise {
-  const copy = { ...(exercise as unknown as Record<string, unknown>) }
-  for (const key of ANSWER_KEYS) delete copy[key]
-  return copy as unknown as Exercise
-}
+export { publicExercise }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const { actorId } = requirePrincipal(req)

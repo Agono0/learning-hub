@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarClock, GraduationCap, Lock, Sparkles, Timer, Unlock, Wand2 } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import { BLOOM_VERBS, CRAM_WARNING, EXPRESSIVE_WRITING_PROMPT } from '@learning-hub/core/curriculum'
-import type { MockExam } from '@learning-hub/core/curriculum'
+import type { PublicMockExam } from '@learning-hub/core/curriculum'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -156,7 +156,7 @@ export default function CurriculumPage() {
   ])
   const [examTitle, setExamTitle] = useState('')
   const [examDate, setExamDate] = useState('')
-  const [mock, setMock] = useState<MockExam | null>(null)
+  const [mock, setMock] = useState<PublicMockExam | null>(null)
   const [worryDump, setWorryDump] = useState('')
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [answers, setAnswers] = useState<Record<number, string>>({})
@@ -295,7 +295,7 @@ export default function CurriculumPage() {
 
   const startMock = useMutation({
     mutationFn: async () => {
-      const body = await apiSend<{ ok: boolean; exam?: MockExam; error?: string }>(
+      const body = await apiSend<{ ok: boolean; exam?: PublicMockExam; error?: string }>(
         '/api/curriculum/exam',
         'POST',
         {
@@ -305,7 +305,7 @@ export default function CurriculumPage() {
         },
       )
       if (!body.ok) throw new Error(body.error ?? 'failed')
-      return body as { exam: MockExam }
+      return body as { exam: PublicMockExam }
     },
     onSuccess: (r) => setMock(r.exam),
     onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
@@ -314,15 +314,12 @@ export default function CurriculumPage() {
   const submitMock = useMutation({
     mutationFn: async () => {
       if (!mock) return
-      const results = mock.questions.map((q) => {
-        const answer = (answers[q.index] ?? '').trim().toLowerCase()
-        const correct =
-          q.options && q.correctIndex !== undefined
-            ? String.fromCharCode(97 + q.correctIndex) === answer ||
-              q.options[q.correctIndex]!.toLowerCase() === answer
-            : q.answers.some((a) => a.toLowerCase() === answer)
-        return { cardId: q.cardId, outcome: correct ? 1 : 0 }
-      })
+      // The paper arrives without its keys, so nothing here can score it: send what the taker
+      // wrote and let the server decide.
+      const results = mock.questions.map((q) => ({
+        cardId: q.cardId,
+        answer: answers[q.index] ?? '',
+      }))
       const body = await apiSend<{
         ok: boolean
         graded?: { pKnownAfter: number }[]

@@ -24,12 +24,19 @@ import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'
+import { publicExercise } from '@/server/exam-public'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
   const view = id ? getLessonView(id, actorId) : null
-  return view ? Response.json(view) : notFound('lesson')
+  if (!view) return notFound('lesson')
+  // The stored exercise carries its key; the learner's browser gets the question only. Grading
+  // reads the stored card in /api/curriculum/practice.
+  return Response.json({
+    ...view,
+    exercises: view.exercises.map((e) => ({ ...e, exercise: publicExercise(e.exercise) })),
+  })
 })
 
 const actionSchema = z.object({
