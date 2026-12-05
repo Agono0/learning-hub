@@ -7,7 +7,9 @@ const t = createAppTranslator('en', 'latn').t
 
 describe('runEstimateText', () => {
   it('says typical pace with no history', () => {
-    expect(runEstimateText(10, { sampleRuns: 0, medianMsPerCard: null }, t)).toContain('typical pace')
+    expect(runEstimateText(10, { sampleRuns: 0, medianMsPerCard: null }, t)).toContain(
+      'typical pace',
+    )
   })
   it('names the sample size when using the personal pace', () => {
     const line = runEstimateText(10, { sampleRuns: 7, medianMsPerCard: 6000 }, t)
