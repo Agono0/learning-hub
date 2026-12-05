@@ -26,13 +26,19 @@ let courseId = 0
 const bestScore = (view: { attempts: { label: string | null; score: number }[] }) =>
   view.attempts.find((a) => a.label === 'best' || a.label === 'best_and_latest')?.score
 
+/** Record an attempt as learner-a; the question count is the length of what is graded. */
+const rec = (courseId: number, results: number[], mark: number | null, learner = 'learner-a') =>
+  record(courseId, results, mark, { database: db, learner, questionCount: results.length })
+
 beforeAll(async () => {
   db = (await import('../src/index')).getDb()
   schema = await import('../src/schema')
   repo = await import('../src/repos/exam-attempts')
   record = (await import('../src/repos/learning')).recordExamAttempt
   const track = db.insert(schema.tracks).values({ title: 'Art' }).returning().all()[0]!
-  const spec = { finalExam: { passScore: 0.8, exercises: [{}, {}, {}] } } as unknown as typeof schema.courses.$inferInsert.spec
+  const spec = {
+    finalExam: { passScore: 0.8, exercises: [{}, {}, {}] },
+  } as unknown as typeof schema.courses.$inferInsert.spec
   courseId = db
     .insert(schema.courses)
     .values({ trackId: track.id, title: 'Drawing', spec })
@@ -42,8 +48,8 @@ beforeAll(async () => {
 
 describe('an attempt belongs to the learner who sat it (LMS-223)', () => {
   it('keeps one learner’s best score and count off another learner’s view', () => {
-    record(courseId, [1, 1, 1], 0.8, db, null, 'learner-a')
-    record(courseId, [0, 0, 0], 0.8, db, null, 'learner-b')
+    rec(courseId, [1, 1, 1], 0.8, 'learner-a')
+    rec(courseId, [0, 0, 0], 0.8, 'learner-b')
 
     const a = repo.getExamAttempts(courseId, NOW, db, 'learner-a')!
     const b = repo.getExamAttempts(courseId, NOW, db, 'learner-b')!
@@ -58,7 +64,13 @@ describe('an attempt belongs to the learner who sat it (LMS-223)', () => {
 
   it('counts the retake limit against the learner’s own attempts only', () => {
     db.insert(schema.courseExamSettings)
-      .values({ courseId, cooldownMinutes: null, maxAttempts: 1, updatedAt: NOW, updatedBy: 'author' })
+      .values({
+        courseId,
+        cooldownMinutes: null,
+        maxAttempts: 1,
+        updatedAt: NOW,
+        updatedBy: 'author',
+      })
       .run()
     // learner-a already used the single attempt; learner-c has used none.
     const a = repo.getExamAttempts(courseId, NOW, db, 'learner-a')!

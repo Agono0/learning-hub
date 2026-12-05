@@ -22,6 +22,10 @@ let record: typeof RecordAttempt
 let noMarkId = 0
 let withMarkId = 0
 
+/** Record an attempt as learner-a; the question count is the length of what is graded. */
+const rec = (courseId: number, results: number[], mark: number | null, learner = 'learner-a') =>
+  record(courseId, results, mark, { database: db, learner, questionCount: results.length })
+
 const stored = (courseId: number) =>
   db
     .select()
@@ -52,9 +56,8 @@ beforeAll(async () => {
 
 describe('a course with no pass mark', () => {
   it('stores no result rather than a fail against a default mark', () => {
-    const result = record(noMarkId, [0.5, 0.5, 0.5], null, db, null, 'learner-a')
-    expect(result.score).toBe(0.5)
-    expect(result.passed).toBeNull()
+    const result = rec(noMarkId, [0.5, 0.5, 0.5], null)
+    expect(result).toMatchObject({ ok: true, score: 0.5, passed: null })
     const row = stored(noMarkId)[0]!
     expect(row.passed).toBeNull()
     // 0.5 is under the old 0.8 default, which is exactly the case that used to be stored as a fail.
@@ -69,8 +72,8 @@ describe('a course with no pass mark', () => {
   })
 
   it('still stores a pass and a fail when the course states a mark', () => {
-    expect(record(withMarkId, [1, 1, 1], 0.8, db, null, 'learner-a').passed).toBe(true)
-    expect(record(withMarkId, [0, 0, 0], 0.8, db, null, 'learner-a').passed).toBe(false)
+    expect(rec(withMarkId, [1, 1, 1], 0.8)).toMatchObject({ ok: true, passed: true })
+    expect(rec(withMarkId, [0, 0, 0], 0.8)).toMatchObject({ ok: true, passed: false })
     const rows = stored(withMarkId)
     expect(rows.map((r) => r.passed)).toEqual([true, false])
     expect(repo.getExamAttempts(withMarkId, NOW, db, 'learner-a')!.passMark).toBe(0.8)

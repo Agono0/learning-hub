@@ -21,6 +21,10 @@ let repo: typeof Repo
 let record: typeof RecordAttempt
 let courseId = 0
 
+/** Record an attempt as learner-a; the question count is the length of what is graded. */
+const rec = (courseId: number, results: number[], mark: number | null, learner = 'learner-a') =>
+  record(courseId, results, mark, { database: db, learner, questionCount: results.length })
+
 /** The attempts a learner can see, newest first, as the panel lists them. */
 const view = (learner: string, at: number = NOW) => repo.getExamAttempts(courseId, at, db, learner)!
 
@@ -43,8 +47,8 @@ beforeAll(async () => {
 
 describe('deleting an exam attempt (LMS-228)', () => {
   it('states the best score a delete would lose before it happens', () => {
-    record(courseId, [0.4, 0.4, 0.4], 0.8, db, null, 'learner-a')
-    record(courseId, [0.9, 0.9, 0.9], 0.8, db, null, 'learner-a')
+    rec(courseId, [0.4, 0.4, 0.4], 0.8)
+    rec(courseId, [0.9, 0.9, 0.9], 0.8)
     const best = view('learner-a').attempts.find((a) => a.score > 0.85)!
     const found = repo.previewExamAttemptDeletion(courseId, best.id, db, 'learner-a')
     expect(found.ok).toBe(true)
@@ -107,8 +111,8 @@ describe('deleting an exam attempt (LMS-228)', () => {
   })
 
   it('deletes every attempt of the course and brings them all back', () => {
-    record(courseId, [1, 1, 1], 0.8, db, null, 'learner-a')
-    record(courseId, [0, 0, 0], 0.8, db, null, 'learner-a')
+    rec(courseId, [1, 1, 1], 0.8)
+    rec(courseId, [0, 0, 0], 0.8)
     expect(view('learner-a').attempts).toHaveLength(2)
     const all = repo.deleteExamAttempts(courseId, null, 'learner-a', NOW, db)
     expect(all.ok).toBe(true)

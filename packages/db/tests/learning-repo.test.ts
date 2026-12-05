@@ -125,11 +125,15 @@ describe('learner journey', () => {
           s.checklist.map(() => true),
           db,
         )
-    expect(recordExamAttempt(courseId, [1, 0, 0], 0.75, db).passed).toBe(false)
+    expect(
+      recordExamAttempt(courseId, [1, 0, 0], 0.75, { database: db, questionCount: 3 }),
+    ).toMatchObject({ ok: true, passed: false })
     expect(issueCertificate(courseId, 'me', db).missing).toEqual([
       'Pass the final exam (75% needed)',
     ])
-    expect(recordExamAttempt(courseId, [1, 1, 1], 0.75, db).passed).toBe(true)
+    expect(
+      recordExamAttempt(courseId, [1, 1, 1], 0.75, { database: db, questionCount: 3 }),
+    ).toMatchObject({ ok: true, passed: true })
 
     const { issued } = issueCertificate(courseId, 'me', db)
     expect(issued?.code).toMatch(/^LH-/)

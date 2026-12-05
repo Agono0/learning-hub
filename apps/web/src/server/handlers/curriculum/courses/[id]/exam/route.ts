@@ -116,16 +116,24 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     gradeExercise(exercise, restoreAnswer(exercise, answers[i])),
   )
   const passScore = effectivePassMark(id, exam.passScore ?? null)
-  const { score, passed } = recordExamAttempt(
+  const attempt = recordExamAttempt(
     id,
     graded.map((g) => g.score),
     passScore,
-    undefined,
-    exam.bank,
-    // The attempt belongs to the learner who sat it: without this, the next learner on the same
-    // database would see this score as their best and have this attempt count against their limit.
-    actorId,
+    {
+      bank: exam.bank,
+      // The attempt belongs to the learner who sat it: without this, the next learner on the same
+      // database would see this score as their best and have this attempt count against their limit.
+      learner: actorId,
+      questionCount: exam.exercises.length,
+    },
   )
+  // The write path validates the attempt itself (LMS-223), so a refusal is a real answer here and
+  // nothing was stored.
+  if (!attempt.ok) {
+    return Response.json({ error: attempt.error.code, detail: attempt.error }, { status: 422 })
+  }
+  const { score, passed } = attempt
   const certificate = getCourseOverview(id, actorId)?.certificate
   return Response.json({
     score,

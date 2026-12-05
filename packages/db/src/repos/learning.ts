@@ -22,6 +22,8 @@ import {
   decidePassed,
   expiryFrom,
   teachingLine,
+  validateAttempt,
+  type AttemptError,
   type TeachingLine,
 } from '@learning-hub/core/courses'
 import { effectivePassMark } from './pass-marks'
@@ -655,19 +657,40 @@ export function setStageChecks(
   }, database)
 }
 
-/** Store a final-exam attempt (append-only) from per-question scores. */
+export interface RecordAttemptOptions {
+  database?: LearningHubDB
+  /** The bank and version the exam drew from, when it drew from one (LMS-210 rule 3). */
+  bank?: { bankId: number; bankVersion: number } | null
+  /** Who sat it. Stored so the next learner on the same database does not inherit it. */
+  learner?: string | null
+  /**
+   * How many questions the exam asked. Required, not optional: the core rule refuses a results array
+   * whose length is not the question count, and a caller that cannot say the count cannot prove its
+   * own array is well formed. This is the reason the option is here rather than defaulted.
+   */
+  questionCount: number
+}
+
+export type RecordAttemptResult =
+  { ok: true; score: number; passed: boolean | null } | { ok: false; error: AttemptError }
+
+/**
+ * Store a final-exam attempt (append-only; a learner's delete marks the row, see 3829) from
+ * per-question scores. The core rule validates the attempt here rather than at the route, so no
+ * caller — a second route, a backfill, a repair script — can store a score above 1 or an array that
+ * does not match the exam. A refusal stores nothing and says why (LMS-223).
+ */
 export function recordExamAttempt(
   courseId: number,
   results: number[],
   /** The mark in force for this attempt, or null when the course states none (LMS-225 rule 7). */
   passScore: number | null,
-  database?: LearningHubDB,
-  /** The bank and version the exam drew from, when it drew from one (LMS-210 rule 3). */
-  bank?: { bankId: number; bankVersion: number } | null,
-  /** Who sat it. Stored so the next learner on the same database does not inherit it. */
-  learner?: string | null,
-): { score: number; passed: boolean | null } {
+  options: RecordAttemptOptions,
+): RecordAttemptResult {
   const score = results.length ? results.reduce((a, b) => a + b, 0) / results.length : 0
+  const takenAt = now()
+  const refusal = validateAttempt({ score, results, questionCount: options.questionCount, takenAt })
+  if (refusal) return { ok: false, error: refusal }
   // The core rule, not a comparison here: with no pass mark the stored result is null, never a fail.
   const passed = decidePassed(score, passScore)
   withTransaction((tx) => {
@@ -677,14 +700,14 @@ export function recordExamAttempt(
         score,
         passed,
         results,
-        takenAt: now(),
-        learnerId: learner ?? null,
-        bankId: bank?.bankId ?? null,
-        bankVersion: bank?.bankVersion ?? null,
+        takenAt,
+        learnerId: options.learner ?? null,
+        bankId: options.bank?.bankId ?? null,
+        bankVersion: options.bank?.bankVersion ?? null,
       })
       .run()
-  }, database)
-  return { score, passed }
+  }, options.database)
+  return { ok: true, score, passed }
 }
 
 /**
