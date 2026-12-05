@@ -247,6 +247,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Two members of check:members are diff-based and read `origin/main`:
+          # check:copy-literals runs `git diff --diff-filter=AM origin/main...HEAD` and
+          # check:merge-reverts needs a merge base. The default single-commit clone of a branch has
+          # no origin/main at all, so both failed here with "Not a valid object name origin/main"
+          # and "no merge base between origin/main and HEAD" while passing on main: two checks
+          # reporting failures that did not exist. Same reason the plan job fetches everything.
+          fetch-depth: 0
       - uses: ./.github/actions/setup
       - name: Repo checks
         run: |
