@@ -27,6 +27,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
+import { formatMockClock, mockClock } from '@/lib/mock-clock'
 
 interface Lesson {
   id: number
@@ -352,8 +353,7 @@ export default function CurriculumPage() {
   // stagger when they scroll into view (rows are not framer-animated; the
   // page beats are ClayIn's — one animation owner per element).
   const recommendationsRevealRef = useGsapReveal<HTMLUListElement>()
-  const elapsedMin = startedAt ? Math.floor((Date.now() - startedAt) / 60_000) : 0
-  const remaining = mock ? Math.max(0, mock.minutes - elapsedMin) : 0
+  const clock = mock && startedAt ? mockClock(mock.minutes, startedAt, Date.now()) : null
 
   return (
     // Entrance choreography: header and remedial strip rise in on the clay
@@ -875,12 +875,8 @@ export default function CurriculumPage() {
                   <div className="font-semibold">
                     {mock.title} — {mock.questions.length} questions
                   </div>
-                  <div className={`font-mono text-lg ${remaining <= 2 ? 'text-danger-text' : ''}`}>
-                    {remaining}:
-                    {String(60 - (Math.floor((Date.now() - startedAt) / 1000) % 60)).padStart(
-                      2,
-                      '0',
-                    )}
+                  <div className={`font-mono text-lg ${clock?.low ? 'text-danger-text' : ''}`}>
+                    {formatMockClock(mockClock(mock.minutes, startedAt, Date.now()))}
                   </div>
                 </div>
                 {mock.questions.map((q) => (
