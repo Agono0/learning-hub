@@ -712,7 +712,7 @@ export function ConstellationStudio({
               title="Configure Physics Parameters"
             >
               <Sliders className="h-3.5 w-3.5" />
-              <span>Tuning</span>
+              <span>{t('s4m.chrome.tuning')}</span>
             </button>
 
             {/* Sound Toggle */}
@@ -788,7 +788,7 @@ export function ConstellationStudio({
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between text-11 text-faint">
-                  <span>Repulsion</span>
+                  <span>{t('s4m.chrome.repulsion')}</span>
                   <span className="font-mono text-slate-200">
                     {physicsConfig.repulsionConstant}
                   </span>

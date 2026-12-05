@@ -869,4 +869,13 @@ export const ar: Record<string, string> = {
   's4m.chrome.transactiveJustification': 'تسويغ تبادلي',
   's4m.chrome.exportToReview': 'تصدير إلى محرك المراجعة',
   's4m.chrome.topBottleneck': 'عنق الزجاجة الأساسي: {name}',
+  's4m.chrome.copyJson': 'نسخ JSON',
+  's4m.chrome.evaluateStructureMapping': 'تقييم إسناد البنية',
+  's4m.chrome.tagTransactiveAct': 'وسم الفعل التبادلي:',
+  's4m.chrome.nonTransactiveParallel': 'متوازٍ غير تبادلي',
+  's4m.chrome.tuning': 'الضبط',
+  's4m.chrome.repulsion': 'التنافر',
+  's4m.chrome.falseAnalogyDecoy': 'طُعم التناظر الزائف',
+  's4m.chrome.fsrsReviewDeck': 'حزمة مراجعة التعميم التناظري FSRS',
+  's4m.chrome.gentnerPreservation': 'حفظ المحمولات عالية الرتبة عند جنتنر',
 }

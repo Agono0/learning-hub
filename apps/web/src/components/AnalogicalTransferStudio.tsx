@@ -286,7 +286,7 @@ export function AnalogicalTransferStudio({
             }`}
           >
             <AlertTriangle className="h-3.5 w-3.5 text-danger-text" />
-            <span>False Analogy Decoy</span>
+            <span>{t('s4m.chrome.falseAnalogyDecoy')}</span>
           </button>
           <button
             type="button"
@@ -493,7 +493,7 @@ export function AnalogicalTransferStudio({
           <Panel className="p-6">
             <h4 className="text-sm font-bold text-strong uppercase tracking-wider flex items-center gap-2">
               <Network className="h-4 w-4 text-status-info-text" />
-              <span>Gentner Higher-Order Predicate Preservation</span>
+              <span>{t('s4m.chrome.gentnerPreservation')}</span>
             </h4>
             <p className="mt-1 text-xs text-faint">
               True analogies preserve systems of relational predicates (causal results, threshold
@@ -609,7 +609,7 @@ export function AnalogicalTransferStudio({
                 className="gap-2 bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 px-6"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                <span>Evaluate Structure Mapping</span>
+                <span>{t('s4m.chrome.evaluateStructureMapping')}</span>
               </Button>
             </div>
 
@@ -816,7 +816,7 @@ export function AnalogicalTransferStudio({
             <div>
               <h3 className="text-base font-bold text-strong flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-status-warning-text" />
-                <span>FSRS Analogical Generalization Review Deck</span>
+                <span>{t('s4m.chrome.fsrsReviewDeck')}</span>
               </h3>
               <p className="mt-1 text-xs text-faint">
                 Cross-domain flashcards created from structure-mapping sessions. Memory stability is
@@ -831,7 +831,7 @@ export function AnalogicalTransferStudio({
                 className="gap-2 bg-neutral-100 dark:bg-slate-800 hover:bg-neutral-200 dark:hover:bg-slate-700 text-strong text-xs py-2"
               >
                 <Copy className="h-3.5 w-3.5 text-faint" />
-                <span>Copy JSON</span>
+                <span>{t('s4m.chrome.copyJson')}</span>
               </Button>
               <Button
                 onClick={handleExportDeck}

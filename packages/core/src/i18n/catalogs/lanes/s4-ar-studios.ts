@@ -870,4 +870,13 @@ export const en: Record<string, string> = {
   's4m.chrome.transactiveJustification': 'Transactive Justification',
   's4m.chrome.exportToReview': 'Export to Review Engine',
   's4m.chrome.topBottleneck': 'Top Foundation Bottleneck: {name}',
+  's4m.chrome.copyJson': 'Copy JSON',
+  's4m.chrome.evaluateStructureMapping': 'Evaluate Structure Mapping',
+  's4m.chrome.tagTransactiveAct': 'Tag Transactive Act:',
+  's4m.chrome.nonTransactiveParallel': 'Non-Transactive Parallel',
+  's4m.chrome.tuning': 'Tuning',
+  's4m.chrome.repulsion': 'Repulsion',
+  's4m.chrome.falseAnalogyDecoy': 'False Analogy Decoy',
+  's4m.chrome.fsrsReviewDeck': 'FSRS Analogical Generalization Review Deck',
+  's4m.chrome.gentnerPreservation': 'Gentner Higher-Order Predicate Preservation',
 }
