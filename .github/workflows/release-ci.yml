@@ -185,7 +185,14 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: next-build
-          path: apps/web/.next
+          path: |
+            apps/web/.next
+            !apps/web/.next/cache
+          # .next is a dot directory and upload-artifact skips those by default: the first build
+          # that survived uploaded nothing ("No files were found ... apps/web/.next") and every
+          # job that downloads next-build failed with "Artifact not found".
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 7
 
   export:
