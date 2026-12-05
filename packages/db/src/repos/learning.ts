@@ -6,7 +6,7 @@
  * Decisions (locking, next lesson, eligibility) are pure functions from
  * @learning-hub/core/curriculum; this module only gathers facts and persists.
  */
-import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
   certificateCode,
   certificateEligibility,
@@ -150,9 +150,14 @@ function stageStats(db: LearningHubDB, courseId: number) {
 }
 
 /**
- * The learner's own best score. Without the learner filter one learner's best answer decided another
- * learner's certificate, and their attempts used up another learner's retake limit. A row with no
- * learner is one written before the column existed and stays visible, since it cannot be attributed.
+ * The learner's own best score, and the score the certificate is decided on. Without the learner
+ * filter one learner's best answer decided another learner's certificate, and their attempts used up
+ * another learner's retake limit.
+ *
+ * A row with no learner is one written before the column existed. It is excluded here rather than
+ * kept visible: it cannot be attributed to anyone, so letting it count would make a learner who never
+ * sat the exam eligible on a pre-column pass. The history reads still show those rows, because there
+ * they are the record of a learner rather than a score someone can claim.
  */
 function bestExamScore(
   db: LearningHubDB,
@@ -160,12 +165,7 @@ function bestExamScore(
   learner: string | null = null,
 ): number | null {
   const where = [eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)]
-  if (learner) {
-    // `or` is typed `SQL | undefined`; with two conditions it is always defined, and the guard keeps
-    // the array `SQL[]` for the compiler as well.
-    const mine = or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId))
-    if (mine) where.push(mine)
-  }
+  if (learner) where.push(eq(courseExamAttempts.learnerId, learner))
   const best = db
     .select({ score: courseExamAttempts.score })
     .from(courseExamAttempts)
@@ -317,6 +317,8 @@ export function getCourseOverview(
     title: stages.find((s) => s.projectSlug === slug)!.projectTitle,
     stages: stages.filter((s) => s.projectSlug === slug),
   }))
+  // Counted for this learner only. A row with no learner was written before the column existed and
+  // belongs to nobody, so it is not one of this learner's attempts and does not appear in their count.
   const attempts = db
     .select({ id: courseExamAttempts.id })
     .from(courseExamAttempts)
@@ -324,7 +326,7 @@ export function getCourseOverview(
       and(
         eq(courseExamAttempts.courseId, courseId),
         isNull(courseExamAttempts.deletedAt),
-        or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId)),
+        eq(courseExamAttempts.learnerId, learner),
       ),
     )
     .all().length

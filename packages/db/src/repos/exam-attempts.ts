@@ -155,6 +155,16 @@ export function getExamAttempts(
     passed: r.passed,
     takenAt: r.takenAt,
   }))
+  // The retake allowance counts only the attempts that belong to this learner. A row with no learner
+  // was written before the column existed and belongs to nobody, so it cannot use up anyone's
+  // retakes. The list below still shows those rows, because there they are the record of a learner.
+  const owned = learner ? rows.filter((r) => r.learnerId === learner) : rows
+  const counted: StoredAttempt[] = owned.map((r) => ({
+    id: String(r.id),
+    score: r.score,
+    passed: r.passed,
+    takenAt: r.takenAt,
+  }))
   const { best, latest } = bestAndLatest(stored)
   const policy = getRetakePolicy(courseId, db)
   return {
@@ -165,7 +175,7 @@ export function getExamAttempts(
       cooldownMinutes: policy.cooldownMs === null ? null : policy.cooldownMs / MIN,
       maxAttempts: policy.maxAttempts,
     },
-    retake: canRetake(stored, policy, now),
+    retake: canRetake(counted, policy, now),
     // Newest first, so the learner sees the latest attempt at the top.
     attempts: rows
       .map((r) => {
@@ -199,7 +209,9 @@ export function reviewExamAttempt(
    * so the attempt id cannot be used to learn that someone else sat the exam.
    */
   learner?: string | null,
-): { ok: true; lines: (ReviewLine & { answer: unknown })[] } | { ok: false; error: 'not_found' | 'review_expired' } {
+):
+  | { ok: true; lines: (ReviewLine & { answer: unknown })[] }
+  | { ok: false; error: 'not_found' | 'review_expired' } {
   const row = storedAttempts(courseId, db, learner).find((r) => r.id === attemptId)
   if (!row) return { ok: false, error: 'not_found' }
   if (now - Date.parse(row.takenAt) > REVIEW_DAYS * DAY)
