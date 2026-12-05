@@ -45,7 +45,8 @@ export const GET = withRoute(async (req: Request) => {
   const periodStart = now - days * DAY_MS
   const snapshot = cohortSnapshot(courseId)
   const learner = snapshot.learners.find((l) => l.userId === learnerId)
-  if (!learner) throw new ApiError(404, 'That learner is not in this course', undefined, 'not_enrolled')
+  if (!learner)
+    throw new ApiError(404, 'That learner is not in this course', undefined, 'not_enrolled')
 
   const submitted = [...learner.latest.values()]
   const completed = submitted.filter((s) => s.submittedAt >= periodStart).length
@@ -55,7 +56,8 @@ export const GET = withRoute(async (req: Request) => {
   const lastGraded = submitted
     .filter((s) => learner.marks.has(s.assignmentId))
     .sort((a, b) => b.submittedAt - a.submittedAt)[0]
-  const assignment = lastGraded && snapshot.assignments.find((a) => a.id === lastGraded.assignmentId)
+  const assignment =
+    lastGraded && snapshot.assignments.find((a) => a.id === lastGraded.assignmentId)
   const report = buildReport({
     periodStart,
     periodEnd: now,

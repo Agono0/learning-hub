@@ -99,7 +99,9 @@ async function makeRatingForm(scale: number) {
   )
   expect(edited.status).toBe(200)
   const published = await readJson(
-    await H.publish.POST(Req(url(`/api/forms/${form.id}/publish`), post({ actorId: ownerActorId() }))),
+    await H.publish.POST(
+      Req(url(`/api/forms/${form.id}/publish`), post({ actorId: ownerActorId() })),
+    ),
   )
   return {
     formId: form.id as string,

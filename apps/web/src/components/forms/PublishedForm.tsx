@@ -567,7 +567,12 @@ export function PublishedForm({
                 ) : null}
                 <p className="text-xs text-tertiary">{t.ratingScale(scale)}</p>
                 {error ? (
-                  <p role="alert" id={`${id}-error`} dir="auto" className="text-xs text-danger-text">
+                  <p
+                    role="alert"
+                    id={`${id}-error`}
+                    dir="auto"
+                    className="text-xs text-danger-text"
+                  >
                     {t.errorPrefix}: {error}
                   </p>
                 ) : null}
@@ -667,7 +672,12 @@ export function PublishedForm({
                   })
                 )}
                 {error ? (
-                  <p role="alert" id={`${id}-error`} dir="auto" className="text-xs text-danger-text">
+                  <p
+                    role="alert"
+                    id={`${id}-error`}
+                    dir="auto"
+                    className="text-xs text-danger-text"
+                  >
                     {t.errorPrefix}: {error}
                   </p>
                 ) : null}

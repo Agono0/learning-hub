@@ -11,10 +11,7 @@ import { workspaceHomeNotes } from '../schema'
 type Opts = { db?: LearningHubDB }
 
 /** The workspace's current note, or null. */
-export function getWorkspaceHomeNote(
-  workspaceId: string,
-  opts: Opts = {},
-): WorkspaceNote | null {
+export function getWorkspaceHomeNote(workspaceId: string, opts: Opts = {}): WorkspaceNote | null {
   const db = opts.db ?? getDb()
   const row = db
     .select()
@@ -34,7 +31,10 @@ export function getWorkspaceHomeNote(
 }
 
 /** Replace the workspace's note. A new id means a dismissal of the old note does not hide this one. */
-export function setWorkspaceHomeNote(note: WorkspaceNote & { workspaceId: string }, opts: Opts = {}): void {
+export function setWorkspaceHomeNote(
+  note: WorkspaceNote & { workspaceId: string },
+  opts: Opts = {},
+): void {
   const db = opts.db ?? getDb()
   db.insert(workspaceHomeNotes)
     .values({

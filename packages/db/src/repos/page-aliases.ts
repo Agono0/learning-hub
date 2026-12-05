@@ -54,7 +54,10 @@ export function listPageAliases(
     )
     .orderBy(asc(workspacePageAliases.alias))
     .all()
-    .map((row) => ({ alias: row.alias, normalized: row.normalized ?? normalizePageTarget(row.alias) }))
+    .map((row) => ({
+      alias: row.alias,
+      normalized: row.normalized ?? normalizePageTarget(row.alias),
+    }))
 }
 
 /** Every alias in the workspace, which is what the clash check needs. */

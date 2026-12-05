@@ -31,15 +31,48 @@
  */
 import { rowLimit } from '../limits'
 import { and, asc, desc, eq, gte, inArray, isNull, lte, sql, type SQL } from 'drizzle-orm'
-import { DEFAULT_ARCHIVE_CONFIG, planArchivePass, type ArchiveConfig, type ArchiveEntry, type ArchiveTier } from '@learning-hub/core/tasks/archive'
+import {
+  DEFAULT_ARCHIVE_CONFIG,
+  planArchivePass,
+  type ArchiveConfig,
+  type ArchiveEntry,
+  type ArchiveTier,
+} from '@learning-hub/core/tasks/archive'
 import { TaskDomainError, type TaskItem } from '@learning-hub/core/tasks/shared'
-import { bulkApply, completeTask, createTask, duplicateTask, reopenTask, updateTask, type BulkOp, type BulkResult, type CreateTaskInput, type UpdateTaskInput } from '@learning-hub/core/tasks/index'
+import {
+  bulkApply,
+  completeTask,
+  createTask,
+  duplicateTask,
+  reopenTask,
+  updateTask,
+  type BulkOp,
+  type BulkResult,
+  type CreateTaskInput,
+  type UpdateTaskInput,
+} from '@learning-hub/core/tasks/index'
 import { canHaveSubtasks } from '@learning-hub/core/tasks/subtasks'
-import { createRepeatCfgInputSchema, type CreateRepeatCfgInput } from '@learning-hub/core/tasks/repeat'
-import { createTaskReminderInputSchema, type CreateTaskReminderInput, type TaskReminder } from '@learning-hub/core/tasks/reminders'
+import {
+  createRepeatCfgInputSchema,
+  type CreateRepeatCfgInput,
+} from '@learning-hub/core/tasks/repeat'
+import {
+  createTaskReminderInputSchema,
+  type CreateTaskReminderInput,
+  type TaskReminder,
+} from '@learning-hub/core/tasks/reminders'
 import { moveTo } from '@learning-hub/core/tasks/order'
-import { normalizeSession, recomputeTaskTime, type TimeLog, type TimeLogSource } from '@learning-hub/core/tasks/time-tracking'
-import { normalizeTagName, updateTagInputSchema, type CreateTagInput } from '@learning-hub/core/tasks/tags'
+import {
+  normalizeSession,
+  recomputeTaskTime,
+  type TimeLog,
+  type TimeLogSource,
+} from '@learning-hub/core/tasks/time-tracking'
+import {
+  normalizeTagName,
+  updateTagInputSchema,
+  type CreateTagInput,
+} from '@learning-hub/core/tasks/tags'
 import { type CreateProjectInput } from '@learning-hub/core/tasks/projects'
 import { type TrashEntry } from '@learning-hub/core/tasks/trash'
 import { pendingTombstone } from '../sync'
@@ -666,11 +699,7 @@ export function snapshotTaskItem(id: number, database?: DbOrTx): TaskSnapshot | 
  * the task, in the same transaction, so an undo can find exactly the rows it made. A later edit that
  * detaches the task leaves the column alone: the row is the batch's, and the undo still owns it.
  */
-export function setTaskImportBatch(
-  id: number,
-  importBatchId: string,
-  database?: DbOrTx,
-): void {
+export function setTaskImportBatch(id: number, importBatchId: string, database?: DbOrTx): void {
   const conn = database ?? getDb()
   conn
     .update(taskItems)

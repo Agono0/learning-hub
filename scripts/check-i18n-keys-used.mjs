@@ -36,7 +36,8 @@ const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
 const CALL = /\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g
 const CALL_DQ = /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g
 /** A surface's own catalog: a `*-copy.ts`, a `*-strings.ts`, a `strings.ts`, or a layered view. */
-const SURFACE_CATALOG = /(?:^|[-.])copy\.(?:ts|tsx)$|(?:^|[-.])strings\.(?:ts|tsx)$|^strings\.(?:ts|tsx)$/
+const SURFACE_CATALOG =
+  /(?:^|[-.])copy\.(?:ts|tsx)$|(?:^|[-.])strings\.(?:ts|tsx)$|^strings\.(?:ts|tsx)$/
 const PROPERTY = /^\s*(?:'([^'\\]+)'|"([^"\\]+)"|([A-Za-z_$][\w$]*))\s*:/gm
 
 const args = new Set(process.argv.slice(2))

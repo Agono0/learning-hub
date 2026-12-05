@@ -1,6 +1,7 @@
 export const ar: Record<string, string> = {
   'l6.lists.progress': '{finished} من {counted} مكتمل',
-  'l6.lists.overdue': 'تجاوزت موعدها: {count, plural, zero {لا قراءات} one {قراءة واحدة} two {قراءتان} few {# قراءات} many {# قراءة} other {# قراءة}}، أقدمها من {dayKey}.',
+  'l6.lists.overdue':
+    'تجاوزت موعدها: {count, plural, zero {لا قراءات} one {قراءة واحدة} two {قراءتان} few {# قراءات} many {# قراءة} other {# قراءة}}، أقدمها من {dayKey}.',
   'l6.lists.reminder': 'قراءة مستحقة في {dayKey}',
   'l6.lists.reasonPinned': 'ثبّتها بنفسك',
   'l6.lists.reasonDue': 'مستحقة في {dayKey}',
@@ -75,10 +76,12 @@ export const ar: Record<string, string> = {
 
   // The whole device state as a file (slice S15, READ-5).
   'l6u.state.title': 'قوائمك وألسنتك في ملف',
-  'l6u.state.intro': 'يحمل الملف كل قائمة بترتيبها وأيام استحقاقها وعروضها المحفوظة وتثبيتها وتجاوزاتها، مع الألسنة والأزواج المفتوحة.',
+  'l6u.state.intro':
+    'يحمل الملف كل قائمة بترتيبها وأيام استحقاقها وعروضها المحفوظة وتثبيتها وتجاوزاتها، مع الألسنة والأزواج المفتوحة.',
   'l6u.state.download': 'نزّل الملف',
   'l6u.state.import': 'اختر ملفًا',
-  'l6u.state.ready': 'جاهز للاستيراد (القوائم: {lists}، العروض: {views}، الألسنة: {tabs}). هذا يستبدل ما على هذا الجهاز.',
+  'l6u.state.ready':
+    'جاهز للاستيراد (القوائم: {lists}، العروض: {views}، الألسنة: {tabs}). هذا يستبدل ما على هذا الجهاز.',
   'l6u.state.confirmAction': 'استبدل',
   'l6u.state.cancel': 'إلغاء',
   'l6u.state.failed': 'هذا الملف ليس ملف حالة قراءة. لم يتغيّر شيء.',

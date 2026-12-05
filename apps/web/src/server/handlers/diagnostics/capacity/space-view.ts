@@ -66,7 +66,11 @@ export function spaceView() {
   return {
     families: SIZE_FAMILIES.map((family) => {
       const total = totals.find((entry) => entry.family === family)!
-      return { family, bytes: total.bytes, tables: tables.filter((t) => t.family === family).length }
+      return {
+        family,
+        bytes: total.bytes,
+        tables: tables.filter((t) => t.family === family).length,
+      }
     }),
     unbounded: [...UNBOUNDED_TABLES],
     tableBytesAvailable: facts.tableBytesAvailable,

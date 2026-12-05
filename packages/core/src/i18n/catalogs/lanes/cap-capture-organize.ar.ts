@@ -9,18 +9,22 @@ export const ar: Record<string, string> = {
   'caporg.loadError': 'تعذر تحميل اللقطات.',
   'caporg.retry': 'حاول مرة أخرى',
   'caporg.empty': 'لا يوجد ما تنظمه بعد. التقط شيئًا أولًا.',
-  'caporg.selected': '{n, plural, zero {لا شيء محدد} one {لقطة واحدة محددة} two {لقطتان محددتان} few {# لقطات محددة} many {# لقطة محددة} other {# لقطة محددة}}',
+  'caporg.selected':
+    '{n, plural, zero {لا شيء محدد} one {لقطة واحدة محددة} two {لقطتان محددتان} few {# لقطات محددة} many {# لقطة محددة} other {# لقطة محددة}}',
   'caporg.clearSelection': 'إلغاء التحديد',
   'caporg.merge': 'دمج',
   'caporg.mergePreview': 'معاينة الدمج',
   'caporg.mergeConfirm': 'ادمج هذه اللقطات',
   'caporg.mergeCancel': 'إلغاء',
-  'caporg.mergeDone': '{n, plural, zero {لم تُدمج أي لقطة.} one {تم دمج لقطة واحدة في ملاحظة.} two {تم دمج لقطتين في ملاحظة.} few {تم دمج # لقطات في ملاحظة.} many {تم دمج # لقطة في ملاحظة.} other {تم دمج # لقطة في ملاحظة.}}',
+  'caporg.mergeDone':
+    '{n, plural, zero {لم تُدمج أي لقطة.} one {تم دمج لقطة واحدة في ملاحظة.} two {تم دمج لقطتين في ملاحظة.} few {تم دمج # لقطات في ملاحظة.} many {تم دمج # لقطة في ملاحظة.} other {تم دمج # لقطة في ملاحظة.}}',
   'caporg.mergePick': 'اختر لقطتين على الأقل للدمج.',
   'caporg.mergesTitle': 'الدمجات الأخيرة',
   'caporg.mergesEmpty': 'لا توجد دمجات يمكن التراجع عنها.',
-  'caporg.mergeDaysLeft': '{n, plural, zero {لا أيام متبقية للتراجع} one {متبقٍ يوم واحد للتراجع} two {متبقٍ يومان للتراجع} few {متبقٍ # أيام للتراجع} many {متبقٍ # يومًا للتراجع} other {متبقٍ # يوم للتراجع}}',
-  'caporg.mergeCount': '{n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتان} few {# لقطات} many {# لقطة} other {# لقطة}}',
+  'caporg.mergeDaysLeft':
+    '{n, plural, zero {لا أيام متبقية للتراجع} one {متبقٍ يوم واحد للتراجع} two {متبقٍ يومان للتراجع} few {متبقٍ # أيام للتراجع} many {متبقٍ # يومًا للتراجع} other {متبقٍ # يوم للتراجع}}',
+  'caporg.mergeCount':
+    '{n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتان} few {# لقطات} many {# لقطة} other {# لقطة}}',
   'caporg.undo': 'تراجع',
   'caporg.mergeUndone': 'تم التراجع عن الدمج. عادت الأصول.',
   'caporg.split': 'تقسيم',
@@ -29,13 +33,15 @@ export const ar: Record<string, string> = {
   'caporg.splitModeMarker': 'عند أسطر ===',
   'caporg.splitPreview': 'معاينة التقسيم',
   'caporg.splitConfirm': 'قسّم هذه اللقطة',
-  'caporg.splitDone': '{n, plural, zero {لم يحدث تقسيم.} one {تم التقسيم إلى لقطة واحدة.} two {تم التقسيم إلى لقطتين.} few {تم التقسيم إلى # لقطات.} many {تم التقسيم إلى # لقطة.} other {تم التقسيم إلى # لقطة.}}',
+  'caporg.splitDone':
+    '{n, plural, zero {لم يحدث تقسيم.} one {تم التقسيم إلى لقطة واحدة.} two {تم التقسيم إلى لقطتين.} few {تم التقسيم إلى # لقطات.} many {تم التقسيم إلى # لقطة.} other {تم التقسيم إلى # لقطة.}}',
   'caporg.bulkTitle': 'تعديل جماعي',
   'caporg.bulkAddTags': 'إضافة وسوم، مفصولة بفواصل',
   'caporg.bulkRemoveTags': 'إزالة وسوم، مفصولة بفواصل',
   'caporg.bulkCourse': 'المقرر (اتركه فارغًا لإبقاء الحالي)',
   'caporg.bulkApply': 'تطبيق على المحدد',
-  'caporg.bulkDone': '{n, plural, zero {لم تُحدَّث أي لقطة.} one {تم تحديث لقطة واحدة.} two {تم تحديث لقطتين.} few {تم تحديث # لقطات.} many {تم تحديث # لقطة.} other {تم تحديث # لقطة.}}',
+  'caporg.bulkDone':
+    '{n, plural, zero {لم تُحدَّث أي لقطة.} one {تم تحديث لقطة واحدة.} two {تم تحديث لقطتين.} few {تم تحديث # لقطات.} many {تم تحديث # لقطة.} other {تم تحديث # لقطة.}}',
   'caporg.undoChange': 'تراجع',
   'caporg.changeUndone': 'تم التراجع عن التغيير.',
   'caporg.foldersTitle': 'المجلدات',
@@ -48,7 +54,8 @@ export const ar: Record<string, string> = {
   'caporg.folderTo': 'إلى مجلد',
   'caporg.moveFolder': 'نقل المجلد',
   'caporg.dissolveFolder': 'حل',
-  'caporg.folderDone': '{n, plural, zero {لم يُطبَّق تغيير المجلد على أي لقطة.} one {طُبِّق تغيير المجلد على لقطة واحدة.} two {طُبِّق تغيير المجلد على لقطتين.} few {طُبِّق تغيير المجلد على # لقطات.} many {طُبِّق تغيير المجلد على # لقطة.} other {طُبِّق تغيير المجلد على # لقطة.}}',
+  'caporg.folderDone':
+    '{n, plural, zero {لم يُطبَّق تغيير المجلد على أي لقطة.} one {طُبِّق تغيير المجلد على لقطة واحدة.} two {طُبِّق تغيير المجلد على لقطتين.} few {طُبِّق تغيير المجلد على # لقطات.} many {طُبِّق تغيير المجلد على # لقطة.} other {طُبِّق تغيير المجلد على # لقطة.}}',
   'caporg.tagsTitle': 'الوسوم',
   'caporg.tagsEmpty': 'لا توجد وسوم بعد.',
   'caporg.tagRename': 'إعادة تسمية',
@@ -63,25 +70,33 @@ export const ar: Record<string, string> = {
   'caporg.tagTypeToConfirm': 'اكتب {tag} للتأكيد',
   'caporg.tagConfirm': 'تأكيد',
   'caporg.tagCancel': 'إلغاء',
-  'caporg.tagDone': '{n, plural, zero {لم يُطبَّق تغيير الوسم على أي لقطة.} one {طُبِّق تغيير الوسم على لقطة واحدة.} two {طُبِّق تغيير الوسم على لقطتين.} few {طُبِّق تغيير الوسم على # لقطات.} many {طُبِّق تغيير الوسم على # لقطة.} other {طُبِّق تغيير الوسم على # لقطة.}}',
-  'caporg.tagCount': '{n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتان} few {# لقطات} many {# لقطة} other {# لقطة}}',
+  'caporg.tagDone':
+    '{n, plural, zero {لم يُطبَّق تغيير الوسم على أي لقطة.} one {طُبِّق تغيير الوسم على لقطة واحدة.} two {طُبِّق تغيير الوسم على لقطتين.} few {طُبِّق تغيير الوسم على # لقطات.} many {طُبِّق تغيير الوسم على # لقطة.} other {طُبِّق تغيير الوسم على # لقطة.}}',
+  'caporg.tagCount':
+    '{n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتان} few {# لقطات} many {# لقطة} other {# لقطة}}',
   'caporg.staleTitle': 'اللقطات القديمة',
   'caporg.staleDays': 'أقدم من، بالأيام',
   'caporg.staleEmpty': 'لا شيء قديم. صندوقك جديد.',
-  'caporg.ageDays': '{n, plural, zero {عمرها أقل من يوم} one {عمرها يوم واحد} two {عمرها يومان} few {عمرها # أيام} many {عمرها # يومًا} other {عمرها # يوم}}',
+  'caporg.ageDays':
+    '{n, plural, zero {عمرها أقل من يوم} one {عمرها يوم واحد} two {عمرها يومان} few {عمرها # أيام} many {عمرها # يومًا} other {عمرها # يوم}}',
   'caporg.archiveAll': 'أرشفة كل القديم',
-  'caporg.archiveDone': '{n, plural, zero {لم تُؤرشف أي لقطة. لم يُحذف شيء.} one {تمت أرشفة لقطة واحدة. لم يُحذف شيء.} two {تمت أرشفة لقطتين. لم يُحذف شيء.} few {تمت أرشفة # لقطات. لم يُحذف شيء.} many {تمت أرشفة # لقطة. لم يُحذف شيء.} other {تمت أرشفة # لقطة. لم يُحذف شيء.}}',
+  'caporg.archiveDone':
+    '{n, plural, zero {لم تُؤرشف أي لقطة. لم يُحذف شيء.} one {تمت أرشفة لقطة واحدة. لم يُحذف شيء.} two {تمت أرشفة لقطتين. لم يُحذف شيء.} few {تمت أرشفة # لقطات. لم يُحذف شيء.} many {تمت أرشفة # لقطة. لم يُحذف شيء.} other {تمت أرشفة # لقطة. لم يُحذف شيء.}}',
   'caporg.archivedTitle': 'الأرشيف',
   'caporg.archivedEmpty': 'لا شيء في الأرشيف.',
   'caporg.restore': 'استعادة',
-  'caporg.restored': '{n, plural, zero {لم تُستعد أي لقطة.} one {تمت استعادة لقطة واحدة.} two {تمت استعادة لقطتين.} few {تمت استعادة # لقطات.} many {تمت استعادة # لقطة.} other {تمت استعادة # لقطة.}}',
+  'caporg.restored':
+    '{n, plural, zero {لم تُستعد أي لقطة.} one {تمت استعادة لقطة واحدة.} two {تمت استعادة لقطتين.} few {تمت استعادة # لقطات.} many {تمت استعادة # لقطة.} other {تمت استعادة # لقطة.}}',
   'caporg.linksTitle': 'إضافة قائمة روابط',
   'caporg.linksHint': 'رابط واحد في كل سطر. تُتخطى التكرارات وما ليس رابطًا.',
   'caporg.linksTags': 'وسوم لهذه الروابط، مفصولة بفواصل',
   'caporg.linksCheck': 'افحص القائمة',
-  'caporg.linksAdd': '{n, plural, zero {لا روابط لإضافتها} one {أضف رابطًا واحدًا} two {أضف رابطين} few {أضف # روابط} many {أضف # رابطًا} other {أضف # رابط}}',
-  'caporg.linksAdded': '{n, plural, zero {لم تُضف أي لقطة.} one {أُضيفت لقطة واحدة.} two {أُضيفت لقطتان.} few {أُضيفت # لقطات.} many {أُضيفت # لقطة.} other {أُضيفت # لقطة.}}',
-  'caporg.linksSkipped': '{n, plural, zero {لم يُتخطَّ أي سطر.} one {تم تخطي سطر واحد لأنه مكرر أو ليس رابطًا.} two {تم تخطي سطرين لأنهما مكرران أو ليسا رابطين.} few {تم تخطي # أسطر لأنها مكررة أو ليست روابط.} many {تم تخطي # سطرًا لأنه مكرر أو ليس رابطًا.} other {تم تخطي # سطر لأنه مكرر أو ليس رابطًا.}}',
+  'caporg.linksAdd':
+    '{n, plural, zero {لا روابط لإضافتها} one {أضف رابطًا واحدًا} two {أضف رابطين} few {أضف # روابط} many {أضف # رابطًا} other {أضف # رابط}}',
+  'caporg.linksAdded':
+    '{n, plural, zero {لم تُضف أي لقطة.} one {أُضيفت لقطة واحدة.} two {أُضيفت لقطتان.} few {أُضيفت # لقطات.} many {أُضيفت # لقطة.} other {أُضيفت # لقطة.}}',
+  'caporg.linksSkipped':
+    '{n, plural, zero {لم يُتخطَّ أي سطر.} one {تم تخطي سطر واحد لأنه مكرر أو ليس رابطًا.} two {تم تخطي سطرين لأنهما مكرران أو ليسا رابطين.} few {تم تخطي # أسطر لأنها مكررة أو ليست روابط.} many {تم تخطي # سطرًا لأنه مكرر أو ليس رابطًا.} other {تم تخطي # سطر لأنه مكرر أو ليس رابطًا.}}',
   'caporg.linksNone': 'لا روابط جديدة في تلك القائمة.',
   'caporg.error': 'حدث خطأ ما. حاول مرة أخرى.',
 
@@ -91,13 +106,15 @@ export const ar: Record<string, string> = {
   'capdg.weekly': 'أسبوعي',
   'capdg.prev': 'السابق',
   'capdg.next': 'التالي',
-  'capdg.total': '{n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتان} few {# لقطات} many {# لقطة} other {# لقطة}}',
+  'capdg.total':
+    '{n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتان} few {# لقطات} many {# لقطة} other {# لقطة}}',
   'capdg.empty': 'لا لقطات في هذه الفترة.',
   'capdg.topTags': 'أبرز الوسوم',
   'capdg.bySource': 'حسب المصدر',
   'capdg.search': 'ابحث داخل هذا الملخص',
   'capdg.tagFilter': 'وسم',
-  'capdg.matches': '{n, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}',
+  'capdg.matches':
+    '{n, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}',
   'capdg.export': 'نسخ كـ Markdown',
   'capdg.copied': 'تم النسخ.',
   'capdg.loadError': 'تعذر تحميل الملخص.',
@@ -133,13 +150,15 @@ export const ar: Record<string, string> = {
   'capsrc.sortAuthor': 'المؤلف',
   'capsrc.sortYear': 'السنة',
   'capsrc.sortTitle': 'العنوان',
-  'capsrc.dupes': '{n, plural, zero {لا تكرارات محتملة} one {تكرار محتمل واحد} two {تكراران محتملان} few {# تكرارات محتملة} many {# تكرارًا محتملًا} other {# تكرار محتمل}}',
+  'capsrc.dupes':
+    '{n, plural, zero {لا تكرارات محتملة} one {تكرار محتمل واحد} two {تكراران محتملان} few {# تكرارات محتملة} many {# تكرارًا محتملًا} other {# تكرار محتمل}}',
   'capsrc.saved': 'حُفظ المصدر.',
   'capsrc.deleted': 'حُذف المصدر. لقطاته لم تُمس.',
   'capsrc.attach': 'إرفاق لقطات',
   'capsrc.attachIds': 'أرقام اللقطات، مفصولة بفواصل',
   'capsrc.attached': 'أُرفقت اللقطات.',
-  'capsrc.captureCount': '{n, plural, zero {لا لقطات مرفقة} one {لقطة واحدة مرفقة} two {لقطتان مرفقتان} few {# لقطات مرفقة} many {# لقطة مرفقة} other {# لقطة مرفقة}}',
+  'capsrc.captureCount':
+    '{n, plural, zero {لا لقطات مرفقة} one {لقطة واحدة مرفقة} two {لقطتان مرفقتان} few {# لقطات مرفقة} many {# لقطة مرفقة} other {# لقطة مرفقة}}',
   'capsrc.bibliography': 'قائمة المراجع',
   'capsrc.style': 'النمط',
   'capsrc.copy': 'نسخ',

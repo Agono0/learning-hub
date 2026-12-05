@@ -38,11 +38,13 @@ const COPY: Record<string, Record<string, string>> = {
     'storage_size.tableRow': '{rows} rows · {size}',
     'storage_size.state.ok': 'There is room to keep working.',
     'storage_size.state.near': 'Free space is low. New work still saves.',
-    'storage_size.state.at-limit': 'This device is out of space for new work. Nothing you saved is deleted.',
+    'storage_size.state.at-limit':
+      'This device is out of space for new work. Nothing you saved is deleted.',
   },
   ar: {
     'storage_size.title': 'حجم قاعدة البيانات',
-    'storage_size.intro': 'الملف الذي يحفظ فيه هذا الجهاز عملك. الصفحات الحرة مساحة يمكن أن يعيدها التنظيف.',
+    'storage_size.intro':
+      'الملف الذي يحفظ فيه هذا الجهاز عملك. الصفحات الحرة مساحة يمكن أن يعيدها التنظيف.',
     'storage_size.loading': 'جارٍ قراءة حجم الملف…',
     'storage_size.failed': 'تعذّرت قراءة حجم الملف.',
     'storage_size.total': 'حجم الملف',

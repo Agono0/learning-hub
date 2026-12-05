@@ -781,7 +781,10 @@ export function PublicReader({
               onJump={(blockId) => {
                 const target = document.getElementById(blockId)
                 if (target)
-                  target.scrollIntoView({ block: 'center', behavior: motionOK() ? 'smooth' : 'auto' })
+                  target.scrollIntoView({
+                    block: 'center',
+                    behavior: motionOK() ? 'smooth' : 'auto',
+                  })
               }}
               onClose={() => setFinding(false)}
             />

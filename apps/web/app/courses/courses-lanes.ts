@@ -14,7 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_COURSES_LANES = [
-  "l9-courses-social",
-  "lms-discussion",
-  "s6j-product-areas",
-] as const;
+  'l9-courses-social',
+  'lms-discussion',
+  's6j-product-areas',
+] as const

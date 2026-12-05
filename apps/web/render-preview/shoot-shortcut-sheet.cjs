@@ -47,7 +47,9 @@ const widths = [360, 1280]
       if (probe.overflow > 1) problems += 1
       if (shell === 'phone' && probe.keycaps > 0) problems += 1
       if (shell !== 'phone' && probe.keycaps === 0) problems += 1
-      console.log(`${shell} ${width}px: overflow=${probe.overflow}px keycaps=${probe.keycaps} menuPaths=${probe.menuPaths} ${JSON.stringify(probe.menuText)} ${name}`)
+      console.log(
+        `${shell} ${width}px: overflow=${probe.overflow}px keycaps=${probe.keycaps} menuPaths=${probe.menuPaths} ${JSON.stringify(probe.menuText)} ${name}`,
+      )
       if (errors.length) console.log('  errors:', JSON.stringify(errors.slice(0, 3)))
       await context.close()
     }

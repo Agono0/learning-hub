@@ -7,11 +7,14 @@ export const ar: Record<string, string> = {
   'l9.counter.empty': 'لا طلبات معلّقة.',
   'l9.counter.start': 'البدء الجديد',
   'l9.counter.minutes': 'المدة',
-  'l9.counter.minutesValue': '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'l9.counter.minutesValue':
+    '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l9.counter.send': 'اقترح هذا الوقت',
   'l9.counter.accept': 'قبول وقتهم',
-  'l9.counter.theirs': 'اقتراحهم: {when}، {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
-  'l9.counter.mine': 'اقتراحك: {when}، {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}. بانتظار الرد.',
+  'l9.counter.theirs':
+    'اقتراحهم: {when}، {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
+  'l9.counter.mine':
+    'اقتراحك: {when}، {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}. بانتظار الرد.',
   'l9.counter.sent': 'أُرسل الاقتراح.',
   'l9.counter.ended': 'أُرسل الاقتراح. كان الثاني على التوالي فانتهى الطلب.',
   'l9.counter.accepted': 'قُبل الوقت. حُجزت الجلسة.',

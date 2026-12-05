@@ -14,18 +14,18 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_CAPTURE_LANES = [
-  "a16-capture-quick",
-  "a16-capture-routing",
-  "a16-capture-scan",
-  "a16-capture-settings",
-  "a16-capture-storage",
-  "a16-capture-templates",
-  "a16-conversion-fidelity",
-  "c1-capture-intake",
-  "cap-consent",
-  "cap-i18n",
-  "cap-provenance",
-  "cap-settings",
-  "l6-capture-triage-S6",
-  "l6c-capture-surfaces",
-] as const;
+  'a16-capture-quick',
+  'a16-capture-routing',
+  'a16-capture-scan',
+  'a16-capture-settings',
+  'a16-capture-storage',
+  'a16-capture-templates',
+  'a16-conversion-fidelity',
+  'c1-capture-intake',
+  'cap-consent',
+  'cap-i18n',
+  'cap-provenance',
+  'cap-settings',
+  'l6-capture-triage-S6',
+  'l6c-capture-surfaces',
+] as const

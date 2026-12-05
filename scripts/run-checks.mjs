@@ -142,7 +142,11 @@ export function classify({ spawnError, exitCode, timedOut, output }) {
 export const TOOLS = [
   { name: 'bun', args: ['--version'], why: 'package manager; several steps run `bun run`' },
   { name: 'node', args: ['--version'], why: 'runs every .mjs check' },
-  { name: 'git', args: ['--version'], why: 'callers, copy-literals and merge-reverts read history' },
+  {
+    name: 'git',
+    args: ['--version'],
+    why: 'callers, copy-literals and merge-reverts read history',
+  },
   { bin: 'tsx', why: 'the .ts and some .mjs checks run through tsx' },
   { bin: 'knip', why: 'check:unused, check:wiring' },
   { bin: 'depcruise', why: 'check:deps' },
@@ -163,9 +167,10 @@ export function firstLines(output, n = 8) {
 
 function hasTool(root, t) {
   if (t.bin) {
-    return [join(root, 'node_modules', '.bin', t.bin), join(root, t.dir ?? '.', 'node_modules', '.bin', t.bin)].some(
-      (p) => existsSync(p),
-    )
+    return [
+      join(root, 'node_modules', '.bin', t.bin),
+      join(root, t.dir ?? '.', 'node_modules', '.bin', t.bin),
+    ].some((p) => existsSync(p))
   }
   return spawnSync(t.name, t.args, { encoding: 'utf8' }).status === 0
 }
@@ -243,20 +248,33 @@ async function main() {
   const runner = pickRunner()
   const missing = missingTools(TOOLS, (tool) => hasTool(root, tool))
   if (missing.length) {
-    const why = TOOLS.filter((x) => missing.includes(x.name ?? x.bin)).map((x) => `${x.name ?? x.bin} (${x.why})`)
+    const why = TOOLS.filter((x) => missing.includes(x.name ?? x.bin)).map(
+      (x) => `${x.name ?? x.bin} (${x.why})`,
+    )
     console.log(`PREFLIGHT: tools missing: ${missing.join(', ')}\n  ${why.join('\n  ')}`)
-  } else console.log(`PREFLIGHT: all ${TOOLS.length} tools present (${TOOLS.map((x) => x.name ?? x.bin).join(', ')})`)
+  } else
+    console.log(
+      `PREFLIGHT: all ${TOOLS.length} tools present (${TOOLS.map((x) => x.name ?? x.bin).join(', ')})`,
+    )
   const results = []
   for (const name of steps) {
     if (!scripts[name]) {
-      const r = { name, state: 'NO-START', exitCode: null, ms: 0, head: ['no such npm script in package.json'] }
+      const r = {
+        name,
+        state: 'NO-START',
+        exitCode: null,
+        ms: 0,
+        head: ['no such npm script in package.json'],
+      }
       results.push(r)
       console.log(`[${results.length}/${steps.length}] ${name}: NO-START (no such npm script)`)
       continue
     }
     const r = await runStep(runner, name, root, timeoutMs, logDir)
     results.push(r)
-    console.log(`[${results.length}/${steps.length}] ${name}: ${r.state} (${(r.ms / 1000).toFixed(1)}s)`)
+    console.log(
+      `[${results.length}/${steps.length}] ${name}: ${r.state} (${(r.ms / 1000).toFixed(1)}s)`,
+    )
   }
   const bad = results.filter((r) => r.state !== 'pass')
   if (missing.length) console.log(`\nPREFLIGHT FAILED, tools missing: ${missing.join(', ')}`)

@@ -170,7 +170,11 @@ export function OperatorAreas() {
     return (
       <section className="flex w-full flex-col gap-2">
         <h2 className="text-lg font-semibold">{t('s6ak.areas.title')}</h2>
-        {error ? <p role="alert" className="text-sm text-danger-text">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger-text">
+            {error}
+          </p>
+        ) : null}
       </section>
     )
   }
@@ -363,7 +367,11 @@ export function OperatorAreas() {
           </button>
         </div>
         {message ? <p className="text-sm">{message}</p> : null}
-        {error ? <p role="alert" className="text-sm text-danger-text">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger-text">
+            {error}
+          </p>
+        ) : null}
         {grants.length === 0 ? (
           <p className="text-sm opacity-70">{t('s6ak.grants.empty')}</p>
         ) : (

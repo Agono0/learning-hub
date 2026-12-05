@@ -9,12 +9,14 @@ const decks = [
 
 describe('aliasDeckFor (WFD-007 rule 2)', () => {
   it('starts a mailed item on the deck its alias files it under', () => {
-    expect(aliasDeckFor({ folder: 'Unit 1 Cells', provenance: { surface: 'mail' } }, decks)).toEqual(
-      decks[1],
-    )
+    expect(
+      aliasDeckFor({ folder: 'Unit 1 Cells', provenance: { surface: 'mail' } }, decks),
+    ).toEqual(decks[1])
   })
   it('does nothing for an item that did not come by mail', () => {
-    expect(aliasDeckFor({ folder: 'Unit 1 Cells', provenance: { surface: 'quick' } }, decks)).toBeNull()
+    expect(
+      aliasDeckFor({ folder: 'Unit 1 Cells', provenance: { surface: 'quick' } }, decks),
+    ).toBeNull()
   })
   it('does nothing when two decks share the name or none matches', () => {
     expect(aliasDeckFor({ folder: 'Biology', provenance: { surface: 'mail' } }, decks)).toBeNull()

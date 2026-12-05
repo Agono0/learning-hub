@@ -366,7 +366,10 @@ export default function CapacityPage() {
                   <li key={row.family} className="px-1 py-1 text-secondary">
                     {t('diagnostics.space.family.row', {
                       family: t(`diagnostics.space.family.${row.family}`),
-                      size: row.bytes === null ? t('diagnostics.space.unavailable') : bytes(row.bytes, t),
+                      size:
+                        row.bytes === null
+                          ? t('diagnostics.space.unavailable')
+                          : bytes(row.bytes, t),
                       tables: formatAppNumber(row.tables),
                     })}
                   </li>

@@ -85,7 +85,10 @@ export const GET = withRoute(async (req: Request) => {
   if (day.overcommitted) {
     const firstAhead = planDayAdd(q.day, 1)
     const ahead = new Map<string, number>()
-    for (const b of listPlannedBlocks({ from: firstAhead, to: planDayAdd(q.day, LOOKAHEAD_DAYS) })) {
+    for (const b of listPlannedBlocks({
+      from: firstAhead,
+      to: planDayAdd(q.day, LOOKAHEAD_DAYS),
+    })) {
       ahead.set(b.date, (ahead.get(b.date) ?? 0) + b.minutes)
     }
     const days: DayLoad[] = Array.from({ length: LOOKAHEAD_DAYS }, (_, i) => {

@@ -39,9 +39,12 @@ const COPY = {
     checked: (n: number) =>
       counted('{n, plural, one {# message checked} other {# messages checked}}', 'en', n),
     errors: (n: number) =>
-      counted('{n, plural, one {# error that blocks a build} other {# errors that block a build}}', 'en', n),
-    warnings: (n: number) =>
-      counted('{n, plural, one {# warning} other {# warnings}}', 'en', n),
+      counted(
+        '{n, plural, one {# error that blocks a build} other {# errors that block a build}}',
+        'en',
+        n,
+      ),
+    warnings: (n: number) => counted('{n, plural, one {# warning} other {# warnings}}', 'en', n),
     cleanTitle: 'No blocking errors',
     cleanBody: 'Every message parses. Warnings, if any, are listed in the build output.',
     listIntro: 'First errors, by message key:',
@@ -75,7 +78,8 @@ const COPY = {
     cleanBody: 'كل الرسائل سليمة التركيب. التحذيرات، إن وُجدت، تظهر في مخرجات البناء.',
     listIntro: 'أول الأخطاء بحسب مفتاح الرسالة:',
     arabicTitle: 'تغطية العربية',
-    arabicAll: (n: number) => `كل المسارات (${n.toLocaleString('ar-EG')}) فيها كل المفاتيح بالعربية.`,
+    arabicAll: (n: number) =>
+      `كل المسارات (${n.toLocaleString('ar-EG')}) فيها كل المفاتيح بالعربية.`,
     arabicMissing: (lane: string, missing: number, keys: number) =>
       `${lane}: ${missing.toLocaleString('ar-EG')} من ${keys.toLocaleString('ar-EG')} مفتاحًا بلا ترجمة عربية`,
   },
@@ -113,7 +117,9 @@ export function TranslationLintReport({
       <div className="flex flex-wrap gap-2">
         <Badge tone="neutral">{words.checked(total)}</Badge>
         <Badge tone={errorCount > 0 ? 'danger' : 'neutral'}>{words.errors(errorCount)}</Badge>
-        <Badge tone={warningCount > 0 ? 'warning' : 'neutral'}>{words.warnings(warningCount)}</Badge>
+        <Badge tone={warningCount > 0 ? 'warning' : 'neutral'}>
+          {words.warnings(warningCount)}
+        </Badge>
       </div>
       {errorCount === 0 ? (
         <EmptyState title={words.cleanTitle}>{words.cleanBody}</EmptyState>

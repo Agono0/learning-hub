@@ -122,7 +122,9 @@ export function DirectionAuditPanel() {
                 <span dir="ltr" className="font-mono text-xs">
                   {logicalToken(f.token)}
                 </span>
-                <span className="ms-auto text-xs text-tertiary">{words.where(f.line, f.column)}</span>
+                <span className="ms-auto text-xs text-tertiary">
+                  {words.where(f.line, f.column)}
+                </span>
               </li>
             ))}
           </ul>

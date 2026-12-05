@@ -31,7 +31,10 @@ export function getExternalLinkChecks(
     .select()
     .from(externalLinkChecks)
     .where(
-      and(eq(externalLinkChecks.workspaceId, workspaceId), inArray(externalLinkChecks.url, [...urls])),
+      and(
+        eq(externalLinkChecks.workspaceId, workspaceId),
+        inArray(externalLinkChecks.url, [...urls]),
+      ),
     )
     .all()
   for (const row of rows)

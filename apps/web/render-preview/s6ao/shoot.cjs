@@ -18,7 +18,10 @@ const widths = process.argv.includes('--one') ? [360] : [360, 1280]
   for (const w of widths)
     for (const theme of ['light', 'dark'])
       for (const lang of ['en', 'ar']) {
-        const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 })
+        const ctx = await browser.newContext({
+          viewport: { width: w, height: 900 },
+          deviceScaleFactor: 1,
+        })
         const page = await ctx.newPage()
         const errors = []
         page.on('pageerror', (e) => errors.push((e.stack || String(e)).slice(0, 1600)))
@@ -46,7 +49,11 @@ const widths = process.argv.includes('--one') ? [360] : [360, 1280]
             if (r.width && (r.right > vw + 1 || r.left < -1))
               bad.push(el.tagName.toLowerCase() + '.' + String(el.className).slice(0, 60))
             const s = getComputedStyle(el)
-            if (el.scrollWidth > el.clientWidth + 1 && /hidden|clip/.test(s.overflowX) && el.clientWidth)
+            if (
+              el.scrollWidth > el.clientWidth + 1 &&
+              /hidden|clip/.test(s.overflowX) &&
+              el.clientWidth
+            )
               clipped.push(el.tagName.toLowerCase() + '.' + String(el.className).slice(0, 60))
             if ((el.tagName === 'BUTTON' || el.getAttribute('role') === 'button') && r.width) {
               if (r.width < 24 || r.height < 24)
@@ -64,9 +71,18 @@ const widths = process.argv.includes('--one') ? [360] : [360, 1280]
             overflow: document.documentElement.scrollWidth - vw,
             bodyBg: getComputedStyle(document.body).backgroundColor,
             textLen: document.body.innerText.length,
-            rawKeys: [...new Set((document.body.innerText.match(/\b[a-z][a-z0-9-]*(\.[a-z0-9-]+){2,}\b/g) || []))].slice(0, 10),
-            rawPlaceholders: [...new Set((document.body.innerText.match(/\{[a-zA-Z]+\}/g) || []))].slice(0, 10),
-            headings: [...document.querySelectorAll('h1,h2,h3')].map((h) => (h.textContent || '').trim().slice(0, 50)).filter(Boolean).slice(0, 10),
+            rawKeys: [
+              ...new Set(
+                document.body.innerText.match(/\b[a-z][a-z0-9-]*(\.[a-z0-9-]+){2,}\b/g) || [],
+              ),
+            ].slice(0, 10),
+            rawPlaceholders: [
+              ...new Set(document.body.innerText.match(/\{[a-zA-Z]+\}/g) || []),
+            ].slice(0, 10),
+            headings: [...document.querySelectorAll('h1,h2,h3')]
+              .map((h) => (h.textContent || '').trim().slice(0, 50))
+              .filter(Boolean)
+              .slice(0, 10),
             latin: (document.body.innerText.match(/[A-Za-z]{4,}/g) || []).length,
             outside: bad.slice(0, 6),
             clipped: clipped.slice(0, 6),
@@ -82,9 +98,12 @@ const widths = process.argv.includes('--one') ? [360] : [360, 1280]
   fs.writeFileSync('/tmp/s6ao-results.json', JSON.stringify(rows, null, 1))
   await browser.close()
   for (const r of rows) {
-    console.log(`\n== ${r.w} ${r.theme} ${r.lang} dir=${r.probe.dir} ovf=${r.probe.overflow} txt=${r.probe.textLen}`)
+    console.log(
+      `\n== ${r.w} ${r.theme} ${r.lang} dir=${r.probe.dir} ovf=${r.probe.overflow} txt=${r.probe.textLen}`,
+    )
     if (r.probe.rawKeys.length) console.log(' RAWKEY', r.probe.rawKeys.join(' | '))
-    if (r.probe.rawPlaceholders.length) console.log(' PLACEHOLDER', r.probe.rawPlaceholders.join(' | '))
+    if (r.probe.rawPlaceholders.length)
+      console.log(' PLACEHOLDER', r.probe.rawPlaceholders.join(' | '))
     if (r.probe.outside.length) console.log(' OUT', r.probe.outside.join(' | '))
     if (r.probe.clipped.length) console.log(' CLIP', r.probe.clipped.join(' | '))
     if (r.probe.smallTargets.length) console.log(' SMALL', r.probe.smallTargets.join(' | '))

@@ -14,15 +14,15 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_SETTINGS_LANES = [
-  "a16-discover",
-  "a16-settings-state",
-  "a7-history-settings",
-  "history-cap-S6-X",
-  "l11b-calendar-feed",
-  "l12-asset-credits",
-  "l3-designer-settings",
-  "l5-owner-auth",
-  "l7-forms-export",
-  "s39-settings-states",
-  "s6a-settings",
-] as const;
+  'a16-discover',
+  'a16-settings-state',
+  'a7-history-settings',
+  'history-cap-S6-X',
+  'l11b-calendar-feed',
+  'l12-asset-credits',
+  'l3-designer-settings',
+  'l5-owner-auth',
+  'l7-forms-export',
+  's39-settings-states',
+  's6a-settings',
+] as const

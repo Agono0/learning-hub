@@ -556,7 +556,9 @@ export function QuickCapturePanel({
           <span className="text-sm opacity-80">{t('capture.quick.saved')}</span>
         )}
         {status === 'failed' && (
-          <span role="alert" className="text-sm text-danger-text">{t('capture.quick.failed')}</span>
+          <span role="alert" className="text-sm text-danger-text">
+            {t('capture.quick.failed')}
+          </span>
         )}
       </div>
     </Panel>

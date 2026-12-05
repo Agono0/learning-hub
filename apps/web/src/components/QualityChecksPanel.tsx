@@ -69,7 +69,8 @@ function readPageNodes(): PageNode[] {
         label: labelOf(el),
         name: (el.textContent ?? '').trim() || labelOf(el),
         tabindex: tabindexAttr === null ? null : Number(tabindexAttr),
-        decorative: el.getAttribute('aria-hidden') === 'true' || el.getAttribute('role') === 'presentation',
+        decorative:
+          el.getAttribute('aria-hidden') === 'true' || el.getAttribute('role') === 'presentation',
       })
     })
   return out

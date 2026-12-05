@@ -118,7 +118,9 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
             <p className="mt-3 text-sm text-tertiary">{t('vault.erase.done', { n: removed })}</p>
           ) : null}
           {eraseFailed ? (
-            <p role="alert" className="mt-3 text-sm text-danger-text">{t('vault.erase.failed')}</p>
+            <p role="alert" className="mt-3 text-sm text-danger-text">
+              {t('vault.erase.failed')}
+            </p>
           ) : null}
         </section>
 

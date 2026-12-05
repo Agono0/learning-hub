@@ -83,7 +83,9 @@ export default function PageAliasesScreen() {
   useEffect(() => {
     if (workspaceId === '') return
     let live = true
-    void apiGet<{ pages: PageSummary[] }>(`/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`)
+    void apiGet<{ pages: PageSummary[] }>(
+      `/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`,
+    )
       .then((body) => {
         if (!live) return
         setPages(body.pages)
@@ -133,7 +135,8 @@ export default function PageAliasesScreen() {
         await loadAliases()
       } catch (error) {
         const refusal = error as Refusal
-        if (refusal.code) setProblem(refusalText(locale, refusal.code, refusal.detail?.owner?.title))
+        if (refusal.code)
+          setProblem(refusalText(locale, refusal.code, refusal.detail?.owner?.title))
         else setProblem(s.failed)
       } finally {
         setBusy(false)
@@ -172,7 +175,10 @@ export default function PageAliasesScreen() {
     <div dir={dir} className="mx-auto w-full max-w-3xl space-y-6 p-4">
       <PageHeader title={s.title} subtitle={s.subtitle} />
       {loadFailed ? (
-        <p role="alert" className="rounded-md border border-danger-strong/40 p-3 text-sm break-words">
+        <p
+          role="alert"
+          className="rounded-md border border-danger-strong/40 p-3 text-sm break-words"
+        >
           {s.failed}
         </p>
       ) : null}

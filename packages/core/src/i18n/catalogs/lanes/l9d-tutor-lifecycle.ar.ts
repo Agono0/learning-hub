@@ -3,7 +3,8 @@ export const ar: Record<string, string> = {
   'l9.lifecycle.intro':
     'الإيقاف يمسح أوقاتك ويرفض الطلبات المنتظرة عليك. الجلسات التي تمّت تبقى كما هي.',
   'l9.lifecycle.stop': 'أوقف التدريس',
-  'l9.lifecycle.stopped': 'أنت لا تُدرّس الآن. {count, plural, zero {لم يُرفض أي طلب منتظر.} one {تم رفض طلب منتظر واحد.} two {تم رفض طلبين منتظرين.} few {تم رفض # طلبات منتظرة.} many {تم رفض # طلبًا منتظرًا.} other {تم رفض # طلب منتظر.}}',
+  'l9.lifecycle.stopped':
+    'أنت لا تُدرّس الآن. {count, plural, zero {لم يُرفض أي طلب منتظر.} one {تم رفض طلب منتظر واحد.} two {تم رفض طلبين منتظرين.} few {تم رفض # طلبات منتظرة.} many {تم رفض # طلبًا منتظرًا.} other {تم رفض # طلب منتظر.}}',
   'l9.lifecycle.resume': 'عُد إلى التدريس',
   'l9.lifecycle.resumeHint': 'اضبط وقتًا واحدًا على الأقل أولًا. العودة لا تُعيد الأوقات القديمة.',
   'l9.lifecycle.err.notTutor': 'لا يوجد ملف مدرّس على هذا الحساب بعد.',
@@ -51,7 +52,8 @@ export const ar: Record<string, string> = {
   'l9.notes.err.decided': 'أُجيب على هذه المهمة من قبل.',
   'l9.notes.err.notParty': 'فقط طرفا الجلسة يستطيعان ذلك.',
   'l9.notes.err.generic': 'لم ينجح ذلك. حاول مرة أخرى.',
-  'l9.ratings.summary': '{average} من {scale}، {count, plural, zero {بلا تقييمات} one {من تقييم واحد} two {من تقييمين} few {من # تقييمات} many {من # تقييمًا} other {من # تقييم}}. لا يُعرض تقييم واحد.',
+  'l9.ratings.summary':
+    '{average} من {scale}، {count, plural, zero {بلا تقييمات} one {من تقييم واحد} two {من تقييمين} few {من # تقييمات} many {من # تقييمًا} other {من # تقييم}}. لا يُعرض تقييم واحد.',
   'l9.ask.nudge':
     'رفض خمسة معلمين خلال آخر سبعة أيام. قد تجيبك مادة الدورة والبحث في النقاشات أسرع من طلب آخر.',
   'l9.ask.nudgeDismiss': 'تجاهل',

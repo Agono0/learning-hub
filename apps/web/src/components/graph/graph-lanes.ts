@@ -14,7 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_GRAPH_LANES = [
-  "l14b-graph-history-empty",
-  "l2-pages-graph",
-  "l6-ink-S6-H",
-] as const;
+  'l14b-graph-history-empty',
+  'l2-pages-graph',
+  'l6-ink-S6-H',
+] as const

@@ -61,7 +61,8 @@ export const POST = withRoute(async (req: Request) => {
   // PLN-184: the ceiling is the learner's own and is never raised above the model cap.
   const ceiling = { items: body.ceilingItems, minutes: null }
   const ceilingOk = validateCeiling(ceiling)
-  if (!ceilingOk.ok) throw new ApiError(400, 'That daily ceiling is not allowed', undefined, ceilingOk.error)
+  if (!ceilingOk.ok)
+    throw new ApiError(400, 'That daily ceiling is not allowed', undefined, ceilingOk.error)
   if (body.action === 'refuse') return Response.json({ ok: true, action: 'refuse', changed: false })
 
   const readTo = planDayAdd(body.lastDay, READ_PAST_DAYS)

@@ -640,9 +640,7 @@ function useSearch(q: string, kind: string) {
         setState((old) => finishSearch(old, key, response, offset))
     } catch (error) {
       if (sequence.current === id && currentKey.current === key)
-        setState((old) =>
-          failSearch(old, key, localizedRecovery(error, t)),
-        )
+        setState((old) => failSearch(old, key, localizedRecovery(error, t)))
     }
   }
   useEffect(() => {

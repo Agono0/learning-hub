@@ -9,6 +9,7 @@ The work list is `scripts/plural-baseline.json`: every Arabic message with a num
 **Is it a count?** Read the Arabic and the English together. It is a count when a noun follows the number and must agree with it: "{n} دروس", "{count} رسائل محتجزة", "تمت أرشفة {n} لقطات". Then choose the form set. Do not paste six cases on everything. Use zero / one / two / few / many / other, with the noun and any adjective or verb agreeing in each. Where English was a bare count or an adjective ("{n} selected", "{count} added"), infer the noun and flag it in the batch report as a judgment call.
 
 **Is it not a count?** Leave the string alone and allowlist it in `scripts/plural-allowlist.json` with a reason, when no noun agrees with the number, so no category could change the wording:
+
 - fractions and ranges: "{done} of {total}", "Pages {first} to {n}"
 - percentages and scores: "{n}%", "{total} against a goal of {goal}"
 - index labels: "Colour {n}"
@@ -23,6 +24,7 @@ In the first run the share left alone was 1 of 31 (capture), 8 of 48 (l9), 2 of 
 **Which variable the ratchet accepts as the selector.** Only these argument names are counted: `count`, `n`, `total`, `num` (`COUNT_ARGS` in `scripts/plural-rules.mjs`). A message is clean only when that variable itself carries the plural block. A block on any other variable does not satisfy it. Duration arguments (`minutes`, `days`, `hours`) are not counted at all (see section 4).
 
 **Per batch:**
+
 1. Edit the lane `.ar.ts` entries.
 2. Remove the handled ids from `scripts/plural-baseline.json` by hand. Add the left-alone ids to `scripts/plural-allowlist.json` with a reason.
 3. Run `npx tsx scripts/check-plural-forms.mjs` (never with `--update`; see section 6).
@@ -68,6 +70,7 @@ The Arabic in `l7-review-flow` is Egyptian dialect, for example "اتلقى {cou
 Never run `check-plural-forms.mjs --update`. It rewrites the baseline from the current findings and would silently bless every regression. Edit the JSON by hand.
 
 Baseline arithmetic:
+
 - 524 ids before the ratchet fix (recorded while the check was blind).
 - minus 31 for the capture lanes in batch 1 (30 rewritten, 1 allowlisted) = 493.
 - plus 218 count messages the real catalog showed and the old baseline never listed = 711.

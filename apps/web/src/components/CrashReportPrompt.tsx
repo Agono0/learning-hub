@@ -10,11 +10,7 @@
  * holds the English and Arabic copy side by side.
  */
 import React, { useState, useSyncExternalStore } from 'react'
-import {
-  REPORT_FIELDS,
-  buildReport,
-  crashCopy,
-} from '@learning-hub/core/crash-client'
+import { REPORT_FIELDS, buildReport, crashCopy } from '@learning-hub/core/crash-client'
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -53,11 +49,7 @@ export function CrashReportPrompt() {
 
   const report = buildReport(current!.input)
   return (
-    <section
-      dir={dir}
-      aria-labelledby="crash-prompt-title"
-      className="mt-4 space-y-3 text-start"
-    >
+    <section dir={dir} aria-labelledby="crash-prompt-title" className="mt-4 space-y-3 text-start">
       <h3 id="crash-prompt-title" className="text-base font-semibold">
         {copy.title}
       </h3>

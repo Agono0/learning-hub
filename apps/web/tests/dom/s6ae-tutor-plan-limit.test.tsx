@@ -69,7 +69,9 @@ describe('the tutor page on a refused request', () => {
     mount()
     await ask()
     // Fixed copy, never the error's own message (the transport builds that from the response body).
-    expect(await screen.findByText('The reply could not be loaded. Try sending again.')).toBeTruthy()
+    expect(
+      await screen.findByText('The reply could not be loaded. Try sending again.'),
+    ).toBeTruthy()
     expect(screen.queryByText('network down')).toBeNull()
     expect(document.querySelector('a[href="/billing#usage"]')).toBeNull()
   })

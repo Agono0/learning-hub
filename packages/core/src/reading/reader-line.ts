@@ -95,7 +95,11 @@ export function linesOf(markdown: string): SourceLine[] {
     // removed rather than printed.
     const cleaned = line.replace(LIST_ITEM, '').trim().replace(NOTE_REFERENCE, '')
     const { text, links } = extractLinks(cleaned)
-    out.push(links.length > 0 ? { text, kind: 'text', level: null, links } : { text, kind: 'text', level: null })
+    out.push(
+      links.length > 0
+        ? { text, kind: 'text', level: null, links }
+        : { text, kind: 'text', level: null },
+    )
   }
   return out
 }
