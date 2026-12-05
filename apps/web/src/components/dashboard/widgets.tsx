@@ -60,7 +60,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
-import { useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
+import { loopDetail, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 import { RecentPinnedWidget } from './RecentPinnedWidget'
@@ -274,7 +274,8 @@ function StatsWidget({ data: d }: WidgetProps) {
 }
 
 function OpenLoopsWidget({ data: d }: WidgetProps) {
-  const { c } = useDashCopy()
+  const cp = useDashCopy()
+  const { c } = cp
   return (
     <section className="panel">
       <SectionHeader
@@ -318,7 +319,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
                       <bdi>{loop.title}</bdi>
                       <span className="text-tertiary">
                         {' '}
-                        · <bdi>{loop.context}</bdi>
+                        · <bdi>{loopDetail(loop, cp)}</bdi>
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-indigo-400">
