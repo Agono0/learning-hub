@@ -829,6 +829,17 @@ export const en: Record<string, string> = {
   's4m.analogy.04': 'Context-Free FSRS Stability',
   's4m.analogy.05': 'Analogical Problem Suite:',
   's4m.analogy.06': 'Articulate the Domain-Invariant Convergence Schema:',
+  's4m.analogy.07':
+    "Harness Gick & Holyoak's Convergence Induction (1980, 1983) and Gentner's Structure-Mapping Theory (1983): discover isomorphic relational systems across disparate domains, reject superficial false analogies, and synthesize enduring universal schemas.",
+  's4m.analogy.08':
+    'Analogies map systems of relational predicates (especially higher-order causal chains like CAUSE and PREVENTS) rather than superficial entity attributes (color, size, domain vocabulary).',
+  's4m.analogy.09':
+    'A single analog yields only ~30% spontaneous transfer. Juxtaposing two structurally isomorphic base stories with an explicit convergence schema surges spontaneous solution transfer to over 80%.',
+  's4m.analogy.10':
+    'Transferring solutions across disparate contexts de-biases memory from local retrieval cues, conferring up to a 2.50x initial stability bonus in FSRS spaced repetition scheduling.',
+  's4m.analogy.11': 'Gentner (1983)',
+  's4m.analogy.12': 'Gick & Holyoak (1983)',
+  's4m.analogy.13': 'Novick (1988)',
   's4m.anchored.01': 'Select Situated Macrocontext',
   's4m.anchored.02': 'Authentic Problem Macrocontext (CTGV 1990)',
   's4m.anchored.03': 'Authentic Narrative',

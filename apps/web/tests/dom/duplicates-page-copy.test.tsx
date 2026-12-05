@@ -15,9 +15,10 @@ const apiGet = vi.fn()
 vi.mock('@/lib/transport', () => ({ apiGet: (...args: unknown[]) => apiGet(...args) }))
 
 import DuplicatesPage from '../../app/diagnostics/duplicates/page'
+import { en as l3En } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 
-const SERVER_REASON =
-  'no table holds a per-question answer: an item keeps its answer inside its exercise document'
+// The server sends its reason as an English sentence; the screen maps the ones it knows by key.
+const SERVER_REASON = l3En['diagnostics.duplicates.unchecked.reason.acceptedAnswer']
 
 const report = (unchecked: { key: string; reason: string }[]) => ({
   checkedAt: new Date('2026-12-05T10:00:00Z').toISOString(),
