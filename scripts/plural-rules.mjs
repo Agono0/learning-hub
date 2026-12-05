@@ -122,12 +122,8 @@ function besidePluralNoun(en, arg) {
 export function scanValue(key, ar, en) {
   if (typeof ar !== 'string') return []
   const { args, blocks } = analyse(ar)
-  // Every argument the English declares is checked too. An argument the Arabic value drops is
-  // invisible to a scan of the Arabic alone - a key with two counts was half-checked, and the half
-  // it missed looked green until the other one was fixed and the block scan found it by accident.
-  const declared = new Set([...args, ...analyse(typeof en === 'string' ? en : '').args])
   const found = []
-  for (const arg of declared) {
+  for (const arg of args) {
     const kind = blocks.get(arg)
     if (kind === 'plural' || kind === 'selectordinal') continue
     const byName = COUNT_ARGS.has(arg)

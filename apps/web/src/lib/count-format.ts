@@ -12,6 +12,8 @@
  *    plural category, instead of an English sentence with a number dropped into it.
  */
 
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+
 /** The numeric form of a count, for a catalog placeholder. */
 export function countParam(value: number | null | undefined): number {
   if (value === null || value === undefined || !Number.isFinite(value)) return 0
@@ -21,7 +23,9 @@ export function countParam(value: number | null | undefined): number {
 /** The count in the reader's numerals. */
 export function formatCount(locale: string | undefined, value: number): string {
   try {
-    return new Intl.NumberFormat(locale || undefined).format(countParam(value))
+    // The one app formatter: it applies the reader's numeral preference, which a bare
+    // Intl.NumberFormat cannot see (FMT-001, and the reason check:numbers allows zero direct uses).
+    return formatNumber(countParam(value), locale || 'en')
   } catch {
     return String(countParam(value))
   }

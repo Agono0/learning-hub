@@ -40,7 +40,7 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ selections: SelectionRow[] }>('/api/selections')
-      setRows(res.selections ?? [])
+      setRows(res.selections)
     } catch {
       setRows([])
     }

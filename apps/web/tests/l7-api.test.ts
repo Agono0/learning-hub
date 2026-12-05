@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
-import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -37,7 +36,6 @@ let keys: typeof import('@/server/handlers/api-keys/route')
 let keyId: typeof import('@/server/handlers/api-keys/[id]/route')
 let scopesRoute: typeof import('@/server/handlers/api-keys/scopes/route')
 beforeAll(async () => {
-  seatWorkspace('ws-l7')
   auto = await import('@/server/handlers/automations/route')
   autoId = await import('@/server/handlers/automations/[id]/route')
   autoEnable = await import('@/server/handlers/automations/[id]/enable/route')
