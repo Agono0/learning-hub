@@ -1,9 +1,9 @@
 export const ar: Record<string, string> = {
   'auditTrail.integrity.heading': 'سلامة السجل',
   'auditTrail.integrity.never': 'لم يُفحص السجل بعد.',
-  'auditTrail.integrity.ok': 'فُحص {n} حدثًا في {when}. لم يظهر أي نقص أو تعديل.',
+  'auditTrail.integrity.ok': '{n, plural, zero {لم يُفحص أي حدث في {when}} one {فُحص حدث واحد في {when}} two {فُحص حدثان في {when}} few {فُحص # أحداث في {when}} many {فُحص # حدثًا في {when}} other {فُحص # حدث في {when}}}. لم يظهر أي نقص أو تعديل.',
   'auditTrail.integrity.okCapped':
-    'فُحصت أحدث {n} أحداث في {when}. لم يظهر أي نقص أو تعديل. لم تُفحص الأحداث الأقدم.',
+    '{n, plural, zero {لم يُفحص أي حدث في {when}} one {فُحص أحدث حدث في {when}} two {فُحص أحدث حدثين في {when}} few {فُحصت أحدث # أحداث في {when}} many {فُحصت أحدث # حدثًا في {when}} other {فُحصت أحدث # حدث في {when}}}. لم يظهر أي نقص أو تعديل. لم تُفحص الأحداث الأقدم.',
   'auditTrail.integrity.broken': 'فُحص السجل في {when}: السلسلة مقطوعة. غيّر أحدهم حدثًا أو حذفه.',
   'auditTrail.integrity.verify': 'افحص السلامة',
   'auditTrail.integrity.verifying': 'جارٍ الفحص',
@@ -12,7 +12,7 @@ export const ar: Record<string, string> = {
   'auditTrail.integrity.failed': 'تعذّر تشغيل الفحص. حاول مرة أخرى.',
   'auditTrail.retention.line': 'تُحفظ الأحداث {days, plural, zero {# يوم}, one {يوم واحد}, two {يومين}, few {# أيام}, many {# يومًا}, other {# يوم}}، ثم تُزال على دفعات كاملة.',
   'auditTrail.retention.range': 'يمكنك الاختيار بين {min} و{max} يومًا.',
-  'auditTrail.denials.banner': 'سُجّلت مؤخرًا {n} محاولات مرفوضة لاستخدام {what}. تحقق ممن يطلب ذلك.',
+  'auditTrail.denials.banner': '{n, plural, zero {لم تُسجَّل مؤخرًا أي محاولة مرفوضة لاستخدام {what}} one {سُجّلت مؤخرًا محاولة مرفوضة واحدة لاستخدام {what}} two {سُجّلت مؤخرًا محاولتان مرفوضتان لاستخدام {what}} few {سُجّلت مؤخرًا # محاولات مرفوضة لاستخدام {what}} many {سُجّلت مؤخرًا # محاولةً مرفوضة لاستخدام {what}} other {سُجّلت مؤخرًا # محاولة مرفوضة لاستخدام {what}}}. تحقق ممن يطلب ذلك.',
   'auditTrail.filters.heading': 'المرشحات المحفوظة',
   'auditTrail.filters.empty': 'لا توجد مرشحات محفوظة بعد.',
   'auditTrail.filters.name': 'اسم هذا المرشح',

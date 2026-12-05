@@ -312,6 +312,16 @@ const SWEPT = [
   'notes.transfer.preview.issues',
   'notes.transfer.preview.unrepresentable',
   's5.reading-callers.epub.losses',
+  'ambient.prefs.creditsErrors',
+  'ambient.presets.limit',
+  'ambient.tasks.hidden',
+  'auditTrail.denials.banner',
+  'auditTrail.integrity.ok',
+  'auditTrail.integrity.okCapped',
+  'destructive.bulk.overLimit',
+  'permission.center.readiness.partial',
+  'permission.center.readiness.pending',
+  'permission.center.readiness.progress',
 ]
 
 const arabic = (key: string): string => {
@@ -1046,5 +1056,69 @@ describe('swept Arabic duration messages', () => {
     expect(say('s5.reading-callers.epub.losses', 3)).toBe('فقدت 3 ملاحظات نصّها في هذا الكتاب')
     expect(say('s5.reading-callers.epub.losses', 11)).toBe('فقدت 11 ملاحظةً نصّها في هذا الكتاب')
     expect(say('s5.reading-callers.epub.losses', 100)).toBe('فقدت 100 ملاحظة نصّها في هذا الكتاب')
+  })
+
+
+  it('agrees the noun in the preferences, destructive, audit and permission lanes', () => {
+    expect(say('ambient.prefs.creditsErrors', 0)).toBe('لا أسطر أصول تحتاج مراجعة قبل أن يشحنها هذا البناء')
+    expect(say('ambient.prefs.creditsErrors', 1)).toBe('سطر أصول واحد يحتاج مراجعة قبل أن يشحنه هذا البناء')
+    expect(say('ambient.prefs.creditsErrors', 2)).toBe('سطرا أصول يحتاجان مراجعة قبل أن يشحنهما هذا البناء')
+    expect(say('ambient.prefs.creditsErrors', 3)).toBe('3 أسطر أصول تحتاج مراجعة قبل أن يشحنها هذا البناء')
+    expect(say('ambient.prefs.creditsErrors', 11)).toBe('11 سطرَ أصولٍ يحتاج مراجعة قبل أن يشحنه هذا البناء')
+    expect(say('ambient.prefs.creditsErrors', 100)).toBe('100 سطر أصول يحتاج مراجعة قبل أن يشحنه هذا البناء')
+    expect(say('ambient.presets.limit', 0)).toBe('يمكنك الاحتفاظ بما يصل إلى 0 إعداد')
+    expect(say('ambient.presets.limit', 1)).toBe('يمكنك الاحتفاظ بما يصل إلى إعداد واحد')
+    expect(say('ambient.presets.limit', 2)).toBe('يمكنك الاحتفاظ بما يصل إلى إعدادين')
+    expect(say('ambient.presets.limit', 3)).toBe('يمكنك الاحتفاظ بما يصل إلى 3 إعدادات')
+    expect(say('ambient.presets.limit', 11)).toBe('يمكنك الاحتفاظ بما يصل إلى 11 إعدادًا')
+    expect(say('ambient.presets.limit', 100)).toBe('يمكنك الاحتفاظ بما يصل إلى 100 إعداد')
+    expect(say('ambient.tasks.hidden', 0)).toBe('لا مهام أخرى في الانتظار')
+    expect(say('ambient.tasks.hidden', 1)).toBe('مهمة أخرى واحدة في الانتظار')
+    expect(say('ambient.tasks.hidden', 2)).toBe('مهمتان أخريان في الانتظار')
+    expect(say('ambient.tasks.hidden', 3)).toBe('3 مهام أخرى في الانتظار')
+    expect(say('ambient.tasks.hidden', 11)).toBe('11 مهمةً أخرى في الانتظار')
+    expect(say('ambient.tasks.hidden', 100)).toBe('100 مهمة أخرى في الانتظار')
+    expect(say('auditTrail.denials.banner', 0)).toBe('لم تُسجَّل مؤخرًا أي محاولة مرفوضة لاستخدام 7. تحقق ممن يطلب ذلك.')
+    expect(say('auditTrail.denials.banner', 1)).toBe('سُجّلت مؤخرًا محاولة مرفوضة واحدة لاستخدام 7. تحقق ممن يطلب ذلك.')
+    expect(say('auditTrail.denials.banner', 2)).toBe('سُجّلت مؤخرًا محاولتان مرفوضتان لاستخدام 7. تحقق ممن يطلب ذلك.')
+    expect(say('auditTrail.denials.banner', 3)).toBe('سُجّلت مؤخرًا 3 محاولات مرفوضة لاستخدام 7. تحقق ممن يطلب ذلك.')
+    expect(say('auditTrail.denials.banner', 11)).toBe('سُجّلت مؤخرًا 11 محاولةً مرفوضة لاستخدام 7. تحقق ممن يطلب ذلك.')
+    expect(say('auditTrail.denials.banner', 100)).toBe('سُجّلت مؤخرًا 100 محاولة مرفوضة لاستخدام 7. تحقق ممن يطلب ذلك.')
+    expect(say('auditTrail.integrity.ok', 0)).toBe('لم يُفحص أي حدث في 7. لم يظهر أي نقص أو تعديل.')
+    expect(say('auditTrail.integrity.ok', 1)).toBe('فُحص حدث واحد في 7. لم يظهر أي نقص أو تعديل.')
+    expect(say('auditTrail.integrity.ok', 2)).toBe('فُحص حدثان في 7. لم يظهر أي نقص أو تعديل.')
+    expect(say('auditTrail.integrity.ok', 3)).toBe('فُحص 3 أحداث في 7. لم يظهر أي نقص أو تعديل.')
+    expect(say('auditTrail.integrity.ok', 11)).toBe('فُحص 11 حدثًا في 7. لم يظهر أي نقص أو تعديل.')
+    expect(say('auditTrail.integrity.ok', 100)).toBe('فُحص 100 حدث في 7. لم يظهر أي نقص أو تعديل.')
+    expect(say('auditTrail.integrity.okCapped', 0)).toBe('لم يُفحص أي حدث في 7. لم يظهر أي نقص أو تعديل. لم تُفحص الأحداث الأقدم.')
+    expect(say('auditTrail.integrity.okCapped', 1)).toBe('فُحص أحدث حدث في 7. لم يظهر أي نقص أو تعديل. لم تُفحص الأحداث الأقدم.')
+    expect(say('auditTrail.integrity.okCapped', 2)).toBe('فُحص أحدث حدثين في 7. لم يظهر أي نقص أو تعديل. لم تُفحص الأحداث الأقدم.')
+    expect(say('auditTrail.integrity.okCapped', 3)).toBe('فُحصت أحدث 3 أحداث في 7. لم يظهر أي نقص أو تعديل. لم تُفحص الأحداث الأقدم.')
+    expect(say('auditTrail.integrity.okCapped', 11)).toBe('فُحصت أحدث 11 حدثًا في 7. لم يظهر أي نقص أو تعديل. لم تُفحص الأحداث الأقدم.')
+    expect(say('auditTrail.integrity.okCapped', 100)).toBe('فُحصت أحدث 100 حدث في 7. لم يظهر أي نقص أو تعديل. لم تُفحص الأحداث الأقدم.')
+    expect(say('destructive.bulk.overLimit', 0)).toBe('تم تحديد لا شيء. نفّذ ذلك في مجموعات من 7 أو أقل.')
+    expect(say('destructive.bulk.overLimit', 1)).toBe('تم تحديد عنصر واحد. نفّذ ذلك في مجموعات من 7 أو أقل.')
+    expect(say('destructive.bulk.overLimit', 2)).toBe('تم تحديد عنصرين. نفّذ ذلك في مجموعات من 7 أو أقل.')
+    expect(say('destructive.bulk.overLimit', 3)).toBe('تم تحديد 3 عناصر. نفّذ ذلك في مجموعات من 7 أو أقل.')
+    expect(say('destructive.bulk.overLimit', 11)).toBe('تم تحديد 11 عنصرًا. نفّذ ذلك في مجموعات من 7 أو أقل.')
+    expect(say('destructive.bulk.overLimit', 100)).toBe('تم تحديد 100 عنصر. نفّذ ذلك في مجموعات من 7 أو أقل.')
+    expect(say('permission.center.readiness.partial', 0)).toBe('لم يُمنح أي إذن')
+    expect(say('permission.center.readiness.partial', 1)).toBe('مُنح 7 من إذن واحد')
+    expect(say('permission.center.readiness.partial', 2)).toBe('مُنح 7 من إذنين')
+    expect(say('permission.center.readiness.partial', 3)).toBe('مُنح 7 من 3 أذونات')
+    expect(say('permission.center.readiness.partial', 11)).toBe('مُنح 7 من 11 إذنًا')
+    expect(say('permission.center.readiness.partial', 100)).toBe('مُنح 7 من 100 إذن')
+    expect(say('permission.center.readiness.pending', 0)).toBe('لم يُمنح أي إذن · 7 أذونات قيد الانتظار')
+    expect(say('permission.center.readiness.pending', 1)).toBe('مُنح 7 من إذن واحد · 7 أذونات قيد الانتظار')
+    expect(say('permission.center.readiness.pending', 2)).toBe('مُنح 7 من إذنين · 7 أذونات قيد الانتظار')
+    expect(say('permission.center.readiness.pending', 3)).toBe('مُنح 7 من 3 أذونات · 7 أذونات قيد الانتظار')
+    expect(say('permission.center.readiness.pending', 11)).toBe('مُنح 7 من 11 إذنًا · 7 أذونات قيد الانتظار')
+    expect(say('permission.center.readiness.pending', 100)).toBe('مُنح 7 من 100 إذن · 7 أذونات قيد الانتظار')
+    expect(say('permission.center.readiness.progress', 0)).toBe('لم يُمنح أي إذن')
+    expect(say('permission.center.readiness.progress', 1)).toBe('مُنح 7 من إذن واحد')
+    expect(say('permission.center.readiness.progress', 2)).toBe('مُنح 7 من إذنين')
+    expect(say('permission.center.readiness.progress', 3)).toBe('مُنح 7 من 3 أذونات')
+    expect(say('permission.center.readiness.progress', 11)).toBe('مُنح 7 من 11 إذنًا')
+    expect(say('permission.center.readiness.progress', 100)).toBe('مُنح 7 من 100 إذن')
   })
 })
