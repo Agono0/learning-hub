@@ -833,7 +833,10 @@ export function CardBrowser() {
           owns the bottom of the screen. */}
       {rows.length > 0 && selection.ids.length === 0 && (
         <div
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl border-t border-neutral-200/70 bg-neutral-50/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-bg)/95"
+          // Opaque, not 95% plus a blur: a card row scrolling under this rail showed through it
+          // as a line of ghost text (#3046). This is shell chrome pinned over a list, so it has
+          // to hide what it covers rather than tint it.
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl border-t border-neutral-200/70 bg-neutral-50 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-(--hub-border) dark:bg-(--hub-bg)"
           style={{ marginBottom: 0 }}
         >
           <div className="flex justify-end">
