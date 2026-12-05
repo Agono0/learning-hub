@@ -78,7 +78,10 @@ function stubServer() {
 }
 
 const localStore = new Map<string, string>()
+// A window is defined here, so the transport's `typeof window` guard lets its reachability
+// announcement through; the stub has to take the event or `fetch` throws before it is answered.
 vi.stubGlobal('window', {
+  dispatchEvent: () => true,
   localStorage: {
     getItem: (k: string) => localStore.get(k) ?? null,
     setItem: (k: string, v: string) => void localStore.set(k, v),
