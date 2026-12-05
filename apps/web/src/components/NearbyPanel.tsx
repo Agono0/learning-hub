@@ -882,9 +882,9 @@ export function SyncSessionCard({
           <p className="mt-1 text-xs text-white/60">
             {t(`nearby.session.state.${session.state}`)}
             {' · '}
-            {t('nearby.session.received', { bytes: formatNumber(session.bytesIn) })}
+            {t('nearby.session.received', { bytes: session.bytesIn })}
             {' · '}
-            {t('nearby.session.sent', { bytes: formatNumber(session.bytesOut) })}
+            {t('nearby.session.sent', { bytes: session.bytesOut })}
           </p>
         </div>
         <Button variant="ghost" onClick={onCancel} disabled={busy}>
