@@ -1595,12 +1595,22 @@ add('pages/graph/export', pagesGraphExport)
 add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
+import * as taskTemplates from '../server/handlers/task-templates/route'
+import * as taskTemplatesId from '../server/handlers/task-templates/[id]/route'
+import * as taskTemplatesUse from '../server/handlers/task-templates/[id]/use/route'
+import * as taskTemplatesExport from '../server/handlers/task-templates/[id]/export/route'
+import * as taskTemplatesImport from '../server/handlers/task-templates/import/route'
 import * as tasksImport from '../server/handlers/tasks/import/route'
 import * as tasksImportCommit from '../server/handlers/tasks/import/commit/route'
 import * as tasksImportUndo from '../server/handlers/tasks/import/[batchId]/undo/route'
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
 import * as tasksTrashRestore from '../server/handlers/tasks-trash/route'
 import * as tasksArchiveBrowse from '../server/handlers/tasks-archive/route'
+add('task-templates', taskTemplates)
+add('task-templates/[id]', taskTemplatesId)
+add('task-templates/[id]/use', taskTemplatesUse)
+add('task-templates/[id]/export', taskTemplatesExport)
+add('task-templates/import', taskTemplatesImport)
 add('tasks/import', tasksImport)
 add('tasks/import/commit', tasksImportCommit)
 add('tasks/import/[batchId]/undo', tasksImportUndo)

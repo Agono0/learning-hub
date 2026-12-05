@@ -27,6 +27,7 @@ import {
 } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, TextField } from '@/ui'
+import { TaskTemplatePicker } from './TaskTemplatePicker'
 
 export interface TagRow {
   id: number
@@ -326,6 +327,10 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
           Add
         </Button>
       </form>
+
+      <div className="flex flex-wrap gap-2">
+        <TaskTemplatePicker onCreated={onCreated} />
+      </div>
 
       {suggestion && suggestionOptions.length > 0 && (
         <div

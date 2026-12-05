@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 607 CREATE TABLE, 613 CREATE INDEX
+-- schema-ddl snapshot: 608 CREATE TABLE, 614 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -5582,6 +5582,17 @@ CREATE TABLE IF NOT EXISTS `task_tags` (
   `color` text,
   `created_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `task_templates` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `title_pattern` text NOT NULL,
+  `estimate_ms` integer,
+  `checklist` text NOT NULL DEFAULT '[]',
+  `project_title` text,
+  `tags` text NOT NULL DEFAULT '[]',
+  `last_used_at` text,
+  `created_at` text NOT NULL,
+  `updated_at` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `task_time_logs` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `task_id` integer NOT NULL,
@@ -6972,6 +6983,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `tag_links_natural_uq` ON `tag_links` (`tag_id
 CREATE INDEX IF NOT EXISTS `tag_links_target_idx` ON `tag_links` (`target_kind`, `target_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `tags_name_normalized_uq` ON `tags` (`name_normalized`);
 CREATE INDEX IF NOT EXISTS `tags_parent_idx` ON `tags` (`parent_id`);
+CREATE INDEX IF NOT EXISTS `task_templates_last_used_idx` ON `task_templates` (`last_used_at`);
 CREATE INDEX IF NOT EXISTS `tax_exemption_claims_workspace_idx` ON `tax_exemption_claims` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `template_drafts_updated_idx` ON `template_drafts` (`deleted_at`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `template_install_updates_install_idx` ON `template_install_updates` (`install_id`, `applied_at`);
