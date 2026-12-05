@@ -92,9 +92,11 @@ fn percent_decode(input: &str) -> String {
 }
 
 /// Serves assets for the webview: checks the ACTIVE slot first (for delta-OTA
-/// hot updates), falling back to the bundled `.next-tauri` assets via
-/// `app.asset_resolver()` when the slot does not have the file (first run,
-/// empty slot, or untouched asset).
+/// hot updates). The bundled `.next-tauri` export (`app.asset_resolver()`) is
+/// the fallback ONLY while no complete slot is active — first run, no pointer
+/// file, or a slot whose manifest never landed. Once a slot is complete it is
+/// the current export, so a miss means this build deleted the file and the
+/// handler answers 404 rather than resurrecting the old copy from the bundle.
 ///
 /// Origin-safe: By registering this protocol handler for the standard `"tauri"`
 /// scheme, the webview origin stays strictly at `tauri://localhost` (or
@@ -212,8 +214,9 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_notification::init())
         // Delta-OTA A/B slots (origin-safe): serve the active slot's payload first,
-        // falling back to the bundled assets via asset_resolver() when no
-        // slot has been promoted yet (first run) or the file is not in the slot.
+        // falling back to the bundled assets via asset_resolver() only while no
+        // complete slot is active (first run / no promoted payload); a miss in a
+        // complete slot is a 404, never a bundle fallback (see serve_slot_protocol).
         // We register "tauri" so the webview origin stays strictly at
         // tauri://localhost / http://tauri.localhost (preserving OPFS & storage scope).
         // We also keep "lhslot" for backward-compatibility.
