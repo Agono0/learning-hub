@@ -51,13 +51,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Repo placement:** `packages/core/src/planner/ics-import.ts` (`new`), `apps/web/app/planner/import/page.tsx` (`new`).
 - **Dependencies:** PLN-170, PLN-110, SOC-605.
 - **Acceptance:**
-  - [ ] The preview appears before anything is saved.
-  - [ ] An event with no end is flagged as an assumption.
-  - [ ] A parse failure saves nothing and names the line.
-  - [ ] Deleting an import leaves planner blocks untouched.
+  - [x] The preview appears before anything is saved.
+  - [ ] An event with no end is flagged as an assumption. Not built: the plan import refuses an all-day item as `no-time` and counts it; it does not invent a 30-minute busy event.
+  - [~] A parse failure saves nothing and names the line. It saves nothing (400, no rows written) but names the reason, not the line number.
+  - [ ] Deleting an import leaves planner blocks untouched. Not built: there is no delete-import, because the import writes plan blocks rather than a separate busy set.
 - **Test plan:** unit tests for the parser over fixtures with a bad line, a recurrence and a missing end; a test that the delete only touches `imported_busy`.
 - **Sources:** our design; the busy-time approach is compared with `../research/notion-calendar-inventory-03.md` (official docs, not tested).
-- **Baseline:** `[ ]` no import exists.
+- **Baseline:** `[~]` half built, and the half that exists is the plan-item import, not the busy-time one this entry describes. Built and provable: `planImportFromIcs` (`packages/core/src/planner/plan-import.ts`) reads a file through `parsePlanIcs` and decides add / update / skip / refuse per item with the counts and the reasons; migration 724 adds `planned_blocks.source_uid` with a unique index, which is what makes a second import of the same file a no-op and an event edited upstream an update in place; `POST /api/planner/import.ics` previews by default and writes only with `apply: true`, from the same decision; `PlanImportCard` on `/planner` shows the counts and names each refused item with its reason; lane `pln-import` in English and Arabic with real plural blocks. Tests: `packages/core/tests/planner-plan-import.test.ts` (8), `apps/web/tests/planner-import-route.test.ts` (6), `apps/web/tests/planner-import-card.test.ts` (6). Not built, and deliberately unmarked: `imported_busy` and the read-only busy treatment (this import lands plan blocks, so rules 2, 4, 5 and 8 are not satisfied as written here); the 30-minute assumption for an event with no end; the line number in a parse error; the separate `POST /api/planner/import/preview` and `/commit` paths and `DELETE /api/planner/import/:sourceLabel`; `planner.busy_imported`; and a dedicated `/planner/import` page (the card sits on `/planner`). No calendar client was exercised, and the import handler is tested rather than typechecked because the web closure typecheck does not fit this box.
 - **Arabic and RTL:** The preview table reads right to left; imported Arabic summaries keep direction; the error line keeps code and text separate.
 
 ### PLN-172 Two-way calendar sync and who owns a change
