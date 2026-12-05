@@ -288,6 +288,7 @@ import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
+import { en as en_tasks_page } from './tasks-page'
 import { en as en_tasks_plan_tomorrow } from './tasks-plan-tomorrow'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
@@ -579,6 +580,7 @@ import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
+import { ar as ar_tasks_page } from './tasks-page.ar'
 import { ar as ar_tasks_plan_tomorrow } from './tasks-plan-tomorrow.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
@@ -881,6 +883,7 @@ export const LANE_FILES: Record<
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },
+  'tasks-page': { en: en_tasks_page, ar: ar_tasks_page },
   'tasks-plan-tomorrow': { en: en_tasks_plan_tomorrow, ar: ar_tasks_plan_tomorrow },
   'tch-teaching': { en: en_tch_teaching, ar: ar_tch_teaching },
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
