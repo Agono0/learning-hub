@@ -31,6 +31,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   // The page is a server component with no session read, so the section asks
   // for the caller's first workspace the way the admin studios do.
   const [resolvedWorkspaceId, setResolvedWorkspaceId] = useState(workspaceId ?? '')
+  const [scopeFailed, setScopeFailed] = useState(false)
   useEffect(() => {
     if (workspaceId) return
     let alive = true
@@ -38,7 +39,9 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       .then((body) => {
         if (alive) setResolvedWorkspaceId(body.workspaces?.[0]?.id ?? '')
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (alive) setScopeFailed(true)
+      })
     return () => {
       alive = false
     }
@@ -121,6 +124,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
+      {scopeFailed ? <Callout tone="warning">{t('principal.workspace.failed')}</Callout> : null}
       <div className="grid gap-2">
         <TextField
           label={t('principal.handle.label')}
@@ -137,7 +141,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveHandle()} disabled={busy !== null || handleState === 'taken' || !handle}>
+          <Button onClick={() => void saveHandle()} disabled={busy !== null || handleState === 'taken' || !handle || !scope}>
             {t('principal.handle.save')}
           </Button>
           {saved === 'handle' ? <span role="status">{t('principal.handle.saved')}</span> : null}
@@ -164,7 +168,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveEmail()} disabled={busy !== null || !email.includes('@')}>
+          <Button onClick={() => void saveEmail()} disabled={busy !== null || !email.includes('@') || !scope}>
             {t('principal.email.save')}
           </Button>
           {saved === 'email' ? <span role="status">{t('principal.email.unverified')}</span> : null}

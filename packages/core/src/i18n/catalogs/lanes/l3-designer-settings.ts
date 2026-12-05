@@ -50,6 +50,7 @@ export const en: Record<string, string> = {
   'shell.navShort.readiness': 'Readiness',
   'shell.nav.exam-prep': 'Exam prep',
   'shell.navShort.exam-prep': 'Prep',
+  'shell.nav.practice-studio': 'Practice studio',
   'shell.nav.study-session': 'Study session',
   'shell.navShort.study-session': 'Session',
   'shell.nav.elaborative-interrogation': 'Elaborative Interrogation',

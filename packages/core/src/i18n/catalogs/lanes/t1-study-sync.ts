@@ -93,6 +93,7 @@ export const en: Record<string, string> = {
   'resurface.item.heading': 'Today’s item: {why}',
   'resurface.item.line':
     '{left} left today, strength {strength}, counts as seen after {seconds}s on screen',
+  'resurface.item.line.unseen': '{left} left today, counts as seen after {seconds}s on screen',
   'resurface.keep': 'Keep',
   'resurface.discard': 'Discard',
   'resurface.suggest.label': '{label}: {count}',

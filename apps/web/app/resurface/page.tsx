@@ -333,11 +333,16 @@ export default function ResurfacePage() {
                 {excerptCut(current.text)}
               </blockquote>
               <p className="mt-1 text-11 text-tertiary">
-                {t('resurface.item.line', {
-                  left: queue.items.length,
-                  strength: (currentRow?.strength ?? 0).toFixed(2),
-                  seconds: Math.round(SEEN_MIN_MS / 1000),
-                })}
+                {currentRow?.lastReviewedAt
+                  ? t('resurface.item.line', {
+                      left: queue.items.length,
+                      strength: (currentRow.strength ?? 0).toFixed(2),
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })
+                  : t('resurface.item.line.unseen', {
+                      left: queue.items.length,
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })}
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">
