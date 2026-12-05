@@ -27,7 +27,7 @@ import {
   type Typography,
 } from '@learning-hub/core/epub/reader'
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@learning-hub/core/annotations/layer'
-import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './lane-catalogs/l6-learning-capture'
@@ -47,13 +47,33 @@ export interface EpubReaderProps {
   content: string
 }
 
-/** Typography is stored as four scalars, so each one is a plain stored setting. */
-const TYPOGRAPHY_KEYS = {
-  fontScale: 'reader.fontScale',
-  lineHeight: 'reader.lineHeight',
-  measure: 'reader.measure',
-  theme: 'reader.theme',
-} as const
+/**
+ * The reader's typography is kept as one JSON value under its own key. It is not a registry setting:
+ * the settings store throws on an id the registry does not declare, and this reader once asked it for
+ * four (`reader.fontScale` and three more) that were never declared, which crashed the page on load.
+ * Registering them would add four Settings rows that need English and Arabic copy, so that stays a
+ * product decision. Every read is clamped by core and falls back to the defaults.
+ */
+const TYPOGRAPHY_STORAGE_KEY = 'lh-epub-typography-v1'
+
+function readStoredTypography(): Typography {
+  try {
+    const raw = window.localStorage.getItem(TYPOGRAPHY_STORAGE_KEY)
+    if (!raw) return DEFAULT_TYPOGRAPHY
+    const stored = JSON.parse(raw) as Partial<Typography> | null
+    return clampTypography({ ...DEFAULT_TYPOGRAPHY, ...(stored ?? {}) })
+  } catch {
+    return DEFAULT_TYPOGRAPHY
+  }
+}
+
+function writeStoredTypography(value: Typography): void {
+  try {
+    window.localStorage.setItem(TYPOGRAPHY_STORAGE_KEY, JSON.stringify(value))
+  } catch {
+    // Blocked or full storage: the choice lasts for this visit, as before.
+  }
+}
 const newKey = (prefix: string) =>
   `${prefix}-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`
 
@@ -63,20 +83,12 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   const chapters = useMemo(() => chaptersFromMarkdown(content), [content])
   const contents = useMemo(() => contentsOf(chapters), [chapters])
   const [at, setAt] = useState<EbookPosition>({ chapter: 0, fraction: 0 })
-  const [typo, setTypo] = useState<Typography>(() =>
-    clampTypography({
-      fontScale: Number(
-        readStoredSetting(TYPOGRAPHY_KEYS.fontScale) ?? DEFAULT_TYPOGRAPHY.fontScale,
-      ),
-      lineHeight: Number(
-        readStoredSetting(TYPOGRAPHY_KEYS.lineHeight) ?? DEFAULT_TYPOGRAPHY.lineHeight,
-      ),
-      measure: Number(readStoredSetting(TYPOGRAPHY_KEYS.measure) ?? DEFAULT_TYPOGRAPHY.measure),
-      theme:
-        (readStoredSetting(TYPOGRAPHY_KEYS.theme) as Typography['theme']) ??
-        DEFAULT_TYPOGRAPHY.theme,
-    }),
-  )
+  // The server and the first client paint use the defaults; the stored choice is read after mount, so
+  // the markup matches and a stored value cannot cause a hydration mismatch.
+  const [typo, setTypo] = useState<Typography>(DEFAULT_TYPOGRAPHY)
+  useEffect(() => {
+    setTypo(readStoredTypography())
+  }, [])
   const [highlights, setHighlights] = useState<Highlight[]>([])
   const [loaded, setLoaded] = useState(false)
   const [showContents, setShowContents] = useState(false)
@@ -136,10 +148,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   const changeTypography = useCallback((next: Typography) => {
     const clamped = clampTypography(next)
     setTypo(clamped)
-    writeStoredSetting(TYPOGRAPHY_KEYS.fontScale, clamped.fontScale)
-    writeStoredSetting(TYPOGRAPHY_KEYS.lineHeight, clamped.lineHeight)
-    writeStoredSetting(TYPOGRAPHY_KEYS.measure, clamped.measure)
-    writeStoredSetting(TYPOGRAPHY_KEYS.theme, clamped.theme)
+    writeStoredTypography(clamped)
   }, [])
 
   const readSelection = useCallback(() => {
