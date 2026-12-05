@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  LOCALE_INIT_SCRIPT,
-  buildLocaleInitScript,
-  resolveDocumentLocale,
-} from '@/lib/locale-init'
+import { LOCALE_INIT_SCRIPT, buildLocaleInitScript, resolveDocumentLocale } from '@/lib/locale-init'
 import { LOCALES } from '@learning-hub/core/i18n/locales'
 
 function run(
@@ -26,6 +22,8 @@ function run(
   return html
 }
 const j = JSON.stringify
+// A language tag no manifest ships, so no case here changes when someone adds a real language.
+const UNSHIPPED = 'zz-ZZ'
 
 describe('resolveDocumentLocale', () => {
   it('follows the language under auto', () => {
@@ -39,7 +37,7 @@ describe('resolveDocumentLocale', () => {
   })
   it('takes the device language only when nothing is stored', () => {
     expect(resolveDocumentLocale(null, null, ['ar-EG'])).toEqual({ lang: 'ar', dir: 'rtl' })
-    expect(resolveDocumentLocale(undefined, null, ['fr-FR'])).toEqual({ lang: 'en', dir: 'ltr' })
+    expect(resolveDocumentLocale(undefined, null, [UNSHIPPED])).toEqual({ lang: 'en', dir: 'ltr' })
     // A stored choice wins over the device, and a stored junk value is English, not the device.
     expect(resolveDocumentLocale('en', null, ['ar-EG']).lang).toBe('en')
     expect(resolveDocumentLocale('xx', null, ['ar-EG']).lang).toBe('en')
@@ -62,6 +60,7 @@ describe('LOCALE_INIT_SCRIPT matches the function', () => {
     ['ar-EG', 'en-US'],
     ['ar_SA'],
     ['fr-FR', 'ar-SA'],
+    [UNSHIPPED, 'ar-SA'],
     ['de-DE', 'ja-JP'],
     ['EN-gb', 'ar'],
   ]
@@ -96,23 +95,23 @@ describe('the script is generated from the manifest', () => {
     }
   })
 
-  // The proof that adding a language needs no edit to the script: a manifest with a language the
-  // app does not ship yet (French) and a right-to-left one (Hebrew) is built into a script, and the
-  // script and the function agree on it. A script with a hard-coded code or list fails here.
+  // The proof that adding a language needs no edit to the script: a manifest with two made-up
+  // languages (qq left to right, qr right to left, neither a real code) is built into a script, and
+  // the script and the function agree on it. A script with a hard-coded code or list fails here.
   it('picks up a language added to the manifest with no other change', () => {
     const next = [
       ...LOCALES,
-      { code: 'fr', dir: 'ltr' as const },
-      { code: 'he', dir: 'rtl' as const },
+      { code: 'qq', dir: 'ltr' as const },
+      { code: 'qr', dir: 'rtl' as const },
     ]
     const script = buildLocaleInitScript(next)
     for (const [stored, languages] of [
-      [{ 'language.locale': j('fr') }, []],
-      [{ 'language.locale': j('he') }, []],
-      [{}, ['fr-CA', 'en-US']],
-      [{}, ['he-IL']],
+      [{ 'language.locale': j('qq') }, []],
+      [{ 'language.locale': j('qr') }, []],
+      [{}, ['qq-CA', 'en-US']],
+      [{}, ['qr-IL']],
       [{}, ['de-DE']],
-      [{ 'language.locale': j('he'), 'language.direction-override': j('ltr') }, []],
+      [{ 'language.locale': j('qr'), 'language.direction-override': j('ltr') }, []],
     ] as Array<[Record<string, string>, string[]]>) {
       const html = run(stored, languages, script)
       const want = resolveDocumentLocale(
@@ -126,7 +125,7 @@ describe('the script is generated from the manifest', () => {
       expect(html.lang).toBe(want.lang)
       expect(html.dir).toBe(want.dir)
     }
-    expect(run({}, ['he-IL'], script).dir).toBe('rtl')
-    expect(run({}, ['fr-CA'], script).lang).toBe('fr')
+    expect(run({}, ['qr-IL'], script).dir).toBe('rtl')
+    expect(run({}, ['qq-CA'], script).lang).toBe('qq')
   })
 })
