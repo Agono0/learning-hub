@@ -106,9 +106,11 @@ export function VaultMetadataNote({ locale = 'en' }: { locale?: string }) {
               <Timer className="h-4 w-4 text-white/60" aria-hidden />
               {t('metadata.timing.title')}
             </h2>
-            {/* The numbers go through the translator's params rather than `.replace`: the params
-                path formats each one for the locale and isolates it, so an Arabic sentence keeps
-                its digits in the right place instead of pasting them in raw. */}
+            {/* The numbers go through the translator's params rather than `.replace`, because in an
+                RTL locale the params path writes each value inside its own bidi isolate, and a raw
+                substitution leaves the bidi algorithm free to move a digit run across the words
+                around it. The digits themselves only change shape when a numeral preference is
+                supplied, which this surface does not set: what this buys is the isolate. */}
             <p className="mt-2 text-sm text-white/60">
               {t('metadata.sizes.line', { first: body.buckets[0], last: body.maxItemBytes })}
             </p>
