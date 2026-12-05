@@ -326,4 +326,63 @@ export const en: Record<string, string> = {
   'capture.i18n.clip.overMb': 'The page is over {mb} MB, which is the limit a clip hits first.',
   'capture.i18n.clip.nothingSaved':
     'Nothing was saved. The outcome is shown once, not retried in a loop.',
+  'capture.i18n.voice.addMinutes': 'Add {count} minutes',
+  'capture.i18n.voice.allowCloud': 'Allow cloud transcription',
+  'capture.i18n.voice.atLimit': 'Recording stops at ten minutes and the audio is kept.',
+  'capture.i18n.voice.badgeMachine': 'machine made',
+  'capture.i18n.voice.badgeNone': 'no transcript',
+  'capture.i18n.voice.badgeTyped': 'typed by you',
+  'capture.i18n.voice.capLine': 'Stops at the cap: {mins} min, audio kept.',
+  'capture.i18n.voice.capOff': 'transcription off',
+  'capture.i18n.voice.capStopDeleted':
+    'Transcription stops at the cap; the audio is kept. Turning the provider off deletes the transcripts already made.',
+  'capture.i18n.voice.capStopKept':
+    'Transcription stops at the cap; the audio is kept. Turning the provider off keeps the transcripts already made.',
+  'capture.i18n.voice.capUsed': '{used} / {cap} min',
+  'capture.i18n.voice.clock': '{secs}s / {mins} min',
+  'capture.i18n.voice.destDeck': 'deck',
+  'capture.i18n.voice.destPage': 'page',
+  'capture.i18n.voice.destTrash': 'trash',
+  'capture.i18n.voice.eightyPercent': 'Eighty percent of the monthly transcription cap is used.',
+  'capture.i18n.voice.goesCloud': 'Transcription goes to {provider}; the audio leaves the device.',
+  'capture.i18n.voice.hintMachine': 'A machine made transcript is marked as such.',
+  'capture.i18n.voice.hintNone':
+    'No transcription ran; anything typed here is yours, not machine made.',
+  'capture.i18n.voice.micRefused': 'The microphone was refused, so nothing was recorded.',
+  'capture.i18n.voice.moveLine': 'Moves to {targets}.',
+  'capture.i18n.voice.noMicAccess':
+    'This browser has no microphone access, so nothing was recorded.',
+  'capture.i18n.voice.noOnDevice':
+    'This device has no on-device transcription. The note saves audio only, and transcription can be offered later.',
+  'capture.i18n.voice.noProviderNeeded':
+    'No other feature needs a provider, so this one can stay off.',
+  'capture.i18n.voice.playback': 'Playback',
+  'capture.i18n.voice.providerLabel': 'Provider',
+  'capture.i18n.voice.recAudioOnly':
+    'Recording. No transcription is available here, so the note will save as audio only.',
+  'capture.i18n.voice.recCloud':
+    'Recording. Transcription: {provider}; the audio leaves the device.',
+  'capture.i18n.voice.recDevice': 'Recording. Transcription on this device.',
+  'capture.i18n.voice.record': 'Record',
+  'capture.i18n.voice.recordingBtn': 'Recording…',
+  'capture.i18n.voice.removeMinutes': 'Remove {count}',
+  'capture.i18n.voice.retention':
+    '{statement}: the retention statement at {link} is unverified until someone reads it.',
+  'capture.i18n.voice.rewind': 'Rewind 10s',
+  'capture.i18n.voice.runsDevice':
+    'Transcription runs on this device; the audio does not leave it.',
+  'capture.i18n.voice.saveNote': 'Save the note',
+  'capture.i18n.voice.saved':
+    'Saved as a voice note: {secs}s, {format}, encrypted with the other attachments.',
+  'capture.i18n.voice.savedStopped': 'It stopped at the cap and the audio was kept.',
+  'capture.i18n.voice.stop': 'Stop',
+  'capture.i18n.voice.theProvider': 'the provider',
+  'capture.i18n.voice.title': 'Voice capture',
+  'capture.i18n.voice.transcriptFailed':
+    'Transcription failed. The audio is kept ({ref}…) and one retry is offered.',
+  'capture.i18n.voice.transcriptOpt': 'Transcript (optional)',
+  'capture.i18n.voice.transcriptionTitle': 'Transcription',
+  'capture.i18n.voice.tryTranscription': 'Try transcription',
+  'capture.i18n.voice.waveHidden': 'Waveform: hidden.',
+  'capture.i18n.voice.waveShown': 'Waveform: shown.',
 }
