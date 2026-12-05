@@ -16,7 +16,6 @@ import { Check } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { Badge, Button, Callout, Panel, SelectField, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
-import { formatAppDateTime } from '@/lib/format'
 import { SessionCard } from './SessionCard'
 import {
   DUE_WINDOWS,
@@ -106,7 +105,7 @@ export function StudySessionStudio() {
       qc.setQueryData(['study-session', 'preview', applied], fresh)
       setChanged(true)
     } catch {
-      setStartError(t('l7.study.startError'))
+      setStartError('Could not check the list. Preview again and try once more.')
     } finally {
       setChecking(false)
     }
@@ -281,14 +280,7 @@ export function StudySessionStudio() {
                     selected: data.selected,
                     matched: data.matched,
                     scanned: data.scanned,
-                    // The headline says how fresh the list is; an ISO slice is not a reader's
-                    // date, and the count beside it already goes through the translator.
-                    time: formatAppDateTime(new Date(data.asOf), {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }),
+                    time: data.asOf.slice(0, 16).replace('T', ' '),
                   })}
                 </p>
               )}

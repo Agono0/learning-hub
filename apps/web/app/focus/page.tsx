@@ -209,7 +209,6 @@ interface DistractionRow {
  * enabling device admin alone grants nothing.
  */
 function DeviceOwnerPanel() {
-  const { t } = useAppTranslator()
   const [supported, setSupported] = useState(false)
   const [status, setStatus] = useState<DeviceOwnerStatus | null>(null)
   const [copied, setCopied] = useState(false)
@@ -240,23 +239,24 @@ function DeviceOwnerPanel() {
 
   return (
     <div className="panel space-y-3">
-      <p className="label">{t('focusRoute.deviceOwner.title')}</p>
+      <p className="label">Device Owner provisioning — Max Focus Tier 1 (Android)</p>
       <p className="text-xs text-secondary">
-        {t('focusRoute.deviceOwner.body')}
+        One-time setup from a computer with ADB, on a device that has no Google account yet. This
+        enables Lock Task Mode; enabling device admin alone grants nothing.
       </p>
       <code className="scroll-x block rounded-lg bg-neutral-100 px-3 py-2 text-xs break-all text-neutral-800 dark:bg-(--hub-sunken) dark:text-neutral-200">
         {DEVICE_OWNER_ADB_COMMAND}
       </code>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={copy}>
-          {copied ? t('focusRoute.deviceOwner.copied') : t('focusRoute.deviceOwner.copy')}
+          {copied ? 'Copied' : 'Copy command'}
         </Button>
         <span className="text-xs text-tertiary">
           {status
             ? status.isDeviceOwner
-              ? t('focusRoute.deviceOwner.provisioned')
-              : t('focusRoute.deviceOwner.notProvisioned')
-            : t('focusRoute.deviceOwner.unknown')}
+              ? 'This device is provisioned — Lock Task Mode is available.'
+              : 'Not provisioned yet — run the command above, then reopen this page.'
+            : 'Provisioning state unknown until the native shell reports it.'}
         </span>
       </div>
     </div>
@@ -269,7 +269,6 @@ function DeviceOwnerPanel() {
  * extension read. One primary action (add); remove is quiet.
  */
 function DistractionAppsPanel() {
-  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [newName, setNewName] = useState('')
   const list = useQuery({
@@ -296,20 +295,20 @@ function DistractionAppsPanel() {
   const rows = list.data?.distractions ?? []
   return (
     <div className="panel space-y-3">
-      <p className="label">{t('focusRoute.distraction.title')}</p>
+      <p className="label">Distraction apps</p>
       <p className="text-xs text-tertiary">
-        {t('focusRoute.distraction.body')}
+        These are logged when a focus session catches you switching to them.
       </p>
       <div className="flex gap-2">
         <input
           className="input h-9 flex-1 text-sm"
-          placeholder={t('focusRoute.distraction.placeholder')}
+          placeholder="Add a domain or app name…"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && newName.trim().length >= 2) add.mutate(newName.trim())
           }}
-          aria-label={t('focusRoute.distraction.addLabel')}
+          aria-label="Add a distraction app or domain"
         />
         <Button
           variant="primary"
@@ -317,11 +316,11 @@ function DistractionAppsPanel() {
           disabled={newName.trim().length < 2 || add.isPending}
           onClick={() => add.mutate(newName.trim())}
         >
-          <Plus className="h-3.5 w-3.5" /> {t('focusRoute.distraction.add')}
+          <Plus className="h-3.5 w-3.5" /> Add
         </Button>
       </div>
       {rows.length === 0 ? (
-        <p className="text-xs text-tertiary">{t('focusRoute.distraction.empty')}</p>
+        <p className="text-xs text-tertiary">Nothing logged yet.</p>
       ) : (
         <ul className="space-y-1">
           {rows.map((r) => (
@@ -1566,7 +1565,7 @@ export default function FocusPage() {
         <div className="panel space-y-3">
           <SectionHeader
             icon={Timer}
-            title={tShared('focusRoute.history.title')}
+            title="Session history"
             count={history.data?.sessions.length}
           />
           {history.isLoading ? (
@@ -1576,11 +1575,11 @@ export default function FocusPage() {
               <Skeleton className="h-12" />
             </div>
           ) : history.isError ? (
-            <Callout tone="danger" title={tShared('focusRoute.history.loadFailed')}>
+            <Callout tone="danger" title="Couldn't load session history">
               {loadFailureText(history.error, 'your history')}
             </Callout>
           ) : sessions.length === 0 ? (
-            <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title={tShared('focusRoute.history.empty')}>
+            <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title="No sessions yet">
               Start your first protected block above — completed blocks and honest leak counts land
               here.
             </EmptyState>

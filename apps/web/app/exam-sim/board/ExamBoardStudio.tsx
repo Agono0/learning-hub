@@ -15,7 +15,6 @@
  * empty board.
  */
 import React, { useState } from 'react'
-import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import type { ItemAnalysis, ItemAnalysisQuestion } from '@learning-hub/core/exam-profiles'
@@ -89,15 +88,10 @@ export function ExamBoardView({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                className="flex min-h-11 items-center gap-1 text-start font-medium text-strong underline"
+                className="min-h-11 text-start font-medium text-strong underline-offset-2 hover:underline"
                 onClick={() => onOpen(exam.profile.id)}
               >
                 {examName(exam.profile, arabic)}
-                <ChevronRight
-                  className="size-4 shrink-0 rtl:-scale-x-100"
-                  aria-hidden
-                  data-testid="exam-board-open-arrow"
-                />
               </button>
               {exam.profile.archivedAt && (
                 <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-faint dark:bg-neutral-800">
@@ -276,7 +270,7 @@ export function ExamBoardStudio() {
           {exam ? examName(exam.profile, arabic) : ''} · {t('exam.items.title')}
         </h2>
         {itemsQ.isLoading && <Skeleton className="h-40" />}
-        {itemsQ.isError && <Callout tone="warning">{t('exam.items.failed')}</Callout>}
+        {itemsQ.isError && <Callout tone="warning">{t('exam.board.failed')}</Callout>}
         {itemsQ.data && <ItemAnalysisView data={itemsQ.data.analysis} t={t} />}
       </div>,
     )

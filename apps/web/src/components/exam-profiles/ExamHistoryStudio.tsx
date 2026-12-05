@@ -137,11 +137,6 @@ export function ExamHistoryView({
           })}{' '}
           · {t('exam.history.total', { count: heatmap.total })}
         </p>
-        {kind !== 'all' && (
-          <p className="text-xs text-tertiary" data-testid="exam-heatmap-kind-note">
-            {t('exam.history.heatmapAllKinds')}
-          </p>
-        )}
       </Panel>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('exam.history.filter')}>
@@ -186,15 +181,10 @@ export function ExamHistoryView({
                     {actions && e.kind !== 'started' && (
                       <Button
                         variant="ghost"
-                        disabled={
-                          actions.makingId !== null && actions.makingId !== e.attemptId
-                        }
+                        disabled={actions.makingId !== null}
                         onClick={() => actions.onMakePaper(e.attemptId)}
-                        data-testid={`exam-history-paper-${e.attemptId}`}
                       >
-                        {actions.makingId === e.attemptId
-                          ? t('exam.profiles.fromAttempt.pending')
-                          : t('exam.profiles.fromAttempt')}
+                        {t('exam.profiles.fromAttempt')}
                       </Button>
                     )}
                   </span>
@@ -260,19 +250,7 @@ export function ExamHistoryStudio() {
   )
   if (q.isLoading) return frame(<Skeleton className="h-40" />)
   if (q.isError || !q.data)
-    return frame(
-      <div className="space-y-2">
-        <Callout tone="warning">{t('exam.history.failed')}</Callout>
-        <Button
-          variant="secondary"
-          onClick={() => void q.refetch()}
-          disabled={q.isFetching}
-          data-testid="exam-history-retry"
-        >
-          {t('exam.history.retry')}
-        </Button>
-      </div>,
-    )
+    return frame(<Callout tone="warning">{t('exam.history.failed')}</Callout>)
   if (q.data.count === 0 && profileId === null) {
     return frame(
       <EmptyState title={t('exam.history.empty')}>
