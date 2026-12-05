@@ -14,7 +14,6 @@
  * the shuffled payload, so the page also sends the text it placed, and `restoreAnswer` turns that
  * back into positions in the stored row before grading.
  */
-import { createHmac } from 'node:crypto'
 import type { Exercise, ExerciseType } from '@learning-hub/core/practice'
 
 type Row = Record<string, unknown>
@@ -85,12 +84,61 @@ export function secureRandom(): number {
  * every request, so a refetch does not move the items under an answer already placed; without the
  * key the sequence cannot be rebuilt. `context` should name the learner and the question.
  */
-export function keyedRandom(key: string, context: string): Random {
-  let n = 0
+export async function keyedRandom(key: string, context: string): Promise<Random> {
+  // WebCrypto, not node:crypto: this module is bundled into the hub worker, which is the whole
+  // backend of the native target. node:crypto resolves there through the shim, but the shim
+  // throws - so a native-target learner answering an ordering question would have hit a runtime
+  // failure, not a build error. subtle.sign is async, so the key is used once here to derive a
+  // 128-bit seed, and the per-draw expansion below is the synchronous generator callers expect.
+  const digest = new Uint8Array(
+    await crypto.subtle.sign('HMAC', await hmacKey(key), new TextEncoder().encode(context)),
+  )
+  // sfc32 over the digest. Same key and context give the same digest and therefore the same
+  // sequence, on every request and in every process; nothing here reads a clock or a salt.
+  let a = readU32(digest, 0)
+  let b = readU32(digest, 4)
+  let c = readU32(digest, 8)
+  let d = readU32(digest, 12)
   return () => {
-    const digest = createHmac('sha256', key).update(`${context}:${n++}`).digest()
-    return digest.readUInt32BE(0) / 4294967296
+    a >>>= 0
+    b >>>= 0
+    c >>>= 0
+    d >>>= 0
+    const t = (a + b + d) >>> 0
+    d = (d + 1) >>> 0
+    a = b ^ (b >>> 9)
+    b = (c + (c << 3)) >>> 0
+    c = (c << 21) | (c >>> 11)
+    c = (c + t) >>> 0
+    return t / 4294967296
   }
+}
+
+function readU32(bytes: Uint8Array, at: number): number {
+  return (
+    ((bytes[at]! << 24) | (bytes[at + 1]! << 16) | (bytes[at + 2]! << 8) | bytes[at + 3]!) >>> 0
+  )
+}
+
+/**
+ * One imported HMAC key per secret. importKey is not free, and a shuffle that re-imported the key
+ * per question would put that cost on a screen the learner sits on; the promise is cached, so
+ * concurrent callers share a single import.
+ */
+const HMAC_KEYS = new Map<string, Promise<CryptoKey>>()
+
+function hmacKey(key: string): Promise<CryptoKey> {
+  const cached = HMAC_KEYS.get(key)
+  if (cached) return cached
+  const imported = crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(key),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  )
+  HMAC_KEYS.set(key, imported)
+  return imported
 }
 
 /**
