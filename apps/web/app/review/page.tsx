@@ -1846,12 +1846,11 @@ function ReviewPageInner() {
                       </div>
                       <button
                         onClick={() => setHyperNotice(null)}
-                        /* 40px wide in Arabic: "إخفاء" at text-xs plus px-2 lands 4px under the
-                           44px rule. The box is not widened, because widening it eats into the
-                           heading's 227px and the English title needs both of its lines. The
-                           hit area is grown instead, 2px past each edge, by a pseudo-element
-                           that is part of the button and takes no layout space. */
-                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-right-0.5 after:-left-0.5 after:content-[''] hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
+                        /* A real 44px box on a coarse pointer, 24px on a fine one. The box is
+                           widened to 44 in Arabic ("إخفاء" is 40px) and pulled back with
+                           negative margins, so the card keeps its height and the heading its
+                           width. Measured at 360px in en and ar (issue #3374). */
+                        className="shrink-0 rounded text-xs font-medium text-status-warning-text hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none inline-flex items-center justify-center min-h-6 min-w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:px-2 [@media(pointer:coarse)]:-my-3 [@media(pointer:coarse)]:-me-2"
                       >
                         {t('l7.review.dismiss')}
                       </button>
