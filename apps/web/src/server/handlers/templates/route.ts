@@ -43,7 +43,8 @@ import {
 import { dedupeTemplateName } from '@learning-hub/core/pages/template-apply'
 import { fillTemplate } from '@learning-hub/core/templates/fill'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { pageScope } from '../pages/_collab'
+import { requirePrincipal } from '@/lib/auth'
+import { pageScope, requirePageAccess } from '../pages/_collab'
 
 /** A template from a page with more descendants than this is refused with the count. */
 export const MAX_TEMPLATE_DESCENDANTS = 200
@@ -129,6 +130,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const input = await readJson(req, body)
 
@@ -153,6 +155,10 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (input.action === 'save-from-page') {
+    // The source page is named in the body, and `pageScope` only judges the workspace, so without
+    // this a seat the page's own route refuses still copies its body into a template and reads it
+    // back. The refusal is the page route's own, so a denied page and a missing one answer alike.
+    requirePageAccess(principal, workspaceId, input.pageId)
     const stored = getStoredPage(input.pageId, workspaceId)
     const under = descendants(workspaceId, input.pageId)
     if (under > MAX_TEMPLATE_DESCENDANTS) {
