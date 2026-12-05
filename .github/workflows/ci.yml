@@ -111,6 +111,7 @@ jobs:
       unit_full: ${{ steps.plan.outputs.unit_full }}
       unit_changed: ${{ steps.plan.outputs.unit_changed }}
       unit_all: ${{ steps.plan.outputs.unit_all }}
+      unit_fixture_tests: ${{ steps.plan.outputs.unit_fixture_tests }}
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
@@ -340,6 +341,7 @@ jobs:
         env:
           FULL_SET: ${{ github.event_name == 'push' && needs.changes.outputs.unit_all || needs.changes.outputs.unit_full }}
           CHANGED_SET: ${{ github.event_name == 'push' && '[]' || needs.changes.outputs.unit_changed }}
+          FIXTURE_TESTS: ${{ needs.changes.outputs.unit_fixture_tests }}
         run: |
           # Every workspace runs even when an earlier one fails. A step that stops at the first
           # failure reports a partial red list and leaves the rest of the tree unmeasured: on
@@ -380,6 +382,15 @@ jobs:
           if echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
             run_one "architecture guard" @learning-hub/core tests/architecture.test.ts
           fi
+          # A fixture is read by path, not imported, so --changed cannot select the test that reads
+          # it: a PR whose whole subject was packages/db/tests/fixtures/schema-ddl.snapshot.sql
+          # planned @learning-hub/db, reported pass, and never ran schema-ddl-snapshot.test.ts. The
+          # planner names those readers (FIXTURE_READERS in scripts/ci-changes.mjs) and an unlisted
+          # fixture sends its whole workspace through the full set instead.
+          while IFS=$'\t' read -r workspace test; do
+            [ -n "$workspace" ] || continue
+            run_one "fixture reader" "$workspace" "$test"
+          done <<< "$(echo "$FIXTURE_TESTS" | jq -r '.[]?')"
 
           {
             echo "### Unit tests: every workspace, every result"
