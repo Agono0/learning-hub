@@ -11,6 +11,14 @@ Status legend:
 - 🚧 **partial** — the mechanism exists in one form; a planned extension is noted
 - 📋 **planned** — on the roadmap (the cognitive expansion milestones; see [docs/plan-M19-M21.md](plan-M19-M21.md))
 
+Reading the ✅ label: until an entry names how the app acts on the method, ✅ means
+the code exists and is reachable, not that a session changes. The honest status each
+entry should carry is one of: **engine** (the scheduler does it), **deck setting**
+(stored per deck and honoured), **studio** (a page that demonstrates it and changes
+nothing in a session), **unwired** (code exists, nothing calls it), or **not
+implemented**. Re-labelling each entry to one of these is open work; no entry has
+been re-checked against the code yet.
+
 ---
 
 ## 1. Antiquity (300 BC – 100 AD)
@@ -20,8 +28,9 @@ Status legend:
 First systematized in the _Rhetorica ad Herennium_ (c. 86–82 BC); Cicero and
 Quintilian teach it as the orator's standard equipment.
 
-- **Evidence:** g≈0.65 for paired associates; loci training moves free recall
-  26 → 62 words with durable neural change after only 6 weeks (Dresler 2017, _Neuron_).
+- **Evidence:** loci training moves free recall 26 → 62 words with durable neural
+  change after only 6 weeks (Dresler 2017, _Neuron_). No effect size is quoted here:
+  no source in this catalog states a g for paired associates.
 - **In Learning HUB:** memory-palace builder with walk ordering and loci
   rehearsal — `packages/core/src/memory.ts`, pages `apps/web/app/palace/`,
   API `apps/web/app/api/palace/`.
@@ -100,7 +109,9 @@ outperforms purely concrete or purely abstract teaching.
 
 The first illustrated textbook; Paivio (1971) later formalized why it works.
 
-- **Evidence:** drawing effect g=0.63 (Maddox 2024 meta-analysis).
+- **Evidence:** drawing effect, Wammes, Meade & Fernandes (2016), seven free-recall
+  experiments. No effect size is quoted: the g=0.63 figure attributed to Maddox 2024
+  could not be traced to a source, so it is not repeated here.
 - **In Learning HUB:** image occlusion cards today — `occlusion` content in
   `packages/core/src/types.ts`, rect editor on `apps/web/app/decks/`,
   renderer in `apps/web/app/review/page.tsx`.
