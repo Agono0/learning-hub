@@ -246,7 +246,6 @@ function Exam() {
               {unanswered} question(s) unanswered — they count as wrong.
             </span>
           )}
-          {submit.error && <Callout tone="danger">{submit.error.message}</Callout>}
         </div>
       ) : (
         <Button
