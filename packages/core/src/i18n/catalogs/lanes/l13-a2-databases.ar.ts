@@ -75,7 +75,8 @@ export const ar: Record<string, string> = {
   'database.views.arabicLoose': 'تجاهل التشكيل العربي',
   'database.views.filterHelp': 'الخلايا الفارغة لا تطابق أي مرشّح قيمي. أضف "فارغ" لتضمينها.',
   'database.views.relationMissing': 'صف مفقود',
-  'database.views.relationDangling': '{count} مفقود',
+  'database.views.relationDangling':
+    '{count, plural, zero {لا شيء مفقود} one {عنصر واحد مفقود} two {عنصران مفقودان} few {# عناصر مفقودة} many {# عنصرًا مفقودًا} other {# عنصر مفقود}}',
   'database.views.rollupError': 'خطأ في التجميع',
   'database.views.formSubmit': 'إضافة صف',
   'database.views.formRequired': 'مطلوب',

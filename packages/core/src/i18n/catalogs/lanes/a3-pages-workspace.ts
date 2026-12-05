@@ -7,7 +7,8 @@ export const en: Record<string, string> = {
   'pagesWs.apply.undo': 'Undo',
   'pagesWs.apply.undone': 'Template removed.',
   'pagesWs.crumbs.untitled': 'Untitled',
-  'pagesWs.crumbs.overflow': 'Show {count} hidden levels',
+  'pagesWs.crumbs.overflow':
+    'Show {count, plural, zero {no hidden levels} one {# hidden level} two {# hidden levels} few {# hidden levels} many {# hidden levels} other {# hidden levels}}',
   'pagesWs.recents.remove': 'Remove {title} from recent pages',
   'pagesWs.recents.clear': 'Clear recent pages',
   'pagesWs.recents.cleared': 'Recent pages cleared.',

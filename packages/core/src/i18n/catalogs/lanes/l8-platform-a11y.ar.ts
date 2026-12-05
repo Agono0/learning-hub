@@ -443,7 +443,8 @@ export const ar: Record<string, string> = {
   'notes.paths.up': 'مستوى واحد أعلى',
   'notes.paths.virtual': 'لا ملاحظة تحمل هذا المسار بنفسه؛ هو موضع مشتق من الملاحظات تحته.',
   'notes.paths.empty': 'لا شيء هنا بعد',
-  'notes.paths.deeper': '{count} ملاحظة أعمق',
+  'notes.paths.deeper':
+    '{count, plural, zero {لا ملاحظات أعمق} one {ملاحظة أعمق واحدة} two {ملاحظتان أعمق} few {# ملاحظات أعمق} many {# ملاحظة أعمق} other {# ملاحظة أعمق}}',
   'notes.paths.linkTitle': 'رابط إلى ملاحظة',
   'notes.paths.targetLabel': 'عنوان الملاحظة المرتبطة',
   'notes.paths.needTarget': 'اكتب عنوان ملاحظة في الأعلى لترى كيف يُقرأ الرابط.',

@@ -24,7 +24,8 @@ export const en: Record<string, string> = {
   'l11b.selection.part.allDecks': 'all decks',
   'l11b.selection.part.minLapses': 'at least {count} lapses',
   'l11b.selection.part.recall': 'recall below {value}',
-  'l11b.selection.part.dueBy': 'due within {days} days',
+  'l11b.selection.part.dueBy':
+    'due within {days, plural, zero {no days} one {# day} two {# days} few {# days} many {# days} other {# days}}',
   'l11b.selection.part.limit': 'up to {count}',
   'l11b.selection.part.sort': 'ordered by {sort}',
 }

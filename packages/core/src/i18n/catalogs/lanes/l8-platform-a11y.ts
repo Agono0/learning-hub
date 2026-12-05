@@ -450,7 +450,8 @@ export const en: Record<string, string> = {
   'notes.paths.virtual':
     'No note has this path itself; it is a place derived from the notes below it.',
   'notes.paths.empty': 'Nothing here yet',
-  'notes.paths.deeper': '{count} deeper notes',
+  'notes.paths.deeper':
+    '{count, plural, zero {no deeper notes} one {# deeper note} two {# deeper notes} few {# deeper notes} many {# deeper notes} other {# deeper notes}}',
   'notes.paths.linkTitle': 'A link to a note',
   'notes.paths.targetLabel': 'Note title to link to',
   'notes.paths.needTarget': 'Type a note title above to see what the link reads like.',
