@@ -8,9 +8,10 @@
  * published, and the count of pages added since the last publish is the server's own number.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { Plus } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { switchingToViewWarns } from '@learning-hub/core/sites'
-import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Toggle } from '@/ui'
+import { Badge, Button, Callout, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { SiteNavPanel } from './SiteNavPanel'
 import { SiteReviewQueue } from './SiteReviewQueue'
 import {
@@ -19,7 +20,7 @@ import {
   type SiteSummaryView,
   type SiteView,
 } from '@/lib/sites-api'
-import { MotionSurface } from '@/motion'
+import { MagneticPress, MotionSurface } from '@/motion'
 import { SiteLanguagesPanel } from './SiteLanguagesPanel'
 import { HubApiError } from '@/lib/transport'
 import './sites-lane-catalogs'
@@ -74,16 +75,26 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
-      </div>
+    <div
+      className="space-y-4 pb-20"
+      data-empty-page={list !== null && list.length === 0 ? '' : undefined}
+    >
       {error && <Callout tone="danger">{t('l7.common.error')}</Callout>}
       {list === null && !error && <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>}
-      {list !== null && list.length === 0 && (
-        <EmptyState title={t('l7.sites.empty.title')}>{t('l7.sites.empty.body')}</EmptyState>
-      )}
       <ul className="space-y-2">
+        {list !== null && list.length === 0 && (
+          // An empty list keeps the list: one muted row where a site would sit, rather than a panel
+          // that replaces the list and hides what the page is for. It is a registered motion
+          // surface (`sites.empty`) so the row is noticed once and then stays put.
+          <MotionSurface
+            id="sites.empty"
+            as="li"
+            className="rounded-xl border border-dashed border-neutral-300 p-3 text-center dark:border-(--hub-border)"
+          >
+            <span className="block text-sm text-secondary">{t('l7.sites.empty.title')}</span>
+            <span className="mt-1 block text-xs text-tertiary">{t('l7.sites.empty.body')}</span>
+          </MotionSurface>
+        )}
         {(list ?? []).map((site) => (
           <li key={site.id}>
             <button
@@ -105,6 +116,22 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
           </li>
         ))}
       </ul>
+
+      {list !== null && (
+        // The add action is a floating button, the pattern the product owner asked for on a phone:
+        // reachable with a thumb, present whether the list is empty or full. It is a registered
+        // motion surface (`sites.add-action`): no entrance, press feedback through MagneticPress.
+        <MotionSurface id="sites.add-action" className="fixed bottom-5 end-5 z-40">
+          <MagneticPress>
+            <Button
+              aria-label={t('l7.sites.new')}
+              icon={<Plus className="h-6 w-6" aria-hidden="true" />}
+              onClick={() => setCreating(true)}
+              className="h-14 w-14 rounded-full p-0 shadow-lg"
+            />
+          </MagneticPress>
+        </MotionSurface>
+      )}
 
       <Sheet
         open={creating}
