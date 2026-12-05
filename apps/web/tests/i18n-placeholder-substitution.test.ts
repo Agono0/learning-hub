@@ -28,9 +28,6 @@ const ALLOWED: Record<string, string> = {
     'the same, for the safety copies table, which is not a catalog',
   'src/components/WorkedExampleStudio.tsx': 'substitutes a cloze blank, not a value',
   'src/lib/failure-words.ts': 'substitutes an already translated word',
-  // Remove this line when fix/lh-vault-note-params merges: that branch makes the same fix there, and
-  // two branches changing one file would conflict in the merge lane.
-  'src/components/VaultMetadataNote.tsx': 'fixed on fix/lh-vault-note-params, not on this branch',
 }
 
 function sources(dir: string, out: string[] = []): string[] {
