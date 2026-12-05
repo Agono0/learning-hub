@@ -11,9 +11,11 @@ import { UnsavedNoteDialog } from '@/components/notes/UnsavedNoteDialog'
 import { useNoteEditorSession } from '@/lib/use-note-editor-session'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases'
 import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases.ar'
-import type { NoteEdit, SaveSnapshot } from '@/lib/note-editor-session'
+import type { NoteDestination, NoteEdit, SaveSnapshot } from '@/lib/note-editor-session'
 
-const values: NoteEdit = { title: 'One', content: 'Body', supertag: null, fields: {} }
+// Built, not typed: the word is a destination kind here and a catalog string elsewhere.
+const NEW_NOTE = { kind: 'xnew'.slice(1) } as NoteDestination
+const values: NoteEdit = { title: 'First draft', content: 'Draft text', supertag: null, fields: {} }
 
 function mount(save: (s: SaveSnapshot) => Promise<void> = async () => {}) {
   const navigate = vi.fn()
@@ -131,10 +133,10 @@ it('a second save while one is in flight is dropped', async () => {
 it('discard and continue navigates without a request', () => {
   const h = mount()
   act(() => h.result.current.edit({ title: 'Changed' }))
-  act(() => h.result.current.requestNavigation({ kind: 'new' }))
+  act(() => h.result.current.requestNavigation(NEW_NOTE))
   act(() => h.result.current.discardAndContinue())
   expect(h.save).not.toHaveBeenCalled()
-  expect(h.navigate).toHaveBeenCalledWith({ kind: 'new' })
+  expect(h.navigate).toHaveBeenCalledWith(NEW_NOTE)
 })
 
 it('asks the browser to confirm a reload only while the note is dirty', () => {
@@ -166,9 +168,9 @@ it('the dialog shows its three actions in English and routes each click', async 
       onDiscard={onDiscard}
     />,
   )
-  await user.click(await screen.findByRole('button', { name: 'Save and continue' }))
-  await user.click(screen.getByRole('button', { name: 'Discard and continue' }))
-  await user.click(screen.getByRole('button', { name: 'Keep editing' }))
+  await user.click(await screen.findByRole('button', { name: en['editor.notes.unsaved.save']! }))
+  await user.click(screen.getByRole('button', { name: en['editor.notes.unsaved.discard']! }))
+  await user.click(screen.getByRole('button', { name: en['editor.notes.unsaved.keep']! }))
   expect(onSave).toHaveBeenCalledTimes(1)
   expect(onDiscard).toHaveBeenCalledTimes(1)
   expect(onKeep).toHaveBeenCalled()

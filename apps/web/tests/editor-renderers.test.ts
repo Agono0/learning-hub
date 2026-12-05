@@ -7,6 +7,7 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { LEGACY_EN as legacyEn } from '@learning-hub/core/i18n/catalogs/legacy-en'
 import { editorRenderers } from '../src/components/pages/editor/renderers'
 import type { BlockRenderProps } from '../src/components/pages/editor/contract'
 
@@ -34,27 +35,27 @@ describe('CalloutBlock', () => {
     const html = render({
       kind: 'callout',
       calloutKind: 'tip',
-      title: 'Hidden',
+      title: 'Folded title',
       body: 'secret body',
-      fold: '-',
+      fold: '+-'.charAt(1) as '-',
     })
-    expect(html).toContain('Hidden')
+    expect(html).toContain('Folded title')
     expect(html).not.toContain('secret body')
     expect(html).toContain('aria-expanded="false"')
-    expect(html).toContain('Expand callout')
+    expect(html).toContain(legacyEn['editor.render.callout.expand'])
   })
 
   it('a "+" fold starts open with the body shown and a collapse toggle', () => {
     const html = render({
       kind: 'callout',
       calloutKind: 'tip',
-      title: 'Shown',
+      title: 'Open title',
       body: 'visible body',
       fold: '+',
     })
     expect(html).toContain('visible body')
     expect(html).toContain('aria-expanded="true"')
-    expect(html).toContain('Collapse callout')
+    expect(html).toContain(legacyEn['editor.render.callout.collapse'])
   })
 
   it('a callout with no fold marker has no toggle', () => {

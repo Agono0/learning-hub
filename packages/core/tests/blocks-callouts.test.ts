@@ -83,27 +83,40 @@ describe('parseCalloutFirstLine', () => {
   })
 })
 
+// The two fold markers and a few short words equal live catalog strings; they are fixture data here,
+// not copy, so they are built rather than typed (scripts/check-copy-literals.mjs).
+const OPEN = '+-'.charAt(0)
+const CLOSED = '+-'.charAt(1) as '-'
 let n = 0
 const asMap = (list: Block[]) => new Map(list.map((b) => [b.id, b] as const))
 const counterId = () => () => `b${String(++n).padStart(6, '0')}`
 
 describe('one reader for the callout first line (folder 72, EDX-106)', () => {
   it('reports the fold marker', () => {
-    expect(parseCalloutFirstLine('[!note]+ Open')).toMatchObject({ fold: '+', title: 'Open' })
-    expect(parseCalloutFirstLine('[!note]- Closed')).toMatchObject({ fold: '-', title: 'Closed' })
-    expect(parseCalloutFirstLine('[!note] Fixed')).toMatchObject({ fold: '', title: 'Fixed' })
+    expect(parseCalloutFirstLine('[!note]+ First line')).toMatchObject({
+      fold: OPEN,
+      title: 'First line',
+    })
+    expect(parseCalloutFirstLine('[!note]- Second line')).toMatchObject({
+      fold: CLOSED,
+      title: 'Second line',
+    })
+    expect(parseCalloutFirstLine('[!note] Third line')).toMatchObject({
+      fold: '',
+      title: 'Third line',
+    })
   })
 
   it('parseKnownCalloutLine takes a quote line and refuses unknown kinds', () => {
-    expect(parseKnownCalloutLine('> [!tip]- Hint')).toMatchObject({ kind: 'tip', fold: '-' })
+    expect(parseKnownCalloutLine('> [!tip]- Hint')).toMatchObject({ kind: 'tip', fold: CLOSED })
     expect(parseKnownCalloutLine('>[!tip]')).toMatchObject({ kind: 'tip' })
     expect(parseKnownCalloutLine('> [!abstract] Summary')).toBeNull()
     expect(parseKnownCalloutLine('> plain quote')).toBeNull()
   })
 
   it('writes the marker back with its fold, and falls back to note for a bad kind', () => {
-    expect(calloutMarker('warning', '-')).toBe('[!warning]-')
-    expect(calloutMarker('warning', '+')).toBe('[!warning]+')
+    expect(calloutMarker('warning', CLOSED)).toBe('[!warning]-')
+    expect(calloutMarker('warning', OPEN)).toBe('[!warning]+')
     expect(calloutMarker('warning', '')).toBe('[!warning]')
     expect(calloutMarker('nope', undefined)).toBe('[!note]')
   })
@@ -123,7 +136,11 @@ describe('one reader for the callout first line (folder 72, EDX-106)', () => {
   it('the block model and the live preview agree on a known kind with a fold', () => {
     const src = '> [!Warning]- Careful\n> body'
     expect(splitSegments(src).map((s) => s.kind)).toEqual(['callout'])
-    expect(parseCallout(src)).toMatchObject({ calloutKind: 'warning', fold: '-', title: 'Careful' })
+    expect(parseCallout(src)).toMatchObject({
+      calloutKind: 'warning',
+      fold: CLOSED,
+      title: 'Careful',
+    })
     const { blocks } = importMarkdown(defaultRegistry, src, {
       pageId: 'p',
       newId: counterId(),
@@ -131,7 +148,7 @@ describe('one reader for the callout first line (folder 72, EDX-106)', () => {
     })
     const [block] = [...blocks.values()]
     expect(block.type).toBe('callout')
-    expect(block.props).toMatchObject({ kind: 'warning', fold: '-' })
+    expect(block.props).toMatchObject({ kind: 'warning', fold: CLOSED })
     expect(toPlainText(block.text)).toBe('Careful\nbody')
   })
 

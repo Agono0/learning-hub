@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../../../app/notes/notes-lane-catalogs'
+import './notes-lane-catalogs'
 
 interface Props {
   open: boolean
