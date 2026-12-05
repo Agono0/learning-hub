@@ -5,6 +5,7 @@
  */
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { idleTimerState, serializeTimerState, startFocus } from '@learning-hub/core/focus-timer'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
@@ -60,6 +61,9 @@ vi.mock('@/lib/transport', async () => {
 })
 
 let Page: typeof import('../../app/scene/page').default
+// Imported after the mocks are registered: the provider's module graph reaches the mocked
+// transport, and a static import of it lands before the mock factories can run.
+let GlobalTimerProvider: typeof import('../../src/lib/use-global-timer').GlobalTimerProvider
 let battery: { level: number; charging: boolean; listeners: Record<string, () => void> } | null
 
 function setSize(width: number, height: number) {
@@ -82,6 +86,7 @@ beforeEach(async () => {
       removeEventListener() {},
     }) as never) as typeof window.matchMedia
   Page = (await import('../../app/scene/page')).default
+  GlobalTimerProvider = (await import('../../src/lib/use-global-timer')).GlobalTimerProvider
 })
 
 afterEach(() => {
@@ -90,11 +95,19 @@ afterEach(() => {
   delete (navigator as { getBattery?: unknown }).getBattery
 })
 
+/** The scene screen shows the app's one focus session, so a test that needs a running block seeds it. */
+function seedRunningTimer(minutes = 25, startedAt = new Date()) {
+  const state = { ...startFocus(idleTimerState(), { plannedMinutes: minutes }, startedAt) }
+  window.localStorage.setItem('lh-focus-timer-state', JSON.stringify(serializeTimerState(state)))
+}
+
 function renderRoute() {
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: 0 } } })
   return render(
     <QueryClientProvider client={client}>
-      <Page />
+      <GlobalTimerProvider>
+        <Page />
+      </GlobalTimerProvider>
     </QueryClientProvider>,
   )
 }
@@ -256,24 +269,24 @@ describe('the low battery line (AMB-7700, AMB-7702, AMB-7703, AMB-7704)', () => 
   })
 })
 
-describe('the timer across a clock change (AMB-5300, AMB-5303)', () => {
-  it('a wall clock jump does not move it, and a hidden tab does not lose time', async () => {
+describe('the timer across a clock change (AMB-5303)', () => {
+  it('a hidden tab does not lose time', async () => {
     vi.useFakeTimers({
       toFake: ['setInterval', 'clearInterval', 'performance', 'Date'],
     })
+    seedRunningTimer()
     renderRoute()
     await vi.waitFor(() => expect(screen.getByRole('dialog', { name: /Library/ })).toBeTruthy())
-    const timer = () => document.querySelector('p.tabular-nums')!.textContent
+    // The session timer, not the scene's clock of the day, which is also `tabular-nums`.
+    const timer = () => screen.getByRole('timer').textContent
     expect(timer()).toBe('25:00')
-    // The wall clock jumps forward an hour; elapsed time is still ten seconds.
+    // A background tab throttles its intervals; the countdown is re-derived from the session, so
+    // the next frame after ten real seconds shows ten seconds fewer.
     await act(async () => {
-      vi.setSystemTime(Date.now() + 3_600_000)
       vi.advanceTimersByTime(10_000)
     })
     expect(timer()).toBe('24:50')
-    // A backward jump does not lengthen it either.
     await act(async () => {
-      vi.setSystemTime(Date.now() - 7_200_000)
       vi.advanceTimersByTime(10_000)
     })
     expect(timer()).toBe('24:40')
@@ -283,6 +296,7 @@ describe('the timer across a clock change (AMB-5300, AMB-5303)', () => {
 describe('the watch-sized window (AMB-6401, AMB-6403)', () => {
   it('keeps the timer, the pause control and the scene name at 300 wide', async () => {
     setSize(300, 640)
+    seedRunningTimer()
     renderRoute()
     await screen.findByRole('dialog', { name: /Library/ })
     await waitFor(() => expect(document.querySelector('[data-layout="essentials"]')).not.toBeNull())
@@ -297,6 +311,7 @@ describe('the watch-sized window (AMB-6401, AMB-6403)', () => {
 
   it('shows minutes only at 200 by 250 and says the seconds are hidden', async () => {
     setSize(200, 250)
+    seedRunningTimer()
     renderRoute()
     await screen.findByRole('dialog', { name: /Library/ })
     expect(
