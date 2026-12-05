@@ -18,6 +18,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download, Plus, Search, Tag, Trash2, Upload, X } from 'lucide-react'
 import { findTermMatches, type GlossaryEntry } from '@learning-hub/core/terms'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
+import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -108,13 +109,16 @@ export function TermsGlossary() {
 
   const [workspaceChecked, setWorkspaceChecked] = useState(false)
 
-  // The workspace is the one the session is pinned to, read from the server. Reading it from
-  // localStorage let a switch in another tab leave this screen on the previous workspace (#2430).
+  // The workspace comes from the house resolver, the one the sites and automations screens already
+  // use (`lib/active-workspace.ts`): the remembered workspace when it is one the account can see,
+  // otherwise the first visible one. Reading `pages-active-workspace` alone dead-ended here, since
+  // nothing in the app writes that key, so a reader with a workspace was shown "no workspace"
+  // (#2430).
   useEffect(() => {
     let alive = true
-    void apiGet<{ workspaceId: string | null }>('/api/me')
-      .then((me) => {
-        if (alive) setWorkspaceId(me.workspaceId)
+    void loadActiveWorkspaceId()
+      .then((id) => {
+        if (alive) setWorkspaceId(id || null)
       })
       .catch(() => {
         if (alive) setWorkspaceId(null)

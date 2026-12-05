@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface GrantRowView {
@@ -123,13 +124,16 @@ export function AccessGrantPanel() {
   const [workspaceId, setWorkspaceId] = useState<string | null | undefined>(undefined)
   const [confirming, setConfirming] = useState<string | null>(null)
 
-  // The session's own workspace, not a value the browser holds: a switch in another tab used to
-  // leave this panel showing the previous workspace's grants (#2444).
+  // The workspace comes from the house resolver (`lib/active-workspace.ts`), the same one the sites
+  // and automations screens use: the remembered workspace when the account can still see it, else
+  // the first visible one. Reading `pages-active-workspace` alone dead-ended the panel, because
+  // nothing in the app writes that key, so an owner with a workspace was told there is none
+  // (#2444).
   useEffect(() => {
     let alive = true
-    void apiGet<{ workspaceId: string | null }>('/api/me')
-      .then((me) => {
-        if (alive) setWorkspaceId(me.workspaceId)
+    void loadActiveWorkspaceId()
+      .then((id) => {
+        if (alive) setWorkspaceId(id || null)
       })
       .catch(() => {
         if (alive) setWorkspaceId(null)
