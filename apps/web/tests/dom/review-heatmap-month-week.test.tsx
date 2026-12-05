@@ -7,8 +7,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, waitFor } from '@testing-library/react'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { formatDate, formatNumber } from '@learning-hub/core'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { stripIsolates } from '../helpers/strip-isolates'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const env = vi.hoisted(() => ({ locale: 'en' as 'en' | 'ar', calls: [] as string[] }))
 
@@ -55,12 +56,26 @@ vi.mock('@/lib/use-app-translator', () => ({
 vi.mock('@/lib/format', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/format')>()),
   useAppFormatters: () => ({
+    locale: env.locale,
     number: (n: number, options?: Intl.NumberFormatOptions) =>
-      new Intl.NumberFormat('en-US', options).format(n),
+      formatNumber(n, env.locale, options, 'auto'),
+    date: (d: Date, options?: Intl.DateTimeFormatOptions) =>
+      formatDate(d, env.locale, { calendar: 'gregory', ...options }, 'auto'),
   }),
 }))
 
 import { ReviewHeatmap } from '../../src/components/analytics/ReviewHeatmap'
+
+/** A day key in the form the panel prints: the reader's date, in the reader's digits. */
+const arabicDay = (day: string): string => {
+  const [year, month, date] = day.split('-').map(Number)
+  return formatDate(
+    new Date(year, month - 1, date),
+    'ar',
+    { calendar: 'gregory', day: 'numeric', month: 'short', year: 'numeric' },
+    'auto',
+  )
+}
 
 const STORAGE_KEY = 'lh-review-heatmap-range'
 
@@ -98,7 +113,8 @@ describe('ReviewHeatmap month and week views', () => {
 
     const cell = await waitForDay(container, '2026-12-05')
     const label = cell.querySelector('.sr-only')
-    expect(stripIsolates(label?.textContent ?? '')).toBe('2026-12-05: 3 reviews')
+    // The date a reader hears is the reader's date, not the key the grid stores.
+    expect(stripIsolates(label?.textContent ?? '')).toBe('Dec 5, 2026: 3 reviews')
 
     const group = container.querySelector('[data-testid="review-heatmap"] [role="group"]')
     expect(group).not.toBeNull()
@@ -115,15 +131,22 @@ describe('ReviewHeatmap month and week views', () => {
 
     const cell = await waitForDay(container, '2026-12-02')
     const expected = stripIsolates(
-      createTranslator('ar').t('s4.el.rh.cell', { date: '2026-12-02', count: 1 }),
+      createTranslator('ar').t('s4.el.rh.cell', { date: arabicDay('2026-12-02'), count: 1 }),
     )
     expect(stripIsolates(cell.querySelector('.sr-only')?.textContent ?? '')).toBe(expected)
 
     const group = container.querySelector('[data-testid="review-heatmap"] [role="group"]')
     const expectedAria = stripIsolates(
-      createTranslator('ar').t('s4.el.rh.aria.week', { from: '2026-11-30', to: '2026-12-06' }),
+      createTranslator('ar').t('s4.el.rh.aria.week', {
+        from: arabicDay('2026-11-30'),
+        to: arabicDay('2026-12-06'),
+      }),
     )
     expect(stripIsolates(group?.getAttribute('aria-label') ?? '')).toBe(expectedAria)
+
+    // Nothing on screen may be a day key: an Arabic reader gets an Arabic date, not `2026-12-02`.
+    expect(container.textContent ?? '').not.toMatch(/\d{4}-\d{2}-\d{2}/)
+    expect(group?.getAttribute('aria-label') ?? '').not.toMatch(/\d{4}-\d{2}-\d{2}/)
   })
 
   it('reads a future week day as its date alone', async () => {
@@ -132,7 +155,7 @@ describe('ReviewHeatmap month and week views', () => {
     const { container } = renderHeatmap()
 
     const future = await waitForDay(container, '2026-12-06')
-    expect(stripIsolates(future.querySelector('.sr-only')?.textContent ?? '')).toBe('2026-12-06')
+    expect(stripIsolates(future.querySelector('.sr-only')?.textContent ?? '')).toBe('Dec 6, 2026')
   })
 
   it('keeps the year view as one picture', async () => {
