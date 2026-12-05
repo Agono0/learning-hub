@@ -132,7 +132,7 @@ export function AnnouncementsPanel({ workspaceId, members, selfMemberId, t, relo
       reload()
     } catch (error) {
       setSaved(false)
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     }
   }
 

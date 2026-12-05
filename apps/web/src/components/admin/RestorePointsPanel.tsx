@@ -83,7 +83,7 @@ export function RestorePointsPanel({
       setNotice(t('c8.rp.taken'))
       await load()
     } catch (error) {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -103,7 +103,7 @@ export function RestorePointsPanel({
       setTypedName('')
       await load()
     } catch (error) {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

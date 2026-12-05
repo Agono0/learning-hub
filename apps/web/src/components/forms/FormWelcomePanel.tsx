@@ -88,7 +88,7 @@ export function FormWelcomePanel({
     } catch (e) {
       // The thrown message is a server sentence or a code, and either one lands
       // in the reader's language only through the shared write-failure words.
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

@@ -107,7 +107,7 @@ export function MetacognitionStudio({
         drillCount: res.crucibleDrillIds?.length ?? 0,
       })
     } catch (err) {
-      setLive({ kind: 'error', message: writeFailureText(err, 'that change') })
+      setLive({ kind: 'error', message: writeFailureText(err, 'failure.what.change') })
     }
   }, [])
 

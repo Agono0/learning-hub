@@ -362,7 +362,7 @@ export function WorkedExampleStudio({
     setSessionError(null)
     sessionQueue.current = sessionQueue.current.then(action).catch((err: unknown) => {
       console.error('[scaffolding] session action failed:', err)
-      setSessionError(writeFailureText(err, 'that change'))
+      setSessionError(writeFailureText(err, 'failure.what.change'))
     })
   }
 

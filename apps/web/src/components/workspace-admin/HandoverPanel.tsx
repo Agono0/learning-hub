@@ -87,7 +87,7 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
       setValue(next)
       setRefusal(null)
     } catch (error) {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     }
   }
 

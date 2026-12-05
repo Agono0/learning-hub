@@ -118,7 +118,7 @@ export function SessionHistory({ locale }: { locale: string }) {
     try {
       await apiSend(`/api/sessions?from=${from}&to=${to}&count=${count}`, 'DELETE')
     } catch (err) {
-      setMessage(writeFailureText(err, 'that change'))
+      setMessage(writeFailureText(err, 'failure.what.change'))
     }
     await load()
   }

@@ -85,7 +85,7 @@ export function JoinFlow({
       setStage('ready')
     } catch (err) {
       setStage('error')
-      setMessage(loadFailureText(err, 'this link'))
+      setMessage(loadFailureText(err, 'failure.what.link'))
     }
   }, [channelId, hostBaseUrl, inviteToken])
 
@@ -107,7 +107,7 @@ export function JoinFlow({
       })
       setStage('joined')
     } catch (err) {
-      const text = writeFailureText(err, 'that change')
+      const text = writeFailureText(err, 'failure.what.change')
       if (text.toLowerCase().includes('already subscribed')) {
         setStage('joined')
         return
@@ -134,7 +134,7 @@ export function JoinFlow({
       }
       setImportedDeck(result.deckName ?? 'your decks')
     } catch (err) {
-      setMessage(writeFailureText(err, 'that change'))
+      setMessage(writeFailureText(err, 'failure.what.change'))
     } finally {
       setImporting(false)
     }

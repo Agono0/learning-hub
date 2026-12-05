@@ -172,7 +172,7 @@ export function PlatformRuntimeSurfacePanel() {
       setReportError(null)
     } catch (error) {
       setReport(null)
-      setReportError(loadFailureText(error, 'this'))
+      setReportError(loadFailureText(error, 'failure.what.this'))
     } finally {
       setLoading(false)
     }

@@ -157,7 +157,7 @@ export function TagPane() {
       }).catch(() => null)
       if (body?.ok !== true) {
         setDialogError(
-          writeFailureText(new Error(body?.error?.code ?? 'error'), 'that tag change'),
+          writeFailureText(new Error(body?.error?.code ?? 'error'), 'failure.what.tagChange'),
         )
         return
       }

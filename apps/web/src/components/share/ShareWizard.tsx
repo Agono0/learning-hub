@@ -135,7 +135,7 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
       setStep(4)
       onPublished?.()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
