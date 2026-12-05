@@ -224,7 +224,7 @@ export function CollaborativeScriptsStudio() {
 
           <div className="flex items-center gap-2">
             <Button onClick={handleEvaluateDiscourse} disabled={evaluating} variant="secondary">
-              {evaluating ? 'Analyzing Discourse...' : 'Analyze Discourse Telemetry'}
+              {evaluating ? t('s4m.collaborative.04') : t('s4m.collaborative.03')}
             </Button>
           </div>
         </div>
@@ -277,7 +277,7 @@ export function CollaborativeScriptsStudio() {
           }`}
         >
           <Users className="h-3.5 w-3.5 text-ac-text" />
-          Phase 1: Individual Framing
+          {t('s4m.collaborative.05')}
         </button>
 
         <button
@@ -289,7 +289,7 @@ export function CollaborativeScriptsStudio() {
           }`}
         >
           <MessageSquare className="h-3.5 w-3.5 text-ac-text" />
-          Phase 2: Transactive Dialogue
+          {t('s4m.collaborative.06')}
         </button>
 
         <button
@@ -301,7 +301,7 @@ export function CollaborativeScriptsStudio() {
           }`}
         >
           <GitMerge className="h-3.5 w-3.5 text-ac-text" />
-          Phase 3: Joint Invariant Synthesis
+          {t('s4m.collaborative.07')}
         </button>
 
         <button
@@ -313,7 +313,7 @@ export function CollaborativeScriptsStudio() {
           }`}
         >
           <Sparkles className="h-3.5 w-3.5 text-ac-text" />
-          Phase 4: Far Transfer &amp; FSRS Deck
+          {t('s4m.collaborative.08')}
         </button>
       </div>
 
@@ -373,7 +373,7 @@ export function CollaborativeScriptsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('dialogue')} variant="primary">
-                Next: Enter Transactive Dialogue{' '}
+                {t('s4m.collaborative.09')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>

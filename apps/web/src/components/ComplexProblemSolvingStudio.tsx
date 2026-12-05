@@ -335,7 +335,7 @@ export function ComplexProblemSolvingStudio() {
                 className="flex items-center gap-1.5 self-start sm:self-auto"
               >
                 <Play className="h-4 w-4" />
-                Advance Decision Cycle
+                {t('s4m.complexproblemsolving.02')}
               </Button>
             </div>
 

@@ -473,7 +473,7 @@ export function PrototypeExemplarStudio() {
             </div>
             <div className="flex justify-end">
               <Button variant="primary" onClick={() => setActivePhase('rate')}>
-                Next: Rate Typicality <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
+                {t('s4m.categorization.03')} <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
