@@ -113,7 +113,8 @@ never as `cancelled`, which says nothing about whether the tests passed.
 
 The wall is set from a measured shard, not chosen to be generous: `web` runs as three shards and
 the number comes from the slowest shard's own clock. A wall with room to spare is a number that
-hides the size of the suite instead of reporting it.
+hides the size of the suite instead of reporting it. The measurements are run `47539887661`, where
+every leg finished and reported its own duration, and each wall is twice its leg's number rounded up.
 
 ## A skipped job is not evidence, except when the plan says why
 
