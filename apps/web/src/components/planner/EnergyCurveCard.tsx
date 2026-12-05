@@ -150,7 +150,7 @@ export function EnergyCurveCard() {
       {ratings.length < MIN_RATED_SESSIONS_FOR_FIT ? (
         <p className="text-xs text-secondary">
           {t('planner.day.energyNeeds', {
-            count: String(MIN_RATED_SESSIONS_FOR_FIT - ratings.length),
+            count: MIN_RATED_SESSIONS_FOR_FIT - ratings.length,
           })}
         </p>
       ) : null}

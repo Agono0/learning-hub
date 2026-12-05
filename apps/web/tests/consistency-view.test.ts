@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ConsistencyView } from '@/components/consistency/ConsistencyView'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 /**
  * The screen is rendered to markup here the way the repo tests other views: no
@@ -92,10 +93,13 @@ describe('ConsistencyView markup', () => {
       createElement(ConsistencyView, { report: report(3), locale: 'ar' }),
     )
     expect(html).toContain('dir="rtl"')
-    expect(html).toContain('أيام متتابعة')
-    expect(html).toContain('3 أيام متتابعة')
-    expect(html).toContain('سلسلتك تقول 5')
-    expect(html).toContain('3 أيام فقط')
+    // Each number in this sentence is an isolated run; the marks are correct, so the assertions on
+    // the counted lines strip them and compare the words.
+    const text = stripIsolates(html)
+    expect(text).toContain('أيام متتابعة')
+    expect(text).toContain('3 أيام متتابعة')
+    expect(text).toContain('سلسلتك تقول 5')
+    expect(text).toContain('3 أيام فقط')
   })
 
   it('switches Arabic to the two and many forms for those counts', () => {

@@ -186,6 +186,8 @@ export function PageCanvas() {
   }, [loadPage])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void tagAttempt
     if (!workspaceId) return
     setTagError(null)
     noteTags

@@ -87,7 +87,7 @@ export function AuthoringLogPanel({
 
 /** Loads the log for one course. A refusal is a plain line, never an empty log pretending to be real. */
 export function AuthoringLogSection({ courseId }: { courseId: number }) {
-  const t = useAppTranslator('en')
+  const t = useAppTranslator()
   const [groups, setGroups] = useState<AuthoringLogGroupView[] | null>(null)
   const [error, setError] = useState(false)
 

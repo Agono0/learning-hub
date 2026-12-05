@@ -584,7 +584,7 @@ export function VectorInkPad({
       if (state.selection.length > 0) {
         e.preventDefault()
         dispatch({ type: 'delete-selection' })
-        setAnnounce('Selection deleted')
+        setAnnounce(t('l6.ink.selectionDeleted'))
       }
     } else if (k === 'escape') {
       dispatch({ type: 'clear-selection' })

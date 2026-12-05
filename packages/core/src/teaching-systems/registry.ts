@@ -70,7 +70,8 @@ const BLOCKED: TeachingSystem = {
 const RECALL_FORMATS: TeachingSystem = {
   id: 'recall-formats',
   label: 'Recall formats only (no multiple choice)',
-  blurb: 'Multiple-choice cards are left out of the session, so every answer is produced, not recognised.',
+  blurb:
+    'Multiple-choice cards are left out of the session, so every answer is produced, not recognised.',
   evidence:
     'Rowland (2014), Psychological Bulletin 140:1432 — recall formats beat recognition; Adesope et al. (2017) g = 0.61; Yang et al. (2021) g = 0.499 over 222 classroom studies',
   caveat: null,
@@ -90,10 +91,12 @@ const RECALL_FORMATS: TeachingSystem = {
 const ADAPTIVE_DOSE: TeachingSystem = {
   id: 'adaptive-new-dose',
   label: 'Adaptive new-card dose',
-  blurb: 'The number of new cards per session follows how you have been doing, aiming near 85% correct.',
+  blurb:
+    'The number of new cards per session follows how you have been doing, aiming near 85% correct.',
   evidence:
     'Wilson, Shenhav, Straccia & Cohen (2019), Nature Communications 10:4646 — ~85.87% accuracy is the fastest-learning point for gradient-descent learners (simulation, not a classroom trial)',
-  caveat: 'A heuristic. It is not proven in classrooms, and the app must say so wherever it shows it.',
+  caveat:
+    'A heuristic. It is not proven in classrooms, and the app must say so wherever it shows it.',
   changes: 'session composition — the never-seen card dose is derived from recent accuracy',
   config: { ...BASE, newItemPolicy: 'target-accuracy' },
 }

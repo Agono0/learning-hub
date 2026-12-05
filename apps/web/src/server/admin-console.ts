@@ -9,6 +9,9 @@ import { eq } from 'drizzle-orm'
 import {
   createInvite,
   getDb,
+  NoSeatError,
+  RateLimitedError,
+  ValidationError,
   listCustomRoles,
   listMembers,
   listWorkspaceInvites,
@@ -229,7 +232,16 @@ export function sendImportInvite(input: {
         ok: false,
         invitationId: null,
         link: null,
-        reason: error instanceof Error ? error.message : 'refused',
+        // A code, never the error's own text: that is English, and for a seat refusal it begins
+        // with a machine code. The screen words each code in the reader's language.
+        reason:
+          error instanceof NoSeatError
+            ? 'no_seat'
+            : error instanceof RateLimitedError
+              ? 'rate_limited'
+              : error instanceof ValidationError
+                ? 'invalid'
+                : 'refused',
       }
     }
   }

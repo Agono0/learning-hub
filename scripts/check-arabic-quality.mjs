@@ -34,7 +34,6 @@ const LANES = join(root, 'packages', 'core', 'src', 'i18n', 'catalogs', 'lanes')
 
 const ARABIC = /[\u0600-\u06FF]/
 const LATIN_WORD = /[A-Za-z][A-Za-z0-9.+'-]{2,}/g
-const PLACEHOLDER = /\{\s*([A-Za-z_][\w]*)\s*(?:,[^}]*)?\}/g
 
 /**
  * Latin tokens that are names, not untranslated prose. A product name stays in
@@ -96,12 +95,63 @@ export const PROPER_NOUNS = new Set([
   // Standard names, written the same in every language (a rule gap, not a translation gap).
   'doi',
   'isbn',
+  // Metric and format acronyms, and the formats whose own name is the value. Arabic technical
+  // writing keeps these in Latin: they are names and labels, not untranslated prose. Each one was
+  // read in its own catalog value before it was added here.
+  'epub',
+  'webdav',
+  'rmssd',
+  'edi',
+  'mrr',
+  'adl',
+  'pdl',
+  // The sync providers a value names in a list: product names, not prose.
+  'nextcloud',
+  'koofr',
+  'fastmail',
+  'nas',
 ])
 
 const PLACEHOLDER_ANY = /\{[^{}]*\}/g
 
 function placeholdersOf(text) {
-  return [...text.matchAll(PLACEHOLDER)].map((m) => m[1].toLowerCase())
+  // Every `{name}` the value carries, at any depth, but never an ICU branch body. A plural reads
+  // `{count, plural, one {comment} other {comments}}`: `count` is a placeholder, and the braces
+  // around `comment` hold text the reader sees, so reading them as placeholders made every English
+  // plural look like it carried `{comments}` the Arabic lacked. A placeholder *inside* a branch
+  // (`{size}` in every branch of a plural) is still a placeholder, so the walk recurses into bodies.
+  const out = []
+  walk(text, false)
+  return out
+
+  function walk(chunk, insidePlaceholder) {
+    let i = 0
+    while (i < chunk.length) {
+      if (chunk[i] !== '{') {
+        i += 1
+        continue
+      }
+      let depth = 0
+      let j = i
+      for (; j < chunk.length; j++) {
+        if (chunk[j] === '{') depth += 1
+        else if (chunk[j] === '}') {
+          depth -= 1
+          if (depth === 0) break
+        }
+      }
+      if (j >= chunk.length) return
+      const body = chunk.slice(i + 1, j)
+      if (insidePlaceholder) {
+        walk(body, false) // a branch body: the text in it, and any placeholder inside it
+      } else {
+        const head = /^\s*([A-Za-z_][\w]*)\s*(?:,|$)/.exec(body)
+        if (head) out.push(head[1].toLowerCase())
+        walk(body, true) // the selector list and its branches
+      }
+      i = j + 1
+    }
+  }
 }
 
 /** True when the digits at `index` belong to an identifier or a formula. */
@@ -136,6 +186,12 @@ export function quantityDigits(ar) {
     if (/^\s*\d+\.\s/m.test(ar)) continue
     // 404: the HTTP status code the page answers with, a name and not a count.
     if (m[0] === '404') continue
+    // 3xx / 5xx: the status class the server answers with, a name and not a count.
+    if (/^[1-5]xx$/.test(m[0])) continue
+    // "Butterfield & Metcalfe, 2008" and "Dörner (1996": a year in a citation.
+    if (/^(?:1[5-9]|20)\d\d$/.test(m[0]) && /[(,،]\s*$/.test(before)) continue
+    // "Type - or 1. then a space": an enumeration marker, not a quantity.
+    if (after.startsWith('. ')) continue
     // NEXT_PUBLIC_BLOCKS_EDITOR=1, prop("Amount") * 2: code, not prose.
     if (/[=<>*/+%]/.test(before.slice(-10) + after.slice(0, 10))) continue
     // #4f46e5: a CSS colour literal, not a quantity, so it keeps its digits.
@@ -149,6 +205,12 @@ export function quantityDigits(ar) {
     out.push(m[0])
   }
   return out
+}
+
+/** A formula shown as a formula: the same string in both locales, on purpose. */
+export function isFormula(value) {
+  if (ARABIC.test(value)) return false
+  return /[=×^]/.test(value) && /[A-Za-z]/.test(value)
 }
 
 /** A path the reader types, and a field:value query example: syntax, not prose. */
@@ -169,7 +231,7 @@ export function scanValue(key, en, ar) {
   // time estimates a respondent sees in the form's own language), so they are not Arabic prose.
   if (/\.en$/.test(key)) return found
 
-  if (!ARABIC.test(ar) && !isInputSyntax(ar)) {
+  if (!ARABIC.test(ar) && !isInputSyntax(ar) && !isFormula(ar)) {
     // Placeholders are not prose: {title} must not read as the English word "title".
     const bare = ar.replace(PLACEHOLDER_ANY, ' ')
     const prose = (bare.match(LATIN_WORD) ?? []).filter((w) => !PROPER_NOUNS.has(w.toLowerCase()))
@@ -202,17 +264,31 @@ export function scanValue(key, en, ar) {
 
 /** Every lane catalog with its two locale maps, read from the source modules. */
 export async function loadLanes(dir = LANES) {
-  const out = []
+  // One row per lane, holding both locales. A lane is two files, `name.ts` and `name.ar.ts`, and each
+  // exports only its own locale, so a row built from one file has one map empty and `scanValue` then
+  // returns nothing for every key in it. That is what made this gate report the baseline's own length
+  // and nothing else: it read 582 files, found 0 findings and could not fail.
+  const byLane = new Map()
   for (const f of readdirSync(dir)) {
     if (!f.endsWith('.ts') || f === 'index.ts') continue
     const mod = await import(pathToFileURL(join(dir, f)).href)
-    out.push({
-      file: `packages/core/src/i18n/catalogs/lanes/${f}`,
-      en: mod.en ?? {},
-      ar: mod.ar ?? {},
-    })
+    const base = f.replace(/\.ar\.ts$/, '.ts')
+    const row = byLane.get(base) ?? {
+      file: `packages/core/src/i18n/catalogs/lanes/${base}`,
+      en: {},
+      ar: {},
+    }
+    if (f.endsWith('.ar.ts')) row.ar = mod.ar ?? {}
+    else row.en = mod.en ?? {}
+    byLane.set(base, row)
   }
-  return out
+  // A base with only one locale is not a lane: `ar.ts` and `en-lanes.ts` are the merged catalogs,
+  // `lane-loaders.ts` and `files.ts` are plumbing, and a lane always ships `name.ts` with
+  // `name.ar.ts`. Those are dropped rather than reported as half-empty rows. The merged `ar.ts` is
+  // still not scanned by this check - it has no English twin to compare against.
+  return [...byLane.values()].filter(
+    (row) => Object.keys(row.en).length > 0 && Object.keys(row.ar).length > 0,
+  )
 }
 
 /** All findings, keyed `file:key`, value is the reason. */
@@ -234,6 +310,20 @@ export function regressions(current, baseline) {
     .map(([id, why]) => ({ id, why, was: baseline[id] }))
 }
 
+/**
+ * The whole check as a function, so a test can run it over a planted lane pair and read the exit
+ * code the CLI would return. 0 when nothing is new or changed, 1 otherwise.
+ */
+export async function runCheck({ lanes, baseline, log = console.error } = {}) {
+  const current = await collectFindings(lanes)
+  const bad = regressions(current, baseline ?? {})
+  for (const b of bad) {
+    log(`arabic: ${b.id}`)
+    log(`  ${b.why}${b.was ? ` (baselined as: ${b.was})` : ' (not in the baseline)'}`)
+  }
+  return bad.length === 0 ? 0 : 1
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const current = await collectFindings()
   const ids = Object.keys(current)
@@ -252,17 +342,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     )
   } else {
     const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
-    const bad = regressions(current, baseline)
-    if (bad.length) {
-      for (const b of bad) {
-        console.error(`arabic: ${b.id}`)
-        console.error(`  ${b.why}${b.was ? ` (baselined as: ${b.was})` : ' (not in the baseline)'}`)
-      }
+    const lanes = await loadLanes()
+    const values = lanes.reduce((n, l) => n + Object.keys(l.ar).length, 0)
+    if (values === 0) {
+      console.error(
+        'arabic: read 0 Arabic values from the lane catalogs, so this check proves nothing.',
+      )
+      process.exit(1)
+    }
+    if ((await runCheck({ lanes, baseline })) === 1) {
       console.error('Pass the number as a placeholder, or translate the value.')
       process.exit(1)
     }
+    const stale = Object.keys(baseline).filter((id) => !(id in current)).length
     console.log(
-      `arabic: ok (${Object.keys(baseline).length} baselined findings, none new or changed)`,
+      `arabic: ok (${Object.keys(baseline).length} baselined findings, none new or changed, ${stale} baseline entries no longer found)`,
     )
   }
 }

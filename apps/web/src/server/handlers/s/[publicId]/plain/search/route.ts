@@ -97,7 +97,7 @@ export const GET = withRoute(async (req: Request) => {
     hits: tooShort ? [] : searchSitePages(pages, query),
     tooShort,
     partialNote: partial
-      ? t('l7.noscript.site.search.partial').replace('{n}', String(SEARCH_MAX_PAGES))
+      ? t('l7.noscript.site.search.partial', { n: SEARCH_MAX_PAGES })
       : undefined,
     nav: plainNav(home.nav),
     basePath: `/api/s/${publicId}/plain`,

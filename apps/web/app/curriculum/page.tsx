@@ -13,11 +13,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarClock, GraduationCap, Lock, Sparkles, Timer, Unlock, Wand2 } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import { BLOOM_VERBS, CRAM_WARNING, EXPRESSIVE_WRITING_PROMPT } from '@learning-hub/core/curriculum'
-import type { MockExam } from '@learning-hub/core/curriculum'
+import type { PublicMockExam } from '@learning-hub/core/curriculum'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import Link from 'next/link'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { skillGraphLocale, skillGraphText } from '@/lib/skill-graph-copy'
 import { PageHeader, Skeleton, useToast } from '@/ui'
@@ -27,6 +29,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
+import { MockClock } from '@/components/MockClock'
 
 interface Lesson {
   id: number
@@ -125,7 +128,7 @@ export default function CurriculumPage() {
     queryFn: () =>
       apiGet<{ skills: Skill[]; radar: Radar; recommendations: Rec[] }>('/api/curriculum/skills'),
   })
-  const { data: examData } = useQuery<{
+  const examQuery = useQuery<{
     exam: { id: number; title: string; date: string } | null
     plan: Plan | null
   }>({
@@ -135,12 +138,14 @@ export default function CurriculumPage() {
         '/api/curriculum/exam',
       ),
   })
+  const examData = examQuery.data
   const { data: sourcesData } = useQuery<{ sources: SourceRow[] }>({
     queryKey: ['sources-for-course'],
     queryFn: () => apiGet<{ sources: SourceRow[] }>('/api/reading'),
   })
 
   const [courseId, setCourseId] = useState<number | null>(null)
+  const { t: tFail } = useAppTranslator()
   const storedLocale = useStoredSetting<string>('language.locale')
   const [genOpen, setGenOpen] = useState(false)
   // A refused AI request (plan limit) is its own named state in the generator, not a toast.
@@ -156,7 +161,7 @@ export default function CurriculumPage() {
   ])
   const [examTitle, setExamTitle] = useState('')
   const [examDate, setExamDate] = useState('')
-  const [mock, setMock] = useState<MockExam | null>(null)
+  const [mock, setMock] = useState<PublicMockExam | null>(null)
   const [worryDump, setWorryDump] = useState('')
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [answers, setAnswers] = useState<Record<number, string>>({})
@@ -240,7 +245,8 @@ export default function CurriculumPage() {
       setCourseId(r.courseId)
       toast({ title: 'Course created', tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const builderValid =
@@ -290,12 +296,13 @@ export default function CurriculumPage() {
       setExamTitle('')
       toast({ title: 'Exam target saved', tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const startMock = useMutation({
     mutationFn: async () => {
-      const body = await apiSend<{ ok: boolean; exam?: MockExam; error?: string }>(
+      const body = await apiSend<{ ok: boolean; exam?: PublicMockExam; error?: string }>(
         '/api/curriculum/exam',
         'POST',
         {
@@ -305,24 +312,22 @@ export default function CurriculumPage() {
         },
       )
       if (!body.ok) throw new Error(body.error ?? 'failed')
-      return body as { exam: MockExam }
+      return body as { exam: PublicMockExam }
     },
     onSuccess: (r) => setMock(r.exam),
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const submitMock = useMutation({
     mutationFn: async () => {
       if (!mock) return
-      const results = mock.questions.map((q) => {
-        const answer = (answers[q.index] ?? '').trim().toLowerCase()
-        const correct =
-          q.options && q.correctIndex !== undefined
-            ? String.fromCharCode(97 + q.correctIndex) === answer ||
-              q.options[q.correctIndex]!.toLowerCase() === answer
-            : q.answers.some((a) => a.toLowerCase() === answer)
-        return { cardId: q.cardId, outcome: correct ? 1 : 0 }
-      })
+      // The paper arrives without its keys, so nothing here can score it: send what the taker
+      // wrote and let the server decide.
+      const results = mock.questions.map((q) => ({
+        cardId: q.cardId,
+        answer: answers[q.index] ?? '',
+      }))
       const body = await apiSend<{
         ok: boolean
         graded?: { pKnownAfter: number }[]
@@ -345,15 +350,14 @@ export default function CurriculumPage() {
       setAnswers({})
       toast({ title: 'Mock exam graded', tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   // GSAP moment: the "Study next" recommendation rows rise in with a capped
   // stagger when they scroll into view (rows are not framer-animated; the
   // page beats are ClayIn's — one animation owner per element).
   const recommendationsRevealRef = useGsapReveal<HTMLUListElement>()
-  const elapsedMin = startedAt ? Math.floor((Date.now() - startedAt) / 60_000) : 0
-  const remaining = mock ? Math.max(0, mock.minutes - elapsedMin) : 0
 
   return (
     // Entrance choreography: header and remedial strip rise in on the clay
@@ -809,6 +813,14 @@ export default function CurriculumPage() {
                   ))}
                 </div>
               </div>
+            ) : examQuery.isError ? (
+              <LocalizedLoadFailure
+                error={examQuery.error}
+                what={tFail('failure.what.exam')}
+                onRetry={() => void examQuery.refetch()}
+              />
+            ) : examQuery.isPending ? (
+              <Skeleton className="h-10 w-full rounded-2xl" />
             ) : (
               <div className="flex flex-wrap items-end gap-2">
                 <input
@@ -875,13 +887,7 @@ export default function CurriculumPage() {
                   <div className="font-semibold">
                     {mock.title} — {mock.questions.length} questions
                   </div>
-                  <div className={`font-mono text-lg ${remaining <= 2 ? 'text-danger-text' : ''}`}>
-                    {remaining}:
-                    {String(60 - (Math.floor((Date.now() - startedAt) / 1000) % 60)).padStart(
-                      2,
-                      '0',
-                    )}
-                  </div>
+                  <MockClock limitMinutes={mock.minutes} startedAt={startedAt} />
                 </div>
                 {mock.questions.map((q) => (
                   <div

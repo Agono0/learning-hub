@@ -98,21 +98,24 @@ export function redoEntry(stack: HistoryStack): UndoResult {
 }
 
 /** Rule 3: the history row names the widget and the number of fields. */
-export function entryLabel(entry: ConfigEntry): { key: string; params: Record<string, string> } {
+export function entryLabel(entry: ConfigEntry): {
+  key: string
+  params: Record<string, string | number>
+} {
   return {
     key: 'designer.history.config',
-    params: { widget: entry.widgetTitle, count: String(entry.fields.length) },
+    params: { widget: entry.widgetTitle, count: entry.fields.length },
   }
 }
 
 /** Rule 6: the announcement says what was undone, politely. */
 export function undoAnnouncement(entry: ConfigEntry): {
   key: string
-  params: Record<string, string>
+  params: Record<string, string | number>
 } {
   return {
     key: 'designer.history.undid',
-    params: { widget: entry.widgetTitle, count: String(entry.fields.length) },
+    params: { widget: entry.widgetTitle, count: entry.fields.length },
   }
 }
 

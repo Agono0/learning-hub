@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l10a_arena_economy } from '@learning-hub/core/i18n/catalogs/lanes/l10a-arena-economy'
+import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 
 registerLaneCatalogs({
+  'm1-state-messages': en_m1_state_messages,
   'l10a-arena-economy': en_l10a_arena_economy,
 })

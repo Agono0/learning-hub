@@ -16,7 +16,7 @@
  * as missing rather than named, because the screen cannot tell the two apart
  * without saying that a note they cannot open exists.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   NotePathError,
@@ -39,6 +39,7 @@ import {
   type DisplayMode,
 } from '@learning-hub/core/knowledge/link-display'
 import { apiGet } from '@/lib/transport'
+import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Panel, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -85,9 +86,31 @@ export function NotePathsStudio() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
 
+  const [workspaceId, setWorkspaceId] = useState('')
+
+  // `/api/pages` refuses any request without a workspace id (`pageScope`, pages/route.ts:81), so
+  // this list never arrived and the screen said "The notes could not be loaded" on every load
+  // (#3004). The id comes from the house resolver the sites and glossary screens use: the
+  // remembered workspace when it is one the account can see, else the first visible one.
+  useEffect(() => {
+    let alive = true
+    void loadActiveWorkspaceId()
+      .then((id) => {
+        if (alive) setWorkspaceId(id)
+      })
+      .catch(() => {
+        if (alive) setWorkspaceId('')
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
   const pagesQ = useQuery({
-    queryKey: ['pages'],
-    queryFn: () => apiGet<{ pages: PageRow[] }>('/api/pages'),
+    queryKey: ['pages', workspaceId],
+    queryFn: () =>
+      apiGet<{ pages: PageRow[] }>(`/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`),
+    enabled: workspaceId !== '',
   })
   const pages = pagesQ.data?.pages ?? []
 

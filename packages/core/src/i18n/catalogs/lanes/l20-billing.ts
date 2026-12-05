@@ -10,6 +10,10 @@ export const en: Record<string, string> = {
   'billing.error': 'The billing records could not be loaded.',
   'billing.retry': 'Try again',
   'billing.owner-only': 'The billing screen is for the workspace owner and the billing contacts.',
+  'billing.owner-only.names': 'Ask {owners} to open billing for you.',
+  'billing.owner-only.hint':
+    'The workspace owner can open this screen, and can give you access from the member list.',
+  'billing.owner-only.members': 'See the workspace members',
   'billing.record-only':
     'These are records. Nothing on this screen charges a card, starts a payment or stores card details.',
   'billing.currency': 'Billing currency',
@@ -236,4 +240,6 @@ export const en: Record<string, string> = {
   'billing.records.archive.preset.last-quarter': 'last quarter',
   'billing.records.archive.preset.all': 'all time',
   'billing.records.archive.presets': 'Archive presets: {presets}',
+  'stepup.unavailable':
+    'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
 }

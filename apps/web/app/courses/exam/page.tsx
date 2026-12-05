@@ -13,9 +13,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type ExamResult } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton, LoadFailure } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
-import { ExerciseInput, defaultAnswer, isAnswerReady, type AnswerValue } from '@/ui/exercises'
+import {
+  ExerciseInput,
+  defaultAnswer,
+  isAnswerReady,
+  toExamAnswer,
+  type AnswerValue,
+} from '@/ui/exercises'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
@@ -45,7 +51,7 @@ function ExamSkeleton() {
 function Exam() {
   const id = useIdParam()
   const qc = useQueryClient()
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.exam(id ?? 0),
     queryFn: () => curriculumApi.exam(id!),
     enabled: id !== null,
@@ -57,7 +63,7 @@ function Exam() {
     mutationFn: () =>
       curriculumApi.submitExam(
         id!,
-        data!.exercises.map((e, i) => answers[i] ?? defaultAnswer(e) ?? null),
+        data!.exercises.map((e, i) => toExamAnswer(e, answers[i])),
       ),
     onSuccess: (r) => {
       setResult(r)
@@ -96,8 +102,8 @@ function Exam() {
       />
     )
   if (isLoading) return <ExamSkeleton />
-  if (error || !data)
-    return <Callout tone="danger">{error?.message ?? 'This course has no final exam.'}</Callout>
+  if (error) return <LoadFailure error={error} what="this exam" onRetry={() => void refetch()} />
+  if (!data) return <Callout tone="danger">This course has no final exam.</Callout>
 
   const unanswered = data.exercises.filter(
     (e, i) => !isAnswerReady(e, answers[i] ?? defaultAnswer(e)),
@@ -221,9 +227,7 @@ function Exam() {
                   {r.feedback.map((f, j) => (
                     <p key={j}>{f}</p>
                   ))}
-                  {r.explanation && (
-                    <Markdown className="text-secondary">{r.explanation}</Markdown>
-                  )}
+                  {r.explanation && <Markdown className="text-secondary">{r.explanation}</Markdown>}
                   {data.itemKeys?.[i] ? <ReportMarkedAnswer itemId={data.itemKeys[i]!} /> : null}
                 </div>
               )}
