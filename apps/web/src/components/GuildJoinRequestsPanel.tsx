@@ -101,7 +101,7 @@ export function GuildJoinRequestsPanel({
   guildId,
   alias,
   canManage,
-  locale = 'en',
+  locale,
 }: {
   guildId: number | null
   alias: string

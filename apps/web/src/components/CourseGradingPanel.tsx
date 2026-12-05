@@ -87,7 +87,7 @@ export function FeedbackCard({ feedback, t }: { feedback: FeedbackView; t: Trans
 export function CourseGradingPanel({
   submissionId,
   courseId,
-  locale = 'en',
+  locale,
 }: {
   submissionId: number | null
   courseId: number | null

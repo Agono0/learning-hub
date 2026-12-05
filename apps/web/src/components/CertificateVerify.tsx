@@ -18,13 +18,14 @@ import './shared-lane-catalogs'
 export function VerifyResult({
   check,
   t,
-  locale = 'en',
+  locale,
 }: {
   check: PublicVerifyBody
   t: Translator
   locale?: string
 }) {
-  const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { timeZone: 'UTC' })
+  const day = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale ?? t.locale, { timeZone: 'UTC' })
   if (!check.found) {
     return (
       <p role="status" className="text-sm" data-testid="verify-miss">
@@ -48,8 +49,9 @@ export function VerifyResult({
   )
 }
 
-export function CertificateVerify({ locale = 'en' }: { locale?: string }) {
-  const t = useAppTranslator(locale)
+export function CertificateVerify({ locale: localeProp }: { locale?: string }) {
+  const t = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const [code, setCode] = useState('')
   const [check, setCheck] = useState<PublicVerifyBody | null>(null)
   const [limited, setLimited] = useState<string | null>(null)

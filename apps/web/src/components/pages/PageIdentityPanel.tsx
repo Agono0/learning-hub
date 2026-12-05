@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { apiSend } from '@/lib/transport'
+import { currentAppLocale } from '@/lib/app-locale'
 import {
   COVER_GRADIENTS,
   PAGE_ICON_MAX,
@@ -68,7 +69,7 @@ export function IdentityView({
   headerDate = null,
   onSaveFooter,
   onSaveHeaderDate,
-  locale = 'en',
+  locale = currentAppLocale(),
   saved = null,
   error = null,
   t = t0,

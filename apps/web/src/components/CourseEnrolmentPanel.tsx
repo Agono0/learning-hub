@@ -109,7 +109,7 @@ export function CourseList({ courses, t }: { courses: LearnerCourseRow[]; t: Tra
 
 export function CourseEnrolmentPanel({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number | null
   locale?: string
@@ -185,8 +185,8 @@ export function CourseEnrolmentPanel({
           <>
             <CourseLanguageLine
               language={view.language ?? null}
-              appLanguage={locale}
-              locale={locale}
+              appLanguage={t.locale}
+              locale={t.locale}
               showStance={false}
               testId="enrol-language"
             />

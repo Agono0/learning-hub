@@ -14,6 +14,7 @@
 import React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { currentAppLocale } from '@/lib/app-locale'
 import { motionOK } from '@/lib/motion'
 import { GuestBanner, GuestEndedNotice } from './GuestBanner'
 import { GUEST_THEME_KEY, useGuestSession } from './use-guest-session'
@@ -522,7 +523,7 @@ export function ReaderRefusal({ t }: { t: (key: string) => string }) {
 export function PublicReader({
   token,
   t,
-  locale = 'en',
+  locale = currentAppLocale(),
 }: {
   token: string
   t: (key: string, params?: Record<string, string | number>) => string
