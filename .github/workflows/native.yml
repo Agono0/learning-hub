@@ -200,6 +200,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK=$(ls apps/native/src-tauri/gen/android/app/build/outputs/apk/**/*arm64-v8a*.apk | head -1)
+          APK=$(find apps/native/src-tauri/gen/android/app/build/outputs/apk -name "*arm64-v8a*.apk" | head -1)
           cp "$APK" Learning-HUB-arm64-v8a.apk
           gh release create "playtest-arm64-${GITHUB_SHA::7}" Learning-HUB-arm64-v8a.apk --prerelease --target "$GITHUB_SHA" --title "arm64 playtest ${GITHUB_SHA::7}" --notes "arm64-v8a sideload build from ${GITHUB_SHA}"
