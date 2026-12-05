@@ -14,8 +14,8 @@ wrong here is reported, not changed.
   test keeps the two in step, so the shim tree is the complete list of HTTP entry points.
 - The unit is the **method**, not the file. A path with `GET` and `POST` is two rows, because the two can and
   do differ: `/api/collaborative` answers GET to a member through a seat check and refuses POST to anyone but
-  the owner, and `/api/notifications/prefs` splits three ways. Five paths in the tree disagree with themselves
-  this way.
+  the owner, and `/api/notifications/prefs` splits three ways. 13 paths in the tree
+  disagree with themselves this way.
 - For each method the handler body was read, then the guard it calls was resolved through imports, local
   helpers and re-export chains (up to two hops). That is how a route guarded only by `pageScope`,
   `courseActor`, `examRequest`, `requireSeat` or a re-exported `DELETE` gets credited to the function that
