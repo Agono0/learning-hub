@@ -126,8 +126,17 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
   // is what the address itself is supposed to be the only proof of.
   if (!member && !guestAllowed) return gone()
 
-  const pages = listStoredPages(record.workspaceId)
   const live = listLivePublishedPages(record.workspaceId, now)
+  // The page tree is read for one reason: a publication with `includeChildren` carries down to pages
+  // that have no address of their own, and that walk needs parent links to find them. When nothing
+  // live publishes that way, `resolvePublicTokens` returns exactly the same map without the tree
+  // (its walk has nothing to descend), and the reader's children list below is empty anyway - so a
+  // workspace that publishes pages one at a time does not read every page it owns to serve one of
+  // them (#2385). The set is still read whenever it can change the answer.
+  const pages =
+    record.includeChildren || live.some((row) => row.includeChildren)
+      ? listStoredPages(record.workspaceId)
+      : []
   const tokens = resolvePublicTokens({
     published: live.map((row) => ({
       pageId: row.pageId,
