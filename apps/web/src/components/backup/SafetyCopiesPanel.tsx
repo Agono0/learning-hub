@@ -10,7 +10,8 @@ import {
   undoConfirmed,
   type SafetySnapshot,
 } from '@learning-hub/core/backup-safety/index'
-import { useAppFormatters } from '@/lib/format'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { useStoredSetting } from '@/lib/settings-store'
 import { SAFETY_STRINGS, fill, type SafetyLocale } from './safety-strings'
 
 export interface SafetyCopiesPanelProps {
@@ -25,7 +26,8 @@ export interface SafetyCopiesPanelProps {
 }
 
 export function SafetyCopiesPanel(props: SafetyCopiesPanelProps) {
-  const { number } = useAppFormatters()
+  const numerals = useStoredSetting<string>('language.numerals')
+  const number = (value: number) => formatNumber(value, props.locale, undefined, numerals)
   const s = SAFETY_STRINGS[props.locale]
   const dir = props.locale === 'ar' ? 'rtl' : 'ltr'
   const [openId, setOpenId] = useState<string | null>(props.initialOpenId ?? null)
