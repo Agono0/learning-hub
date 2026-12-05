@@ -903,7 +903,8 @@ export const ar: Record<string, string> = {
   's4m.inquirystudio.21': 'انتقل إلى منضدة العمل ونفّذ التجربة رقم {n}',
   's4m.inquirystudio.22': 'التجربة رقم {n}',
   's4m.inquirystudio.23': 'معزول بصرامة وفق VOTAT',
-  's4m.inquirystudio.24': 'مُشوَّش (عدد المتغيّرات المتغيّرة: {n})',
+  's4m.inquirystudio.24':
+    '{n, plural, zero {مُشوَّش (لم يتغيّر أي متغيّر)} one {مُشوَّش (تغيّر متغيّر واحد)} two {مُشوَّش (تغيّر متغيّران)} few {مُشوَّش (تغيّرت # متغيّرات)} many {مُشوَّش (تغيّر # متغيّرًا)} other {مُشوَّش (تغيّر # متغيّر)}}',
   's4m.inquirystudio.25': '+ تشغيل تجربة معاملات أخرى',
   's4m.inquirystudio.26': 'انتقل إلى بوتقة الشذوذ',
   's4m.inquirystudio.27': 'الخطوة {n}: بوتقة الأدلة الشاذة ({cite})',
