@@ -1,9 +1,15 @@
 name: Release CI
 
-# The complete pipeline, run for a release and never for a pull request or a push to main (owner's
-# rule, 2026-12-05: no CI on PRs at all; main gets the partial typecheck/lint/fast-suite workflow in
-# ci.yml; the build and the full suites live here). Runs on a version tag, the same trigger as
-# native.yml, or by hand.
+# The complete pipeline: a release runs on a version tag (the same trigger as native.yml) or by
+# hand, and never for a pull request (owner's rule, 2026-12-05: no CI on PRs at all; the build and
+# the full suites live here).
+#
+# ONE EXCEPTION, AND IT IS NOT A RELEASE: a push to main that touches a file the static export reads
+# runs the `export` job alone. The raw-key check in that job is a ratchet on main and nothing was
+# running it there, so it could drift unread for as long as no tag was cut; a tag is too rare a
+# moment to notice. The plan job turns the other jobs off for that event (scripts/ci-changes.mjs,
+# releasePlan, --export-only), and `paths:` is the gate: a docs change, a workflow-only change or a
+# change to a package the web app does not depend on starts no run at all.
 #
 # Why the build and a real page render are in it: while ci.yml was paused to typecheck-only, nothing
 # built the app or opened a page, and main showed the error boundary on every route with CI green
@@ -27,15 +33,39 @@ name: Release CI
 # compile error), so `ui` and everything else behind `build` has been skipped in every run since
 # this file was written. The shard timings file is therefore empty today and the plan falls back to
 # the old file-order split. The first green run fills it (see scripts/ui-shard-plan.mjs).
+# Two events, two different amounts of work, and they must not be confused:
+#  - a version tag is a release and runs every job. Path filters are not evaluated on a tag push
+#    (docs.github.com, workflow syntax: "Path filters are not evaluated for pushes of tags"), so
+#    the `paths:` list below cannot skip a release; the tag flow is exactly what it was.
+#  - a push to main runs the `export` job and nothing else, and only when the push changed something
+#    the static export reads: the web app, the packages it depends on (apps/web/package.json lists
+#    @learning-hub/core, /db and /ai-adapters), the lockfile, the export scripts, or this file and
+#    the setup action every job uses. A guard's own test is on the list too: a change to a check
+#    always re-runs the thing it guards.
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    paths:
+      - 'apps/web/**'
+      - 'packages/core/**'
+      - 'packages/db/**'
+      - 'packages/ai-adapters/**'
+      - 'bun.lock'
+      - 'package.json'
+      - 'scripts/tauri-web.mjs'
+      - 'scripts/build-hub-worker.mjs'
+      - 'scripts/run-checks.mjs'
+      - 'scripts/check-prerender-raw-keys.mjs'
+      - 'scripts/check-prerender-raw-keys.test.mjs'
+      - '.github/workflows/release-ci.yml'
+      - '.github/actions/**'
   workflow_dispatch:
     inputs:
       scope:
         description: >-
           auto skips the jobs this branch's diff cannot affect; full runs every job. A tag push
-          and main always run every job.
+          runs every job, and so does a dispatch on main; a push to main runs the export job alone.
         type: choice
         options: ['auto', 'full']
         default: 'auto'
@@ -104,7 +134,9 @@ jobs:
         id: plan
         # A release run proves a tree, so the safe default is every job. Affected-only is an
         # opt-in that a manual dispatch on a branch gets, and only when a merge base exists.
-        # Nothing here can skip a job on a tag or on main.
+        # A tag push cannot be narrowed at all. The one narrowing is a push to main, which runs the
+        # export job alone: the trigger's `paths:` filter is what says such a push can reach the
+        # export, so there is nothing left to decide here.
         env:
           SCOPE: ${{ inputs.scope }}
           EVENT: ${{ github.event_name }}
@@ -114,7 +146,12 @@ jobs:
           set -euo pipefail
           args=(--release)
           why=''
-          if [ "$EVENT" != 'workflow_dispatch' ]; then
+          if [ "$EVENT" = 'push' ] && [ "$REF" = 'refs/heads/main' ]; then
+            # Not a release: one job, the export guard. The other jobs here would re-prove a tree
+            # the next release proves anyway, and a main push is not the moment for a 15-job run.
+            echo 'export-only: a push to main runs the export guard, no other job'
+            args+=(--export-only)
+          elif [ "$EVENT" != 'workflow_dispatch' ]; then
             why="a $EVENT run is a release: every job"
           elif [ "$SCOPE" = 'full' ]; then
             why='scope=full was asked for'
