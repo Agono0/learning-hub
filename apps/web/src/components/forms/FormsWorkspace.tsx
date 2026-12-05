@@ -243,6 +243,7 @@ export function FormsWorkspace() {
                 formId={form.id}
                 settings={form.settings}
                 saved={loadForms}
+                locale={tr.locale}
               />
               <FormFieldsEditor
                 key={form.id}
@@ -250,6 +251,7 @@ export function FormsWorkspace() {
                 properties={propertiesOf(form)}
                 changed={loadForms}
                 publicId={form.publicId}
+                locale={tr.locale}
               />
             </>
           ) : null}
@@ -276,6 +278,7 @@ export function FormsWorkspace() {
                 settings={form.settings}
                 timeLimitMinutes={form.timeLimitMinutes}
                 saved={loadForms}
+                locale={tr.locale}
               />
             </>
           ) : null}
