@@ -76,6 +76,13 @@ export const ar: Record<string, string> = {
   'cards.browser.applied':
     '{n, plural, zero {لم تتغيّر أي بطاقة.} one {تم تغيير بطاقة واحدة.} two {تم تغيير بطاقتين.} few {تم تغيير # بطاقات.} many {تم تغيير # بطاقة.} other {تم تغيير # بطاقة.}}',
   'cards.browser.undo': 'تراجع',
+  'cards.browser.sort': 'ترتيب حسب',
+  'cards.browser.sort.created': 'أحدث إضافة',
+  'cards.browser.sort.due': 'تاريخ الاستحقاق',
+  'cards.browser.sort.text': 'نص البطاقة',
+  'cards.browser.sort.dir': 'اتجاه الترتيب',
+  'cards.browser.sort.asc': 'تصاعدي',
+  'cards.browser.sort.desc': 'تنازلي',
   'cards.browser.undone':
     '{n, plural, zero {لم تُعَد أي بطاقة.} one {أُعيدت بطاقة واحدة.} two {أُعيدت بطاقتان.} few {أُعيدت # بطاقات.} many {أُعيدت # بطاقة.} other {أُعيدت # بطاقة.}}',
   'cards.browser.undo.refused.reviewed-since':
