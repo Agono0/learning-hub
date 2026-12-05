@@ -16,6 +16,7 @@ import { buildFeedbackInsight } from '@learning-hub/core/courses/feedback-insigh
 import { findRatingFields } from '@learning-hub/core/courses/feedback-guards'
 import { FeedbackInsightPanel } from '../src/components/FeedbackInsightPanel'
 import { LearnerFeedbackPanel } from '../src/components/LearnerFeedbackPanel'
+import { UnitFeedbackAction } from '../src/components/UnitFeedbackAction'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const DAY = 86_400_000
@@ -130,7 +131,7 @@ describe('the lms-feedback lane', () => {
     }
   })
   it('covers every lmsfb key the two panels call', () => {
-    const src = ['LearnerFeedbackPanel', 'FeedbackInsightPanel']
+    const src = ['LearnerFeedbackPanel', 'FeedbackInsightPanel', 'UnitFeedbackAction']
       .map((f) => readFileSync(join(__dirname, `../src/components/${f}.tsx`), 'utf8'))
       .join('\n')
     const called = [...src.matchAll(/t\(\s*['`](lmsfb\.[a-zA-Z.\-]+)/g)].map((m) => m[1]!)
@@ -188,5 +189,35 @@ describe('the exam item analysis beside the notes (LMS-052, LMS-222 rule 1)', ()
     )
     expect(out).toContain('Median taken over 3 units, 1 with at least one note')
     expect(out).toContain('Most of your units have no notes')
+  })
+})
+
+describe('the Feedback action on a unit page (LMS-216)', () => {
+  const action = (over: Record<string, unknown> = {}) =>
+    React.createElement(UnitFeedbackAction, {
+      courseId: 'c1',
+      unitId: 'u1',
+      locale: 'en',
+      ...over,
+    })
+
+  it('offers the action, and the form carries the three kinds and the count', () => {
+    const closed = html(action())
+    expect(closed).toContain('Notes to the author of this unit')
+    expect(closed).not.toContain('characters of')
+    const open = html(action({ startOpen: true }))
+    expect(open).toContain('Unclear')
+    expect(open).toContain('Looks wrong')
+    expect(open).toContain('Suggestion')
+    expect(open).toContain('0 characters of 1000')
+    // The unit is the page's, so the learner is never asked for a unit id here.
+    expect(open).not.toContain('Unit id')
+    expect(open).not.toMatch(/type="range"|stars?\b|★/i)
+  })
+
+  it('renders in Arabic and mirrors', () => {
+    const out = html(action({ startOpen: true, locale: 'ar' }))
+    expect(out).toContain('dir="rtl"')
+    expect(out).toContain('ملاحظات إلى مؤلف هذه الوحدة')
   })
 })

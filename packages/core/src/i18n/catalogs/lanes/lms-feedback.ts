@@ -53,6 +53,10 @@ export const en: Record<string, string> = {
   'lmsfb.mine.cannotWithdraw': 'The author has read this note, so it cannot be withdrawn.',
   'lmsfb.load.error': 'Your notes could not be read.',
   'lmsfb.retry': 'Try again',
+  'lmsfb.unit.action': 'Notes to the author of this unit',
+  'lmsfb.unit.hint':
+    'Something here lost you? Tell its author. Only they see it, and it is never a rating.',
+  'lmsfb.unit.needEdition': 'Say which edition you are reading, for example 2026-autumn.',
   'lmsfb.insight.title': 'What learners said about each unit',
   'lmsfb.insight.window':
     '{days, plural, one {Notes from the last # day} other {Notes from the last # days}}. Compared only with your own units.',

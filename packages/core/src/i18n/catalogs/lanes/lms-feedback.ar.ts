@@ -51,6 +51,9 @@ export const ar: Record<string, string> = {
   'lmsfb.mine.cannotWithdraw': 'قرأ المؤلف هذه الملاحظة، فلا يمكن سحبها.',
   'lmsfb.load.error': 'تعذّرت قراءة ملاحظاتك.',
   'lmsfb.retry': 'حاول مرة أخرى',
+  'lmsfb.unit.action': 'ملاحظات إلى مؤلف هذه الوحدة',
+  'lmsfb.unit.hint': 'هل أضاعك شيء هنا؟ أخبر مؤلفه. لا يراها إلا هو، وهي ليست تقييمًا أبدًا.',
+  'lmsfb.unit.needEdition': 'اذكر النسخة التي تقرأها، مثل 2026-autumn.',
   'lmsfb.insight.title': 'ما قاله المتعلمون عن كل وحدة',
   'lmsfb.insight.window':
     '{days, plural, zero {ملاحظات آخر # يوم} one {ملاحظات آخر يوم} two {ملاحظات آخر يومين} few {ملاحظات آخر # أيام} many {ملاحظات آخر # يومًا} other {ملاحظات آخر # يوم}}. المقارنة مع وحداتك أنت فقط.',

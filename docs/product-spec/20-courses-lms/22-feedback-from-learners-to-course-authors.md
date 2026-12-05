@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The rules above each have a test.
 - **Test plan:** a length test; an edition-stamp test; a withdraw test..
 - **Sources:** `packages/db/src/schema.ts:383`.
-- **Baseline:** `[~]` the rules (`feedback.ts`), the table, the route, my-notes list and the `/courses/feedback` panel exist and are tested; a Feedback action on the unit page itself is not built.
+- **Baseline:** `[~]` the rules (`feedback.ts`), the table, the route, my-notes list and the `/courses/feedback` panel exist and are tested. The Feedback action on the unit page is built too (`UnitFeedbackAction`, mounted under the lesson): the unit is the page's, so the learner writes where the confusion happened, and the note goes into the same local queue, so it is listed and can be withdrawn on the notes page. One gap is recorded instead of papered over: this app keeps no course edition, so the action asks the learner which edition they are reading, prefilled with the last one they entered, rather than stamping the course's own.
 - **Arabic and RTL:** The text field accepts Arabic, sets direction from the first strong letter, and the counter uses the user's numerals.
 
 ### LMS-217 The author's inbox of notes
