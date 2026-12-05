@@ -83,10 +83,10 @@ import {
   MetacognitiveCalibrationCard,
   PageHeader,
   SelectField,
-  LoadFailure,
   Skeleton,
   useAnnounce,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'
 import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
@@ -962,7 +962,9 @@ function ReviewPageInner() {
         setSpeechFeedback(t('m1.review.speech.error'))
       }
     },
-    [gradeMutation],
+    // Every line the loop speaks or shows comes from `t`, so the callback has to rebuild when the
+    // language does. Without it the feedback stayed in whatever language the loop started in.
+    [gradeMutation, t],
   )
 
   useEffect(() => {
