@@ -108,7 +108,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [ ] A resolved conflict can be undone.
 - **Test plan:** UI, handler.
 - **Sources:** our design. The channel merge already records conflicts for review.
-- **Baseline:** [~] the data a result sheet needs exists: conflicts come back from `mergeUpdate`, `template_install_updates` stores them with status, level, note and `rolled_back_at`, and the rollback route restores the pre-update snapshot. The sheet itself (`template-runtime/UpdateResultSheet.tsx`) is not built.
+- **Baseline:** [~] the data a result sheet needs exists: conflicts come back from `mergeUpdate`, `template_install_updates` stores them with status, level, note and `rolled_back_at`, and the rollback route restores the pre-update snapshot. `template-runtime/UpdateResultSheet.tsx` renders the conflicts with keep-mine as the default and undo wired to the rollback route; where it opens after an apply, and the history tab control, are not built.
 - **Arabic and RTL:** Side by side versions mirror.
 
 ### VTB-520 Change log and update flow
@@ -138,7 +138,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [ ] History lists every applied update.
 - **Test plan:** unit (note rules, contradiction check), UI, handler.
 - **Sources:** our design. Rule 1 follows MKT-4000 in this spec.
-- **Baseline:** [~] rules and storage built: `template-package/change-log.ts` (note bounds, tagged entries, generated summary, contradiction warnings, manifest payload, translation fallback), the release columns and `repos/template-updates.ts`, `/api/templates/releases/[version]`, and 50 keys in both catalogues. The banner, sheet and history tab components are not built; the existing `ChannelUpdatesBanner` still shows channel updates only.
+- **Baseline:** [~] rules and storage built: `template-package/change-log.ts` (note bounds, tagged entries, generated summary, contradiction warnings, manifest payload, translation fallback), the release columns and `repos/template-updates.ts`, `/api/templates/releases/[version]`, and 50 keys in both catalogues. `template-runtime/UpdateBanner.tsx` renders the banner state from core (version, level, note, learner-data warning, size, deferred while open); the update sheet, the change log tab and the creator's release list are not built, and the existing `ChannelUpdatesBanner` still shows channel updates only.
 - **Arabic and RTL:** Change log lines carry the language tag of the note.
 
 ### VTB-521 Update checking
