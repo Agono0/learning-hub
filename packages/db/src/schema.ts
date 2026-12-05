@@ -783,9 +783,7 @@ export const courseTeachingAdaptations = table(
       .references(() => courses.id, { onDelete: 'cascade' }),
     userId: text('user_id').notNull(),
     /** `{ teaching: TeachingConfigPatch, presentation: {...} }` — validated on write, never trusted. */
-    adaptations: text('adaptations', { mode: 'json' })
-      .$type<Record<string, unknown>>()
-      .notNull(),
+    adaptations: text('adaptations', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     /** The profile that produced it, for the learner's own "why" line. Never a diagnosis. */
     label: text('label'),
     updatedAt: text('updated_at').notNull(),
@@ -8237,10 +8235,60 @@ export const courseAnnouncements = table(
     recipients: integer('recipients').notNull(),
     /** Withdrawing hides it from the course page and keeps the record. */
     withdrawnAt: integer('withdrawn_at'),
+    /** 'routine', 'important' or 'material_change' (the generated notice of LMS-195). Migration 717. */
+    kind: text('kind').notNull().default('routine'),
+    /** The earlier announcement this one corrects (LMS-196 rule 4): a correction is a new row. */
+    correctsId: integer('corrects_id'),
   },
   (t) => [index('course_announcements_course_idx').on(t.courseId, t.postedAt)],
 )
 export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
+
+/**
+ * A learner's notification level for one course (LMS-198): 'all', 'important' or 'none'. It covers
+ * announcements only, never discussion replies. No teacher query reads this table (rule 6).
+ */
+export const courseNotificationLevels = table(
+  'course_notification_levels',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    level: text('level').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('course_notification_levels_uq').on(t.courseId, t.userId)],
+)
+
+/**
+ * What was decided about notifying one learner of one announcement (LMS-194, LMS-199). It records
+ * the decision and its reason, never an open or a read: no column here says a learner saw anything.
+ * `send_no` is 1 for the first send and counts a re-send as its own action.
+ */
+export const courseAnnouncementDeliveries = table(
+  'course_announcement_deliveries',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    announcementId: integer('announcement_id')
+      .notNull()
+      .references(() => courseAnnouncements.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    sendNo: integer('send_no').notNull().default(1),
+    /** A notification-center DeliveryDecision. */
+    decision: text('decision').notNull(),
+    reason: text('reason').notNull(),
+    push: integer('push', { mode: 'boolean' }).notNull(),
+    /** When the push goes out; null when it is never pushed. */
+    deliverAt: integer('deliver_at'),
+    decidedAt: integer('decided_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('course_announcement_deliveries_uq').on(t.announcementId, t.userId, t.sendNo),
+    index('course_announcement_deliveries_decided_idx').on(t.decidedAt),
+  ],
+)
 
 /**
  * Who teaches a course (LMS-056 roles, LMS-205 a record that survives the teacher leaving). A row is
