@@ -1268,8 +1268,10 @@ export const ar: Record<string, string> = {
   'designer.inspector.export': 'حفظ في ملف',
   'designer.inspector.validate': 'تحقق',
   'designer.inspector.apply': 'تطبيق',
-  'designer.history.config': 'إعدادات {widget}، {count} حقول',
-  'designer.history.undid': 'تم التراجع عن إعدادات {widget}، {count} حقول',
+  'designer.history.config':
+    'إعدادات {widget}، {count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}',
+  'designer.history.undid':
+    'تم التراجع عن إعدادات {widget}، {count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}',
   'designer.history.undo': 'تراجع',
   'designer.history.redo': 'إعادة',
   'designer.move.up': 'نُقل {name} مكانًا واحدًا إلى أعلى',

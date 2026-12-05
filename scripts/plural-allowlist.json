@@ -147,5 +147,9 @@
   "collab.search.toolbar.rows": "a count that follows a colon after a label; no counted noun in the sentence",
   "s4m.chrome.step": "position in a sequence: Step {n}; the number is the step's position, not a quantity of anything",
   "s4m.chrome.analogN": "position in a sequence: Analog {n} of a set of named domains; the number labels the entry and no counted noun agrees with it",
-  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it"
+  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it",
+  "designer.checklist.itemLabel": "position in a sequence: Item {n}; the number is an item number, not a quantity",
+  "designer.checklist.toggleLabel": "position in a sequence: Tick item {n}; the number is an item number",
+  "designer.find.count": "position in a sequence: {n} of {total} matches; the number is a position in the find list",
+  "designer.validation.saveBlocked": "partitive: {count} من الإعدادات. The noun is definite after من and does not inflect for the number"
 }
