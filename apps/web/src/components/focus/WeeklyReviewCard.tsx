@@ -13,6 +13,7 @@
  * The saved review is the core `reviewPage` object, keyed by its week.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { formatNumber } from '@learning-hub/core'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
@@ -26,6 +27,7 @@ import {
   clampQuestion,
   defaultReviewSchedule,
   dueReviewWeek,
+  nextReviewAt,
   reviewPage,
   suggestionKey,
   suggestionParams,
@@ -128,6 +130,12 @@ export function WeeklyReviewCard() {
 
   const completedWeeks = state.pages.map((page) => page.week)
   const open = week !== null && shouldPrompt(week.week, state.skips, completedWeeks)
+  // When the review is not open, the page said nothing at all about why: a reader could not tell
+  // whether it was skipped, not due yet, or broken (#2713).
+  const nextAt = useMemo(
+    () => (now === null ? null : nextReviewAt(now, defaultReviewSchedule(REVIEW_FIRST_DAY_OF_WEEK))),
+    [now],
+  )
   const tooLong = question.trim().length > QUESTION_MAX_LENGTH
   const skipped = week !== null && state.skips.some((skip) => skip.week === week.week)
   const savedPage = week === null ? undefined : state.pages.find((page) => page.week === week.week)
@@ -177,6 +185,20 @@ export function WeeklyReviewCard() {
     <Panel className="space-y-4" aria-label={t('focWeek.title')}>
       <p className="text-xs text-tertiary">
         {t('focWeek.weekOf', { from: week.week, to: week.to })}
+      </p>
+
+      <p className="text-xs text-tertiary" role="status">
+        {open
+          ? t('focWeek.due')
+          : t('focWeek.nextReview', {
+              date: nextAt === null ? '' : nextAt.toLocaleDateString(locale, { dateStyle: 'medium' }),
+            })}
+      </p>
+
+      <p className="text-xs text-tertiary">
+        <Link href="/weekly" className="underline">
+          {t('focWeek.weeklyLink')}
+        </Link>
       </p>
 
       <dl className="grid grid-cols-3 gap-2">
