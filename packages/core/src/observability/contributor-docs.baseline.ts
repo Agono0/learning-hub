@@ -6,10 +6,13 @@
  * diff someone reads. `unreachableDocs` is recorded but not enforced - it is the skipped rule, and the
  * reason and the follow-up that removes the skip are in `CONTRIBUTOR_SKIPPED`.
  *
- * `forbiddenTaught` is 4, not 0: CONTRIBUTING.md on main teaches `npm test`, `npm run test:e2e`,
- * `npm run build` and `npm run check` at lines 29, 30, 31 and 34. The rule is right and the guide is
- * wrong; the docs lane owns that fix, and until it lands this number is a ceiling rather than a
- * promise. `unreachableDocs` is 52 of 85 for the same reason, and it is the skipped rule.
+ * `forbiddenTaught` is 1, not 0: README.md line 109 teaches `android:build`, which AGENTS.md rule 17
+ * forbids locally. It was 4 when this baseline was recorded, when CONTRIBUTING.md also taught
+ * `npm test`, `npm run test:e2e`, `npm run build` and `npm run check` at lines 29, 30, 31 and 34. The
+ * guides were fixed since and those 3 entries were slack this growth-only ratchet cannot see. The rule
+ * is right and the guide is still wrong, so the docs lane owns the last one, and until it lands this
+ * number is a ceiling rather than a promise. `unreachableDocs` is 60 of 95 for the same reason, and it
+ * is the skipped rule.
  */
 import type { ContributorAnalysis } from './contributor-docs'
 
@@ -25,7 +28,7 @@ export const CONTRIBUTOR_DOCS_BASELINE: ContributorDocsBaseline = {
   commit: '13a7b0d84',
   counts: {
     gateStated: 1,
-    forbiddenTaught: 4,
+    forbiddenTaught: 1,
     allowedMissing: 0,
     topLevelDocs: 85,
     unreachableDocs: 52,

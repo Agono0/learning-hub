@@ -30,12 +30,15 @@ export interface SpecHonestyBaseline {
 export const SPEC_HONESTY_BASELINE: SpecHonestyBaseline = {
   measuredAt: '2026-12-02T02:03:11.574Z',
   commit: '1d2c16a03',
+  // `dangling` lowered from 1104 to 1075 on 2026-12-05: the tree measures 1075 at f73fe08e, and
+  // the other 29 were slack the growth-only ratchet cannot see. The remaining counts are still the
+  // 2026-12-02 measurement; refreshing them is a separate, deliberate re-baseline.
   counts: {
     files: 7207,
     pinned: 3956,
     definitions: 31347,
     citations: 126819,
-    dangling: 1104,
+    dangling: 1075,
     duplicates: 1,
   },
 }
