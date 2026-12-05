@@ -77,6 +77,82 @@ function lastOpened(value: string | null | undefined, never: string, lang: Direc
   }).format(date)
 }
 
+/**
+ * The shelf: every source, how far you got, and when you last opened it. This is the whole of
+ * direction C, and direction A opens the same list beside the passage from "Shelf - n sources",
+ * so the code has one list and the page has one meaning for it.
+ */
+function ShelfList({
+  sources,
+  activeId,
+  onSelect,
+  onAddSource,
+  c,
+  lang,
+  t,
+}: {
+  sources: DirectionSource[]
+  activeId: number | null
+  onSelect: (id: number) => void
+  onAddSource: () => void
+  c: (key: string, params?: Record<string, string | number>) => string
+  lang: DirectionLang
+  t: (key: string) => string
+}) {
+  return (
+    <div className="panel p-0">
+      <div className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-2 dark:border-(--hub-border)">
+        <span className="text-xs uppercase tracking-wide text-tertiary">
+          {c('c.sort')}: {c('c.progress')}
+        </span>
+        <span className="text-xs text-tertiary">{c('a.sources', { count: sources.length })}</span>
+      </div>
+      {sources.length === 0 ? (
+        <div className="px-4 py-6">
+          <h2 className="text-base font-semibold text-strong">{c('c.emptyTitle')}</h2>
+          <p className="mt-1 text-sm text-secondary">{c('c.emptyBody')}</p>
+          <Button variant="primary" className="mt-3" onClick={onAddSource}>
+            <Plus className="h-4 w-4" aria-hidden /> {c('c.add')}
+          </Button>
+        </div>
+      ) : (
+        <ul className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
+          {sources.map((source) => (
+            <li key={source.id}>
+              <button
+                type="button"
+                onClick={() => onSelect(source.id)}
+                aria-pressed={source.id === activeId}
+                className="block min-h-11 w-full px-4 py-3 text-start"
+              >
+                <div className="flex items-baseline justify-between gap-3">
+                  <span dir="auto" className="min-w-0 truncate text-sm font-medium text-body">
+                    {source.title}
+                  </span>
+                  <span className="shrink-0 text-xs text-tertiary">{pct(source.position, lang)}</span>
+                </div>
+                <div className="mt-1.5">
+                  <ProgressBar
+                    percent={source.position}
+                    label={c('a.progress', { percent: pct(source.position, lang) })}
+                    className="h-1"
+                  />
+                </div>
+                <div className="mt-1 flex items-center justify-between gap-2 text-xs text-tertiary">
+                  <span>{kindLabel(source.kind, t)}</span>
+                  <span>
+                    {c('c.lastOpened')}: {lastOpened(source.lastReadAt, c('c.never'), lang)}
+                  </span>
+                </div>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 export function ReadingDirections(props: ReadingDirectionsProps) {
   const { variant, lang, sources, detail, onSelect, onContinue, onAddSource, t } = props
   const c = directionCopy(READING_DIRECTION_COPY, lang)
@@ -111,6 +187,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
           }
         />
 
+        <div className={shelfOpen ? 'flex flex-col gap-4 md:flex-row md:items-start' : 'contents'}>
         {detail && source ? (
           <div className="panel w-fit max-w-full p-4">
             {/* Title, progress and passage are the source's own content, so they take their
@@ -197,23 +274,19 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
         )}
 
         {shelfOpen && (
-          <div className="panel divide-y divide-neutral-200 p-0 dark:divide-(--hub-border)">
-            {sources.map((source) => (
-              <button
-                key={source.id}
-                type="button"
-                onClick={() => onSelect(source.id)}
-                aria-pressed={source.id === props.activeId}
-                className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-start"
-              >
-                <span dir="auto" className="min-w-0 truncate text-sm text-body">
-                  {source.title}
-                </span>
-                <span className="shrink-0 text-xs text-tertiary">{pct(source.position, lang)}</span>
-              </button>
-            ))}
+          <div className="md:w-72 md:shrink-0">
+            <ShelfList
+              sources={sources}
+              activeId={props.activeId}
+              onSelect={onSelect}
+              onAddSource={onAddSource}
+              c={c}
+              lang={lang}
+              t={t}
+            />
           </div>
         )}
+        </div>
 
         <p className="text-xs text-tertiary">{c('a.toolsLine')}</p>
       </MotionSurface>
@@ -375,56 +448,15 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
         </div>
       )}
 
-      <div className="panel p-0">
-        <div className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-2 dark:border-(--hub-border)">
-          <span className="text-xs uppercase tracking-wide text-tertiary">
-            {c('c.sort')}: {c('c.progress')}
-          </span>
-          <span className="text-xs text-tertiary">{c('a.sources', { count: sources.length })}</span>
-        </div>
-        {sources.length === 0 ? (
-          <div className="px-4 py-6">
-            <h2 className="text-base font-semibold text-strong">{c('c.emptyTitle')}</h2>
-            <p className="mt-1 text-sm text-secondary">{c('c.emptyBody')}</p>
-            <Button variant="primary" className="mt-3" onClick={onAddSource}>
-              <Plus className="h-4 w-4" aria-hidden /> {c('c.add')}
-            </Button>
-          </div>
-        ) : (
-          <ul className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
-            {sources.map((source) => (
-              <li key={source.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(source.id)}
-                  aria-pressed={source.id === props.activeId}
-                  className="block min-h-11 w-full px-4 py-3 text-start"
-                >
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span dir="auto" className="min-w-0 truncate text-sm font-medium text-body">
-                      {source.title}
-                    </span>
-                    <span className="shrink-0 text-xs text-tertiary">{pct(source.position, lang)}</span>
-                  </div>
-                  <div className="mt-1.5">
-                    <ProgressBar
-                      percent={source.position}
-                      label={c('a.progress', { percent: pct(source.position, lang) })}
-                      className="h-1"
-                    />
-                  </div>
-                  <div className="mt-1 flex items-center justify-between gap-2 text-xs text-tertiary">
-                    <span>{kindLabel(source.kind, t)}</span>
-                    <span>
-                      {c('c.lastOpened')}: {lastOpened(source.lastReadAt, c('c.never'), lang)}
-                    </span>
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <ShelfList
+        sources={sources}
+        activeId={props.activeId}
+        onSelect={onSelect}
+        onAddSource={onAddSource}
+        c={c}
+        lang={lang}
+        t={t}
+      />
 
       <p className="text-xs text-tertiary">{c('c.toolsLine')}</p>
     </MotionSurface>
