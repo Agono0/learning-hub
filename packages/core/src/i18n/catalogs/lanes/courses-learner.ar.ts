@@ -161,4 +161,6 @@ export const ar: Record<string, string> = {
   'cls.ltype.video': 'فيديو',
   'cls.ltype.project': 'مشروع',
   'cls.ltype.review': 'مراجعة',
+  'cls.course.tools': 'أدوات الدورة',
+  'cls.course.toolsHint': 'الإعدادات والفحوص والتغييرات لمن يدير هذه الدورة.',
 }
