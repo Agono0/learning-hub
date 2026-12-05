@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, ChevronLeft, Clock, XCircle } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type ExamResult } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Button, ButtonLink, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import {
   ExerciseInput,
@@ -218,21 +218,17 @@ function Exam() {
               <p>{t.t('cls.exam.retryAdvice')}</p>
             )}
           </Callout>
-          <div className="mt-3 flex flex-wrap gap-2" data-testid="exam-next-steps">
-            <Link
-              href={`/courses/course?id=${id}`}
-              className="btn-ghost inline-flex items-center [@media(pointer:coarse)]:min-h-11"
-            >
-              {t.t('cls.exam.nextCourse')}
-            </Link>
+          {/* A failed attempt asks the learner to practise and retry, so practice is the one primary
+              action and the way back stays quiet under it. A pass keeps only the quiet link. */}
+          <div className="mt-3 flex flex-col items-start gap-2" data-testid="exam-next-steps">
             {!result.passed && (
-              <Link
-                href={`/review?courseId=${id}`}
-                className="btn-ghost inline-flex items-center [@media(pointer:coarse)]:min-h-11"
-              >
+              <ButtonLink href={`/review?courseId=${id}`} data-testid="exam-next-practice">
                 {t.t('cls.exam.nextPractice')}
-              </Link>
+              </ButtonLink>
             )}
+            <ButtonLink href={`/courses/course?id=${id}`} variant="ghost">
+              {t.t('cls.exam.nextCourse')}
+            </ButtonLink>
           </div>
         </MotionSurface>
       )}
