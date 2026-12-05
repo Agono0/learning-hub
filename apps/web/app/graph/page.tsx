@@ -95,15 +95,23 @@ interface RemedialResponse {
  * instead of fabricating a verdict. Unblocked concepts link straight to
  * practice; blocked ones name the prereq to refresh.
  */
-function RemedialCheckPanel({ targets }: { targets: string[] }) {
+export function RemedialCheckPanel({ targets }: { targets: string[] }) {
   const router = useRouter()
+  const { t } = useAppTranslator()
   const [concept, setConcept] = useState('')
-  const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.dependencyChange'),
-    mutationFn: (target: string) =>
+  /**
+   * A read, so it is a query (#2347). It used to be a mutation whose `mutationFn` was an `apiGet`,
+   * and whose `onError` reported "your dependency change" failed - to a person who had changed
+   * nothing and only asked a question. Moving it out of the mutation removes the false report
+   * instead of rewording it, and the failure now renders where the answer would have.
+   */
+  const check = useQuery<RemedialResponse>({
+    queryKey: ['remedial-check', concept],
+    queryFn: () =>
       apiGet<RemedialResponse>(
-        `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(target)}`,
+        `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(concept)}`,
       ),
+    enabled: false,
   })
   const r = check.data
 
@@ -134,8 +142,8 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
           <button
             type="button"
             className="btn text-xs"
-            disabled={!concept || check.isPending}
-            onClick={() => check.mutate(concept)}
+            disabled={!concept || check.isFetching}
+            onClick={() => void check.refetch()}
           >
             <RefreshCw className="h-3.5 w-3.5" /> Check
           </button>
@@ -145,7 +153,14 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
           No prerequisite chains registered yet — add dependencies above to enable remedial checks.
         </p>
       )}
-      {check.isPending && <p className="text-xs text-tertiary">Checking prerequisites…</p>}
+      {check.isFetching && <p className="text-xs text-tertiary">Checking prerequisites…</p>}
+      {check.isError && (
+        <LoadFailure
+          error={check.error}
+          what={t('graph.remedial.what')}
+          onRetry={() => void check.refetch()}
+        />
+      )}
       {r?.message && <p className="text-xs text-tertiary">{r.message}</p>}
       {r?.result && (
         <div
