@@ -157,7 +157,7 @@ function bestExamScore(
   courseId: number,
   learner: string | null = null,
 ): number | null {
-  const where = [eq(courseExamAttempts.courseId, courseId)]
+  const where = [eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)]
   if (learner) {
     // `or` is typed `SQL | undefined`; with two conditions it is always defined, and the guard keeps
     // the array `SQL[]` for the compiler as well.
@@ -321,6 +321,7 @@ export function getCourseOverview(
     .where(
       and(
         eq(courseExamAttempts.courseId, courseId),
+        isNull(courseExamAttempts.deletedAt),
         or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId)),
       ),
     )

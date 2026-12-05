@@ -135,6 +135,7 @@ import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { examAttemptLearnerMigration } from './717-exam-attempt-learner'
 import { examAttemptPassedNullableMigration } from './718-exam-attempt-passed-nullable'
+import { examAttemptDeletedAtMigration } from './719-exam-attempt-deleted-at'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1017,6 +1018,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // An attempt that is a score only. Number 718: `course_exam_attempts.passed` becomes nullable, so a
   // course that states no pass mark stores "no result" instead of a fail against a default of 0.8.
   examAttemptPassedNullableMigration,
+  // A learner can delete an attempt. Number 719: one nullable `deleted_at` on `course_exam_attempts`,
+  // so a delete is a mark the learner can take back for ten seconds instead of a row that is gone.
+  examAttemptDeletedAtMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -36,6 +36,17 @@ export interface ExamAttemptsData {
   attempts: AttemptRow[]
 }
 
+/** What a delete would cost, from the server, before anything is removed (LMS-228). */
+export interface DeletionPreviewRow {
+  attemptId: number | null
+  deleting: { id: number; score: number }[]
+  bestBefore: number | null
+  bestAfter: number | null
+  losesBest: boolean
+  remaining: number
+  certificateIssued: boolean
+}
+
 const percent = (n: number, locale: string) =>
   formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 })
 
@@ -45,12 +56,15 @@ export function AttemptList({
   t,
   locale = 'en',
   onReview,
+  onDelete,
 }: {
   attempts: AttemptRow[]
   passMark: number | null
   t: Translator
   locale?: string
   onReview?: (id: number) => void
+  /** Names the attempt to delete; the panel asks for the cost before anything goes (LMS-228). */
+  onDelete?: (id: number) => void
 }) {
   if (attempts.length === 0) return <p className="text-sm text-faint">{t.t('l9.exam.none')}</p>
   return (
@@ -80,6 +94,15 @@ export function AttemptList({
           ) : a.reviewAvailable ? null : (
             <p className="text-xs text-faint">{t.t('l9.exam.reviewExpired')}</p>
           )}
+          {onDelete ? (
+            <button
+              type="button"
+              className="[@media(pointer:coarse)]:min-h-11 text-xs text-faint underline"
+              onClick={() => onDelete(a.id)}
+            >
+              {t.t('l9.exam.delete')}
+            </button>
+          ) : null}
         </li>
       ))}
     </ul>
@@ -124,6 +147,11 @@ export function ExamAttemptsPanel({
   const [limit, setLimit] = useState('')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [confirming, setConfirming] = useState<{
+    attemptId: number | null
+    preview: DeletionPreviewRow
+  } | null>(null)
+  const [undo, setUndo] = useState<{ ids: number[]; left: number } | null>(null)
 
   const refresh = useCallback(async () => {
     try {
@@ -154,6 +182,73 @@ export function ExamAttemptsPanel({
       setNote(t.t('l9.exam.err'))
     }
   }
+
+  /** The cost of the delete, asked for before anything is removed (LMS-228). */
+  const askDelete = async (attemptId: number | null) => {
+    try {
+      const tail = attemptId === null ? '' : `&attemptId=${attemptId}`
+      const res = await apiGet<{ preview: DeletionPreviewRow }>(
+        `/api/curriculum/exam-attempts?courseId=${courseId}&deletePreview=1${tail}`,
+      )
+      setConfirming({ attemptId, preview: res.preview })
+    } catch {
+      setNote(t.t('l9.exam.deleteFailed'))
+    }
+  }
+
+  const doDelete = async () => {
+    if (!confirming) return
+    setBusy(true)
+    try {
+      const res = await apiSend<{ ids: number[]; undoUntil: number }>(
+        '/api/curriculum/exam-attempts',
+        'DELETE',
+        { courseId, attemptId: confirming.attemptId },
+      )
+      setConfirming(null)
+      setUndo({
+        ids: res.ids,
+        left: Math.max(1, Math.round((res.undoUntil - Date.now()) / 1_000)),
+      })
+      setNote(t.t('l9.exam.deleted'))
+      await refresh()
+    } catch {
+      setNote(t.t('l9.exam.deleteFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const doUndo = async () => {
+    if (!undo) return
+    setBusy(true)
+    try {
+      await apiSend('/api/curriculum/exam-attempts', 'POST', {
+        action: 'undoDelete',
+        courseId,
+        ids: undo.ids,
+      })
+      setUndo(null)
+      setNote(t.t('l9.exam.undone'))
+      await refresh()
+    } catch {
+      setUndo(null)
+      setNote(t.t('l9.exam.deleteFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // The undo window counts down in the panel and then goes, whether or not anyone is looking.
+  useEffect(() => {
+    if (!undo) return
+    if (undo.left <= 0) {
+      setUndo(null)
+      return
+    }
+    const timer = setTimeout(() => setUndo((u) => (u ? { ...u, left: u.left - 1 } : u)), 1_000)
+    return () => clearTimeout(timer)
+  }, [undo])
 
   const save = async () => {
     setBusy(true)
@@ -192,6 +287,20 @@ export function ExamAttemptsPanel({
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
         {note}
       </p>
+      {undo ? (
+        <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="exam-delete-undo">
+          <span className="text-faint">{t.t('l9.exam.deleteUndoHint')}</span>
+          <span className="font-semibold">{formatNumber(undo.left, locale)}</span>
+          <button
+            type="button"
+            className="[@media(pointer:coarse)]:min-h-11 underline"
+            onClick={() => void doUndo()}
+            disabled={busy}
+          >
+            {t.t('l9.exam.undo')}
+          </button>
+        </div>
+      ) : null}
       {load === 'loading' ? (
         <p role="status" className="text-sm text-faint">
           {t.t('l9.exam.loading')}
@@ -207,13 +316,60 @@ export function ExamAttemptsPanel({
               {data.retake.message}
             </p>
           ) : null}
+          {confirming ? (
+            <div
+              className="space-y-2 rounded-2xl border border-white/10 p-3 text-sm"
+              data-testid="exam-delete-confirm"
+            >
+              <p className="font-semibold">
+                {confirming.attemptId === null
+                  ? t.t('l9.exam.deleteAllConfirm')
+                  : t.t('l9.exam.deleteConfirm')}
+              </p>
+              <p className="text-xs text-faint">
+                {confirming.preview.losesBest && confirming.preview.bestBefore !== null
+                  ? t.t('l9.exam.deleteLosesBest', {
+                      score: percent(confirming.preview.bestBefore, locale),
+                    })
+                  : confirming.preview.bestAfter !== null
+                    ? t.t('l9.exam.deleteKeepsBest', {
+                        score: percent(confirming.preview.bestAfter, locale),
+                      })
+                    : null}
+              </p>
+              {confirming.preview.remaining === 0 ? (
+                <p className="text-xs text-faint">{t.t('l9.exam.deleteNoneLeft')}</p>
+              ) : null}
+              {confirming.preview.certificateIssued ? (
+                <p className="text-xs text-faint">{t.t('l9.exam.deleteCertificateSafe')}</p>
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" onClick={() => void doDelete()} disabled={busy}>
+                  {t.t('l9.exam.deleteYes')}
+                </Button>
+                <Button type="button" onClick={() => setConfirming(null)} disabled={busy}>
+                  {t.t('l9.exam.deleteCancel')}
+                </Button>
+              </div>
+            </div>
+          ) : null}
           <AttemptList
             attempts={data.attempts}
             passMark={data.passMark}
             t={t}
             locale={locale}
             onReview={(id) => void review(id)}
+            onDelete={(id) => void askDelete(id)}
           />
+          {data.attempts.length > 0 && !confirming ? (
+            <button
+              type="button"
+              className="[@media(pointer:coarse)]:min-h-11 text-xs text-faint underline"
+              onClick={() => void askDelete(null)}
+            >
+              {t.t('l9.exam.deleteAll')}
+            </button>
+          ) : null}
           {lines ? <ReviewList lines={lines} t={t} locale={locale} /> : null}
           {data.staff ? (
             <form

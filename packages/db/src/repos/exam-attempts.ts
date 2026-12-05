@@ -3,7 +3,7 @@
  * and latest labels, the decision whether a retake is allowed now, and the per-question review.
  * Attempts are only ever read here; `recordExamAttempt` in the learning repo appends them.
  */
-import { and, asc, eq, isNull, or } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm'
 import {
   REVIEW_DAYS,
   bestAndLatest,
@@ -17,7 +17,7 @@ import {
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import { getDb, type LearningHubDB } from '../client'
 import { effectivePassMark } from './pass-marks'
-import { courseExamAttempts, courseExamSettings, courses } from '../schema'
+import { certificates, courseExamAttempts, courseExamSettings, courses } from '../schema'
 
 const MIN = 60_000
 const DAY = 86_400_000
@@ -78,7 +78,7 @@ export function setRetakeRules(
  * carries its learner and is never shown to another one.
  */
 function storedAttempts(courseId: number, db: LearningHubDB, learner?: string | null) {
-  const where = [eq(courseExamAttempts.courseId, courseId)]
+  const where = [eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)]
   if (learner) {
     // `or` is typed `SQL | undefined`; with two conditions it is always defined, and the guard keeps
     // the array `SQL[]` for the compiler as well.
@@ -110,7 +110,7 @@ export function courseAttemptResults(
       bankVersion: courseExamAttempts.bankVersion,
     })
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.courseId, courseId))
+    .where(and(eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)))
     .all()
 }
 
@@ -214,4 +214,149 @@ export function reviewExamAttempt(
     (q) => ids.includes(q),
   )
   return { ok: true, lines }
+}
+
+/** How long a learner has to take a deleted attempt back (LMS-228). */
+export const UNDO_WINDOW_MS = 10_000
+
+export interface DeletionPreview {
+  /** The attempt being deleted, or null when every attempt of the course is. */
+  attemptId: number | null
+  /** What goes, newest first, so the confirm can name the scores. */
+  deleting: { id: number; score: number }[]
+  /** The best score now, and the best one left afterwards: that is what the confirm states is lost. */
+  bestBefore: number | null
+  bestAfter: number | null
+  losesBest: boolean
+  /** Attempts left after the delete, which is what the retake limit counts. */
+  remaining: number
+  /** An issued certificate is a snapshot: the delete leaves it alone, and the confirm can say so. */
+  certificateIssued: boolean
+}
+
+const bestOf = (rows: { score: number }[]): number | null =>
+  rows.length ? Math.max(...rows.map((r) => r.score)) : null
+
+/**
+ * What a delete would cost, before it happens (LMS-228). `attemptId` null means every attempt of the
+ * course. The learner's own rows are the only ones this can name: another learner's attempt answers
+ * not_found, the same as the reads above.
+ */
+export function previewExamAttemptDeletion(
+  courseId: number,
+  attemptId: number | null,
+  db: LearningHubDB = getDb(),
+  learner?: string | null,
+): { ok: true; preview: DeletionPreview } | { ok: false; error: 'not_found' } {
+  const rows = storedAttempts(courseId, db, learner)
+  const target = attemptId === null ? rows : rows.filter((r) => r.id === attemptId)
+  if (target.length === 0) return { ok: false, error: 'not_found' }
+  const doomed = new Set(target.map((r) => r.id))
+  const left = rows.filter((r) => !doomed.has(r.id))
+  const bestBefore = bestOf(rows)
+  const bestAfter = bestOf(left)
+  const certificateIssued =
+    learner != null &&
+    db
+      .select({ id: certificates.id })
+      .from(certificates)
+      .where(
+        and(
+          eq(certificates.courseId, courseId),
+          eq(certificates.userId, learner),
+          eq(certificates.state, 'issued'),
+        ),
+      )
+      .all().length > 0
+  return {
+    ok: true,
+    preview: {
+      attemptId,
+      deleting: target
+        .slice()
+        .reverse()
+        .map((r) => ({ id: r.id, score: r.score })),
+      bestBefore,
+      bestAfter,
+      losesBest: bestBefore !== null && (bestAfter === null || bestBefore > bestAfter),
+      remaining: left.length,
+      certificateIssued,
+    },
+  }
+}
+
+export type DeleteAttemptFailure = 'not_found'
+
+/**
+ * Delete one attempt, or every attempt of the course when `attemptId` is null (LMS-228). The row keeps
+ * its id and its time and is only marked, so the undo inside the window restores the same row rather
+ * than a copy of it. An issued certificate is a snapshot and is not touched.
+ */
+export function deleteExamAttempts(
+  courseId: number,
+  attemptId: number | null,
+  learner: string | null,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+):
+  | {
+      ok: true
+      ids: number[]
+      bestBefore: number | null
+      bestAfter: number | null
+      undoUntil: number
+    }
+  | { ok: false; error: DeleteAttemptFailure } {
+  const found = previewExamAttemptDeletion(courseId, attemptId, db, learner)
+  if (!found.ok) return found
+  const ids = found.preview.deleting.map((d) => d.id)
+  db.update(courseExamAttempts)
+    .set({ deletedAt: new Date(now).toISOString() })
+    .where(and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, ids)))
+    .run()
+  return {
+    ok: true,
+    ids,
+    bestBefore: found.preview.bestBefore,
+    bestAfter: found.preview.bestAfter,
+    undoUntil: now + UNDO_WINDOW_MS,
+  }
+}
+
+/**
+ * Take a delete back inside the ten seconds (LMS-228). A row whose course was deleted in the meantime
+ * is gone with it and is simply not among the rows found, so an undo can never resurrect it.
+ */
+export function undoDeleteExamAttempts(
+  courseId: number,
+  ids: number[],
+  learner: string | null,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): { ok: true; restored: number } | { ok: false; error: 'window_passed' } {
+  if (ids.length === 0) return { ok: true, restored: 0 }
+  const since = new Date(now - UNDO_WINDOW_MS).toISOString()
+  const rows = db
+    .select()
+    .from(courseExamAttempts)
+    .where(and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, ids)))
+    .all()
+  const visible = learner
+    ? rows.filter((r) => r.learnerId === learner || r.learnerId === null)
+    : rows
+  const inWindow = visible.filter((r) => r.deletedAt !== null && r.deletedAt >= since)
+  if (inWindow.length === 0) return { ok: false, error: 'window_passed' }
+  db.update(courseExamAttempts)
+    .set({ deletedAt: null })
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        inArray(
+          courseExamAttempts.id,
+          inWindow.map((r) => r.id),
+        ),
+      ),
+    )
+    .run()
+  return { ok: true, restored: inWindow.length }
 }

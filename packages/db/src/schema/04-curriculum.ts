@@ -404,6 +404,12 @@ export const courseExamAttempts = table(
      * read still shows them and only rows written since are kept to their own learner.
      */
     learnerId: text('learner_id'),
+    /**
+     * When the learner deleted this attempt (LMS-228), or null. A delete is a mark, not a row removal:
+     * the learner has ten seconds to take it back, so the row and its id stay and every read leaves it
+     * out. Nothing purges these rows here; a purge is the retention job's business, not a learner's.
+     */
+    deletedAt: text('deleted_at'),
     /** The bank and version this attempt was graded against, when the exam drew from one (LMS-210). */
     bankId: integer('bank_id'),
     bankVersion: integer('bank_version'),
