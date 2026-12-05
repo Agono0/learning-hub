@@ -437,8 +437,9 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       void queryClient.invalidateQueries({ queryKey: ['focus'] })
       void queryClient.invalidateQueries({ queryKey: queryKeys.focus })
     },
-    // settleSession is recreated every render; the refs it reads are current.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // settleSession is recreated every render; the refs it reads are current. No lint directive
+    // here: this config does not define `react-hooks/exhaustive-deps`, so a disable comment would
+    // suppress nothing and the unused-directive check fails on it.
     [queryClient, toast],
   )
 

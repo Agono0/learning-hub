@@ -82,7 +82,8 @@ describe('the room host panel', () => {
     expect(html).toContain('Remove')
     expect(html).toContain('Muted')
     expect(html).toContain('Remove co-host')
-    expect(html.match(/Let in/g) ?? []).toHaveLength(2)
+    // One button per waiting person; each carries the words twice, once as its accessible name.
+    expect(html.match(/aria-label="Let in:/g) ?? []).toHaveLength(2)
     expect(html).toContain('Seat offered')
     expect(html).toContain('Position 1 of 2')
   })
@@ -97,7 +98,9 @@ describe('the room host panel', () => {
   })
 
   it('says the same panel in Arabic', () => {
-    const html = render('ar', 'h1')
+    // A number inside an RTL sentence is bidi-isolated, so the markup carries isolate marks around
+    // it. They are not visible text; the comparison drops them.
+    const html = render('ar', 'h1').replace(/[\u2066-\u2069\u200e\u200f]/g, '')
     expect(html).toContain('أدوات المضيف')
     expect(html).toContain('المقاعد المشغولة: 3 من 5')
     expect(html).toContain('اسمح بالدخول')
