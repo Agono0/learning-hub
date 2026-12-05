@@ -123,8 +123,6 @@
   "s4n.workload.optimal": "a threshold in a comparison (\"<{n}\"); no counted noun",
   "s4n.workload.over": "a threshold in a comparison (\">{n}\"); no counted noun",
   "s4n.workload.target": "a bare cap per day; no noun follows the number",
-  "s4m.chrome.step": "an index label (\"Step {n}\"); no noun agrees with it",
-  "s4m.chrome.analogN": "an index label (\"Analog {n}: {domain}\"); no noun agrees with it",
   "s4q.cc.deep": "a count in parentheses after a heading or label; no counted noun agrees with it",
   "s4q.cc.distract": "a count in parentheses after a heading or label; no counted noun agrees with it",
   "s4q.cf.crisscross": "a percentage score; no counted noun",
