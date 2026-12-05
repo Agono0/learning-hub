@@ -1,1 +1,1 @@
-export { GET, POST, PATCH, DELETE } from '@/server/handlers/calendar-feeds/route'
+export { GET, POST, PATCH, DELETE, PUT } from '@/server/handlers/calendar-feeds/route'
