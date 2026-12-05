@@ -27,6 +27,62 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 
 /** Shard count used for a full Playwright run (ports 3100 + n - 1). */
 export const UI_SHARDS = 4
+
+/**
+ * Shards per workspace for the unit job. A workspace not listed here runs as a single leg.
+ *
+ * @learning-hub/web is listed because it outgrew a runner: 1,538 test files, and on a runner of
+ * its own it was still going when the unit job's 30-minute wall stopped it on 2026-12-05, so every
+ * unit job that night ended `cancelled` and no baseline existed to judge a pull request against.
+ */
+export const UNIT_SHARDS = { '@learning-hub/web': 3 }
+
+/**
+ * How long each unit leg's test step took, in seconds, measured in run 47539887661 on 2026-12-05,
+ * the first sharded run: ten legs, and every one of them finished. A leg's wall is twice its own
+ * measurement, rounded up to the next minute. A leg that doubles its cost is a regression worth
+ * failing on, and a wall with more room than that hides the size of the suite instead of reporting
+ * it. The job's 30-minute timeout stays above every one of these as a backstop, because a job
+ * stopped by its own wall concludes `cancelled`, which says nothing about whether the tests passed:
+ * that is how eight unit jobs in a row produced no verdict.
+ */
+export const UNIT_WALL_BASIS_SECONDS = {
+  '@learning-hub/web': 483, // the slowest of the three shards, 8m03s
+  '@learning-hub/core': 564, // 9m24s
+  '@learning-hub/db': 637, // 10m37s
+  '@learning-hub/cli': 7,
+  '@learning-hub/extension': 2,
+  '@learning-hub/mcp': 11,
+  '@learning-hub/server': 5,
+  '@learning-hub/worker': 6,
+}
+
+/**
+ * The wall a leg runs under: twice its measured step, never below five minutes. A workspace with no
+ * measurement gets the job's backstop minus a minute, which marks a leg nothing has ever timed.
+ */
+export function unitWallSeconds(workspace) {
+  const measured = UNIT_WALL_BASIS_SECONDS[workspace]
+  if (!measured) return 1740
+  return Math.max(300, Math.ceil((measured * 2) / 60) * 60)
+}
+
+/**
+ * The legs one workspace contributes: one per shard, or a single unsharded leg.
+ * `shard` is vitest's own `n/m` form, so the leg passes it through unchanged.
+ */
+function legsFor(workspace, mode) {
+  const shards = UNIT_SHARDS[workspace] ?? 1
+  const wall_seconds = unitWallSeconds(workspace)
+  if (shards <= 1) return [{ workspace, mode, wall_seconds }]
+  return Array.from({ length: shards }, (_, i) => ({
+    workspace,
+    mode,
+    shard: `${i + 1}/${shards}`,
+    wall_seconds,
+  }))
+}
+
 const UI_BASE_PORT = 3100
 
 const DOC_RE = /^docs\/|\.md$/i
@@ -134,6 +190,17 @@ export function plan(files, opts = {}) {
   // the change that breaks it. #1384 added a route at 03:37 and main stayed red until a batch
   // happened to touch apps/web.
   const unitAll = workspaces.filter((w) => w.hasTest && w.vitest).map((w) => w.name)
+  // One leg per workspace, so no runner ever reports for another one. `mode` says how that leg runs:
+  // a push to main runs the suite whole, a pull request runs the selection. The legs are the single
+  // source of `unit`, so a plan cannot say there are tests to run and then produce no leg to run
+  // them in - an empty matrix runs no job at all, and a job that never runs reads as a pass.
+  // A workspace whose suite outgrows the job's wall is split into shards, each its own leg. One
+  // workspace per runner was not enough for web, so the shard count lives beside the plan that
+  // builds the legs rather than in the workflow, where a leg could not be tested.
+  const unitLegs = [
+    ...unitFull.flatMap((workspace) => legsFor(workspace, 'all')),
+    ...unitChanged.flatMap((workspace) => legsFor(workspace, 'changed')),
+  ]
 
   // e2e (vitest, API/CLI/MCP tiers).
   let e2eMode = 'none'
@@ -219,7 +286,8 @@ export function plan(files, opts = {}) {
     unit_full: JSON.stringify(unitFull),
     unit_changed: JSON.stringify(unitChanged),
     unit_all: JSON.stringify(unitAll),
-    unit: String(unitFull.length + unitChanged.length > 0),
+    unit_legs: JSON.stringify(unitLegs),
+    unit: String(unitLegs.length > 0),
     e2e_mode: e2eMode,
     check_api: String(full || webAffected),
     build: String(build),

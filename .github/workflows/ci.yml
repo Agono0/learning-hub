@@ -115,6 +115,7 @@ jobs:
       unit_full: ${{ steps.plan.outputs.unit_full }}
       unit_changed: ${{ steps.plan.outputs.unit_changed }}
       unit_all: ${{ steps.plan.outputs.unit_all }}
+      unit_legs: ${{ steps.plan.outputs.unit_legs }}
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
@@ -494,21 +495,21 @@ jobs:
   # Non-blocking: lints every commit header in base..head. Never required and not
   # in `gate`'s needs, because squash merging drops these headers before main.
   unit:
-    name: Unit tests (affected workspaces, shard ${{ matrix.shard }}/3)
+    name: Unit tests (${{ matrix.leg.workspace }}${{ matrix.leg.shard && format(', shard {0}', matrix.leg.shard) || '' }})
     needs: changes
     if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
     runs-on: ubuntu-latest
-    # Measured, not rounded (#3608, job 145743924910 on main 30e24280): the serial loop took 7.5m
-    # for core, 8.5m for db and 13.4m for 631 of web's 1806 test files, so one runner needs about
-    # 55 minutes against the old 30 and never reported a verdict. Three shards of every workspace
-    # cut that to about 18 minutes each; twice the measured step, rounded up, is the 40 here.
-    timeout-minutes: 40
+    # The wall is a backstop, not the verdict. The leg's own wall runs first (WALL_SECONDS below)
+    # and reports a leg that hit it as a failure that says how long it ran, because a job GitHub
+    # stops at its own timeout concludes `cancelled`, and `cancelled` says nothing about whether the
+    # tests passed. Every unit job on main ended exactly that way on 2026-12-05 and read as a flake.
+    timeout-minutes: 30
     strategy:
-      # A red shard must not cancel the other two: each one names its own failures, and a cancelled
-      # shard is a verdict nobody got.
+      # A red leg must not cancel the others. One leg per workspace exists so that a single run
+      # reports every workspace, instead of stopping at the first one that fails.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        leg: ${{ fromJSON(needs.changes.outputs.unit_legs) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -532,87 +533,67 @@ jobs:
       - name: Create database schema
         run: bun run db:push
 
-      # A push to main runs every workspace's whole suite. `--changed` selects test files by
-      # import graph, so a test that scans the tree instead of importing it (the route baseline,
-      # the architecture guard) is never selected by the change that breaks it: #1384 added a
-      # route at 03:37 and main stayed red until a batch happened to touch apps/web. Measured
-      # cost of the full set on a runner: 16m08s (run 46782138836) against 1m08s for a two
-      # workspace selection, and it runs beside the Playwright shards, so the run's wall clock
-      # does not move.
+      # `all` runs this workspace's whole suite, which is what a push to main gets: `--changed`
+      # selects test files by import graph, so a test that scans the tree instead of importing it
+      # (the route baseline, the architecture guard) is never selected by the change that breaks
+      # it. `changed` runs the selection on a pull request, and never passes by finding nothing:
+      # when the change reaches no test file, vitest says "No test files found", and the leg runs
+      # the whole suite instead of reporting a green that measured nothing.
+      #
+      # The leg's own wall stops it before the job's, so the thing that ends a leg can say why.
+      # 1740s is the job's 30 minutes minus a minute: until a shard has been measured, the leg has
+      # no wall of its own to set, and it must not reach the one that reports `cancelled`.
       - name: Unit tests
         env:
-          FULL_SET: ${{ github.event_name == 'push' && needs.changes.outputs.unit_all || needs.changes.outputs.unit_full }}
-          CHANGED_SET: ${{ github.event_name == 'push' && '[]' || needs.changes.outputs.unit_changed }}
+          WS: ${{ matrix.leg.workspace }}
+          MODE: ${{ matrix.leg.mode }}
+          SHARD: ${{ matrix.leg.shard }}
+          WALL_SECONDS: ${{ matrix.leg.wall_seconds || 1740 }}
         run: |
-          # Every workspace runs even when an earlier one fails. A step that stops at the first
-          # failure reports a partial red list and leaves the rest of the tree unmeasured: on
-          # 2026-12-05 this job aborted at @learning-hub/core, so four core test files took every
-          # look while a duplicate case label in PrintBlocks.tsx and a no-op eslint-disable in
-          # use-global-timer.tsx stayed invisible for hours. Each failure is named here, the table
-          # goes to the job summary, and one exit at the end decides the job.
-          failed=0
-          failures=""
-          # This runner owns one third of every workspace's test files (vitest --shard). The three
-          # shards together run exactly the files one runner ran before, and the job's result is
-          # the worst of the three, so a failure in any shard fails the gate.
-          SHARD="--shard=${{ matrix.shard }}/3 --passWithNoTests"
-          table=/tmp/unit-results.md
-          : > "$table"
+          shard_args=""
+          if [ -n "${SHARD:-}" ]; then shard_args="--shard=$SHARD"; fi
+          mode_args=""
+          if [ "$MODE" = "changed" ]; then mode_args="--changed $CI_BASE"; fi
+          echo "workspace: $WS ($MODE${SHARD:+, shard $SHARD}) wall ${WALL_SECONDS}s"
 
-          run_one() { # $1 = set label, $2 = workspace, rest = extra args for the test script
-            label="$1"; workspace="$2"; shift 2
-            echo "::group::$workspace ($label)"
-            set +e
-            bun run --filter "$workspace" test $SHARD "$@"
-            code=$?
-            set -e
-            echo "::endgroup::"
-            if [ "$code" -eq 0 ]; then
-              printf '| %s | `%s` | pass |\n' "$label" "$workspace" >> "$table"
-            else
-              printf '| %s | `%s` | **FAIL** (exit %s) |\n' "$label" "$workspace" "$code" >> "$table"
-              failed=1
-              failures="$failures $workspace ($label)"
-            fi
+          # A wall that fires is a failure with a reason, not a cancelled job without one.
+          wall_hit() {
+            local last
+            last=$(grep -oE 'tests/[A-Za-z0-9._/-]+\.test\.(ts|tsx)' "$1" | tail -1)
+            echo "::error title=Leg hit its own wall::stopped by its ${WALL_SECONDS}s wall, not by a failing test. Last test file reached: ${last:-none}. A leg that reaches its wall is a size finding about this suite, not a red test."
+            exit 1
           }
 
-          for w in $(echo "$FULL_SET" | jq -r '.[]'); do
-            run_one all "$w"
-          done
-          for w in $(echo "$CHANGED_SET" | jq -r '.[]'); do
-            run_one changed "$w" --changed "$CI_BASE" --passWithNoTests
-          done
-          # architecture.test.ts scans the source tree instead of importing it, so --changed never
-          # selects it. Run it whenever core was only partly tested.
-          # It is one file, so it belongs to shard 1 whole: sharding a single file would leave the other
-          # two shards with nothing to run.
-          if [ "${{ matrix.shard }}" = "1" ] && echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
-            set +e
-            bun run --filter @learning-hub/core test tests/architecture.test.ts
-            code=$?
-            set -e
-            if [ "$code" -eq 0 ]; then
-              printf '| architecture guard | `@learning-hub/core` | pass |\n' >> "$table"
-            else
-              printf '| architecture guard | `@learning-hub/core` | **FAIL** (exit %s) |\n' "$code" >> "$table"
-              failed=1
-              failures="$failures @learning-hub/core (architecture guard)"
+          log=$(mktemp)
+          set +e
+          timeout --kill-after=30s "$WALL_SECONDS" bun run --filter "$WS" test $mode_args $shard_args 2>&1 | tee "$log"
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -eq 124 ] || [ "$code" -eq 137 ]; then wall_hit "$log"; fi
+
+          if [ "$code" -ne 0 ] && grep -q "No test files found" "$log"; then
+            # An empty shard is not an empty selection: one shard's share can be empty while the
+            # others run the files. Shard 1 checks the selection itself, so a run that measured
+            # nothing can never come back green - it falls through to the whole suite instead.
+            if [ -n "${SHARD:-}" ] && [ "${SHARD%%/*}" != "1" ]; then
+              echo "::notice title=Empty shard::shard $SHARD of $WS has no file in this selection; the other shards cover it"
+              exit 0
             fi
+            echo "::notice title=No affected tests::$WS has no test file this change reaches, so this leg runs the whole suite instead of passing empty"
+            set +e
+            timeout --kill-after=30s "$WALL_SECONDS" bun run --filter "$WS" test 2>&1 | tee "$log"
+            code=${PIPESTATUS[0]}
+            set -e
+            if [ "$code" -eq 124 ] || [ "$code" -eq 137 ]; then wall_hit "$log"; fi
+            exit "$code"
           fi
 
-          {
-            echo "### Unit tests, shard ${{ matrix.shard }} of 3: every workspace, every result"
-            echo
-            echo "| set | workspace | result |"
-            echo "| --- | --- | --- |"
-            cat "$table"
-          } >> "$GITHUB_STEP_SUMMARY"
-          cat "$table"
-          if [ "$failed" -ne 0 ]; then
-            echo "::error::unit tests failed in:$failures"
-            exit 1
+          if [ "$code" -eq 0 ] && [ "$WS" = "@learning-hub/core" ] && [ -z "${SHARD:-}" ]; then
+            # architecture.test.ts scans the source tree instead of importing it, so --changed never
+            # selects it. Run it whenever core was only partly tested.
+            bun run --filter @learning-hub/core test tests/architecture.test.ts
           fi
-          echo "unit tests: every workspace passed"
+          exit "$code"
 
   # DOM tests (tests/**/*.test.tsx under happy-dom) are collected only by vitest.dom.config.ts, never
   # by the node `vitest run` that the workspace `test` script uses, so no earlier job ever ran them.
