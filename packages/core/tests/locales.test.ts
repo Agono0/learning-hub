@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { SETTINGS_REGISTRY } from '../src/settings/registry'
 import { CATALOGS, CATALOG_LOADERS, ensureCatalog } from '../src/i18n/catalogs/registry'
 import { directionFor, isSupportedLocale, SUPPORTED_LOCALES } from '../src/i18n'
-import { LOCALES, LOCALE_CODES, deviceLocale, findLocale, localeDirection } from '../src/i18n/locales'
+import {
+  LOCALES,
+  LOCALE_CODES,
+  deviceLocale,
+  findLocale,
+  localeDirection,
+} from '../src/i18n/locales'
 
 describe('the locale manifest', () => {
   it('is well formed: en first, unique base-language codes, a direction and a coverage mode', () => {
@@ -35,9 +41,9 @@ describe('direction from the manifest', () => {
     expect(directionFor('ar')).toBe('rtl')
     expect(directionFor('ar-EG')).toBe('rtl')
     expect(directionFor('en-GB')).toBe('ltr')
-    expect(localeDirection('he')).toBe('ltr')
+    expect(localeDirection('zz')).toBe('ltr')
     expect(findLocale('ar-SA')?.code).toBe('ar')
-    expect(isSupportedLocale('he')).toBe(false)
+    expect(isSupportedLocale('zz')).toBe(false)
   })
 })
 
@@ -56,7 +62,7 @@ describe('deviceLocale', () => {
   })
   it('uses the shipped manifest by default', () => {
     expect(deviceLocale(['ar-SA'])).toBe('ar')
-    expect(deviceLocale(['fr-FR'])).toBe(LOCALE_CODES.includes('fr' as never) ? 'fr' : 'en')
+    expect(deviceLocale(['zz-ZZ'])).toBe('en')
   })
 })
 
