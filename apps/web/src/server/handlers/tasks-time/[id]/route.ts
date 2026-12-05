@@ -8,7 +8,7 @@
  */
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { deleteTimeLog } from '@learning-hub/db'
+import { deleteTimeLog } from '@learning-hub/db/repos/tasks'
 import { routeId, type IdContext } from '../../tasks/_shared'
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {

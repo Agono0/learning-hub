@@ -9,7 +9,7 @@ import {
   removeShare,
   shareDeckToGuild,
   studySharedDeck,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/shared-decks'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { limitRefusal, suspensionRefusal } from '@/server/social/write-guard'

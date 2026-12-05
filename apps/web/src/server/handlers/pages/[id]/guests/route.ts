@@ -7,7 +7,12 @@
  *   edit level is only offered when the plan allows it.
  */
 import { z } from 'zod'
-import { countGuestPages, createPageGuest, grantGuestPage, listPageGuests } from '@learning-hub/db'
+import {
+  countGuestPages,
+  createPageGuest,
+  grantGuestPage,
+  listPageGuests,
+} from '@learning-hub/db/repos/page-guests'
 import { GUEST_INVITE_TTL_MS, guestBadge, inviteGuest } from '@learning-hub/core/pages/guests'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

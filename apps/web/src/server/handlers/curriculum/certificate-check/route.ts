@@ -6,7 +6,7 @@
  * account per minute; the limit is stated once it is hit.
  */
 import { CHECK_DISCLAIMER, lookupAllowed } from '@learning-hub/core/courses'
-import { checkCode } from '@learning-hub/db'
+import { checkCode } from '@learning-hub/db/repos/certificate-lifecycle'
 import { withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 

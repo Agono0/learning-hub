@@ -5,7 +5,11 @@
  * the signed-in owner's; nothing here takes a learner id.
  */
 import { z } from 'zod'
-import { getExamAttempts, reviewExamAttempt, setRetakeRules } from '@learning-hub/db'
+import {
+  getExamAttempts,
+  reviewExamAttempt,
+  setRetakeRules,
+} from '@learning-hub/db/repos/exam-attempts'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 

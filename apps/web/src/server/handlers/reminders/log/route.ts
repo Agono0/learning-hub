@@ -3,7 +3,11 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
-import { listRecentReminderLogs, logReminderSent, reminderEngagement } from '@learning-hub/db'
+import {
+  listRecentReminderLogs,
+  logReminderSent,
+  reminderEngagement,
+} from '@learning-hub/db/repos/reminders'
 import { REMINDER_KINDS, type ReminderKind } from '@learning-hub/core/reminders'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

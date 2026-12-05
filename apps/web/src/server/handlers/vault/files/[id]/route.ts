@@ -6,7 +6,11 @@
  * to download. `nosniff` and a sandboxing CSP keep a renamed file from running as a page.
  */
 import { z } from 'zod'
-import { deleteWorkspaceFile, readWorkspaceFile, renameWorkspaceFile } from '@learning-hub/db'
+import {
+  deleteWorkspaceFile,
+  readWorkspaceFile,
+  renameWorkspaceFile,
+} from '@learning-hub/db/repos/vault'
 import { contentDisposition } from '@learning-hub/core/export'
 import { isInlineSafe } from '@learning-hub/core/vault/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'

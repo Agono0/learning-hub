@@ -9,7 +9,8 @@
  * `{ actorId, workspaceId, capabilities }` and throws 401/403 ApiError when there is no valid
  * session or token. Nothing here stands in for it.
  */
-import { getOnlineIdentity, getOwnerActorId } from '@learning-hub/db'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
+import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

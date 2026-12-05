@@ -19,7 +19,8 @@
  * Owner-only like the strokes route: reading needs `ink.read`, writing needs `ink.write`.
  */
 import { z } from 'zod'
-import { inkRegionsRepo, inkRepo } from '@learning-hub/db'
+import * as inkRepo from '@learning-hub/db/repos/ink'
+import * as inkRegionsRepo from '@learning-hub/db/repos/ink-regions'
 import { decodeStroke, type InkStroke } from '@learning-hub/core/ink/index'
 import { MAX_OWNER_ID, isInkOwnerType } from '@learning-hub/core/ink/page'
 import { MAX_REGION_ID_LENGTH, isNoteId, regionImages } from '@learning-hub/core/zones/index'

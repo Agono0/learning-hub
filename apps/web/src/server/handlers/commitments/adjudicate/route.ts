@@ -6,7 +6,7 @@
  * takes no identity from the caller and their lead wires requirePrincipal at
  * merge, exactly like its neighbours.
  */
-import { adjudicateCommitments } from '@learning-hub/db'
+import { adjudicateCommitments } from '@learning-hub/db/repos/commitments'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

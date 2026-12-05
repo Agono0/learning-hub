@@ -12,7 +12,8 @@
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { createPlanShare, getSavedStudyPlan, ownerHandle, ownerShareFacts } from '@learning-hub/db'
+import { createPlanShare, ownerHandle, ownerShareFacts } from '@learning-hub/db/repos/plan-shares'
+import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 
 const createSchema = z.object({
   planId: z.number().int().positive(),

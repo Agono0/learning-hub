@@ -38,30 +38,34 @@
  */
 import { queryInt } from '@/lib/query-params'
 import { and, desc, eq, inArray, lte } from 'drizzle-orm'
+import { db } from '@learning-hub/db/client'
 import {
-  awardXp,
-  cardEmbeddings,
-  cards,
   claimArenaSettlement,
   completeArenaSettlementInTx,
   createArenaSession,
-  db,
-  decks,
-  evaluateAndUnlockAchievements,
-  executeBatchReview,
   getArenaSession,
   getArenaStats,
   getWeakCardIdsForRun,
   listSettledGradeLogs,
   recordArenaRun,
-  recordCoinTransactionInTx,
   releaseArenaClaim,
-  studyCoinLedger,
-  latestActiveRevlogByCard,
-  userSettings,
+} from '@learning-hub/db/repos/arena'
+import { evaluateAndUnlockAchievements } from '@learning-hub/db/repos/quests'
+import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
+import { recordCoinTransactionInTx } from '@learning-hub/db/repos/world'
+import { awardXp } from '@learning-hub/db/repos/xp'
+import {
+  executeBatchReview,
   type ReviewPayload,
   type ReviewResult,
-} from '@learning-hub/db'
+} from '@learning-hub/db/review-service'
+import {
+  cardEmbeddings,
+  cards,
+  decks,
+  studyCoinLedger,
+  userSettings,
+} from '@learning-hub/db/schema'
 import {
   ARENA_DEFAULTS,
   ARENA_MODIFIER_INFO,
@@ -72,18 +76,18 @@ import {
   applyArenaModifier,
   arenaModifierForDate,
   arenaSettlementSchema,
-  buildSession,
   guardianConfig,
   guardianForRun,
-  interleaveBySemanticDistance,
-  previewGrades,
   rankNemeses,
   summarizeGradeLog,
   type ArenaGradeEvent,
   type ArenaModifier,
-  type Grade,
   type GuardianArchetype,
-} from '@learning-hub/core'
+} from '@learning-hub/core/arena/index'
+import { interleaveBySemanticDistance } from '@learning-hub/core/cognitive-load/index'
+import { previewGrades } from '@learning-hub/core/fsrs'
+import { buildSession } from '@learning-hub/core/review'
+import type { type Grade } from '@learning-hub/core/types'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

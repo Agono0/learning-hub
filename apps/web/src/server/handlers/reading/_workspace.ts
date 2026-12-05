@@ -12,7 +12,7 @@
  * sources, as for exam rows.
  */
 import type { Principal } from '@learning-hub/core/auth/index'
-import { LOCAL_WORKSPACE_ID } from '@learning-hub/db'
+import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
 import { ApiError } from '@/lib/api'
 
 export function sourcesWorkspace(principal: Principal): string {

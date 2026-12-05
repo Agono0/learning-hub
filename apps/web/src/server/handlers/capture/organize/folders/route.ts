@@ -10,7 +10,7 @@
  * PATCH { ids, folder } -> { ok, moved }: set the folder of the listed captures; null unfiles.
  */
 import { z } from 'zod'
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { buildFolderTree } from '@learning-hub/core/capture/folders-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

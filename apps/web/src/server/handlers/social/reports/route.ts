@@ -10,7 +10,7 @@ import {
   fileSubjectReport,
   readSubjectReport,
   reportsBy,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/subject-reports'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { limitRefusal } from '@/server/social/write-guard'

@@ -5,7 +5,7 @@
  * style, alphabetical by author for apa and mla, in citation-key order for bibtex, in library
  * order for ris. Ready to copy or save as a file.
  */
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { formatBibliography } from '@learning-hub/core/capture/sources'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -7,16 +7,18 @@
 import { z } from 'zod'
 import {
   cardFor,
+  previewsFor,
+  removePreview,
+  storePreview,
+} from '@learning-hub/db/repos/group-link-previews'
+import {
   markGroupRead,
   mentionsFor,
   messagesOf,
   postMessage,
-  previewsFor,
-  removePreview,
-  storePreview,
   threadOf,
   unreadFor,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/group-messages'
 import { firstLink, linkPreview } from '@learning-hub/core/groups'
 import { previewOptions, serverPreviewFetcher } from '@/server/social/link-preview'
 import { readJson, withRoute } from '@/lib/api'

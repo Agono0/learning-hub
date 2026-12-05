@@ -10,13 +10,12 @@ import type { InvoiceLanguage } from '@learning-hub/core/billing/invoice-languag
 import type { DocumentSource } from '@learning-hub/core/billing/invoice-document'
 import {
   getInvoiceWithLines,
-  getWorkspaceSettings,
   listInvoicesForWorkspace,
-  listMembers,
   workspaceDisplayName,
   type InvoiceLineRow,
   type InvoiceRow,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/invoices'
+import { getWorkspaceSettings, listMembers } from '@learning-hub/db/repos/workspace-admin'
 
 function settingValue(rows: { key: string; value: unknown }[], key: string): unknown {
   const row = rows.find((r) => r.key === key)

@@ -3,8 +3,8 @@
  * Re-importing is safe: cards already generated into that deck are skipped.
  */
 import { z } from 'zod'
-import { eventBus } from '@learning-hub/core'
-import { MindmapImportError, importMindmapCards } from '@learning-hub/db'
+import { eventBus } from '@learning-hub/core/events'
+import { MindmapImportError, importMindmapCards } from '@learning-hub/db/repos/visual'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

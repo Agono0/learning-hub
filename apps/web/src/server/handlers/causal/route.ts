@@ -21,7 +21,7 @@ import {
   getStandardDiagnosticProblems,
   evaluateDiagnosticResponses,
   bridgeCausalToCurriculum,
-} from '@learning-hub/core'
+} from '@learning-hub/core/causal/counterfactual-engine'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

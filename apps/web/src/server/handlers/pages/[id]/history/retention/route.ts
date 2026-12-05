@@ -1,4 +1,7 @@
-import { applyStoredPageRetention, planStoredPageRetention } from '@learning-hub/db'
+import {
+  applyStoredPageRetention,
+  planStoredPageRetention,
+} from '@learning-hub/db/repos/page-history'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'

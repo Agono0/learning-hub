@@ -13,14 +13,14 @@
  * database reads for the week, the POST attempts, the notification decision, and the ledger.
  */
 import { sql } from 'drizzle-orm'
+import { getDb } from '@learning-hub/db/client'
 import {
   countNotificationsOnDay,
-  getDb,
   getNotificationPrefs,
   listNotificationLog,
-  listPushSubscriptions,
   logNotification,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/notification-center'
+import { listPushSubscriptions } from '@learning-hub/db/repos/reminders'
 import {
   DIGEST_EVENT_TYPE,
   planDigestRun,

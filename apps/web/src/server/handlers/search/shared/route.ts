@@ -17,7 +17,9 @@
  * looking like live content. Both rules live in `@learning-hub/core/search/scope` and are applied
  * here against the index rows, so the route only gathers the evidence.
  */
-import { listPageWorkspaces, searchIndex, sitesRepo } from '@learning-hub/db'
+import { searchIndex } from '@learning-hub/db/repos/search-index'
+import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { TRASH_LABEL_KEY, parseScope } from '@learning-hub/core/search/scope'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'

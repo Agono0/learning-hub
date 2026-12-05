@@ -5,7 +5,7 @@
  * link is written in. Two surfaces need the same lookup (the path finder and the pair panel), so the
  * walk lives here instead of in each route.
  */
-import { listLinkAnnotations } from '@learning-hub/db'
+import { listLinkAnnotations } from '@learning-hub/db/repos/page-link-annotations'
 
 export type LinkTypeMap = Map<string, string>
 

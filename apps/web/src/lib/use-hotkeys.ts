@@ -11,13 +11,12 @@
  * quiet so they never eat typed text.
  */
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { parseHotkey, type KeyEventLike } from '@learning-hub/core/commands/hotkeys'
 import {
   ChordMatcher,
   effectiveKeymap,
-  parseHotkey,
-  type KeyEventLike,
   type KeymapOverrides,
-} from '@learning-hub/core'
+} from '@learning-hub/core/commands/keymap'
 import { commandBus } from './command-bus'
 import { runCommand } from './command-usage'
 import {

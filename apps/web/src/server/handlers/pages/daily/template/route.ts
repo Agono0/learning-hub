@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { getDailyTemplate, saveDailyTemplate } from '@learning-hub/db'
+import { getDailyTemplate, saveDailyTemplate } from '@learning-hub/db/repos/daily-notes'
 import { MAX_TEMPLATE_LENGTH, TEMPLATE_VARIABLE_NAMES } from '@learning-hub/core/pages/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

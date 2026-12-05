@@ -14,7 +14,8 @@ import {
   CUSTOM_SESSION_STATES,
   buildCustomSelection,
 } from '@learning-hub/core/study-session/custom-selection'
-import { cards, db } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards } from '@learning-hub/db/schema'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

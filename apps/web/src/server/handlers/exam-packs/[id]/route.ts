@@ -5,7 +5,7 @@
  *        offline start or a sync.
  * DELETE /api/exam-packs/[id] - remove it from this device (ARE-088 rule 3).
  */
-import { examPacksRepo } from '@learning-hub/db'
+import * as examPacksRepo from '@learning-hub/db/repos/exam-packs'
 import { withRoute } from '@/lib/api'
 import { examRequest } from '../../exam-profiles/_shared'
 import { routeId, type IdContext } from '../../exam-dates/_shared'

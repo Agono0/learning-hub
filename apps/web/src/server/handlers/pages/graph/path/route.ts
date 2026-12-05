@@ -9,7 +9,7 @@
  *   naming both pages.
  */
 import { z } from 'zod'
-import { storedLinkGraph } from '@learning-hub/db'
+import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
 import { MAX_PATH_STEPS, shortestPath } from '@learning-hub/core/pages/graph-analysis'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../../_collab'

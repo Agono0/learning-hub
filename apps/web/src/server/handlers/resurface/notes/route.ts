@@ -12,7 +12,8 @@
  * when `baseRevision` is still the stored revision, answering 409 `revision_conflict` otherwise.
  */
 import { z } from 'zod'
-import { getStudyState, putStudyState, resurfaceNoteCandidates } from '@learning-hub/db'
+import { getStudyState, putStudyState } from '@learning-hub/db/repos/learner-study-state'
+import { resurfaceNoteCandidates } from '@learning-hub/db/repos/resurface-notes'
 import {
   RESURFACE_DAILY_MAX,
   RESURFACE_DAILY_MIN,

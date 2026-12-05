@@ -8,7 +8,7 @@
  *        refuses (no title, bad year, URL, DOI or ISBN check digit).
  */
 import { z } from 'zod'
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import {
   findCaptureDuplicates,
   searchSources,

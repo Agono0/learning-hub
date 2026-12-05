@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createStoredDatabase, listStoredDatabases } from '@learning-hub/db'
+import { createStoredDatabase, listStoredDatabases } from '@learning-hub/db/repos/databases'
 import { DatabaseError } from '@learning-hub/core/databases/index'
 import { PageError } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'

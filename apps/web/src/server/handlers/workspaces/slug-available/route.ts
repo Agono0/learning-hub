@@ -4,7 +4,7 @@
  * no workspace holds it and no live redirect keeps it (rules 2 and 8).
  */
 import { z } from 'zod'
-import { isSlugAvailable } from '@learning-hub/db'
+import { isSlugAvailable } from '@learning-hub/db/repos/workspace-admin'
 import { validateSlug } from '@learning-hub/core/workspace'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

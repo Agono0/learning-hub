@@ -1,21 +1,21 @@
 import { z } from 'zod'
+import { targetReached } from '@learning-hub/core/habits/schedule'
 import {
   canSkip,
-  dayKey,
   effectiveCheckDate,
   isDayOpen,
   isEntryLocked,
   planRepair,
-  targetReached,
-} from '@learning-hub/core'
+} from '@learning-hub/core/habits/streak'
+import { dayKey } from '@learning-hub/core/streaks'
 import {
   deleteHabitEntry,
-  getHabit,
   getHabitPlan,
   habitContextFor,
   listHabitEntries,
   upsertHabitEntry,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/habit-plans'
+import { getHabit } from '@learning-hub/db/repos/habits'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

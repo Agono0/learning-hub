@@ -28,15 +28,11 @@
  * link rows. So the two parameters mean different things and both are needed for a page answer.
  */
 import { z } from 'zod'
-import {
-  getOwnerActorId,
-  getPageGrant,
-  getPagePermissionSettings,
-  listCustomRoles,
-  memberRowForActor,
-  pageExists,
-  readWorkspaceAccessRevision,
-} from '@learning-hub/db'
+import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
+import { getPageGrant, getPagePermissionSettings } from '@learning-hub/db/repos/page-permissions'
+import { pageExists } from '@learning-hub/db/repos/pages'
+import { readWorkspaceAccessRevision } from '@learning-hub/db/repos/workspace-access'
+import { listCustomRoles, memberRowForActor } from '@learning-hub/db/repos/workspace-admin'
 import {
   readAccessCache,
   writeAccessCache,

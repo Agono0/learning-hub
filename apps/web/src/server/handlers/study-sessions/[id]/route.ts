@@ -10,7 +10,7 @@
  * or card scheduling, so a correction cannot change a card's due date.
  */
 import { z } from 'zod'
-import { studySessionsRepo } from '@learning-hub/db'
+import * as studySessionsRepo from '@learning-hub/db/repos/study-sessions'
 import {
   STUDY_CORRECTION_REASONS,
   STUDY_NOTE_MAX,

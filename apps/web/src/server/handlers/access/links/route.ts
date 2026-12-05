@@ -13,10 +13,10 @@ import {
   AccessRefusal,
   createAccessLink,
   listAccessLinks,
-  loadMemberCapabilities,
-  memberIdForActor,
   revokeAccessLink,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/access-grants'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
+import { loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { LINK_EXPIRY_CHOICES } from '@learning-hub/core/access/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -54,7 +54,10 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
   if (!q.pageId) throw new ApiError(400, 'pageId is required')
-  const who = loadMemberCapabilities(q.workspaceId, actingMemberId(principal.actorId, q.workspaceId))
+  const who = loadMemberCapabilities(
+    q.workspaceId,
+    actingMemberId(principal.actorId, q.workspaceId),
+  )
   if (!who.active || !who.capabilities.includes('sharing.invite')) {
     return Response.json({ links: [] })
   }

@@ -6,7 +6,7 @@
  * result the first one wrote, because an ended event's numbers are final.
  */
 import { z } from 'zod'
-import { endPartyRaid, getEventResult } from '@learning-hub/db'
+import { endPartyRaid, getEventResult } from '@learning-hub/db/repos/party-raids'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

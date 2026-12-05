@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { getStoredPage, renderStoredTemplate } from '@learning-hub/db'
+import { renderStoredTemplate } from '@learning-hub/db/repos/note-system'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'

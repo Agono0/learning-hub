@@ -6,7 +6,10 @@
  * body says whether it is a personal or a team collection, never who the person is.
  */
 import { z } from 'zod'
-import { createThemeCollection, listThemeCollections } from '@learning-hub/db'
+import {
+  createThemeCollection,
+  listThemeCollections,
+} from '@learning-hub/db/repos/theme-collections'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

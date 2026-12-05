@@ -19,7 +19,7 @@
  *                          one transaction; a ruling survives the append.
  */
 import { z } from 'zod'
-import { XP_REWARDS } from '@learning-hub/core'
+import { XP_REWARDS } from '@learning-hub/core/xp'
 import {
   DEBATE_CASE_LIBRARY,
   FALLACY_DEFINITIONS,
@@ -41,7 +41,7 @@ import {
   listDialecticDebates,
   recordDialecticDebate,
   submitDialecticVerdict,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/dialectic'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

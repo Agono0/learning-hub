@@ -13,7 +13,7 @@ import {
   findCommentThreadAnywhere,
   listOrphanedThreads,
   reanchorCommentThread,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/comments'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 

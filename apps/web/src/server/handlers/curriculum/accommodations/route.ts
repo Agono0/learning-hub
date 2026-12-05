@@ -20,7 +20,7 @@ import {
   reviewList,
   setLearnerHidden,
   withdrawAccommodation,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/accommodations'
 import { withRoute } from '@/lib/api'
 import { authorityRefusal } from '@/server/authority'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'

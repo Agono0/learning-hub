@@ -14,7 +14,7 @@
  *   overview, so a request with both `forMember` and `format=csv` is refused (PRM-1075 rule 5).
  */
 import { z } from 'zod'
-import { accessOverviewRepo } from '@learning-hub/db'
+import * as accessOverviewRepo from '@learning-hub/db/repos/access-overview'
 import {
   OVERVIEW_LIMIT_KEYS,
   adminOverviewRead,

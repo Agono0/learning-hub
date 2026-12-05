@@ -10,14 +10,14 @@
  * link, a link to itself answers 400 and a link to an idea that is not there answers 404.
  */
 import { z } from 'zod'
-import { IDEA_LIMITS } from '@learning-hub/core'
+import { IDEA_LIMITS } from '@learning-hub/core/ideas'
 import {
   createIdeaLink,
   deleteIdeaLink,
   IdeaLinkError,
   listIdeaLinks,
   type IdeaLinkType,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/ideas'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -19,31 +19,23 @@
 import { queryLimit } from '@/lib/query-params'
 import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
 import { z } from 'zod'
+import { db } from '@learning-hub/db/client'
 import {
-  db,
-  cardEmbeddings,
-  cards,
-  courses,
-  decks,
-  executeReview,
-  latestActiveRevlogByCard,
   listDelayedFeedbackCorrections,
-  courseTeaching,
-  teachingAdaptation,
-  userSettings,
   type DelayedFeedbackCorrection,
-  type ReviewPayload,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/delayed-feedback'
+import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
+import { courseTeaching, teachingAdaptation } from '@learning-hub/db/repos/teaching-systems'
+import { executeReview, type ReviewPayload } from '@learning-hub/db/review-service'
+import { cardEmbeddings, cards, courses, decks, userSettings } from '@learning-hub/db/schema'
 import {
-  buildSession,
   checkHypercorrection,
-  dayKey,
-  interleaveBy,
   interleaveBySemanticDistance,
-  previewGrades,
-  type Grade,
-  type SessionMode,
-} from '@learning-hub/core'
+} from '@learning-hub/core/cognitive-load/index'
+import { previewGrades } from '@learning-hub/core/fsrs'
+import { buildSession, interleaveBy, type SessionMode } from '@learning-hub/core/review'
+import { dayKey } from '@learning-hub/core/streaks'
+import type { type Grade } from '@learning-hub/core/types'
 import {
   describeResolution,
   resolveTeachingConfig,
@@ -341,7 +333,10 @@ export const GET = withRoute(async (req: Request) => {
     const recentRatings = await db.all<{ rating: number }>(sql`
       SELECT r.rating AS rating
       FROM revlog r JOIN cards c ON c.id = r.card_id
-      WHERE c.deck_id IN (${sql.join(accuracyDeckIds.map((id) => sql`${id}`), sql`, `)})
+      WHERE c.deck_id IN (${sql.join(
+        accuracyDeckIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})
         AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
       ORDER BY r.reviewed_at DESC
       LIMIT 50
@@ -503,7 +498,7 @@ export const POST = withRoute(async (req: Request) => {
  * `recall-formats` system has these excluded from its sessions entirely (Rowland 2014: recall
  * formats beat recognition formats), which is a change to what is served, not to how it is shown.
  */
-const RECOGNITION_FORMATS: ('mcq')[] = ['mcq']
+const RECOGNITION_FORMATS: 'mcq'[] = ['mcq']
 
 /** Formats whose cards are word-like, where the interleaving evidence reverses (Brunmair & Richter 2019). */
 const WORD_FORMATS = new Set(['basic', 'cloze', 'typein', 'grammar', 'matching'])

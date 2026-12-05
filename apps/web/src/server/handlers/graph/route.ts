@@ -8,20 +8,20 @@
  */
 import { queryId } from '@/lib/query-params'
 import { eq } from 'drizzle-orm'
+import { db } from '@learning-hub/db/client'
+import { listIdeaLinks } from '@learning-hub/db/repos/ideas'
 import {
-  db,
   cards,
   courses,
   ideas,
   lessonProgress,
   lessons,
-  listIdeaLinks,
   noteLinks,
   notes,
   skillEdges,
   skills,
   units,
-} from '@learning-hub/db'
+} from '@learning-hub/db/schema'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

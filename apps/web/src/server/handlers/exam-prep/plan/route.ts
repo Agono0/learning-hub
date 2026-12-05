@@ -14,16 +14,16 @@
  */
 import { z } from 'zod'
 import { savedPlanMarks } from '@learning-hub/core/exam-prep'
+import { getPlanAcceptance } from '@learning-hub/db/repos/exam-plan-accepts'
+import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
+import { getReadinessExam } from '@learning-hub/db/repos/readiness'
 import {
   countCardsAddedSince,
   countCardsReviewedSince,
   discardSavedPlan,
-  getPlanAcceptance,
-  getReadinessExam,
   getSavedExamPlan,
-  runExamPrep,
   saveExamPlan,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 

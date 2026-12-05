@@ -12,7 +12,7 @@
  * carries no owner id. A class default is not editable here; that is `/api/notifications/prefs`.
  */
 import { z } from 'zod'
-import { collabNotificationRoutesRepo } from '@learning-hub/db'
+import * as collabNotificationRoutesRepo from '@learning-hub/db/repos/collab-notification-routes'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

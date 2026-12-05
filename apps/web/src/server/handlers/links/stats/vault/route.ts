@@ -3,7 +3,7 @@
  * 3, 5 and 6): states, types, degree distribution, orphans, and the time it was computed with a
  * stale marker once the index was written after it. `refresh=1` recomputes.
  */
-import { storedVaultLinkStats } from '@learning-hub/db'
+import { storedVaultLinkStats } from '@learning-hub/db/repos/link-analytics'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageScope } from '../../_shared'

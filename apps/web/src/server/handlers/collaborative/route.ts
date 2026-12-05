@@ -15,7 +15,7 @@ import {
   generateCollaborativeFSRSDeck,
   DiscourseSubmissionSchema,
   type DiscourseSubmission,
-} from '@learning-hub/core'
+} from '@learning-hub/core/collaborative/collaborative-engine'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 

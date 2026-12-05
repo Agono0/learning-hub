@@ -4,7 +4,7 @@
  * (an empty inbox never produces a prompt). Whether and when the prompt is shown (the user's day,
  * time and quiet hours) is the core `decideReview`, run by the caller with its own clock.
  */
-import { captureUsageRepo } from '@learning-hub/db'
+import * as captureUsageRepo from '@learning-hub/db/repos/capture-usage'
 import { buildReviewPrompt, REVIEW_LIST_MAX } from '@learning-hub/core/capture/weekly-review'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

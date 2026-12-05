@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { pinStoredPageVersion, unpinStoredPageVersion } from '@learning-hub/db'
+import { pinStoredPageVersion, unpinStoredPageVersion } from '@learning-hub/db/repos/page-history'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../../route'

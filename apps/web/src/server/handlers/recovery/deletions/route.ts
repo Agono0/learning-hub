@@ -5,7 +5,7 @@
  * ?q=. ?format=csv exports the same rows as UTF-8 CSV with a byte order mark (rule 4). Rows
  * carry type, title, time and whether a restorable trash entry exists: never content (rule 6).
  */
-import { deletionsToCsv, listDeletions } from '@learning-hub/db'
+import { deletionsToCsv, listDeletions } from '@learning-hub/db/deletion-log'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

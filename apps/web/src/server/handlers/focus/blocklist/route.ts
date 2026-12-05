@@ -13,11 +13,11 @@ import {
 } from '@learning-hub/core/focus-lock'
 import {
   addBlockEntry,
-  getActiveFocusLock,
   listBlockEntries,
   listBlockHits,
   replaceBlockEntries,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/focus-blocklist'
+import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

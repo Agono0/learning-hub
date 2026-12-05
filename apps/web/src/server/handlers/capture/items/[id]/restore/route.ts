@@ -3,7 +3,7 @@
  * 200 with { item }; 404 for an unknown capture; the other statuses are in repos/capture-inbox.ts.
  */
 import { z } from 'zod'
-import { restoreCapture } from '@learning-hub/db'
+import { restoreCapture } from '@learning-hub/db/repos/capture-inbox'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

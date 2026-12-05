@@ -24,13 +24,13 @@
  * person's access on a device that person never used.
  */
 import { z } from 'zod'
+import { getDb } from '@learning-hub/db/client'
 import {
-  getDb,
   memberRowForActor,
   memberWorkspaces,
   requireCapability,
-  workspaceVaultRepo,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-admin'
+import * as workspaceVaultRepo from '@learning-hub/db/repos/workspace-vault-epochs'
 import {
   epochView,
   readableAtEpoch,

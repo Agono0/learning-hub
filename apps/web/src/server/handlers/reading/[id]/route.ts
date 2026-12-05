@@ -10,7 +10,7 @@
  * needs, and a key's scopes are translated through `SCOPE_CAPABILITIES` before the answer.
  */
 import { z } from 'zod'
-import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
+import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db/repos/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

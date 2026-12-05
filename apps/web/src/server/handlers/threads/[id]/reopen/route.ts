@@ -1,5 +1,5 @@
 /** POST /api/threads/[id]/reopen — put a resolved thread back on the page (PGS-313). */
-import { findCommentThreadAnywhere, reopenCommentThread } from '@learning-hub/db'
+import { findCommentThreadAnywhere, reopenCommentThread } from '@learning-hub/db/repos/comments'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { notFound, routeId, type IdContext } from '../../../pages/_collab'

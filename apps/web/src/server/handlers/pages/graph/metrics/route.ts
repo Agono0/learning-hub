@@ -8,7 +8,7 @@
  *   different clusters that share neighbours. The core decides every number; this route only
  *   reads the graph and hands it over.
  */
-import { storedLinkGraph } from '@learning-hub/db'
+import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
 import {
   MIN_PAGES_FOR_BRIDGES,
   REPORT_ROW_CAP,

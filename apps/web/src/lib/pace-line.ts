@@ -1,4 +1,4 @@
-import type { PaceResult } from '@learning-hub/core'
+import type { PaceResult } from '@learning-hub/core/exam-prep/pace'
 
 export type PaceTone = 'ok' | 'warn' | 'neutral'
 

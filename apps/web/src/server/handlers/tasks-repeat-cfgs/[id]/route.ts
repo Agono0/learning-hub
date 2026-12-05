@@ -6,7 +6,7 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { deleteRepeatCfgRow, getRepeatCfg, updateRepeatCfgRow } from '@learning-hub/db'
+import { deleteRepeatCfgRow, getRepeatCfg, updateRepeatCfgRow } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'

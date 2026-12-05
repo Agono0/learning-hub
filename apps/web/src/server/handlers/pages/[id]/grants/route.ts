@@ -25,7 +25,7 @@ import {
   listPageGrants,
   removePageGrant,
   setPageGrant,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-permissions'
 import {
   GRANT_PRESETS,
   GRANT_LEVELS,

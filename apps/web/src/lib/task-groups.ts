@@ -16,7 +16,7 @@ import {
   type GroupableTask as CoreGroupableTask,
   type TaskGroup,
   type TaskPriority,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tasks/index'
 import type { TaskViewSettings } from '@/lib/task-view-settings'
 
 export type TaskGroupKey = TaskViewSettings['groupBy']

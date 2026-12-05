@@ -11,15 +11,15 @@
  *      'complete' awards lesson XP exactly once (first completion).
  */
 import { z } from 'zod'
-import { XP_REWARDS } from '@learning-hub/core'
+import { XP_REWARDS } from '@learning-hub/core/xp'
 import {
-  awardXp,
   completeLesson,
   getLessonView,
   reopenLesson,
   saveLessonReflections,
   startLesson,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/learning'
+import { awardXp } from '@learning-hub/db/repos/xp'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'

@@ -2,7 +2,7 @@
  * /api/mindmaps — List and create mind-map diagrams.
  */
 import { z } from 'zod'
-import { createMindmap, listMindmaps } from '@learning-hub/db'
+import { createMindmap, listMindmaps } from '@learning-hub/db/repos/visual'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

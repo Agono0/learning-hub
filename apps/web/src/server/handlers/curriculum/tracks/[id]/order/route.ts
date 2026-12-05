@@ -7,7 +7,7 @@
  * page can state the mismatch instead of hiding a course. Progress is not read here: it comes
  * from stored records per LMS-041. Access: requirePrincipal is the first call.
  */
-import { trackOrderView } from '@learning-hub/db'
+import { trackOrderView } from '@learning-hub/db/repos/course-dependencies'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

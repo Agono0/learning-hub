@@ -10,7 +10,7 @@
  * Best effort, like the site events next door: the role write is already committed and its audit
  * entry already written, so a delivery problem must not turn a successful change into an error.
  */
-import { publishEvent, type Sender } from '@learning-hub/db'
+import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
 
 const send: Sender = async (req) => {
   const started = Date.now()

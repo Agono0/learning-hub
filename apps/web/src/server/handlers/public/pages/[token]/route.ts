@@ -17,16 +17,15 @@
  * A taken down or expired address answers 404 with a neutral body and no title, and an address that
  * never existed answers the same way, so a wrong guess learns nothing.
  */
+import { readPageBlocks } from '@learning-hub/db/repos/blocks'
+import { principalLookup } from '@learning-hub/db/repos/owner-auth'
+import { getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
 import {
   expirePublishedPages,
-  principalLookup,
   getPublishedPageByToken,
-  getStoredPage,
   listLivePublishedPages,
-  listStoredPages,
-  readPageBlocks,
-} from '@learning-hub/db'
-import { pageWorkspaceAllowsGuests } from '@learning-hub/db'
+} from '@learning-hub/db/repos/published-pages'
+import { pageWorkspaceAllowsGuests } from '@learning-hub/db/repos/workspaces'
 import { recordExpiredPageLevels } from '@/server/plan-guard'
 import {
   isPublishedLive,

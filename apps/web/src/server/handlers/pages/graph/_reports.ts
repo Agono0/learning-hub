@@ -5,7 +5,7 @@
  * "12 orphans" opens a list with those 12 pages. Each report is capped and says how many rows it
  * left out.
  */
-import { storedLinkGraph } from '@learning-hub/db'
+import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
 import {
   MIN_PAGES_FOR_BRIDGES,
   REPORT_ROW_CAP,

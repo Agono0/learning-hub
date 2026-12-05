@@ -5,12 +5,9 @@
  * writes is what the Run now button writes: same manifest, same split, same read-back
  * verification, same `recordBackupRun` call the health line reads.
  */
-import {
-  getStoredPage,
-  listStoredPages,
-  recordBackupRun,
-  storedOutgoingLinks,
-} from '@learning-hub/db'
+import { recordBackupRun } from '@learning-hub/db/repos/backup-schedule'
+import { storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
+import { getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
 import {
   buildBackupManifest,
   planParts,

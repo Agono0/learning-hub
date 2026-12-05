@@ -13,7 +13,8 @@
 import { z } from 'zod'
 import { jsonError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { getWorkspaceWelcome, markWorkspaceEntered, silenceTipFor } from '@learning-hub/db'
+import { silenceTipFor } from '@learning-hub/db/repos/onboarding-tips'
+import { getWorkspaceWelcome, markWorkspaceEntered } from '@learning-hub/db/repos/workspace-welcome'
 import { WELCOME_TIP_ID, firstEntryPlan } from '@learning-hub/core/workspace-onboarding'
 
 const querySchema = z.object({ token: z.string().trim().min(10).max(300) })

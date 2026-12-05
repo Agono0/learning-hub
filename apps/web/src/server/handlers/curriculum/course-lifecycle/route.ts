@@ -23,7 +23,7 @@ import {
   trackCourses,
   trackSummary,
   unretireCourse,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/lifecycle'
 import {
   NO_COURSE_OPERATIONS,
   languageState,

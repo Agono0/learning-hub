@@ -5,16 +5,17 @@
  * `computeWeeklyReportMetrics`. SERVER-only — imports the native SQLite client.
  */
 import { and, gte, lt, sql } from 'drizzle-orm'
-import { db, cards, focusSessions, revlog, streaks, xpEvents } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards, focusSessions, revlog, streaks, xpEvents } from '@learning-hub/db/schema'
+import { clozeSegments } from '@learning-hub/core/cards'
+import { dayKey } from '@learning-hub/core/streaks'
+import type { type CardContent } from '@learning-hub/core/types'
 import {
-  clozeSegments,
   computeWeeklyReportMetrics,
-  dayKey,
-  type CardContent,
   type WeeklyCardRow,
   type WeeklyReportRaw,
   type WeeklyReportMetrics,
-} from '@learning-hub/core'
+} from '@learning-hub/core/weekly'
 
 const DAY_MS = 86_400_000
 
