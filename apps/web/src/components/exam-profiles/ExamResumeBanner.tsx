@@ -41,7 +41,7 @@ export function ExamResumeView({
   busyId?: number | null
 }) {
   const [confirmId, setConfirmId] = useState<number | null>(null)
-  if (sittings.length === 0) return null
+  if ((sittings ?? []).length === 0) return null
   return (
     <Panel className="space-y-3 p-5" data-testid="exam-resume">
       <h2 className="text-sm font-semibold">{t('exam.resume.title')}</h2>
