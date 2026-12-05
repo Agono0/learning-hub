@@ -10,7 +10,7 @@
  * and never reorders the sentence around it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, Callout, TextField } from '@/ui'
+import { Button, Callout, SelectField, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
@@ -166,24 +166,26 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
       {workspaceId ? null : seats.length > 1 ? (
-        <label className="grid gap-2">
-          <span>{t('account.workspace.label')}</span>
-          <select
-            className="rounded-md border border-neutral-200 bg-surface px-3 py-2 dark:border-(--hub-border)"
-            value={scope}
-            onChange={(event) => setResolvedWorkspaceId(event.target.value)}
-          >
-            {seats.map((seat) => (
-              <option key={seat.workspaceId} value={seat.workspaceId}>
-                {seat.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectField
+          label={t('account.workspace.label')}
+          value={scope}
+          onChange={(event) => setResolvedWorkspaceId(event.target.value)}
+        >
+          {seats.map((seat) => (
+            <option key={seat.workspaceId} value={seat.workspaceId}>
+              {seat.name}
+            </option>
+          ))}
+        </SelectField>
       ) : seats.length === 1 ? (
-        <p className="text-sm">
-          {t('account.workspace.label')}: {seats[0]!.name}
-        </p>
+        // One seat is not a choice, so it is stated rather than offered: the same label chrome as
+        // the fields below, with the name as the value and not as another line of helper text.
+        <div className="space-y-1">
+          <span className="label block">{t('account.workspace.label')}</span>
+          <p className="text-sm font-medium">
+            {seats[0]!.name}
+          </p>
+        </div>
       ) : null}
       <div className="grid gap-2">
         <TextField
