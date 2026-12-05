@@ -57,7 +57,7 @@ export const ar: Record<string, string> = {
   'ambient.presets.apply': 'تطبيق',
   'ambient.presets.delete': 'حذف الإعداد',
   'ambient.presets.delete.confirm': 'حذف هذا الإعداد؟ المشاهد التي تستخدمه تحتفظ بأصواتها.',
-  'ambient.presets.limit': 'يمكنك الاحتفاظ بما يصل إلى {count} إعدادًا.',
+  'ambient.presets.limit': 'يمكنك الاحتفاظ بما يصل إلى {count, plural, zero {# إعداد} one {إعداد واحد} two {إعدادين} few {# إعدادات} many {# إعدادًا} other {# إعداد}}',
   'ambient.presets.nameTooLong': 'استخدم 60 حرفًا أو أقل لاسم الإعداد.',
   'ambient.presets.noChannels': 'شغّل صوتًا واحدًا على الأقل قبل حفظ الإعداد.',
   'ambient.presets.saved': 'حُفظ الإعداد.',

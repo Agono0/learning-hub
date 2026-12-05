@@ -38,7 +38,7 @@ export const ar: Record<string, string> = {
   'ambient.prefs.credits': 'الحقوق',
   'ambient.prefs.creditsOk':
     'لكل أصل مضمّن سطر: المسار والبصمة والرخصة والمؤلف والمصدر والتاريخ. وهي مسرودة تحت {where}.',
-  'ambient.prefs.creditsErrors': '{count} من أسطر الأصول تحتاج مراجعة قبل أن يشحنها هذا البناء.',
+  'ambient.prefs.creditsErrors': '{count, plural, zero {لا أسطر أصول تحتاج مراجعة قبل أن يشحنها هذا البناء} one {سطر أصول واحد يحتاج مراجعة قبل أن يشحنه هذا البناء} two {سطرا أصول يحتاجان مراجعة قبل أن يشحنهما هذا البناء} few {# أسطر أصول تحتاج مراجعة قبل أن يشحنها هذا البناء} many {# سطرَ أصولٍ يحتاج مراجعة قبل أن يشحنه هذا البناء} other {# سطر أصول يحتاج مراجعة قبل أن يشحنه هذا البناء}}',
   'ambient.prefs.licenses': 'الرخص المقبولة في هذا البناء: {list}.',
   'ambient.prefs.close': 'تم',
   'ambient.shortcuts.hint': 'اضغط ؟ لقائمة الاختصارات.',

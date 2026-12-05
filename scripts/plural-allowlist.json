@@ -257,5 +257,9 @@
   "s5.reading-callers.epub.notes": "the count follows a colon; no counted noun in the sentence, so no category changes it",
   "s5.rv5a.position": "a position label: result {current} of {total}; no counted noun agrees with either number",
   "s5.rv5a.tooShort": "a minimum-length threshold (\"type at least {count} characters to search\"), not a count of things",
-  "notes.transfer.undone.kept": "a partitive after بعدد: \"{count} من الملاحظات\" counts a subset of a definite phrase, not the phrase itself"
+  "notes.transfer.undone.kept": "a partitive after بعدد: \"{count} من الملاحظات\" counts a subset of a definite phrase, not the phrase itself",
+  "ambient.scenes.hidden.control": "a count in parentheses after a label (\"hidden scenes ({count})\"); no counted noun in the sentence",
+  "destructive.bulk.progress": "a bare progress fraction (\"{done} of {total}\"); the sentence names no counted noun, and adding one would invent a noun the counter does not have",
+  "destructive.bulk.summary": "a bare tally after a verb (\"{count} selected\"); no counted noun in the sentence",
+  "destructive.confirm.buttonCount": "the counted noun arrives in the {noun} placeholder, so no Arabic category written here can agree with the number"
 }
