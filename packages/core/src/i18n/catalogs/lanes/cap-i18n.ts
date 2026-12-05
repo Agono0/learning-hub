@@ -261,4 +261,69 @@ export const en: Record<string, string> = {
   'capture.i18n.templates.badFile': 'That file is not a template file this app can read.',
   'capture.i18n.templates.lastImported':
     'Last imported: {name}, schema {schema}, version {version}.',
+  'capture.i18n.clip.title': 'Clip a page',
+  'capture.i18n.clip.address': 'Page address',
+  'capture.i18n.clip.titleOpt': 'Title (optional)',
+  'capture.i18n.clip.clip': 'Clip it',
+  'capture.i18n.clip.cleaned':
+    'The address is cleaned before it is sent: {url}. A default port, anything before the @ and the tracking parameters are dropped, and the rest is sorted.',
+  'capture.i18n.clip.already':
+    'This page is already saved, so clipping it again would make a second item.',
+  'capture.i18n.clip.anyway': 'Clip it anyway',
+  'capture.i18n.clip.fetches': 'The server fetches {url} as an anonymous visitor.',
+  'capture.i18n.clip.seesSaved': ' What it sees is what is saved, not what you see.',
+  'capture.i18n.clip.tooLarge': 'This page is over the 5 MB article cap.',
+  'capture.i18n.clip.wall':
+    'This page shows a wall ({wall}), so the clip is labelled partial. The wall is respected: {bypass}. {notice}',
+  'capture.i18n.clip.noBypass': 'no cookie, header or captcha is ever used',
+  'capture.i18n.clip.paywall': 'The page text mentions a paywall marker.',
+  'capture.i18n.clip.noarchiveNote':
+    'The page opts out of archiving, which is honoured as a note rather than a refusal.',
+  'capture.i18n.clip.tagsProps': 'Tags and properties',
+  'capture.i18n.clip.onlyProps': 'Only the properties a page can hold are shown: {list}.',
+  'capture.i18n.clip.tag': 'Tag',
+  'capture.i18n.clip.tagHint': 'An exact match is reused; a new tag waits for a confirm.',
+  'capture.i18n.clip.addTag': 'Add tag',
+  'capture.i18n.clip.nested': 'Allow nested tags',
+  'capture.i18n.clip.nestedOff': 'Nested tags are off, so a slash does not nest this tag.',
+  'capture.i18n.clip.newTag': 'New tag "{tag}" — press confirm to create it.',
+  'capture.i18n.clip.lastUsed': 'Last used on this site: {list} — one tap reuses them.',
+  'capture.i18n.clip.pages': 'Pages',
+  'capture.i18n.clip.pagesError': 'A number, or leave it empty.',
+  'capture.i18n.clip.topic': 'Topic',
+  'capture.i18n.clip.noOption': 'No option matches.',
+  'capture.i18n.clip.fragmentTitle': 'The fragment that would be stored',
+  'capture.i18n.clip.fragmentLabel': 'Paste the page fragment (optional)',
+  'capture.i18n.clip.fragmentHint':
+    'Scripts, forms, iframes, tracking pixels and positioning styles are removed here.',
+  'capture.i18n.clip.nodes':
+    '{kept, plural, one {# node} other {# nodes}} kept, {removed} removed.',
+  'capture.i18n.clip.fifth': ' More than a fifth of the nodes were removed, so the clip says so.',
+  'capture.i18n.clip.noarchive': 'The page says noarchive',
+  'capture.i18n.clip.noindex': 'The page says noindex',
+  'capture.i18n.clip.extAsks': 'What the extension asks for',
+  'capture.i18n.clip.hostAccess': 'Host access: {list}.',
+  'capture.i18n.clip.allSites':
+    ' All sites is declared, and the install screen says it reads every website.',
+  'capture.i18n.clip.clipOnly':
+    'Clip only mode: {permissions} on {hosts}, with no all-sites access.',
+  'capture.i18n.clip.pageReading': 'A page-reading permission is described in this table.',
+  'capture.i18n.clip.noPageReading':
+    'This table describes no page-reading permission, so nothing here needs the page body. The manifest still declares scripting, which is a gap between the two.',
+  'capture.i18n.clip.defaultAccess': 'Default access is {access};',
+  'capture.i18n.clip.blockedPage':
+    ' the blocked page is reachable from every site, which the disclosure says.',
+  'capture.i18n.clip.badAddress':
+    'That address is not one the clipper can save: only http and https pages are fetched.',
+  'capture.i18n.clip.badRequest':
+    'The request carried a field it must never carry, so it was not sent.',
+  'capture.i18n.clip.offerBookmark':
+    'The page could not be read, so the bookmark fallback is offered.',
+  'capture.i18n.clip.savedReader': 'Saved to the reader.',
+  'capture.i18n.clip.secondTry': 'Saved on the second attempt.',
+  'capture.i18n.clip.extractFail':
+    'The server could not extract this page. Save it as a bookmark instead.',
+  'capture.i18n.clip.overMb': 'The page is over {mb} MB, which is the limit a clip hits first.',
+  'capture.i18n.clip.nothingSaved':
+    'Nothing was saved. The outcome is shown once, not retried in a loop.',
 }
