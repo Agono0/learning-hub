@@ -131,6 +131,15 @@ export const KEYBOARD_MAP: readonly AppShortcut[] = [
     dispatch: 'listener',
   },
   {
+    id: 'vim.layer',
+    chord: null,
+    scope: 'surface',
+    title:
+      'The optional Vim layer: j and k move focus, gg and G jump, h and l go back and forward, x ticks a row, dd deletes, / opens search. Off unless the reader turned on vimMode.',
+    handledIn: ['src/lib/vim-keys.ts'],
+    dispatch: 'listener',
+  },
+  {
     id: 'reader.turn',
     chord: null,
     scope: 'surface',
