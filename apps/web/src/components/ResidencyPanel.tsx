@@ -52,6 +52,8 @@ export function ResidencyPanel({ locale }: { locale?: string }) {
   // workspace for an account with more than one (#2664 item 2). `''` means the account has none;
   // a thrown read is `failed`, a different state.
   useEffect(() => {
+    // lookupKey is the retry nonce: reading it is what makes a retry re-run this lookup.
+    void lookupKey
     let alive = true
     loadActiveWorkspaceId()
       .then((id) => {

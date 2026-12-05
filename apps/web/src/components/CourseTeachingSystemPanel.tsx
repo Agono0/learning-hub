@@ -159,7 +159,7 @@ export function CourseTeachingSystemPanel({
     }
   }
 
-  const useProfile = async (profileId: string) => {
+  const applyProfile = async (profileId: string) => {
     if (courseId == null) return
     setSaving(true)
     setSaved(false)
@@ -303,7 +303,7 @@ export function CourseTeachingSystemPanel({
                 <Button
                   className="mt-2"
                   disabled={saving}
-                  onClick={() => void useProfile(profile.id)}
+                  onClick={() => void applyProfile(profile.id)}
                 >
                   {t.t('tch.mine.applyProfile')}
                 </Button>

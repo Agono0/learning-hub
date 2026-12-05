@@ -80,6 +80,8 @@ function useBattery(): {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // attempt is the retry nonce: reading it is what makes a retry re-run this load.
+    void attempt
     const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryLike> }
     if (typeof nav.getBattery !== 'function') return
     let live = true

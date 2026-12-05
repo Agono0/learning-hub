@@ -255,7 +255,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     }
   }
 
-  const settleSession = async (
+  const settleSession = useCallback(async (
     from: FocusTimerState,
     completed: boolean,
     at: Date = from.endsAt ? new Date(from.endsAt) : new Date(),
@@ -272,7 +272,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       completed,
       leaks: from.leaks,
     })
-  }
+  }, [])
 
   const notify = async (
     event: string,
@@ -437,10 +437,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       void queryClient.invalidateQueries({ queryKey: ['focus'] })
       void queryClient.invalidateQueries({ queryKey: queryKeys.focus })
     },
-    // settleSession is recreated every render; the refs it reads are current. No lint directive
-    // here: this config does not define `react-hooks/exhaustive-deps`, so a disable comment would
-    // suppress nothing and the unused-directive check fails on it.
-    [queryClient, toast],
+    [queryClient, toast, settleSession],
   )
 
   /**

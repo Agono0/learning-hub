@@ -186,6 +186,8 @@ export function PageCanvas() {
   }, [loadPage])
 
   useEffect(() => {
+    // tagAttempt is the retry nonce: reading it is what makes a retry re-read the tags.
+    void tagAttempt
     if (!workspaceId) return
     setTagError(null)
     noteTags

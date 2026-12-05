@@ -191,7 +191,7 @@ export function useDashboardLayout(
       live = false
     }
     // Loaded once: later reorders go through the layout itself, not through the legacy order.
-  }, [])
+  }, [listLayouts, loadOne])
 
   const doc = active ? withMissingWidgets(active.doc, widgets) : null
   const editable = editingDoc(active, widgets, order)
