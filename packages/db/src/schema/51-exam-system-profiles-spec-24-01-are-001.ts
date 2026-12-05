@@ -1,6 +1,14 @@
 /** Split from schema.ts — // ─── Exam system profiles (spec 24/01 ARE-001) ───────────────────────────── */
 
 import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import type {
+  ExamAnswerRecord,
+  ExamPaper,
+  ExamProfileConfig,
+  PaperScore,
+} from '@learning-hub/core/exam-profiles'
+import type { ExamPassageAtVersion, ExamQuestionAtVersion } from '@learning-hub/core/exam-corpus'
+import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim/answer-policy'
 
 // ─── Exam system profiles (spec 24/01 ARE-001) ─────────────────────────────
 

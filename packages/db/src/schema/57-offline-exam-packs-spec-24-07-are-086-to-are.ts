@@ -15,6 +15,24 @@ import { courses } from './04-curriculum'
 import { workspacePages } from './24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
 import { examAttempts, examProfiles } from './51-exam-system-profiles-spec-24-01-are-001'
 import { tags } from './54-capture-inbox-rules-l6-spec-17-25-rls-001-00'
+import type {
+  ExamPaper,
+  ExamProfileConfig,
+  OralRetention,
+  OralRubric,
+  OralRubricMark,
+} from '@learning-hub/core/exam-profiles'
+import type { ExamPackState } from '@learning-hub/core/exam-packs'
+import type {
+  ExamPassageFootnote,
+  ExamPassageLanguage,
+  ExamQuestionLevel,
+  ExamQuestionPayload,
+  ExamQuestionType,
+  ExamTextDirection,
+} from '@learning-hub/core/exam-corpus'
+import type { ExamQuestionSource } from '@learning-hub/core/exam-attribution'
+import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'
 
 // ─── Offline exam packs (spec 24/07 ARE-086 to ARE-090) ─────────────────────
 
