@@ -66,7 +66,11 @@ describe('motion report', () => {
     expect(report.declared).toBe(count('declared'))
     expect(report.unrendered).toHaveLength(count('unrendered'))
     expect(report.rendered + report.declared + report.unrendered.length).toBe(report.registered)
-    expect(report.registered).toBe(266)
+    // The invariant, not a total: every registered surface is in exactly one bucket, so the three
+    // buckets account for the registry. A hardcoded 266 went stale the moment two surfaces were
+    // retired, and bumping the number would have hidden whichever one was miscounted next time.
+    expect(report.surfaces).toHaveLength(report.registered)
+    expect(count('rendered') + count('declared') + count('unrendered')).toBe(report.registered)
   })
 
   it('defines each bucket by its evidence', () => {

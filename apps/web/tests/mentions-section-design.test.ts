@@ -63,13 +63,13 @@ describe('mentions section design', () => {
 
   it('puts exactly one primary action on the section: Link all', () => {
     const html = render()
-    expect(html.match(/class="btn"/g) ?? []).toHaveLength(1)
+    expect(html.match(/class="btn(?:\s|")/g) ?? []).toHaveLength(1)
     expect(html).toContain('Link all 3')
   })
 
   it('keeps link it as the row action and both ignore actions quiet', () => {
     const html = render()
-    expect(html.match(/class="btn-secondary"/g) ?? []).toHaveLength(3)
+    expect(html.match(/class="btn-secondary(?:\s|")/g) ?? []).toHaveLength(3)
     expect(html.match(/class="btn-ghost/g) ?? []).toHaveLength(6)
     // The rare, wide-scope ignore is the smallest thing in the row and sits away from the
     // two row actions, so it never outshouts "Link it".
