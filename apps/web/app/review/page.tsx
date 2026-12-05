@@ -83,10 +83,10 @@ import {
   MetacognitiveCalibrationCard,
   PageHeader,
   SelectField,
-  LoadFailure,
   Skeleton,
   useAnnounce,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'
 import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'

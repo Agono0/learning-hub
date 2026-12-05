@@ -10,7 +10,8 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
-import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
+import { EmptyState, PageHeader, Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import type {
   CalibrationPoint,
   CalibrationReport,

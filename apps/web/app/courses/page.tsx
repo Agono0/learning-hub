@@ -30,13 +30,13 @@ import {
   BentoTile,
   Badge,
   EmptyState,
-  LoadFailure,
   PageHeader,
   Panel,
   ProgressRing,
   Sheet,
   Skeleton,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
