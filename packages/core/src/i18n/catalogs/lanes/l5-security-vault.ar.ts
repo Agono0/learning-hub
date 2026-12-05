@@ -618,9 +618,11 @@ export const ar: Record<string, string> = {
   'telemetry.path.log': 'حقول سجل التشخيص الخمسة، ولا قيمة أبداً.',
   'telemetry.redaction.title': 'يُحجب من تقرير العطل',
   'telemetry.redaction.badge': 'محجوب',
+  'telemetry.redact.email': 'عنوان البريد الإلكتروني يدلّ على شخص، فيُستبدل.',
   'telemetry.redact.itemId': 'معرّف العنصر قريب من المحتوى، فيُستبدل.',
   'telemetry.redact.title': 'العنوان محتوى، فيُستبدل.',
   'telemetry.redact.longBase64': 'أي سلسلة base64 أطول من أربعين حرفاً قد تكون محتوى، فتُستبدل.',
+  'telemetry.redact.queryUrl': 'الرابط الذي يحمل استعلاماً يمرّ فيه رمز أو قيمة، فيُستبدل.',
   'telemetry.sample.title': 'الفحص الفصلي',
   'telemetry.sample.body':
     'كل ثلاثة أشهر يُؤخذ {traces} مقطع و{crashes} تقرير عطل و{events} حدثاً تحليلياً وتُفحص على هذه القوائم. وأي إخفاق يعني إصلاحاً وإعادة أخذ عيّنة بالحجم نفسه.',
