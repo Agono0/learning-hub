@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 607 CREATE TABLE, 613 CREATE INDEX
+-- schema-ddl snapshot: 606 CREATE TABLE, 612 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -1340,16 +1340,6 @@ CREATE TABLE IF NOT EXISTS `course_teachers` (
   `removed_reason` text,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
-CREATE TABLE IF NOT EXISTS `course_teaching_adaptations` (
-  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
-  `course_id` integer NOT NULL,
-  `user_id` text NOT NULL,
-  `adaptations` text NOT NULL,
-  `label` text,
-  `updated_at` text NOT NULL,
-  `created_at` text NOT NULL,
-  FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
-);
 CREATE TABLE IF NOT EXISTS `courses` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `track_id` integer NOT NULL,
@@ -1376,8 +1366,6 @@ CREATE TABLE IF NOT EXISTS `courses` (
   `late_deduction_per_day` integer,
   `late_cutoff_at` integer,
   `late_rounding` text NOT NULL DEFAULT 'round',
-  `teaching_system` text,
-  `teaching_config` text,
   `updated_at` text,
   `created_at` text NOT NULL,
   FOREIGN KEY (`track_id`) REFERENCES `tracks`(`id`) ON DELETE cascade
@@ -5189,8 +5177,7 @@ CREATE TABLE IF NOT EXISTS `sources` (
   `position_word` integer,
   `status` text NOT NULL DEFAULT 'queued',
   `added_at` text NOT NULL,
-  `last_read_at` text,
-  `workspace_id` text NOT NULL DEFAULT 'local'
+  `last_read_at` text
 );
 CREATE TABLE IF NOT EXISTS `spatial_attempts` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -6571,7 +6558,6 @@ CREATE INDEX IF NOT EXISTS `course_share_links_course_idx` ON `course_share_link
 CREATE INDEX IF NOT EXISTS `course_teacher_audit_course_idx` ON `course_teacher_audit` (`course_id`, `at`);
 CREATE INDEX IF NOT EXISTS `course_teachers_course_idx` ON `course_teachers` (`course_id`, `removed_at`);
 CREATE INDEX IF NOT EXISTS `course_teachers_teacher_idx` ON `course_teachers` (`teacher_id`);
-CREATE UNIQUE INDEX IF NOT EXISTS `course_teaching_adaptations_user_idx` ON `course_teaching_adaptations` (`course_id`, `user_id`);
 CREATE INDEX IF NOT EXISTS `courses_track_idx` ON `courses` (`track_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `courses_slug_idx` ON `courses` (`slug`);
 CREATE INDEX IF NOT EXISTS `db_properties_collection_idx` ON `db_properties` (`database_id`, `position`);
