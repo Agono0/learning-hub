@@ -399,4 +399,36 @@ export const en: Record<string, string> = {
   'studios.proto.saveSaving': 'Saving…',
   'studios.proto.saveSaved': 'saved',
   'studios.proto.saveNotSaved': 'not saved',
+
+  // ---- Information-gap studio ----
+  'studios.igap.clueNote':
+    'Each revealed clue sharpens the information gap and stimulates anticipatory dopamine release.',
+  'studios.igap.clueHidden':
+    'Clue hidden. Click "Reveal Clue" to uncover empirical evidence narrowing the gap.',
+  'studios.igap.selectHypothesis':
+    'Select the theoretical hypothesis that resolves the paradox without violating structural physical laws.',
+  'studios.igap.resetSession': 'Reset session',
+  'studios.igap.flashcardsNote':
+    'Curiosity-primed flashcards engineered with stability multiplier S₀ based on Kang et al. (2009).',
+  'studios.igap.berlyne':
+    'Berlyne (1960) established that exploratory epistemic curiosity is triggered by perceived structural properties of stimuli.',
+  'studios.igap.schemaMismatch':
+    'Mismatch between prior conceptual schemas and empirical observation (e.g., delayed-choice interference vs which-way path measurement).',
+  'studios.igap.disconfirmation':
+    'Direct disconfirmation of an explicit expectation, generating sudden cognitive arousal and involuntary attentional capture.',
+  'studios.igap.nonlinearDensity':
+    'High density of non-linear interconnections requiring systematic schema decomposition (e.g. antagonistic pleiotropy).',
+  'studios.igap.competingHypotheses':
+    'Equally plausible competing hypotheses with incomplete evidence (e.g. Fermi Paradox and Great Filter placement).',
+  'studios.igap.unprecedentedStimuli':
+    'Encounter with completely unprecedented stimuli that do not fit existing memory taxonomies.',
+  'studios.igap.fmriIntro': 'fMRI discoveries published in',
+  'studios.igap.fmriQuote':
+    'revealing how epistemic curiosity acts as "the wick in the candle of learning."',
+  'studios.igap.striatum':
+    'When a learner recognizes an information gap, the bilateral dorsal striatum (caudate nucleus and putamen) lights up, firing anticipatory dopamine even before the answer is provided.',
+  'studios.igap.fidelity': '85% higher fidelity',
+  'studios.igap.recallSuffix': ', even on surprise delayed recall tests 2 weeks later.',
+  'studios.igap.dopamineWash':
+    'Remarkably, the dopamine wash boosts memory not only for the answer to the paradox, but for completely unrelated incidental material presented during the arousal window.',
 }
