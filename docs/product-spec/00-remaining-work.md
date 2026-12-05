@@ -1,6 +1,6 @@
 # Remaining work in the product spec
 
-This document is the queue behind the status marks. **Every unfinished page appears here exactly once, and every page carrying a `**Status:** reachable` line is exactly a page the census could trace through the import graph: a page is marked or queued, never both and never neither.** A mark records what a script established at `925a9e955` - the module a page names exists, the import graph reaches it, and a test that names it imports it - and it does not claim the page was driven, seen working, or checked by a person. What is left is below, grouped by the spec's own sections. The census that produced both is part of this change, `scripts/spec-status-census.py`, and the reproduce section at the end says how to re-run it, so the numbers below can be checked rather than taken on trust.
+This document is the queue behind the status marks. **Every unfinished page appears here exactly once, and every page carrying a `**Status:** reachable` line is exactly a page the census could trace through the import graph: a page is marked or queued, never both and never neither.** A mark records what a script established at `925a9e955` - the module a page names exists, the import graph reaches it, and a test that names it imports it - and it does not claim the page was driven, seen working, or checked by a person. What is left is below, grouped by the spec's own sections. The census that produced both is part of this change, `scripts/spec-status-census.mjs`, and the reproduce section at the end says how to re-run it, so the numbers below can be checked rather than taken on trust.
 
 ## The state, in numbers
 
@@ -1381,5 +1381,5 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ## How to reproduce these numbers
 
-The classifier ships with this change: `python3 scripts/spec-status-census.py` prints the counts above, and `--details out.json` adds the per-page lists this document is built from. It reads the tree at `925a9e955` and needs nothing but Python 3: it walks the tree once, indexes every import (alias and relative, resolved), indexes which test files import which module, then classifies each page by the paths it cites. Re-running it after any change shows the movement. The marked pages are the only files the census touched, one inserted line each.
+The classifier ships with this change: `node scripts/spec-status-census.mjs` prints the counts above, and `--details out.json` adds the per-page lists this document is built from. It reads the tree at `925a9e955` and needs nothing but Node: it walks the tree once, indexes every import (alias and relative, resolved), indexes which test files import which module, then classifies each page by the paths it cites. Re-running it after any change shows the movement. The marked pages are the only files the census touched, one inserted line each.
 
