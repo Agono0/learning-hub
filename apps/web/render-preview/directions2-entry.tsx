@@ -105,7 +105,7 @@ function Desk() {
   const [tab, setTab] = useState<'learn' | 'practice'>('learn')
   return (
     <div className="mx-auto max-w-2xl pb-28">
-      <MotionSurface id="courses.lesson.page" className="sticky top-0 z-10 border-b px-4 py-3 backdrop-blur" style={{ borderColor: 'var(--hub-border)' }}>
+      <MotionSurface id="courses.lesson.page" className="sticky top-0 z-10 border-b border-[color:var(--hub-border)] px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-2 text-xs text-faint">
           <span>‹ {LESSON.course}</span>
           <span className="tabular-nums">

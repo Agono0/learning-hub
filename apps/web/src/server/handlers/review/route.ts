@@ -150,7 +150,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!url.searchParams.has('limit')) limit = teachingConfig.sessionLimit
   // Retrieval effort (Rowland 2014): a course may leave multiple-choice cards out entirely, which
   // is a selection change rather than a presentation one, so it belongs in the query.
-  if (!teachingConfig.recognitionAllowed) filters.push(notInArray(cards.format, RECOGNITION_FORMATS))
+  if (!teachingConfig.recognitionAllowed) filters.push(notInArray(cards.type, RECOGNITION_FORMATS))
 
   // Explicit card list (exam-prep days): the learner picked these cards, so the due window and
   // buildSession are skipped. Eligibility is NOT: the deck/course scope above, suspended and
