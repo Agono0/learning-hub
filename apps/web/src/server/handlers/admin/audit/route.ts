@@ -17,7 +17,7 @@ import {
   type AuditFilter,
 } from '@learning-hub/core/access/index'
 import { memberIdForActor, queryWorkspaceAudit } from '@learning-hub/db'
-import { readQuery, withRoute } from '@/lib/api'
+import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const csv = (v: string | undefined) =>
@@ -49,6 +49,11 @@ const querySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
+  // A key is pinned to the one workspace it was made for. Its owner's seat in another workspace
+  // must not open that workspace's log through this key.
+  if (principal.via === 'api_key' && principal.workspaceId !== q.workspaceId) {
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  }
   const filter: AuditFilter = {
     actors: csv(q.actors),
     actions: csv(q.actions),
