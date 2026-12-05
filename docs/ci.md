@@ -59,6 +59,21 @@ The `static` job also runs these checks that are cheap and catch drift:
   the real clock or `Math.random`.
 - `npm run check:tooling`: the unit tests for those scripts.
 
+## The static job reports every check
+
+`static` runs eight checks in one job: typecheck, lint, prettier, the
+`check:members` list, the render manifest, both route sweeps and the PR title.
+Until 2026-12-05 they ran as an ordinary step sequence, so the first red stopped
+the rest before they reported: one lint error on main hid prettier, the whole
+members list and both route sweeps, and each fix only uncovered the next one.
+
+Every check now runs even when an earlier one failed, and the job's last step
+prints one verdict per check into the step summary. The job still fails if any
+check failed; running the rest buys visibility, not a softer verdict. Two cases
+are red rather than quiet: a check that could not run because the install failed
+is reported `skipped`, never passed, and a run where no check ran at all fails
+that step instead of reporting an empty success.
+
 ## The gate
 
 `gate` ("Typecheck, lint, test, e2e, build") always runs. A job the planner
