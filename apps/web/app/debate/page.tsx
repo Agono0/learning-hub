@@ -326,7 +326,11 @@ export default function DebateArenaPage() {
                 value={tab}
                 onChange={setTab}
                 items={[
-                  { key: 'arena', label: tr('debate.tabs.courtroom'), icon: <Gavel className="h-4 w-4" /> },
+                  {
+                    key: 'arena',
+                    label: tr('debate.tabs.courtroom'),
+                    icon: <Gavel className="h-4 w-4" />,
+                  },
                   {
                     key: 'protege',
                     label: tr('debate.tabs.protege'),
@@ -361,9 +365,7 @@ export default function DebateArenaPage() {
                   </Panel>
 
                   <Panel title={tr('debate.extend.title')}>
-                    <p className="text-xs text-secondary">
-                      {tr('debate.extend.help')}
-                    </p>
+                    <p className="text-xs text-secondary">{tr('debate.extend.help')}</p>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <SelectField
                         label={tr('debate.extend.speaker')}
@@ -477,7 +479,9 @@ export default function DebateArenaPage() {
                       disabled={!canSubmitVerdict(verdict)}
                       onClick={() => submitVerdict.mutate(verdict)}
                     >
-                      {debate.learnerVerdict ? tr('debate.ruling.revise') : tr('debate.ruling.submit')}
+                      {debate.learnerVerdict
+                        ? tr('debate.ruling.revise')
+                        : tr('debate.ruling.submit')}
                     </Button>
                     {submitVerdict.isError ? (
                       <Callout tone="danger" title={tr('debate.ruling.failed')}>
@@ -493,7 +497,9 @@ export default function DebateArenaPage() {
                                 score: submitVerdict.data.assessment.score,
                                 xp: submitVerdict.data.xpAwarded,
                               })
-                            : tr('debate.ruling.score', { score: submitVerdict.data.assessment.score })
+                            : tr('debate.ruling.score', {
+                                score: submitVerdict.data.assessment.score,
+                              })
                         }
                       >
                         {submitVerdict.data.assessment.feedback}

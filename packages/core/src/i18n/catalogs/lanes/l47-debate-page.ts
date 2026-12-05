@@ -62,4 +62,155 @@ export const en: Record<string, string> = {
   'debate.protege.failed': 'Alex is unreachable',
   'debate.protege.says': 'Alex says',
   'debate.protege.ruleBased': 'Rule-based check of key ideas, not AI grading.',
+  'debate.studio.fallacy.straw_man.label': 'Straw Man',
+  'debate.studio.fallacy.straw_man.description':
+    'Misrepresenting or exaggerating an opposing position to make it easier to knock down.',
+  'debate.studio.fallacy.straw_man.trap':
+    'Cognitive ease: attacking a caricature is less effortful than refuting nuanced truth.',
+  'debate.studio.fallacy.ad_hominem.label': 'Ad Hominem',
+  'debate.studio.fallacy.ad_hominem.description':
+    'Attacking the speaker’s character, motives, or background instead of their substantive argument.',
+  'debate.studio.fallacy.ad_hominem.trap':
+    'Affect heuristic: emotional distaste for a person is substituted for logical appraisal of their proposition.',
+  'debate.studio.fallacy.false_dichotomy.label': 'False Dilemma / Dichotomy',
+  'debate.studio.fallacy.false_dichotomy.description':
+    'Artificially constraining complex situations into only two extreme, mutually exclusive options.',
+  'debate.studio.fallacy.false_dichotomy.trap':
+    'Binary bias: humans naturally polarize spectra into black-and-white categories.',
+  'debate.studio.fallacy.circular_reasoning.label': 'Circular Reasoning',
+  'debate.studio.fallacy.circular_reasoning.description':
+    'The truth of the conclusion is already presupposed as a premise in the argument.',
+  'debate.studio.fallacy.circular_reasoning.trap':
+    'Re-framing illusion: stating the same claim in different vocabulary mimics deductive progress.',
+  'debate.studio.fallacy.appeal_to_authority.label': 'Appeal to False Authority',
+  'debate.studio.fallacy.appeal_to_authority.description':
+    'Asserting that a claim must be true merely because an authoritative or famous figure endorsed it.',
+  'debate.studio.fallacy.appeal_to_authority.trap':
+    'Halo effect & deference heuristic: transferring expertise across irrelevant domains.',
+  'debate.studio.fallacy.slippery_slope.label': 'Slippery Slope',
+  'debate.studio.fallacy.slippery_slope.description':
+    'Arguing without causal evidence that one initial step will inevitably cascade into catastrophic extremes.',
+  'debate.studio.fallacy.slippery_slope.trap':
+    'Catastrophizing & chain-reaction bias: conflating conditional probability P(A|B) with absolute certainty.',
+  'debate.studio.fallacy.post_hoc_ergo_propter_hoc.label': 'Post Hoc Ergo Propter Hoc',
+  'debate.studio.fallacy.post_hoc_ergo_propter_hoc.description':
+    'Assuming that because event Y occurred after event X, event X must have caused event Y.',
+  'debate.studio.fallacy.post_hoc_ergo_propter_hoc.trap':
+    'Narrative fallacy & causal illusion: chronologically ordered events are automatically perceived as cause and effect.',
+  'debate.studio.fallacy.equivocation.label': 'Equivocation',
+  'debate.studio.fallacy.equivocation.description':
+    'Shifting between different meanings of a word or phrase within the same argument.',
+  'debate.studio.fallacy.equivocation.trap':
+    'Polysemy blindness: assuming a single lexical label always denotes the same underlying referent.',
+  'debate.studio.fallacy.red_herring.label': 'Red Herring',
+  'debate.studio.fallacy.red_herring.description':
+    'Introducing an emotionally charged or tangentially related topic to divert attention from the real issue.',
+  'debate.studio.fallacy.red_herring.trap':
+    'Salience capture: bright or provocative distractions hijack executive attention.',
+  'debate.studio.fallacy.tu_quoque.label': 'Tu Quoque ("You Too")',
+  'debate.studio.fallacy.tu_quoque.description':
+    'Dismissing an opponent’s argument because their personal behavior or past history contradicts their claim.',
+  'debate.studio.fallacy.tu_quoque.trap':
+    'Hypocrisy conflation: treating moral inconsistency as logical invalidity.',
+  'debate.studio.fallacy.no_true_scotsman.label': 'No True Scotsman',
+  'debate.studio.fallacy.no_true_scotsman.description':
+    'Modifying the definition of a category in an ad-hoc manner to dismiss an inconvenient counterexample.',
+  'debate.studio.fallacy.no_true_scotsman.trap':
+    'Ego preservation & confirmation bias: protecting an overgeneralized dogma by moving definition goalposts.',
+  'debate.studio.fallacy.hasty_generalization.label': 'Hasty Generalization',
+  'debate.studio.fallacy.hasty_generalization.description':
+    'Drawing a universal or sweeping conclusion from a tiny, unrepresentative, or anecdotal sample.',
+  'debate.studio.fallacy.hasty_generalization.trap':
+    'Law of small numbers: overestimating the representative power of personal anecdotal experiences.',
+  'debate.studio.tactic.monster_barring.name': 'Monster-Barring',
+  'debate.studio.tactic.monster_barring.value':
+    'Protects the core intuition, but risks semantic evasion if overused without clarifying definition boundaries.',
+  'debate.studio.tactic.exception_incorporation.name': 'Exception-Incorporation',
+  'debate.studio.tactic.exception_incorporation.value':
+    'High practical value: preserves 95% of the theorem while guarding against proven edge-case failures.',
+  'debate.studio.tactic.lemma_incorporation.name': 'Lemma-Incorporation',
+  'debate.studio.tactic.lemma_incorporation.value':
+    'Peak Lakatosian discovery: transforms refutation into deep structural insight and universal theorem advancement.',
+  'debate.studio.subtitle':
+    'Socratic Dialectic Arena & Toulmin Argumentation Model (Lakatos Heuristic Lifecycle)',
+  'debate.studio.audioToggle': 'Toggle Audio Cues',
+  'debate.studio.xp': '{xp} XP',
+  'debate.studio.tab.arena': 'Arena Transcript & Fallacy Spotter',
+  'debate.studio.tab.toulmin': 'Toulmin Argument HUD & Graph',
+  'debate.studio.tab.lakatos': 'Lakatos Socratic Lab',
+  'debate.studio.tab.protege': 'Protégé Peer (Alex)',
+  'debate.studio.turns': '{count, plural, one {Dialectic Turn (#)} other {Dialectic Turns (#)}}',
+  'debate.studio.turnsHint':
+    'Select a turn to inspect argumentation warrants and flag logical fallacies',
+  'debate.studio.turnNumber': 'Turn #{n}',
+  'debate.studio.radar.title': 'Fallacy Spotter Radar',
+  'debate.studio.radar.types': '{count, plural, one {# Formal Type} other {# Formal Types}}',
+  'debate.studio.radar.identify': 'Identify the logical fallacy embedded in Turn #{n}:',
+  'debate.studio.radar.select': 'Select suspected fallacy...',
+  'debate.studio.radar.definition': 'Fallacy Definition',
+  'debate.studio.radar.trap': 'Trap: {trap}',
+  'debate.studio.radar.flag': 'Flag Fallacy & Score (+{xp} XP)',
+  'debate.studio.radar.correct': 'Correct Diagnosis!',
+  'debate.studio.radar.disputed': 'Diagnosis Disputed',
+  'debate.studio.radar.awarded': '(+{xp} XP)',
+  'debate.studio.radar.bullseye': 'Bullseye! You identified {label}: {description}',
+  'debate.studio.radar.notQuite':
+    "Not quite. {label} involves: {description}. Re-examine the speaker's warrant.",
+  'debate.studio.toulmin.attachTitle': 'Attach New Toulmin Element',
+  'debate.studio.toulmin.ground': 'Grounds (Empirical Evidence)',
+  'debate.studio.toulmin.warrant': 'Warrant (Inferential Bridge)',
+  'debate.studio.toulmin.backing': 'Backing (Scientific Theory)',
+  'debate.studio.toulmin.qualifier': 'Qualifier (Certainty Bounds)',
+  'debate.studio.toulmin.rebuttal': 'Rebuttal (Boundary Exception)',
+  'debate.studio.toulmin.placeholder': 'Articulate the element text...',
+  'debate.studio.toulmin.attach': 'Attach Node',
+  'debate.studio.toulmin.refining': 'Refining {type}: ',
+  'debate.studio.toulmin.type.claim': 'claim',
+  'debate.studio.toulmin.type.ground': 'ground',
+  'debate.studio.toulmin.type.warrant': 'warrant',
+  'debate.studio.toulmin.type.backing': 'backing',
+  'debate.studio.toulmin.type.qualifier': 'qualifier',
+  'debate.studio.toulmin.type.rebuttal': 'rebuttal',
+  'debate.studio.lakatos.title': 'Imre Lakatos Proofs & Refutations Crucible (1976)',
+  'debate.studio.lakatos.intro':
+    'When a conjecture faces a counterexample, dogmatic thinkers surrender or dodge. Lakatosian dialecticians systematically refine theorems via',
+  'debate.studio.lakatos.or': 'or',
+  'debate.studio.lakatos.monster': 'Monster-Barring',
+  'debate.studio.lakatos.exception': 'Exception-Incorporation',
+  'debate.studio.lakatos.lemma': 'Lemma-Incorporation',
+  'debate.studio.lakatos.step1': 'Step 1: Primitive Conjecture',
+  'debate.studio.lakatos.step2': 'Step 2: The Socratic Refutation (Counterexample)',
+  'debate.studio.lakatos.lemmas': 'Implicit Target Lemmas:',
+  'debate.studio.lakatos.step3': 'Step 3: Select Your Dialectical Tactic',
+  'debate.studio.lakatos.step4': 'Step 4: Formulate Your Refined Conjecture',
+  'debate.studio.lakatos.placeholder':
+    'Provided that... / Except when... / By strict definition of...',
+  'debate.studio.lakatos.submit': 'Submit Heuristic Refinement (+XP)',
+  'debate.studio.lakatos.score': 'Score: {score}%',
+  'debate.studio.lakatos.xp': '+{xp} XP',
+  'debate.studio.protege.title': 'Teach Alex (The Protégé Effect, Chase et al. 2009)',
+  'debate.studio.protege.blurb':
+    'Alex is your curious study partner. When you explain a concept to teach someone else, your own neural consolidation increases by up to 34%.',
+  'debate.studio.protege.inquiry': "Alex's Inquiry:",
+  'debate.studio.protege.question':
+    "Hey! I'm trying to prepare for our dialectics exam on '{title}'. Can you explain the core mechanism and why the opposing side pushes back?",
+  'debate.studio.protege.yourExplanation': 'Your Explanation to Alex:',
+  'debate.studio.protege.placeholder':
+    'Explain clearly in plain English, touching on key concepts...',
+  'debate.studio.protege.send': 'Teach Alex',
+  'debate.studio.protege.reaction': "Alex's Reaction:",
+  'debate.studio.protege.coverage': 'Concept Coverage: {pct}%',
+  'debate.studio.protege.missing': 'Unaddressed core ideas: {list}',
+  'debate.studio.verdict.title': 'Learner Closing Verdict (Bloom Level 6 Synthesis)',
+  'debate.studio.verdict.placeholder':
+    "State the conditional synthesis under which each side is right (e.g. 'Thesis holds when..., whereas Antithesis holds unless...')",
+  'debate.studio.verdict.evaluate': 'Evaluate Verdict',
+  'debate.studio.verdict.bridgeTitle': 'Convert into FSRS Spaced Repetition Cards',
+  'debate.studio.verdict.bridge': 'Deck Bridge',
+  'debate.studio.verdict.score': 'Epistemic Synthesis Score: {score}/100',
+  'debate.studio.verdict.conditional': 'Conditional Synthesis (+20)',
+  'debate.studio.verdict.oneSided': 'One-Sided Verdict',
+  'debate.studio.verdict.exported':
+    '{count, plural, one {Exported # high-yield Toulmin retrieval card to your deck!} other {Exported # high-yield Toulmin retrieval cards to your deck!}}',
+  'debate.studio.lakatos.sep': ', ',
 }

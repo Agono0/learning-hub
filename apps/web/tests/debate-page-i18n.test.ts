@@ -8,9 +8,17 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/l47-debate-page'
 import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l47-debate-page.ar'
+import {
+  COMPREHENSIVE_FALLACY_CATALOG,
+  LAKATOS_TACTIC_DEFINITIONS,
+  type ExpandedFallacy,
+  type LakatosTactic,
+} from '@learning-hub/core/dialectic'
 import { APP_DEBATE_LANES } from '../app/debate/debate-lanes'
 
-const PAGE = readFileSync(join(__dirname, '..', 'app', 'debate', 'page.tsx'), 'utf8')
+const PAGE =
+  readFileSync(join(__dirname, '..', 'app', 'debate', 'page.tsx'), 'utf8') +
+  readFileSync(join(__dirname, '..', 'src', 'components', 'SocraticDialecticStudio.tsx'), 'utf8')
 const placeholders = (v: string) => [...v.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 
 describe('debate page lane', () => {
@@ -44,6 +52,36 @@ describe('debate page lane', () => {
   it('carries the six arena fallacies in Arabic', () => {
     const six = Object.keys(ar).filter((k) => k.startsWith('debate.fallacy.'))
     expect(six).toHaveLength(6)
+  })
+
+  it('carries every studio fallacy and tactic from the core catalog, in both locales', () => {
+    for (const k of Object.keys(COMPREHENSIVE_FALLACY_CATALOG)) {
+      for (const part of ['label', 'description', 'trap']) {
+        expect(ar[`debate.studio.fallacy.${k}.${part}`], k).toBeTruthy()
+      }
+      expect(en[`debate.studio.fallacy.${k}.label`]).toBe(
+        COMPREHENSIVE_FALLACY_CATALOG[k as ExpandedFallacy].label,
+      )
+    }
+    for (const k of ['monster_barring', 'exception_incorporation', 'lemma_incorporation']) {
+      expect(en[`debate.studio.tactic.${k}.value`]).toBe(
+        LAKATOS_TACTIC_DEFINITIONS[k as LakatosTactic].heuristicValue,
+      )
+      expect(ar[`debate.studio.tactic.${k}.name`]).toBeTruthy()
+    }
+  })
+
+  it('gives every counted studio string all six Arabic plural categories', () => {
+    for (const key of [
+      'debate.studio.turns',
+      'debate.studio.radar.types',
+      'debate.studio.verdict.exported',
+    ]) {
+      expect(en[key], key).toMatch(/plural, one \{.*other \{/)
+      for (const cat of ['zero', 'one', 'two', 'few', 'many', 'other']) {
+        expect(ar[key], `${key} ${cat}`).toContain(`${cat} {`)
+      }
+    }
   })
 
   it('keeps the rule-based grading note on the protege reply', () => {
