@@ -11,6 +11,9 @@
  */
 export const en: Record<string, string> = {
   // Account settings: the handle (PRM-101 rule 2).
+  'account.workspace.label': 'Workspace',
+  'account.noWorkspace':
+    'You are not in a workspace yet, so there is no handle or address to change.',
   'principal.handle.label': 'Handle',
   'principal.handle.help': '3 to 32 letters, digits or underscore. Unique in this workspace.',
   'principal.handle.checking': 'Checking availability…',
