@@ -17,6 +17,7 @@
  * than dragging the punctuation of the sentence with it.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { z } from 'zod'
 import {
   ANONYMOUS_LINE,
   QUESTION_MAX,
@@ -88,6 +89,27 @@ interface DiscussionPayload {
   reports: ReportRow[] | null
   appeals: { id: string; removalId: string; askedAt: number; state: string }[] | null
 }
+
+/**
+ * The payload is checked at the boundary (rule 5: zod at every boundary) because a 200 is not a
+ * promise about its body. `apiGet<T>` is a type assertion, and the first render below dereferences
+ * `viewer` and maps `questions`, so one missing field threw inside the lesson page and blanked the
+ * whole screen instead of landing on this panel's own error line.
+ *
+ * Only the fields the panel reads unconditionally are modelled. The row shapes inside the arrays
+ * are not: the defect this closes is the top-level dereference, and a row contract that drifts is a
+ * different failure with a different fix.
+ */
+const discussionPayloadSchema = z.object({
+  ok: z.literal(true),
+  viewer: z.object({ actorId: z.string(), teacher: z.boolean(), enrolled: z.boolean() }),
+  questions: z.array(z.unknown()),
+  count: z.number(),
+  showsSearch: z.boolean(),
+  unanswered: z.array(z.unknown()).nullable(),
+  reports: z.array(z.unknown()).nullable(),
+  appeals: z.array(z.unknown()).nullable(),
+})
 
 interface SearchHit {
   questionId: string
@@ -197,7 +219,14 @@ export function LessonDiscussion({
       const res = await apiGet<DiscussionPayload>(
         `/api/curriculum/discussion?courseId=${courseId}&lessonId=${lessonId}`,
       )
-      setData(res)
+      const parsed = discussionPayloadSchema.safeParse(res)
+      if (!parsed.success) {
+        // A payload the panel cannot read is a failed load, not an empty discussion: the error line
+        // says something failed, and the lesson around this panel keeps rendering.
+        setLoad('error')
+        return
+      }
+      setData({ ...res, viewer: parsed.data.viewer })
       setLoad('ok')
     } catch {
       setLoad('error')

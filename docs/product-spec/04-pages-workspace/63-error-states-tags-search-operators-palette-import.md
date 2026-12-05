@@ -1,5 +1,7 @@
 # 04.63 Error and state detail for tags, search, operators, palette and Markdown import
 
+**Status:** reachable - `packages/core/src/import/encoding.ts` exists and the import graph reaches it; `packages/core/tests/notes-markdown-roundtrip.test.ts` imports it; not driven in a browser.
+
 Per state and per error detail that deepens PGS-050, PGS-040, PGS-041, PGS-060 and PGS-100. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/gap2a-notion-airtable-recovery-conflict-offline.md`. Behavior sources only.

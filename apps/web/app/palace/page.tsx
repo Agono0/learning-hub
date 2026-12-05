@@ -16,7 +16,7 @@ import { Box, Eye, EyeOff, Map, MapPin, Play, Plus, Save, Trash2, X } from 'luci
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { EmptyState, IconButton, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -119,8 +119,22 @@ export default function MemoryPalacePage() {
     }
   }, [detail.data])
 
+  // The picker only holds the first page of cards (/api/cards?limit=100), so an attached card can be
+  // one this page never loaded. Ask the server for exactly those ids rather than labelling them with
+  // a stand-in.
+  const attachedIds = Array.from(
+    new Set(items.map((it) => it.cardId).filter((id): id is number => id !== null)),
+  )
+  const loadedIds = new Set((cards.data?.cards ?? []).map((c) => c.id))
+  const missingIds = attachedIds.filter((id) => !loadedIds.has(id))
+  const attachedCards = useQuery<{ cards: CardRow[] }>({
+    queryKey: ['cards', 'palace-attached', missingIds],
+    queryFn: () => apiGet<{ cards: CardRow[] }>(`/api/cards?ids=${missingIds.join(',')}`),
+    enabled: missingIds.length > 0,
+  })
+
   const createPalace = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your memory palace'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.memoryPalace'),
     mutationFn: () =>
       apiSend<{ ok?: boolean; palace?: PalaceRow }>('/api/palace', 'POST', {
         name: newName,
@@ -134,7 +148,7 @@ export default function MemoryPalacePage() {
   })
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your memory palace'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.memoryPalace'),
     mutationFn: () =>
       apiSend(`/api/palace/${activeId}`, 'PATCH', {
         name,
@@ -147,7 +161,7 @@ export default function MemoryPalacePage() {
   })
 
   const deletePalace = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your memory palace'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.memoryPalace'),
     mutationFn: (id: number) => apiSend(`/api/palace/${id}`, 'DELETE'),
     onSuccess: () => {
       setActiveId(null)
@@ -157,8 +171,13 @@ export default function MemoryPalacePage() {
 
   const cardLabel = (cardId: number | null) => {
     if (!cardId) return null
-    const card = cards.data?.cards.find((c) => c.id === cardId)
-    return card ? cardFront(card.content).slice(0, 60) : `card ${cardId}`
+    const card =
+      cards.data?.cards.find((c) => c.id === cardId) ??
+      attachedCards.data?.cards.find((c) => c.id === cardId)
+    if (card) return cardFront(card.content).slice(0, 60)
+    // Not `card 412`: an id dressed as a card front. Until the id query answers, the id is all there
+    // is; after it answers, a miss means the card itself is gone.
+    return attachedCards.isLoading ? `#${cardId}` : `#${cardId} (card no longer available)`
   }
 
   const active = list.data?.palaces.find((p) => p.palace.id === activeId)
@@ -170,14 +189,13 @@ export default function MemoryPalacePage() {
           title="Memory palace"
           subtitle="Attach cards to vivid places, then walk them."
         />
-        <Callout tone="danger" title="Couldn't load palaces">
-          <div className="mt-1 flex items-center gap-3">
-            <span>{(list.error as Error).message}</span>
-            <Button variant="secondary" onClick={() => void list.refetch()}>
-              Try again
-            </Button>
-          </div>
-        </Callout>
+        {/* The error object, not its message: the transport builds a message from the response
+            body, so a non-JSON 5xx used to print a fragment of the server's error page here. */}
+        <LoadFailure
+          error={list.error}
+          what="your memory palaces"
+          onRetry={() => void list.refetch()}
+        />
       </div>
     )
   }

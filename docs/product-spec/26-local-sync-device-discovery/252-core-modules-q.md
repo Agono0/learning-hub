@@ -1,5 +1,7 @@
 # Device sync: core modules Q (metrics, model inquiry, motivation, multimodal, notes)
 
+**Status:** reachable - `packages/core/src/metrics.ts` exists and the import graph reaches it; `packages/core/tests/metrics.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/core/src/{metrics.ts,model-inquiry/index.ts,motivation.ts,multimodal/index.ts,notes.ts}` (read this session).
 
 ### DISC-1131 Metrics geometry contract

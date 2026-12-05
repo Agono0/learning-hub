@@ -33,6 +33,16 @@ import './cards-lane-catalogs'
 const STACK_CELL =
   'max-sm:col-start-2 max-sm:before:block max-sm:before:text-xs max-sm:before:text-neutral-500 max-sm:before:content-[attr(data-label)]'
 
+/**
+ * The first three card names and a mark that there are more, so a confirm on a 390-wide screen says
+ * which cards instead of only how many. The count is already in the headline; this line is the part
+ * that was missing when the panel covered the rows it was describing.
+ */
+function nameList(names: string[]): string {
+  const shown = names.slice(0, 3).join(' · ')
+  return names.length > 3 ? `${shown} …` : shown
+}
+
 interface BrowserCard {
   id: number
   deckId: number
@@ -193,6 +203,11 @@ export function CardBrowser() {
   const visible = rows.map((row) => String(row.id))
   /** Selected cards that are not on this page, so a selection is never silently bigger than it looks. */
   const hiddenSelected = hiddenSelectedCount(selection.ids, visible)
+  // The confirm said "1 card" and named nothing, so at 390 a person tapping Suspend could not tell
+  // which card it was about. These are the selected rows on this page, by the text the list shows.
+  const selectedNames = rows
+    .filter((row) => selection.ids.includes(String(row.id)))
+    .map((row) => row.preview || `#${row.id}`)
   const canCreate = newDeckId !== null && front.trim() !== '' && back.trim() !== ''
 
   const preview = useMutation({
@@ -545,10 +560,17 @@ export function CardBrowser() {
                       ) : preview.data ? (
                         <>
                           <p className="text-lg font-medium">
-                            {t('cards.browser.preview.title', {
-                              n: preview.data.preview.willChange,
-                            })}
+                            {preview.data.preview.willChange === 1 && selectedNames.length === 1
+                              ? t('cards.browser.preview.titleOne', { title: selectedNames[0]! })
+                              : t('cards.browser.preview.title', {
+                                  n: preview.data.preview.willChange,
+                                })}
                           </p>
+                          {selectedNames.length > 1 && (
+                            <p className="truncate" title={selectedNames.join(' · ')}>
+                              {t('cards.browser.preview.names', { names: nameList(selectedNames) })}
+                            </p>
+                          )}
                           {preview.data.preview.total !== preview.data.preview.willChange && (
                             <p>
                               {t('cards.browser.preview.coverage', {
@@ -688,6 +710,7 @@ export function CardBrowser() {
                   <tr
                     key={row.id}
                     role="row"
+                    data-suspended={row.suspended ? 'true' : 'false'}
                     className={`border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
                   >
                     <td role="cell" className="max-sm:pt-1">
@@ -708,6 +731,14 @@ export function CardBrowser() {
                       role="cell"
                       className="max-w-[36ch] truncate max-sm:col-start-2 max-sm:max-w-none max-sm:whitespace-normal max-sm:font-medium"
                     >
+                      {/* A suspended card stays in the list, so the row has to say so itself: the
+                          filter's "Suspended" option only tells a person who already suspected it,
+                          and a state nothing on screen shows is a write the learner cannot see. */}
+                      {row.suspended && (
+                        <span className="mr-2 inline-block rounded-full border border-current px-2 align-middle text-xs font-medium text-status-warning-text">
+                          {t('cards.browser.suspendedBadge')}
+                        </span>
+                      )}
                       {row.preview || `#${row.id}`}
                     </td>
                     <td

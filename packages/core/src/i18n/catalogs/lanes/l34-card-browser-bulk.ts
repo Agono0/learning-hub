@@ -19,6 +19,7 @@ export const en: Record<string, string> = {
   'cards.browser.suspension': 'Suspension',
   'cards.browser.anySuspension': 'Any',
   'cards.browser.suspendedOnly': 'Suspended',
+  'cards.browser.suspendedBadge': 'Suspended',
   'cards.browser.activeOnly': 'Active',
   'cards.browser.tag': 'Tag',
   'cards.browser.search': 'Search',
@@ -61,6 +62,8 @@ export const en: Record<string, string> = {
     'Deletes the cards and their review history. This cannot be undone from here.',
   'cards.browser.preview.title':
     '{n, plural, one {This will change # card} other {This will change # cards}}',
+  'cards.browser.preview.titleOne': 'This will change “{title}”',
+  'cards.browser.preview.names': 'Selected: {names}',
   'cards.browser.preview.unchanged':
     '{n, plural, one {# already looks like that and will not be touched.} other {# already look like that and will not be touched.}}',
   'cards.browser.preview.skipped':

@@ -111,8 +111,8 @@ export interface BulkUndoRecord {
   cards: BulkChange[]
 }
 
-export type UndoRefusal = 'not-undoable' | 'reviewed-since' | 'nothing-to-undo'
-export type UndoSkipReason = 'changed-since' | 'missing'
+export type UndoRefusal = 'not-undoable' | 'reviewed-since' | 'nothing-to-undo' | 'invalid-time'
+export type UndoSkipReason = 'changed-since' | 'missing' | 'illegal-delta'
 
 export interface UndoPlan {
   refused: UndoRefusal | null
@@ -380,6 +380,45 @@ export function undoRecordOf(plan: BulkPlan, at: Date): BulkUndoRecord {
 }
 
 /**
+ * The one state field each action is allowed to change, and therefore the only field its undo may
+ * put back. A record that claims an action changed anything else is not a record of that action.
+ */
+function undoableField(action: CardBulkAction): keyof BulkCardState | null {
+  switch (action) {
+    case 'suspend':
+    case 'unsuspend':
+      return 'suspended'
+    case 'bury':
+      return 'buryUntil'
+    case 'move-deck':
+      return 'deckId'
+    case 'add-tags':
+    case 'remove-tags':
+      return 'tags'
+    default:
+      return null
+  }
+}
+
+/**
+ * True when `before` and `after` differ only in the field the action owns.
+ *
+ * Safe by construction: `planBulk` builds every change as a spread of the before state with one
+ * field replaced, so no record it produces can trip this. What it stops is a hand-written record
+ * that uses one action's name to rewrite a field that action never touches - a move-deck undo that
+ * also clears `suspended`, a suspend undo that also moves the card to another deck.
+ */
+function onlyOwnedFieldChanges(
+  action: CardBulkAction,
+  before: BulkCardState,
+  after: BulkCardState,
+): boolean {
+  const owned = undoableField(action)
+  if (!owned) return false
+  return sameState({ ...before, [owned]: after[owned] }, after)
+}
+
+/**
  * Decides whether an undo may run, and what it would write back (rule 6).
  *
  * The whole undo is refused when any affected card has been reviewed since the action: a card that
@@ -390,12 +429,26 @@ export function undoRecordOf(plan: BulkPlan, at: Date): BulkUndoRecord {
  *
  * A card that changed in some other way (a tag edited elsewhere, moved to another deck) is skipped
  * rather than clobbered, and reported.
+ *
+ * The record arrives from the client, so its two load-bearing fields are checked before anything is
+ * written. `at` is the clock the reviewed-since guard is measured against, and a record dated in the
+ * future would make that guard never fire, so an unreadable or future time refuses the whole undo
+ * rather than being clamped. Each card's delta is then checked against the action that names it, so
+ * a record cannot borrow one action's name to write a field that action does not own.
  */
-export function planUndo(record: BulkUndoRecord, current: readonly BulkCardRow[]): UndoPlan {
+export function planUndo(
+  record: BulkUndoRecord,
+  current: readonly BulkCardRow[],
+  now = new Date(),
+): UndoPlan {
   if (!isUndoable(record.action))
     return { refused: 'not-undoable', restore: [], skipped: [], reviewedSince: [] }
   if (record.cards.length === 0)
     return { refused: 'nothing-to-undo', restore: [], skipped: [], reviewedSince: [] }
+
+  const at = Date.parse(record.at)
+  if (!Number.isFinite(at) || at > now.getTime())
+    return { refused: 'invalid-time', restore: [], skipped: [], reviewedSince: [] }
 
   const byId = new Map(current.map((row) => [row.id, row]))
   const reviewedSince = record.cards
@@ -418,6 +471,10 @@ export function planUndo(record: BulkUndoRecord, current: readonly BulkCardRow[]
     }
     if (!sameState(stateOf(row), card.after)) {
       skipped.push({ id: card.id, reason: 'changed-since' })
+      continue
+    }
+    if (!onlyOwnedFieldChanges(record.action, card.before, card.after)) {
+      skipped.push({ id: card.id, reason: 'illegal-delta' })
       continue
     }
     restore.push({ id: card.id, before: card.after, after: card.before })

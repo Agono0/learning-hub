@@ -1,5 +1,7 @@
 # 10.48 Vacation mode: pausing everything at once
 
+**Status:** reachable - `packages/core/src/decks/vacation.ts` exists and the import graph reaches it; `packages/core/tests/vacation.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the whole-account pause: one switch for the two weeks away. Pausing one deck until a date is `35-pausing-a-deck-until-a-date.md` (SZN-001's family); snoozing one card is `38-snoozing-a-card-until-a-date.md`; the day boundary is `27-timezones-and-the-day-boundary.md` (TZP-001). This file changes no scheduler math: it states what a global pause does to due dates, streaks and plans, leaning on those files' own rules.
 
 Read in the tree before writing:

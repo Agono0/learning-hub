@@ -1,5 +1,7 @@
 # Platform persistence: db repositories H (share channel analytics, collections, host, import, proposals)
 
+**Status:** reachable - `packages/db/src/repos/share-channel-analytics.ts` exists and the import graph reaches it; `packages/db/tests/share-channel-import.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/repos/share-channel-{analytics,collections,host,import,proposals}.ts` (read this session).
 
 ### PLAT-1321 Channel analytics repository contract

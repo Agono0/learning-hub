@@ -1,5 +1,7 @@
 # 24.2 Exam simulation lifecycle and states (detailed entries)
 
+**Status:** reachable - `apps/web/app/exam-sim/page.tsx` exists and the import graph reaches it; `packages/core/tests/fsrs-optimizer.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: `apps/web/app/exam-sim/page.tsx` (existing simulator), `packages/core/src/exam-prep/` (planner, verified). Every state below names its error and offline behavior.
 
 ### ARE-020 Assembly preconditions and empty states

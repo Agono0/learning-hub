@@ -1,5 +1,7 @@
 # 15.17 A member's own data request
 
+**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `d2183c01` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the case where the request comes from a member rather than the workspace owner: a member asking what the workspace holds about them, or asking to be erased while the workspace keeps its content. The workspace export is `05-export-and-archive.md` (XAR-001 and after); retention is `08-retention-and-data-lifecycle.md` (RET-001); removing a member and what happens to their work is `04-admin-and-workspace-controls.md` (ADX-003); the support view is `13-support-actions-catalogue.md`.
 
 Read in the tree before writing:

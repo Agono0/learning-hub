@@ -13,6 +13,7 @@ export const ar: Record<string, string> = {
   'cards.browser.suspension': 'الإيقاف',
   'cards.browser.anySuspension': 'الكل',
   'cards.browser.suspendedOnly': 'موقوفة',
+  'cards.browser.suspendedBadge': 'موقوفة',
   'cards.browser.activeOnly': 'نشطة',
   'cards.browser.tag': 'الوسم',
   'cards.browser.search': 'بحث',
@@ -54,6 +55,8 @@ export const ar: Record<string, string> = {
   'cards.browser.effect.delete': 'يحذف البطاقات وسجل مراجعتها. لا يمكن التراجع عن ذلك من هنا.',
   'cards.browser.preview.title':
     '{n, plural, zero {سيغيّر هذا # بطاقات} one {سيغيّر هذا بطاقة واحدة} two {سيغيّر هذا بطاقتين} few {سيغيّر هذا # بطاقات} many {سيغيّر هذا # بطاقة} other {سيغيّر هذا # بطاقة}}',
+  'cards.browser.preview.titleOne': 'سيتغيّر «{title}»',
+  'cards.browser.preview.names': 'المحدد: {names}',
   'cards.browser.preview.unchanged':
     '{n, plural, zero {لا بطاقات بهذه الحالة بالفعل} one {بطاقة واحدة بهذه الحالة بالفعل ولن تُمس} two {بطاقتان بهذه الحالة بالفعل ولن تُمسّا} few {# بطاقات بهذه الحالة بالفعل ولن تُمس} many {# بطاقة بهذه الحالة بالفعل ولن تُمس} other {# بطاقة بهذه الحالة بالفعل ولن تُمس}}',
   'cards.browser.preview.skipped':

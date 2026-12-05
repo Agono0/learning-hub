@@ -1,5 +1,7 @@
 # Device sync: API handlers O (quotes, readiness, reading by id, reciprocal teaching, reminders click)
 
+**Status:** reachable - `apps/web/src/server/handlers/quotes/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/server/handlers/{quotes/route.ts,readiness/route.ts,reading/[id]/route.ts,reciprocal-teaching/route.ts,reminders/click/route.ts}` (read this session).
 
 ### DISC-986 Quotes route contract
