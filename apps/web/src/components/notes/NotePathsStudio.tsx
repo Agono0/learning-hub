@@ -38,7 +38,8 @@ import {
   toMarkdown,
   type DisplayMode,
 } from '@learning-hub/core/knowledge/link-display'
-import { apiGet } from '@/lib/transport'
+import { pagesRequest } from '@/lib/pages-api'
+import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Panel, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -81,13 +82,24 @@ export function linkPreview(notes: readonly NamespaceNote[], target: string, pri
   })
 }
 
+const WORKSPACE_KEY = 'pages-active-workspace'
+
 export function NotePathsStudio() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
 
+  // /api/pages refuses a request with no workspace, so the list waits for the id the rest of the
+  // pages screens resolve the same way (the stored one, else the first workspace).
+  const workspaceQ = useQuery({
+    queryKey: ['pages-workspace'],
+    queryFn: () =>
+      resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY)),
+  })
+  const workspaceId = workspaceQ.data ?? null
   const pagesQ = useQuery({
-    queryKey: ['pages'],
-    queryFn: () => apiGet<{ pages: PageRow[] }>('/api/pages'),
+    queryKey: ['pages', workspaceId],
+    queryFn: () => pagesRequest<{ pages: PageRow[] }>('pages', workspaceId ?? undefined),
+    enabled: workspaceId !== null,
   })
   const pages = pagesQ.data?.pages ?? []
 

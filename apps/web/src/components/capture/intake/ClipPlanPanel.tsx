@@ -32,12 +32,15 @@ import {
   type DestinationMemory,
 } from '@learning-hub/core/capture/destinations'
 import { apiGet, apiSend } from '@/lib/transport'
+import { pagesRequest } from '@/lib/pages-api'
+import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, SelectField, TextArea } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../capture-lane-catalogs'
 
 const MEMORY_KEY = 'lh.capture.dest.v1'
+const WORKSPACE_KEY = 'pages-active-workspace'
 
 function readMemory(): DestinationMemory {
   try {
@@ -79,7 +82,14 @@ export function ClipPlanPanel({ onCaptured }: { onCaptured?: () => void }) {
     void (async () => {
       const found: Destination[] = []
       try {
-        const res = await apiGet<{ pages: { id: string; title?: string }[] }>('/api/pages')
+        // /api/pages refuses a request with no workspace, so the id is resolved first.
+        const workspaceId = await resolveWorkspaceId(
+          pagesRequest,
+          window.localStorage.getItem(WORKSPACE_KEY),
+        )
+        const res = workspaceId
+          ? await pagesRequest<{ pages: { id: string; title?: string }[] }>('pages', workspaceId)
+          : { pages: [] }
         for (const page of res.pages ?? [])
           found.push({
             id: `page:${page.id}`,
