@@ -115,6 +115,33 @@ check. `scripts/format-check-changed.mjs` exits 2 when prettier reports issues a
 can read, and `scripts/format-check-changed.test.mjs` pins the coloured line exactly as the log
 produced it.
 
+## Before you build it, find out whether it exists
+
+Three lanes built something that already existed on 2026-12-05. The wasted work was the smaller
+cost: a duplicate route, a duplicate component and a second set of lane keys are permanent. They get
+maintained, translated and kept in sync for as long as the code lives, and nobody remembers why there
+are two.
+
+- **The review lane** built a duplicate heatmap: a component, a route, a card wrapper and six lane
+  keys. `apps/web/src/components/analytics/ReviewHeatmap.tsx` had shipped on /analytics that morning
+  in #2345, with the same three ranges (year, month, week) and the same route.
+- **The reading lane** cut a patch against #2498 at `87aeadc75` and checked that it applied cleanly.
+  It did. #2498 had been closed five hours earlier and superseded by #3209, which re-cuts the same
+  design on main.
+- **The localization lane** started to design a date formatter before finding `formatAppDate`,
+  `formatAppTime`, `formatAppDateTime` and `useAppFormatters` in `apps/web/src/lib/format.ts`. They
+  already resolve the active locale, the numeral preference and the Hijri calendar choice from the
+  settings store, and most call sites still format dates by hand.
+
+The check is three greps and it takes about a minute: the component or route by name, the string in
+the catalogs, and the issue tracker for the feature. Before cutting a patch against a pull request
+head, confirm the pull request is still open. A patch that applies perfectly to a dead branch is the
+most convincing wrong thing there is.
+
+This is a habit, not a gate. It is worth a minute before you start writing, not an hour of searching
+before you are allowed to, and it should never become a check: a gate would only teach people to run
+the grep and ignore the answer.
+
 ## Reading a failed job
 
 A failed job's log is behind a redirect, and the obvious way to read it fails
