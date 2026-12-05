@@ -27,6 +27,7 @@
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readlinkSync, realpathSync } from 'node:fs'
+import { constants as osConstants } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -106,4 +107,15 @@ if (result.error) {
   console.error(`tsc-native: could not run ${found.bin}: ${result.error.message}`)
   process.exit(2)
 }
-process.exit(result.status === null ? 2 : result.status)
+if (result.status === null) {
+  // Killed by a signal (SIGKILL from the OOM killer on a small box is the usual one). Exit 2 with
+  // no output reads as a tsc config error and gets mistaken for a pass or a bad tsconfig, so say
+  // what happened and use the shell's 128+signal code instead.
+  const sig = result.signal ?? 'unknown'
+  const code = typeof sig === 'string' && osConstants.signals[sig] ? 128 + osConstants.signals[sig] : 2
+  console.error(
+    `tsc-native: ${found.bin} was killed by ${sig} before it finished (on a small box this is usually the out-of-memory killer). That says nothing about the code; exit ${code}.`,
+  )
+  process.exit(code)
+}
+process.exit(result.status)
