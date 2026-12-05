@@ -266,6 +266,17 @@ const SWEPT = [
   's4l.audio-commute.scheduled',
   's4l.audio-commute.gradeFailed',
   's4l.audio-commute.tmrQueued',
+  'online.hub.library.downloads',
+  'search.results.see-all',
+  'diagnostics.integrity.confirm.one',
+  'l6.studyTimer.openFor.minutes',
+  'l6.studyTimer.openFor.hours',
+  'l6.studyTimer.openFor.days',
+  'l7.forms.responses.count.other',
+  'l7.forms.responses.count.one',
+  'l7.forms.responses.partial',
+  'l7.review.setup.criterion.many',
+  'designerPanels.widgets',
 ]
 
 const arabic = (key: string): string => {
@@ -299,6 +310,27 @@ describe('swept Arabic count messages', () => {
     expect(say('l9.shared.lessons', 100)).toBe('100 درس')
     expect(say('l7.forms.paste.added', 11)).toBe('أُضيف 11 حقلًا.')
     expect(say('l7.forms.paste.added', 100)).toBe('أُضيف 100 حقل.')
+  })
+
+  it('agrees the noun in the twelve messages that had reached main unbaselined', () => {
+    expect(say('online.hub.library.downloads', 2)).toBe('تنزيلان')
+    expect(say('online.hub.library.downloads', 11)).toBe('11 تنزيلًا')
+    expect(say('online.hub.library.downloads', 100)).toBe('100 تنزيل')
+    expect(say('l7.forms.responses.count.other', 1)).toBe('رد مكتمل واحد')
+    expect(say('l7.forms.responses.count.one', 1)).toBe('رد مكتمل واحد')
+    expect(say('l7.forms.responses.count.other', 2)).toBe('ردان مكتملان')
+    expect(say('l7.forms.responses.count.other', 11)).toBe('11 ردًّا مكتملًا')
+    expect(say('l7.forms.responses.count.other', 100)).toBe('100 رد مكتمل')
+    expect(say('l6.studyTimer.openFor.hours', 2)).toBe('ساعتان')
+    expect(say('l6.studyTimer.openFor.days', 11)).toBe('11 يومًا')
+    expect(say('l6.studyTimer.openFor.days', 100)).toBe('100 يوم')
+    expect(say('search.results.see-all', 2, { scope: 'س' })).toBe('عرض النتيجتين في س')
+    expect(say('search.results.see-all', 11, { scope: 'س' })).toBe('عرض كل 11 نتيجة في س')
+    expect(say('diagnostics.integrity.confirm.one', 11, { check: 'ف' })).toBe(
+      'يصلح هذا 11 صفًّا وجدها الفحص: ف. لا يمكن التراجع.',
+    )
+    expect(say('l7.review.setup.criterion.many', 2)).toBe('استدعاءان صحيحان متباعدان')
+    expect(say('designerPanels.widgets', 3)).toBe('3 عناصر')
   })
 
   it('agrees the noun in the l6 lanes', () => {
