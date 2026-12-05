@@ -178,6 +178,11 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=6144
       - name: The export exists
         run: test -f apps/web/.next-tauri/index.html
+      - name: No raw translation keys in the prerendered HTML
+        # A screen whose lane catalog is not registered at boot serves its keys as text in the HTML
+        # and only translates after hydration. /diagnostics/platform-server did that with 58
+        # s4.el.probe.* keys, and nothing else in this repo can see it: the prerendered tree can.
+        run: node scripts/check-prerender-raw-keys.mjs apps/web/.next-tauri
 
   render:
     name: Production build renders its pages
