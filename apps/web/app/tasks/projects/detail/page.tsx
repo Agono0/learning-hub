@@ -138,6 +138,7 @@ function ProjectDetailPageInner() {
   }
 
   const saveM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: (body: Record<string, unknown>) =>
       apiSend(`/api/tasks-projects/${projectId}`, 'PATCH', body),
     onSuccess: invalidate,
@@ -145,24 +146,28 @@ function ProjectDetailPageInner() {
   })
 
   const duplicateM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/duplicate`, 'POST'),
     onSuccess: invalidate,
     onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const archiveM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/archive`, 'POST'),
     onSuccess: invalidate,
     onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const restoreM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/restore`, 'POST'),
     onSuccess: invalidate,
     onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const deleteM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}`, 'DELETE'),
     onSuccess: () => {
       invalidate()
@@ -387,6 +392,8 @@ function ProjectDetailPageInner() {
               variant="secondary"
               className="min-h-[44px]"
               onClick={() => duplicateM.mutate()}
+              loading={duplicateM.isPending}
+              disabled={duplicateM.isPending}
             >
               <Copy className="size-4" aria-hidden />
               {t('s4r.projects.19')}
@@ -396,6 +403,8 @@ function ProjectDetailPageInner() {
                 variant="secondary"
                 className="min-h-[44px]"
                 onClick={() => archiveM.mutate()}
+                loading={archiveM.isPending}
+                disabled={archiveM.isPending}
               >
                 <Archive className="size-4" aria-hidden />
                 {t('s4r.projects.20')}
@@ -405,6 +414,8 @@ function ProjectDetailPageInner() {
                 variant="secondary"
                 className="min-h-[44px]"
                 onClick={() => restoreM.mutate()}
+                loading={restoreM.isPending}
+                disabled={restoreM.isPending}
               >
                 <ArchiveRestore className="size-4" aria-hidden />
                 {t('s4r.projects.21')}
@@ -414,6 +425,8 @@ function ProjectDetailPageInner() {
               variant="danger"
               className="min-h-[44px]"
               onClick={() => deleteM.mutate()}
+              loading={deleteM.isPending}
+              disabled={deleteM.isPending}
               aria-label={t('s4r.projects.08')}
             >
               <Trash2 className="size-4" aria-hidden />
