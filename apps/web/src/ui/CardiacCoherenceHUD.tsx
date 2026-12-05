@@ -2,7 +2,11 @@
 
 import React, { useMemo } from 'react'
 import { Activity, Heart, ShieldAlert, Sparkles, Wind } from 'lucide-react'
-import { calculateHrvMetrics, type HrvMetrics } from '@learning-hub/core/coherence'
+import {
+  calculateHrvMetrics,
+  type HrvMetrics,
+  type MeasuredHrvMetrics,
+} from '@learning-hub/core/coherence'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
@@ -10,8 +14,8 @@ import { MotionSurface } from '@/motion'
 export interface CardiacCoherenceHUDProps {
   /** Inter-beat intervals stream (IBI in ms) */
   interBeatIntervals?: number[]
-  /** Override metrics if pre-computed */
-  metricsOverride?: Partial<HrvMetrics>
+  /** Override metrics if pre-computed. A caller that passes these is asserting a measurement. */
+  metricsOverride?: Partial<MeasuredHrvMetrics>
   /** Active protocol name */
   protocolName?: string
   /** Whether a breathing session is currently active */
@@ -31,15 +35,65 @@ export function CardiacCoherenceHUD({
   className,
 }: CardiacCoherenceHUDProps) {
   const { t } = useAppTranslator()
-  const metrics = useMemo(() => {
-    if (metricsOverride && metricsOverride.coherenceRatio !== undefined) {
-      return {
-        ...calculateHrvMetrics(interBeatIntervals),
-        ...metricsOverride,
-      } as HrvMetrics
-    }
-    return calculateHrvMetrics(interBeatIntervals)
+  const metrics = useMemo<HrvMetrics>(() => {
+    const measured = calculateHrvMetrics(interBeatIntervals)
+    if (!metricsOverride) return measured
+    // An override is the caller asserting a pre-computed measurement, so it fills the fields it
+    // supplies. When it supplies no intervals the fields it omits stay at zero rather than at a
+    // resting pulse: nothing here invents a reading the caller did not hand over.
+    const base: MeasuredHrvMetrics =
+      measured.signal === 'measured'
+        ? measured
+        : {
+            signal: 'measured',
+            intervalCount: measured.intervalCount,
+            meanIbiMs: 0,
+            heartRateBpm: 0,
+            rmssd: 0,
+            sdnn: 0,
+            pnn50: 0,
+            coherenceRatio: 0,
+            coherenceTier: 'low',
+            autonomicState: 'balanced_readiness',
+            cognitiveReadinessScore: 0,
+            recommendation: measured.recommendation,
+          }
+    return { ...base, ...metricsOverride }
   }, [interBeatIntervals, metricsOverride])
+
+  if (metrics.signal === 'none') {
+    // No pulse data: show the gap and the way to fill it. Printing a heart rate here would be the
+    // one thing this component must never do, because the reader cannot tell an invented 75 from
+    // their own pulse.
+    return (
+      <MotionSurface
+        id="hud.cardiac-coherence"
+        className={cx(
+          'relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-slate-900/80 p-5 shadow-xl backdrop-blur-md',
+          className,
+        )}
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <Heart className="mt-0.5 h-4 w-4 shrink-0 text-faint" />
+            <p role="status" className="text-sm leading-relaxed text-faint">
+              {metrics.recommendation}
+            </p>
+          </div>
+          {onOpenStudio && (
+            <button
+              type="button"
+              onClick={onOpenStudio}
+              className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/40 px-4 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
+            >
+              <Wind className="h-4 w-4" />
+              <span>{t('s54.cardiac.prime-focus')}</span>
+            </button>
+          )}
+        </div>
+      </MotionSurface>
+    )
+  }
 
   const {
     heartRateBpm,
