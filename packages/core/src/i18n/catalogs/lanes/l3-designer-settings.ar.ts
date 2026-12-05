@@ -292,7 +292,7 @@ export const ar: Record<string, string> = {
   'diagnostics.capacity.budgets.perCourse': '{size} لكل مقرر',
   'diagnostics.capacity.budgets.perAccount': '{size} لكل حساب',
   'diagnostics.capacity.backlog.title': 'تنبيه التراكم',
-  'diagnostics.capacity.backlog.over': 'أكثر من {depth} لتشغيلين',
+  'diagnostics.capacity.backlog.over': 'أكثر من {depth} في الانتظار لتشغيلين',
   'diagnostics.capacity.jobs.header.job': 'المهمة',
   'diagnostics.capacity.jobs.header.concurrency': 'التزامن',
   'diagnostics.capacity.jobs.header.batch': 'الدفعة',

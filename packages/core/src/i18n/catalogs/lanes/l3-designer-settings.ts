@@ -304,7 +304,7 @@ export const en: Record<string, string> = {
   'diagnostics.capacity.budgets.perCourse': '{size} per course',
   'diagnostics.capacity.budgets.perAccount': '{size} per account',
   'diagnostics.capacity.backlog.title': 'Backlog alert',
-  'diagnostics.capacity.backlog.over': 'over {depth} for two runs',
+  'diagnostics.capacity.backlog.over': 'over {depth} waiting for two runs',
   'diagnostics.capacity.jobs.header.job': 'Job',
   'diagnostics.capacity.jobs.header.concurrency': 'Concurrency',
   'diagnostics.capacity.jobs.header.batch': 'Batch',
