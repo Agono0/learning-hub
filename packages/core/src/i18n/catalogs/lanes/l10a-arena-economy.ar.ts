@@ -266,7 +266,8 @@ export const ar: Record<string, string> = {
   'arena.export.busy': 'جارٍ التصدير…',
   'arena.export.button': 'تصدير {format}',
   'arena.export.note': 'سجل تدريب شخصي لتقييمات تسجلها بنفسك، وليس سجلًا موثقًا.',
-  "arena.estimate.personal": 'نحو {minutes} دقيقة على وتيرتك خلال {runs} جولات.',
+  "arena.estimate.personal":
+    'نحو {minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} على وتيرتك خلال {runs, plural, zero {لا جولات} one {جولة واحدة} two {جولتين} few {# جولات} many {# جولة} other {# جولة}}.',
   "arena.estimate.typical": 'نحو {minutes} دقيقة بوتيرة معتادة.',
   "arena.estimate.boss": 'ينضم الزعيم عند هذا الطول.',
   "arena.estimate.caveat": 'قد تُوزَّع بطاقات أقل عندما يقلّ عدد المستحق.',
