@@ -292,6 +292,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     )
     process.exit(1)
   }
+  // `--update` is the one command that rewrites the record, so it refuses the same blindness the
+  // check refuses: a value it cannot compare must never be written down as if it had been measured.
+  if (unpaired.length > 0 && process.argv.includes('--update')) {
+    console.error(
+      `arabic: refusing --update, ${unpaired.length} Arabic value(s) have no English string to compare against (${unpaired[0]} ...)`,
+    )
+    process.exit(1)
+  }
   if (process.argv.includes('--update')) {
     const sorted = Object.fromEntries(
       Object.entries(current).sort(([a], [b]) => a.localeCompare(b)),
@@ -303,7 +311,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       else byRule['literal-digit'] += 1
     }
     console.log(
-      `arabic baseline written: ${ids.length} findings (${byRule.untranslated} untranslated, ${byRule['literal-digit']} literal-digit)`,
+      `arabic baseline written: ${ids.length} findings (${byRule.untranslated} untranslated, ${byRule['literal-digit']} literal-digit) from ${comparedCount(lanes)} compared values`,
     )
   } else {
     const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
