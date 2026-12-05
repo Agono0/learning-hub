@@ -553,6 +553,7 @@ export const en: Record<string, string> = {
   'l7.inbound.rotate': 'Rotate address',
   'l7.inbound.delete': 'Delete',
   'l7.inbound.last.never': 'never called',
+  'l7.inbound.last.calledUnknown': 'last call {when}, outcome not recorded',
   'l7.inbound.last.called': 'last call {when}, {status}',
   'l7.inbound.rotate.confirm.title': 'Rotate "{label}"?',
   'l7.inbound.rotate.confirm.body':
