@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -334,7 +335,7 @@ export default function CurriculumPage() {
           .filter((g) => g.pKnownAfter > 0)
           .reduce((acc, g, _i, arr) => acc + g.pKnownAfter / arr.length, 0) ?? 0
       setMockResult(
-        `Submitted. Average skill pKnown after this mock: ${(avg * 100).toFixed(0)}%. Mastery + Elo updated.`,
+        `Submitted. Average skill pKnown after this mock: ${formatAppPercent(avg)}. Mastery + Elo updated.`,
       )
       void qc.invalidateQueries({ queryKey: ['skills'] })
       setMock(null)
@@ -670,11 +671,11 @@ export default function CurriculumPage() {
                         <div className="h-1.5 w-24 rounded-full bg-neutral-200 dark:bg-(--hub-border)">
                           <div
                             className="h-full rounded-full bg-rose-400"
-                            style={{ width: `${Math.round(s.pKnown * 100)}%` }}
+                            style={{ width: `${formatAppPercent(s.pKnown)}` }}
                           />
                         </div>
                         <span className="w-10 text-end tabular-nums text-tertiary">
-                          {Math.round(s.pKnown * 100)}%
+                          {formatAppPercent(s.pKnown)}
                         </span>
                       </div>
                     ))}
@@ -744,12 +745,12 @@ export default function CurriculumPage() {
                     <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
                       <div
                         className="h-full bg-indigo-500"
-                        style={{ width: `${Math.round(s.pKnown * 100)}%` }}
+                        style={{ width: `${formatAppPercent(s.pKnown)}` }}
                       />
                     </div>
                     <div className="mt-1 flex justify-between text-xs text-tertiary">
                       <span>
-                        {s.masteryLabel} · {Math.round(s.pKnown * 100)}%
+                        {s.masteryLabel} · {formatAppPercent(s.pKnown)}
                       </span>
                       <span>elo {Math.round(s.elo)}</span>
                     </div>

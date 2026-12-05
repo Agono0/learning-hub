@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useMemo, useState } from 'react'
 import {
   AlertCircle,
@@ -816,7 +817,7 @@ export function SocraticDialecticStudio({
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-status-info-text">Alex's Reaction:</span>
                     <span className="font-mono text-11 text-faint">
-                      Concept Coverage: {Math.round(protegeReply.coverage * 100)}%
+                      Concept Coverage: {formatAppPercent(protegeReply.coverage)}
                     </span>
                   </div>
                   <p className="text-slate-200 leading-relaxed">"{protegeReply.reply}"</p>

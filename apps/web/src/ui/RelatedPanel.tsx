@@ -5,6 +5,7 @@
  * (cosine top-K across every knowledge surface). Shows a calm hint when the
  * index hasn't been built yet; never blocks the host page.
  */
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { useRouter } from 'next/navigation'
 import { Link2 } from 'lucide-react'
@@ -93,7 +94,7 @@ export function RelatedPanel({
               >
                 <span className="block truncate font-medium">{h.title}</span>
                 <span className="text-10 uppercase tracking-wide text-faint">
-                  {KIND_LABEL[h.kind] ?? h.kind} · <bdi dir="ltr">{Math.round(h.score * 100)}%</bdi>
+                  {KIND_LABEL[h.kind] ?? h.kind} · <bdi dir="ltr">{formatAppPercent(h.score)}</bdi>
                 </span>
               </button>
             </li>

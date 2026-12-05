@@ -11,6 +11,7 @@
  * - FSRS Spaced Repetition Hypercorrection Bridge
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   CrucibleOption,
@@ -392,7 +393,7 @@ export function MetacognitionStudio({
                     <span>Prospective Judgment of Learning (Nelson & Narens 1990)</span>
                   </div>
                   <span className="text-sm font-bold text-strong">
-                    {Math.round(prospectiveJOL * 100)}%
+                    {formatAppPercent(prospectiveJOL)}
                   </span>
                 </div>
                 <p className="text-xs text-tertiary">
@@ -492,7 +493,7 @@ export function MetacognitionStudio({
                     <span>Retrospective Confidence Judgment (RCJ)</span>
                   </div>
                   <span className="text-sm font-bold text-strong">
-                    {Math.round(retrospectiveConfidence * 100)}%
+                    {formatAppPercent(retrospectiveConfidence)}
                   </span>
                 </div>
                 <p className="text-xs text-tertiary">
@@ -573,8 +574,8 @@ export function MetacognitionStudio({
                           : 'Incorrect Intuition'}
                     </div>
                     <div className="text-11 opacity-90">
-                      Reported Confidence: {Math.round(retrospectiveConfidence * 100)}% | Epistemic
-                      Surprise: {Math.round(lastFeedback.surpriseScore * 100)}%
+                      Reported Confidence: {formatAppPercent(retrospectiveConfidence)} | Epistemic
+                      Surprise: {formatAppPercent(lastFeedback.surpriseScore)}
                     </div>
                   </div>
                 </div>
@@ -789,7 +790,7 @@ export function MetacognitionStudio({
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-strong">{item.title}</span>
                           <Badge tone="danger">
-                            Confidence: {Math.round(trial.retrospectiveConfidence * 100)}%
+                            Confidence: {formatAppPercent(trial.retrospectiveConfidence)}
                           </Badge>
                         </div>
 

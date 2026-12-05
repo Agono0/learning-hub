@@ -1,4 +1,5 @@
 'use client'
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
@@ -75,7 +76,7 @@ export interface GraphMetricsPayload {
   crossPairs: { a: string; b: string; shared: number }[]
 }
 
-const pct = (v: number) => `${Math.round(v * 100)}%`
+const pct = (v: number) => `${formatAppPercent(v)}`
 
 export type GraphReportKind = 'bridges' | 'orphans' | 'pairs' | 'broken-links'
 

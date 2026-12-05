@@ -9,6 +9,7 @@
  * cue playlist, per-card consolidation audits, an acoustic-safety audit, and
  * the modelling assumptions — all honest, all labelled as advisory.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
@@ -245,8 +246,8 @@ export function TonightConsolidationPanel({
                   {plan.hypnogram.cycleCount} cycles ·{' '}
                   {Math.floor(plan.hypnogram.totalOpportunityMinutes / 60)}h{' '}
                   {plan.hypnogram.totalOpportunityMinutes % 60}m window · SWS{' '}
-                  {Math.round(plan.hypnogram.swsShare * 100)}% · REM{' '}
-                  {Math.round(plan.hypnogram.remShare * 100)}%
+                  {formatAppPercent(plan.hypnogram.swsShare)} · REM{' '}
+                  {formatAppPercent(plan.hypnogram.remShare)}
                 </span>
                 <span className="flex flex-wrap gap-2">
                   {(Object.keys(STAGE_COLORS) as HypnogramSegment['stage'][]).map((s) => (

@@ -16,6 +16,7 @@
  * (AMB-010); until then unresolved hashes render a neutral fallback.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRandom } from '@learning-hub/core/audio/prng'
 import type { SceneBackground } from '@learning-hub/core'
@@ -30,7 +31,7 @@ import './ambient-lane-catalogs'
 
 /** CSS gradient string for the gradient kind. */
 function gradientCss(background: Extract<SceneBackground, { kind: 'gradient' }>): string {
-  const stops = background.stops.map((s) => `${s.color} ${Math.round(s.at * 100)}%`).join(', ')
+  const stops = background.stops.map((s) => `${s.color} ${formatAppPercent(s.at)}`).join(', ')
   return `linear-gradient(${background.angleDeg}deg, ${stops})`
 }
 
@@ -46,7 +47,7 @@ function meshCss(background: Extract<SceneBackground, { kind: 'mesh' }>): {
   for (const blob of background.blobs) {
     images.push(`radial-gradient(circle, ${blob.color} 0%, transparent 70%)`)
     sizes.push(`${Math.round(blob.radius * 200)}% ${Math.round(blob.radius * 200)}%`)
-    positions.push(`${Math.round(blob.x * 100)}% ${Math.round(blob.y * 100)}%`)
+    positions.push(`${formatAppPercent(blob.x)} ${formatAppPercent(blob.y)}`)
   }
   return {
     backgroundImage: images.join(', '),

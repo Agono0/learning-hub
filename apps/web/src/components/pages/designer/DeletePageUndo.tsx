@@ -4,6 +4,7 @@
  * The ten seconds after a page goes (DSG-9001 rule 2). The bar offers undo until its time runs
  * out and then goes away on its own; pressing it brings the page and its blocks back.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useRef, useState } from 'react'
 import { DELETE_UNDO_MS, undoShareLeft } from '@learning-hub/core/pages/delete-page'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -53,7 +54,7 @@ export function DeletePageUndo({
         >
           <span
             className="block h-full rounded-full bg-(--ac-strong) transition-[width] duration-200 ease-linear"
-            style={{ width: `${Math.round(left * 100)}%` }}
+            style={{ width: `${formatAppPercent(left)}` }}
           />
         </span>
         <span className="sr-only">{String(Math.ceil((DELETE_UNDO_MS * left) / 1000))}</span>

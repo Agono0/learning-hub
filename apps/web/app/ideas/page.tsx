@@ -6,6 +6,7 @@
  * AI or copy-envelope manual mode), brainwriting session (AI or 6-3-5 by
  * hand), incubator (decay + resurface), promote-to-project.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { GitMerge, Gavel, ListPlus, RefreshCcw, Rocket, Trash2, Users } from 'lucide-react'
@@ -520,7 +521,7 @@ export default function IdeasPage() {
               <div className="h-1.5 w-24 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
                 <div
                   className="h-full rounded-full bg-amber-500"
-                  style={{ width: `${Math.round(score * 100)}%` }}
+                  style={{ width: `${formatAppPercent(score)}` }}
                 />
               </div>
               <span dir="auto" className="min-w-0 flex-1 truncate">

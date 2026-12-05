@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import dynamic from 'next/dynamic'
 
@@ -408,7 +409,7 @@ export default function Palace3dPage() {
                   <div className="absolute end-2 top-2 flex max-w-[60%] items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-status-success-text">
                     <Volume2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
-                      {attenuation.distance} m · gain {Math.round(attenuation.gain * 100)}% · pan{' '}
+                      {attenuation.distance} m · gain {formatAppPercent(attenuation.gain)} · pan{' '}
                       {attenuation.stereoPan}
                     </span>
                   </div>

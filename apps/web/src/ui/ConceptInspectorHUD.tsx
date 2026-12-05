@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { Activity, AlertTriangle, Compass, Layers, Sparkles, Zap } from 'lucide-react'
 import { cx } from './cx'
@@ -221,7 +222,7 @@ export function ConceptInspectorHUD({
               >
                 <span className="text-neutral-800 dark:text-slate-200">{prereq.title}</span>
                 <span className="font-mono text-danger-text">
-                  {Math.round(prereq.mastery * 100)}%
+                  {formatAppPercent(prereq.mastery)}
                 </span>
               </div>
             ))}

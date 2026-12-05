@@ -15,6 +15,7 @@
  * session feature, not here.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import { SETTINGS_REGISTRY } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -86,7 +87,7 @@ function EnumRow({ id, t }: { id: string; t: (k: string) => string }) {
   )
 }
 
-const percent = (v: number) => `${Math.round(v * 100)}%`
+const percent = (v: number) => `${formatAppPercent(v)}`
 const speed = (v: number) => `${v.toFixed(2).replace(/0$/, '')}x`
 
 export function PlaybackSection() {

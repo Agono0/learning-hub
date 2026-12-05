@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -449,7 +450,7 @@ export default function ConstellationPage() {
           }
         >
           <p className="text-sm">
-            Estimated mastery: <strong>{Math.round(selected.masteryProb * 100)}%</strong>
+            Estimated mastery: <strong>{formatAppPercent(selected.masteryProb)}</strong>
           </p>
           <div className="grid gap-3 text-xs sm:grid-cols-2">
             <div>
@@ -539,7 +540,7 @@ export default function ConstellationPage() {
                   <div className="flex items-center justify-between gap-2 font-semibold">
                     <span className="truncate">{node.title}</span>
                     <span className={b === 'weak' ? 'text-danger-text' : 'text-status-info-text'}>
-                      {Math.round(node.masteryProb * 100)}%
+                      {formatAppPercent(node.masteryProb)}
                     </span>
                   </div>
                   {b === 'weak' ? (

@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { Download, FileText, Network, Plus, Save, Sparkles } from 'lucide-react'
 import {
@@ -315,7 +316,7 @@ export function InteractiveMindmapStudio({
               +
             </button>
             <span className="px-1 text-11 font-mono text-faint">
-              {Math.round(zoomLevel * 100)}%
+              {formatAppPercent(zoomLevel)}
             </span>
             <button
               type="button"
