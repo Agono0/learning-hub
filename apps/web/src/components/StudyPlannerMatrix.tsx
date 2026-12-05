@@ -210,12 +210,12 @@ export function StudyPlannerMatrix({
       {plan ? (
         <Panel
           title={
-            <div className="flex items-center justify-between w-full">
-              <div className="flex items-center gap-2">
-                <span>{t('pln.mx.matrix')}</span>
+            <div className="flex w-full flex-col items-start gap-1.5 text-start">
+              <span>{t('pln.mx.matrix')}</span>
+              <div className="flex flex-col items-start gap-1">
                 <Badge tone="accent">{t('pln.mx.matrixWeeks', { weeks: plan.weeks })}</Badge>
+                <span className="text-xs text-tertiary font-normal">{t('pln.mx.matrixHint')}</span>
               </div>
-              <span className="text-xs text-tertiary font-normal">{t('pln.mx.matrixHint')}</span>
             </div>
           }
         >
