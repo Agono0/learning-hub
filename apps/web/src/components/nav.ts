@@ -154,6 +154,11 @@ export const NAV: NavGroup[] = [
         icon: Repeat,
         shortLabel: 'Report',
       },
+      {
+        href: '/course-authoring/hand-marks',
+        label: 'Hand marks',
+        icon: PenTool,
+      },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       { href: '/chunks', label: 'Chunks', icon: ListOrdered },
       { href: '/resurface', label: 'Resurface', icon: Repeat },
