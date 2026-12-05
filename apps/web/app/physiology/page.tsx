@@ -62,7 +62,7 @@ const failureText = (err: unknown): string => {
   const detail = (err as { detail?: Array<{ message?: string }> } | null)?.detail
   const first = Array.isArray(detail) ? detail[0]?.message : undefined
   if (first) return first
-  return writeFailureText(err, 'that change')
+  return writeFailureText(err, 'failure.what.change')
 }
 
 export default function PhysiologyPage() {

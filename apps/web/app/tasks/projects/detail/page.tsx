@@ -149,25 +149,25 @@ function ProjectDetailPageInner() {
     mutationFn: (body: Record<string, unknown>) =>
       apiSend(`/api/tasks-projects/${projectId}`, 'PATCH', body),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const duplicateM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/duplicate`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const archiveM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/archive`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const restoreM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/restore`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const deleteM = useMutation({
@@ -176,7 +176,7 @@ function ProjectDetailPageInner() {
       invalidate()
       router.push('/tasks/projects')
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const tasks = tasksQ.data?.tasks ?? []

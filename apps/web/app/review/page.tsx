@@ -632,7 +632,7 @@ function ReviewPageInner() {
       // A failed grade leaves the same card on screen, which looks like nothing happened at all:
       // the person hears it (assertive) and sees it (the reported failure).
       announce(keys.t('l7.review.announce.failed'), 'assertive')
-      reportWriteFailure(err, 'your grade')
+      reportWriteFailure(err, 'failure.what.grade')
     },
     onSuccess: (data, variables) => {
       if (!data.ok || !current) return
@@ -776,7 +776,7 @@ function ReviewPageInner() {
     },
     // The undo did not land, so the grade is still committed: say so instead of
     // letting the button look like it worked.
-    onError: (err) => reportWriteFailure(err, 'that undo'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.undo'),
   })
 
   const handleOralRecall = useCallback(async () => {

@@ -104,7 +104,7 @@ export default function WorklogPage() {
   }, [rollup.data])
 
   const deleteSession = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your work log'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.workLog'),
     mutationFn: async (id: number) => {
       await apiSend(`/api/tasks-time/${id}`, 'DELETE')
     },

@@ -77,32 +77,32 @@ export default function ProjectsPage() {
       setTitle('')
       invalidate()
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const patchM = useMutation({
     mutationFn: (args: { id: number; body: Record<string, unknown> }) =>
       apiSend(`/api/tasks-projects/${args.id}`, 'PATCH', args.body),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const archiveM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-projects/${id}/archive`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const restoreM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-projects/${id}/restore`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const duplicateM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-projects/${id}/duplicate`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const projects = projectsQ.data?.projects ?? []

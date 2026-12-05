@@ -34,7 +34,7 @@ export default function BackupSafetyPage() {
     queryFn: () => apiGet<{ snapshots: SafetySnapshot[] }>('/api/backup/safety'),
   })
   const restore = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that backup setting'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.backupSetting'),
     mutationFn: (v: { id: string; confirm: string }) => apiSend('/api/backup/safety', 'POST', v),
     onSuccess: () => {
       setDone(s.done)

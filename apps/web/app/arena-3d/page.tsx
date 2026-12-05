@@ -794,7 +794,7 @@ export default function Arena3DPage() {
                 label={tr('arena.setup.challengesPerRun')}
                 items={CHALLENGE_OPTIONS.map((n) => ({
                   value: n,
-                  label: tr('arena.setup.challengeCount', { count: n }),
+                  label: tr('arena.setup.challengeCount', { count: Number(n) }),
                 }))}
                 value={challengeCount}
                 onChange={setChallengeCount}

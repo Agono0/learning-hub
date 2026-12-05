@@ -124,7 +124,7 @@ function ImproveSheet({
   const [request, setRequest] = useState('')
   const [copied, setCopied] = useState(false)
   const build = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your course'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
     mutationFn: () => curriculumApi.improvePrompt(courseId, request),
   })
   return (
@@ -197,7 +197,7 @@ function Course() {
   })
   const refresh = () => qc.invalidateQueries({ queryKey: curriculumKeys.all })
   const stage = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your course'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
     mutationFn: (v: { id: number; checked: boolean[] }) =>
       curriculumApi.setStageChecks(v.id, v.checked),
     onSuccess: refresh,
