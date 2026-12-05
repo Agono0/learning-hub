@@ -51,15 +51,19 @@ permissions:
   contents: read
 
 concurrency:
-  # A manual run gets a group of its own, so a push can never cancel it: its whole purpose is to
-  # observe a tree that is being merged into, and a full run that only survives when nobody merges
-  # never runs during the push window it exists for. Two manual runs on the same ref still
-  # supersede each other, which is fine.
-  group: ci-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
-  # A push to main is never cancelled by a newer push. While merges stream in, cancelling meant no
-  # main run ever finished, so nothing could say whether main was green. GitHub still keeps only one
-  # run waiting behind the one that is running, so a burst collapses to the run in progress plus the
-  # newest commit, and every run that starts finishes. Manual runs keep their own group above.
+  # Every push to main is its own group, keyed by the commit it runs on, so no main run can cancel
+  # another one: not the run in progress, and not a run that is waiting. Until 2026-12-05 the group
+  # was the ref with cancel-in-progress false, which reads as safe and is not. A group holds one
+  # running run and one waiting run, so while a long main run held the slot, every merge behind it
+  # replaced the waiting run and was never tested: between 13:26 and 15:15 EET today main ran one
+  # commit and discarded eight. A main run is the record of a commit, and a record that overwrites
+  # itself is not a record. The cost is that main runs queue, and that is the correct cost: a
+  # completed run late beats a cancelled run never.
+  #
+  # Pull requests keep one group per ref with cancel-in-progress, which is the whole point there: a
+  # newer push to a PR makes the older run worthless. A manual run gets a group of its own so a push
+  # can never cancel it; two manual runs on the same ref still supersede each other, which is fine.
+  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || (github.event_name == 'workflow_dispatch' && format('ci-manual-{0}', github.ref) || format('ci-{0}', github.ref)) }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
@@ -204,10 +208,12 @@ jobs:
           bun-version: 1.4.5
 
       - name: Install dependencies
+        id: deps
         run: bun install --frozen-lockfile
 
       - name: Typecheck (everything on a full run, else only affected workspaces)
-        if: needs.changes.outputs.code == 'true'
+        id: typecheck
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
         env:
           FULL: ${{ needs.changes.outputs.full }}
           WORKSPACES: ${{ needs.changes.outputs.typecheck_workspaces }}
@@ -228,7 +234,8 @@ jobs:
           fi
 
       - name: Lint (everything on a full run, else the changed files)
-        if: needs.changes.outputs.code == 'true'
+        id: lint
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
         env:
           FULL: ${{ needs.changes.outputs.full }}
         run: |
@@ -241,7 +248,8 @@ jobs:
           fi
 
       - name: Prettier format check (everything on a full run, else the changed files)
-        if: needs.changes.outputs.code == 'true'
+        id: format
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
         env:
           FULL: ${{ needs.changes.outputs.full }}
         run: |
@@ -262,7 +270,8 @@ jobs:
       # stays a separate step: the CI box can afford it and a 2 GB lane box cannot, which is the one
       # place `check` and CI differ in method.
       - name: Repo checks (bun run check:members)
-        if: needs.changes.outputs.code == 'true'
+        id: members
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
         run: bun run check:members
 
       # RV-9: the mechanical half of "a page handed to a merger without that line has not
@@ -271,7 +280,8 @@ jobs:
       # locally via bun run check (check:members); this step keeps the signal when someone
       # runs the workflow without the members list.
       - name: Render manifest check (changed pages must be rendered)
-        if: needs.changes.outputs.code == 'true'
+        id: render_manifest
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
         run: node scripts/check-render-manifest.mjs
 
       # Two route-wide sweeps. Both walk app/api with readdirSync and import each route module at
@@ -282,21 +292,84 @@ jobs:
       # reason, and they run as a pair: wiring one and not its sibling is how a route that parses a
       # body before it settles the caller stayed green.
       - name: Every route refuses an anonymous caller
-        if: needs.changes.outputs.code == 'true'
+        id: anonymous
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
         run: bun run check:anonymous-refusal
 
       - name: Every route refuses honestly
-        if: needs.changes.outputs.code == 'true'
+        id: honest
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
         run: bun run check:honest-refusal
 
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking
       # commitlint-range job below. The title goes through env, never the shell line.
       - name: Validate PR title (squash subject)
-        if: github.event_name == 'pull_request'
+        id: title
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && github.event_name == 'pull_request' }}
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | bunx commitlint
+
+      # Until 2026-12-05 these checks ran as a plain step sequence, so the first red stopped the
+      # rest before they reported. On main that meant one lint error hid prettier, the whole
+      # check:members list and both route sweeps: they had been unobserved for days, and each fix
+      # only uncovered the next one. Every check now runs even when an earlier one failed, and this
+      # step prints one verdict per check, so a single run says everything that is broken instead
+      # of naming only the first thing. The job still fails if any check failed - running the rest
+      # buys visibility, not a softer verdict. A check is skipped, never passed, when the install
+      # before it failed.
+      - name: Every static check's verdict
+        if: always()
+        env:
+          TYPECHECK: ${{ steps.typecheck.outcome }}
+          LINT: ${{ steps.lint.outcome }}
+          FORMAT: ${{ steps.format.outcome }}
+          MEMBERS: ${{ steps.members.outcome }}
+          RENDER_MANIFEST: ${{ steps.render_manifest.outcome }}
+          ANONYMOUS: ${{ steps.anonymous.outcome }}
+          HONEST: ${{ steps.honest.outcome }}
+          TITLE: ${{ steps.title.outcome }}
+        run: |
+          table=$(mktemp)
+          failed=0
+          ran=0
+          echo "| check | verdict |" >> "$table"
+          echo "| --- | --- |" >> "$table"
+          for pair in \
+            "$TYPECHECK|typecheck" \
+            "$LINT|lint" \
+            "$FORMAT|format" \
+            "$MEMBERS|check:members" \
+            "$RENDER_MANIFEST|render-manifest" \
+            "$ANONYMOUS|anonymous-refusal" \
+            "$HONEST|honest-refusal" \
+            "$TITLE|pr-title"; do
+            verdict=${pair%%|*}
+            name=${pair#*|}
+            [ -n "$verdict" ] || verdict=not-run
+            echo "| $name | $verdict |" >> "$table"
+            case "$verdict" in
+              success) ran=$((ran + 1)) ;;
+              failure) ran=$((ran + 1)); failed=$((failed + 1)) ;;
+            esac
+          done
+          cat "$table" | tee -a "$GITHUB_STEP_SUMMARY"
+          # The first draft of this step counted inside a `{ } | tee` subshell, so the count never
+          # left the subshell and the step reported success while its own table showed three reds.
+          # The loop writes the table to a file and the counts stay in this shell for that reason.
+          if [ "$failed" -ne 0 ]; then
+            echo "::error title=Static checks::$failed check(s) failed - the table above names them"
+            exit 1
+          fi
+          # Nothing ran is not a pass. A run where every check skipped verified nothing, and the
+          # shape could reach that state (a failed install, a guard that stopped matching) while
+          # reading as green.
+          if [ "$ran" -eq 0 ]; then
+            echo "::error title=Static checks::no check ran, so this job verified nothing"
+            exit 1
+          fi
+          echo "::notice title=Static checks::every check that ran passed"
 
   # Non-blocking: lints every commit header in base..head. Never required and not
   # in `gate`'s needs, because squash merging drops these headers before main.
