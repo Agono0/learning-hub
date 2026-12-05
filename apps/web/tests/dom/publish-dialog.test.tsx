@@ -98,7 +98,7 @@ describe('PublishDialog', () => {
   })
 
   it('asks for nothing more when a link channel stays link', () => {
-    mount({ currentVisibility: 'link' })
+    mount({ currentVisibility: W.link })
     expect(screen.queryByTestId('publish-link-confirm')).toBeNull()
   })
 

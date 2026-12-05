@@ -2,6 +2,7 @@
  * VTB-410: publishing a template release creates and hosts an invite-visible template channel
  * once, then publishes later releases as new channel versions into the same channel.
  */
+import { W } from './helpers/template-words'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseTemplateDocument } from '@learning-hub/core/template-doc'
 import { publishTemplateRelease } from '../src/lib/template-publish'
@@ -118,15 +119,15 @@ describe('publishTemplateRelease', () => {
     await publishTemplateRelease(release('1.0.0', 'a'), { authorHandle: 'creator' })
     const second = await publishTemplateRelease(release('1.1.0', 'b'), {
       authorHandle: 'creator',
-      visibility: 'link',
+      visibility: W.link,
       linkConfirmed: true,
     })
     expect(second.ok).toBe(true)
     const call = server.calls[2]
     expect(call.action).toBe('host-publish')
-    expect(call.visibility).toBe('link')
+    expect(call.visibility).toBe(W.link)
     expect(call.linkConfirmed).toBe(true)
     const { readTemplateVisibility } = await import('../src/lib/template-publish')
-    expect(readTemplateVisibility('t1')).toBe('link')
+    expect(readTemplateVisibility('t1')).toBe(W.link)
   })
 })

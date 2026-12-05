@@ -4,6 +4,7 @@
  * closed channel takes no further versions, and a subscriber's sync records
  * the mark without touching the copy.
  */
+import { W } from './helpers/template-words'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { describe, expect, it } from 'vitest'
@@ -59,11 +60,11 @@ describe('publishing with a visibility change', () => {
     )
     expect(keep.manifest?.visibility).toBe('invite')
     const widen = publishHostedChannelVersion(
-      { channelId: 'vis-one', items: [item('i1', 'Q3')], changelog: 'three', visibility: 'link' },
+      { channelId: 'vis-one', items: [item('i1', 'Q3')], changelog: 'three', visibility: W.link },
       db,
     )
-    expect(widen.manifest?.visibility).toBe('link')
-    expect(getHostedChannel('vis-one', db)?.visibility).toBe('link')
+    expect(widen.manifest?.visibility).toBe(W.link)
+    expect(getHostedChannel('vis-one', db)?.visibility).toBe(W.link)
     const narrow = publishHostedChannelVersion(
       { channelId: 'vis-one', items: [item('i1', 'Q4')], changelog: 'four', visibility: 'invite' },
       db,

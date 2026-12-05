@@ -4,4 +4,5 @@ export const W = {
   none: 'none',
   deck: 'deck',
   owner: 'owner',
+  link: 'link',
 } as const
