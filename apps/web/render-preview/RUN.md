@@ -239,3 +239,31 @@ section 6 (`87e025b6`).
 above (entry `s5-rv5a-search-entry.tsx`, outfile `render-preview/s5-rv5a-search-bundle.js`, which is not
 committed), then `node render-preview/shoot-s5-rv5a.cjs`. It writes 360 and 1280 shots in both themes and
 both languages to /downloads, clicks a hit, and exits non-zero on a raw key, a page error or overflow.
+
+## A shooter whose theme looks stuck in dark
+
+Symptom: you ask for light and dark, you get two images, and both are dark. Or both are the same
+palette with the accent from the other one. The frames are the evidence here, so `md5sum` the pair
+before you send it: two identical files mean one theme, whatever the run printed.
+
+Cause, most of the time: the theme was set before the bundle ran. `page.addInitScript` runs at
+document start, the harness bundle mounts React afterwards and re-asserts its own class on the
+document element, and the theme you set is overwritten before anything paints. Nothing errors, and
+the script happily reports the theme it asked for.
+
+Fix: set the mode and the palette after first paint, the way `shoot.mjs` does it.
+
+```js
+await page.goto(url)
+await page.waitForTimeout(500)
+await page.evaluate((t) => {
+  document.documentElement.classList.toggle('dark', t === 'dark')
+  document.documentElement.setAttribute('data-theme', 'atelier')
+  document.documentElement.style.colorScheme = t === 'dark' ? 'dark' : 'light'
+}, theme)
+```
+
+Related traps, same family, all found the hard way: a harness page with no `data-theme` loses the
+palette entirely, because `--ac-strong` is declared per palette and not on `:root`, so buttons fall
+back to Tailwind's literal indigo; and a bundle rebuilt from the wrong source photographs the wrong
+page, so a "before" and "after" pair can come out identical while the run itself looks clean.
