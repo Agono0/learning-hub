@@ -51,15 +51,19 @@ permissions:
   contents: read
 
 concurrency:
-  # A manual run gets a group of its own, so a push can never cancel it: its whole purpose is to
-  # observe a tree that is being merged into, and a full run that only survives when nobody merges
-  # never runs during the push window it exists for. Two manual runs on the same ref still
-  # supersede each other, which is fine.
-  group: ci-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
-  # A push to main is never cancelled by a newer push. While merges stream in, cancelling meant no
-  # main run ever finished, so nothing could say whether main was green. GitHub still keeps only one
-  # run waiting behind the one that is running, so a burst collapses to the run in progress plus the
-  # newest commit, and every run that starts finishes. Manual runs keep their own group above.
+  # Every push to main is its own group, keyed by the commit it runs on, so no main run can cancel
+  # another one: not the run in progress, and not a run that is waiting. Until 2026-12-05 the group
+  # was the ref with cancel-in-progress false, which reads as safe and is not. A group holds one
+  # running run and one waiting run, so while a long main run held the slot, every merge behind it
+  # replaced the waiting run and was never tested: between 13:26 and 15:15 EET today main ran one
+  # commit and discarded eight. A main run is the record of a commit, and a record that overwrites
+  # itself is not a record. The cost is that main runs queue, and that is the correct cost: a
+  # completed run late beats a cancelled run never.
+  #
+  # Pull requests keep one group per ref with cancel-in-progress, which is the whole point there: a
+  # newer push to a PR makes the older run worthless. A manual run gets a group of its own so a push
+  # can never cancel it; two manual runs on the same ref still supersede each other, which is fine.
+  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || (github.event_name == 'workflow_dispatch' && format('ci-manual-{0}', github.ref) || format('ci-{0}', github.ref)) }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:

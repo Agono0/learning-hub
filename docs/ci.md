@@ -157,6 +157,10 @@ not build the apps and it does not trigger any release.
 ## Cost knobs
 
 - `UI_SHARDS` in `scripts/ci-changes.mjs` sets the Playwright shard count for a full run.
-- `concurrency` groups by ref and never cancels a push run: while merges stream in, a cancelled
-  main run meant nothing could say whether `main` was green. Manual runs get their own group so a
-  push cannot cancel them.
+- `concurrency` gives every push to main a group of its own, keyed by the commit it runs on, so no
+  main run can cancel another and every merge gets a run. Until 2026-12-05 the group was the ref
+  with `cancel-in-progress: false`, which reads as safe and is not: a group holds one running run
+  and one waiting run, so while a long main run held the slot every merge behind it replaced the
+  waiting one and was never tested. Main runs now queue, which is the correct cost - a completed
+  run late beats a cancelled run never. Pull requests keep one group per ref with
+  `cancel-in-progress`, and manual runs get their own group so a push cannot cancel them.
