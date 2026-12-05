@@ -17,4 +17,5 @@ export const COMPONENT_SHARE_LANES = [
   'l11b-card-reports',
   'l11b-channel-close',
   'l11b-share-reach',
+  's6j-product-areas',
 ] as const

@@ -18,6 +18,7 @@ export const COMPONENT_PAGES_LANES = [
   'a4-heading-anchors',
   'a4-link-relations',
   'a4-links-mentions',
+  'c3-page-canvas',
   'editor-prefs-S6-C',
   'history-company-S6-X',
   'l1-editor-databases',
