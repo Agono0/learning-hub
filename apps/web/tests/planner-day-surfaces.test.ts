@@ -212,9 +212,7 @@ describe('EnergyCurveCard', () => {
   it('starts from the default curve, says how many ratings it still needs, and carries the disclaimer', () => {
     const out = card()
     expect(out).toContain(en.t('planner.day.energyDefault'))
-    expect(out).toContain(
-      en.t('planner.day.energyNeeds', { count: MIN_RATED_SESSIONS_FOR_FIT }),
-    )
+    expect(out).toContain(en.t('planner.day.energyNeeds', { count: MIN_RATED_SESSIONS_FOR_FIT }))
     expect(out).toContain(en.t('planner.day.energyDisclaimer'))
   })
 

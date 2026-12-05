@@ -268,7 +268,9 @@ export function StudyPlannerMatrix({
                             </div>
                             <div className="mt-1 flex items-center gap-1 text-10 text-ac-text dark:text-indigo-400">
                               <Clock className="h-3 w-3 shrink-0" aria-hidden />
-                              <span>{t('pln.mx.blockMeta', { minutes: block.minutes, n: bIdx + 1 })}</span>
+                              <span>
+                                {t('pln.mx.blockMeta', { minutes: block.minutes, n: bIdx + 1 })}
+                              </span>
                             </div>
                           </div>
                         ))

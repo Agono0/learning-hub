@@ -1,6 +1,7 @@
 export const ar: Record<string, string> = {
   'pln.page.title': 'مخطط الدراسة',
-  'pln.page.subtitle': '{count, plural, zero {لا حصص اليوم} one {حصة واحدة اليوم} two {حصتان اليوم} few {# حصص اليوم} many {# حصة اليوم} other {# حصة اليوم}}',
+  'pln.page.subtitle':
+    '{count, plural, zero {لا حصص اليوم} one {حصة واحدة اليوم} two {حصتان اليوم} few {# حصص اليوم} many {# حصة اليوم} other {# حصة اليوم}}',
   'pln.page.subtitleExam':
     'امتحان {title} بعد {days, plural, zero {اليوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} · {count, plural, zero {لا حصص اليوم} one {حصة واحدة اليوم} two {حصتان اليوم} few {# حصص اليوم} many {# حصة اليوم} other {# حصة اليوم}}',
   'pln.page.next': 'التالي',
@@ -49,7 +50,8 @@ export const ar: Record<string, string> = {
   'pln.mx.matrixHint': 'موزّعة ومتداخلة على الأيام النشطة',
   'pln.mx.rest': 'راحة',
   'pln.mx.restNote': 'راحة معرفية وتثبيت مشبكي',
-  'pln.mx.minutes': '{n, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'pln.mx.minutes':
+    '{n, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'pln.mx.block': 'الحصّة #{n}',
   'pln.mx.blockMeta':
     '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} · الحصّة {n}',
