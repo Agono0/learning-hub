@@ -76,6 +76,8 @@ export const ar: Record<string, string> = {
   'cards.browser.applied':
     '{n, plural, zero {لم تتغيّر أي بطاقة.} one {تم تغيير بطاقة واحدة.} two {تم تغيير بطاقتين.} few {تم تغيير # بطاقات.} many {تم تغيير # بطاقة.} other {تم تغيير # بطاقة.}}',
   'cards.browser.undo': 'تراجع',
+  'cards.browser.pagePrev': 'الصفحة السابقة',
+  'cards.browser.pageNext': 'الصفحة التالية',
   'cards.browser.undone':
     '{n, plural, zero {لم تُعَد أي بطاقة.} one {أُعيدت بطاقة واحدة.} two {أُعيدت بطاقتان.} few {أُعيدت # بطاقات.} many {أُعيدت # بطاقة.} other {أُعيدت # بطاقة.}}',
   'cards.browser.undo.refused.reviewed-since':

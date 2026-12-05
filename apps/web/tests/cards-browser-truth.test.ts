@@ -115,6 +115,16 @@ describe('card browser screen', () => {
     expect(await screen.findByText(fx.page.described)).toBeTruthy()
   })
 
+  it('names the two paging buttons, whose visible label is only a glyph', async () => {
+    mount()
+    await search()
+    const prev = screen.getByRole('button', { name: t('cards.browser.pagePrev') })
+    const next = screen.getByRole('button', { name: t('cards.browser.pageNext') })
+    // The glyph stays the visible label; the name is what a screen reader has to go on.
+    expect(prev.textContent?.trim()).toBe('‹')
+    expect(next.textContent?.trim()).toBe('›')
+  })
+
   it('lists a card that has never been scheduled instead of dying on it', async () => {
     // The route hands `due` over exactly as the row has it, and a card nobody has reviewed yet has
     // none. The table used to call .slice on that null, which took the whole screen down.
