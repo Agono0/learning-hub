@@ -390,47 +390,51 @@ export default function TasksPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      <div className="flex items-start justify-between gap-3">
-        <PageHeader title="Tasks" subtitle="Today and Inbox — one calm list" />
-        <div className="flex shrink-0 items-center gap-2">
-          <label className="flex items-center gap-2 text-xs text-tertiary">
-            <span className="sr-only">Group the list</span>
-            <select
-              className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
-              value={viewSettings.groupBy}
-              onChange={(e) =>
-                changeViewSettings({
-                  ...viewSettings,
-                  groupBy: e.target.value as TaskViewSettings['groupBy'],
-                })
-              }
+      <PageHeader
+        title="Tasks"
+        subtitle="Today and Inbox — one calm list"
+        actions={
+          <>
+            <ButtonLink
+              href="/tasks/finish-day"
+              variant="ghost"
+              aria-label="Open the finish-day flow"
             >
-              <option value="none">No grouping</option>
-              <option value="project">By project</option>
-              <option value="tag">By tag</option>
-              <option value="priority">By priority</option>
-              <option value="due">By due day</option>
-            </select>
-          </label>
-          <Button variant="ghost" onClick={() => setViewOpen(true)}>
-            View options
-          </Button>
-          <Button variant="ghost" onClick={() => setTrashOpen(true)}>
-            Recently deleted
-          </Button>
-          <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
-            Archive
-          </Button>
-        </div>
-        <ButtonLink
-          href="/tasks/finish-day"
-          variant="ghost"
-          className="shrink-0"
-          aria-label="Open the finish-day flow"
-        >
-          Finish the day
-        </ButtonLink>
-      </div>
+              Finish the day
+            </ButtonLink>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2 text-xs text-tertiary">
+                <span className="sr-only">Group the list</span>
+                <select
+                  className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
+                  value={viewSettings.groupBy}
+                  onChange={(e) =>
+                    changeViewSettings({
+                      ...viewSettings,
+                      groupBy: e.target.value as TaskViewSettings['groupBy'],
+                    })
+                  }
+                >
+                  <option value="none">No grouping</option>
+                  <option value="project">By project</option>
+                  <option value="tag">By tag</option>
+                  <option value="priority">By priority</option>
+                  <option value="due">By due day</option>
+                </select>
+              </label>
+              <Button variant="ghost" onClick={() => setViewOpen(true)}>
+                View options
+              </Button>
+              <Button variant="ghost" onClick={() => setTrashOpen(true)}>
+                Recently deleted
+              </Button>
+              <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
+                Archive
+              </Button>
+            </div>
+          </>
+        }
+      />
 
       {loadError !== null && (
         <div className="mb-4">
