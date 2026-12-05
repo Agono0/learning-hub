@@ -130,6 +130,14 @@ const ROWS: Row[] = [
     text: 'Before leaving',
     shows: 'Before leaving',
   },
+  {
+    // A card reference carries a card id and, at most, the author's own words (KNW-320). The words
+    // are all either reading can show, because neither can open the card itself.
+    type: 'card_embed',
+    text: '',
+    props: { cardId: 'card_fixture', displayText: 'The ratio card, sixteen to one' },
+    shows: 'The ratio card, sixteen to one',
+  },
 ]
 
 let seq = 0
@@ -204,6 +212,17 @@ describe('one page, three readings', () => {
     const markup = visitor(build(ROWS))
     const missing = ROWS.filter((row) => !markup.includes(row.shows)).map((row) => row.type)
     expect(missing).toEqual([])
+  })
+
+  it('draws nothing for a card reference the author never captioned', () => {
+    // Neither reading can open the card, so an uncaptioned embed stays blank rather than printing an
+    // id the reader cannot use; nothing from a deck the visitor may not reach reaches the page.
+    const blocks = build([
+      { type: 'card_embed', text: '', props: { cardId: 'card_9f3a' }, shows: '' },
+    ])
+    for (const markup of [printed(blocks), visitor(blocks)]) {
+      expect(markup).not.toContain('card_9f3a')
+    }
   })
 
   it('moves a block on paper and on the public link, not only in the editor', () => {
