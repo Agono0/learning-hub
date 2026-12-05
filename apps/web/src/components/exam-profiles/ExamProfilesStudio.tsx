@@ -322,7 +322,7 @@ export function ExamProfilesStudio() {
             {t('exam.profiles.retry')}
           </Button>
         </Callout>
-      ) : data && data.profiles.length === 0 ? (
+      ) : data && (data.profiles ?? []).length === 0 ? (
         <EmptyState
           icon={<ClipboardList className="size-6" aria-hidden />}
           title={t(showArchived ? 'exam.profiles.archived.empty' : 'exam.profiles.empty.title')}
@@ -337,7 +337,7 @@ export function ExamProfilesStudio() {
         </p>
       )}
 
-      {data && data.profiles.length > 0 && (
+      {data && (data.profiles ?? []).length > 0 && (
         <ul className="space-y-3">
           {data.profiles.map((profile) => {
             const range = profileQuestionRange(profile.config)
