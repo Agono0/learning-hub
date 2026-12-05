@@ -32,12 +32,12 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  requirePrincipal(req, { capability: 'capture.organize', keySafe: true })
   return Response.json({ tags: tagCounts(captureOrganizeRepo.listWorkingSet()) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  requirePrincipal(req, { capability: 'capture.organize', keySafe: true })
   const { action } = await readJson(req, postSchema)
   const result = captureOrganizeRepo.changeTag(action)
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status })
