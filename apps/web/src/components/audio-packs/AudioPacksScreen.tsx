@@ -154,7 +154,14 @@ export function AudioPacksScreen() {
       {notice && <Callout tone={notice.tone}>{notice.text}</Callout>}
 
       <Panel title={t('audioPacks.listings.title')}>
-        {rows.length === 0 ? (
+        {listings.isError ? (
+          <div className="space-y-2" data-testid="audio-packs-listings-failed">
+            <Callout tone="danger">{t('audioPacks.listings.failed')}</Callout>
+            <Button variant="secondary" size="sm" onClick={() => void listings.refetch()}>
+              {t('audioPacks.listings.retry')}
+            </Button>
+          </div>
+        ) : rows.length === 0 ? (
           <EmptyState
             title={t('audioPacks.listings.empty.title')}
             description={t('audioPacks.listings.empty.body')}
