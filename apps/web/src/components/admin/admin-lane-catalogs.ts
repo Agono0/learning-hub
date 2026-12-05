@@ -20,8 +20,10 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l15c_c8_workspace_admin } from '@learning-hub/core/i18n/catalogs/lanes/l15c-c8-workspace-admin'
 import { en as en_s6e_workspace_rules } from '@learning-hub/core/i18n/catalogs/lanes/s6e-workspace-rules'
+import { en as en_l15_security_settings } from '@learning-hub/core/i18n/catalogs/lanes/l15-security-settings'
 
 registerLaneCatalogs({
   'l15c-c8-workspace-admin': en_l15c_c8_workspace_admin,
   's6e-workspace-rules': en_s6e_workspace_rules,
+  'l15-security-settings': en_l15_security_settings,
 })

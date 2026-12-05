@@ -15,8 +15,10 @@
  */
 export const APP_DECKS_LANES = [
   'l11b-card-replace',
+  'l11b-daily-goal',
   'l11b-deck-pause',
   'l11b-print',
   'l34-card-browser-bulk',
+  'l6-learning-capture',
   'l7-review-flow',
 ] as const
