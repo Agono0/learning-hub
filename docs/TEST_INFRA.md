@@ -136,6 +136,23 @@ Two ways a scan goes quiet, both seen in one night:
 A scan is a claim that absence is meaningful, so it has to be checked where the thing is present. A
 green from a scan that has never been red is not evidence; it is a test that cannot fail.
 
+## Claims About the Repository: Main Is All You Have
+
+The same failure in another costume, and it cost three duplicate branches in one night.
+
+A clone that has only fetched `main` cannot see a remote branch, and an unfetched branch looks
+exactly like a missing object. So `git cat-file -e <sha>` failing, or a grep of the tree finding
+nothing, says something about **main** and nothing at all about the repository.
+
+- Before claiming a commit, a branch or a fix does not exist, run `git ls-remote origin` or fetch all
+  refs. "Not in my clone" is not "not in the repository".
+- Before opening a PR for an issue, list the remote heads and look for the issue number or the same
+  intent. If a branch already does the work, say so on the issue and let that branch be the fix; a
+  second implementation costs a reviewer a comparison and adds nothing.
+- Claims about `main` are safe, because `main` is what a main-only clone has.
+
+Both rules here are the same rule: **a check narrower than the claim it supports is not evidence.**
+
 ---
 
 ## Test Execution Commands
