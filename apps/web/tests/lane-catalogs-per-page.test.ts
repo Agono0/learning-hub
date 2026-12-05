@@ -22,7 +22,7 @@
  * The export guard is the end-to-end check and needs a full `next build` export; this is the part
  * that holds without one, and it fails on the exact edit that would silently undo the fix.
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { transformSync } from 'esbuild'
@@ -83,6 +83,33 @@ const SURFACES: Surface[] = [
 const read = (file: string): string => readFileSync(join(WEB, file), 'utf8')
 const escape = (value: string): string => value.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 
+/**
+ * Static imports that point inside the app: relative ones and the `@/` alias for `src/`. The
+ * assertions above read text, and an esbuild transform reads one file, so neither can see an import
+ * of a module that is not in the tree. That is how `audio-commute` broke the web build at module
+ * resolution. This resolves each such specifier on disk, the way the bundler would.
+ */
+const LOCAL_IMPORT_RE =
+  /^\s*(?:import|export)\s+(?!type\s)(?:[^'";]*?\sfrom\s+)?['"]((?:\.{1,2}\/|@\/)[^'"]+)['"]/gm
+
+const resolvesOnDisk = (from: string, spec: string): boolean => {
+  const base = spec.startsWith('@/')
+    ? join(WEB, 'src', spec.slice(2))
+    : join(WEB, from, '..', spec)
+  const stem = base.replace(/\.m?js$/, '')
+  const candidates = /\.(tsx?|mjs|css)$/.test(base)
+    ? [base, `${stem}.ts`, `${stem}.tsx`]
+    : [
+        `${base}.ts`,
+        `${base}.tsx`,
+        `${base}.js`,
+        `${base}.mjs`,
+        join(base, 'index.ts'),
+        join(base, 'index.tsx'),
+      ]
+  return candidates.some((candidate) => existsSync(candidate) && statSync(candidate).isFile())
+}
+
 describe.each(SURFACES)('$route carries its lane catalog statically', (surface) => {
   const source = read(surface.file)
 
@@ -111,6 +138,12 @@ describe.each(SURFACES)('$route carries its lane catalog statically', (surface) 
         `${surface.file} does not register lane ${tag}`,
       ).toBe(true)
     }
+  })
+
+  it('resolves every relative and @/ import to a file in the tree', () => {
+    const specs = [...source.matchAll(LOCAL_IMPORT_RE)].map((match) => match[1])
+    const missing = specs.filter((spec) => !resolvesOnDisk(surface.file, spec))
+    expect(missing, `${surface.file} imports a module that is not in the tree`).toEqual([])
   })
 })
 
