@@ -1486,7 +1486,9 @@ export const ar: Record<string, string> = {
   'rooms.field.titlePlaceholder': 'مثال: جولة تركيز',
   'rooms.field.workInterval': 'مدة فترة العمل',
   'rooms.field.code': 'رمز الغرفة',
-  'rooms.field.codePlaceholder': 'مثال: 7K4W9M',
+  // The example code is Latin and starts with a digit, so in an Arabic line the digit and the letters
+  // split into two runs. The isolate keeps the code whole and leaves the colon with the Arabic word.
+  'rooms.field.codePlaceholder': 'مثال: \u20687K4W9M\u2069',
   'rooms.option.minutes': '{count} دقيقة',
   'rooms.option.minutesStandard': '{count} دقيقة (بومودورو قياسي)',
   'rooms.option.minutesDeep': '{count} دقيقة (عمل عميق)',
