@@ -4,7 +4,17 @@
  */
 import { and, eq, desc, inArray, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, decks, withTransaction, MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db'
+import {
+  db,
+  cards,
+  decks,
+  withTransaction,
+  clearNoteBulletCardLinksForCards,
+  computeRecordNaturalKey,
+  recordDeletionTombstone,
+  MAX_ROW_LIMIT,
+  rowLimit,
+} from '@learning-hub/db'
 import { eventBus } from '@learning-hub/core'
 import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
 import { cardPreviewText, sortCardsByText } from '@learning-hub/core'
@@ -246,7 +256,14 @@ export const PUT = withRoute(async (req: Request) => {
   )
 })
 
-/** DELETE /api/cards?ids=1,2,3 — bulk delete used by the browser view. */
+/**
+ * DELETE /api/cards?ids=1,2,3 — bulk delete used by the browser view.
+ *
+ * It does what the single-card delete does (CDK-105), per id: the note bullets that name these
+ * cards stop naming them, and every row that goes leaves a deletion tombstone. Without the
+ * tombstone a bulk-deleted card comes back through sync as a remote row (CDK-104 rule 3); without
+ * the link clearing a bullet keeps printing a card that no longer exists.
+ */
 export const DELETE = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)
@@ -255,6 +272,23 @@ export const DELETE = withRoute(async (req: Request) => {
     .map((v) => Number(v.trim()))
     .filter((v) => Number.isInteger(v) && v > 0)
   if (ids.length === 0) throw new ApiError(400, 'ids required')
-  await db.delete(cards).where(inArray(cards.id, ids))
+  // The rows are read before they go: the tombstone key is computed from what the row was, and
+  // after the delete there is nothing left to compute it from.
+  const existing = await db.select().from(cards).where(inArray(cards.id, ids))
+  withTransaction((tx) => {
+    clearNoteBulletCardLinksForCards(tx, ids)
+    tx.delete(cards).where(inArray(cards.id, ids)).run()
+  })
+  // The same key and the same helper the single-card delete uses. An id that matched no row leaves
+  // no tombstone, because there is nothing to stop sync from resurrecting.
+  for (const card of existing) {
+    const nk = computeRecordNaturalKey('cards', {
+      deck_id: card.deckId,
+      source_key: card.sourceKey,
+      type: card.type,
+      content: JSON.stringify(card.content),
+    })
+    if (nk) recordDeletionTombstone('cards', nk)
+  }
   return Response.json({ ok: true, deleted: ids.length })
 })
