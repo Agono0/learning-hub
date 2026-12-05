@@ -15,7 +15,13 @@ import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { apiGet } from '@/lib/transport'
-import { actionLabelKey, attemptsNote, decisionLine, decisionTone, isDestructive } from '@/lib/step-up-controller'
+import {
+  actionLabelKey,
+  attemptsNote,
+  decisionLine,
+  decisionTone,
+  isDestructive,
+} from '@/lib/step-up-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 

@@ -111,7 +111,7 @@ describe('the subscription panel', () => {
     )
   })
 
-  it('opens the proof gate when the server refuses the write for want of a proof, and says why nothing can be sent', async () => {
+  it('opens the proof gate and says why nothing can be sent', async () => {
     apiSend.mockRejectedValueOnce(
       Object.assign(new Error('Prove it is you'), {
         code: 'billing.subscription.step_up_required',
