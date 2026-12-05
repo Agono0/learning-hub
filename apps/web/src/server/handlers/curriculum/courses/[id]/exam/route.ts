@@ -57,7 +57,8 @@ function examOf(courseId: number) {
   const bank = frozen ? { ...frozen, items: examEligible(frozen.items) } : null
   if (bank && bank.items.length > 0) {
     return {
-      passScore: spec?.passScore ?? 0.8,
+      // No default: a course that states no pass mark leaves this null, so the attempt is a score only.
+      passScore: spec?.passScore ?? null,
       minutes: spec?.minutes,
       exercises: bank.items.map((i) => i.exercise) as unknown as Exercise[],
       /** The stable key of each question, so a learner's wrong-answer report names the same item. */
@@ -83,7 +84,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
         publicExercise(e, await keyedRandom(shuffleKey, `exam:${actorId}:${id}:${i}`)),
       ),
     ),
-    passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
+    passScore: effectivePassMark(id, exam.passScore ?? null),
     minutes: exam.minutes ?? null,
     bestScore: overview?.exam?.bestScore ?? null,
     attempts: overview?.exam?.attempts ?? 0,
@@ -114,7 +115,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const graded = exam.exercises.map((exercise, i) =>
     gradeExercise(exercise, restoreAnswer(exercise, answers[i])),
   )
-  const passScore = effectivePassMark(id, exam.passScore) ?? exam.passScore
+  const passScore = effectivePassMark(id, exam.passScore ?? null)
   const { score, passed } = recordExamAttempt(
     id,
     graded.map((g) => g.score),

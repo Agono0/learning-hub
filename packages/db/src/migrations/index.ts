@@ -134,6 +134,7 @@ import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { examAttemptLearnerMigration } from './717-exam-attempt-learner'
+import { examAttemptPassedNullableMigration } from './718-exam-attempt-passed-nullable'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1013,6 +1014,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // Who sat an exam attempt. Number 717: one nullable column on `course_exam_attempts`, so a second
   // learner on the same database stops inheriting the first one's score, count and retake limit.
   examAttemptLearnerMigration,
+  // An attempt that is a score only. Number 718: `course_exam_attempts.passed` becomes nullable, so a
+  // course that states no pass mark stores "no result" instead of a fail against a default of 0.8.
+  examAttemptPassedNullableMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

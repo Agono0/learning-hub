@@ -18,7 +18,12 @@ import {
   type LessonStatus,
   type LhcfCourse,
 } from '@learning-hub/core/curriculum'
-import { expiryFrom, teachingLine, type TeachingLine } from '@learning-hub/core/courses'
+import {
+  decidePassed,
+  expiryFrom,
+  teachingLine,
+  type TeachingLine,
+} from '@learning-hub/core/courses'
 import { effectivePassMark } from './pass-marks'
 import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../client'
@@ -154,7 +159,10 @@ function bestExamScore(
 ): number | null {
   const where = [eq(courseExamAttempts.courseId, courseId)]
   if (learner) {
-    where.push(or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId)))
+    // `or` is typed `SQL | undefined`; with two conditions it is always defined, and the guard keeps
+    // the array `SQL[]` for the compiler as well.
+    const mine = or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId))
+    if (mine) where.push(mine)
   }
   const best = db
     .select({ score: courseExamAttempts.score })
@@ -650,15 +658,17 @@ export function setStageChecks(
 export function recordExamAttempt(
   courseId: number,
   results: number[],
-  passScore: number,
+  /** The mark in force for this attempt, or null when the course states none (LMS-225 rule 7). */
+  passScore: number | null,
   database?: LearningHubDB,
   /** The bank and version the exam drew from, when it drew from one (LMS-210 rule 3). */
   bank?: { bankId: number; bankVersion: number } | null,
   /** Who sat it. Stored so the next learner on the same database does not inherit it. */
   learner?: string | null,
-): { score: number; passed: boolean } {
+): { score: number; passed: boolean | null } {
   const score = results.length ? results.reduce((a, b) => a + b, 0) / results.length : 0
-  const passed = score >= passScore
+  // The core rule, not a comparison here: with no pass mark the stored result is null, never a fail.
+  const passed = decidePassed(score, passScore)
   withTransaction((tx) => {
     tx.insert(courseExamAttempts)
       .values({

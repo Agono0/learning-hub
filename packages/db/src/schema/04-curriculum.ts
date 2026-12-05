@@ -389,7 +389,12 @@ export const courseExamAttempts = table(
       .references(() => courses.id, { onDelete: 'cascade' }),
     /** 0..1 fraction of points earned. */
     score: real('score').notNull(),
-    passed: integer('passed', { mode: 'boolean' }).notNull(),
+    /**
+     * The result against the mark in force when the attempt was sat, or null when the course states
+     * no pass mark: LMS-225 rule 7 says such an attempt shows a score only and is never a pass or a
+     * fail. Nullable because "no result" is a state the rule requires, and `decidePassed` returns it.
+     */
+    passed: integer('passed', { mode: 'boolean' }),
     /** Per-question score, in exam order. */
     results: text('results', { mode: 'json' }).$type<number[]>().notNull().default([]),
     takenAt: text('taken_at').notNull(),

@@ -16,7 +16,8 @@ import './shared-lane-catalogs'
 export interface AttemptRow {
   id: number
   score: number
-  passed: boolean
+  /** Null when the course states no pass mark: the row shows the score only. */
+  passed: boolean | null
   takenAt: string
   label: 'best' | 'latest' | 'best_and_latest' | null
   reviewAvailable: boolean
@@ -31,7 +32,6 @@ export interface ExamAttemptsData {
   passMark: number | null
   staff: boolean
   policy: { cooldownMinutes: number | null; maxAttempts: number | null }
-  limitNotice: string
   retake: { allowed: boolean; message?: string }
   attempts: AttemptRow[]
 }

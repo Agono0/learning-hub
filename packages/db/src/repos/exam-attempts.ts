@@ -6,7 +6,6 @@
 import { and, asc, eq, isNull, or } from 'drizzle-orm'
 import {
   REVIEW_DAYS,
-  attemptLimitNotice,
   bestAndLatest,
   canRetake,
   reviewAttempt,
@@ -81,7 +80,10 @@ export function setRetakeRules(
 function storedAttempts(courseId: number, db: LearningHubDB, learner?: string | null) {
   const where = [eq(courseExamAttempts.courseId, courseId)]
   if (learner) {
-    where.push(or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId)))
+    // `or` is typed `SQL | undefined`; with two conditions it is always defined, and the guard keeps
+    // the array `SQL[]` for the compiler as well.
+    const mine = or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId))
+    if (mine) where.push(mine)
   }
   return db
     .select()
@@ -115,7 +117,8 @@ export function courseAttemptResults(
 export interface AttemptSummary {
   id: number
   score: number
-  passed: boolean
+  /** Null when the course states no pass mark: the attempt shows a score only. */
+  passed: boolean | null
   takenAt: string
   label: 'best' | 'latest' | 'best_and_latest' | null
   reviewAvailable: boolean
@@ -124,8 +127,13 @@ export interface AttemptSummary {
 export interface ExamAttemptsView {
   hasExam: boolean
   passMark: number | null
+  /**
+   * The retake rules as numbers, which is what the panel needs: it states the limit itself from
+   * `l9.exam.limit.none` / `l9.exam.limit.some`, so the reader gets it in their own language. There
+   * is no ready-made sentence here on purpose — a server-side English string was shown to every
+   * Arabic reader as English, and nothing read it anyway (LMS-224).
+   */
   policy: { cooldownMinutes: number | null; maxAttempts: number | null }
-  limitNotice: string
   retake: RetakeDecision
   attempts: AttemptSummary[]
 }
@@ -151,12 +159,12 @@ export function getExamAttempts(
   const policy = getRetakePolicy(courseId, db)
   return {
     hasExam: exam !== null,
-    passMark: exam ? effectivePassMark(courseId, exam.passScore, db) : null,
+    // `?? null`, not a default: a course that states no pass mark reports none (LMS-225 rule 7).
+    passMark: exam ? (effectivePassMark(courseId, exam.passScore ?? null, db) ?? null) : null,
     policy: {
       cooldownMinutes: policy.cooldownMs === null ? null : policy.cooldownMs / MIN,
       maxAttempts: policy.maxAttempts,
     },
-    limitNotice: attemptLimitNotice(policy),
     retake: canRetake(stored, policy, now),
     // Newest first, so the learner sees the latest attempt at the top.
     attempts: rows
