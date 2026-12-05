@@ -68,6 +68,7 @@ export const ar: Record<string, string> = {
   's4.el.rh.aria.year': 'نشاط المراجعة في آخر 53 أسبوعًا، عمود لكل أسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.aria.month': 'نشاط المراجعة في الشهر، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.aria.week': 'نشاط المراجعة في الأسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
+  's4.el.rh.scrollHint': 'مرّر جانبًا لرؤية أسابيع أقدم.',
   's4.el.analytics.calibration.title': 'المعايرة فوق المعرفية ومخطط الموثوقية',
   's4.el.analytics.calibration.subtitle':
     'ميرفي (1973) وليختنشتاين (1982): يقيس مدى تطابق توقعك لاستبقاء ذاكرتك مع الواقع.',
