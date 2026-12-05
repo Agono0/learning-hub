@@ -1060,7 +1060,8 @@ export const ar: Record<string, string> = {
   'vault.import.skip': 'تخطّيها',
   'vault.import.topLevel': 'المستوى الأعلى',
   'vault.import.under': 'استيراد تحت',
-  'vault.import.unresolved': '{count} روابط بلا وجهة.',
+  'vault.import.unresolved':
+    '{count, plural, zero {لا روابط بلا وجهة.} one {رابط واحد بلا وجهة.} two {رابطان بلا وجهة.} few {# روابط بلا وجهة.} many {# رابطًا بلا وجهة.} other {# رابط بلا وجهة.}}',
   'vault.panel.title': 'المخزن والملفات واللوحات',
   'vault.undo.body':
     'ستنتقل الصفحات التي أنشأها إلى سلة المهملات، وتُحذف الملفات واللوحات التي أضافها.',
@@ -1304,14 +1305,17 @@ export const ar: Record<string, string> = {
   'vault.export.layout': 'تخطيط التصدير',
   'vault.export.onlyPage': '{title} وصفحاته الفرعية فقط',
   'vault.export.scope': 'ما الذي سيُصدَّر',
-  'vault.file.deleteUsed': 'يُستخدم في {count} مواضع، وستعرض ملاحظة ملف مفقود.',
+  'vault.file.deleteUsed':
+    '{count, plural, zero {غير مستخدم في أي موضع، وستعرض ملاحظة ملف مفقود.} one {يُستخدم في موضع واحد، وستعرض ملاحظة ملف مفقود.} two {يُستخدم في موضعين، وستعرض ملاحظة ملف مفقود.} few {يُستخدم في # مواضع، وستعرض ملاحظة ملف مفقود.} many {يُستخدم في # موضعًا، وستعرض ملاحظة ملف مفقود.} other {يُستخدم في # موضع، وستعرض ملاحظة ملف مفقود.}}',
   'vault.files.cancel': 'إلغاء',
   'vault.files.dropHint': 'أو أفلت الملفات هنا.',
   'vault.files.nameLabel': 'اسم الملف',
   'vault.files.orphansBody': 'لا توجد صفحة ولا لوحة تستخدمها.',
-  'vault.files.orphansButton': 'حذف {count} ملفات غير مستخدمة',
+  'vault.files.orphansButton':
+    '{count, plural, zero {لا ملفات غير مستخدمة} one {حذف ملف واحد غير مستخدم} two {حذف ملفين غير مستخدمين} few {حذف # ملفات غير مستخدمة} many {حذف # ملفًا غير مستخدم} other {حذف # ملف غير مستخدم}}',
   'vault.files.orphansConfirm': 'حذف الملفات غير المستخدمة',
-  'vault.files.orphansTitle': 'حذف {count} ملفات غير مستخدمة؟',
+  'vault.files.orphansTitle':
+    '{count, plural, zero {لا ملفات غير مستخدمة} one {حذف ملف واحد غير مستخدم؟} two {حذف ملفين غير مستخدمين؟} few {حذف # ملفات غير مستخدمة؟} many {حذف # ملفًا غير مستخدم؟} other {حذف # ملف غير مستخدم؟}}',
   'vault.files.rename': 'إعادة التسمية',
   'vault.files.saveName': 'حفظ الاسم',
   'vault.files.unused': 'غير مستخدم في أي مكان',

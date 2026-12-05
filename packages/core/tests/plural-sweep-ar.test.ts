@@ -256,6 +256,11 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'vault.erase.done',
+  'vault.file.deleteUsed',
+  'vault.files.orphansButton',
+  'vault.files.orphansTitle',
+  'vault.import.unresolved',
 ]
 
 const arabic = (key: string): string => {
@@ -403,5 +408,41 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+  it('agrees the noun in the vault lanes', () => {
+    expect(say('vault.erase.done', 0)).toBe('دُمِّر مفتاح الخزنة. لم يُزل أي صف من صفوف المفاتيح.')
+    expect(say('vault.erase.done', 1)).toBe('دُمِّر مفتاح الخزنة. أُزيل صف واحد من صفوف المفاتيح.')
+    expect(say('vault.erase.done', 2)).toBe('دُمِّر مفتاح الخزنة. أُزيل صفان من صفوف المفاتيح.')
+    expect(say('vault.erase.done', 11)).toBe(
+      'دُمِّر مفتاح الخزنة. أُزيل 11 صفًا من صفوف المفاتيح.',
+    )
+    expect(say('vault.erase.done', 100)).toBe(
+      'دُمِّر مفتاح الخزنة. أُزيل 100 صف من صفوف المفاتيح.',
+    )
+    expect(say('vault.file.deleteUsed', 0)).toBe(
+      'غير مستخدم في أي موضع، وستعرض ملاحظة ملف مفقود.',
+    )
+    expect(say('vault.file.deleteUsed', 2)).toBe(
+      'يُستخدم في موضعين، وستعرض ملاحظة ملف مفقود.',
+    )
+    expect(say('vault.file.deleteUsed', 11)).toBe(
+      'يُستخدم في 11 موضعًا، وستعرض ملاحظة ملف مفقود.',
+    )
+    expect(say('vault.file.deleteUsed', 100)).toBe(
+      'يُستخدم في 100 موضع، وستعرض ملاحظة ملف مفقود.',
+    )
+    expect(say('vault.files.orphansButton', 0)).toBe('لا ملفات غير مستخدمة')
+    expect(say('vault.files.orphansButton', 1)).toBe('حذف ملف واحد غير مستخدم')
+    expect(say('vault.files.orphansButton', 2)).toBe('حذف ملفين غير مستخدمين')
+    expect(say('vault.files.orphansButton', 11)).toBe('حذف 11 ملفًا غير مستخدم')
+    expect(say('vault.files.orphansButton', 100)).toBe('حذف 100 ملف غير مستخدم')
+    expect(say('vault.files.orphansTitle', 2)).toBe('حذف ملفين غير مستخدمين؟')
+    expect(say('vault.files.orphansTitle', 11)).toBe('حذف 11 ملفًا غير مستخدم؟')
+    expect(say('vault.files.orphansTitle', 100)).toBe('حذف 100 ملف غير مستخدم؟')
+    expect(say('vault.import.unresolved', 0)).toBe('لا روابط بلا وجهة.')
+    expect(say('vault.import.unresolved', 1)).toBe('رابط واحد بلا وجهة.')
+    expect(say('vault.import.unresolved', 2)).toBe('رابطان بلا وجهة.')
+    expect(say('vault.import.unresolved', 11)).toBe('11 رابطًا بلا وجهة.')
+    expect(say('vault.import.unresolved', 100)).toBe('100 رابط بلا وجهة.')
   })
 })
