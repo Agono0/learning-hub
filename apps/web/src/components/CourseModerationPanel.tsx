@@ -41,7 +41,50 @@ export interface ReleaseView {
   learnerDate: string | null
   holds: { learnerId: string; reason: string }[]
   refusal: string | null
+  refusalBlockers?: string[]
   outstanding: { submissionId: number; line: string }[]
+}
+
+/** The catalog key for what is outstanding on a mark, from the blocked code the server sends. */
+export function outstandingKey(blocked: string | undefined): string {
+  if (blocked === 'second_missing') return 'l9.mod.blocker.second_mark'
+  if (blocked === 'disagreement') return 'l9.mod.blocker.adjudication'
+  return 'l9.mod.blocker.first_mark'
+}
+
+/** The catalog key for one release blocker code. An unknown code gets the generic line. */
+export function blockerKey(code: string): string {
+  if (code === 'second_mark') return 'l9.mod.blocker.second_mark'
+  if (code === 'adjudication') return 'l9.mod.blocker.adjudication'
+  if (code === 'unmarked_criterion') return 'l9.mod.blocker.unmarked_criterion'
+  if (code === 'held') return 'l9.mod.blocker.held'
+  if (code === 'first_mark') return 'l9.mod.blocker.first_mark'
+  return 'l9.mod.blocker.unknown'
+}
+
+/** What is still outstanding on a mark, worded by the catalog and never by the server's line. */
+export function OutstandingNote({
+  view,
+  t,
+}: {
+  view: Pick<ModerationView, 'outstanding' | 'final'>
+  t: ReturnType<typeof useAppTranslator>
+}) {
+  if (!view.outstanding) return null
+  return <p className="text-xs text-faint">{t.t(outstandingKey(view.final.blocked))}</p>
+}
+
+/** Why a release is refused, from the blocker codes; an empty list gets the generic line. */
+export function ReleaseRefusal({
+  release,
+  t,
+}: {
+  release: Pick<ReleaseView, 'refusal' | 'refusalBlockers'>
+  t: ReturnType<typeof useAppTranslator>
+}) {
+  if (!release.refusal) return null
+  const words = (release.refusalBlockers ?? []).map((code) => t.t(blockerKey(code))).join(', ')
+  return <p className="text-xs text-faint">{words || t.t('l9.mod.blocker.unknown')}</p>
 }
 
 /** One plain line for a refusal. */
@@ -193,7 +236,7 @@ export function CourseModerationPanel({
                 {t.t('l9.mod.final')}: {view.final.value ?? t.t('l9.mod.pending')}
                 {view.final.source ? ` · ${t.t(`l9.mod.source.${view.final.source}`)}` : ''}
               </p>
-              {view.outstanding ? <p className="text-xs text-faint">{view.outstanding}</p> : null}
+              <OutstandingNote view={view} t={t} />
               {view.disagreement?.required ? (
                 <p className="text-xs text-faint">{view.disagreement.sentence}</p>
               ) : null}
@@ -328,7 +371,7 @@ export function CourseModerationPanel({
                 {t.t('l9.mod.release')}: {t.t(`l9.mod.status.${release.status}`)}
                 {release.learnerDate ? ` · ${release.learnerDate}` : ''} · {release.zone}
               </p>
-              {release.refusal ? <p className="text-xs text-faint">{release.refusal}</p> : null}
+              <ReleaseRefusal release={release} t={t} />
               {/* No release is scheduled: nothing runs a schedule, so the only release is this one. */}
               <div className="flex flex-wrap items-end gap-2">
                 <Button

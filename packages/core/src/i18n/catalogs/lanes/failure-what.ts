@@ -62,4 +62,7 @@ export const en: Record<string, string> = {
   'failure.what.card': 'that card',
   'failure.what.capture': 'that capture',
   'failure.what.backupSetting': 'that backup setting',
+  'failure.what.decks': 'your decks',
+  'failure.what.consistency': 'your consistency data',
+  'failure.what.analytics': 'your analytics',
 }

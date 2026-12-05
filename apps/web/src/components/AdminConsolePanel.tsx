@@ -25,6 +25,7 @@ import { WorkspaceRulesPanel } from './admin/WorkspaceRulesPanel'
 import { LimitWarningsPanel } from './admin/LimitWarningsPanel'
 import { InviteMailPanel } from './admin/InviteMailPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { importFailureKey } from '@/lib/failure-reason-keys'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
@@ -498,7 +499,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               <ul className="list-disc space-y-1 ps-5 text-sm">
                 {committed.failed.map((row) => (
                   <li key={row.address}>
-                    {row.address} — {row.reason}
+                    {row.address} — {t(importFailureKey(row.reason))}
                   </li>
                 ))}
               </ul>

@@ -18,6 +18,7 @@ import { AlertTriangle, Plus, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
+import { dangerReasonKey } from '@/lib/failure-reason-keys'
 import {
   daysLeft,
   deleteScheduleCheck,
@@ -45,6 +46,10 @@ interface DeleteStateResponse {
     exportArchives: number
     everHadContent: boolean
   }
+}
+
+function dangerReasonText(reason: string, t: PanelProps['t']): string {
+  return t(dangerReasonKey(reason))
 }
 
 export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {
@@ -294,7 +299,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                 hint={t('l7.admin.danger.delete.typedHint', { name: workspace?.name ?? '' })}
               />
               {typed.length > 0 && scheduleCheck.reason && (
-                <Callout tone="warning">{scheduleCheck.reason}</Callout>
+                <Callout tone="warning">{dangerReasonText(scheduleCheck.reason, t)}</Callout>
               )}
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -343,7 +348,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                 })}
               </p>
               {typed.length > 0 && emptyProblem && (
-                <p className="text-xs text-tertiary">{emptyProblem}</p>
+                <p className="text-xs text-tertiary">{dangerReasonText(emptyProblem, t)}</p>
               )}
             </>
           )}

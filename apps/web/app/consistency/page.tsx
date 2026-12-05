@@ -18,6 +18,7 @@ import { ConsistencyView, type ConsistencyReport } from '@/components/consistenc
 import { useConsistencyCopy } from '@/components/consistency/copy'
 import { MotionSurface } from '@/motion'
 import './consistency-lane-catalogs'
+import { loadFailureText } from '@/lib/load-failure'
 
 export default function ConsistencyPage() {
   const { t } = useConsistencyCopy()
@@ -39,7 +40,7 @@ export default function ConsistencyPage() {
         />
         <Callout tone="danger" title={t('consistency.error')}>
           <div className="mt-1 flex items-center gap-3">
-            <span>{(q.error as Error).message}</span>
+            <span>{loadFailureText(q.error, 'failure.what.consistency')}</span>
             <Button variant="secondary" onClick={() => void q.refetch()}>
               {t('consistency.retry')}
             </Button>

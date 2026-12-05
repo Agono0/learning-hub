@@ -131,4 +131,8 @@ export const ar: Record<string, string> = {
   'admin.runtime.seed.allowed': 'سيعمل البذر على هذا الهدف.',
   'admin.runtime.seed.refused': 'سيُرفض البذر على هذا الهدف.',
   'admin.runtime.unavailable': 'لم يُقرأ: تعذّر تحميل حالة قاعدة البيانات.',
+  'admin.import.failedRefused': 'تعذرت دعوته',
+  'admin.import.failed.noSeat': 'لا يوجد مقعد شاغر: اطلب من المالك رفع الحد',
+  'admin.import.failed.rateLimited': 'دعوات كثيرة الآن: حاول لاحقًا',
+  'admin.import.failed.invalid': 'رُفضت الدعوة (عضو بالفعل أو دعوة معلّقة أو غير مسموح)',
 }

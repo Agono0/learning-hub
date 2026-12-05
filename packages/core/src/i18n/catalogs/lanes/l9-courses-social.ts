@@ -1802,4 +1802,10 @@ export const en: Record<string, string> = {
   'l9.deps.track.clear': 'The order matches every prerequisite.',
   'l9.deps.track.learnerOrder': 'The order a learner walks',
   'l9.deps.error': 'Could not load this view. Try again in a moment.',
+  'l9.mod.blocker.first_mark': 'The first mark is outstanding.',
+  'l9.mod.blocker.second_mark': 'A second mark is outstanding.',
+  'l9.mod.blocker.adjudication': 'The two marks differ by more than one band; an adjudicator decides.',
+  'l9.mod.blocker.unmarked_criterion': 'A criterion is unmarked.',
+  'l9.mod.blocker.held': 'This learner is held.',
+  'l9.mod.blocker.unknown': 'Something is still outstanding before this can be released.',
 }
