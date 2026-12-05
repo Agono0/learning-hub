@@ -242,7 +242,9 @@ export const POST = withRoute(async (req: Request) => {
   } | null = null
   if (body.attemptToken) {
     const attempt = getAttempt(body.attemptToken)
-    if (!attempt)
+    // A token is bound to the form it was started on: one started on a form with a long limit must
+    // not stand in for another form's clock. The refusal is the same as for an unknown token.
+    if (!attempt || attempt.formId !== form.id)
       return Response.json(
         { error: 'This attempt is no longer open', code: 'attempt_spent' },
         { status: 409 },
