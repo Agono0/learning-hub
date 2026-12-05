@@ -610,7 +610,7 @@ export const en: Record<string, string> = {
     'Stored ciphertext is padded to buckets from {first} bytes up to {last}, and an item larger than that is split into parts of that size.',
   'metadata.timing.title': 'Timing of writes',
   'metadata.timing.line':
-    'Writes are batched at most every {batch} seconds, sent when the person pauses for {idle} seconds, with up to {jitter} seconds of random jitter.',
+    'Writes are batched at most every {batch, plural, one {# second} other {# seconds}}, sent when the person pauses for {idle, plural, one {# second} other {# seconds}}, with up to {jitter, plural, one {# second} other {# seconds}} of random jitter.',
   'metadata.timing.remainingTitle': 'What timing still shows',
   'metadata.timing.remaining':
     'The server still sees a batch count and a time, which is informative over a long period. A person who was offline sends everything at once on reconnect, and that burst is visible.',
