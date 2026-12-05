@@ -36,7 +36,7 @@ import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-
 import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
 
 function page() {
-  const qc = new QueryClient()
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={qc}>
       <ReadingWelcome />
@@ -199,6 +199,18 @@ describe('welcome page', () => {
     expect(screen.getByTestId('welcome-request-failed').textContent).toContain(
       en_s5_reading_welcome['wlc.open.error.request'],
     )
+  })
+
+  it('says when the library could not be checked, and checks again on request', async () => {
+    get.mockRejectedValueOnce({})
+    page()
+    const failed = await screen.findByTestId('welcome-library-failed')
+    expect(failed.textContent).toContain(en_s5_reading_welcome['wlc.library.failed'])
+    fireEvent.click(
+      within(failed).getByRole('button', { name: en_s5_reading_welcome['wlc.library.retry'] }),
+    )
+    expect(await screen.findByTestId('empty-library')).toBeTruthy()
+    expect(screen.queryByTestId('welcome-library-failed')).toBeNull()
   })
 
   it('renders in Arabic, right to left, with the Arabic sample', () => {

@@ -23,6 +23,8 @@ export const en: Record<string, string> = {
   'wlc.hint.reset': 'Show hints again',
   'wlc.added': 'Added to your library.',
   'wlc.added.open': 'Open the reading page',
+  'wlc.library.failed': 'Your library could not be checked.',
+  'wlc.library.retry': 'Check again',
   'wlc.open.title': 'Add your first file',
   'wlc.open.types': 'Works with: {types}',
   'wlc.open.drop': 'Drop a file here, or pick a way to add one.',
