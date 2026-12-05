@@ -111,6 +111,22 @@ describe('database query baseline', () => {
     expect(() => queryDatabase(s, s.views[0], { offset: -1 })).toThrow('offset')
     expect(queryDatabase(s, s.views[0], { offset: 99 }).rows).toEqual([])
   })
+  it('sorts text with collation sensitivity base: case and accents tie, ids break the tie (DBS-131, issue #3783)', () => {
+    const s = seed()
+    const titles = ['B', 'é', 'b', 'e']
+    const rows = s.rows.map((r, i) => ({ ...r, title: titles[i], position: 'V' }))
+    const state: DatabaseState = { ...s, rows }
+    const view = {
+      ...s.views[0],
+      config: { ...s.views[0].config, sorts: [{ propertyId: id(4), direction: 'asc' as const }] },
+    }
+    const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
+    const eGroup = rows.filter((r) => r.title === 'é' || r.title === 'e').sort(byId)
+    const bGroup = rows.filter((r) => r.title === 'B' || r.title === 'b').sort(byId)
+    expect(queryDatabase(state, view, { locale: 'en' }).rows.map((r) => r.id)).toEqual(
+      [...bGroup, ...eGroup].map((r) => r.id),
+    )
+  })
   it('uses locale collation and repeatable id fallback for tied positions', () => {
     const s = seed()
     const rows = s.rows.map((r, i) => ({ ...r, title: ['é', 'e', 'ع', 'أ'][i], position: 'V' }))
