@@ -1,0 +1,1 @@
+{"/api/billing/subscription":{"workspaceId":"w1","subscription":null,"renewalOn":null,"line":null,"daysLeft":null,"paidFeaturesActive":false,"renewalPaused":false,"pause":{"periods":[1,2,3],"providerSupportsPause":false,"note":null},"stepUp":{"action":"billing.subscription","required":false,"allowed":false,"reason":null,"sessionId":null},"statement":null}}

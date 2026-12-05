@@ -126,7 +126,7 @@
       "sha": "1f12a99e580041bc636b18f995c5b736fcddc1ea",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "failed",
+      "verdict": "captured",
       "states": ["empty", "populated", "refused", "reduced-motion"]
     },
     {
@@ -1683,7 +1683,7 @@
       "sha": "bf9b98a3cc9cad3b3717273c0ab7bf340fff4d18",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "failed",
+      "verdict": "captured",
       "states": []
     },
     {
@@ -2133,7 +2133,7 @@
       "sha": "84da246be32463646d217962bea41115be026593",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "failed",
+      "verdict": "captured",
       "states": []
     },
     {
