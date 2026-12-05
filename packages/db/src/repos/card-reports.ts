@@ -237,6 +237,29 @@ export function publisherQueueForChannel(
   }
 }
 
+/** Close the open reports on cards a channel update just carried. */
+export function closeCardReportsOnUpdate(
+  channelId: string,
+  sourceKeys: readonly string[],
+  now: string = new Date().toISOString(),
+  options: { database?: LearningHubDB } = {},
+): number {
+  const db = options.database ?? getDb()
+  if (sourceKeys.length === 0) return 0
+  const result = db
+    .update(cardReports)
+    .set({ state: 'closedByUpdate', resolvedAt: now })
+    .where(
+      and(
+        eq(cardReports.channelId, channelId),
+        eq(cardReports.state, 'open'),
+        inArray(cardReports.sourceKey, [...sourceKeys]),
+      ),
+    )
+    .run()
+  return Number(result.changes ?? 0)
+}
+
 /** Dismiss one report. Silent by design: no notice is produced for the reporter. */
 export function dismissCardReport(
   id: string,
