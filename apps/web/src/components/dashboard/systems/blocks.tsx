@@ -188,7 +188,7 @@ export function ActionSurface({
       </div>
       {lit && (
         <div className="mt-3 ps-11">
-          <Link href={facts.href} className="btn h-10 w-full text-sm">
+          <Link href={facts.href} className="btn h-10 w-full text-sm [@media(pointer:coarse)]:min-h-11">
             {facts.cta}
             <ArrowRight className="ms-1 h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </Link>
@@ -337,7 +337,7 @@ export function EditButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="btn-ghost inline-flex h-10 items-center justify-center gap-2 px-3 text-[12px]"
+      className="btn-ghost inline-flex h-10 items-center justify-center gap-2 px-3 text-[12px] [@media(pointer:coarse)]:min-h-11"
     >
       <Pencil className="h-3.5 w-3.5" aria-hidden />
       {system.edit.controlLabel}
@@ -357,7 +357,7 @@ export function EditBanner({ system, onDone }: { system: DashboardSystem; onDone
       <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-secondary">
         {system.edit.rule}
       </p>
-      <button type="button" onClick={onDone} className="btn h-8 shrink-0 px-3 text-[12px]">
+      <button type="button" onClick={onDone} className="btn h-8 shrink-0 px-3 text-[12px] [@media(pointer:coarse)]:min-h-11">
         {c('dash.edit.done', 'Done')}
       </button>
     </div>
