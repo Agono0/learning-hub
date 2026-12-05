@@ -16,6 +16,8 @@ export const en: Record<string, string> = {
   'pageCanvas.action.duplicate': 'Duplicate',
   'pageCanvas.action.export': 'Export page',
   'pageCanvas.action.delete': 'Delete page',
+  'pageCanvas.deleteAsk': "Delete '{title}'? The page and every block on it will be gone.",
+  'pageCanvas.deleteCancel': 'Keep the page',
   'pageCanvas.deletePending': "'{title}' is deleted. It can come back for a few seconds.",
   'pageCanvas.deleteUndo': 'Undo',
   'pageCanvas.deleteUndone': 'The page is back.',

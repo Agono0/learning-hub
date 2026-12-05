@@ -29,6 +29,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { noteProperties, noteTags } from '@/lib/notes-system-api'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
 
@@ -120,6 +121,7 @@ export function PageCanvas() {
   const [now, setNow] = useState(() => Date.now())
   const [link, setLink] = useState<{ state: string; address: string | null } | null>(null)
   const [renaming, setRenaming] = useState('')
+  const { ask, confirmDialog } = useConfirm()
   const blockList = useRef<HTMLUListElement | null>(null)
 
   const fail = (e: unknown) =>
@@ -199,13 +201,19 @@ export function PageCanvas() {
         walk(r.tree as never)
         setTagRows(rows)
       })
-      .catch(() => setTagRows([]))
+      .catch((e) => fail(e))
   }, [workspaceId])
 
-  // The undo line empties while the page can still come back (DSG-9001).
+  // The undo line empties while the page can still come back (DSG-9001), and it ends with the
+  // window: the line used to stay on screen, and its timer kept running, for as long as the route
+  // was open, because nothing cleared `deleted` once the ten seconds were gone.
   useEffect(() => {
     if (!deleted) return
-    const id = window.setInterval(() => setNow(Date.now()), 250)
+    const id = window.setInterval(() => {
+      const at = Date.now()
+      setNow(at)
+      if (!pageRules.canUndoPageDelete(at - deleted.at)) setDeleted(null)
+    }, 250)
     return () => window.clearInterval(id)
   }, [deleted])
 
@@ -325,6 +333,14 @@ export function PageCanvas() {
   const deletePage = () =>
     run(async () => {
       if (!detail) return
+      // DSG-9001 rule 1 and 3: one question naming the page, and never a delete without it.
+      const ok = await ask({
+        title: t('pageCanvas.deleteAsk', { title: detail.page.title }),
+        confirmLabel: t('pageCanvas.action.delete'),
+        cancelLabel: t('pageCanvas.deleteCancel'),
+        destructive: true,
+      })
+      if (!ok) return
       await pagesRequest(`pages/${encodeURIComponent(detail.page.id)}`, workspaceId, 'DELETE')
       setDeleted({ id: detail.page.id, title: detail.page.title, at: Date.now() })
       setNow(Date.now())
@@ -962,6 +978,7 @@ export function PageCanvas() {
             </aside>
           </div>
         )}
+        {confirmDialog}
       </div>
     </MotionSurface>
   )

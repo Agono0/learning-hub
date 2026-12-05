@@ -11,6 +11,8 @@ export const ar: Record<string, string> = {
   'pageCanvas.action.duplicate': 'انسخ',
   'pageCanvas.action.export': 'صدّر الصفحة',
   'pageCanvas.action.delete': 'احذف الصفحة',
+  'pageCanvas.deleteAsk': "هل أحذف '{title}'؟ ستذهب الصفحة وكل مكوّناتها.",
+  'pageCanvas.deleteCancel': 'أبقِ الصفحة',
   'pageCanvas.deletePending': "'{title}' محذوفة. يمكن استرجاعها خلال ثوانٍ.",
   'pageCanvas.deleteUndo': 'تراجع',
   'pageCanvas.deleteUndone': 'عادت الصفحة.',
