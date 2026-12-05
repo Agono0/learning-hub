@@ -1357,6 +1357,8 @@ export const LEGACY_EN: Record<string, string> = {
   'vault.print.pick': 'Choose a page',
   'vault.print.subpages': 'Include the sub-pages',
   'vault.print.title': 'Print a page',
+  'vault.print.exportUnavailable':
+    "This page's blocks could not be read, so there is nothing to export. The page itself is unchanged.",
   'command.notes.periodic.weekly.open': "Open this week's note",
   'command.notes.periodic.monthly.open': "Open this month's note",
   'command.notes.periodic.quarterly.open': "Open this quarter's note",
