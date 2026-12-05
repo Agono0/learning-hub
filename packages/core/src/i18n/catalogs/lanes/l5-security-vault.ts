@@ -649,10 +649,13 @@ export const en: Record<string, string> = {
   'telemetry.path.log': 'The five fields of the diagnostic log, and never a value.',
   'telemetry.redaction.title': 'Redacted from a crash report',
   'telemetry.redaction.badge': 'Redacted',
+  'telemetry.redact.email': 'An email address names a person, so it is replaced.',
   'telemetry.redact.itemId': 'An item id is content-adjacent, so it is replaced.',
   'telemetry.redact.title': 'A title is content, so it is replaced.',
   'telemetry.redact.longBase64':
     'Any base64 run longer than forty characters could be content, so it is replaced.',
+  'telemetry.redact.queryUrl':
+    'A URL that carries a query is where a token or a value travels, so it is replaced.',
   'telemetry.sample.title': 'The quarterly check',
   'telemetry.sample.body':
     'Every quarter {traces} trace, {crashes} crash report and {events} analytics events are sampled against these lists. A failure means a fix and a re-sample of the same size.',
